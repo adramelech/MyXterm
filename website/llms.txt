@@ -43,7 +43,7 @@ Language: these files are in English and cover the English pages only. Translate
 ## Articles (engineering blog)
 
 - [Articles: engineering notes from building MyXterm](https://myxterm.org/articles/): Engineering notes from building MyXterm, a free SSH client and connection manager: bugs we hunted down, how we test, design decisions.
-- [Is MyXterm safe to install? Signed and notarized on macOS, Microsoft Store on Windows](https://myxterm.org/articles/is-myxterm-safe-to-install): How MyXterm is signed and notarized on macOS, why SmartScreen warns on Windows, the Store and Homebrew with RC1, and how to check a download yourself.
+- [Is MyXterm safe to install? Signed and notarized on macOS, Microsoft Store on Windows](https://myxterm.org/articles/is-myxterm-safe-to-install): How MyXterm is signed and notarized on macOS, why SmartScreen warns, the Microsoft Store version, Homebrew, and how to check a download yourself.
 - [Free SSH connection manager: what to look for, and 12 tools compared](https://myxterm.org/articles/free-ssh-connection-manager): What to look for in a free SSH connection manager, and an honest table of 12 tools: price, platforms, open source, SFTP, RDP/VNC, sync and accounts.
 - [Terminals and SSH clients in late 2026: who is good at what](https://myxterm.org/articles/terminals-and-ssh-clients-2026): Fast GPU terminals, SSH clients, all-in-one workstations and AI terminals in late 2026: strengths, weak spots, the key events, and where MyXterm fits.
 - ["MyXterm.app is damaged": what macOS actually checks](https://myxterm.org/articles/macos-app-is-damaged): Why macOS called our app damaged: an unsealed bundle with only the linker's signature, what Gatekeeper checks, the fix, and why notarization matters.
@@ -66,6 +66,7 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## News
 
+- [MyXterm is now in the Microsoft Store](https://myxterm.org/news/microsoft-store) (2026-12-03): MyXterm is in the Microsoft Store. The Store version is signed by Microsoft, so Windows shows no SmartScreen warning, and the Store keeps it updated.
 - [MyXterm for Mac is now signed and notarized by Apple; Microsoft Store comes with RC1](https://myxterm.org/news/mac-signed-and-notarized) (2026-12-03): Mac builds are now signed with a Developer ID and notarized by Apple, so macOS opens them without warnings. The Microsoft Store and Homebrew come with RC1.
 - [First users are trying MyXterm. Here is what they asked for](https://myxterm.org/news/first-user-feedback-and-plans) (2026-12-02): Built-in RDP by default, copy on select and the Mac icon are fixed; password changes and custom labels are in progress. Plus RC test findings and a plan.
 - [A tab menu, terminal links, ZMODEM and per-session logging](https://myxterm.org/news/tab-menu-terminal-links-and-zmodem) (2026-12-01): A tab menu with Disconnect, terminal links that show their real address, ZMODEM, per-session logging, remembered SSH passwords and a known_hosts fix.

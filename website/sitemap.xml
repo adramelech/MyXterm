@@ -161,6 +161,7 @@
   <url><loc>https://myxterm.org/pt-br/news</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/ru/news</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/uk/news</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://myxterm.org/news/microsoft-store</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/news/mac-signed-and-notarized</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/news/first-user-feedback-and-plans</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://myxterm.org/news/tab-menu-terminal-links-and-zmodem</loc><lastmod>2026-12-01</lastmod></url>
@@ -169,6 +170,7 @@
   <url><loc>https://myxterm.org/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/de/news/microsoft-store</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/de/news/mac-signed-and-notarized</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/de/news/first-user-feedback-and-plans</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://myxterm.org/de/news/tab-menu-terminal-links-and-zmodem</loc><lastmod>2026-12-01</lastmod></url>
@@ -177,6 +179,7 @@
   <url><loc>https://myxterm.org/de/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/de/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/de/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/es/news/microsoft-store</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/es/news/mac-signed-and-notarized</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/es/news/first-user-feedback-and-plans</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://myxterm.org/es/news/tab-menu-terminal-links-and-zmodem</loc><lastmod>2026-12-01</lastmod></url>
@@ -185,6 +188,7 @@
   <url><loc>https://myxterm.org/es/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/es/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/es/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news/microsoft-store</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/mac-signed-and-notarized</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/first-user-feedback-and-plans</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/tab-menu-terminal-links-and-zmodem</loc><lastmod>2026-12-01</lastmod></url>
@@ -193,6 +197,7 @@
   <url><loc>https://myxterm.org/fr/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news/microsoft-store</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/mac-signed-and-notarized</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/first-user-feedback-and-plans</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/tab-menu-terminal-links-and-zmodem</loc><lastmod>2026-12-01</lastmod></url>
@@ -201,6 +206,7 @@
   <url><loc>https://myxterm.org/pt-br/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/ru/news/microsoft-store</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/mac-signed-and-notarized</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/first-user-feedback-and-plans</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/tab-menu-terminal-links-and-zmodem</loc><lastmod>2026-12-01</lastmod></url>
@@ -209,6 +215,7 @@
   <url><loc>https://myxterm.org/ru/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news/microsoft-store</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/mac-signed-and-notarized</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/first-user-feedback-and-plans</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/tab-menu-terminal-links-and-zmodem</loc><lastmod>2026-12-01</lastmod></url>

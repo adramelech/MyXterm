@@ -9,6 +9,34 @@
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
   <entry>
+    <title>MyXterm est maintenant dans le Microsoft Store</title>
+    <id>tag:myxterm.org,2026-12-03:fr/news/microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news/microsoft-store"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>MyXterm est dans le Microsoft Store. Cette version est signée par Microsoft : Windows n’affiche pas d’avertissement SmartScreen, et le Store la met à jour.</summary>
+    <content type="html">&lt;p&gt;MyXterm a passé l’examen de Microsoft et se trouve maintenant dans le Microsoft Store : &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;apps.microsoft.com/detail/9P17PJMVCL8P&lt;/a&gt;. C’est la même application gratuite, sans compte et sans télémétrie, et le Store ne la facture pas.&lt;/p&gt;
+&lt;h2 id=&quot;les-nouveautés&quot;&gt;Les nouveautés&lt;/h2&gt;
+&lt;h3 id=&quot;installer-depuis-le-store&quot;&gt;Installer depuis le Store&lt;/h3&gt;
+&lt;p&gt;Ouvrez la &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;page du Store&lt;/a&gt; et cliquez sur &lt;strong&gt;Obtenir&lt;/strong&gt; (Get) ou &lt;strong&gt;Installer&lt;/strong&gt; (Install). Ou, dans un terminal :&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;winget install --id 9P17PJMVCL8P --source msstore&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Après l’installation, MyXterm figure dans le menu Démarrer, et la commande &lt;code&gt;myxterm&lt;/code&gt; fonctionne dans n’importe quel terminal.&lt;/p&gt;
+&lt;h3 id=&quot;plus-d-avertissement-smartscreen&quot;&gt;Plus d’avertissement SmartScreen&lt;/h3&gt;
+&lt;p&gt;Jusqu’ici, les utilisateurs de Windows téléchargeaient depuis GitHub un .msi ou un .zip non signé, et Microsoft Defender SmartScreen répondait souvent par « Windows a protégé votre ordinateur ». La version du Store est signée par Microsoft lors de sa publication, donc Windows l’installe et l’ouvre sans cet avertissement. Notre article &lt;a href=&quot;https://myxterm.org/fr/articles/is-myxterm-safe-to-install&quot;&gt;MyXterm est-il sûr à installer ?&lt;/a&gt; explique pourquoi.&lt;/p&gt;
+&lt;h3 id=&quot;mises-à-jour-par-le-store&quot;&gt;Mises à jour par le Store&lt;/h3&gt;
+&lt;p&gt;Le Store installe lui-même les nouvelles versions. C’est pourquoi la recherche de mises à jour propre à MyXterm reste désactivée dans la version du Store ; rien d’autre ne change.&lt;/p&gt;
+&lt;h2 id=&quot;ce-qui-ne-change-pas&quot;&gt;Ce qui ne change pas&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Le .msi et le .zip de la &lt;a href=&quot;https://myxterm.org/fr/download-windows&quot;&gt;page de téléchargement pour Windows&lt;/a&gt; sont toujours là, pour les machines sans Store, pour un usage portable et pour les entreprises qui déploient à leur façon. Ils ne sont pas encore signés, donc SmartScreen peut encore avertir à leur sujet ; vérifiez-les avec &lt;code&gt;SHA256SUMS&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;pas-encore-testé&quot;&gt;Pas encore testé&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;La version du Store demande Windows 10 64 bits version 2004 ou ultérieure, ou Windows 11. Nous ne l’avons pas essayée sur toutes les éditions de Windows, et pas du tout sur Windows on Arm.&lt;/li&gt;
+&lt;li&gt;Le passage du .msi à la version du Store sur une même machine n’a pas encore été testé à la main. Si quelque chose se perd ou apparaît en double, dites-le-nous.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Vous l’avez installé ? Racontez-nous comment cela s’est passé dans &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>MyXterm pour Mac est désormais signé et notarisé par Apple ; le Microsoft Store arrive avec RC1</title>
     <id>tag:myxterm.org,2026-12-03:fr/news/mac-signed-and-notarized</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news/mac-signed-and-notarized"/>

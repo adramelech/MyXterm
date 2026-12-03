@@ -4763,11 +4763,11 @@ fact = true
 src = "With RC1"
 tgt = "Вместе с RC1"
 
-[segments.d48c97fd8f02]
+[segments.9ffb4897f1bd]
 pages = ["roadmap"]
 fact = true
-src = "The first Microsoft Store submission (Microsoft's review usually takes one to three business days) and a Homebrew cask for release candidates; not available yet"
-tgt = "Первая отправка в Microsoft Store (проверка у Microsoft обычно занимает от одного до трёх рабочих дней) и cask для Homebrew с релиз-кандидатами; пока недоступно"
+src = '''A Homebrew cask for release candidates. The Microsoft Store version is live: <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">MyXterm in the Microsoft Store</a>'''
+tgt = '''Cask для Homebrew с релиз-кандидатами. Версия в Microsoft Store уже доступна: <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">MyXterm в Microsoft Store</a>'''
 
 [segments.637df1bc52bb]
 pages = ["roadmap"]
@@ -21206,11 +21206,11 @@ pages = ["articles/is-myxterm-safe-to-install"]
 src = "Is MyXterm safe? Signed, notarized, checked | MyXterm"
 tgt = "Безопасен ли MyXterm? Подпись, нотаризация | MyXterm"
 
-[segments.635c1d8d07ba]
+[segments.efe4b9ad0c47]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "How MyXterm is signed and notarized on macOS, why SmartScreen warns on Windows, the Store and Homebrew with RC1, and how to check a download yourself."
-tgt = "Как MyXterm подписан и нотаризован в macOS, почему SmartScreen предупреждает в Windows, Store и Homebrew с RC1 и как проверить загрузку."
+src = "How MyXterm is signed and notarized on macOS, why SmartScreen warns, the Microsoft Store version, Homebrew, and how to check a download yourself."
+tgt = "Как MyXterm подписан и нотаризован в macOS, почему SmartScreen предупреждает, версия в Microsoft Store, Homebrew и как проверить загрузку."
 
 [segments.efe351103408]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -21222,11 +21222,11 @@ pages = ["articles/is-myxterm-safe-to-install"]
 src = "Is MyXterm safe to install? Signed and notarized on macOS, Microsoft Store on Windows"
 tgt = "Безопасно ли устанавливать MyXterm? Подпись и нотаризация в macOS, Microsoft Store в Windows"
 
-[segments.265c3736603c]
+[segments.d55113dbe36f]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "<strong>Short answer.</strong> On macOS, MyXterm builds are now signed with the developer's Apple Developer ID and notarized by Apple, and you can check both in Terminal in ten seconds. On Windows, the .msi and .zip files are still unsigned, so SmartScreen may warn; the Microsoft Store version, signed by Microsoft, comes with the first release candidate (RC1). Every download has a SHA-256 checksum, the source is public under Apache-2.0, and the app has no telemetry and no account."
-tgt = "<strong>Коротко.</strong> В macOS сборки MyXterm теперь подписаны сертификатом Apple Developer ID разработчика и нотаризованы Apple, и оба факта можно за десять секунд проверить в Терминале. В Windows файлы .msi и .zip пока не подписаны, поэтому SmartScreen может предупреждать; версия из Microsoft Store, подписанная Microsoft, появится с первым релиз-кандидатом (RC1). У каждой загрузки есть контрольная сумма SHA-256, исходный код открыт под Apache-2.0, а в приложении нет телеметрии и аккаунта."
+src = '''<strong>Short answer.</strong> On macOS, MyXterm builds are now signed with the developer's Apple Developer ID and notarized by Apple, and you can check both in Terminal in ten seconds. On Windows, install from the <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>: Microsoft signs that version, so SmartScreen does not warn. The .msi and .zip files on GitHub are still unsigned. Every download has a SHA-256 checksum, the source is public under Apache-2.0, and the app has no telemetry and no account.'''
+tgt = '''<strong>Коротко.</strong> В macOS сборки MyXterm теперь подписаны сертификатом Apple Developer ID разработчика и нотаризованы Apple, и оба факта можно за десять секунд проверить в Терминале. В Windows устанавливайте из <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>: эту версию подписывает Microsoft, поэтому SmartScreen не предупреждает. Файлы .msi и .zip на GitHub пока не подписаны. У каждой загрузки есть контрольная сумма SHA-256, исходный код открыт под Apache-2.0, а в приложении нет телеметрии и аккаунта.'''
 
 [segments.c6846ea95c80]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -21355,11 +21355,11 @@ fact = true
 src = '''Windows has its own check, Microsoft Defender SmartScreen. It looks at the file's signature and at its reputation: how many people have downloaded and run it <a href="#s-smartscreen" class="src">[3]</a>. The MyXterm .msi and .zip on GitHub are not signed yet, so SmartScreen may show <q>Windows protected your PC</q>. <strong>More info</strong> → <strong>Run anyway</strong> gets past it, unless a company policy turns that off; on Windows 11 with Smart App Control on, an unsigned file can be blocked outright <a href="#s-smartscreen" class="src">[3]</a>. Microsoft's own documentation says that even a paid certificate doesn't remove the warning for a new app until it builds up download history, which takes weeks <a href="#s-msix" class="src">[4]</a>.'''
 tgt = '''В Windows своя проверка&nbsp;— Microsoft Defender SmartScreen. Она смотрит на подпись файла и на его репутацию: сколько людей его скачали и запустили <a href="#s-smartscreen" class="src">[3]</a>. Файлы .msi и .zip MyXterm на GitHub пока не подписаны, поэтому SmartScreen может показать окно <q>Система Windows защитила ваш компьютер</q> (Windows protected your PC). Пройти дальше можно через <strong>Подробнее</strong> (More info) → <strong>Выполнить в любом случае</strong> (Run anyway), если это не запрещено политикой компании; в Windows&nbsp;11 с включённым Smart App Control неподписанный файл может быть заблокирован сразу <a href="#s-smartscreen" class="src">[3]</a>. По документации самой Microsoft, даже платный сертификат не убирает предупреждение для нового приложения, пока оно не наберёт историю загрузок, а на это уходят недели <a href="#s-msix" class="src">[4]</a>.'''
 
-[segments.1b16dbd09b9c]
+[segments.31e468c6afe6]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = '''The Microsoft Store avoids that problem. Packages submitted to the Store are signed by the Store, at no cost to the developer <a href="#s-msix" class="src">[4]</a>, and Microsoft says Store installs never show a SmartScreen warning <a href="#s-smartscreen" class="src">[3]</a>. MyXterm's developer account and Store name are set up, and the first version will be submitted with RC1. Microsoft's review usually takes one to three business days. After approval, the listing will be at apps.microsoft.com/detail/9P17PJMVCL8P. It is not live yet: <strong>MyXterm is not in the Store today</strong>. Until then, use the <a href="/download-windows">Windows download</a> and the checksum below.'''
-tgt = '''Microsoft Store эту проблему снимает. Пакеты, отправленные в Store, подписывает сам Store, бесплатно для разработчика <a href="#s-msix" class="src">[4]</a>, и, по словам Microsoft, при установке из Store предупреждение SmartScreen не появляется никогда <a href="#s-smartscreen" class="src">[3]</a>. Аккаунт разработчика MyXterm и название в Store уже зарегистрированы, а первая версия будет отправлена вместе с RC1. Проверка у Microsoft обычно занимает от одного до трёх рабочих дней. После одобрения страница будет по адресу apps.microsoft.com/detail/9P17PJMVCL8P. Пока она не опубликована: <strong>сегодня MyXterm в Store нет</strong>. До тех пор используйте <a href="/download-windows">загрузку для Windows</a> и контрольную сумму, о которой ниже.'''
+src = '''The Microsoft Store avoids that problem. Packages submitted to the Store are signed by the Store, at no cost to the developer <a href="#s-msix" class="src">[4]</a>, and Microsoft says Store installs never show a SmartScreen warning <a href="#s-smartscreen" class="src">[3]</a>. MyXterm is in the Microsoft Store: <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">apps.microsoft.com/detail/9P17PJMVCL8P</a>. Open the page and click <strong>Get</strong> or <strong>Install</strong>, or run <code>winget install --id 9P17PJMVCL8P --source msstore</code>. The Store version runs on 64-bit Windows 10 version 2004 or later and on Windows 11, and it is updated by the Store, so its own update check stays off. If you prefer the .msi or .zip from the <a href="/download-windows">Windows download</a>, check it against the checksum below.'''
+tgt = '''Microsoft Store эту проблему снимает. Пакеты, отправленные в Store, подписывает сам Store, бесплатно для разработчика <a href="#s-msix" class="src">[4]</a>, и, по словам Microsoft, при установке из Store предупреждение SmartScreen не появляется никогда <a href="#s-smartscreen" class="src">[3]</a>. MyXterm есть в Microsoft Store: <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">apps.microsoft.com/detail/9P17PJMVCL8P</a>. Откройте страницу и нажмите <strong>Получить</strong> (Get) или <strong>Установить</strong> (Install) либо выполните <code>winget install --id 9P17PJMVCL8P --source msstore</code>. Версия из Store работает в 64-разрядной Windows&nbsp;10 версии 2004 или новее и в Windows&nbsp;11, а обновляет её сам Store, поэтому собственная проверка обновлений в ней выключена. Если вы предпочитаете .msi или .zip со страницы <a href="/download-windows">загрузки для Windows</a>, сверьте файл с контрольной суммой, о которой ниже.'''
 
 [segments.d8542d7fab61]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -21438,11 +21438,11 @@ fact = true
 src = "Run spctl -a -vv on the app in Terminal. A notarized app shows accepted and source=Notarized Developer ID, followed by the developer's name and Team ID. For MyXterm that is Developer ID Application: Pavel Stegnii (GSP98WGP7L)."
 tgt = "Выполните в Терминале spctl -a -vv для приложения. Нотаризованное приложение показывает accepted и source=Notarized Developer ID, а затем имя разработчика и Team ID. Для MyXterm это Developer ID Application: Pavel Stegnii (GSP98WGP7L)."
 
-[segments.e5d680b02204]
+[segments.ce4a7579afe0]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "The .msi and .zip files on GitHub are not code-signed yet, and SmartScreen warns about unsigned files from new publishers. You can click More info and Run anyway after checking the file against SHA256SUMS. The Microsoft Store version, signed by Microsoft, will not show this warning."
-tgt = "Файлы .msi и .zip на GitHub пока не подписаны, а SmartScreen предупреждает о неподписанных файлах от новых издателей. Сверив файл с SHA256SUMS, можно нажать «Подробнее» и «Выполнить в любом случае». Версия из Microsoft Store, подписанная Microsoft, этого предупреждения не покажет."
+src = "The .msi and .zip files on GitHub are not code-signed yet, and SmartScreen warns about unsigned files from new publishers. You can click More info and Run anyway after checking the file against SHA256SUMS. The Microsoft Store version is signed by Microsoft and does not show this warning."
+tgt = "Файлы .msi и .zip на GitHub пока не подписаны, а SmartScreen предупреждает о неподписанных файлах от новых издателей. Сверив файл с SHA256SUMS, можно нажать «Подробнее» и «Выполнить в любом случае». Версия из Microsoft Store подписана Microsoft и этого предупреждения не показывает."
 
 [segments.7e2664a24aaa]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -21450,11 +21450,11 @@ fact = true
 src = "Is MyXterm in the Microsoft Store?"
 tgt = "Есть ли MyXterm в Microsoft Store?"
 
-[segments.051c92c99c48]
+[segments.d7f25d1a1d95]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Not yet. The developer account and Store name are set up, and the first version will be submitted with the first release candidate, RC1. Microsoft's review usually takes one to three business days."
-tgt = "Пока нет. Аккаунт разработчика и название в Store зарегистрированы, а первая версия будет отправлена с первым релиз-кандидатом, RC1. Проверка у Microsoft обычно занимает от одного до трёх рабочих дней."
+src = "Yes. MyXterm is in the Microsoft Store at apps.microsoft.com/detail/9P17PJMVCL8P, and you can also install it with winget install --id 9P17PJMVCL8P --source msstore. The Store version is signed by Microsoft, so SmartScreen does not warn, and the Store keeps it updated."
+tgt = "Да. MyXterm есть в Microsoft Store по адресу apps.microsoft.com/detail/9P17PJMVCL8P, а ещё его можно установить командой winget install --id 9P17PJMVCL8P --source msstore. Версия из Store подписана Microsoft, поэтому SmartScreen не предупреждает, а обновляет её сам Store."
 
 [segments.2c3e7feccf1e]
 pages = ["articles/is-myxterm-safe-to-install"]

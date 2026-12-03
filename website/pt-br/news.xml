@@ -9,6 +9,34 @@
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
   <entry>
+    <title>O MyXterm agora está na Microsoft Store</title>
+    <id>tag:myxterm.org,2026-12-03:pt-br/news/microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/microsoft-store"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>O MyXterm está na Microsoft Store. A Microsoft assina essa versão, então o Windows não mostra o aviso do SmartScreen, e a Store a mantém atualizada.</summary>
+    <content type="html">&lt;p&gt;O MyXterm passou pela revisão da Microsoft e agora está na Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;apps.microsoft.com/detail/9P17PJMVCL8P&lt;/a&gt;. É o mesmo app grátis, sem conta e sem telemetria, e a Store não cobra nada por ele.&lt;/p&gt;
+&lt;h2 id=&quot;o-que-há-de-novo&quot;&gt;O que há de novo&lt;/h2&gt;
+&lt;h3 id=&quot;instale-pela-store&quot;&gt;Instale pela Store&lt;/h3&gt;
+&lt;p&gt;Abra a &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;página na Store&lt;/a&gt; e clique em &lt;strong&gt;Obter&lt;/strong&gt; ou &lt;strong&gt;Instalar&lt;/strong&gt;. Ou, em um terminal:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;winget install --id 9P17PJMVCL8P --source msstore&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Depois da instalação, o MyXterm aparece no menu Iniciar, e o comando &lt;code&gt;myxterm&lt;/code&gt; funciona em qualquer terminal.&lt;/p&gt;
+&lt;h3 id=&quot;sem-aviso-do-smartscreen&quot;&gt;Sem aviso do SmartScreen&lt;/h3&gt;
+&lt;p&gt;Até agora, quem usa Windows baixava um .msi ou .zip não assinado do GitHub, e o Microsoft Defender SmartScreen muitas vezes respondia com «O Windows protegeu o computador». A versão da Store é assinada pela Microsoft na publicação, então o Windows a instala e abre sem esse aviso. Nosso artigo &lt;a href=&quot;https://myxterm.org/pt-br/articles/is-myxterm-safe-to-install&quot;&gt;O MyXterm é seguro para instalar?&lt;/a&gt; explica por quê.&lt;/p&gt;
+&lt;h3 id=&quot;atualizações-pela-store&quot;&gt;Atualizações pela Store&lt;/h3&gt;
+&lt;p&gt;A Store instala as novas versões sozinha. Por isso, a verificação de atualizações própria do MyXterm fica desativada na versão da Store; nada mais muda.&lt;/p&gt;
+&lt;h2 id=&quot;o-que-continua-igual&quot;&gt;O que continua igual&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;O .msi e o .zip da &lt;a href=&quot;https://myxterm.org/pt-br/download-windows&quot;&gt;página de download para Windows&lt;/a&gt; continuam lá, para máquinas sem a Store, para uso portátil e para empresas que fazem a implantação do próprio jeito. Eles ainda não são assinados, então o SmartScreen ainda pode avisar sobre eles; confira com o &lt;code&gt;SHA256SUMS&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ainda-não-testado&quot;&gt;Ainda não testado&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;A versão da Store precisa do Windows 10 de 64 bits, versão 2004 ou posterior, ou do Windows 11. Não testamos em todas as edições do Windows, e nada no Windows on Arm.&lt;/li&gt;
+&lt;li&gt;A migração do .msi para a versão da Store na mesma máquina ainda não foi testada à mão. Se algo se perder ou aparecer duplicado, conte para nós.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Instalou? Conte como foi no &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>O MyXterm para Mac agora é assinado e notarizado pela Apple; a Microsoft Store chega com o RC1</title>
     <id>tag:myxterm.org,2026-12-03:pt-br/news/mac-signed-and-notarized</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/mac-signed-and-notarized"/>
