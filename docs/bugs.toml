@@ -4012,3 +4012,85 @@ title = "The PROD mouse-paste note is drawn whole, wrapping the key under it, wi
 expected = "PROD SSH pane, window 1180 px with sidebar and Files dock (about 67 columns), short host: right/middle click shows the whole note \"Mouse paste is off in PROD sessions: use Ctrl+Shift+V\" (\"use ⌘V\") on at most two lines inside the 24 px identity strip. With a long host there, or at 1024 px: \"Mouse paste off in PROD:\" over \"use Ctrl+Shift+V\", neither cut. The strip and the terminal grid keep their size."
 status = "passing"
 test = "myxterm-desktop: terminal_view::strip_ui_tests::the_prod_note_keeps_its_key_with_the_files_dock_open, terminal_view::strip_ui_tests::the_prod_note_is_shortened_only_when_two_lines_are_too_few, terminal_view::strip_ui_tests::the_prod_note_keeps_the_key"
+
+[[bug]]
+id = "BUG-088"
+title = "macOS password fields stored \"a\" for every injected character, so a different \"type it again\" entry of the same length was saved"
+source = "macOS manual pass, build 0.0.0-dev+f49eb3c (portable mode): Credentials > Change password, Secret qa-test-three, Again qa-test-thrXX, Save to system store (and Enter) said \"Updated the secret of …\""
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+f49eb3c"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-143"
+# Root cause: not the comparison (same_as compares the bytes, and every pair already refused a difference). SecureInput
+# typed each key-down's `key_char`, and GPUI's macOS backend derives key_char from the event's physical key code
+# (UCKeyTranslate of keyCode), never from the characters the event carries. Text injected as Unicode key events with
+# key code 0 (automation such as the QA pass, Dictation, Text Replacement, the emoji picker, accessibility keyboards)
+# therefore arrived as "a" per character (the RDP tab showed the same in BUG notes of 2026-11-30): both entries were
+# "aaaaaaaaaaaaa", the pair matched and that string was stored as the secret. Every SecureInput was affected (credential
+# form, Change password in the editor and the sheet, Keys > New key, sign-in cards, the RDP password). Fix: SecureInput
+# registers an input handler and types only the text the OS commits (replace_text_in_range); no key-down types a
+# character any more (secret_key decides: Card / Backspace / ClearAll / Paste / Text). The handler gives nothing back
+# (text_for_range None), refuses composition, keeps the control-character filter and the fixed capacity, as
+# VAULT_102_R1 F3 asked of a secret field. The three save paths share one rule (secure_input::check_again: not empty,
+# byte-for-byte equal); the credential form now also puts the keyboard back in the first field for an empty entry.
+# Verified by unit and GPUI tests (injected typing simulated as the key-code-0 key-down plus committed text); not
+# checked by hand on screen; Windows and Linux text input through the handler is the path TextInput already uses, not
+# verified by hand in a secret field there.
+
+[[regression]]
+id = "REG-143"
+title = "A secret field holds the committed text, never the key-down's key code; every \"type it again\" pair refuses a difference"
+expected = "Type qa-test-three and qa-test-thrXX into Secret and Again as macOS delivers injected text (key-down for key code 0, then the committed character): the key-downs are not handled, the fields differ, Save and Enter on the Change saved password sheet show \"The two entries don't match\", start no store job, wipe both fields and focus Secret; equal entries give exactly qa-test-three; an empty first entry is refused; text committed to an unfocused field goes nowhere."
+status = "passing"
+test = "myxterm-desktop: secure_input::tests::no_key_down_types_a_character, secure_input::tests::committed_text_is_what_the_field_holds, secure_input::tests::type_it_again_refuses_an_empty_first_entry_and_any_difference, password_change::ui_tests::the_fields_hold_the_committed_text_and_refuse_a_mismatch, password_change::ui_tests::the_sheet_refuses_a_mismatch_by_enter_and_by_save, credentials_view::tests::save_refuses_a_mismatch_before_any_store_job"
+
+
+[[bug]]
+id = "BUG-089"
+title = "Credentials tab said \"used by 0 sessions\" for a credential a saved Telnet session uses"
+source = "macOS manual pass, build 0.0.0-dev+f49eb3c (portable mode): sessions.toml has credential = \"c-…\" on a kind = \"telnet\" session; the credential row says used by 0 sessions"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+f49eb3c"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-144"
+# Root cause: the count itself covered every kind, but it was pushed to the Credentials tab only when the tab was opened
+# from the menu, when a credential changed and after "Remember this password". Saving a session (and delete, duplicate,
+# import) only republished the sign-in cards' copy, and only when the saved session had a credential, so an open tab
+# kept the old count. Fix: Workspace::sync_credential_usage, called with sync_safety after every workspace change and
+# before every draw, retakes the counts when the sessions file's revision changed and gives them to every open
+# Credentials tab and the sign-in cards. A session using the credential as its proxy password now counts as well
+# (once per session).
+
+[[regression]]
+id = "REG-144"
+title = "The Credentials tab's \"used by N sessions\" follows the sessions file"
+expected = "Credentials tab open; a Telnet session with credential c-telnet is added: the row and the sign-in cards' count say 1; the session stops using it: 0. Counts cover Telnet, SSH, serial and RDP sessions and proxy passwords, once per session."
+status = "passing"
+test = "myxterm-desktop: workspace::hosts_ui_tests::the_credentials_tab_counts_follow_the_sessions_file, workspace::tests::credential_usage_counts_every_kind_and_the_proxy"
+
+
+[[bug]]
+id = "BUG-090"
+title = "Credential rows clipped their two lines; the unencrypted and Telnet warnings ran past the right edge"
+source = "macOS manual pass, build 0.0.0-dev+f49eb3c, window about 1180 px wide: Credentials page rows; New credential > May be sent unencrypted; New session > Telnet"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+f49eb3c"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-145"
+# Root cause: the credential row had a fixed height of 44 px with its content centred, so when the name column wrapped
+# (narrow window, several buttons) its lines overflowed at the top and the bottom. The two warnings were text in a flex
+# row with no flex_1 / min_w_0, so they kept their one-line width. Fix: min_h(44) with vertical padding; the text takes
+# the rest of its row and wraps. Not checked by hand on screen.
+
+[[regression]]
+id = "REG-145"
+title = "Credential rows grow with their text; the unencrypted and Telnet warnings wrap"
+expected = "The credential row has a minimum, not a fixed, height; the checkbox explanation and the Telnet warning take the rest of their row (flex_1, min_w_0) so they wrap."
+status = "passing"
+test = "myxterm-desktop: credentials_view::tests::rows_grow_and_long_warnings_wrap"

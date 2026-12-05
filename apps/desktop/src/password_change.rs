@@ -11,7 +11,7 @@
 //!   mark goes with the old secret.
 //! - A password that lives in a password manager is changed there; a key passphrase is not offered here.
 
-use crate::secure_input::SecureInput;
+use crate::secure_input::{Again, SecureInput};
 use crate::theme::{self, c, color, size};
 use crate::workspace::Workspace;
 use gpui::{
@@ -48,18 +48,16 @@ impl PasswordFields {
     /// The typed password as the vault's zeroizing secret, or why not ([`EMPTY`], [`MISMATCH`]). Both fields are
     /// wiped either way.
     pub(crate) fn take(&self, cx: &mut App) -> Result<myxterm_vault::Secret, &'static str> {
-        let same = self.secret.read(cx).same_as(self.again.read(cx));
+        let verdict = self.secret.read(cx).check_again(self.again.read(cx));
         let secret = self.secret.update(cx, |t, cx| {
             t.take_with(cx, |s| myxterm_vault::Secret::from_slice(s.as_bytes()))
         });
         self.again.update(cx, |t, cx| t.clear(cx));
-        if secret.is_empty() {
-            return Err(EMPTY);
+        match verdict {
+            Ok(()) => Ok(secret),
+            Err(Again::Empty) => Err(EMPTY),
+            Err(Again::Mismatch) => Err(MISMATCH),
         }
-        if !same {
-            return Err(MISMATCH);
-        }
-        Ok(secret)
     }
 }
 
@@ -499,5 +497,156 @@ mod tests {
             t.contains("ops@db1") && t.contains("macOS Keychain") && t.contains("Every session")
         );
         assert!(not_saved_text("keychain locked").contains("old password is still stored"));
+    }
+}
+
+/// BUG-088 in real fields and in the real sheet: text typed the way macOS delivers dictated or injected text (every
+/// key-down reports key code 0, "a"; the characters come as the OS-committed text).
+#[cfg(test)]
+mod ui_tests {
+    use super::*;
+    use gpui::{Keystroke, Modifiers, PlatformInput, TestAppContext, VisualTestContext};
+
+    /// Types `text` into `field` as macOS does for synthetic, dictated or replaced text: a key-down for key code 0
+    /// ("a", which the field must leave alone), then the character as committed text.
+    fn type_injected(field: &Entity<SecureInput>, text: &str, cx: &mut VisualTestContext) {
+        for ch in text.chars() {
+            let handled = cx.update(|window, cx| {
+                let down = KeyDownEvent {
+                    keystroke: Keystroke {
+                        modifiers: Modifiers::none(),
+                        key: "a".into(),
+                        key_char: Some("a".into()),
+                    },
+                    is_held: false,
+                    prefer_character_input: false,
+                };
+                !window
+                    .dispatch_event(PlatformInput::KeyDown(down), cx)
+                    .propagate
+            });
+            assert!(!handled, "the key-down types nothing");
+            let mut utf8 = [0u8; 4];
+            let s: &str = ch.encode_utf8(&mut utf8);
+            field.update_in(cx, |f, window, cx| {
+                gpui::EntityInputHandler::replace_text_in_range(f, None, s, window, cx)
+            });
+        }
+        cx.run_until_parked();
+    }
+
+    fn focus(field: &Entity<SecureInput>, cx: &mut VisualTestContext) {
+        cx.update(|window, cx| {
+            let h = field.read(cx).focus_handle(cx);
+            window.focus(&h, cx);
+        });
+        cx.run_until_parked();
+    }
+
+    fn is_focused(field: &Entity<SecureInput>, cx: &mut VisualTestContext) -> bool {
+        cx.update(|window, cx| field.read(cx).focus_handle(cx).is_focused(window))
+    }
+
+    struct Host {
+        fields: PasswordFields,
+    }
+
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .child(self.fields.secret.clone())
+                .child(self.fields.again.clone())
+        }
+    }
+
+    /// Same-length entries that differ are refused (the report: "qa-test-three" / "qa-test-thrXX"), an empty first
+    /// entry is refused, and equal entries give exactly what was typed, not what the key codes say. Both fields are
+    /// wiped every time.
+    #[gpui::test]
+    fn the_fields_hold_the_committed_text_and_refuse_a_mismatch(cx: &mut TestAppContext) {
+        let (host, cx) = cx.add_window_view(|_, cx| Host {
+            fields: PasswordFields::new(cx),
+        });
+        cx.run_until_parked();
+        let (secret, again) =
+            host.read_with(cx, |h, _| (h.fields.secret.clone(), h.fields.again.clone()));
+        let take = |cx: &mut VisualTestContext| host.update(cx, |h, cx| h.fields.take(cx));
+        let wiped = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| secret.read(cx).is_empty() && again.read(cx).is_empty())
+        };
+
+        focus(&secret, cx);
+        type_injected(&secret, "qa-test-three", cx);
+        focus(&again, cx);
+        type_injected(&again, "qa-test-thrXX", cx);
+        assert_eq!(take(cx).err(), Some(MISMATCH));
+        assert!(wiped(cx));
+
+        focus(&again, cx);
+        type_injected(&again, "qa-test-three", cx);
+        assert_eq!(take(cx).err(), Some(EMPTY));
+        assert!(wiped(cx));
+
+        focus(&secret, cx);
+        type_injected(&secret, "qa-test-three", cx);
+        focus(&again, cx);
+        type_injected(&again, "qa-test-three", cx);
+        let s = take(cx).expect("the same entries");
+        assert_eq!(s.expose(), b"qa-test-three", "what was typed, not \"aaaa\"");
+        assert!(wiped(cx));
+
+        // Text committed while a field doesn't have the keyboard goes nowhere.
+        focus(&secret, cx);
+        again.update_in(cx, |f, window, cx| {
+            gpui::EntityInputHandler::replace_text_in_range(f, None, "x", window, cx)
+        });
+        assert!(cx.update(|_, cx| again.read(cx).is_empty()));
+    }
+
+    /// "Change saved password…": a mismatch is refused by Enter and by the Save button, with the inline error, the
+    /// keyboard back in the first field and nothing started (no store job: `busy` stays empty).
+    #[gpui::test]
+    fn the_sheet_refuses_a_mismatch_by_enter_and_by_save(cx: &mut TestAppContext) {
+        let (sheet, cx) = cx.add_window_view(|window, cx| {
+            PasswordSheet::new(
+                "c-test".into(),
+                "lab admin".into(),
+                "fw".into(),
+                2,
+                window,
+                cx,
+            )
+        });
+        cx.run_until_parked();
+        let (secret, again) =
+            sheet.read_with(cx, |s, _| (s.fields.secret.clone(), s.fields.again.clone()));
+        assert!(
+            is_focused(&secret, cx),
+            "the sheet opens in the first field"
+        );
+        for by_enter in [true, false] {
+            focus(&secret, cx);
+            type_injected(&secret, "qa-test-three", cx);
+            focus(&again, cx);
+            type_injected(&again, "qa-test-thrXX", cx);
+            if by_enter {
+                cx.simulate_keystrokes("enter");
+            } else {
+                sheet.update_in(cx, |s, window, cx| s.save(window, cx));
+                cx.run_until_parked();
+            }
+            sheet.read_with(cx, |s, _| {
+                assert_eq!(s.error.as_deref(), Some(MISMATCH), "by_enter {by_enter}");
+                assert!(s.busy.is_none() && s._task.is_none(), "nothing was written");
+            });
+            assert!(is_focused(&secret, cx), "the keyboard stays in the form");
+            assert!(cx.update(|_, cx| secret.read(cx).is_empty() && again.read(cx).is_empty()));
+        }
+        // Nothing typed: refused the same way.
+        cx.simulate_keystrokes("enter");
+        sheet.read_with(cx, |s, _| {
+            assert_eq!(s.error.as_deref(), Some(EMPTY));
+            assert!(s.busy.is_none());
+        });
     }
 }
