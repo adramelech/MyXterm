@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Бесплатный RDP-клиент для Mac", "item": "https://myxterm.org/ru/articles/free-rdp-client-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Бесплатный RDP-клиент для Mac рядом с SSH-сессиями (альтернатива Windows App)", "description": "Что такое Windows App от Microsoft для Mac, какие RDP-клиенты для Mac бесплатны и что встроенная вкладка RDP в MyXterm умеет и не умеет рядом с SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Бесплатный RDP-клиент для Mac рядом с SSH-сессиями (альтернатива Windows App)", "description": "Что такое Windows App от Microsoft для Mac, какие RDP-клиенты для Mac бесплатны и что встроенная вкладка RDP в MyXterm умеет и не умеет рядом с SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Что случилось с Microsoft Remote Desktop для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Его переименовали. В примечаниях к релизу Microsoft сказано, что начиная с версии 11.0.0, опубликованной 19 сентября 2024 г., приложение Remote Desktop для macOS называется Windows App."}}, {"@type": "Question", "name": "Бесплатно ли Windows App для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Да, в App Store оно указано как бесплатное. Для подключения к удалённому ПК вход не нужен; для Azure Virtual Desktop, Windows 365 и Dev Box нужна рабочая или учебная учётная запись."}}, {"@type": "Question", "name": "Есть ли RDP-клиент для Mac с открытым исходным кодом?", "acceptedAnswer": {"@type": "Answer", "text": "FreeRDP под лицензией Apache, который устанавливается через Homebrew и запускается из командной строки. В MyXterm под Apache-2.0 есть встроенная вкладка RDP на основе библиотеки IronRDP с открытым исходным кодом."}}, {"@type": "Question", "name": "Поддерживает ли MyXterm Remote Desktop Gateway или Azure Virtual Desktop?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. И то и другое в планах, но не реализовано. Для таких сессий MyXterm может сам открыть Windows App, или пользуйтесь Windows App напрямую."}}, {"@type": "Question", "name": "Поддерживает ли вкладка RDP в MyXterm NLA и буфер обмена?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Проверка подлинности на уровне сети используется всегда, когда её предлагает сервер, а текст и файлы можно копировать в обе стороны. И то и другое проверено вручную с Mac на Windows Server 2022."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -104,7 +104,7 @@
       </ul>
 
       <h2 id="works">Вкладка RDP в MyXterm: что работает</h2>
-      <p data-i18n="fact">MyXterm&nbsp;— наш SSH-клиент и менеджер подключений. Сессия RDP сохраняется в той же боковой панели, что и ваши SSH-хосты, и открывается во вкладке; другое приложение не нужно. Это релиз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>); сборки для macOS подписаны и нотаризованы. Каждый пункт ниже есть в списке изменений <a class="src" href="#s-mx-log">[9]</a> или в записи о функции <a class="src" href="#s-mx-feat">[8]</a>:</p>
+      <p data-i18n="fact">MyXterm&nbsp;— наш SSH-клиент и менеджер подключений. Сессия RDP сохраняется в той же боковой панели, что и ваши SSH-хосты, и открывается во вкладке; другое приложение не нужно. Его первый стабильный релиз&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>; сборки для macOS подписаны и нотаризованы. Каждый пункт ниже есть в списке изменений <a class="src" href="#s-mx-log">[9]</a> или в записи о функции <a class="src" href="#s-mx-feat">[8]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>Проверка подлинности на уровне сети (NLA).</strong> Используется всегда, когда её предлагает сервер. Параметр сессии позволяет отклонять серверы без NLA. Когда хост впервые выполняет вход по TLS без NLA, как это делает xrdp, вкладка сначала спрашивает. Старый режим Standard RDP Security не используется никогда.</li>
         <li><strong>Проверка сертификата.</strong> Сертификат сервера проверяется по хранилищу доверенных сертификатов системы или по закреплённому значению для каждой пары хоста и порта. Изменившийся сертификат&nbsp;— жёсткая остановка. Пароль запрашивается только после этой проверки.</li>
@@ -184,7 +184,7 @@
         <li id="s-mx-clip">Живой тест буфера обмена RDP в MyXterm, 29&nbsp;ноября 2026&nbsp;г.: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
         <li id="s-mx-lab">Лабораторный журнал MyXterm, 30&nbsp;ноября 2026&nbsp;г.: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
       </ol>
-      <p class="updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -204,6 +204,7 @@
             <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
             <li><a href="/ru/roadmap">Дорожная карта</a></li>
             <li><a href="/ru/docs/security">Безопасность</a></li>
             <li><a href="/ru/privacy">Конфиденциальность</a></li>
@@ -232,7 +233,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden и KeePassXC&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

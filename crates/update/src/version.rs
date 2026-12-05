@@ -70,6 +70,25 @@ mod tests {
         assert!(is_prerelease(&v("1.3.0-rc.1")) && !is_prerelease(&v("1.3.0")));
     }
 
+    /// The first stable release, 0.1.0, follows its release candidates: every 0.1.0-rc.N is offered 0.1.0, and 0.1.0
+    /// is never offered one of its own release candidates (only a later version, such as 0.1.1-rc.1 or 0.2.0).
+    #[test]
+    fn the_first_stable_release_is_newer_than_its_release_candidates() {
+        for rc in [
+            "0.1.0-rc.1",
+            "0.1.0-rc.5",
+            "0.1.0-rc.10",
+            "0.1.0-rc.5+rebuild",
+        ] {
+            assert!(is_update(&v(rc), &v("0.1.0")), "{rc} -> 0.1.0");
+            assert!(!is_update(&v("0.1.0"), &v(rc)), "0.1.0 -> {rc}");
+        }
+        assert!(!is_prerelease(&v("0.1.0")));
+        assert!(is_update(&v("0.1.0"), &v("0.1.1-rc.1")));
+        assert!(is_update(&v("0.1.0"), &v("0.2.0")));
+        assert!(!is_update(&v("0.1.0"), &v("0.1.0+rebuild")));
+    }
+
     /// BUG-065: the per-commit preview builds (`0.0.0-dev+<commit>`) are never offered a release, which would often
     /// be older than the build; release candidates and releases still are.
     #[test]

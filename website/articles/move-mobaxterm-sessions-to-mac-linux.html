@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Move MobaXterm sessions to a Mac or Linux", "item": "https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to move your MobaXterm sessions to a Mac or Linux", "description": "Where MobaXterm keeps its sessions file, how to export it, and how to import it into MyXterm on macOS or Linux: what carries over and what does not.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to move your MobaXterm sessions to a Mac or Linux", "description": "Where MobaXterm keeps its sessions file, how to export it, and how to import it into MyXterm on macOS or Linux: what carries over and what does not.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does MobaXterm store its sessions?", "acceptedAnswer": {"@type": "Answer", "text": "In a file called MobaXterm.ini, according to Mobatek's documentation: in the MobaXterm folder inside Documents for the installed edition, next to the program for the portable edition, or in %AppData%\\MobaXterm with some versions."}}, {"@type": "Question", "name": "How do I export MobaXterm sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Right-click a sessions folder in the MobaXterm sidebar and choose \"Export sessions from this folder\". To move everything, export the top folder or copy MobaXterm.ini while MobaXterm is closed."}}, {"@type": "Question", "name": "Can MyXterm import MobaXterm passwords?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm never reads or decrypts MobaXterm's saved passwords. You enter each password again, and a remembered password is stored in the operating system's keychain. An opt-in password import is planned, not built."}}, {"@type": "Question", "name": "Does the import include RDP, VNC and serial sessions?", "acceptedAnswer": {"@type": "Answer", "text": "No. Only SSH sessions are imported today. Other session types are skipped and counted by type in the summary, so you know what to create again by hand."}}, {"@type": "Question", "name": "Can MyXterm open a .mobaconf file?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm reads .mxtsessions exports and MobaXterm.ini. A .mobaconf file is MobaXterm's own configuration export for another MobaXterm installation."}}]}</script>
 </head>
 <body>
@@ -101,7 +101,7 @@
 
       <h2 id="import">Import MobaXterm sessions into MyXterm</h2>
       <ol data-i18n="fact">
-        <li>Install MyXterm on the Mac or Linux machine from the <a href="/download">download page</a>. It is a release candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>); the macOS builds are signed and notarized, the Linux packages are not code-signed.</li>
+        <li>Install MyXterm on the Mac or Linux machine from the <a href="/download">download page</a>. Its first stable release is <data class="rel" value="v0.1.0">v0.1.0</data>; the macOS builds are signed and notarized, the Linux packages are not code-signed.</li>
         <li>Choose <strong>Session › Import from MobaXterm…</strong>, or press <strong>Import</strong> on the Hosts page and pick MobaXterm. The same command is in the command box (<kbd>⌘K</kbd> on macOS, <kbd>Ctrl+Shift+K</kbd> on Linux).</li>
         <li>Pick the <code>.mxtsessions</code> file or <code>MobaXterm.ini</code>.</li>
         <li>Read the summary. It lists how many new SSH sessions will be saved and in which folders, how many are already saved, what is skipped and why, and which settings are not applied. Nothing is saved until you press <strong>Import</strong>; Cancel is the default button.</li>
@@ -178,7 +178,7 @@
         <li id="s-mx-feat">MyXterm feature list with statuses: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
         <li id="s-mx-log">MyXterm changelog, "Imports ask first": <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
       </ol>
-      <p class="updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
       </article>
     </div>
   </main>
@@ -198,6 +198,7 @@
             <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
             <li><a href="/roadmap">Roadmap</a></li>
             <li><a href="/docs/security">Security</a></li>
             <li><a href="/privacy">Privacy</a></li>
@@ -225,7 +226,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </footer>
 </body>

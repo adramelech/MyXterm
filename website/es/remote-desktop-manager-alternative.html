@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Alternativas", "item": "https://myxterm.org/es/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Alternativa a Remote Desktop Manager", "item": "https://myxterm.org/es/remote-desktop-manager-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Es MyXterm una alternativa gratuita a Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Para el trabajo de una sola persona con SSH, SFTP, Telnet y puerto serie, puede serlo: MyXterm es gratuito y de código abierto, sin ediciones. No tiene uso compartido en equipo y admite muchos menos protocolos, su pestaña RDP integrada todavía es parcial y solo es una versión candidata."}}, {"@type": "Question", "name": "¿Puede MyXterm importar desde Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no. Está previsto un importador de RDM, junto con mRemoteNG y SuperPuTTY. Hoy ya funcionan las importaciones de la configuración SSH, MobaXterm, PuTTY y SecureCRT."}}, {"@type": "Question", "name": "¿Comparte MyXterm conexiones con un equipo?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene almacén ni servidor compartidos. Están previstas fuentes de sesiones enlazadas de solo lectura por HTTPS o SFTP."}}, {"@type": "Question", "name": "¿Dónde guarda MyXterm las contraseñas?", "acceptedAnswer": {"@type": "Answer", "text": "Solo en el llavero del sistema operativo: Llavero de macOS, Administrador de credenciales de Windows o Secret Service de Linux. En su lugar, una credencial puede obtenerse al conectar desde 1Password, Bitwarden o KeePassXC a través de sus herramientas de línea de comandos, salvo en Windows por ahora."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Es MyXterm una alternativa gratuita a Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Para el trabajo de una sola persona con SSH, SFTP, Telnet y puerto serie, puede serlo: MyXterm es gratuito y de código abierto, sin ediciones. No tiene uso compartido en equipo y admite muchos menos protocolos, su pestaña RDP integrada todavía es parcial y no ha pasado ninguna auditoría de seguridad humana ni de terceros."}}, {"@type": "Question", "name": "¿Puede MyXterm importar desde Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no. Está previsto un importador de RDM, junto con mRemoteNG y SuperPuTTY. Hoy ya funcionan las importaciones de la configuración SSH, MobaXterm, PuTTY y SecureCRT."}}, {"@type": "Question", "name": "¿Comparte MyXterm conexiones con un equipo?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene almacén ni servidor compartidos. Están previstas fuentes de sesiones enlazadas de solo lectura por HTTPS o SFTP."}}, {"@type": "Question", "name": "¿Dónde guarda MyXterm las contraseñas?", "acceptedAnswer": {"@type": "Answer", "text": "Solo en el llavero del sistema operativo: Llavero de macOS, Administrador de credenciales de Windows o Secret Service de Linux. En su lugar, una credencial puede obtenerse al conectar desde 1Password, Bitwarden o KeePassXC a través de sus herramientas de línea de comandos, salvo en Windows por ahora."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
 <body>
@@ -74,8 +74,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/alternatives">Alternativas</a> / Alternativa a Remote Desktop Manager</p>
       <h1>Una alternativa a Remote Desktop Manager para SSH, SFTP y trabajo de consola</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows, actualmente en versión candidata (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). Remote Desktop Manager (RDM) es la aplicación de Devolutions para centralizar conexiones remotas y compartirlas con un equipo, con más de 150 protocolos y más de 200 integraciones <a class="src" href="#s-rdm">[1]</a>. MyXterm hace mucho menos, a propósito: es una estación de trabajo para quienes pasan el día en terminales.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Versión candidata <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, todavía sin versión estable. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones candidatas se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux; además, la instalación de los paquetes de Linux se prueba en 10 distribuciones</span></p>
+      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows, actualmente en la <data class="rel" value="v0.1.0">v0.1.0</data>, su primera versión estable. Remote Desktop Manager (RDM) es la aplicación de Devolutions para centralizar conexiones remotas y compartirlas con un equipo, con más de 150 protocolos y más de 200 integraciones <a class="src" href="#s-rdm">[1]</a>. MyXterm hace mucho menos, a propósito: es una estación de trabajo para quienes pasan el día en terminales.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> es la primera versión estable. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></span> <span>Las versiones se prueban en macOS (Apple silicon), Windows 11 y Ubuntu Linux; además, la instalación de los paquetes de Linux se prueba en 10 distribuciones</span> <span><a href="/es/docs/changelog#v0.1.0-limitations">Limitaciones conocidas</a></span></p>
 
       <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#glance">De un vistazo</a></li><li><a href="#stay">Quién debería quedarse con RDM</a></li><li><a href="#differs">En qué se diferencia MyXterm</a></li><li><a href="#behind">En qué va por detrás</a></li><li><a href="#move">Trasladar las entradas</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="#sources">Fuentes</a></li></ul></nav>
 
@@ -118,7 +118,7 @@
         <li data-status-of="PROTO-003=partial PROTO-004=planned"><strong>Escritorio remoto:</strong> RDP se abre por defecto en una pestaña integrada <span class="st st-partial">parcial</span> <span class="id">PROTO-003</span>; VNC integrado <span class="st st-planned">previsto</span> <span class="id">PROTO-004</span>.</li>
         <li><strong>Amplitud:</strong> unos pocos protocolos frente a la lista de RDM; sin integraciones con sistemas de tickets ni proveedores de identidad.</li>
         <li><strong>Despliegue gestionado:</strong> configuración gestionada nativa del sistema operativo <span class="st st-planned">previsto</span> <span class="id">ENT-001</span>; archivo de políticas <span class="st st-planned">previsto</span> <span class="id">POL-001</span>.</li>
-        <li><strong>Madurez:</strong> versión candidata, compilaciones de Windows y Linux aún sin firma de código, sin auditoría de seguridad de terceros.</li>
+        <li><strong>Madurez:</strong> primera versión estable, compilaciones de Windows y Linux aún sin firma de código, sin auditoría de seguridad de terceros.</li>
       </ul>
 
       <h2 id="move">Trasladar las entradas desde RDM</h2>
@@ -132,7 +132,7 @@
       <h2 id="faq">Preguntas frecuentes</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rdm-1">
         <h3 id="faq-rdm-1">¿Es MyXterm una alternativa gratuita a Remote Desktop Manager?</h3>
-        <p data-status-of="PROTO-003=partial">Para el trabajo de una sola persona con SSH, SFTP, Telnet y puerto serie, puede serlo: MyXterm es gratuito y de código abierto, sin ediciones. No tiene uso compartido en equipo y admite muchos menos protocolos, su pestaña RDP integrada todavía es parcial y solo es una versión candidata.</p>
+        <p data-status-of="PROTO-003=partial">Para el trabajo de una sola persona con SSH, SFTP, Telnet y puerto serie, puede serlo: MyXterm es gratuito y de código abierto, sin ediciones. No tiene uso compartido en equipo y admite muchos menos protocolos, su pestaña RDP integrada todavía es parcial y no ha pasado ninguna auditoría de seguridad humana ni de terceros.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-rdm-2">
         <h3 id="faq-rdm-2">¿Puede MyXterm importar desde Remote Desktop Manager?</h3>
@@ -161,7 +161,7 @@
         <li><a href="/es/docs/features">Qué funciona hoy, función por función</a> y el <a href="/es/docs/security">modelo de seguridad</a></li>
         <li><a href="/es/royal-ts-alternative">Alternativa a Royal TS</a>, el otro gestor multiprotocolo</li>
       </ul>
-      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p data-i18n="fact" class="updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -179,6 +179,7 @@
             <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
             <li><a href="/es/roadmap">Hoja de ruta</a></li>
             <li><a href="/es/docs/security">Seguridad</a></li>
             <li><a href="/es/privacy">Privacidad</a></li>
@@ -207,7 +208,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Remote Desktop Manager y Devolutions son marcas de sus propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se mencionan solo para describir la compatibilidad y las diferencias.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

@@ -71,14 +71,14 @@
       <p class="i18n-note" role="note">Інтерфейс застосунку та трекер завдань (issues) на GitHub&nbsp;— англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
       <h1>Дорожня карта</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень з відкритим кодом для macOS, Linux і Windows. Реліз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data> уже вийшов; стабільного релізу ще немає. На цій сторінці сказано, що працює в поточних збірках, що зараз на рев’ю, про що просили перші користувачі і що буде далі. Дати в плані приблизні й можуть зсунутися, а всі функції безкоштовні.</p>
-      <p data-i18n="fact">Стан на <time datetime="2026-12-04">04.12.2026</time>. Статус біля кожного пункту взято зі <a href="/uk/docs/features">списку функцій</a>; <q>частково</q> означає: працює, але ще не все, що описано в специфікації.</p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень з відкритим кодом для macOS, Linux і Windows. <data class="rel" value="v0.1.0">v0.1.0</data>, перший стабільний реліз, уже вийшов; його <a href="/uk/docs/changelog#v0.1.0-limitations">відомі обмеження</a> перелічено в примітках до релізу. Ця сторінка розповідає, що працює в поточних збірках, що зараз на рев’ю, про що просили перші користувачі і що буде далі. Дати в плані приблизні й можуть зсуватися, а всі функції безкоштовні.</p>
+      <p data-i18n="fact">Стан на <time datetime="2026-12-05">05.12.2026</time>. Статус біля кожного пункту взято зі <a href="/uk/docs/features">списку функцій</a>; <q>частково</q> означає: працює, але ще не все, що описано в специфікації.</p>
 
-      <nav class="faq-index" aria-label="На цій сторінці"><h2>На цій сторінці</h2><ul><li><a href="#done">Готово (у попередніх збірках)</a></li><li><a href="#review">Зараз на рев’ю</a></li><li><a href="#feedback">За відгуками користувачів</a></li><li><a href="#rc">Знайдено під час тестування реліз-кандидата</a></li><li><a href="#when">Що далі й коли</a></li><li><a href="#next">Далі</a></li><li><a href="#later">Пізніше</a></li><li><a href="#wont">Чого ми робити не будемо</a></li></ul></nav>
+      <nav class="faq-index" aria-label="На цій сторінці"><h2>На цій сторінці</h2><ul><li><a href="#done">Виконано (у 0.1.0)</a></li><li><a href="#review">Зараз на рев’ю</a></li><li><a href="#feedback">За відгуками користувачів</a></li><li><a href="#rc">Знайдено під час тестування реліз-кандидата</a></li><li><a href="#when">Що далі й коли</a></li><li><a href="#next">Далі</a></li><li><a href="#later">Пізніше</a></li><li><a href="#wont">Чого ми робити не будемо</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="done">
-        <h2 id="done">Готово (у попередніх збірках)</h2>
-        <p>Це працює вже зараз, переважно на macOS. Збірки для Windows і Linux проходять CI і пройшли перші ручні перевірки; ручне тестування на Windows 11 почалося з RC5 (<a href="/uk/news/store-submission-and-windows-11">новина</a>). Усе це є в <a href="/uk/download">реліз-кандидаті та попередніх збірках</a>.</p>
+        <h2 id="done">Виконано (у 0.1.0)</h2>
+        <p>Це працює вже зараз, переважно на macOS. Збірки для Windows і Linux проходять CI і пройшли перші ручні перевірки; ручне тестування на Windows 11 почалося з RC5 (<a href="/uk/news/store-submission-and-windows-11">новина</a>). Усе це є в <a href="/uk/download">релізі 0.1.0</a>.</p>
         <ul>
           <li><strong>Термінал:</strong> локальні оболонки, вкладки й розділення на панелі, пошук у буфері прокручування, захист вставлення, що питає перед багаторядковим вставленням, а для PROD&nbsp;— перед будь-яким вставленням із розривом рядка <span class="st st-partial">частково</span> <span class="id">TERM-001</span> <span class="id">TERM-004</span> <span class="id">TERM-009</span></li>
           <li><strong>SSH:</strong> системний OpenSSH або вбудований рушій; паролі, MFA, ключі та агент; jump-хости; змінений ключ хоста&nbsp;— жорстка зупинка <span class="st st-partial">частково</span> <span class="id">SSH-003</span> <span class="id">SSH-009</span> <span class="id">SSH-008</span></li>
@@ -97,6 +97,7 @@
           <li><strong>Додано 3 і 4&nbsp;грудня (у RC3):</strong> на PROD для Reconnect потрібне друге натискання, а сам лише Enter ніколи не перепідключає; у «холодній» вкладці PROD до кнопки Connect можна дійти клавішею Tab (<a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>); картка конфлікту файлів називає хост, реагує на Esc і показує ім’я файлу повністю, а щоб зняти позначку PROD, треба натиснути помітну кнопку Confirm save (<a href="https://github.com/adramelech/MyXterm/pull/127">#127</a>); у редакторі сесії Tab проходить усі поля в тому порядку, в якому вони розташовані на екрані (<a href="https://github.com/adramelech/MyXterm/pull/128">#128</a>); контрастніші кольори термінала, Reopen closed tab, підсумок імпорту до того, як щось буде записано, і дрібніші виправлення (<a href="https://github.com/adramelech/MyXterm/pull/122">#122</a>) (<a href="/uk/news/release-candidate-3">новина</a>)</li>
           <li><strong>Після RC3, 4&nbsp;грудня (у RC4):</strong> вищий ліміт відкритих файлів під час запуску, тож десяткам вкладок більше не бракує файлових дескрипторів, і на один дескриптор менше на кожну вкладку термінала (<a href="https://github.com/adramelech/MyXterm/pull/129">#129</a>); Open all тримає не більше чотирьох входів одночасно й зупиняється, коли вхід вичерпав спроби (<a href="https://github.com/adramelech/MyXterm/pull/130">#130</a>) (<a href="/uk/news/release-candidate-4">новина</a>)</li>
           <li><strong>Після RC4, 4&nbsp;грудня (у RC5):</strong> у Windows і Linux Ctrl+Shift+, відкриває налаштування, а Alt+Shift+= і Alt+Shift+- ділять панель (<a href="https://github.com/adramelech/MyXterm/pull/133">#133</a>); текстові журнали сесій зберігають довгі перенесені команди цілими й мають рядки заголовка та завершення в будь-якому режимі (<a href="https://github.com/adramelech/MyXterm/pull/135">#135</a>); кандидат у реліз із типовими налаштуваннями знаходить новіші кандидати, і перемагає найвища підписана версія (<a href="https://github.com/adramelech/MyXterm/pull/136">#136</a>) (<a href="/uk/news/release-candidate-5">новина</a>)</li>
+          <li><strong>Після RC5 (у 0.1.0):</strong> розділення на панелі зі змінюваним розміром і кнопками на кожній панелі (<a href="https://github.com/adramelech/MyXterm/pull/159">#159</a>); встановлення через Scoop у Windows; натискання клавіш ніколи не відповідають на картку ключа хоста; паролі вводяться лише через захищені поля; виправлення RDP для файлу довірених сертифікатів, розмірів файлів у буфері обміну та Disconnect; швидкий вивід більше не ставить у чергу окреме пробудження на кожен фрагмент; виправлення для Open all, захисту PROD, панелі Files і перевірки оновлень; у Windows і Linux жодне поєднання не потребує Alt і Shift разом (<a href="https://github.com/adramelech/MyXterm/pull/164">#164</a>) (<a href="/uk/docs/changelog#v0.1.0">примітки до релізу</a>)</li>
         </ul>
       </section>
 
@@ -104,8 +105,7 @@
         <h2 id="review">Зараз на рев’ю</h2>
         <p>Написано й тестується; кожен пункт потрапить до попередніх збірок, коли його рев’ю завершиться.</p>
         <ul>
-          <li>Рендеринг із відстеженням змін: термінал перемальовує лише ті рядки, що змінилися (<a href="https://github.com/adramelech/MyXterm/pull/72">#72</a>)</li>
-          <li>Панелі зі змінним розміром (<a href="https://github.com/adramelech/MyXterm/pull/4">#4</a>)</li>
+          <li>Рендеринг із відстеженням змін: термінал перемальовує лише ті рядки, що змінилися (<a href="https://github.com/adramelech/MyXterm/pull/162">#162</a>)</li>
         </ul>
       </section>
 
@@ -151,9 +151,11 @@
             <tbody>
               <tr><th scope="row">3&nbsp;грудня 2026&nbsp;р. (виконано)</th><td>RC1 (реліз-кандидат&nbsp;1 версії v0.1.0) опубліковано, з підписаними й нотаризованими завантаженнями для Mac і cask для Homebrew з реліз-кандидатами (<a href="/uk/news/release-candidate-1">новина</a>)</td></tr>
               <tr><th scope="row">4&nbsp;грудня 2026&nbsp;р. (виконано)</th><td>RC2, RC3, RC4 і RC5 опубліковано (<a href="/uk/news/release-candidate-2">RC2</a>, <a href="/uk/news/release-candidate-3">RC3</a>, <a href="/uk/news/release-candidate-4">RC4</a>, <a href="/uk/news/release-candidate-5">RC5</a>)</td></tr>
+              <tr><th scope="row">Грудень 2026 (виконано)</th><td>0.1.0, перший стабільний реліз: реліз-кандидати оновлюються до нього самі, а Homebrew <code>adramelech/tap/myxterm</code> і Scoop <code>myxterm/myxterm</code> встановлюють саме його (<a href="/uk/docs/changelog#v0.1.0">примітки до релізу</a>)</td></tr>
               <tr><th scope="row">Грудень 2026</th><td>Сторінка в Microsoft Store: 0.1.0-rc.5 подано 4&nbsp;грудня, він чекає на сертифікацію (перевірка в Microsoft зазвичай триває від одного до трьох робочих днів); у Store MyXterm поки немає (<a href="/uk/news/store-submission-and-windows-11">новина</a>)</td></tr>
               <tr><th scope="row">Грудень 2026</th><td>Перевірка підписаних сповіщень про оновлення в самому застосунку: у кожен реліз-кандидат вбудовано ключі для підписування оновлень (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), тож він зможе дізнатися про новіший</td></tr>
               <tr><th scope="row">2027</th><td>Система плагінів <span class="st st-planned">заплановано</span> <span class="id">PLUG-001</span>, а разом із нею інтеграція з Git; екран для зашифрованого сховища; вбудований VNC-клієнт <span class="st st-planned">заплановано</span> <span class="id">PROTO-004</span></td></tr>
+              <tr><th scope="row">Після 0.1.0 (дати ще немає)</th><td>На шляху до 1.0: пакети для Windows із підписом коду й підписані пакети для Linux; зовнішня перевірка безпеки; результати вимірювань продуктивності й тривалих навантажувальних тестів у межах <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">бюджету продуктивності</a>; оновлення, встановлене із самого застосунку й перевірене на кожній системі; і приблизно чотири тижні публічного використання стабільного релізу без жодної відкритої помилки критичного чи високого рівня</td></tr>
             </tbody>
           </table>
         </div>
@@ -213,6 +215,7 @@
             <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
             <li><a href="/uk/roadmap">Дорожня карта</a></li>
             <li><a href="/uk/docs/security">Безпека</a></li>
             <li><a href="/uk/privacy">Конфіденційність</a></li>
@@ -240,7 +243,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

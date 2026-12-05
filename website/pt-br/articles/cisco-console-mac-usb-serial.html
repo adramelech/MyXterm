@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Console Cisco no Mac", "item": "https://myxterm.org/pt-br/articles/cisco-console-mac-usb-serial"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Console Cisco no Mac: cabo USB serial, configurações e um terminal grátis", "description": "Console Cisco no Mac: quais cabos USB serial precisam de driver, como achar o /dev/cu.*, 9600 8N1, BREAK e log com o screen, e o mesmo no MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Console Cisco no Mac: cabo USB serial, configurações e um terminal grátis", "description": "Console Cisco no Mac: quais cabos USB serial precisam de driver, como achar o /dev/cu.*, 9600 8N1, BREAK e log com o screen, e o mesmo no MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quais são as configurações de console de um switch ou roteador Cisco?", "acceptedAnswer": {"@type": "Answer", "text": "9600 baud, 8 bits de dados, sem paridade, 1 stop bit e sem controle de fluxo, o que se escreve 9600 8N1. Se a saída estiver ilegível, o equipamento provavelmente está configurado com outra velocidade: tente 115200 em seguida."}}, {"@type": "Question", "name": "Preciso de driver para um cabo de console USB no Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Depende do chip do cabo. O macOS inclui o driver da Apple para chips FTDI, e a Cisco diz que as suas próprias portas de console USB não precisam de nenhum no Mac. Cabos Prolific PL2303 precisam do app grátis PL2303 Serial da Prolific, na Mac App Store, e chips Silicon Labs precisam do driver da Silicon Labs."}}, {"@type": "Question", "name": "Existe PuTTY para Mac para console serial?", "acceptedAnswer": {"@type": "Answer", "text": "A equipe do PuTTY não publica versão para Mac e diz duvidar que um dia publique. No Mac, o comando screen integrado faz o mesmo trabalho: digite screen, o nome da porta e a velocidade no Terminal."}}, {"@type": "Question", "name": "Como envio um BREAK a partir de um Mac?", "acceptedAnswer": {"@type": "Answer", "text": "No screen, pressione Ctrl-A e depois B. No MyXterm, uma aba serial tem um botão Send BREAK e um atalho de teclado. Outros programas de terminal têm a sua própria tecla; a Cisco publica uma tabela com elas."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
@@ -125,7 +125,7 @@
       <p>O log guarda tudo o que o equipamento imprimiu. Depois de um <code>show running-config</code>, isso inclui hashes de senha e communities SNMP, então guarde o arquivo com o mesmo cuidado que a própria configuração.</p>
 
       <h2 id="myxterm">O mesmo trabalho no MyXterm</h2>
-      <p data-i18n="fact">O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong>Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, ainda sem release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></p>
+      <p data-i18n="fact">O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></p>
       <p data-i18n="fact">Ele tem um tipo de sessão serial, então um console fica em uma aba ao lado das suas sessões SSH <span class="st st-partial">parcial</span> <span class="id">SER-001</span>. O que existe hoje <a class="src" href="#s-mx-serial">[8]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>Lista de portas.</strong> O editor de sessões lista as portas seriais com os IDs de fabricante e de produto USB e o nome do produto. No macOS, ele oferece só os dispositivos <code>/dev/cu.*</code>. Ainda não há detecção de hot-plug: pressione Refresh depois de conectar o cabo.</li>
@@ -168,7 +168,7 @@
         <li id="s-putty-faq">FAQ do PuTTY, A.3.2 (versão para Mac): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
         <li id="s-mx-serial">Suporte serial do MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/serial/src/lib.rs">crates/serial/src/lib.rs</a>, a entrada <q>Serial and Telnet sessions</q> no <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> e o SER-001 no <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Última atualização: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated">Última atualização: <time datetime="2026-12-05">05/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -188,6 +188,7 @@
             <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
             <li><a href="/pt-br/roadmap">Roadmap</a></li>
             <li><a href="/pt-br/docs/security">Segurança</a></li>
             <li><a href="/pt-br/privacy">Privacidade</a></li>
@@ -216,7 +217,7 @@
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Rust e Cargo são marcas registradas da Rust Foundation. Docker é uma marca registrada da Docker, Inc.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

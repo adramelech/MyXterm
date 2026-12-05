@@ -71,8 +71,8 @@
       <p class="i18n-note" role="note">Інтерфейс застосунку та трекер завдань (issues) на GitHub&nbsp;— англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
       <h1>Аналог MobaXterm з відкритим кодом для macOS, Linux і Windows</h1>
       
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний (Apache-2.0) SSH-клієнт і менеджер підключень з відкритим кодом для тих, хто цілий день працює в терміналах; зараз це реліз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). Як аналог MobaXterm для Mac і Linux він працює на цих системах нативно, а також у Windows, та імпортує сесії MobaXterm. На цій сторінці обидва продукти порівняно за публічними джерелами, зокрема там, де MyXterm відстає.</p>
-      <p data-i18n="fact" class="callout" role="note">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Її згадано тут лише для опису сумісності й відмінностей. MyXterm&nbsp;— реліз-кандидат: багато пунктів нижче реалізовано частково або заплановано. Реліз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабільного релізу ще немає. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний (Apache-2.0) SSH-клієнт і менеджер підключень з відкритим кодом для тих, хто цілий день працює в терміналах; актуальна версія&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>, його перший стабільний реліз. Як аналог MobaXterm для Mac і Linux він працює на цих системах нативно, а також у Windows, та імпортує сесії MobaXterm. На цій сторінці обидва продукти порівняно за публічними джерелами, зокрема там, де MyXterm відстає.</p>
+      <p data-i18n="fact" class="callout" role="note">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Її згадано тут лише для опису сумісності й відмінностей. Багато пунктів нижче реалізовано частково або заплановано. <data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</p>
 
       <h2 id="summary">Коротко</h2>
       <div data-i18n="fact" class="grid-2">
@@ -82,14 +82,14 @@
             <li>ви працюєте на Mac або в Linux і хочете мати там нативний застосунок</li>
             <li>вам потрібен один безкоштовний застосунок для всієї команди, без редакцій і без ліцензій на кожного користувача</li>
             <li>ви хочете, щоб продакшн-хости були позначені словами, а файловий браузер був прив’язаний до конкретного підключення</li>
-            <li>ви готові спробувати попередню версію або зібрати застосунок із вихідного коду</li>
+            <li>вас влаштовує перший стабільний реліз, який у багатьох аспектах ще реалізовано частково</li>
           </ul>
         </div>
         <div class="card">
           <h3>MyXterm поки що не для вас, якщо</h3>
           <ul>
             <li data-status-of="PROTO-003=partial PROTO-004=planned">вам потрібен вбудований X-сервер (MyXterm пересилає X11 на той, що є у вашій системі, наприклад XQuartz, Xorg чи VcXsrv), або вбудований VNC, макроси, плагіни чи вбудовані мережеві сервери: у MyXterm їх заплановано, але не створено, а вбудована вкладка RDP поки реалізована частково</li>
-            <li>вам уже сьогодні потрібен підписаний реліз, який можна встановити</li>
+            <li>вам уже сьогодні потрібні пакети для Windows чи Linux із підписом коду</li>
             <li>ви покладаєтеся на вбудований набір Unix-інструментів у Windows (MyXterm натомість запускає власні оболонки вашої системи)</li>
           </ul>
         </div>
@@ -104,7 +104,7 @@
             <tr><th scope="row">Платформи</th><td data-label="MobaXterm">Застосунок для Windows; у його списку змін згадано запуск на macOS або Linux через Wine, PlayOnMac чи CrossOver. <a class="src" href="https://mobaxterm.mobatek.net/download-home-edition.html">список змін v20.4, v21.0</a></td><td data-label="MyXterm">Нативно на macOS, Windows і Linux. Розробляється й запускається на macOS (Apple silicon); попередня збірка для Windows запустилася на чистій Windows Server 2022; Linux-версія збирається в CI, вручну ще не тестувалася <span class="st st-partial">частково</span> <span class="id">APP-001</span></td></tr>
             <tr><th scope="row">Ціна та редакції</th><td data-label="MobaXterm">Безкоштовна редакція Home із зазначеними обмеженнями (12 збережених сесій, 2 SSH-тунелі, 4 макроси); платна редакція Professional&nbsp;— за кожного користувача. <a class="src" href="https://mobaxterm.mobatek.net/download.html">сторінка завантаження</a></td><td data-label="MyXterm">Безкоштовний для всіх і назавжди. Одна редакція, без обмежень, без ліцензійних ключів, без облікового запису</td></tr>
             <tr><th scope="row">Ліцензія</th><td data-label="MobaXterm">Ліцензійні умови Mobatek; редакція Home&nbsp;— для одного користувача на копію. <a class="src" href="https://mobaxterm.mobatek.net/license.html">сторінка ліцензії</a></td><td data-label="MyXterm">Відкритий код, Apache-2.0</td></tr>
-            <tr><th scope="row">Релізи</th><td data-label="MobaXterm">Інсталяційна та портативна редакції. <a class="src" href="https://mobaxterm.mobatek.net/download.html">сторінка завантаження</a></td><td data-label="MyXterm">Реліз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабільного релізу ще немає. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані. Інсталятори й пакети <span class="st st-partial">частково</span> <span class="id">APP-102</span>; портативний режим <span class="st st-implemented">реалізовано</span> <span class="id">APP-101</span></td></tr>
+            <tr><th scope="row">Релізи</th><td data-label="MobaXterm">Інсталяційна та портативна редакції. <a class="src" href="https://mobaxterm.mobatek.net/download.html">сторінка завантаження</a></td><td data-label="MyXterm"><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані. Інсталятори й пакети <span class="st st-partial">частково</span> <span class="id">APP-102</span>; портативний режим <span class="st st-implemented">реалізовано</span> <span class="id">APP-101</span></td></tr>
             <tr><th scope="row">Імпорт сесій</th><td data-label="MobaXterm">Не застосовується</td><td data-label="MyXterm">Імпортує SSH-сесії та папки MobaXterm, ніколи не читає паролі <span class="st st-partial">частково</span> <span class="id">SESS-005</span>; також PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS&nbsp;— заплановано), конфігурацію OpenSSH <span class="id">SSH-011</span></td></tr>
             <tr><th scope="row">Типи сесій</th><td data-label="MobaXterm">SSH, Telnet, Rsh, XDMCP, RDP, VNC, FTP, SFTP, Serial, File, Shell, Browser, Mosh, AWS S3, WSL. <a class="src" href="https://mobaxterm.mobatek.net/documentation.html#1_2">документація, §1.2</a></td><td data-label="MyXterm">SSH <span class="id">SSH-013</span>, Telnet <span class="id">PROTO-001</span>, послідовний порт <span class="id">SER-001</span>, mosh <span class="id">PROTO-002</span>, локальні оболонки <span class="id">TERM-111</span> <span class="st st-partial">частково</span>; RDP у вбудованій вкладці <span class="id">PROTO-003</span> <span class="st st-partial">частково</span>; VNC у системному клієнті <span class="id">SESS-111</span> <span class="st st-partial">частково</span>; FTP/FTPS&nbsp;— лише рушій, у застосунку ще немає <span class="id">PROTO-006</span>; S3 <span class="st st-planned">заплановано</span> <span class="id">PROTO-007</span></td></tr>
             <tr><th scope="row">Розділення на панелі</th><td data-label="MobaXterm">Розділення на 2 термінали (вертикально або горизонтально) або на 4. <a class="src" href="https://mobaxterm.mobatek.net/documentation.html#2_1">документація, §2.1</a></td><td data-label="MyXterm">До 9 панелей на вкладку: стовпцями, рядками або сіткою <span class="st st-partial">частково</span> <span class="id">TERM-004</span></td></tr>
@@ -133,7 +133,7 @@
 
       <h2 id="migrate">Перехід із MobaXterm</h2>
       <ol data-i18n="fact">
-        <li>Отримайте MyXterm: реліз-кандидат для вашої системи або зберіть його з вихідного коду (<a href="/uk/download">сторінка завантаження</a>).</li>
+        <li>Отримайте MyXterm: стабільний реліз для вашої системи або зберіть його з вихідного коду (<a href="/uk/download">сторінка завантаження</a>).</li>
         <li>У MyXterm виберіть File → Import MobaXterm Sessions… (або Import на сторінці Hosts) і вкажіть експорт <code>.mxtsessions</code> або ваш файл <code>MobaXterm.ini</code>.</li>
         <li>MyXterm імпортує ваші SSH-сесії та їхні папки; сесії інших типів пропускаються й підраховуються в підсумку. Повторний імпорт того самого файлу не створює дублікатів. Збережені паролі MyXterm ніколи не читає: збережіть облікові дані ще раз у MyXterm, і вони потраплять до сховища ключів ОС.</li>
         <li>Позначте продакшн-хости середовищем PROD, щоб вони отримали смугу ідентифікації, плашку й підтвердження.</li>
@@ -159,6 +159,7 @@
             <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
             <li><a href="/uk/roadmap">Дорожня карта</a></li>
             <li><a href="/uk/docs/security">Безпека</a></li>
             <li><a href="/uk/privacy">Конфіденційність</a></li>
@@ -186,7 +187,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

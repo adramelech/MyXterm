@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Одна команда на многих хостах", "item": "https://myxterm.org/ru/articles/run-command-on-multiple-servers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как безопасно выполнить одну команду сразу на нескольких серверах или коммутаторах", "description": "Как выполнить команду на нескольких серверах или коммутаторах по SSH: pssh, Ansible, tmux и ClusterSSH, типичные ошибки, пробный хост и защита в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как безопасно выполнить одну команду сразу на нескольких серверах или коммутаторах", "description": "Как выполнить команду на нескольких серверах или коммутаторах по SSH: pssh, Ansible, tmux и ClusterSSH, типичные ошибки, пробный хост и защита в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Как выполнить команду на нескольких серверах по SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Из командной оболочки: pssh читает файл хостов и выполняет команду на всех хостах параллельно, а ad hoc команда Ansible делает то же самое по инвентарю. Оба способа лучше всего работают со входом по ключу или через агент. Сначала выполните команду на одном хосте и прочитайте его вывод, прежде чем расширять круг."}}, {"@type": "Question", "name": "Как отправить команду сразу в несколько сессий?", "acceptedAnswer": {"@type": "Answer", "text": "В tmux включите synchronize-panes для окна, и ваш ввод пойдёт во все панели. ClusterSSH делает то же самое, открывая по окну на каждый хост. В MyXterm ввод в несколько панелей печатает во все панели вкладки и не затрагивает панели продакшена, пока вы их не включите."}}, {"@type": "Question", "name": "Что такое пробный (canary) хост?", "acceptedAnswer": {"@type": "Answer", "text": "Это один хост, который получает команду раньше остальных. Вы читаете его результат и только потом разрешаете выполнение на остальных. Так ошибка на сорока хостах превращается в ошибку на одном."}}, {"@type": "Question", "name": "Может ли MyXterm выполнить команду на коммутаторах и маршрутизаторах?", "acceptedAnswer": {"@type": "Answer", "text": "Run command on hosts работает по SSH на встроенном движке и отправляет команду без терминала. Это подходит для серверов. Сетевые устройства обрабатывают это по-разному, и на реальных устройствах мы это не проверяли. Сессии Telnet и serial не включаются."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -134,7 +134,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p>Для pssh это значит: сначала файл хостов из одной строки, потом полный файл. В Ansible более узкий шаблон хостов ограничивает запуск одним хостом. При широковещательном вводе пробного хоста нет вовсе, и именно поэтому его стоит держать подальше от изменений.</p>
 
       <h2 id="myxterm">Как это делает MyXterm</h2>
-      <p data-i18n="fact">MyXterm&nbsp;— бесплатный менеджер подключений и терминал с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows. <strong>Релиз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></p>
+      <p data-i18n="fact">MyXterm&nbsp;— бесплатный менеджер подключений и терминал с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— первый стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></p>
       <p data-i18n="fact">В нём есть оба инструмента, и описанный выше порядок встроен в первый из них <a class="src" href="#s-mx">[5]</a>.</p>
       <h3 id="run-on-hosts">Run command on hosts</h3>
       <p data-i18n="fact">Выберите сохранённые SSH-сессии или папку на боковой панели и выберите в меню Tools пункт <q>Run command on hosts…</q> (выполнить команду на хостах) <span class="st st-partial">частично</span> <span class="id">AUTO-002</span>. Откроется вкладка с одним полем для команды и такими шагами:</p>
@@ -188,7 +188,7 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li id="s-cssh">Репозиторий и README ClusterSSH: <a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
         <li id="s-mx">MyXterm: записи <q>Run command on hosts</q> и multi-input в <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, правила в <a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a>, а также AUTO-002 и AUTO-003 в <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -208,6 +208,7 @@ tmux set-option -w synchronize-panes off</code></pre>
             <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
             <li><a href="/ru/roadmap">Дорожная карта</a></li>
             <li><a href="/ru/docs/security">Безопасность</a></li>
             <li><a href="/ru/privacy">Конфиденциальность</a></li>
@@ -236,7 +237,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Rust и Cargo&nbsp;— товарные знаки Rust Foundation. Docker&nbsp;— товарный знак Docker, Inc.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

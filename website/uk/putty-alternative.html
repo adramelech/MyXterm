@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Альтернативи", "item": "https://myxterm.org/uk/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Аналог PuTTY", "item": "https://myxterm.org/uk/putty-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи є аналог PuTTY для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Так. MyXterm працює нативно на macOS, а також у Windows і Linux, і вміє імпортувати теку ~/.putty/sessions або експорт .reg з Windows. Це реліз-кандидат; збірки для Windows і Linux ще не підписані. У FAQ PuTTY сказано, що основна команда PuTTY навряд чи завершить версію для Mac."}}, {"@type": "Question", "name": "MyXterm — це аналог PuTTY із вкладками?", "acceptedAnswer": {"@type": "Answer", "text": "Так. MyXterm відкриває сесії SSH, Telnet і serial у вкладках, до 9 панелей на вкладку, і має дерево сесій із папками. Вікна з вкладками є в списку побажань PuTTY з оцінкою «складно»."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати мої сесії PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Так, SSH-сесії: з експорту .reg розділу реєстру PuTTY Sessions у Windows або з теки ~/.putty/sessions у Linux. Сесії Telnet, serial та інших типів пропускаються й підраховуються. PuTTY не зберігає паролів, тож імпортувати їх нічого."}}, {"@type": "Question", "name": "Чи можна використовувати мої ключі PuTTY .ppk у MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Спершу перетворіть їх. Ключі у форматі PuTTY є в списку функцій, але ще не перевірені, тож експортуйте кожен ключ у формат OpenSSH у PuTTYgen (Conversions, Export OpenSSH key) і використовуйте цей файл."}}, {"@type": "Question", "name": "MyXterm безкоштовний, як PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Так. MyXterm безкоштовний і з відкритим вихідним кодом під Apache-2.0, для особистого й комерційного використання, без платної редакції та облікового запису. PuTTY безкоштовний під ліцензією MIT."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи є аналог PuTTY для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Так. MyXterm працює нативно на macOS, а також у Windows і Linux, і вміє імпортувати теку ~/.putty/sessions або експорт .reg з Windows. Його перший стабільний реліз уже вийшов; збірки для Windows і Linux ще не підписані. У FAQ PuTTY сказано, що основна команда PuTTY навряд чи завершить версію для Mac."}}, {"@type": "Question", "name": "MyXterm — це аналог PuTTY із вкладками?", "acceptedAnswer": {"@type": "Answer", "text": "Так. MyXterm відкриває сесії SSH, Telnet і serial у вкладках, до 9 панелей на вкладку, і має дерево сесій із папками. Вікна з вкладками є в списку побажань PuTTY з оцінкою «складно»."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати мої сесії PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Так, SSH-сесії: з експорту .reg розділу реєстру PuTTY Sessions у Windows або з теки ~/.putty/sessions у Linux. Сесії Telnet, serial та інших типів пропускаються й підраховуються. PuTTY не зберігає паролів, тож імпортувати їх нічого."}}, {"@type": "Question", "name": "Чи можна використовувати мої ключі PuTTY .ppk у MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Спершу перетворіть їх. Ключі у форматі PuTTY є в списку функцій, але ще не перевірені, тож експортуйте кожен ключ у формат OpenSSH у PuTTYgen (Conversions, Export OpenSSH key) і використовуйте цей файл."}}, {"@type": "Question", "name": "MyXterm безкоштовний, як PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Так. MyXterm безкоштовний і з відкритим вихідним кодом під Apache-2.0, для особистого й комерційного використання, без платної редакції та облікового запису. PuTTY безкоштовний під ліцензією MIT."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
 <body>
@@ -74,8 +74,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/alternatives">Альтернативи</a> / Аналог PuTTY</p>
       <h1>Аналог PuTTY із вкладками для Mac, Linux і Windows</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим вихідним кодом (Apache-2.0) для macOS, Linux і Windows, зараз це реліз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). PuTTY описує себе як безкоштовну реалізацію SSH і Telnet для платформ Windows і Unix <a class="src" href="#s-putty">[1]</a>. Ця сторінка&nbsp;— для користувачів PuTTY, яким потрібні вкладки, дерево сесій і файловий браузер в одному вікні, і вона прямо каже, де PuTTY досі кращий вибір.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Реліз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабільного релізу ще немає. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Реліз-кандидати тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span></p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим вихідним кодом (Apache-2.0) для macOS, Linux і Windows; актуальна версія&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>, його перший стабільний реліз. PuTTY описує себе як безкоштовну реалізацію SSH і Telnet для платформ Windows і Unix <a class="src" href="#s-putty">[1]</a>. Ця сторінка&nbsp;— для користувачів PuTTY, яким потрібні вкладки, дерево сесій і файловий браузер в одному вікні, і вона прямо каже, де PuTTY досі кращий вибір.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Релізи тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span> <span><a href="/uk/docs/changelog#v0.1.0-limitations">Відомі обмеження</a></span></p>
 
       <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#glance">Коротко</a></li><li><a href="#stay">Кому варто лишитися на PuTTY</a></li><li><a href="#differs">Чим відрізняється MyXterm</a></li><li><a href="#behind">У чому він відстає</a></li><li><a href="#move">Перенесення сесій PuTTY</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
 
@@ -99,7 +99,7 @@
 
       <h2 id="stay">Кому варто лишитися на PuTTY</h2>
       <ul data-i18n="fact">
-        <li><strong>Вам потрібне перевірене рішення вже сьогодні.</strong> PuTTY&nbsp;— випущений інструмент версії 0.85 <a class="src" href="#s-putty">[1]</a>; MyXterm&nbsp;— реліз-кандидат, стабільного релізу ще немає.</li>
+        <li><strong>Вам потрібне перевірене рішення вже сьогодні.</strong> PuTTY&nbsp;— випущений інструмент версії 0.85 <a class="src" href="#s-putty">[1]</a>; MyXterm має лише перший стабільний реліз і не проходив аудиту безпеки людьми чи третьою стороною.</li>
         <li><strong>Ви пишете скрипти з Plink, PSCP або PSFTP.</strong> Утиліт командного рядка в MyXterm поки немає; CLI-запускач <span class="st st-planned">заплановано</span> <span class="id">API-101</span>.</li>
         <li><strong>Ви використовуєте сесії Rlogin, SUPDUP або raw TCP.</strong> MyXterm їх не відкриває (rlogin заплановано, решти в планах немає).</li>
         <li><strong>Ви відкриваєте лише один-два хости на день.</strong> Тоді вкладки й дерево сесій мало що дають, а PuTTY вже звичний.</li>
@@ -117,7 +117,7 @@
 
       <h2 id="behind">У чому MyXterm поки відстає</h2>
       <ul data-i18n="fact">
-        <li><strong>Зрілість.</strong> Реліз-кандидат: більшість функцій реалізовано частково порівняно зі специфікацією, збірки для Windows і Linux ще не підписані (для macOS&nbsp;— підписані), збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку, на Windows 10 і 11 ще ні), встановлення пакетів для Linux перевірено лише в CI, а аудиту безпеки людьми чи третьою стороною не проводилося.</li>
+        <li><strong>Зрілість.</strong> Перший стабільний реліз: більшість функцій реалізовано частково порівняно зі специфікацією, збірки для Windows і Linux ще не підписані (для macOS&nbsp;— підписані), збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку, на Windows 10 і 11 ще ні), встановлення пакетів для Linux перевірено лише в CI, а аудиту безпеки людьми чи третьою стороною не проводилося.</li>
         <li><strong>Ключі PuTTY.</strong> Читання файлів <code>.ppk</code> ще не перевірено. Спершу перетворіть їх у формат OpenSSH за допомогою PuTTYgen (див. нижче).</li>
         <li><strong>Переадресація портів.</strong> Рушій тунелів (локальні, віддалені, SOCKS, типово лише loopback) є, але його вкладка ще в роботі <span class="st st-partial">частково</span> <span class="id">TUN-001</span>. Переадресація X11 працює в обох SSH-рушіях, типово недовірена <span class="st st-partial">частково</span> <span class="id">SSH-018</span>; для переадресації агента <span class="st st-partial">частково</span> <span class="id">SSH-017</span> є налаштування сесії з попередженням, але в жодному з двох SSH-рушіїв її ще не перевірено.</li>
         <li><strong>Типи імпортованих сесій.</strong> Імпорт з PuTTY переносить лише SSH-сесії. Сесії Telnet, serial, raw і Rlogin пропускаються й враховуються в підсумку; їх доведеться створити вручну.</li>
@@ -136,7 +136,7 @@
       <h2 id="faq">Поширені запитання</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-1">
         <h3 id="faq-putty-1">Чи є аналог PuTTY для Mac?</h3>
-        <p>Так. MyXterm працює нативно на macOS, а також у Windows і Linux, і вміє імпортувати теку ~/.putty/sessions або експорт .reg з Windows. Це реліз-кандидат; збірки для Windows і Linux ще не підписані. У FAQ PuTTY сказано, що основна команда PuTTY навряд чи завершить версію для Mac.</p>
+        <p>Так. MyXterm працює нативно на macOS, а також у Windows і Linux, і вміє імпортувати теку ~/.putty/sessions або експорт .reg з Windows. Його перший стабільний реліз уже вийшов; збірки для Windows і Linux ще не підписані. У FAQ PuTTY сказано, що основна команда PuTTY навряд чи завершить версію для Mac.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-2">
         <h3 id="faq-putty-2">MyXterm&nbsp;— це аналог PuTTY із вкладками?</h3>
@@ -176,7 +176,7 @@
         <li><a href="/uk/docs/features">Що працює сьогодні: функція за функцією</a> і <a href="/uk/docs/security">модель безпеки</a></li>
         <li><a href="/uk/securecrt-alternative">Аналог SecureCRT</a> і <a href="/uk/xshell-alternative">аналог Xshell</a>&nbsp;— для інших SSH-клієнтів для Windows</li>
       </ul>
-      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -194,6 +194,7 @@
             <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
             <li><a href="/uk/roadmap">Дорожня карта</a></li>
             <li><a href="/uk/docs/security">Безпека</a></li>
             <li><a href="/uk/privacy">Конфіденційність</a></li>
@@ -222,7 +223,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>PuTTY&nbsp;— товарні знаки їхніх власників; MyXterm не пов’язаний із ними, не схвалений і не спонсорований жодним із них. Їх згадано лише для опису сумісності й відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

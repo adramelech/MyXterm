@@ -44,8 +44,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Existe MobaXterm para Mac?", "item": "https://myxterm.org/pt-br/articles/mobaxterm-for-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Existe MobaXterm para Mac? Alternativas grátis em 2026", "description": "O MobaXterm não tem versão para macOS. Quais apps de Mac cobrem lista de sessões, painel SFTP, túneis, X11, RDP, VNC e serial, e onde entra o MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/mobaxterm-for-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Existe uma versão do MobaXterm para macOS?", "acceptedAnswer": {"@type": "Answer", "text": "Não. A Mobatek publica o MobaXterm apenas para Windows. O changelog dele menciona o macOS só para rodar o programa de Windows no Wine, o que não testamos."}}, {"@type": "Question", "name": "Existe uma alternativa grátis ao MobaXterm para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Vários apps grátis cobrem partes dele. O Tabby e o electerm são grátis e de código aberto sob a licença MIT; o Royal TSX e o Termius têm modos grátis com limites. O MyXterm é grátis sob a Apache-2.0, com uma única edição, e reúne sessões salvas, um painel SFTP, túneis, uma aba RDP e um console serial em um só app para Mac, mas ainda é um release candidate."}}, {"@type": "Question", "name": "O MyXterm inclui um servidor X como o MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Não. O MyXterm encaminha o X11 para o servidor X do seu Mac, que é o XQuartz, um download grátis separado. Ele detecta o XQuartz e oferece iniciá-lo."}}, {"@type": "Question", "name": "Posso levar minhas sessões do MobaXterm para um Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, as de SSH. Exporte-as no MobaXterm, no Windows, e importe o arquivo no MyXterm, no Mac. As pastas vêm junto; as senhas nunca são lidas, e sessões RDP, VNC e de outros tipos são ignoradas e contadas."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Existe MobaXterm para Mac? Alternativas grátis em 2026", "description": "O MobaXterm não tem versão para macOS. Quais apps de Mac cobrem lista de sessões, painel SFTP, túneis, X11, RDP, VNC e serial, e onde entra o MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/mobaxterm-for-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Existe uma versão do MobaXterm para macOS?", "acceptedAnswer": {"@type": "Answer", "text": "Não. A Mobatek publica o MobaXterm apenas para Windows. O changelog dele menciona o macOS só para rodar o programa de Windows no Wine, o que não testamos."}}, {"@type": "Question", "name": "Existe uma alternativa grátis ao MobaXterm para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Vários apps grátis cobrem partes dele. O Tabby e o electerm são grátis e de código aberto sob a licença MIT; o Royal TSX e o Termius têm modos grátis com limites. O MyXterm é grátis sob a Apache-2.0, com uma única edição, e reúne sessões salvas, um painel SFTP, túneis, uma aba RDP e um console serial em um só app para Mac, mas é um projeto jovem."}}, {"@type": "Question", "name": "O MyXterm inclui um servidor X como o MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Não. O MyXterm encaminha o X11 para o servidor X do seu Mac, que é o XQuartz, um download grátis separado. Ele detecta o XQuartz e oferece iniciá-lo."}}, {"@type": "Question", "name": "Posso levar minhas sessões do MobaXterm para um Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, as de SSH. Exporte-as no MobaXterm, no Windows, e importe o arquivo no MyXterm, no Mac. As pastas vêm junto; as senhas nunca são lidas, e sessões RDP, VNC e de outros tipos são ignoradas e contadas."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
 </head>
 <body>
@@ -118,7 +118,7 @@
       <p data-i18n="fact">Leia a tabela pelo que você mais faz. Principalmente RDP e VNC, com algum SSH: o Royal TSX lista os dois, dentro do limite de 10 conexões do modo grátis. SSH no celular além do Mac: Termius. Equipamentos de rede com scripts e suporte do fornecedor: SecureCRT. Um terminal grátis com SSH e serial: Tabby. A lista de protocolos mais longa entre os grátis: electerm. Os status do MyXterm vêm da lista de recursos do repositório: parcial significa que funciona no app, mas ainda não atende a todos os critérios de aceitação.</p>
 
       <h2 id="myxterm">Onde o MyXterm se encaixa no Mac</h2>
-      <p data-i18n="fact">O MyXterm é o nosso cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0), construído em torno do mesmo layout de estação de trabalho: sessões à esquerda, abas no meio, arquivos ao lado do terminal. Ele está em release candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>), ainda sem release estável; os builds para macOS são assinados e notarizados. O que ele faz no Mac hoje:</p>
+      <p data-i18n="fact">O MyXterm é o nosso cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0), construído em torno do mesmo layout de estação de trabalho: sessões à esquerda, abas no meio, arquivos ao lado do terminal. O primeiro release estável dele é a <data class="rel" value="v0.1.0">v0.1.0</data>; os builds para macOS são assinados e notarizados. O que ele faz no Mac hoje:</p>
       <ul data-i18n="fact">
         <li><strong>Barra lateral Sessions.</strong> Pastas, tags de ambiente e favoritos, e um importador para as suas sessões do MobaXterm <span class="st st-partial">parcial</span> <span class="id">SESS-005</span>. Veja <a href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux">como levar suas sessões do MobaXterm para o Mac ou o Linux</a>.</li>
         <li><strong>Painel SFTP.</strong> Quando o shell de uma aba SSH está ativo, o painel Files abre nessa mesma conexão, sem segundo login, e fica fechado em dispositivos que não têm SFTP <a class="src" href="#s-mx-log">[13]</a>.</li>
@@ -137,7 +137,7 @@
         <li><strong>RDP mais limitado.</strong> Sem RD Gateway, sem vários monitores, sem redirecionamento de unidades ou de som.</li>
         <li><strong>Sem macros, plugins, editor de texto, monitoramento remoto nem servidores embutidos.</strong> Todos <span class="st st-planned">planejado</span> <span class="id">AUTO-001</span> <span class="id">PLUG-001</span> <span class="id">EDIT-001</span> <span class="id">MON-001</span> <span class="id">SRV-001</span>.</li>
         <li><strong>A importação traz apenas sessões SSH.</strong> Senhas e outros tipos de sessão ficam para trás.</li>
-        <li><strong>Maturidade.</strong> Um release candidate; a maioria dos recursos é parcial; nenhuma auditoria de segurança de terceiros foi feita.</li>
+        <li><strong>Maturidade.</strong> Um primeiro release estável; a maioria dos recursos é parcial; nenhuma auditoria de segurança de terceiros foi feita.</li>
       </ul>
       <p data-i18n="fact">A comparação completa, recurso por recurso, com as páginas da própria Mobatek, incluindo Windows e Linux, está na página <a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/pt-br/download-macos">Baixar o MyXterm para Mac</a> <a class="btn" href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm: comparação completa</a></p>
@@ -149,7 +149,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mm-2">
         <h3 id="faq-mm-2">Existe uma alternativa grátis ao MobaXterm para Mac?</h3>
-        <p>Vários apps grátis cobrem partes dele. O Tabby e o electerm são grátis e de código aberto sob a licença MIT; o Royal TSX e o Termius têm modos grátis com limites. O MyXterm é grátis sob a Apache-2.0, com uma única edição, e reúne sessões salvas, um painel SFTP, túneis, uma aba RDP e um console serial em um só app para Mac, mas ainda é um release candidate.</p>
+        <p>Vários apps grátis cobrem partes dele. O Tabby e o electerm são grátis e de código aberto sob a licença MIT; o Royal TSX e o Termius têm modos grátis com limites. O MyXterm é grátis sob a Apache-2.0, com uma única edição, e reúne sessões salvas, um painel SFTP, túneis, uma aba RDP e um console serial em um só app para Mac, mas é um projeto jovem.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mm-3">
         <h3 id="faq-mm-3">O MyXterm inclui um servidor X como o MobaXterm?</h3>
@@ -178,7 +178,7 @@
         <li id="s-mx-log">Changelog do MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
         <li id="s-mx-lab">Log do laboratório do MyXterm de 30 de novembro de 2026 (X11 a partir do macOS, digitação na aba RDP): <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
       </ol>
-      <p class="updated">Última atualização: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated">Última atualização: <time datetime="2026-12-05">05/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -198,6 +198,7 @@
             <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
             <li><a href="/pt-br/roadmap">Roadmap</a></li>
             <li><a href="/pt-br/docs/security">Segurança</a></li>
             <li><a href="/pt-br/privacy">Privacidade</a></li>
@@ -226,7 +227,7 @@
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden e KeePassXC são marcas de seus respectivos donos; o MyXterm não é afiliado a nenhum deles, nem endossado ou patrocinado por eles. Eles são citados só para descrever compatibilidade e diferenças.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

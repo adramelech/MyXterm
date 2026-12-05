@@ -44,8 +44,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Termius sin cuenta ni suscripción", "item": "https://myxterm.org/es/articles/termius-without-account-or-subscription"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Termius sin cuenta ni suscripción: SSH local-first en Mac, Windows y Linux", "description": "Qué dice Termius sobre las cuentas y qué incluye su plan gratuito, y clientes SSH gratuitos y de código abierto para Mac, Windows y Linux sin cuenta.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/termius-without-account-or-subscription", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Puedo usar Termius sin cuenta?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, según las preguntas frecuentes de Termius: se puede cerrar la sesión y usar Termius en local. Una instalación nueva pide primero iniciar sesión o crear una cuenta."}}, {"@type": "Question", "name": "¿Es gratis Termius sin suscripción?", "acceptedAnswer": {"@type": "Answer", "text": "El plan Starter es gratuito, también para uso comercial, e incluye un almacén local, SSH, SFTP y reenvío de puertos. La sincronización entre dispositivos y el almacén en la nube están en Pro, a $10 al mes."}}, {"@type": "Question", "name": "¿Existe una alternativa a Termius gratuita y de código abierto?", "acceptedAnswer": {"@type": "Answer", "text": "Varias. MyXterm (Apache-2.0) es un cliente SSH de escritorio sin cuenta ni plan de pago, todavía en versión candidata. electerm y Tabby tienen licencia MIT, y Termix (Apache-2.0) es autoalojado. Solo electerm y Termix incluyen aplicaciones para el teléfono."}}, {"@type": "Question", "name": "¿Sincroniza MyXterm los hosts entre mis equipos?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene sincronización ni nube. Lee ~/.ssh/config, así que los hosts que se guardan en ese archivo y se sincronizan por cuenta propia aparecen en cada equipo."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Termius sin cuenta ni suscripción: SSH local-first en Mac, Windows y Linux", "description": "Qué dice Termius sobre las cuentas y qué incluye su plan gratuito, y clientes SSH gratuitos y de código abierto para Mac, Windows y Linux sin cuenta.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/termius-without-account-or-subscription", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Puedo usar Termius sin cuenta?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, según las preguntas frecuentes de Termius: se puede cerrar la sesión y usar Termius en local. Una instalación nueva pide primero iniciar sesión o crear una cuenta."}}, {"@type": "Question", "name": "¿Es gratis Termius sin suscripción?", "acceptedAnswer": {"@type": "Answer", "text": "El plan Starter es gratuito, también para uso comercial, e incluye un almacén local, SSH, SFTP y reenvío de puertos. La sincronización entre dispositivos y el almacén en la nube están en Pro, a $10 al mes."}}, {"@type": "Question", "name": "¿Existe una alternativa a Termius gratuita y de código abierto?", "acceptedAnswer": {"@type": "Answer", "text": "Varias. MyXterm (Apache-2.0) es un cliente SSH de escritorio sin cuenta ni plan de pago, todavía un proyecto joven. electerm y Tabby tienen licencia MIT, y Termix (Apache-2.0) es autoalojado. Solo electerm y Termix incluyen aplicaciones para el teléfono."}}, {"@type": "Question", "name": "¿Sincroniza MyXterm los hosts entre mis equipos?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm no tiene sincronización ni nube. Lee ~/.ssh/config, así que los hosts que se guardan en ese archivo y se sincronizan por cuenta propia aparecen en cada equipo."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
 <body>
@@ -138,7 +138,7 @@
         <li><strong>Un almacén compartido de equipo.</strong> Ninguno.</li>
         <li><strong>Autocompletado y fragmentos de comandos.</strong> Termius incluye ambos; en MyXterm, los fragmentos de comandos figuran como <span class="st st-planned">previsto</span> <span class="id">AUTO-001</span> y no hay autocompletado.</li>
         <li><strong>Un importador de Termius.</strong> No hay. MyXterm lee los hosts de <code>~/.ssh/config</code> <span class="st st-partial">parcial</span> <span class="id">SSH-011</span>.</li>
-        <li><strong>Una versión estable.</strong> MyXterm está en versión candidata (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). Las compilaciones de macOS están firmadas y notarizadas. Las descargas de Windows y Linux no tienen firma de código; se ha enviado un paquete a la Microsoft Store y sigue en proceso de certificación <a class="src" href="#s-mx-store">[7]</a>.</li>
+        <li><strong>Una larga trayectoria.</strong> La primera versión estable de MyXterm es la <data class="rel" value="v0.1.0">v0.1.0</data>. Las compilaciones de macOS están firmadas y notarizadas. Las descargas de Windows y Linux no tienen firma de código; se ha enviado un paquete a la Microsoft Store y sigue en proceso de certificación <a class="src" href="#s-mx-store">[7]</a>.</li>
       </ul>
       <p data-i18n="fact">La tabla comparativa con Termius, y cómo pasar los hosts, está en la página <a href="/es/termius-alternative">Alternativa a Termius</a>.</p>
       <p class="actions"><a class="btn btn-primary" href="/es/download">Descargar MyXterm</a> <a class="btn" href="/es/termius-alternative">Alternativa a Termius: comparar</a></p>
@@ -164,7 +164,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tw-3">
         <h3 id="faq-tw-3">¿Existe una alternativa a Termius gratuita y de código abierto?</h3>
-        <p>Varias. MyXterm (Apache-2.0) es un cliente SSH de escritorio sin cuenta ni plan de pago, todavía en versión candidata. electerm y Tabby tienen licencia MIT, y Termix (Apache-2.0) es autoalojado. Solo electerm y Termix incluyen aplicaciones para el teléfono.</p>
+        <p>Varias. MyXterm (Apache-2.0) es un cliente SSH de escritorio sin cuenta ni plan de pago, todavía un proyecto joven. electerm y Tabby tienen licencia MIT, y Termix (Apache-2.0) es autoalojado. Solo electerm y Termix incluyen aplicaciones para el teléfono.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tw-4">
         <h3 id="faq-tw-4">¿Sincroniza MyXterm los hosts entre mis equipos?</h3>
@@ -182,7 +182,7 @@
         <li id="s-tabby">README de Tabby: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
         <li id="s-mx-store">Noticias de MyXterm, envío a la Microsoft Store: <a href="/es/news/store-submission-and-windows-11">myxterm.org/news/store-submission-and-windows-11</a></li>
       </ol>
-      <p class="updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -202,6 +202,7 @@
             <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
             <li><a href="/es/roadmap">Hoja de ruta</a></li>
             <li><a href="/es/docs/security">Seguridad</a></li>
             <li><a href="/es/privacy">Privacidad</a></li>
@@ -230,7 +231,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

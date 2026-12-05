@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Migrar sesiones de PuTTY", "item": "https://myxterm.org/es/articles/move-putty-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Migrar las sesiones de PuTTY a Mac o Linux", "description": "Exportar sesiones de PuTTY del Registro de Windows, convertirlas a ~/.ssh/config y las claves .ppk a formato OpenSSH, o importar el .reg en MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/move-putty-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Migrar las sesiones de PuTTY a Mac o Linux", "description": "Exportar sesiones de PuTTY del Registro de Windows, convertirlas a ~/.ssh/config y las claves .ppk a formato OpenSSH, o importar el .reg en MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/move-putty-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Dónde guarda PuTTY las sesiones guardadas?", "acceptedAnswer": {"@type": "Answer", "text": "En Windows, en el Registro, bajo HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions. En Linux y otros sistemas Unix, en la carpeta ~/.putty/sessions, con un archivo por sesión."}}, {"@type": "Question", "name": "¿Cómo exporto las sesiones de PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Ejecutar reg export HKCU\\Software\\SimonTatham\\PuTTY\\Sessions putty-sessions.reg en un Símbolo del sistema de Windows, o exportar esa clave desde el Editor del Registro. El resultado es un archivo de texto con un bloque por sesión."}}, {"@type": "Question", "name": "¿Puedo usar mis sesiones de PuTTY en un Mac?", "acceptedAnswer": {"@type": "Answer", "text": "No directamente: el equipo de PuTTY no publica ninguna versión para Mac, y macOS no tiene Registro. Hay que reescribir cada sesión como un bloque Host en ~/.ssh/config para el comando ssh integrado, o importar el archivo exportado en un cliente que lo lea, como MyXterm."}}, {"@type": "Question", "name": "¿Cómo convierto una clave .ppk a formato OpenSSH?", "acceptedAnswer": {"@type": "Answer", "text": "En PuTTYgen en Windows, cargar la clave y elegir Conversions, Export OpenSSH key. En Linux o en un Mac, ejecutar puttygen mykey.ppk -O private-openssh -o my-openssh-key."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
@@ -140,7 +140,7 @@ chmod 600 ~/.ssh/core</code></pre>
       <p><strong>Sesiones serie y Telnet.</strong> <code>~/.ssh/config</code> no tiene sitio para ellas. Hay que anotar el puerto, la velocidad y los parámetros de línea y volver a crearlas en el terminal que se use; <a href="/es/articles/cisco-console-mac-usb-serial">Consola Cisco desde un Mac</a> cubre la parte serie.</p>
 
       <h2 id="myxterm">Importar sesiones de PuTTY en MyXterm</h2>
-      <p data-i18n="fact">MyXterm es un gestor de conexiones y terminal gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows. <strong>Versión candidata <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, todavía sin versión estable. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></p>
+      <p data-i18n="fact">MyXterm es un gestor de conexiones y terminal gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data> es la primera versión estable. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></p>
       <p data-i18n="fact">Si se prefiere una lista de sesiones con carpetas a un archivo de configuración, MyXterm lee la exportación directamente <span class="st st-partial">parcial</span> <span class="id">SESS-006</span>. Ejecutar <q>Import from PuTTY…</q> (paleta de comandos, o Import en la página Hosts) y elegir el archivo <code>.reg</code>, o la carpeta <code>~/.putty/sessions</code> en Linux <a class="src" href="#s-mx-putty">[6]</a>.</p>
       <ul data-i18n="fact">
         <li><strong>Se importa:</strong> sesiones SSH con host, puerto, usuario, ruta del archivo de clave, compresión, reenvío de X11 y del agente, keepalive y comando remoto. Una sesión llamada <code>Folder/Name</code> va a esa carpeta. Importar de nuevo el mismo archivo no crea duplicados.</li>
@@ -179,7 +179,7 @@ chmod 600 ~/.ssh/core</code></pre>
         <li id="s-puttygen">Página de manual de <code>puttygen</code>, tal como la empaqueta putty-tools de Debian: <a href="https://manpages.debian.org/trixie/putty-tools/puttygen.1.en.html">manpages.debian.org/trixie/putty-tools/puttygen.1.en.html</a></li>
         <li id="s-mx-putty">Importador de PuTTY de MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/putty.rs">crates/sessions/src/putty.rs</a> y SESS-006 en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -199,6 +199,7 @@ chmod 600 ~/.ssh/core</code></pre>
             <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
             <li><a href="/es/roadmap">Hoja de ruta</a></li>
             <li><a href="/es/docs/security">Seguridad</a></li>
             <li><a href="/es/privacy">Privacidad</a></li>
@@ -227,7 +228,7 @@ chmod 600 ~/.ssh/core</code></pre>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Rust y Cargo son marcas comerciales de la Rust Foundation. Docker es una marca comercial de Docker, Inc.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

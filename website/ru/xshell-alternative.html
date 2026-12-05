@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Альтернативы", "item": "https://myxterm.org/ru/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Аналог Xshell", "item": "https://myxterm.org/ru/xshell-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Есть ли аналог Xshell для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Да. MyXterm нативно работает на macOS, Linux и Windows: вкладки, SFTP, serial и Telnet. Это релиз-кандидат; сборки для Windows и Linux пока не подписаны. NetSarang указывает Xshell только для Windows."}}, {"@type": "Question", "name": "MyXterm бесплатен для коммерческого использования?", "acceptedAnswer": {"@type": "Answer", "text": "Да. MyXterm распространяется под Apache-2.0 в одной бесплатной редакции, одинаково для личного и коммерческого использования. Бесплатная лицензия Xshell предназначена только для личного и учебного некоммерческого использования."}}, {"@type": "Question", "name": "Может ли MyXterm импортировать сессии Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Нет, импорта из Xshell нет. MyXterm импортирует сессии PuTTY, MobaXterm и SecureCRT и ~/.ssh/config; импорт из CSV и JSON запланирован."}}, {"@type": "Question", "name": "Есть ли в MyXterm скрипты, как в Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Пока нет. Макросы и скрипты входа запланированы. Сегодня можно вводить текст сразу во все панели вкладки, исключая панели продакшена, пока вы не подтвердите, и выполнять одну команду на многих хостах с предпросмотром, начиная с пробного хоста."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Есть ли аналог Xshell для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Да. MyXterm нативно работает на macOS, Linux и Windows, с вкладками, SFTP, serial и Telnet. Его первый стабильный релиз уже вышел; сборки для Windows и Linux пока не подписаны. NetSarang указывает Xshell только для Windows."}}, {"@type": "Question", "name": "MyXterm бесплатен для коммерческого использования?", "acceptedAnswer": {"@type": "Answer", "text": "Да. MyXterm распространяется под Apache-2.0 в одной бесплатной редакции, одинаково для личного и коммерческого использования. Бесплатная лицензия Xshell предназначена только для личного и учебного некоммерческого использования."}}, {"@type": "Question", "name": "Может ли MyXterm импортировать сессии Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Нет, импорта из Xshell нет. MyXterm импортирует сессии PuTTY, MobaXterm и SecureCRT и ~/.ssh/config; импорт из CSV и JSON запланирован."}}, {"@type": "Question", "name": "Есть ли в MyXterm скрипты, как в Xshell?", "acceptedAnswer": {"@type": "Answer", "text": "Пока нет. Макросы и скрипты входа запланированы. Сегодня можно вводить текст сразу во все панели вкладки, исключая панели продакшена, пока вы не подтвердите, и выполнять одну команду на многих хостах с предпросмотром, начиная с пробного хоста."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
 <body>
@@ -74,8 +74,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/alternatives">Альтернативы</a> / Аналог Xshell</p>
       <h1>Аналог Xshell для Mac, Linux и Windows</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows, сейчас это релиз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). Xshell&nbsp;— SSH-клиент NetSarang для Windows <a class="src" href="#s-xshell-features">[2]</a>, который продаётся как бессрочная лицензия; бесплатная лицензия есть только для личного и учебного использования <a class="src" href="#s-xshell-free">[3]</a>. Если вам нужен тот же инструмент на Mac или в Linux или бесплатный инструмент, которым можно пользоваться на работе, читайте дальше.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Релиз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Релиз-кандидаты тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux; установка пакетов для Linux также проверяется на 10&nbsp;дистрибутивах</span></p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows, сейчас это версия <data class="rel" value="v0.1.0">v0.1.0</data>, его первый стабильный релиз. Xshell&nbsp;— SSH-клиент NetSarang для Windows <a class="src" href="#s-xshell-features">[2]</a>, который продаётся как бессрочная лицензия; бесплатная лицензия есть только для личного и учебного использования <a class="src" href="#s-xshell-free">[3]</a>. Если вам нужен тот же инструмент на Mac или в Linux или бесплатный инструмент, которым можно пользоваться на работе, читайте дальше.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— первый стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Релизы тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux; установка пакетов для Linux также проверяется на 10&nbsp;дистрибутивах</span> <span><a href="/ru/docs/changelog#v0.1.0-limitations">Известные ограничения</a></span></p>
 
       <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#glance">Вкратце</a></li><li><a href="#stay">Кому стоит остаться на Xshell</a></li><li><a href="#differs">Чем отличается MyXterm</a></li><li><a href="#behind">В чём он отстаёт</a></li><li><a href="#move">Перенос сессий</a></li><li><a href="#faq">Вопросы</a></li><li><a href="#sources">Источники</a></li></ul></nav>
 
@@ -120,7 +120,7 @@
         <li><strong>Отделка под Windows:</strong> MyXterm разрабатывается на macOS. В Windows предварительная сборка запускалась на чистой Windows Server 2022, и большинство функций там вручную ещё не проверялось.</li>
         <li data-status-of="PROTO-003=partial"><strong>Удалённый рабочий стол:</strong> RDP по умолчанию открывается во встроенной вкладке MyXterm <span class="st st-partial">частично</span> <span class="id">PROTO-003</span>; клиент Windows «Подключение к удалённому рабочему столу» остаётся вариантом.</li>
         <li><strong>Группы вкладок и Compose Pane:</strong> не сделаны.</li>
-        <li><strong>Зрелость:</strong> релиз-кандидат, сборки для Windows и Linux пока не подписаны, аудита безопасности третьей стороной не было.</li>
+        <li><strong>Зрелость:</strong> первый стабильный релиз, сборки для Windows и Linux пока не подписаны, аудита безопасности третьей стороной не было.</li>
       </ul>
 
       <h2 id="move">Перенос сессий из Xshell</h2>
@@ -134,7 +134,7 @@
       <h2 id="faq">Вопросы и ответы</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-xshell-1">
         <h3 id="faq-xshell-1">Есть ли аналог Xshell для Mac?</h3>
-        <p>Да. MyXterm нативно работает на macOS, Linux и Windows: вкладки, SFTP, serial и Telnet. Это релиз-кандидат; сборки для Windows и Linux пока не подписаны. NetSarang указывает Xshell только для Windows.</p>
+        <p>Да. MyXterm нативно работает на macOS, Linux и Windows, с вкладками, SFTP, serial и Telnet. Его первый стабильный релиз уже вышел; сборки для Windows и Linux пока не подписаны. NetSarang указывает Xshell только для Windows.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-xshell-2">
         <h3 id="faq-xshell-2">MyXterm бесплатен для коммерческого использования?</h3>
@@ -164,7 +164,7 @@
         <li><a href="/ru/docs/features">Что уже работает, по каждой функции</a> и <a href="/ru/docs/security">модель безопасности</a></li>
         <li><a href="/ru/securecrt-alternative">Аналог SecureCRT</a> и <a href="/ru/putty-alternative">аналог PuTTY</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -182,6 +182,7 @@
             <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
             <li><a href="/ru/roadmap">Дорожная карта</a></li>
             <li><a href="/ru/docs/security">Безопасность</a></li>
             <li><a href="/ru/privacy">Конфиденциальность</a></li>
@@ -210,7 +211,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Xshell, Xftp, Xmanager и NetSarang&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

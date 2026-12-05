@@ -219,7 +219,7 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 18)
+        self.assertEqual(len(later), 19)
         for f in self.site.rglob("*"):
             if not f.is_file() or f.suffix.lower() in (".png", ".ico"):
                 continue
@@ -229,7 +229,7 @@ class NewsBuild(unittest.TestCase):
                 self.assertNotIn(p.title, text, f"{f.relative_to(self.site)} names draft {p.slug}")
 
     def test_html_well_formed_and_csp_safe(self):
-        self.build("2027-04-12")  # every post
+        self.build("2099-01-01")  # every post, the 0.1.0 announcement held back until release day included
         self.assertEqual(len(list((self.site / "news").glob("*.html"))), len(news.load_posts()))
         for f in self.generated():
             check_html(self, f)

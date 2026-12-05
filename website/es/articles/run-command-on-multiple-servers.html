@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Un comando en muchos hosts", "item": "https://myxterm.org/es/articles/run-command-on-multiple-servers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Ejecutar un comando en varios servidores o switches a la vez, con seguridad", "description": "Ejecutar un comando en varios servidores o switches por SSH: pssh, Ansible, tmux, ClusterSSH, qué falla, rutina con canario y protecciones de MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Ejecutar un comando en varios servidores o switches a la vez, con seguridad", "description": "Ejecutar un comando en varios servidores o switches por SSH: pssh, Ansible, tmux, ClusterSSH, qué falla, rutina con canario y protecciones de MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo ejecuto un comando en varios servidores por SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Desde un shell, pssh lee un archivo de hosts y ejecuta el comando en todos los hosts en paralelo, y un comando ad hoc de Ansible hace lo mismo a partir de un inventario. Los dos funcionan mejor con inicio de sesión por clave o por agente. Conviene ejecutar primero en un host y leer su salida antes de ampliar."}}, {"@type": "Question", "name": "¿Cómo envío un comando a varias sesiones a la vez?", "acceptedAnswer": {"@type": "Answer", "text": "En tmux, se activa synchronize-panes en la ventana y lo que se escribe va a todos los paneles. ClusterSSH hace lo mismo con una ventana por host. En MyXterm, la entrada múltiple escribe en todos los paneles de una pestaña y deja fuera los paneles de producción hasta que se incluyen."}}, {"@type": "Question", "name": "¿Qué es un host canario?", "acceptedAnswer": {"@type": "Answer", "text": "Un host que recibe el comando antes que los demás. Se lee su resultado y solo entonces se deja que se ejecute el resto. Convierte un error en cuarenta hosts en un error en uno."}}, {"@type": "Question", "name": "¿Puede MyXterm ejecutar un comando en switches y routers?", "acceptedAnswer": {"@type": "Answer", "text": "Run command on hosts funciona por SSH con el motor integrado y envía el comando sin terminal. Eso va bien con servidores. Los dispositivos de red se comportan de forma distinta ante eso, y no lo hemos probado con dispositivos reales. Las sesiones Telnet y serie quedan fuera."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
@@ -134,7 +134,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p>Con pssh, eso significa primero un archivo de hosts de una sola línea y después el archivo completo. Con Ansible, un patrón de hosts más estrecho limita la ejecución a un host. Con la escritura simultánea no hay canario posible, y por eso conviene mantenerla lejos de los cambios.</p>
 
       <h2 id="myxterm">Cómo lo hace MyXterm</h2>
-      <p data-i18n="fact">MyXterm es un gestor de conexiones y terminal gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows. <strong>Versión candidata <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, todavía sin versión estable. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></p>
+      <p data-i18n="fact">MyXterm es un gestor de conexiones y terminal gratuito y de código abierto (Apache-2.0) para macOS, Linux y Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data> es la primera versión estable. Las compilaciones de macOS están firmadas y notarizadas; las de Windows y Linux aún no tienen firma de código.</strong></p>
       <p data-i18n="fact">Tiene las dos herramientas, y la rutina anterior está integrada en la primera <a class="src" href="#s-mx">[5]</a>.</p>
       <h3 id="run-on-hosts">Run command on hosts</h3>
       <p data-i18n="fact">Seleccionar sesiones SSH guardadas o una carpeta en la barra lateral y elegir Tools, <q>Run command on hosts…</q> <span class="st st-partial">parcial</span> <span class="id">AUTO-002</span>. Se abre una pestaña con un único campo de comando y estos pasos:</p>
@@ -188,7 +188,7 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li id="s-cssh">Repositorio y README de ClusterSSH: <a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
         <li id="s-mx">MyXterm: las entradas <q>Run command on hosts</q> y de entrada múltiple en <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, las reglas en <a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a>, y AUTO-002 y AUTO-003 en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -208,6 +208,7 @@ tmux set-option -w synchronize-panes off</code></pre>
             <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
             <li><a href="/es/faq">Preguntas frecuentes</a></li>
             <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
             <li><a href="/es/roadmap">Hoja de ruta</a></li>
             <li><a href="/es/docs/security">Seguridad</a></li>
             <li><a href="/es/privacy">Privacidad</a></li>
@@ -236,7 +237,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Rust y Cargo son marcas comerciales de la Rust Foundation. Docker es una marca comercial de Docker, Inc.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

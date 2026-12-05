@@ -1,12 +1,21 @@
 # Roadmap
 
-Tiers come from `docs/design/UI_SPEC.md` §8. Nothing is released yet; dates are targets, not promises. Every tier is free.
+Tiers come from `docs/design/UI_SPEC.md` §8. 0.1.0 is the first stable release; 1.0 is a later milestone (below). Dates are
+targets, not promises. Every tier is free.
 
-## Where we are (2026-12-03)
+## Where we are (2026-12-05)
 The public version of this summary is [myxterm.org/roadmap](https://myxterm.org/roadmap); statuses come from
 `docs/features.toml` (nothing is `verified` yet; most shipped items are `partial`).
 
-**Done (in the release candidate and preview builds):** local shells, tabs and splits, scrollback search, paste
+**v0.1.0, the first stable release** (prepared 2026-12-05; tagged after QA): the release candidates rc.1 to rc.5 plus
+everything merged after RC5, listed in `CHANGELOG.md` under `[0.1.0]` with its known limitations (Windows and Linux
+packages not code-signed, no Intel Mac build, no external security audit, X11 forwarding partial, no RDP graphics pipeline
+for GNOME Remote Desktop, IME composition planned, Shift+punctuation shortcuts that follow the US layout (BUG-047),
+in-app update untested on installed copies). Release
+candidates update to it by themselves; Homebrew `adramelech/tap/myxterm` and Scoop `myxterm/myxterm` are the stable install
+paths, `myxterm@rc` and `myxterm-rc` stay for testers of later release candidates.
+
+**Done (in 0.1.0 and the preview builds):** local shells, tabs and splits, scrollback search, paste
 guard; SSH via system OpenSSH or the built-in engine (password, MFA, keys, agent, ProxyJump, changed host key = hard
 stop); SFTP Files panel bound to the tab's connection, two-panel Commander, SHA-256-verified transfers; 10k-session
 store; imports from MobaXterm (SSH), PuTTY, SecureCRT, OpenSSH config; secrets in the OS keychain or
@@ -52,9 +61,13 @@ all holds four slots until each sign-in ends and pauses when attempts run out (B
 Landed after RC4 on 2026-12-04 (in RC5, published 2026-12-04, tag eb682bd): Shift+punctuation shortcuts on Windows and
 Linux (Ctrl+Shift+, Settings, Alt+Shift+=/- split; BUG-047, #133); plain logs keep wrapped command lines whole and have
 header and footer lines by default (BUG-049, BUG-050, #135); RC installs follow pre-releases by default, the highest signed
-release wins, tarball vs .deb detection on Linux (BUG-051, BUG-052, #136).
+release wins, tarball vs .deb detection on Linux (BUG-051, BUG-052, #136). Landed after RC5 (in 0.1.0): resizable splits
+with pane buttons (TERM-004, #159); Scoop bucket (UPD-002); typed keys never answer a host-key card (BUG-066); passwords only
+in wiped secret fields (BUG-074); RDP pin file, clipboard size and Disconnect fixes (BUG-068..070); no queue of wake-ups
+for fast output (TERM-002, part); Hosts page and palette with 10,000 sessions; Open all, PROD, Files dock and update-check
+fixes (BUG-053..065, BUG-071..081); no shortcut needs Alt and Shift together on Windows and Linux (BUG-048, #164).
 
-**In review:** damage-tracked rendering (TERM-002, #72); resizable splits (#4).
+**In review:** damage-tracked rendering (TERM-002, #160, #162).
 
 **From user feedback (Discussions #86-#90, #66; state on 2026-12-03):** fixed: copy on select (#90, PR #95); saved RDP sessions open in the
 built-in RDP tab by default, so Microsoft's app is not needed on a Mac (Discussion #89, PR #93). Fixed: Dock icon on the newest macOS (#88, PRs #96, #108). Fixed in
@@ -67,12 +80,21 @@ Remember password (#101); a PROD paste-guard gap (#102); RDP redraw after a resi
 RC1 to RC3:** fixed in RC3: one-press PROD reconnect (#124), New session Tab order (#128); fixed in RC4: Open
 all starting every connection at once (#124, #130), "Too many open files" after 47 tabs (#129). **Found in testing of RC4
 (Linux):** fixed in RC5: Shift+punctuation shortcuts (#133), garbled wrapped lines in plain logs (#135), an RC not told
-about the next RC with default settings (#136); open: Alt+Shift chords where Alt+Shift switches the layout (BUG-048).
+about the next RC with default settings (#136); fixed in 0.1.0: Alt+Shift chords where Alt+Shift switches the layout
+(BUG-048, #164).
 
-**Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5. December 2026: a test of signed in-app update notifications (keys built in since RC1 by #94); first Microsoft Store submission (by
-hand in Partner Center; not in the Store yet); the Homebrew cask (adramelech/tap/myxterm@rc) is live; no Mac App
-Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). 2027: the plugin system (PLUG-001) with Git, an encrypted
-vault UI, a built-in VNC client (PROTO-004).
+**Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5; next: 0.1.0, the
+first stable release. December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
+the Microsoft Store listing (submitted 2026-12-04, in certification); Homebrew casks `myxterm` (stable) and `myxterm@rc`; no
+Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). 2027: the plugin system (PLUG-001) with Git,
+an encrypted vault UI, a built-in VNC client (PROTO-004).
+
+**Toward 1.0 (after 0.1.0; no date yet):** 0.1.x and 0.2 releases fix what users report. 1.0 needs: code-signed Windows
+packages (Authenticode; the Store version is signed by Microsoft) and signed Linux packages or repositories; an external
+security review of the SSH engine, the update system and secret handling (M13); performance and soak results that meet
+`docs/performance/PERFORMANCE_BUDGET.md` (BENCH-001, REG-037 long-uptime soak, TERM-002 damage-tracked rendering); an
+in-app update tested end to end on every OS; and about four weeks of public use of a stable release without an open
+critical or high bug.
 
 **Next (P0, not started):** FIDO2, certificates, smart cards (SSH-007, SSH-006, SSH-105); bulk
 edit, CSV import/export, backups (SESS-007, APP-104); full MobaXterm import incl. passwords with consent (VAULT-103);

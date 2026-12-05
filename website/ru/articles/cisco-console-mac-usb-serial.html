@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Консоль Cisco с Mac", "item": "https://myxterm.org/ru/articles/cisco-console-mac-usb-serial"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Консоль Cisco с Mac: консольный USB-кабель, настройки и бесплатный терминал", "description": "Консоль Cisco с Mac: каким USB-serial-кабелям нужен драйвер, как найти /dev/cu.*, 9600 8N1, BREAK и журнал в screen, и то же самое в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Консоль Cisco с Mac: консольный USB-кабель, настройки и бесплатный терминал", "description": "Консоль Cisco с Mac: каким USB-serial-кабелям нужен драйвер, как найти /dev/cu.*, 9600 8N1, BREAK и журнал в screen, и то же самое в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Какие настройки консоли у коммутатора или маршрутизатора Cisco?", "acceptedAnswer": {"@type": "Answer", "text": "9600 бод, 8 бит данных, без контроля чётности, 1 стоповый бит и без управления потоком, сокращённо 9600 8N1. Если вывод нечитаемый, скорее всего, на устройстве задана другая скорость: следующей попробуйте 115200."}}, {"@type": "Question", "name": "Нужен ли драйвер для консольного USB-кабеля на Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Зависит от чипа в кабеле. В macOS есть драйвер Apple для чипов FTDI, а по словам Cisco, её собственным USB-консольным портам драйвер на Mac не нужен. Кабелям Prolific PL2303 нужно бесплатное приложение PL2303 Serial от Prolific из Mac App Store, а чипам Silicon Labs — драйвер Silicon Labs."}}, {"@type": "Question", "name": "Есть ли PuTTY для Mac для serial-консоли?", "acceptedAnswer": {"@type": "Answer", "text": "Команда PuTTY не выпускает версию для Mac и сомневается, что когда-нибудь выпустит. На Mac ту же работу делает встроенная команда screen: введите в Терминале screen, имя порта и скорость."}}, {"@type": "Question", "name": "Как отправить BREAK с Mac?", "acceptedAnswer": {"@type": "Answer", "text": "В screen нажмите Ctrl-A, а затем B. В MyXterm у вкладки serial есть кнопка Send BREAK и сочетание клавиш. В других терминальных программах своя клавиша; Cisco публикует их таблицу."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -125,7 +125,7 @@
       <p>В журнал попадает всё, что вывело устройство. После <code>show running-config</code> там окажутся хеши паролей и SNMP community, поэтому храните файл так же бережно, как саму конфигурацию.</p>
 
       <h2 id="myxterm">То же самое в MyXterm</h2>
-      <p data-i18n="fact">MyXterm&nbsp;— бесплатный менеджер подключений и терминал с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows. <strong>Релиз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></p>
+      <p data-i18n="fact">MyXterm&nbsp;— бесплатный менеджер подключений и терминал с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— первый стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></p>
       <p data-i18n="fact">В нём есть тип сессии serial, так что консоль открывается во вкладке рядом с вашими SSH-сессиями <span class="st st-partial">частично</span> <span class="id">SER-001</span>. Что есть сегодня <a class="src" href="#s-mx-serial">[8]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>Список портов.</strong> Редактор сессии показывает последовательные порты с идентификаторами производителя и продукта USB и названием продукта. На macOS он предлагает только устройства <code>/dev/cu.*</code>. Обнаружения подключения на лету (hot-plug) пока нет: после подключения кабеля нажмите Refresh.</li>
@@ -168,7 +168,7 @@
         <li id="s-putty-faq">FAQ PuTTY, A.3.2 (версия для Mac): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
         <li id="s-mx-serial">Поддержка serial в MyXterm: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/serial/src/lib.rs">crates/serial/src/lib.rs</a>, запись <q>Serial and Telnet sessions</q> в <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> и SER-001 в <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -188,6 +188,7 @@
             <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
             <li><a href="/ru/roadmap">Дорожная карта</a></li>
             <li><a href="/ru/docs/security">Безопасность</a></li>
             <li><a href="/ru/privacy">Конфиденциальность</a></li>
@@ -216,7 +217,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Rust и Cargo&nbsp;— товарные знаки Rust Foundation. Docker&nbsp;— товарный знак Docker, Inc.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

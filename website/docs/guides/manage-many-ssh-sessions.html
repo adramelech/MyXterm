@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://myxterm.org/docs/"}, {"@type": "ListItem", "position": 3, "name": "Guides", "item": "https://myxterm.org/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "Manage hundreds of SSH and RDP sessions", "item": "https://myxterm.org/docs/guides/manage-many-ssh-sessions"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "How to manage hundreds of SSH and RDP sessions without losing track", "description": "Names, folders, environment tags, ssh_config Include, jump hosts, host keys and secrets: an SSH and RDP inventory layout that still works at 1,000 hosts.", "datePublished": "2026-12-01", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "How to manage hundreds of SSH and RDP sessions without losing track", "description": "Names, folders, environment tags, ssh_config Include, jump hosts, host keys and secrets: an SSH and RDP inventory layout that still works at 1,000 hosts.", "datePublished": "2026-12-01", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I organise hundreds of SSH connections?", "acceptedAnswer": {"@type": "Answer", "text": "Pick one inventory as the source of truth, name hosts by site, role, environment and number, use folders for location and a tag for the environment, and store jump hosts and credentials as settings of each session or folder."}}, {"@type": "Question", "name": "Should I use ~/.ssh/config or a GUI connection manager?", "acceptedAnswer": {"@type": "Answer", "text": "Use ~/.ssh/config if your hosts are all SSH and your team reviews changes as text. Use a connection manager when the list includes RDP, VNC, serial or Telnet, or when people need search, environment marking and imports. Many teams keep the config file as the master and import it."}}, {"@type": "Question", "name": "How do I connect through a jump host?", "acceptedAnswer": {"@type": "Answer", "text": "Use ProxyJump: ssh -J user@bastion user@target on the command line, or a ProxyJump line in ~/.ssh/config. Your laptop then checks both host keys and your private key never has to be copied to the bastion."}}, {"@type": "Question", "name": "What should I do when SSH says the remote host identification has changed?", "acceptedAnswer": {"@type": "Answer", "text": "Stop and check the new fingerprint another way, for example on the console or with the person who rebuilt the host. Only then remove the old entry with ssh-keygen -R and connect again."}}, {"@type": "Question", "name": "Where should SSH passwords be stored?", "acceptedAnswer": {"@type": "Answer", "text": "Not in the session list. Use keys with an agent where you can, and keep passwords in the operating system keychain or a password manager, referenced by name from the sessions that need them."}}]}</script>
 </head>
 <body>
@@ -240,7 +240,7 @@ Host ams1-*
       <p data-i18n="fact">Two patterns are worth noticing. Team tools (Royal TS, Remote Desktop Manager, Termius on its paid plans) solve the "one source of truth" problem by putting the inventory on a server or a shared file; single-user tools leave it to you. And the tools split cleanly on secrets: some store none (PuTTY), some keep their own encrypted store, and some hand the job to a password manager. Whichever you use, check whether a moved inventory comes with its passwords. Usually it shouldn't. <a href="/alternatives">See the full comparison</a> for platforms, prices and licences.</p>
 
       <h2 id="myxterm">How MyXterm handles this</h2>
-      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong>Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong> What exists for the ideas above:</p>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong> What exists for the ideas above:</p>
       <ul data-i18n="fact">
         <li>A session tree with folders, favourites and environment tags; bulk edit and folder defaults are not done yet <span class="st st-partial">partial</span> <span class="id">SESS-002</span>.</li>
         <li>Import of <code>~/.ssh/config</code> (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">partial</span> <span class="id">SSH-011</span>, and of MobaXterm, PuTTY and SecureCRT sessions <span class="st st-partial">partial</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.</li>
@@ -294,7 +294,7 @@ Host ams1-*
         <li id="s-electerm">electerm repository and README, read 1 December 2026: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
         <li id="s-remmina">Remmina repository and README, read 1 December 2026: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a></li>
       </ol>
-      <p class="updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
       </article>
     </div>
   </main>
@@ -313,6 +313,7 @@ Host ams1-*
             <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
             <li><a href="/roadmap">Roadmap</a></li>
             <li><a href="/docs/security">Security</a></li>
             <li><a href="/privacy">Privacy</a></li>
@@ -340,7 +341,7 @@ Host ams1-*
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>PuTTY, Termius, Tabby, SecureCRT, Xshell, Royal TS, Remote Desktop Manager, mRemoteNG, Remmina, WindTerm, electerm and Windows Terminal are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </footer>
 </body>

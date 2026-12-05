@@ -71,14 +71,14 @@
       <p class="i18n-note" role="note">Die Oberfläche der App und der Issue-Tracker auf GitHub sind auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
       <h1>Roadmap</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm ist ein kostenloser Open-Source-SSH-Client und Verbindungsmanager für macOS, Linux und Windows. Release Candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data> ist erschienen; ein stabiles Release gibt es noch nicht. Diese Seite zeigt, was in den aktuellen Builds funktioniert, was gerade in Prüfung ist, was sich die ersten Nutzer gewünscht haben und was als Nächstes kommt. Die Termine im Plan sind grob und können sich verschieben, und jede Funktion ist kostenlos.</p>
-      <p data-i18n="fact">Stand: <time datetime="2026-12-04">04.12.2026</time>. Der Status neben jedem Punkt stammt aus der <a href="/de/docs/features">Funktionsliste</a>; <q>teilweise</q> heißt: Es funktioniert, aber noch nicht alles aus seiner Spezifikation.</p>
+      <p data-i18n="fact" class="lede">MyXterm ist ein kostenloser Open-Source-SSH-Client und Verbindungsmanager für macOS, Linux und Windows. <data class="rel" value="v0.1.0">v0.1.0</data>, das erste stabile Release, ist erschienen; seine <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen</a> stehen in den Release Notes. Diese Seite zeigt, was in den aktuellen Builds funktioniert, was gerade im Review ist, was sich die ersten Nutzer gewünscht haben und was als Nächstes kommt. Die Termine im Plan sind grob und können sich verschieben, und jede Funktion ist kostenlos.</p>
+      <p data-i18n="fact">Stand: <time datetime="2026-12-05">05.12.2026</time>. Der Status neben jedem Punkt stammt aus der <a href="/de/docs/features">Funktionsliste</a>; <q>teilweise</q> heißt: Es funktioniert, aber noch nicht alles aus seiner Spezifikation.</p>
 
-      <nav class="faq-index" aria-label="Auf dieser Seite"><h2>Auf dieser Seite</h2><ul><li><a href="#done">Fertig (in den Vorschau-Builds)</a></li><li><a href="#review">Gerade im Review</a></li><li><a href="#feedback">Aus dem Feedback der Nutzer</a></li><li><a href="#rc">Gefunden beim Test des Release Candidate</a></li><li><a href="#when">Was als Nächstes kommt und wann</a></li><li><a href="#next">Als Nächstes</a></li><li><a href="#later">Später</a></li><li><a href="#wont">Was wir nicht tun werden</a></li></ul></nav>
+      <nav class="faq-index" aria-label="Auf dieser Seite"><h2>Auf dieser Seite</h2><ul><li><a href="#done">Fertig (in 0.1.0)</a></li><li><a href="#review">Gerade im Review</a></li><li><a href="#feedback">Aus dem Feedback der Nutzer</a></li><li><a href="#rc">Gefunden beim Test des Release Candidate</a></li><li><a href="#when">Was als Nächstes kommt und wann</a></li><li><a href="#next">Als Nächstes</a></li><li><a href="#later">Später</a></li><li><a href="#wont">Was wir nicht tun werden</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="done">
-        <h2 id="done">Fertig (in den Vorschau-Builds)</h2>
-        <p>Das funktioniert heute, vor allem unter macOS. Die Builds für Windows und Linux bestehen die CI und wurden in ersten Tests von Hand geprüft; manuelle Tests unter Windows 11 haben mit RC5 begonnen (<a href="/de/news/store-submission-and-windows-11">News</a>). <a href="/de/download">Der Release Candidate und die Vorschau-Builds</a> enthalten all das.</p>
+        <h2 id="done">Fertig (in 0.1.0)</h2>
+        <p>Das funktioniert heute, vor allem unter macOS. Die Builds für Windows und Linux bestehen die CI und wurden in ersten Tests von Hand geprüft; manuelle Tests unter Windows 11 haben mit RC5 begonnen (<a href="/de/news/store-submission-and-windows-11">News</a>). <a href="/de/download">Release 0.1.0</a> enthält all das.</p>
         <ul>
           <li><strong>Terminal:</strong> lokale Shells, Tabs und geteilte Bereiche, Suche im Scrollback, ein Einfügeschutz, der vor mehrzeiligem Einfügen fragt und bei PROD vor jedem Einfügen mit Zeilenumbruch <span class="st st-partial">teilweise</span> <span class="id">TERM-001</span> <span class="id">TERM-004</span> <span class="id">TERM-009</span></li>
           <li><strong>SSH:</strong> System-OpenSSH oder die eingebaute Engine; Passwörter, MFA, Schlüssel und Agent; Jump-Hosts; ein geänderter Host-Key führt zum harten Abbruch <span class="st st-partial">teilweise</span> <span class="id">SSH-003</span> <span class="id">SSH-009</span> <span class="id">SSH-008</span></li>
@@ -97,6 +97,7 @@
           <li><strong>Gelandet am 3. und 4. Dezember (in RC3):</strong> bei PROD muss Reconnect ein zweites Mal gedrückt werden, und Enter allein verbindet nie neu; ein kalter PROD-Tab erreicht seine Schaltfläche Connect mit Tab (<a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>); die Karte für Dateikonflikte nennt den Host, reagiert auf Esc und zeigt den Dateinamen vollständig, und das Entfernen der PROD-Markierung verlangt ein sichtbares Confirm save (<a href="https://github.com/adramelech/MyXterm/pull/127">#127</a>); Tab im Session-Editor erreicht jedes Feld in der Reihenfolge, in der es angezeigt wird (<a href="https://github.com/adramelech/MyXterm/pull/128">#128</a>); kontrastreichere Terminalfarben, Reopen closed tab, eine Zusammenfassung des Imports, bevor etwas geschrieben wird, und kleinere Korrekturen (<a href="https://github.com/adramelech/MyXterm/pull/122">#122</a>) (<a href="/de/news/release-candidate-3">News</a>)</li>
           <li><strong>Nach RC3, am 4. Dezember (in RC4):</strong> ein höheres Limit für offene Dateien beim Start, damit Dutzenden Tabs nicht mehr die Dateideskriptoren ausgehen, und ein Deskriptor weniger pro Terminal-Tab (<a href="https://github.com/adramelech/MyXterm/pull/129">#129</a>); Open all hält sich an vier Anmeldungen gleichzeitig und pausiert, wenn eine Anmeldung ihre Versuche aufgebraucht hat (<a href="https://github.com/adramelech/MyXterm/pull/130">#130</a>) (<a href="/de/news/release-candidate-4">News</a>)</li>
           <li><strong>Nach RC4, am 4. Dezember (in RC5):</strong> unter Windows und Linux öffnet Ctrl+Shift+, die Einstellungen, und Alt+Shift+= und Alt+Shift+- teilen den Bereich (<a href="https://github.com/adramelech/MyXterm/pull/133">#133</a>); Session-Logs im Textformat behalten lange, umbrochene Befehle ganz und haben in jedem Modus Kopf- und Fußzeilen (<a href="https://github.com/adramelech/MyXterm/pull/135">#135</a>); ein Release Candidate findet mit den Standardeinstellungen neuere Release Candidates, und die höchste signierte Version gewinnt (<a href="https://github.com/adramelech/MyXterm/pull/136">#136</a>) (<a href="/de/news/release-candidate-5">News</a>)</li>
+          <li><strong>Nach RC5 (in 0.1.0):</strong> geteilte Bereiche mit veränderbarer Größe und Schaltflächen an jedem Bereich (<a href="https://github.com/adramelech/MyXterm/pull/159">#159</a>); Installation mit Scoop unter Windows; Tippen beantwortet nie eine Host-Key-Karte; Passwörter laufen nur über sichere Felder; RDP-Korrekturen für die Datei mit vertrauenswürdigen Zertifikaten, Dateigrößen in der Zwischenablage und Disconnect; schnelle Ausgabe reiht nicht mehr ein Aufwecken pro Block ein; Korrekturen für Open all, PROD-Schutzmaßnahmen, das Files-Dock und Update-Prüfungen; unter Windows und Linux braucht kein Kürzel mehr Alt und Shift zusammen (<a href="https://github.com/adramelech/MyXterm/pull/164">#164</a>) (<a href="/de/docs/changelog#v0.1.0">Release Notes</a>)</li>
         </ul>
       </section>
 
@@ -104,8 +105,7 @@
         <h2 id="review">Gerade im Review</h2>
         <p>Geschrieben und im Test; jeder Punkt kommt in die Vorschau-Builds, sobald sein Review abgeschlossen ist.</p>
         <ul>
-          <li>Rendering mit Damage-Tracking: Das Terminal zeichnet nur die Zeilen neu, die sich geändert haben (<a href="https://github.com/adramelech/MyXterm/pull/72">#72</a>)</li>
-          <li>Teilungen mit veränderbarer Größe (<a href="https://github.com/adramelech/MyXterm/pull/4">#4</a>)</li>
+          <li>Rendering mit Damage-Tracking: Das Terminal zeichnet nur die Zeilen neu, die sich geändert haben (<a href="https://github.com/adramelech/MyXterm/pull/162">#162</a>)</li>
         </ul>
       </section>
 
@@ -151,9 +151,11 @@
             <tbody>
               <tr><th scope="row">3. Dezember 2026 (erledigt)</th><td>RC1 (v0.1.0 Release Candidate&nbsp;1) ist veröffentlicht, mit signierten und notarisierten Mac-Downloads und einem Homebrew-Cask für Release Candidates (<a href="/de/news/release-candidate-1">News</a>)</td></tr>
               <tr><th scope="row">4. Dezember 2026 (erledigt)</th><td>RC2, RC3, RC4 und RC5 sind veröffentlicht (<a href="/de/news/release-candidate-2">RC2</a>, <a href="/de/news/release-candidate-3">RC3</a>, <a href="/de/news/release-candidate-4">RC4</a>, <a href="/de/news/release-candidate-5">RC5</a>)</td></tr>
+              <tr><th scope="row">Dezember 2026 (fertig)</th><td>0.1.0, das erste stabile Release: Release Candidates aktualisieren sich von selbst darauf, und Homebrew <code>adramelech/tap/myxterm</code> und Scoop <code>myxterm/myxterm</code> installieren es (<a href="/de/docs/changelog#v0.1.0">Release Notes</a>)</td></tr>
               <tr><th scope="row">Dezember 2026</th><td>Der Eintrag im Microsoft Store: 0.1.0-rc.5 wurde am 4. Dezember eingereicht und wartet auf die Zertifizierung (die Prüfung durch Microsoft dauert meist ein bis drei Werktage); MyXterm ist noch nicht im Store (<a href="/de/news/store-submission-and-windows-11">News</a>)</td></tr>
               <tr><th scope="row">Dezember 2026</th><td>Ein Test signierter Update-Hinweise in der App: In jedem Release Candidate sind die Signaturschlüssel für Updates eingebaut (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), daher kann er von einem neueren erfahren</td></tr>
               <tr><th scope="row">2027</th><td>Das Plugin-System <span class="st st-planned">geplant</span> <span class="id">PLUG-001</span> und damit die Git-Integration; eine Oberfläche für den verschlüsselten Vault; ein eingebauter VNC-Client <span class="st st-planned">geplant</span> <span class="id">PROTO-004</span></td></tr>
+              <tr><th scope="row">Nach 0.1.0 (noch ohne Termin)</th><td>Auf dem Weg zu 1.0: codesignierte Windows-Pakete und signierte Linux-Pakete; ein externes Sicherheitsreview; Ergebnisse von Performance- und Langzeit-Dauertests innerhalb des <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">Performance-Budgets</a>; ein Update, das aus der App heraus installiert wird, getestet auf jedem System; und etwa vier Wochen öffentlicher Nutzung eines stabilen Release ohne offenen kritischen oder schwerwiegenden Bug</td></tr>
             </tbody>
           </table>
         </div>
@@ -213,6 +215,7 @@
             <li><a href="/de/termius-securecrt-alternative">Alternative zu Termius, SecureCRT</a></li>
             <li><a href="/de/faq">FAQ</a></li>
             <li><a href="/de/news">News</a></li>
+            <li><a href="/de/docs/changelog">Release Notes</a></li>
             <li><a href="/de/roadmap">Roadmap</a></li>
             <li><a href="/de/docs/security">Sicherheit</a></li>
             <li><a href="/de/privacy">Datenschutz</a></li>
@@ -240,7 +243,7 @@
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

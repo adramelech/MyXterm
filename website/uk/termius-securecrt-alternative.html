@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Альтернатива Termius, SecureCRT і Royal TS", "item": "https://myxterm.org/uk/termius-securecrt-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи є MyXterm безкоштовною альтернативою Termius?", "acceptedAnswer": {"@type": "Answer", "text": "Для SSH і SFTP на десктопі — так: MyXterm безкоштовний для всіх за ліцензією Apache-2.0, без облікового запису й без платного плану. У нього немає мобільних застосунків і синхронізації між пристроями, і це лише реліз-кандидат, тож Termius сьогодні завершеніший."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати мої сесії SecureCRT або PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Він імпортує сесії SecureCRT з XML-експорту або папки Config, а сесії PuTTY — з експорту .reg або папки ~/.putty/sessions, разом із їхніми папками. Збережені паролі ніколи не читаються; секрети ви додаєте знову, і вони потрапляють до сховища ключів ОС."}}, {"@type": "Question", "name": "Чи замінює MyXterm Royal TS або Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Поки що не для роботи, де головне — віддалений робочий стіл. MyXterm зберігає сесії RDP і VNC у тому самому дереві; RDP відкривається у вбудованій вкладці, яка поки реалізована частково, VNC — у системному клієнті, а вбудований переглядач VNC заплановано. Спільного доступу для команди немає. Імпорт із Royal TS заплановано."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи є MyXterm безкоштовною альтернативою Termius?", "acceptedAnswer": {"@type": "Answer", "text": "Для SSH і SFTP на десктопі — так: MyXterm безкоштовний для всіх за ліцензією Apache-2.0, без облікового запису й без платного плану. У нього немає мобільних застосунків і синхронізації між пристроями, а більшість його функцій реалізовано частково, тож Termius сьогодні завершеніший."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати мої сесії SecureCRT або PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Він імпортує сесії SecureCRT з XML-експорту або папки Config, а сесії PuTTY — з експорту .reg або папки ~/.putty/sessions, разом із їхніми папками. Збережені паролі ніколи не читаються; секрети ви додаєте знову, і вони потрапляють до сховища ключів ОС."}}, {"@type": "Question", "name": "Чи замінює MyXterm Royal TS або Remote Desktop Manager?", "acceptedAnswer": {"@type": "Answer", "text": "Поки що не для роботи, де головне — віддалений робочий стіл. MyXterm зберігає сесії RDP і VNC у тому самому дереві; RDP відкривається у вбудованій вкладці, яка поки реалізована частково, VNC — у системному клієнті, а вбудований переглядач VNC заплановано. Спільного доступу для команди немає. Імпорт із Royal TS заплановано."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
 <body>
@@ -75,7 +75,7 @@
       <h1>Безкоштовна альтернатива Termius, SecureCRT і Royal TS з відкритим кодом</h1>
 
       <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовна альтернатива Termius і SecureCRT з відкритим кодом: SSH-клієнт і менеджер підключень для macOS, Linux і Windows. На цій сторінці його поставлено поруч з інструментами, з якими його зазвичай порівнюють: Termius, SecureCRT, Royal TS, Remote Desktop Manager, PuTTY і Tabby. Те, що кожен постачальник каже про себе, процитовано з його власного сайту із датою прочитання; там, де MyXterm відстає, це сказано прямо.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Реліз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабільного релізу ще немає. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Реліз-кандидати тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Релізи тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span> <span><a href="/uk/docs/changelog#v0.1.0-limitations">Відомі обмеження</a></span></p>
 
       <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#tools">Інструменти</a></li><li><a href="#differs">Чим відрізняється MyXterm</a></li><li><a href="#behind">У чому він відстає</a></li><li><a href="#move">Перенесення сесій</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
 
@@ -108,7 +108,7 @@
 
       <h2 id="behind">У чому MyXterm поки відстає</h2>
       <ul data-i18n="fact">
-        <li><strong>Зрілість.</strong> MyXterm&nbsp;— реліз-кандидат: більшість функцій реалізовано лише частково відносно специфікації (<a href="/uk/docs/features">стан функцій</a>), збірки для Windows і Linux ще не підписані (для macOS&nbsp;— підписані), збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку, на Windows 10 і 11 ще ні), встановлення пакетів для Linux перевірено лише в CI, і ні люди, ні третя сторона ще не проводили аудиту безпеки.</li>
+        <li><strong>Зрілість.</strong> MyXterm має поки лише перший стабільний реліз: більшість функцій реалізовано лише частково відносно специфікації (<a href="/uk/docs/features">стан функцій</a>), збірки для Windows і Linux ще не підписані (для macOS&nbsp;— підписані), збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку, на Windows 10 і 11 ще ні), встановлення пакетів для Linux перевірено лише в CI, і ні люди, ні третя сторона ще не проводили аудиту безпеки.</li>
         <li><strong>Немає мобільних застосунків і синхронізації.</strong> Termius, Royal TS і Remote Desktop Manager вказують застосунки для iOS та Android; MyXterm працює лише на десктопі й не має ні синхронізації між пристроями, ні спільного командного сховища.</li>
         <li data-status-of="PROTO-003=partial PROTO-004=planned"><strong>Віддалений робочий стіл.</strong> Сесії RDP і VNC зберігаються в тому самому дереві. RDP типово відкривається у вбудованій вкладці, яка поки реалізована частково; VNC, а також RDP, якщо ви так виберете, відкриваються в системному клієнті (Windows App або Remote Desktop Connection, Remmina, FreeRDP, Screen Sharing). Вбудований переглядач VNC заплановано.</li>
         <li><strong>Автоматизація.</strong> SecureCRT заявляє підтримку скриптів; сніпети, макроси й скрипти входу в MyXterm заплановано, але не реалізовано.</li>
@@ -127,7 +127,7 @@
       <h2 id="faq">Поширені запитання</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius">
         <h3 id="faq-termius">Чи є MyXterm безкоштовною альтернативою Termius?</h3>
-        <p>Для SSH і SFTP на десктопі&nbsp;— так: MyXterm безкоштовний для всіх за ліцензією Apache-2.0, без облікового запису й без платного плану. У нього немає мобільних застосунків і синхронізації між пристроями, і це лише реліз-кандидат, тож Termius сьогодні завершеніший.</p>
+        <p>Для SSH і SFTP на десктопі&nbsp;— так: MyXterm безкоштовний для всіх за ліцензією Apache-2.0, без облікового запису й без платного плану. У нього немає мобільних застосунків і синхронізації між пристроями, а більшість його функцій реалізовано частково, тож Termius сьогодні завершеніший.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-import">
         <h3 id="faq-import">Чи може MyXterm імпортувати мої сесії SecureCRT або PuTTY?</h3>
@@ -158,7 +158,7 @@
         <li>Безкоштовний SSH-клієнт: завантаження для <a href="/uk/download-windows">Windows</a>, <a href="/uk/download-macos">Mac</a> і <a href="/uk/download-linux">Linux</a></li>
         <li><a href="/uk/docs/features">Що працює сьогодні: функція за функцією</a></li>
       </ul>
-      <p class="updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -176,6 +176,7 @@
             <li><a href="/uk/termius-securecrt-alternative">Альтернатива Termius і SecureCRT</a></li>
             <li><a href="/uk/faq">FAQ</a></li>
             <li><a href="/uk/news">Новини</a></li>
+            <li><a href="/uk/docs/changelog">Примітки до релізів</a></li>
             <li><a href="/uk/roadmap">Дорожня карта</a></li>
             <li><a href="/uk/docs/security">Безпека</a></li>
             <li><a href="/uk/privacy">Конфіденційність</a></li>
@@ -203,7 +204,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

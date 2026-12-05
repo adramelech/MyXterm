@@ -42,8 +42,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH tunnels on a Mac", "item": "https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SSH tunnels and port forwarding on a Mac without the command line", "description": "SSH port forwarding on a Mac: -L, -R and -D with plain examples, ~/.ssh/config, bind address pitfalls, and a free GUI for SSH tunnels in MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a GUI for SSH tunnels on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "macOS itself has none: the built-in way is the ssh command or ~/.ssh/config. MyXterm, which is free and open source, has a Tunnels tab that saves local, remote and SOCKS forwards and starts and stops them with a button. It is a release candidate, and its tunnels sign in with keys or an agent only."}}, {"@type": "Question", "name": "What is the difference between ssh -L, -R and -D?", "acceptedAnswer": {"@type": "Answer", "text": "-L listens on your computer and sends connections to a target that the SSH server can reach. -R listens on the SSH server and sends connections back to a target that your computer can reach. -D listens on your computer as a SOCKS proxy, so each program picks its own target."}}, {"@type": "Question", "name": "Why can't other computers reach my forwarded port?", "acceptedAnswer": {"@type": "Answer", "text": "A forwarded port listens on the loopback address by default, so only programs on the same machine can use it. That is the safe default. Listening on a network address needs an explicit bind address or the GatewayPorts option, and it exposes whatever is behind the tunnel to that network."}}, {"@type": "Question", "name": "How do I keep an SSH tunnel from dropping?", "acceptedAnswer": {"@type": "Answer", "text": "Set ServerAliveInterval so that ssh notices a dead connection, and ExitOnForwardFailure so that it exits instead of running without the forward. ssh does not reconnect by itself: a tunnel manager or a small script has to start it again."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SSH tunnels and port forwarding on a Mac without the command line", "description": "SSH port forwarding on a Mac: -L, -R and -D with plain examples, ~/.ssh/config, bind address pitfalls, and a free GUI for SSH tunnels in MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a GUI for SSH tunnels on a Mac?", "acceptedAnswer": {"@type": "Answer", "text": "macOS itself has none: the built-in way is the ssh command or ~/.ssh/config. MyXterm, which is free and open source, has a Tunnels tab that saves local, remote and SOCKS forwards and starts and stops them with a button. It is a young project, and its tunnels sign in with keys or an agent only."}}, {"@type": "Question", "name": "What is the difference between ssh -L, -R and -D?", "acceptedAnswer": {"@type": "Answer", "text": "-L listens on your computer and sends connections to a target that the SSH server can reach. -R listens on the SSH server and sends connections back to a target that your computer can reach. -D listens on your computer as a SOCKS proxy, so each program picks its own target."}}, {"@type": "Question", "name": "Why can't other computers reach my forwarded port?", "acceptedAnswer": {"@type": "Answer", "text": "A forwarded port listens on the loopback address by default, so only programs on the same machine can use it. That is the safe default. Listening on a network address needs an explicit bind address or the GatewayPorts option, and it exposes whatever is behind the tunnel to that network."}}, {"@type": "Question", "name": "How do I keep an SSH tunnel from dropping?", "acceptedAnswer": {"@type": "Answer", "text": "Set ServerAliveInterval so that ssh notices a dead connection, and ExitOnForwardFailure so that it exits instead of running without the forward. ssh does not reconnect by itself: a tunnel manager or a small script has to start it again."}}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -144,7 +144,7 @@
       </ul>
 
       <h2 id="myxterm">Tunnels without the command line: MyXterm</h2>
-      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong>Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></p>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></p>
       <p data-i18n="fact">Its Tunnels tab (the Tunnels button in the command bar, or the command palette) is a list of saved forwards <span class="st st-partial">partial</span> <span class="id">TUN-001</span> <a class="src" href="#s-mx-tun">[4]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>One form for all three kinds.</strong> Name, type (<q>Local → remote</q>, <q>Remote → local</q> or <q>SOCKS proxy</q>), listen port and target.</li>
@@ -170,7 +170,7 @@
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-1">
         <h3 id="faq-st-1">Is there a GUI for SSH tunnels on a Mac?</h3>
-        <p>macOS itself has none: the built-in way is the ssh command or ~/.ssh/config. MyXterm, which is free and open source, has a Tunnels tab that saves local, remote and SOCKS forwards and starts and stops them with a button. It is a release candidate, and its tunnels sign in with keys or an agent only.</p>
+        <p>macOS itself has none: the built-in way is the ssh command or ~/.ssh/config. MyXterm, which is free and open source, has a Tunnels tab that saves local, remote and SOCKS forwards and starts and stops them with a button. It is a young project, and its tunnels sign in with keys or an agent only.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-st-2">
         <h3 id="faq-st-2">What is the difference between ssh -L, -R and -D?</h3>
@@ -193,7 +193,7 @@
         <li id="s-sshd-config">OpenSSH, <code>sshd_config</code> manual page (<code>GatewayPorts</code>, <code>AllowTcpForwarding</code>, <code>PermitOpen</code>): <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
         <li id="s-mx-tun">MyXterm tunnels: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/tunnels/src/lib.rs">crates/tunnels/src/lib.rs</a>, <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/tunnels_view.rs">apps/desktop/src/tunnels_view.rs</a>, the Tunnels entries in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, and TUN-001 in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
       </article>
     </div>
   </main>
@@ -213,6 +213,7 @@
             <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
             <li><a href="/roadmap">Roadmap</a></li>
             <li><a href="/docs/security">Security</a></li>
             <li><a href="/privacy">Privacy</a></li>
@@ -240,7 +241,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Rust and Cargo are trademarks of the Rust Foundation. Docker is a trademark of Docker, Inc.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </footer>
 </body>

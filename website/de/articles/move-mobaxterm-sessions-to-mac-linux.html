@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Artikel", "item": "https://myxterm.org/de/articles/"}, {"@type": "ListItem", "position": 3, "name": "MobaXterm-Sessions auf Mac oder Linux übertragen", "item": "https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "So übertragen Sie Ihre MobaXterm-Sessions auf einen Mac oder Linux", "description": "Wo MobaXterm seine Sessions-Datei ablegt, wie Sie sie exportieren und in MyXterm unter macOS oder Linux importieren: was übernommen wird und was nicht.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "So übertragen Sie Ihre MobaXterm-Sessions auf einen Mac oder Linux", "description": "Wo MobaXterm seine Sessions-Datei ablegt, wie Sie sie exportieren und in MyXterm unter macOS oder Linux importieren: was übernommen wird und was nicht.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wo speichert MobaXterm seine Sessions?", "acceptedAnswer": {"@type": "Answer", "text": "In einer Datei namens MobaXterm.ini, laut der Dokumentation von Mobatek: bei der installierten Edition im Ordner MobaXterm unter Dokumente, bei der portablen Edition neben dem Programm oder bei manchen Versionen in %AppData%\\MobaXterm."}}, {"@type": "Question", "name": "Wie exportiere ich MobaXterm-Sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Klicken Sie in der Seitenleiste von MobaXterm mit der rechten Maustaste auf einen Sessions-Ordner und wählen Sie „Export sessions from this folder“. Um alles zu übertragen, exportieren Sie den obersten Ordner oder kopieren Sie die MobaXterm.ini, während MobaXterm geschlossen ist."}}, {"@type": "Question", "name": "Kann MyXterm MobaXterm-Passwörter importieren?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. MyXterm liest oder entschlüsselt die in MobaXterm gespeicherten Passwörter nie. Sie geben jedes Passwort erneut ein, und ein gemerktes Passwort wird im Schlüsselbund des Betriebssystems gespeichert. Ein optionaler Passwort-Import ist geplant, nicht gebaut."}}, {"@type": "Question", "name": "Übernimmt der Import RDP-, VNC- und serielle Sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Derzeit werden nur SSH-Sessions importiert. Andere Session-Typen werden übersprungen und in der Zusammenfassung nach Typ gezählt, sodass Sie wissen, was Sie von Hand neu anlegen müssen."}}, {"@type": "Question", "name": "Kann MyXterm eine .mobaconf-Datei öffnen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. MyXterm liest .mxtsessions-Exporte und die MobaXterm.ini. Eine .mobaconf-Datei ist der eigene Konfigurationsexport von MobaXterm für eine andere MobaXterm-Installation."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
 </head>
@@ -105,7 +105,7 @@
 
       <h2 id="import">MobaXterm-Sessions in MyXterm importieren</h2>
       <ol data-i18n="fact">
-        <li>Installieren Sie MyXterm auf dem Mac oder Linux-Rechner über die <a href="/de/download">Download-Seite</a>. Es ist ein Release Candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>); die macOS-Builds sind signiert und notarisiert, die Linux-Pakete sind nicht codesigniert.</li>
+        <li>Installieren Sie MyXterm auf dem Mac oder Linux-Rechner über die <a href="/de/download">Download-Seite</a>. Sein erstes stabiles Release ist <data class="rel" value="v0.1.0">v0.1.0</data>; die macOS-Builds sind signiert und notarisiert, die Linux-Pakete sind nicht codesigniert.</li>
         <li>Wählen Sie <strong>Session › Import from MobaXterm…</strong> oder klicken Sie auf der Seite Hosts auf <strong>Import</strong> und wählen Sie MobaXterm. Derselbe Befehl steht im Befehlsfeld (<kbd>⌘K</kbd> unter macOS, <kbd>Ctrl+Shift+K</kbd> unter Linux).</li>
         <li>Wählen Sie die Datei <code>.mxtsessions</code> oder die <code>MobaXterm.ini</code>.</li>
         <li>Lesen Sie die Zusammenfassung. Sie zeigt, wie viele neue SSH-Sessions in welchen Ordnern gespeichert werden, wie viele bereits gespeichert sind, was übersprungen wird und warum und welche Einstellungen nicht angewendet werden. Gespeichert wird erst, wenn Sie <strong>Import</strong> drücken; Cancel ist die Standardschaltfläche.</li>
@@ -182,7 +182,7 @@
         <li id="s-mx-feat">Funktionsliste von MyXterm mit Status: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
         <li id="s-mx-log">Changelog von MyXterm, „Imports ask first“: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
       </ol>
-      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -202,6 +202,7 @@
             <li><a href="/de/termius-securecrt-alternative">Alternative zu Termius, SecureCRT</a></li>
             <li><a href="/de/faq">FAQ</a></li>
             <li><a href="/de/news">News</a></li>
+            <li><a href="/de/docs/changelog">Release Notes</a></li>
             <li><a href="/de/roadmap">Roadmap</a></li>
             <li><a href="/de/docs/security">Sicherheit</a></li>
             <li><a href="/de/privacy">Datenschutz</a></li>
@@ -230,7 +231,7 @@
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden und KeePassXC sind Marken ihrer Inhaber; MyXterm steht mit keinem von ihnen in Verbindung und wird von keinem unterstützt oder gesponsert. Sie werden nur genannt, um Kompatibilität und Unterschiede zu beschreiben.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

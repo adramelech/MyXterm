@@ -76,7 +76,7 @@
       <h1 class="os-h1"><svg class="os-icon os-icon-lg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>MyXterm para macOS: cliente SSH e SFTP grátis para Mac</span></h1>
 
       <p data-i18n="fact" class="lede">O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para Mac, com terminais em abas e SFTP. É um aplicativo nativo, não uma ferramenta do Windows rodando no Wine: hosts salvos, jump hosts, túneis, consoles seriais e transferências de arquivos em uma única janela pensada para o teclado, com os segredos no Keychain do macOS. Ele importa sessões do MobaXterm, do PuTTY e do <code>~/.ssh/config</code>.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, ainda sem release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Desenvolvido e executado no macOS 26, Apple silicon</span> <span>Macs com Intel não verificados</span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Desenvolvido e executado no macOS 26, Apple silicon</span> <span>Macs com Intel não verificados</span> <span><a href="/pt-br/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span></p>
       <p id="release-status" class="strip" role="status" aria-live="polite"><span>Consultando o GitHub Releases…</span></p>
       <noscript><p class="callout">Esta página lê a lista de releases com JavaScript. Sem ele, todos os arquivos estão no <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>, ou você pode <a href="#build">compilar a partir do código-fonte</a>.</p></noscript>
 
@@ -118,7 +118,7 @@
         </table>
       </div>
       <p data-i18n="fact">O workflow de release gera os dois somente para Apple silicon.</p>
-      <p data-i18n="fact"><strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm@rc</code> instala o release candidate mais recente, e <code>brew install --cask adramelech/tap/myxterm</code> o release estável mais recente quando houver um. Os casks são gerados a partir dos releases <code>v*</code> no GitHub, nunca de builds de prévia, então existem a partir do primeiro desses releases com um .dmg.</p>
+      <p data-i18n="fact"><strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code> instala o release estável mais recente; atualize com <code>brew upgrade --cask myxterm</code>. Testadores podem instalar release candidates das próximas versões com <code>brew install --cask adramelech/tap/myxterm@rc</code>. Os casks são gerados a partir dos releases <code>v*</code> no GitHub, nunca de builds de prévia, então existem a partir do primeiro desses releases com um .dmg.</p>
 
       <h2 id="install">Instalação</h2>
       <ol>
@@ -235,6 +235,7 @@ cargo run --release -p myxterm-desktop</code></pre>
             <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
             <li><a href="/pt-br/roadmap">Roadmap</a></li>
             <li><a href="/pt-br/docs/security">Segurança</a></li>
             <li><a href="/pt-br/privacy">Privacidade</a></li>
@@ -262,7 +263,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

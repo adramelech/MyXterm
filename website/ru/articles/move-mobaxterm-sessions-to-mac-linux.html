@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Сессии MobaXterm: перенос на Mac или Linux", "item": "https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как экспортировать сессии MobaXterm и перенести их на Mac или Linux", "description": "Где MobaXterm хранит файл сессий, как его экспортировать и импортировать в MyXterm на macOS или Linux: что переносится, а что нет.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как экспортировать сессии MobaXterm и перенести их на Mac или Linux", "description": "Где MobaXterm хранит файл сессий, как его экспортировать и импортировать в MyXterm на macOS или Linux: что переносится, а что нет.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Где MobaXterm хранит сессии?", "acceptedAnswer": {"@type": "Answer", "text": "В файле MobaXterm.ini, согласно документации Mobatek: в папке MobaXterm внутри «Документов» для версии с установщиком, рядом с программой для портативной версии или в %AppData%\\MobaXterm в некоторых версиях."}}, {"@type": "Question", "name": "Как экспортировать сессии MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Щёлкните правой кнопкой мыши по папке сессий в боковой панели MobaXterm и выберите «Export sessions from this folder». Чтобы перенести всё, экспортируйте верхнюю папку или скопируйте MobaXterm.ini, пока MobaXterm закрыт."}}, {"@type": "Question", "name": "Может ли MyXterm импортировать пароли MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. MyXterm никогда не читает и не расшифровывает сохранённые пароли MobaXterm. Каждый пароль вы вводите заново, а запомненный пароль хранится в хранилище ключей операционной системы. Импорт паролей по желанию запланирован, но не сделан."}}, {"@type": "Question", "name": "Переносит ли импорт сессии RDP, VNC и serial?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Сейчас импортируются только SSH-сессии. Сессии других типов пропускаются и подсчитываются по типам в сводке, чтобы вы знали, что создавать заново вручную."}}, {"@type": "Question", "name": "Может ли MyXterm открыть файл .mobaconf?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. MyXterm читает экспорт .mxtsessions и MobaXterm.ini. Файл .mobaconf — собственный экспорт настроек MobaXterm для другой установки MobaXterm."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -105,7 +105,7 @@
 
       <h2 id="import">Импорт сессий MobaXterm в MyXterm</h2>
       <ol data-i18n="fact">
-        <li>Установите MyXterm на Mac или компьютер с Linux со <a href="/ru/download">страницы загрузки</a>. Это релиз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>); сборки для macOS подписаны и нотаризованы, пакеты для Linux не подписаны.</li>
+        <li>Установите MyXterm на Mac или компьютер с Linux со <a href="/ru/download">страницы загрузки</a>. Его первый стабильный релиз&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>; сборки для macOS подписаны и нотаризованы, пакеты для Linux не подписаны.</li>
         <li>Выберите <strong>Session › Import from MobaXterm…</strong> или нажмите <strong>Import</strong> на странице Hosts и выберите MobaXterm. Та же команда есть в поле команд (<kbd>⌘K</kbd> в macOS, <kbd>Ctrl+Shift+K</kbd> в Linux).</li>
         <li>Выберите файл <code>.mxtsessions</code> или <code>MobaXterm.ini</code>.</li>
         <li>Прочитайте сводку. В ней указано, сколько новых SSH-сессий будет сохранено и в каких папках, сколько уже сохранено, что пропущено и почему и какие настройки не применены. Ничего не сохраняется, пока вы не нажмёте <strong>Import</strong>; кнопка по умолчанию&nbsp;— Cancel.</li>
@@ -182,7 +182,7 @@
         <li id="s-mx-feat">Список функций MyXterm со статусами: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
         <li id="s-mx-log">Список изменений MyXterm, запись «Imports ask first»: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
       </ol>
-      <p class="updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -202,6 +202,7 @@
             <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
             <li><a href="/ru/roadmap">Дорожная карта</a></li>
             <li><a href="/ru/docs/security">Безопасность</a></li>
             <li><a href="/ru/privacy">Конфиденциальность</a></li>
@@ -230,7 +231,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden и KeePassXC&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

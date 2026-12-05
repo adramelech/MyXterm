@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>Download for Windows, macOS and Linux | MyXterm</title>
-  <meta data-i18n="fact" name="description" content="Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: release candidates with SHA-256 (notarized on macOS), or source.">
+  <meta data-i18n="fact" name="description" content="Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: stable release with SHA-256 (notarized on macOS), or source.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -28,7 +28,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:title" content="Download for Windows, macOS and Linux | MyXterm">
-  <meta property="og:description" content="Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: release candidates with SHA-256 (notarized on macOS), or source.">
+  <meta property="og:description" content="Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: stable release with SHA-256 (notarized on macOS), or source.">
   <meta property="og:url" content="https://myxterm.org/download">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <meta property="og:image:alt" content="The MyXterm Hosts page with host cards tagged PROD, STG and LAB (synthetic demo data).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Download for Windows, macOS and Linux | MyXterm">
-  <meta name="twitter:description" content="Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: release candidates with SHA-256 (notarized on macOS), or source.">
+  <meta name="twitter:description" content="Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: stable release with SHA-256 (notarized on macOS), or source.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -67,7 +67,7 @@
     <div class="wrap">
       <h1>Download MyXterm for Windows, macOS and Linux</h1>
       
-      <p data-i18n="fact" class="lede">Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</p>
+      <p data-i18n="fact" class="lede"><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. See the <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.</p>
       <p id="release-status" class="strip" role="status" aria-live="polite"><span>Checking GitHub Releases&hellip;</span></p>
       <noscript><p class="callout">This page reads the release list with JavaScript. Without it, every file is on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>, or <a href="#build">build from source</a>.</p></noscript>
 
@@ -102,10 +102,10 @@
           <p class="small all-files"><a href="/download-linux">Linux details: requirements, install, first run</a> · <a href="https://github.com/adramelech/MyXterm/releases">All files on GitHub Releases</a></p>
         </section>
       </div>
-      <p data-i18n="fact" class="lede">MyXterm is free (Apache-2.0) for Windows, Mac and Linux and is at release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>: there is no stable release yet. The buttons below read the <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> of the project when this page loads and link straight to the files there. Nothing is downloaded from this site.</p>
+      <p data-i18n="fact" class="lede">MyXterm is free (Apache-2.0) for Windows, Mac and Linux and is at <data class="rel" value="v0.1.0">v0.1.0</data>, its first stable release. The buttons below read the <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> of the project when this page loads and link straight to the files there. Nothing is downloaded from this site.</p>
       <h2 id="before-run">Before you run it</h2>
       <div data-i18n="fact" class="callout" role="note">
-        <p><strong>Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, no stable release yet.</strong> The buttons offer published releases only: the newest stable release that has a file for them, and until a stable release exists, the newest release candidate, marked <q>RC</q>. They never offer the automatic build of every change (see <a href="#preview">Preview builds</a>). <strong>macOS builds are signed with an Apple Developer ID and notarized by Apple</strong> (since 3 December 2026), so they open without a Gatekeeper warning. Windows and Linux builds are <strong>unsigned</strong> (no Windows Authenticode yet), so Windows SmartScreen may warn before the app opens. Do not use release candidates or preview builds against production hosts.</p>
+        <p><strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release.</strong> The buttons offer published releases only: the newest stable release that has a file for them, or a release candidate, marked <q>RC</q>, only when no stable release has that file. They never offer the automatic build of every change (see <a href="#preview">Preview builds</a>). <strong>macOS builds are signed with an Apple Developer ID and notarized by Apple</strong> (since 3 December 2026), so they open without a Gatekeeper warning. Windows and Linux builds are <strong>unsigned</strong> (no Windows Authenticode yet), so Windows SmartScreen may warn before the app opens. Do not use release candidates or preview builds against production hosts.</p>
       </div>
 
       <p data-i18n="fact" class="small muted" id="checksums">When a release has a <code>SHA256SUMS</code> file it is linked above, and each file's SHA-256 is shown when GitHub provides it. The hash comes from the same GitHub API as the file, so it detects a corrupted download, not a compromised account. Check it with <code>shasum -a 256 &lt;file&gt;</code> (macOS), <code>sha256sum &lt;file&gt;</code> (Linux) or <code>Get-FileHash &lt;file&gt;</code> (PowerShell).</p>
@@ -120,10 +120,10 @@
         <p id="preview-status" class="small muted" role="status">Checking GitHub Releases&hellip;</p>
         <ul id="preview-list" class="asset-list"></ul>
       </details>
-      <p data-i18n="fact"><strong>Homebrew (macOS):</strong> <code>brew install --cask adramelech/tap/myxterm@rc</code> for release candidates, <code>brew install --cask adramelech/tap/myxterm</code> once a stable release ships. The casks are made from <code>v*</code> releases only, never from preview builds (<a href="/download-macos#formats">details</a>).</p>
+      <p data-i18n="fact"><strong>Homebrew (macOS):</strong> <code>brew install --cask adramelech/tap/myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases only, never from preview builds (<a href="/download-macos#formats">details</a>).</p>
 
       <h2 id="build">Build from source</h2>
-      <p data-i18n="fact">The supported way to run MyXterm today. You need Rust <strong>1.100</strong>; <code>rustup</code> picks it up from <code>rust-toolchain.toml</code> on the first build.</p>
+      <p data-i18n="fact">Another way to run MyXterm. You need Rust <strong>1.100</strong>; <code>rustup</code> picks it up from <code>rust-toolchain.toml</code> on the first build.</p>
 <pre><code>git clone https://github.com/adramelech/MyXterm.git
 cd MyXterm
 cargo run --release -p myxterm-desktop</code></pre>
@@ -165,6 +165,7 @@ cargo run --release -p myxterm-desktop</code></pre>
             <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
             <li><a href="/faq">FAQ</a></li>
             <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
             <li><a href="/roadmap">Roadmap</a></li>
             <li><a href="/docs/security">Security</a></li>
             <li><a href="/privacy">Privacy</a></li>
@@ -191,7 +192,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </footer>
 </body>

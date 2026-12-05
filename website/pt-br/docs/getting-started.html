@@ -71,14 +71,14 @@
     <div class="wrap">
       <p class="i18n-note" role="note">A interface do aplicativo e o rastreador de issues no GitHub estão em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/pt-br/docs/">Documentação</a> / Primeiros passos</p>
-      <details class="docs-mobile"><summary>Menu da documentação</summary>      <nav class="docs-nav" aria-label="Páginas da documentação (celular)"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started" aria-current="page">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features">Recursos e status</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Changelog</a></li></ul></nav></details>
+      <details class="docs-mobile"><summary>Menu da documentação</summary>      <nav class="docs-nav" aria-label="Páginas da documentação (celular)"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started" aria-current="page">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features">Recursos e status</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Notas de versão</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
-      <nav class="docs-nav" aria-label="Páginas da documentação"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started" aria-current="page">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features">Recursos e status</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Changelog</a></li></ul></nav>
+      <nav class="docs-nav" aria-label="Páginas da documentação"><ul><li><a href="/pt-br/docs/">Visão geral</a></li><li><a href="/pt-br/docs/getting-started" aria-current="page">Primeiros passos</a></li><li><a href="/pt-br/docs/guides/">Guias</a></li><li><a href="/pt-br/docs/features">Recursos e status</a></li><li><a href="/pt-br/docs/roadmap">Roadmap</a></li><li><a href="/pt-br/docs/security">Modelo de segurança</a></li><li><a href="/pt-br/docs/contributing">Como contribuir</a></li><li><a href="/pt-br/docs/changelog">Notas de versão</a></li></ul></nav>
       <article class="doc">
       <h1>Primeiros passos: compilar a partir do código-fonte</h1>
       
       <p data-i18n="fact" class="doc-meta">Fonte: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/BUILD_GUIDE.md">docs/BUILD_GUIDE.md</a>, o README e o <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, gerado no commit <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="callout" role="note">Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, ainda sem release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os builds para Windows e Linux compilam na CI; um build para Windows foi iniciado manualmente em um Windows Server 2022 limpo e passou na autoverificação; os pacotes Linux têm a instalação testada na CI em 10 distribuições, mas ainda não foram testados manualmente em um desktop.</p>
+      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v0.1.0">v0.1.0</data> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os builds para Windows e Linux compilam na CI; um build para Windows foi iniciado manualmente em um Windows Server 2022 limpo e passou na autoverificação; os pacotes Linux têm a instalação testada na CI em 10 distribuições, mas ainda não foram testados manualmente em um desktop. Leia as <a href="/pt-br/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> deste release.</p>
 
       <p data-i18n="fact" class="lede">O MyXterm compila a partir do código-fonte com Rust 1.100 e Cargo no macOS, Linux e Windows: clone o repositório e execute <code>cargo run --release -p myxterm-desktop</code>.</p>
 
@@ -199,6 +199,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
             <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
             <li><a href="/pt-br/faq">Perguntas</a></li>
             <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
             <li><a href="/pt-br/roadmap">Roadmap</a></li>
             <li><a href="/pt-br/docs/security">Segurança</a></li>
             <li><a href="/pt-br/privacy">Privacidade</a></li>
@@ -226,7 +227,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-05">05/12/2026</time></p>
     </div>
   </footer>
 </body>

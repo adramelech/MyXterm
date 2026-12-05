@@ -511,6 +511,7 @@ scoop install myxterm/myxterm-rc&lt;/code&gt;&lt;/pre&gt;
     <updated>2026-11-30T00:00:00Z</updated>
     <summary>З чого починається MyXterm: сторінка Hosts із картками й списком і дерево сесій з папками, значками типів, перетягуванням і скасуванням.</summary>
     <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;Вікно Hosts у темній темі: бічна панель Sessions і картки з мітками PROD, STG і LAB.&quot;&gt;&lt;/p&gt;
+&lt;blockquote&gt;&lt;p&gt;Доповнення від 5 грудня 2026 року: MyXterm уже не пре-альфа. Зараз це реліз-кандидат 0.1.0-rc.5, стабільного релізу ще немає. Докладніше в &lt;a href=&quot;https://myxterm.org/uk/docs/changelog&quot;&gt;примітках до релізів&lt;/a&gt;.&lt;/p&gt;&lt;/blockquote&gt;
 &lt;p&gt;MyXterm — безкоштовне робоче місце з відкритим вихідним кодом (Apache-2.0) для тих, хто проводить день у терміналах: локальні оболонки, SSH, передавання файлів, тунелі та serial-консолі в одному вікні, для macOS, Windows і Linux. Його написано на Rust з використанням GPUI, і він на стадії пре-альфа. Розробляють і використовують його на macOS, збірки для Windows і Linux виходять із CI, підписаного релізу поки немає. У цих щотижневих публікаціях ми розбираємо по одній частині застосунку з посиланнями на коміти, які за нею стоять.&lt;/p&gt;
 &lt;p&gt;Перша публікація — про місце, з якого все починається: список машин, до яких ви підключаєтеся.&lt;/p&gt;
 &lt;h2 id=&quot;сторінка-hosts&quot;&gt;Сторінка Hosts&lt;/h2&gt;
