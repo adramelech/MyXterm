@@ -8,6 +8,8 @@ image_alt: Dark Hosts window with Sessions sidebar and cards tagged PROD, STG an
 image_caption: The Hosts page and the Sessions sidebar in the dark theme. Synthetic demo data.
 ---
 
+> Update, 5 December 2026: MyXterm is no longer pre-alpha. It is now release candidate 0.1.0-rc.5, with no stable release yet. See the [release notes](/docs/changelog).
+
 MyXterm is a free, open-source (Apache-2.0) workstation for people who spend the day in terminals: local shells, SSH, file transfer, tunnels and serial consoles in one window, for macOS, Windows and Linux. It is written in Rust on the GPUI toolkit, and it is pre-alpha. It is developed and run on macOS, the Windows and Linux builds come out of CI, and there is no signed release yet. These weekly posts go through one part of the app at a time, with links to the commits behind it.
 
 The first one is about the place you land: the list of machines you connect to.

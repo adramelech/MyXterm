@@ -69,7 +69,7 @@ Language: these files are in English and cover the English pages only. Translate
 - [Security model](https://myxterm.org/docs/security): MyXterm security principles, production-safety rules and how to report a vulnerability.
 - [Roadmap](https://myxterm.org/docs/roadmap): MyXterm milestones and the v1.0 scope. No version has been released yet; dates are not promised.
 - [Contributing](https://myxterm.org/docs/contributing): How to contribute to MyXterm: ground rules, DCO sign-off, workflow, licensing.
-- [Changelog](https://myxterm.org/docs/changelog): Every notable change to MyXterm, rendered from CHANGELOG.md.
+- [Release notes (changelog)](https://myxterm.org/docs/changelog): What changed in each MyXterm release, newest first: added, fixed and known issues per release candidate, with dates, news posts and GitHub releases.
 
 ## Optional
 

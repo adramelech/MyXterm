@@ -6,8 +6,10 @@ summary: Wo Sie in MyXterm landen: die Seite Hosts mit Karten und Listenansicht 
 image: assets/shots1120/hosts-dark.png
 image_alt: Dunkles Hosts-Fenster mit der Seitenleiste Sessions und Karten mit den Markierungen PROD, STG und LAB.
 image_caption: Die Seite Hosts und die Seitenleiste Sessions im dunklen Theme. Fiktive Demodaten.
-source: d03bbf2f584b
+source: f0871b475c7b
 ---
+
+> Nachtrag vom 5. Dezember 2026: MyXterm ist nicht mehr Pre-Alpha, sondern Release Candidate 0.1.0-rc.5; ein stabiles Release gibt es noch nicht. Siehe die [Release Notes](/docs/changelog).
 
 MyXterm ist ein kostenloser Open-Source-Arbeitsplatz (Apache-2.0) für alle, die den Tag in Terminals verbringen: lokale Shells, SSH, Dateiübertragung, Tunnel und serielle Konsolen in einem Fenster, für macOS, Windows und Linux. Es ist in Rust auf dem GPUI-Toolkit geschrieben und befindet sich im Pre-Alpha-Stadium. Entwickelt und genutzt wird es auf macOS, die Builds für Windows und Linux kommen aus der CI, und ein signiertes Release gibt es noch nicht. Diese wöchentlichen Beiträge stellen jeweils einen Teil der App vor, mit Links zu den Commits dahinter.
 

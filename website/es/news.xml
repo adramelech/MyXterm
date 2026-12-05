@@ -565,6 +565,7 @@ scoop install myxterm/myxterm-rc&lt;/code&gt;&lt;/pre&gt;
     <updated>2026-11-30T00:00:00Z</updated>
     <summary>Donde se empieza en MyXterm: una página Hosts con tarjetas y vista de lista, y un árbol de sesiones con carpetas, iconos, arrastrar y soltar y deshacer.</summary>
     <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;Ventana Hosts en tema oscuro con la barra lateral Sessions y tarjetas etiquetadas PROD, STG y LAB.&quot;&gt;&lt;/p&gt;
+&lt;blockquote&gt;&lt;p&gt;Actualización del 5 de diciembre de 2026: MyXterm ya no es prealfa. Ahora es la versión candidata 0.1.0-rc.5, aún sin versión estable. Consulte las &lt;a href=&quot;https://myxterm.org/es/docs/changelog&quot;&gt;notas de la versión&lt;/a&gt;.&lt;/p&gt;&lt;/blockquote&gt;
 &lt;p&gt;MyXterm es un puesto de trabajo gratuito y de código abierto (Apache-2.0) para quien pasa el día en terminales: shells locales, SSH, transferencia de archivos, túneles y consolas serie en una sola ventana, para macOS, Windows y Linux. Está escrito en Rust sobre el toolkit GPUI y está en fase prealfa. Se desarrolla y se usa en macOS, las compilaciones para Windows y Linux salen de la CI, y aún no hay versión firmada. Estas publicaciones semanales recorren una parte de la aplicación cada vez, con enlaces a sus commits.&lt;/p&gt;
 &lt;p&gt;La primera trata del lugar donde se empieza: la lista de máquinas a las que uno se conecta.&lt;/p&gt;
 &lt;h2 id=&quot;la-página-hosts&quot;&gt;La página Hosts&lt;/h2&gt;
