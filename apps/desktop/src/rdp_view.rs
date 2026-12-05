@@ -2015,6 +2015,13 @@ impl RdpView {
             return;
         }
         let use_credential = self.use_credential && self.credential.is_some();
+        // An input method still composing, or typed text the field dropped: what it holds isn't what was typed, so
+        // nothing is sent (BUG-088, PR #174 review F2).
+        if !use_credential && let Some(why) = self.password.read(cx).input_problem() {
+            self.card_error = Some(crate::secure_input::problem_text(why).into());
+            cx.notify();
+            return;
+        }
         let user = match (&self.credential, use_credential) {
             (Some((_, _, Some(cred_user))), true) if typed_user.is_empty() => cred_user.clone(),
             _ => typed_user,
@@ -2213,6 +2220,11 @@ impl RdpView {
         nla: bool,
         cx: &mut Context<Self>,
     ) {
+        if source == Source::Typed
+            && let Some(why) = self.password.read(cx).input_problem()
+        {
+            return self.back_to_card(Some(crate::secure_input::problem_text(why).into()), cx);
+        }
         if nla {
             let nothing_typed = source == Source::Typed && self.password.read(cx).is_empty();
             if nothing_typed || self.connect_user.is_empty() {
