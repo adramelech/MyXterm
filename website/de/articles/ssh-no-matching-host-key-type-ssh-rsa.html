@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>„no matching host key type found“ (ssh-rsa) lösen | MyXterm</title>
+  <meta name="description" content="„no matching host key type found. Their offer: ssh-rsa“ unter macOS 26 und OpenSSH 10 per Host-Einstellung lösen, und was bei ssh-dss hilft.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/de/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="„no matching host key type found“ (ssh-rsa) lösen | MyXterm">
+  <meta property="og:description" content="„no matching host key type found. Their offer: ssh-rsa“ unter macOS 26 und OpenSSH 10 per Host-Einstellung lösen, und was bei ssh-dss hilft.">
+  <meta property="og:url" content="https://myxterm.org/de/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Die Seite Hosts in MyXterm: Host-Karten mit den Markierungen PROD, STG und LAB (fiktive Demodaten).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="„no matching host key type found“ (ssh-rsa) lösen | MyXterm">
+  <meta name="twitter:description" content="„no matching host key type found. Their offer: ssh-rsa“ unter macOS 26 und OpenSSH 10 per Host-Einstellung lösen, und was bei ssh-dss hilft.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm-Artikel" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Artikel", "item": "https://myxterm.org/de/articles/"}, {"@type": "ListItem", "position": 3, "name": "„no matching host key type found“", "item": "https://myxterm.org/de/articles/ssh-no-matching-host-key-type-ssh-rsa"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "„no matching host key type found. Their offer: ssh-rsa“: SSH zu alten Cisco- und Netzwerkgeräten unter macOS 26 und OpenSSH 10 reparieren", "description": "„no matching host key type found. Their offer: ssh-rsa“ unter macOS 26 und OpenSSH 10 per Host-Einstellung lösen, und was bei ssh-dss hilft.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/ssh-no-matching-host-key-type-ssh-rsa", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie behebe ich „no matching host key type found. Their offer: ssh-rsa“?", "acceptedAnswer": {"@type": "Answer", "text": "Fügen Sie HostKeyAlgorithms +ssh-rsa nur für diesen Host hinzu, in einem Host-Block in ~/.ssh/config oder mit ssh -o. Wenn Sie sich mit einem RSA-Schlüssel anmelden, ergänzen Sie auch PubkeyAcceptedAlgorithms +ssh-rsa. Das Pluszeichen hält die modernen Standards vorne. Setzen Sie diese Zeilen nicht unter Host *."}}, {"@type": "Question", "name": "Kann ich ssh-dss unter macOS 26 wieder aktivieren?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. macOS 26 liefert OpenSSH 10 mit, und OpenSSH 10.0 hat DSA vollständig entfernt, daher wird HostKeyAlgorithms +ssh-dss mit Bad key types abgelehnt. Erzeugen Sie auf dem Gerät einen RSA-Host-Key, aktualisieren Sie seine Firmware oder verwenden Sie von einem eigenen Jump-Host aus einen Client, der DSA noch unterstützt."}}, {"@type": "Question", "name": "Ist es sicher, ssh-rsa und diffie-hellman-group14-sha1 zu aktivieren?", "acceptedAnswer": {"@type": "Answer", "text": "Sie sind schwächer als die Standards, weil sie auf SHA-1 beruhen, und deshalb hat OpenSSH sie abgeschaltet. Sie für ein benanntes Gerät in einem Management-Netz zu aktivieren, ist eine übliche Notlösung; sie für jeden Host zu aktivieren, ist es nicht. OpenSSH selbst beschreibt das als vorübergehend, bis das Gerät aktualisiert ist."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/de/">MyXterm</a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="/de/docs/">Doku</a></li>
+          <li><a href="/de/articles/" aria-current="true">Artikel</a></li>
+          <li><a href="/de/alternatives">Vergleich</a></li>
+          <li><a href="/de/faq">FAQ</a></li>
+          <li><a href="/de/roadmap">Roadmap</a></li>
+          <li><a href="/de/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Sprache: Deutsch DE"><span class="lang-name" lang="de">Deutsch</span><span class="lang-code" aria-hidden="true">DE</span></summary><nav aria-label="Sprache"><a class="lang-link" href="/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="en" lang="en">English</a><a class="lang-link" href="/es/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/de/download">Download</a>
+      <details class="mobile-menu"><summary>Menü</summary><nav aria-label="Mobile Hauptnavigation"><a href="/de/docs/">Doku</a><a href="/de/articles/">Artikel</a><a href="/de/alternatives">Vergleich</a><a href="/de/faq">FAQ</a><a href="/de/roadmap">Roadmap</a><a href="/de/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: System" title="Theme: System" data-label-light="Theme: Hell" data-label-dark="Theme: Dunkel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Die Oberfläche der App und der Issue-Tracker auf GitHub sind auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
+      <p class="breadcrumbs"><a href="/de/">Start</a> / <a href="/de/articles/">Artikel</a> / „no matching host key type found“</p>
+      <article class="doc guide">
+      <h1>„no matching host key type found. Their offer: ssh-rsa“: SSH zu alten Cisco- und Netzwerkgeräten unter macOS 26 und OpenSSH 10 reparieren</h1>
+      <p class="guide-meta">Von Pavel Stegnii · Veröffentlicht: <time datetime="2026-12-04">04.12.2026</time> · <a href="/de/articles/">Alle Artikel</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Kurz gesagt.</strong> Das Gerät bietet nur Algorithmen an, die aktuelles OpenSSH standardmäßig nicht mehr verwendet. Schalten Sie sie in <code>~/.ssh/config</code> nur für dieses eine Gerät wieder ein, mit einem <code>+</code>, damit die modernen Standards vorne bleiben. Fügen Sie nur die Zeilen hinzu, deren Fehler Sie tatsächlich sehen, und setzen Sie sie nie unter <code>Host *</code>. Ein Fall lässt sich so nicht lösen: <code>ssh-dss</code> (DSA) wurde aus OpenSSH 10.0 entfernt, keine Option bringt es zurück.</p>
+      </div>
+      <pre data-i18n="skip"><code># ~/.ssh/config
+Host old-switch 192.0.2.50
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa
+    KexAlgorithms +diffie-hellman-group14-sha1</code></pre>
+      <p>Für einen einzelnen Versuch, ohne die Datei anzufassen, übergeben Sie dieselben Optionen auf der Befehlszeile:</p>
+      <pre data-i18n="skip"><code>ssh -o HostKeyAlgorithms=+ssh-rsa -o KexAlgorithms=+diffie-hellman-group14-sha1 admin@192.0.2.50</code></pre>
+
+      <nav class="on-this-page" aria-label="Auf dieser Seite"><strong>Auf dieser Seite</strong><ul><li><a href="#errors">Welcher Fehler welche Zeile braucht</a></li><li><a href="#why">Warum es nicht mehr funktioniert</a></li><li><a href="#scope">Warum pro Host und nie global</a></li><li><a href="#dss">Geräte, die nur ssh-dss anbieten</a></li><li><a href="#tested">Was wir getestet haben</a></li><li><a href="#myxterm">Wie MyXterm mit alten Algorithmen umgeht</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Quellen</a></li></ul></nav>
+
+      <h2 id="errors">Welcher Fehler welche Zeile braucht</h2>
+      <p>Jede Meldung nennt, worauf sich beide Seiten nicht einigen konnten, und <q>Their offer</q> listet, was das Gerät hat. Wählen Sie den stärksten Algorithmus aus dieser Liste und fügen Sie nur diesen hinzu.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="SSH-Aushandlungsfehler bei alten Geräten und die passende ssh_config-Zeile" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Was ssh ausgibt</th><th scope="col">Was es bedeutet</th><th scope="col">Zeile für diesen Host</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>no matching host key type found. Their offer: ssh-rsa</code></th><td data-label="Was es bedeutet">Das Gerät signiert seinen RSA-Host-Key nur mit SHA-1</td><td data-label="Zeile für diesen Host"><code>HostKeyAlgorithms +ssh-rsa</code></td></tr>
+            <tr><th scope="row"><code>no matching key exchange method found. Their offer: diffie-hellman-group14-sha1,diffie-hellman-group1-sha1</code></th><td data-label="Was es bedeutet">Es werden nur Key-Exchange-Verfahren mit SHA-1 angeboten</td><td data-label="Zeile für diesen Host"><code>KexAlgorithms +diffie-hellman-group14-sha1</code>. <code>diffie-hellman-group1-sha1</code> nur, wenn nichts anderes angeboten wird</td></tr>
+            <tr><th scope="row"><code>no matching cipher found. Their offer: aes128-cbc,3des-cbc</code></th><td data-label="Was es bedeutet">Es werden nur CBC-Chiffren angeboten</td><td data-label="Zeile für diesen Host"><code>Ciphers +aes128-cbc</code>, oder <code>+aes256-cbc</code>, wenn das Gerät es listet</td></tr>
+            <tr><th scope="row"><code>Permission denied (publickey)</code> direkt nach der Korrektur der Host-Key-Zeile, mit einem RSA-Schlüssel</th><td data-label="Was es bedeutet">Das Gerät akzeptiert von Ihrem RSA-Schlüssel nur SHA-1-Signaturen</td><td data-label="Zeile für diesen Host"><code>PubkeyAcceptedAlgorithms +ssh-rsa</code>. Bei Anmeldung mit Passwort nicht nötig</td></tr>
+            <tr><th scope="row"><code>no matching host key type found. Their offer: ssh-dss</code></th><td data-label="Was es bedeutet">Das Gerät hat nur einen DSA-Host-Key</td><td data-label="Zeile für diesen Host">Keine in OpenSSH 10. Siehe <a href="#dss">ssh-dss</a> unten</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Die Optionsnamen sind so geschrieben wie im Handbuch zu <code>ssh_config</code> <a class="src" href="#s-man">[1]</a>. So sehen Sie, was Ihr Client unterstützt und was für einen Host verwendet wird:</p>
+      <pre data-i18n="skip"><code>ssh -Q kex                      # key exchange methods this ssh can do at all
+ssh -Q key                      # key types (no ssh-dss on OpenSSH 10)
+ssh -G old-switch | grep -i -E 'kexalgorithms|hostkeyalgorithms|ciphers'</code></pre>
+
+      <h2 id="why">Warum es nicht mehr funktioniert</h2>
+      <p>Am Gerät hat sich nichts geändert. Der Client hat sich weiterentwickelt, Release für Release, und macOS 26 liefert einen aktuellen Client mit: Unter macOS 26.6 gibt <code>ssh -V</code> <code>OpenSSH_10.3p1</code> aus.</p>
+      <ul data-i18n="fact">
+        <li><strong>OpenSSH 7.0</strong> (11. August 2015) hat <code>diffie-hellman-group1-sha1</code> und <code>ssh-dss</code>-Schlüssel standardmäßig deaktiviert <a class="src" href="#s-70">[2]</a>.</li>
+        <li><strong>OpenSSH 8.2</strong> (14. Februar 2020) hat <code>diffie-hellman-group14-sha1</code> aus der Standardliste für den Schlüsselaustausch entfernt <a class="src" href="#s-82">[3]</a>.</li>
+        <li><strong>OpenSSH 8.8</strong> (26. September 2021) hat RSA-Signaturen mit SHA-1 deaktiviert, und genau das bedeutet der Name <code>ssh-rsa</code>; als Weg, sie für einen Host wieder zu aktivieren, nannte es den zweizeiligen Block aus <code>HostkeyAlgorithms</code> und <code>PubkeyAcceptedAlgorithms</code> <a class="src" href="#s-88">[4]</a>.</li>
+        <li><strong>OpenSSH 9.8</strong> (1. Juli 2024) hat DSA zur Kompilierzeit abgeschaltet, und <strong>OpenSSH 10.0</strong> (9. April 2025) hat es vollständig entfernt <a class="src" href="#s-98">[5]</a> <a class="src" href="#s-100">[6]</a>.</li>
+      </ul>
+      <p>Der Fall <code>ssh-rsa</code> ist bei Switches und Routern der häufigste, und er ist harmloser, als er aussieht. Der RSA-Schlüssel selbst ist in Ordnung. OpenSSH lehnt die damit erstellte SHA-1-Signatur ab; <code>rsa-sha2-256</code> und <code>rsa-sha2-512</code> verwenden denselben Schlüssel mit einem besseren Hash. Deshalb verschwindet der Fehler oft nach einem Firmware-Update des Geräts, ohne dass Sie etwas ändern müssen.</p>
+
+      <h2 id="scope">Warum pro Host und nie global</h2>
+      <p>Unter <code>Host *</code> würden diese Zeilen jedem Server, mit dem Sie sich verbinden, den Rückfall auf SHA-1 erlauben, auch denen, die keinen Grund dafür haben. In einem <code>Host</code>-Block gelten sie nur für die Geräte, die Sie genannt haben, und für nichts sonst.</p>
+      <p>Auch das <code>+</code> ist wichtig. Ohne es ersetzt der Wert die gesamte Standardliste, und der Host bekommt nur den alten Algorithmus. Mit ihm wird der alte Algorithmus angehängt, und sobald das Gerät etwas Besseres beherrscht, wählt ssh das von selbst <a class="src" href="#s-legacy">[7]</a>. OpenSSH beschreibt das Wiedereinschalten dieser Algorithmen als Notlösung, bis das Gerät aktualisiert ist <a class="src" href="#s-legacy">[7]</a>.</p>
+      <p>Mit Mustern bleibt der Block kurz, wenn Sie ein ganzes Rack ähnlicher Geräte haben:</p>
+      <pre data-i18n="skip"><code>Host sw-old-* 192.0.2.*
+    HostKeyAlgorithms +ssh-rsa
+    KexAlgorithms +diffie-hellman-group14-sha1</code></pre>
+      <p data-i18n="fact">Dieser Block ist zugleich Ihre Upgrade-Liste: Jeder Host, auf den er passt, ist ein Gerät, das neue Firmware oder Ersatz braucht. Ein Artikel im APNIC Blog vom Juli 2026 rät dasselbe: die Einstellungen nur für passende Hosts lockern und die Liste als Migrations-Backlog behandeln <a class="src" href="#s-apnic">[10]</a>.</p>
+
+      <h2 id="dss">Geräte, die nur ssh-dss anbieten</h2>
+      <p data-i18n="fact">Ältere Anleitungen empfehlen <code>HostKeyAlgorithms +ssh-dss</code>. Unter OpenSSH 10 ist diese Zeile selbst ein Fehler, weil der Client kein DSA mehr enthält <a class="src" href="#s-100">[6]</a>. Unter macOS 26.6 bekamen wir:</p>
+      <pre data-i18n="skip"><code>command-line line 0: Bad key types '+ssh-dss'.</code></pre>
+      <p>Was bleibt:</p>
+      <ul data-i18n="fact">
+        <li><strong>Geben Sie dem Gerät einen RSA-Schlüssel.</strong> Viele Geräte, die einen DSA-Schlüssel präsentieren, können einen RSA-Schlüssel erzeugen. Unter Cisco IOS verwendet die SSH-Anleitung von Cisco <code>crypto key generate rsa</code> mit einem Modulus von 2048 Bit oder mehr und <code>ip ssh version 2</code> <a class="src" href="#s-cisco">[8]</a>. Danach sind Sie im Fall <code>ssh-rsa</code> von oben, oder besser.</li>
+        <li><strong>Aktualisieren Sie die Firmware</strong>, wenn es für das Modell ein Release mit neuerem SSH gibt.</li>
+        <li><strong>Verwenden Sie einen Client, der noch DSA hat, von einer kontrollierten Stelle aus.</strong> Das heißt: ein OpenSSH älter als 10.0, das mit DSA gebaut wurde und nur für diesen Zweck auf einem Jump-Host liegt, oder PuTTY, dessen Handbuch DSA weiterhin unter seinen Host-Key-Typen führt <a class="src" href="#s-putty">[9]</a>.</li>
+        <li><strong>Verwenden Sie die serielle Konsole</strong> für ein Gerät, das nichts davon kann.</li>
+      </ul>
+
+      <h2 id="tested">Was wir getestet haben</h2>
+      <p data-i18n="fact">Am 4. Dezember 2026 haben wir unter macOS 26.6 mit dem System-<code>OpenSSH_10.3p1</code> <code>ssh</code> auf einen lokalen Testserver gerichtet, der auf alte Algorithmen beschränkt war. Ein Host-Key nur mit <code>ssh-rsa</code>, Schlüsselaustausch nur mit SHA-1 und Chiffren nur mit CBC erzeugten jeweils die Meldungen aus der Tabelle, und jede passende Zeile behob ihren eigenen Fehler. Ein RSA-Schlüssel wurde erst nach <code>PubkeyAcceptedAlgorithms +ssh-rsa</code> akzeptiert. Sowohl <code>diffie-hellman-group14-sha1</code> als auch <code>diffie-hellman-group1-sha1</code> stehen noch in <code>ssh -Q kex</code>; <code>ssh-dss</code> steht nicht in <code>ssh -Q key</code>. Gegen ein echtes Cisco- oder anderes Netzwerkgerät haben wir nicht getestet, daher wird der Wortlaut von <q>Their offer</q> auf Ihrem Gerät abweichen.</p>
+
+      <h2 id="myxterm">Wie MyXterm mit alten Algorithmen umgeht</h2>
+      <p data-i18n="fact">Wir bauen MyXterm, einen kostenlosen Open-Source-SSH-Client und Verbindungsmanager; er ist ein Release Candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>), noch ohne stabiles Release. Hier steht genau, was er heute mit solchen Geräten macht. Er hat zwei SSH-Engines, die pro Session unter Advanced SSH gewählt werden.</p>
+      <ul data-i18n="fact">
+        <li><strong>System-OpenSSH</strong> ist der Standard unter macOS und Linux. Der Tab führt Ihr eigenes <code>ssh</code> aus, das <code>~/.ssh/config</code> liest, also funktioniert der <code>Host</code>-Block von oben für MyXterm-Sessions unverändert. MyXterm übergibt keine eigenen Algorithmus-Optionen, damit Ihre Konfiguration das Sagen behält <a class="src" href="#s-features">[11]</a>. Die DSA-Grenze ist dieselbe wie im Terminal.</li>
+        <li><strong>Die eingebaute Engine</strong> ist der Standard unter Windows und anderswo optional. Sie bietet keine SHA-1-Host-Keys mit <code>ssh-rsa</code>, keinen Schlüsselaustausch mit SHA-1, keine CBC-Chiffren und kein DSA an, und es gibt dafür noch keinen Schalter <a class="src" href="#s-client">[12]</a>. Eine Freischaltung alter Algorithmen pro Host ist <span class="st st-planned">geplant</span> <span class="id">SSH-015</span>. Bis dahin ist ein Gerät, das nur <code>ssh-rsa</code> anbietet, mit dieser Engine nicht erreichbar.</li>
+      </ul>
+      <p data-i18n="fact">Wir haben MyXterm nicht gegen echte alte Netzwerkgeräte getestet. Für den Rest des Werkzeugkastens von Netzwerkern (serielle Konsolen, Telnet, SCP zu Geräten ohne SFTP) siehe den <a href="/de/docs/guides/network-engineer-ssh-serial-telnet">Ratgeber für Netzwerkingenieure</a>.</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-hk-1">
+        <h3 id="faq-hk-1">Wie behebe ich „no matching host key type found. Their offer: ssh-rsa“?</h3>
+        <p>Fügen Sie HostKeyAlgorithms +ssh-rsa nur für diesen Host hinzu, in einem Host-Block in ~/.ssh/config oder mit ssh -o. Wenn Sie sich mit einem RSA-Schlüssel anmelden, ergänzen Sie auch PubkeyAcceptedAlgorithms +ssh-rsa. Das Pluszeichen hält die modernen Standards vorne. Setzen Sie diese Zeilen nicht unter Host *.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-hk-2">
+        <h3 id="faq-hk-2">Kann ich ssh-dss unter macOS 26 wieder aktivieren?</h3>
+        <p>Nein. macOS 26 liefert OpenSSH 10 mit, und OpenSSH 10.0 hat DSA vollständig entfernt, daher wird HostKeyAlgorithms +ssh-dss mit Bad key types abgelehnt. Erzeugen Sie auf dem Gerät einen RSA-Host-Key, aktualisieren Sie seine Firmware oder verwenden Sie von einem eigenen Jump-Host aus einen Client, der DSA noch unterstützt.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-hk-3">
+        <h3 id="faq-hk-3">Ist es sicher, ssh-rsa und diffie-hellman-group14-sha1 zu aktivieren?</h3>
+        <p>Sie sind schwächer als die Standards, weil sie auf SHA-1 beruhen, und deshalb hat OpenSSH sie abgeschaltet. Sie für ein benanntes Gerät in einem Management-Netz zu aktivieren, ist eine übliche Notlösung; sie für jeden Host zu aktivieren, ist es nicht. OpenSSH selbst beschreibt das als vorübergehend, bis das Gerät aktualisiert ist.</p>
+      </section>
+
+      <h2 id="sources">Quellen</h2>
+      <p data-i18n="fact" class="small muted">Gelesen am 4.&nbsp;Dezember 2026. Die Angaben zu OpenSSH stammen aus den Release Notes und dem Handbuch. Die Aussagen zu MyXterm stammen aus dem Repository vom selben Tag; <q>geplant</q> heißt, es ist nicht gebaut.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-man">OpenBSD-Handbuch, ssh_config(5): <code>HostKeyAlgorithms</code>, <code>PubkeyAcceptedAlgorithms</code>, <code>KexAlgorithms</code>, <code>Ciphers</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-70">Release Notes zu OpenSSH 7.0, 11. August 2015: <a href="https://www.openssh.org/txt/release-7.0">openssh.org/txt/release-7.0</a></li>
+        <li id="s-82">Release Notes zu OpenSSH 8.2, 14. Februar 2020: <a href="https://www.openssh.org/txt/release-8.2">openssh.org/txt/release-8.2</a></li>
+        <li id="s-88">Release Notes zu OpenSSH 8.8, 26. September 2021: <a href="https://www.openssh.org/txt/release-8.8">openssh.org/txt/release-8.8</a></li>
+        <li id="s-98">Release Notes zu OpenSSH 9.8, 1. Juli 2024: <a href="https://www.openssh.org/txt/release-9.8">openssh.org/txt/release-9.8</a></li>
+        <li id="s-100">Release Notes zu OpenSSH 10.0, 9. April 2025: <a href="https://www.openssh.org/txt/release-10.0">openssh.org/txt/release-10.0</a></li>
+        <li id="s-legacy">OpenSSH, „Using OpenSSH with legacy SSH implementations“: <a href="https://www.openssh.org/legacy.html">openssh.org/legacy.html</a></li>
+        <li id="s-cisco">Cisco, Configure SSH on Routers (Dokument 4145, aktualisiert am 30. Juli 2026): <a href="https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html">cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html</a></li>
+        <li id="s-putty">PuTTY-Handbuch, Kapitel 4, Auswahl des Host-Key-Typs: <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a></li>
+        <li id="s-apnic">APNIC Blog, SSH key exchange failures when managing legacy network devices, 3. Juli 2026: <a href="https://blog.apnic.net/2026/07/03/ssh-key-exchange-failures-when-managing-legacy-network-devices/">blog.apnic.net/2026/07/03/ssh-key-exchange-failures-when-managing-legacy-network-devices</a></li>
+        <li id="s-features">Funktionsliste von MyXterm, SSH-106 (System-OpenSSH wird nicht übersteuert) und SSH-015: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+        <li id="s-client">Eingebaute SSH-Engine von MyXterm, Algorithmus-Präferenzen und ihre Tests: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/ssh/src/client.rs">crates/ssh/src/client.rs</a></li>
+      </ol>
+      <p class="updated">Zuletzt aktualisiert: <time datetime="2026-12-04">04.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Für immer kostenlos und Open Source. Keine Konten. Keine Telemetrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Website">
+          <h2 class="footer-h">Website</h2>
+          <ul>
+            <li><a href="/de/download">Download</a></li>
+            <li><a href="/de/docs/">Doku</a></li>
+            <li><a href="/de/alternatives">Vergleich</a></li>
+            <li><a href="/de/mobaxterm-alternative">MobaXterm-Alternative</a></li>
+            <li><a href="/de/docs/guides/">Ratgeber</a></li>
+            <li><a href="/de/articles/">Artikel</a></li>
+            <li><a href="/de/termius-securecrt-alternative">Alternative zu Termius, SecureCRT</a></li>
+            <li><a href="/de/faq">FAQ</a></li>
+            <li><a href="/de/news">News</a></li>
+            <li><a href="/de/roadmap">Roadmap</a></li>
+            <li><a href="/de/docs/security">Sicherheit</a></li>
+            <li><a href="/de/privacy">Datenschutz</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Sicherheitsrichtlinie</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Sprache">
+          <h2 class="footer-h">Sprache</h2>
+          <ul><li><a href="/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="de" lang="de" aria-current="true">Deutsch</a></li><li><a href="/es/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Diese Übersetzung hat noch kein Muttersprachler geprüft. Helfen Sie mit, sie auf GitHub zu verbessern: <a href="/de/docs/contributing#translations">So helfen Sie bei der Übersetzung</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
+      <p>OpenSSH ist ein Projekt der OpenBSD Foundation. Cisco und Cisco IOS sind Marken von Cisco Systems, Inc. PuTTY ist eine Marke seines Inhabers. Sie werden nur genannt, um die Kompatibilität zu beschreiben.</p>
+      <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-04">04.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>
