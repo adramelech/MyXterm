@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Проброс X11 в macOS 26 Tahoe: проблемы XQuartz | MyXterm</title>
+  <meta name="description" content="Проброс X11 в macOS 26 Tahoe: какие обновления исправили ошибки XQuartz, ssh -X или -Y, ошибки DISPLAY и xauth и пошаговая настройка.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/x11-forwarding-macos-26-xquartz">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Проброс X11 в macOS 26 Tahoe: проблемы XQuartz | MyXterm">
+  <meta property="og:description" content="Проброс X11 в macOS 26 Tahoe: какие обновления исправили ошибки XQuartz, ssh -X или -Y, ошибки DISPLAY и xauth и пошаговая настройка.">
+  <meta property="og:url" content="https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Страница Hosts в MyXterm: карточки хостов с метками PROD, STG и LAB (демонстрационные данные).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Проброс X11 в macOS 26 Tahoe: проблемы XQuartz | MyXterm">
+  <meta name="twitter:description" content="Проброс X11 в macOS 26 Tahoe: какие обновления исправили ошибки XQuartz, ssh -X или -Y, ошибки DISPLAY и xauth и пошаговая настройка.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Проброс X11 в macOS 26", "item": "https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Проброс X11 в macOS 26 Tahoe: проблемы XQuartz и как увидеть удалённые окна", "description": "Проброс X11 в macOS 26 Tahoe: какие обновления исправили ошибки XQuartz, ssh -X или -Y, ошибки DISPLAY и xauth и пошаговая настройка.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Нужен ли XQuartz в macOS 26?", "acceptedAnswer": {"@type": "Answer", "text": "Да. В macOS нет собственного X-сервера, поэтому программам, проброшенным через ssh -X или ssh -Y, нужен XQuartz, чтобы рисовать свои окна. XQuartz 2.8.6 вышел 14 июля 2026 г. После первой установки выйдите из системы и войдите снова, чтобы была задана переменная DISPLAY."}}, {"@type": "Question", "name": "Почему окна X11 чёрные в macOS Tahoe?", "acceptedAnswer": {"@type": "Answer", "text": "В macOS с 26.0 по 26.4 была ошибка, из-за которой окна X11 после изменения размера становились чёрными или показывали устаревшее содержимое. Apple исправила её в macOS 26.5. Отдельная ошибка OpenGL из расширения Apple-DRI исправлена в macOS 26.6. Сначала обновите macOS; настройка SSH здесь не поможет."}}, {"@type": "Question", "name": "Что использовать: ssh -X или ssh -Y?", "acceptedAnswer": {"@type": "Answer", "text": "Начинайте с ssh -X — это недоверенный проброс: удалённые программы ограничены, а доступ заканчивается через 20 минут, если не изменить ForwardX11Timeout. Используйте ssh -Y, доверенный проброс, только для программ, которые не работают с этими ограничениями, и только с серверами, которым вы доверяете."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ru/">MyXterm</a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul>
+          <li><a href="/ru/docs/">Документация</a></li>
+          <li><a href="/ru/articles/" aria-current="true">Статьи</a></li>
+          <li><a href="/ru/alternatives">Сравнение</a></li>
+          <li><a href="/ru/faq">Вопросы</a></li>
+          <li><a href="/ru/roadmap">Дорожная карта</a></li>
+          <li><a href="/ru/news">Новости</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Язык: Русский RU"><span class="lang-name" lang="ru">Русский</span><span class="lang-code" aria-hidden="true">RU</span></summary><nav aria-label="Язык"><a class="lang-link" href="/articles/x11-forwarding-macos-26-xquartz" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/x11-forwarding-macos-26-xquartz" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/x11-forwarding-macos-26-xquartz" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/x11-forwarding-macos-26-xquartz" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/x11-forwarding-macos-26-xquartz" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/uk/articles/x11-forwarding-macos-26-xquartz" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ru/download">Скачать</a>
+      <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основное меню (мобильное)"><a href="/ru/docs/">Документация</a><a href="/ru/articles/">Статьи</a><a href="/ru/alternatives">Сравнение</a><a href="/ru/faq">Вопросы</a><a href="/ru/roadmap">Дорожная карта</a><a href="/ru/news">Новости</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Тема: системная" title="Тема: системная" data-label-light="Тема: светлая" data-label-dark="Тема: тёмная"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">Интерфейс приложения и трекер задач на GitHub&nbsp;— на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
+      <p class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/articles/">Статьи</a> / Проброс X11 в macOS 26</p>
+      <article class="doc guide">
+      <h1>Проброс X11 в macOS 26 Tahoe: проблемы XQuartz и как увидеть удалённые окна</h1>
+      <p class="guide-meta">Автор: Pavel Stegnii · Опубликовано <time datetime="2026-12-04">04.12.2026</time> · <a href="/ru/articles/">Все статьи</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Коротко.</strong> В macOS нет собственного X-сервера, поэтому для удалённых окон X11 нужен XQuartz. macOS 26 (Tahoe) сломала в нём две вещи: окна, которые чернели после изменения размера (Apple исправила это в macOS 26.5), и программы OpenGL, которые падали с ошибкой <code>Apple-DRI</code> (исправлено в macOS 26.6). Поэтому обновите macOS до 26.6 или новее, установите XQuartz 2.8.6, один раз выйдите из системы и войдите снова и подключайтесь с <code>ssh -X</code> (или <code>ssh -Y</code> для программ, которым нужен полный доступ к вашему дисплею).</p>
+      </div>
+      <pre data-i18n="skip"><code>ssh -X user@server.example.com
+echo $DISPLAY        # on the server: something like localhost:10.0
+xclock               # or xeyes: a window should open on the Mac</code></pre>
+
+      <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#setup">Пошаговая настройка</a></li><li><a href="#xy">ssh -X или ssh -Y</a></li><li><a href="#problems">Частые проблемы и их решения</a></li><li><a href="#tahoe">Что сломалось в Tahoe и когда это исправили</a></li><li><a href="#myxterm">Проброс X11 в MyXterm на macOS</a></li><li><a href="#faq">Вопросы</a></li><li><a href="#sources">Источники</a></li></ul></nav>
+
+      <h2 id="setup">Пошаговая настройка</h2>
+      <ol data-i18n="fact">
+        <li><strong>Обновите macOS.</strong> Ошибки перерисовки нет начиная с 26.5, ошибки OpenGL&nbsp;— начиная с 26.6, и обе исправлены изменениями Apple в системе, а не обновлением XQuartz <a class="src" href="#s-438">[1]</a> <a class="src" href="#s-446">[2]</a>.</li>
+        <li><strong>Установите XQuartz 2.8.6</strong> (14&nbsp;июля 2026&nbsp;г.), первый стабильный релиз после 2.8.5 от января 2023&nbsp;г., с xquartz.org <a class="src" href="#s-xq286">[3]</a>.</li>
+        <li><strong>Один раз выйдите из системы и войдите снова.</strong> Примечания к релизу просят сделать это после первой установки, чтобы была задана переменная <code>DISPLAY</code> <a class="src" href="#s-xq286">[3]</a>.</li>
+        <li><strong>Проверьте сторону Mac.</strong> В Терминале <code>echo $DISPLAY</code> должна вывести путь, который заканчивается на <code>org.xquartz:0</code>. XQuartz запускается сам, когда программа впервые к нему обращается.</li>
+        <li><strong>Проверьте сторону сервера.</strong> В <code>sshd_config</code> должно быть <code>X11Forwarding yes</code>, и на сервере должна быть установлена программа <code>xauth</code>.</li>
+        <li><strong>Подключитесь с <code>ssh -X</code></strong> и запустите небольшую X-программу, например <code>xclock</code>. Если <code>echo $DISPLAY</code> на сервере ничего не выводит, проброс не настроен; см. таблицу ниже.</li>
+      </ol>
+
+      <h2 id="xy">ssh -X или ssh -Y</h2>
+      <p data-i18n="fact"><code>ssh -X</code> запрашивает <strong>недоверенный</strong> проброс. Удалённые программы считаются недоверенными X-клиентами, им не дают читать или менять то, что принадлежит другим вашим окнам, а их токен доступа истекает через 20 минут; после этого новые окна отклоняются, пока вы не переподключитесь <a class="src" href="#s-man">[4]</a>. <code>ssh -Y</code> запрашивает <strong>доверенный</strong> проброс: удалённые программы получают полный доступ к вашему дисплею, как локальные <a class="src" href="#s-man">[4]</a>.</p>
+      <p>Начинайте с <code>-X</code>. Некоторые программы, часто те, что используют OpenGL или определённые тулкиты, не работают с ограничениями и завершаются с ошибкой X; для них используйте <code>-Y</code>, и только с серверами, которым вы доверяете, потому что доверенная удалённая программа может видеть нажатия клавиш в других X-окнах. Если мешают 20 минут, задайте <code>ForwardX11Timeout</code> для этого хоста <a class="src" href="#s-man">[4]</a>:</p>
+      <pre data-i18n="skip"><code>Host build-server.example.com
+    ForwardX11 yes
+    ForwardX11Timeout 4h</code></pre>
+
+      <h2 id="problems">Частые проблемы и их решения</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Проблемы проброса X11 в macOS 26: причины и решения" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Что вы видите</th><th scope="col">Причина</th><th scope="col">Решение</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Окна чернеют или показывают старое содержимое после изменения размера</th><td data-label="Причина">Ошибка macOS с 26.0 по 26.4, затрагивавшая X11-программы в целом <a class="src" href="#s-438">[1]</a></td><td data-label="Решение">Обновитесь до macOS 26.5 или новее. До исправления перерисовку вызывало сворачивание и восстановление окна <a class="src" href="#s-afni">[6]</a></td></tr>
+            <tr><th scope="row"><code>X Error of failed request: BadValue</code> с <code>Major opcode of failed request: 129 (Apple-DRI)</code> от <code>glxgears</code> или другой программы OpenGL</th><td data-label="Причина">Вторая ошибка Tahoe, исправленная в системе, а не в XQuartz <a class="src" href="#s-446">[2]</a></td><td data-label="Решение">Обновитесь до macOS 26.6 или новее</td></tr>
+            <tr><th scope="row"><code>Error: Can't open display</code>, и <code>echo $DISPLAY</code> на сервере пуст</th><td data-label="Причина">Проброс не был запрошен, или сервер от него отказался</td><td data-label="Решение">Используйте <code>-X</code> или <code>-Y</code>; на сервере задайте <code>X11Forwarding yes</code> и установите <code>xauth</code>. <code>ssh -v -X</code> должен вывести <code>Requesting X11 forwarding with authentication spoofing</code></td></tr>
+            <tr><th scope="row"><code>Warning: untrusted X11 forwarding setup failed: xauth key data not generated</code></th><td data-label="Причина">ssh не смог получить ограниченный токен от <code>xauth</code> на Mac. macOS указывает ssh на <code>/opt/X11/bin/xauth</code>&nbsp;— копию, которую устанавливает XQuartz</td><td data-label="Решение">Установите XQuartz и убедитесь, что он запущен; затем переподключитесь</td></tr>
+            <tr><th scope="row"><code>DISPLAY</code> на Mac пуст сразу после установки XQuartz</th><td data-label="Причина">Переменная задаётся при входе в систему <a class="src" href="#s-xq286">[3]</a></td><td data-label="Решение">Выйдите из системы и войдите снова</td></tr>
+            <tr><th scope="row">Всё работало, а потом новые окна перестали открываться</th><td data-label="Причина">20-минутное ограничение недоверенного проброса <a class="src" href="#s-man">[4]</a></td><td data-label="Решение">Переподключитесь или задайте <code>ForwardX11Timeout</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">OpenGL через XQuartz по-прежнему слабое место. В ноябре 2026&nbsp;г. пользователь сообщил, что программа OpenGL не обновлялась в macOS 26.7 с XQuartz 2.8.6, тогда как обычные X-программы работали нормально <a class="src" href="#s-438">[1]</a>. Предварительный выпуск XQuartz 2.8.7_rc1 от 25&nbsp;ноября 2026&nbsp;г. обновляет Mesa с обходом ошибки macOS 26, из-за которой поверхности OpenGL могут оказываться не на своём месте <a class="src" href="#s-xq287">[5]</a>. Это релиз-кандидат; пробуйте его, только если проблема касается вас.</p>
+
+      <h2 id="tahoe">Что сломалось в Tahoe и когда это исправили</h2>
+      <ul data-i18n="fact">
+        <li><strong>27&nbsp;июня 2025&nbsp;г.:</strong> о проблеме перерисовки сообщают в XQuartz на второй бете macOS 26: после изменения размера части окна остаются чёрными <a class="src" href="#s-438">[1]</a>.</li>
+        <li><strong>Октябрь 2025&nbsp;г.:</strong> та же жалоба на Apple Developer Forums; инженер Apple просит отправить отчёт через Feedback <a class="src" href="#s-apple">[7]</a>.</li>
+        <li><strong>8&nbsp;декабря 2025&nbsp;г.:</strong> команда AFNI из Национальных институтов здравоохранения США из-за этого советует своим пользователям не обновляться до Tahoe <a class="src" href="#s-afni">[6]</a>.</li>
+        <li><strong>Май 2026&nbsp;г.:</strong> пользователи подтверждают, что в macOS 26.5 проблемы больше нет, и сопровождающий XQuartz закрывает задачу 18&nbsp;мая 2026&nbsp;г. <a class="src" href="#s-438">[1]</a>. AFNI сообщает, что передала проблему в Apple в январе <a class="src" href="#s-afni">[6]</a>.</li>
+        <li><strong>14&nbsp;июля 2026&nbsp;г.:</strong> выходит XQuartz 2.8.6 <a class="src" href="#s-xq286">[3]</a>.</li>
+        <li><strong>28&nbsp;июля 2026&nbsp;г.:</strong> сопровождающий XQuartz сообщает, что ошибка OpenGL, открытая с сентября 2025&nbsp;г., исправлена в системе в macOS 26.6 <a class="src" href="#s-446">[2]</a>.</li>
+      </ul>
+      <p>Урок на следующий релиз macOS: если X11 сломался после обновления системы, загляните в трекер задач XQuartz, прежде чем менять настройки SSH. Ни одна из этих ошибок не была связана с SSH.</p>
+
+      <h2 id="myxterm">Проброс X11 в MyXterm на macOS</h2>
+      <p data-i18n="fact">MyXterm&nbsp;— бесплатный SSH-клиент с открытым исходным кодом, который мы делаем; сейчас это релиз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>), стабильного релиза пока нет. Он пробрасывает X11 <span class="st st-partial">частично</span> <span class="id">SSH-018</span>, но собственного X-сервера в нём нет: на Mac ему нужен XQuartz, так же как <code>ssh</code> в Терминале. Отрисовкой занимаются XQuartz и macOS, поэтому две описанные выше ошибки Tahoe выглядели одинаково в любом SSH-клиенте, и MyXterm их не исправляет и не обходит.</p>
+      <p data-i18n="fact">Что он добавляет <a class="src" href="#s-mx-doc">[8]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>Настройка для каждой сессии.</strong> <strong>X11 forwarding</strong> в разделе Advanced настроек сессии и <strong>Trusted X11</strong> под ним. По умолчанию проброс недоверенный, и он никогда не становится доверенным втихую: без <code>xauth</code> X11 не пробрасывается, и панель об этом сообщает.</li>
+        <li><strong>Находит XQuartz без выхода из системы</strong> <span class="st st-partial">частично</span> <span class="id">PROTO-005</span>. Когда <code>DISPLAY</code> ещё не задан, но XQuartz запущен, MyXterm использует сокет XQuartz, принадлежащий вашему пользователю. Если XQuartz установлен, но не запущен, панель предлагает <strong>Start XQuartz</strong>.</li>
+        <li><strong>Причина вместо молчания.</strong> Без X-сервера сессия всё равно подключается, а одна строка в панели объясняет, почему X11 выключен.</li>
+        <li><strong>Оба SSH-движка.</strong> С системным OpenSSH MyXterm явно задаёт <code>ForwardX11Trusted</code>. Встроенный движок передаёт серверу случайный cookie и проверяет его в каждом X-подключении, прежде чем оно дойдёт до XQuartz.</li>
+      </ul>
+      <p data-i18n="fact"><strong>Что проверено.</strong> 30&nbsp;ноября 2026&nbsp;г. в macOS 26.6 с XQuartz 2.8.6: с Mac на сервер Ubuntu 24.04, в недоверенном режиме, с обоими движками небольшой тестовый X-клиент открыл своё окно на Mac <a class="src" href="#s-mx-lab">[9]</a>; а с локальным сервером OpenSSH при незаданном <code>DISPLAY</code> оба движка добрались до XQuartz в недоверенном и доверенном режимах <a class="src" href="#s-mx-changelog">[10]</a>. В CI оба движка проходят сквозную проверку в Linux с настоящим сервером OpenSSH и Xvfb. <strong>Не проверено:</strong> программы OpenGL, большие приложения, соблюдает ли XQuartz ограничения для недоверенных клиентов и кнопка Start XQuartz на экране.</p>
+
+      <h2 id="faq">Вопросы и ответы</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-x11-1">
+        <h3 id="faq-x11-1">Нужен ли XQuartz в macOS 26?</h3>
+        <p>Да. В macOS нет собственного X-сервера, поэтому программам, проброшенным через ssh -X или ssh -Y, нужен XQuartz, чтобы рисовать свои окна. XQuartz 2.8.6 вышел 14&nbsp;июля 2026&nbsp;г. После первой установки выйдите из системы и войдите снова, чтобы была задана переменная DISPLAY.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-x11-2">
+        <h3 id="faq-x11-2">Почему окна X11 чёрные в macOS Tahoe?</h3>
+        <p>В macOS с 26.0 по 26.4 была ошибка, из-за которой окна X11 после изменения размера становились чёрными или показывали устаревшее содержимое. Apple исправила её в macOS 26.5. Отдельная ошибка OpenGL из расширения Apple-DRI исправлена в macOS 26.6. Сначала обновите macOS; настройка SSH здесь не поможет.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-x11-3">
+        <h3 id="faq-x11-3">Что использовать: ssh -X или ssh -Y?</h3>
+        <p>Начинайте с ssh -X&nbsp;— это недоверенный проброс: удалённые программы ограничены, а доступ заканчивается через 20 минут, если не изменить ForwardX11Timeout. Используйте ssh -Y, доверенный проброс, только для программ, которые не работают с этими ограничениями, и только с серверами, которым вы доверяете.</p>
+      </section>
+
+      <h2 id="sources">Источники</h2>
+      <p data-i18n="fact" class="small muted">Прочитано 4&nbsp;декабря 2026&nbsp;г. Даты сообщений на форумах и в задачах указаны по UTC. Утверждения о MyXterm взяты из репозитория в тот же день; <q>частично</q> значит, что функция работает в приложении, но ещё не соответствует всем критериям приёмки.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-438">Задача XQuartz 438, macOS Tahoe: X11 applications fail to refresh properly on window resize (открыта 27&nbsp;июня 2025&nbsp;г., закрыта 18&nbsp;мая 2026&nbsp;г.): <a href="https://github.com/XQuartz/XQuartz/issues/438">github.com/XQuartz/XQuartz/issues/438</a></li>
+        <li id="s-446">Задача XQuartz 446, Mesa/GLX issue on macOS Tahoe (открыта 16&nbsp;сентября 2025&nbsp;г., закрыта 14&nbsp;июля 2026&nbsp;г.): <a href="https://github.com/XQuartz/XQuartz/issues/446">github.com/XQuartz/XQuartz/issues/446</a></li>
+        <li id="s-xq286">Примечания к релизу XQuartz 2.8.6, 14&nbsp;июля 2026&nbsp;г.: <a href="https://www.xquartz.org/releases/XQuartz-2.8.6.html">xquartz.org/releases/XQuartz-2.8.6.html</a></li>
+        <li id="s-man">Руководство OpenBSD, ssh_config(5): <code>ForwardX11</code>, <code>ForwardX11Trusted</code>, <code>ForwardX11Timeout</code>, <code>XAuthLocation</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-xq287">Примечания к релизу XQuartz 2.8.7_rc1, 25&nbsp;ноября 2026&nbsp;г.: <a href="https://www.xquartz.org/releases/XQuartz-2.8.7_rc1.html">xquartz.org/releases/XQuartz-2.8.7_rc1.html</a></li>
+        <li id="s-afni">Форум AFNI, macOS Tahoe and XQuartz issues for AFNI users, 8&nbsp;декабря 2025&nbsp;г., с последующими обновлениями: <a href="https://discuss.afni.nimh.nih.gov/t/re-macos-tahoe-and-xquartz-issues-for-afni-users/9227">discuss.afni.nimh.nih.gov/t/re-macos-tahoe-and-xquartz-issues-for-afni-users/9227</a></li>
+        <li id="s-apple">Apple Developer Forums, X11 applications run with XQuartz not working properly in macOS Tahoe: <a href="https://developer.apple.com/forums/thread/805567">developer.apple.com/forums/thread/805567</a></li>
+        <li id="s-mx-doc">Руководство пользователя MyXterm, X11 forwarding: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md">docs/user/X11_FORWARDING.md</a>; пул-реквест <a href="https://github.com/adramelech/MyXterm/pull/50">#50</a></li>
+        <li id="s-mx-lab">Журнал лабораторных проверок MyXterm, 30&nbsp;ноября 2026&nbsp;г., раздел 3: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
+        <li id="s-mx-changelog">Список изменений MyXterm, <q>X11 right after installing XQuartz</q>: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+      </ol>
+      <p class="updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Бесплатно и с открытым кодом навсегда. Без аккаунтов. Без телеметрии.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Сайт">
+          <h2 class="footer-h">Сайт</h2>
+          <ul>
+            <li><a href="/ru/download">Скачать</a></li>
+            <li><a href="/ru/docs/">Документация</a></li>
+            <li><a href="/ru/alternatives">Сравнение</a></li>
+            <li><a href="/ru/mobaxterm-alternative">Аналог MobaXterm</a></li>
+            <li><a href="/ru/docs/guides/">Руководства</a></li>
+            <li><a href="/ru/articles/">Статьи</a></li>
+            <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
+            <li><a href="/ru/faq">Вопросы</a></li>
+            <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/roadmap">Дорожная карта</a></li>
+            <li><a href="/ru/docs/security">Безопасность</a></li>
+            <li><a href="/ru/privacy">Конфиденциальность</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Репозиторий</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Задачи (Issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Обсуждения</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Релизы</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Политика безопасности</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Язык">
+          <h2 class="footer-h">Язык</h2>
+          <ul><li><a href="/articles/x11-forwarding-macos-26-xquartz" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/x11-forwarding-macos-26-xquartz" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/x11-forwarding-macos-26-xquartz" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/x11-forwarding-macos-26-xquartz" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/x11-forwarding-macos-26-xquartz" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/x11-forwarding-macos-26-xquartz" hreflang="ru" lang="ru" aria-current="true">Русский</a></li><li><a href="/uk/articles/x11-forwarding-macos-26-xquartz" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Этот перевод ещё не проверен носителем языка&nbsp;— помогите улучшить его на GitHub: <a href="/ru/docs/contributing#translations">как помочь с переводом</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
+      <p>XQuartz&nbsp;— проект сообщества X.Org Foundation. OpenSSH&nbsp;— проект OpenBSD Foundation. Они упоминаются только для описания совместимости.</p>
+      <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

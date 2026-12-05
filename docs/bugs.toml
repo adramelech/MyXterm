@@ -4072,3 +4072,30 @@ title = "Credential rows grow with their text; the unencrypted and Telnet warnin
 expected = "The credential row has a minimum, not a fixed, height; the checkbox explanation and the Telnet warning take the rest of their row (flex_1, min_w_0) so they wrap."
 status = "passing"
 test = "myxterm-desktop: credentials_view::tests::rows_grow_and_long_warnings_wrap"
+[[bug]]
+id = "BUG-087"
+title = "PROD pane: the \"Mouse paste is off\" note's text was cut with the Files dock open (\"Mouse paste is off in PR… use Ctrl+Shift+V\")"
+source = "QA batch B16 (Windows, Linux), case 167-4, build from main with PR #167: PROD session, Right click paste on, Files panel open (pane about 67 columns), right-click in the terminal"
+report_date = "2026-12-05"
+affected_version = "0.0.0-dev (main with PR #167)"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-142"
+# BUG-084's fix kept the key ("use Ctrl+Shift+V") but let the note's text give way with an ellipsis, so at 67 columns
+# the reason was cut ("Mouse paste is off in PR…"; Linux "in PROD s…"); only at about 115 columns was it whole. The
+# strip is one 24 px row and must not grow (the terminal under it would resize). Fix: the note is drawn at 11 px on
+# 12 px lines and wraps at word breaks onto a second line inside the strip's height; its kept end has no-break spaces,
+# so the key never splits. When even two lines of the room the strip leaves are too few (estimated with strip_needs,
+# note_fits), the note takes its short form, "Mouse paste off in PROD:" over "use Ctrl+Shift+V", neither cut; the
+# whole note is on hover. The test shapes the drawn text at the drawn widths: the whole note needs at most two lines at
+# QA's width (1180 px window, short host), and at 1180 px with a long host or at 1024 px the short form and the key
+# are each drawn as wide as their text; the strip keeps 24 px and the terminal its grid. Not checked by hand on
+# Windows or Linux.
+
+[[regression]]
+id = "REG-142"
+title = "The PROD mouse-paste note is drawn whole, wrapping the key under it, with the Files dock open"
+expected = "PROD SSH pane, window 1180 px with sidebar and Files dock (about 67 columns), short host: right/middle click shows the whole note \"Mouse paste is off in PROD sessions: use Ctrl+Shift+V\" (\"use ⌘V\") on at most two lines inside the 24 px identity strip. With a long host there, or at 1024 px: \"Mouse paste off in PROD:\" over \"use Ctrl+Shift+V\", neither cut. The strip and the terminal grid keep their size."
+status = "passing"
+test = "myxterm-desktop: terminal_view::strip_ui_tests::the_prod_note_keeps_its_key_with_the_files_dock_open, terminal_view::strip_ui_tests::the_prod_note_is_shortened_only_when_two_lines_are_too_few, terminal_view::strip_ui_tests::the_prod_note_keeps_the_key"

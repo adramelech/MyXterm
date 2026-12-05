@@ -368,9 +368,12 @@ pub(crate) struct StripNote {
     pub text: String,
     /// Said as an error.
     pub err: bool,
-    /// Bytes at the end of `text` that are never cut, however narrow the pane (the key to use instead, BUG-084).
-    /// The rest gives way after the strip's engine detail, cut with an ellipsis and shown whole on hover.
+    /// Bytes at the end of `text` that are never cut or split across lines (the key to use instead, BUG-084). When
+    /// the strip has no room for the whole note on one line, the note wraps onto a second line inside it (BUG-087).
     pub keep: usize,
+    /// A shorter form of the part before the kept end, for a pane too narrow for the whole note even on two lines:
+    /// then this goes on the first line and the kept end on the second (BUG-087).
+    pub short: Option<&'static str>,
 }
 
 impl StripNote {
@@ -379,6 +382,7 @@ impl StripNote {
             text: text.into(),
             err,
             keep: 0,
+            short: None,
         }
     }
 
@@ -391,6 +395,13 @@ impl StripNote {
             .unwrap_or(0);
         self.text.split_at(at)
     }
+
+    /// The text as drawn: the part that is never cut has no break opportunity (its spaces are no-break spaces), so
+    /// when the note wraps that part stays whole on one line (BUG-087).
+    pub fn display(&self) -> String {
+        let (cut, kept) = self.parts();
+        format!("{cut}{}", kept.replace(' ', "\u{a0}"))
+    }
 }
 
 impl From<(String, bool)> for StripNote {
@@ -400,13 +411,16 @@ impl From<(String, bool)> for StripNote {
 }
 
 /// Right or middle click in a PROD pane (UI_SPEC §5): why nothing was pasted, and the key that pastes. The key, with
-/// "use", is never cut (BUG-084: on Windows the note ended at "Ctrl+Shift", on macOS without the final "V").
+/// "use", is never cut (BUG-084: on Windows the note ended at "Ctrl+Shift", on macOS without the final "V"); in a
+/// narrow pane the note wraps onto two lines, or in a very narrow one takes its short form, instead of cutting the
+/// reason (BUG-087).
 pub(crate) fn prod_paste_note(mac: bool) -> StripNote {
     let tail = format!("use {}", if mac { "⌘V" } else { "Ctrl+Shift+V" });
     StripNote {
         text: format!("Mouse paste is off in PROD sessions: {tail}"),
         err: true,
         keep: tail.len(),
+        short: Some("Mouse paste off in PROD:"),
     }
 }
 
@@ -2459,6 +2473,17 @@ impl TerminalView {
         let pane_buttons = self
             .bounds
             .is_some_and(|b| pane_buttons_fit(f32::from(b.size.width), &content));
+        // BUG-087: a note too long for two lines of what the strip leaves it takes its short form, if it has one.
+        let note_short = note.as_ref().and_then(|n| n.short).filter(|_| {
+            self.bounds.is_some_and(|b| {
+                !note_fits(
+                    f32::from(b.size.width),
+                    &content,
+                    pane_buttons,
+                    content.note_chars,
+                )
+            })
+        });
         // A serial port can only be open once: no split buttons on a serial pane.
         let can_split = !matches!(self.identity, Identity::Serial { .. });
         div()
@@ -2598,39 +2623,50 @@ impl TerminalView {
                     })
                     .child(div().flex_1())
                     .when_some(note, |d, n| {
-                        // BUG-081/083: the strip's engine detail gives way first, then the note's text (ellipsis, the
-                        // whole note on hover); the note's end that names the key to use is never cut. Two parts of
-                        // the strip, so the strip's gap is the space between them.
-                        let (cut, kept) = n.parts();
-                        let (cut, kept) = (cut.trim_end().to_string(), kept.to_string());
+                        // BUG-081/084/087: the strip's engine detail gives way first. When the note still doesn't fit
+                        // on the strip's one line it wraps at word breaks onto a second line, inside the strip's own
+                        // height, so the strip (and the terminal under it) never changes size; its kept end ("use
+                        // Ctrl+Shift+V") never breaks. In a pane too narrow for that, its short form goes on the first
+                        // line and the kept end, never cut, on the second. The whole note is on hover.
                         let tint = c(if n.err {
                             color::ERROR
                         } else {
                             color::TEXT_TERTIARY
                         });
-                        d.when(!cut.is_empty(), |d| {
-                            d.child(
-                                div()
-                                    .id("strip-note")
-                                    .debug_selector(|| "strip-note".into())
-                                    .min_w_0()
-                                    .overflow_hidden()
-                                    .whitespace_nowrap()
-                                    .text_ellipsis()
-                                    .text_color(tint)
-                                    .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
-                                    .child(cut),
-                            )
-                        })
-                        .when(!kept.is_empty(), |d| {
-                            d.child(
-                                div()
-                                    .debug_selector(|| "strip-note-key".into())
-                                    .flex_none()
-                                    .whitespace_nowrap()
-                                    .text_color(tint)
-                                    .child(kept),
-                            )
+                        let note = div()
+                            .id("strip-note")
+                            .debug_selector(|| "strip-note".into())
+                            .min_w_0()
+                            .max_h(px(size::IDENTITY_STRIP))
+                            .overflow_hidden()
+                            .text_size(px(NOTE_TEXT))
+                            .line_height(px(NOTE_LINE))
+                            .text_color(tint)
+                            .tooltip(crate::files_panel::tip(n.text.clone(), &[]));
+                        d.child(match note_short {
+                            None => note
+                                .line_clamp(NOTE_LINES)
+                                .text_ellipsis()
+                                .child(n.display()),
+                            Some(short) => note
+                                .flex()
+                                .flex_col()
+                                .child(
+                                    div()
+                                        .debug_selector(|| "strip-note-short".into())
+                                        .min_w_0()
+                                        .overflow_hidden()
+                                        .whitespace_nowrap()
+                                        .text_ellipsis()
+                                        .child(short),
+                                )
+                                .child(
+                                    div()
+                                        .debug_selector(|| "strip-note-key".into())
+                                        .flex_none()
+                                        .whitespace_nowrap()
+                                        .child(n.parts().1.to_string()),
+                                ),
                         })
                     })
                     .when(serial_live, |d| {
@@ -3972,6 +4008,12 @@ struct StripContent {
     saved_chars: usize,
 }
 
+/// A strip note's text size and line height: two lines of it fit the strip's height (BUG-087), so a note that wraps never
+/// makes the strip, or the terminal under it, change size.
+const NOTE_TEXT: f32 = 11.0;
+const NOTE_LINES: usize = 2;
+const NOTE_LINE: f32 = size::IDENTITY_STRIP / NOTE_LINES as f32;
+
 /// How much faster than a note's text the strip's engine detail shrinks (flex-shrink weight): it is gone before the
 /// note loses a character (BUG-084).
 const STRIP_DETAIL_SHRINK: f32 = 1000.0;
@@ -4021,8 +4063,26 @@ fn strip_needs(s: &StripContent) -> f32 {
 
 /// Whether the split and close buttons fit beside everything else on a strip `width` px wide.
 fn pane_buttons_fit(width: f32, s: &StripContent) -> bool {
-    const BUTTONS: f32 = 3.0 * PANE_BUTTON + 2.0 * 2.0 + 8.0;
-    width >= strip_needs(s) + BUTTONS
+    width >= strip_needs(s) + PANE_BUTTONS
+}
+
+/// Width of the split and close buttons with their gaps.
+const PANE_BUTTONS: f32 = 3.0 * PANE_BUTTON + 2.0 * 2.0 + 8.0;
+
+/// Average advance of the 11 px UI face (the PROD note's 53 characters take about 350 px), and what wrapping at a
+/// word break can leave unused on the first line.
+const NOTE_CHAR: f32 = 6.6;
+const NOTE_WRAP_SLACK: f32 = 48.0;
+
+/// Whether a note of `chars` characters fits on the two lines a strip `width` px wide leaves it (BUG-087). Uses
+/// [`strip_needs`], which is generous, so a note close to the limit takes its short form rather than being cut.
+fn note_fits(width: f32, s: &StripContent, buttons: bool, chars: usize) -> bool {
+    let others = StripContent {
+        note_chars: 0,
+        ..*s
+    };
+    let room = width - strip_needs(&others) - if buttons { PANE_BUTTONS } else { 0.0 } - 8.0;
+    chars as f32 * NOTE_CHAR + NOTE_WRAP_SLACK <= room * NOTE_LINES as f32
 }
 
 /// What the identity strip leads with, and its band (PREMIUM_R3 T1, T3).
@@ -4928,29 +4988,83 @@ mod strip_ui_tests {
             && inner.bottom() <= outer.bottom()
     }
 
-    /// The strip as drawn now: the whole key part of the note, and who and where, inside the strip, the strip left of
-    /// the Files dock, nothing overlapping.
-    fn check_strip(cx: &mut VisualTestContext, what: &str) {
+    /// The strip as drawn now with the PROD note: the note, and who and where, inside the strip, the strip its usual
+    /// height and left of the Files dock, nothing overlapping, and nothing of the note cut at the width it is drawn
+    /// (BUG-087): the whole note on at most the two lines the strip holds, or its short form on one line and the key
+    /// on the next. Returns the note's drawn height.
+    fn check_strip(cx: &mut VisualTestContext, what: &str, mac: bool) -> Pixels {
         // Any input draws the window first: then the bounds are this frame's.
         cx.simulate_mouse_move(point(px(400.0), px(301.0)), None, Modifiers::none());
         let strip = cx.debug_bounds("strip-row").expect("strip");
         let dock = cx.debug_bounds("files-dock").expect("dock");
-        let key = cx.debug_bounds("strip-note-key").expect("the key is drawn");
+        let note = cx.debug_bounds("strip-note").expect("the note is drawn");
         let text = cx.debug_bounds("strip-text").expect("who and where");
         assert!(
             strip.right() <= dock.left(),
             "{what}: strip {strip:?} dock {dock:?}"
         );
-        assert!(inside(key, strip), "{what}: key {key:?} strip {strip:?}");
+        assert_eq!(
+            strip.size.height,
+            px(crate::theme::size::IDENTITY_STRIP),
+            "{what}: the strip keeps its height"
+        );
+        assert!(inside(note, strip), "{what}: note {note:?} strip {strip:?}");
         assert!(inside(text, strip), "{what}: text {text:?} strip {strip:?}");
-        if let Some(note) = cx.debug_bounds("strip-note") {
-            assert!(
-                note.right() <= key.left(),
-                "{what}: the key follows the note"
-            );
-            assert!(note.left() >= text.right(), "{what}: nothing overlaps");
+        assert!(note.left() >= text.right(), "{what}: nothing overlaps");
+        // The text shaped as the strip shapes it, wrapped at `width` (less a pixel, for layout rounding): how many
+        // lines it takes and its width on one line.
+        let shape = |cx: &mut VisualTestContext, shown: &str, width: Option<Pixels>| {
+            cx.update(|window, _| {
+                let run = gpui::TextRun {
+                    len: shown.len(),
+                    font: window.text_style().font(),
+                    color: gpui::Hsla::default(),
+                    background_color: None,
+                    underline: None,
+                    strikethrough: None,
+                };
+                let shaped = window
+                    .text_system()
+                    .shape_text(
+                        shown.to_string().into(),
+                        px(NOTE_TEXT),
+                        &[run],
+                        width.map(|w| w - px(1.0)),
+                        None,
+                    )
+                    .expect("shaped");
+                let lines = shaped
+                    .iter()
+                    .map(|l| l.wrap_boundaries().len() + 1)
+                    .sum::<usize>();
+                (lines, shaped[0].unwrapped_layout.width)
+            })
+        };
+        let n = prod_paste_note(mac);
+        match cx.debug_bounds("strip-note-key") {
+            // The short form: its text whole on the first line, the key whole on the second.
+            Some(key) => {
+                let short = cx.debug_bounds("strip-note-short").expect("short form");
+                assert!(inside(key, note), "{what}: key {key:?} note {note:?}");
+                assert!(key.top() >= short.bottom(), "{what}: the key is under it");
+                // Drawn on one line each, as wide as the text: nothing cut.
+                let text = n.short.expect("a short form");
+                let (_, natural) = shape(cx, text, None);
+                assert!(short.size.width >= natural.floor(), "{what}: {text} whole");
+                let (_, natural) = shape(cx, n.parts().1, None);
+                assert!(key.size.width >= natural.floor(), "{what}: key whole");
+            }
+            // The whole note, on at most the two lines the strip holds.
+            None => {
+                let (needs, _) = shape(cx, &n.display(), Some(note.size.width));
+                assert!(
+                    needs <= NOTE_LINES,
+                    "{what}: the note needs {needs} lines at {:?}",
+                    note.size.width
+                );
+            }
         }
-        assert!(key.left() >= text.right(), "{what}: nothing overlaps");
+        note.size.height
     }
 
     /// REG-135 (BUG-081), B14, and REG-139 (BUG-084), B15: right- or middle-click in a PROD pane pastes nothing and
@@ -4975,33 +5089,83 @@ mod strip_ui_tests {
                 Some(prod_paste_note(cfg!(target_os = "macos"))),
                 "{button:?}"
             );
-            check_strip(cx, &format!("{button:?}"));
+            check_strip(cx, &format!("{button:?}"), cfg!(target_os = "macos"));
         }
     }
 
-    /// REG-139 (BUG-084): the real layout (sidebar, pane, Files dock) at QA's width and narrower, both platforms' key
-    /// texts, a short and a long host.
+    /// REG-139 (BUG-084) and REG-142 (BUG-087): the real layout (sidebar, pane, Files dock) at QA's width and
+    /// narrower, both platforms' key texts, a short and a long host. B16 QA (about 67 columns, Files dock open) still
+    /// saw the note's text cut ("Mouse paste is off in PR… use Ctrl+Shift+V"): now it wraps onto a second line
+    /// inside the strip, whole; narrower (a long host at QA's width, or 1024 px) it takes its short form over the key,
+    /// both whole. The strip and the terminal keep their size when it shows.
     #[gpui::test]
     fn the_prod_note_keeps_its_key_with_the_files_dock_open(cx: &mut TestAppContext) {
+        // In a wide pane the note is one line.
+        let (term, wide) = prod_ssh_pane(cx, "ops@127.0.0.1", 2400.0);
+        for mac in [false, true] {
+            term.update(wide, |t, cx| {
+                t.break_note = Some(prod_paste_note(mac));
+                cx.notify();
+            });
+            wide.run_until_parked();
+            let height = check_strip(wide, &format!("wide, mac {mac}"), mac);
+            assert_eq!(height, px(NOTE_LINE), "wide, mac {mac}: one line");
+        }
         // QA's pane was about 67 columns with the Files dock open: a window about 1180 px wide. Narrower still, a
-        // short host. (Who and where is never cut, so a pane too narrow for it and the key can't show both.)
-        for (width, who) in [
-            (1180.0, "ops@127.0.0.1"),
-            (1180.0, "admin@fw-edge-01.dc2.example.net"),
-            (1024.0, "ops@127.0.0.1"),
+        // short host. (Who and where is never cut, so a pane too narrow for it and two lines of note can't show
+        // both.)
+        for (width, who, short) in [
+            (1180.0, "ops@127.0.0.1", false),
+            (1180.0, "admin@fw-edge-01.dc2.example.net", true),
+            (1024.0, "ops@127.0.0.1", true),
         ] {
             let (term, cx) = prod_ssh_pane(cx, who, width);
-            let cols = term.read_with(cx, |t, _| t.grid_size().0);
-            assert!(cols <= 70, "{width}: {cols} columns");
+            let grid = term.read_with(cx, |t, _| t.grid_size());
+            assert!(grid.0 <= 70, "{width}: {} columns", grid.0);
             for mac in [false, true] {
                 term.update(cx, |t, cx| {
                     t.break_note = Some(prod_paste_note(mac));
                     cx.notify();
                 });
                 cx.run_until_parked();
-                check_strip(cx, &format!("{width} px, {who}, mac {mac}"));
+                let what = format!("{width} px, {who}, mac {mac}");
+                check_strip(cx, &what, mac);
+                assert_eq!(
+                    cx.debug_bounds("strip-note-short").is_some(),
+                    short,
+                    "{what}: the short form"
+                );
+                assert_eq!(
+                    term.read_with(cx, |t, _| t.grid_size()),
+                    grid,
+                    "{what}: the terminal keeps its size"
+                );
             }
         }
+    }
+
+    /// BUG-087: the PROD note takes its short form only when two lines of what the strip leaves it are too few.
+    #[test]
+    fn the_prod_note_is_shortened_only_when_two_lines_are_too_few() {
+        let prod_ssh = |host: &str| StripContent {
+            text_chars: host.chars().count(),
+            env: true,
+            kind: true,
+            ..StripContent::default()
+        };
+        let chars = prod_paste_note(false).text.chars().count();
+        // QA's pane (about 540 px) with a short host: two lines; a long host there, or a 384 px pane: short form.
+        assert!(note_fits(540.0, &prod_ssh("ops@127.0.0.1"), false, chars));
+        let long = prod_ssh("admin@fw-edge-01.dc2.example.net");
+        assert!(!note_fits(540.0, &long, false, chars));
+        assert!(!note_fits(384.0, &prod_ssh("ops@127.0.0.1"), false, chars));
+        // Room taken by the pane buttons counts.
+        let short = prod_ssh("ops@127.0.0.1");
+        let edge = (300..900)
+            .map(|w| w as f32)
+            .find(|w| note_fits(*w, &short, false, chars))
+            .expect("fits somewhere");
+        assert!(!note_fits(edge, &short, true, chars));
     }
 
     /// The part of the note that is never cut is the key, with "use".
@@ -5019,6 +5183,12 @@ mod strip_ui_tests {
             StripNote::new("BREAK sent", false).parts(),
             ("BREAK sent", "")
         );
+        // Drawn with no break opportunity inside the key part (BUG-087).
+        assert_eq!(
+            prod_paste_note(false).display(),
+            "Mouse paste is off in PROD sessions: use\u{a0}Ctrl+Shift+V"
+        );
+        assert_eq!(StripNote::new("BREAK sent", false).display(), "BREAK sent");
     }
 }
 
