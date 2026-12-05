@@ -196,6 +196,14 @@ impl Field {
         }
     }
 
+    /// A secret field whose content isn't what was typed: an input method still composing, or dropped text.
+    fn input_problem(&self, cx: &App) -> bool {
+        match self {
+            Field::Secret(f) => f.read(cx).input_problem().is_some(),
+            Field::Plain(_) => false,
+        }
+    }
+
     fn take(&self, cx: &mut App) -> Secret {
         match self {
             Field::Secret(f) => f.update(cx, |f, cx| f.take_secret(cx)),
@@ -629,6 +637,16 @@ impl AuthPane {
             self.choices.record(card_hop(&a.card), a.remember);
         }
         let Some(a) = &self.active else { return };
+        // BUG-088 (PR #174 review F2): an input method still composing in a secret field, or text the field dropped,
+        // means it doesn't hold what was typed. Nothing is sent (a partial password is a failed attempt on a real
+        // host); the keyboard goes to that field, whose hint says why.
+        if let Some(f) = a.fields.iter().find(|f| f.input_problem(cx)) {
+            if let Some(window) = window {
+                window.focus(&f.focus(cx), cx);
+            }
+            cx.notify();
+            return;
+        }
         // The answer, marked "remember" only where the broker offered it (it re-checks).
         let answer = |a: Answer| {
             if remember {
