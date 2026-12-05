@@ -12,6 +12,7 @@ use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::term::Term;
 use alacritty_terminal::vte::ansi::{Processor, StdSyncHandler};
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
 pub struct Feeder {
@@ -106,6 +107,12 @@ impl Feeder {
             }
             _ => false,
         }
+    }
+
+    /// Shares `flag` as the "a mark was written" signal: mark writes go around alacritty's damage tracking, so the
+    /// session's next frame looks at every row again when it is set ([`crate::Session::snapshot_into`]).
+    pub(crate) fn share_marks_flag(&mut self, flag: Arc<AtomicBool>) {
+        self.marks.written = flag;
     }
 
     pub fn stats(&self) -> FilterStats {

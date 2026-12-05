@@ -13,6 +13,7 @@ pub mod export;
 pub mod fd_limit;
 mod feed;
 mod filter;
+mod frame;
 pub mod links;
 pub mod marks;
 mod notice;
@@ -25,6 +26,7 @@ mod tee;
 
 pub use feed::Feeder;
 pub use filter::{OutputFilter, RawWriter};
+pub use frame::{FrameStats, set_frame_oracle};
 pub use links::{LinkAction, LinkTable, Why};
 pub use marks::{ExitStatus, RowMark};
 pub use notice::{ClipboardRequest, MAX_TITLE_CHARS, Notice, NoticeInbox, NoticeSet, Recv};
@@ -46,7 +48,7 @@ use alacritty_terminal::grid::{Dimensions, Scroll};
 use alacritty_terminal::index::{Column, Line, Point, Side};
 use alacritty_terminal::selection::{Selection, SelectionType};
 use alacritty_terminal::sync::FairMutex;
-use alacritty_terminal::term::cell::{Flags, Hyperlink};
+use alacritty_terminal::term::cell::Hyperlink;
 use alacritty_terminal::term::{Config, Term, TermMode};
 use alacritty_terminal::tty;
 use notice::{Pending, clip_title};
@@ -224,6 +226,17 @@ pub struct SnapshotLine {
     pub runs: Vec<Run>,
     /// OSC 133 marks on this row (TERM-010): prompt row, recorded exit status.
     pub mark: RowMark,
+    /// Content version of this row ([`Session::snapshot_into`]): within one [`Snapshot`], the same `version` means the
+    /// same text, runs and mark, so a renderer may keep what it built for the row. Unique across sessions; 0 = not
+    /// versioned (lines from [`Session::snapshot`]).
+    pub version: u64,
+}
+
+impl SnapshotLine {
+    /// Same text, runs and mark (the version is not compared).
+    pub fn same_content(&self, other: &SnapshotLine) -> bool {
+        self.text == other.text && self.runs == other.runs && self.mark == other.mark
+    }
 }
 
 /// Identifies one OSC 8 link (same `id` + target = same link) for hover highlighting.
@@ -263,6 +276,10 @@ pub struct Snapshot {
     pub app_cursor: bool,
     pub bracketed_paste: bool,
     pub alt_screen: bool,
+    /// The palette `lines` were resolved with ([`Session::snapshot_into`]).
+    pub(crate) palette: Option<Palette>,
+    /// A spare row for "did this damaged row really change?"; keeps its buffers.
+    pub(crate) scratch: SnapshotLine,
 }
 
 /// See [`Session::capture_source`].
@@ -394,6 +411,11 @@ pub struct Session {
     size: Size,
     /// Edge flags and latest-only slots behind the notices; shared with the listener.
     pending: Arc<Pending>,
+    /// Row versions shared by every [`Snapshot`] kept with [`Session::snapshot_into`].
+    /// Lock order: `term`, then `frame`, then `hover`, then `find`.
+    frame: Mutex<frame::FrameState>,
+    /// Set by the feeder when an OSC 133 mark is written into a cell (outside alacritty's damage tracking).
+    marks_written: Arc<AtomicBool>,
     /// Find-bar search state (TERM-006). Lock order: `term`, then `find`.
     find: Mutex<Option<search::Find>>,
     output_since_find: Arc<AtomicBool>,
@@ -443,6 +465,7 @@ impl Session {
         let notify: Notify = Arc::new(notify);
         let sender_cell = Arc::new(OnceLock::new());
         let pending = Arc::new(Pending::default());
+        let marks_written = Arc::new(AtomicBool::new(false));
         let output_since_find = Arc::new(AtomicBool::new(false));
         let exit = Arc::new(Mutex::new(None));
         let input_lock = InputLock::default();
@@ -500,10 +523,9 @@ impl Session {
         #[cfg(unix)]
         let (feeder, links) = if own_pty_parser() {
             let links = Arc::new(LinkTable::new());
-            (
-                Some(Arc::new(Mutex::new(Feeder::new(links.clone())))),
-                Some(links),
-            )
+            let mut feeder = Feeder::new(links.clone());
+            feeder.share_marks_flag(marks_written.clone());
+            (Some(Arc::new(Mutex::new(feeder))), Some(links))
         } else {
             (None, None)
         };
@@ -545,6 +567,8 @@ impl Session {
             },
             size,
             pending,
+            frame: Mutex::new(frame::FrameState::default()),
+            marks_written,
             find: Mutex::new(None),
             output_since_find,
             cwd,
@@ -581,6 +605,7 @@ impl Session {
         let notify: Notify = Arc::new(notify);
         let sender_cell = Arc::new(OnceLock::new());
         let pending = Arc::new(Pending::default());
+        let marks_written = Arc::new(AtomicBool::new(false));
         let output_since_find = Arc::new(AtomicBool::new(false));
         let exit = Arc::new(Mutex::new(None));
         let input_lock = InputLock::default();
@@ -619,6 +644,7 @@ impl Session {
                 filter: reader_filter,
                 tee: reader_tee,
                 links: links.clone(),
+                marks_written: marks_written.clone(),
             },
         )?;
         Ok(Session {
@@ -626,6 +652,8 @@ impl Session {
             io: Io::Stream(handle),
             size,
             pending,
+            frame: Mutex::new(frame::FrameState::default()),
+            marks_written,
             find: Mutex::new(None),
             output_since_find,
             cwd: CwdSlot::new(),
@@ -908,141 +936,6 @@ impl Session {
         Pending::lower(&self.pending.bell)
     }
 
-    /// Visible screen as styled lines, resolved against `palette`. While a find is active, its matches near the view are
-    /// painted with `palette.search_match` and the current one with `palette.search_current` (selection wins over both).
-    pub fn snapshot(&self, palette: &Palette) -> Snapshot {
-        let mut t = self.term.lock();
-        feed::clamp_display_offset(&mut t);
-        let mut find_slot = self.find.lock().unwrap_or_else(|e| e.into_inner());
-        let find = find_slot.as_mut().map(|f| {
-            f.refresh_visible(&t);
-            &*f
-        });
-        let (visible, current) = match find {
-            Some(f) => (f.visible.as_slice(), f.current.as_ref()),
-            None => (&[][..], None),
-        };
-        let mut match_idx = 0usize;
-        let hover = self.hover.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        let content = t.renderable_content();
-        let cols = t.columns();
-        let rows = t.screen_lines();
-        let display_offset = content.display_offset;
-        let selection = content.selection;
-        let mut lines: Vec<SnapshotLine> = (0..rows).map(|_| SnapshotLine::default()).collect();
-        for indexed in content.display_iter {
-            let Some(vp) =
-                alacritty_terminal::term::point_to_viewport(display_offset, indexed.point)
-            else {
-                continue;
-            };
-            let cell = indexed.cell;
-            if cell.flags.contains(Flags::WIDE_CHAR_SPACER)
-                || cell.flags.contains(Flags::LEADING_WIDE_CHAR_SPACER)
-            {
-                continue;
-            }
-            let Some(line) = lines.get_mut(vp.line) else {
-                continue;
-            };
-            let selected = selection.is_some_and(|s| s.contains(indexed.point));
-            let inverse = cell.flags.contains(Flags::INVERSE);
-            let mut fg = palette.resolve(
-                cell.fg,
-                content.colors,
-                true,
-                cell.flags.contains(Flags::BOLD),
-            );
-            let mut bg = palette.resolve_bg(cell.bg, content.colors);
-            if inverse {
-                let b = bg.unwrap_or(palette.background);
-                bg = Some(fg);
-                fg = b;
-            }
-            if cell.flags.contains(Flags::DIM) {
-                fg = palette::dim(fg);
-            }
-            if cell.flags.contains(Flags::HIDDEN) {
-                fg = bg.unwrap_or(palette.background);
-            }
-            if !selected {
-                match search_highlight(visible, current, indexed.point, &mut match_idx) {
-                    Highlight::None => {}
-                    Highlight::Match => bg = Some(palette.search_match),
-                    Highlight::Current => {
-                        bg = Some(palette.search_current);
-                        fg = palette.search_current_text;
-                    }
-                }
-            }
-            let ch = if cell.c == '\0' { ' ' } else { cell.c };
-            let start = line.text.len();
-            line.text.push(ch);
-            if let Some(extra) = cell.zerowidth() {
-                if indexed.point.column.0 == 0 {
-                    line.mark = marks::cell_mark(cell);
-                }
-                // Mark sentinels are never drawn (TERM-010).
-                for z in extra.iter().filter(|z| !marks::is_sentinel(**z)) {
-                    line.text.push(*z);
-                }
-            }
-            let link = cell.hyperlink();
-            let link_hover = match (&link, &hover) {
-                (Some(l), Some(h)) => *l == h.0,
-                _ => false,
-            };
-            let len = line.text.len() - start;
-            let run = Run {
-                len,
-                fg,
-                bg,
-                bold: cell.flags.contains(Flags::BOLD),
-                italic: cell.flags.contains(Flags::ITALIC),
-                underline: cell.flags.intersects(Flags::ALL_UNDERLINES),
-                selected,
-                link: link.is_some(),
-                link_hover,
-            };
-            match line.runs.last_mut() {
-                Some(last)
-                    if last.fg == run.fg
-                        && last.bg == run.bg
-                        && last.bold == run.bold
-                        && last.italic == run.italic
-                        && last.underline == run.underline
-                        && last.selected == run.selected
-                        && last.link == run.link
-                        && last.link_hover == run.link_hover =>
-                {
-                    last.len += run.len
-                }
-                _ => line.runs.push(run),
-            }
-        }
-        let mode = content.mode;
-        let cursor_point = content.cursor.point;
-        let cursor =
-            alacritty_terminal::term::point_to_viewport(display_offset, cursor_point).map(|p| {
-                Cursor {
-                    col: u16::try_from(p.column.0).unwrap_or(u16::MAX),
-                    row: u16::try_from(p.line).unwrap_or(u16::MAX),
-                    visible: mode.contains(TermMode::SHOW_CURSOR),
-                }
-            });
-        Snapshot {
-            lines,
-            cursor,
-            cols: u16::try_from(cols).unwrap_or(u16::MAX),
-            rows: u16::try_from(rows).unwrap_or(u16::MAX),
-            display_offset,
-            history: t.grid().history_size(),
-            app_cursor: mode.contains(TermMode::APP_CURSOR),
-            bracketed_paste: mode.contains(TermMode::BRACKETED_PASTE),
-            alt_screen: mode.contains(TermMode::ALT_SCREEN),
-        }
-    }
-
     /// Scrolls the view so the previous (`older`) or next OSC 133 prompt row is at the top (TERM-010). Returns
     /// whether the view moved.
     pub fn jump_prompt(&self, older: bool) -> bool {
@@ -1162,35 +1055,6 @@ impl Session {
     /// Whether the alternate screen (vim, less, htop) is showing. Cheaper than a snapshot.
     pub fn alt_screen(&self) -> bool {
         self.term.lock().mode().contains(TermMode::ALT_SCREEN)
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Highlight {
-    None,
-    Match,
-    Current,
-}
-
-/// Highlight of the cell at `p`. Cells arrive in grid order, so `idx` only moves forward: O(cells + matches) per frame.
-fn search_highlight(
-    visible: &[alacritty_terminal::term::search::Match],
-    current: Option<&alacritty_terminal::term::search::Match>,
-    p: Point,
-    idx: &mut usize,
-) -> Highlight {
-    while visible.get(*idx).is_some_and(|m| *m.end() < p) {
-        *idx += 1;
-    }
-    match visible.get(*idx) {
-        Some(m) if *m.start() <= p => {
-            if current == Some(m) {
-                Highlight::Current
-            } else {
-                Highlight::Match
-            }
-        }
-        _ => Highlight::None,
     }
 }
 
