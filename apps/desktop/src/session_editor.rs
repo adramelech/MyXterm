@@ -3869,16 +3869,17 @@ impl Render for SessionEditor {
                         ),
                 )
                 .child(
+                    // The icon stays with the first line; the text takes the rest of the width and wraps.
                     div()
                         .flex()
-                        .items_center()
+                        .items_start()
                         .gap_1()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::WARN))
-                        .child(icon("lock", 12.0, color::WARN))
-                        .child(
+                        .child(div().flex_none().pt(px(2.0)).child(icon("lock", 12.0, color::WARN)))
+                        .child(div().flex_1().min_w_0().child(
                             "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it.",
-                        ),
+                        )),
                 ),
         };
         let picker = matches!(

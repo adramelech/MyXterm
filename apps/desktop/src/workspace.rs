@@ -491,6 +491,8 @@ pub struct Workspace {
     detached: Vec<Entry>,
     /// What the open panes' PROD state was last derived from ([`Self::sync_safety`]).
     safety_seen: Option<SafetySeen>,
+    /// The sessions-file revision the credential usage counts were last taken from (BUG-089).
+    usage_seen: Option<u64>,
     /// Demo mode (invented inventory): shown as a DEMO plate in the status bar.
     demo: bool,
     focus: FocusHandle,
@@ -592,6 +594,25 @@ pub(crate) fn kind_icon(k: Kind) -> &'static str {
         Kind::Rdp => "kind-rdp",
         Kind::Vnc => "kind-vnc",
     }
+}
+
+/// Saved sessions per credential id, every kind (SSH, Telnet, serial, RDP, …): a session counts once for each
+/// credential it names, as its sign-in or as its proxy's password.
+pub(crate) fn credential_usage_of<'a>(
+    entries: impl IntoIterator<Item = &'a Entry>,
+) -> std::collections::HashMap<String, usize> {
+    let mut m = std::collections::HashMap::new();
+    for e in entries {
+        let sign_in = e.credential.as_deref();
+        let proxy = e.ssh.proxy.as_ref().and_then(|p| p.credential.as_deref());
+        for id in [sign_in, proxy.filter(|p| Some(*p) != sign_in)]
+            .into_iter()
+            .flatten()
+        {
+            *m.entry(id.to_string()).or_insert(0) += 1;
+        }
+    }
+    m
 }
 
 /// The row tooltip's protocol note for kinds that send everything in clear text (R1 §3.1 rule 3).
@@ -797,6 +818,7 @@ impl Workspace {
             toast_hover: None,
             detached: Vec::new(),
             safety_seen: None,
+            usage_seen: None,
             demo,
             focus: cx.focus_handle(),
             sidebar_open: true,
@@ -2850,14 +2872,27 @@ impl Workspace {
     /// Saved sessions per credential id. Also published for the sign-in cards' "used by N sessions"
     /// ([`crate::vault_io::sessions_using`]).
     fn credential_usage(&self) -> std::collections::HashMap<String, usize> {
-        let mut m = std::collections::HashMap::new();
-        for e in self.store.iter().flat_map(|s| s.entries()) {
-            if let Some(id) = &e.credential {
-                *m.entry(id.clone()).or_insert(0) += 1;
-            }
-        }
+        let m = credential_usage_of(self.store.iter().flat_map(|s| s.entries()));
         crate::vault_io::set_usage(m.clone());
         m
+    }
+
+    /// BUG-089: the "used by N sessions" counts follow the sessions file. They were taken only when the Credentials
+    /// tab was opened from the menu, so a session saved (or deleted, duplicated, imported) while the tab stayed open
+    /// left its rows, Forget's warning and the sign-in cards' count behind ("used by 0 sessions" with a Telnet
+    /// session using the credential). Cheap unless the sessions file changed: one integer compared per call.
+    fn sync_credential_usage(&mut self, cx: &mut Context<Self>) {
+        let rev = self.store.as_ref().map(|s| s.revision());
+        if self.usage_seen == rev {
+            return;
+        }
+        self.usage_seen = rev;
+        let usage = self.credential_usage();
+        for t in &self.tabs {
+            if let Tab::Credentials(v) = t {
+                v.update(cx, |v, cx| v.set_usage(usage.clone(), cx));
+            }
+        }
     }
 
     fn open_credentials(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -7832,6 +7867,7 @@ impl Workspace {
     /// its open panes without the paste guard and the reconnect confirmation while the tab bar already said PROD.
     /// Cheap unless something changed: called after every workspace change and before every draw.
     pub(crate) fn sync_safety(&mut self, cx: &mut Context<Self>) {
+        self.sync_credential_usage(cx);
         let store = self.store.as_ref().map_or(0, |s| s.revision());
         let imported = self.tree.imported_gen;
         let labels = myxterm_sessions::env_labels::installed();
@@ -8139,6 +8175,51 @@ pub(crate) fn labels_test_lock() -> std::sync::MutexGuard<'static, ()> {
 
 #[cfg(test)]
 mod tests {
+    /// BUG-089: every kind of saved session counts for the credential it signs in with (the report: a Telnet
+    /// session), and a proxy password is a use too; a session counts once per credential.
+    #[test]
+    fn credential_usage_counts_every_kind_and_the_proxy() {
+        let with = |kind: Kind, cred: Option<&str>, proxy: Option<&str>| {
+            let mut e = Entry {
+                kind,
+                credential: cred.map(str::to_string),
+                ..Entry::default()
+            };
+            e.ssh.proxy = proxy.map(|p| myxterm_sessions::Proxy {
+                kind: myxterm_sessions::ProxyKind::Socks5,
+                host: "proxy.lab.example".into(),
+                port: 1080,
+                username: None,
+                credential: Some(p.into()),
+            });
+            e
+        };
+        let entries = [
+            with(Kind::Telnet, Some("c-a"), None),
+            with(Kind::Ssh, Some("c-a"), Some("c-p")),
+            with(Kind::Serial, Some("c-a"), None),
+            with(Kind::Rdp, Some("c-b"), None),
+            with(Kind::Ssh, Some("c-p"), Some("c-p")),
+            with(Kind::Local, None, None),
+        ];
+        let m = super::credential_usage_of(&entries);
+        assert_eq!(m.get("c-a"), Some(&3));
+        assert_eq!(m.get("c-b"), Some(&1));
+        assert_eq!(m.get("c-p"), Some(&2), "once per session");
+        assert_eq!(m.len(), 3);
+        // The counts are taken again whenever the sessions file changes, before the next draw, and reach an open
+        // Credentials tab as well as the sign-in cards.
+        let src = include_str!("workspace.rs");
+        let code = src.split("\n#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let sync = &code[code.find("fn sync_safety(").unwrap()..];
+        assert!(
+            sync[..sync.find("\n    }\n").unwrap()].contains("self.sync_credential_usage(cx);")
+        );
+        let usage = &code[code.find("fn sync_credential_usage(").unwrap()..];
+        let usage = &usage[..usage.find("\n    }\n").unwrap()];
+        assert!(usage.contains("s.revision()") && usage.contains("v.set_usage("));
+    }
+
     /// REG-126 (BUG-072): open panes are looked at again exactly when something their PROD state derives from
     /// changed: the saved sessions' revision, or the installed labels (any install, even of equal labels), and the
     /// look happens after every workspace change and before every draw, for terminal panes, their file views and
@@ -8942,6 +9023,63 @@ mod hosts_ui_tests {
             ws.read_with(cx, |ws, cx| ws.home_filter.read(cx).text().is_empty()),
             "the page keys type nothing into the search"
         );
+    }
+
+    #[test]
+    fn the_credentials_tab_counts_follow_the_sessions_file() {
+        in_profile("workspace::hosts_ui_tests::usage_follows_the_sessions_file");
+    }
+
+    /// BUG-089: with the Credentials tab open, a Telnet session saved with a credential left its row at "used by 0
+    /// sessions" (the counts were taken only when the tab was opened from the menu). Every change of the sessions
+    /// file now reaches the open tab and the sign-in cards' count.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_credentials_tab_counts_follow_the_sessions_file"]
+    fn usage_follows_the_sessions_file(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        ws.update_in(cx, |ws, window, cx| ws.open_credentials(window, cx));
+        cx.run_until_parked();
+        let shown = |cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, cx| {
+                ws.tabs
+                    .iter()
+                    .find_map(|t| match t {
+                        Tab::Credentials(v) => Some(v.read(cx).used_by("c-telnet")),
+                        _ => None,
+                    })
+                    .expect("the Credentials tab")
+            })
+        };
+        assert_eq!(shown(cx), 0);
+        let id = ws.update(cx, |ws, cx| {
+            let e = Entry {
+                name: "sw1".into(),
+                host: "192.0.2.7".into(),
+                kind: Kind::Telnet,
+                credential: Some("c-telnet".into()),
+                ..Entry::default()
+            };
+            let id = ws.store.as_mut().expect("store").add(e).expect("add");
+            cx.notify();
+            id
+        });
+        cx.run_until_parked();
+        assert_eq!(shown(cx), 1, "the open tab counts the Telnet session");
+        assert_eq!(crate::vault_io::sessions_using("c-telnet"), 1);
+        ws.update(cx, |ws, cx| {
+            let store = ws.store.as_mut().expect("store");
+            let mut e = store.get(&id).expect("saved").clone();
+            e.credential = None;
+            store.update(e).expect("update");
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert_eq!(
+            shown(cx),
+            0,
+            "and forgets it when the session stops using it"
+        );
+        assert_eq!(crate::vault_io::sessions_using("c-telnet"), 0);
     }
 
     #[test]

@@ -454,6 +454,12 @@ impl CredentialsView {
         }
     }
 
+    /// The "used by N sessions" count of credential `id`, as the tab shows it.
+    #[cfg(test)]
+    pub(crate) fn used_by(&self, id: &str) -> usize {
+        self.usage.get(id).copied().unwrap_or(0)
+    }
+
     /// Re-reads the index (a credential was added elsewhere, e.g. "Remember this password") and the usage counts.
     pub fn reload(&mut self, usage: HashMap<String, usize>, cx: &mut Context<Self>) {
         self.store = open_store();
@@ -1029,18 +1035,14 @@ impl CredentialsView {
         }
         // Read the two secret fields and clear them immediately, whatever happens next.
         // "Type it again" is compared inside the fields; the value leaves only as the vault's zeroizing secret.
-        let same = form.secret.read(cx).same_as(form.confirm.read(cx));
+        let verdict = form.secret.read(cx).check_again(form.confirm.read(cx));
         let secret = form.secret.update(cx, |t, cx| {
             t.take_with(cx, |s| Secret::from_slice(s.as_bytes()))
         });
         form.confirm.update(cx, |t, cx| t.clear(cx));
-        if secret.is_empty() {
-            form.error = Some("Enter the password or passphrase.".into());
-            cx.notify();
-            return;
-        }
-        if !same {
-            form.error = Some("The two entries don't match. Type them again.".into());
+        if let Err(why) = verdict {
+            // Nothing is written; the keyboard stays in the form, on the first secret field.
+            form.error = Some(again_text(why).into());
             window.focus(&form.secret.focus_handle(cx), cx);
             cx.notify();
             return;
@@ -1633,6 +1635,7 @@ impl CredentialsView {
                     .child(
                         div()
                             .size(px(16.0))
+                            .flex_none()
                             .flex()
                             .items_center()
                             .justify_center()
@@ -1641,7 +1644,9 @@ impl CredentialsView {
                             .border_color(c(if on { color::ACCENT } else { color::CONTROL_BORDER }))
                             .when(on, |d| d.bg(c(color::ACCENT)).child(icon("check", 12.0, color::ON_FILL))),
                     )
-                    .child("Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)")
+                    .child(div().flex_1().min_w_0().child(
+                        "Ask me to confirm before each use (Touch ID / system prompt, coming with the sign-in broker)",
+                    ))
                     .into_any_element(),
             ));
             if form.source.is_none() && form.kind == Kind::Password {
@@ -1758,7 +1763,10 @@ impl CredentialsView {
                     }),
             )
             .child(
+                // Takes the rest of the row and wraps (a long line ran past the form's right edge).
                 div()
+                    .flex_1()
+                    .min_w_0()
                     .flex()
                     .flex_col()
                     .child("May be sent unencrypted (plain FTP, Telnet, serial consoles)")
@@ -1778,6 +1786,14 @@ impl CredentialsView {
                     ),
             )
             .into_any_element()
+    }
+}
+
+/// What the credential form says when Save is refused ([`crate::secure_input::check_again`]).
+fn again_text(why: crate::secure_input::Again) -> &'static str {
+    match why {
+        crate::secure_input::Again::Empty => "Enter the password or passphrase.",
+        crate::secure_input::Again::Mismatch => "The two entries don't match. Type them again.",
     }
 }
 
@@ -1967,18 +1983,24 @@ impl Render for CredentialsView {
                     list = list.child(
                         div()
                             .id(("cred", i))
-                            .h(px(44.0))
+                            // At least one row high, taller when the name or its line wraps: a fixed 44 px cut the
+                            // top of the name and the bottom of "used by N sessions" off on a narrow window.
+                            .min_h(px(44.0))
+                            .py_1()
                             .px_3()
                             .flex()
                             .items_center()
                             .gap_3()
                             .bg(c(color::SURFACE))
                             .when(i > 0, |d| d.border_t_1().border_color(c(color::SEPARATOR)))
-                            .child(icon(
-                                if e.kind == Kind::Password { "key" } else { "lock" },
-                                16.0,
-                                color::TEXT_SECONDARY,
-                            ))
+                            .child(
+                                icon(
+                                    if e.kind == Kind::Password { "key" } else { "lock" },
+                                    16.0,
+                                    color::TEXT_SECONDARY,
+                                )
+                                .flex_none(),
+                            )
                             .child(
                                 div()
                                     .flex_1()
@@ -2189,6 +2211,64 @@ mod tests {
             ..adding(Some(ProviderKind::Bitwarden))
         });
         assert_eq!(tab_from(&failed, CredStop::Test, true), CredStop::CliText);
+    }
+
+    /// BUG-088: the credential form (New credential and "Change the secret of …") refuses an empty first entry and
+    /// any difference with the shared rule, writes nothing, and keeps the keyboard in the form on the first field.
+    #[test]
+    fn save_refuses_a_mismatch_before_any_store_job() {
+        use crate::secure_input::Again;
+        assert_eq!(
+            again_text(Again::Mismatch),
+            "The two entries don't match. Type them again."
+        );
+        assert_eq!(
+            again_text(Again::Empty),
+            "Enter the password or passphrase."
+        );
+        let src = include_str!("credentials_view.rs");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let submit = &code[code.find("fn submit(&mut self").unwrap()..];
+        let submit = &submit[..submit.find("\n    }\n").unwrap()];
+        let check = submit
+            .find(".check_again(form.confirm.read(cx))")
+            .expect("the shared rule");
+        let refused = submit.find("if let Err(why) = verdict").expect("refusal");
+        let focus = submit[refused..]
+            .find("window.focus(&form.secret.focus_handle(cx), cx);")
+            .expect("focus back in the form");
+        let ret = submit[refused..].find("return;").expect("returns");
+        assert!(focus < ret, "focus is set before returning");
+        let job = submit.find("self.store_job(").expect("a store job");
+        assert!(check < refused && refused < job, "refused before any write");
+    }
+
+    /// UI nits from the same pass: a credential row grows with its two lines instead of cutting them (a fixed 44 px
+    /// clipped the name and "used by N sessions" at about 1180 px), and the long checkbox and Telnet warnings wrap.
+    #[test]
+    fn rows_grow_and_long_warnings_wrap() {
+        let src = include_str!("credentials_view.rs");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let row = &code[code.find(".id((\"cred\", i))").unwrap()..];
+        let row = &row[..row.find(".px_3()").unwrap()];
+        assert!(row.contains(".min_h(px(44.0))") && !row.contains(".h(px(44.0))"));
+        let unenc = &code[code.find("fn unencrypted_checkbox(").unwrap()..];
+        let text = &unenc[..unenc
+            .find(".child(\"May be sent unencrypted (plain FTP")
+            .unwrap()];
+        let text = &text[text.rfind("div()").unwrap()..];
+        assert!(text.contains(".flex_1()") && text.contains(".min_w_0()"));
+        let editor = include_str!("session_editor.rs");
+        let telnet = &editor[..editor
+            .find("\"Telnet is unencrypted: everything you type")
+            .unwrap()];
+        let telnet: String = telnet[telnet.rfind("icon(\"lock\"").unwrap()..]
+            .split_whitespace()
+            .collect();
+        assert!(
+            telnet.contains("div().flex_1().min_w_0()"),
+            "the Telnet warning wraps: {telnet}"
+        );
     }
 
     /// The wiring: Tab in a field reaches `on_key` and Tab on a control arrives as FocusNextControl /
