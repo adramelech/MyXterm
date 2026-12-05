@@ -2,40 +2,62 @@
 # English lives at the root: a guessed /en/ URL goes to the same page without the prefix.
 /en / 301
 /en/* /:splat 301
-# Moved pages: the guides are under /docs/guides/; "What is a connection manager?" is an article.
+# Moved pages: the guides are under /docs/guides/; "What is a connection manager?" is an article;
+# the release notes are /docs/changelog (aliases /release-notes, /docs/release-notes, /changelog).
 /guides /docs/guides/ 301
 /guides/ /docs/guides/ 301
 /guides/manage-many-ssh-sessions /docs/guides/manage-many-ssh-sessions 301
 /guides/network-engineer-ssh-serial-telnet /docs/guides/network-engineer-ssh-serial-telnet 301
 /guides/what-is-a-connection-manager /articles/what-is-a-connection-manager 301
+/release-notes /docs/changelog 301
+/docs/release-notes /docs/changelog 301
+/changelog /docs/changelog 301
 /de/guides /de/docs/guides/ 301
 /de/guides/ /de/docs/guides/ 301
 /de/guides/manage-many-ssh-sessions /de/docs/guides/manage-many-ssh-sessions 301
 /de/guides/network-engineer-ssh-serial-telnet /de/docs/guides/network-engineer-ssh-serial-telnet 301
 /de/guides/what-is-a-connection-manager /de/articles/what-is-a-connection-manager 301
+/de/release-notes /de/docs/changelog 301
+/de/docs/release-notes /de/docs/changelog 301
+/de/changelog /de/docs/changelog 301
 /es/guides /es/docs/guides/ 301
 /es/guides/ /es/docs/guides/ 301
 /es/guides/manage-many-ssh-sessions /es/docs/guides/manage-many-ssh-sessions 301
 /es/guides/network-engineer-ssh-serial-telnet /es/docs/guides/network-engineer-ssh-serial-telnet 301
 /es/guides/what-is-a-connection-manager /es/articles/what-is-a-connection-manager 301
+/es/release-notes /es/docs/changelog 301
+/es/docs/release-notes /es/docs/changelog 301
+/es/changelog /es/docs/changelog 301
 /fr/guides /fr/docs/guides/ 301
 /fr/guides/ /fr/docs/guides/ 301
 /fr/guides/manage-many-ssh-sessions /fr/docs/guides/manage-many-ssh-sessions 301
 /fr/guides/network-engineer-ssh-serial-telnet /fr/docs/guides/network-engineer-ssh-serial-telnet 301
 /fr/guides/what-is-a-connection-manager /fr/articles/what-is-a-connection-manager 301
+/fr/release-notes /fr/docs/changelog 301
+/fr/docs/release-notes /fr/docs/changelog 301
+/fr/changelog /fr/docs/changelog 301
 /pt-br/guides /pt-br/docs/guides/ 301
 /pt-br/guides/ /pt-br/docs/guides/ 301
 /pt-br/guides/manage-many-ssh-sessions /pt-br/docs/guides/manage-many-ssh-sessions 301
 /pt-br/guides/network-engineer-ssh-serial-telnet /pt-br/docs/guides/network-engineer-ssh-serial-telnet 301
 /pt-br/guides/what-is-a-connection-manager /pt-br/articles/what-is-a-connection-manager 301
+/pt-br/release-notes /pt-br/docs/changelog 301
+/pt-br/docs/release-notes /pt-br/docs/changelog 301
+/pt-br/changelog /pt-br/docs/changelog 301
 /ru/guides /ru/docs/guides/ 301
 /ru/guides/ /ru/docs/guides/ 301
 /ru/guides/manage-many-ssh-sessions /ru/docs/guides/manage-many-ssh-sessions 301
 /ru/guides/network-engineer-ssh-serial-telnet /ru/docs/guides/network-engineer-ssh-serial-telnet 301
 /ru/guides/what-is-a-connection-manager /ru/articles/what-is-a-connection-manager 301
+/ru/release-notes /ru/docs/changelog 301
+/ru/docs/release-notes /ru/docs/changelog 301
+/ru/changelog /ru/docs/changelog 301
 /uk/guides /uk/docs/guides/ 301
 /uk/guides/ /uk/docs/guides/ 301
 /uk/guides/manage-many-ssh-sessions /uk/docs/guides/manage-many-ssh-sessions 301
 /uk/guides/network-engineer-ssh-serial-telnet /uk/docs/guides/network-engineer-ssh-serial-telnet 301
 /uk/guides/what-is-a-connection-manager /uk/articles/what-is-a-connection-manager 301
+/uk/release-notes /uk/docs/changelog 301
+/uk/docs/release-notes /uk/docs/changelog 301
+/uk/changelog /uk/docs/changelog 301
 # Translated pages that are mostly out of date go to the English page until they are updated.

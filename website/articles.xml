@@ -8,6 +8,14 @@
   <updated>2026-12-04T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <entry>
+    <title>X11 forwarding on macOS 26 Tahoe: XQuartz problems and how to get remote windows showing</title>
+    <id>tag:myxterm.org,2026-12-04:articles/x11-forwarding-macos-26-xquartz</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/x11-forwarding-macos-26-xquartz"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>X11 forwarding on macOS 26 Tahoe: which updates fixed the XQuartz bugs, ssh -X or -Y, DISPLAY and xauth errors, and a step-by-step setup.</summary>
+  </entry>
+  <entry>
     <title>Termius without an account or subscription: local-first SSH on Mac, Windows and Linux</title>
     <id>tag:myxterm.org,2026-12-04:articles/termius-without-account-or-subscription</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/termius-without-account-or-subscription"/>
@@ -24,6 +32,14 @@
     <summary>SSH port forwarding on a Mac: -L, -R and -D with plain examples, ~/.ssh/config, bind address pitfalls, and a free GUI for SSH tunnels in MyXterm.</summary>
   </entry>
   <entry>
+    <title>&quot;no matching host key type found. Their offer: ssh-rsa&quot;: fixing SSH to old Cisco and network gear on macOS 26 and OpenSSH 10</title>
+    <id>tag:myxterm.org,2026-12-04:articles/ssh-no-matching-host-key-type-ssh-rsa</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>Fix &quot;no matching host key type found. Their offer: ssh-rsa&quot; on macOS 26 and OpenSSH 10 with a per-host setting, and what to do about ssh-dss.</summary>
+  </entry>
+  <entry>
     <title>Free SecureCRT alternatives for network engineers</title>
     <id>tag:myxterm.org,2026-12-04:articles/securecrt-alternatives-network-engineers</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/securecrt-alternatives-network-engineers"/>
@@ -38,6 +54,22 @@
     <published>2026-12-04T00:00:00Z</published>
     <updated>2026-12-04T00:00:00Z</updated>
     <summary>Run a command on multiple servers or switches over SSH: pssh, Ansible, tmux and ClusterSSH, what goes wrong, a canary-first routine, and MyXterm&#x27;s guards.</summary>
+  </entry>
+  <entry>
+    <title>PuTTY alternatives in 2026, and how not to download a fake PuTTY</title>
+    <id>tag:myxterm.org,2026-12-04:articles/putty-alternatives-fake-putty-downloads</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/putty-alternatives-fake-putty-downloads"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>Fake PuTTY installers spread through search ads. Where the real download is, how to check it, and PuTTY alternatives with their official sources.</summary>
+  </entry>
+  <entry>
+    <title>&quot;** WARNING: connection is not using a post-quantum key exchange algorithm&quot;: what it means and what to do</title>
+    <id>tag:myxterm.org,2026-12-04:articles/openssh-post-quantum-key-exchange-warning</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>What the OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; warning means, the fix on the server, and how to silence it for one host.</summary>
   </entry>
   <entry>
     <title>Move your PuTTY sessions to a Mac or Linux</title>

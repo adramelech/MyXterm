@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH «&nbsp;not using a post-quantum key exchange&nbsp;» | MyXterm</title>
+  <meta name="description" content="Ce que signifie l’avertissement OpenSSH «&nbsp;not using a post-quantum key exchange algorithm&nbsp;», le correctif serveur, et comment le couper pour un hôte.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH «&nbsp;not using a post-quantum key exchange&nbsp;» | MyXterm">
+  <meta property="og:description" content="Ce que signifie l’avertissement OpenSSH «&nbsp;not using a post-quantum key exchange algorithm&nbsp;», le correctif serveur, et comment le couper pour un hôte.">
+  <meta property="og:url" content="https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La page Hosts de MyXterm avec des fiches d’hôtes étiquetées PROD, STG et LAB (données de démonstration fictives).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH «&nbsp;not using a post-quantum key exchange&nbsp;» | MyXterm">
+  <meta name="twitter:description" content="Ce que signifie l’avertissement OpenSSH «&nbsp;not using a post-quantum key exchange algorithm&nbsp;», le correctif serveur, et comment le couper pour un hôte.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Articles MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://myxterm.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/fr/articles/"}, {"@type": "ListItem", "position": 3, "name": "Avertissement sur l’échange de clés post-quantique", "item": "https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "« ** WARNING: connection is not using a post-quantum key exchange algorithm » : ce que cela signifie et que faire", "description": "Ce que signifie l’avertissement OpenSSH « not using a post-quantum key exchange algorithm », le correctif serveur, et comment le couper pour un hôte.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/fr/"}, "mainEntityOfPage": "https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ma connexion SSH est-elle non sécurisée quand l’avertissement post-quantique s’affiche ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas face aux attaquants d’aujourd’hui. La session est chiffrée avec un échange de clés classique que les ordinateurs actuels ne savent pas casser. L’avertissement porte sur quelqu’un qui enregistrerait le trafic maintenant pour le déchiffrer plus tard avec un ordinateur quantique ; il compte donc surtout pour les données qui doivent rester secrètes pendant de nombreuses années."}}, {"@type": "Question", "name": "Comment désactiver l’avertissement post-quantique pour un seul hôte ?", "acceptedAnswer": {"@type": "Answer", "text": "Dans ~/.ssh/config, ajoutez WarnWeakCrypto no-pq-kex dans un bloc Host ou Match host pour ce serveur, ou passez -o WarnWeakCrypto=no-pq-kex en ligne de commande. Mettre à jour le serveur vers OpenSSH 9.0 ou plus récent supprime la cause au lieu du message."}}, {"@type": "Question", "name": "Pourquoi l’avertissement ne s’affiche-t-il pas sous macOS ?", "acceptedAnswer": {"@type": "Answer", "text": "macOS définit KexAlgorithms dans /etc/ssh/crypto.conf pour privilégier ecdh-sha2-nistp256, et OpenSSH n’avertit que si KexAlgorithms n’a pas été défini dans la configuration. Sous macOS 26.6, le ssh d’origine a négocié cette méthode classique sans avertissement, même avec un serveur qui prend en charge mlkem768x25519-sha256."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics est activé dans ce navigateur.", "analytics_off": "Vous l’avez désactivé : Google Analytics est coupé dans ce navigateur.", "analytics_gpc": "Votre navigateur envoie Global Privacy Control : Google Analytics est donc désactivé.", "analytics_opt_out": "Désactiver l’analyse d’audience", "analytics_opt_in": "Réactiver l’analyse d’audience"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/fr/">MyXterm</a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="/fr/docs/">Docs</a></li>
+          <li><a href="/fr/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/fr/alternatives">Comparer</a></li>
+          <li><a href="/fr/faq">FAQ</a></li>
+          <li><a href="/fr/roadmap">Feuille de route</a></li>
+          <li><a href="/fr/news">Actualités</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/articles/openssh-post-quantum-key-exchange-warning" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/openssh-post-quantum-key-exchange-warning" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/openssh-post-quantum-key-exchange-warning" hreflang="es" lang="es">Español</a><a class="lang-link" href="/pt-br/articles/openssh-post-quantum-key-exchange-warning" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/openssh-post-quantum-key-exchange-warning" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/openssh-post-quantum-key-exchange-warning" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/fr/download">Télécharger</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">L’interface de l’application et le suivi des tickets (issues) sur GitHub sont en anglais. Les tickets sont lus en anglais (le russe est aussi accepté).</p>
+      <p class="breadcrumbs"><a href="/fr/">Accueil</a> / <a href="/fr/articles/">Articles</a> / Avertissement sur l’échange de clés post-quantique</p>
+      <article class="doc guide">
+      <h1>«&nbsp;** WARNING: connection is not using a post-quantum key exchange algorithm&nbsp;»&nbsp;: ce que cela signifie et que faire</h1>
+      <p class="guide-meta">Par Pavel Stegnii · Publié le <time datetime="2026-12-04">04/12/2026</time> · <a href="/fr/articles/">Tous les articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>En bref.</strong> OpenSSH 10.1 et les versions suivantes affichent ce message quand la clé de session a été négociée avec un algorithme classique au lieu d’un algorithme post-quantique. Votre connexion fonctionne et rien n’est cassé aujourd’hui. Le risque, ce sont les enregistrements&nbsp;: quelqu’un qui stocke dès maintenant le trafic chiffré pourrait le déchiffrer des années plus tard, une fois qu’un grand ordinateur quantique existera. La vraie solution se trouve sur le serveur, où OpenSSH 9.0 ou plus récent active par défaut un échange de clés post-quantique. Si vous ne pouvez pas mettre à jour le serveur, désactivez l’avertissement pour cet hôte uniquement.</p>
+      </div>
+      <p>Le message complet tient en trois lignes&nbsp;:</p>
+      <pre data-i18n="skip"><code>** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html</code></pre>
+      <p>Pour le faire taire pour un serveur que vous ne pouvez pas corriger, dans <code>~/.ssh/config</code>&nbsp;:</p>
+      <pre data-i18n="skip"><code>Match host old-server.example.com
+    WarnWeakCrypto no-pq-kex</code></pre>
+
+      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#means">Ce que signifie l’avertissement</a></li><li><a href="#server">Corriger côté serveur</a></li><li><a href="#client">Le désactiver côté client</a></li><li><a href="#mac">Sur un Mac, pas d’avertissement ne veut pas dire post-quantique</a></li><li><a href="#myxterm">Ce que propose MyXterm</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="means">Ce que signifie l’avertissement</h2>
+      <p>Toute connexion SSH commence par un échange de clés&nbsp;: les deux côtés s’accordent sur une clé secrète de session sans la faire transiter sur le réseau. Les méthodes classiques (<code>curve25519-sha256</code>, <code>ecdh-sha2-nistp256</code>, les groupes <code>diffie-hellman</code>) résistent aux ordinateurs actuels. Un ordinateur quantique suffisamment grand pourrait les casser.</p>
+      <p data-i18n="fact">Un tel ordinateur n’existe pas encore. La page d’OpenSSH situe les estimations entre 5 et 20 ans, beaucoup d’observateurs tablant sur le milieu des années 2030 <a class="src" href="#s-pq">[1]</a>. L’avertissement porte sur ce qui se passe d’ici là. Un attaquant capable d’enregistrer aujourd’hui vos sessions chiffrées peut les conserver et les déchiffrer quand le matériel sera disponible. OpenSSH appelle cela <q>store now, decrypt later</q> (stocker maintenant, déchiffrer plus tard) <a class="src" href="#s-pq">[1]</a>.</p>
+      <p>La question à se poser n’est donc pas <q>suis-je attaqué</q> mais <q>ce que j’envoie dans cette session comptera-t-il encore dans dix ou quinze ans</q>. Les mots de passe que vous tapez, les clés privées et les fichiers de configuration que vous copiez, et les données clients que vous consultez transitent tous dans la session.</p>
+      <ul data-i18n="fact">
+        <li><strong>Ce qui n’est pas concerné&nbsp;:</strong> l’authentification. Les clés d’hôte et les clés utilisateur sont des signatures, et l’enregistrement d’une signature ne permet pas d’entrer plus tard. OpenSSH indique qu’il n’y a pas de problème de type store-now-decrypt-later pour les signatures, et prévoit des algorithmes de signature post-quantiques plus tard <a class="src" href="#s-pq">[1]</a>.</li>
+        <li><strong>À quoi ressemble la solution&nbsp;:</strong> un échange de clés hybride. <code>mlkem768x25519-sha256</code> combine le ML-KEM post-quantique avec le X25519 classique&nbsp;; il est donc au moins aussi robuste que la méthode classique, même si la nouvelle partie se révélait défaillante <a class="src" href="#s-pq">[1]</a>.</li>
+      </ul>
+
+      <h2 id="server">Corriger côté serveur</h2>
+      <p data-i18n="fact">Le message le dit lui-même&nbsp;: le serveur doit peut-être être mis à jour. OpenSSH dispose d’un échange de clés post-quantique depuis des années <a class="src" href="#s-pq">[1]</a>&nbsp;:</p>
+      <ul data-i18n="fact">
+        <li><strong>OpenSSH 9.0</strong> (avril 2022) a fait de <code>sntrup761x25519-sha512</code> la valeur par défaut.</li>
+        <li><strong>OpenSSH 9.9</strong> a ajouté <code>mlkem768x25519-sha256</code>, et <strong>OpenSSH 10.0</strong> (9 avril 2025) en a fait la valeur par défaut <a class="src" href="#s-100">[2]</a>.</li>
+        <li><strong>OpenSSH 10.1</strong> (6 octobre 2025) a ajouté l’avertissement et l’option qui le contrôle <a class="src" href="#s-101">[3]</a>.</li>
+      </ul>
+      <p>Que faire, dans cet ordre&nbsp;:</p>
+      <ol>
+        <li>Vérifiez la version du serveur avec <code>ssh -V</code> sur le serveur. En dessous de 9.0, mettez à jour OpenSSH avec le gestionnaire de paquets du système, ou mettez à niveau le système.</li>
+        <li>Si la version est assez récente et que l’avertissement apparaît toujours, quelqu’un a figé une ancienne liste. Lancez <code>sudo sshd -T | grep -i kexalgorithms</code> sur le serveur. Si <code>mlkem768x25519-sha256</code> et <code>sntrup761x25519-sha512</code> manquent, trouvez la ligne <code>KexAlgorithms</code> dans <code>sshd_config</code> et supprimez-la, ou placez ces deux noms en tête.</li>
+        <li>Reconnectez-vous et vérifiez ce qui a été négocié&nbsp;: <code>ssh -v server 2&gt;&amp;1 | grep 'kex: algorithm'</code>.</li>
+      </ol>
+      <p>Si l’autre extrémité n’est pas OpenSSH (un commutateur, une baie de stockage, un service hébergé), sa liste d’échange de clés relève du fabricant. Demandez une version de firmware avec <code>mlkem768x25519-sha256</code>, et d’ici là traitez-le comme un hôte que vous ne pouvez pas corriger.</p>
+
+      <h2 id="client">Le désactiver côté client</h2>
+      <p data-i18n="fact">L’option s’appelle <code>WarnWeakCrypto</code>. Sa valeur <code>no-pq-kex</code> désactive ce seul avertissement&nbsp;; <code>no</code> désactive tous les avertissements de cryptographie faible&nbsp;; la valeur par défaut est <code>yes</code> <a class="src" href="#s-man">[4]</a>. Préférez <code>no-pq-kex</code>&nbsp;: les notes de version indiquent que l’option couvrira probablement d’autres avertissements à l’avenir <a class="src" href="#s-101">[3]</a>, et ceux-là, vous voudrez les voir.</p>
+      <p>Limitez-la aux hôtes qui en ont besoin. La page d’OpenSSH la montre dans un bloc <code>Match host</code> <a class="src" href="#s-pq">[1]</a>&nbsp;; un bloc <code>Host</code> fonctionne de la même façon. Sous <code>Host *</code>, vous masqueriez aussi l’avertissement pour des serveurs que vous auriez pu corriger. Pour une seule connexion&nbsp;:</p>
+      <pre data-i18n="skip"><code>ssh -o WarnWeakCrypto=no-pq-kex admin@old-server.example.com</code></pre>
+      <p data-i18n="fact"><strong>Un piège.</strong> Définir vous-même <code>KexAlgorithms</code> fait aussi disparaître l’avertissement, sans rendre la connexion post-quantique. Dans le code source d’OpenSSH 10.3, l’avertissement n’est affiché que si <code>KexAlgorithms</code> n’a pas été défini dans la configuration <a class="src" href="#s-src">[5]</a>. Si vous avez ajouté <code>KexAlgorithms +diffie-hellman-group14-sha1</code> pour un vieux commutateur, ssh considère que vous avez choisi la liste délibérément et reste silencieux.</p>
+
+      <h2 id="mac">Sur un Mac, pas d’avertissement ne veut pas dire post-quantique</h2>
+      <p data-i18n="fact">Ce piège concerne tous les Mac dans leur configuration d’origine. macOS fournit ses propres valeurs par défaut dans <code>/etc/ssh/crypto.conf</code>, et sous macOS 26.6 ce fichier contient <code>KexAlgorithms ^ecdh-sha2-nistp256</code>&nbsp;: l’échange classique NIST P-256 passe en tête de liste.</p>
+      <p data-i18n="fact">Nous avons vérifié l’effet de ce réglage le 4 décembre 2026, sous macOS 26.6 avec <code>OpenSSH_10.3p1</code>, face à un serveur OpenSSH local qui prend en charge <code>mlkem768x25519-sha256</code>. Le <code>ssh</code> d’origine a négocié <code>ecdh-sha2-nistp256</code> sans afficher d’avertissement. La même commande avec <code>-F none</code>, qui ignore les fichiers de configuration, a négocié <code>mlkem768x25519-sha256</code>. Face à un serveur limité aux méthodes classiques, <code>-F none</code> a affiché l’avertissement, et la configuration d’origine non.</p>
+      <p>Si vous voulez un échange de clés post-quantique depuis un Mac partout où le serveur le prend en charge, placez-le vous-même en tête dans <code>~/.ssh/config</code>&nbsp;:</p>
+      <pre data-i18n="skip"><code>Host *
+    KexAlgorithms ^mlkem768x25519-sha256</code></pre>
+      <p data-i18n="fact">Nous avons essayé ce réglage en option de ligne de commande (<code>-o</code>), et la connexion a alors utilisé <code>mlkem768x25519-sha256</code>. L’avertissement reste désactivé, pour la raison expliquée plus haut&nbsp;: vérifiez donc avec <code>ssh -v</code> plutôt que d’attendre un message.</p>
+
+      <h2 id="myxterm">Ce que propose MyXterm</h2>
+      <p data-i18n="fact">MyXterm est le client SSH gratuit et open source que nous développons&nbsp;; il est en version candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>), sans version stable pour l’instant. Il a deux moteurs SSH, et ils diffèrent sur ce point.</p>
+      <ul data-i18n="fact">
+        <li><strong>Le moteur intégré</strong> (par défaut sous Windows) propose d’abord <code>mlkem768x25519-sha256</code>, puis <code>curve25519-sha256</code>, les courbes ECDH NIST et les groupes Diffie-Hellman SHA-2&nbsp;; un test unitaire fige cet ordre <a class="src" href="#s-client">[6]</a>. Il a négocié l’hybride avec github.com et gitlab.com lors de notre test d’interopérabilité du 28 novembre 2026 <a class="src" href="#s-interop">[7]</a>. Il ne propose pas <code>sntrup761x25519-sha512</code>. Il n’affiche aucun avertissement propre quand un serveur ne fait que de l’échange de clés classique, et l’application n’affiche pas encore l’algorithme négocié&nbsp;; une vue de diagnostic de la connexion est <span class="st st-planned">prévue</span> <span class="id">SSH-002</span>.</li>
+        <li><strong>L’OpenSSH du système</strong> (par défaut sous macOS et Linux) est votre propre <code>ssh</code> dans un onglet. Vous voyez exactement les avertissements qu’afficherait un terminal, vos lignes <code>WarnWeakCrypto</code> s’appliquent, et sur un Mac l’ordre d’Apple décrit plus haut s’applique aussi. MyXterm ne le surcharge pas <a class="src" href="#s-features">[8]</a>.</li>
+      </ul>
+      <p data-i18n="fact">Un réglage pour ordonner les algorithmes par session n’est pas encore développé <span class="st st-partial">partiel</span> <span class="id">SSH-106</span>.</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-1">
+        <h3 id="faq-pq-1">Ma connexion SSH est-elle non sécurisée quand l’avertissement post-quantique s’affiche&nbsp;?</h3>
+        <p>Pas face aux attaquants d’aujourd’hui. La session est chiffrée avec un échange de clés classique que les ordinateurs actuels ne savent pas casser. L’avertissement porte sur quelqu’un qui enregistrerait le trafic maintenant pour le déchiffrer plus tard avec un ordinateur quantique&nbsp;; il compte donc surtout pour les données qui doivent rester secrètes pendant de nombreuses années.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-2">
+        <h3 id="faq-pq-2">Comment désactiver l’avertissement post-quantique pour un seul hôte&nbsp;?</h3>
+        <p>Dans ~/.ssh/config, ajoutez WarnWeakCrypto no-pq-kex dans un bloc Host ou Match host pour ce serveur, ou passez -o WarnWeakCrypto=no-pq-kex en ligne de commande. Mettre à jour le serveur vers OpenSSH 9.0 ou plus récent supprime la cause au lieu du message.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-3">
+        <h3 id="faq-pq-3">Pourquoi l’avertissement ne s’affiche-t-il pas sous macOS&nbsp;?</h3>
+        <p>macOS définit KexAlgorithms dans /etc/ssh/crypto.conf pour privilégier ecdh-sha2-nistp256, et OpenSSH n’avertit que si KexAlgorithms n’a pas été défini dans la configuration. Sous macOS 26.6, le ssh d’origine a négocié cette méthode classique sans avertissement, même avec un serveur qui prend en charge mlkem768x25519-sha256.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">Consulté le 4 décembre 2026. Les observations sur macOS viennent de notre propre test ce jour-là&nbsp;; les affirmations sur MyXterm viennent du dépôt le même jour.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pq">OpenSSH, Post-Quantum Cryptography (cryptographie post-quantique)&nbsp;: <a href="https://www.openssh.org/pq.html">openssh.org/pq.html</a></li>
+        <li id="s-100">Notes de version d’OpenSSH 10.0, 9 avril 2025&nbsp;: <a href="https://www.openssh.org/txt/release-10.0">openssh.org/txt/release-10.0</a></li>
+        <li id="s-101">Notes de version d’OpenSSH 10.1, 6 octobre 2025&nbsp;: <a href="https://www.openssh.org/txt/release-10.1">openssh.org/txt/release-10.1</a></li>
+        <li id="s-man">Manuel OpenBSD, ssh_config(5), <code>WarnWeakCrypto</code> et <code>KexAlgorithms</code>&nbsp;: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-src">Code source d’OpenSSH portable 10.3p1, <code>ssh_login()</code> dans sshconnect.c&nbsp;: <a href="https://github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c">github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c</a></li>
+        <li id="s-client">Moteur SSH intégré de MyXterm, ordre d’échange de clés et le test <code>post_quantum_key_exchange_is_offered_first</code>&nbsp;: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/ssh/src/client.rs">crates/ssh/src/client.rs</a></li>
+        <li id="s-interop">Test d’interopérabilité public de MyXterm, 28 novembre 2026&nbsp;: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/PUBLIC_INTEROP_2026-11-28.md">docs/testing/PUBLIC_INTEROP_2026-11-28.md</a></li>
+        <li id="s-features">Liste des fonctions de MyXterm, SSH-106 et SSH-002&nbsp;: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+      </ol>
+      <p class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-04">04/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuit et open source pour toujours. Sans compte. Sans télémétrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/docs/">Docs</a></li>
+            <li><a href="/fr/alternatives">Comparer</a></li>
+            <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/docs/guides/">Guides</a></li>
+            <li><a href="/fr/articles/">Articles</a></li>
+            <li><a href="/fr/termius-securecrt-alternative">Alternative à Termius et SecureCRT</a></li>
+            <li><a href="/fr/faq">FAQ</a></li>
+            <li><a href="/fr/news">Actualités</a></li>
+            <li><a href="/fr/roadmap">Feuille de route</a></li>
+            <li><a href="/fr/docs/security">Sécurité</a></li>
+            <li><a href="/fr/privacy">Confidentialité</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Dépôt</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Tickets</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Politique de sécurité</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Langue">
+          <h2 class="footer-h">Langue</h2>
+          <ul><li><a href="/articles/openssh-post-quantum-key-exchange-warning" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/openssh-post-quantum-key-exchange-warning" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/openssh-post-quantum-key-exchange-warning" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/openssh-post-quantum-key-exchange-warning" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="/pt-br/articles/openssh-post-quantum-key-exchange-warning" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/openssh-post-quantum-key-exchange-warning" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/openssh-post-quantum-key-exchange-warning" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Cette traduction n’a pas encore été relue par un locuteur natif. Aidez à l’améliorer sur GitHub&nbsp;: <a href="/fr/docs/contributing#translations">comment aider à la traduction</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii et les contributeurs de MyXterm · Sous licence <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Développé par Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
+      <p>OpenSSH est un projet de l’OpenBSD Foundation. GitHub et GitLab sont des marques de leurs propriétaires. Ils ne sont cités que pour décrire la compatibilité.</p>
+      <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-04">04/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>
