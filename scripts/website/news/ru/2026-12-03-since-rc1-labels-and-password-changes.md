@@ -4,7 +4,7 @@ slug: since-rc1-labels-and-password-changes
 publish: 2026-12-03
 kind: announcement
 summary: Свои метки окружений, Change и Forget для сохранённых паролей, усиленная защита вставки на PROD и исправления RDP. Уже в предварительных сборках, позже в RC2.
-source: 8cde5f23b6c1
+source: e790c9a5a601
 ---
 
 Всё, что описано ниже, влито в основную ветку 3 декабря 2026 г., уже после того, как был собран [RC1](/news/release-candidate-1). Это есть в новейшей предварительной сборке [preview-1843de1](https://github.com/adramelech/MyXterm/releases/tag/preview-1843de1) и войдёт в RC2. RC2 готовится и пока не выпущен. Два пункта попросили в [GitHub Discussions](https://github.com/adramelech/MyXterm/discussions); спасибо.

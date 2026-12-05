@@ -114,6 +114,27 @@ pub(crate) fn remember_details(c: &Credential) {
         .insert(c.id.clone(), c.clone());
 }
 
+fn usage() -> &'static Mutex<HashMap<String, usize>> {
+    static U: OnceLock<Mutex<HashMap<String, usize>>> = OnceLock::new();
+    U.get_or_init(Mutex::default)
+}
+
+/// How many saved sessions use each credential, as the workspace last counted them (when a session is opened or
+/// saved, and when credentials change). Only for "used by N sessions" on a sign-in card; no secret, no OS store.
+pub(crate) fn set_usage(counts: HashMap<String, usize>) {
+    *usage().lock().unwrap_or_else(|p| p.into_inner()) = counts;
+}
+
+/// Saved sessions that use credential `id` (see [`set_usage`]).
+pub(crate) fn sessions_using(id: &str) -> usize {
+    usage()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(id)
+        .copied()
+        .unwrap_or(0)
+}
+
 /// Credential `id` was deleted.
 pub(crate) fn forget_details(id: &str) {
     cache().lock().unwrap_or_else(|p| p.into_inner()).remove(id);

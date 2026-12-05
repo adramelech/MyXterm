@@ -2908,7 +2908,7 @@ regression = "REG-107"
 [[regression]]
 id = "REG-108"
 title = "Shift+punctuation shortcuts match on Windows and Linux and never reach the terminal"
-expected = "On Windows and Linux, Ctrl+Shift+, opens Settings and Alt+Shift+= / Alt+Shift+- split the pane, in a terminal and outside it, matched in the form the platform reports (the shifted character without Shift: ctrl-<, alt-+, alt-_); the shell never receives \"<\", \"+\" or \"_\" for them. Every off-mac Shift+punctuation binding has that form next to it with the same action and context. Ctrl+Shift+Alt+PgUp/PgDn still move the tab and Ctrl+Shift+PgUp stays the prompt jump in a terminal. macOS bindings are unchanged."
+expected = "On Windows and Linux, Ctrl+Shift+, opens Settings, in a terminal and outside it, matched in the form the platform reports (the shifted character without Shift: ctrl-<); the shell never receives \"<\" for it. Every off-mac Shift+punctuation binding has that form next to it with the same action and context. Ctrl+Shift+PgUp stays the prompt jump in a terminal. macOS bindings are unchanged. (The split chords Alt+Shift+= / Alt+Shift+- and their alt-+ / alt-_ forms were replaced by Ctrl+Shift+D / Ctrl+Shift+S in BUG-048, REG-136.)"
 status = "passing"
 platforms = ["windows", "linux"]
 test = "myxterm-desktop (bin myxterm): tests::off_mac_shift_punctuation_has_the_form_windows_and_linux_report, tests::off_mac_reported_chords_reach_their_actions, tests::mac_keymap_has_no_shifted_punctuation_aliases"
@@ -2940,14 +2940,34 @@ report_date = "2026-12-04"
 affected_version = "0.1.0-rc.4 (92d5acf)"
 verification = "user_config"
 severity = "medium"
-status = "open"
+status = "fixed"
+regression = "REG-136"
 # With grp:alt_shift_toggle the second of Alt and Shift to go down becomes ISO_Next_Group: it switches the layout and
 # sets no modifier. Ctrl, Shift, Alt, PgUp therefore arrives as Ctrl+Shift+PgUp (the prompt jump: "No earlier
 # prompt"), and Ctrl, Alt, Shift, PgUp as Ctrl+Alt+PgUp, which the terminal sends as ESC[5;7~ (the "7~" at the
 # prompt). The app never sees the chord. On a fresh Xvfb without that option the same rc.4 build and the same xdotool
-# keys moved the tab (checked 2026-12-04). The tab menu, the Pane menu and the palette work. Follow-up: give each
-# Alt+Shift command a second chord without Alt+Shift (needs a UI_SPEC §6 decision). Windows switches the input
-# language only when Alt+Shift is released alone, so it is not expected there (not verified).
+# keys moved the tab (checked 2026-12-04). The tab menu, the Pane menu and the palette work. Windows switches the input
+# language only when Alt+Shift is released alone, so it is not expected there (not verified), but Alt+Shift is its
+# default layout switch and a keymap built around it is fragile there too.
+# Fix (UI_SPEC §6 amendment 2026-12-05): Windows and Linux bind no chord with Alt and Shift together. Six app chords
+# and three Commander aliases had them: Split right / down Alt+Shift+= / Alt+Shift+- (and their reported forms alt-+ /
+# alt-_) are now Ctrl+Shift+D / Ctrl+Shift+S; Move tab left / right Ctrl+Shift+Alt+PgUp / PgDn are now Ctrl+Alt+PgUp /
+# PgDn (Ctrl+Shift+PgUp/PgDn are the prompt jumps, Ctrl+Shift+arrows select words in PSReadLine and editors; PgUp/PgDn
+# type no character, so this is no AltGr key); Send BREAK Ctrl+Shift+Alt+B and Send saved password Ctrl+Shift+Alt+P
+# are now Ctrl+Shift+F9 and Ctrl+Shift+F8 (hard to press by accident, never shell text); the Commander's Copy / Move /
+# New folder aliases Alt+Shift+C/X/N are now Alt+C/X/N (a file list types no text; F5/F6/F7 are unchanged). The menus,
+# the palette, the tab menu, the strip buttons and the Commander's function bar show the new chords. macOS is
+# unchanged. Not checked by hand on Linux or Windows. Keyboard split resize (TERM-004, merged as Alt+Shift+arrows before
+# this fix) has no Windows/Linux chord: every candidate takes a key from shells, editors or the desktop (UI_SPEC §6);
+# it is "Move divider left/right/up/down" in the palette there, and ⌃⌘ arrows on macOS.
+
+[[regression]]
+id = "REG-136"
+title = "No Windows/Linux shortcut needs Alt and Shift together"
+expected = "On Windows and Linux no app binding has Alt and Shift together, neither as alt-shift-... nor as the shifted character the platform reports (alt-+ is Alt+Shift+=), so a layout switch on Alt+Shift (grp:alt_shift_toggle, the Windows default) can't eat one. Ctrl+Shift+D / Ctrl+Shift+S split right / down, Ctrl+Alt+PgUp / PgDn move the tab, in a terminal too; Ctrl+Shift+F9 sends BREAK and Ctrl+Shift+F8 the saved password; the Commander's Alt+C / Alt+X / Alt+N copy, move and make a folder. Split resize has no Windows/Linux chord and is in the palette (Move divider left/right/up/down); macOS keeps ⌃⌘ arrows. No chord is bound twice in one context on either platform, and every shortcut the menus, the palette and the tab menu show is bound to the same action. macOS bindings are unchanged."
+status = "passing"
+platforms = ["windows", "linux"]
+test = "myxterm-desktop (bin myxterm): tests::off_mac_no_alt_shift_chords, tests::no_chord_is_bound_twice, tests::menu_and_palette_shortcuts_are_bound, tests::off_mac_reported_chords_reach_their_actions, tests::tab_rename_and_move_have_their_platform_keys, commander::tests::the_key_map_is_total_commander_with_safe_aliases"
 
 # ---------- Found in the RC4 QA run (v0.1.0-rc.4, 92d5acf, Linux X11), S9.01 / S9.02 ----------
 
@@ -3806,3 +3826,161 @@ title = "The PROD mouse-paste note is inside the identity strip of a narrow pane
 expected = "In a PROD SSH pane about 640 px wide, a right or middle click (with Paste with the mouse on Both) draws the whole note \"Mouse paste is off in PROD sessions: use ...\" inside the strip, after user@host, which is never cut. That nothing is pasted stays covered by terminal_view::tests::mouse_paste_follows_the_setting_and_is_refused_in_prod."
 status = "passing"
 test = "myxterm-desktop: terminal_view::strip_ui_tests::the_prod_mouse_paste_note_is_inside_a_narrow_pane"
+
+[[bug]]
+id = "BUG-082"
+title = "RDP sign-in card: Tab did not walk the card (user name, password, Remember, Connect, Open in system client)"
+source = "Owner, macOS, release build of main after BUG-053: Tab from the user name field did not reach the password field"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-137"
+# The BUG-053 fix knew two stops (user name, password) and only saw Tab when it bubbled up from one of the two text
+# fields to the pane's key handler. Everywhere else on the card (the Remember and saved-credential checkboxes, Connect,
+# Open in system client, and the pane itself, which has the keyboard when the card opens with a saved credential
+# ticked or after a tree double-click before BUG-078) Tab is the workspace's FocusNextControl action, which ran GPUI's
+# window-wide focus_next: the keyboard left the card for the sidebar or the tab strip and never came back to the
+# fields in order. From the password field Tab went back to the user name, so Remember, Connect and the system-client
+# button were never reached. The exact owner step (user name field to password field) was not reproduced on GPUI's
+# test platform: through the real Workspace and the app keymap, with typed keys, a click into the field and a
+# platform-shaped Tab key (key character "\t"), the BUG-053 path did move to the password; the real macOS window was
+# not driven in this change. Fix: one explicit order for the card (card_stops: user name, saved-credential checkbox,
+# password, Remember, Connect, Open in system client) that wraps inside it; Tab in a text field is taken in the
+# pane's capture phase (before the field), Tab on any other control or on the pane is taken from the workspace's
+# FocusNextControl / FocusPrevControl while the card is up, and goes on to the workspace otherwise (a connected
+# desktop with the keyboard captured still sends Tab to the server: the keystroke interceptor runs first). Enter on a
+# focused button presses that button only (on PROD, Connect still needs its two presses).
+
+[[regression]]
+id = "REG-137"
+title = "Tab and Shift+Tab cycle the RDP sign-in card in screen order"
+expected = "On the sign-in card, Tab goes user name, password, Remember, Connect, Open in system client and back to the user name; Shift+Tab the other way; nothing is typed into the fields. A platform Tab (key character \"\\t\") from a clicked user name field reaches the password field. From the pane itself Tab enters the card at the user name."
+status = "passing"
+test = "myxterm-desktop: rdp_view::card_ui_tests::tab_and_shift_tab_cycle_the_sign_in_card, rdp_view::card_ui_tests::the_platforms_tab_moves_from_a_clicked_user_name_to_the_password, rdp_view::card_ui_tests::tab_from_the_pane_enters_the_card, rdp_view::tests::tab_walks_the_sign_in_card_in_screen_order"
+
+
+[[bug]]
+id = "BUG-083"
+title = "Built-in SSH: the first characters typed while a tab connected were lost (\"ho qa157\")"
+source = "QA batch B15 (Windows, Linux, macOS), build 0.0.0-dev+a631af3: double-click (or select + Enter) a saved session whose host key is trusted and that signs in with a key, then type at once"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-138"
+# QA typed `echo qa157` Return right after opening the tab (focus moved there, PR #157) and the shell received
+# `ho qa157` or `cho qa157`. Root cause: TerminalView::input_blocked dropped every key while the built-in engine's
+# sign-in pane had no Connected yet (AuthPane::blocks_input, kept that way so a password typed into the terminal could
+# never reach the shell later). Connected arrives only after host key, sign-in and shell; with a trusted key and key
+# auth that is a few hundred ms after the tab opened, so the first one or two keystrokes fell into that window and were
+# dropped. Nothing was partly sent: the session's own input queue was never reached. Fix: the terminal view keeps
+# (TypeAhead, 4 KiB, whole key sequences) what is typed while the engine connects without any card, and sends it in
+# order once the sign-in pane reports the open shell (after host-key verification and auth); keys typed later always
+# go after it. If any card comes up in that attempt (host key, password, MFA, "send stored password?") or the attempt
+# fails or ends, everything kept is dropped for good, never given to the card or the shell, and the pane notes how
+# many typed characters were not sent; keys typed into the terminal while a card is up are still dropped as before
+# (BUG-066). A paste while connecting is not kept, and drops the keys typed around it. System OpenSSH tabs were not
+# affected (keys go to ssh's own terminal, which buffers them like any terminal); local shells, telnet and serial
+# never dropped typed keys. Not checked by hand on Windows or Linux.
+
+[[regression]]
+id = "REG-138"
+title = "Keys typed while a built-in-engine tab connects arrive once its shell is open, never around a card"
+expected = "Type `echo qa157` Return while a key-auth session connects: the shell receives exactly `echo qa157\\r` once it is open, and later keys follow it. If a host-key or password card came up meanwhile, nothing typed before or during it reaches the card or the shell, and the pane says how many characters were not sent; a failed attempt drops it too. More than 4 KiB is not kept."
+status = "passing"
+test = "myxterm-desktop: terminal_view::type_ahead_tests::keys_typed_while_connecting_arrive_once_the_shell_is_open, terminal_view::type_ahead_tests::a_whole_line_typed_while_connecting_is_sent_whole, terminal_view::type_ahead_tests::keys_typed_around_a_card_never_reach_the_card_or_the_shell, terminal_view::type_ahead_tests::a_failed_attempt_drops_type_ahead, terminal_view::type_ahead_tests::type_ahead_is_bounded"
+
+[[bug]]
+id = "BUG-084"
+title = "PROD pane: the \"Mouse paste is off\" note was still cut at the Files dock (\"use Ctrl+Shift\", \"use ⌘\")"
+source = "QA batch B15, build 0.0.0-dev+a631af3: PROD session, Files panel open (pane about 67 columns), right-click in the terminal; Windows and macOS (Linux showed it whole)"
+report_date = "2026-12-05"
+affected_version = "0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-139"
+# BUG-081's fix made only the strip's engine detail shrinkable; the note itself stayed `flex_none`. With the Files dock
+# open the pane is narrower than the 640 px the B14 test used, and the PROD plate, user@host, "SSH" and the whole note
+# no longer fit even with the detail gone, so the strip's `overflow_hidden` cut the note's end: on Windows after
+# "Ctrl+Shift", on macOS the final "V" (Linux's narrower UI font fitted). The B14 test passed because its pane (640 px,
+# empty column on the left, short host) left room. Fix: a strip note has a part that is never cut (StripNote::keep);
+# for this note that is "use Ctrl+Shift+V" / "use ⌘V". The engine detail gives way first (flex-shrink weight 1000),
+# then the note's text, cut with an ellipsis and shown whole on hover; user@host is still never cut. The test now
+# draws the real columns (sidebar, pane, Files dock at files_auto::dock_width) at QA's width (1180 px window, about
+# 67 columns) and 1024 px, with a short and a long host and both platforms' key texts. Not checked by hand on Windows.
+
+[[regression]]
+id = "REG-139"
+title = "The PROD mouse-paste note's key is inside the strip with the Files dock open"
+expected = "PROD SSH pane, window 1180 px with sidebar and Files dock (about 67 columns), or 1024 px: right/middle click shows the note and \"use Ctrl+Shift+V\" (\"use ⌘V\" on macOS) entirely inside the identity strip, left of the Files dock, after user@host, which is never cut; the note's text may be shortened with an ellipsis (whole on hover)."
+status = "passing"
+test = "myxterm-desktop: terminal_view::strip_ui_tests::the_prod_note_keeps_its_key_with_the_files_dock_open, terminal_view::strip_ui_tests::the_prod_mouse_paste_note_is_inside_a_narrow_pane, terminal_view::strip_ui_tests::the_prod_note_keeps_the_key"
+
+[[bug]]
+id = "BUG-085"
+title = "\"Open all\" said \"already open\" for a session whose tab had failed, and left that tab failed"
+source = "QA batch B15 (Windows, Linux), build 0.0.0-dev+a631af3: Open all on a folder where one session's tab was \"Disconnected (canceled)\" or \"Connection refused\""
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-140"
+# Root cause: Workspace::already_open counted any terminal tab with a pane of the session as live, whatever the pane's
+# state, so a tab whose connection was refused or whose sign-in was cancelled got "1 was already open" and kept its
+# reconnect bar (PR #158 handled only tabs that had never connected). Fix: a terminal tab whose panes of that session
+# have all ended is AlreadyOpen::Ended; Open all reconnects those panes in place at once, as their own Reconnect would
+# (no second tab), and says how many. PROD panes are never reconnected by Open all (counted, the note says to press
+# Reconnect in them). QA also saw, once on Windows and Linux, one of the other new tabs stay "Not connected" for more
+# than 10 s while the rest went on. Not reproduced: the real-workspace test starts every new tab in the first look and
+# reconnects the ended one, run after run. The queue does hold tabs back by design: at most four tabs sign in at once,
+# and a system-OpenSSH tab that nothing confirms as signed in holds its place for 10 s (cold::SETTLE), so a fifth tab
+# waits that long; a failure before sign-in pauses the rest. Such a tab's status strip said only "Not connected": it
+# now says "Queued: n of m", and its card says it starts when one of the four tabs signing in is done (Enter: now).
+
+[[regression]]
+id = "REG-140"
+title = "Open all reconnects a failed tab of its sessions in place and starts every new tab at once"
+expected = "Folder of four sessions to 127.0.0.1 port 1 plus a PROD one; lab-1 and the PROD session already open and refused. Open all: five tabs (no second tab for lab-1), lab-1 reconnects in place, the three new tabs all start at once (none left waiting), the PROD tab is not reconnected and the note says so. A second Open all reconnects every ended non-PROD tab in place again."
+status = "passing"
+test = "myxterm-desktop: workspace::workspaces_view::open_all_ui_tests::open_all_reconnects_ended_tabs_in_place, cold::tests::open_all_reconnects_ended_tabs_and_counts_prod"
+
+
+[[bug]]
+id = "BUG-086"
+title = "After \"Change split layout\" a pane drew its old screen in its new size until more output arrived"
+source = "Linux QA (Ubuntu 26.04, Xfce over xrdp, software rendering), build 0.0.0-dev+a631af3; also rc.4 B4 S5.06: 3 to 4 panes, Pane > Change split layout twice"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-141"
+# Root cause: a terminal pane fits its grid in the canvas prepaint (TerminalView::layout), the first moment its real
+# bounds are known, but the frame had already read the screen in render. After the resize, layout called cx.notify()
+# to get a frame with the new screen, and GPUI ignores that while a frame is being drawn (WindowInvalidator::
+# invalidate_view only marks the window dirty in DrawPhase::None). So the frame drew the old size's rows and cursor
+# into the new bounds and no further frame was asked for: the pane kept that picture until some other event drew the
+# window again (usually the shell's own redraw after the window change, one round trip later on SSH; otherwise a key
+# echo or the pointer). A layout change resizes every pane at once and by a lot (a narrow tall column becomes a wide
+# short row), so it showed there; a window resize keeps the platform drawing frames while it lasts, which hid it; a
+# divider drag hit it once, on release. Fix: when layout resized the grid it reads the resized screen and that same
+# frame draws it (and the padding of this layout); one extra read per size change, none in steady state.
+# Separate, not changed here, and the likelier cause of prompt fragments that stay: a shell redraws its prompt on
+# SIGWINCH as if the terminal had not rewrapped it, so when the wrapping of the line being edited changes (a command
+# line longer than a narrow column, then a wide row, then a grid) bash and zsh leave a copy of the prompt start on the
+# row above, or overwrite the row above. Reproduced with /bin/bash 3.2 and /bin/zsh on a session alone (no UI); the
+# grid itself then holds those rows, so they stay until scrolled away. Alacritty and other rewrapping terminals do the
+# same without shell integration; avoiding it needs a prompt-aware redraw on resize (OSC 133 marks plus shell
+# integration), a terminal-engine change for its own card. Verified by tests only; not checked by hand on Linux.
+
+[[regression]]
+id = "REG-141"
+title = "Every pane draws its new size in the frame that resizes it"
+expected = "Four panes; switch the layout columns, rows, grid, columns, rows, drawing one frame each: in every frame every pane draws a screen of exactly its new grid size."
+status = "passing"
+test = "myxterm-desktop: pane_split::hit_tests::every_pane_draws_its_new_size_in_the_frame_that_resizes_it"

@@ -26,6 +26,7 @@ mod keys;
 mod keys_view;
 mod nettools_view;
 mod palette;
+mod password_change;
 mod paste_guard;
 mod platform;
 mod rdp_files;
@@ -41,6 +42,7 @@ mod session_log;
 mod session_tree;
 mod shell_idle;
 mod shells;
+mod splits;
 mod ssh_tab;
 mod tab_menu;
 mod tab_overflow;
@@ -92,6 +94,11 @@ actions!(
         NextPane,
         PrevPane,
         CycleLayout,
+        ResizePaneLeft,
+        ResizePaneRight,
+        ResizePaneUp,
+        ResizePaneDown,
+        EqualPaneSizes,
         ToggleMultiInput,
         Find,
         OpenCredentials,
@@ -189,9 +196,10 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
         KeyBinding::new(k("cmd-shift-h", "ctrl-shift-h"), ShowHosts, None),
         KeyBinding::new(k("cmd-n", "ctrl-shift-n"), NewSession, None),
         KeyBinding::new(k("cmd-e", "ctrl-shift-e"), EditSession, None),
-        // ⌘D / ⌘⇧D split like iTerm2; Windows Terminal uses Alt+Shift+= / Alt+Shift+-.
-        KeyBinding::new(k("cmd-d", "alt-shift-="), SplitRight, None),
-        KeyBinding::new(k("cmd-shift-d", "alt-shift--"), SplitDown, None),
+        // ⌘D / ⌘⇧D split like iTerm2. Off macOS Ctrl+Shift+D / Ctrl+Shift+S, a pair side by side: no Alt+Shift chord
+        // there, because Alt+Shift switches the keyboard layout (BUG-048, see `off_mac_no_alt_shift_chords`).
+        KeyBinding::new(k("cmd-d", "ctrl-shift-d"), SplitRight, None),
+        KeyBinding::new(k("cmd-shift-d", "ctrl-shift-s"), SplitDown, None),
         KeyBinding::new(k("cmd-]", "alt-]"), NextPane, None),
         KeyBinding::new(k("cmd-[", "alt-["), PrevPane, None),
         KeyBinding::new(k("cmd-alt-i", "ctrl-shift-i"), ToggleMultiInput, None),
@@ -202,15 +210,17 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
         // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
         KeyBinding::new(k("cmd-shift-r", "ctrl-shift-f2"), RenameTab, None),
         // Move the active tab (UI_SPEC §18: the keyboard route of dragging a tab). Not in text fields, where ⌘⇧←/→
-        // select to the line's ends, nor in secret fields (no tab moves while a password is typed); off-mac
-        // Ctrl+Shift+PgUp/PgDn are the terminal's prompt jumps (TERM-010).
+        // select to the line's ends, nor in secret fields (no tab moves while a password is typed). Off macOS
+        // Ctrl+Alt+PgUp/PgDn: Ctrl+Shift+PgUp/PgDn are the terminal's prompt jumps (TERM-010), Ctrl+Shift+←/→ select
+        // words in shells (PSReadLine) and editors, and Alt+Shift switches the layout (BUG-048). PgUp/PgDn type no
+        // character, so the chord is no AltGr key either.
         KeyBinding::new(
-            k("cmd-shift-left", "ctrl-shift-alt-pageup"),
+            k("cmd-shift-left", "ctrl-alt-pageup"),
             MoveTabLeft,
             Some("Workspace && !TextInput && !SecureInput"),
         ),
         KeyBinding::new(
-            k("cmd-shift-right", "ctrl-shift-alt-pagedown"),
+            k("cmd-shift-right", "ctrl-alt-pagedown"),
             MoveTabRight,
             Some("Workspace && !TextInput && !SecureInput"),
         ),
@@ -261,33 +271,36 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
             NextPrompt,
             Some("Terminal"),
         ),
-        // Serial BREAK (SER-001). Ctrl+Shift+Alt so it never collides with a shell chord or AltGr text.
-        KeyBinding::new(
-            k("cmd-alt-b", "ctrl-shift-alt-b"),
-            SendBreak,
-            Some("Terminal"),
-        ),
+        // Serial BREAK (SER-001). Off macOS a Ctrl+Shift function key: never a shell chord, AltGr text or a key pressed
+        // by accident, and no Alt+Shift (BUG-048).
+        KeyBinding::new(k("cmd-alt-b", "ctrl-shift-f9"), SendBreak, Some("Terminal")),
         // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
         KeyBinding::new(
-            k("cmd-alt-p", "ctrl-shift-alt-p"),
+            k("cmd-alt-p", "ctrl-shift-f8"),
             SendSavedPassword,
             Some("Terminal"),
         ),
     ];
     if mac {
         b.push(KeyBinding::new("cmd-m", Minimize, None));
+        // Keyboard resize of splits (APP_REVIEW_R1 #4): ⌃⌘ arrows move the focused pane's divider 5 %. Windows and Linux
+        // have no chord for it (UI_SPEC §6 amendment, BUG-048): Alt+Shift+arrows switch the layout, Ctrl+Shift+arrows
+        // select words in shells and editors, Ctrl+Alt+arrows switch workspaces on GNOME and Xfce, Alt+arrows move by
+        // word in shells, Super+arrows snap windows. There the divider is dragged, or "Move divider …" in the palette.
+        b.extend([
+            KeyBinding::new("cmd-ctrl-left", ResizePaneLeft, Some("Terminal")),
+            KeyBinding::new("cmd-ctrl-right", ResizePaneRight, Some("Terminal")),
+            KeyBinding::new("cmd-ctrl-up", ResizePaneUp, Some("Terminal")),
+            KeyBinding::new("cmd-ctrl-down", ResizePaneDown, Some("Terminal")),
+        ]);
     } else {
         // Linux/Windows terminal conventions for the clipboard.
         b.push(KeyBinding::new("shift-insert", Paste, None));
         b.push(KeyBinding::new("ctrl-insert", Copy, None));
         // Shift+punctuation as Windows and Linux report it: the shifted character without Shift (Ctrl+Shift+,
         // arrives as `ctrl-<`, see `platform::us_shifted`). Without these the chords above never match there and the
-        // key reaches the shell as text (RC4 S14.01, S5.06). US-layout characters; the test requires one per chord.
-        b.extend([
-            KeyBinding::new("ctrl-<", OpenSettings, None),
-            KeyBinding::new("alt-+", SplitRight, None),
-            KeyBinding::new("alt-_", SplitDown, None),
-        ]);
+        // key reaches the shell as text (RC4 S14.01). US-layout characters; the test requires one per chord.
+        b.push(KeyBinding::new("ctrl-<", OpenSettings, None));
     }
     // ⌘1…⌘9 on macOS; Alt+1…Alt+9 on Windows/Linux (GNOME Terminal, Konsole).
     b.extend([
@@ -561,11 +574,7 @@ mod tests {
         let (rename, left, right) = if super::platform::IS_MAC {
             ("cmd-shift-r", "cmd-shift-left", "cmd-shift-right")
         } else {
-            (
-                "ctrl-shift-f2",
-                "ctrl-shift-alt-pageup",
-                "ctrl-shift-alt-pagedown",
-            )
+            ("ctrl-shift-f2", "ctrl-alt-pageup", "ctrl-alt-pagedown")
         };
         assert!(hits("RenameTab", rename));
         assert!(hits("MoveTabLeft", left));
@@ -697,7 +706,7 @@ mod tests {
 
     /// RC4 S14.01 / S5.06: Windows and Linux report Shift+punctuation as the shifted character without Shift
     /// (Ctrl+Shift+, → `ctrl-<`), so every off-mac `shift-<punctuation>` binding needs that form next to it, with the
-    /// same action and context. Fails while Settings and the split chords exist only as `ctrl-shift-,` / `alt-shift-=`.
+    /// same action and context. Fails while Settings exists only as `ctrl-shift-,`.
     #[test]
     fn off_mac_shift_punctuation_has_the_form_windows_and_linux_report() {
         let b = super::key_bindings_for(false);
@@ -734,12 +743,13 @@ mod tests {
                 shifted
             );
         }
-        assert!(checked >= 3, "Settings and both split chords are checked");
+        assert!(checked >= 1, "Settings is checked");
     }
 
-    /// The chords of S14.01, S5.06 and S5.02 exactly as Linux (X11, logged with MYXTERM_DEBUG_KEYS on rc.4) and Windows
-    /// report them reach their app action, in a terminal too, so the terminal never sees them as keys. Fails while
-    /// `ctrl-<`, `alt-+` and `alt-_` match nothing (the key then falls through to the shell as "<", "+", "_").
+    /// The chords of S14.01, S5.02 and BUG-048 exactly as Linux (X11, logged with MYXTERM_DEBUG_KEYS on rc.4) and
+    /// Windows report them reach their app action, in a terminal too, so the terminal never sees them as keys. Fails
+    /// while `ctrl-<` matches nothing (the key then falls through to the shell as "<"), or while split, Move tab, BREAK
+    /// and Send password need Alt+Shift (BUG-048: with grp:alt_shift_toggle that pair switches the layout instead).
     #[test]
     fn off_mac_reported_chords_reach_their_actions() {
         use gpui::{KeyContext, Keymap, Keystroke, Modifiers};
@@ -754,10 +764,9 @@ mod tests {
         let in_terminal = stack(&["Workspace", "Terminal"]);
         let on_tab = stack(&["Workspace"]);
         let ctrl = Modifiers::control();
-        let alt = Modifiers::alt();
-        let ctrl_shift_alt = Modifiers {
+        let ctrl_shift = Modifiers::control_shift();
+        let ctrl_alt = Modifiers {
             control: true,
-            shift: true,
             alt: true,
             ..Modifiers::default()
         };
@@ -769,15 +778,13 @@ mod tests {
         let cases = [
             // X11 / Wayland: the shifted character, Shift dropped, key_char set.
             (typed(ctrl, "<", Some("<")), "OpenSettings"),
-            (typed(alt, "+", Some("+")), "SplitRight"),
-            (typed(alt, "_", Some("_")), "SplitDown"),
             // Windows: the same key; a Ctrl/Alt chord may carry no typed character.
             (typed(ctrl, "<", None), "OpenSettings"),
-            (typed(alt, "+", None), "SplitRight"),
-            (typed(alt, "_", None), "SplitDown"),
-            // PgUp/PgDn are named keys: Shift stays a modifier on every platform.
-            (typed(ctrl_shift_alt, "pageup", None), "MoveTabLeft"),
-            (typed(ctrl_shift_alt, "pagedown", None), "MoveTabRight"),
+            // Letters and named keys: Shift stays a modifier on every platform.
+            (typed(ctrl_shift, "d", None), "SplitRight"),
+            (typed(ctrl_shift, "s", None), "SplitDown"),
+            (typed(ctrl_alt, "pageup", None), "MoveTabLeft"),
+            (typed(ctrl_alt, "pagedown", None), "MoveTabRight"),
         ];
         for (ks, want) in cases {
             for at in [&in_terminal, &on_tab] {
@@ -802,6 +809,187 @@ mod tests {
             .first()
             .map(|b| b.action().name().to_string());
         assert!(got.is_some_and(|n| n.ends_with("PrevPrompt")));
+    }
+
+    /// BUG-048 (RC4 S5.02, Ubuntu X11 with `grp:alt_shift_toggle`): where Alt+Shift switches the keyboard layout (a
+    /// common XKB option for us,ru and the Windows default) the second of the two to go down sets no modifier, so no
+    /// chord with both can be typed. Off macOS no app shortcut has Alt and Shift together, written as `alt-shift-…` or
+    /// as the shifted character Windows and Linux report (`alt-+` is Alt+Shift+=). Every action the old Alt+Shift
+    /// chords had keeps a shortcut; split resize (TERM-004) has none there and is in the palette instead. Fails while
+    /// split, Move tab, BREAK, Send password or split resize need Alt+Shift.
+    #[test]
+    fn off_mac_no_alt_shift_chords() {
+        let shifted: Vec<String> = "`1234567890-=[]\\;',./"
+            .chars()
+            .filter_map(super::platform::us_shifted)
+            .map(String::from)
+            .collect();
+        let b = super::key_bindings_for(false);
+        for kb in &b {
+            for ks in kb.keystrokes() {
+                let ks = ks.inner();
+                let m = ks.modifiers;
+                assert!(
+                    !(m.alt && (m.shift || shifted.contains(&ks.key))),
+                    "{} ({}) needs Alt+Shift",
+                    ks.unparse(gpui::OperatingSystem::Linux),
+                    kb.action().name()
+                );
+            }
+        }
+        for action in [
+            "SplitRight",
+            "SplitDown",
+            "MoveTabLeft",
+            "MoveTabRight",
+            "SendBreak",
+            "SendSavedPassword",
+        ] {
+            assert!(
+                b.iter().any(|kb| kb.action().name().ends_with(action)),
+                "{action} has no shortcut off macOS"
+            );
+        }
+        // Split resize (TERM-004) has no safe chord there: ⌃⌘ arrows on macOS only, the palette and the mouse elsewhere.
+        let palette: Vec<String> = super::palette::commands()
+            .iter()
+            .map(|c| (c.action)().name().to_string())
+            .collect();
+        for action in [
+            "ResizePaneLeft",
+            "ResizePaneRight",
+            "ResizePaneUp",
+            "ResizePaneDown",
+        ] {
+            assert!(
+                !b.iter().any(|kb| kb.action().name().ends_with(action)),
+                "{action} got an off-mac chord: check it against UI_SPEC §6 first"
+            );
+            assert!(
+                palette.iter().any(|n| n.ends_with(action)),
+                "{action} is not in the palette"
+            );
+            assert!(
+                super::key_bindings_for(true)
+                    .iter()
+                    .any(|kb| kb.action().name().ends_with(action)),
+                "{action} lost its macOS chord"
+            );
+        }
+    }
+
+    /// The shortcut text the menus, the palette and the tab menu show is a chord this platform binds to the same
+    /// action, so a label can't keep naming a chord that was moved (BUG-048: "Alt+Shift+=" after the split moved).
+    #[test]
+    fn menu_and_palette_shortcuts_are_bound() {
+        fn chord(label: &str) -> String {
+            let key = |k: &str| match k {
+                "↑" => "up".to_string(),
+                "↓" => "down".to_string(),
+                "←" => "left".to_string(),
+                "→" => "right".to_string(),
+                "PgUp" => "pageup".to_string(),
+                "PgDn" | "PageDown" => "pagedown".to_string(),
+                k => k.to_lowercase(),
+            };
+            // macOS glyphs (⌘⇧D, also ⇧F10 on every platform), then Windows/Linux words (Ctrl+Shift+D).
+            let mut out = String::new();
+            let mut rest = label;
+            while let Some(c) = rest.chars().next() {
+                let m = match c {
+                    '⌘' => "cmd-",
+                    '⇧' => "shift-",
+                    '⌥' => "alt-",
+                    '⌃' => "ctrl-",
+                    _ => break,
+                };
+                out.push_str(m);
+                rest = &rest[c.len_utf8()..];
+            }
+            let mut parts: Vec<&str> = rest.split('+').collect();
+            let last = parts.pop().unwrap_or_default();
+            for m in parts {
+                out.push_str(match m {
+                    "Ctrl" => "ctrl-",
+                    "Shift" => "shift-",
+                    "Alt" => "alt-",
+                    other => panic!("modifier {other} in {label}"),
+                });
+            }
+            out + &key(last)
+        }
+        let b = super::key_bindings();
+        let mut shown: Vec<(String, &str, String)> = super::palette::commands()
+            .iter()
+            .filter(|c| !c.shortcut.is_empty())
+            .map(|c| {
+                (
+                    c.id.to_string(),
+                    c.shortcut,
+                    (c.action)().name().to_string(),
+                )
+            })
+            .collect();
+        for (id, label, action) in [
+            (
+                "tab-move-left",
+                super::tab_menu::MOVE_LEFT_SHORTCUT,
+                "MoveTabLeft",
+            ),
+            (
+                "tab-move-right",
+                super::tab_menu::MOVE_RIGHT_SHORTCUT,
+                "MoveTabRight",
+            ),
+            (
+                "tab-split-right",
+                super::tab_menu::SPLIT_RIGHT_SHORTCUT,
+                "SplitRight",
+            ),
+            (
+                "tab-split-down",
+                super::tab_menu::SPLIT_DOWN_SHORTCUT,
+                "SplitDown",
+            ),
+            ("tab-rename", super::tab_menu::RENAME_SHORTCUT, "RenameTab"),
+        ] {
+            shown.push((id.into(), label, format!("myxterm::{action}")));
+        }
+        for (id, label, action) in shown {
+            let typed: &'static str = chord(label).leak();
+            let ks = gpui::Keystroke::parse(typed).unwrap();
+            assert!(
+                b.iter().any(|kb| kb.action().name() == action
+                    && kb.match_keystrokes(std::slice::from_ref(&ks)) == Some(false)),
+                "{id}: \"{label}\" ({typed}) is not bound to {action}"
+            );
+        }
+    }
+
+    /// No chord is bound twice in the same context on either platform: the second binding would silently win or lose.
+    /// A context-specific binding over a global one (Find / FocusSessionFilter) is an override, not a duplicate.
+    #[test]
+    fn no_chord_is_bound_twice() {
+        for mac in [true, false] {
+            let b = super::key_bindings_for(mac);
+            let mut seen = std::collections::HashMap::new();
+            for kb in &b {
+                let chord: Vec<String> = kb
+                    .keystrokes()
+                    .iter()
+                    .map(|k| k.inner().unparse(gpui::OperatingSystem::Linux))
+                    .collect();
+                let context = kb.predicate().map(|p| p.to_string());
+                if let Some(other) =
+                    seen.insert((chord.clone(), context.clone()), kb.action().name())
+                {
+                    panic!(
+                        "{chord:?} in {context:?} is bound to {other} and {} (mac: {mac})",
+                        kb.action().name()
+                    );
+                }
+            }
+        }
     }
 
     /// BUG-067 (`platform::CTRL_ALT_IS_ALTGR`): Windows reports AltGr as Ctrl+Alt, so an off-mac `ctrl-alt-<key>`

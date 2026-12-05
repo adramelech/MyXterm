@@ -4,7 +4,7 @@ slug: since-rc1-labels-and-password-changes
 publish: 2026-12-03
 kind: announcement
 summary: Étiquettes d’environnement personnalisées, Change et Forget pour les mots de passe, collage PROD plus strict, correctifs RDP. En préversion, puis dans RC2.
-source: 8cde5f23b6c1
+source: e790c9a5a601
 ---
 
 Tout ce qui suit a été fusionné dans la branche principale le 3 décembre 2026, après le build de [RC1](/news/release-candidate-1). C’est dans la préversion la plus récente, [preview-1843de1](https://github.com/adramelech/MyXterm/releases/tag/preview-1843de1), et ce sera dans RC2. RC2 est en préparation et n’est pas encore publiée. Deux de ces points avaient été demandés dans [GitHub Discussions](https://github.com/adramelech/MyXterm/discussions) ; merci.

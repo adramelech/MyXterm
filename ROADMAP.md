@@ -78,6 +78,15 @@ vault UI, a built-in VNC client (PROTO-004).
 edit, CSV import/export, backups (SESS-007, APP-104); full MobaXterm import incl. passwords with consent (VAULT-103);
 screen-reader support (TERM-013); reproducible performance numbers (BENCH-001).
 
+**Extensions (plan, 2026-12-05; no plugin code runs inside MyXterm before 1.0):** first, extension points that are
+settings, not code: keyword highlighting rules (TERM-015, HL-001), login scripts (AUTO-107, SSH-101), external tools
+with structured arguments (SESS-115), dynamic inventory folders from NetBox, Ansible or a command (SESS-110), themes and
+snippets. Then an automation CLI and local API (API-101), opt-in and loopback only, for scripts that run outside the app.
+Then, in 2027, the plugin system (PLUG-001): isolated, capability-based plugins that get no network, files, terminals
+or secrets unless the user grants them, off by default and lockable by policy; first candidates Git (#66),
+Kubernetes/Docker exec, network-device config backup and syntax, a ticket-system link. Language, signing and
+distribution are decided in its ADR, with a design review, before any code.
+
 **Later (P1/P2):** CLI launcher, output triggers, scripting (API-101, AUTO-101); containers and Kubernetes
 (PROTO-104); editor and diff (EDIT-001, EDIT-002); TFTP server and port scanner (SRV-001, TOOL-101); sync through
 files or git (SESS-003, SESS-108); app UI languages (APP-111); an optional, opt-in command assistant with your own key

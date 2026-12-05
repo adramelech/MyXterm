@@ -107,6 +107,20 @@ impl Vault for AppVault {
         Ok((id, label))
     }
 
+    fn update(
+        &self,
+        held: myxterm_vault::remember::HeldUpdate,
+    ) -> Result<(String, String), myxterm_vault::Error> {
+        // On the blocking pool, serialized with every other credential write. Same credential id: every session
+        // using it sends the new password from now on; its rejected mark (process-wide) goes with the old secret.
+        let _one_at_a_time = crate::vault_io::write_lock();
+        let mut store =
+            crate::credentials_view::open_store().map_err(myxterm_vault::Error::Unavailable)?;
+        let (id, label) = held.store(&mut store)?;
+        clear_rejected(&id);
+        Ok((id, label))
+    }
+
     fn store_name(&self) -> String {
         crate::credentials_view::store_name().to_string()
     }

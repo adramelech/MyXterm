@@ -289,11 +289,11 @@ pages = ["index"]
 src = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">View on GitHub</a> · <a href="/download#build">Build from source</a>'''
 tgt = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">Открыть на GitHub</a> · <a href="/download#build">Собрать из исходного кода</a>'''
 
-[segments.cdef76536dde]
+[segments.6f2ae57149e8]
 pages = ["index"]
 fact = true
-src = "<data/> Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Developed on macOS (Apple silicon); Windows checked on a clean Windows Server 2022 and in CI; Linux packages install-tested in CI on 10 distributions, not by hand on a desktop."
-tgt = "<data/> Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны. Разработка ведётся на macOS (Apple silicon); Windows проверена на чистой Windows Server 2022 и в CI; установка пакетов для Linux проверена в CI на 10&nbsp;дистрибутивах, но не вручную на рабочем столе."
+src = "<data/> Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Release candidates are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions."
+tgt = "<data/> Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны. Релиз-кандидаты тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux; установка пакетов для Linux также проверяется на 10&nbsp;дистрибутивах."
 
 [segments.ca4124417678]
 pages = ["index"]
@@ -1110,6 +1110,12 @@ pages = ["index", "download", "download-windows", "download-macos", "download-li
 fact = true
 src = '''<a href="/docs/guides/">Guides</a>'''
 tgt = '''<a href="/docs/guides/">Руководства</a>'''
+
+[segments.723c699221fc]
+pages = ["index", "download", "download-windows", "download-macos", "download-linux", "mobaxterm-alternative", "termius-securecrt-alternative", "ssh-client-mac-linux", "faq", "roadmap", "privacy", "alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative", "news", "releases", "docs/index", "docs/getting-started", "docs/features", "docs/roadmap", "docs/security", "docs/contributing", "docs/changelog", "404", "docs/guides/index", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/index", "articles/macos-app-is-damaged", "articles/windows-build-did-not-start", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager", "articles/is-myxterm-safe-to-install", "articles/ssh-flow-control", "articles/free-ssh-client-windows", "articles/is-mobaxterm-free-for-work", "articles/mobaxterm-for-mac", "articles/move-mobaxterm-sessions-to-mac-linux", "articles/termius-without-account-or-subscription", "articles/free-rdp-client-mac", "articles/securecrt-alternatives-network-engineers", "articles/cisco-console-mac-usb-serial", "articles/run-command-on-multiple-servers", "articles/move-putty-sessions-to-mac-linux", "articles/ssh-tunnel-port-forwarding-mac"]
+fact = true
+src = '''<a href="/docs/changelog">Release notes</a>'''
+tgt = '''<a href="/docs/changelog">Примечания к релизам</a>'''
 
 [segments.a817f8e4f094]
 pages = ["index", "download", "download-windows", "download-macos", "download-linux", "mobaxterm-alternative", "termius-securecrt-alternative", "ssh-client-mac-linux", "faq", "roadmap", "privacy", "alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative", "news", "releases", "docs/index", "docs/getting-started", "docs/features", "docs/roadmap", "docs/security", "docs/contributing", "docs/changelog", "404", "docs/guides/index", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/index", "articles/macos-app-is-damaged", "articles/windows-build-did-not-start", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager", "articles/is-myxterm-safe-to-install", "articles/ssh-flow-control", "articles/free-ssh-client-windows", "articles/is-mobaxterm-free-for-work", "articles/mobaxterm-for-mac", "articles/move-mobaxterm-sessions-to-mac-linux", "articles/termius-without-account-or-subscription", "articles/free-rdp-client-mac", "articles/securecrt-alternatives-network-engineers", "articles/cisco-console-mac-usb-serial", "articles/run-command-on-multiple-servers", "articles/move-putty-sessions-to-mac-linux", "articles/ssh-tunnel-port-forwarding-mac", "articles/ssh-no-matching-host-key-type-ssh-rsa", "articles/openssh-post-quantum-key-exchange-warning", "articles/putty-alternatives-fake-putty-downloads", "articles/x11-forwarding-macos-26-xquartz"]
@@ -1954,11 +1960,11 @@ pages = ["download-windows"]
 src = "What's different on Windows"
 tgt = "Чем отличается Windows"
 
-[segments.592a5e6d2ad9]
+[segments.3f9702be282a]
 pages = ["download-windows"]
 fact = true
-src = "<strong>Shortcuts:</strong> plain <kbd>Ctrl</kbd>+letter belongs to the shell, so app shortcuts use <kbd>Ctrl+Shift</kbd>, as in Windows Terminal: <kbd>Ctrl+Shift+T</kbd> new tab, <kbd>Ctrl+Shift+W</kbd> close tab, <kbd>Ctrl+Shift+K</kbd> command palette, <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd> copy and paste (also <kbd>Ctrl+Insert</kbd> / <kbd>Shift+Insert</kbd>), <kbd>Alt+Shift+=</kbd> split, <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd> switch tabs."
-tgt = "<strong>Сочетания клавиш:</strong> обычные <kbd>Ctrl</kbd>+буква принадлежат оболочке, поэтому сочетания приложения используют <kbd>Ctrl+Shift</kbd>, как в Windows Terminal: <kbd>Ctrl+Shift+T</kbd>&nbsp;— новая вкладка, <kbd>Ctrl+Shift+W</kbd>&nbsp;— закрыть вкладку, <kbd>Ctrl+Shift+K</kbd>&nbsp;— палитра команд, <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd>&nbsp;— копировать и вставить (а также <kbd>Ctrl+Insert</kbd> / <kbd>Shift+Insert</kbd>), <kbd>Alt+Shift+=</kbd>&nbsp;— разделить панель, <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd>&nbsp;— переключить вкладку."
+src = "<strong>Shortcuts:</strong> plain <kbd>Ctrl</kbd>+letter belongs to the shell, so app shortcuts use <kbd>Ctrl+Shift</kbd>, as in Windows Terminal: <kbd>Ctrl+Shift+T</kbd> new tab, <kbd>Ctrl+Shift+W</kbd> close tab, <kbd>Ctrl+Shift+K</kbd> command palette, <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd> copy and paste (also <kbd>Ctrl+Insert</kbd> / <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> / <kbd>Ctrl+Shift+S</kbd> split right / down, <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd> switch tabs."
+tgt = "<strong>Сочетания клавиш:</strong> обычные <kbd>Ctrl</kbd>+буква принадлежат оболочке, поэтому сочетания приложения используют <kbd>Ctrl+Shift</kbd>, как в Windows Terminal: <kbd>Ctrl+Shift+T</kbd>&nbsp;— новая вкладка, <kbd>Ctrl+Shift+W</kbd>&nbsp;— закрыть вкладку, <kbd>Ctrl+Shift+K</kbd>&nbsp;— палитра команд, <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd>&nbsp;— копировать и вставить (а также <kbd>Ctrl+Insert</kbd> / <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> / <kbd>Ctrl+Shift+S</kbd>&nbsp;— разделить панель вправо / вниз, <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd>&nbsp;— переключить вкладку."
 
 [segments.ebdab063879b]
 pages = ["download-windows"]
@@ -2609,11 +2615,11 @@ fact = true
 src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Linux desktops on Wayland or X11, with tabbed terminals and SFTP. Saved hosts, jump hosts, tunnels, serial consoles and file transfers sit in one keyboard-first app, with secrets in the Secret Service. It imports MobaXterm, PuTTY and <code>~/.ssh/config</code> sessions. Packages: .deb, .rpm, AppImage and .tar.gz."
 tgt = "MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом (Apache-2.0) для рабочих столов Linux на Wayland или X11, с терминалами во вкладках и SFTP. Сохранённые хосты, jump-хосты, туннели, serial-консоли и передача файлов собраны в одном приложении, где всё доступно с клавиатуры, а секреты хранятся в Secret Service. Импортирует сессии из MobaXterm, PuTTY и <code>~/.ssh/config</code>. Пакеты: .deb, .rpm, AppImage и .tar.gz."
 
-[segments.a34844c399a4]
+[segments.a8921ea18dba]
 pages = ["download-linux"]
 fact = true
-src = "<data/> <span><strong>Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Linux packages install-tested in CI on 10 distributions, not by hand on a desktop</span>"
-tgt = "<data/> <span><strong>Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Установка пакетов для Linux проверена в CI на 10&nbsp;дистрибутивах, но не вручную на рабочем столе</span>"
+src = "<data/> <span><strong>Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span>"
+tgt = "<data/> <span><strong>Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Linux протестирован на Ubuntu, установка проверена на 10&nbsp;дистрибутивах</span>"
 
 [segments.e2f0eed3a82e]
 pages = ["download-linux"]
@@ -3630,11 +3636,11 @@ fact = true
 src = "MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows. This page puts it next to the tools people usually compare it with: Termius, SecureCRT, Royal TS, Remote Desktop Manager, PuTTY and Tabby. What each vendor says about itself is quoted from its own site, with the date it was read; where MyXterm is behind, it says so."
 tgt = "MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом для macOS, Linux и Windows. На этой странице он стоит рядом с инструментами, с которыми его обычно сравнивают: Termius, SecureCRT, Royal TS, Remote Desktop Manager, PuTTY и Tabby. То, что каждый производитель говорит о себе, взято с его собственного сайта с датой прочтения; где MyXterm отстаёт, так и сказано."
 
-[segments.200736c01653]
-pages = ["termius-securecrt-alternative", "alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative"]
+[segments.d88cb2b11e93]
+pages = ["termius-securecrt-alternative", "alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative", "docs/changelog"]
 fact = true
-src = "<data/> <span><strong>Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed on macOS (Apple silicon); Windows checked on a clean Windows Server 2022 and in CI; Linux packages install-tested in CI on 10 distributions, not by hand on a desktop</span>"
-tgt = "<data/> <span><strong>Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Разработка ведётся на macOS (Apple silicon); Windows проверена на чистой Windows Server 2022 и в CI; установка пакетов для Linux проверена в CI на 10&nbsp;дистрибутивах, но не вручную на рабочем столе</span>"
+src = "<data/> <span><strong>Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Release candidates are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span>"
+tgt = "<data/> <span><strong>Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Релиз-кандидаты тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux; установка пакетов для Linux также проверяется на 10&nbsp;дистрибутивах</span>"
 
 [segments.cb0143ca88da]
 pages = ["termius-securecrt-alternative"]
@@ -4111,11 +4117,11 @@ fact = true
 src = "MyXterm is a free, open-source SSH client and SSH manager for the Mac and Linux, and Windows too: a multi-session terminal with tabs, split panes and SFTP. It keeps your saved hosts, jump hosts, tunnels, serial consoles and file transfers in one keyboard-first app, so you don't need a Windows tool under Wine or five separate utilities."
 tgt = "MyXterm&nbsp;— бесплатный SSH-клиент и SSH-менеджер с открытым исходным кодом для Mac и Linux, а также для Windows: многосессионный терминал с вкладками, разделением на панели и SFTP. Сохранённые хосты, jump-хосты, туннели, serial-консоли и передача файлов собраны в одном приложении, где всё доступно с клавиатуры, так что не нужны ни программа для Windows под Wine, ни пять отдельных утилит."
 
-[segments.69eec92d984c]
+[segments.7de283af498a]
 pages = ["ssh-client-mac-linux"]
 fact = true
-src = "<data/> <span><strong>Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS (Apple silicon)</span> <span>Linux packages install-tested in CI on 10 distributions, not by hand on a desktop</span>"
-tgt = "<data/> <span><strong>Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Разрабатывается и используется на macOS (Apple silicon)</span> <span>Установка пакетов для Linux проверена в CI на 10&nbsp;дистрибутивах, но не вручную на рабочем столе</span>"
+src = "<data/> <span><strong>Release candidate <data/>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS (Apple silicon)</span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span>"
+tgt = "<data/> <span><strong>Релиз-кандидат <data/>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Разрабатывается и используется на macOS (Apple silicon)</span> <span>Linux протестирован на Ubuntu, установка проверена на 10&nbsp;дистрибутивах</span>"
 
 [segments.a4184a7ee689]
 pages = ["ssh-client-mac-linux"]
@@ -4400,11 +4406,11 @@ fact = true
 src = "Which platforms does it run on?"
 tgt = "На каких платформах он работает?"
 
-[segments.52568c3f27ec]
+[segments.9295ff39d3bf]
 pages = ["faq"]
 fact = true
-src = "macOS, Windows and Linux, as one native app. Today it is developed and run on macOS with Apple silicon. Windows and Linux builds compile and pass CI; a Windows build has started and passed its self-check on a clean Windows Server 2022, Linux packages are install-tested in CI on 10 distributions but not by hand on a desktop yet, and Intel Macs have not been checked."
-tgt = "macOS, Windows и Linux, как одно нативное приложение. Сегодня он разрабатывается и используется на macOS с Apple silicon. Сборки для Windows и Linux компилируются и проходят CI; сборка для Windows запустилась и прошла самопроверку на чистой Windows Server 2022, установка пакетов для Linux проверена в CI на 10&nbsp;дистрибутивах, но вручную на рабочем столе ещё нет, а Mac с Intel не проверялись."
+src = "macOS, Windows and Linux, as one native app. Today it is developed and run on macOS with Apple silicon. Release candidates are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in CI on 10 distributions. Intel Macs have not been checked yet."
+tgt = "macOS, Windows и Linux, как одно нативное приложение. Сегодня он разрабатывается и используется на macOS с Apple silicon. Релиз-кандидаты тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux, а установка пакетов для Linux проверяется в CI на 10&nbsp;дистрибутивах. Mac с Intel пока не проверялись."
 
 [segments.c88dbdaf4a55]
 pages = ["faq"]
@@ -9894,6 +9900,11 @@ fact = true
 src = '''This list is read live from the public <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> API when the page loads. No token, no cookies; your browser asks <code>api.github.com</code> directly.'''
 tgt = '''Этот список при загрузке страницы читается напрямую из открытого API <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Без токена и без cookie: ваш браузер сам обращается к <code>api.github.com</code>.'''
 
+[segments.b48448e6b408]
+pages = ["releases"]
+src = '''What changed in each version: <a href="/docs/changelog">release notes</a>.'''
+tgt = '''Что изменилось в каждой версии: <a href="/docs/changelog">примечания к релизам</a>.'''
+
 [segments.85de3068fa1c]
 pages = ["releases"]
 src = "<span>Loading releases from GitHub…</span>"
@@ -9904,10 +9915,10 @@ pages = ["releases"]
 src = '''This page needs JavaScript to read the release list. Without it, see <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
 tgt = '''Чтобы прочитать список релизов, этой странице нужен JavaScript. Без него смотрите <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
 
-[segments.920a9b1aa260]
+[segments.f3ef53689330]
 pages = ["releases"]
-src = '''Until a release exists, <a href="/download#build">build from source</a>. The <a href="/news">development log</a> shows what has landed so far.'''
-tgt = '''Пока релизов нет, <a href="/download#build">соберите приложение из исходного кода</a>. Что уже сделано, видно в <a href="/news">журнале разработки</a>.'''
+src = '''You can also <a href="/download#build">build from source</a>. The <a href="/news">development log</a> lists every merged change, including those not in a release yet.'''
+tgt = '''Также можно <a href="/download#build">собрать из исходного кода</a>. В <a href="/news">журнале разработки</a> перечислены все влитые изменения, в том числе ещё не вошедшие в релиз.'''
 
 [segments.2d1209721d53]
 pages = ["docs/index"]
@@ -9955,12 +9966,6 @@ pages = ["docs/index", "docs/getting-started", "docs/features", "docs/roadmap", 
 fact = true
 src = '''<a href="/docs/contributing">Contributing</a>'''
 tgt = '''<a href="/docs/contributing">Участие в проекте</a>'''
-
-[segments.b5283a40cdd0]
-pages = ["docs/index", "docs/getting-started", "docs/features", "docs/roadmap", "docs/security", "docs/contributing", "docs/changelog"]
-fact = true
-src = '''<a href="/docs/changelog">Changelog</a>'''
-tgt = '''<a href="/docs/changelog">Список изменений</a>'''
 
 [segments.c205924de0fe]
 pages = ["docs/index"]
@@ -10025,11 +10030,11 @@ fact = true
 src = '''<a href="/articles/">Articles</a><br/><span class="muted small">The engineering blog: bugs we hunted down, how we test, design decisions, and background such as what a connection manager is.</span>'''
 tgt = '''<a href="/articles/">Статьи</a><br/><span class="muted small">Инженерный блог: ошибки, которые мы отловили, как мы тестируем, проектные решения и справочные материалы, например о том, что такое менеджер подключений.</span>'''
 
-[segments.01478a72bb9d]
+[segments.cec4b29a3e60]
 pages = ["docs/index"]
 fact = true
-src = '''<a href="/docs/changelog">Changelog</a><br/><span class="muted small">Every notable change, from CHANGELOG.md.</span>'''
-tgt = '''<a href="/docs/changelog">Список изменений</a><br/><span class="muted small">Все заметные изменения из CHANGELOG.md.</span>'''
+src = '''<a href="/docs/changelog">Release notes</a><br/><span class="muted small">What changed in each release: added, fixed, known issues.</span>'''
+tgt = '''<a href="/docs/changelog">Примечания к релизам</a><br/><span class="muted small">Что изменилось в каждом релизе: добавлено, исправлено, известные проблемы.</span>'''
 
 [segments.c9170f10e754]
 pages = ["docs/index"]
@@ -10234,11 +10239,11 @@ fact = true
 src = "Tabs: menu, rename, reorder"
 tgt = "Вкладки: меню, переименование, перестановка"
 
-[segments.896346f552a3]
+[segments.2f04e6f41f22]
 pages = ["docs/getting-started"]
 fact = true
-src = '''Right-click a tab, or press <kbd>Shift+F10</kbd> on a focused tab, for what applies to it: Reconnect, Duplicate tab, Rename tab…, Move tab, Edit session…, Open Files, Split right, Copy host address, Copy SSH command, Disconnect and the close commands <span class="st st-partial">partial</span> <span class="id">TERM-003</span>. <strong>Disconnect</strong> ends the remote session but keeps the tab and its output; only <kbd>R</kbd> or the Reconnect button connects again. Drag a tab along the strip to reorder it, or use <kbd>⌘⇧←</kbd> / <kbd>⌘⇧→</kbd> (<kbd>Ctrl+Shift+Alt+PgUp</kbd> / <kbd>PgDn</kbd> on Windows and Linux). A renamed tab keeps its PROD tag and real host name.'''
-tgt = '''Щёлкните вкладку правой кнопкой или нажмите <kbd>Shift+F10</kbd> на вкладке в фокусе, чтобы увидеть применимые к ней команды: Reconnect, Duplicate tab, Rename tab…, Move tab, Edit session…, Open Files, Split right, Copy host address, Copy SSH command, Disconnect и команды закрытия <span class="st st-partial">частично</span> <span class="id">TERM-003</span>. <strong>Disconnect</strong> завершает удалённую сессию, но сохраняет вкладку и её вывод; снова подключает только <kbd>R</kbd> или кнопка Reconnect. Перетащите вкладку вдоль полосы, чтобы переставить её, или используйте <kbd>⌘⇧←</kbd> / <kbd>⌘⇧→</kbd> (<kbd>Ctrl+Shift+Alt+PgUp</kbd> / <kbd>PgDn</kbd> в Windows и Linux). Переименованная вкладка сохраняет метку PROD и настоящее имя хоста.'''
+src = '''Right-click a tab, or press <kbd>Shift+F10</kbd> on a focused tab, for what applies to it: Reconnect, Duplicate tab, Rename tab…, Move tab, Edit session…, Open Files, Split right, Copy host address, Copy SSH command, Disconnect and the close commands <span class="st st-partial">partial</span> <span class="id">TERM-003</span>. <strong>Disconnect</strong> ends the remote session but keeps the tab and its output; only <kbd>R</kbd> or the Reconnect button connects again. Drag a tab along the strip to reorder it, or use <kbd>⌘⇧←</kbd> / <kbd>⌘⇧→</kbd> (<kbd>Ctrl+Alt+PgUp</kbd> / <kbd>PgDn</kbd> on Windows and Linux). A renamed tab keeps its PROD tag and real host name.'''
+tgt = '''Щёлкните вкладку правой кнопкой или нажмите <kbd>Shift+F10</kbd> на вкладке в фокусе, чтобы увидеть применимые к ней команды: Reconnect, Duplicate tab, Rename tab…, Move tab, Edit session…, Open Files, Split right, Copy host address, Copy SSH command, Disconnect и команды закрытия <span class="st st-partial">частично</span> <span class="id">TERM-003</span>. <strong>Disconnect</strong> завершает удалённую сессию, но сохраняет вкладку и её вывод; снова подключает только <kbd>R</kbd> или кнопка Reconnect. Перетащите вкладку вдоль полосы, чтобы переставить её, или используйте <kbd>⌘⇧←</kbd> / <kbd>⌘⇧→</kbd> (<kbd>Ctrl+Alt+PgUp</kbd> / <kbd>PgDn</kbd> в Windows и Linux). Переименованная вкладка сохраняет метку PROD и настоящее имя хоста.'''
 
 [segments.b2f932e1bc90]
 pages = ["docs/getting-started"]
@@ -10839,11 +10844,11 @@ fact = true
 src = "An update check that is off until you agree; preview builds are never offered as updates."
 tgt = "Проверка обновлений, выключенная, пока вы не согласитесь; предварительные сборки никогда не предлагаются как обновления."
 
-[segments.8c3d6d42bdf6]
+[segments.45cc459bb068]
 pages = ["docs/features"]
 fact = true
-src = "Portable mode for the Windows <code>.zip</code> and the Linux <code>.tar.gz</code>: data in a folder next to the program (checked in CI, not by hand)."
-tgt = "Портативный режим для <code>.zip</code> под Windows и <code>.tar.gz</code> под Linux: данные в папке рядом с программой (проверено в CI, не вручную)."
+src = "Portable mode for the Windows <code>.zip</code> and the Linux <code>.tar.gz</code>: data in a folder next to the program (checked in CI)."
+tgt = "Портативный режим для <code>.zip</code> под Windows и <code>.tar.gz</code> под Linux: данные в папке рядом с программой (проверено в CI)."
 
 [segments.4320e890e0a5]
 pages = ["docs/features"]
@@ -14535,52 +14540,503 @@ pages = ["docs/contributing"]
 src = '''Please report them privately, not as public issues: see <a href="/docs/security#report">reporting a vulnerability</a>.'''
 tgt = '''Пожалуйста, сообщайте о них закрыто, а не в публичных задачах: см. <a href="/docs/security#report">как сообщить об уязвимости</a>.'''
 
-[segments.65c2409919d6]
-pages = ["docs/changelog"]
-src = "Changelog | MyXterm docs"
-tgt = "Список изменений | Документация MyXterm"
-
-[segments.2c98728ec8de]
+[segments.d1b52e122bbd]
 pages = ["docs/changelog"]
 fact = true
-src = "Every notable change to MyXterm, rendered from CHANGELOG.md."
-tgt = "Все заметные изменения MyXterm, построено из CHANGELOG.md."
+src = "MyXterm release notes (changelog)"
+tgt = "Примечания к релизам MyXterm (список изменений)"
 
-[segments.4ead1f7c6cde]
+[segments.736edb015047]
 pages = ["docs/changelog"]
 fact = true
-src = '''<a href="/docs/">Docs</a> / Changelog'''
-tgt = '''<a href="/docs/">Документация</a> / Список изменений'''
+src = "What changed in each MyXterm release, newest first: added, fixed and known issues per release candidate, with dates, news posts and GitHub releases."
+tgt = "Изменения в каждом релизе MyXterm, сначала новые: добавлено, исправлено и известные проблемы по релиз-кандидатам, с датами, новостями и релизами GitHub."
 
-[segments.ead07c84baac]
+[segments.cbb4d81600df]
 pages = ["docs/changelog"]
 fact = true
-src = "Changelog"
-tgt = "Список изменений"
+src = '''<a href="/docs/">Docs</a> / Release notes'''
+tgt = '''<a href="/docs/">Документация</a> / Примечания к релизам'''
 
-[segments.0743a66b03e2]
+[segments.78e7ad609c70]
 pages = ["docs/changelog"]
 fact = true
-src = '''Source: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, rendered at commit <code>d3c5c87</code> of 1 December 2026, before the first release candidate, so every entry sits under <q>Unreleased</q>. What came after, up to v0.1.0-rc.1 and beyond, is in the <a href="/news">news posts and the development log</a>.'''
-tgt = '''Источник: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> на коммите <code>d3c5c87</code> от 1&nbsp;декабря 2026&nbsp;г., до первого релиз-кандидата, поэтому все записи находятся в разделе <q>Unreleased</q>. Что появилось позже, вплоть до v0.1.0-rc.1 и после него, описано в <a href="/news">публикациях и журнале разработки</a>.'''
+src = '''What changed in each published version of MyXterm, newest first: what was added, what was fixed and the known issues, with the release date, the news post and the GitHub release. Every version so far is a release candidate for 0.1.0, published as a pre-release; there is no stable 1.0 yet. The complete entries are in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; downloads are on the <a href="/download">download page</a>.'''
+tgt = '''Что изменилось в каждой опубликованной версии MyXterm, от новых к старым: что добавлено, что исправлено и какие проблемы известны, с датой релиза, публикацией в новостях и релизом на GitHub. Пока каждая версия&nbsp;— релиз-кандидат 0.1.0, опубликованный как пре-релиз (pre-release); стабильной версии 1.0 ещё нет. Полные записи&nbsp;— в <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; файлы для загрузки&nbsp;— на <a href="/download">странице загрузки</a>.'''
 
-[segments.b24ae7d9bb00]
+[segments.f89ea27036ac]
 pages = ["docs/changelog"]
 fact = true
-src = '''All notable changes are documented here. Format: <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; versioning: <a href="https://semver.org/">SemVer</a>.'''
-tgt = '''Здесь описаны все заметные изменения. Формат: <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; версии: <a href="https://semver.org/">SemVer</a>.'''
+src = "Versions"
+tgt = "Версии"
 
-[segments.69c6a54708de]
+[segments.6b2f74e5b18d]
 pages = ["docs/changelog"]
 fact = true
-src = "[Unreleased]"
-tgt = "[Unreleased]"
+src = '''<a href="#unreleased">Unreleased (preview builds)</a>'''
+tgt = '''<a href="#unreleased">Ещё не выпущено (предварительные сборки)</a>'''
+
+[segments.06fbdc84a3d0]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.0-rc.5">0.1.0-rc.5, 4 December 2026</a>'''
+tgt = '''<a href="#v0.1.0-rc.5">0.1.0-rc.5, 4&nbsp;декабря 2026&nbsp;г.</a>'''
+
+[segments.9e4daf993256]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.0-rc.4">0.1.0-rc.4, 4 December 2026</a>'''
+tgt = '''<a href="#v0.1.0-rc.4">0.1.0-rc.4, 4&nbsp;декабря 2026&nbsp;г.</a>'''
+
+[segments.7ba210dd2e5a]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.0-rc.3">0.1.0-rc.3, 4 December 2026</a>'''
+tgt = '''<a href="#v0.1.0-rc.3">0.1.0-rc.3, 4&nbsp;декабря 2026&nbsp;г.</a>'''
+
+[segments.bb97cfacfd66]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.0-rc.2">0.1.0-rc.2, 4 December 2026</a>'''
+tgt = '''<a href="#v0.1.0-rc.2">0.1.0-rc.2, 4&nbsp;декабря 2026&nbsp;г.</a>'''
+
+[segments.ec66ce47c2ed]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.0-rc.1">0.1.0-rc.1, 3 December 2026</a>'''
+tgt = '''<a href="#v0.1.0-rc.1">0.1.0-rc.1, 3&nbsp;декабря 2026&nbsp;г.</a>'''
+
+[segments.e0d0bd7f0960]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#before-rc1">Before the first release candidate</a>'''
+tgt = '''<a href="#before-rc1">До первого релиз-кандидата</a>'''
+
+[segments.2fb1c672be5f]
+pages = ["docs/changelog"]
+fact = true
+src = "Unreleased"
+tgt = "Ещё не выпущено"
+
+[segments.9523259c61e0]
+pages = ["docs/changelog"]
+fact = true
+src = '''Merged after 0.1.0-rc.5 and planned for the next release candidate. Until then these changes are only in the unsigned preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">Full entries</a>'''
+tgt = '''Влито после 0.1.0-rc.5 и запланировано для следующего релиз-кандидата. До тех пор эти изменения есть только в неподписанных предварительных сборках на <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">Полные записи</a>'''
 
 [segments.6b02e0d363a4]
 pages = ["docs/changelog"]
 fact = true
 src = "Added"
 tgt = "Добавлено"
+
+[segments.a7ca4858909c]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Resizable splits:</strong> drag the line between two panes to resize them; each pane's strip has buttons to split and close it (TERM-004)."
+tgt = "<strong>Изменение размера панелей:</strong> перетащите линию между двумя панелями, чтобы изменить их размер; на полосе каждой панели есть кнопки, чтобы разделить и закрыть её (TERM-004)."
+
+[segments.3f83e8e49a09]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Install with Scoop on Windows:</strong> <code>scoop install myxterm/myxterm-rc</code> from the project's own bucket (UPD-002)."
+tgt = "<strong>Установка через Scoop в Windows:</strong> <code>scoop install myxterm/myxterm-rc</code> из собственного репозитория (bucket) проекта (UPD-002)."
+
+[segments.8f6fb4eb7f42]
+pages = ["docs/changelog"]
+fact = true
+src = "Security"
+tgt = "Безопасность"
+
+[segments.332780c3cf9b]
+pages = ["docs/changelog"]
+fact = true
+src = "Typing can no longer trust an SSH host key: the <q>New host key</q> card no longer takes the keyboard while you type."
+tgt = "Нажатия клавиш при наборе текста больше не могут сделать ключ хоста SSH доверенным: карточка <q>New host key</q> больше не забирает клавиатуру, пока вы печатаете."
+
+[segments.ec65fd67d452]
+pages = ["docs/changelog"]
+fact = true
+src = "Passwords typed into MyXterm's own forms go only through secure fields, never through ordinary text fields."
+tgt = "Пароли, вводимые в собственные формы MyXterm, проходят только через защищённые поля и никогда&nbsp;— через обычные текстовые поля."
+
+[segments.2fc44e2af997]
+pages = ["docs/changelog"]
+fact = true
+src = "RDP: a trusted-certificates file that can't be read no longer counts as <q>nothing pinned</q>, file sizes named by the server can't get past the clipboard limits, and Disconnect stops input still waiting to be typed."
+tgt = "RDP: файл доверенных сертификатов, который не удаётся прочитать, больше не считается состоянием <q>ничего не закреплено</q>, размеры файлов, заявленные сервером, не могут обойти ограничения буфера обмена, а Disconnect останавливает ввод, который ещё ждёт набора."
+
+[segments.3ca5dbfdafbf]
+pages = ["docs/changelog"]
+fact = true
+src = "The release workflow's signing secrets never reach a job that compiles code."
+tgt = "Секреты подписи из workflow релиза никогда не попадают в задание (job), которое компилирует код."
+
+[segments.1246fc93bca0]
+pages = ["docs/changelog"]
+fact = true
+src = "Fixed"
+tgt = "Исправлено"
+
+[segments.a6184e019e34]
+pages = ["docs/changelog"]
+fact = true
+src = "AltGr characters (German, French, Polish and other layouts) in terminals on Windows; not yet checked on a real Windows machine."
+tgt = "Символы AltGr (немецкая, французская, польская и другие раскладки) в терминалах в Windows; на настоящем компьютере с Windows ещё не проверено."
+
+[segments.ce8adc2bce16]
+pages = ["docs/changelog"]
+fact = true
+src = "Update checks say what happened; <strong>Restart now</strong> and <strong>Quit</strong> ask first while tunnels or file transfers run."
+tgt = "Проверка обновлений сообщает, что произошло; <strong>Restart now</strong> и <strong>Quit</strong> сначала спрашивают, если работают туннели или передачи файлов."
+
+[segments.1e05e7ae8e61]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Open all</strong> also connects a waiting tab of the same session, no longer switches to an RDP tab and no longer keeps the computer awake while a sign-in waits."
+tgt = "<strong>Open all</strong> также подключает ожидающую вкладку той же сессии, больше не переключается на вкладку RDP и больше не удерживает компьютер от перехода в сон, пока ожидается вход."
+
+[segments.718200fa0618]
+pages = ["docs/changelog"]
+fact = true
+src = "PROD safeguards follow a session you edit while its tab is open."
+tgt = "Защитные меры PROD учитывают правки сессии, сделанные, пока её вкладка открыта."
+
+[segments.65b338ba1909]
+pages = ["docs/changelog"]
+fact = true
+src = "The Windows title bar follows MyXterm's theme; portable mode on macOS; PageUp and PageDown on the Hosts page; the keyboard goes to a tab opened by a double-click."
+tgt = "Заголовок окна в Windows следует теме MyXterm; портативный режим в macOS; PageUp и PageDown на странице Hosts; фокус клавиатуры получает вкладка, открытая двойным щелчком."
+
+[segments.442aded87a55]
+pages = ["docs/changelog"]
+fact = true
+src = "Performance"
+tgt = "Производительность"
+
+[segments.3b6f676a1ad0]
+pages = ["docs/changelog"]
+fact = true
+src = "Fast output no longer queues one wake-up per chunk, and the Hosts page and the palette stay fast with 10,000 saved sessions."
+tgt = "Быстрый вывод больше не ставит в очередь по одному пробуждению на каждый фрагмент, а страница Hosts и палитра команд остаются быстрыми при 10&nbsp;000 сохранённых сессий."
+
+[segments.14a4517a94b0]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.0-rc.5"
+tgt = "0.1.0-rc.5"
+
+[segments.032f72431172]
+pages = ["docs/changelog"]
+fact = true
+src = '''Published <time/> · <a href="/news/release-candidate-5">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5">GitHub release v0.1.0-rc.5</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc5---2026-12-04">Full entries</a>'''
+tgt = '''Опубликовано <time/> · <a href="/news/release-candidate-5">Публикация в новостях</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5">Релиз GitHub v0.1.0-rc.5</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc5---2026-12-04">Полные записи</a>'''
+
+[segments.5f53df660ee7]
+pages = ["docs/changelog"]
+fact = true
+src = "Windows and Linux: <kbd>Ctrl+Shift+,</kbd> opens Settings, and <kbd>Alt+Shift+=</kbd> and <kbd>Alt+Shift+-</kbd> split the pane."
+tgt = "Windows и Linux: <kbd>Ctrl+Shift+,</kbd> открывает Settings, а <kbd>Alt+Shift+=</kbd> и <kbd>Alt+Shift+-</kbd> делят панель."
+
+[segments.b36d15b773c8]
+pages = ["docs/changelog"]
+fact = true
+src = "Plain-text session logs keep a command wider than the pane on one line."
+tgt = "Текстовые журналы сессий сохраняют команду шире панели одной строкой."
+
+[segments.1b1d2dd8855d]
+pages = ["docs/changelog"]
+fact = true
+src = "Update check: a release candidate finds newer release candidates by default, the highest signed version wins, and on Linux a <code>.tar.gz</code> copy is no longer taken for the <code>.deb</code> install."
+tgt = "Проверка обновлений: релиз-кандидат по умолчанию находит более новые релиз-кандидаты, выбирается самая высокая подписанная версия, а в Linux копия из <code>.tar.gz</code> больше не принимается за установку из <code>.deb</code>."
+
+[segments.2a6141e43be0]
+pages = ["docs/changelog"]
+fact = true
+src = "Changed"
+tgt = "Изменено"
+
+[segments.cd7bd2ebbb58]
+pages = ["docs/changelog"]
+fact = true
+src = "Plain-text logs in <strong>New file</strong> mode get header and footer lines naming the session, host and time."
+tgt = "Текстовые журналы в режиме <strong>New file</strong> получают строки заголовка и окончания с названием сессии, хостом и временем."
+
+[segments.9e06846ba2df]
+pages = ["docs/changelog"]
+fact = true
+src = "Known issues"
+tgt = "Известные проблемы"
+
+[segments.00b918640776]
+pages = ["docs/changelog"]
+fact = true
+src = "With default settings, 0.1.0-rc.1 to rc.4 are not told about rc.5: download it once by hand."
+tgt = "С настройками по умолчанию версии с 0.1.0-rc.1 по rc.4 не узнают о выходе rc.5: один раз скачайте его вручную."
+
+[segments.95e7aeb0d0a3]
+pages = ["docs/changelog"]
+fact = true
+src = "Where Alt+Shift switches the keyboard layout, shortcuts with Alt and Shift can't be typed (BUG-048); the new shortcut forms assume a US layout."
+tgt = "Там, где Alt+Shift переключает раскладку клавиатуры, сочетания с Alt и Shift набрать нельзя (BUG-048); новые формы сочетаний рассчитаны на американскую раскладку."
+
+[segments.7eec9ca9872a]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.0-rc.4"
+tgt = "0.1.0-rc.4"
+
+[segments.d78656cdb823]
+pages = ["docs/changelog"]
+fact = true
+src = '''Published <time/> · <a href="/news/release-candidate-4">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4">GitHub release v0.1.0-rc.4</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc4---2026-12-04">Full entries</a>'''
+tgt = '''Опубликовано <time/> · <a href="/news/release-candidate-4">Публикация в новостях</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4">Релиз GitHub v0.1.0-rc.4</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc4---2026-12-04">Полные записи</a>'''
+
+[segments.0dc86610b169]
+pages = ["docs/changelog"]
+fact = true
+src = "Dozens of tabs no longer fail with <q>Too many open files</q>: on macOS and Linux MyXterm raises its own open-file limit at start."
+tgt = "Десятки вкладок больше не приводят к ошибке <q>Too many open files</q>: в macOS и Linux MyXterm при запуске поднимает собственный лимит открытых файлов."
+
+[segments.9617e611a177]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Open all</strong> signs in four hosts at a time and pauses the rest after a failed sign-in."
+tgt = "<strong>Open all</strong> входит на хосты по четыре за раз и приостанавливает остальные после неудачного входа."
+
+[segments.9861416e3977]
+pages = ["docs/changelog"]
+fact = true
+src = "<code>MYXTERM_DEBUG_FDS=1</code> prints the open-file limit before and after the raise, for bug reports."
+tgt = "<code>MYXTERM_DEBUG_FDS=1</code> выводит лимит открытых файлов до и после повышения&nbsp;— для отчётов об ошибках."
+
+[segments.933f445901f2]
+pages = ["docs/changelog"]
+fact = true
+src = "Known issues, fixed in 0.1.0-rc.5"
+tgt = "Известные проблемы, исправленные в 0.1.0-rc.5"
+
+[segments.58b677d67754]
+pages = ["docs/changelog"]
+fact = true
+src = "Some <kbd>Ctrl+Shift</kbd> and <kbd>Alt+Shift</kbd> shortcuts did nothing on Windows and Linux; long commands were garbled in plain-text logs; release candidates did not find newer release candidates with default settings."
+tgt = "Некоторые сочетания с <kbd>Ctrl+Shift</kbd> и <kbd>Alt+Shift</kbd> не работали в Windows и Linux; длинные команды искажались в текстовых журналах; релиз-кандидаты с настройками по умолчанию не находили более новые релиз-кандидаты."
+
+[segments.77e4aab4c1b9]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.0-rc.3"
+tgt = "0.1.0-rc.3"
+
+[segments.69e18502af01]
+pages = ["docs/changelog"]
+fact = true
+src = '''Published <time/> · <a href="/news/release-candidate-3">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3">GitHub release v0.1.0-rc.3</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc3---2026-12-04">Full entries</a>'''
+tgt = '''Опубликовано <time/> · <a href="/news/release-candidate-3">Публикация в новостях</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3">Релиз GitHub v0.1.0-rc.3</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc3---2026-12-04">Полные записи</a>'''
+
+[segments.9d4007e95bd9]
+pages = ["docs/changelog"]
+fact = true
+src = "Reconnecting a PROD session takes two presses, and <kbd>Enter</kbd> alone never reconnects PROD."
+tgt = "Переподключение PROD-сессии требует двух нажатий, а один <kbd>Enter</kbd> никогда не переподключает PROD."
+
+[segments.5424cece6808]
+pages = ["docs/changelog"]
+fact = true
+src = "<kbd>Tab</kbd> reaches every field of <strong>New session</strong>, so a session can be created without the mouse."
+tgt = "<kbd>Tab</kbd> проходит по всем полям окна <strong>New session</strong>, так что сессию можно создать без мыши."
+
+[segments.e4f5343e4f6b]
+pages = ["docs/changelog"]
+fact = true
+src = "File conflict cards name <code>user@host:port</code>, and <kbd>Esc</kbd> picks the safe answer."
+tgt = "Карточки конфликтов файлов называют <code>user@host:port</code>, а <kbd>Esc</kbd> выбирает безопасный ответ."
+
+[segments.37ac15570061]
+pages = ["docs/changelog"]
+fact = true
+src = "Removing the PROD mark from a session asks visibly (<strong>Confirm save</strong>), and closing a local shell that runs a program asks again."
+tgt = "Снятие пометки PROD с сессии требует явного подтверждения (<strong>Confirm save</strong>), а закрытие локальной оболочки, в которой работает программа, снова вызывает вопрос."
+
+[segments.884e84c36250]
+pages = ["docs/changelog"]
+fact = true
+src = "High contrast: every terminal colour reaches at least 7:1; renaming a session can be undone."
+tgt = "Высокий контраст: каждый цвет терминала даёт контраст не ниже 7:1; переименование сессии можно отменить."
+
+[segments.f291e1c429eb]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Reopen closed tab</strong> in the tab menu, and a summary before an import writes anything."
+tgt = "<strong>Reopen closed tab</strong> в меню вкладки и сводка перед тем, как импорт что-либо запишет."
+
+[segments.c1e14af03df7]
+pages = ["docs/changelog"]
+fact = true
+src = "Known issues, fixed in 0.1.0-rc.4"
+tgt = "Известные проблемы, исправленные в 0.1.0-rc.4"
+
+[segments.745dd02b6a5c]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Open all</strong> started every connection at once, and with about 47 tabs open on macOS a new tab could fail with <q>Too many open files</q>."
+tgt = "<strong>Open all</strong> запускал все подключения разом, а когда в macOS было открыто около 47 вкладок, новая вкладка могла не открыться с ошибкой <q>Too many open files</q>."
+
+[segments.395afa3ee024]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.0-rc.2"
+tgt = "0.1.0-rc.2"
+
+[segments.1bdb55d85f80]
+pages = ["docs/changelog"]
+fact = true
+src = '''Published <time/> · <a href="/news/release-candidate-2">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2">GitHub release v0.1.0-rc.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc2---2026-12-04">Full entries</a>'''
+tgt = '''Опубликовано <time/> · <a href="/news/release-candidate-2">Публикация в новостях</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2">Релиз GitHub v0.1.0-rc.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc2---2026-12-04">Полные записи</a>'''
+
+[segments.f28af12750b6]
+pages = ["docs/changelog"]
+fact = true
+src = "Your own environment labels, each with a colour and a <strong>production-like</strong> switch that gives it every PROD safeguard."
+tgt = "Свои метки окружений, у каждой свой цвет и переключатель <strong>production-like</strong>, который даёт ей все защитные меры PROD."
+
+[segments.c05d76ff9c3c]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Change password…</strong> and <strong>Forget password</strong> for a stored password, in the session editor."
+tgt = "<strong>Change password…</strong> и <strong>Forget password</strong> для сохранённого пароля в редакторе сессии."
+
+[segments.5e8017e567bf]
+pages = ["docs/changelog"]
+fact = true
+src = "Option as Meta on macOS and Alt as Meta on Windows and Linux, off by default."
+tgt = "Option as Meta в macOS и Alt as Meta в Windows и Linux, по умолчанию выключено."
+
+[segments.3c8d3ebd9325]
+pages = ["docs/changelog"]
+fact = true
+src = "PROD paste guard: any paste with a line break asks first, including one command ending in a line break."
+tgt = "Защита вставки на PROD: перед любой вставкой с переводом строки появляется вопрос, в том числе перед одной командой, заканчивающейся переводом строки."
+
+[segments.70a309e900de]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Remember this password</strong> works after a typo."
+tgt = "<strong>Remember this password</strong> работает после опечатки."
+
+[segments.8b906d8a911c]
+pages = ["docs/changelog"]
+fact = true
+src = "RDP: no black desktop after a resize, large clipboard files arrive with progress, and user names with spaces work."
+tgt = "RDP: рабочий стол не становится чёрным после изменения размера, большие файлы через буфер обмена доходят с индикатором прогресса, а имена пользователей с пробелами работают."
+
+[segments.bf5e80ff2930]
+pages = ["docs/changelog"]
+fact = true
+src = "<kbd>Shift+F10</kbd> reaches the program in the terminal."
+tgt = "<kbd>Shift+F10</kbd> доходит до программы в терминале."
+
+[segments.7f69196a181c]
+pages = ["docs/changelog"]
+fact = true
+src = "Known issues, fixed in 0.1.0-rc.3"
+tgt = "Известные проблемы, исправленные в 0.1.0-rc.3"
+
+[segments.c38bab48b613]
+pages = ["docs/changelog"]
+fact = true
+src = "Closing a local shell tab could skip the question while a program ran; one press of Reconnect reconnected a PROD session; <kbd>Tab</kbd> skipped fields in <strong>New session</strong>."
+tgt = "Вкладка локальной оболочки могла закрыться без вопроса, пока в ней работала программа; одно нажатие Reconnect переподключало PROD-сессию; <kbd>Tab</kbd> пропускал поля в <strong>New session</strong>."
+
+[segments.a0fd3169de45]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.0-rc.1"
+tgt = "0.1.0-rc.1"
+
+[segments.245e875b268e]
+pages = ["docs/changelog"]
+fact = true
+src = '''Published <time/> · <a href="/news/release-candidate-1">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1">GitHub release v0.1.0-rc.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc1---2026-12-03">Full entries</a>'''
+tgt = '''Опубликовано <time/> · <a href="/news/release-candidate-1">Публикация в новостях</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1">Релиз GitHub v0.1.0-rc.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#010-rc1---2026-12-03">Полные записи</a>'''
+
+[segments.448c7e968c0d]
+pages = ["docs/changelog"]
+fact = true
+src = '''The first release candidate. It holds everything built before it, listed under <a href="#before-rc1">Before the first release candidate</a> below, plus the changes here.'''
+tgt = '''Первый релиз-кандидат. В него входит всё, что было сделано до него и перечислено ниже в разделе <a href="#before-rc1">До первого релиз-кандидата</a>, плюс изменения из этого раздела.'''
+
+[segments.7c786d55d98f]
+pages = ["docs/changelog"]
+fact = true
+src = "Packages: a signed and notarized Mac app (<code>.dmg</code>, <code>.zip</code>, Homebrew cask), an <code>.msi</code> and a portable <code>.zip</code> for Windows, and <code>.deb</code>, <code>.rpm</code>, AppImage and <code>.tar.gz</code> for Linux, with <code>SHA256SUMS</code>."
+tgt = "Пакеты: подписанное и нотаризованное Apple приложение для Mac (<code>.dmg</code>, <code>.zip</code>, cask для Homebrew), <code>.msi</code> и портативный <code>.zip</code> для Windows, а также <code>.deb</code>, <code>.rpm</code>, AppImage и <code>.tar.gz</code> для Linux, с <code>SHA256SUMS</code>."
+
+[segments.0d05bda064b6]
+pages = ["docs/changelog"]
+fact = true
+src = "Workspaces: save tabs, splits and titles by name and open them again; optionally restore the last session at start."
+tgt = "Рабочие пространства: сохраняйте вкладки, разделение панелей и заголовки под именем и открывайте их снова; по желанию последняя сессия восстанавливается при запуске."
+
+[segments.a6c9e4bd3a7f]
+pages = ["docs/changelog"]
+fact = true
+src = "RDP in a tab, built in, with copy and paste of text and files."
+tgt = "Встроенный RDP во вкладке, с копированием и вставкой текста и файлов."
+
+[segments.f1db9da41318]
+pages = ["docs/changelog"]
+fact = true
+src = "Copy on select and paste with a mouse button (both off by default), crash reports that stay on your computer, and signed update notices."
+tgt = "Копирование при выделении и вставка кнопкой мыши (оба по умолчанию выключены), отчёты о сбоях, которые остаются на вашем компьютере, и подписанные уведомления об обновлениях."
+
+[segments.1810dc3ea3c9]
+pages = ["docs/changelog"]
+fact = true
+src = "SSH flow control: a fast server no longer makes the built-in engine close a channel."
+tgt = "Управление потоком SSH: быстрый сервер больше не заставляет встроенный движок закрывать канал."
+
+[segments.c8ce0426e2dc]
+pages = ["docs/changelog"]
+fact = true
+src = "Saved files survive a crash in the middle of a save; saving a credential no longer freezes the window on macOS."
+tgt = "Сохранённые файлы переживают сбой посреди сохранения; сохранение учётных данных больше не подвешивает окно в macOS."
+
+[segments.87d1756fd9fd]
+pages = ["docs/changelog"]
+fact = true
+src = "PROD dialogs work fully with the keyboard; the portable Linux packages start."
+tgt = "Диалоги PROD полностью работают с клавиатуры; портативные пакеты для Linux запускаются."
+
+[segments.9136f9b0cc9b]
+pages = ["docs/changelog"]
+fact = true
+src = "Known issues, fixed in 0.1.0-rc.2"
+tgt = "Известные проблемы, исправленные в 0.1.0-rc.2"
+
+[segments.fd9b7ac12970]
+pages = ["docs/changelog"]
+fact = true
+src = "No custom environment labels and no way to change a stored password yet; the PROD paste guard let one command ending in a line break through; RDP resizing, large clipboard files and user names with spaces failed."
+tgt = "Своих меток окружений и способа сменить сохранённый пароль ещё не было; защита вставки на PROD пропускала одну команду, заканчивающуюся переводом строки; изменение размера в RDP, большие файлы через буфер обмена и имена пользователей с пробелами не работали."
+
+[segments.73f880a18201]
+pages = ["docs/changelog"]
+fact = true
+src = "Before the first release candidate"
+tgt = "До первого релиз-кандидата"
+
+[segments.b6eaf251fc86]
+pages = ["docs/changelog"]
+fact = true
+src = '''The entries below are <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> as it stood at commit <code>d3c5c87</code> on 1 December 2026, two days before 0.1.0-rc.1. All of them are in 0.1.0-rc.1.'''
+tgt = '''Записи ниже&nbsp;— это <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> в том виде, в каком он был на коммите <code>d3c5c87</code> 1&nbsp;декабря 2026&nbsp;г., за два дня до 0.1.0-rc.1. Все они входят в 0.1.0-rc.1.'''
+
+[segments.b24ae7d9bb00]
+pages = ["docs/changelog"]
+fact = true
+src = '''All notable changes are documented here. Format: <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; versioning: <a href="https://semver.org/">SemVer</a>.'''
+tgt = '''Здесь описаны все заметные изменения. Формат: <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; версии: <a href="https://semver.org/">SemVer</a>.'''
 
 [segments.1c82aa18e7f8]
 pages = ["docs/changelog"]
@@ -14845,12 +15301,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "<strong>Command bar (APP-003)</strong>: one 34 px row at the top on every OS: menu titles Session · Edit · View · Pane · Tools · Help (Windows/Linux; the macOS menu bar is generated from the same command list), ten labelled buttons (Session, Connect, Local | Split, Multi-input | Files, Find | Tunnels, Network, Credentials), command search and a pin button. Pinned by default; unpinned it takes no space and ☰ in the tab bar shows it as an overlay. View menu: pin/unpin and labels on/off, saved in settings.toml. Narrow windows drop text and labels, fold the menus into ☰ and move buttons into », never wrapping or clipping."
 tgt = "<strong>Панель команд (APP-003)</strong>: одна строка высотой 34&nbsp;px вверху на каждой ОС: заголовки меню Session · Edit · View · Pane · Tools · Help (Windows/Linux; строка меню macOS строится из того же списка команд), десять подписанных кнопок (Session, Connect, Local | Split, Multi-input | Files, Find | Tunnels, Network, Credentials), поиск команд и кнопка закрепления. По умолчанию закреплена; откреплённая не занимает места, а ☰ на панели вкладок показывает её поверх содержимого. Меню View: закрепить/открепить и подписи вкл./выкл., хранится в settings.toml. В узких окнах текст и подписи пропадают, меню сворачиваются в ☰, а кнопки переезжают в », без переноса и обрезки."
-
-[segments.1246fc93bca0]
-pages = ["docs/changelog"]
-fact = true
-src = "Fixed"
-tgt = "Исправлено"
 
 [segments.76d80ef0a3db]
 pages = ["docs/changelog"]

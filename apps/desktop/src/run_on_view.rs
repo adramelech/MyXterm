@@ -730,7 +730,7 @@ impl RunOnView {
                     .items_center()
                     .gap_2()
                     .min_h(px(24.0))
-                    .child(Self::env_tag(&Env::from_tag(e.environment.as_deref())))
+                    .child(Self::env_tag(&run_on::env_of(e.environment.as_deref())))
                     .child(div().flex_1().min_w_0().truncate().child(e.name.clone()))
                     .child(Self::caption(e.label()))
                     .child(

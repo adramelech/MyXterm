@@ -96,7 +96,7 @@ INDEX = [
         ("docs/security.html", "Security model"),
         ("docs/roadmap.html", "Roadmap"),
         ("docs/contributing.html", "Contributing"),
-        ("docs/changelog.html", "Changelog"),
+        ("docs/changelog.html", "Release notes (changelog)"),
     ]),
     ("Optional", [
         ("news.html", "News and development log"),

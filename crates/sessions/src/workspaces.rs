@@ -1212,10 +1212,19 @@ mod tests {
     #[test]
     fn prod_is_one_test() {
         let _g = crate::env_labels::test_lock();
-        for v in ["prod", "PROD", "production", " Production "] {
+        for v in [
+            "prod",
+            "PROD",
+            "production",
+            " Production ",
+            "prd",
+            "PRD",
+            "live",
+            " Live ",
+        ] {
             assert!(crate::is_prod_env(v), "{v}");
         }
-        for v in ["prd", "staging", "", "preprod"] {
+        for v in ["staging", "", "preprod", "prod2", "lived", "qa"] {
             assert!(!crate::is_prod_env(v), "{v}");
         }
         let mut e = crate::entry("a", "h", None, None);

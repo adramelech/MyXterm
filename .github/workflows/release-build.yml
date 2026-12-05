@@ -1366,6 +1366,16 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/*-store.msix
+      # The release body starts with what is new: CHANGELOG.md's section for this version (else its Unreleased
+      # section), read from the tagged commit. Only these two files are checked out, into src/, without credentials.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src
+          persist-credentials: false
+          sparse-checkout: |
+            CHANGELOG.md
+            scripts/release/release-notes.sh
+          sparse-checkout-cone-mode: false
       - name: Create draft pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1395,11 +1405,15 @@ jobs:
 
           ${signing}
           Check every download against SHA256SUMS (\`sha256sum -c SHA256SUMS\` on Linux, \`shasum -a 256 -c SHA256SUMS\` on macOS).${store_note}"
+          # What's new (Markdown, bounded) first, then the signing and checksum text above.
+          sh src/scripts/release/release-notes.sh "$GITHUB_REF_NAME" src/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          printf '\n---\n\n%s\n' "$notes" >> "$RUNNER_TEMP/release-notes.md"
+          cat "$RUNNER_TEMP/release-notes.md"
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
             --draft --prerelease --verify-tag \
             --title "$title" \
-            --notes "$notes"
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
   # UPD-001: the update metadata of this build, `latest.json` (every artifact with its URL, SHA-256 and size;
   # expires = date + 120 days). UNSIGNED here: the signature comes from the separate, manually started and

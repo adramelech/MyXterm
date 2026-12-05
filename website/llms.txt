@@ -2,7 +2,7 @@
 
 > MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
-Status (as of 2026-12-04): release candidate · Release candidate v0.1.0-rc.5, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Developed on macOS (Apple silicon); Windows checked on a clean Windows Server 2022 and in CI; Linux packages install-tested in CI on 10 distributions, not by hand on a desktop. Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-04): release candidate · Release candidate v0.1.0-rc.5, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Release candidates are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions. Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
@@ -73,7 +73,7 @@ Language: these files are in English and cover the English pages only. Translate
 - [Security model](https://myxterm.org/docs/security): MyXterm security principles, production-safety rules and how to report a vulnerability.
 - [Roadmap](https://myxterm.org/docs/roadmap): MyXterm milestones and the v1.0 scope. No version has been released yet; dates are not promised.
 - [Contributing](https://myxterm.org/docs/contributing): How to contribute to MyXterm: ground rules, DCO sign-off, workflow, licensing.
-- [Changelog](https://myxterm.org/docs/changelog): Every notable change to MyXterm, rendered from CHANGELOG.md.
+- [Release notes (changelog)](https://myxterm.org/docs/changelog): What changed in each MyXterm release, newest first: added, fixed and known issues per release candidate, with dates, news posts and GitHub releases.
 
 ## Optional
 
@@ -82,6 +82,8 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## News
 
+- [MyXterm is not a terminal emulator: it is a connection manager](https://myxterm.org/news/not-a-terminal-a-connection-manager) (2026-12-05): Ghostty, iTerm2 and tmux make the shell on your own computer better. MyXterm, like MobaXterm, manages your connections to many other computers.
+- [MyXterm is listed in Awesome Mac](https://myxterm.org/news/listed-in-awesome-mac) (2026-12-05): MyXterm is now in Awesome Mac, the curated list of good macOS apps with more than 120,000 stars on GitHub, under Terminal Apps.
 - [Install MyXterm on Windows with Scoop](https://myxterm.org/news/windows-scoop-install) (2026-12-04): MyXterm has its own Scoop bucket: two commands install the release candidate on Windows, the download is checked, and your data survives updates.
 - [MyXterm goes to the Microsoft Store, and RC5 meets Windows 11](https://myxterm.org/news/store-submission-and-windows-11) (2026-12-04): MyXterm 0.1.0-rc.5 is submitted to the Microsoft Store and awaits review. We also tested RC5 by hand on Windows 11: what works and what we are fixing.
 - [MyXterm 0.1.0-rc.5: Shift shortcuts on Windows and Linux, whole commands in session logs, and update checks that find the next RC](https://myxterm.org/news/release-candidate-5) (2026-12-04): RC5 fixes Shift shortcuts on Windows and Linux, long commands in plain-text logs and the update check. RC1 to RC4 are not told about RC5: download it once.

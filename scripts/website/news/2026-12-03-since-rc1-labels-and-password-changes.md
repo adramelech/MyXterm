@@ -27,7 +27,7 @@ Everything below was merged into the main branch on 3 December 2026, after [RC1]
 
 ## Not tested yet
 
-These were checked by automated tests, not by hand in the running app:
+These were checked by automated tests only, not in the running app:
 
 - the label settings page on screen, in dark, light and high-contrast;
 - Change and Forget, and the Remember sequence after a typo, on either SSH engine;

@@ -5,9 +5,63 @@
   <id>tag:myxterm.org,2026:news-pt-BR</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/pt-br/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news"/>
-  <updated>2026-12-04T00:00:00Z</updated>
+  <updated>2026-12-05T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>O MyXterm não é um emulador de terminal: é um gerenciador de conexões</title>
+    <id>tag:myxterm.org,2026-12-05:pt-br/news/not-a-terminal-a-connection-manager</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/not-a-terminal-a-connection-manager"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>Ghostty, iTerm2 e tmux melhoram o shell do seu computador. O MyXterm, como o MobaXterm, gerencia suas conexões com muitos outros computadores.</summary>
+    <content type="html">&lt;p&gt;Quem ouve falar do MyXterm pela primeira vez costuma perguntar como ele se compara ao Ghostty, iTerm2, WezTerm, Windows Terminal ou tmux. A resposta curta: são boas ferramentas, mas resolvem outro problema. O MyXterm pertence a outra categoria, a do MobaXterm, do SecureCRT e do Royal TS.&lt;/p&gt;
+&lt;h2 id=&quot;o-emulador-de-terminal&quot;&gt;O emulador de terminal&lt;/h2&gt;
+&lt;p&gt;Um emulador de terminal desenha um shell no seu próprio computador. Ghostty, iTerm2, Alacritty, WezTerm e Windows Terminal competem em velocidade, fontes, cores e tratamento do teclado. Para chegar a um servidor, você digita &lt;code&gt;ssh user@host&lt;/code&gt; nele, como qualquer outro comando. O terminal não sabe que esse servidor existe, como ele se chama, que chave ele exige nem que ali roda produção.&lt;/p&gt;
+&lt;h2 id=&quot;o-multiplexador&quot;&gt;O multiplexador&lt;/h2&gt;
+&lt;p&gt;tmux e GNU Screen dividem um terminal em janelas e painéis e mantêm o shell rodando depois que você se desconecta. Normalmente rodam no próprio servidor. Também funcionam bem dentro do MyXterm: abra uma aba SSH e inicie o tmux, como faria em qualquer outro lugar.&lt;/p&gt;
+&lt;h2 id=&quot;o-gerenciador-de-conexões&quot;&gt;O gerenciador de conexões&lt;/h2&gt;
+&lt;p&gt;Um gerenciador de conexões começa pela outra ponta: a lista de máquinas que você administra. É isso que são o MobaXterm, o SecureCRT e o Royal TS, e é isso que o MyXterm é. No MyXterm você tem:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Sessões salvas.&lt;/strong&gt; Os hosts ficam numa árvore com pastas e numa página Hosts com busca, sejam dez ou dez mil. Cada um guarda protocolo, porta, usuário, chave e opções.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Vários protocolos numa só janela.&lt;/strong&gt; Terminais SSH, Telnet e serial, desktops RDP e VNC, tudo em abas.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Arquivos ao lado do shell.&lt;/strong&gt; Um painel SFTP abre ao lado do terminal SSH, vinculado ao mesmo host e usuário.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Túneis e jump hosts.&lt;/strong&gt; Encaminhamento de portas e proxies são configurados uma vez por sessão.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Credenciais guardadas com segurança.&lt;/strong&gt; As senhas salvas ficam no cofre de senhas do sistema (Keychain, Credential Manager ou Secret Service), nunca num arquivo de texto puro.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;O host certo, sempre à vista.&lt;/strong&gt; Toda aba remota tem uma faixa com o nome do host que não pode ser ocultada. Uma sessão pode ser marcada como PROD: as abas dela também ficam marcadas, e ações arriscadas, como colar com o mouse, ficam desligadas ou pedem confirmação.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Um emulador de terminal melhora o seu shell local. Um gerenciador de conexões ajuda você a trabalhar em muitos outros computadores sem confundi-los. Engenheiros de redes, de segurança e de operações passam a maior parte do dia no segundo tipo de ferramenta.&lt;/p&gt;
+&lt;p&gt;O MyXterm é gratuito e open source para macOS, Windows e Linux, sem edição paga. Se você vem do MobaXterm, a &lt;a href=&quot;https://myxterm.org/pt-br/mobaxterm-alternative&quot;&gt;página de comparação&lt;/a&gt; mostra o que é igual e o que ainda falta. Os builds estão na &lt;a href=&quot;https://myxterm.org/pt-br/download&quot;&gt;página de download&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;adicionado&quot;&gt;Adicionado&lt;/h2&gt;
+&lt;p&gt;Nada neste post: ele explica o que é o MyXterm.&lt;/p&gt;
+&lt;h2 id=&quot;corrigido&quot;&gt;Corrigido&lt;/h2&gt;
+&lt;p&gt;Nada neste post.&lt;/p&gt;
+&lt;h2 id=&quot;não-testado&quot;&gt;Não testado&lt;/h2&gt;
+&lt;p&gt;Este post não traz nada novo no aplicativo.&lt;/p&gt;
+&lt;p&gt;Dúvidas ou ideias? Abra uma discussão no &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou relate um bug no &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: você pode esperar uma resposta e uma correção em poucas horas ou dias.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>O MyXterm entrou na lista Awesome Mac</title>
+    <id>tag:myxterm.org,2026-12-05:pt-br/news/listed-in-awesome-mac</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/listed-in-awesome-mac"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>O MyXterm agora está no Awesome Mac, a lista selecionada de bons apps para macOS com mais de 120 mil estrelas no GitHub, na seção Terminal Apps.</summary>
+    <content type="html">&lt;p&gt;Em 5 de dezembro de 2026 o MyXterm foi adicionado ao &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac&quot;&gt;Awesome Mac&lt;/a&gt;, uma lista selecionada de apps para macOS mantida no GitHub pelo seu mantenedor e por muitos colaboradores. A lista tem mais de 120 mil estrelas, o que a coloca entre as listas de apps para Mac mais lidas. Muita gente recorre a ela para achar ferramentas que valem a instalação, e outros sites e newsletters reaproveitam o que está nela.&lt;/p&gt;
+&lt;p&gt;O MyXterm está na seção &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac#terminal-apps&quot;&gt;Terminal Apps&lt;/a&gt;, com dois selos: open source e gratuito. Em resumo, a entrada o descreve como um cliente SSH e gerenciador de conexões open source, com terminais SSH, Telnet e serial em abas, um painel SFTP, túneis e abas RDP e VNC integradas. A mudança foi proposta no &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac/pull/5474&quot;&gt;pull request 5474&lt;/a&gt; e o mantenedor fez o merge no mesmo dia.&lt;/p&gt;
+&lt;h2 id=&quot;por-que-isso-importa&quot;&gt;Por que isso importa&lt;/h2&gt;
+&lt;p&gt;O MyXterm é um projeto jovem. Os release candidates começaram a sair em 3 de dezembro, e o primeiro release estável está previsto para os próximos dias. Um lugar numa lista que muitos usuários de Mac leem ajuda quem precisa de uma ferramenta gratuita para SSH, RDP e transferência de arquivos a encontrá-la sem já saber o nome dela.&lt;/p&gt;
+&lt;p&gt;A maioria dos apps dessa seção são emuladores de terminal: programas que abrem um shell no seu próprio computador. O MyXterm é outro tipo de ferramenta. Ele guarda seus hosts salvos, abre conexões SSH, RDP, VNC, Telnet e serial em abas, mostra os arquivos remotos ao lado do terminal e marca os hosts de produção para que um comando não seja digitado no host errado. Um post separado explica &lt;a href=&quot;https://myxterm.org/pt-br/news/not-a-terminal-a-connection-manager&quot;&gt;a diferença entre um terminal e um gerenciador de conexões&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;adicionado&quot;&gt;Adicionado&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Uma entrada no Awesome Mac&lt;/strong&gt;, seção Terminal Apps, com links para &lt;a href=&quot;https://myxterm.org&quot;&gt;myxterm.org&lt;/a&gt; e para o &lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;código-fonte&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;corrigido&quot;&gt;Corrigido&lt;/h2&gt;
+&lt;p&gt;Nada neste post.&lt;/p&gt;
+&lt;h2 id=&quot;não-testado&quot;&gt;Não testado&lt;/h2&gt;
+&lt;p&gt;Este post não traz nada novo no aplicativo. O build para macOS é assinado e notarizado pela Apple. Os builds para Windows e Linux estão na &lt;a href=&quot;https://myxterm.org/pt-br/download&quot;&gt;página de download&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Se você conheceu o MyXterm pelo Awesome Mac, seja bem-vindo. Abra uma discussão no &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou relate um bug no &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: você pode esperar uma resposta e uma correção em poucas horas ou dias.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Instale o MyXterm no Windows com o Scoop</title>
     <id>tag:myxterm.org,2026-12-04:pt-br/news/windows-scoop-install</id>
@@ -511,6 +565,7 @@ scoop install myxterm/myxterm-rc&lt;/code&gt;&lt;/pre&gt;
     <updated>2026-11-30T00:00:00Z</updated>
     <summary>Onde você chega no MyXterm: a página Hosts com cartões e lista, e a árvore de sessões com pastas, ícones por tipo, arrastar e soltar e desfazer.</summary>
     <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;Janela Hosts no tema escuro com a barra lateral Sessions e cartões marcados PROD, STG e LAB.&quot;&gt;&lt;/p&gt;
+&lt;blockquote&gt;&lt;p&gt;Atualização de 5 de dezembro de 2026: o MyXterm não está mais em pré-alfa. Agora é o release candidate 0.1.0-rc.5, ainda sem versão estável. Veja as &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog&quot;&gt;notas de versão&lt;/a&gt;.&lt;/p&gt;&lt;/blockquote&gt;
 &lt;p&gt;O MyXterm é uma estação de trabalho grátis e de código aberto (Apache-2.0) para quem passa o dia em terminais: shells locais, SSH, transferência de arquivos, túneis e consoles seriais em uma só janela, para macOS, Windows e Linux. Ele é escrito em Rust sobre o toolkit GPUI e está em pré-alfa. É desenvolvido e usado no macOS, os builds para Windows e Linux saem do CI, e ainda não há release assinado. Estas publicações semanais tratam de uma parte do app por vez, com links para os commits por trás de cada uma.&lt;/p&gt;
 &lt;p&gt;A primeira fala do lugar onde você chega: a lista das máquinas às quais você se conecta.&lt;/p&gt;
 &lt;h2 id=&quot;a-página-hosts&quot;&gt;A página Hosts&lt;/h2&gt;

@@ -605,9 +605,15 @@ mod tests {
                 &["pass: Entity<SecureInput>", "again: Entity<SecureInput>"][..],
             ),
             (
+                // The session editor's Change password and the "Change saved password…" sheet share these fields.
+                "password_change.rs",
+                include_str!("password_change.rs"),
+                &["secret: Entity<SecureInput>", "again: Entity<SecureInput>"][..],
+            ),
+            (
                 "session_editor.rs",
                 include_str!("session_editor.rs"),
-                &["secret: Entity<SecureInput>", "again: Entity<SecureInput>"][..],
+                &["type PasswordChange = crate::password_change::PasswordFields;"][..],
             ),
             (
                 "rdp_view.rs",

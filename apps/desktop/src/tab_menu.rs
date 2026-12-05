@@ -4,7 +4,8 @@
 //!
 //! Rules (review R1): a row the tab's *kind* can't do is hidden; a row only the current *state* blocks is greyed with
 //! the reason. Pane-scoped commands (split down, multi-input, logging) stay in the Pane menu and the strip. At most
-//! 12 rows. Shortcuts show only on the active tab's menu (on a background tab they would act on another tab).
+//! 12 rows: a tab whose rows would pass that folds its two Copy rows into a "Copy ›" section. Shortcuts show only on
+//! the active tab's menu (on a background tab they would act on another tab).
 
 use crate::platform::key;
 
@@ -42,6 +43,8 @@ pub(crate) struct Facts {
     pub address: bool,
     /// Copy SSH command: `None` hides it (not SSH), `Err` greys it (a field failed validation).
     pub ssh_command: Option<Result<(), &'static str>>,
+    /// The tab's saved session signs in with a login password MyXterm stores: "Change saved password…".
+    pub password: bool,
     /// A remote session of the tab is up (terminal panes or the RDP connection): Disconnect is offered.
     pub live_remote: bool,
     /// Tabs "Close other tabs" would close (Hosts excluded).
@@ -62,6 +65,7 @@ pub(crate) enum Section {
     Main,
     Close,
     Move,
+    Copy,
 }
 
 /// A row's action.
@@ -77,6 +81,8 @@ pub(crate) enum Action {
     SplitRight,
     CopyAddress,
     CopySsh,
+    /// "Change saved password…" for the session's stored login password (without opening the editor).
+    ChangePassword,
     MoveLeft,
     MoveRight,
     Disconnect,
@@ -85,6 +91,8 @@ pub(crate) enum Action {
     CloseMore,
     /// Opens the "Move tab" section (left / right) in place of the menu's rows.
     MoveMore,
+    /// Opens the "Copy" section (host address / SSH command) when the menu would pass 12 rows.
+    CopyMore,
     /// Back from that section.
     Back,
     CloseLeft,
@@ -108,6 +116,7 @@ impl Action {
                 | Action::ConnectTab
                 | Action::Rename
                 | Action::EditSession
+                | Action::ChangePassword
                 | Action::OpenFiles
                 | Action::SplitRight
         )
@@ -145,10 +154,15 @@ fn row(action: Action, label: impl Into<String>, k: &'static str, group: u8) -> 
 pub(crate) const RENAME_SHORTCUT: &str = key("⌘⇧R", "Ctrl+Shift+F2");
 
 /// Move the active tab one place (owner request 2026-12-01; UI_SPEC §18: every drag has a keyboard route).
-/// macOS ⌘⇧← / ⌘⇧→ (not in text fields, where they select to the line's ends). Windows/Linux Ctrl+Shift+Alt+PgUp /
-/// PgDn: Ctrl+Shift+PgUp/PgDn are the terminal's prompt jumps (TERM-010) and Ctrl+PgUp/PgDn switch tabs.
-pub(crate) const MOVE_LEFT_SHORTCUT: &str = key("⌘⇧←", "Ctrl+Shift+Alt+PgUp");
-pub(crate) const MOVE_RIGHT_SHORTCUT: &str = key("⌘⇧→", "Ctrl+Shift+Alt+PgDn");
+/// macOS ⌘⇧← / ⌘⇧→ (not in text fields, where they select to the line's ends). Windows/Linux Ctrl+Alt+PgUp / PgDn:
+/// Ctrl+Shift+PgUp/PgDn are the terminal's prompt jumps (TERM-010), Ctrl+PgUp/PgDn switch tabs, and Alt+Shift switches
+/// the keyboard layout (BUG-048).
+pub(crate) const MOVE_LEFT_SHORTCUT: &str = key("⌘⇧←", "Ctrl+Alt+PgUp");
+pub(crate) const MOVE_RIGHT_SHORTCUT: &str = key("⌘⇧→", "Ctrl+Alt+PgDn");
+
+/// Split the pane (`main.rs` bindings). Windows/Linux Ctrl+Shift+D / Ctrl+Shift+S: no Alt+Shift (BUG-048).
+pub(crate) const SPLIT_RIGHT_SHORTCUT: &str = key("⌘D", "Ctrl+Shift+D");
+pub(crate) const SPLIT_DOWN_SHORTCUT: &str = key("⌘⇧D", "Ctrl+Shift+S");
 
 /// Where the tab at `from` goes when moved one place (`left`: towards the start): `None` at an end, for Hosts, and
 /// never past Hosts (it stays where it is pinned).
@@ -258,6 +272,14 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
             enabled: f.edit,
             ..row(Action::EditSession, "Edit session…", "e", 2)
         });
+        if f.password {
+            out.push(row(
+                Action::ChangePassword,
+                "Change saved password…",
+                "p",
+                2,
+            ));
+        }
     }
     // 3. Tools on the tab's visible pane.
     if f.kind == TabKind::Remote
@@ -271,7 +293,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
     }
     if terminal {
         out.push(Row {
-            shortcut: shortcut(key("⌘D", "Alt+Shift+=")),
+            shortcut: shortcut(SPLIT_RIGHT_SHORTCUT),
             ..row(Action::SplitRight, "Split right", "s", 3)
         });
     }
@@ -299,6 +321,31 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
     if f.others > 0 {
         out.push(row(Action::CloseMore, "Close other tabs \u{203a}", "o", 5));
     }
+    // No menu passes 12 rows: the two Copy rows become one section row when they would.
+    if out.len() > MAX_ROWS
+        && let Some(at) = out.iter().position(|r| r.action == Action::CopyAddress)
+        && out.get(at + 1).is_some_and(|r| r.action == Action::CopySsh)
+    {
+        out.splice(at..at + 2, [row(Action::CopyMore, "Copy \u{203a}", "y", 4)]);
+    }
+    out
+}
+
+/// The most rows a tab menu shows (R1).
+pub(crate) const MAX_ROWS: usize = 12;
+
+/// The "Copy" section: host address, SSH command, Back.
+pub(crate) fn copy_rows(f: &Facts) -> Vec<Row> {
+    let mut out = vec![row(Action::Back, "\u{2039} Back", "b", 0)];
+    out.extend(
+        rows(&Facts {
+            password: false,
+            ..f.clone()
+        })
+        .into_iter()
+        .filter(|r| matches!(r.action, Action::CopyAddress | Action::CopySsh))
+        .map(|r| Row { group: 1, ..r }),
+    );
     out
 }
 
@@ -308,6 +355,7 @@ pub(crate) fn section_rows(f: &Facts, s: Section) -> Vec<Row> {
         Section::Main => rows(f),
         Section::Close => close_rows(f),
         Section::Move => move_rows(f),
+        Section::Copy => copy_rows(f),
     }
 }
 
@@ -553,6 +601,7 @@ mod tests {
             files: Some(Ok(())),
             address: true,
             ssh_command: Some(Ok(())),
+            password: false,
             live_remote: true,
             others: 3,
             left: 1,
@@ -631,6 +680,48 @@ mod tests {
         }
     }
 
+    /// "Change saved password…" only for a tab whose saved session has a stored login password (SSH, Telnet, serial,
+    /// RDP, a cold tab), next to Edit session; never more than 12 rows: the Copy rows fold into a section then.
+    #[test]
+    fn change_saved_password_shows_only_with_a_stored_password() {
+        for k in [TabKind::Remote, TabKind::Rdp, TabKind::Cold] {
+            let mut f = facts(k);
+            assert!(!actions(&f).contains(&ChangePassword), "{k:?}");
+            f.password = true;
+            let a = actions(&f);
+            let at = a
+                .iter()
+                .position(|x| *x == ChangePassword)
+                .expect("offered");
+            assert_eq!(a[at - 1], EditSession, "{k:?}: right after Edit session");
+            assert_eq!(action_for_key(&rows(&f), "p"), Some(ChangePassword));
+            assert!(ChangePassword.activates());
+        }
+        for k in [TabKind::Local, TabKind::Commander, TabKind::Tool] {
+            let mut f = facts(k);
+            f.password = true;
+            assert!(!actions(&f).contains(&ChangePassword), "{k:?}");
+        }
+        // The fullest SSH tab (dropped, movable, a stored password): 12 rows, Copy folded into its section.
+        let mut ssh = facts(TabKind::Remote);
+        ssh.dropped = true;
+        ssh.can_left = true;
+        ssh.password = true;
+        let r = rows(&ssh);
+        assert_eq!(r.len(), MAX_ROWS);
+        let a = actions(&ssh);
+        assert!(a.contains(&CopyMore) && !a.contains(&CopyAddress) && !a.contains(&CopySsh));
+        let copy: Vec<Action> = section_rows(&ssh, Section::Copy)
+            .iter()
+            .map(|r| r.action)
+            .collect();
+        assert_eq!(copy, [Back, CopyAddress, CopySsh]);
+        // Without the password row the same tab keeps its Copy rows where they were.
+        ssh.password = false;
+        let a = actions(&ssh);
+        assert!(a.contains(&CopyAddress) && a.contains(&CopySsh) && !a.contains(&CopyMore));
+    }
+
     #[test]
     fn the_close_section_lists_others_left_and_right_and_hides_empty_ones() {
         let f = facts(TabKind::Remote);
@@ -665,8 +756,11 @@ mod tests {
         ] {
             let mut f = facts(k);
             f.dropped = true;
+            f.can_left = true;
+            f.can_right = true;
+            f.password = true;
             let r = rows(&f);
-            assert!(r.len() <= 12, "{k:?}: {} rows", r.len());
+            assert!(r.len() <= MAX_ROWS, "{k:?}: {} rows", r.len());
             let mut keys: Vec<&str> = r.iter().map(|r| r.key).collect();
             keys.sort_unstable();
             keys.dedup();
@@ -827,7 +921,7 @@ mod tests {
         } else {
             assert_eq!(
                 (MOVE_LEFT_SHORTCUT, MOVE_RIGHT_SHORTCUT),
-                ("Ctrl+Shift+Alt+PgUp", "Ctrl+Shift+Alt+PgDn")
+                ("Ctrl+Alt+PgUp", "Ctrl+Alt+PgDn")
             );
         }
         let cmds = crate::palette::commands();

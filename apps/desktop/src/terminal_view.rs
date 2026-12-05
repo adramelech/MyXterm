@@ -1,6 +1,6 @@
 //! One terminal pane: identity strip + GPU-painted grid + input, selection, scrollback and the paste guard.
 
-use crate::auth_card::{AuthEvent, AuthPane};
+use crate::auth_card::{AuthEvent, AuthPane, TypeAheadFate};
 use crate::connect::SshTarget;
 use crate::keys::{self, Mods};
 use crate::reconnect::{Ask, Link, Phase, Press, Request};
@@ -185,6 +185,17 @@ pub enum TerminalEvent {
         credential: String,
         label: String,
     },
+    /// A pane action from the identity strip (APP_REVIEW_R1 #5), acting on this pane.
+    Pane(PaneAction),
+}
+
+/// The identity strip's pane buttons (APP_REVIEW_R1 #5). The workspace runs them through the same split and close
+/// paths as the shortcuts, so a live pane still gets the close sheet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PaneAction {
+    SplitRight,
+    SplitDown,
+    Close,
 }
 
 /// How [`TerminalView::restart`] starts the pane's next session.
@@ -223,7 +234,7 @@ pub struct TerminalView {
     selecting: bool,
     pending_paste: Option<PendingPaste>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
-    break_note: Option<(String, bool)>,
+    break_note: Option<StripNote>,
     /// The OSC 8 link under the pointer (TERM-008): underlined; its real target is shown in the link status line.
     hover_link: Option<LinkHit>,
     /// A link waiting for the user's decision (confirm / copy first / refused), shown as a card.
@@ -241,6 +252,9 @@ pub struct TerminalView {
     marked: Option<String>,
     /// Cursor cell from the last frame, for placing the IME candidate window.
     last_cursor: Option<(u16, u16)>,
+    /// Per painted frame: the grid size of the screen drawn and the session's grid size then (tests only).
+    #[cfg(test)]
+    drawn_frames: Vec<((u16, u16), (u16, u16))>,
     /// Multi-input: report typed bytes and pastes as events so the workspace can mirror them.
     broadcast: bool,
     /// Device-pixel-snapped padding from the last layout.
@@ -268,6 +282,9 @@ pub struct TerminalView {
     bar_focus: [FocusHandle; 3],
     /// The pane's session log (TERM-014).
     log: Option<PaneLog>,
+    /// A split divider is being dragged: the grid keeps its size until the drag settles, so the PTY or SSH channel
+    /// gets one window change instead of one per mouse move (APP_REVIEW_R1 #4).
+    resize_held: bool,
     /// Telnet / serial: the saved password offered as "Send saved password" (never sent by itself).
     saved_password: Option<SavedPassword>,
     /// The keychain read of a press in progress (one at a time).
@@ -277,6 +294,120 @@ pub struct TerminalView {
     /// Notes for this pane (engine notes, X11 status): a bar under the identity strip that pushes the terminal down,
     /// never drawn over its lines (PR #50 live test). Oldest dropped beyond [`MAX_NOTES`].
     notes: Vec<Note>,
+    /// Built-in-engine SSH: keys typed while the connection is being made, sent once the shell is open (BUG-083).
+    type_ahead: TypeAhead,
+}
+
+/// Keys typed into a built-in-engine SSH pane before its shell is open (BUG-083). A real terminal keeps type-ahead:
+/// QA double-clicked a session that signs in with a key and typed `echo qa157` at once, and the shell got `ho qa157`
+/// because everything typed before the engine reported the open shell was dropped. Now it is kept, bounded, and
+/// sent in order once the shell is open ([`TypeAheadFate::Send`]: host key verified, signed in). If a card comes up
+/// in that attempt (host key, password, MFA, "send stored password?") or the attempt fails, all of it is dropped and
+/// never sent, to the card or the shell ([`TypeAheadFate::Drop`]); the pane says how much.
+#[derive(Debug, Default)]
+pub(crate) struct TypeAhead {
+    buf: Vec<u8>,
+    /// Characters not kept: over [`TypeAhead::MAX`].
+    over: usize,
+}
+
+impl TypeAhead {
+    /// At most this much is kept (bounded, CLAUDE.md §4); what comes after it is counted, not kept.
+    pub const MAX: usize = 4096;
+
+    /// Keeps `bytes` (a key's whole sequence or nothing, so an escape sequence is never cut).
+    pub fn hold(&mut self, bytes: &[u8]) {
+        if self.buf.len() + bytes.len() <= Self::MAX && self.over == 0 {
+            self.buf.extend_from_slice(bytes);
+        } else {
+            self.over += chars(bytes);
+        }
+    }
+
+    /// What was kept, to be sent now, and how many characters past [`TypeAhead::MAX`] were not; empty afterwards.
+    pub fn take(&mut self) -> (Vec<u8>, usize) {
+        (
+            std::mem::take(&mut self.buf),
+            std::mem::take(&mut self.over),
+        )
+    }
+
+    /// Drops everything kept; returns how many typed characters that was (kept or not).
+    pub fn discard(&mut self) -> usize {
+        let n = chars(&self.buf) + self.over;
+        self.buf = Vec::new();
+        self.over = 0;
+        n
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.buf.is_empty() && self.over == 0
+    }
+}
+
+/// Characters in typed bytes, for "N typed characters were not sent" (an escape sequence counts as one key).
+fn chars(bytes: &[u8]) -> usize {
+    if bytes.first() == Some(&0x1b) && bytes.len() > 1 {
+        return 1;
+    }
+    String::from_utf8_lossy(bytes).chars().count()
+}
+
+/// The pane's note for type-ahead that was dropped.
+fn type_ahead_note(n: usize) -> String {
+    format!(
+        "{n} typed character{} not sent: a sign-in question came up, or the connection failed, before the shell \
+         opened.",
+        if n == 1 { " was" } else { "s were" }
+    )
+}
+
+/// A short note at the end of the identity strip (Send BREAK, prompt navigation, copy output, PROD mouse paste).
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct StripNote {
+    pub text: String,
+    /// Said as an error.
+    pub err: bool,
+    /// Bytes at the end of `text` that are never cut, however narrow the pane (the key to use instead, BUG-084).
+    /// The rest gives way after the strip's engine detail, cut with an ellipsis and shown whole on hover.
+    pub keep: usize,
+}
+
+impl StripNote {
+    pub fn new(text: impl Into<String>, err: bool) -> StripNote {
+        StripNote {
+            text: text.into(),
+            err,
+            keep: 0,
+        }
+    }
+
+    /// The part that may be cut and the part that never is.
+    pub fn parts(&self) -> (&str, &str) {
+        let at = self.text.len().saturating_sub(self.keep);
+        let at = (0..=at)
+            .rev()
+            .find(|i| self.text.is_char_boundary(*i))
+            .unwrap_or(0);
+        self.text.split_at(at)
+    }
+}
+
+impl From<(String, bool)> for StripNote {
+    fn from((text, err): (String, bool)) -> StripNote {
+        StripNote::new(text, err)
+    }
+}
+
+/// Right or middle click in a PROD pane (UI_SPEC §5): why nothing was pasted, and the key that pastes. The key, with
+/// "use", is never cut (BUG-084: on Windows the note ended at "Ctrl+Shift", on macOS without the final "V").
+pub(crate) fn prod_paste_note(mac: bool) -> StripNote {
+    let tail = format!("use {}", if mac { "⌘V" } else { "Ctrl+Shift+V" });
+    StripNote {
+        text: format!("Mouse paste is off in PROD sessions: {tail}"),
+        err: true,
+        keep: tail.len(),
+    }
 }
 
 /// Pane notes kept at most.
@@ -469,6 +600,8 @@ impl TerminalView {
             sync_timer: None,
             marked: None,
             last_cursor: None,
+            #[cfg(test)]
+            drawn_frames: Vec::new(),
             broadcast: false,
             pad: (px(PAD_X), px(PAD_Y)),
             find: None,
@@ -483,12 +616,14 @@ impl TerminalView {
             bar_key_taken: false,
             bar_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
             log: None,
+            resize_held: false,
             saved_password: None,
             _saved_task: None,
             #[cfg(unix)]
             _system: None,
             zm: None,
             notes,
+            type_ahead: TypeAhead::default(),
         };
         view.attach_zmodem(cx);
         view
@@ -535,8 +670,11 @@ impl TerminalView {
     ) {
         let focus = self.focus.clone();
         let auth = cx.new(|cx| AuthPane::new(requests, prod, pty, focus, cx));
+        // Type-ahead belongs to one connection attempt.
+        self.drop_type_ahead(cx);
         self._auth_events = Some(cx.subscribe(&auth, |this, _, ev: &AuthEvent, cx| match ev {
             AuthEvent::Changed => {
+                this.settle_type_ahead(cx);
                 cx.emit(TerminalEvent::Attention);
                 cx.notify();
             }
@@ -658,18 +796,21 @@ impl TerminalView {
             let result = read.await;
             let _ = this.update(cx, |v, cx| {
                 v._saved_task = None;
-                v.break_note = Some(match result {
-                    Ok(secret) if !v.exited => {
-                        v.session.scroll_to_bottom();
-                        v.session.write(saved_password_bytes(secret.expose()));
-                        (
-                            format!("Sent the saved password of \u{201c}{label}\u{201d}"),
-                            false,
-                        )
+                v.break_note = Some(
+                    match result {
+                        Ok(secret) if !v.exited => {
+                            v.session.scroll_to_bottom();
+                            v.session.write(saved_password_bytes(secret.expose()));
+                            (
+                                format!("Sent the saved password of \u{201c}{label}\u{201d}"),
+                                false,
+                            )
+                        }
+                        Ok(_) => ("Not sent: the session ended".into(), true),
+                        Err(e) => (format!("Saved password not sent: {e}"), true),
                     }
-                    Ok(_) => ("Not sent: the session ended".into(), true),
-                    Err(e) => (format!("Saved password not sent: {e}"), true),
-                });
+                    .into(),
+                );
                 cx.notify();
             });
         }));
@@ -718,6 +859,14 @@ impl TerminalView {
         }
         cx.stop_propagation();
         cx.notify();
+    }
+
+    /// Open all on an ended pane's session (BUG-085): starts its reconnect as its bar's Reconnect would. The caller
+    /// never does this for PROD (that needs the pane's own second press).
+    pub fn begin_reconnect(&mut self, cx: &mut Context<Self>) -> Option<crate::reconnect::Request> {
+        let req = self.link.begin();
+        cx.notify();
+        req
     }
 
     fn apply_press(&mut self, p: Press, cx: &mut Context<Self>) {
@@ -774,6 +923,7 @@ impl TerminalView {
         self._io = Self::pump(inbox, cx);
         self.session = session;
         self.attach_zmodem(cx);
+        self.type_ahead.discard();
         self.auth = None;
         self.opened = std::time::Instant::now();
         self._auth_events = None;
@@ -931,6 +1081,7 @@ impl TerminalView {
             return;
         }
         self.session.shut_down();
+        self.drop_type_ahead(cx);
         self.auth = None;
         self._auth_events = None;
         // System OpenSSH: the askpass thread and its socket stop with the ssh they answer (VAULT-101).
@@ -979,6 +1130,55 @@ impl TerminalView {
             .is_some_and(|a| a.read(cx).blocks_input())
     }
 
+    /// Keys typed while [`Self::input_blocked`]: kept for the shell while the engine connects without a card
+    /// (BUG-083); otherwise dropped. Returns whether they were kept.
+    fn hold_type_ahead(&mut self, bytes: &[u8], cx: &mut Context<Self>) -> bool {
+        let fate = self.auth.as_ref().map(|a| a.read(cx).type_ahead());
+        if self.exited || fate != Some(TypeAheadFate::Hold) {
+            self.drop_type_ahead(cx);
+            return false;
+        }
+        self.type_ahead.hold(bytes);
+        true
+    }
+
+    /// The sign-in moved: kept type-ahead goes to the shell once it is open, or is dropped for good if a card came up
+    /// or the attempt failed.
+    fn settle_type_ahead(&mut self, cx: &mut Context<Self>) {
+        if self.type_ahead.is_empty() {
+            return;
+        }
+        match self.auth.as_ref().map(|a| a.read(cx).type_ahead()) {
+            Some(TypeAheadFate::Hold) => {}
+            Some(TypeAheadFate::Send) if !self.exited => {
+                let (bytes, over) = self.type_ahead.take();
+                if !bytes.is_empty() {
+                    self.session.scroll_to_bottom();
+                    self.session.write(bytes);
+                }
+                if over > 0 {
+                    self.add_note(
+                        NoteLevel::Info,
+                        format!(
+                            "{over} typed character{} not sent: more was typed while connecting than is kept.",
+                            if over == 1 { " was" } else { "s were" }
+                        ),
+                        cx,
+                    );
+                }
+            }
+            _ => self.drop_type_ahead(cx),
+        }
+    }
+
+    /// Drops kept type-ahead, never to be sent; the pane says how much there was.
+    fn drop_type_ahead(&mut self, cx: &mut Context<Self>) {
+        let n = self.type_ahead.discard();
+        if n > 0 {
+            self.add_note(NoteLevel::Info, type_ahead_note(n), cx);
+        }
+    }
+
     /// Typed input was just dropped by [`Self::input_blocked`]: if a sign-in card is up, that was type-ahead, and the
     /// card's guard counts it (no key decides the card while typing goes on) and says typing was paused (BUG-066).
     fn input_held_back(&mut self, cx: &mut Context<Self>) {
@@ -998,6 +1198,12 @@ impl TerminalView {
     /// The last directory the shell reported with OSC 7, if any (unverified: the host is the shell's claim).
     pub fn cwd(&self) -> Option<&myxterm_terminal::WorkingDir> {
         self.cwd.as_ref()
+    }
+
+    /// A mouse press in the terminal started a text selection (tests: a press on a divider must never do this).
+    #[cfg(test)]
+    pub(crate) fn is_selecting(&self) -> bool {
+        self.selecting
     }
 
     pub fn exited(&self) -> bool {
@@ -1053,9 +1259,13 @@ impl TerminalView {
     /// Writes user input to this pane's PTY and, while broadcasting, reports it for the other panes.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
         if self.input_blocked(cx) {
-            self.input_held_back(cx);
+            if !self.hold_type_ahead(&bytes, cx) {
+                self.input_held_back(cx);
+            }
             return;
         }
+        // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
+        self.settle_type_ahead(cx);
         if self.broadcast {
             cx.emit(TerminalEvent::Input(bytes.clone()));
         }
@@ -1065,13 +1275,23 @@ impl TerminalView {
 
     fn pasted(&mut self, text: &str, cx: &mut Context<Self>) {
         if self.input_blocked(cx) {
+            // A paste isn't kept (how it is framed depends on the remote shell's mode); keys typed around it would
+            // then arrive without it, so they go too (BUG-083).
+            self.drop_type_ahead(cx);
             self.input_held_back(cx);
             return;
         }
+        self.settle_type_ahead(cx);
         if self.broadcast {
             cx.emit(TerminalEvent::Pasted(text.to_string()));
         }
         self.session.paste(text);
+    }
+
+    /// The frames painted since the last call: (grid size of the screen drawn, session grid size then).
+    #[cfg(test)]
+    pub(crate) fn take_drawn_frames(&mut self) -> Vec<((u16, u16), (u16, u16))> {
+        std::mem::take(&mut self.drawn_frames)
     }
 
     pub fn grid_size(&self) -> (u16, u16) {
@@ -1119,6 +1339,8 @@ impl TerminalView {
         }
         if got.contains(Notice::Exited) {
             self.exited = true;
+            // The connection ended before its shell opened: what was typed meanwhile is never sent (BUG-083).
+            self.drop_type_ahead(cx);
             self.zmodem_session_ended();
             self.link.dropped(self.session.exit_reason());
             cx.emit(TerminalEvent::Exited);
@@ -1219,15 +1441,18 @@ impl TerminalView {
         }));
     }
 
-    /// Called from the canvas prepaint with the real bounds: fits the grid to the pane.
+    /// Called from the canvas prepaint with the real bounds: fits the grid to the pane. When that resized the grid,
+    /// returns the resized screen for this frame to draw (BUG-086): the frame read the screen in `render`, before
+    /// the resize, and GPUI drops a `notify` made while a frame is drawn, so drawing the earlier screen would leave
+    /// the old size's rows and cursor in the new bounds until more output arrived. One extra read per size change;
+    /// none in steady state.
     fn layout(
         &mut self,
         bounds: Bounds<Pixels>,
         cell_w: Pixels,
         line_h: Pixels,
         scale: f32,
-        cx: &mut Context<Self>,
-    ) {
+    ) -> Option<Snapshot> {
         self.bounds = Some(bounds);
         self.cell = (cell_w, line_h);
         let (pad_x, pad_y) = padding(scale);
@@ -1245,13 +1470,44 @@ impl TerminalView {
             cell_width: f32::from(cell_w) as u16,
             cell_height: f32::from(line_h) as u16,
         };
-        if new != self.session.size() {
-            self.session.resize(new);
-            if let Some(l) = &self.log {
-                l.logger.set_columns(self.session.size().cols);
-            }
-            cx.notify();
+        if new == self.session.size() || self.resize_held {
+            return None;
         }
+        self.session.resize(new);
+        if let Some(l) = &self.log {
+            l.logger.set_columns(self.session.size().cols);
+        }
+        // Too small to apply (the session keeps its size): the screen read in `render` is still the right one.
+        if self.session.size() != new {
+            return None;
+        }
+        let snapshot = self.session.snapshot(&self.palette);
+        self.last_cursor = snapshot.cursor.map(|c| (c.col, c.row));
+        Some(snapshot)
+    }
+
+    /// Holds the grid at its current size while a split divider is dragged; releasing applies the final size on the
+    /// next frame (one window change per drag, never one per mouse event).
+    pub fn hold_resize(&mut self, hold: bool, cx: &mut Context<Self>) {
+        if self.resize_held != hold {
+            self.resize_held = hold;
+            if !hold {
+                cx.notify();
+            }
+        }
+    }
+
+    /// How many columns this pane would have at `width` logical px (`None` before its first layout). The same
+    /// arithmetic as the real fit ([`grid_dims`], with the padding snapped at the last layout), for the "narrower
+    /// than 80 columns" note.
+    pub fn cols_at(&self, width: f32) -> Option<u16> {
+        self.bounds?;
+        let cell = f32::from(self.cell.0);
+        if cell <= 0.0 {
+            return None;
+        }
+        let w = (width - 2.0 * f32::from(self.pad.0)).max(0.0);
+        Some(((w / cell) + 1e-3).floor().clamp(2.0, 1000.0) as u16)
     }
 
     fn cell_at(&self, pos: Point<Pixels>) -> (u16, u16) {
@@ -1416,8 +1672,8 @@ impl TerminalView {
                 } else {
                     self.hover_cell = Some(self.cell_at(ev.position));
                     self.set_hover(Some(hit), cx);
-                    self.break_note = Some((
-                        "Check the link address shown, then click again".into(),
+                    self.break_note = Some(StripNote::new(
+                        "Check the link address shown, then click again",
                         false,
                     ));
                 }
@@ -1454,7 +1710,12 @@ impl TerminalView {
     }
 
     fn mouse_move(&mut self, ev: &MouseMoveEvent, _window: &mut Window, cx: &mut Context<Self>) {
-        if self.selecting && ev.pressed_button == Some(MouseButton::Left) {
+        // A selection only follows the button that started it: a move without it (the release was missed) ends
+        // it, and a drag of something else (a split divider, files) never extends it.
+        if self.selecting && ev.pressed_button != Some(MouseButton::Left) {
+            self.selecting = false;
+        }
+        if self.selecting && !cx.has_active_drag() {
             let (col, row) = self.cell_at(ev.position);
             self.session.selection_update(col, row);
             cx.notify();
@@ -1547,7 +1808,7 @@ impl TerminalView {
                 "c" if plain => {
                     cx.write_to_clipboard(ClipboardItem::new_string(uri));
                     self.link_card = None;
-                    self.break_note = Some(("Link address copied".into(), false));
+                    self.break_note = Some(StripNote::new("Link address copied", false));
                 }
                 "o" if plain && card.action == LinkAction::CopyFirst => {
                     cx.open_url(&uri);
@@ -1573,7 +1834,7 @@ impl TerminalView {
             }
             "c" if plain => {
                 cx.write_to_clipboard(ClipboardItem::new_string(links[*idx].uri.clone()));
-                self.break_note = Some(("Link address copied".into(), false));
+                self.break_note = Some(StripNote::new("Link address copied", false));
                 return;
             }
             "enter" if plain => {
@@ -1592,7 +1853,7 @@ impl TerminalView {
     fn focus_links(&mut self, _: &FocusLinks, _window: &mut Window, cx: &mut Context<Self>) {
         let links = self.session.visible_links();
         if links.is_empty() {
-            self.break_note = Some(("No links on screen".into(), false));
+            self.break_note = Some(StripNote::new("No links on screen", false));
         } else {
             self.session.set_link_hover(Some(links[0].key.clone()));
             self.link_focus = Some((links, 0));
@@ -1603,11 +1864,11 @@ impl TerminalView {
 
     fn jump_prompt(&mut self, older: bool, cx: &mut Context<Self>) {
         if !self.session.jump_prompt(older) {
-            self.break_note = Some((
+            self.break_note = Some(StripNote::new(
                 if older {
-                    "No earlier prompt (needs shell integration, OSC 133)".into()
+                    "No earlier prompt (needs shell integration, OSC 133)"
                 } else {
-                    "No later prompt".into()
+                    "No later prompt"
                 },
                 false,
             ));
@@ -1623,23 +1884,26 @@ impl TerminalView {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.break_note = Some(match self.session.last_command_output() {
-            Some(text) => {
-                let lines = text.lines().count();
-                cx.write_to_clipboard(ClipboardItem::new_string(text));
-                (
-                    format!(
-                        "Copied {lines} line{} of output",
-                        if lines == 1 { "" } else { "s" }
-                    ),
+        self.break_note = Some(
+            match self.session.last_command_output() {
+                Some(text) => {
+                    let lines = text.lines().count();
+                    cx.write_to_clipboard(ClipboardItem::new_string(text));
+                    (
+                        format!(
+                            "Copied {lines} line{} of output",
+                            if lines == 1 { "" } else { "s" }
+                        ),
+                        false,
+                    )
+                }
+                None => (
+                    "No command output found (needs shell integration, OSC 133)".into(),
                     false,
-                )
+                ),
             }
-            None => (
-                "No command output found (needs shell integration, OSC 133)".into(),
-                false,
-            ),
-        });
+            .into(),
+        );
         cx.notify();
     }
 
@@ -1655,6 +1919,14 @@ impl TerminalView {
         cx.notify();
     }
 
+    /// A left release outside the terminal (over another pane, the strip or a divider): ends this pane's selection
+    /// there too. Every other pane ignores it (no redraw for a click elsewhere).
+    fn mouse_up_out(&mut self, ev: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.selecting {
+            self.mouse_up(ev, window, cx);
+        }
+    }
+
     /// Right or middle click: "Paste with the mouse" (TERM-124), when Settings turns that button on. Never in a PROD
     /// pane (UI_SPEC §5: right-click paste off); the paste itself takes the same path as ⌘V / Ctrl+Shift+V, so a
     /// multi-line or hidden-character paste still waits for Enter.
@@ -1666,13 +1938,7 @@ impl TerminalView {
             ClickPaste::Ignore => {}
             ClickPaste::RefusedProd => {
                 window.focus(&self.focus, cx);
-                self.break_note = Some((
-                    format!(
-                        "Mouse paste is off in PROD sessions: use {}",
-                        crate::platform::key("⌘V", "Ctrl+Shift+V")
-                    ),
-                    true,
-                ));
+                self.break_note = Some(prod_paste_note(cfg!(target_os = "macos")));
                 cx.notify();
             }
             ClickPaste::Paste => {
@@ -1876,10 +2142,13 @@ impl TerminalView {
         if self.exited {
             return;
         }
-        self.break_note = Some(match self.session.send_break(*break_len) {
-            Ok(()) => (format!("BREAK sent ({} ms)", break_len.as_millis()), false),
-            Err(e) => (format!("BREAK failed: {e}"), true),
-        });
+        self.break_note = Some(
+            match self.session.send_break(*break_len) {
+                Ok(()) => (format!("BREAK sent ({} ms)", break_len.as_millis()), false),
+                Err(e) => (format!("BREAK failed: {e}"), true),
+            }
+            .into(),
+        );
         cx.notify();
     }
 
@@ -2167,6 +2436,31 @@ impl TerminalView {
                 Identity::Telnet { .. } | Identity::Serial { .. }
             );
         let note = self.break_note.clone().filter(|_| !self.exited);
+        // APP_REVIEW_R1 #5: the pane buttons collapse first; the identity text is never squeezed out for them.
+        let content = StripContent {
+            text_chars: text.chars().count(),
+            env: spec.env.is_some(),
+            kind: kind != "LOCAL" && kind != "TELNET",
+            local: kind == "LOCAL",
+            telnet: kind == "TELNET",
+            state: state.is_some(),
+            log: log.map(|(failed, _)| failed),
+            note_chars: note.as_ref().map_or(0, |n| n.text.chars().count()),
+            serial: serial_live,
+            saved_chars: if saved_live {
+                self.saved_password
+                    .as_ref()
+                    .map_or(0, |p| p.label.chars().count())
+                    .max(1)
+            } else {
+                0
+            },
+        };
+        let pane_buttons = self
+            .bounds
+            .is_some_and(|b| pane_buttons_fit(f32::from(b.size.width), &content));
+        // A serial port can only be open once: no split buttons on a serial pane.
+        let can_split = !matches!(self.identity, Identity::Serial { .. });
         div()
             .flex()
             .flex_col()
@@ -2179,6 +2473,7 @@ impl TerminalView {
                     .flex()
                     .items_center()
                     .gap_2()
+                    .overflow_hidden()
                     // R3 T4, APP_REVIEW_R1 #3: which pane has the keyboard is told four ways: the RAISED plane,
                     // primary text, the accent line on top and a keyboard glyph at the right edge. The environment
                     // plate is never dimmed (it is the same filled plate focused or not).
@@ -2210,8 +2505,9 @@ impl TerminalView {
                             }))
                             .child(text),
                     )
-                    // The only part of the strip that shrinks (cut with an ellipsis; the whole of it on hover). The
-                    // strip's gap is between parts, so the detail starts right after the text.
+                    // The first part of the strip to give way (cut with an ellipsis; the whole of it on hover),
+                    // long before a note's text does. The strip's gap is between parts, so the detail starts right
+                    // after the text.
                     .when(!detail.is_empty(), |d| {
                         d.child(
                             div()
@@ -2219,6 +2515,10 @@ impl TerminalView {
                                 .debug_selector(|| "strip-detail".into())
                                 .ml(px(-8.0))
                                 .min_w_0()
+                                .map(|mut d| {
+                                    d.style().flex_shrink = Some(STRIP_DETAIL_SHRINK);
+                                    d
+                                })
                                 .overflow_hidden()
                                 .whitespace_nowrap()
                                 .text_ellipsis()
@@ -2297,20 +2597,41 @@ impl TerminalView {
                         )
                     })
                     .child(div().flex_1())
-                    .when_some(note, |d, (n, err)| {
-                        d.child(
-                            div()
-                                .debug_selector(|| "strip-note".into())
-                                // Said in full: the strip's text gives way first (BUG-081).
-                                .flex_none()
-                                .whitespace_nowrap()
-                                .text_color(c(if err {
-                                    color::ERROR
-                                } else {
-                                    color::TEXT_TERTIARY
-                                }))
-                                .child(n),
-                        )
+                    .when_some(note, |d, n| {
+                        // BUG-081/083: the strip's engine detail gives way first, then the note's text (ellipsis, the
+                        // whole note on hover); the note's end that names the key to use is never cut. Two parts of
+                        // the strip, so the strip's gap is the space between them.
+                        let (cut, kept) = n.parts();
+                        let (cut, kept) = (cut.trim_end().to_string(), kept.to_string());
+                        let tint = c(if n.err {
+                            color::ERROR
+                        } else {
+                            color::TEXT_TERTIARY
+                        });
+                        d.when(!cut.is_empty(), |d| {
+                            d.child(
+                                div()
+                                    .id("strip-note")
+                                    .debug_selector(|| "strip-note".into())
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .text_color(tint)
+                                    .tooltip(crate::files_panel::tip(n.text.clone(), &[]))
+                                    .child(cut),
+                            )
+                        })
+                        .when(!kept.is_empty(), |d| {
+                            d.child(
+                                div()
+                                    .debug_selector(|| "strip-note-key".into())
+                                    .flex_none()
+                                    .whitespace_nowrap()
+                                    .text_color(tint)
+                                    .child(kept),
+                            )
+                        })
                     })
                     .when(serial_live, |d| {
                         d.child(
@@ -2337,7 +2658,7 @@ impl TerminalView {
                                 .child(
                                     div()
                                         .text_color(c(color::TEXT_TERTIARY))
-                                        .child(crate::platform::key("⌘⌥B", "Ctrl+Shift+Alt+B")),
+                                        .child(crate::platform::key("⌘⌥B", "Ctrl+Shift+F9")),
                                 ),
                         )
                     })
@@ -2380,7 +2701,57 @@ impl TerminalView {
                                 .child(
                                     div()
                                         .text_color(c(color::TEXT_TERTIARY))
-                                        .child(crate::platform::key("⌘⌥P", "Ctrl+Shift+Alt+P")),
+                                        .child(crate::platform::key("⌘⌥P", "Ctrl+Shift+F8")),
+                                ),
+                        )
+                    })
+                    .when(pane_buttons, |d| {
+                        d.child(
+                            div()
+                                .flex()
+                                .flex_none()
+                                .items_center()
+                                .gap(px(2.0))
+                                .when(can_split, |d| {
+                                    d.child(
+                                        Self::pane_button("pane-split-r", "split-right", focused)
+                                            .tooltip(crate::files_panel::tip(
+                                                "Split right",
+                                                crate::platform::keys(
+                                                    &["⌘", "D"],
+                                                    &["Alt", "Shift", "="],
+                                                ),
+                                            ))
+                                            .on_click(cx.listener(|_, _, _, cx| {
+                                                cx.emit(TerminalEvent::Pane(PaneAction::SplitRight))
+                                            })),
+                                    )
+                                    .child(
+                                        Self::pane_button("pane-split-d", "split-down", focused)
+                                            .tooltip(crate::files_panel::tip(
+                                                "Split down",
+                                                crate::platform::keys(
+                                                    &["⇧", "⌘", "D"],
+                                                    &["Alt", "Shift", "-"],
+                                                ),
+                                            ))
+                                            .on_click(cx.listener(|_, _, _, cx| {
+                                                cx.emit(TerminalEvent::Pane(PaneAction::SplitDown))
+                                            })),
+                                    )
+                                })
+                                .child(
+                                    Self::pane_button("pane-close", "close", focused)
+                                        .tooltip(crate::files_panel::tip(
+                                            "Close pane",
+                                            crate::platform::keys(
+                                                &["⌘", "W"],
+                                                &["Ctrl", "Shift", "W"],
+                                            ),
+                                        ))
+                                        .on_click(cx.listener(|_, _, _, cx| {
+                                            cx.emit(TerminalEvent::Pane(PaneAction::Close))
+                                        })),
                                 ),
                         )
                     })
@@ -2412,6 +2783,34 @@ impl TerminalView {
                     .bg(c(col))
                     .into_any_element(),
             })
+    }
+
+    /// A 20 px icon button for a pane action in the identity strip (APP_REVIEW_R1 #5). Quiet until hovered, so the
+    /// environment plate and the host stay the loudest things on the strip.
+    fn pane_button(
+        id: &'static str,
+        icon: &'static str,
+        focused: bool,
+    ) -> gpui::Stateful<gpui::Div> {
+        div()
+            .id(id)
+            .size(px(PANE_BUTTON))
+            .flex_none()
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(size::R_SM))
+            .cursor_pointer()
+            .hover(|s| s.bg(c(color::HOVER)))
+            .child(crate::assets::icon(
+                icon,
+                12.0,
+                if focused {
+                    color::TEXT_SECONDARY
+                } else {
+                    color::TEXT_TERTIARY
+                },
+            ))
     }
 
     /// A small bordered button in the identity strip.
@@ -2677,10 +3076,11 @@ impl Render for TerminalView {
         let focused = self.focus.is_focused(window);
         let entity = cx.entity();
         let input_entity = cx.entity();
+        #[cfg(test)]
+        let entity_for_tests = cx.entity();
         let input_focus = self.focus.clone();
         self.last_cursor = snapshot.cursor.map(|c| (c.col, c.row));
         let marked = self.marked.clone();
-        let pad = self.pad;
         // A sign-in card takes focus only from this pane's own terminal, never from another tab or pane: the card is
         // this pane's own connection asking, and a keyboard user must be able to answer it. Typing that was meant
         // for the terminal then lands on the card, so the card's guard (auth_card.rs, BUG-066) lets no such key
@@ -2710,6 +3110,8 @@ impl Render for TerminalView {
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
                     .on_mouse_move(cx.listener(Self::mouse_move))
                     .on_mouse_up(MouseButton::Left, cx.listener(Self::mouse_up))
+                    // Released over another pane, the strip or a divider: the selection still ends here.
+                    .on_mouse_up_out(MouseButton::Left, cx.listener(Self::mouse_up_out))
                     .on_mouse_down(MouseButton::Right, cx.listener(Self::mouse_paste))
                     .on_mouse_down(MouseButton::Middle, cx.listener(Self::mouse_paste))
                     .on_scroll(cx.listener(Self::scroll_wheel))
@@ -2740,19 +3142,30 @@ impl Render for TerminalView {
                     .on_action(cx.listener(|this, _: &ZoomReset, _, cx| this.zoom(0.0, cx)))
                     .child(
                         canvas(
+                            // The fit runs here, with the real bounds; a size change draws the resized
+                            // screen in this same frame (BUG-086), with the padding of this layout.
                             move |bounds, _window, cx| {
-                                entity.update(cx, |view, cx| {
-                                    view.layout(bounds, cell_w, line_h, scale, cx)
-                                });
+                                entity.update(cx, |view, _| {
+                                    (view.layout(bounds, cell_w, line_h, scale), view.pad)
+                                })
                             },
-                            move |bounds, (), window, cx| {
+                            move |bounds, (resized, pad), window, cx| {
+                                let snapshot = resized.as_ref().unwrap_or(&snapshot);
+                                #[cfg(test)]
+                                {
+                                    let drawn = (snapshot.cols, snapshot.rows);
+                                    entity_for_tests.update(cx, |v, _| {
+                                        let grid = v.grid_size();
+                                        v.drawn_frames.push((drawn, grid));
+                                    });
+                                }
                                 window.handle_input(
                                     &input_focus,
                                     ElementInputHandler::new(bounds, input_entity),
                                     cx,
                                 );
                                 paint_grid(
-                                    &snapshot,
+                                    snapshot,
                                     &palette,
                                     bounds,
                                     pad,
@@ -2766,7 +3179,7 @@ impl Render for TerminalView {
                                 );
                                 if let Some(text) = marked.filter(|t| !t.is_empty()) {
                                     paint_marked(
-                                        &snapshot, &palette, bounds, pad, mono, font_size, cell_w,
+                                        snapshot, &palette, bounds, pad, mono, font_size, cell_w,
                                         line_h, &text, window, cx,
                                     );
                                 }
@@ -3539,6 +3952,79 @@ fn paint_text(
     paint(seg_start, text.len(), seg_col, Some(cell_w), 0, window, cx);
 }
 
+/// Side of a strip pane button (APP_REVIEW_R1 #5: 20–24 px targets).
+const PANE_BUTTON: f32 = 20.0;
+
+/// What the identity strip shows besides the pane buttons, for deciding whether they fit.
+#[derive(Clone, Copy, Debug, Default)]
+struct StripContent {
+    text_chars: usize,
+    env: bool,
+    kind: bool,
+    local: bool,
+    telnet: bool,
+    state: bool,
+    /// `Some(failed)` while logging.
+    log: Option<bool>,
+    note_chars: usize,
+    serial: bool,
+    /// The "Send saved password" button's label length (0 when it isn't shown).
+    saved_chars: usize,
+}
+
+/// How much faster than a note's text the strip's engine detail shrinks (flex-shrink weight): it is gone before the
+/// note loses a character (BUG-084).
+const STRIP_DETAIL_SHRINK: f32 = 1000.0;
+
+/// Width the strip needs without the pane buttons, in logical px. Estimates from the 12 px UI and mono faces
+/// (JetBrains Mono advances 0.6 em); a little generous so the buttons go before the text could be cut.
+fn strip_needs(s: &StripContent) -> f32 {
+    const CHAR: f32 = 7.3;
+    const GAP: f32 = 8.0;
+    let mut w = 16.0 + 14.0 + s.text_chars as f32 * CHAR;
+    let mut items = 2.0;
+    let mut add = |px_: f32| {
+        w += px_;
+        items += 1.0;
+    };
+    if s.env {
+        add(64.0);
+    }
+    if s.kind {
+        add(48.0);
+    }
+    if s.local {
+        add(52.0);
+    }
+    if s.telnet {
+        add(170.0);
+    }
+    if s.state {
+        add(104.0);
+    }
+    match s.log {
+        Some(false) => add(40.0),
+        Some(true) => add(300.0),
+        None => {}
+    }
+    if s.note_chars > 0 {
+        add(s.note_chars as f32 * 6.8);
+    }
+    if s.serial {
+        add(150.0);
+    }
+    if s.saved_chars > 0 {
+        add(260.0 + s.saved_chars as f32 * 6.8);
+    }
+    w + items * GAP
+}
+
+/// Whether the split and close buttons fit beside everything else on a strip `width` px wide.
+fn pane_buttons_fit(width: f32, s: &StripContent) -> bool {
+    const BUTTONS: f32 = 3.0 * PANE_BUTTON + 2.0 * 2.0 + 8.0;
+    width >= strip_needs(s) + BUTTONS
+}
+
 /// What the identity strip leads with, and its band (PREMIUM_R3 T1, T3).
 #[derive(Debug, PartialEq)]
 pub(crate) struct StripSpec {
@@ -4287,6 +4773,80 @@ mod tests {
     }
 }
 
+/// Pane buttons and split resize (APP_REVIEW_R1 #4 #5).
+#[cfg(test)]
+mod pane_tests {
+    use super::*;
+
+    /// APP_REVIEW_R1 #5: in a narrow pane the split and close buttons go first; the identity text always stays.
+    #[test]
+    fn pane_buttons_collapse_before_the_identity_text() {
+        // "admin@fw-edge-01 · built-in SSH (verified)", PROD.
+        let prod_ssh = StripContent {
+            text_chars: 42,
+            env: true,
+            kind: true,
+            ..Default::default()
+        };
+        let needs = strip_needs(&prod_ssh);
+        assert!(needs > 42.0 * 7.0, "the text is counted");
+        assert!(pane_buttons_fit(1200.0, &prod_ssh));
+        assert!(!pane_buttons_fit(needs + 20.0, &prod_ssh));
+        assert!(pane_buttons_fit(
+            needs + 3.0 * PANE_BUTTON + 12.0,
+            &prod_ssh
+        ));
+        // A failed log with its buttons takes more room: the pane buttons yield to it.
+        let failed = StripContent {
+            log: Some(true),
+            ..prod_ssh
+        };
+        assert!(strip_needs(&failed) > needs + 250.0);
+        assert!(!pane_buttons_fit(needs + 100.0, &failed));
+        // So does the telnet / serial "Send saved password" button.
+        let saved = StripContent {
+            saved_chars: 12,
+            ..prod_ssh
+        };
+        assert!(strip_needs(&saved) > needs + 260.0);
+        // Buttons are 20–24 px targets.
+        assert!((20.0..=24.0).contains(&PANE_BUTTON));
+    }
+
+    /// The strip's pane buttons emit pane actions; the workspace runs them through the split and close paths.
+    #[test]
+    fn strip_buttons_are_pane_actions_with_tooltips() {
+        let src = include_str!("terminal_view.rs");
+        let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        for (id, action, tip) in [
+            ("pane-split-r", "PaneAction::SplitRight", "\"Split right\""),
+            ("pane-split-d", "PaneAction::SplitDown", "\"Split down\""),
+            ("pane-close", "PaneAction::Close", "\"Close pane\""),
+        ] {
+            let at = src.find(id).unwrap_or_else(|| panic!("{id} is drawn"));
+            let rest = &src[at..at + 900.min(src.len() - at)];
+            assert!(rest.contains(tip), "{id} has its tooltip");
+            assert!(rest.contains(action), "{id} emits {action}");
+        }
+    }
+
+    /// A split divider drag holds the grid (one window change per drag), and the column estimate for the 80-column
+    /// note uses the same fit as the real layout.
+    #[test]
+    fn a_held_resize_skips_the_grid_fit() {
+        let src = include_str!("terminal_view.rs");
+        let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        assert!(src.contains(
+            "if new == self.session.size() || self.resize_held {\n            return None;"
+        ));
+        let at = src.find("pub fn cols_at(").expect("cols_at");
+        let body = &src[at..at + 600];
+        assert!(body.contains("self.pad.0") && body.contains("+ 1e-3).floor().clamp(2.0, 1000.0)"));
+        let fit = src.find("fn grid_dims(").expect("grid_dims");
+        assert!(src[fit..fit + 600].contains("+ 1e-3).floor().clamp(2.0, 1000.0)"));
+    }
+}
+
 /// The pane as it is drawn: a real terminal view over an idle stream in GPUI's test window.
 #[cfg(test)]
 mod strip_ui_tests {
@@ -4302,9 +4862,12 @@ mod strip_ui_tests {
     }
 
     /// The window: a fixed-width column on the left (sidebar plus Files dock, as on a 1280 px screen) and the pane.
+    /// The window as the workspace lays it out: the sidebar on the left, the pane, and the Files dock on the right
+    /// (`files_auto::dock_width`), each a fixed column.
     struct Host {
         term: Entity<TerminalView>,
         left: f32,
+        right: f32,
     }
     impl Render for Host {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -4313,10 +4876,22 @@ mod strip_ui_tests {
                 .flex()
                 .child(div().w(px(self.left)).flex_none())
                 .child(div().flex_1().min_w_0().child(self.term.clone()))
+                .child(
+                    div()
+                        .debug_selector(|| "files-dock".into())
+                        .w(px(self.right))
+                        .h_full()
+                        .flex_none(),
+                )
         }
     }
 
-    fn prod_ssh_pane(cx: &mut TestAppContext, left: f32) -> &mut VisualTestContext {
+    /// A PROD SSH pane to `who` in a window `width` px wide with the sidebar and the Files dock open.
+    fn prod_ssh_pane<'a>(
+        cx: &'a mut TestAppContext,
+        who: &str,
+        width: f32,
+    ) -> (Entity<TerminalView>, &'a mut VisualTestContext) {
         let (r, w) = std::io::pipe().expect("pipe");
         let control: std::sync::Arc<dyn myxterm_terminal::StreamControl> =
             std::sync::Arc::new(Idle(std::sync::Mutex::new(Some(w))));
@@ -4331,15 +4906,19 @@ mod strip_ui_tests {
                 })
             }),
         };
-        let target = crate::connect::parse("ops@127.0.0.1").expect("target");
-        let (_, cx) = cx.add_window_view(|_, cx| {
+        let target = crate::connect::parse(who).expect("target");
+        // The workspace's columns at this width: sidebar 30 % up to 260 px, Files dock 45 % up to 380 px.
+        let left = (width * 0.3).clamp(200.0, 260.0);
+        let right = crate::files_auto::dock_width(width, true);
+        let (host, cx) = cx.add_window_view(|_, cx| {
             let term = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
             term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
-            Host { term, left }
+            Host { term, left, right }
         });
-        cx.simulate_resize(size(px(1280.0), px(720.0)));
+        cx.simulate_resize(size(px(width), px(720.0)));
         cx.run_until_parked();
-        cx
+        let term = host.read_with(cx, |h, _| h.term.clone());
+        (term, cx)
     }
 
     fn inside(inner: Bounds<Pixels>, outer: Bounds<Pixels>) -> bool {
@@ -4349,35 +4928,365 @@ mod strip_ui_tests {
             && inner.bottom() <= outer.bottom()
     }
 
-    /// REG-135 (BUG-081), B14: right- or middle-click in a PROD pane pastes nothing and says why in the identity
-    /// strip. In a pane about half a 1280 px window wide (sidebar and Files dock open) the strip's text didn't give
-    /// way, so the note ran past the pane's edge, under the Files dock: QA saw no hint. Now the engine detail is cut
-    /// first and the whole note, with the key to use, is inside the strip; who and where (`ops@127.0.0.1`) is never
-    /// cut.
+    /// The strip as drawn now: the whole key part of the note, and who and where, inside the strip, the strip left of
+    /// the Files dock, nothing overlapping.
+    fn check_strip(cx: &mut VisualTestContext, what: &str) {
+        // Any input draws the window first: then the bounds are this frame's.
+        cx.simulate_mouse_move(point(px(400.0), px(301.0)), None, Modifiers::none());
+        let strip = cx.debug_bounds("strip-row").expect("strip");
+        let dock = cx.debug_bounds("files-dock").expect("dock");
+        let key = cx.debug_bounds("strip-note-key").expect("the key is drawn");
+        let text = cx.debug_bounds("strip-text").expect("who and where");
+        assert!(
+            strip.right() <= dock.left(),
+            "{what}: strip {strip:?} dock {dock:?}"
+        );
+        assert!(inside(key, strip), "{what}: key {key:?} strip {strip:?}");
+        assert!(inside(text, strip), "{what}: text {text:?} strip {strip:?}");
+        if let Some(note) = cx.debug_bounds("strip-note") {
+            assert!(
+                note.right() <= key.left(),
+                "{what}: the key follows the note"
+            );
+            assert!(note.left() >= text.right(), "{what}: nothing overlaps");
+        }
+        assert!(key.left() >= text.right(), "{what}: nothing overlaps");
+    }
+
+    /// REG-135 (BUG-081), B14, and REG-139 (BUG-084), B15: right- or middle-click in a PROD pane pastes nothing and
+    /// says why in the identity strip. B14: the note ran past the pane's edge, under the Files dock. That fix was
+    /// tested in a 640 px pane with a short host and passed, but B15 QA, with the Files dock open (a pane of about
+    /// 67 columns), saw the note cut after "Ctrl+Shift" on Windows and without the final "V" on macOS: the note never
+    /// gave way, so its end went past the strip. Now the strip's engine detail goes first, then the note's text
+    /// (with an ellipsis); the note's end, the key to use, and who and where are never cut.
     #[gpui::test]
     fn the_prod_mouse_paste_note_is_inside_a_narrow_pane(cx: &mut TestAppContext) {
         set_mouse_paste(crate::app_settings::MousePaste::Both);
-        let cx = prod_ssh_pane(cx, 640.0);
+        let (term, cx) = prod_ssh_pane(cx, "ops@127.0.0.1", 1280.0);
         for button in [MouseButton::Right, MouseButton::Middle] {
-            let at = point(px(900.0), px(300.0));
+            let at = point(px(400.0), px(300.0));
             cx.simulate_mouse_move(at, None, Modifiers::none());
             cx.simulate_mouse_down(at, button, Modifiers::none());
             cx.simulate_mouse_up(at, button, Modifiers::none());
             cx.run_until_parked();
-            // Any input draws the window first: then the bounds are this frame's.
-            cx.simulate_mouse_move(point(px(901.0), px(300.0)), None, Modifiers::none());
-            let strip = cx.debug_bounds("strip-row").expect("strip");
-            let note = cx.debug_bounds("strip-note").expect("the note is drawn");
-            let text = cx.debug_bounds("strip-text").expect("who and where");
-            assert!(
-                inside(note, strip),
-                "{button:?}: note {note:?} strip {strip:?}"
+            let note = term.read_with(cx, |t, _| t.break_note.clone());
+            assert_eq!(
+                note,
+                Some(prod_paste_note(cfg!(target_os = "macos"))),
+                "{button:?}"
             );
-            assert!(
-                inside(text, strip),
-                "{button:?}: text {text:?} strip {strip:?}"
-            );
-            assert!(note.left() >= text.right(), "{button:?}: nothing overlaps");
+            check_strip(cx, &format!("{button:?}"));
         }
+    }
+
+    /// REG-139 (BUG-084): the real layout (sidebar, pane, Files dock) at QA's width and narrower, both platforms' key
+    /// texts, a short and a long host.
+    #[gpui::test]
+    fn the_prod_note_keeps_its_key_with_the_files_dock_open(cx: &mut TestAppContext) {
+        // QA's pane was about 67 columns with the Files dock open: a window about 1180 px wide. Narrower still, a
+        // short host. (Who and where is never cut, so a pane too narrow for it and the key can't show both.)
+        for (width, who) in [
+            (1180.0, "ops@127.0.0.1"),
+            (1180.0, "admin@fw-edge-01.dc2.example.net"),
+            (1024.0, "ops@127.0.0.1"),
+        ] {
+            let (term, cx) = prod_ssh_pane(cx, who, width);
+            let cols = term.read_with(cx, |t, _| t.grid_size().0);
+            assert!(cols <= 70, "{width}: {cols} columns");
+            for mac in [false, true] {
+                term.update(cx, |t, cx| {
+                    t.break_note = Some(prod_paste_note(mac));
+                    cx.notify();
+                });
+                cx.run_until_parked();
+                check_strip(cx, &format!("{width} px, {who}, mac {mac}"));
+            }
+        }
+    }
+
+    /// The part of the note that is never cut is the key, with "use".
+    #[test]
+    fn the_prod_note_keeps_the_key() {
+        assert_eq!(
+            prod_paste_note(false).parts(),
+            ("Mouse paste is off in PROD sessions: ", "use Ctrl+Shift+V")
+        );
+        assert_eq!(
+            prod_paste_note(true).parts(),
+            ("Mouse paste is off in PROD sessions: ", "use ⌘V")
+        );
+        assert_eq!(
+            StripNote::new("BREAK sent", false).parts(),
+            ("BREAK sent", "")
+        );
+    }
+}
+
+/// Keys typed while a built-in-engine pane connects (BUG-083): a real terminal view over a stream that records what
+/// reaches the remote shell, and a sign-in pane driven as the engine's broker drives it.
+#[cfg(test)]
+mod type_ahead_tests {
+    use super::*;
+    use gpui::{TestAppContext, VisualTestContext};
+    use myxterm_ssh::{HopLabel, HostKey, Prompt, PromptKind};
+    use myxterm_sshterm::{Ask, Card, Connected, Failure, RememberOffer, Request};
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    /// What the remote shell received.
+    #[derive(Clone, Default)]
+    struct Wire(Arc<Mutex<Vec<u8>>>);
+    impl std::io::Write for Wire {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().expect("wire").extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    impl Wire {
+        fn text(&self) -> String {
+            String::from_utf8_lossy(&self.0.lock().expect("wire")).into_owned()
+        }
+    }
+
+    struct Idle(Mutex<Option<std::io::PipeWriter>>);
+    impl myxterm_terminal::StreamControl for Idle {
+        fn close(&self) {
+            self.0.lock().map(|mut w| w.take()).ok();
+        }
+    }
+
+    struct Host {
+        term: Entity<TerminalView>,
+    }
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(self.term.clone())
+        }
+    }
+
+    const KEY: &str =
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIM8/1OxuVJfoJwfOegTJmVYKog1p11Ojnp0PmCJDhdF";
+
+    fn ask(kind: PromptKind) -> Ask {
+        let key = HostKey::from_openssh(KEY).expect("test key");
+        Ask::Ssh(Box::new(Prompt {
+            hop: HopLabel {
+                index: 0,
+                count: 1,
+                host: "127.0.0.1".into(),
+                port: 22,
+                user: "ops".into(),
+            },
+            kind,
+            attempt: 1,
+            host_key: key,
+            host_key_status: None,
+            host_key_first_use: true,
+            after_partial_success: false,
+        }))
+    }
+
+    /// A focused built-in-engine pane whose stream is open at once; the sign-in pane says when the shell is.
+    fn pane(
+        cx: &mut TestAppContext,
+    ) -> (
+        Entity<TerminalView>,
+        Wire,
+        tokio::sync::mpsc::Sender<Request>,
+        &mut VisualTestContext,
+    ) {
+        let wire = Wire::default();
+        let (r, w) = std::io::pipe().expect("pipe");
+        let control: Arc<dyn myxterm_terminal::StreamControl> = Arc::new(Idle(Mutex::new(Some(w))));
+        let writer = wire.clone();
+        let spec = StreamSpec {
+            connecting: None,
+            connect: Box::new(move || {
+                Ok(myxterm_terminal::Stream {
+                    reader: Box::new(r),
+                    writer: Box::new(writer),
+                    control,
+                    banner: None,
+                })
+            }),
+        };
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        let target = crate::connect::parse("ops@127.0.0.1").expect("target");
+        let (host, cx) = cx.add_window_view(|window, cx| {
+            let term = TerminalView::open_engine(spec, Identity::Ssh(target), rx, false, cx)
+                .expect("view");
+            window.focus(&term.focus_handle(cx), cx);
+            Host { term }
+        });
+        cx.run_until_parked();
+        let term = host.read_with(cx, |h, _| h.term.clone());
+        (term, wire, tx, cx)
+    }
+
+    /// The session's writer thread is a real thread: give it time (to write, or to show nothing comes).
+    fn settle(cx: &mut VisualTestContext) {
+        for _ in 0..20 {
+            std::thread::sleep(Duration::from_millis(10));
+            cx.run_until_parked();
+        }
+    }
+
+    fn connected() -> Request {
+        Request::Connected(Connected { hops: Vec::new() })
+    }
+
+    fn notes(term: &Entity<TerminalView>, cx: &mut VisualTestContext) -> Vec<String> {
+        term.read_with(cx, |t, _| t.notes.iter().map(|n| n.text.clone()).collect())
+    }
+
+    /// Types into the pane as the keyboard does (committed text, then Return as a key).
+    fn type_line(term: &Entity<TerminalView>, cx: &mut VisualTestContext, text: &str, enter: bool) {
+        term.update(cx, |t, cx| {
+            t.typed(text.as_bytes().to_vec(), cx);
+            if enter {
+                t.typed(b"\r".to_vec(), cx);
+            }
+        });
+    }
+
+    /// REG-138 (BUG-083), B15: double-click a session that signs in with a key, type `echo qa157` Return at once.
+    /// The shell got `ho qa157`: everything typed before the engine reported the open shell was dropped. Now it is
+    /// kept and sent, in order and once, when the shell is open; what is typed afterwards follows it.
+    #[gpui::test]
+    fn keys_typed_while_connecting_arrive_once_the_shell_is_open(cx: &mut TestAppContext) {
+        let (term, wire, tx, cx) = pane(cx);
+        cx.simulate_keystrokes("e c h o space q a 1 5 7 enter");
+        settle(cx);
+        assert_eq!(
+            wire.text(),
+            "",
+            "nothing reaches the server before the shell is open"
+        );
+        let held = term.read_with(cx, |t, _| t.type_ahead.buf.clone());
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        assert_eq!(wire.text(), String::from_utf8_lossy(&held));
+        assert!(
+            wire.text().ends_with('\r') && !held.is_empty(),
+            "the keys typed while connecting: {:?}",
+            wire.text()
+        );
+        let before = wire.text();
+        type_line(&term, cx, "ls", false);
+        settle(cx);
+        assert_eq!(
+            wire.text(),
+            format!("{before}ls"),
+            "later keys follow, nothing twice"
+        );
+        assert!(notes(&term, cx).is_empty());
+    }
+
+    /// The same through the pane's own typing path, with the whole line (QA's `echo qa157`).
+    #[gpui::test]
+    fn a_whole_line_typed_while_connecting_is_sent_whole(cx: &mut TestAppContext) {
+        let (term, wire, tx, cx) = pane(cx);
+        type_line(&term, cx, "e", false);
+        type_line(&term, cx, "cho qa157", true);
+        settle(cx);
+        assert_eq!(wire.text(), "");
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        assert_eq!(wire.text(), "echo qa157\r");
+    }
+
+    /// Kept type-ahead is bounded: past 4 KiB keys are counted, not kept, and the pane says so.
+    #[test]
+    fn type_ahead_is_bounded() {
+        let mut t = TypeAhead::default();
+        for _ in 0..TypeAhead::MAX {
+            t.hold(b"a");
+        }
+        t.hold(b"b");
+        t.hold(b"\x1b[A");
+        let (kept, over) = t.take();
+        assert_eq!(kept.len(), TypeAhead::MAX);
+        assert!(kept.iter().all(|b| *b == b'a'));
+        assert_eq!(over, 2, "a character and an arrow key");
+        assert!(t.is_empty());
+        t.hold("é".as_bytes());
+        assert_eq!(t.discard(), 1);
+        assert!(t.is_empty());
+    }
+
+    /// REG-138 (BUG-083), the safety half (UI_SPEC §5, BUG-066): if any card comes up while connecting, what was
+    /// typed before it is dropped for good: it reaches neither the card nor, after the sign-in, the shell. Keys typed
+    /// into the terminal while the card is up don't either. The pane says how many characters were not sent.
+    #[gpui::test]
+    fn keys_typed_around_a_card_never_reach_the_card_or_the_shell(cx: &mut TestAppContext) {
+        for kind in [
+            PromptKind::Password,
+            PromptKind::HostKey {
+                algorithm: "ssh-ed25519".into(),
+                fingerprint: "SHA256:test".into(),
+            },
+        ] {
+            let host_key = matches!(kind, PromptKind::HostKey { .. });
+            let (term, wire, tx, cx) = pane(cx);
+            type_line(&term, cx, "hunter2", true);
+            let (card, reply) = Card::for_test(ask(kind), None, RememberOffer::None);
+            tx.try_send(Request::Card(card)).expect("queue");
+            settle(cx);
+            let auth = term.read_with(cx, |t, _| t.auth.clone().expect("sign-in pane"));
+            assert!(
+                auth.read_with(cx, |a, _| a.needs_attention()),
+                "the card is up"
+            );
+            // Typed into the terminal while the card waits.
+            type_line(&term, cx, "yes", true);
+            settle(cx);
+            // Nothing typed reached the card: its fields are empty and it has no answer.
+            let typed_into_card = auth.read_with(cx, |a, cx| a.card_has_text(cx));
+            assert_eq!(typed_into_card, Some(false), "host key card: {host_key}");
+            // The card goes (its answer is the card's own business), and the shell opens.
+            drop(reply);
+            tx.try_send(connected()).expect("queue");
+            settle(cx);
+            assert_eq!(
+                wire.text(),
+                "",
+                "nothing typed around the card reaches the shell"
+            );
+            let n = notes(&term, cx);
+            assert!(
+                n.iter()
+                    .any(|t| t.starts_with("8 typed characters were not sent")),
+                "{n:?}"
+            );
+            // Once the shell is open, typing works as usual.
+            type_line(&term, cx, "ls", false);
+            settle(cx);
+            assert_eq!(wire.text(), "ls");
+        }
+    }
+
+    /// A failed attempt (connection refused, host key refused) drops what was typed; nothing is sent later.
+    #[gpui::test]
+    fn a_failed_attempt_drops_type_ahead(cx: &mut TestAppContext) {
+        let (term, wire, tx, cx) = pane(cx);
+        type_line(&term, cx, "uptime", false);
+        tx.try_send(Request::Failed(Failure::Other {
+            message: "connection refused".into(),
+            category: "network",
+        }))
+        .expect("queue");
+        settle(cx);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        assert_eq!(wire.text(), "");
+        let n = notes(&term, cx);
+        assert!(
+            n.iter()
+                .any(|t| t.starts_with("6 typed characters were not sent")),
+            "{n:?}"
+        );
     }
 }

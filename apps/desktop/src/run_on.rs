@@ -10,6 +10,16 @@ use myxterm_runon::{AuthPlan, Candidate, Endpoint, Env, Exclusion, HopPlan, Reso
 use myxterm_sessions::{Engine, Entry, Kind};
 use std::path::PathBuf;
 
+/// Run-On's environment for a saved session's tag: PROD for every tag the app treats as PROD (a production-like
+/// custom label included, which the runon crate can't know), else the crate's own reading (untagged counts as PROD).
+pub(crate) fn env_of(tag: Option<&str>) -> Env {
+    if myxterm_sessions::is_prod_tag(tag) {
+        Env::Prod
+    } else {
+        Env::from_tag(tag)
+    }
+}
+
 /// What this computer offers for non-interactive sign-in.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AuthEnv {
@@ -83,7 +93,7 @@ pub fn resolve(
         session_id: e.id.clone(),
         name: e.name.clone(),
         folder: e.folder.clone(),
-        env: Env::from_tag(e.environment.as_deref()),
+        env: env_of(e.environment.as_deref()),
         resolved,
     }
 }

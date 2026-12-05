@@ -208,11 +208,49 @@ fn is_release_chord(k: &Keystroke) -> bool {
 pub(crate) const NLA_NEEDS_CREDENTIALS: &str = "This server signs in with Network Level Authentication (NLA): type \
      the user name and password, then press Connect. Nothing was sent.";
 
-/// The sign-in card's text fields, in Tab order.
+/// The sign-in card's Tab stops, in screen order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum CardField {
+pub(crate) enum CardStop {
     User,
+    /// "Use the saved credential …" (sessions with a credential).
+    UseCredential,
     Password,
+    /// "Remember this password …".
+    Remember,
+    Connect,
+    SystemClient,
+}
+
+/// What the sign-in card shows, as far as Tab is concerned.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct CardShape {
+    /// The session has a saved credential (its checkbox shows).
+    pub credential: bool,
+    /// The password field shows (not the saved-credential hint in its place).
+    pub password: bool,
+    /// "Remember this password" shows.
+    pub remember: bool,
+    /// Connect shows (never for a tunnelled session).
+    pub connect: bool,
+}
+
+/// Every control of the card, top to bottom then left to right (BUG-053, BUG-082).
+pub(crate) fn card_stops(s: CardShape) -> Vec<CardStop> {
+    let mut v = vec![CardStop::User];
+    if s.credential {
+        v.push(CardStop::UseCredential);
+    }
+    if s.password {
+        v.push(CardStop::Password);
+    }
+    if s.remember {
+        v.push(CardStop::Remember);
+    }
+    if s.connect {
+        v.push(CardStop::Connect);
+    }
+    v.push(CardStop::SystemClient);
+    v
 }
 
 /// Tab or Shift+Tab with no other modifier (Ctrl+Tab and Cmd+Tab belong to the app and the OS).
@@ -220,20 +258,12 @@ fn plain_tab(m: &gpui::Modifiers) -> bool {
     !m.control && !m.alt && !m.platform
 }
 
-/// Where Tab / Shift+Tab goes on the sign-in card (BUG-053, owner report 2026-12-04: Tab stayed in the user name
-/// field, so the password had to be clicked). `from`: the focused field, if any; `password_shown`: the password field
-/// is on the card (not the saved-credential hint). Two stops, so both directions go to the other field; from
-/// outside the fields Tab starts at the user name and Shift+Tab at the password.
-pub(crate) fn card_tab(from: Option<CardField>, back: bool, password_shown: bool) -> CardField {
-    if !password_shown {
-        return CardField::User;
-    }
-    match (from, back) {
-        (Some(CardField::User), _) => CardField::Password,
-        (Some(CardField::Password), _) => CardField::User,
-        (None, false) => CardField::User,
-        (None, true) => CardField::Password,
-    }
+/// Where Tab (`back` false) or Shift+Tab goes on the sign-in card from `from` (the focused stop, if any): the next or
+/// previous stop, wrapping inside the card. From outside the stops (the pane itself) Tab starts at the first stop and
+/// Shift+Tab at the last.
+pub(crate) fn card_tab(stops: &[CardStop], from: Option<CardStop>, back: bool) -> Option<CardStop> {
+    let at = from.and_then(|f| stops.iter().position(|s| *s == f));
+    crate::session_editor::step(stops.len(), at, !back).map(|i| stops[i])
 }
 
 /// Chords the OS or the app keeps even while the keyboard is captured.
@@ -491,12 +521,14 @@ pub(crate) const SAVED_PASSWORD_HINT: &str =
 
 fn checkbox(
     id: &'static str,
+    focus: &FocusHandle,
     on: bool,
     text: String,
     toggle: impl Fn(&mut RdpView, &mut Context<RdpView>) + 'static,
     cx: &mut Context<RdpView>,
 ) -> gpui::AnyElement {
     crate::workspace::focusable(div().id(id))
+        .track_focus(focus)
         .role(Role::CheckBox)
         .aria_label(text.clone())
         .aria_toggled(if on { Toggled::True } else { Toggled::False })
@@ -645,6 +677,29 @@ impl PasswordGate {
 pub(crate) struct PendingRemember {
     pub(crate) username: String,
     pub(crate) password: Zeroizing<String>,
+    /// "Update the saved password": the session's own credential (id, label) whose refused secret this replaces in
+    /// place. `None`: "Remember" (a new credential).
+    pub(crate) update: Option<(String, String)>,
+}
+
+/// Stores a held password after a successful NLA sign-in: "Update the saved password" replaces the secret of the same
+/// credential (same id, so every session using it gets it; nothing new is created), "Remember" creates the named
+/// credential. Returns (id, label).
+pub(crate) fn save_held<S: myxterm_vault::SecretStore>(
+    store: &mut myxterm_vault::CredentialStore<S>,
+    session_name: &str,
+    host: &str,
+    p: &PendingRemember,
+) -> Result<(String, String), String> {
+    match &p.update {
+        Some((id, _)) => {
+            let secret = myxterm_vault::Secret::from_slice(p.password.as_bytes());
+            myxterm_vault::remember::replace_password(store, id, &secret)
+                .map(|label| (id.clone(), label))
+                .map_err(|e| e.to_string())
+        }
+        None => save_rdp_credential(store, session_name, host, &p.username, &p.password),
+    }
 }
 
 /// Applies one helper update to a held password: on success `save` gets it (exactly once); on any other outcome it
@@ -697,6 +752,14 @@ struct Tile {
     image: Arc<RenderImage>,
 }
 
+/// Focus handles of the sign-in card's checkboxes and buttons.
+struct CardFocus {
+    use_credential: FocusHandle,
+    remember: FocusHandle,
+    connect: FocusHandle,
+    system: FocusHandle,
+}
+
 pub struct RdpView {
     entry: Entry,
     /// The endpoint this tab was opened for (the session as it was then).
@@ -722,6 +785,11 @@ pub struct RdpView {
     saved: bool,
     /// "Remember this password in the keychain" (off by default; typed passwords on NLA sessions only).
     remember: bool,
+    /// "Update the saved password": shown instead of Remember while the saved credential is marked refused (the
+    /// password was changed on the server). Ticked by default, except on PROD.
+    update_saved: bool,
+    /// Saved sessions that use the session's credential (said on the card when more than one).
+    credential_users: usize,
     pending_remember: Option<PendingRemember>,
     /// When this connection's password may be read (see [`PasswordGate`]).
     gate: PasswordGate,
@@ -743,6 +811,8 @@ pub struct RdpView {
     /// Server handovers followed on this connection (GNOME remote login).
     handovers: u8,
     focus: FocusHandle,
+    /// The sign-in card's controls that aren't text fields, as Tab stops (see [`card_stops`]).
+    card_focus: CardFocus,
     captured: bool,
     keyboard: Keyboard,
     /// The helper's clipboard channel is up.
@@ -895,6 +965,13 @@ impl RdpView {
             .as_deref()
             .is_some_and(myxterm_sessions::is_prod_env);
         let credential = crate::ssh_tab::credential_label(entry);
+        // Refused earlier in this run (the password was changed on the server): the card asks for the new one.
+        let refused = credential
+            .as_ref()
+            .is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
+        let credential_users = credential
+            .as_ref()
+            .map_or(0, |c| crate::vault_io::sessions_using(&c.0));
         let user_value = entry
             .user
             .clone()
@@ -959,9 +1036,11 @@ impl RdpView {
             ended_legacy_offer: false,
             user,
             password,
-            use_credential: credential.is_some(),
+            use_credential: credential.is_some() && !refused,
             saved,
             remember: false,
+            update_saved: refused && myxterm_vault::remember::update_ticked(prod),
+            credential_users,
             pending_remember: None,
             gate: PasswordGate::new(Source::Typed),
             connect_user: String::new(),
@@ -976,6 +1055,12 @@ impl RdpView {
             nla: false,
             handovers: 0,
             focus,
+            card_focus: CardFocus {
+                use_credential: cx.focus_handle().tab_stop(true),
+                remember: cx.focus_handle().tab_stop(true),
+                connect: cx.focus_handle().tab_stop(true),
+                system: cx.focus_handle().tab_stop(true),
+            },
             captured: false,
             keyboard: Keyboard::new(),
             clip_ready: false,
@@ -1920,6 +2005,15 @@ impl RdpView {
         let policy = self.policy;
         // Nothing secret is read here: the typed password stays in its field and the keychain is not touched
         // until the helper reports a verified certificate (`Event::NeedPassword`, see `password_requested`).
+        // A credential refused by a server in this run (maybe in another tab) is never released: type the new one.
+        if self.use_credential && self.refused_credential().is_some() {
+            self.use_credential = false;
+            self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
+            // The card now says it was refused and shows the password field.
+            self.focus_field = true;
+            cx.notify();
+            return;
+        }
         let use_credential = self.use_credential && self.credential.is_some();
         let user = match (&self.credential, use_credential) {
             (Some((_, _, Some(cred_user))), true) if typed_user.is_empty() => cred_user.clone(),
@@ -2021,30 +2115,92 @@ impl RdpView {
         }
     }
 
-    /// Tab / Shift+Tab on the sign-in card: the other text field (see [`card_tab`]).
-    fn tab_card_field(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let user = self.user.read(cx).focus_handle(cx);
-        let pass = self.password.read(cx).focus_handle(cx);
-        let from = if user.is_focused(window) {
-            Some(CardField::User)
-        } else if pass.is_focused(window) {
-            Some(CardField::Password)
-        } else {
-            None
-        };
-        // With the saved credential ticked the password's place is the hint, not a field.
-        let password_shown = !(self.use_credential && self.credential.is_some());
-        let to = match card_tab(from, back, password_shown) {
-            CardField::User => user,
-            CardField::Password => pass,
-        };
-        window.focus(&to, cx);
+    /// What the sign-in card shows, as far as Tab is concerned.
+    fn card_shape(&self) -> CardShape {
+        CardShape {
+            credential: self.credential.is_some(),
+            // With the saved credential ticked the password's place is the hint, not a field.
+            password: !(self.use_credential && self.credential.is_some()),
+            remember: self.refused_credential().is_some() || self.can_remember(),
+            connect: tab_supported(&self.entry).is_ok(),
+        }
+    }
+
+    fn card_handle(&self, stop: CardStop, cx: &App) -> FocusHandle {
+        match stop {
+            CardStop::User => self.user.read(cx).focus_handle(cx),
+            CardStop::UseCredential => self.card_focus.use_credential.clone(),
+            CardStop::Password => self.password.read(cx).focus_handle(cx),
+            CardStop::Remember => self.card_focus.remember.clone(),
+            CardStop::Connect => self.card_focus.connect.clone(),
+            CardStop::SystemClient => self.card_focus.system.clone(),
+        }
+    }
+
+    /// The card's stop that has the keyboard, if any.
+    fn focused_card_stop(&self, window: &Window, cx: &App) -> Option<CardStop> {
+        card_stops(self.card_shape())
+            .into_iter()
+            .find(|s| self.card_handle(*s, cx).is_focused(window))
+    }
+
+    /// Tab / Shift+Tab on the sign-in card: the next or previous control, wrapping inside the card (see
+    /// [`card_tab`]). Wherever the keyboard is on the card (a field, a checkbox, a button or the pane), Tab stays on it.
+    fn tab_card(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let stops = card_stops(self.card_shape());
+        let from = self.focused_card_stop(window, cx);
+        if let Some(to) = card_tab(&stops, from, back) {
+            let h = self.card_handle(to, cx);
+            window.focus(&h, cx);
+        }
         cx.notify();
     }
 
+    /// The workspace's Tab action (FocusNextControl / FocusPrevControl, bound wherever the keyboard is not in a text
+    /// field): on the sign-in card it moves within the card; elsewhere it goes on to the workspace.
+    fn tab_action(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(self.phase, Phase::Card) {
+            self.tab_card(back, window, cx);
+        } else {
+            cx.propagate();
+        }
+    }
+
+    /// Tab in the card's text fields (where the workspace's Tab action is not bound), seen before the field: nothing
+    /// inside the card can keep it.
+    fn card_key_capture(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let k = &ev.keystroke;
+        if matches!(self.phase, Phase::Card) && k.key == "tab" && plain_tab(&k.modifiers) {
+            self.tab_card(k.modifiers.shift, window, cx);
+            cx.stop_propagation();
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn card_focus_for_test(&self, window: &Window, cx: &App) -> Option<CardStop> {
+        self.focused_card_stop(window, cx)
+    }
+
     /// "Remember this password" is stored only after an NLA success; on the TLS path it is dropped with a notice.
+    /// Never while the saved credential is refused: then the card offers to update that one (no second credential).
     fn can_remember(&self) -> bool {
-        self.saved && !(self.use_credential && self.credential.is_some())
+        self.saved
+            && !(self.use_credential && self.credential.is_some())
+            && self.refused_credential().is_none()
+    }
+
+    /// The session's saved credential while a server refused it in this run (id, label, its user name).
+    fn refused_credential(&self) -> Option<&(String, String, Option<String>)> {
+        self.credential
+            .as_ref()
+            .filter(|c| crate::ssh_tab::is_rejected(&c.0))
+    }
+
+    /// "Update the saved password" is ticked for the refused saved credential: (id, label).
+    fn updating(&self) -> Option<(String, String)> {
+        self.refused_credential()
+            .filter(|_| self.update_saved)
+            .map(|(id, label, _)| (id.clone(), label.clone()))
     }
 
     /// The helper verified the certificate and asks for the password (`nla`: for CredSSP, else for the Client Info
@@ -2089,6 +2245,12 @@ impl RdpView {
         if self.remember && self.can_remember() {
             self.notice = Some((
                 "Not remembered: without NLA MyXterm can't tell whether the password was right."
+                    .into(),
+                false,
+            ));
+        } else if source == Source::Typed && self.updating().is_some() {
+            self.notice = Some((
+                "The saved password wasn't updated: without NLA MyXterm can't tell whether the new one was right."
                     .into(),
                 false,
             ));
@@ -2147,11 +2309,16 @@ impl RdpView {
                         cx,
                     );
                 }
-                if remember && self.can_remember() && self.remember && !password.is_empty() {
+                let update = self.updating();
+                if remember
+                    && !password.is_empty()
+                    && (update.is_some() || (self.can_remember() && self.remember))
+                {
                     // Kept only until the outcome is known; stored after a successful NLA sign-in, wiped otherwise.
                     self.pending_remember = Some(PendingRemember {
                         username: self.connect_user.clone(),
                         password: password.clone(),
+                        update,
                     });
                 }
                 self.send_password(nonce, password, cx);
@@ -2261,17 +2428,34 @@ impl RdpView {
             return;
         };
         let (name, host) = (self.entry.name.clone(), self.host.clone());
+        let updating = p.update.is_some();
         let write = cx.background_executor().spawn(async move {
             // Off the UI thread, serialized with every other credential write (BUG-019).
             let _one_at_a_time = crate::vault_io::write_lock();
-            let saved = crate::credentials_view::open_store().and_then(|mut store| {
-                save_rdp_credential(&mut store, &name, &host, &p.username, &p.password)
-            });
+            let saved = crate::credentials_view::open_store()
+                .and_then(|mut store| save_held(&mut store, &name, &host, &p));
+            if updating && let Ok((id, _)) = &saved {
+                // The new secret may be released again (every session using it).
+                crate::ssh_tab::clear_rejected(id);
+            }
             (saved, p.username.clone())
         });
         self.save_task = Some(cx.spawn(async move |this, cx| {
             let (saved, username) = write.await;
             let _ = this.update(cx, |v, cx| {
+                if updating {
+                    v.notice = Some(myxterm_vault::remember::update_notice(
+                        &saved,
+                        crate::credentials_view::store_name(),
+                    ));
+                    if saved.is_ok() {
+                        // Same credential, now usable again: the next connect releases it.
+                        v.use_credential = true;
+                        v.update_saved = false;
+                    }
+                    cx.notify();
+                    return;
+                }
                 let connected = matches!(v.phase, Phase::Connected);
                 v.notice = Some(remember_notice(&saved, connected));
                 // Never retried by itself: a failure is shown and the password is already wiped.
@@ -2472,9 +2656,11 @@ impl RdpView {
                     {
                         crate::ssh_tab::mark_rejected(id);
                         self.use_credential = false;
+                        self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
                         let note = format!(
                             " The server rejected the saved credential \u{201c}{label}\u{201d}: it won't be \
-                             used again until you update it in Credentials. Reconnect to type the password."
+                             used again until it is updated. Reconnect and type the new password: the card offers \
+                             to update the saved one."
                         );
                         // Guidance stays visible: with the plain line, outside the collapsed details.
                         match &mut summary {
@@ -2769,12 +2955,16 @@ impl RdpView {
                 self.capture(window, cx);
                 cx.stop_propagation();
             }
-            Phase::Card if key == "enter" => {
+            // Enter connects from the fields and checkboxes; a focused button presses itself on Enter (one press:
+            // on a PROD host Connect needs two, never one Enter seen twice).
+            Phase::Card
+                if key == "enter"
+                    && !matches!(
+                        self.focused_card_stop(window, cx),
+                        Some(CardStop::Connect | CardStop::SystemClient)
+                    ) =>
+            {
                 self.connect(window, cx);
-                cx.stop_propagation();
-            }
-            Phase::Card if key == "tab" && plain_tab(&ev.keystroke.modifiers) => {
-                self.tab_card_field(ev.keystroke.modifiers.shift, window, cx);
                 cx.stop_propagation();
             }
             Phase::Connecting(_) if key == "escape" => {
@@ -3146,11 +3336,22 @@ impl RdpView {
         let mut body = div().flex().flex_col().gap_2();
         {
             body = body.child(self.user.clone());
-            match &self.credential {
+            let refused = self.refused_credential().cloned();
+            if let Some((_, _, cred_user)) = &refused {
+                // The password was changed on the server: say so plainly, ask for the new one.
+                let typed = self.user.read(cx).text();
+                let who = cred_user.clone().unwrap_or(typed);
+                body = body.child(Self::note(
+                    myxterm_vault::remember::refused_text(&who),
+                    color::WARN,
+                ));
+            }
+            match self.credential.as_ref().filter(|_| refused.is_none()) {
                 Some((_, label, _)) => {
                     let on = self.use_credential;
                     body = body.child(checkbox(
                         "rdp-use-cred",
+                        &self.card_focus.use_credential,
                         on,
                         format!("Use the saved credential \u{201c}{label}\u{201d}"),
                         |this, _| this.use_credential = !this.use_credential,
@@ -3192,10 +3393,30 @@ impl RdpView {
                 }
                 None => body = body.child(self.password.clone()),
             }
-            if self.can_remember() {
+            if let Some((_, label, _)) = &refused {
+                body = body.child(checkbox(
+                    "rdp-update-saved",
+                    // Shown in Remember's place, so it takes Remember's Tab stop.
+                    &self.card_focus.remember,
+                    self.update_saved,
+                    format!(
+                        "Update the saved password \u{201c}{label}\u{201d} in the {} (after a successful sign-in)",
+                        crate::credentials_view::store_name()
+                    ),
+                    |this, _| this.update_saved = !this.update_saved,
+                    cx,
+                ));
+                if let Some(n) = myxterm_vault::remember::shared_text(self.credential_users) {
+                    body = body.child(Self::note(
+                        format!("It is {n}: all of them sign in with the new password."),
+                        color::TEXT_SECONDARY,
+                    ));
+                }
+            } else if self.can_remember() {
                 let on = self.remember;
                 body = body.child(checkbox(
                     "rdp-remember",
+                    &self.card_focus.remember,
                     on,
                     format!(
                         "Remember this password in the {} (after a successful sign-in)",
@@ -3207,6 +3428,8 @@ impl RdpView {
             }
             let stored = if self.use_credential && self.credential.is_some() {
                 "The saved credential's password is released from the keychain for this connection only."
+            } else if refused.is_some() && self.update_saved {
+                "It replaces the saved password only if the sign-in succeeds (with NLA), never in the sessions file."
             } else if self.remember && self.can_remember() {
                 "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
             } else {
@@ -3264,10 +3487,14 @@ impl RdpView {
                 .when(tunnel.is_none(), |d| {
                     d.child(
                         crate::workspace::Workspace::button("rdp-connect", "plug", "Connect", true)
+                            .track_focus(&self.card_focus.connect)
                             .on_click(cx.listener(|this, _, window, cx| this.connect(window, cx))),
                     )
                 })
-                .child(self.system_client_button(cx)),
+                .child(
+                    self.system_client_button(cx)
+                        .track_focus(&self.card_focus.system),
+                ),
         );
         self.card_frame(format!("Remote Desktop · {}", self.address()), body)
     }
@@ -3742,8 +3969,21 @@ impl Render for RdpView {
                     .on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, _, cx| {
                         this.offer_paths(paths.paths().to_vec(), cx);
                     }))
+                    .capture_key_down(cx.listener(Self::card_key_capture))
                     .on_key_down(cx.listener(Self::key_down))
                     .on_key_up(cx.listener(Self::key_up))
+                    // On a checkbox, a button or the pane itself Tab arrives as the workspace's FocusNextControl /
+                    // FocusPrevControl, which would walk the whole window: the sign-in card keeps its own order.
+                    .on_action(
+                        cx.listener(|this, _: &crate::FocusNextControl, window, cx| {
+                            this.tab_action(false, window, cx)
+                        }),
+                    )
+                    .on_action(
+                        cx.listener(|this, _: &crate::FocusPrevControl, window, cx| {
+                            this.tab_action(true, window, cx)
+                        }),
+                    )
                     .on_modifiers_changed(cx.listener(Self::modifiers_changed))
                     .on_any_mouse_down(cx.listener(Self::mouse_down))
                     .capture_any_mouse_up(cx.listener(Self::mouse_up))
@@ -4156,22 +4396,60 @@ mod tests {
         assert!(NLA_NEEDS_CREDENTIALS.contains("Nothing was sent."));
     }
 
-    /// BUG-053: Tab and Shift+Tab move between the user name and password fields; with the saved credential ticked
-    /// there is no password field, so Tab stays on the user name.
+    /// BUG-053, BUG-082: Tab and Shift+Tab walk every control of the sign-in card in screen order and wrap inside
+    /// it; with the saved credential ticked there is no password field, and a tunnelled session has no Connect.
     #[test]
-    fn tab_moves_between_the_sign_in_fields() {
-        use CardField::{Password, User};
-        assert_eq!(card_tab(Some(User), false, true), Password);
-        assert_eq!(card_tab(Some(Password), false, true), User);
-        assert_eq!(card_tab(Some(Password), true, true), User);
-        assert_eq!(card_tab(Some(User), true, true), Password);
-        assert_eq!(card_tab(None, false, true), User);
-        assert_eq!(card_tab(None, true, true), Password);
-        for from in [None, Some(User), Some(Password)] {
-            for back in [false, true] {
-                assert_eq!(card_tab(from, back, false), User);
-            }
-        }
+    fn tab_walks_the_sign_in_card_in_screen_order() {
+        use CardStop::{Connect, Password, Remember, SystemClient, UseCredential, User};
+        let plain = CardShape {
+            credential: false,
+            password: true,
+            remember: true,
+            connect: true,
+        };
+        let stops = card_stops(plain);
+        assert_eq!(stops, [User, Password, Remember, Connect, SystemClient]);
+        assert_eq!(card_tab(&stops, Some(User), false), Some(Password));
+        assert_eq!(card_tab(&stops, Some(Password), false), Some(Remember));
+        assert_eq!(card_tab(&stops, Some(Remember), false), Some(Connect));
+        assert_eq!(card_tab(&stops, Some(Connect), false), Some(SystemClient));
+        assert_eq!(card_tab(&stops, Some(SystemClient), false), Some(User));
+        assert_eq!(card_tab(&stops, Some(User), true), Some(SystemClient));
+        assert_eq!(card_tab(&stops, Some(Password), true), Some(User));
+        // From the pane itself: Tab starts at the top, Shift+Tab at the bottom.
+        assert_eq!(card_tab(&stops, None, false), Some(User));
+        assert_eq!(card_tab(&stops, None, true), Some(SystemClient));
+        let saved = card_stops(CardShape {
+            credential: true,
+            password: false,
+            remember: false,
+            connect: true,
+        });
+        assert_eq!(saved, [User, UseCredential, Connect, SystemClient]);
+        let typed = card_stops(CardShape {
+            credential: true,
+            password: true,
+            remember: true,
+            connect: true,
+        });
+        assert_eq!(
+            typed,
+            [
+                User,
+                UseCredential,
+                Password,
+                Remember,
+                Connect,
+                SystemClient
+            ]
+        );
+        let tunnelled = card_stops(CardShape {
+            credential: false,
+            password: true,
+            remember: false,
+            connect: false,
+        });
+        assert_eq!(tunnelled, [User, Password, SystemClient]);
         let g = |control, alt, platform| gpui::Modifiers {
             control,
             alt,
@@ -4183,14 +4461,6 @@ mod tests {
         assert!(!plain_tab(&g(true, false, false)));
         assert!(!plain_tab(&g(false, true, false)));
         assert!(!plain_tab(&g(false, false, true)));
-        // The card's key handler routes Tab here before the field could swallow it.
-        let src = include_str!("rdp_view.rs");
-        let down = &src[src
-            .find("fn key_down(&mut self, ev: &KeyDownEvent")
-            .unwrap()..];
-        let down = &down[..down.find("\n    }\n").unwrap()];
-        assert!(down.contains("Phase::Card if key == \"tab\""));
-        assert!(down.contains("self.tab_card_field("));
     }
 
     /// Owner review 2026-11-30: with the saved credential ticked, the password's place says how to type one, and a
@@ -4287,7 +4557,63 @@ mod tests {
         Some(PendingRemember {
             username: "LAB\\alice".into(),
             password: Zeroizing::new(pw.into()),
+            update: None,
         })
+    }
+
+    /// "Update the saved password": after the NLA sign-in the refused credential gets the new secret in place: same
+    /// id, no second credential, the sessions file untouched. A failed sign-in never reaches the store.
+    #[test]
+    fn an_update_replaces_the_refused_credential_in_place() {
+        let dir = tmp("update");
+        let secrets = std::sync::Arc::new(myxterm_vault::MemoryStore::new());
+        let mut vault =
+            myxterm_vault::CredentialStore::load(dir.join("credentials.toml"), secrets.clone())
+                .unwrap();
+        let (id, label) = save_rdp_credential(
+            &mut vault,
+            "win-lab",
+            "win01.lab.example",
+            "LAB\\alice",
+            "old-pw",
+        )
+        .unwrap();
+        vault.mark_rejected(&id);
+        let p = PendingRemember {
+            username: "LAB\\alice".into(),
+            password: Zeroizing::new("new-pw-9".into()),
+            update: Some((id.clone(), label.clone())),
+        };
+        // Failure outcomes wipe it before any store is touched.
+        let mut pending = Some(p);
+        let failed = Update::Event(Event::Failed {
+            kind: myxterm_rdp::FailKind::Authentication,
+            phase: myxterm_rdp::FailPhase::CredSsp,
+            message: "logon failure".into(),
+        });
+        assert!(settle(&mut pending, &failed, |_| ()).is_none());
+        assert!(pending.is_none());
+        assert_eq!(vault.list().len(), 1);
+        // Success: same id, new secret, rejected mark gone, still one credential.
+        let p = PendingRemember {
+            username: "LAB\\alice".into(),
+            password: Zeroizing::new("new-pw-9".into()),
+            update: Some((id.clone(), label.clone())),
+        };
+        let (same, l) = save_held(&mut vault, "win-lab", "win01.lab.example", &p).unwrap();
+        assert_eq!((same.as_str(), l.as_str()), (id.as_str(), "RDP win-lab"));
+        assert_eq!(vault.list().len(), 1, "no duplicate credential");
+        assert!(!vault.is_rejected(&id));
+        let rel = vault.release_for_host(&id, "win01.lab.example").unwrap();
+        assert_eq!(rel.secret.expose(), b"new-pw-9");
+        // A credential that is gone is an error, never a new one.
+        let gone = PendingRemember {
+            username: String::new(),
+            password: Zeroizing::new("x".into()),
+            update: Some(("c-gone".into(), "x".into())),
+        };
+        assert!(save_held(&mut vault, "win-lab", "win01.lab.example", &gone).is_err());
+        assert_eq!(vault.list().len(), 1);
     }
 
     fn tmp(name: &str) -> std::path::PathBuf {
@@ -4596,5 +4922,166 @@ mod tests {
             button_index(MouseButton::Navigate(gpui::NavigationDirection::Forward)),
             Some(4)
         );
+    }
+}
+
+/// The sign-in card driven through the real key dispatch: the app's keymap and a host with the workspace's key
+/// context and its Tab actions, as in the window.
+#[cfg(test)]
+mod card_ui_tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    struct Host {
+        rdp: Entity<RdpView>,
+    }
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .key_context("Workspace")
+                .on_action(
+                    cx.listener(|_, _: &crate::FocusNextControl, window, cx| window.focus_next(cx)),
+                )
+                .on_action(
+                    cx.listener(|_, _: &crate::FocusPrevControl, window, cx| window.focus_prev(cx)),
+                )
+                .child(self.rdp.clone())
+        }
+    }
+
+    fn card<'a>(
+        cx: &'a mut TestAppContext,
+        user: Option<&str>,
+    ) -> (Entity<RdpView>, &'a mut VisualTestContext) {
+        cx.update(|cx| {
+            cx.bind_keys(crate::key_bindings());
+            cx.bind_keys(crate::text_input::key_bindings());
+        });
+        let entry = myxterm_sessions::Entry {
+            id: "s-lab".into(),
+            name: "lab".into(),
+            kind: myxterm_sessions::Kind::Rdp,
+            host: "192.0.2.10".into(),
+            user: user.map(Into::into),
+            ..Default::default()
+        };
+        let (host, cx) = cx.add_window_view(|window, cx| Host {
+            rdp: cx.new(|cx| RdpView::new(&entry, true, window, cx)),
+        });
+        cx.simulate_resize(gpui::size(px(1280.0), px(720.0)));
+        let rdp = host.read_with(cx, |h, _| h.rdp.clone());
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        // Opening the tab focuses the view (Workspace::activate).
+        cx.update(|window, cx| window.focus(&rdp.focus_handle(cx), cx));
+        cx.run_until_parked();
+        (rdp, cx)
+    }
+
+    fn focused(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) -> Option<CardStop> {
+        cx.update(|window, cx| rdp.read(cx).card_focus_for_test(window, cx))
+    }
+
+    fn press(cx: &mut VisualTestContext, keys: &str) {
+        cx.simulate_keystrokes(keys);
+        cx.run_until_parked();
+    }
+
+    /// REG-137 (BUG-082): on the sign-in card Tab goes user name, password, Remember, Connect, Open in system client
+    /// and back to the user name; Shift+Tab goes the other way. The keymap is the app's, so Tab on a checkbox or a
+    /// button arrives as the workspace's FocusNextControl, as in the window.
+    #[gpui::test]
+    fn tab_and_shift_tab_cycle_the_sign_in_card(cx: &mut TestAppContext) {
+        use CardStop::{Connect, Password, Remember, SystemClient, User};
+        let (rdp, cx) = card(cx, None);
+        assert_eq!(
+            focused(&rdp, cx),
+            Some(User),
+            "the card starts on the user name"
+        );
+        press(cx, "a d m i n");
+        for want in [Password, Remember, Connect, SystemClient, User, Password] {
+            press(cx, "tab");
+            assert_eq!(focused(&rdp, cx), Some(want), "Tab");
+        }
+        for want in [User, SystemClient, Connect, Remember, Password] {
+            press(cx, "shift-tab");
+            assert_eq!(focused(&rdp, cx), Some(want), "Shift+Tab");
+        }
+        // Tab moved the keyboard; it typed nothing into the fields.
+        assert_eq!(
+            cx.update(|_, cx| rdp.read(cx).user.read(cx).text()),
+            "admin"
+        );
+        assert!(cx.update(|_, cx| rdp.read(cx).password.read(cx).is_empty()));
+    }
+
+    /// The platform's Tab (macOS reports a key character, a tab) from the user name field reaches the password field,
+    /// whichever field the card started on; a click on the user name field first changes nothing.
+    #[gpui::test]
+    fn the_platforms_tab_moves_from_a_clicked_user_name_to_the_password(cx: &mut TestAppContext) {
+        let (rdp, cx) = card(cx, Some("admin"));
+        assert_eq!(
+            focused(&rdp, cx),
+            Some(CardStop::Password),
+            "a filled-in user name starts on the password"
+        );
+        let at = cx
+            .update(|_, cx| rdp.read(cx).user.read(cx).painted_bounds())
+            .expect("the user name field is drawn")
+            .center();
+        cx.simulate_mouse_move(at, None, gpui::Modifiers::none());
+        cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
+        cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
+        assert_eq!(focused(&rdp, cx), Some(CardStop::User));
+        let tab = gpui::Keystroke {
+            modifiers: gpui::Modifiers::none(),
+            key: "tab".into(),
+            key_char: Some("\t".into()),
+        };
+        cx.simulate_event(KeyDownEvent {
+            keystroke: tab.clone(),
+            is_held: false,
+            prefer_character_input: false,
+        });
+        cx.simulate_event(KeyUpEvent { keystroke: tab });
+        assert_eq!(focused(&rdp, cx), Some(CardStop::Password));
+        assert_eq!(
+            cx.update(|_, cx| rdp.read(cx).user.read(cx).text()),
+            "admin"
+        );
+    }
+
+    /// With the pane itself focused (a filled-in user name and the saved credential ticked leave the keyboard there),
+    /// Tab enters the card at the top instead of leaving for the rest of the window.
+    #[gpui::test]
+    fn tab_from_the_pane_enters_the_card(cx: &mut TestAppContext) {
+        let (rdp, cx) = card(cx, Some("admin"));
+        // The pane's own focus hands the keyboard to a field on the next frame: Tab is pressed before that frame.
+        cx.update(|window, cx| {
+            let h = rdp.read(cx).focus.clone();
+            window.focus(&h, cx);
+            window.dispatch_action(Box::new(crate::FocusNextControl), cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(focused(&rdp, cx), Some(CardStop::User));
+    }
+
+    /// Enter on a focused button presses that button once; Enter in a field still connects (the PROD first press
+    /// arms Connect; a second Enter is needed).
+    #[test]
+    fn enter_on_a_focused_button_is_the_buttons() {
+        let src = include_str!("rdp_view.rs");
+        let down = &src[src
+            .find("fn key_down(&mut self, ev: &KeyDownEvent")
+            .unwrap()..];
+        let down = &down[..down.find("\n    }\n").unwrap()];
+        assert!(down.contains("Some(CardStop::Connect | CardStop::SystemClient)"));
+        assert!(!down.contains("\"tab\""), "Tab is the capture handler's");
+        let render = &src[src.find("fn render(&mut self, window").unwrap()..];
+        assert!(render.contains(".capture_key_down(cx.listener(Self::card_key_capture))"));
+        assert!(render.contains("this.tab_action(false, window, cx)"));
+        assert!(render.contains("this.tab_action(true, window, cx)"));
     }
 }

@@ -44,27 +44,28 @@ pub(crate) const NARROW_W: f32 = 720.0;
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
 
-/// Commander-only aliases for the F-key actions (macOS ⌘⇧, Windows/Linux Alt+Shift: never a terminal chord, never
-/// Ctrl+Alt). New folder and delete reuse the Files dock's chords.
+/// Commander-only aliases for the F-key actions (macOS ⌘⇧, Windows/Linux Alt: never a terminal chord, never Ctrl+Alt,
+/// never Alt+Shift, which switches the keyboard layout there, BUG-048; a file list types no text, so Alt+letter is
+/// free). New folder and delete reuse the Files dock's chords.
 pub(crate) mod aliases {
     const MAC: bool = cfg!(target_os = "macos");
-    pub const COPY: &str = if MAC { "cmd-shift-c" } else { "alt-shift-c" };
-    pub const MOVE: &str = if MAC { "cmd-shift-x" } else { "alt-shift-x" };
-    pub const NEW_FOLDER: &str = if MAC { "cmd-shift-n" } else { "alt-shift-n" };
+    pub const COPY: &str = if MAC { "cmd-shift-c" } else { "alt-c" };
+    pub const MOVE: &str = if MAC { "cmd-shift-x" } else { "alt-x" };
+    pub const NEW_FOLDER: &str = if MAC { "cmd-shift-n" } else { "alt-n" };
     pub const COPY_CAPS: &[&str] = if MAC {
         &["⇧", "⌘", "C"]
     } else {
-        &["Alt", "Shift", "C"]
+        &["Alt", "C"]
     };
     pub const MOVE_CAPS: &[&str] = if MAC {
         &["⇧", "⌘", "X"]
     } else {
-        &["Alt", "Shift", "X"]
+        &["Alt", "X"]
     };
     pub const NEW_FOLDER_CAPS: &[&str] = if MAC {
         &["⇧", "⌘", "N"]
     } else {
-        &["Alt", "Shift", "N"]
+        &["Alt", "N"]
     };
     pub const DELETE_CAPS: &[&str] = if MAC { &["⌘", "⌫"] } else { &["Del"] };
 }
@@ -2825,6 +2826,11 @@ mod tests {
         ] {
             assert_eq!(command_for(alias), Some(cmd), "{alias}");
             assert!(!alias.starts_with("ctrl-alt"), "{alias}");
+            // BUG-048: Alt+Shift switches the layout on Windows and many Linux desktops.
+            assert!(
+                !(alias.contains("alt-") && alias.contains("shift-")),
+                "{alias}"
+            );
         }
         assert_eq!(command_for("x"), None, "a letter is a jump, not a command");
     }

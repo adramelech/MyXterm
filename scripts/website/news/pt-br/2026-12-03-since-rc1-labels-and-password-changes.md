@@ -4,7 +4,7 @@ slug: since-rc1-labels-and-password-changes
 publish: 2026-12-03
 kind: announcement
 summary: Rótulos de ambiente próprios, Change e Forget para senhas salvas, proteção de colagem mais rígida em PROD e correções no RDP. Já nas prévias; depois no RC2.
-source: 8cde5f23b6c1
+source: e790c9a5a601
 ---
 
 Tudo o que segue foi mesclado no branch principal em 3 de dezembro de 2026, depois que o [RC1](/news/release-candidate-1) foi gerado. Está no build de prévia mais recente, [preview-1843de1](https://github.com/adramelech/MyXterm/releases/tag/preview-1843de1), e vai estar no RC2. O RC2 está sendo preparado e ainda não foi lançado. Dois itens foram pedidos no [GitHub Discussions](https://github.com/adramelech/MyXterm/discussions); obrigado.

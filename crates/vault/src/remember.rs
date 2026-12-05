@@ -12,12 +12,140 @@
 //!   "may be sent unencrypted", and never for a PROD session.
 //! - Telnet and serial consoles have no sign-in card (the password is typed into the remote's own text), and the
 //!   system VNC viewer can't be handed a password safely (not via its URL or argv): no checkbox there.
+//!
+//! "Update the saved password" (the password was changed on the server): when a session's **own** stored password
+//! was refused by the server, the next password card offers to replace it instead of remembering a new one:
+//! - ticked by default ([`update_ticked`]), except on PROD, where nothing is written without the user's own tick;
+//! - the typed secret is held in one [`HeldUpdate`] and written only after a successful sign-in with it, into the
+//!   **same** credential ([`replace_password`]: same id, so every session using it gets the new password); its
+//!   rejected mark goes with the old secret. A failed sign-in stores nothing. No credential is ever created here,
+//!   so there is never a duplicate;
+//! - only a keychain-stored login password is replaced: a key passphrase or a password-manager source is refused.
 
-use crate::credentials::{CredentialStore, Remember};
-use crate::{Result, Secret, SecretStore};
+use crate::credentials::{CredentialStore, Kind, Remember};
+use crate::{Error, Result, Secret, SecretStore};
 
 /// The checkbox starts unticked, on every protocol and environment (PROD included).
 pub const DEFAULT_TICKED: bool = false;
+
+/// Whether "Update the saved password" starts ticked: yes after the server refused the saved password, except on a
+/// PROD session (nothing is written there without the user's own tick).
+pub fn update_ticked(prod: bool) -> bool {
+    !prod
+}
+
+/// The card's line when the saved password was refused: plain words, and the login it was for.
+pub fn refused_text(user: &str) -> String {
+    let user: String = user.trim().chars().filter(|c| !c.is_control()).collect();
+    if user.is_empty() {
+        "The saved password was refused. Type the new password.".to_string()
+    } else {
+        format!("The saved password for {user} was refused. Type the new password.")
+    }
+}
+
+/// "used by 3 sessions", for a credential shared by several saved sessions (`None` for one or none).
+pub fn shared_text(sessions: usize) -> Option<String> {
+    (sessions > 1).then(|| format!("used by {sessions} sessions"))
+}
+
+/// Replaces the secret of the keychain-stored login password `id` in place and returns its label. The id stays the
+/// same, so every session that uses it signs in with the new password; the rejected mark goes with the old secret.
+/// Refused (nothing written) for an unknown id, a key passphrase, and a secret that lives in a password manager.
+pub fn replace_password<S: SecretStore>(
+    store: &mut CredentialStore<S>,
+    id: &str,
+    secret: &Secret,
+) -> Result<String> {
+    let row = store
+        .get(id)
+        .ok_or_else(|| Error::NotFound(id.to_string()))?;
+    if row.kind != Kind::Password {
+        return Err(Error::Invalid(
+            "this credential is a key passphrase, not a login password".into(),
+        ));
+    }
+    if let Some(p) = row.provider {
+        return Err(Error::Invalid(format!(
+            "this password lives in {}; change it there",
+            p.name()
+        )));
+    }
+    let label = row.label.clone();
+    // `rotate` also refuses a keychain record whose secret lives in a password manager.
+    store.rotate(id, secret)?;
+    Ok(label)
+}
+
+/// A typed secret held for "Update the saved password" until the sign-in outcome is known. Zeroized on drop; no
+/// `Clone`, `Debug` shows no secret.
+pub struct HeldUpdate {
+    id: String,
+    label: String,
+    secret: Secret,
+}
+
+impl std::fmt::Debug for HeldUpdate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HeldUpdate")
+            .field("id", &self.id)
+            .field("label", &self.label)
+            .finish_non_exhaustive()
+    }
+}
+
+impl HeldUpdate {
+    /// Holds `secret`, typed as the new password of credential `id` (shown as `label`).
+    pub fn new(id: &str, label: &str, secret: Secret) -> HeldUpdate {
+        HeldUpdate {
+            id: id.to_string(),
+            label: label.to_string(),
+            secret,
+        }
+    }
+
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+
+    /// The sign-in succeeded: the held secret replaces the credential's secret in place ([`replace_password`]).
+    /// Returns (id, label). Consumes (and wipes) the held copy either way; a failure is never retried.
+    pub fn store<S: SecretStore>(self, store: &mut CredentialStore<S>) -> Result<(String, String)> {
+        let label = replace_password(store, &self.id, &self.secret)?;
+        Ok((self.id.clone(), label))
+    }
+}
+
+/// The pane message after an "Update the saved password" write: (text, is an error).
+pub fn update_notice(
+    saved: &std::result::Result<(String, String), String>,
+    store_name: &str,
+) -> (String, bool) {
+    match saved {
+        Ok((_, label)) => (
+            format!("Saved password updated (\u{201c}{label}\u{201d}, {store_name})."),
+            false,
+        ),
+        Err(e) => {
+            let reason = e.trim().trim_end_matches('.');
+            let reason = if reason.is_empty() {
+                "unknown error"
+            } else {
+                reason
+            };
+            (
+                format!(
+                    "Couldn't update the saved password: {reason}. You're signed in anyway; the old one is still stored."
+                ),
+                true,
+            )
+        }
+    }
+}
 
 /// What protects the channel a typed secret was sent over.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -488,6 +616,111 @@ mod tests {
             s.add(c, &Secret::from_slice(b"x")),
             Err(Error::Invalid(_))
         ));
+    }
+
+    /// "Update the saved password": the same credential (same id, same row count) gets the new secret, its rejected
+    /// mark is cleared, and the other sessions' id keeps working with the new password.
+    #[test]
+    fn an_update_replaces_the_secret_in_place_and_clears_the_rejected_mark() {
+        let p = tmp("update");
+        let mut s = CredentialStore::load(&p, MemoryStore::new()).expect("load");
+        let id = Held::new(
+            Secret::from_slice(b"old-pw"),
+            Some("ops"),
+            "db1",
+            "ops@db1",
+            false,
+        )
+        .store(&mut s)
+        .expect("store")
+        .0;
+        s.mark_rejected(&id);
+        let to = Destination {
+            host: "db1",
+            encrypted: true,
+            prod: false,
+            exact_scope: false,
+        };
+        assert!(matches!(s.release_to(&id, &to), Err(Error::Rejected(_))));
+        let held = HeldUpdate::new(&id, "ops@db1", Secret::from_slice(b"new-pw-7"));
+        assert!(!format!("{held:?}").contains("new-pw"));
+        let (same, label) = held.store(&mut s).expect("update");
+        assert_eq!((same.as_str(), label.as_str()), (id.as_str(), "ops@db1"));
+        assert_eq!(s.list().len(), 1, "no duplicate credential");
+        assert!(!s.is_rejected(&id));
+        assert_eq!(
+            s.release_to(&id, &to).expect("released").secret.expose(),
+            b"new-pw-7"
+        );
+        // Scope and user name are kept (only the secret changed).
+        let c = s.details(&id).expect("details");
+        assert_eq!(c.hosts, vec!["db1"]);
+        assert_eq!(c.username.as_deref(), Some("ops"));
+        assert!(
+            !std::fs::read_to_string(&p)
+                .expect("index")
+                .contains("new-pw")
+        );
+    }
+
+    #[test]
+    fn an_update_never_creates_or_touches_anything_else() {
+        let p = tmp("update-refused");
+        let mut s = CredentialStore::load(&p, MemoryStore::new()).expect("load");
+        // Unknown id: nothing is created.
+        assert!(matches!(
+            HeldUpdate::new("c-missing", "x", Secret::from_slice(b"pw")).store(&mut s),
+            Err(Error::NotFound(_))
+        ));
+        assert!(s.list().is_empty() && s.secrets().is_empty());
+        // A key passphrase is not a login password.
+        let key = s
+            .add(
+                crate::Credential::new("key", Kind::KeyPassphrase),
+                &Secret::from_slice(b"kp"),
+            )
+            .expect("add");
+        assert!(matches!(
+            replace_password(&mut s, &key, &Secret::from_slice(b"new")),
+            Err(Error::Invalid(_))
+        ));
+        assert_eq!(s.secret(&key).expect("kept").expose(), b"kp");
+        // An empty secret is refused by the store; the old one stays.
+        let pw = s
+            .add(
+                crate::Credential::new("pw", Kind::Password),
+                &Secret::from_slice(b"old"),
+            )
+            .expect("add");
+        assert!(replace_password(&mut s, &pw, &Secret::from_slice(b"")).is_err());
+        assert_eq!(
+            s.release_for_host(&pw, "h").expect("kept").secret.expose(),
+            b"old"
+        );
+        assert_eq!(s.list().len(), 2);
+    }
+
+    #[test]
+    fn update_texts_and_default_tick() {
+        assert!(update_ticked(false));
+        assert!(
+            !update_ticked(true),
+            "PROD: never written without the user's tick"
+        );
+        assert_eq!(
+            refused_text("ops"),
+            "The saved password for ops was refused. Type the new password."
+        );
+        assert_eq!(
+            refused_text(" \u{1b}"),
+            "The saved password was refused. Type the new password."
+        );
+        assert_eq!(shared_text(1), None);
+        assert_eq!(shared_text(3).as_deref(), Some("used by 3 sessions"));
+        let (t, err) = update_notice(&Ok(("c-1".into(), "ops@db1".into())), "macOS Keychain");
+        assert!(!err && t.starts_with("Saved password updated") && t.contains("ops@db1"));
+        let (t, err) = update_notice(&Err("keychain locked".into()), "macOS Keychain");
+        assert!(err && t.contains("keychain locked") && t.contains("old one is still stored"));
     }
 
     #[test]

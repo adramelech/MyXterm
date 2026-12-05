@@ -11,7 +11,8 @@ use crate::keys_view::KeysView;
 use crate::nettools_view::NettoolsView;
 use crate::run_on_view::RunOnView;
 use crate::session_editor::{EditorEvent, SessionEditor};
-use crate::terminal_view::{Identity, TerminalEvent, TerminalView};
+use crate::splits::Splits;
+use crate::terminal_view::{Identity, PaneAction, TerminalEvent, TerminalView};
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use crate::tunnels_view::TunnelsView;
@@ -44,6 +45,8 @@ mod command_bar;
 mod env_labels_page;
 #[path = "import_view.rs"]
 mod import_view;
+#[path = "pane_split.rs"]
+mod pane_split;
 #[path = "settings_page.rs"]
 mod settings_page;
 #[path = "sidebar_tree.rs"]
@@ -132,9 +135,59 @@ struct TermTab {
     broadcast: bool,
     /// PROD panes receive multi-input only when explicitly included (UI_SPEC §5; UI review R2 B1).
     broadcast_prod: bool,
+    /// Split sizes (APP_REVIEW_R1 #4). In memory with the tab: saved workspaces keep the layout, not the sizes.
+    splits: Splits,
+    /// The pane area's size in px from the last frame (written at prepaint), for keyboard resize limits and the
+    /// 80-column check.
+    area: std::rc::Rc<std::cell::Cell<Option<(f32, f32)>>>,
+    /// The "narrower than 80 columns" note was shown for this tab (UI_SPEC §1: warn once).
+    narrow_warned: bool,
+}
+
+/// Panes per row for `n` panes in `layout`.
+fn layout_cols(layout: Layout, n: usize) -> usize {
+    match layout {
+        Layout::Columns => n,
+        Layout::Rows => 1,
+        Layout::Grid => (n as f32).sqrt().ceil() as usize,
+    }
+    .max(1)
 }
 
 impl TermTab {
+    /// A tab of `panes` in `layout` with equal split sizes and multi-input off.
+    fn new(uid: u64, panes: Vec<Pane>, focused: usize, layout: Layout) -> Self {
+        let mut t = Self {
+            uid,
+            panes,
+            focused,
+            layout,
+            broadcast: false,
+            broadcast_prod: false,
+            splits: Splits::default(),
+            area: Default::default(),
+            narrow_warned: false,
+        };
+        t.fit_splits();
+        t
+    }
+
+    /// A new tab with one pane.
+    fn single(pane: Pane) -> Self {
+        Self::new(next_tab_uid(), vec![pane], 0, Layout::Columns)
+    }
+
+    /// Panes per row in the current layout.
+    fn cols(&self) -> usize {
+        layout_cols(self.layout, self.panes.len())
+    }
+
+    /// Makes the split sizes belong to the current arrangement (equal shares if it changed some other way).
+    fn fit_splits(&mut self) {
+        let (cols, n) = (self.cols(), self.panes.len());
+        self.splits.fit(cols, n);
+    }
+
     fn pane(&self) -> &Pane {
         &self.panes[self.focused.min(self.panes.len() - 1)]
     }
@@ -385,6 +438,8 @@ pub struct Workspace {
     close_on_confirm: bool,
     /// A single live pane of a split tab waiting for "close anyway?".
     pending_pane: Option<Entity<TerminalView>>,
+    /// A split divider being dragged (APP_REVIEW_R1 #4); its tab's terminals hold their size until it settles.
+    split_drag: Option<pane_split::SplitDrag>,
     menu: Option<ContextMenu>,
     /// The tab and strip menus own the keyboard while open (TAB_MENU_R1 M3): this is their focus, and
     /// `menu_return` is what had focus before, given back exactly on Esc, click-out or a row that stays here.
@@ -394,6 +449,14 @@ pub struct Workspace {
     menu_cursor: Option<usize>,
     /// The tab menu shows its "Close other tabs" section (all others / left / right) instead of its rows.
     menu_section: crate::tab_menu::Section,
+    /// The open menu's saved session signs in with a stored login password (session id): "Change saved password…"
+    /// is offered. Read from the credential index once when the menu opens, never per frame.
+    menu_password: Option<String>,
+    /// "Change saved password…" without the editor (tab menu, session tree), and what had focus before it.
+    pw_sheet: Option<(
+        Entity<crate::password_change::PasswordSheet>,
+        Option<FocusHandle>,
+    )>,
     /// The close sheet is a Disconnect confirmation for the one tab in `pending_close` (the tab stays).
     pending_disconnect: bool,
     /// Where each drawn tab pill is (for the keyboard route: the menu opens under the tab).
@@ -708,11 +771,14 @@ impl Workspace {
             close_focus: cx.focus_handle(),
             close_on_confirm: false,
             pending_pane: None,
+            split_drag: None,
             menu: None,
             menu_focus: cx.focus_handle(),
             menu_return: None,
             menu_cursor: None,
             menu_section: crate::tab_menu::Section::Main,
+            menu_password: None,
+            pw_sheet: None,
             pending_disconnect: false,
             tab_bounds: Default::default(),
             tab_names: std::collections::HashMap::new(),
@@ -1091,14 +1157,7 @@ impl Workspace {
     ) {
         match self.ssh_pane(target, session, window, cx) {
             Ok(pane) => {
-                self.tabs.push(Tab::Terminal(TermTab {
-                    uid: next_tab_uid(),
-                    panes: vec![pane],
-                    focused: 0,
-                    layout: Layout::Columns,
-                    broadcast: false,
-                    broadcast_prod: false,
-                }));
+                self.tabs.push(Tab::Terminal(TermTab::single(pane)));
                 self.activate(self.tabs.len() - 1, window, cx);
             }
             Err(e) => {
@@ -1125,6 +1184,10 @@ impl Workspace {
             .as_ref()
             .and_then(|e| e.environment.as_deref())
             .is_some_and(myxterm_sessions::is_prod_env);
+        if entry.as_ref().is_some_and(|e| e.credential.is_some()) {
+            // For "used by N sessions" when the card offers to update a refused saved password.
+            self.credential_usage();
+        }
         if !target.is_builtin() {
             // System OpenSSH: ssh's password prompt comes to the pane's card (saved password, "Remember this
             // password"); everything else is asked in the terminal as before (VAULT-101).
@@ -1260,6 +1323,10 @@ impl Workspace {
             .store
             .as_ref()
             .is_some_and(|s| s.get(&entry.id).is_some());
+        if entry.credential.is_some() {
+            // For "used by N sessions" when the card offers to update a refused saved password.
+            self.credential_usage();
+        }
         let view = cx.new(|cx| crate::rdp_view::RdpView::new(entry, saved, window, cx));
         let sub = cx.subscribe_in(
             &view,
@@ -1416,14 +1483,7 @@ impl Workspace {
         match TerminalView::open_stream(spec, identity, cx) {
             Ok(view) => {
                 let pane = self.wire_pane(view, session, window, cx);
-                self.tabs.push(Tab::Terminal(TermTab {
-                    uid: next_tab_uid(),
-                    panes: vec![pane],
-                    focused: 0,
-                    layout: Layout::Columns,
-                    broadcast: false,
-                    broadcast_prod: false,
-                }));
+                self.tabs.push(Tab::Terminal(TermTab::single(pane)));
                 self.activate(self.tabs.len() - 1, window, cx);
             }
             Err(e) => {
@@ -1455,14 +1515,7 @@ impl Workspace {
     ) {
         match self.new_pane(cmd, identity, session, window, cx) {
             Ok(pane) => {
-                self.tabs.push(Tab::Terminal(TermTab {
-                    uid: next_tab_uid(),
-                    panes: vec![pane],
-                    focused: 0,
-                    layout: Layout::Columns,
-                    broadcast: false,
-                    broadcast_prod: false,
-                }));
+                self.tabs.push(Tab::Terminal(TermTab::single(pane)));
                 self.activate(self.tabs.len() - 1, window, cx);
             }
             Err(e) => {
@@ -1517,6 +1570,7 @@ impl Workspace {
                     credential,
                     label,
                 } => ws.assign_remembered(session, credential, label, cx),
+                TerminalEvent::Pane(a) => ws.pane_action(view, *a, window, cx),
             },
         );
         self._subs.push(sub);
@@ -1712,7 +1766,12 @@ impl Workspace {
 
     /// Tells every pane of the active tab whether its own typing is mirrored (excluded PROD panes stay local).
     fn sync_broadcast(&mut self, cx: &mut Context<Self>) {
-        let Some(Tab::Terminal(t)) = self.tabs.get(self.active) else {
+        self.sync_broadcast_of(self.active, cx);
+    }
+
+    /// [`Self::sync_broadcast`] for tab `ti`.
+    fn sync_broadcast_of(&mut self, ti: usize, cx: &mut Context<Self>) {
+        let Some(Tab::Terminal(t)) = self.tabs.get(ti) else {
             return;
         };
         let flags: Vec<(Entity<TerminalView>, bool)> = t
@@ -1774,17 +1833,11 @@ impl Workspace {
         match made {
             Ok(pane) => {
                 let focus = pane.view.focus_handle(cx);
-                if let Some(Tab::Terminal(t)) = self.tabs.get_mut(self.active) {
-                    t.panes.insert(t.focused + 1, pane);
-                    t.focused += 1;
-                    t.layout = if t.panes.len() > 2 {
-                        Layout::Grid
-                    } else {
-                        layout
-                    };
-                }
-                // New pane follows the tab's multi-input state (PROD excluded unless included).
-                self.sync_broadcast(cx);
+                let at = match self.tabs.get(self.active) {
+                    Some(Tab::Terminal(t)) => t.focused + 1,
+                    _ => 0,
+                };
+                self.insert_pane(self.active, at, pane, Some(layout), cx);
                 self.tabs_changed(cx);
                 window.focus(&focus, cx);
                 cx.notify();
@@ -1814,6 +1867,7 @@ impl Workspace {
                 Layout::Rows => Layout::Grid,
                 Layout::Grid => Layout::Columns,
             };
+            t.fit_splits();
             cx.notify();
         }
     }
@@ -2251,10 +2305,15 @@ impl Workspace {
             && t.panes.len() > 1
         {
             if let Some(pi) = t.panes.iter().position(|p| &p.view == view) {
+                t.fit_splits();
                 t.panes.remove(pi);
+                let (cols, n) = (t.cols(), t.panes.len());
+                // Its space goes to its neighbour (side by side or stacked); a grid reflows to equal shares.
+                t.splits.remove(pi, cols, n);
                 t.focused = t.focused.min(t.panes.len() - 1);
-                if t.panes.len() < 2 {
-                    t.broadcast = false;
+                (t.broadcast, t.broadcast_prod) =
+                    pane_split::multi_input_after_close(n, t.broadcast, t.broadcast_prod);
+                if !t.broadcast {
                     t.pane().view.update(cx, |v, _| v.set_broadcast(false));
                 }
             }
@@ -2586,18 +2645,15 @@ impl Workspace {
         match self.new_pane(cmd, identity.clone(), session, window, cx) {
             Ok(pane) => {
                 let focus = pane.view.focus_handle(cx);
-                if let Some(Tab::Terminal(t)) = self.tabs.get_mut(pos) {
-                    let at = t
+                let at = match self.tabs.get(pos) {
+                    Some(Tab::Terminal(t)) => t
                         .panes
                         .iter()
                         .position(|p| &p.view == source)
-                        .map_or(t.panes.len(), |i| i + 1);
-                    t.panes.insert(at, pane);
-                    t.focused = at;
-                    if t.panes.len() > 2 {
-                        t.layout = Layout::Grid;
-                    }
-                }
+                        .map_or(t.panes.len(), |i| i + 1),
+                    _ => 0,
+                };
+                self.insert_pane(pos, at, pane, None, cx);
                 window.focus(&focus, cx);
                 cx.notify();
             }
@@ -2791,6 +2847,8 @@ impl Workspace {
     }
 
     /// credential id → number of saved sessions using it (shown in the Credentials tab).
+    /// Saved sessions per credential id. Also published for the sign-in cards' "used by N sessions"
+    /// ([`crate::vault_io::sessions_using`]).
     fn credential_usage(&self) -> std::collections::HashMap<String, usize> {
         let mut m = std::collections::HashMap::new();
         for e in self.store.iter().flat_map(|s| s.entries()) {
@@ -2798,6 +2856,7 @@ impl Workspace {
                 *m.entry(id.clone()).or_insert(0) += 1;
             }
         }
+        crate::vault_io::set_usage(m.clone());
         m
     }
 
@@ -3087,21 +3146,82 @@ impl Workspace {
         })
     }
 
-    /// Where saved session `id` is open, for Open all: a live tab wins over a tab that waits for Connect.
-    fn already_open(&self, id: &str) -> crate::cold::AlreadyOpen {
+    /// Where saved session `id` is open, for Open all: a live tab wins over one whose panes of it have ended, which
+    /// wins over a tab that waits for Connect. A terminal tab is live while any pane of the session is running or
+    /// connecting; once all of them ended (refused, sign-in cancelled or failed, disconnected) Open all connects
+    /// them again in that tab (BUG-085: it said "already open" and left the failed tab as it was).
+    fn already_open(&self, id: &str, cx: &App) -> crate::cold::AlreadyOpen {
         use crate::cold::AlreadyOpen;
-        let mut cold = None;
+        let (mut ended, mut cold) = (None, None);
         for t in &self.tabs {
             match t {
-                Tab::Terminal(tt) if tt.panes.iter().any(|p| p.session.as_deref() == Some(id)) => {
-                    return AlreadyOpen::Live;
+                Tab::Terminal(tt) => {
+                    let mut mine = tt
+                        .panes
+                        .iter()
+                        .filter(|p| p.session.as_deref() == Some(id))
+                        .peekable();
+                    if mine.peek().is_none() {
+                        continue;
+                    }
+                    if mine.any(|p| !p.view.read(cx).link().is_down()) {
+                        return AlreadyOpen::Live;
+                    }
+                    ended.get_or_insert(tt.uid);
                 }
                 Tab::Rdp(v) if self.rdp_session_is(v, id) => return AlreadyOpen::Live,
                 Tab::Cold(c) if cold.is_none() && c.has_session(id) => cold = Some(c.uid),
                 _ => {}
             }
         }
-        cold.map_or(AlreadyOpen::No, AlreadyOpen::Cold)
+        match (ended, cold) {
+            (Some(k), _) => AlreadyOpen::Ended(k),
+            (None, Some(k)) => AlreadyOpen::Cold(k),
+            (None, None) => AlreadyOpen::No,
+        }
+    }
+
+    /// Open all: the ended panes of session `id` in tab `key` connect again in place, as their reconnect bar's
+    /// Reconnect would (BUG-085). Never a PROD pane: Open all never connects PROD by itself (R1 S3, S7.06); it is
+    /// counted and its bar stays.
+    fn reconnect_ended(
+        &mut self,
+        key: u64,
+        id: &str,
+        cx: &mut Context<Self>,
+    ) -> crate::cold::Retried {
+        let mut done = crate::cold::Retried::default();
+        let Some(Tab::Terminal(tt)) = self.tab_index(key).and_then(|i| self.tabs.get(i)) else {
+            return done;
+        };
+        let views: Vec<Entity<TerminalView>> = tt
+            .panes
+            .iter()
+            .filter(|p| p.session.as_deref() == Some(id))
+            .map(|p| p.view.clone())
+            .collect();
+        let prod = self.session_is_prod(Some(id));
+        for view in views {
+            if !view.read(cx).link().is_down() {
+                continue;
+            }
+            if prod || view.read(cx).link().prod() {
+                done.prod += 1;
+                continue;
+            }
+            let req = view.update(cx, |v, cx| v.begin_reconnect(cx));
+            if let Some(req) = req {
+                self.reconnect_pane(&view, &req, cx);
+                // A reconnect that couldn't start (the saved session is gone or points elsewhere) says why on the
+                // pane's bar, as after its own Reconnect.
+                if view.read(cx).link().is_down() {
+                    done.failed += 1;
+                } else {
+                    done.started += 1;
+                }
+            }
+        }
+        done
     }
 
     /// "Remember this password" saved `credential` (already in the OS store): the saved session `session` now signs
@@ -3957,9 +4077,12 @@ impl Workspace {
                 if let Some(env) = self.cold_env(t) {
                     left = left.child(env_plate(&env, true));
                 }
-                left = left
-                    .child(mono_fact(self.cold_hosts(t)))
-                    .child("Not connected");
+                // A tab Open all queued says so, not "Not connected" (B15: QA read a queued tab as stuck).
+                let state = match self.wsp.queue.position(t.uid) {
+                    Some((n, of)) => format!("Queued: {n} of {of}"),
+                    None => "Not connected".into(),
+                };
+                left = left.child(mono_fact(self.cold_hosts(t))).child(state);
             }
             Some(Tab::Home) => {
                 // DES-007 R2 S1: the selected host's identity, drawn like an identity strip.
@@ -4092,6 +4215,10 @@ impl Render for Workspace {
                 eprintln!("startup: first render in {:?}", t0.elapsed());
             }
         });
+        // A divider drag that ended where no handler saw the mouse up (or whose tab went away) still settles.
+        if self.split_drag.is_some() && !cx.has_active_drag() {
+            self.settle_split_drag(cx);
+        }
         if let Some(text) = self.info.take() {
             self.push_toast(text, cx);
         }
@@ -4149,24 +4276,9 @@ impl Render for Workspace {
             .on_action(cx.listener(|ws, _: &CloseTab, window, cx| {
                 // Split tab: close the focused pane; otherwise the tab.
                 match ws.tabs.get(ws.active) {
-                    Some(Tab::Terminal(t)) if t.panes.len() > 1 => {
+                    Some(Tab::Terminal(t)) => {
                         let view = t.pane().view.clone();
-                        let idle_shell = view
-                            .read(cx)
-                            .local_shell_pid()
-                            .is_some_and(|pid| crate::shell_idle::idle_of(&[pid]).contains(&pid));
-                        if view.read(cx).exited() || idle_shell {
-                            ws.close_pane_of(&view, window, cx)
-                        } else {
-                            // A live pane gets the same close guard as a tab.
-                            ws.menu = None;
-                            ws.pending_pane = Some(view);
-                            ws.pending_disconnect = false;
-                            ws.pending_close = Some(Vec::new());
-                            ws.close_on_confirm = false;
-                            window.focus(&ws.close_focus, cx);
-                            cx.notify();
-                        }
+                        ws.request_close_pane(view, window, cx)
                     }
                     _ => ws.request_close(vec![ws.active], window, cx),
                 }
@@ -4180,6 +4292,21 @@ impl Render for Workspace {
             .on_action(cx.listener(|ws, _: &NextPane, window, cx| ws.focus_pane(1, window, cx)))
             .on_action(cx.listener(|ws, _: &PrevPane, window, cx| ws.focus_pane(-1, window, cx)))
             .on_action(cx.listener(|ws, _: &CycleLayout, _, cx| ws.cycle_layout(cx)))
+            .on_action(cx.listener(|ws, _: &ResizePaneLeft, _, cx| {
+                ws.nudge_split(crate::splits::Dir::Left, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &ResizePaneRight, _, cx| {
+                ws.nudge_split(crate::splits::Dir::Right, cx)
+            }))
+            .on_action(
+                cx.listener(|ws, _: &ResizePaneUp, _, cx| {
+                    ws.nudge_split(crate::splits::Dir::Up, cx)
+                }),
+            )
+            .on_action(cx.listener(|ws, _: &ResizePaneDown, _, cx| {
+                ws.nudge_split(crate::splits::Dir::Down, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &EqualPaneSizes, _, cx| ws.equal_splits(cx)))
             .on_action(cx.listener(|ws, _: &ToggleMultiInput, _, cx| ws.toggle_broadcast(cx)))
             .on_action(cx.listener(|ws, _: &ToggleLogging, _, cx| ws.toggle_logging(cx)))
             .on_action(cx.listener(|ws, _: &SaveOutput, _, cx| {
@@ -4427,6 +4554,9 @@ impl Render for Workspace {
             .children(peek)
             .children(edges)
             .when_some(self.editor.clone(), |d, e| d.child(e))
+            .when_some(self.pw_sheet.as_ref().map(|s| s.0.clone()), |d, s| {
+                d.child(s)
+            })
             .when_some(self.close_box(cx), |d, b| d.child(b))
             .children(self.updates_sheet(cx))
             .children(self.tree_confirm_box(cx))
@@ -4590,8 +4720,12 @@ pub(crate) fn env_label(env: &str) -> String {
     if let Some(l) = myxterm_sessions::env_labels::installed().get(env) {
         return l.name.clone();
     }
-    match env.to_lowercase().as_str() {
-        "production" => "PROD".into(),
+    // Every other name of production is PROD on the tag too ("live", "prd"): one word for one meaning.
+    if myxterm_sessions::is_prod_alias(env) {
+        return "PROD".into();
+    }
+    // Anything else (a custom environment typed in the editor, an imported "qa") in capitals, as typed.
+    match env.trim().to_lowercase().as_str() {
         "staging" | "stage" => "STG".into(),
         other => other.to_uppercase(),
     }
@@ -5942,6 +6076,10 @@ impl Workspace {
                     match result {
                         Ok(id) => {
                             ws.selected = Some(id.clone());
+                            if entry.credential.is_some() {
+                                // "used by N sessions" on the sign-in cards stays right.
+                                ws.credential_usage();
+                            }
                             ws.close_editor(window, cx);
                             if *connect && let Some(e) = ws.entry_by_id(&id).cloned() {
                                 ws.open_entry(&e, false, window, cx);
@@ -6282,7 +6420,7 @@ impl Workspace {
             }
             "a-xquartz" if !crate::platform::IS_MAC => Some("XQuartz is for macOS"),
             "a-xquartz" if term.is_none() => Some("Needs a terminal tab"),
-            "a-layout" | "a-next" | "a-prev" | "a-multi"
+            "a-layout" | "a-size-eq" | "a-next" | "a-prev" | "a-multi"
                 if term.is_none_or(|t| t.panes.len() < 2) =>
             {
                 Some("Needs a split terminal tab (two panes or more)")
@@ -6328,7 +6466,71 @@ impl Workspace {
         at: gpui::Point<gpui::Pixels>,
         cx: &mut Context<Self>,
     ) {
+        self.menu_password = match &target {
+            MenuTarget::Session(id) => self.session_password(id).map(|_| id.clone()),
+            _ => None,
+        };
         self.menu = Some(ContextMenu { target, at });
+        cx.notify();
+    }
+
+    /// The stored login password saved session `id` signs in with: (credential id, label). Reads the credential
+    /// index only (no secret, no keychain).
+    pub(super) fn session_password(&self, id: &str) -> Option<(String, String)> {
+        let e = self
+            .entry_by_id(id)
+            .filter(|e| e.origin == myxterm_sessions::Origin::Saved)?;
+        let cred = e.credential.clone()?;
+        let label = crate::password_change::stored_password(&cred)?;
+        Some((cred, label))
+    }
+
+    /// "Change saved password…" for saved session `id`: the editor's two masked fields in a small sheet, for the
+    /// session's own credential (the same id, so every session using it gets the new password).
+    pub(super) fn open_password_sheet(
+        &mut self,
+        id: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.menu = None;
+        let Some((cred, label)) = self.session_password(id) else {
+            self.banner = Some(
+                "This session has no saved password to change (or it lives in a password manager)."
+                    .into(),
+            );
+            cx.notify();
+            return;
+        };
+        let name = self
+            .entry_by_id(id)
+            .map(|e| e.name.clone())
+            .unwrap_or_default();
+        let shared = self.credential_usage().get(&cred).copied().unwrap_or(0);
+        let ret = window.focused(cx).filter(|h| *h != self.menu_focus);
+        let sheet = cx.new(|cx| {
+            crate::password_change::PasswordSheet::new(cred, label, name, shared, window, cx)
+        });
+        let sub = cx.subscribe_in(
+            &sheet,
+            window,
+            |ws, _, ev: &crate::password_change::SheetEvent, window, cx| {
+                if let crate::password_change::SheetEvent::Saved { info } = ev {
+                    ws.info = Some(info.clone());
+                    // The Credentials tab (REJECTED plate) and the pickers re-read the index.
+                    ws.credentials_changed(cx);
+                }
+                if let Some((_, ret)) = ws.pw_sheet.take() {
+                    match ret {
+                        Some(f) => window.focus(&f, cx),
+                        None => ws.refocus_active(window, cx),
+                    }
+                }
+                cx.notify();
+            },
+        );
+        self._subs.push(sub);
+        self.pw_sheet = Some((sheet, ret));
         cx.notify();
     }
 
@@ -6516,6 +6718,26 @@ impl Workspace {
                             })
                         }),
                     );
+                // Only for a saved session with a stored login password (read when the menu opened).
+                if !read_only && self.menu_password.as_deref() == Some(id.as_str()) {
+                    items = items.child(
+                        sidebar_tree::with_access_key(
+                            Self::menu_item(
+                                "m-change-password",
+                                "",
+                                "Change saved password\u{2026}".into(),
+                                false,
+                            ),
+                            "p",
+                        )
+                        .on_click({
+                            let id = id.clone();
+                            cx.listener(move |ws, _, window, cx| {
+                                ws.open_password_sheet(&id, window, cx)
+                            })
+                        }),
+                    );
+                }
                 if e.kind == Kind::Ssh {
                     items = items.child(
                         Self::menu_item("m-copy", "", "Copy as ssh command".into(), false)
@@ -6820,92 +7042,71 @@ impl Workspace {
         if n == 1 && !t.broadcast {
             return t.panes[0].view.clone().into_any_element();
         }
-        let cell = |i: usize, p: &Pane, cx: &mut Context<Self>| {
-            let focused = i == t.focused;
-            let receives = self.pane_receives(t, p);
-            let excluded = t.broadcast && !receives;
-            let view = p.view.clone();
-            div()
-                .id(("pane", i))
-                .relative()
-                .flex_1()
-                .min_w_0()
-                .min_h_0()
-                .flex()
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |ws, _: &MouseDownEvent, _, cx| {
-                        if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ws.active)
-                            && let Some(pi) = t.panes.iter().position(|p| p.view == view)
-                            && t.focused != pi
-                        {
-                            t.focused = pi;
-                            ws.settle_dock(cx);
-                            cx.notify();
-                        }
-                    }),
-                )
-                .child(p.view.clone())
-                // Participation (amber) and focus (accent) are separate rings, so focus never disappears.
-                .child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .border_1()
-                        .border_color(c(if receives {
-                            color::BROADCAST
-                        } else {
-                            color::SEPARATOR
-                        })),
-                )
-                // DES-007 §5.11: the focused pane of a split is marked by a line on top, not a box (a box around a
-                // terminal reads as a form field).
-                .when(focused && n > 1, |d| {
-                    d.child(
-                        div()
-                            .absolute()
-                            .top_0()
-                            .left_0()
-                            .right_0()
-                            .h(px(2.0))
-                            .bg(c(color::ACCENT)),
+        let cols = t.cols();
+        let mut cell =
+            |frame: gpui::Stateful<gpui::Div>, i: usize, cx: &mut Context<Self>| {
+                let p = &t.panes[i];
+                let focused = i == t.focused;
+                let receives = self.pane_receives(t, p);
+                let excluded = t.broadcast && !receives;
+                let view = p.view.clone();
+                frame
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |ws, _: &MouseDownEvent, _, cx| {
+                            if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(ws.active)
+                                && let Some(pi) = t.panes.iter().position(|p| p.view == view)
+                                && t.focused != pi
+                            {
+                                t.focused = pi;
+                                ws.settle_dock(cx);
+                                cx.notify();
+                            }
+                        }),
                     )
-                })
-                .when(receives, |d| {
-                    d.child(div().absolute().bottom(px(6.0)).right(px(8.0)).child(plate(
-                        "MULTI-INPUT".into(),
-                        color::BROADCAST,
-                        true,
-                    )))
-                })
-                .when(excluded, |d| {
-                    d.child(div().absolute().bottom(px(6.0)).right(px(8.0)).child(plate(
-                        "NOT RECEIVING · PROD".into(),
-                        color::PROD,
-                        false,
-                    )))
-                })
-                .into_any_element()
-        };
-        let cols = match t.layout {
-            Layout::Columns => n,
-            Layout::Rows => 1,
-            Layout::Grid => (n as f32).sqrt().ceil() as usize,
-        }
-        .max(1);
-        let mut grid = div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .gap(px(2.0))
-            .bg(c(color::SEPARATOR));
-        for (r, chunk) in t.panes.chunks(cols).enumerate() {
-            let mut row = div().flex_1().min_h_0().flex().gap(px(2.0));
-            for (k, p) in chunk.iter().enumerate() {
-                row = row.child(cell(r * cols + k, p, cx));
-            }
-            grid = grid.child(row);
-        }
+                    .child(p.view.clone())
+                    // Participation (amber) and focus (accent) are separate rings, so focus never disappears. Only with
+                    // multi-input on: otherwise the 1 px divider is the only line between panes.
+                    .when(t.broadcast, |d| {
+                        d.child(div().absolute().inset_0().border_1().border_color(c(
+                            if receives {
+                                color::BROADCAST
+                            } else {
+                                color::SEPARATOR
+                            },
+                        )))
+                    })
+                    // DES-007 §5.11: the focused pane of a split is marked by a line on top, not a box (a box around a
+                    // terminal reads as a form field).
+                    .when(focused && n > 1, |d| {
+                        d.child(
+                            div()
+                                .absolute()
+                                .top_0()
+                                .left_0()
+                                .right_0()
+                                .h(px(2.0))
+                                .bg(c(color::ACCENT)),
+                        )
+                    })
+                    .when(receives, |d| {
+                        d.child(div().absolute().bottom(px(6.0)).right(px(8.0)).child(plate(
+                            "MULTI-INPUT".into(),
+                            color::BROADCAST,
+                            true,
+                        )))
+                    })
+                    .when(excluded, |d| {
+                        d.child(div().absolute().bottom(px(6.0)).right(px(8.0)).child(plate(
+                            "NOT RECEIVING · PROD".into(),
+                            color::PROD,
+                            false,
+                        )))
+                    })
+            };
+        // APP_REVIEW_R1 #4: rows and panes with their shares, 1 px grabbable dividers and the grab zones.
+        let grid =
+            pane_split::pane_layout(&t.splits, cols, n, t.uid, t.area.clone(), &mut cell, cx);
         if !t.broadcast {
             return grid.into_any_element();
         }

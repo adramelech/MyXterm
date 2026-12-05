@@ -183,7 +183,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="windows">Чем отличается Windows</h2>
       <ul data-i18n="fact">
-        <li><strong>Сочетания клавиш:</strong> обычные <kbd>Ctrl</kbd>+буква принадлежат оболочке, поэтому сочетания приложения используют <kbd>Ctrl+Shift</kbd>, как в Windows Terminal: <kbd>Ctrl+Shift+T</kbd>&nbsp;— новая вкладка, <kbd>Ctrl+Shift+W</kbd>&nbsp;— закрыть вкладку, <kbd>Ctrl+Shift+K</kbd>&nbsp;— палитра команд, <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd>&nbsp;— копировать и вставить (а также <kbd>Ctrl+Insert</kbd> / <kbd>Shift+Insert</kbd>), <kbd>Alt+Shift+=</kbd>&nbsp;— разделить панель, <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd>&nbsp;— переключить вкладку.</li>
+        <li><strong>Сочетания клавиш:</strong> обычные <kbd>Ctrl</kbd>+буква принадлежат оболочке, поэтому сочетания приложения используют <kbd>Ctrl+Shift</kbd>, как в Windows Terminal: <kbd>Ctrl+Shift+T</kbd>&nbsp;— новая вкладка, <kbd>Ctrl+Shift+W</kbd>&nbsp;— закрыть вкладку, <kbd>Ctrl+Shift+K</kbd>&nbsp;— палитра команд, <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd>&nbsp;— копировать и вставить (а также <kbd>Ctrl+Insert</kbd> / <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> / <kbd>Ctrl+Shift+S</kbd>&nbsp;— разделить панель вправо / вниз, <kbd>Alt+1</kbd>…<kbd>Alt+9</kbd>&nbsp;— переключить вкладку.</li>
         <li><strong>Локальные оболочки:</strong> по умолчанию PowerShell; в списке оболочек также есть PowerShell 7 и 5, cmd, Git Bash, MSYS2, Cygwin и дистрибутивы WSL. Локальные вкладки работают через ConPTY.</li>
         <li><strong>SSH:</strong> новые SSH-сессии по умолчанию используют встроенный SSH-движок, потому что клиент OpenSSH, поставляемый с Windows, не умеет делить одно подключение между панелями. Системный OpenSSH (из <code>System32</code>) по-прежнему можно выбрать для отдельной сессии.</li>
         <li><strong>RDP и VNC:</strong> сессии RDP по умолчанию открываются во вкладке MyXterm; если выбрать системное приложение (Settings, Remote desktop или <strong>Open in</strong> в сессии), они открываются в «Подключении к удалённому рабочему столу» (<code>mstsc.exe</code>). Сессии VNC открываются в TigerVNC, RealVNC, TightVNC или UltraVNC, если один из них установлен. MyXterm никогда не передаёт пароль системному клиенту; его спрашивает клиент.</li>
@@ -247,6 +247,7 @@ cargo run --release -p myxterm-desktop</code></pre>
             <li><a href="/ru/termius-securecrt-alternative">Аналог Termius и SecureCRT</a></li>
             <li><a href="/ru/faq">Вопросы</a></li>
             <li><a href="/ru/news">Новости</a></li>
+            <li><a href="/ru/docs/changelog">Примечания к релизам</a></li>
             <li><a href="/ru/roadmap">Дорожная карта</a></li>
             <li><a href="/ru/docs/security">Безопасность</a></li>
             <li><a href="/ru/privacy">Конфиденциальность</a></li>

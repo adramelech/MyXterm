@@ -344,7 +344,7 @@ pub fn commands() -> Vec<Cmd> {
             "Pane",
             "split-right",
             "Split right",
-            key("⌘D", "Alt+Shift+="),
+            crate::tab_menu::SPLIT_RIGHT_SHORTCUT,
             SplitRight
         ),
         c!(
@@ -352,7 +352,7 @@ pub fn commands() -> Vec<Cmd> {
             "Pane",
             "split-down",
             "Split down",
-            key("⌘⇧D", "Alt+Shift+-"),
+            crate::tab_menu::SPLIT_DOWN_SHORTCUT,
             SplitDown
         ),
         c!(
@@ -362,6 +362,49 @@ pub fn commands() -> Vec<Cmd> {
             "Change split layout",
             "",
             CycleLayout
+        ),
+        // Palette only: the Pane menu is at its 12-row cap; double-click on a divider is the pointer route.
+        p!(
+            "a-size-eq",
+            "Pane",
+            "columns",
+            "Equal pane sizes",
+            "",
+            EqualPaneSizes
+        ),
+        // Keyboard resize of the focused pane's divider (5 % a step). ⌃⌘ arrows on macOS; Windows and Linux have no safe
+        // chord for it (UI_SPEC §6 amendment, BUG-048), so these rows and dragging the divider are the routes there.
+        p!(
+            "a-size-l",
+            "Pane",
+            "chevron-left",
+            "Move divider left",
+            key("⌃⌘←", ""),
+            ResizePaneLeft
+        ),
+        p!(
+            "a-size-r",
+            "Pane",
+            "chevron-right",
+            "Move divider right",
+            key("⌃⌘→", ""),
+            ResizePaneRight
+        ),
+        p!(
+            "a-size-u",
+            "Pane",
+            "chevron-up",
+            "Move divider up",
+            key("⌃⌘↑", ""),
+            ResizePaneUp
+        ),
+        p!(
+            "a-size-d",
+            "Pane",
+            "chevron-down",
+            "Move divider down",
+            key("⌃⌘↓", ""),
+            ResizePaneDown
         ),
         c!(
             "a-next",

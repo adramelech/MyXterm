@@ -4,7 +4,7 @@ slug: since-rc1-labels-and-password-changes
 publish: 2026-12-03
 kind: announcement
 summary: Eigene Umgebungslabels, Change und Forget für gespeicherte Passwörter, strengerer PROD-Einfügeschutz, RDP-Korrekturen. Jetzt in Vorschau-Builds, danach in RC2.
-source: 8cde5f23b6c1
+source: e790c9a5a601
 ---
 
 Alles Folgende wurde am 3. Dezember 2026 in den Hauptzweig gemergt, nachdem [RC1](/news/release-candidate-1) gebaut war. Es ist im neuesten Vorschau-Build, [preview-1843de1](https://github.com/adramelech/MyXterm/releases/tag/preview-1843de1), und kommt mit RC2. RC2 wird vorbereitet und ist noch nicht veröffentlicht. Zwei Punkte wurden in [GitHub Discussions](https://github.com/adramelech/MyXterm/discussions) gewünscht; danke dafür.
