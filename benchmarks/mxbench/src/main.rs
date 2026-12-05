@@ -1,8 +1,11 @@
 //! `mxbench`: MyXterm benchmark harness (T2.1). See benchmarks/README.md for methodology.
 
-#![forbid(unsafe_code)]
+// Unsafe only in `alloc` (the counting allocator of `mxbench frame`), which allows it explicitly.
+#![deny(unsafe_code)]
 
+mod alloc;
 mod corpus;
+mod frame;
 mod result;
 mod sample;
 mod stats;
@@ -15,6 +18,9 @@ use std::fs;
 use std::io::{self, BufWriter, Write};
 use std::process::ExitCode;
 
+#[global_allocator]
+static GLOBAL: alloc::Counting = alloc::Counting;
+
 const USAGE: &str = "\
 mxbench — MyXterm benchmark harness
 
@@ -24,11 +30,14 @@ USAGE
                      [--commit SHA] [--notes TEXT] [--json FILE]
   mxbench sample     --pid <PID> --subject <NAME> [--seconds S] [--interval-ms MS] [--tree]
                      [--commit SHA] [--notes TEXT] [--json FILE]
+  mxbench frame      --subject <NAME> [--mode rebuild] [--cols 120] [--rows 40] [--frames N] [--warmup N]
+                     [--runs N] [--commit SHA] [--notes TEXT] [--json FILE]
   mxbench compare    <BASE.json> <HEAD.json> [--threshold PCT]
   mxbench show       <RESULT.json>
 
   K     ascii | sgr | unicode | scroll | longlines
   SIZE  bytes with optional K/M/G suffix (binary), e.g. 64M
+  frame runs in process (no window): time and allocations of the terminal side of one frame.
   throughput must run INSIDE the terminal under test. compare exits 1 on any regression beyond the threshold (default 5 %).
 ";
 
@@ -86,6 +95,22 @@ fn dispatch(args: &[String]) -> Result<ExitCode, String> {
                 notes: flags.get("notes").map(str::to_string),
             };
             let result = throughput::run(&opts)?;
+            finish(&result, flags.get("json"))
+        }
+        "frame" => {
+            let mode = flags.get("mode").unwrap_or("rebuild");
+            let opts = frame::Options {
+                mode: frame::Mode::parse(mode).ok_or_else(|| format!("unknown mode `{mode}`"))?,
+                cols: u16::try_from(flags.u64_or("cols", 120)?).map_err(|_| "--cols too large")?,
+                rows: u16::try_from(flags.u64_or("rows", 40)?).map_err(|_| "--rows too large")?,
+                frames: flags.u64_or("frames", 300)? as usize,
+                warmup: flags.u64_or("warmup", 30)? as usize,
+                runs: flags.u64_or("runs", 5)?.max(1) as usize,
+                subject: flags.required("subject")?.to_string(),
+                commit: flags.get("commit").map(str::to_string),
+                notes: flags.get("notes").map(str::to_string),
+            };
+            let result = frame::run(&opts)?;
             finish(&result, flags.get("json"))
         }
         "sample" => {
