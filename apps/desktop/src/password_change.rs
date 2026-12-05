@@ -57,6 +57,8 @@ impl PasswordFields {
             Ok(()) => Ok(secret),
             Err(Again::Empty) => Err(EMPTY),
             Err(Again::Mismatch) => Err(MISMATCH),
+            Err(Again::Composing) => Err(crate::secure_input::COMPOSING_TEXT),
+            Err(Again::Dropped) => Err(crate::secure_input::DROPPED_TEXT),
         }
     }
 }
@@ -647,6 +649,116 @@ mod ui_tests {
         sheet.read_with(cx, |s, _| {
             assert_eq!(s.error.as_deref(), Some(EMPTY));
             assert!(s.busy.is_none());
+        });
+    }
+
+    fn commit(
+        field: &Entity<SecureInput>,
+        range: Option<std::ops::Range<usize>>,
+        text: &str,
+        cx: &mut VisualTestContext,
+    ) {
+        field.update_in(cx, |f, window, cx| {
+            gpui::EntityInputHandler::replace_text_in_range(f, range, text, window, cx)
+        });
+        cx.run_until_parked();
+    }
+
+    fn mark(field: &Entity<SecureInput>, text: &str, cx: &mut VisualTestContext) {
+        field.update_in(cx, |f, window, cx| {
+            gpui::EntityInputHandler::replace_and_mark_text_in_range(
+                f, None, text, None, window, cx,
+            )
+        });
+        cx.run_until_parked();
+    }
+
+    /// PR #174 review F1 and F2 in real fields: the macOS accent popup replacing the last character gives one "é";
+    /// a replacement anywhere else is dropped and the pair refused; a composition in progress refuses the pair and
+    /// shows nothing of its text; a commit ends it, and so does leaving the field.
+    #[gpui::test]
+    fn replacements_and_compositions_never_give_a_wrong_secret(cx: &mut TestAppContext) {
+        let (host, cx) = cx.add_window_view(|_, cx| Host {
+            fields: PasswordFields::new(cx),
+        });
+        // Focus and blur events go to an active window.
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let (secret, again) =
+            host.read_with(cx, |h, _| (h.fields.secret.clone(), h.fields.again.clone()));
+        let take = |cx: &mut VisualTestContext| host.update(cx, |h, cx| h.fields.take(cx));
+        let fill = |field: &Entity<SecureInput>, cx: &mut VisualTestContext| {
+            focus(field, cx);
+            commit(field, None, "pass", cx);
+            commit(field, None, "e", cx);
+            commit(field, Some(4..5), "\u{e9}", cx);
+        };
+        fill(&secret, cx);
+        fill(&again, cx);
+        let s = take(cx).expect("the same entries");
+        assert_eq!(
+            s.expose(),
+            "pass\u{e9}".as_bytes(),
+            "one \u{e9}, not e\u{e9}"
+        );
+
+        // A replacement not at the end: dropped, never appended, and the pair is refused.
+        focus(&secret, cx);
+        commit(&secret, None, "abc", cx);
+        commit(&secret, Some(0..1), "X", cx);
+        focus(&again, cx);
+        commit(&again, None, "abc", cx);
+        assert_eq!(
+            cx.update(|_, cx| secret.read(cx).input_problem()),
+            Some(Again::Dropped)
+        );
+        assert_eq!(take(cx).err(), Some(crate::secure_input::DROPPED_TEXT));
+        assert_eq!(cx.update(|_, cx| secret.read(cx).input_problem()), None);
+
+        // Composing in the second field: refused, whatever the two fields hold.
+        focus(&secret, cx);
+        commit(&secret, None, "abc", cx);
+        focus(&again, cx);
+        commit(&again, None, "abc", cx);
+        mark(&again, "\u{304b}", cx);
+        assert_eq!(
+            cx.update(|_, cx| again.read(cx).input_problem()),
+            Some(Again::Composing)
+        );
+        assert_eq!(take(cx).err(), Some(crate::secure_input::COMPOSING_TEXT));
+        // The commit ends it (and is typed in); an empty pre-edit ends it too.
+        commit(&again, None, "x", cx);
+        assert_eq!(cx.update(|_, cx| again.read(cx).input_problem()), None);
+        mark(&again, "\u{304b}", cx);
+        mark(&again, "", cx);
+        assert_eq!(cx.update(|_, cx| again.read(cx).input_problem()), None);
+        // Leaving the field drops a composition left behind.
+        mark(&again, "\u{304b}", cx);
+        focus(&secret, cx);
+        assert_eq!(cx.update(|_, cx| again.read(cx).input_problem()), None);
+    }
+
+    /// Review F2 in the sheet: Enter while an input method composes in a field submits nothing and says why.
+    #[gpui::test]
+    fn the_sheet_refuses_while_an_input_method_composes(cx: &mut TestAppContext) {
+        let (sheet, cx) = cx.add_window_view(|window, cx| {
+            PasswordSheet::new("c-test".into(), "lab".into(), "fw".into(), 1, window, cx)
+        });
+        cx.run_until_parked();
+        let (secret, again) =
+            sheet.read_with(cx, |s, _| (s.fields.secret.clone(), s.fields.again.clone()));
+        focus(&secret, cx);
+        commit(&secret, None, "pw", cx);
+        focus(&again, cx);
+        commit(&again, None, "pw", cx);
+        mark(&again, "\u{304b}", cx);
+        cx.simulate_keystrokes("enter");
+        sheet.read_with(cx, |s, _| {
+            assert_eq!(
+                s.error.as_deref(),
+                Some(crate::secure_input::COMPOSING_TEXT)
+            );
+            assert!(s.busy.is_none() && s._task.is_none(), "nothing was written");
         });
     }
 }

@@ -1794,6 +1794,8 @@ fn again_text(why: crate::secure_input::Again) -> &'static str {
     match why {
         crate::secure_input::Again::Empty => "Enter the password or passphrase.",
         crate::secure_input::Again::Mismatch => "The two entries don't match. Type them again.",
+        crate::secure_input::Again::Composing => crate::secure_input::COMPOSING_TEXT,
+        crate::secure_input::Again::Dropped => crate::secure_input::DROPPED_TEXT,
     }
 }
 

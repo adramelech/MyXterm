@@ -4035,16 +4035,21 @@ regression = "REG-143"
 # (text_for_range None), refuses composition, keeps the control-character filter and the fixed capacity, as
 # VAULT_102_R1 F3 asked of a secret field. The three save paths share one rule (secure_input::check_again: not empty,
 # byte-for-byte equal); the credential form now also puts the keyboard back in the first field for an empty entry.
-# Verified by unit and GPUI tests (injected typing simulated as the key-code-0 key-down plus committed text); not
-# checked by hand on screen; Windows and Linux text input through the handler is the path TextInput already uses, not
-# verified by hand in a secret field there.
+# Review of the fix (Fable, PR #174): a replacement range is honoured only when it ends at the end (truncate, zeroed,
+# then insert); any other range is dropped and the field refuses to be used (Again::Dropped). Pre-edit text is still
+# never held, but now marks the field as composing: keyboard hint (Linux included), every pair and the sign-in and RDP
+# cards refuse to submit, cleared by a commit, unmark or blur. accepts_text_input is false, so GPUI turns the IME off
+# on Windows and Wayland; macOS and X11 have no such switch in GPUI (known issue: composition unsupported in secret
+# fields). Keys > New key now uses check_again too.
+# Verified by unit and GPUI tests (injected typing simulated as the key-code-0 key-down plus committed text, OS
+# replacement ranges and pre-edit through the input handler); not checked by hand on screen on any OS.
 
 [[regression]]
 id = "REG-143"
 title = "A secret field holds the committed text, never the key-down's key code; every \"type it again\" pair refuses a difference"
 expected = "Type qa-test-three and qa-test-thrXX into Secret and Again as macOS delivers injected text (key-down for key code 0, then the committed character): the key-downs are not handled, the fields differ, Save and Enter on the Change saved password sheet show \"The two entries don't match\", start no store job, wipe both fields and focus Secret; equal entries give exactly qa-test-three; an empty first entry is refused; text committed to an unfocused field goes nowhere."
 status = "passing"
-test = "myxterm-desktop: secure_input::tests::no_key_down_types_a_character, secure_input::tests::committed_text_is_what_the_field_holds, secure_input::tests::type_it_again_refuses_an_empty_first_entry_and_any_difference, password_change::ui_tests::the_fields_hold_the_committed_text_and_refuse_a_mismatch, password_change::ui_tests::the_sheet_refuses_a_mismatch_by_enter_and_by_save, credentials_view::tests::save_refuses_a_mismatch_before_any_store_job"
+test = "myxterm-desktop: secure_input::tests::a_replacement_at_the_end_replaces_and_any_other_range_is_refused, secure_input::tests::composing_shows_the_keyboard_hint_and_refuses, password_change::ui_tests::replacements_and_compositions_never_give_a_wrong_secret, password_change::ui_tests::the_sheet_refuses_while_an_input_method_composes, keys_view::tests::the_passphrase_pair_uses_the_shared_rule, secure_input::tests::no_key_down_types_a_character, secure_input::tests::committed_text_is_what_the_field_holds, secure_input::tests::type_it_again_refuses_an_empty_first_entry_and_any_difference, password_change::ui_tests::the_fields_hold_the_committed_text_and_refuse_a_mismatch, password_change::ui_tests::the_sheet_refuses_a_mismatch_by_enter_and_by_save, credentials_view::tests::save_refuses_a_mismatch_before_any_store_job"
 
 
 [[bug]]
