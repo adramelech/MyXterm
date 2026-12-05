@@ -3986,6 +3986,7 @@ name = "mxbench"
 version = "0.1.0"
 dependencies = [
  "crossterm",
+ "myxterm-terminal",
  "serde",
  "serde_json",
  "sysinfo 0.40.4",

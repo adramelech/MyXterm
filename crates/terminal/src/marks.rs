@@ -26,6 +26,8 @@ use alacritty_terminal::grid::{Dimensions, Scroll};
 use alacritty_terminal::index::{Column, Line, Point};
 use alacritty_terminal::term::cell::Cell;
 use alacritty_terminal::term::{Term, TermMode};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const PROMPT: char = '\u{FDD0}';
 pub const OUTPUT_NEXT: char = '\u{FDD1}';
@@ -146,7 +148,9 @@ fn mark_at<T>(t: &Term<T>, line: i32) -> RowMark {
 
 /// Adds a kind sentinel (or an exit sequence) to column 0 of `line`. Idempotent for kinds (R2 N1): a cell never
 /// holds the same kind twice, and nothing is added to a cell that already has many zero-width characters.
-fn push<T>(t: &mut Term<T>, line: i32, chars: &[char]) {
+/// `written` is set when the cell really changed: this write goes around alacritty's damage tracking, so the next
+/// frame looks at every row again ([`crate::Session::snapshot_into`]).
+fn push<T>(t: &mut Term<T>, line: i32, chars: &[char], written: &AtomicBool) {
     let cell = &mut t.grid_mut()[Line(line)][Column(0)];
     let zw = cell.zerowidth().unwrap_or(&[]);
     if zw.len() > MAX_ZW_FOR_MARK {
@@ -160,11 +164,12 @@ fn push<T>(t: &mut Term<T>, line: i32, chars: &[char]) {
     for c in chars {
         cell.push_zerowidth(*c);
     }
+    written.store(true, Ordering::Release);
 }
 
 /// Rebuilds the cell's extras without the sentinels `drop` selects (alacritty has no remove; underline colour and
-/// hyperlink are kept).
-fn remove<T>(t: &mut Term<T>, line: i32, drop: impl Fn(char) -> bool) {
+/// hyperlink are kept). Sets `written` like [`push`].
+fn remove<T>(t: &mut Term<T>, line: i32, drop: impl Fn(char) -> bool, written: &AtomicBool) {
     let cell = &mut t.grid_mut()[Line(line)][Column(0)];
     let Some(zw) = cell.zerowidth() else {
         return;
@@ -204,6 +209,7 @@ fn remove<T>(t: &mut Term<T>, line: i32, drop: impl Fn(char) -> bool) {
     for c in keep {
         cell.push_zerowidth(c);
     }
+    written.store(true, Ordering::Release);
 }
 
 fn exit_chars(s: ExitStatus) -> ([char; 3], usize) {
@@ -248,6 +254,9 @@ pub struct Marks {
     /// Rows the session may still scan (M7, R2 S1): a token bucket refilled by received bytes, so mark work stays
     /// proportional to output however it is chunked.
     budget: usize,
+    /// Set whenever a mark is written to or removed from a cell; taken by the session's next frame. Shared with the
+    /// session through [`crate::Feeder::share_marks_flag`].
+    pub(crate) written: Arc<AtomicBool>,
 }
 
 /// Row checks granted per received byte, and per chunk.
@@ -289,9 +298,9 @@ impl Marks {
                     let p = t.grid().cursor.point;
                     let line = p.line.0;
                     if p.column.0 > 0 {
-                        push(t, line, &[OUTPUT_HERE]);
+                        push(t, line, &[OUTPUT_HERE], &self.written);
                     } else if line > topmost(t) {
-                        push(t, line - 1, &[OUTPUT_NEXT]);
+                        push(t, line - 1, &[OUTPUT_NEXT], &self.written);
                     }
                     self.phase = Phase::Output;
                 }
@@ -324,14 +333,14 @@ impl Marks {
         if p.column.0 > 0 {
             // Something is already on this row: mark it now.
             if !mark_at(t, line).prompt {
-                push(t, line, &[PROMPT]);
+                push(t, line, &[PROMPT], &self.written);
             }
         } else if line > topmost(t) {
             // Only with budget left to find it again: an unresolvable PENDING would just stay behind (R2 N1).
             if self.budget == 0 {
                 return;
             }
-            push(t, line - 1, &[PENDING]);
+            push(t, line - 1, &[PENDING], &self.written);
             self.pending = Some(PendingA::Above);
         } else {
             self.pending = Some(PendingA::Top {
@@ -380,13 +389,13 @@ impl Marks {
         }
         self.pending = None;
         if let Some(r) = temp {
-            remove(t, r, |c| c == PENDING);
+            remove(t, r, |c| c == PENDING, &self.written);
         }
         if target < topmost(t) || target > bottommost(t) {
             return;
         }
         if !mark_at(t, target).prompt {
-            push(t, target, &[PROMPT]);
+            push(t, target, &[PROMPT], &self.written);
         }
     }
 
@@ -400,9 +409,9 @@ impl Marks {
         while l >= top && self.budget > 0 {
             self.budget -= 1;
             if mark_at(t, l).prompt {
-                remove(t, l, |c| c == EXIT || c == EXIT_OTHER);
+                remove(t, l, |c| c == EXIT || c == EXIT_OTHER, &self.written);
                 let (chars, n) = exit_chars(status);
-                push(t, l, &chars[..n]);
+                push(t, l, &chars[..n], &self.written);
                 return;
             }
             l -= 1;

@@ -8,6 +8,8 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+# `mxbench frame`: the terminal side of a rendered frame, in process.
+myxterm-terminal = { path = "../../crates/terminal" }
 crossterm = "0.29"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
