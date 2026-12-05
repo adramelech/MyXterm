@@ -11,7 +11,7 @@
 //!   links here from the changed-key card.
 
 use crate::assets::icon;
-use crate::secure_input::SecureInput;
+use crate::secure_input::{Again, SecureInput};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{c, color, size};
 use crate::workspace::{Workspace, plate};
@@ -512,7 +512,8 @@ impl KeysView {
         }
         // The second entry is compared and counted inside the fields; the passphrase leaves only as the zeroizing
         // string the generator takes.
-        let same = f.pass.read(cx).same_as(f.again.read(cx));
+        // The shared "type it again" rule (BUG-088): not empty, the same value, no input method composing.
+        let verdict = f.pass.read(cx).check_again(f.again.read(cx));
         let pass_chars = f.pass.read(cx).char_count();
         let pass: Zeroizing<String> = f.pass.update(cx, |t, cx| t.take_zeroizing(cx));
         f.again.update(cx, |t, cx| t.clear(cx));
@@ -532,21 +533,9 @@ impl KeysView {
         let passphrase = if f.no_passphrase {
             None
         } else {
-            if pass.is_empty() {
+            if let Err(why) = verdict {
                 window.focus(&f.pass.focus_handle(cx), cx);
-                return fail(
-                    f,
-                    "Enter a passphrase, or choose \u{201c}No passphrase\u{201d}.".into(),
-                    cx,
-                );
-            }
-            if !same {
-                window.focus(&f.pass.focus_handle(cx), cx);
-                return fail(
-                    f,
-                    "The two passphrases don't match. Type them again.".into(),
-                    cx,
-                );
+                return fail(f, passphrase_refused(why).into(), cx);
             }
             if pass_chars < keys::MIN_PASSPHRASE_CHARS {
                 window.focus(&f.pass.focus_handle(cx), cx);
@@ -1890,9 +1879,42 @@ impl Render for KeysView {
     }
 }
 
+/// What Keys > New key says when the passphrase pair is refused ([`crate::secure_input::check_again`]).
+fn passphrase_refused(why: Again) -> &'static str {
+    match why {
+        Again::Empty => "Enter a passphrase, or choose \u{201c}No passphrase\u{201d}.",
+        Again::Mismatch => "The two passphrases don't match. Type them again.",
+        Again::Composing => crate::secure_input::COMPOSING_TEXT,
+        Again::Dropped => crate::secure_input::DROPPED_TEXT,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// BUG-088 / PR #174 review F3: the new-key passphrase uses the shared "type it again" rule, refused before the
+    /// generator starts, with the keyboard back in the first field.
+    #[test]
+    fn the_passphrase_pair_uses_the_shared_rule() {
+        assert!(passphrase_refused(Again::Mismatch).contains("don't match"));
+        assert!(passphrase_refused(Again::Empty).contains("No passphrase"));
+        assert_eq!(
+            passphrase_refused(Again::Composing),
+            crate::secure_input::COMPOSING_TEXT
+        );
+        let src = include_str!("keys_view.rs");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let submit = &code[code.find("fn submit_form(").unwrap()..];
+        let submit = &submit[..submit.find("\n    }\n").unwrap()];
+        assert!(!submit.contains("same_as("), "no second copy of the rule");
+        let check = submit
+            .find(".check_again(f.again.read(cx))")
+            .expect("the shared rule");
+        let refused = submit.find("if let Err(why) = verdict").expect("refused");
+        let generate = submit.find("keys::generate_key(").expect("generation");
+        assert!(check < refused && refused < generate);
+    }
 
     #[test]
     fn literal_hosts() {
