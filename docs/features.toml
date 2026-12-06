@@ -3010,6 +3010,24 @@ source = "Royal TSX multi-language support (royalapps.com/ts/mac/features-all); 
 notes = "Terminal content, hostnames and commands are never translated; externalising strings early avoids a retrofit; which languages ship is an open decision."
 
 [[feature]]
+id = "APP-112"
+name = "macOS package for Intel Macs (x86_64), separate from the Apple silicon one, signed, notarized and updated per architecture"
+area = "app"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+platforms = ["macos"]
+source = "Owner decision 2026-12-06; ADR-0013"
+acceptance = '''
+1. The release workflow builds `myxterm-macos-x86_64-<tag>.dmg` and `.zip` natively on an Intel runner next to the unchanged `myxterm-macos-arm64-<tag>.*`; the Intel app starts there with `--version` from the mounted `.dmg`. [macos]
+2. Each macOS package holds only its own architecture: CI fails unless both programs in the app are exactly that architecture (`lipo -archs`), before and after signing. [macos]
+3. Both packages are signed with the Developer ID and notarized on `main` and `v*` tags. [macos]
+4. `latest.json` lists the Intel files under `macos-x86_64-app` / `macos-x86_64-dmg` and the Apple silicon files under `macos-arm64-*`; an installed copy of either architecture finds only its own package (xtask update_meta test). [macos]
+5. The download pages' Intel button and the Homebrew casks (`on_arm` / `on_intel`) offer the Intel `.dmg`. [macos]
+'''
+notes = "2026-12-06 (ADR-0013): release-build.yml leg `macos-15-intel` (label macos-x86_64), architecture checks, sign-macos per-arch matrix, 10 files in SHA256SUMS and previews, update targets macos-x86_64-app/-dmg. Not verified: the Intel app run by hand on an Intel Mac (CI only starts it with --version), the in-app update of an Intel copy, the Homebrew on_intel cask installed on an Intel Mac."
+
+[[feature]]
 id = "AUTO-108"
 name = "Broadcast membership: per-pane include/exclude toggle, broadcast across tabs or a selected set of sessions, \"paste to focused only\" override"
 area = "automation"

@@ -951,6 +951,11 @@ mod tests {
             target_id(Os::Macos, Arch::Arm64, &app).as_deref(),
             Some("macos-arm64-app")
         );
+        // An Intel copy (ADR-0013) looks up its own package, never the Apple silicon one.
+        assert_eq!(
+            target_id(Os::Macos, Arch::X86_64, &app).as_deref(),
+            Some("macos-x86_64-app")
+        );
         assert_eq!(
             target_id(Os::Windows, Arch::X86_64, &InstallKind::WindowsMsi).as_deref(),
             Some("windows-x86_64-msi")
