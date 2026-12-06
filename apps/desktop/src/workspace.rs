@@ -9169,19 +9169,12 @@ mod hosts_ui_tests {
 
 /// REG-146 (BUG-091): the close sheet names, and closes, exactly the tabs the user asked to close, whatever happens to
 /// the other tabs while it is open. The real workspace in GPUI's test window, in a throw-away profile; the live tabs
-/// are SSH panes on a stream that stays open (no network).
+/// are SSH panes whose stream never opens (no network).
 #[cfg(test)]
 mod close_guard_ui_tests {
     use super::hosts_ui_tests::{in_profile, open};
     use super::*;
     use gpui::{TestAppContext, VisualTestContext};
-
-    struct Quiet(std::sync::Mutex<Option<std::io::PipeWriter>>);
-    impl myxterm_terminal::StreamControl for Quiet {
-        fn close(&self) {
-            self.0.lock().map(|mut w| w.take()).ok();
-        }
-    }
 
     /// Opens a live SSH tab for a new saved session `name` (environment `env`) at the end; returns its key.
     fn live_tab(
@@ -9202,18 +9195,16 @@ mod close_guard_ui_tests {
                 ..Entry::default()
             })
             .expect("add");
-        let (r, w) = std::io::pipe().expect("pipe");
-        let control: std::sync::Arc<dyn myxterm_terminal::StreamControl> =
-            std::sync::Arc::new(Quiet(std::sync::Mutex::new(Some(w))));
+        // A stream that never opens: the session's reader thread waits in `connect` for good, so it never posts a
+        // notice. A notice (output, or the end of stream once the tab closes) would wake the view's task from a
+        // thread GPUI's test scheduler doesn't own, which it rejects as non-deterministic. The pane stays live (not
+        // exited) until the tab closes; the parked thread ends with this child test process.
         let spec = StreamSpec {
             connecting: None,
-            connect: Box::new(move || {
-                Ok(myxterm_terminal::Stream {
-                    reader: Box::new(r),
-                    writer: Box::new(std::io::sink()),
-                    control,
-                    banner: None,
-                })
+            connect: Box::new(|| {
+                loop {
+                    std::thread::park();
+                }
             }),
         };
         let target = crate::connect::parse(&format!("ops@{host}")).expect("target");
