@@ -59,6 +59,7 @@ import sys
 import tomllib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import generated  # noqa: E402
 import release  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -741,19 +742,29 @@ def fresh(entry):
 class Source:
     """All template pages and script strings, read once."""
 
-    def __init__(self, site=None, overrides=None):
-        """overrides: {path: text} for templates whose new version is not on disk yet (news.py's news.html)."""
+    def __init__(self, site=None, overrides=None, today=None):
+        """overrides: {path: text} for templates whose new version is not on disk yet (news.py's news.html).
+        today: the build day, for the "Last updated" date of pages whose content changed (default: today in UTC)."""
         self.site = site or SITE
         overrides = overrides or {}
         self.templates = {}
+        known = generated.counts()
         for pid, (_, file) in TEMPLATES.items():
             path = self.site / file
-            # release.apply: the version and plate of the newest release come from release.RELEASE, so the
-            # English pages (written back with their language blocks) and every translation follow that one line.
+            # generated.apply: the version and plate of the newest release (release.RELEASE), the feature counts
+            # (docs/features.toml) and the "Last updated" date of pages listed in generated.AUTO_DATED, so the
+            # English pages (written back with their language blocks) and every translation follow them.
             if path in overrides:
-                self.templates[pid] = Template(pid, release.apply(overrides[path]), f"website/{file}")
+                text = overrides[path]
             elif path.exists():
-                self.templates[pid] = Template(pid, release.apply(path.read_text(encoding="utf-8")), f"website/{file}")
+                text = path.read_text(encoding="utf-8")
+            else:
+                continue
+            try:
+                text = generated.apply(file, text, today, known)
+            except generated.GeneratedError as e:
+                raise I18nError(str(e)) from None
+            self.templates[pid] = Template(pid, text, f"website/{file}")
         self.strings = {}  # script key -> canonical English
         for rel in SCRIPTS:
             path = self.site / rel
@@ -1414,9 +1425,9 @@ class Plan:
     outputs: dict        # code -> set of files that belong under website/<code>/
 
 
-def make_plan(site=None, catalogs=None, overrides=None):
+def make_plan(site=None, catalogs=None, overrides=None, today=None):
     site = site or SITE
-    source = Source(site, overrides)
+    source = Source(site, overrides, today)
     langs = languages(catalogs or (site / "i18n"))
     files, rendered, dropped, shares, problems, stale_facts, outputs = {}, {}, {}, {}, [], [], {}
     # pass 1: what each language can serve
@@ -1655,9 +1666,9 @@ def cmd_extract(today, site=None):
     return changed
 
 
-def plan_files(site=None, overrides=None):
+def plan_files(site=None, overrides=None, today=None):
     """For news.py: the planned files, raising on a stale fact segment of a served page."""
-    plan = make_plan(site, overrides=overrides)
+    plan = make_plan(site, overrides=overrides, today=today)
     if plan.stale_facts:
         raise I18nError(stale_fact_message(plan.stale_facts))
     return plan
@@ -1701,7 +1712,7 @@ def check_problems(today, site=None):
         if write_catalog(want) != lang.path.read_text(encoding="utf-8"):
             problems.append(f"{lang.path.name} is not up to date with the English pages; run "
                             f"python3 scripts/website/i18n.py extract")
-    plan = make_plan(site)
+    plan = make_plan(site, today=today)
     problems += plan.problems
     if plan.stale_facts:
         problems.append(stale_fact_message(plan.stale_facts))

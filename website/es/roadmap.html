@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>Hoja de ruta: hecho, en revisión y próximo | MyXterm</title>
-  <meta data-i18n="fact" name="description" content="Qué funciona en las versiones preliminares de MyXterm, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
+  <meta data-i18n="fact" name="description" content="Qué funciona hoy en MyXterm, cifras por función, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -30,7 +30,7 @@
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Hoja de ruta: hecho, en revisión y próximo | MyXterm">
-  <meta data-i18n="fact" property="og:description" content="Qué funciona en las versiones preliminares de MyXterm, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
+  <meta data-i18n="fact" property="og:description" content="Qué funciona hoy en MyXterm, cifras por función, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
   <meta property="og:url" content="https://myxterm.org/es/roadmap">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
@@ -38,7 +38,7 @@
   <meta property="og:image:alt" content="La página Hosts de MyXterm con tarjetas de hosts etiquetadas como PROD, STG y LAB (datos de demostración ficticios).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hoja de ruta: hecho, en revisión y próximo | MyXterm">
-  <meta data-i18n="fact" name="twitter:description" content="Qué funciona en las versiones preliminares de MyXterm, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
+  <meta data-i18n="fact" name="twitter:description" content="Qué funciona hoy en MyXterm, cifras por función, qué está en revisión, qué pidieron los usuarios y qué viene después. Fechas aproximadas. Sin pago.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -74,11 +74,102 @@
       <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto para macOS, Linux y Windows. Ya está publicada la <data class="rel" value="v0.1.0">v0.1.0</data>, la primera versión estable; sus <a href="/es/docs/changelog#v0.1.0-limitations">limitaciones conocidas</a> figuran en las notas de la versión. Esta página dice qué funciona en las compilaciones actuales, qué está en revisión ahora, qué pidieron los primeros usuarios y qué viene después. Las fechas del plan son aproximadas y pueden cambiar, y todas las funciones son gratuitas.</p>
       <p data-i18n="fact">Estado a <time datetime="2026-12-05">05/12/2026</time>. El estado junto a cada punto viene de la <a href="/es/docs/features">lista de funciones</a>; <q>parcial</q> significa que funciona, pero todavía no todo lo que pide su especificación.</p>
 
-      <nav class="faq-index" aria-label="En esta página"><h2>En esta página</h2><ul><li><a href="#done">Hecho (en 0.1.0)</a></li><li><a href="#review">En revisión ahora</a></li><li><a href="#feedback">A partir de lo que pidieron los usuarios</a></li><li><a href="#rc">Encontrado en las pruebas de la versión candidata</a></li><li><a href="#when">Qué viene y cuándo</a></li><li><a href="#next">Próximo</a></li><li><a href="#later">Más adelante</a></li><li><a href="#wont">Lo que no haremos</a></li></ul></nav>
+      <nav class="faq-index" aria-label="En esta página"><h2>En esta página</h2><ul><li><a href="#today">Qué funciona hoy</a></li><li><a href="#done">Hecho (en 0.1.0)</a></li><li><a href="#review">En revisión ahora</a></li><li><a href="#feedback">A partir de lo que pidieron los usuarios</a></li><li><a href="#rc">Encontrado en las pruebas de la versión candidata</a></li><li><a href="#when">Qué viene y cuándo</a></li><li><a href="#next">Próximo</a></li><li><a href="#later">Más adelante</a></li><li><a href="#wont">Lo que no haremos</a></li></ul></nav>
+
+      <section data-i18n="fact" aria-labelledby="today">
+        <div class="section-head">
+          <h2 id="today">Qué funciona hoy</h2>
+          <span class="muted small">en la versión actual, en macOS, Windows y Linux</span>
+        </div>
+        <p>Todo esto está en la versión actual para macOS, Windows y Linux. Lo que corresponde a un solo sistema lo indica.</p>
+        <div class="grid works-grid">
+          <div class="card">
+            <h3>Terminal</h3>
+            <ul>
+              <li>Terminal renderizado por GPU, shells locales (zsh, bash, fish, PowerShell, detección de WSL), pestañas y paneles divididos</li>
+              <li>Menú de pestaña (renombrar, duplicar, desconectar, cerrar las demás); arrastrar las pestañas para reordenarlas</li>
+              <li>Copiar al seleccionar y pegar con un botón del ratón, ambos desactivados por defecto</li>
+              <li>Búsqueda en el historial de desplazamiento, protección de pegado (pregunta antes de pegar varias líneas; en PROD, antes de cualquier pegado con un salto de línea), seguimiento del directorio de trabajo, zoom de fuente por panel</li>
+              <li>Enlaces en el terminal que muestran su dirección real; marcas de comandos para saltar entre prompts</li>
+              <li>Registro de sesión con ajustes por sesión, Save output to file, resaltado de la salida</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>SSH</h3>
+            <ul>
+              <li>OpenSSH del sistema o el motor integrado con inicio de sesión dentro del panel: contraseña, keyboard-interactive/MFA, claves, agente</li>
+              <li>Tarjeta de clave de host con huella digital; una clave cambiada detiene la conexión sin excepciones</li>
+              <li>Cadenas ProxyJump, proxies SOCKS5, HTTP y proxy-command, importación de <code>~/.ssh/config</code></li>
+              <li>Reenvío X11, no confiable por defecto; encuentra XQuartz y otros servidores X locales</li>
+              <li>Pestaña de claves SSH: generar claves, las claves del agente, hosts conocidos, instalar una clave pública en un host</li>
+              <li>Recordar una contraseña en el llavero del sistema operativo, solo después de que el servidor la haya aceptado</li>
+              <li>Barra de reconexión en el mismo panel, con el historial de desplazamiento conservado</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Archivos (SFTP)</h3>
+            <ul>
+              <li>Panel Files vinculado a la propia conexión de la pestaña, nunca deducido del texto del prompt</li>
+              <li>Commander de dos paneles (local y remoto)</li>
+              <li>Transferencias verificadas: archivo temporal, renombrado atómico, comprobación SHA-256; tarjetas de conflicto</li>
+              <li>SCP para equipos sin SFTP; ZMODEM (<code>sz</code>, <code>rz</code>) en el terminal</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Sesiones y credenciales</h3>
+            <ul>
+              <li>Almacén de sesiones diseñado para más de 10&nbsp;000 hosts: carpetas, entornos, favoritos, recientes (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">índice de la barra lateral medido con 10&nbsp;000 sesiones</a>; el fotograma dentro de la aplicación aún no se ha medido)</li>
+              <li>Importación desde MobaXterm, PuTTY, SecureCRT y configuración de OpenSSH (Royal&nbsp;TS previsto)</li>
+              <li>Credenciales con nombre en el llavero del sistema operativo; CLI opcionales de 1Password, Bitwarden y KeePassXC</li>
+              <li>Espacios de trabajo: guardar pestañas y divisiones con un nombre y reabrirlas como pestañas que solo se conectan cuando se pide</li>
+              <li>Cambiar u olvidar una contraseña guardada (desde RC2)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Más protocolos y herramientas</h3>
+            <ul>
+              <li>Túneles SSH (local, remoto, SOCKS), en loopback por defecto</li>
+              <li>Consolas serie, Telnet (marcado como no cifrado), mosh</li>
+              <li>Ejecutar un comando en muchos hosts: vista previa, primero un host canario, PROD al final</li>
+              <li>RDP en una pestaña integrada por defecto, con la aplicación RDP del sistema como opción; VNC en el cliente del sistema; ninguna contraseña en una línea de comandos</li>
+              <li>Caja de herramientas de red: ping, traceroute, DNS, comprobación de puertos TCP, Wake-on-LAN</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Aplicación</h3>
+            <ul>
+              <li>Temas oscuro, claro y de alto contraste</li>
+              <li>Barra de comandos, menús generados desde una única tabla de comandos, paleta de comandos</li>
+              <li>Ajustes con búsqueda, notificaciones emergentes, JetBrains Mono incluida</li>
+              <li>Comprobación de actualizaciones que pregunta antes, con avisos de actualización firmados; modo portátil para el .zip de Windows y el .tar.gz de Linux</li>
+              <li>Informes de fallos que se quedan en el equipo; no se envía nada</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Previsto, aún no disponible</h3>
+        <ul>
+          <li>Compilaciones firmadas para Windows y Linux (las compilaciones de macOS ya están firmadas y notarizadas)</li>
+          <li>Fragmentos de comandos y macros</li>
+          <li>FTP/FTPS en la aplicación (el núcleo del protocolo y el motor de transferencias existen; la integración con Files y Commander es lo siguiente)</li>
+          <li>Todo lo de <a href="#next">Próximo</a> y <a href="#later">Más adelante</a>, más abajo, y de la <a href="/es/docs/roadmap">hoja de ruta por hitos</a></li>
+        </ul>
+        <h3 id="numbers">Estado de las funciones en cifras</h3>
+        <p>Cada función se sigue con criterios de aceptación en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Estas cifras se cuentan a partir de ese archivo cada vez que se genera el sitio.</p>
+        <dl class="facts">
+          <dt>Funciones registradas</dt><dd><data class="fcount" value="total">212</data></dd>
+          <dt>Implementadas</dt><dd><data class="fcount" value="implemented">3</data></dd>
+          <dt>Parciales</dt><dd><data class="fcount" value="partial">77</data> (funcionan, pero todavía no cumplen todo lo de su especificación)</dd>
+          <dt>En curso</dt><dd><data class="fcount" value="in_progress">1</data></dd>
+          <dt>Previstas</dt><dd><data class="fcount" value="planned">131</data></dd>
+          <dt>Verificadas</dt><dd><data class="fcount" value="verified">0</data> (implementadas y con las pruebas superadas en todos los sistemas a los que se aplica la función)</dd>
+        </dl>
+        <p><a href="/es/docs/features">Estado completo, función por función</a></p>
+      </section>
 
       <section data-i18n="fact" aria-labelledby="done">
         <h2 id="done">Hecho (en 0.1.0)</h2>
-        <p>Esto funciona hoy, sobre todo en macOS. Las compilaciones para Windows y Linux pasan la CI y han tenido unas primeras pruebas a mano; las pruebas manuales en Windows 11 empezaron con RC5 (<a href="/es/news/store-submission-and-windows-11">noticia</a>). <a href="/es/download">La versión 0.1.0</a> lo incluye.</p>
+        <p>Lo que llegó antes de 0.1.0, versión candidata a versión candidata. Desde RC1, cada versión se prueba a mano en macOS (Apple silicon), Windows 11 / Windows Server 2022 y Linux; <a href="/es/download">la versión 0.1.0</a> lo incluye todo.</p>
         <ul>
           <li><strong>Terminal:</strong> shells locales, pestañas y paneles divididos, búsqueda en el historial de desplazamiento, una protección de pegado que pregunta antes de pegar varias líneas y, en PROD, antes de cualquier pegado con un salto de línea <span class="st st-partial">parcial</span> <span class="id">TERM-001</span> <span class="id">TERM-004</span> <span class="id">TERM-009</span></li>
           <li><strong>SSH:</strong> el OpenSSH del sistema o el motor integrado; contraseñas, MFA, claves y agente; hosts de salto; una clave de host cambiada detiene la conexión sin excepciones <span class="st st-partial">parcial</span> <span class="id">SSH-003</span> <span class="id">SSH-009</span> <span class="id">SSH-008</span></li>
@@ -244,7 +335,7 @@
       <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
+      <p class="updated footer-updated" data-content="8a107e3b9cd7">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
     </div>
   </footer>
 </body>

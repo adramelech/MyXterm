@@ -297,11 +297,11 @@ pages = ["index"]
 src = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">View on GitHub</a> · <a href="/download#build">Build from source</a>'''
 tgt = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">Ver no GitHub</a> · <a href="/download#build">Compilar a partir do código-fonte</a>'''
 
-[segments.d52fcdf0af5f]
+[segments.d318ca922858]
 pages = ["index"]
 fact = true
-src = '''<data/> <data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions. See the <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.'''
-tgt = '''<data/> <data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições. Veja as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>.'''
+src = '''<data/> <data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Each release is tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux. <a href="/docs/changelog#v0.1.0-limitations">Known limitations</a>'''
+tgt = '''<data/> <data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Cada release é testado manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux. <a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a>'''
 
 [segments.ca4124417678]
 pages = ["index"]
@@ -434,10 +434,10 @@ pages = ["index"]
 src = "Scan the output"
 tgt = "Leia a saída de relance"
 
-[segments.e2f08e0dd6b1]
+[segments.81ce477a0293]
 pages = ["index"]
-src = "Output highlighting marks errors, warnings and state changes in terminal logs. Session logging and highlighting are both partial against their full spec."
-tgt = "O realce de saída marca erros, avisos e mudanças de estado nos logs do terminal. O registro de sessão e o realce ainda estão parciais em relação à especificação completa."
+src = "Output highlighting marks errors, warnings and state changes in terminal logs."
+tgt = "O realce de saída marca erros, avisos e mudanças de estado nos logs do terminal."
 
 [segments.2cb900a1292c]
 pages = ["index"]
@@ -549,335 +549,95 @@ pages = ["index"]
 src = '''High contrast <span class="view-hint">View full window</span>'''
 tgt = '''Alto contraste <span class="view-hint">Ver a janela completa</span>'''
 
-[segments.83be87950029]
+[segments.41a1acbef296]
 pages = ["index"]
 fact = true
-src = "An SSH connection manager for thousands of hosts"
-tgt = "Um gerenciador de conexões SSH para milhares de hosts"
+src = "What you get"
+tgt = "O que você recebe"
 
-[segments.ee6994e2246b]
+[segments.d02131e755aa]
 pages = ["index"]
 fact = true
-src = "Keep every server, switch and firewall you work on in one place, and open any of them in a tab with the right user, jump host and environment."
-tgt = "Mantenha em um só lugar todos os servidores, switches e firewalls com que você trabalha, e abra qualquer um deles em uma aba com o usuário, o jump host e o ambiente certos."
+src = "An SSH client and connection manager for engineers who work across hundreds or thousands of servers, switches and firewalls. Every feature is free, for everyone."
+tgt = "Um cliente SSH e gerenciador de conexões para engenheiros que trabalham com centenas ou milhares de servidores, switches e firewalls. Todos os recursos são gratuitos, para todo mundo."
 
-[segments.a21aa1405e47]
+[segments.76767b693977]
 pages = ["index"]
 fact = true
-src = "<strong>Saved sessions tree</strong> with folders, favourites, recent hosts and search, designed for 10,000+ sessions; the command palette jumps to any host by name."
-tgt = "<strong>Árvore de sessões salvas</strong> com pastas, favoritos, hosts recentes e busca, projetada para mais de 10.000 sessões; a paleta de comandos vai a qualquer host pelo nome."
+src = "Thousands of hosts, one tree"
+tgt = "Milhares de hosts, uma só árvore"
 
-[segments.015dec692d13]
+[segments.0f0d9e8d9217]
 pages = ["index"]
 fact = true
-src = "<strong>Environment tags</strong> (PROD, staging, lab, and since RC2 your own labels with a production-like switch) shown in words on host cards and in the identity strip, so production is never just a colour."
-tgt = "<strong>Tags de ambiente</strong> (PROD, staging, lab e, desde o RC2, os seus próprios rótulos com uma opção «tipo produção») exibidas por escrito nos cartões de host e na faixa de identidade, para que produção nunca seja só uma cor."
+src = "Folders, favourites, search and environment tags, designed for 10,000+ sessions. Import from MobaXterm, PuTTY, SecureCRT and <code>~/.ssh/config</code>."
+tgt = "Pastas, favoritos, busca e etiquetas de ambiente, projetado para mais de 10.000 sessões. Importação do MobaXterm, PuTTY, SecureCRT e <code>~/.ssh/config</code>."
 
-[segments.ef4f74593de5]
+[segments.24ea97d848f9]
 pages = ["index"]
 fact = true
-src = "<strong>Import</strong> from MobaXterm, PuTTY, SecureCRT and <code>~/.ssh/config</code>, with folders; saved passwords are never read."
-tgt = "<strong>Importação</strong> do MobaXterm, PuTTY, SecureCRT e <code>~/.ssh/config</code>, com pastas; senhas salvas nunca são lidas."
+src = "Production stays obvious"
+tgt = "Produção sempre visível"
 
-[segments.4c5fc2244b33]
+[segments.2e966d679ad6]
 pages = ["index"]
 fact = true
-src = "<strong>Credentials in the OS keychain</strong> (macOS Keychain, Windows Credential Manager, Secret Service), named once and reused by many sessions."
-tgt = "<strong>Credenciais no chaveiro do sistema</strong> (Keychain do macOS, Gerenciador de Credenciais do Windows, Secret Service), nomeadas uma vez e reutilizadas por várias sessões."
+src = "PROD is shown in words on host cards and in every pane's identity strip. A changed host key is a hard stop, and a multi-line paste asks first."
+tgt = "PROD aparece por extenso nos cartões de host e na faixa de identidade de cada painel. Uma chave de host alterada bloqueia a conexão, e colar várias linhas pede confirmação antes."
 
-[segments.250e1cb98e2a]
+[segments.122c24ef608e]
 pages = ["index"]
 fact = true
-src = "<strong>More than SSH:</strong> SFTP, Telnet, serial, mosh, tunnels, RDP sessions in a built-in tab, and VNC sessions that open in the system client."
-tgt = "<strong>Mais que SSH:</strong> SFTP, Telnet, serial, mosh, túneis, sessões RDP em uma aba integrada e sessões VNC que abrem no cliente do sistema."
+src = "SSH your way"
+tgt = "SSH do seu jeito"
 
-[segments.4c8b3a91c80e]
+[segments.425159423799]
 pages = ["index"]
 fact = true
-src = '''Coming from another tool? <a href="/mobaxterm-alternative">MobaXterm alternative: the comparison</a> · <a href="/termius-securecrt-alternative">Termius, SecureCRT and Royal TS compared</a>'''
-tgt = '''Vem de outra ferramenta? <a href="/mobaxterm-alternative">Alternativa ao MobaXterm: a comparação</a> · <a href="/termius-securecrt-alternative">Termius, SecureCRT e Royal TS comparados</a>'''
+src = "System OpenSSH or the built-in engine: passwords, MFA, keys, agent, jump hosts, proxies and X11 forwarding."
+tgt = "OpenSSH do sistema ou o motor SSH integrado: senhas, MFA, chaves, agent, jump hosts, proxies e encaminhamento X11."
 
-[segments.e34f6b7e46b1]
-pages = ["index", "docs/features"]
-fact = true
-src = "What works today"
-tgt = "O que já funciona"
-
-[segments.17a2e6c45373]
+[segments.21e76fdc6a04]
 pages = ["index"]
 fact = true
-src = '''<span class="muted small">on macOS; most items are partial against their full spec</span>'''
-tgt = '''<span class="muted small">no macOS; a maioria dos itens está parcial em relação à especificação completa</span>'''
+src = "File transfers you can check"
+tgt = "Transferências de arquivos verificadas"
 
-[segments.e0926fdac700]
-pages = ["index", "docs/features", "articles/terminals-and-ssh-clients-2026"]
-fact = true
-src = "Terminal"
-tgt = "Terminal"
-
-[segments.882a11b6d9d9]
+[segments.2409fc693779]
 pages = ["index"]
 fact = true
-src = "GPU-rendered terminal, local shells (zsh, bash, fish, PowerShell, WSL detection), tabs and split panes"
-tgt = "Terminal renderizado pela GPU, shells locais (zsh, bash, fish, PowerShell, detecção do WSL), abas e painéis divididos"
+src = "An SFTP panel bound to the tab's own connection, a two-panel Commander, and every transfer verified with SHA-256."
+tgt = "Um painel SFTP vinculado à própria conexão da aba, um Commander de dois painéis e cada transferência verificada com SHA-256."
 
-[segments.c12fedfd4b66]
+[segments.16c7fbcd67cd]
 pages = ["index"]
 fact = true
-src = "Tab menu (rename, duplicate, disconnect, close others); drag tabs to reorder"
-tgt = "Menu de aba (renomear, duplicar, desconectar, fechar as outras); arraste as abas para reordenar"
+src = "More than SSH"
+tgt = "Mais do que SSH"
 
-[segments.cfb25711c359]
+[segments.30a7072324f1]
 pages = ["index"]
 fact = true
-src = "Copy on select and paste with a mouse button, both off by default"
-tgt = "Copiar ao selecionar e colar com um botão do mouse, ambos desativados por padrão"
+src = "Tunnels, serial consoles, Telnet, mosh, RDP in a built-in tab, VNC through the system client, and one command on many hosts."
+tgt = "Túneis, consoles seriais, Telnet, mosh, RDP em uma aba integrada, VNC pelo cliente do sistema e um comando em vários hosts de uma vez."
 
-[segments.4e699f93a9bc]
+[segments.485ca594ccc9]
 pages = ["index"]
 fact = true
-src = "Scrollback search, paste guard (asks before multi-line pastes; on PROD before any paste with a line break), working-directory tracking, per-pane font zoom"
-tgt = "Busca no histórico de rolagem, proteção de colagem (pergunta antes de colar várias linhas; em PROD, antes de qualquer colagem com quebra de linha), acompanhamento do diretório de trabalho, zoom de fonte por painel"
+src = "Private by design"
+tgt = "Privacidade desde o projeto"
 
-[segments.47d21ed51665]
+[segments.c62a9b840514]
 pages = ["index"]
 fact = true
-src = "Terminal links that show their real address; command marks to jump between prompts"
-tgt = "Links no terminal que mostram o endereço real; marcas de comandos para saltar entre prompts"
+src = "Passwords only in the OS keychain. No account, no telemetry, no paid edition."
+tgt = "Senhas somente no chaveiro do sistema operacional. Sem conta, sem telemetria, sem edição paga."
 
-[segments.e1c4fd027a80]
+[segments.16b15ad71855]
 pages = ["index"]
 fact = true
-src = "Session logging with per-session settings, Save output to file, output highlighting"
-tgt = "Log de sessão com configurações por sessão, salvar a saída em arquivo, destaque da saída"
-
-[segments.01c4d3c21642]
-pages = ["index", "tabby-alternative", "mremoteng-alternative", "docs/features", "articles/what-is-a-connection-manager"]
-fact = true
-src = "SSH"
-tgt = "SSH"
-
-[segments.4c96972ea841]
-pages = ["index"]
-fact = true
-src = "System OpenSSH, or the built-in engine with in-pane sign-in: password, keyboard-interactive/MFA, keys, agent"
-tgt = "OpenSSH do sistema ou o motor integrado com login no próprio painel: senha, keyboard-interactive/MFA, chaves, agente"
-
-[segments.3f3240d1c9e9]
-pages = ["index"]
-fact = true
-src = "Host-key card with fingerprint; a changed key is a hard stop"
-tgt = "Cartão da chave de host com impressão digital; uma chave alterada bloqueia a conexão"
-
-[segments.ef67237c687f]
-pages = ["index"]
-fact = true
-src = "ProxyJump chains, SOCKS5, HTTP and proxy-command proxies, <code>~/.ssh/config</code> import"
-tgt = "Cadeias ProxyJump, proxies SOCKS5, HTTP e proxy-command, importação do <code>~/.ssh/config</code>"
-
-[segments.bdea14b8a3aa]
-pages = ["index"]
-fact = true
-src = "X11 forwarding, untrusted by default; finds XQuartz and other local X servers"
-tgt = "Encaminhamento X11, não confiável por padrão; encontra o XQuartz e outros servidores X locais"
-
-[segments.5e90a789d38a]
-pages = ["index"]
-fact = true
-src = "SSH keys tab: generate keys, the agent's keys, known hosts, deploy a public key to a host"
-tgt = "Aba de chaves SSH: gerar chaves, as chaves do agente, hosts conhecidos, instalar uma chave pública em um host"
-
-[segments.58d0467d6111]
-pages = ["index"]
-fact = true
-src = "Remember a password in the OS keychain, only after the server accepted it"
-tgt = "Lembrar uma senha no chaveiro do sistema, só depois que o servidor a aceitou"
-
-[segments.112fcd10ed15]
-pages = ["index"]
-fact = true
-src = "Reconnect bar in the same pane, scrollback kept"
-tgt = "Barra de reconexão no mesmo painel, com o histórico de rolagem preservado"
-
-[segments.dce0912d451d]
-pages = ["index", "docs/features"]
-fact = true
-src = "Files (SFTP)"
-tgt = "Arquivos (SFTP)"
-
-[segments.89c2c1076262]
-pages = ["index"]
-fact = true
-src = "Files dock bound to the tab's own connection, never inferred from prompt text"
-tgt = "Painel Files vinculado à própria conexão da aba, nunca deduzido do texto do prompt"
-
-[segments.d8cb339f7252]
-pages = ["index"]
-fact = true
-src = "Two-panel Commander (local and remote)"
-tgt = "Commander de dois painéis (local e remoto)"
-
-[segments.9b8b08f35164]
-pages = ["index"]
-fact = true
-src = "Verified transfers: temporary file, atomic rename, SHA-256 check; conflict cards"
-tgt = "Transferências verificadas: arquivo temporário, renomeação atômica, verificação SHA-256; cartões de conflito"
-
-[segments.a6e5aee6e668]
-pages = ["index"]
-fact = true
-src = "SCP for devices without SFTP; ZMODEM (<code>sz</code>, <code>rz</code>) in the terminal"
-tgt = "SCP para dispositivos sem SFTP; ZMODEM (<code>sz</code>, <code>rz</code>) no terminal"
-
-[segments.117f032856d9]
-pages = ["index"]
-fact = true
-src = "Sessions and credentials"
-tgt = "Sessões e credenciais"
-
-[segments.48d59ebc51a2]
-pages = ["index"]
-fact = true
-src = '''Session store designed for 10,000+ hosts: folders, environments, favourites, recent (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">sidebar index measured at 10,000 sessions</a>; the in-app frame is not measured yet)'''
-tgt = '''Armazenamento de sessões projetado para mais de 10.000 hosts: pastas, ambientes, favoritos, recentes (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">índice da barra lateral medido com 10.000 sessões</a>; o quadro dentro do aplicativo ainda não foi medido)'''
-
-[segments.f246d379b455]
-pages = ["index"]
-fact = true
-src = "Import from MobaXterm, PuTTY, SecureCRT and OpenSSH config (Royal&nbsp;TS planned)"
-tgt = "Importação do MobaXterm, PuTTY, SecureCRT e da configuração do OpenSSH (Royal&nbsp;TS planejado)"
-
-[segments.70315eae4f1e]
-pages = ["index"]
-fact = true
-src = "Named credentials in the OS keychain; optional 1Password, Bitwarden, KeePassXC CLIs"
-tgt = "Credenciais nomeadas no chaveiro do sistema; CLIs opcionais do 1Password, Bitwarden e KeePassXC"
-
-[segments.c30c5ef71883]
-pages = ["index"]
-fact = true
-src = "Workspaces: save tabs and splits by name, reopen them as tabs that connect only when you ask"
-tgt = "Workspaces: salve abas e divisões com um nome e reabra-as como abas que só conectam quando você pede"
-
-[segments.fda288d837d9]
-pages = ["index"]
-fact = true
-src = "Change or forget a stored password (since RC2)"
-tgt = "Trocar ou esquecer uma senha salva (desde o RC2)"
-
-[segments.10553ef03e0e]
-pages = ["index", "docs/features"]
-fact = true
-src = "More protocols and tools"
-tgt = "Mais protocolos e ferramentas"
-
-[segments.c096f415f5d8]
-pages = ["index"]
-fact = true
-src = "SSH tunnels (local, remote, SOCKS), loopback by default"
-tgt = "Túneis SSH (local, remoto, SOCKS), em loopback por padrão"
-
-[segments.7e4c6a01dd55]
-pages = ["index"]
-fact = true
-src = "Serial consoles, Telnet (marked unencrypted), mosh"
-tgt = "Consoles seriais, Telnet (marcado como não criptografado), mosh"
-
-[segments.46c71486abba]
-pages = ["index"]
-fact = true
-src = "Run one command on many hosts: preview, canary host first, PROD last"
-tgt = "Executar um comando em muitos hosts: prévia, primeiro um host canário, PROD por último"
-
-[segments.4be71686323d]
-pages = ["index"]
-fact = true
-src = "RDP in a built-in tab by default, the system RDP app as an option; VNC in the system client; no password on a command line"
-tgt = "RDP em uma aba integrada por padrão, com o app RDP do sistema como opção; VNC no cliente do sistema; nenhuma senha em linha de comando"
-
-[segments.d2d3e7908677]
-pages = ["index"]
-fact = true
-src = "Network toolbox: ping, traceroute, DNS, TCP port check, Wake-on-LAN"
-tgt = "Caixa de ferramentas de rede: ping, traceroute, DNS, verificação de porta TCP, Wake-on-LAN"
-
-[segments.0d04bfeb7d64]
-pages = ["index", "docs/features", "articles/mobaxterm-for-mac"]
-fact = true
-src = "App"
-tgt = "Aplicativo"
-
-[segments.69da92ce2597]
-pages = ["index"]
-fact = true
-src = "Dark, light and high-contrast themes"
-tgt = "Temas escuro, claro e de alto contraste"
-
-[segments.02244e5195f2]
-pages = ["index"]
-fact = true
-src = "Command bar, menus from one command table, command palette"
-tgt = "Barra de comandos, menus gerados de uma única tabela de comandos, paleta de comandos"
-
-[segments.a823dcc1566b]
-pages = ["index"]
-fact = true
-src = "Searchable settings, toasts, JetBrains Mono bundled"
-tgt = "Configurações pesquisáveis, notificações (toasts), JetBrains Mono incluída"
-
-[segments.8452e25595c8]
-pages = ["index"]
-fact = true
-src = "Update check that asks first, with signed update notices; portable mode for the Windows .zip and Linux .tar.gz"
-tgt = "Verificação de atualizações que pergunta antes, com avisos de atualização assinados; modo portátil para o .zip do Windows e o .tar.gz do Linux"
-
-[segments.68a8dca6af5c]
-pages = ["index"]
-fact = true
-src = "Crash reports that stay on your computer; nothing is sent"
-tgt = "Relatórios de falha que ficam no seu computador; nada é enviado"
-
-[segments.92895584b069]
-pages = ["index"]
-fact = true
-src = "Planned, not there yet"
-tgt = "Planejado, ainda não disponível"
-
-[segments.1b6cb2729c2b]
-pages = ["index"]
-fact = true
-src = "Signed Windows and Linux builds (macOS builds are already signed and notarized)"
-tgt = "Builds assinados para Windows e Linux (os builds para macOS já são assinados e notarizados)"
-
-[segments.2123723248d0]
-pages = ["index"]
-fact = true
-src = "Hands-on checks of most features on Windows and Linux (so far a Windows build started and passed its self-check on Windows Server 2022; Linux packages are install-tested in CI only)"
-tgt = "Verificações práticas da maioria dos recursos no Windows e no Linux (até agora, um build para Windows iniciou e passou na autoverificação em um Windows Server 2022; os pacotes Linux têm a instalação testada apenas na CI)"
-
-[segments.d3daa5d6d629]
-pages = ["index"]
-fact = true
-src = "Snippets and macros"
-tgt = "Snippets e macros"
-
-[segments.00929c5e3e49]
-pages = ["index"]
-fact = true
-src = "FTP/FTPS in the app (the protocol core and transfer engine exist; the Files and Commander integration is next)"
-tgt = "FTP/FTPS no aplicativo (o núcleo do protocolo e o motor de transferência existem; a integração com Files e Commander é o próximo passo)"
-
-[segments.75557330998b]
-pages = ["index"]
-fact = true
-src = '''Everything else on the <a href="/docs/roadmap">roadmap</a>'''
-tgt = '''Todo o resto está no <a href="/docs/roadmap">roadmap</a>'''
-
-[segments.71853f38ee48]
-pages = ["index"]
-fact = true
-src = '''Progress is tracked per feature with acceptance criteria. Of 211 tracked features, 2 are implemented (portable mode, copy on select), 76 are partial, 1 is in progress and 132 are planned; none is verified yet, because <q>verified</q> means its tests pass on every applicable platform. <a href="/docs/features">Full feature status</a>'''
-tgt = '''O progresso é acompanhado por recurso, com critérios de aceitação. Dos 211 recursos acompanhados, 2 estão implementados (modo portátil e copiar ao selecionar), 76 estão parciais, 1 está em andamento e 132 estão planejados; nenhum está verificado ainda, porque <q>verificado</q> significa que os testes passam em todas as plataformas aplicáveis. <a href="/docs/features">Status completo dos recursos</a>'''
+src = '''<a href="/docs/features">Full feature status</a> · <a href="/roadmap">Roadmap</a> · <a href="/mobaxterm-alternative">Coming from MobaXterm?</a> · <a href="/alternatives">Compare with other tools</a>'''
+tgt = '''<a href="/docs/features">Status completo dos recursos</a> · <a href="/roadmap">Roadmap</a> · <a href="/mobaxterm-alternative">Vem do MobaXterm?</a> · <a href="/alternatives">Comparar com outras ferramentas</a>'''
 
 [segments.dc260d5a1e81]
 pages = ["index"]
@@ -885,11 +645,11 @@ fact = true
 src = "Get the first stable release"
 tgt = "Baixe o primeiro release estável"
 
-[segments.d9b2c57f3223]
+[segments.42a36fc917b8]
 pages = ["index"]
 fact = true
-src = "MyXterm is at <data/>, its first stable release. The macOS build is signed and notarized by Apple; the Windows and Linux builds are not code-signed yet. You can also build from source."
-tgt = "O MyXterm está na <data/>, seu primeiro release estável. O build para macOS é assinado e notarizado pela Apple; os builds para Windows e Linux ainda não têm assinatura de código. Você também pode compilar a partir do código-fonte."
+src = "MyXterm <data/> is ready for macOS, Windows and Linux. Each download page links the files on GitHub Releases and shows how to check them with SHA-256."
+tgt = "O MyXterm <data/> está pronto para macOS, Windows e Linux. Cada página de download aponta para os arquivos no GitHub Releases e mostra como conferi-los com SHA-256."
 
 [segments.eebef46f01fa]
 pages = ["index"]
@@ -921,11 +681,11 @@ fact = true
 src = "Can I download it?"
 tgt = "Posso baixar?"
 
-[segments.dc1c83542cf8]
+[segments.94a35bc9e1dc]
 pages = ["index"]
 fact = true
-src = '''<data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. <a href="/download">Download page</a>'''
-tgt = '''<data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. <a href="/download">Página de download</a>'''
+src = '''Yes: <data/>, the first stable release, for macOS, Windows and Linux. <a href="/download">Download page</a>'''
+tgt = '''Sim: <data/>, o primeiro release estável, para macOS, Windows e Linux. <a href="/download">Página de download</a>'''
 
 [segments.a0b958ce408c]
 pages = ["index"]
@@ -969,11 +729,11 @@ fact = true
 src = "What"
 tgt = "O que é"
 
-[segments.77661ba14a59]
+[segments.7c2f8841d549]
 pages = ["index"]
 fact = true
-src = "Terminal, SSH, SFTP, tunnels, serial consoles, Telnet, mosh, RDP/VNC launchers and network tools in one desktop app"
-tgt = "Terminal, SSH, SFTP, túneis, consoles seriais, Telnet, mosh, inicializadores de RDP/VNC e ferramentas de rede em um único aplicativo de desktop"
+src = "Terminal, SSH, SFTP, tunnels, serial consoles, Telnet, mosh, RDP in a built-in tab, VNC through the system client and network tools in one desktop app"
+tgt = "Terminal, SSH, SFTP, túneis, consoles seriais, Telnet, mosh, RDP em uma aba integrada, VNC pelo cliente do sistema e ferramentas de rede em um único aplicativo de desktop"
 
 [segments.ca15ebc05a3c]
 pages = ["index", "download-linux"]
@@ -1017,11 +777,11 @@ fact = true
 src = "Platforms"
 tgt = "Plataformas"
 
-[segments.af71ce1f801f]
+[segments.f27cecb65c6f]
 pages = ["index"]
 fact = true
-src = "macOS, Windows, Linux. Developed and run on macOS (Apple silicon); a Windows preview started on a clean Windows Server 2022; Linux builds in CI, not tested by hand"
-tgt = "macOS, Windows, Linux. Desenvolvido e executado no macOS (Apple silicon); uma prévia para Windows foi iniciada em um Windows Server 2022 limpo; no Linux, compila no CI, sem testes manuais"
+src = "macOS (Apple silicon), Windows 10/11 x64, Linux x64. Tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux before each release; packages are built and tested in CI"
+tgt = "macOS (Apple silicon), Windows 10/11 x64, Linux x64. Testado manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux antes de cada release; os pacotes são gerados e testados no CI"
 
 [segments.920e413c7d41]
 pages = ["index", "download", "docs/getting-started", "docs/features"]
@@ -1029,11 +789,11 @@ fact = true
 src = "Status"
 tgt = "Status"
 
-[segments.ea8fb0562fb4]
+[segments.32cfbce7da7c]
 pages = ["index"]
 fact = true
-src = "<data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet."
-tgt = "<data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código."
+src = "<data/>, the first stable release"
+tgt = "<data/>, o primeiro release estável"
 
 [segments.a4fe65264ef7]
 pages = ["index"]
@@ -4582,11 +4342,11 @@ pages = ["roadmap"]
 src = "Roadmap: done, in review and next | MyXterm"
 tgt = "Roadmap: pronto, em revisão e próximos passos | MyXterm"
 
-[segments.a716caa483aa]
+[segments.ab66c9ee3b4a]
 pages = ["roadmap"]
 fact = true
-src = "What works in the MyXterm preview builds, what is in review, what users asked for and what comes next. Rough dates that may move. No paid editions."
-tgt = "O que funciona nos builds de prévia do MyXterm, o que está em revisão, o que os usuários pediram e o que vem depois. Datas aproximadas. Sem edição paga."
+src = "What works in MyXterm today, feature counts, what is in review, what users asked for and what comes next. Rough dates that may move. No paid editions."
+tgt = "O que funciona hoje no MyXterm, números dos recursos, o que está em revisão, pedidos dos usuários e o que vem depois. Datas aproximadas. Sem edição paga."
 
 [segments.92375f997ffe]
 pages = ["roadmap", "docs/roadmap"]
@@ -4605,6 +4365,12 @@ pages = ["roadmap"]
 fact = true
 src = '''Status as of <time/>. The status next to each item comes from the <a href="/docs/features">feature list</a>; <q>partial</q> means it works but not yet everything in its specification does.'''
 tgt = '''Status em <time/>. O status ao lado de cada item vem da <a href="/docs/features">lista de recursos</a>; <q>parcial</q> quer dizer que funciona, mas ainda não tudo o que a especificação pede.'''
+
+[segments.cc41a40eb0d7]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = '''<a href="#today">What works today</a>'''
+tgt = '''<a href="#today">O que já funciona</a>'''
 
 [segments.da1a16c0ca24]
 pages = ["roadmap"]
@@ -4646,17 +4412,359 @@ pages = ["roadmap"]
 src = '''<a href="#wont">What we won't do</a>'''
 tgt = '''<a href="#wont">O que não vamos fazer</a>'''
 
+[segments.e34f6b7e46b1]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "What works today"
+tgt = "O que já funciona"
+
+[segments.957c9603fbb3]
+pages = ["roadmap"]
+fact = true
+src = '''<span class="muted small">in the current release, on macOS, Windows and Linux</span>'''
+tgt = '''<span class="muted small">no release atual, no macOS, Windows e Linux</span>'''
+
+[segments.e7343a4b9f1d]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "All of this is in the current release for macOS, Windows and Linux. Items that belong to one system say so."
+tgt = "Tudo isso está no release atual para macOS, Windows e Linux. O que vale para um só sistema diz isso."
+
+[segments.e0926fdac700]
+pages = ["roadmap", "docs/features", "articles/terminals-and-ssh-clients-2026"]
+fact = true
+src = "Terminal"
+tgt = "Terminal"
+
+[segments.882a11b6d9d9]
+pages = ["roadmap"]
+fact = true
+src = "GPU-rendered terminal, local shells (zsh, bash, fish, PowerShell, WSL detection), tabs and split panes"
+tgt = "Terminal renderizado pela GPU, shells locais (zsh, bash, fish, PowerShell, detecção do WSL), abas e painéis divididos"
+
+[segments.c12fedfd4b66]
+pages = ["roadmap"]
+fact = true
+src = "Tab menu (rename, duplicate, disconnect, close others); drag tabs to reorder"
+tgt = "Menu de aba (renomear, duplicar, desconectar, fechar as outras); arraste as abas para reordenar"
+
+[segments.cfb25711c359]
+pages = ["roadmap"]
+fact = true
+src = "Copy on select and paste with a mouse button, both off by default"
+tgt = "Copiar ao selecionar e colar com um botão do mouse, ambos desativados por padrão"
+
+[segments.4e699f93a9bc]
+pages = ["roadmap"]
+fact = true
+src = "Scrollback search, paste guard (asks before multi-line pastes; on PROD before any paste with a line break), working-directory tracking, per-pane font zoom"
+tgt = "Busca no histórico de rolagem, proteção de colagem (pergunta antes de colar várias linhas; em PROD, antes de qualquer colagem com quebra de linha), acompanhamento do diretório de trabalho, zoom de fonte por painel"
+
+[segments.47d21ed51665]
+pages = ["roadmap"]
+fact = true
+src = "Terminal links that show their real address; command marks to jump between prompts"
+tgt = "Links no terminal que mostram o endereço real; marcas de comandos para saltar entre prompts"
+
+[segments.e1c4fd027a80]
+pages = ["roadmap"]
+fact = true
+src = "Session logging with per-session settings, Save output to file, output highlighting"
+tgt = "Log de sessão com configurações por sessão, salvar a saída em arquivo, destaque da saída"
+
+[segments.01c4d3c21642]
+pages = ["roadmap", "tabby-alternative", "mremoteng-alternative", "docs/features", "articles/what-is-a-connection-manager"]
+fact = true
+src = "SSH"
+tgt = "SSH"
+
+[segments.4c96972ea841]
+pages = ["roadmap"]
+fact = true
+src = "System OpenSSH, or the built-in engine with in-pane sign-in: password, keyboard-interactive/MFA, keys, agent"
+tgt = "OpenSSH do sistema ou o motor integrado com login no próprio painel: senha, keyboard-interactive/MFA, chaves, agente"
+
+[segments.3f3240d1c9e9]
+pages = ["roadmap"]
+fact = true
+src = "Host-key card with fingerprint; a changed key is a hard stop"
+tgt = "Cartão da chave de host com impressão digital; uma chave alterada bloqueia a conexão"
+
+[segments.ef67237c687f]
+pages = ["roadmap"]
+fact = true
+src = "ProxyJump chains, SOCKS5, HTTP and proxy-command proxies, <code>~/.ssh/config</code> import"
+tgt = "Cadeias ProxyJump, proxies SOCKS5, HTTP e proxy-command, importação do <code>~/.ssh/config</code>"
+
+[segments.bdea14b8a3aa]
+pages = ["roadmap"]
+fact = true
+src = "X11 forwarding, untrusted by default; finds XQuartz and other local X servers"
+tgt = "Encaminhamento X11, não confiável por padrão; encontra o XQuartz e outros servidores X locais"
+
+[segments.5e90a789d38a]
+pages = ["roadmap"]
+fact = true
+src = "SSH keys tab: generate keys, the agent's keys, known hosts, deploy a public key to a host"
+tgt = "Aba de chaves SSH: gerar chaves, as chaves do agente, hosts conhecidos, instalar uma chave pública em um host"
+
+[segments.58d0467d6111]
+pages = ["roadmap"]
+fact = true
+src = "Remember a password in the OS keychain, only after the server accepted it"
+tgt = "Lembrar uma senha no chaveiro do sistema, só depois que o servidor a aceitou"
+
+[segments.112fcd10ed15]
+pages = ["roadmap"]
+fact = true
+src = "Reconnect bar in the same pane, scrollback kept"
+tgt = "Barra de reconexão no mesmo painel, com o histórico de rolagem preservado"
+
+[segments.dce0912d451d]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "Files (SFTP)"
+tgt = "Arquivos (SFTP)"
+
+[segments.89c2c1076262]
+pages = ["roadmap"]
+fact = true
+src = "Files dock bound to the tab's own connection, never inferred from prompt text"
+tgt = "Painel Files vinculado à própria conexão da aba, nunca deduzido do texto do prompt"
+
+[segments.d8cb339f7252]
+pages = ["roadmap"]
+fact = true
+src = "Two-panel Commander (local and remote)"
+tgt = "Commander de dois painéis (local e remoto)"
+
+[segments.9b8b08f35164]
+pages = ["roadmap"]
+fact = true
+src = "Verified transfers: temporary file, atomic rename, SHA-256 check; conflict cards"
+tgt = "Transferências verificadas: arquivo temporário, renomeação atômica, verificação SHA-256; cartões de conflito"
+
+[segments.a6e5aee6e668]
+pages = ["roadmap"]
+fact = true
+src = "SCP for devices without SFTP; ZMODEM (<code>sz</code>, <code>rz</code>) in the terminal"
+tgt = "SCP para dispositivos sem SFTP; ZMODEM (<code>sz</code>, <code>rz</code>) no terminal"
+
+[segments.117f032856d9]
+pages = ["roadmap"]
+fact = true
+src = "Sessions and credentials"
+tgt = "Sessões e credenciais"
+
+[segments.48d59ebc51a2]
+pages = ["roadmap"]
+fact = true
+src = '''Session store designed for 10,000+ hosts: folders, environments, favourites, recent (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">sidebar index measured at 10,000 sessions</a>; the in-app frame is not measured yet)'''
+tgt = '''Armazenamento de sessões projetado para mais de 10.000 hosts: pastas, ambientes, favoritos, recentes (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">índice da barra lateral medido com 10.000 sessões</a>; o quadro dentro do aplicativo ainda não foi medido)'''
+
+[segments.f246d379b455]
+pages = ["roadmap"]
+fact = true
+src = "Import from MobaXterm, PuTTY, SecureCRT and OpenSSH config (Royal&nbsp;TS planned)"
+tgt = "Importação do MobaXterm, PuTTY, SecureCRT e da configuração do OpenSSH (Royal&nbsp;TS planejado)"
+
+[segments.70315eae4f1e]
+pages = ["roadmap"]
+fact = true
+src = "Named credentials in the OS keychain; optional 1Password, Bitwarden, KeePassXC CLIs"
+tgt = "Credenciais nomeadas no chaveiro do sistema; CLIs opcionais do 1Password, Bitwarden e KeePassXC"
+
+[segments.c30c5ef71883]
+pages = ["roadmap"]
+fact = true
+src = "Workspaces: save tabs and splits by name, reopen them as tabs that connect only when you ask"
+tgt = "Workspaces: salve abas e divisões com um nome e reabra-as como abas que só conectam quando você pede"
+
+[segments.fda288d837d9]
+pages = ["roadmap"]
+fact = true
+src = "Change or forget a stored password (since RC2)"
+tgt = "Trocar ou esquecer uma senha salva (desde o RC2)"
+
+[segments.10553ef03e0e]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "More protocols and tools"
+tgt = "Mais protocolos e ferramentas"
+
+[segments.c096f415f5d8]
+pages = ["roadmap"]
+fact = true
+src = "SSH tunnels (local, remote, SOCKS), loopback by default"
+tgt = "Túneis SSH (local, remoto, SOCKS), em loopback por padrão"
+
+[segments.7e4c6a01dd55]
+pages = ["roadmap"]
+fact = true
+src = "Serial consoles, Telnet (marked unencrypted), mosh"
+tgt = "Consoles seriais, Telnet (marcado como não criptografado), mosh"
+
+[segments.46c71486abba]
+pages = ["roadmap"]
+fact = true
+src = "Run one command on many hosts: preview, canary host first, PROD last"
+tgt = "Executar um comando em muitos hosts: prévia, primeiro um host canário, PROD por último"
+
+[segments.4be71686323d]
+pages = ["roadmap"]
+fact = true
+src = "RDP in a built-in tab by default, the system RDP app as an option; VNC in the system client; no password on a command line"
+tgt = "RDP em uma aba integrada por padrão, com o app RDP do sistema como opção; VNC no cliente do sistema; nenhuma senha em linha de comando"
+
+[segments.d2d3e7908677]
+pages = ["roadmap"]
+fact = true
+src = "Network toolbox: ping, traceroute, DNS, TCP port check, Wake-on-LAN"
+tgt = "Caixa de ferramentas de rede: ping, traceroute, DNS, verificação de porta TCP, Wake-on-LAN"
+
+[segments.0d04bfeb7d64]
+pages = ["roadmap", "docs/features", "articles/mobaxterm-for-mac"]
+fact = true
+src = "App"
+tgt = "Aplicativo"
+
+[segments.69da92ce2597]
+pages = ["roadmap"]
+fact = true
+src = "Dark, light and high-contrast themes"
+tgt = "Temas escuro, claro e de alto contraste"
+
+[segments.02244e5195f2]
+pages = ["roadmap"]
+fact = true
+src = "Command bar, menus from one command table, command palette"
+tgt = "Barra de comandos, menus gerados de uma única tabela de comandos, paleta de comandos"
+
+[segments.a823dcc1566b]
+pages = ["roadmap"]
+fact = true
+src = "Searchable settings, toasts, JetBrains Mono bundled"
+tgt = "Configurações pesquisáveis, notificações (toasts), JetBrains Mono incluída"
+
+[segments.8452e25595c8]
+pages = ["roadmap"]
+fact = true
+src = "Update check that asks first, with signed update notices; portable mode for the Windows .zip and Linux .tar.gz"
+tgt = "Verificação de atualizações que pergunta antes, com avisos de atualização assinados; modo portátil para o .zip do Windows e o .tar.gz do Linux"
+
+[segments.68a8dca6af5c]
+pages = ["roadmap"]
+fact = true
+src = "Crash reports that stay on your computer; nothing is sent"
+tgt = "Relatórios de falha que ficam no seu computador; nada é enviado"
+
+[segments.92895584b069]
+pages = ["roadmap"]
+fact = true
+src = "Planned, not there yet"
+tgt = "Planejado, ainda não disponível"
+
+[segments.1b6cb2729c2b]
+pages = ["roadmap"]
+fact = true
+src = "Signed Windows and Linux builds (macOS builds are already signed and notarized)"
+tgt = "Builds assinados para Windows e Linux (os builds para macOS já são assinados e notarizados)"
+
+[segments.d3daa5d6d629]
+pages = ["roadmap"]
+fact = true
+src = "Snippets and macros"
+tgt = "Snippets e macros"
+
+[segments.00929c5e3e49]
+pages = ["roadmap"]
+fact = true
+src = "FTP/FTPS in the app (the protocol core and transfer engine exist; the Files and Commander integration is next)"
+tgt = "FTP/FTPS no aplicativo (o núcleo do protocolo e o motor de transferência existem; a integração com Files e Commander é o próximo passo)"
+
+[segments.222a94f0e8ed]
+pages = ["roadmap"]
+fact = true
+src = '''Everything in <a href="#next">Next</a> and <a href="#later">Later</a> below, and on the <a href="/docs/roadmap">milestone roadmap</a>'''
+tgt = '''Tudo em <a href="#next">Próximos passos</a> e <a href="#later">Mais adiante</a>, abaixo, e no <a href="/docs/roadmap">roadmap por marcos</a>'''
+
+[segments.494c269838a9]
+pages = ["roadmap"]
+fact = true
+src = "Feature status in numbers"
+tgt = "Status dos recursos em números"
+
+[segments.70d0419a7452]
+pages = ["roadmap"]
+fact = true
+src = '''Every feature is tracked with acceptance criteria in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. These numbers are counted from that file each time the site is built.'''
+tgt = '''Cada recurso é acompanhado com critérios de aceitação em <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Estes números são contados a partir desse arquivo a cada build do site.'''
+
+[segments.b49a0ae89a30]
+pages = ["roadmap"]
+fact = true
+src = "Tracked features"
+tgt = "Recursos acompanhados"
+
+[segments.bf546638ee72]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "Implemented"
+tgt = "Implementados"
+
+[segments.a4d50fb85403]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "Partial"
+tgt = "Parciais"
+
+[segments.fa8608486875]
+pages = ["roadmap"]
+fact = true
+src = "<data/> (they work, but not yet everything in their specification does)"
+tgt = "<data/> (funcionam, mas ainda não cumprem tudo o que a especificação prevê)"
+
+[segments.c1f88e9d6c41]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "In progress"
+tgt = "Em andamento"
+
+[segments.fb6f7c93e6bf]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "Planned"
+tgt = "Planejados"
+
+[segments.4f7838402f37]
+pages = ["roadmap", "docs/features"]
+fact = true
+src = "Verified"
+tgt = "Verificados"
+
+[segments.47d4d3b8968f]
+pages = ["roadmap"]
+fact = true
+src = "<data/> (implemented, and the tests pass on every system the feature applies to)"
+tgt = "<data/> (implementados e com os testes passando em todos os sistemas a que o recurso se aplica)"
+
+[segments.bbfe6ff64fc7]
+pages = ["roadmap"]
+fact = true
+src = '''<a href="/docs/features">Full feature status, feature by feature</a>'''
+tgt = '''<a href="/docs/features">Status completo, recurso por recurso</a>'''
+
 [segments.1b1a54362126]
 pages = ["roadmap"]
 fact = true
 src = "Done (in 0.1.0)"
 tgt = "Concluído (na 0.1.0)"
 
-[segments.6f525fd947ae]
+[segments.ccb6a24fd434]
 pages = ["roadmap"]
 fact = true
-src = '''These work today, mostly on macOS. Windows and Linux builds pass CI and have had first hands-on checks; manual testing on Windows 11 started with RC5 (<a href="/news/store-submission-and-windows-11">news</a>). <a href="/download">Release 0.1.0</a> carries them.'''
-tgt = '''Isto funciona hoje, principalmente no macOS. Os builds para Windows e Linux passam na CI e tiveram os primeiros testes manuais; os testes manuais no Windows 11 começaram com o RC5 (<a href="/news/store-submission-and-windows-11">notícia</a>). <a href="/download">O release 0.1.0</a> traz tudo isso.'''
+src = '''What landed before 0.1.0, release candidate by release candidate. Since RC1, each release has been tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; <a href="/download">release 0.1.0</a> carries all of it.'''
+tgt = '''O que entrou antes do 0.1.0, release candidate por release candidate. Desde o RC1, cada release é testado manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux; <a href="/download">o release 0.1.0</a> traz tudo isso.'''
 
 [segments.71d5fa242141]
 pages = ["roadmap"]
@@ -12557,12 +12665,6 @@ fact = true
 src = '''<a href="#numbers">Numbers</a>'''
 tgt = '''<a href="#numbers">Números</a>'''
 
-[segments.cc41a40eb0d7]
-pages = ["docs/features"]
-fact = true
-src = '''<a href="#today">What works today</a>'''
-tgt = '''<a href="#today">O que já funciona</a>'''
-
 [segments.04adc351c504]
 pages = ["docs/features"]
 fact = true
@@ -12581,11 +12683,11 @@ fact = true
 src = '''Sources: <a href="https://github.com/adramelech/MyXterm/blob/main/README.md">README.md</a> (what works today), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (generated numbers) and <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (every feature, with acceptance criteria), rendered at commit <code>d3c5c87</code>. The repository is always more current than this page.'''
 tgt = '''Fontes: <a href="https://github.com/adramelech/MyXterm/blob/main/README.md">README.md</a> (o que já funciona), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (números gerados) e <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (cada recurso, com critérios de aceitação), gerado no commit <code>d3c5c87</code>. O repositório está sempre mais atualizado que esta página.'''
 
-[segments.385c72bbaae0]
+[segments.01a7cb78c53c]
 pages = ["docs/features"]
 fact = true
-src = "MyXterm tracks 210 features with acceptance criteria. At the commit above, 1 is implemented (portable mode for the Windows and Linux archives), 73 are partial (working in the app on macOS, not yet meeting their full spec), 1 is in progress and 135 are planned; none is verified yet."
-tgt = "O MyXterm acompanha 210 recursos com critérios de aceitação. No commit acima, 1 está implementado (modo portátil para os arquivos compactados de Windows e Linux), 73 estão parciais (funcionam no aplicativo no macOS, mas ainda não atendem à especificação completa), 1 está em andamento e 135 estão planejados; nenhum está verificado ainda."
+src = "MyXterm tracks every feature with acceptance criteria. The numbers are counted from <code>features.toml</code> each time the site is built; the feature tables further down are a snapshot at the commit above."
+tgt = "O MyXterm acompanha cada recurso com critérios de aceitação. Os números são contados a partir de <code>features.toml</code> a cada build do site; as tabelas de recursos mais abaixo são um retrato do commit indicado acima."
 
 [segments.b0640f0fc460]
 pages = ["docs/features"]
@@ -12593,11 +12695,11 @@ fact = true
 src = "Numbers"
 tgt = "Números"
 
-[segments.b3e239564e86]
+[segments.0f97c576f092]
 pages = ["docs/features"]
 fact = true
-src = "Generated by <code>cargo xtask status</code> from <code>features.toml</code>; CI fails when they are stale. <q>Verified</q> means implemented and its tests pass on every applicable platform, so 0&nbsp;% verified is the honest state of a release candidate with only first checks by hand on Windows and none on Linux yet."
-tgt = "Gerados por <code>cargo xtask status</code> a partir do <code>features.toml</code>; a CI falha quando estão desatualizados. <q>Verificado</q> significa implementado e com os testes passando em todas as plataformas aplicáveis; por isso 0&nbsp;% verificado é o estado honesto de um release candidate com apenas as primeiras verificações manuais no Windows e nenhuma no Linux ainda."
+src = "Counted from <code>features.toml</code> each time the site is built. <q>Partial</q> means it works, but not yet everything in its specification does; <q>verified</q> means implemented, with its tests passing on every applicable platform."
+tgt = "Contados a partir de <code>features.toml</code> a cada build do site. <q>Parcial</q> quer dizer que funciona, mas ainda não cumpre tudo o que a especificação prevê; <q>verificado</q> quer dizer implementado, com os testes passando em todas as plataformas a que se aplica."
 
 [segments.f95a7037a9bd]
 pages = ["docs/features"]
@@ -12617,71 +12719,11 @@ fact = true
 src = "Total"
 tgt = "Total"
 
-[segments.fb6f7c93e6bf]
-pages = ["docs/features"]
-fact = true
-src = "Planned"
-tgt = "Planejados"
-
-[segments.c1f88e9d6c41]
-pages = ["docs/features"]
-fact = true
-src = "In progress"
-tgt = "Em andamento"
-
-[segments.a4d50fb85403]
-pages = ["docs/features"]
-fact = true
-src = "Partial"
-tgt = "Parciais"
-
-[segments.bf546638ee72]
-pages = ["docs/features"]
-fact = true
-src = "Implemented"
-tgt = "Implementados"
-
-[segments.4f7838402f37]
-pages = ["docs/features"]
-fact = true
-src = "Verified"
-tgt = "Verificados"
-
 [segments.be590e3c5976]
 pages = ["docs/features"]
 fact = true
 src = "P0 (v1.0)"
 tgt = "P0 (v1.0)"
-
-[segments.ad48ff99415b]
-pages = ["docs/features"]
-fact = true
-src = "95"
-tgt = "95"
-
-[segments.86e501496586]
-pages = ["docs/features"]
-fact = true
-src = "34"
-tgt = "34"
-
-[segments.6b86b273ff34]
-pages = ["docs/features"]
-fact = true
-src = "1"
-tgt = "1"
-
-[segments.39fa9ec190ee]
-pages = ["docs/features"]
-fact = true
-src = "60"
-tgt = "60"
-
-[segments.5feceb66ffc8]
-pages = ["docs/features"]
-fact = true
-src = "0"
-tgt = "0"
 
 [segments.fbeae7c18667]
 pages = ["docs/features"]
@@ -12689,41 +12731,11 @@ fact = true
 src = "P1"
 tgt = "P1"
 
-[segments.872261620421]
-pages = ["docs/features"]
-fact = true
-src = "72"
-tgt = "72"
-
-[segments.4fc82b26aecb]
-pages = ["docs/features"]
-fact = true
-src = "11"
-tgt = "11"
-
 [segments.acbbb742c752]
 pages = ["docs/features"]
 fact = true
 src = "P2"
 tgt = "P2"
-
-[segments.44cb730c4204]
-pages = ["docs/features"]
-fact = true
-src = "43"
-tgt = "43"
-
-[segments.3d914f9348c9]
-pages = ["docs/features"]
-fact = true
-src = "41"
-tgt = "41"
-
-[segments.d4735e3a265e]
-pages = ["docs/features", "articles/is-mobaxterm-free-for-work"]
-fact = true
-src = "2"
-tgt = "2"
 
 [segments.a52ace420f21]
 pages = ["docs/features"]
@@ -12731,35 +12743,11 @@ fact = true
 src = "All"
 tgt = "Todos"
 
-[segments.d29d53701d3c]
+[segments.5bd1f32fa477]
 pages = ["docs/features"]
 fact = true
-src = "210"
-tgt = "210"
-
-[segments.13671077b66a]
-pages = ["docs/features"]
-fact = true
-src = "135"
-tgt = "135"
-
-[segments.96061e92f58e]
-pages = ["docs/features"]
-fact = true
-src = "73"
-tgt = "73"
-
-[segments.cda5b73709b2]
-pages = ["docs/features"]
-fact = true
-src = "Regression requirements (<code>bugs.toml</code>): 63 tracked: 57 not implemented, 2 implemented, 4 passing. Defects: 1 MyXterm defect (BUG-*) recorded, and it is fixed."
-tgt = "Requisitos de regressão (<code>bugs.toml</code>): 63 acompanhados: 57 não implementados, 2 implementados, 4 passando. Defeitos: 1 defeito do MyXterm (BUG-*) registrado, e ele está corrigido."
-
-[segments.34bcc5b47d8d]
-pages = ["docs/features"]
-fact = true
-src = "Each item works on macOS today, except portable mode, which is for the Windows and Linux archives. Most are partial against their full spec."
-tgt = "Cada item já funciona no macOS, exceto o modo portátil, que é para os arquivos compactados de Windows e Linux. A maioria ainda é parcial em relação à especificação completa."
+src = '''Regression requirements and defects (<code>bugs.toml</code>) are counted in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>.'''
+tgt = '''Os requisitos de regressão e os defeitos (<code>bugs.toml</code>) são contados em <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>.'''
 
 [segments.36f72180c89d]
 pages = ["docs/features"]
@@ -25612,6 +25600,12 @@ pages = ["articles/is-mobaxterm-free-for-work"]
 fact = true
 src = "Unlimited"
 tgt = "Ilimitado"
+
+[segments.d4735e3a265e]
+pages = ["articles/is-mobaxterm-free-for-work"]
+fact = true
+src = "2"
+tgt = "2"
 
 [segments.4b227777d4dd]
 pages = ["articles/is-mobaxterm-free-for-work"]
