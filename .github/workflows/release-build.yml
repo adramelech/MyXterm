@@ -42,6 +42,13 @@ name: release-build
 
 on:
   workflow_dispatch:
+    # Branch release/0.1.0-intel only: the v0.1.0 sources (unchanged app code) with the Intel packaging, built as
+    # version 0.1.0 so its Intel .dmg can be attached to the v0.1.0 release by the owner (not in its latest.json).
+    inputs:
+      as_version:
+        description: "Build as this released version (e.g. 0.1.0); empty = a normal dev build"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
     branches: [main]
@@ -215,6 +222,8 @@ jobs:
       - name: Toolchain (from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - name: Version and commit
+        env:
+          AS_VERSION: ${{ inputs.as_version }}
         run: |
           commit=$(git rev-parse --short HEAD)
           tag=${GITHUB_REF_NAME//\//-}
@@ -225,6 +234,7 @@ jobs:
           else
             ver="0.0.0-dev+${commit}"
           fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "${AS_VERSION:-}" ]]; then ver=$AS_VERSION; tag="v$AS_VERSION"; fi
           # SemVer only: the value ends up in file names, package metadata and the MSI version.
           if [[ ! "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::'$ver' is not a SemVer version (tag v<major>.<minor>.<patch>[-pre][+build])"; exit 1
@@ -1492,6 +1502,8 @@ jobs:
           merge-multiple: true
           skip-decompress: true
       - name: Version, tag and channel
+        env:
+          AS_VERSION: ${{ inputs.as_version }}
         run: |
           commit=$(git rev-parse --short HEAD)
           tag=${GITHUB_REF_NAME//\//-}
@@ -1501,6 +1513,7 @@ jobs:
           else
             ver="0.0.0-dev+${commit}"
           fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "${AS_VERSION:-}" ]]; then ver=$AS_VERSION; tag="v$AS_VERSION"; fi
           # A pre-release version (1.3.0-rc.1) is the preview channel; plain versions are stable.
           if [[ "$ver" == *-* ]]; then channel=preview; else channel=stable; fi
           { echo "UPD_VER=$ver"; echo "UPD_TAG=$tag"; echo "UPD_CHANNEL=$channel"; } >> "$GITHUB_ENV"
