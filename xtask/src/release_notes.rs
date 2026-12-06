@@ -259,12 +259,25 @@ mod tests {
     fn the_repository_changelog_gives_valid_notes() {
         let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../CHANGELOG.md"))
             .expect("CHANGELOG.md");
-        let n = from_changelog(&text, "0.1.0-rc.99").expect("notes");
-        assert!(n.starts_with(UNRELEASED_INTRO));
-        assert!(n.len() <= MAX_BYTES && n.lines().count() <= MAX_LINES + 1);
-        assert_eq!(
-            metadata::plain_text(&n, metadata::NOTES_MAX).as_deref(),
-            Ok(n.as_str())
+        let valid = |n: &str| {
+            assert!(n.len() <= MAX_BYTES && n.lines().count() <= MAX_LINES + 1);
+            assert_eq!(
+                metadata::plain_text(n, metadata::NOTES_MAX).as_deref(),
+                Ok(n)
+            );
+        };
+        // The first stable release has its own section, never its release candidates' or the Unreleased one.
+        let n = from_changelog(&text, "0.1.0").expect("notes for 0.1.0");
+        assert!(!n.starts_with(UNRELEASED_INTRO));
+        assert_ne!(
+            from_changelog(&text, "0.1.0-rc.5").as_deref(),
+            Some(n.as_str())
         );
+        valid(&n);
+        // A version without a section gets the Unreleased entries, if there are any yet.
+        if let Some(n) = from_changelog(&text, "0.1.1-rc.99") {
+            assert!(n.starts_with(UNRELEASED_INTRO));
+            valid(&n);
+        }
     }
 }

@@ -2,7 +2,7 @@
 
 > MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
-Status (as of 2026-12-04): release candidate · Release candidate v0.1.0-rc.5, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Release candidates are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions. Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-05): release candidate · v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions. See the [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations). Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
@@ -10,9 +10,9 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## Product
 
-- [Overview](https://myxterm.org/): MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows: tabs, SFTP, tunnels. No account. Release candidate.
-- [Download and build](https://myxterm.org/download): Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: release candidates with SHA-256 (notarized on macOS), or source.
-- [MyXterm for Windows](https://myxterm.org/download-windows): MyXterm is a free, open-source SSH and SFTP client with tabs for Windows 10 and 11. Portable .zip, SmartScreen steps, SHA-256 check. Release candidate.
+- [Overview](https://myxterm.org/): MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows: tabs, SFTP, tunnels. No account. First stable release.
+- [Download and build](https://myxterm.org/download): Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: stable release with SHA-256 (notarized on macOS), or source.
+- [MyXterm for Windows](https://myxterm.org/download-windows): MyXterm is a free, open-source SSH and SFTP client with tabs for Windows 10 and 11. Portable .zip, SmartScreen steps, SHA-256 check. First stable release.
 - [MyXterm for macOS](https://myxterm.org/download-macos): MyXterm is a free, open-source SSH and SFTP client for Apple silicon Macs, with tabs, tunnels and Keychain secrets. Signed and notarized .dmg.
 - [MyXterm for Linux](https://myxterm.org/download-linux): MyXterm is a free, open-source SSH and SFTP client for Linux: .deb for Ubuntu and Debian, .rpm for Fedora, AppImage. Wayland or X11, Vulkan.
 - [FAQ](https://myxterm.org/faq): Is MyXterm free? Does it run on Mac and Linux? Can it import MobaXterm or PuTTY sessions? Where are passwords kept? Short, honest answers.
@@ -73,7 +73,7 @@ Language: these files are in English and cover the English pages only. Translate
 - [Security model](https://myxterm.org/docs/security): MyXterm security principles, production-safety rules and how to report a vulnerability.
 - [Roadmap](https://myxterm.org/docs/roadmap): MyXterm milestones and the v1.0 scope. No version has been released yet; dates are not promised.
 - [Contributing](https://myxterm.org/docs/contributing): How to contribute to MyXterm: ground rules, DCO sign-off, workflow, licensing.
-- [Release notes (changelog)](https://myxterm.org/docs/changelog): What changed in each MyXterm release, newest first: added, fixed and known issues per release candidate, with dates, news posts and GitHub releases.
+- [Release notes (changelog)](https://myxterm.org/docs/changelog): What changed in each MyXterm release, newest first: added, fixed and known issues per release, with dates, news posts and GitHub releases.
 
 ## Optional
 
@@ -104,4 +104,4 @@ Language: these files are in English and cover the English pages only. Translate
 ## Source
 
 - [GitHub repository](https://github.com/adramelech/MyXterm): code, issues, discussions and releases
-- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): release candidate v0.1.0-rc.5 (macOS signed and notarized; Windows and Linux not code-signed yet) and preview builds; no stable release yet
+- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): release candidate v0.1.0 (macOS signed and notarized; Windows and Linux not code-signed yet) and preview builds; no stable release yet

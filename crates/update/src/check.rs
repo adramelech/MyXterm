@@ -911,6 +911,126 @@ mod tests {
         }
     }
 
+    /// The day the first stable release ships: v0.1.0 (signed `stable` metadata, also behind the stable URL
+    /// `releases/latest/download/latest.json`) is published after the release candidates, which stay listed.
+    fn first_stable_server(w: &World) -> Server {
+        let mut files = std::collections::HashMap::new();
+        for (v, channel) in [
+            ("0.1.0-rc.4", "preview"),
+            ("0.1.0-rc.5", "preview"),
+            ("0.1.0", "stable"),
+        ] {
+            let meta = sample(v, channel);
+            let sig = w.release.sign(meta.as_bytes());
+            files.insert(format!("v{v}/latest.json"), meta.clone().into_bytes());
+            files.insert(
+                format!("v{v}/latest.json.minisig"),
+                sig.clone().into_bytes(),
+            );
+            if channel == "stable" {
+                files.insert("latest.json".into(), meta.into_bytes());
+                files.insert("latest.json.minisig".into(), sig.into_bytes());
+            }
+        }
+        let entry = |tag: &str, prerelease: bool| {
+            let base = format!("https://github.com/adramelech/MyXterm/releases/download/{tag}");
+            format!(
+                r#"{{"tag_name":"{tag}","draft":false,"prerelease":{prerelease},"assets":[{{"name":"latest.json","browser_download_url":"{base}/latest.json"}},{{"name":"latest.json.minisig","browser_download_url":"{base}/latest.json.minisig"}}]}}"#
+            )
+        };
+        let api = format!(
+            "[{},{},{}]",
+            entry("v0.1.0-rc.5", true),
+            entry("v0.1.0", false),
+            entry("v0.1.0-rc.4", true)
+        );
+        Server::start(move |r| {
+            if r.path == "/repos/adramelech/MyXterm/releases" {
+                return Reply::chunked(api.clone().into_bytes());
+            }
+            match r.path.rsplit_once("/download/") {
+                Some((_, file)) if files.contains_key(file) => Reply::ok(files[file].clone()),
+                _ => Reply::status(404),
+            }
+        })
+    }
+
+    /// 0.1.0 > 0.1.0-rc.N (SemVer): every release-candidate install is offered the first stable release, whether it
+    /// follows pre-releases (default on an RC), has the switch off, or is locked off by policy. Once 0.1.0 is installed
+    /// with the switch untouched it is a stable copy: no pre-release of 0.1.0 is ever offered to it.
+    #[test]
+    fn the_first_stable_release_reaches_every_release_candidate() {
+        let w = world();
+        let s = first_stable_server(&w);
+        let c = client(&s, ProxyMode::Direct);
+        let untouched = State {
+            consent: Consent::On,
+            ..State::default()
+        };
+        let mut off = untouched.clone();
+        off.set_previews(false);
+        let mut on = untouched.clone();
+        on.set_previews(true);
+        let locked = Policy {
+            allow_previews: Some(false),
+            ..Policy::default()
+        };
+        let cases = [
+            (
+                "rc.5, default",
+                "0.1.0-rc.5",
+                Policy::default(),
+                &untouched,
+                true,
+            ),
+            (
+                "rc.4, default",
+                "0.1.0-rc.4",
+                Policy::default(),
+                &untouched,
+                true,
+            ),
+            (
+                "rc.1, explicit off",
+                "0.1.0-rc.1",
+                Policy::default(),
+                &off,
+                false,
+            ),
+            (
+                "rc.5, policy lock",
+                "0.1.0-rc.5",
+                locked.clone(),
+                &on,
+                false,
+            ),
+        ];
+        for (name, installed, policy, st, previews) in cases {
+            let cx = app_ctx(&w, installed, policy, st);
+            assert_eq!(cx.previews, previews, "{name}");
+            let out = check(&c, &Permit::test(), &cx, st, NOW);
+            let Outcome::Available(f) = &out else {
+                panic!("{name}: {out:?}")
+            };
+            assert_eq!(f.version().to_string(), "0.1.0", "{name}");
+            assert_eq!(f.source, "github.com", "{name}");
+        }
+        // Installed 0.1.0: a stable copy, up to date on every channel.
+        let stable = app_ctx(&w, "0.1.0", Policy::default(), &untouched);
+        assert!(!stable.previews, "0.1.0 follows stable releases by default");
+        for (name, cx, st) in [
+            ("0.1.0, default", stable, &untouched),
+            (
+                "0.1.0, previews on",
+                app_ctx(&w, "0.1.0", Policy::default(), &on),
+                &on,
+            ),
+        ] {
+            let out = check(&c, &Permit::test(), &cx, st, NOW);
+            assert!(!matches!(out, Outcome::Available(_)), "{name}: {out:?}");
+        }
+    }
+
     #[test]
     fn explicit_off_the_policy_lock_and_stable_installs_get_no_pre_release() {
         let w = world();
