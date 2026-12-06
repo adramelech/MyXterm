@@ -99,7 +99,7 @@
       <h3 id="v0.1.0-limitations">Bekannte Einschränkungen</h3>
       <ul>
         <li>Die Pakete für Windows und Linux sind nicht codesigniert: Windows SmartScreen warnt vor dem ersten Start, und die Linux-Pakete tragen keine GPG-Signatur. Prüfen Sie jede Datei gegen <code>SHA256SUMS</code>. Die Version aus dem Microsoft Store wird von Microsoft signiert, sobald ihr Eintrag online ist; sie ist noch in der Zertifizierung.</li>
-        <li>Es gibt keinen Build für Intel-Macs, und MyXterm wurde auf keinem getestet.</li>
+        <li>Das Paket für Intel-Macs (<code>myxterm-macos-x86_64-v0.1.0.dmg</code>, später aus denselben Quellen zum Release hinzugefügt) wurde nur in der CI auf einem Intel-Mac gestartet, nicht von Hand auf einem Intel-Mac getestet.</li>
         <li>Es gab noch kein Sicherheitsaudit durch Menschen oder Dritte (<a href="/de/docs/security">Sicherheitsmodell</a>).</li>
         <li>X11-Weiterleitung ist teilweise umgesetzt (SSH-018): geprüft gegen Xvfb in der CI und von macOS aus mit XQuartz, nicht mit Xorg- oder XWayland-Desktops, VcXsrv, X410 oder WSLg und nicht von einem Windows-Client aus.</li>
         <li>RDP zu Linux: Der integrierte Client hat noch keine Grafik-Pipeline (MS-RDPEGFX), daher schließt GNOME Remote Desktop, der Standard-RDP-Server unter aktuellem Ubuntu, die Verbindung nach der Anmeldung. xrdp und Windows-Server funktionieren.</li>

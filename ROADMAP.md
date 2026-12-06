@@ -9,7 +9,7 @@ The public version of this summary is [myxterm.org/roadmap](https://myxterm.org/
 
 **v0.1.0, the first stable release** (release date 2026-12-06; tagged after QA): the release candidates rc.1 to rc.5 plus
 everything merged after RC5, listed in `CHANGELOG.md` under `[0.1.0]` with its known limitations (Windows and Linux
-packages not code-signed, no Intel Mac build, no external security audit, X11 forwarding partial, no RDP graphics pipeline
+packages not code-signed, the Intel Mac package (APP-112, added to v0.1.0 later) only started in CI, no external security audit, X11 forwarding partial, no RDP graphics pipeline
 for GNOME Remote Desktop, IME composition planned (and not supported in password fields), a prompt wider than its pane
 redrawn badly by bash and zsh after a resize, Shift+punctuation shortcuts that follow the US layout (BUG-047),
 in-app update untested on installed copies). Release

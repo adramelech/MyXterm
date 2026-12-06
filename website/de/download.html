@@ -85,9 +85,9 @@
           </ul>
           <p class="small all-files"><a href="/de/download-windows">Details zu Windows: Voraussetzungen, Installation, erster Start</a> · <a href="https://github.com/adramelech/MyXterm/releases">Alle Dateien auf GitHub Releases</a></p>
         </section>
-        <section class="card platform" data-os="macos" data-formats=".dmg und .zip für Apple Silicon; Intel folgt später" aria-labelledby="p-macos">
+        <section class="card platform" data-os="macos" data-formats=".dmg und .zip, jeweils für Apple Silicon und für Intel" aria-labelledby="p-macos">
           <h2 id="p-macos"><svg class="os-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>macOS <span class="yours" hidden>Ihr System</span></h2>
-          <p class="muted small">Apple Silicon: entwickelt und genutzt unter macOS 26. Intel-Mac: nicht geprüft.</p>
+          <p class="muted small">Apple Silicon: entwickelt und genutzt unter macOS 26. Intel: eigenes Paket, in der CI auf einem Intel-Mac gestartet, noch nicht von Hand ausprobiert; Rückmeldungen willkommen.</p>
           <ul class="dl-list">
             <li data-asset="mac-arm"><span class="dl-label">Apple Silicon (.dmg oder .zip)</span></li>
             <li data-asset="mac-intel"><span class="dl-label">Intel (.dmg oder .zip)</span></li>
@@ -118,7 +118,7 @@
       <div data-i18n="fact" class="callout callout-warn" role="note">
         <p><strong>Kein Release, und nie das, was die Schaltflächen oben anbieten.</strong> Ein Vorschau-Build entsteht automatisch aus jeder in <code>main</code> gemergten Änderung. Niemand hat ihn von Hand ausprobiert, er kann fehlerhaft sein, und die Update-Prüfung in der App bietet ihn nie an. Verwenden Sie einen nur, um eine bestimmte Korrektur zu testen, und nie mit Produktiv-Hosts.</p>
       </div>
-      <p data-i18n="fact">Jede in <code>main</code> gemergte Änderung (ausgenommen reine Website-Änderungen) startet den <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">Release-Workflow</a> in GitHub Actions. Erst wenn jedes Paket auf jedem System gebaut ist und seine automatischen Prüfungen bestanden hat, werden alle acht Dateien und <code>SHA256SUMS</code> gemeinsam als GitHub-Pre-Release veröffentlicht, benannt nach <code>preview-</code> plus Commit: Windows <code>.msi</code> und <code>.zip</code>, macOS <code>.dmg</code> und <code>.zip</code> (Apple Silicon), Linux <code>.deb</code>, <code>.rpm</code>, AppImage und <code>.tar.gz</code>. Die neuesten fünf Vorschauen bleiben erhalten. Sie werden mit dem Release-Profil gebaut und durch einen Starttest auf jedem System geprüft. Die macOS-App und die <code>.dmg</code> sind mit der Developer ID von Pavel Stegnii signiert und von Apple notarisiert; die Windows- und Linux-Dateien sind unsigniert.</p>
+      <p data-i18n="fact">Jede in <code>main</code> gemergte Änderung (ausgenommen reine Website-Änderungen) startet den <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">Release-Workflow</a> in GitHub Actions. Erst wenn jedes Paket auf jedem System gebaut ist und seine automatischen Prüfungen bestanden hat, werden alle Pakete und <code>SHA256SUMS</code> gemeinsam als GitHub-Pre-Release veröffentlicht, benannt nach <code>preview-</code> plus Commit: Windows <code>.msi</code> und <code>.zip</code>, macOS <code>.dmg</code> und <code>.zip</code>, Linux <code>.deb</code>, <code>.rpm</code>, AppImage und <code>.tar.gz</code>. Die neuesten fünf Vorschauen bleiben erhalten. Sie werden mit dem Release-Profil gebaut und durch einen Starttest auf jedem System geprüft. Die macOS-App und die <code>.dmg</code> sind mit der Developer ID von Pavel Stegnii signiert und von Apple notarisiert; die Windows- und Linux-Dateien sind unsigniert.</p>
       <details class="preview-files">
         <summary>Dateien des neuesten Vorschau-Builds anzeigen</summary>
         <p id="preview-status" class="small muted" role="status">GitHub Releases wird abgefragt …</p>
@@ -135,7 +135,7 @@ cargo run --release -p myxterm-desktop</code></pre>
         <table>
           <thead><tr><th scope="col">Betriebssystem</th><th scope="col">Außerdem nötig</th><th scope="col">Status</th></tr></thead>
           <tbody>
-            <tr><td>macOS (Apple Silicon, Intel)</td><td>Xcode-Befehlszeilentools (<code>xcode-select --install</code>)</td><td>entwickelt und genutzt auf Apple Silicon (macOS 26); Intel und ältere macOS-Versionen nicht geprüft</td></tr>
+            <tr><td>macOS (Apple Silicon, Intel)</td><td>Xcode-Befehlszeilentools (<code>xcode-select --install</code>)</td><td>entwickelt und genutzt auf Apple Silicon (macOS 26); Intel und ältere macOS-Versionen nicht von Hand geprüft</td></tr>
             <tr><td>Linux (x64, ARM64)</td><td><code>pkg-config libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libfontconfig-dev libfreetype-dev</code>; eine Wayland- oder X11-Sitzung; <code>mold</code> optional</td><td>wird in der CI gebaut; noch nicht von Hand geprüft</td></tr>
             <tr><td>Windows 10/11 (x64)</td><td>Visual Studio 2022 Build Tools, <q>Desktopentwicklung mit C++</q> (Desktop development with C++)</td><td>wird in der CI gebaut; noch nicht von Hand geprüft</td></tr>
           </tbody>

@@ -142,15 +142,15 @@ Yes, and it will stay free forever. MyXterm is open source under the Apache Lice
 
 #### Which platforms does it run on?
 
-macOS, Windows and Linux, as one native app. Today it is developed and run on macOS with Apple silicon. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in CI on 10 distributions. Intel Macs have not been checked yet.
+macOS, Windows and Linux, as one native app. Today it is developed and run on macOS with Apple silicon. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in CI on 10 distributions. Intel Macs have their own package, built and started in CI on an Intel Mac but not tried by hand yet.
 
 #### Is it ready to use?
 
-Yes, for daily work. MyXterm's first stable release is out: v0.1.0. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. There is no Intel Mac build, and no human or third-party security audit has been done. Most features work but are partial against their [full specification](https://myxterm.org/docs/features), and each comparison page lists where MyXterm is behind. The release notes list its [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
+Yes, for daily work. MyXterm's first stable release is out: v0.1.0. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. Intel Macs have their own package, so far only started in CI; no human or third-party security audit has been done. Most features work but are partial against their [full specification](https://myxterm.org/docs/features), and each comparison page lists where MyXterm is behind. The release notes list its [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
 
 #### Where can I download it?
 
-From the [download page](https://myxterm.org/download), which links to files on [GitHub Releases](https://github.com/adramelech/MyXterm/releases). Today that is the newest stable release, v0.1.0, for Windows (x64), macOS (Apple silicon) and Linux (x64), signed and notarized on macOS only, plus preview builds rebuilt after every merged change to the app; you can also build from source with Rust 1.100 using `cargo run --release -p myxterm-desktop`.
+From the [download page](https://myxterm.org/download), which links to files on [GitHub Releases](https://github.com/adramelech/MyXterm/releases). Today that is the newest stable release, v0.1.0, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64), signed and notarized on macOS only, plus preview builds rebuilt after every merged change to the app; you can also build from source with Rust 1.100 using `cargo run --release -p myxterm-desktop`.
 
 ### Security and privacy
 
@@ -574,7 +574,7 @@ Yes. MyXterm is open source under Apache-2.0 with one free edition for everyone,
 
 #### Is MyXterm ready to replace my current SSH client?
 
-Yes, for daily work, with known limits: Windows and Linux builds are not code-signed yet, there is no Intel Mac build, there has been no human or third-party security audit, and many features are partial. Each comparison page lists who should stay with the other tool for now.
+Yes, for daily work, with known limits: Windows and Linux builds are not code-signed yet, the Intel Mac package has only been started in CI, there has been no human or third-party security audit, and many features are partial. Each comparison page lists who should stay with the other tool for now.
 
 ### Sources
 
@@ -1596,7 +1596,7 @@ When a release has a `SHA256SUMS` file it is linked above, and each file's SHA-2
 
 **Not a release, and never what the buttons above offer.** A preview build is made automatically from every change merged into `main`. Nobody has tried it by hand, it can be broken, and the in-app update check never offers it. Use one only to test a specific fix, and never against production hosts.
 
-Every change merged into `main` (website-only changes excepted) runs the [release workflow](https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml) in GitHub Actions. Only when every package on every system has built and passed its automatic checks are all eight files and `SHA256SUMS` published together as a GitHub pre-release named `preview-` plus the commit: Windows `.msi` and `.zip`, macOS `.dmg` and `.zip` (Apple silicon), Linux `.deb`, `.rpm`, AppImage and `.tar.gz`. The newest five previews are kept. They are built with the release profile and checked by a launch test on each system. The macOS app and `.dmg` are signed with the Developer ID of Pavel Stegnii and notarized by Apple; the Windows and Linux files are unsigned.
+Every change merged into `main` (website-only changes excepted) runs the [release workflow](https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml) in GitHub Actions. Only when every package on every system has built and passed its automatic checks are all of them and `SHA256SUMS` published together as a GitHub pre-release named `preview-` plus the commit: Windows `.msi` and `.zip`, macOS `.dmg` and `.zip`, Linux `.deb`, `.rpm`, AppImage and `.tar.gz`. The newest five previews are kept. They are built with the release profile and checked by a launch test on each system. The macOS app and `.dmg` are signed with the Developer ID of Pavel Stegnii and notarized by Apple; the Windows and Linux files are unsigned.
 
 Show the files of the newest preview build
 
@@ -1616,7 +1616,7 @@ cargo run --release -p myxterm-desktop
 
 | OS | Also needed | Status |
 |---|---|---|
-| macOS (Apple Silicon, Intel) | Xcode command-line tools (`xcode-select --install`) | developed and run on Apple silicon (macOS 26); Intel and older macOS not checked |
+| macOS (Apple Silicon, Intel) | Xcode command-line tools (`xcode-select --install`) | developed and run on Apple silicon (macOS 26); Intel and older macOS not checked by hand |
 | Linux (x64, ARM64) | `pkg-config libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libfontconfig-dev libfreetype-dev`; a Wayland or X11 session; `mold` optional | builds in CI; not checked by hand yet |
 | Windows 10/11 (x64) | Visual Studio 2022 Build Tools, “Desktop development with C++” | builds in CI; not checked by hand yet |
 
@@ -1807,7 +1807,8 @@ v0.1.0 is the first stable release. macOS builds are signed and notarized; Windo
 Each file's SHA-256 is shown under its button when GitHub provides it, and a release's `SHA256SUMS` file is linked in the status line. In Terminal:
 
 ```
-shasum -a 256 ~/Downloads/myxterm-macos-arm64-<tag>.dmg
+shasum -a 256 ~/Downloads/myxterm-macos-arm64-<tag>.dmg    # Apple silicon
+shasum -a 256 ~/Downloads/myxterm-macos-x86_64-<tag>.dmg   # Intel
 ```
 
 The result must equal the value on this page or the file's line in `SHA256SUMS`. The hash comes from the same GitHub API as the file, so it detects a corrupted download, not a compromised account.
@@ -1818,8 +1819,8 @@ macOS on Apple silicon, 6 December 2026. The Hosts page shows demo hosts on docu
 
 ### Requirements
 
-- **A Mac with Apple silicon** (M1 or later) for the preview packages. Not sure? Apple menu, About This Mac: “Chip” names an Apple M-series chip on Apple silicon, “Processor” an Intel one.
-- **Intel Macs:** no package yet. Building from source is possible but has not been checked on Intel.
+- **A Mac with Apple silicon or an Intel processor**, and the package made for it: `arm64` for Apple silicon, `x86_64` for Intel. Not sure? Apple menu, About This Mac: “Chip” names an Apple M-series chip on Apple silicon, “Processor” an Intel one.
+- **Intel Macs** are supported with their own package: the release workflow builds it on an Intel Mac in CI and starts it there. Nobody has tried it by hand yet, so reports are welcome.
 - **macOS 13 Ventura or later** is what the app declares as its minimum. It has only been run on macOS 26 so far; older versions are not checked.
 - **Optional:** Microsoft's Windows App (or the older Microsoft Remote Desktop), only if you prefer it to the built-in RDP tab or connect RDP through an SSH tunnel; `mosh` from Homebrew or MacPorts for mosh sessions.
 
@@ -1827,12 +1828,12 @@ macOS on Apple silicon, 6 December 2026. The Hosts page shows demo hosts on docu
 
 | File | What it is | Pick it if |
 |---|---|---|
-| `myxterm-macos-arm64-<tag>.dmg` | Disk image with `MyXterm.app`, a shortcut to Applications and a `SIGNED.txt` note (`UNSIGNED.txt` in builds before 3 December 2026). | The usual choice: drag to Applications. |
-| `myxterm-macos-arm64-<tag>.zip` | The same `MyXterm.app` in a zip, for scripted installs or when a disk image is inconvenient. | You prefer an archive. |
+| `myxterm-macos-arm64-<tag>.dmg` `myxterm-macos-x86_64-<tag>.dmg` | Disk image with `MyXterm.app`, a shortcut to Applications and a `SIGNED.txt` note (`UNSIGNED.txt` in builds before 3 December 2026). | The usual choice: drag to Applications. |
+| `myxterm-macos-arm64-<tag>.zip` `myxterm-macos-x86_64-<tag>.zip` | The same `MyXterm.app` in a zip, for scripted installs or when a disk image is inconvenient. | You prefer an archive. |
 
-The release workflow builds both for Apple silicon only.
+The release workflow builds both for each processor: `arm64` for Apple silicon, `x86_64` for Intel. Each package holds only its own architecture, and an installed copy updates itself only with the package for its own architecture.
 
-**Homebrew:** `brew install --cask adramelech/tap/myxterm` installs the newest stable release; update it with `brew upgrade --cask myxterm`. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from `v*` releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg.
+**Homebrew:** `brew install --cask adramelech/tap/myxterm` installs the newest stable release; update it with `brew upgrade --cask myxterm`. Testers can install release candidates of later versions with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from `v*` releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor.
 
 ### Install
 
@@ -1873,7 +1874,7 @@ MyXterm opens on the Hosts page. To look around without touching your own data, 
 
 ### Build from source on macOS
 
-The way to run a build whose origin you can check yourself, and today the only way on an Intel Mac.
+The way to run a build whose origin you can check yourself.
 
 ```
 xcode-select --install       # Xcode command-line tools
@@ -1895,13 +1896,13 @@ To get a `MyXterm.app` bundle, run `cargo build --release -p myxterm-desktop` an
 
 ### Honest status on macOS
 
-As of 3 December 2026:
+As of 6 December 2026:
 
 - MyXterm is developed and run every day on a Mac with Apple silicon and macOS 26, built from source.
-- CI builds and tests it on macOS (Apple silicon). The release workflow builds the .dmg and .zip, mounts the .dmg and starts the app from it with `--version`.
+- CI builds and tests it on macOS (Apple silicon). The release workflow builds the .dmg and .zip for Apple silicon and, on an Intel Mac, for Intel, mounts each .dmg and starts the app from it with `--version`.
 - On 30 November a preview downloaded onto a second Mac was refused as “damaged”. Since then the app is signed ad hoc and the build fails if the signature doesn't verify, so a download gets the usual Open Anyway step instead ([what happened](https://myxterm.org/articles/macos-app-is-damaged)). That dialog has not been seen on screen with a new download yet.
 - Since 3 December 2026 the release workflow signs the app and the .dmg with the Developer ID, notarizes them and staples the tickets. On a Mac with macOS 26, Gatekeeper (`spctl`) accepted a downloaded .dmg and the app inside it as “Notarized Developer ID”.
-- Not checked: Intel Macs and macOS versions before 26.
+- Not checked by hand: Intel Macs (only CI has started the Intel build) and macOS versions before 26. Reports from Intel Mac users are welcome.
 
 If something breaks, please [open an issue](https://github.com/adramelech/MyXterm/issues).
 
@@ -1913,7 +1914,7 @@ MobaXterm itself is a Windows program made by Mobatek; as of 2026-11-27 its chan
 
 #### Does MyXterm run on Intel Macs?
 
-There is no Intel package yet; the preview packages are for Apple silicon. You can build it from source on an Intel Mac, but nobody has checked that yet.
+Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon). It is built and started in CI on an Intel Mac, but nobody has tried it by hand yet: please report what works and what doesn't.
 
 #### Why does macOS say MyXterm can't be opened?
 
