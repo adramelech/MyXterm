@@ -10102,11 +10102,11 @@ fact = true
 src = "<strong>Secrets:</strong> only in the OS keychain, never in a MyXterm file."
 tgt = "<strong>Secretos:</strong> solo en el llavero del sistema operativo, nunca en un archivo de MyXterm."
 
-[segments.b7cefeed26a9]
+[segments.0e4f08a734e8]
 pages = ["free", "mobaxterm-license-key", "securecrt-license-key", "xshell-license-key", "termius-pro-free", "royal-ts-license-key", "remote-desktop-manager-license-key"]
 fact = true
-src = "MyXterm is young: <data/> is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done."
-tgt = "MyXterm es joven: <data/> es su primera versión estable. La aplicación de macOS está firmada y notarizada (Apple silicon; una compilación para Mac Intel está prevista para la 0.1.1). El .zip y el .msi de Windows en GitHub y los paquetes de Linux no tienen firma de código; una versión de Microsoft Store espera su certificación. La mayoría de las funciones son parciales respecto a su especificación completa, y no se ha realizado ninguna auditoría de seguridad de terceros."
+src = "MyXterm is young: <data/> is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done."
+tgt = "MyXterm es joven: <data/> es su primera versión estable. La aplicación de macOS está firmada y notarizada, para Apple silicon y para Intel (el paquete para Intel solo se ha arrancado en CI, todavía no se ha probado a mano). El .zip y el .msi de Windows en GitHub y los paquetes de Linux no tienen firma de código; una versión de Microsoft Store espera su certificación. La mayoría de las funciones son parciales respecto a su especificación completa, y no se ha realizado ninguna auditoría de seguridad de terceros."
 
 [segments.c3e8a9cc7d80]
 pages = ["free"]
@@ -10232,11 +10232,11 @@ pages = ["free", "mobaxterm-license-key", "securecrt-license-key", "xshell-licen
 src = "Download MyXterm"
 tgt = "Descargar MyXterm"
 
-[segments.f042deb69171]
+[segments.99b796722480]
 pages = ["free"]
 fact = true
-src = "Free for Windows (x64), macOS (Apple silicon) and Linux (x64). Each download page has the SHA-256 steps and the first-run notes for that system."
-tgt = "Gratis para Windows (x64), macOS (Apple silicon) y Linux (x64). Cada página de descarga tiene los pasos de SHA-256 y las notas del primer arranque de ese sistema."
+src = "Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each download page has the SHA-256 steps and the first-run notes for that system."
+tgt = "Gratis para Windows (x64), macOS (Apple silicon e Intel) y Linux (x64). Cada página de descarga tiene los pasos de SHA-256 y las notas del primer arranque de ese sistema."
 
 [segments.310a82080e23]
 pages = ["free"]
@@ -10510,11 +10510,11 @@ fact = true
 src = '''Windows <a href="#s-moba-feat" class="src">[3]</a>'''
 tgt = '''Windows <a href="#s-moba-feat" class="src">[3]</a>'''
 
-[segments.bc84d58cdfbe]
+[segments.45020b7c2ed9]
 pages = ["mobaxterm-license-key", "securecrt-license-key", "xshell-license-key", "termius-pro-free", "royal-ts-license-key", "remote-desktop-manager-license-key"]
 fact = true
-src = '''macOS (Apple silicon), Windows (x64) and Linux (x64), one native app <span class="st st-partial">partial</span> <span class="id">APP-001</span>; an Intel Mac build is planned for the next release, 0.1.1'''
-tgt = '''macOS (Apple silicon), Windows (x64) y Linux (x64), una sola aplicación nativa <span class="st st-partial">parcial</span> <span class="id">APP-001</span>; una compilación para Mac Intel está prevista para la próxima versión, la 0.1.1'''
+src = '''macOS (Apple silicon and Intel), Windows (x64) and Linux (x64), one native app <span class="st st-partial">partial</span> <span class="id">APP-001</span>; the Intel Mac package has so far only been started in CI, not tried by hand'''
+tgt = '''macOS (Apple silicon e Intel), Windows (x64) y Linux (x64), una sola aplicación nativa <span class="st st-partial">parcial</span> <span class="id">APP-001</span>; el paquete para Mac Intel solo se ha arrancado en CI, todavía no se ha probado a mano'''
 
 [segments.d4a1cfac9fb6]
 pages = ["mobaxterm-license-key"]

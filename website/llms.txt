@@ -14,7 +14,7 @@ Source: https://myxterm.org/free (last updated 2026-12-06). Current version: 0.1
 
 MyXterm is a free, open-source (Apache-2.0) terminal workstation for SSH, SFTP, RDP and serial on macOS, Windows and Linux. There is nothing to buy and nothing to unlock: no payments, no editions, no license keys, no accounts, no ads and no mandatory telemetry. Companies get every feature, the enterprise ones included.
 
-Free for Windows (x64), macOS (Apple silicon) and Linux (x64). Each download page has the SHA-256 steps and the first-run notes for that system.
+Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each download page has the SHA-256 steps and the first-run notes for that system.
 
 - **No payments.** MyXterm costs nothing, for personal and commercial use, for one engineer or for every engineer in a company.
 - **No editions.** There is one edition, and it is the whole app: no Home, Pro, Team or Enterprise tiers and no premium features.

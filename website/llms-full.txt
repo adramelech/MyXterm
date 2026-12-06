@@ -1596,7 +1596,7 @@ All of it is on GitHub: [github.com/adramelech/MyXterm](https://github.com/adram
 - **Production safety:** an identity strip on every remote pane that can't be hidden, PROD marked in words, and a hard stop on a changed host key.
 - **Secrets:** only in the OS keychain, never in a MyXterm file.
 
-MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
 
 Feature by feature, with what is partial and what is planned: [features and status](https://myxterm.org/docs/features) and the [roadmap](https://myxterm.org/roadmap).
 
@@ -1619,7 +1619,7 @@ For side-by-side comparisons without the price angle, see [all alternatives comp
 
 ### Download MyXterm
 
-Free for Windows (x64), macOS (Apple silicon) and Linux (x64). Each download page has the SHA-256 steps and the first-run notes for that system.
+Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each download page has the SHA-256 steps and the first-run notes for that system.
 
 ### FAQ
 
@@ -1685,7 +1685,7 @@ MobaXterm column: Mobatek's download, features and documentation pages [1] [3] [
 
 | Area | MobaXterm (per Mobatek) | MyXterm today |
 |---|---|---|
-| Platforms | Windows [3] | macOS (Apple silicon), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; an Intel Mac build is planned for the next release, 0.1.1 |
+| Platforms | Windows [3] | macOS (Apple silicon and Intel), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; the Intel Mac package has so far only been started in CI, not tried by hand |
 | Price | Home Edition free with limits; Professional $69 or 49€ per user | Free, Apache-2.0. One edition, no license key, no account |
 | Terminal sessions | SSH, Telnet, Rlogin, Mosh and serial, among others [4] | SSH (built-in engine or the system OpenSSH), Telnet, serial with BREAK and vendor presets, mosh; tabs and split panes [partial] `SSH-013` `PROTO-001` `SER-001` `PROTO-002` `TERM-004` |
 | SFTP | Automatic SFTP browser that can follow the terminal's folder [4] | Files dock on the SSH tab's own connection and a two-panel Commander [partial] `SFTP-003` `SFTP-005` |
@@ -1716,7 +1716,7 @@ Step by step, with what carries over and what doesn't: [How to move your MobaXte
 
 ### Download MyXterm
 
-MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
 
 ### FAQ
 
@@ -1788,7 +1788,7 @@ SecureCRT column: VanDyke's product and pricing pages [1] [2].
 
 | Area | SecureCRT (per VanDyke) | MyXterm today |
 |---|---|---|
-| Platforms | Windows, macOS and Linux [1] | macOS (Apple silicon), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; an Intel Mac build is planned for the next release, 0.1.1 |
+| Platforms | Windows, macOS and Linux [1] | macOS (Apple silicon and Intel), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; the Intel Mac package has so far only been started in CI, not tried by hand |
 | Price | $119 per license with a year of updates [2] | Free, Apache-2.0. One edition, no license key, no account |
 | Terminal sessions | SSH2, SSH1, Telnet, Telnet/TLS, serial; RDP on Windows only [1] | SSH (built-in engine or the system OpenSSH), Telnet, serial with BREAK and vendor presets, mosh; tabs and split panes [partial] `SSH-013` `PROTO-001` `SER-001` `PROTO-002` `TERM-004` |
 | File transfer | SecureFX, sold in a bundle [2] | Files dock on the SSH tab's own connection and a two-panel Commander [partial] `SFTP-003` `SFTP-005` |
@@ -1818,7 +1818,7 @@ The SecureCRT importer is tested on unit fixtures, not yet against a large real 
 
 ### Download MyXterm
 
-MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
 
 ### FAQ
 
@@ -1890,7 +1890,7 @@ Xshell column: NetSarang's product and feature pages [1] [3].
 
 | Area | Xshell (per NetSarang) | MyXterm today |
 |---|---|---|
-| Platforms | Windows 8 and later, Windows Server 2012 and later [3] | macOS (Apple silicon), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; an Intel Mac build is planned for the next release, 0.1.1 |
+| Platforms | Windows 8 and later, Windows Server 2012 and later [3] | macOS (Apple silicon and Intel), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; the Intel Mac package has so far only been started in CI, not tried by hand |
 | Price | $119 per user; free for home and school only [1] [2] | Free, Apache-2.0. One edition, no license key, no account |
 | Terminal sessions | SSH1, SSH2, SFTP, Telnet, Rlogin, serial and RDP [3] | SSH (built-in engine or the system OpenSSH), Telnet, serial with BREAK and vendor presets, mosh; tabs and split panes [partial] `SSH-013` `PROTO-001` `SER-001` `PROTO-002` `TERM-004` |
 | File transfer | Xftp, included in Xshell Plus [1] | Files dock on the SSH tab's own connection and a two-panel Commander [partial] `SFTP-003` `SFTP-005` |
@@ -1918,7 +1918,7 @@ MyXterm has no Xshell importer, and none is on the feature list. What works toda
 
 ### Download MyXterm
 
-MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
 
 ### FAQ
 
@@ -1991,7 +1991,7 @@ Termius column: the Termius home and pricing pages [1] [2].
 
 | Area | Termius (per termius.com) | MyXterm today |
 |---|---|---|
-| Platforms | Mac, Windows, Linux, iOS and Android [1] | macOS (Apple silicon), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; an Intel Mac build is planned for the next release, 0.1.1 |
+| Platforms | Mac, Windows, Linux, iOS and Android [1] | macOS (Apple silicon and Intel), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; the Intel Mac package has so far only been started in CI, not tried by hand |
 | Price | Starter free; Pro $10 per month, paid annually [2] | Free, Apache-2.0. One edition, no license key, no account |
 | SSH and SFTP | In every plan [2] | SSH (built-in engine or the system OpenSSH), Telnet, serial with BREAK and vendor presets, mosh; tabs and split panes [partial] `SSH-013` `PROTO-001` `SER-001` `PROTO-002` `TERM-004`; Files dock on the SSH tab's own connection and a two-panel Commander [partial] `SFTP-003` `SFTP-005` |
 | Port forwarding | In every plan [2] | Local, remote and SOCKS forwards, no cap [partial] `TUN-001` |
@@ -2020,7 +2020,7 @@ MyXterm has no Termius importer, and none is on the feature list. What works tod
 
 ### Download MyXterm
 
-MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
 
 ### FAQ
 
@@ -2089,7 +2089,7 @@ Royal TS column: Royal Apps' feature pages [1] [2].
 
 | Area | Royal TS / TSX (per Royal Apps) | MyXterm today |
 |---|---|---|
-| Apps | Royal TS for Windows, Royal TSX for macOS, Royal TSi for iOS, Royal TSD for Android; documents work across all four [1] | macOS (Apple silicon), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; an Intel Mac build is planned for the next release, 0.1.1 |
+| Apps | Royal TS for Windows, Royal TSX for macOS, Royal TSi for iOS, Royal TSD for Android; documents work across all four [1] | macOS (Apple silicon and Intel), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; the Intel Mac package has so far only been started in CI, not tried by hand |
 | Price | Lite free up to 10 connections; Single User €49 [1] | Free, Apache-2.0. One edition, no license key, no account |
 | Connection types | Remote Desktop, Terminal (SSH and Telnet), VNC, web, file transfer, TeamViewer, VMware, Hyper-V, Windows events, services and processes, PowerShell and more [1] | SSH (built-in engine or the system OpenSSH), Telnet, serial with BREAK and vendor presets, mosh; tabs and split panes [partial] `SSH-013` `PROTO-001` `SER-001` `PROTO-002` `TERM-004` |
 | Remote desktop | Remote Desktop and VNC connection types [1] | RDP in a built-in tab, experimental [partial] `PROTO-003`; VNC opens in the system VNC client [partial] `SESS-111`, and a built-in VNC tab is on the roadmap [planned] `PROTO-004` |
@@ -2116,7 +2116,7 @@ A Royal TS importer is [planned] `SESS-008`, not built. When it lands it will br
 
 ### Download MyXterm
 
-MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
 
 ### FAQ
 
@@ -2186,7 +2186,7 @@ RDM column: Devolutions' product and pricing pages [1] [2].
 
 | Area | RDM (per Devolutions) | MyXterm today |
 |---|---|---|
-| Platforms | Windows, macOS, Linux, iOS and Android [1] | macOS (Apple silicon), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; an Intel Mac build is planned for the next release, 0.1.1 |
+| Platforms | Windows, macOS, Linux, iOS and Android [1] | macOS (Apple silicon and Intel), Windows (x64) and Linux (x64), one native app [partial] `APP-001`; the Intel Mac package has so far only been started in CI, not tried by hand |
 | Price | Free edition; Team $400 per user per year [1] | Free, Apache-2.0. One edition, no license key, no account |
 | Scope | 150+ protocols including RDP, SSH, VNC and ARD; 200+ integrations [1] | SSH (built-in engine or the system OpenSSH), Telnet, serial with BREAK and vendor presets, mosh; tabs and split panes [partial] `SSH-013` `PROTO-001` `SER-001` `PROTO-002` `TERM-004` |
 | Remote desktop | RDP, VNC and ARD among its protocols [1] | RDP in a built-in tab, experimental [partial] `PROTO-003`; VNC opens in the system VNC client [partial] `SESS-111`, and a built-in VNC tab is on the roadmap [planned] `PROTO-004` |
@@ -2213,7 +2213,7 @@ An importer for Remote Desktop Manager (together with mRemoteNG, SuperPuTTY and 
 
 ### Download MyXterm
 
-MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized (Apple silicon; an Intel Mac build is planned for 0.1.1). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.0 is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
 
 ### FAQ
 
