@@ -57,6 +57,13 @@ INDEX = [
         ("remmina-alternative.html", "Remmina alternative"),
         ("windterm-alternative.html", "WindTerm alternative"),
         ("electerm-alternative.html", "electerm alternative"),
+        ("free.html", "Free forever: no license key, no paid edition, no account"),
+        ("mobaxterm-license-key.html", "MobaXterm license key: not needed, the free alternative"),
+        ("securecrt-license-key.html", "SecureCRT license key: not needed, the free alternative"),
+        ("xshell-license-key.html", "Xshell license: not needed for work, the free alternative"),
+        ("termius-pro-free.html", "Termius Pro for free: the no-subscription alternative"),
+        ("royal-ts-license-key.html", "Royal TS license key: not needed, the free alternative"),
+        ("remote-desktop-manager-license-key.html", "Remote Desktop Manager license: the free alternative"),
         ("ssh-client-mac-linux.html", "SSH client for Mac and Linux"),
         ("privacy.html", "Privacy"),
     ]),
@@ -108,7 +115,7 @@ FULL_PAGES = ["index.html", "faq.html", "docs/features.html", "docs/security.htm
               "termius-securecrt-alternative.html", "alternatives.html", "putty-alternative.html", "termius-alternative.html",
               "securecrt-alternative.html", "xshell-alternative.html", "royal-ts-alternative.html",
               "remote-desktop-manager-alternative.html", "tabby-alternative.html", "mremoteng-alternative.html",
-              "remmina-alternative.html", "windterm-alternative.html", "electerm-alternative.html", "download.html", "download-windows.html", "download-macos.html", "download-linux.html",
+              "remmina-alternative.html", "windterm-alternative.html", "electerm-alternative.html", "free.html", "mobaxterm-license-key.html", "securecrt-license-key.html", "xshell-license-key.html", "termius-pro-free.html", "royal-ts-license-key.html", "remote-desktop-manager-license-key.html", "download.html", "download-windows.html", "download-macos.html", "download-linux.html",
               "docs/getting-started.html", "docs/guides/manage-many-ssh-sessions.html",
               "docs/guides/network-engineer-ssh-serial-telnet.html", "articles/macos-app-is-damaged.html", "articles/windows-build-did-not-start.html", "articles/what-is-a-connection-manager.html", "articles/terminals-and-ssh-clients-2026.html", "articles/free-ssh-connection-manager.html", "articles/is-myxterm-safe-to-install.html", "articles/ssh-flow-control.html", "articles/free-ssh-client-windows.html", "articles/is-mobaxterm-free-for-work.html", "articles/mobaxterm-for-mac.html", "articles/move-mobaxterm-sessions-to-mac-linux.html", "articles/termius-without-account-or-subscription.html", "articles/free-rdp-client-mac.html", "articles/securecrt-alternatives-network-engineers.html", "articles/cisco-console-mac-usb-serial.html", "articles/run-command-on-multiple-servers.html", "articles/move-putty-sessions-to-mac-linux.html", "articles/ssh-tunnel-port-forwarding-mac.html", "articles/ssh-no-matching-host-key-type-ssh-rsa.html", "articles/openssh-post-quantum-key-exchange-warning.html", "articles/putty-alternatives-fake-putty-downloads.html", "articles/x11-forwarding-macos-26-xquartz.html"]
 SKIP_TAGS = {"script", "noscript", "figure", "img", "picture", "nav", "style", "template"}
@@ -358,11 +365,12 @@ def build_llms():
     lede = text(find(wrap, lambda n: "lede" in n.attrs.get("class", "").split()))
     strip = text(find(wrap, lambda n: "hero-status" in n.attrs.get("class", "").split())).removeprefix(release.plate() + " ")
     out = ["# MyXterm", "", "> " + lede, "",
-           f"Status (as of {updated(t.root)}): release candidate · {strip} Developer: Pavel Stegnii. "
+           f"Status (as of {updated(t.root)}): {strip} Developer: Pavel Stegnii. "
            "Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not "
            "affiliated with Mobatek or MobaXterm.", "",
            f"The full text of the main pages, as one Markdown file: {BASE}llms-full.txt", "",
            language_line(), ""]
+    out += free_facts()
     for section, pages in INDEX:
         out.append(f"## {section}")
         out.append("")
@@ -377,10 +385,29 @@ def build_llms():
         out.append("")
     out += ["## Source", "",
             "- [GitHub repository](https://github.com/adramelech/MyXterm): code, issues, discussions and releases",
-            f"- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): release candidate {release.RELEASE} "
-            "(macOS signed and notarized; Windows and Linux not code-signed yet) and preview builds; no stable release yet",
+            f"- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): stable release {release.RELEASE} "
+            "(macOS signed and notarized; Windows and Linux not code-signed yet) and preview builds",
             ""]
     return "\n".join(out)
+
+
+def free_facts():
+    """The "Free forever" fact block of llms.txt: the fact lists of free.html, the platforms and the current version."""
+    t, wrap = load("free.html")
+    out = ["## Free forever (facts)", "",
+           f"Source: {BASE}free (last updated {updated(wrap)}). Current version: {release.RELEASE.removeprefix('v')}.", ""]
+    out += [text(find(wrap, lambda n: "lede" in n.attrs.get("class", "").split())), ""]
+    platforms = find(wrap, lambda n: n.attrs.get("id") == "free-platforms")
+    if platforms is None:
+        raise SystemExit("llms: free.html has no #free-platforms paragraph")
+    out += [text(platforms), ""]
+    for list_id in ("free-facts", "free-protocols"):
+        node = find(wrap, lambda n: n.attrs.get("id") == list_id)
+        if node is None:
+            raise SystemExit(f"llms: free.html has no #{list_id} list")
+        out.append(render_list(node, False, 0))
+    out.append("")
+    return out
 
 
 def language_line():
