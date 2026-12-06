@@ -1148,9 +1148,18 @@ impl Workspace {
     ) {
         // A tab of one of these sessions that is there but not connected is not "already open": it connects with the
         // others (BUG-079).
-        let split =
-            cold::open_many_split(ids.iter().map(String::as_str), |id| self.already_open(id));
+        let split = cold::open_many_split(ids.iter().map(String::as_str), |id| {
+            self.already_open(id, cx)
+        });
         let already = split.live;
+        // A tab of one of these sessions that ended (refused, sign-in cancelled, disconnected) connects again in
+        // place, at once, like its own Reconnect (BUG-085); PROD stays as it is.
+        let mut retried = cold::Retried::default();
+        if !self.open_many_cold {
+            for (key, id) in &split.ended {
+                retried += self.reconnect_ended(*key, id, cx);
+            }
+        }
         let mut tabs = Vec::new();
         for id in &split.new {
             let Some(e) = self.entry_by_id(id) else {
@@ -1166,11 +1175,9 @@ impl Workspace {
             self.enqueue_eligible(&split.cold, window, cx);
         }
         if tabs.is_empty() {
-            if already > 0 {
-                self.info = Some(format!(
-                    "{already} {} already open.",
-                    if already == 1 { "was" } else { "were" }
-                ));
+            let notes = cold::open_many_notes(already, retried, 0);
+            if !notes.is_empty() {
+                self.info = Some(notes);
                 cx.notify();
             }
             return;
@@ -1199,25 +1206,10 @@ impl Workspace {
                     Some(Tab::Cold(t)) if t.prod)
             })
             .count();
-        let mut notes = Vec::new();
-        if already > 0 {
-            notes.push(format!(
-                "{already} {} already open",
-                if already == 1 { "was" } else { "were" }
-            ));
-        }
-        if prod > 0 && !self.open_many_cold {
-            notes.push(format!(
-                "{prod} PROD {} without connecting",
-                if prod == 1 {
-                    "tab opened"
-                } else {
-                    "tabs opened"
-                }
-            ));
-        }
+        let prod = if self.open_many_cold { 0 } else { prod };
+        let notes = cold::open_many_notes(already, retried, prod);
         if !notes.is_empty() {
-            self.info = Some(format!("{}.", notes.join("; ")));
+            self.info = Some(notes);
         }
         cx.notify();
     }
@@ -2066,7 +2058,7 @@ impl Workspace {
             panes = panes.child(row);
         }
         let status = match queued {
-            Some((n, of)) => format!("Queued: {n} of {of}"),
+            Some((n, of)) => cold::queued_text(n, of),
             None if missing => "Can't connect as saved: see below.".into(),
             None if prod => {
                 "PROD: Tab to Connect, then \u{21a9}. Nothing connects by itself.".into()
@@ -2619,5 +2611,211 @@ mod tests {
         let click = &row[row.find(".on_click(").expect("row click")..];
         let click = &click[..click.find("cx.notify();").expect("end of the click")];
         assert!(click.contains("if !ws.page_blocked() {\n"), "{click}");
+    }
+}
+
+/// Open all with the real workspace, in a throw-away profile (the child process pattern of `hosts_ui_tests`): saved
+/// sessions to 127.0.0.1 port 1, so every connection is refused at once and no password is involved.
+#[cfg(test)]
+mod open_all_ui_tests {
+    use super::*;
+    use gpui::{TestAppContext, VisualTestContext};
+    use std::time::{Duration, Instant};
+
+    const PROFILE: &str = "MYXTERM_TEST_PROFILE";
+
+    /// Runs test `name` of this binary in a child process whose home and config folders are a fresh temporary
+    /// directory, so the workspace reads nothing of the user's own profile and writes nothing into it.
+    fn in_profile(name: &str) {
+        let leaf = name.rsplit("::").next().unwrap_or(name);
+        let dir =
+            std::env::temp_dir().join(format!("myxterm-open-all-{}-{leaf}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("temp profile");
+        let out = std::process::Command::new(std::env::current_exe().expect("test binary"))
+            .args([
+                name,
+                "--exact",
+                "--ignored",
+                "--nocapture",
+                "--test-threads=1",
+            ])
+            .env(PROFILE, &dir)
+            .env("HOME", &dir)
+            .env("USERPROFILE", &dir)
+            .env("XDG_CONFIG_HOME", dir.join("config"))
+            .env("XDG_CACHE_HOME", dir.join("cache"))
+            .env("APPDATA", dir.join("appdata"))
+            .env("LOCALAPPDATA", dir.join("localappdata"))
+            .output()
+            .expect("run the test in a child process");
+        let _ = std::fs::remove_dir_all(&dir);
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(
+            out.status.success() && text.contains("1 passed"),
+            "{name}:\n{text}"
+        );
+    }
+
+    /// Four lab sessions and one PROD session in folder "Lab", all to 127.0.0.1 port 1 (refused), built-in engine.
+    fn profile() {
+        let dir = std::path::PathBuf::from(
+            std::env::var_os(PROFILE).expect("run by in_profile, never on its own"),
+        );
+        let data = myxterm_sessions::data_dir().expect("data dir");
+        assert!(
+            data.starts_with(&dir),
+            "not the throw-away profile: {data:?}"
+        );
+        std::fs::create_dir_all(&data).expect("data dir");
+        let mut store = Store::load(data.join("sessions.toml")).expect("store");
+        for name in ["lab-1", "lab-2", "lab-3", "lab-4", "lab-prod"] {
+            let mut e = Entry {
+                name: name.into(),
+                host: "127.0.0.1".into(),
+                port: Some(1),
+                user: Some("qa".into()),
+                folder: vec!["Lab".into()],
+                kind: Kind::Ssh,
+                environment: (name == "lab-prod").then(|| "PROD".into()),
+                ..Entry::default()
+            };
+            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            store.add(e).expect("add");
+        }
+    }
+
+    fn id_of(ws: &Workspace, name: &str) -> String {
+        ws.store
+            .as_ref()
+            .and_then(|s| s.entries().iter().find(|e| e.name == name))
+            .map(|e| e.id.clone())
+            .expect("saved session")
+    }
+
+    /// Each tab's state: (session name, Some(attempts, ended) for a terminal tab, None while it waits for Connect).
+    fn tabs(
+        ws: &Entity<Workspace>,
+        cx: &mut VisualTestContext,
+    ) -> Vec<(String, Option<(u32, bool)>)> {
+        ws.read_with(cx, |ws, cx| {
+            let name = |id: Option<&str>| {
+                id.and_then(|id| ws.entry_by_id(id))
+                    .map(|e| e.name.clone())
+                    .unwrap_or_default()
+            };
+            ws.tabs
+                .iter()
+                .filter_map(|t| match t {
+                    Tab::Terminal(tt) => {
+                        let p = &tt.panes[0];
+                        let v = p.view.read(cx);
+                        Some((
+                            name(p.session.as_deref()),
+                            Some((v.link().attempts(), v.link().is_down())),
+                        ))
+                    }
+                    Tab::Cold(c) => Some((name(c.saved.panes[0].session.as_deref()), None)),
+                    _ => None,
+                })
+                .collect()
+        })
+    }
+
+    /// Real connections on real threads: wait for `done`, at most 20 s (a refused connect takes about 2 s on Windows).
+    fn wait(
+        ws: &Entity<Workspace>,
+        cx: &mut VisualTestContext,
+        what: &str,
+        done: impl Fn(&[(String, Option<(u32, bool)>)]) -> bool,
+    ) {
+        let start = Instant::now();
+        loop {
+            cx.run_until_parked();
+            let t = tabs(ws, cx);
+            if done(&t) {
+                return;
+            }
+            assert!(start.elapsed() < Duration::from_secs(20), "{what}: {t:?}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    fn all_ended(t: &[(String, Option<(u32, bool)>)]) -> bool {
+        t.iter().all(|(_, s)| matches!(s, Some((_, true))))
+    }
+
+    /// REG-140 (BUG-085), B15 as QA ran it: lab-1 is open and failed (connection refused), lab-prod too; Open all on
+    /// the folder. Before: "1 was already open", lab-1's tab kept its failed state. Now lab-1 connects again in its
+    /// own tab (no second tab), the three new tabs start in the same moment (none waits as "Not connected"), and the
+    /// PROD tab is left as it was and said so. A second Open all connects every ended tab again, still in place.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by open_all_reconnects_ended_tabs_in_place"]
+    fn open_all_ended(cx: &mut TestAppContext) {
+        // Real sockets: the sessions' I/O threads wake the views' tasks from their own threads.
+        cx.executor().allow_parking();
+        profile();
+        let (ws, cx) = cx.add_window_view(Workspace::new);
+        cx.simulate_resize(gpui::size(px(1280.0), px(800.0)));
+        cx.run_until_parked();
+        let names = ["lab-1", "lab-2", "lab-3", "lab-4", "lab-prod"];
+        let ids: Vec<String> =
+            ws.read_with(cx, |ws, _| names.iter().map(|n| id_of(ws, n)).collect());
+        for id in [&ids[0], &ids[4]] {
+            ws.update_in(cx, |ws, window, cx| {
+                let e = ws.entry_by_id(id).cloned().expect("entry");
+                ws.open_entry(&e, false, window, cx);
+            });
+        }
+        wait(&ws, cx, "lab-1 and lab-prod fail", |t| {
+            t.len() == 2 && all_ended(t)
+        });
+
+        // The line Open all leaves (a toast once drawn).
+        let info = ws.update_in(cx, |ws, window, cx| {
+            ws.open_many(&ids, window, cx);
+            ws.info.clone().unwrap_or_default()
+        });
+        cx.run_until_parked();
+        let t = tabs(&ws, cx);
+        assert_eq!(t.len(), 5, "one tab per session, none twice: {t:?}");
+        assert!(
+            t.iter().all(|(_, s)| s.is_some()),
+            "every tab started at once, none waits: {t:?}"
+        );
+        let lab1 = t.iter().find(|(n, _)| n == "lab-1").expect("lab-1");
+        assert_eq!(lab1.1.map(|s| s.0), Some(1), "lab-1 reconnected in place");
+        let prod = t.iter().find(|(n, _)| n == "lab-prod").expect("lab-prod");
+        assert_eq!(prod.1, Some((0, true)), "PROD is never connected in bulk");
+        assert!(
+            info.contains("1 ended tab connects again")
+                && info.contains("1 ended PROD tab was not reconnected"),
+            "{info}"
+        );
+        wait(&ws, cx, "all refused", all_ended);
+
+        // Again: every ended tab connects in place; still five tabs.
+        ws.update_in(cx, |ws, window, cx| ws.open_many(&ids, window, cx));
+        cx.run_until_parked();
+        let t = tabs(&ws, cx);
+        assert_eq!(t.len(), 5, "{t:?}");
+        for (n, s) in &t {
+            let attempts = s.map(|s| s.0).expect("a terminal tab");
+            match n.as_str() {
+                "lab-prod" => assert_eq!(attempts, 0),
+                "lab-1" => assert_eq!(attempts, 2),
+                _ => assert_eq!(attempts, 1, "{n}"),
+            }
+        }
+        wait(&ws, cx, "all refused again", all_ended);
+    }
+
+    #[test]
+    fn open_all_reconnects_ended_tabs_in_place() {
+        in_profile("workspace::workspaces_view::open_all_ui_tests::open_all_ended");
     }
 }

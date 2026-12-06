@@ -5,13 +5,18 @@
 //! - the text lives in one fixed-capacity buffer ([`SecretBuf`], [`SecretBuf::CAPACITY`] bytes) that is edited in
 //!   place and never reallocated; removed bytes are zeroed at once, the whole buffer on clear, take and drop;
 //! - no `String` or `SharedString` ever holds the text; the screen shows only one bullet per character;
-//! - no input method or text-input handler: characters come from key events only (so the IME and accessibility
-//!   text APIs never see the value), no selection, no copy or cut;
+//! - characters come only as text the OS commits (its text-input system: [`EntityInputHandler`]), never from a
+//!   key-down's own character: on macOS GPUI derives that from the physical key code, so text typed without a
+//!   matching key (Dictation, Text Replacement, the emoji picker, automation: Unicode key events with key code 0)
+//!   arrived as "a" for every character. Two different same-length entries were then "the same" and the wrong
+//!   secret was stored (BUG-088). The handler never gives the value back (`text_for_range` is `None`), refuses
+//!   composition (marked text is never held) and keeps the field's control-character filter and capacity; no
+//!   selection, no copy or cut;
 //! - paste takes the first line of the clipboard text, then wipes that copy;
 //! - the value leaves only through [`SecureInput::take_secret`] / [`SecureInput::take_with`] /
 //!   [`SecureInput::take_zeroizing`], which copy it straight into a zeroizing type (an engine [`Secret`], a vault
 //!   secret, a `Zeroizing<String>`) and wipe the buffer; "type it again" fields are compared in place
-//!   ([`SecureInput::same_as`]) and never leave at all;
+//!   ([`SecureInput::check_again`]) and never leave at all;
 //! - on macOS, Secure Keyboard Entry is on while the field has the keyboard focus and its window is the active one
 //!   ([`myxterm_kbd_probe::SecureEntry`]: one paired enable/disable per field, released on blur, when the window or
 //!   application loses the keyboard, and on drop). Windows and Linux have no equivalent call; nothing is done there.
@@ -21,13 +26,20 @@
 //!   input source is read through [`KeyboardProbe`] when the field gains focus and on every key; Caps Lock from the
 //!   window's modifier state.
 //!
-//! Not done yet: dead keys and IME composition (characters that need composition can't be typed here).
+//! Input methods: the field asks GPUI for no input method (`accepts_text_input` is false: the IME is off on Windows
+//! and Wayland, as in a native password field). Where one still composes (macOS, X11), its pre-edit text is never
+//! held or drawn; the field shows the keyboard hint and forms refuse to submit until it is committed or dropped
+//! ([`SecureInput::input_problem`]). A composition left when the field loses the keyboard is the input method's: it
+//! may commit it into whatever has the keyboard next (GPUI has no call to discard it). Composition (Japanese,
+//! Chinese, Korean) is not supported in secret fields: use a Latin layout. A replacement the OS asks for anywhere
+//! but at the end is dropped, never guessed at, and refused the same way.
 
 use crate::theme::{self, c, color, size};
 use crate::{Copy, Paste};
 use gpui::{
-    App, Bounds, Context, FocusHandle, Focusable, KeyDownEvent, ModifiersChangedEvent, Pixels,
-    Subscription, Window, div, prelude::*, px,
+    App, Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, FocusHandle,
+    Focusable, KeyDownEvent, Modifiers, ModifiersChangedEvent, Pixels, Point, Subscription,
+    UTF16Selection, Window, div, prelude::*, px,
 };
 use myxterm_kbd_probe::{InputSource, SecureEntry};
 use myxterm_ssh::Secret;
@@ -69,6 +81,54 @@ impl SecretBuf {
         ch.encode_utf8(&mut self.bytes[self.len..self.len + n]);
         self.len += n;
         true
+    }
+
+    /// Appends text the OS committed (typed, dictated, injected), character by character with [`Self::push`]'s rules:
+    /// control characters are skipped, typing stops at the capacity. Returns whether every character was taken.
+    pub fn insert(&mut self, text: &str) -> bool {
+        let mut all = true;
+        for ch in text.chars() {
+            all &= self.push(ch);
+        }
+        all
+    }
+
+    /// Puts committed text in for an OS replacement `range` (UTF-16 units, as the platform gives it). `None` or an
+    /// empty range at the end appends; a range that ends at the end (macOS replacing the last characters: the
+    /// press-and-hold accent popup, Dictation revising what it typed) removes those characters, zeroing them, then
+    /// appends. Any other range is not guessed at: nothing changes and `false` is returned (PR #174 review F1).
+    pub fn replace_utf16(&mut self, range: Option<std::ops::Range<usize>>, text: &str) -> bool {
+        if let Some(r) = range {
+            if r.start > r.end || r.end != self.utf16_len() {
+                return false;
+            }
+            let Some(at) = self.byte_at_utf16(r.start) else {
+                return false;
+            };
+            self.bytes[at..self.len].zeroize();
+            self.len = at;
+        }
+        self.insert(text);
+        true
+    }
+
+    /// The byte offset of UTF-16 position `pos`, when it falls on a character boundary.
+    fn byte_at_utf16(&self, pos: usize) -> Option<usize> {
+        let s = std::str::from_utf8(&self.bytes[..self.len]).ok()?;
+        let mut units = 0;
+        for (i, ch) in s.char_indices() {
+            if units == pos {
+                return Some(i);
+            }
+            units += ch.len_utf16();
+        }
+        (units == pos).then_some(self.len)
+    }
+
+    /// Length in UTF-16 code units (the OS text-input system's unit): the caret position, never the characters.
+    pub fn utf16_len(&self) -> usize {
+        std::str::from_utf8(&self.bytes[..self.len])
+            .map_or(0, |s| s.chars().map(char::len_utf16).sum())
     }
 
     /// Removes the last character and zeroes its bytes.
@@ -157,14 +217,21 @@ impl KeyboardProbe for SystemKeyboard {
     }
 }
 
-/// The hint lines under a focused secret field: a non-Latin input source, Caps Lock on. Empty when neither.
-pub fn password_hints(source: Option<&InputSource>, caps_lock: bool) -> Vec<String> {
+/// The hint lines under a focused secret field: a non-Latin input source or an input method composing, Caps Lock
+/// on. Empty when none. `composing` also covers Linux, which has no input-source probe: an input method's pre-edit
+/// text reaching the field is what shows there.
+pub fn password_hints(
+    source: Option<&InputSource>,
+    caps_lock: bool,
+    composing: bool,
+) -> Vec<String> {
     let mut out = Vec::new();
-    if let Some(s) = source.filter(|s| !s.latin) {
-        let name = if s.name.trim().is_empty() {
-            "not a Latin layout"
-        } else {
-            s.name.trim()
+    let non_latin = source.filter(|s| !s.latin);
+    if non_latin.is_some() || composing {
+        let name = match non_latin.map(|s| s.name.trim()) {
+            Some(n) if !n.is_empty() => n,
+            Some(_) => "not a Latin layout",
+            None => "input method",
         };
         out.push(format!(
             "Keyboard: {name} \u{2014} passwords usually need a Latin layout"
@@ -174,6 +241,76 @@ pub fn password_hints(source: Option<&InputSource>, caps_lock: bool) -> Vec<Stri
         out.push("Caps Lock is on".to_string());
     }
     out
+}
+
+/// Why a "type it again" pair can't be used ([`check_again`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Again {
+    /// Nothing was typed in the first field.
+    Empty,
+    /// The two entries differ (in length or in any character).
+    Mismatch,
+    /// An input method is composing in one of the fields (its pre-edit text is never typed in), so what the field
+    /// holds is not what is on its way (F2 of the PR #174 review).
+    Composing,
+    /// Text the OS asked to put somewhere other than the end was dropped, so the field may not hold what was typed.
+    Dropped,
+}
+
+/// What a form says when [`Again::Composing`] refuses it: the field's keyboard hint, and what to do.
+pub const COMPOSING_TEXT: &str = "Keyboard: input method \u{2014} passwords need a Latin layout. Nothing was saved: switch to a Latin layout and type it again.";
+
+/// What a single-entry form (sign-in card, RDP card) says for [`SecureInput::input_problem`].
+pub fn problem_text(why: Again) -> &'static str {
+    match why {
+        Again::Dropped => DROPPED_TEXT,
+        _ => COMPOSING_TEXT,
+    }
+}
+
+/// What a form says when [`Again::Dropped`] refuses it.
+pub const DROPPED_TEXT: &str =
+    "Some of what was typed couldn't be put into the field. Nothing was saved: type it again.";
+
+/// The one rule of every "type it again" pair (credential form, Change password, the Change saved password sheet,
+/// key generation): the first entry is not empty and the second is byte-for-byte the same. Compared in place.
+pub fn check_again(secret: &SecretBuf, again: &SecretBuf) -> Result<(), Again> {
+    if secret.is_empty() {
+        Err(Again::Empty)
+    } else if !secret.same_as(again) {
+        Err(Again::Mismatch)
+    } else {
+        Ok(())
+    }
+}
+
+/// What a key-down does in a secret field ([`secret_key`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SecretKey {
+    /// Enter, Escape, Tab: the card or form around the field acts on them (submit, cancel, next field).
+    Card,
+    /// Removes the last character.
+    Backspace,
+    /// Option/Alt/Ctrl/Cmd+Backspace (word / line delete): the whole secret.
+    ClearAll,
+    /// Ctrl+V on Windows and Linux (Cmd+V on macOS is the app's Paste action).
+    Paste,
+    /// Not handled here. A printable key's characters arrive as committed text through the OS text-input system
+    /// (`replace_text_in_range`), never from the key-down's `key_char`; a chord is the app's.
+    Text,
+}
+
+/// BUG-088: the key-down decision of a secret field. No key-down types a character: on macOS GPUI's `key_char` comes
+/// from the physical key code, not from the event's text, so text injected without a matching key (Dictation, Text
+/// Replacement, automation) read as "a" per character. The OS delivers the real characters as committed text.
+pub fn secret_key(key: &str, m: &Modifiers, mac: bool) -> SecretKey {
+    match key {
+        "enter" | "escape" | "tab" => SecretKey::Card,
+        "backspace" if m.alt || m.platform || m.control => SecretKey::ClearAll,
+        "backspace" => SecretKey::Backspace,
+        "v" if !mac && m.control && !m.alt => SecretKey::Paste,
+        _ => SecretKey::Text,
+    }
 }
 
 pub struct SecureInput {
@@ -190,6 +327,11 @@ pub struct SecureInput {
     watch: Option<[Subscription; 3]>,
     /// Where the field was drawn in the last frame, for a form that scrolls its focused field into view.
     bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
+    /// An input method has pre-edit text for this field (never held here): shown as the keyboard hint, and a form
+    /// refuses to submit until it is committed or dropped. Cleared by a commit, by unmark and on blur.
+    composing: bool,
+    /// Committed text came for a replacement range other than the end and was dropped (never guessed at).
+    dropped: bool,
 }
 
 impl Focusable for SecureInput {
@@ -210,6 +352,8 @@ impl SecureInput {
             secure: SecureEntry::system(),
             watch: None,
             bounds: Rc::new(Cell::new(None)),
+            composing: false,
+            dropped: false,
         }
     }
 
@@ -221,8 +365,14 @@ impl SecureInput {
             cx.on_focus(&focus, window, |this, window, _| {
                 this.secure.set(true, window.is_window_active());
             }),
-            cx.on_blur(&focus, window, |this, _, _| {
+            cx.on_blur(&focus, window, |this, _, cx| {
                 this.secure.set_focused(false);
+                // A composition left behind is the input method's; this field takes nothing more of it (a commit
+                // to a field without the keyboard is dropped).
+                if this.composing {
+                    this.composing = false;
+                    cx.notify();
+                }
             }),
             cx.observe_window_activation(window, |this, window, _| {
                 this.secure.set_window_active(window.is_window_active());
@@ -258,12 +408,14 @@ impl SecureInput {
     /// Moves the value out as a [`Secret`] and wipes the field.
     pub fn take_secret(&mut self, cx: &mut Context<Self>) -> Secret {
         cx.notify();
+        self.dropped = false;
         self.buf.take()
     }
 
     /// Lends the value once to `into` (which copies it straight into a zeroizing type) and wipes the field.
     pub fn take_with<T>(&mut self, cx: &mut Context<Self>, into: impl FnOnce(&str) -> T) -> T {
         cx.notify();
+        self.dropped = false;
         self.buf.take_with(into)
     }
 
@@ -275,7 +427,21 @@ impl SecureInput {
     /// Wipes the field (a closed or cancelled form).
     pub fn clear(&mut self, cx: &mut Context<Self>) {
         self.buf.clear();
+        self.dropped = false;
         cx.notify();
+    }
+
+    /// Why what the field holds can't be used as it is, whatever it holds: an input method is composing, or text
+    /// was dropped. A single-entry form (sign-in card, RDP card) refuses with it; pairs go through
+    /// [`Self::check_again`].
+    pub fn input_problem(&self) -> Option<Again> {
+        if self.composing {
+            Some(Again::Composing)
+        } else if self.dropped {
+            Some(Again::Dropped)
+        } else {
+            None
+        }
     }
 
     /// Number of characters typed (a minimum-length rule). Never the characters themselves.
@@ -283,13 +449,23 @@ impl SecureInput {
         self.buf.chars()
     }
 
-    /// Whether this field and `other` hold the same value, compared in place ("type it again").
-    pub fn same_as(&self, other: &SecureInput) -> bool {
-        self.buf.same_as(&other.buf)
+    /// [`check_again`] with `again` as the second entry: not empty, and the same value; and neither field has an
+    /// [`Self::input_problem`].
+    pub fn check_again(&self, again: &SecureInput) -> Result<(), Again> {
+        if let Some(why) = self.input_problem().or(again.input_problem()) {
+            return Err(why);
+        }
+        check_again(&self.buf, &again.buf)
     }
 
-    fn paste(&mut self, cx: &mut Context<Self>) {
-        let Some(mut text) = cx.read_from_clipboard().and_then(|i| i.text()) else {
+    fn paste_clipboard(&mut self, cx: &mut Context<Self>) {
+        let item = cx.read_from_clipboard();
+        self.paste_item(item, cx);
+    }
+
+    /// Pastes the first line of `item`'s text; the copy read from it is wiped.
+    fn paste_item(&mut self, item: Option<ClipboardItem>, cx: &mut Context<Self>) {
+        let Some(mut text) = item.and_then(|i| i.text()) else {
             return;
         };
         for ch in text.lines().next().unwrap_or("").chars() {
@@ -310,35 +486,13 @@ impl SecureInput {
             cx.notify();
         }
         let k = &ev.keystroke;
-        let m = &k.modifiers;
-        let mac = cfg!(target_os = "macos");
-        match k.key.as_str() {
-            // Enter, Escape and Tab belong to the card around the field (submit, cancel, next field).
-            "enter" | "escape" | "tab" => return,
-            "backspace" => {
-                if m.alt || m.platform || m.control {
-                    self.buf.clear(); // word / line delete: the whole secret
-                } else {
-                    self.buf.backspace();
-                }
-            }
-            "v" if !mac && m.control && !m.alt => self.paste(cx),
-            _ => {
-                // Chords (app shortcuts) are not text, except AltGr on Windows/Linux (reported as Ctrl+Alt), which
-                // types characters such as @ or € on many layouts.
-                let altgr = !mac && m.control && m.alt;
-                if m.platform || (m.control && !altgr) {
-                    return;
-                }
-                match k.key_char.as_deref() {
-                    Some(text) => {
-                        for ch in text.chars() {
-                            self.buf.push(ch);
-                        }
-                    }
-                    None => return,
-                }
-            }
+        match secret_key(&k.key, &k.modifiers, cfg!(target_os = "macos")) {
+            // Printable keys (AltGr text on Windows/Linux too) come back as committed text: the key-down must go on
+            // unhandled for the OS to deliver it. Chords are the app's; Enter, Escape and Tab the card's.
+            SecretKey::Card | SecretKey::Text => return,
+            SecretKey::Backspace => self.buf.backspace(),
+            SecretKey::ClearAll => self.buf.clear(),
+            SecretKey::Paste => self.paste_clipboard(cx),
         }
         cx.stop_propagation();
         cx.notify();
@@ -358,9 +512,16 @@ impl Render for SecureInput {
         // A focused field being drawn is in the window; the listeners above cover the frames that don't come.
         self.secure.set(focused, window.is_window_active());
         let hints = if focused {
-            password_hints(self.source.as_ref(), window.capslock().on)
+            password_hints(self.source.as_ref(), window.capslock().on, self.composing)
         } else {
             Vec::new()
+        };
+        let hints = if focused && self.dropped {
+            let mut h = hints;
+            h.push(DROPPED_TEXT.to_string());
+            h
+        } else {
+            hints
         };
         let n = self.buf.chars();
         let shown: String = if self.buf.is_empty() {
@@ -374,7 +535,7 @@ impl Render for SecureInput {
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::key_down))
             .on_modifiers_changed(cx.listener(Self::modifiers_changed))
-            .on_action(cx.listener(|this, _: &Paste, _, cx| this.paste(cx)))
+            .on_action(cx.listener(|this, _: &Paste, _, cx| this.paste_clipboard(cx)))
             .on_action(cx.listener(|_, _: &Copy, _, _| {})) // never copies
             // Focus on press, like the text field (a click that ends outside the field still focuses it).
             .on_mouse_down(
@@ -396,9 +557,16 @@ impl Render for SecureInput {
             .relative()
             .child({
                 let bounds = self.bounds.clone();
-                gpui::canvas(move |b, _, _| bounds.set(Some(b)), |_, _, _, _| {})
-                    .absolute()
-                    .inset_0()
+                let (focus, input) = (self.focus.clone(), cx.entity());
+                gpui::canvas(
+                    move |b, _, _| bounds.set(Some(b)),
+                    // Typed characters arrive here as the OS commits them (BUG-088); only while focused.
+                    move |b, _, window, cx| {
+                        window.handle_input(&focus, ElementInputHandler::new(b, input), cx)
+                    },
+                )
+                .absolute()
+                .inset_0()
             })
             .child(if n == 0 {
                 div()
@@ -430,6 +598,117 @@ impl Render for SecureInput {
                     .child(crate::assets::icon("warning", 12.0, color::WARN).flex_none())
                     .child(div().flex_1().min_w_0().child(h))
             }))
+    }
+}
+
+/// The OS text-input system's side of the field (BUG-088). It may put committed text in, nothing else: the value is
+/// never handed back (`text_for_range` is `None`, so input methods and accessibility clients can't read it), and
+/// composition is refused (pre-edit text is never held). Only the caret position (the length, already shown as
+/// bullets) is told.
+impl EntityInputHandler for SecureInput {
+    fn text_for_range(
+        &mut self,
+        _range: std::ops::Range<usize>,
+        _adjusted_range: &mut Option<std::ops::Range<usize>>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<String> {
+        None
+    }
+
+    fn selected_text_range(
+        &mut self,
+        _ignore_disabled_input: bool,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<UTF16Selection> {
+        let end = self.buf.utf16_len();
+        Some(UTF16Selection {
+            range: end..end,
+            reversed: false,
+        })
+    }
+
+    fn marked_text_range(
+        &self,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<std::ops::Range<usize>> {
+        None
+    }
+
+    fn unmark_text(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+        if self.composing {
+            self.composing = false;
+            cx.notify();
+        }
+    }
+
+    fn paste(&mut self, item: ClipboardItem, _window: &mut Window, cx: &mut Context<Self>) {
+        // The field's own paste: the first line only, its copy wiped.
+        self.paste_item(Some(item), cx);
+    }
+
+    fn replace_text_in_range(
+        &mut self,
+        range: Option<std::ops::Range<usize>>,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.focus.is_focused(window) {
+            return;
+        }
+        // A commit ends any composition. A replacement anywhere but the end is never guessed at (review F1).
+        self.composing = false;
+        if !self.buf.replace_utf16(range, text) {
+            self.dropped = true;
+        }
+        cx.notify();
+    }
+
+    fn replace_and_mark_text_in_range(
+        &mut self,
+        _range: Option<std::ops::Range<usize>>,
+        new_text: &str,
+        _new_selected_range: Option<std::ops::Range<usize>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Composition is refused: the pre-edit text is never held, only that there is some (the keyboard hint, and
+        // forms refuse to submit until it is committed or dropped).
+        let composing = !new_text.is_empty() && self.focus.is_focused(window);
+        if composing != self.composing {
+            self.composing = composing;
+            cx.notify();
+        }
+    }
+
+    fn bounds_for_range(
+        &mut self,
+        _range_utf16: std::ops::Range<usize>,
+        element_bounds: Bounds<Pixels>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<Bounds<Pixels>> {
+        Some(element_bounds)
+    }
+
+    fn character_index_for_point(
+        &mut self,
+        _point: Point<Pixels>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<usize> {
+        None
+    }
+
+    /// Like a native password field, no input method (review F4). GPUI reads this as "turn the IME off" on Windows
+    /// (the IME context is detached; WM_CHAR still brings typed and AltGr characters) and on Wayland (no
+    /// text-input-v3; GPUI composes dead keys itself). macOS has no such switch in GPUI: an active input method
+    /// still composes there, which the field refuses (`composing`). X11 (XIM) is not switched either.
+    fn accepts_text_input(&self, _window: &mut Window, _cx: &mut Context<Self>) -> bool {
+        false
     }
 }
 
@@ -489,11 +768,11 @@ mod tests {
     fn hints_name_a_non_latin_layout_and_caps_lock() {
         let russian = Fake(src("Русская", false));
         assert_eq!(
-            password_hints(russian.input_source().as_ref(), false),
+            password_hints(russian.input_source().as_ref(), false, false),
             vec!["Keyboard: Русская \u{2014} passwords usually need a Latin layout".to_string()]
         );
         assert_eq!(
-            password_hints(russian.input_source().as_ref(), true),
+            password_hints(russian.input_source().as_ref(), true, false),
             vec![
                 "Keyboard: Русская \u{2014} passwords usually need a Latin layout".to_string(),
                 "Caps Lock is on".to_string()
@@ -505,15 +784,15 @@ mod tests {
             Fake(src("German", true)),
             Fake(None),
         ] {
-            assert!(password_hints(probe.input_source().as_ref(), false).is_empty());
+            assert!(password_hints(probe.input_source().as_ref(), false, false).is_empty());
             assert_eq!(
-                password_hints(probe.input_source().as_ref(), true),
+                password_hints(probe.input_source().as_ref(), true, false),
                 vec!["Caps Lock is on".to_string()]
             );
         }
         // A nameless non-Latin source still says why.
         assert_eq!(
-            password_hints(src(" ", false).as_ref(), false),
+            password_hints(src(" ", false).as_ref(), false, false),
             vec![
                 "Keyboard: not a Latin layout \u{2014} passwords usually need a Latin layout"
                     .to_string()
@@ -605,9 +884,15 @@ mod tests {
                 &["pass: Entity<SecureInput>", "again: Entity<SecureInput>"][..],
             ),
             (
+                // The session editor's Change password and the "Change saved password…" sheet share these fields.
+                "password_change.rs",
+                include_str!("password_change.rs"),
+                &["secret: Entity<SecureInput>", "again: Entity<SecureInput>"][..],
+            ),
+            (
                 "session_editor.rs",
                 include_str!("session_editor.rs"),
-                &["secret: Entity<SecureInput>", "again: Entity<SecureInput>"][..],
+                &["type PasswordChange = crate::password_change::PasswordFields;"][..],
             ),
             (
                 "rdp_view.rs",
@@ -665,6 +950,203 @@ mod tests {
         b.on_drop = Some(hook.clone());
         drop(b);
         assert_eq!(*hook.lock().unwrap(), Some(true));
+    }
+
+    fn typed(text: &str) -> SecretBuf {
+        let mut b = SecretBuf::new();
+        assert!(b.insert(text));
+        b
+    }
+
+    /// BUG-088: "qa-test-three" and "qa-test-thrXX" (same length) were saved as a match on macOS. The characters
+    /// were taken from each key-down's `key_char`, which GPUI's macOS backend derives from the physical key code; text
+    /// typed by Dictation, Text Replacement or automation comes as Unicode key events with key code 0, so every
+    /// character read as "a" and the two entries were equal. Now no key-down types anything: printable keys are left
+    /// to the OS, whose committed text is what the field holds.
+    #[test]
+    fn no_key_down_types_a_character() {
+        let none = Modifiers::none();
+        let shift = Modifiers::shift();
+        let option = Modifiers {
+            alt: true,
+            ..Modifiers::none()
+        };
+        let altgr = Modifiers {
+            control: true,
+            alt: true,
+            ..Modifiers::none()
+        };
+        for mac in [true, false] {
+            // What macOS reports for every character of synthetic text (key code 0), and ordinary keys.
+            for key in ["a", "q", "x", "-", "space", "3", "\u{e9}"] {
+                for m in [&none, &shift, &option] {
+                    assert_eq!(secret_key(key, m, mac), SecretKey::Text, "{key} {m:?}");
+                }
+            }
+            // AltGr text on Windows/Linux (@, €) comes as committed text too.
+            assert_eq!(secret_key("q", &altgr, mac), SecretKey::Text);
+            assert_eq!(secret_key("enter", &none, mac), SecretKey::Card);
+            assert_eq!(secret_key("escape", &none, mac), SecretKey::Card);
+            assert_eq!(secret_key("tab", &shift, mac), SecretKey::Card);
+            assert_eq!(secret_key("backspace", &none, mac), SecretKey::Backspace);
+            assert_eq!(secret_key("backspace", &option, mac), SecretKey::ClearAll);
+        }
+        let ctrl = Modifiers::control();
+        assert_eq!(secret_key("v", &ctrl, false), SecretKey::Paste);
+        assert_eq!(
+            secret_key("v", &ctrl, true),
+            SecretKey::Text,
+            "Cmd+V is the Paste action on macOS"
+        );
+        // The key-down handler follows this decision and nothing else: it never reads `key_char`.
+        let body = include_str!("secure_input.rs");
+        let start = body.find("fn key_down(&mut self").unwrap();
+        let end = start + body[start..].find("\n    }\n").unwrap();
+        let key_down = &body[start..end];
+        assert!(key_down.contains("secret_key(&k.key, &k.modifiers"));
+        assert!(!key_down.contains("key_char"), "{key_down}");
+    }
+
+    #[test]
+    fn committed_text_is_what_the_field_holds() {
+        // The two entries of the report, as the OS commits them: not the same, whatever their length.
+        let (a, b) = (typed("qa-test-three"), typed("qa-test-thrXX"));
+        assert_eq!(a.chars(), b.chars());
+        assert!(!a.same_as(&b));
+        assert_eq!(check_again(&a, &b), Err(Again::Mismatch));
+        assert_eq!(check_again(&a, &typed("qa-test-three")), Ok(()));
+        // Dictation and the emoji picker commit several characters at once; non-ASCII stays as typed.
+        let mut c = typed("p\u{e4}ss");
+        assert!(c.insert(" w\u{f6}rd \u{1f511}"));
+        assert_eq!(c.take().expose(), "p\u{e4}ss w\u{f6}rd \u{1f511}");
+        // Control characters in committed text are skipped (a newline from dictation, Enter's "\r" on Windows).
+        let mut d = SecretBuf::new();
+        assert!(!d.insert("ab\r\nc\t"));
+        assert_eq!(d.take().expose(), "abc");
+        // The caret position told to the OS is the UTF-16 length, nothing else.
+        assert_eq!(typed("ab\u{1f511}").utf16_len(), 4);
+        assert_eq!(SecretBuf::new().utf16_len(), 0);
+    }
+
+    #[test]
+    fn type_it_again_refuses_an_empty_first_entry_and_any_difference() {
+        let empty = SecretBuf::new();
+        assert_eq!(check_again(&empty, &empty), Err(Again::Empty));
+        assert_eq!(check_again(&empty, &typed("x")), Err(Again::Empty));
+        let pw = typed("qa-test-three");
+        assert_eq!(check_again(&pw, &empty), Err(Again::Mismatch));
+        for other in [
+            "qa-test-thre",
+            "qa-test-threee",
+            "QA-test-three",
+            "qa-test-thre\u{e9}",
+        ] {
+            assert_eq!(
+                check_again(&pw, &typed(other)),
+                Err(Again::Mismatch),
+                "{other}"
+            );
+        }
+        assert_eq!(check_again(&pw, &typed("qa-test-three")), Ok(()));
+    }
+
+    /// The OS text-input side never hands the value back and never holds pre-edit text.
+    #[test]
+    fn the_input_handler_reads_nothing_back_and_refuses_composition() {
+        let src = include_str!("secure_input.rs");
+        let start = src.find("impl EntityInputHandler for SecureInput").unwrap();
+        let end = start + src[start..].find("#[cfg(test)]").unwrap();
+        let handler = &src[start..end];
+        let text_for_range = &handler[handler.find("fn text_for_range").unwrap()..];
+        let text_for_range =
+            &text_for_range[..text_for_range.find("fn selected_text_range").unwrap()];
+        assert!(text_for_range.contains("None") && !text_for_range.contains("buf"));
+        let mark = &handler[handler.find("fn replace_and_mark_text_in_range").unwrap()..];
+        let mark = &mark[..mark.find("fn bounds_for_range").unwrap()];
+        assert!(!mark.contains("buf"), "composition is never typed in");
+        assert!(!handler.contains("String::from") && !handler.contains("to_string()"));
+    }
+
+    /// PR #174 review F1: a replacement range that ends at the end replaces those characters (the macOS accent
+    /// popup replacing the held "e" with "é"); any other range is refused and changes nothing, never appended.
+    #[test]
+    fn a_replacement_at_the_end_replaces_and_any_other_range_is_refused() {
+        // The accent popup: "pass" + held "e", then "é" for the last character.
+        let mut b = typed("passe");
+        assert!(b.replace_utf16(Some(4..5), "\u{e9}"));
+        assert!(
+            b.raw()[b.len..].iter().all(|x| *x == 0),
+            "the replaced e is wiped"
+        );
+        assert_eq!(b.take().expose(), "pass\u{e9}");
+        // An empty range at the end, and no range, append.
+        let mut b = typed("ab");
+        assert!(b.replace_utf16(Some(2..2), "c"));
+        assert!(b.replace_utf16(None, "d"));
+        assert_eq!(b.take().expose(), "abcd");
+        // Dictation revising its last two words: the whole tail goes, zeroed, then the new text.
+        let mut b = typed("pw one two");
+        assert!(b.replace_utf16(Some(3..10), "1 2"));
+        assert!(
+            b.raw()[b.len..].iter().all(|x| *x == 0),
+            "the old tail is wiped"
+        );
+        assert_eq!(b.take().expose(), "pw 1 2");
+        // UTF-16 positions: the key emoji is two units.
+        let mut b = typed("a\u{1f511}b");
+        assert!(b.replace_utf16(Some(3..4), "c"));
+        assert_eq!(b.take().expose(), "a\u{1f511}c");
+        // Refused, nothing changes: a range not at the end, past the end, reversed, or inside a character.
+        #[allow(clippy::reversed_empty_ranges)] // a reversed range on purpose
+        let refused = [0..1, 1..2, 0..9, 3..2, 2..4];
+        for r in refused {
+            let mut b = typed("a\u{1f511}b");
+            assert!(!b.replace_utf16(Some(r.clone()), "X"), "{r:?}");
+            assert_eq!(b.take().expose(), "a\u{1f511}b", "{r:?}");
+        }
+    }
+
+    /// Review F2: while an input method composes, the field shows the keyboard hint (on every OS, Linux included,
+    /// where no input source is probed) and a pair or a single entry is refused with the composing reason first.
+    #[test]
+    fn composing_shows_the_keyboard_hint_and_refuses() {
+        assert_eq!(
+            password_hints(None, false, true),
+            vec![
+                "Keyboard: input method \u{2014} passwords usually need a Latin layout".to_string()
+            ]
+        );
+        // A probed non-Latin source keeps its own name; one hint line, not two.
+        assert_eq!(
+            password_hints(src("Hiragana", false).as_ref(), false, true),
+            vec!["Keyboard: Hiragana \u{2014} passwords usually need a Latin layout".to_string()]
+        );
+        assert!(password_hints(src("U.S.", true).as_ref(), false, false).is_empty());
+        assert!(
+            COMPOSING_TEXT.contains("Latin layout") && COMPOSING_TEXT.contains("Nothing was saved")
+        );
+        assert!(DROPPED_TEXT.contains("Nothing was saved"));
+        // The handler: pre-edit sets the flag only (never the buffer), a commit or unmark clears it, a commit for a
+        // range it can't apply marks the field; `check_again` and `input_problem` refuse on either.
+        let src = include_str!("secure_input.rs");
+        let code = &src[..src.find("mod tests {").unwrap()];
+        let mark = &code[code.find("fn replace_and_mark_text_in_range").unwrap()..];
+        let mark = &mark[..mark.find("fn bounds_for_range").unwrap()];
+        assert!(mark.contains("self.composing = composing") && !mark.contains("buf"));
+        let commit = &code[code.find("fn replace_text_in_range(").unwrap()..];
+        let commit = &commit[..commit.find("fn replace_and_mark_text_in_range").unwrap()];
+        assert!(commit.contains("self.composing = false;"));
+        assert!(commit.contains("if !self.buf.replace_utf16(range, text)"));
+        assert!(commit.contains("self.dropped = true;"));
+        let pair = &code[code
+            .find("pub fn check_again(&self, again: &SecureInput)")
+            .unwrap()..];
+        assert!(
+            pair[..pair.find("\n    }\n").unwrap()]
+                .contains("self.input_problem().or(again.input_problem())")
+        );
+        let blur = &code[code.find("cx.on_blur(&focus, window").unwrap()..];
+        assert!(blur[..blur.find("}),").unwrap()].contains("this.composing = false;"));
     }
 
     #[test]

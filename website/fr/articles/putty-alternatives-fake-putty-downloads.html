@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Alternatives à PuTTY 2026 et faux téléchargements | MyXterm</title>
+  <meta name="description" content="De faux installateurs PuTTY circulent via des annonces. Où est le vrai, comment le vérifier, et des alternatives à PuTTY avec leurs sources officielles.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/fr/articles/putty-alternatives-fake-putty-downloads">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/putty-alternatives-fake-putty-downloads">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/putty-alternatives-fake-putty-downloads">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/putty-alternatives-fake-putty-downloads">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/putty-alternatives-fake-putty-downloads">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/putty-alternatives-fake-putty-downloads">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/putty-alternatives-fake-putty-downloads">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/putty-alternatives-fake-putty-downloads">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/putty-alternatives-fake-putty-downloads">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Alternatives à PuTTY 2026 et faux téléchargements | MyXterm">
+  <meta property="og:description" content="De faux installateurs PuTTY circulent via des annonces. Où est le vrai, comment le vérifier, et des alternatives à PuTTY avec leurs sources officielles.">
+  <meta property="og:url" content="https://myxterm.org/fr/articles/putty-alternatives-fake-putty-downloads">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La page Hosts de MyXterm avec des fiches d’hôtes étiquetées PROD, STG et LAB (données de démonstration fictives).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Alternatives à PuTTY 2026 et faux téléchargements | MyXterm">
+  <meta name="twitter:description" content="De faux installateurs PuTTY circulent via des annonces. Où est le vrai, comment le vérifier, et des alternatives à PuTTY avec leurs sources officielles.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Articles MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://myxterm.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/fr/articles/"}, {"@type": "ListItem", "position": 3, "name": "Alternatives à PuTTY et faux téléchargements", "item": "https://myxterm.org/fr/articles/putty-alternatives-fake-putty-downloads"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Alternatives à PuTTY en 2026, et comment éviter de télécharger un faux PuTTY", "description": "De faux installateurs PuTTY circulent via des annonces. Où est le vrai, comment le vérifier, et des alternatives à PuTTY avec leurs sources officielles.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/fr/"}, "mainEntityOfPage": "https://myxterm.org/fr/articles/putty-alternatives-fake-putty-downloads", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "PuTTY est-il sûr à utiliser ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, quand il vient du projet lui-même. Les campagnes signalées depuis 2024 n’exploitaient pas de faille de PuTTY ; elles poussaient les gens à télécharger un installateur piégé depuis un site imitant l’original, atteint via une publicité de recherche ou un résultat de recherche manipulé."}}, {"@type": "Question", "name": "Quel est le site officiel de téléchargement de PuTTY ?", "acceptedAnswer": {"@type": "Answer", "text": "Le site de PuTTY est chiark.greenend.org.uk/~sgtatham/putty/, et ses liens de téléchargement pointent vers the.earth.li. Les développeurs possèdent aussi putty.software. La FAQ de PuTTY indique que putty.org n’est pas le site du projet et ne l’a jamais été."}}, {"@type": "Question", "name": "Comment vérifier qu’un installateur PuTTY est authentique ?", "acceptedAnswer": {"@type": "Answer", "text": "Téléchargez la signature .gpg placée à côté de l’installateur sur la page officielle et vérifiez-la avec gpg à l’aide de la Release Key de PuTTY, dont l’empreinte figure sur la page des clés de PuTTY. Sous Windows, vérifiez aussi la signature numérique de l’installateur dans ses Propriétés. Une somme de contrôle provenant du même site que le fichier prouve seulement que le téléchargement n’a pas été endommagé."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics est activé dans ce navigateur.", "analytics_off": "Vous l’avez désactivé : Google Analytics est coupé dans ce navigateur.", "analytics_gpc": "Votre navigateur envoie Global Privacy Control : Google Analytics est donc désactivé.", "analytics_opt_out": "Désactiver l’analyse d’audience", "analytics_opt_in": "Réactiver l’analyse d’audience"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/fr/">MyXterm</a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="/fr/docs/">Docs</a></li>
+          <li><a href="/fr/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/fr/alternatives">Comparer</a></li>
+          <li><a href="/fr/faq">FAQ</a></li>
+          <li><a href="/fr/roadmap">Feuille de route</a></li>
+          <li><a href="/fr/news">Actualités</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Langue: Français FR"><span class="lang-name" lang="fr">Français</span><span class="lang-code" aria-hidden="true">FR</span></summary><nav aria-label="Langue"><a class="lang-link" href="/articles/putty-alternatives-fake-putty-downloads" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/putty-alternatives-fake-putty-downloads" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/putty-alternatives-fake-putty-downloads" hreflang="es" lang="es">Español</a><a class="lang-link" href="/pt-br/articles/putty-alternatives-fake-putty-downloads" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/putty-alternatives-fake-putty-downloads" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/putty-alternatives-fake-putty-downloads" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/fr/download">Télécharger</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Navigation principale (mobile)"><a href="/fr/docs/">Docs</a><a href="/fr/articles/">Articles</a><a href="/fr/alternatives">Comparer</a><a href="/fr/faq">FAQ</a><a href="/fr/roadmap">Feuille de route</a><a href="/fr/news">Actualités</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Thème&nbsp;: système" title="Thème&nbsp;: système" data-label-light="Thème&nbsp;: clair" data-label-dark="Thème&nbsp;: sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">L’interface de l’application et le suivi des tickets (issues) sur GitHub sont en anglais. Les tickets sont lus en anglais (le russe est aussi accepté).</p>
+      <p class="breadcrumbs"><a href="/fr/">Accueil</a> / <a href="/fr/articles/">Articles</a> / Alternatives à PuTTY et faux téléchargements</p>
+      <article class="doc guide">
+      <h1>Alternatives à PuTTY en 2026, et comment éviter de télécharger un faux PuTTY</h1>
+      <p class="guide-meta">Par Pavel Stegnii · Publié le <time datetime="2026-12-04">04/12/2026</time> · <a href="/fr/articles/">Tous les articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>En bref.</strong> PuTTY lui-même n’est pas le problème. Le danger, c’est la provenance de l’installateur&nbsp;: depuis 2024, des sociétés de sécurité signalent campagne après campagne où des publicités sur les moteurs de recherche et des résultats de recherche manipulés mènent à des sites imitant l’original, avec des installateurs PuTTY piégés. Ne récupérez PuTTY que sur son propre site, <code>chiark.greenend.org.uk/~sgtatham/putty/</code>, jamais depuis une publicité, et vérifiez la signature du fichier. Si vous voulez des onglets, un panneau de fichiers ou une version Mac, les alternatives ci-dessous méritent un coup d’œil, et la même règle de téléchargement s’applique à chacune d’elles, y compris la nôtre.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="Sur cette page"><strong>Sur cette page</strong><ul><li><a href="#campaigns">Les campagnes de faux PuTTY</a></li><li><a href="#genuine">Comment obtenir le vrai PuTTY</a></li><li><a href="#verify">Vérifier le fichier avant de l’exécuter</a></li><li><a href="#ran">Si vous avez déjà exécuté un faux</a></li><li><a href="#alternatives">Alternatives à PuTTY, et où les télécharger</a></li><li><a href="#myxterm">Où en est MyXterm</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="campaigns">Les campagnes de faux PuTTY</h2>
+      <p>Voici les rapports que nous avons pu lire à la source, par ordre chronologique. Chacun émane de la société de sécurité qui a mené l’enquête.</p>
+      <ul data-i18n="fact">
+        <li><strong>Mars 2024, Malwarebytes.</strong> Une publicité Google se faisait passer pour la page d’accueil de PuTTY et menait à une copie de celle-ci sur un autre domaine. Le fichier téléchargé était un chargeur (loader) écrit en Go, qui récupérait le voleur d’informations Rhadamanthys <a class="src" href="#s-mb">[1]</a>.</li>
+        <li><strong>Mai 2024, Rapid7.</strong> Des installateurs piégés de PuTTY et de WinSCP étaient diffusés via des publicités sur les moteurs de recherche vers des domaines imitant les originaux, avec une activité depuis début mars 2024. Lors d’un incident, l’intrus a ensuite tenté de déployer un rançongiciel <a class="src" href="#s-rapid7">[2]</a>.</li>
+        <li><strong>Juillet 2025, Arctic Wolf.</strong> Depuis début juin 2025, des résultats de recherche et des publicités manipulés, dont un résultat PuTTY sponsorisé sur Bing, menaient à des installateurs piégés de PuTTY et de WinSCP. Ceux-ci installaient une porte dérobée connue sous le nom d’Oyster ou Broomstick, et une tâche planifiée qui la lançait toutes les trois minutes <a class="src" href="#s-aw">[3]</a>.</li>
+        <li><strong>Octobre 2026, Barracuda.</strong> Un bulletin décrivait des publicités Google malveillantes qui envoient les personnes cherchant PuTTY vers des sites imitant l’original avec des installateurs piégés, et qui visent les administrateurs informatiques <a class="src" href="#s-barracuda">[4]</a>.</li>
+      </ul>
+      <p data-i18n="fact">Le schéma est le même à chaque fois. Les attaquants visent les personnes qui installent des outils d’administration, parce que le PC d’un administrateur contient des clés SSH, des mots de passe enregistrés et l’accès à tout le reste. Et la porte d’entrée est une recherche, pas une faille de PuTTY. Arctic Wolf conseille de ne pas passer du tout par un moteur de recherche pour obtenir des outils d’administration&nbsp;: allez directement sur le site de l’éditeur ou sur le magasin de logiciels interne de votre entreprise <a class="src" href="#s-aw">[3]</a>. Rapid7 ajoute&nbsp;: mettez en favori les pages de téléchargement officielles et vérifiez les hachages et les signatures <a class="src" href="#s-rapid7">[2]</a>.</p>
+
+      <h2 id="genuine">Comment obtenir le vrai PuTTY</h2>
+      <ul data-i18n="fact">
+        <li><strong>Le site du projet est</strong> <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty/</a>. Tapez l’adresse ou mettez-la en favori. Les liens de téléchargement qu’il contient pointent vers <code>the.earth.li</code>, ce qui est normal&nbsp;: la FAQ a une entrée qui l’explique <a class="src" href="#s-putty-faq">[6]</a>.</li>
+        <li><strong>putty.org n’est pas le site du projet</strong> et ne l’a jamais été, selon la FAQ de PuTTY. Depuis août 2025, les développeurs possèdent aussi <code>putty.software</code>, comme adresse officielle courte <a class="src" href="#s-putty-faq">[6]</a>.</li>
+        <li><strong>Le Microsoft Store</strong> propose aussi les installateurs du projet lui-même, en général quelques jours après une nouvelle version. Suivez le lien vers le Store depuis la page de téléchargement officielle plutôt que de chercher dans le Store <a class="src" href="#s-putty-dl">[5]</a>.</li>
+        <li><strong>Ignorez tout ce qui est marqué Sponsorisé ou Annonce</strong> au-dessus des résultats de recherche. Chacun des rapports ci-dessus en implique un.</li>
+        <li><strong>Une vérification de plus, tirée de la FAQ&nbsp;:</strong> une copie signée de PuTTY indique elle-même le vrai site, sous <strong>Visit web site</strong> dans sa boîte À propos (About) <a class="src" href="#s-putty-faq">[6]</a>.</li>
+      </ul>
+      <p data-i18n="fact">Au 4 décembre 2026, la version actuelle était la 0.85, publiée le 16 août 2026 <a class="src" href="#s-putty-dl">[5]</a>.</p>
+
+      <h2 id="verify">Vérifier le fichier avant de l’exécuter</h2>
+      <p data-i18n="fact">Chaque fichier de la page de téléchargement de PuTTY a un fichier de signature à côté, du même nom suivi de <code>.gpg</code>, et la page renvoie à des fichiers de sommes de contrôle comme <code>sha256sums</code> <a class="src" href="#s-putty-dl">[5]</a>. Les signatures sont faites avec la Release Key du projet, dont l’empreinte figure sur la page des clés de PuTTY <a class="src" href="#s-putty-keys">[7]</a>.</p>
+      <ol>
+        <li>Téléchargez l’installateur et son fichier <code>.gpg</code> depuis la page officielle.</li>
+        <li>Importez la Release Key depuis la page des clés et comparez son empreinte avec celle qui y est affichée.</li>
+        <li>Vérifiez&nbsp;:</li>
+      </ol>
+      <pre data-i18n="skip"><code>gpg --verify putty-64bit-0.85-installer.msi.gpg putty-64bit-0.85-installer.msi</code></pre>
+      <p>Sous Windows, vous pouvez aussi regarder la signature intégrée de l’installateur. Faites un clic droit sur le fichier, ouvrez Propriétés puis Signatures numériques, ou lancez&nbsp;:</p>
+      <pre data-i18n="skip"><code>Get-AuthenticodeSignature .\putty-64bit-0.85-installer.msi | Format-List</code></pre>
+      <p data-i18n="fact">La FAQ de PuTTY indique que ses binaires Windows sont signés avec la clé Authenticode de Simon Tatham <a class="src" href="#s-putty-faq">[6]</a>. Un fichier sans signature, ou signé par un nom que vous ne reconnaissez pas, n’est pas l’installateur du projet.</p>
+      <p>Une somme de contrôle seule prouve moins qu’il n’y paraît. Une valeur SHA-256 copiée depuis la même page que le fichier montre seulement que le téléchargement n’a pas été endommagé&nbsp;; un faux site peut publier une somme de contrôle correspondant à son faux fichier. Une signature, c’est différent, car la clé qui la produit ne se trouve pas sur le faux site.</p>
+
+      <h2 id="ran">Si vous avez déjà exécuté un faux</h2>
+      <p data-i18n="fact">Considérez le PC comme compromis, pas seulement le programme. Déconnectez-le et prévenez votre équipe sécurité. Depuis une machine saine, remplacez chaque clé SSH qui s’y trouvait et changez les mots de passe qui y étaient enregistrés ou saisis. Supprimer le programme ne suffit pas&nbsp;: la campagne de 2025 installait une porte dérobée et une tâche planifiée qui lui survivent <a class="src" href="#s-aw">[3]</a>.</p>
+
+      <h2 id="alternatives">Alternatives à PuTTY, et où les télécharger</h2>
+      <p data-i18n="fact">Si c’est la fenêtre unique par session de PuTTY qui vous gêne, voici les choix habituels. Plateformes et licences sont celles que publie chaque éditeur, lues les 28 novembre et 4 décembre 2026. La dernière colonne est le seul endroit d’où télécharger. Les noms des outils mènent à une comparaison plus longue.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="Alternatives à PuTTY par plateforme, licence et source de téléchargement officielle" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">Outil</th><th scope="col">Fonctionne sous</th><th scope="col">Licence</th><th scope="col">À télécharger uniquement depuis</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/fr/putty-alternative">PuTTY</a></th><td data-label="Fonctionne sous">Windows et Unix <a class="src" href="#s-putty">[8]</a></td><td data-label="Licence">Gratuit, MIT <a class="src" href="#s-putty">[8]</a></td><td data-label="À télécharger uniquement depuis">chiark.greenend.org.uk/~sgtatham/putty/</td></tr>
+            <tr><th scope="row">OpenSSH de Windows</th><td data-label="Fonctionne sous">Windows 10 (build 1809 et suivants) et 11 <a class="src" href="#s-ms">[9]</a></td><td data-label="Licence">Fait partie de Windows</td><td data-label="À télécharger uniquement depuis">Rien à télécharger&nbsp;: fonctionnalité facultative de Windows, en ligne de commande uniquement <a class="src" href="#s-ms">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/fr/tabby-alternative">Tabby</a></th><td data-label="Fonctionne sous">Windows, macOS, Linux <a class="src" href="#s-tabby">[10]</a></td><td data-label="Licence">Gratuit, MIT <a class="src" href="#s-tabby">[10]</a></td><td data-label="À télécharger uniquement depuis">github.com/Eugeny/tabby, Releases</td></tr>
+            <tr><th scope="row"><a href="/fr/windterm-alternative">WindTerm</a></th><td data-label="Fonctionne sous">Windows, macOS, Linux <a class="src" href="#s-windterm">[11]</a></td><td data-label="Licence">Gratuit, y compris pour un usage commercial&nbsp;; en partie open source <a class="src" href="#s-windterm">[11]</a></td><td data-label="À télécharger uniquement depuis">github.com/kingToolbox/WindTerm, Releases</td></tr>
+            <tr><th scope="row"><a href="/fr/mobaxterm-alternative">MobaXterm</a> Home</th><td data-label="Fonctionne sous">Windows <a class="src" href="#s-moba">[12]</a></td><td data-label="Licence">Édition Home gratuite avec limites (12 sessions, 2 tunnels SSH, 4 macros)&nbsp;; édition Professional payante <a class="src" href="#s-moba">[12]</a></td><td data-label="À télécharger uniquement depuis">mobaxterm.mobatek.net</td></tr>
+            <tr><th scope="row"><a href="/fr/termius-alternative">Termius</a></th><td data-label="Fonctionne sous">Mac, Windows, Linux, iOS, Android <a class="src" href="#s-termius">[13]</a></td><td data-label="Licence">Offre Starter gratuite&nbsp;; offres payantes <a class="src" href="#s-termius">[13]</a></td><td data-label="À télécharger uniquement depuis">termius.com et les magasins d’applications vers lesquels il renvoie</td></tr>
+            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.0">v0.1.0</data>)</th><td data-label="Fonctionne sous">macOS, Windows, Linux</td><td data-label="Licence">Gratuit, Apache-2.0, une seule édition</td><td data-label="À télécharger uniquement depuis">myxterm.org/download, qui renvoie à github.com/adramelech/MyXterm, Releases</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ce que chacun fait en matière d’onglets, de SFTP, de ports série et de mots de passe enregistrés est comparé dans <a href="/fr/articles/free-ssh-client-windows">Client SSH gratuit pour Windows, avec onglets et SFTP</a> et, sur douze outils, dans <a href="/fr/articles/free-ssh-connection-manager">Client SSH gratuit et gestionnaire de connexions</a>. Cette page s’en tient à la question du téléchargement.</p>
+
+      <h2 id="myxterm">Où en est MyXterm, selon la même règle</h2>
+      <p data-i18n="fact">Nous développons MyXterm&nbsp;: il devrait donc passer le test que cette page impose à PuTTY. Il ne le passe qu’en partie, et vous devez savoir laquelle.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> est la première version stable. Les builds macOS sont signés et notarisés&nbsp;; les builds Windows et Linux ne sont pas encore signés.</strong></span> <span>Les versions sont testées sur macOS (Apple silicon), Windows 11 et Ubuntu Linux&nbsp;; les paquets Linux sont aussi testés à l’installation sur 10 distributions</span> <span><a href="/fr/docs/changelog#v0.1.0-limitations">Limites connues</a></span></p>
+      <ul data-i18n="fact">
+        <li><strong>macOS&nbsp;: signé et notarisé.</strong> Les builds portent la signature Apple Developer ID du développeur et la notarisation d’Apple, et vous pouvez vérifier les deux avec <code>spctl -a -vv /Applications/MyXterm.app</code>. <a href="/fr/articles/is-myxterm-safe-to-install">MyXterm est-il sûr à installer&nbsp;?</a> montre la sortie attendue.</li>
+        <li><strong>Windows hors du Store&nbsp;: non signé (signature de code).</strong> Le <code>.msi</code> et le <code>.zip</code> sur GitHub Releases n’ont pas de signature d’éditeur&nbsp;: SmartScreen affiche donc un avertissement, et vous ne pouvez pas confirmer qui a produit le fichier comme vous le pouvez pour PuTTY. Ce que vous pouvez vérifier, c’est le SHA-256.</li>
+        <li><strong>Microsoft Store&nbsp;: pas encore.</strong> Le paquet pour le Store a été soumis le 4 décembre 2026 et attend sa certification. Tant qu’il n’est pas approuvé, MyXterm n’est pas dans le Store.</li>
+        <li><strong>Linux&nbsp;: non signé (signature de code)</strong> non plus&nbsp;; la même vérification SHA-256 s’applique.</li>
+      </ul>
+      <p>Pour vérifier un téléchargement Windows, dans PowerShell, dans le dossier du fichier&nbsp;:</p>
+      <pre data-i18n="skip"><code>(Get-FileHash .\myxterm-windows-x86_64-&lt;tag&gt;.msi -Algorithm SHA256).Hash.ToLower()</code></pre>
+      <p data-i18n="fact">Le résultat doit être égal à la valeur affichée sous le bouton de la <a href="/fr/download-windows">page de téléchargement Windows</a> ou à la ligne du fichier dans <code>SHA256SUMS</code>. Selon le raisonnement de cette page, cela prouve que le fichier est arrivé tel que GitHub le stocke, et rien de plus. Tant que le build Windows n’est pas signé, essayez-le d’abord sur des hôtes de test, et n’y accédez que par myxterm.org ou le dépôt GitHub, jamais par une publicité.</p>
+      <p data-i18n="fact">Si vous changez d’outil, MyXterm importe les sessions SSH enregistrées de PuTTY <span class="st st-partial">partiel</span> <span class="id">SESS-006</span>&nbsp;; les étapes sont sur la page <a href="/fr/putty-alternative">Alternative à PuTTY</a>.</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fp-1">
+        <h3 id="faq-fp-1">PuTTY est-il sûr à utiliser&nbsp;?</h3>
+        <p>Oui, quand il vient du projet lui-même. Les campagnes signalées depuis 2024 n’exploitaient pas de faille de PuTTY&nbsp;; elles poussaient les gens à télécharger un installateur piégé depuis un site imitant l’original, atteint via une publicité de recherche ou un résultat de recherche manipulé.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fp-2">
+        <h3 id="faq-fp-2">Quel est le site officiel de téléchargement de PuTTY&nbsp;?</h3>
+        <p>Le site de PuTTY est chiark.greenend.org.uk/~sgtatham/putty/, et ses liens de téléchargement pointent vers the.earth.li. Les développeurs possèdent aussi putty.software. La FAQ de PuTTY indique que putty.org n’est pas le site du projet et ne l’a jamais été.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-fp-3">
+        <h3 id="faq-fp-3">Comment vérifier qu’un installateur PuTTY est authentique&nbsp;?</h3>
+        <p>Téléchargez la signature .gpg placée à côté de l’installateur sur la page officielle et vérifiez-la avec gpg à l’aide de la Release Key de PuTTY, dont l’empreinte figure sur la page des clés de PuTTY. Sous Windows, vérifiez aussi la signature numérique de l’installateur dans ses Propriétés. Une somme de contrôle provenant du même site que le fichier prouve seulement que le téléchargement n’a pas été endommagé.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">Consulté le 4 décembre 2026, sauf les pages des éditeurs derrière le tableau, lues les 28 novembre et 4 décembre 2026. Les dates sont celles imprimées sur chaque rapport. Les éditeurs modifient leurs pages et leurs licences&nbsp;; vérifiez la source avant de décider. Les statuts de MyXterm proviennent de features.toml le même jour.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-mb">ThreatDown by Malwarebytes, New Go loader pushes Rhadamanthys stealer, 24 mars 2024&nbsp;: <a href="https://www.threatdown.com/blog/new-go-loader-pushes-rhadamanthys-stealer/">threatdown.com/blog/new-go-loader-pushes-rhadamanthys-stealer</a></li>
+        <li id="s-rapid7">Rapid7, Ongoing Malvertising Campaign Leads to Ransomware, 13 mai 2024&nbsp;: <a href="https://www.rapid7.com/blog/post/2024/05/13/ongoing-malvertising-campaign-leads-to-ransomware/">rapid7.com/blog/post/2024/05/13/ongoing-malvertising-campaign-leads-to-ransomware</a></li>
+        <li id="s-aw">Arctic Wolf, Malvertising Campaign Delivers Oyster/Broomstick Backdoor via SEO Poisoning and Trojanized Tools, 3 juillet 2025&nbsp;: <a href="https://arcticwolf.com/resources/blog/malvertising-campaign-delivers-oyster-broomstick-backdoor-via-seo-poisoning-trojanized-tools/">arcticwolf.com/resources/blog/malvertising-campaign-delivers-oyster-broomstick-backdoor-via-seo-poisoning-trojanized-tools</a></li>
+        <li id="s-barracuda">Barracuda (Smarter MSP), Cybersecurity Threat Advisory: Trojanized PuTTY installers target IT admins, 22 octobre 2026&nbsp;: <a href="https://smartermsp.com/cybersecurity-threat-advisory-fake-putty-downloads-target-it-administrators/">smartermsp.com/cybersecurity-threat-advisory-fake-putty-downloads-target-it-administrators</a></li>
+        <li id="s-putty-dl">Page de téléchargement de PuTTY pour la dernière version&nbsp;: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html">chiark.greenend.org.uk/~sgtatham/putty/latest.html</a></li>
+        <li id="s-putty-faq">FAQ de PuTTY, A.9.1 (putty.org), A.9.3 (où se trouve le vrai site), A.9.4 (the.earth.li)&nbsp;: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a></li>
+        <li id="s-putty-keys">Clés et signatures de téléchargement de PuTTY&nbsp;: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/keys.html">chiark.greenend.org.uk/~sgtatham/putty/keys.html</a></li>
+        <li id="s-putty">Page d’accueil et licence de PuTTY&nbsp;: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a>, <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">licence.html</a></li>
+        <li id="s-ms">Microsoft Learn, présentation d’OpenSSH pour Windows&nbsp;: <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview">learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview</a></li>
+        <li id="s-tabby">Dépôt et README de Tabby&nbsp;: <a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-windterm">Dépôt et README de WindTerm&nbsp;: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-moba">Page d’accueil et éditions de MobaXterm&nbsp;: <a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a>, <a href="https://mobaxterm.mobatek.net/download.html">download.html</a></li>
+        <li id="s-termius">Page d’accueil et tarifs de Termius&nbsp;: <a href="https://termius.com/">termius.com</a>, <a href="https://termius.com/pricing">termius.com/pricing</a></li>
+      </ol>
+      <p class="updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-04">04/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuit et open source pour toujours. Sans compte. Sans télémétrie.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/fr/download">Télécharger</a></li>
+            <li><a href="/fr/docs/">Docs</a></li>
+            <li><a href="/fr/alternatives">Comparer</a></li>
+            <li><a href="/fr/mobaxterm-alternative">Alternative à MobaXterm</a></li>
+            <li><a href="/fr/docs/guides/">Guides</a></li>
+            <li><a href="/fr/articles/">Articles</a></li>
+            <li><a href="/fr/termius-securecrt-alternative">Alternative à Termius et SecureCRT</a></li>
+            <li><a href="/fr/faq">FAQ</a></li>
+            <li><a href="/fr/news">Actualités</a></li>
+            <li><a href="/fr/roadmap">Feuille de route</a></li>
+            <li><a href="/fr/docs/security">Sécurité</a></li>
+            <li><a href="/fr/privacy">Confidentialité</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Dépôt</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Tickets</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Politique de sécurité</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Langue">
+          <h2 class="footer-h">Langue</h2>
+          <ul><li><a href="/articles/putty-alternatives-fake-putty-downloads" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/putty-alternatives-fake-putty-downloads" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/putty-alternatives-fake-putty-downloads" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/putty-alternatives-fake-putty-downloads" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a href="/pt-br/articles/putty-alternatives-fake-putty-downloads" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/putty-alternatives-fake-putty-downloads" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/putty-alternatives-fake-putty-downloads" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Cette traduction n’a pas encore été relue par un locuteur natif. Aidez à l’améliorer sur GitHub&nbsp;: <a href="/fr/docs/contributing#translations">comment aider à la traduction</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii et les contributeurs de MyXterm · Sous licence <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Développé par Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm est un projet indépendant, sans lien avec Mobatek ni MobaXterm. MobaXterm est une marque de Mobatek. Ce site utilise Google Analytics, qui dépose des cookies, pour compter les visites (<a href="/fr/privacy#analytics">confidentialité et désactivation</a>)&nbsp;; les pages de téléchargement et des versions interrogent aussi l’API publique de GitHub pour obtenir la liste des versions.</p>
+      <p>PuTTY, WinSCP, Termius, Tabby et WindTerm sont des marques de leurs propriétaires&nbsp;; MyXterm n’est ni affilié à l’un d’eux, ni approuvé ou parrainé par l’un d’eux. Ils ne sont cités que pour décrire la compatibilité et les différences.</p>
+      <p>Apple et macOS sont des marques d’Apple Inc. Windows est une marque de Microsoft Corporation. Linux est une marque déposée de Linus Torvalds. Icônes Apple et Linux issues de <a href="https://simpleicons.org/">Simple Icons</a> (CC0)&nbsp;; l’icône Windows est une fenêtre générique dessinée pour ce site.</p>
+      <p class="updated footer-updated">Dernière mise à jour&nbsp;: <time datetime="2026-12-04">04/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

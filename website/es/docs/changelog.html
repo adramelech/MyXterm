@@ -104,11 +104,15 @@
         <li>El reenvío X11 es parcial (SSH-018): comprobado con Xvfb en CI y desde macOS con XQuartz, no con escritorios Xorg o XWayland, VcXsrv, X410 ni WSLg, ni desde un cliente Windows.</li>
         <li>RDP a Linux: el cliente integrado todavía no tiene canal de gráficos (MS-RDPEGFX), así que GNOME Remote Desktop, el servidor RDP predeterminado del Ubuntu actual, cierra la conexión después de iniciar sesión. xrdp y los servidores Windows funcionan.</li>
         <li>Métodos de entrada: la composición para japonés, chino y otros métodos de entrada en el terminal está prevista (TERM-012) y no se ha probado en Linux.</li>
+        <li>Los campos de contraseña, frase de contraseña y secreto no admiten la composición de métodos de entrada: cambie a una distribución de teclado latina para escribirlos.</li>
+        <li>Un prompt de shell más ancho que su panel puede quedar mal redibujado por bash y zsh tras un cambio de tamaño, como en otros terminales que reajustan las líneas; un prompt más corto o un panel más ancho lo evita.</li>
         <li>En Windows y Linux, los atajos con Shift y un signo de puntuación siguen la distribución de EE. UU.: donde Shift+, no da <code>&lt;</code> (en la alemana, por ejemplo), <kbd>Ctrl+Shift+,</kbd> no abre la configuración; use el menú o la paleta de comandos (BUG-047).</li>
         <li>Instalar una actualización desde dentro de la aplicación aún no se ha probado en una copia instalada real.</li>
       </ul>
       <h3 id="v0.1.0-added">Añadido</h3>
       <ul>
+        <li><strong>Actualizar una contraseña guardada rechazada:</strong> cuando el servidor rechaza la contraseña guardada de una sesión, la tarjeta de inicio de sesión ofrece guardar la nueva en cuanto el inicio de sesión tiene éxito; <strong>Change saved password…</strong> está en el menú de la pestaña y en el árbol de sesiones (VAULT-101).</li>
+        <li><strong>Entorno personalizado:</strong> una sesión puede tener un nombre de entorno propio; un nombre que significa producción cuenta como PROD (SESS-002).</li>
         <li><strong>Paneles divididos redimensionables:</strong> arrastrar la línea entre dos paneles cambia su tamaño; la franja de cada panel tiene botones para dividirlo y cerrarlo (TERM-004).</li>
         <li><strong>Instalación con Scoop en Windows:</strong> <code>scoop install myxterm/myxterm</code> desde el bucket propio del proyecto (UPD-002).</li>
       </ul>
@@ -121,6 +125,9 @@
       </ul>
       <h3 id="v0.1.0-fixed">Corregido</h3>
       <ul>
+        <li>Los campos de contraseña guardan exactamente lo que se escribió, incluido el texto del Dictado y de otras herramientas de entrada en macOS, y cada par <q>type it again</q> rechaza una entrada distinta (BUG-088).</li>
+        <li>Credenciales: <q>used by N sessions</q> cuenta todas las sesiones que usan la credencial, y la página cabe en una ventana estrecha (BUG-089, BUG-090).</li>
+        <li>El SSH integrado conserva lo que se escribe mientras una pestaña se conecta, <strong>Open all</strong> vuelve a conectar una pestaña fallida, los paneles se redibujan por completo tras cambiar la disposición de la división y la nota de pegado de PROD se ve entera con el panel Files abierto (BUG-083 a BUG-087).</li>
         <li>Caracteres con AltGr (distribuciones alemana, francesa, polaca y otras) en los terminales de Windows; todavía sin comprobar en un equipo Windows real.</li>
         <li>La comprobación de actualizaciones informa de lo que ocurrió; <strong>Restart now</strong> y <strong>Quit</strong> preguntan antes si hay túneles o transferencias de archivos en curso.</li>
         <li><strong>Open all</strong> conecta también una pestaña en espera de la misma sesión, ya no cambia a una pestaña RDP y ya no mantiene el equipo despierto mientras un inicio de sesión espera.</li>

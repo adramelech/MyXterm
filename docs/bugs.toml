@@ -3859,3 +3859,243 @@ title = "Tab and Shift+Tab cycle the RDP sign-in card in screen order"
 expected = "On the sign-in card, Tab goes user name, password, Remember, Connect, Open in system client and back to the user name; Shift+Tab the other way; nothing is typed into the fields. A platform Tab (key character \"\\t\") from a clicked user name field reaches the password field. From the pane itself Tab enters the card at the user name."
 status = "passing"
 test = "myxterm-desktop: rdp_view::card_ui_tests::tab_and_shift_tab_cycle_the_sign_in_card, rdp_view::card_ui_tests::the_platforms_tab_moves_from_a_clicked_user_name_to_the_password, rdp_view::card_ui_tests::tab_from_the_pane_enters_the_card, rdp_view::tests::tab_walks_the_sign_in_card_in_screen_order"
+
+
+[[bug]]
+id = "BUG-083"
+title = "Built-in SSH: the first characters typed while a tab connected were lost (\"ho qa157\")"
+source = "QA batch B15 (Windows, Linux, macOS), build 0.0.0-dev+a631af3: double-click (or select + Enter) a saved session whose host key is trusted and that signs in with a key, then type at once"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-138"
+# QA typed `echo qa157` Return right after opening the tab (focus moved there, PR #157) and the shell received
+# `ho qa157` or `cho qa157`. Root cause: TerminalView::input_blocked dropped every key while the built-in engine's
+# sign-in pane had no Connected yet (AuthPane::blocks_input, kept that way so a password typed into the terminal could
+# never reach the shell later). Connected arrives only after host key, sign-in and shell; with a trusted key and key
+# auth that is a few hundred ms after the tab opened, so the first one or two keystrokes fell into that window and were
+# dropped. Nothing was partly sent: the session's own input queue was never reached. Fix: the terminal view keeps
+# (TypeAhead, 4 KiB, whole key sequences) what is typed while the engine connects without any card, and sends it in
+# order once the sign-in pane reports the open shell (after host-key verification and auth); keys typed later always
+# go after it. If any card comes up in that attempt (host key, password, MFA, "send stored password?") or the attempt
+# fails or ends, everything kept is dropped for good, never given to the card or the shell, and the pane notes how
+# many typed characters were not sent; keys typed into the terminal while a card is up are still dropped as before
+# (BUG-066). A paste while connecting is not kept, and drops the keys typed around it. System OpenSSH tabs were not
+# affected (keys go to ssh's own terminal, which buffers them like any terminal); local shells, telnet and serial
+# never dropped typed keys. Not checked by hand on Windows or Linux.
+
+[[regression]]
+id = "REG-138"
+title = "Keys typed while a built-in-engine tab connects arrive once its shell is open, never around a card"
+expected = "Type `echo qa157` Return while a key-auth session connects: the shell receives exactly `echo qa157\\r` once it is open, and later keys follow it. If a host-key or password card came up meanwhile, nothing typed before or during it reaches the card or the shell, and the pane says how many characters were not sent; a failed attempt drops it too. More than 4 KiB is not kept."
+status = "passing"
+test = "myxterm-desktop: terminal_view::type_ahead_tests::keys_typed_while_connecting_arrive_once_the_shell_is_open, terminal_view::type_ahead_tests::a_whole_line_typed_while_connecting_is_sent_whole, terminal_view::type_ahead_tests::keys_typed_around_a_card_never_reach_the_card_or_the_shell, terminal_view::type_ahead_tests::a_failed_attempt_drops_type_ahead, terminal_view::type_ahead_tests::type_ahead_is_bounded"
+
+[[bug]]
+id = "BUG-084"
+title = "PROD pane: the \"Mouse paste is off\" note was still cut at the Files dock (\"use Ctrl+Shift\", \"use ⌘\")"
+source = "QA batch B15, build 0.0.0-dev+a631af3: PROD session, Files panel open (pane about 67 columns), right-click in the terminal; Windows and macOS (Linux showed it whole)"
+report_date = "2026-12-05"
+affected_version = "0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-139"
+# BUG-081's fix made only the strip's engine detail shrinkable; the note itself stayed `flex_none`. With the Files dock
+# open the pane is narrower than the 640 px the B14 test used, and the PROD plate, user@host, "SSH" and the whole note
+# no longer fit even with the detail gone, so the strip's `overflow_hidden` cut the note's end: on Windows after
+# "Ctrl+Shift", on macOS the final "V" (Linux's narrower UI font fitted). The B14 test passed because its pane (640 px,
+# empty column on the left, short host) left room. Fix: a strip note has a part that is never cut (StripNote::keep);
+# for this note that is "use Ctrl+Shift+V" / "use ⌘V". The engine detail gives way first (flex-shrink weight 1000),
+# then the note's text, cut with an ellipsis and shown whole on hover; user@host is still never cut. The test now
+# draws the real columns (sidebar, pane, Files dock at files_auto::dock_width) at QA's width (1180 px window, about
+# 67 columns) and 1024 px, with a short and a long host and both platforms' key texts. Not checked by hand on Windows.
+
+[[regression]]
+id = "REG-139"
+title = "The PROD mouse-paste note's key is inside the strip with the Files dock open"
+expected = "PROD SSH pane, window 1180 px with sidebar and Files dock (about 67 columns), or 1024 px: right/middle click shows the note and \"use Ctrl+Shift+V\" (\"use ⌘V\" on macOS) entirely inside the identity strip, left of the Files dock, after user@host, which is never cut; the note's text may be shortened with an ellipsis (whole on hover)."
+status = "passing"
+test = "myxterm-desktop: terminal_view::strip_ui_tests::the_prod_note_keeps_its_key_with_the_files_dock_open, terminal_view::strip_ui_tests::the_prod_mouse_paste_note_is_inside_a_narrow_pane, terminal_view::strip_ui_tests::the_prod_note_keeps_the_key"
+
+[[bug]]
+id = "BUG-085"
+title = "\"Open all\" said \"already open\" for a session whose tab had failed, and left that tab failed"
+source = "QA batch B15 (Windows, Linux), build 0.0.0-dev+a631af3: Open all on a folder where one session's tab was \"Disconnected (canceled)\" or \"Connection refused\""
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-140"
+# Root cause: Workspace::already_open counted any terminal tab with a pane of the session as live, whatever the pane's
+# state, so a tab whose connection was refused or whose sign-in was cancelled got "1 was already open" and kept its
+# reconnect bar (PR #158 handled only tabs that had never connected). Fix: a terminal tab whose panes of that session
+# have all ended is AlreadyOpen::Ended; Open all reconnects those panes in place at once, as their own Reconnect would
+# (no second tab), and says how many. PROD panes are never reconnected by Open all (counted, the note says to press
+# Reconnect in them). QA also saw, once on Windows and Linux, one of the other new tabs stay "Not connected" for more
+# than 10 s while the rest went on. Not reproduced: the real-workspace test starts every new tab in the first look and
+# reconnects the ended one, run after run. The queue does hold tabs back by design: at most four tabs sign in at once,
+# and a system-OpenSSH tab that nothing confirms as signed in holds its place for 10 s (cold::SETTLE), so a fifth tab
+# waits that long; a failure before sign-in pauses the rest. Such a tab's status strip said only "Not connected": it
+# now says "Queued: n of m", and its card says it starts when one of the four tabs signing in is done (Enter: now).
+
+[[regression]]
+id = "REG-140"
+title = "Open all reconnects a failed tab of its sessions in place and starts every new tab at once"
+expected = "Folder of four sessions to 127.0.0.1 port 1 plus a PROD one; lab-1 and the PROD session already open and refused. Open all: five tabs (no second tab for lab-1), lab-1 reconnects in place, the three new tabs all start at once (none left waiting), the PROD tab is not reconnected and the note says so. A second Open all reconnects every ended non-PROD tab in place again."
+status = "passing"
+test = "myxterm-desktop: workspace::workspaces_view::open_all_ui_tests::open_all_reconnects_ended_tabs_in_place, cold::tests::open_all_reconnects_ended_tabs_and_counts_prod"
+
+
+[[bug]]
+id = "BUG-086"
+title = "After \"Change split layout\" a pane drew its old screen in its new size until more output arrived"
+source = "Linux QA (Ubuntu 26.04, Xfce over xrdp, software rendering), build 0.0.0-dev+a631af3; also rc.4 B4 S5.06: 3 to 4 panes, Pane > Change split layout twice"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+a631af3"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-141"
+# Root cause: a terminal pane fits its grid in the canvas prepaint (TerminalView::layout), the first moment its real
+# bounds are known, but the frame had already read the screen in render. After the resize, layout called cx.notify()
+# to get a frame with the new screen, and GPUI ignores that while a frame is being drawn (WindowInvalidator::
+# invalidate_view only marks the window dirty in DrawPhase::None). So the frame drew the old size's rows and cursor
+# into the new bounds and no further frame was asked for: the pane kept that picture until some other event drew the
+# window again (usually the shell's own redraw after the window change, one round trip later on SSH; otherwise a key
+# echo or the pointer). A layout change resizes every pane at once and by a lot (a narrow tall column becomes a wide
+# short row), so it showed there; a window resize keeps the platform drawing frames while it lasts, which hid it; a
+# divider drag hit it once, on release. Fix: when layout resized the grid it reads the resized screen and that same
+# frame draws it (and the padding of this layout); one extra read per size change, none in steady state.
+# Separate, not changed here, and the likelier cause of prompt fragments that stay: a shell redraws its prompt on
+# SIGWINCH as if the terminal had not rewrapped it, so when the wrapping of the line being edited changes (a command
+# line longer than a narrow column, then a wide row, then a grid) bash and zsh leave a copy of the prompt start on the
+# row above, or overwrite the row above. Reproduced with /bin/bash 3.2 and /bin/zsh on a session alone (no UI); the
+# grid itself then holds those rows, so they stay until scrolled away. Alacritty and other rewrapping terminals do the
+# same without shell integration; avoiding it needs a prompt-aware redraw on resize (OSC 133 marks plus shell
+# integration), a terminal-engine change for its own card. Verified by tests only; not checked by hand on Linux.
+
+[[regression]]
+id = "REG-141"
+title = "Every pane draws its new size in the frame that resizes it"
+expected = "Four panes; switch the layout columns, rows, grid, columns, rows, drawing one frame each: in every frame every pane draws a screen of exactly its new grid size."
+status = "passing"
+test = "myxterm-desktop: pane_split::hit_tests::every_pane_draws_its_new_size_in_the_frame_that_resizes_it"
+
+
+[[bug]]
+id = "BUG-088"
+title = "macOS password fields stored \"a\" for every injected character, so a different \"type it again\" entry of the same length was saved"
+source = "macOS manual pass, build 0.0.0-dev+f49eb3c (portable mode): Credentials > Change password, Secret qa-test-three, Again qa-test-thrXX, Save to system store (and Enter) said \"Updated the secret of …\""
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+f49eb3c"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-143"
+# Root cause: not the comparison (same_as compares the bytes, and every pair already refused a difference). SecureInput
+# typed each key-down's `key_char`, and GPUI's macOS backend derives key_char from the event's physical key code
+# (UCKeyTranslate of keyCode), never from the characters the event carries. Text injected as Unicode key events with
+# key code 0 (automation such as the QA pass, Dictation, Text Replacement, the emoji picker, accessibility keyboards)
+# therefore arrived as "a" per character (the RDP tab showed the same in BUG notes of 2026-11-30): both entries were
+# "aaaaaaaaaaaaa", the pair matched and that string was stored as the secret. Every SecureInput was affected (credential
+# form, Change password in the editor and the sheet, Keys > New key, sign-in cards, the RDP password). Fix: SecureInput
+# registers an input handler and types only the text the OS commits (replace_text_in_range); no key-down types a
+# character any more (secret_key decides: Card / Backspace / ClearAll / Paste / Text). The handler gives nothing back
+# (text_for_range None), refuses composition, keeps the control-character filter and the fixed capacity, as
+# VAULT_102_R1 F3 asked of a secret field. The three save paths share one rule (secure_input::check_again: not empty,
+# byte-for-byte equal); the credential form now also puts the keyboard back in the first field for an empty entry.
+# Review of the fix (Fable, PR #174): a replacement range is honoured only when it ends at the end (truncate, zeroed,
+# then insert); any other range is dropped and the field refuses to be used (Again::Dropped). Pre-edit text is still
+# never held, but now marks the field as composing: keyboard hint (Linux included), every pair and the sign-in and RDP
+# cards refuse to submit, cleared by a commit, unmark or blur. accepts_text_input is false, so GPUI turns the IME off
+# on Windows and Wayland; macOS and X11 have no such switch in GPUI (known issue: composition unsupported in secret
+# fields). Keys > New key now uses check_again too.
+# Verified by unit and GPUI tests (injected typing simulated as the key-code-0 key-down plus committed text, OS
+# replacement ranges and pre-edit through the input handler); not checked by hand on screen on any OS.
+
+[[regression]]
+id = "REG-143"
+title = "A secret field holds the committed text, never the key-down's key code; every \"type it again\" pair refuses a difference"
+expected = "Type qa-test-three and qa-test-thrXX into Secret and Again as macOS delivers injected text (key-down for key code 0, then the committed character): the key-downs are not handled, the fields differ, Save and Enter on the Change saved password sheet show \"The two entries don't match\", start no store job, wipe both fields and focus Secret; equal entries give exactly qa-test-three; an empty first entry is refused; text committed to an unfocused field goes nowhere."
+status = "passing"
+test = "myxterm-desktop: secure_input::tests::a_replacement_at_the_end_replaces_and_any_other_range_is_refused, secure_input::tests::composing_shows_the_keyboard_hint_and_refuses, password_change::ui_tests::replacements_and_compositions_never_give_a_wrong_secret, password_change::ui_tests::the_sheet_refuses_while_an_input_method_composes, keys_view::tests::the_passphrase_pair_uses_the_shared_rule, secure_input::tests::no_key_down_types_a_character, secure_input::tests::committed_text_is_what_the_field_holds, secure_input::tests::type_it_again_refuses_an_empty_first_entry_and_any_difference, password_change::ui_tests::the_fields_hold_the_committed_text_and_refuse_a_mismatch, password_change::ui_tests::the_sheet_refuses_a_mismatch_by_enter_and_by_save, credentials_view::tests::save_refuses_a_mismatch_before_any_store_job"
+
+
+[[bug]]
+id = "BUG-089"
+title = "Credentials tab said \"used by 0 sessions\" for a credential a saved Telnet session uses"
+source = "macOS manual pass, build 0.0.0-dev+f49eb3c (portable mode): sessions.toml has credential = \"c-…\" on a kind = \"telnet\" session; the credential row says used by 0 sessions"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+f49eb3c"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-144"
+# Root cause: the count itself covered every kind, but it was pushed to the Credentials tab only when the tab was opened
+# from the menu, when a credential changed and after "Remember this password". Saving a session (and delete, duplicate,
+# import) only republished the sign-in cards' copy, and only when the saved session had a credential, so an open tab
+# kept the old count. Fix: Workspace::sync_credential_usage, called with sync_safety after every workspace change and
+# before every draw, retakes the counts when the sessions file's revision changed and gives them to every open
+# Credentials tab and the sign-in cards. A session using the credential as its proxy password now counts as well
+# (once per session).
+
+[[regression]]
+id = "REG-144"
+title = "The Credentials tab's \"used by N sessions\" follows the sessions file"
+expected = "Credentials tab open; a Telnet session with credential c-telnet is added: the row and the sign-in cards' count say 1; the session stops using it: 0. Counts cover Telnet, SSH, serial and RDP sessions and proxy passwords, once per session."
+status = "passing"
+test = "myxterm-desktop: workspace::hosts_ui_tests::the_credentials_tab_counts_follow_the_sessions_file, workspace::tests::credential_usage_counts_every_kind_and_the_proxy"
+
+
+[[bug]]
+id = "BUG-090"
+title = "Credential rows clipped their two lines; the unencrypted and Telnet warnings ran past the right edge"
+source = "macOS manual pass, build 0.0.0-dev+f49eb3c, window about 1180 px wide: Credentials page rows; New credential > May be sent unencrypted; New session > Telnet"
+report_date = "2026-12-05"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+f49eb3c"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-145"
+# Root cause: the credential row had a fixed height of 44 px with its content centred, so when the name column wrapped
+# (narrow window, several buttons) its lines overflowed at the top and the bottom. The two warnings were text in a flex
+# row with no flex_1 / min_w_0, so they kept their one-line width. Fix: min_h(44) with vertical padding; the text takes
+# the rest of its row and wraps. Not checked by hand on screen.
+
+[[regression]]
+id = "REG-145"
+title = "Credential rows grow with their text; the unencrypted and Telnet warnings wrap"
+expected = "The credential row has a minimum, not a fixed, height; the checkbox explanation and the Telnet warning take the rest of their row (flex_1, min_w_0) so they wrap."
+status = "passing"
+test = "myxterm-desktop: credentials_view::tests::rows_grow_and_long_warnings_wrap"
+[[bug]]
+id = "BUG-087"
+title = "PROD pane: the \"Mouse paste is off\" note's text was cut with the Files dock open (\"Mouse paste is off in PR… use Ctrl+Shift+V\")"
+source = "QA batch B16 (Windows, Linux), case 167-4, build from main with PR #167: PROD session, Right click paste on, Files panel open (pane about 67 columns), right-click in the terminal"
+report_date = "2026-12-05"
+affected_version = "0.0.0-dev (main with PR #167)"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-142"
+# BUG-084's fix kept the key ("use Ctrl+Shift+V") but let the note's text give way with an ellipsis, so at 67 columns
+# the reason was cut ("Mouse paste is off in PR…"; Linux "in PROD s…"); only at about 115 columns was it whole. The
+# strip is one 24 px row and must not grow (the terminal under it would resize). Fix: the note is drawn at 11 px on
+# 12 px lines and wraps at word breaks onto a second line inside the strip's height; its kept end has no-break spaces,
+# so the key never splits. When even two lines of the room the strip leaves are too few (estimated with strip_needs,
+# note_fits), the note takes its short form, "Mouse paste off in PROD:" over "use Ctrl+Shift+V", neither cut; the
+# whole note is on hover. The test shapes the drawn text at the drawn widths: the whole note needs at most two lines at
+# QA's width (1180 px window, short host), and at 1180 px with a long host or at 1024 px the short form and the key
+# are each drawn as wide as their text; the strip keeps 24 px and the terminal its grid. Not checked by hand on
+# Windows or Linux.
+
+[[regression]]
+id = "REG-142"
+title = "The PROD mouse-paste note is drawn whole, wrapping the key under it, with the Files dock open"
+expected = "PROD SSH pane, window 1180 px with sidebar and Files dock (about 67 columns), short host: right/middle click shows the whole note \"Mouse paste is off in PROD sessions: use Ctrl+Shift+V\" (\"use ⌘V\") on at most two lines inside the 24 px identity strip. With a long host there, or at 1024 px: \"Mouse paste off in PROD:\" over \"use Ctrl+Shift+V\", neither cut. The strip and the terminal grid keep their size."
+status = "passing"
+test = "myxterm-desktop: terminal_view::strip_ui_tests::the_prod_note_keeps_its_key_with_the_files_dock_open, terminal_view::strip_ui_tests::the_prod_note_is_shortened_only_when_two_lines_are_too_few, terminal_view::strip_ui_tests::the_prod_note_keeps_the_key"

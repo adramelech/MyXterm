@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH &quot;not using a post-quantum key exchange&quot; fix | MyXterm</title>
+  <meta name="description" content="What the OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; warning means, the fix on the server, and how to silence it for one host.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="SSH &quot;not using a post-quantum key exchange&quot; fix | MyXterm">
+  <meta property="og:description" content="What the OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; warning means, the fix on the server, and how to silence it for one host.">
+  <meta property="og:url" content="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MyXterm Hosts page with host cards tagged PROD, STG and LAB (synthetic demo data).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH &quot;not using a post-quantum key exchange&quot; fix | MyXterm">
+  <meta name="twitter:description" content="What the OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; warning means, the fix on the server, and how to silence it for one host.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Post-quantum key exchange warning", "item": "https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "\"** WARNING: connection is not using a post-quantum key exchange algorithm\": what it means and what to do", "description": "What the OpenSSH \"not using a post-quantum key exchange algorithm\" warning means, the fix on the server, and how to silence it for one host.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my SSH connection insecure when I see the post-quantum warning?", "acceptedAnswer": {"@type": "Answer", "text": "Not against today's attackers. The session is encrypted with a classic key exchange that current computers cannot break. The warning is about someone recording the traffic now and decrypting it later with a quantum computer, so it matters most for data that must stay secret for many years."}}, {"@type": "Question", "name": "How do I turn off the post-quantum warning for one host?", "acceptedAnswer": {"@type": "Answer", "text": "In ~/.ssh/config, add WarnWeakCrypto no-pq-kex inside a Host or Match host block for that server, or pass -o WarnWeakCrypto=no-pq-kex on the command line. Upgrading the server to OpenSSH 9.0 or newer removes the cause instead of the message."}}, {"@type": "Question", "name": "Why don't I see the warning on macOS?", "acceptedAnswer": {"@type": "Answer", "text": "macOS sets KexAlgorithms in /etc/ssh/crypto.conf to prefer ecdh-sha2-nistp256, and OpenSSH only warns when KexAlgorithms was not set in the configuration. On macOS 26.6 the stock ssh negotiated that classic method without a warning, even with a server that supports mlkem768x25519-sha256."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/de/articles/openssh-post-quantum-key-exchange-warning" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/openssh-post-quantum-key-exchange-warning" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/openssh-post-quantum-key-exchange-warning" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/openssh-post-quantum-key-exchange-warning" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/openssh-post-quantum-key-exchange-warning" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/openssh-post-quantum-key-exchange-warning" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / Post-quantum key exchange warning</p>
+      <article class="doc guide">
+      <h1>&quot;** WARNING: connection is not using a post-quantum key exchange algorithm&quot;: what it means and what to do</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-04">2026-12-04</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Short answer.</strong> OpenSSH 10.1 and later print this when the session key was agreed with a classic algorithm instead of a post-quantum one. Your login works and nothing is broken today. The concern is recordings: someone who stores the encrypted traffic now could decrypt it years later, once a large quantum computer exists. The real fix is on the server, where OpenSSH 9.0 or newer has a post-quantum key exchange on by default. If you can't upgrade the server, turn the warning off for that host only.</p>
+      </div>
+      <p>The whole message is three lines:</p>
+      <pre data-i18n="skip"><code>** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html</code></pre>
+      <p>To silence it for one server you can't fix, in <code>~/.ssh/config</code>:</p>
+      <pre data-i18n="skip"><code>Match host old-server.example.com
+    WarnWeakCrypto no-pq-kex</code></pre>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#means">What the warning means</a></li><li><a href="#server">Fix it on the server</a></li><li><a href="#client">Turn it off on the client</a></li><li><a href="#mac">On a Mac, no warning doesn't mean post-quantum</a></li><li><a href="#myxterm">What MyXterm offers</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="means">What the warning means</h2>
+      <p>Every SSH connection starts with a key exchange: the two sides agree on a secret key for the session without sending it over the wire. The classic methods (<code>curve25519-sha256</code>, <code>ecdh-sha2-nistp256</code>, the <code>diffie-hellman</code> groups) are safe against today's computers. A sufficiently large quantum computer could break them.</p>
+      <p data-i18n="fact">No such computer exists yet. OpenSSH's own page puts the estimates at 5 to 20 years, with many observers expecting the mid-2030s <a class="src" href="#s-pq">[1]</a>. The warning is about what happens in between. An attacker who can record your encrypted sessions today can keep them and decrypt them when the hardware arrives. OpenSSH calls this <q>store now, decrypt later</q> <a class="src" href="#s-pq">[1]</a>.</p>
+      <p>So the question to ask is not <q>am I being attacked</q> but <q>will what I send in this session still matter in ten or fifteen years</q>. Passwords you type, private keys and configuration files you copy, and customer data you view all travel inside the session.</p>
+      <ul data-i18n="fact">
+        <li><strong>What is not affected:</strong> signing in. Host keys and user keys are signatures, and a recording of a signature can't be used later to get in. OpenSSH says there is no store-now-decrypt-later problem for signatures and plans post-quantum signature algorithms later <a class="src" href="#s-pq">[1]</a>.</li>
+        <li><strong>What the fix looks like:</strong> a hybrid key exchange. <code>mlkem768x25519-sha256</code> combines the post-quantum ML-KEM with the classic X25519, so it is at least as strong as the classic method even if the new part turned out to be flawed <a class="src" href="#s-pq">[1]</a>.</li>
+      </ul>
+
+      <h2 id="server">Fix it on the server</h2>
+      <p data-i18n="fact">The message says so itself: the server may need to be upgraded. OpenSSH has had post-quantum key exchange for years <a class="src" href="#s-pq">[1]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>OpenSSH 9.0</strong> (April 2022) made <code>sntrup761x25519-sha512</code> the default.</li>
+        <li><strong>OpenSSH 9.9</strong> added <code>mlkem768x25519-sha256</code>, and <strong>OpenSSH 10.0</strong> (9 April 2025) made it the default <a class="src" href="#s-100">[2]</a>.</li>
+        <li><strong>OpenSSH 10.1</strong> (6 October 2025) added the warning and the option that controls it <a class="src" href="#s-101">[3]</a>.</li>
+      </ul>
+      <p>What to do, in this order:</p>
+      <ol>
+        <li>Check the server's version with <code>ssh -V</code> on the server. Below 9.0, upgrade OpenSSH through the system's package manager or upgrade the system.</li>
+        <li>If the version is new enough and the warning still appears, someone has pinned an old list. Run <code>sudo sshd -T | grep -i kexalgorithms</code> on the server. If <code>mlkem768x25519-sha256</code> and <code>sntrup761x25519-sha512</code> are missing, find the <code>KexAlgorithms</code> line in <code>sshd_config</code> and remove it, or put those two names first.</li>
+        <li>Reconnect and check what was negotiated: <code>ssh -v server 2&gt;&amp;1 | grep 'kex: algorithm'</code>.</li>
+      </ol>
+      <p>If the other end isn't OpenSSH (a switch, a storage appliance, a hosted service), its key exchange list is the vendor's decision. Ask for a firmware release with <code>mlkem768x25519-sha256</code>, and until then treat it as a host you can't fix.</p>
+
+      <h2 id="client">Turn it off on the client</h2>
+      <p data-i18n="fact">The option is <code>WarnWeakCrypto</code>. Its value <code>no-pq-kex</code> turns off this one warning; <code>no</code> turns off all weak-crypto warnings; the default is <code>yes</code> <a class="src" href="#s-man">[4]</a>. Prefer <code>no-pq-kex</code>: the release notes say the option will probably cover more warnings in future <a class="src" href="#s-101">[3]</a>, and you'd want to see those.</p>
+      <p>Keep it to the hosts that need it. OpenSSH's page shows it inside a <code>Match host</code> block <a class="src" href="#s-pq">[1]</a>; a <code>Host</code> block works the same way. Under <code>Host *</code> you would also hide the warning for servers you could have fixed. For a single connection:</p>
+      <pre data-i18n="skip"><code>ssh -o WarnWeakCrypto=no-pq-kex admin@old-server.example.com</code></pre>
+      <p data-i18n="fact"><strong>One trap.</strong> Setting <code>KexAlgorithms</code> yourself also makes the warning disappear, without making the connection post-quantum. In the OpenSSH 10.3 source, the warning is printed only when <code>KexAlgorithms</code> was not set in the configuration <a class="src" href="#s-src">[5]</a>. If you added <code>KexAlgorithms +diffie-hellman-group14-sha1</code> for an old switch, ssh assumes you chose the list on purpose and stays quiet.</p>
+
+      <h2 id="mac">On a Mac, no warning doesn't mean post-quantum</h2>
+      <p data-i18n="fact">That trap applies to every Mac out of the box. macOS ships its own defaults in <code>/etc/ssh/crypto.conf</code>, and on macOS 26.6 that file contains <code>KexAlgorithms ^ecdh-sha2-nistp256</code>: the classic NIST P-256 exchange goes to the front of the list.</p>
+      <p data-i18n="fact">We checked what that does on 4 December 2026, on macOS 26.6 with <code>OpenSSH_10.3p1</code>, against a local OpenSSH server that supports <code>mlkem768x25519-sha256</code>. The stock <code>ssh</code> negotiated <code>ecdh-sha2-nistp256</code> and printed no warning. The same command with <code>-F none</code>, which ignores the configuration files, negotiated <code>mlkem768x25519-sha256</code>. Against a server limited to classic methods, <code>-F none</code> showed the warning and the stock configuration did not.</p>
+      <p>If you want post-quantum key exchange from a Mac wherever the server supports it, move it to the front yourself in <code>~/.ssh/config</code>:</p>
+      <pre data-i18n="skip"><code>Host *
+    KexAlgorithms ^mlkem768x25519-sha256</code></pre>
+      <p data-i18n="fact">We tried this setting as a command-line option (<code>-o</code>), and the connection then used <code>mlkem768x25519-sha256</code>. The warning stays off, for the reason above, so check with <code>ssh -v</code> rather than waiting for a message.</p>
+
+      <h2 id="myxterm">What MyXterm offers</h2>
+      <p data-i18n="fact">MyXterm is the free, open-source SSH client we build; its first stable release is <data class="rel" value="v0.1.0">v0.1.0</data>. It has two SSH engines, and they differ here.</p>
+      <ul data-i18n="fact">
+        <li><strong>The built-in engine</strong> (the default on Windows) offers <code>mlkem768x25519-sha256</code> first, then <code>curve25519-sha256</code>, the NIST ECDH curves and the SHA-2 Diffie-Hellman groups; a unit test pins that order <a class="src" href="#s-client">[6]</a>. It negotiated the hybrid with github.com and gitlab.com in our interoperability run of 28 November 2026 <a class="src" href="#s-interop">[7]</a>. It does not offer <code>sntrup761x25519-sha512</code>. It prints no warning of its own when a server only does classic key exchange, and the app doesn't show the negotiated algorithm yet; a connection diagnostics view is <span class="st st-planned">planned</span> <span class="id">SSH-002</span>.</li>
+        <li><strong>System OpenSSH</strong> (the default on macOS and Linux) is your own <code>ssh</code> in a tab. You see exactly the warnings a terminal would show, your <code>WarnWeakCrypto</code> lines apply, and on a Mac the Apple order described above applies too. MyXterm doesn't override it <a class="src" href="#s-features">[8]</a>.</li>
+      </ul>
+      <p data-i18n="fact">A setting to order algorithms per session is not built yet <span class="st st-partial">partial</span> <span class="id">SSH-106</span>.</p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-1">
+        <h3 id="faq-pq-1">Is my SSH connection insecure when I see the post-quantum warning?</h3>
+        <p>Not against today&#x27;s attackers. The session is encrypted with a classic key exchange that current computers cannot break. The warning is about someone recording the traffic now and decrypting it later with a quantum computer, so it matters most for data that must stay secret for many years.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-2">
+        <h3 id="faq-pq-2">How do I turn off the post-quantum warning for one host?</h3>
+        <p>In ~/.ssh/config, add WarnWeakCrypto no-pq-kex inside a Host or Match host block for that server, or pass -o WarnWeakCrypto=no-pq-kex on the command line. Upgrading the server to OpenSSH 9.0 or newer removes the cause instead of the message.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-pq-3">
+        <h3 id="faq-pq-3">Why don&#x27;t I see the warning on macOS?</h3>
+        <p>macOS sets KexAlgorithms in /etc/ssh/crypto.conf to prefer ecdh-sha2-nistp256, and OpenSSH only warns when KexAlgorithms was not set in the configuration. On macOS 26.6 the stock ssh negotiated that classic method without a warning, even with a server that supports mlkem768x25519-sha256.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">Read on 4 December 2026. The macOS observations are from our own test on that day; MyXterm statements are from the repository on the same day.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pq">OpenSSH, Post-Quantum Cryptography: <a href="https://www.openssh.org/pq.html">openssh.org/pq.html</a></li>
+        <li id="s-100">OpenSSH 10.0 release notes, 9 April 2025: <a href="https://www.openssh.org/txt/release-10.0">openssh.org/txt/release-10.0</a></li>
+        <li id="s-101">OpenSSH 10.1 release notes, 6 October 2025: <a href="https://www.openssh.org/txt/release-10.1">openssh.org/txt/release-10.1</a></li>
+        <li id="s-man">OpenBSD manual, ssh_config(5), <code>WarnWeakCrypto</code> and <code>KexAlgorithms</code>: <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-src">OpenSSH portable 10.3p1 source, <code>ssh_login()</code> in sshconnect.c: <a href="https://github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c">github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c</a></li>
+        <li id="s-client">MyXterm built-in SSH engine, key exchange order and the test <code>post_quantum_key_exchange_is_offered_first</code>: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/ssh/src/client.rs">crates/ssh/src/client.rs</a></li>
+        <li id="s-interop">MyXterm public interoperability run, 28 November 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/PUBLIC_INTEROP_2026-11-28.md">docs/testing/PUBLIC_INTEROP_2026-11-28.md</a></li>
+        <li id="s-features">MyXterm feature list, SSH-106 and SSH-002: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/openssh-post-quantum-key-exchange-warning" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/de/articles/openssh-post-quantum-key-exchange-warning" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/openssh-post-quantum-key-exchange-warning" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/openssh-post-quantum-key-exchange-warning" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/openssh-post-quantum-key-exchange-warning" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/openssh-post-quantum-key-exchange-warning" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/openssh-post-quantum-key-exchange-warning" hreflang="uk" lang="uk">Українська</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>OpenSSH is a project of the OpenBSD Foundation. GitHub and GitLab are trademarks of their owners. They are named only to describe compatibility.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+    </div>
+  </footer>
+</body>
+</html>

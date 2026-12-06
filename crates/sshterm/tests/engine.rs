@@ -121,6 +121,7 @@ fn card_line(card: &Card) -> String {
         RememberOffer::None => String::new(),
         RememberOffer::Offered { label, .. } => format!(" | remember:{label}"),
         RememberOffer::Unavailable(why) => format!(" | no-remember:{why}"),
+        RememberOffer::Update { label, ticked, .. } => format!(" | update:{label}:{ticked}"),
     };
     format!("{kind} | {}{remember}", card.note.as_deref().unwrap_or(""))
 }
@@ -474,8 +475,10 @@ fn rejected_release_is_marked_never_resent_and_falls_back_to_the_card() {
     let cards = log.cards();
     assert_eq!(cards.len(), 1, "{cards:?}");
     assert!(cards[0].starts_with("password hop0 attempt2"));
+    // The card names the refusal plainly and offers to update that same credential (ticked: not PROD).
     assert!(
-        cards[0].contains("Stored password for \"lab-root\" was rejected"),
+        cards[0].contains("The saved password for alice was refused. Type the new password.")
+            && cards[0].ends_with("| update:lab-root:true"),
         "{cards:?}"
     );
     assert!(
@@ -493,11 +496,70 @@ fn rejected_release_is_marked_never_resent_and_falls_back_to_the_card() {
     assert_eq!(server.count("auth:password:alice:bad"), 1, "never re-sent");
     let cards = log2.cards();
     assert_eq!(cards.len(), 1);
-    assert!(cards[0].starts_with("password hop0 attempt1") && cards[0].contains("was rejected"));
+    assert!(
+        cards[0].starts_with("password hop0 attempt1")
+            && cards[0].contains("was refused")
+            && cards[0].ends_with("| update:lab-root:true"),
+        "{cards:?}"
+    );
+    // Answered without the box: the old secret stays, still marked; nothing new was created.
+    {
+        let s = store.lock().unwrap();
+        assert!(s.is_rejected(&id));
+        assert_eq!(s.list().len(), 1);
+    }
     for l in [&log, &log2] {
         assert!(!l.everything().contains(CANARY));
     }
     assert!(!server.events().join("\n").contains(CANARY));
+}
+
+/// The password was changed on the server: the stored one is refused once, the user types the new one with "Update the
+/// saved password" ticked, and after the sign-in the same credential holds it. The next connect sends it by itself.
+#[test]
+fn a_refused_saved_password_is_updated_in_place_and_used_next_time() {
+    let server = password_server(RIGHT);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], CANARY, None);
+    let (broker, rx) = UiBroker::new(&t, Some(plan(&id, None)), Some(store.clone()));
+    let log = pane(rx, |card: &Card| match &card.ask {
+        Ask::Ssh(p) if p.kind == PromptKind::Password => {
+            assert!(
+                matches!(card.remember, RememberOffer::Update { ticked: true, .. }),
+                "{:?}",
+                card.remember
+            );
+            Reply::AnswerAndRemember(Answer::Secret(Secret::new(RIGHT)))
+        }
+        _ => Reply::Answer(Answer::Cancel),
+    });
+    let conn = connect(&t, broker).expect("typed new password");
+    wait_for("update note", || {
+        log.notes()
+            .iter()
+            .any(|n| n.contains("Saved password updated"))
+    });
+    assert!(
+        log.remembered().is_empty(),
+        "no new credential is offered or made"
+    );
+    {
+        let s = store.lock().unwrap();
+        assert_eq!(s.list().len(), 1, "no duplicate credential");
+        assert!(!s.is_rejected(&id), "rejected mark cleared");
+    }
+    drop(conn);
+
+    let (broker, rx) = UiBroker::new(&t, Some(plan(&id, None)), Some(store.clone()));
+    let log2 = pane(rx, |_| Reply::Answer(Answer::Cancel));
+    connect(&t, broker).expect("the updated password signs in by itself");
+    assert!(log2.cards().is_empty(), "{:?}", log2.cards());
+    assert_eq!(server.count("auth:password:alice:ok"), 2);
+    assert_eq!(server.count("auth:password:alice:bad"), 1);
+    for l in [&log, &log2] {
+        assert!(!l.everything().contains(CANARY) && !l.everything().contains(RIGHT));
+    }
 }
 
 #[test]

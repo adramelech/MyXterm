@@ -156,6 +156,9 @@ pub(crate) enum AlreadyOpen {
     Live,
     /// Only in a tab that is not connected (restored, reopened, or opened without connecting): tab `key`.
     Cold(u64),
+    /// Only in a terminal tab whose panes of it have all ended (connection refused, sign-in cancelled or failed,
+    /// disconnected): tab `key`. Open all connects them again there, never in a second tab (BUG-085).
+    Ended(u64),
 }
 
 /// What Open all does with the sessions asked for (SESS-102).
@@ -167,6 +170,8 @@ pub(crate) struct OpenMany {
     pub cold: Vec<u64>,
     /// Sessions already open in a live tab.
     pub live: usize,
+    /// Sessions whose tab is there but has ended: (tab, session), reconnected in place (BUG-085).
+    pub ended: Vec<(u64, String)>,
 }
 
 /// Splits Open all's sessions by where they already are. BUG-079 (B14): a not-connected tab of one of the sessions
@@ -188,9 +193,97 @@ pub(crate) fn open_many_split<'a>(
                     out.cold.push(key);
                 }
             }
+            AlreadyOpen::Ended(key) => out.ended.push((key, id.to_string())),
         }
     }
     out
+}
+
+/// A tab the bulk queue holds back, on its card and the status strip: why it isn't connecting yet (B15: QA read a
+/// queued tab's "Not connected" as stuck).
+pub(crate) fn queued_text(n: usize, of: usize) -> String {
+    format!(
+        "Queued: {n} of {of}. Starts when one of the {MAX_CONCURRENT} tabs signing in is done; \u{21a9} connects now."
+    )
+}
+
+/// What Open all did with tabs of its sessions that had ended (BUG-085).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Retried {
+    /// Panes connecting again in place.
+    pub started: usize,
+    /// Panes whose reconnect couldn't start (the reason is on their reconnect bar).
+    pub failed: usize,
+    /// PROD panes left as they were.
+    pub prod: usize,
+}
+
+impl std::ops::AddAssign for Retried {
+    fn add_assign(&mut self, o: Retried) {
+        self.started += o.started;
+        self.failed += o.failed;
+        self.prod += o.prod;
+    }
+}
+
+fn tabs(n: usize) -> &'static str {
+    if n == 1 { "tab" } else { "tabs" }
+}
+
+/// The line Open all leaves after it ran: sessions already open (live), ended tabs connected again in place (or that
+/// couldn't be), ended PROD tabs left as they were, and new PROD tabs opened without connecting. Empty when there is
+/// nothing to say.
+pub(crate) fn open_many_notes(live: usize, retried: Retried, prod_new: usize) -> String {
+    let mut notes = Vec::new();
+    if live > 0 {
+        notes.push(format!(
+            "{live} {} already open",
+            if live == 1 { "was" } else { "were" }
+        ));
+    }
+    let Retried {
+        started,
+        failed,
+        prod,
+    } = retried;
+    if started > 0 {
+        notes.push(format!(
+            "{started} ended {} again",
+            if started == 1 {
+                "tab connects"
+            } else {
+                "tabs connect"
+            }
+        ));
+    }
+    if failed > 0 {
+        notes.push(format!(
+            "{failed} ended {} couldn't reconnect (see the tab)",
+            tabs(failed)
+        ));
+    }
+    if prod > 0 {
+        notes.push(format!(
+            "{prod} ended PROD {} not reconnected: press Reconnect in {}",
+            if prod == 1 { "tab was" } else { "tabs were" },
+            if prod == 1 { "it" } else { "each" }
+        ));
+    }
+    if prod_new > 0 {
+        notes.push(format!(
+            "{prod_new} PROD {} without connecting",
+            if prod_new == 1 {
+                "tab opened"
+            } else {
+                "tabs opened"
+            }
+        ));
+    }
+    if notes.is_empty() {
+        String::new()
+    } else {
+        format!("{}.", notes.join("; "))
+    }
 }
 
 /// Whether a folder a local shell reported (OSC 7) is on this machine: no host, `localhost`, or this host's name (a
@@ -1508,7 +1601,63 @@ mod tests {
                 new: vec!["lab-4".into()],
                 cold: vec![7],
                 live: 1,
+                ended: Vec::new(),
             }
+        );
+    }
+
+    /// REG-140 (BUG-085), B15: a session whose tab ended (refused, sign-in cancelled) is neither "already open" nor
+    /// opened twice: Open all reconnects it in that tab. Each session of such a tab is listed (only its panes are
+    /// reconnected). The line Open all leaves says what it did, PROD left alone included.
+    #[test]
+    fn open_all_reconnects_ended_tabs_and_counts_prod() {
+        let split = open_many_split(["lab-1", "lab-2", "lab-3", "lab-4"], |id| match id {
+            "lab-1" => AlreadyOpen::Ended(9),
+            "lab-2" => AlreadyOpen::Live,
+            "lab-3" => AlreadyOpen::Ended(9),
+            _ => AlreadyOpen::No,
+        });
+        assert_eq!(
+            split,
+            OpenMany {
+                new: vec!["lab-4".into()],
+                cold: Vec::new(),
+                live: 1,
+                ended: vec![(9, "lab-1".into()), (9, "lab-3".into())],
+            }
+        );
+        let r = |started, failed, prod| Retried {
+            started,
+            failed,
+            prod,
+        };
+        assert_eq!(open_many_notes(0, Retried::default(), 0), "");
+        assert_eq!(
+            open_many_notes(1, r(1, 0, 0), 0),
+            "1 was already open; 1 ended tab connects again."
+        );
+        assert_eq!(
+            open_many_notes(0, r(2, 1, 1), 1),
+            "2 ended tabs connect again; 1 ended tab couldn't reconnect (see the tab); 1 ended PROD tab was not \
+             reconnected: press Reconnect in it; 1 PROD tab opened without connecting."
+        );
+        // The workspace: a terminal tab is live while any pane of the session runs or connects.
+        let ws = include_str!("workspace.rs");
+        let body = ws
+            .split("fn already_open(")
+            .nth(1)
+            .and_then(|b| b.split("\n    fn ").next())
+            .expect("fn already_open");
+        assert!(body.contains("if mine.any(|p| !p.view.read(cx).link().is_down()) {"));
+        assert!(body.contains("(Some(k), _) => AlreadyOpen::Ended(k),"));
+        let retry = ws
+            .split("fn reconnect_ended(")
+            .nth(1)
+            .and_then(|b| b.split("\n    fn ").next())
+            .expect("fn reconnect_ended");
+        assert!(
+            retry.contains("if prod || view.read(cx).link().prod() {"),
+            "PROD is never reconnected by Open all"
         );
     }
 

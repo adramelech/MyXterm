@@ -5,9 +5,63 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-04T00:00:00Z</updated>
+  <updated>2026-12-05T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm — не емулятор терміналу, а менеджер підключень</title>
+    <id>tag:myxterm.org,2026-12-05:uk/news/not-a-terminal-a-connection-manager</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/not-a-terminal-a-connection-manager"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>Ghostty, iTerm2 і tmux покращують оболонку на вашому комп’ютері. MyXterm, як і MobaXterm, керує підключеннями до багатьох інших машин.</summary>
+    <content type="html">&lt;p&gt;Ті, хто вперше чує про MyXterm, часто питають, чим він відрізняється від Ghostty, iTerm2, WezTerm, Windows Terminal чи tmux. Коротка відповідь: це добрі інструменти, але вони розв’язують іншу задачу. MyXterm належить до іншої категорії — тієї ж, що MobaXterm, SecureCRT і Royal TS.&lt;/p&gt;
+&lt;h2 id=&quot;емулятор-терміналу&quot;&gt;Емулятор терміналу&lt;/h2&gt;
+&lt;p&gt;Емулятор терміналу відображає оболонку на вашому власному комп’ютері. Ghostty, iTerm2, Alacritty, WezTerm і Windows Terminal змагаються у швидкості, шрифтах, кольорах і роботі з клавіатурою. Щоб потрапити на сервер, ви набираєте в ньому &lt;code&gt;ssh user@host&lt;/code&gt;, як будь-яку іншу команду. Термінал не знає, що такий сервер існує, як він називається, який ключ йому потрібен і що на ньому працює продакшн.&lt;/p&gt;
+&lt;h2 id=&quot;мультиплексор&quot;&gt;Мультиплексор&lt;/h2&gt;
+&lt;p&gt;tmux і GNU Screen ділять один термінал на вікна й панелі та не дають оболонці завершитися після від’єднання. Зазвичай вони працюють на самому сервері. Усередині MyXterm вони теж чудово працюють: відкрийте вкладку SSH і запустіть tmux, як і будь-де інде.&lt;/p&gt;
+&lt;h2 id=&quot;менеджер-підключень&quot;&gt;Менеджер підключень&lt;/h2&gt;
+&lt;p&gt;Менеджер підключень починає з іншого кінця — зі списку машин, за які ви відповідаєте. Саме такі MobaXterm, SecureCRT і Royal TS, і саме такий MyXterm. У MyXterm є:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Збережені сесії.&lt;/strong&gt; Хости лежать у дереві з папками та на сторінці Hosts із пошуком — хоч десять, хоч десять тисяч. Для кожного запам’ятовуються протокол, порт, користувач, ключ і параметри.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Багато протоколів в одному вікні.&lt;/strong&gt; Термінали SSH, Telnet і послідовного порту, робочі столи RDP і VNC — усе у вкладках.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Файли поруч з оболонкою.&lt;/strong&gt; Панель SFTP відкривається поруч із терміналом SSH і прив’язана до того самого хоста й користувача.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Тунелі та jump-хости.&lt;/strong&gt; Переадресацію портів і проксі налаштовують один раз для сесії.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Облікові дані в надійному місці.&lt;/strong&gt; Збережені паролі зберігаються в системному сховищі ключів (Keychain, Credential Manager або Secret Service) і ніколи — у відкритому текстовому файлі.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Потрібний хост завжди на видноті.&lt;/strong&gt; На кожній віддаленій вкладці є смуга з назвою хоста, яку неможливо приховати. Сесію можна позначити як PROD: тоді позначаються і її вкладки, а ризиковані дії, як-от вставлення мишею, вимкнено або вони потребують підтвердження.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Емулятор терміналу робить зручнішою вашу локальну оболонку. Менеджер підключень допомагає працювати на багатьох інших комп’ютерах і не плутати їх. Мережеві інженери, фахівці з безпеки та інженери експлуатації проводять більшу частину дня саме в інструментах другого типу.&lt;/p&gt;
+&lt;p&gt;MyXterm безкоштовний, має відкритий код і працює на macOS, Windows і Linux, без платних редакцій. Якщо ви переходите з MobaXterm, на &lt;a href=&quot;https://myxterm.org/uk/mobaxterm-alternative&quot;&gt;сторінці порівняння&lt;/a&gt; видно, що збігається і чого ще бракує. Збірки — на &lt;a href=&quot;https://myxterm.org/uk/download&quot;&gt;сторінці завантаження&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;додано&quot;&gt;Додано&lt;/h2&gt;
+&lt;p&gt;У цьому дописі нічого: він пояснює, що таке MyXterm.&lt;/p&gt;
+&lt;h2 id=&quot;виправлено&quot;&gt;Виправлено&lt;/h2&gt;
+&lt;p&gt;У цьому дописі нічого.&lt;/p&gt;
+&lt;h2 id=&quot;не-перевірено&quot;&gt;Не перевірено&lt;/h2&gt;
+&lt;p&gt;Цей допис не додає до застосунку нічого нового.&lt;/p&gt;
+&lt;p&gt;Маєте запитання чи ідеї? Почніть обговорення в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; або повідомте про помилку в &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: відповідь і виправлення зазвичай з’являються протягом кількох годин або днів.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm потрапив до списку Awesome Mac</title>
+    <id>tag:myxterm.org,2026-12-05:uk/news/listed-in-awesome-mac</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/listed-in-awesome-mac"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>MyXterm тепер є в Awesome Mac, кураторському списку добрих застосунків для macOS з понад 120 000 зірок на GitHub, у розділі Terminal Apps.</summary>
+    <content type="html">&lt;p&gt;5 грудня 2026 р. MyXterm додали до &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac&quot;&gt;Awesome Mac&lt;/a&gt; — кураторського списку застосунків для macOS, який ведуть на GitHub його мейнтейнер і багато учасників. Список має понад 120 000 зірок, тож це один із найпопулярніших каталогів застосунків для Mac. У ньому шукають інструменти, які варто встановити, а інші сайти й розсилки беруть звідти рекомендації.&lt;/p&gt;
+&lt;p&gt;MyXterm розміщено в розділі &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac#terminal-apps&quot;&gt;Terminal Apps&lt;/a&gt; з двома значками: open source і безкоштовно. Якщо коротко, запис описує його як SSH-клієнт і менеджер підключень із відкритим кодом: термінали SSH, Telnet і послідовного порту у вкладках, панель SFTP, тунелі та вбудовані вкладки RDP і VNC. Зміну запропонували в &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac/pull/5474&quot;&gt;pull request 5474&lt;/a&gt;, і мейнтейнер прийняв її того ж дня.&lt;/p&gt;
+&lt;h2 id=&quot;чому-це-важливо&quot;&gt;Чому це важливо&lt;/h2&gt;
+&lt;p&gt;MyXterm — молодий проєкт. Реліз-кандидати виходять від 3 грудня, а перший стабільний реліз заплановано на найближчі дні. Місце в списку, який читає багато користувачів Mac, допомагає тим, кому потрібен безкоштовний інструмент для SSH, RDP і передавання файлів, знайти його, навіть не знаючи назви.&lt;/p&gt;
+&lt;p&gt;Більшість застосунків у цьому розділі — емулятори терміналу: програми, що відкривають оболонку на вашому власному комп’ютері. MyXterm — інструмент іншого типу. Він зберігає ваші хости, відкриває у вкладках підключення SSH, RDP, VNC, Telnet і через послідовний порт, показує віддалені файли поруч із терміналом і позначає продакшн-хости, щоб команда не потрапила не на той сервер. В окремому дописі пояснено &lt;a href=&quot;https://myxterm.org/uk/news/not-a-terminal-a-connection-manager&quot;&gt;різницю між терміналом і менеджером підключень&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;додано&quot;&gt;Додано&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Запис в Awesome Mac&lt;/strong&gt;, розділ Terminal Apps, із посиланнями на &lt;a href=&quot;https://myxterm.org&quot;&gt;myxterm.org&lt;/a&gt; і на &lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;вихідний код&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;виправлено&quot;&gt;Виправлено&lt;/h2&gt;
+&lt;p&gt;У цьому дописі нічого.&lt;/p&gt;
+&lt;h2 id=&quot;не-перевірено&quot;&gt;Не перевірено&lt;/h2&gt;
+&lt;p&gt;Цей допис не додає до застосунку нічого нового. Збірку для macOS підписано й нотаризовано Apple. Збірки для Windows і Linux — на &lt;a href=&quot;https://myxterm.org/uk/download&quot;&gt;сторінці завантаження&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Якщо ви знайшли MyXterm через Awesome Mac — ласкаво просимо. Почніть обговорення в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; або повідомте про помилку в &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: відповідь і виправлення зазвичай з’являються протягом кількох годин або днів.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm у Windows тепер можна встановити через Scoop</title>
     <id>tag:myxterm.org,2026-12-04:uk/news/windows-scoop-install</id>

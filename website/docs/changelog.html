@@ -100,11 +100,15 @@
         <li>X11 forwarding is partial (SSH-018): checked against Xvfb in CI and from macOS with XQuartz, not with Xorg or XWayland desktops, VcXsrv, X410 or WSLg, or from a Windows client.</li>
         <li>RDP to Linux: the built-in client has no graphics pipeline (MS-RDPEGFX) yet, so GNOME Remote Desktop, the default RDP server on current Ubuntu, closes the connection after sign-in. xrdp and Windows servers work.</li>
         <li>Input methods: composition for Japanese, Chinese and other input methods in the terminal is planned (TERM-012) and has not been tested on Linux.</li>
+        <li>Password, passphrase and secret fields take no input-method composition: switch to a Latin keyboard layout to type them.</li>
+        <li>A shell prompt wider than its pane can be redrawn badly by bash and zsh after a resize, as in other terminals that rewrap lines; a shorter prompt or a wider pane avoids it.</li>
         <li>On Windows and Linux, shortcuts with Shift and a punctuation key match the US layout: where Shift+, is not <code>&lt;</code> (German, for example), <kbd>Ctrl+Shift+,</kbd> does not open Settings; use the menu or the command palette (BUG-047).</li>
         <li>Installing an update from inside the app has not been tested on a real installed copy yet.</li>
       </ul>
       <h3 id="v0.1.0-added">Added</h3>
       <ul>
+        <li><strong>Update a refused saved password:</strong> when the server refuses a session's saved password, the sign-in card offers to store the new one once the sign-in succeeds; <strong>Change saved password…</strong> is in the tab menu and the session tree (VAULT-101).</li>
+        <li><strong>Custom environment:</strong> a session can have an environment name of its own; a name that means production counts as PROD (SESS-002).</li>
         <li><strong>Resizable splits:</strong> drag the line between two panes to resize them; each pane's strip has buttons to split and close it (TERM-004).</li>
         <li><strong>Install with Scoop on Windows:</strong> <code>scoop install myxterm/myxterm</code> from the project's own bucket (UPD-002).</li>
       </ul>
@@ -117,6 +121,9 @@
       </ul>
       <h3 id="v0.1.0-fixed">Fixed</h3>
       <ul>
+        <li>Password fields store exactly what you typed, text from Dictation and other input tools on macOS included, and every <q>type it again</q> pair refuses a different entry (BUG-088).</li>
+        <li>Credentials: <q>used by N sessions</q> counts every session that uses the credential, and the page fits a narrow window (BUG-089, BUG-090).</li>
+        <li>Built-in SSH keeps what you type while a tab connects, <strong>Open all</strong> reconnects a failed tab, panes redraw fully after a split layout change, and the PROD paste note stays whole with the Files panel open (BUG-083 to BUG-087).</li>
         <li>AltGr characters (German, French, Polish and other layouts) in terminals on Windows; not yet checked on a real Windows machine.</li>
         <li>Update checks say what happened; <strong>Restart now</strong> and <strong>Quit</strong> ask first while tunnels or file transfers run.</li>
         <li><strong>Open all</strong> also connects a waiting tab of the same session, no longer switches to an RDP tab and no longer keeps the computer awake while a sign-in waits.</li>

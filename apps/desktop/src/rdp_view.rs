@@ -677,6 +677,29 @@ impl PasswordGate {
 pub(crate) struct PendingRemember {
     pub(crate) username: String,
     pub(crate) password: Zeroizing<String>,
+    /// "Update the saved password": the session's own credential (id, label) whose refused secret this replaces in
+    /// place. `None`: "Remember" (a new credential).
+    pub(crate) update: Option<(String, String)>,
+}
+
+/// Stores a held password after a successful NLA sign-in: "Update the saved password" replaces the secret of the same
+/// credential (same id, so every session using it gets it; nothing new is created), "Remember" creates the named
+/// credential. Returns (id, label).
+pub(crate) fn save_held<S: myxterm_vault::SecretStore>(
+    store: &mut myxterm_vault::CredentialStore<S>,
+    session_name: &str,
+    host: &str,
+    p: &PendingRemember,
+) -> Result<(String, String), String> {
+    match &p.update {
+        Some((id, _)) => {
+            let secret = myxterm_vault::Secret::from_slice(p.password.as_bytes());
+            myxterm_vault::remember::replace_password(store, id, &secret)
+                .map(|label| (id.clone(), label))
+                .map_err(|e| e.to_string())
+        }
+        None => save_rdp_credential(store, session_name, host, &p.username, &p.password),
+    }
 }
 
 /// Applies one helper update to a held password: on success `save` gets it (exactly once); on any other outcome it
@@ -762,6 +785,11 @@ pub struct RdpView {
     saved: bool,
     /// "Remember this password in the keychain" (off by default; typed passwords on NLA sessions only).
     remember: bool,
+    /// "Update the saved password": shown instead of Remember while the saved credential is marked refused (the
+    /// password was changed on the server). Ticked by default, except on PROD.
+    update_saved: bool,
+    /// Saved sessions that use the session's credential (said on the card when more than one).
+    credential_users: usize,
     pending_remember: Option<PendingRemember>,
     /// When this connection's password may be read (see [`PasswordGate`]).
     gate: PasswordGate,
@@ -937,6 +965,13 @@ impl RdpView {
             .as_deref()
             .is_some_and(myxterm_sessions::is_prod_env);
         let credential = crate::ssh_tab::credential_label(entry);
+        // Refused earlier in this run (the password was changed on the server): the card asks for the new one.
+        let refused = credential
+            .as_ref()
+            .is_some_and(|c| crate::ssh_tab::is_rejected(&c.0));
+        let credential_users = credential
+            .as_ref()
+            .map_or(0, |c| crate::vault_io::sessions_using(&c.0));
         let user_value = entry
             .user
             .clone()
@@ -1001,9 +1036,11 @@ impl RdpView {
             ended_legacy_offer: false,
             user,
             password,
-            use_credential: credential.is_some(),
+            use_credential: credential.is_some() && !refused,
             saved,
             remember: false,
+            update_saved: refused && myxterm_vault::remember::update_ticked(prod),
+            credential_users,
             pending_remember: None,
             gate: PasswordGate::new(Source::Typed),
             connect_user: String::new(),
@@ -1968,7 +2005,23 @@ impl RdpView {
         let policy = self.policy;
         // Nothing secret is read here: the typed password stays in its field and the keychain is not touched
         // until the helper reports a verified certificate (`Event::NeedPassword`, see `password_requested`).
+        // A credential refused by a server in this run (maybe in another tab) is never released: type the new one.
+        if self.use_credential && self.refused_credential().is_some() {
+            self.use_credential = false;
+            self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
+            // The card now says it was refused and shows the password field.
+            self.focus_field = true;
+            cx.notify();
+            return;
+        }
         let use_credential = self.use_credential && self.credential.is_some();
+        // An input method still composing, or typed text the field dropped: what it holds isn't what was typed, so
+        // nothing is sent (BUG-088, PR #174 review F2).
+        if !use_credential && let Some(why) = self.password.read(cx).input_problem() {
+            self.card_error = Some(crate::secure_input::problem_text(why).into());
+            cx.notify();
+            return;
+        }
         let user = match (&self.credential, use_credential) {
             (Some((_, _, Some(cred_user))), true) if typed_user.is_empty() => cred_user.clone(),
             _ => typed_user,
@@ -2075,7 +2128,7 @@ impl RdpView {
             credential: self.credential.is_some(),
             // With the saved credential ticked the password's place is the hint, not a field.
             password: !(self.use_credential && self.credential.is_some()),
-            remember: self.can_remember(),
+            remember: self.refused_credential().is_some() || self.can_remember(),
             connect: tab_supported(&self.entry).is_ok(),
         }
     }
@@ -2136,8 +2189,25 @@ impl RdpView {
     }
 
     /// "Remember this password" is stored only after an NLA success; on the TLS path it is dropped with a notice.
+    /// Never while the saved credential is refused: then the card offers to update that one (no second credential).
     fn can_remember(&self) -> bool {
-        self.saved && !(self.use_credential && self.credential.is_some())
+        self.saved
+            && !(self.use_credential && self.credential.is_some())
+            && self.refused_credential().is_none()
+    }
+
+    /// The session's saved credential while a server refused it in this run (id, label, its user name).
+    fn refused_credential(&self) -> Option<&(String, String, Option<String>)> {
+        self.credential
+            .as_ref()
+            .filter(|c| crate::ssh_tab::is_rejected(&c.0))
+    }
+
+    /// "Update the saved password" is ticked for the refused saved credential: (id, label).
+    fn updating(&self) -> Option<(String, String)> {
+        self.refused_credential()
+            .filter(|_| self.update_saved)
+            .map(|(id, label, _)| (id.clone(), label.clone()))
     }
 
     /// The helper verified the certificate and asks for the password (`nla`: for CredSSP, else for the Client Info
@@ -2150,6 +2220,11 @@ impl RdpView {
         nla: bool,
         cx: &mut Context<Self>,
     ) {
+        if source == Source::Typed
+            && let Some(why) = self.password.read(cx).input_problem()
+        {
+            return self.back_to_card(Some(crate::secure_input::problem_text(why).into()), cx);
+        }
         if nla {
             let nothing_typed = source == Source::Typed && self.password.read(cx).is_empty();
             if nothing_typed || self.connect_user.is_empty() {
@@ -2182,6 +2257,12 @@ impl RdpView {
         if self.remember && self.can_remember() {
             self.notice = Some((
                 "Not remembered: without NLA MyXterm can't tell whether the password was right."
+                    .into(),
+                false,
+            ));
+        } else if source == Source::Typed && self.updating().is_some() {
+            self.notice = Some((
+                "The saved password wasn't updated: without NLA MyXterm can't tell whether the new one was right."
                     .into(),
                 false,
             ));
@@ -2240,11 +2321,16 @@ impl RdpView {
                         cx,
                     );
                 }
-                if remember && self.can_remember() && self.remember && !password.is_empty() {
+                let update = self.updating();
+                if remember
+                    && !password.is_empty()
+                    && (update.is_some() || (self.can_remember() && self.remember))
+                {
                     // Kept only until the outcome is known; stored after a successful NLA sign-in, wiped otherwise.
                     self.pending_remember = Some(PendingRemember {
                         username: self.connect_user.clone(),
                         password: password.clone(),
+                        update,
                     });
                 }
                 self.send_password(nonce, password, cx);
@@ -2354,17 +2440,34 @@ impl RdpView {
             return;
         };
         let (name, host) = (self.entry.name.clone(), self.host.clone());
+        let updating = p.update.is_some();
         let write = cx.background_executor().spawn(async move {
             // Off the UI thread, serialized with every other credential write (BUG-019).
             let _one_at_a_time = crate::vault_io::write_lock();
-            let saved = crate::credentials_view::open_store().and_then(|mut store| {
-                save_rdp_credential(&mut store, &name, &host, &p.username, &p.password)
-            });
+            let saved = crate::credentials_view::open_store()
+                .and_then(|mut store| save_held(&mut store, &name, &host, &p));
+            if updating && let Ok((id, _)) = &saved {
+                // The new secret may be released again (every session using it).
+                crate::ssh_tab::clear_rejected(id);
+            }
             (saved, p.username.clone())
         });
         self.save_task = Some(cx.spawn(async move |this, cx| {
             let (saved, username) = write.await;
             let _ = this.update(cx, |v, cx| {
+                if updating {
+                    v.notice = Some(myxterm_vault::remember::update_notice(
+                        &saved,
+                        crate::credentials_view::store_name(),
+                    ));
+                    if saved.is_ok() {
+                        // Same credential, now usable again: the next connect releases it.
+                        v.use_credential = true;
+                        v.update_saved = false;
+                    }
+                    cx.notify();
+                    return;
+                }
                 let connected = matches!(v.phase, Phase::Connected);
                 v.notice = Some(remember_notice(&saved, connected));
                 // Never retried by itself: a failure is shown and the password is already wiped.
@@ -2565,9 +2668,11 @@ impl RdpView {
                     {
                         crate::ssh_tab::mark_rejected(id);
                         self.use_credential = false;
+                        self.update_saved = myxterm_vault::remember::update_ticked(self.prod);
                         let note = format!(
                             " The server rejected the saved credential \u{201c}{label}\u{201d}: it won't be \
-                             used again until you update it in Credentials. Reconnect to type the password."
+                             used again until it is updated. Reconnect and type the new password: the card offers \
+                             to update the saved one."
                         );
                         // Guidance stays visible: with the plain line, outside the collapsed details.
                         match &mut summary {
@@ -3243,7 +3348,17 @@ impl RdpView {
         let mut body = div().flex().flex_col().gap_2();
         {
             body = body.child(self.user.clone());
-            match &self.credential {
+            let refused = self.refused_credential().cloned();
+            if let Some((_, _, cred_user)) = &refused {
+                // The password was changed on the server: say so plainly, ask for the new one.
+                let typed = self.user.read(cx).text();
+                let who = cred_user.clone().unwrap_or(typed);
+                body = body.child(Self::note(
+                    myxterm_vault::remember::refused_text(&who),
+                    color::WARN,
+                ));
+            }
+            match self.credential.as_ref().filter(|_| refused.is_none()) {
                 Some((_, label, _)) => {
                     let on = self.use_credential;
                     body = body.child(checkbox(
@@ -3290,7 +3405,26 @@ impl RdpView {
                 }
                 None => body = body.child(self.password.clone()),
             }
-            if self.can_remember() {
+            if let Some((_, label, _)) = &refused {
+                body = body.child(checkbox(
+                    "rdp-update-saved",
+                    // Shown in Remember's place, so it takes Remember's Tab stop.
+                    &self.card_focus.remember,
+                    self.update_saved,
+                    format!(
+                        "Update the saved password \u{201c}{label}\u{201d} in the {} (after a successful sign-in)",
+                        crate::credentials_view::store_name()
+                    ),
+                    |this, _| this.update_saved = !this.update_saved,
+                    cx,
+                ));
+                if let Some(n) = myxterm_vault::remember::shared_text(self.credential_users) {
+                    body = body.child(Self::note(
+                        format!("It is {n}: all of them sign in with the new password."),
+                        color::TEXT_SECONDARY,
+                    ));
+                }
+            } else if self.can_remember() {
                 let on = self.remember;
                 body = body.child(checkbox(
                     "rdp-remember",
@@ -3306,6 +3440,8 @@ impl RdpView {
             }
             let stored = if self.use_credential && self.credential.is_some() {
                 "The saved credential's password is released from the keychain for this connection only."
+            } else if refused.is_some() && self.update_saved {
+                "It replaces the saved password only if the sign-in succeeds (with NLA), never in the sessions file."
             } else if self.remember && self.can_remember() {
                 "It is stored in the keychain only if the sign-in succeeds, never in the sessions file."
             } else {
@@ -4433,7 +4569,63 @@ mod tests {
         Some(PendingRemember {
             username: "LAB\\alice".into(),
             password: Zeroizing::new(pw.into()),
+            update: None,
         })
+    }
+
+    /// "Update the saved password": after the NLA sign-in the refused credential gets the new secret in place: same
+    /// id, no second credential, the sessions file untouched. A failed sign-in never reaches the store.
+    #[test]
+    fn an_update_replaces_the_refused_credential_in_place() {
+        let dir = tmp("update");
+        let secrets = std::sync::Arc::new(myxterm_vault::MemoryStore::new());
+        let mut vault =
+            myxterm_vault::CredentialStore::load(dir.join("credentials.toml"), secrets.clone())
+                .unwrap();
+        let (id, label) = save_rdp_credential(
+            &mut vault,
+            "win-lab",
+            "win01.lab.example",
+            "LAB\\alice",
+            "old-pw",
+        )
+        .unwrap();
+        vault.mark_rejected(&id);
+        let p = PendingRemember {
+            username: "LAB\\alice".into(),
+            password: Zeroizing::new("new-pw-9".into()),
+            update: Some((id.clone(), label.clone())),
+        };
+        // Failure outcomes wipe it before any store is touched.
+        let mut pending = Some(p);
+        let failed = Update::Event(Event::Failed {
+            kind: myxterm_rdp::FailKind::Authentication,
+            phase: myxterm_rdp::FailPhase::CredSsp,
+            message: "logon failure".into(),
+        });
+        assert!(settle(&mut pending, &failed, |_| ()).is_none());
+        assert!(pending.is_none());
+        assert_eq!(vault.list().len(), 1);
+        // Success: same id, new secret, rejected mark gone, still one credential.
+        let p = PendingRemember {
+            username: "LAB\\alice".into(),
+            password: Zeroizing::new("new-pw-9".into()),
+            update: Some((id.clone(), label.clone())),
+        };
+        let (same, l) = save_held(&mut vault, "win-lab", "win01.lab.example", &p).unwrap();
+        assert_eq!((same.as_str(), l.as_str()), (id.as_str(), "RDP win-lab"));
+        assert_eq!(vault.list().len(), 1, "no duplicate credential");
+        assert!(!vault.is_rejected(&id));
+        let rel = vault.release_for_host(&id, "win01.lab.example").unwrap();
+        assert_eq!(rel.secret.expose(), b"new-pw-9");
+        // A credential that is gone is an error, never a new one.
+        let gone = PendingRemember {
+            username: String::new(),
+            password: Zeroizing::new("x".into()),
+            update: Some(("c-gone".into(), "x".into())),
+        };
+        assert!(save_held(&mut vault, "win-lab", "win01.lab.example", &gone).is_err());
+        assert_eq!(vault.list().len(), 1);
     }
 
     fn tmp(name: &str) -> std::path::PathBuf {

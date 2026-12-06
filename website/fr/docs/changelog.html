@@ -104,11 +104,15 @@
         <li>La redirection X11 est partielle (SSH-018)&nbsp;: vérifiée face à Xvfb en CI et depuis macOS avec XQuartz, mais pas avec des bureaux Xorg ou XWayland, VcXsrv, X410 ou WSLg, ni depuis un client Windows.</li>
         <li>RDP vers Linux&nbsp;: le client intégré n’a pas encore de pipeline graphique (MS-RDPEGFX), si bien que GNOME Remote Desktop, le serveur RDP par défaut des versions actuelles d’Ubuntu, ferme la connexion après l’authentification. xrdp et les serveurs Windows fonctionnent.</li>
         <li>Méthodes de saisie&nbsp;: la composition pour le japonais, le chinois et les autres méthodes de saisie dans le terminal est prévue (TERM-012) et n’a pas été testée sous Linux.</li>
+        <li>Les champs de mot de passe, de phrase secrète et de secret n’acceptent pas la composition des méthodes de saisie : passez à une disposition de clavier latine pour les saisir.</li>
+        <li>Une invite de shell plus large que son volet peut être mal redessinée par bash et zsh après un redimensionnement, comme dans d’autres terminaux qui recoupent les lignes ; une invite plus courte ou un volet plus large l’évite.</li>
         <li>Sous Windows et Linux, les raccourcis avec Shift et un signe de ponctuation suivent la disposition américaine&nbsp;: là où Shift+, ne donne pas <code>&lt;</code> (disposition allemande, par exemple), <kbd>Ctrl+Shift+,</kbd> n’ouvre pas les réglages&nbsp;; utilisez le menu ou la palette de commandes (BUG-047).</li>
         <li>L’installation d’une mise à jour depuis l’application n’a pas encore été testée sur une vraie copie installée.</li>
       </ul>
       <h3 id="v0.1.0-added">Ajouts</h3>
       <ul>
+        <li><strong>Mettre à jour un mot de passe enregistré refusé :</strong> quand le serveur refuse le mot de passe enregistré d’une session, la fiche de connexion propose d’enregistrer le nouveau dès que la connexion réussit ; <strong>Change saved password…</strong> se trouve dans le menu de l’onglet et dans l’arborescence des sessions (VAULT-101).</li>
+        <li><strong>Environnement personnalisé :</strong> une session peut avoir son propre nom d’environnement ; un nom qui signifie production compte comme PROD (SESS-002).</li>
         <li><strong>Volets divisés redimensionnables&nbsp;:</strong> faites glisser la ligne entre deux volets pour les redimensionner&nbsp;; le bandeau de chaque volet a des boutons pour le diviser et le fermer (TERM-004).</li>
         <li><strong>Installation avec Scoop sous Windows&nbsp;:</strong> <code>scoop install myxterm/myxterm</code> depuis le bucket propre au projet (UPD-002).</li>
       </ul>
@@ -121,6 +125,9 @@
       </ul>
       <h3 id="v0.1.0-fixed">Corrections</h3>
       <ul>
+        <li>Les champs de mot de passe enregistrent exactement ce que vous avez tapé, y compris le texte de la Dictée et d’autres outils de saisie sur macOS, et chaque paire <q>type it again</q> refuse une saisie différente (BUG-088).</li>
+        <li>Identifiants : <q>used by N sessions</q> compte chaque session qui utilise l’identifiant, et la page tient dans une fenêtre étroite (BUG-089, BUG-090).</li>
+        <li>Le SSH intégré garde ce que vous tapez pendant qu’un onglet se connecte, <strong>Open all</strong> reconnecte un onglet en échec, les volets sont entièrement redessinés après un changement de disposition, et la note de collage PROD reste entière avec le volet Files ouvert (BUG-083 à BUG-087).</li>
         <li>Caractères AltGr (dispositions allemande, française, polonaise et autres) dans les terminaux sous Windows&nbsp;; pas encore vérifié sur une vraie machine Windows.</li>
         <li>Les vérifications des mises à jour disent ce qui s’est passé&nbsp;; <strong>Restart now</strong> et <strong>Quit</strong> demandent d’abord confirmation tant que des tunnels ou des transferts de fichiers sont en cours.</li>
         <li><strong>Open all</strong> connecte aussi un onglet en attente de la même session, ne bascule plus vers un onglet RDP et ne maintient plus l’ordinateur éveillé pendant qu’une authentification attend.</li>

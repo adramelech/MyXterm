@@ -11,6 +11,9 @@
 //!   then stored as a new credential for exactly that host, assigned to the saved session ([`Request::Remembered`]).
 //! - A second password prompt means the server refused the previous answer: a stored password is marked rejected
 //!   and never sent again; a typed one is wiped. The card comes again (Remember as the user left it, BUG-020).
+//! - When the session's own stored password was refused (now, or marked rejected earlier in this run), the card says
+//!   so and offers "Update the saved password" instead of "Remember" (ticked, except on PROD): once OpenSSH confirms
+//!   the sign-in with the typed one, it replaces the secret of the same credential ([`Vault::update`]).
 //! - Everything else (host-key questions, passphrases, keyboard-interactive and 2FA questions, jump hops, Cancel on
 //!   the card) is asked by the helper in the terminal, as ssh would ask it without a helper.
 //!
@@ -22,7 +25,7 @@ use crate::broker::{Ask, Card, Note, NoteLevel, RememberOffer, Reply, Request, S
 use myxterm_ssh::{Answer, HopLabel, Secret};
 use myxterm_vault::Destination;
 use myxterm_vault::askpass::{self, Accepted, Canceller, Expected, Incoming, Listener};
-use myxterm_vault::remember::Held;
+use myxterm_vault::remember::{Held, HeldUpdate};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -285,6 +288,14 @@ impl SystemSignIn {
     }
 }
 
+/// A typed password held until OpenSSH confirms the sign-in.
+enum Keep {
+    /// "Remember this password": a new credential for the saved session.
+    New(Held),
+    /// "Update the saved password": the new secret of the session's own credential.
+    Update(HeldUpdate),
+}
+
 /// The pane's answers and what is pending, for one `ssh` process.
 pub struct Core {
     plan: SignIn,
@@ -298,9 +309,12 @@ pub struct Core {
     released: Option<(String, String)>,
     /// The stored credential couldn't be used or was refused: "Remember" may replace it.
     refused: bool,
+    /// The server refused the stored password itself (now, or marked rejected earlier in this run): the card offers
+    /// "Update the saved password" for it instead.
+    server_refused: bool,
     rejected_label: Option<String>,
-    /// A typed password with "Remember" ticked, until the outcome is known.
-    held: Option<Held>,
+    /// A typed password with "Remember" (or "Update") ticked, until the outcome is known.
+    held: Option<Keep>,
     /// When the last answer was sent (pending outcome).
     answered_at: Option<Instant>,
     /// OpenSSH confirmed the sign-in ([`Request::SignedIn`] was sent).
@@ -322,6 +336,7 @@ impl Core {
             attempts: 0,
             released: None,
             refused: false,
+            server_refused: false,
             rejected_label: None,
             held: None,
             answered_at: None,
@@ -462,6 +477,7 @@ impl Core {
                     v.mark_rejected(&id);
                 }
                 self.refused = true;
+                self.server_refused = true;
                 self.note(NoteLevel::Warn, crate::broker::rejected_text(&label));
                 self.rejected_label = Some(label);
             }
@@ -485,6 +501,12 @@ impl Core {
             });
         }
         let offer = self.remember_offer(&hop);
+        // Plain words right after the saved password was refused (the password was changed on the server).
+        if matches!(offer, RememberOffer::Update { .. })
+            && (self.attempts == 1 || (self.attempts == 2 && self.rejected_label.is_some()))
+        {
+            note = Some(myxterm_vault::remember::refused_text(&hop.user));
+        }
         let (reply, rx) = oneshot::channel();
         drop(rx);
         let card = Card {
@@ -508,14 +530,30 @@ impl Core {
             );
             return None;
         }
-        if remember && let RememberOffer::Offered { label, .. } = &offer {
-            self.held = Some(Held::new(
-                myxterm_vault::Secret::from_slice(secret.expose().as_bytes()),
-                Some(&hop.user),
-                &hop.host,
-                label,
-                false,
-            ));
+        let typed = || myxterm_vault::Secret::from_slice(secret.expose().as_bytes());
+        match &offer {
+            RememberOffer::Offered { label, .. } if remember => {
+                self.held = Some(Keep::New(Held::new(
+                    typed(),
+                    Some(&hop.user),
+                    &hop.host,
+                    label,
+                    false,
+                )));
+            }
+            // Only the session's own credential is ever updated.
+            RememberOffer::Update {
+                credential, label, ..
+            } if remember
+                && self
+                    .plan
+                    .target
+                    .as_ref()
+                    .is_some_and(|p| p.id == *credential) =>
+            {
+                self.held = Some(Keep::Update(HeldUpdate::new(credential, label, typed())));
+            }
+            _ => {}
         }
         self.answered_at = Some(Instant::now());
         Some(secret)
@@ -615,6 +653,7 @@ impl Core {
             }
             Err(myxterm_vault::Error::Rejected(_)) => {
                 let text = crate::broker::rejected_text(&label);
+                self.server_refused = true;
                 refuse(self, text)
             }
             Err(myxterm_vault::Error::HostNotAllowed { host, .. }) => refuse(
@@ -638,6 +677,20 @@ impl Core {
         let Some(vault) = &self.vault else {
             return RememberOffer::None;
         };
+        // The server refused the session's own stored password: update it in place, never a second credential.
+        if self.server_refused
+            && let Some(plan) = &self.plan.target
+        {
+            if plan.external.is_some() {
+                return RememberOffer::None;
+            }
+            return RememberOffer::Update {
+                credential: plan.id.clone(),
+                label: plan.label.clone(),
+                store: vault.store_name(),
+                ticked: myxterm_vault::remember::update_ticked(self.plan.prod),
+            };
+        }
         if self.plan.remember.is_empty() {
             return RememberOffer::Unavailable(
                 "Save this connection as a session to remember its password.".into(),
@@ -672,8 +725,32 @@ impl Core {
             incomplete().remove(&id);
         }
         self.answered_at = None;
-        let Some(held) = self.held.take() else {
+        let Some(keep) = self.held.take() else {
             return;
+        };
+        let held = match keep {
+            Keep::New(held) => held,
+            Keep::Update(held) => {
+                // Same credential, new secret: every session using it already points at it.
+                let Some(vault) = self.vault.clone() else {
+                    return;
+                };
+                let store = vault.store_name();
+                let saved =
+                    crate::broker::update_blocking(&vault, held, crate::broker::STORE_SLOW, || {
+                        self.note(NoteLevel::Warn, crate::broker::store_slow_text(&store))
+                    });
+                let (text, error) = myxterm_vault::remember::update_notice(&saved, &store);
+                self.note(
+                    if error {
+                        NoteLevel::Warn
+                    } else {
+                        NoteLevel::Info
+                    },
+                    text,
+                );
+                return;
+            }
         };
         let (Some(vault), Some(slot), Some(hop)) =
             (self.vault.clone(), self.plan.remember.first(), self.hop())
@@ -1008,46 +1085,85 @@ mod tests {
         assert_eq!(s.expose(), CANARY);
         assert!(pane.seen.is_empty(), "no card for a stored password");
         assert!(c.pending());
-        // Asked again: refused. Marked rejected, never re-sent; the card comes with Remember offered (unticked).
+        // Asked again: refused. Marked rejected, never re-sent; the card says so plainly and offers to update the
+        // saved password (ticked), never a second credential.
         let s = c.on_prompt(PROMPT, true, &mut pane.ask()).expect("typed");
         assert_eq!(s.expose(), "right");
         assert!(store.lock().unwrap().is_rejected(&id));
         let (kind, note, offer) = &pane.seen[0];
         assert_eq!(kind, "password ops@db1.lab");
-        assert!(
-            note.as_deref().unwrap().contains("was rejected"),
-            "{note:?}"
+        assert_eq!(
+            note.as_deref(),
+            Some("The saved password for ops was refused. Type the new password.")
         );
-        assert!(matches!(offer, RememberOffer::Offered { label, .. } if label == "ops@db1.lab"));
-        // Signed in: the typed password is stored as a new credential and assigned to the session.
+        assert!(
+            matches!(offer, RememberOffer::Update { credential, label, ticked: true, .. } if *credential == id && label == "db1-ops"),
+            "{offer:?}"
+        );
+        // Signed in: the typed password replaces the secret of the same credential.
         c.signed_in();
         let notes = drain(&mut rx);
         assert!(
             notes
                 .iter()
-                .any(|n| n.starts_with("remembered ops@db1.lab -> sess-1")),
+                .any(|n| n.starts_with("note: Saved password updated")),
             "{notes:?}"
         );
+        assert!(!notes.iter().any(|n| n.starts_with("remembered")));
         assert!(!notes.join("|").contains(CANARY) && !notes.join("|").contains("right"));
         let st = store.lock().unwrap();
-        let new = st
-            .list()
-            .iter()
-            .find(|r| r.label == "ops@db1.lab")
-            .expect("new credential")
-            .id
-            .clone();
+        assert_eq!(st.list().len(), 1, "no duplicate credential");
+        assert!(!st.is_rejected(&id));
         assert_eq!(
-            st.release_for_host(&new, "db1.lab")
-                .unwrap()
-                .secret
-                .expose(),
+            st.release_for_host(&id, "db1.lab").unwrap().secret.expose(),
             b"right"
         );
+    }
+
+    /// The password typed on an "Update" card is wrong too: nothing is stored, the old one stays marked.
+    #[test]
+    fn a_wrong_new_password_is_never_stored_over_the_old_one() {
+        let (store, id) = store(&["db1.lab"]);
+        store.lock().unwrap().mark_rejected(&id);
+        let sign_in = SignIn {
+            target: Some(plan(&id)),
+            remember: vec![slot()],
+            prod: true,
+            ..SignIn::default()
+        };
+        let (mut c, mut rx) = core(sign_in, Some(store.clone()), resolved(true));
+        let mut pane = Pane::new(vec![typed_remember("wrong"), typed("x")]);
+        // Marked earlier in this run: the first card already offers the update (PROD: unticked).
+        assert!(c.on_prompt(PROMPT, true, &mut pane.ask()).is_some());
         assert!(
-            st.release_for_host(&new, "db2.lab").is_err(),
-            "scoped to exactly that host"
+            matches!(&pane.seen[0].2, RememberOffer::Update { ticked: false, .. }),
+            "{:?}",
+            pane.seen[0].2
         );
+        assert_eq!(
+            pane.seen[0].1.as_deref(),
+            Some("The saved password for ops was refused. Type the new password.")
+        );
+        // Asked again: the typed one was wrong too; it is wiped, never stored.
+        assert!(c.on_prompt(PROMPT, true, &mut pane.ask()).is_some());
+        assert!(
+            pane.seen[1]
+                .1
+                .as_deref()
+                .is_some_and(|n| n.contains("didn't accept")),
+            "{:?}",
+            pane.seen[1].1
+        );
+        c.give_up();
+        c.signed_in();
+        assert!(
+            !drain(&mut rx)
+                .iter()
+                .any(|n| n.contains("Saved password updated"))
+        );
+        let st = store.lock().unwrap();
+        assert_eq!(st.list().len(), 1);
+        assert!(st.is_rejected(&id), "the old one stays marked");
     }
 
     #[test]

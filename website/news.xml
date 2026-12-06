@@ -5,9 +5,63 @@
   <id>tag:myxterm.org,2026:devlog</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/news"/>
-  <updated>2026-12-04T09:14:50Z</updated>
+  <updated>2026-12-05T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm is not a terminal emulator: it is a connection manager</title>
+    <id>tag:myxterm.org,2026-12-05:news/not-a-terminal-a-connection-manager</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/news/not-a-terminal-a-connection-manager"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>Ghostty, iTerm2 and tmux make the shell on your own computer better. MyXterm, like MobaXterm, manages your connections to many other computers.</summary>
+    <content type="html">&lt;p&gt;People who hear about MyXterm for the first time often ask how it compares with Ghostty, iTerm2, WezTerm, Windows Terminal or tmux. The short answer: those are good tools, but they solve a different problem. MyXterm belongs to another category, the one of MobaXterm, SecureCRT and Royal TS.&lt;/p&gt;
+&lt;h2 id=&quot;a-terminal-emulator&quot;&gt;A terminal emulator&lt;/h2&gt;
+&lt;p&gt;A terminal emulator draws a shell on your own computer. Ghostty, iTerm2, Alacritty, WezTerm and Windows Terminal compete on speed, fonts, colours and keyboard handling. If you want to reach a server, you type &lt;code&gt;ssh user@host&lt;/code&gt; in it, like any other command. The terminal does not know that the server exists, what it is called, which key it needs, or that it runs production.&lt;/p&gt;
+&lt;h2 id=&quot;a-multiplexer&quot;&gt;A multiplexer&lt;/h2&gt;
+&lt;p&gt;tmux and GNU Screen split one terminal into windows and panes and keep the shell running after you disconnect. They usually run on the server itself. They work well inside MyXterm too: open an SSH tab and start tmux, as you would anywhere else.&lt;/p&gt;
+&lt;h2 id=&quot;a-connection-manager&quot;&gt;A connection manager&lt;/h2&gt;
+&lt;p&gt;A connection manager starts from the other end: the list of machines you look after. That is what MobaXterm, SecureCRT and Royal TS are, and that is what MyXterm is. In MyXterm:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Saved sessions.&lt;/strong&gt; Hosts live in a tree with folders and a Hosts page you can search, from ten to ten thousand of them. Each one keeps its protocol, port, user, key and options.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Many protocols in one window.&lt;/strong&gt; SSH, Telnet and serial terminals, RDP and VNC desktops, all in tabs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Files beside the shell.&lt;/strong&gt; An SFTP panel opens next to the SSH terminal, bound to the same host and user.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tunnels and jump hosts.&lt;/strong&gt; Port forwarding and proxies are set once per session.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Credentials kept safely.&lt;/strong&gt; Saved passwords stay in the system keychain (Keychain, Credential Manager or the Secret Service), never in a plain text file.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The right host, always visible.&lt;/strong&gt; Every remote tab carries a strip with the host&#x27;s name that cannot be hidden. A session can be marked PROD: its tabs are marked too, and risky actions such as mouse paste are off or ask first.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;A terminal emulator makes your local shell better. A connection manager helps you work on many other computers without mixing them up. Network, security and operations engineers spend most of their day in the second kind of tool.&lt;/p&gt;
+&lt;p&gt;MyXterm is free and open source for macOS, Windows and Linux, with no paid edition. If you came from MobaXterm, the &lt;a href=&quot;https://myxterm.org/mobaxterm-alternative&quot;&gt;comparison page&lt;/a&gt; shows what is the same and what is still missing. Builds are on the &lt;a href=&quot;https://myxterm.org/download&quot;&gt;download page&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
+&lt;p&gt;Nothing in this post: it explains what MyXterm is.&lt;/p&gt;
+&lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
+&lt;p&gt;Nothing in this post.&lt;/p&gt;
+&lt;h2 id=&quot;not-tested&quot;&gt;Not tested&lt;/h2&gt;
+&lt;p&gt;Nothing new in the app comes with this post.&lt;/p&gt;
+&lt;p&gt;Questions or ideas? Please start a discussion in &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; or report a bug in &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: you can expect an answer and a fix within a few hours or days.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm is listed in Awesome Mac</title>
+    <id>tag:myxterm.org,2026-12-05:news/listed-in-awesome-mac</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/news/listed-in-awesome-mac"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>MyXterm is now in Awesome Mac, the curated list of good macOS apps with more than 120,000 stars on GitHub, under Terminal Apps.</summary>
+    <content type="html">&lt;p&gt;On 5 December 2026 MyXterm was added to &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac&quot;&gt;Awesome Mac&lt;/a&gt;, a curated list of macOS apps kept on GitHub by its maintainer and many contributors. The list has more than 120,000 stars, which makes it one of the most read app lists for the Mac. People use it to find tools that are worth installing, and other sites and newsletters copy from it.&lt;/p&gt;
+&lt;p&gt;MyXterm is in the &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac#terminal-apps&quot;&gt;Terminal Apps&lt;/a&gt; section, with two badges: open source and free. The entry reads, in short: an open-source SSH client and connection manager, with tabbed SSH, Telnet and serial terminals, an SFTP panel, tunnels, and built-in RDP and VNC tabs. The change was proposed in &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac/pull/5474&quot;&gt;pull request 5474&lt;/a&gt; and the maintainer merged it the same day.&lt;/p&gt;
+&lt;h2 id=&quot;why-it-matters&quot;&gt;Why it matters&lt;/h2&gt;
+&lt;p&gt;MyXterm is a young project. Release candidates started on 3 December, and the first stable release is planned for the coming days. A place in a list that many Mac users read helps people who need a free tool for SSH, RDP and file transfer find it without already knowing its name.&lt;/p&gt;
+&lt;p&gt;Most apps in that section are terminal emulators: programs that open a shell on your own computer. MyXterm is a different kind of tool. It keeps your saved hosts, opens SSH, RDP, VNC, Telnet and serial connections in tabs, shows the remote files beside the terminal, and marks production hosts so that a command is not typed on the wrong one. A separate post explains &lt;a href=&quot;https://myxterm.org/news/not-a-terminal-a-connection-manager&quot;&gt;the difference between a terminal and a connection manager&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A listing in Awesome Mac&lt;/strong&gt;, section Terminal Apps, with links to &lt;a href=&quot;https://myxterm.org&quot;&gt;myxterm.org&lt;/a&gt; and to the &lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;source code&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
+&lt;p&gt;Nothing in this post.&lt;/p&gt;
+&lt;h2 id=&quot;not-tested&quot;&gt;Not tested&lt;/h2&gt;
+&lt;p&gt;Nothing new in the app comes with this post. The macOS build is signed and notarized by Apple. Windows and Linux builds are on the &lt;a href=&quot;https://myxterm.org/download&quot;&gt;download page&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;If you found MyXterm through Awesome Mac, welcome. Please start a discussion in &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; or report a bug in &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: you can expect an answer and a fix within a few hours or days.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Install MyXterm on Windows with Scoop</title>
     <id>tag:myxterm.org,2026-12-04:news/windows-scoop-install</id>

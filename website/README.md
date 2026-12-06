@@ -335,6 +335,10 @@ keywords in visible text. The facts stay as they are: no claim gets stronger to 
 | `/articles/move-mobaxterm-sessions-to-mac-linux` | export MobaXterm sessions | import MobaXterm sessions; MobaXterm sessions file (MobaXterm.ini); move MobaXterm sessions to Mac or Linux |
 | `/articles/termius-without-account-or-subscription` | Termius without an account | free Termius alternative; open-source Termius alternative; SSH client without an account (`/termius-alternative` keeps the side-by-side table) |
 | `/articles/free-rdp-client-mac` | free RDP client for Mac | Microsoft Remote Desktop Mac alternative; Windows App alternative; open-source RDP client for Mac |
+| `/articles/ssh-no-matching-host-key-type-ssh-rsa` | no matching host key type found. Their offer: ssh-rsa (the error text) | no matching host key type ssh-dss; no matching key exchange method found; ssh old Cisco switch macOS 26; HostKeyAlgorithms +ssh-rsa |
+| `/articles/openssh-post-quantum-key-exchange-warning` | connection is not using a post-quantum key exchange algorithm (the warning text) | WarnWeakCrypto; mlkem768x25519-sha256; store now, decrypt later; ssh post-quantum warning macOS |
+| `/articles/putty-alternatives-fake-putty-downloads` | fake PuTTY download (safety intent; `/putty-alternative` keeps the comparison intent) | is PuTTY safe; official PuTTY download site; PuTTY alternatives 2026; verify PuTTY signature |
+| `/articles/x11-forwarding-macos-26-xquartz` | X11 forwarding macOS 26 Tahoe | XQuartz Tahoe black windows; ssh -X vs ssh -Y on Mac; Can't open display; xauth key data not generated |
 | `/docs/guides/manage-many-ssh-sessions` | manage many SSH sessions | organise SSH connections; ssh config Include; ProxyJump jump host; remote host identification has changed |
 | `/docs/guides/network-engineer-ssh-serial-telnet` | terminal for network engineers | serial console settings (9600 8N1); no matching key exchange method found; run a command on many switches; SCP to a switch |
 | `/faq` | question forms: is MyXterm free, is there a MobaXterm for Mac or Linux | where SSH passwords are stored; alternative to Termius, SecureCRT or PuTTY |

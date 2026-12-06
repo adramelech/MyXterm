@@ -34,11 +34,8 @@ pub enum EditorEvent {
 }
 
 /// "Change password" for the chosen credential (GitHub Discussion #87): two secret fields (wiped fixed buffers, never
-/// a `String`; BUG-074).
-struct PasswordChange {
-    secret: Entity<SecureInput>,
-    again: Entity<SecureInput>,
-}
+/// a `String`; BUG-074), shared with the quick "Change saved password…" sheet.
+type PasswordChange = crate::password_change::PasswordFields;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Page {
@@ -75,6 +72,8 @@ enum Field {
     PwSecret,
     PwAgain,
     Name,
+    /// The custom environment's name (shown after "Custom…" is picked).
+    EnvCustom,
     Key,
     RemoteCmd,
     Keepalive,
@@ -248,6 +247,8 @@ struct Shape {
     raw_log: bool,
     /// The footer shows the command preview with its Copy button.
     copy_cmd: bool,
+    /// "Custom…" is the environment: its name field shows after the chips.
+    env_custom: bool,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -318,7 +319,11 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             o.push(B::EngineHint.into());
         }
     }
-    o.extend([Stop::from(F::Name), G::Env.into(), G::Pages.into()]);
+    o.extend([Stop::from(F::Name), G::Env.into()]);
+    if s.env_custom {
+        o.push(F::EnvCustom.into());
+    }
+    o.push(G::Pages.into());
     match s.page {
         Page::Advanced => {
             o.extend([Stop::from(F::Key), B::PickKey.into()]);
@@ -519,16 +524,54 @@ const KINDS: [Kind; 7] = [
 const ENVIRONMENTS: [Option<&str>; 4] = [None, Some("prod"), Some("staging"), Some("lab")];
 
 /// Two environment tags are the same chip: case and surrounding spaces ignored, and a built-in's other spellings
-/// (`production`, `stage`, `stg`) are that built-in.
+/// (`production`, `prd`, `live`, `stage`, `stg`) are that built-in.
 fn same_env(a: &str, b: &str) -> bool {
     fn canon(e: &str) -> String {
+        if myxterm_sessions::is_prod_alias(e) {
+            return "prod".into();
+        }
         match e.trim().to_lowercase().as_str() {
-            "production" => "prod".into(),
             "stage" | "stg" => "staging".into(),
             other => other.to_string(),
         }
     }
     canon(a) == canon(b)
+}
+
+/// The longest custom environment name, in characters: it is a tag on the identity strip and in the tree.
+pub(crate) const ENV_CUSTOM_MAX: usize = 12;
+
+/// Whether `env` has a chip of its own: a built-in environment (any of its spellings) or an installed custom label.
+fn env_has_chip(env: &str) -> bool {
+    ENVIRONMENTS.iter().flatten().any(|b| same_env(b, env))
+        || myxterm_sessions::env_labels::installed().get(env).is_some()
+}
+
+/// A session's environment opens as "Custom…" when it is set and has no chip (typed in the editor before, imported
+/// as "dev" or "qa", or a label since removed from Settings): kept as it is, never dropped.
+fn opens_as_custom(env: Option<&str>) -> bool {
+    env.is_some_and(|e| !e.trim().is_empty() && !env_has_chip(e))
+}
+
+/// The custom environment the name field holds: trimmed, `None` when empty. The editor checks it at Save
+/// ([`check_custom_env`]); a name that is one of the production words is PROD everywhere (`is_prod_env`).
+fn custom_env(text: &str) -> Option<String> {
+    let t = text.trim();
+    (!t.is_empty()).then(|| t.to_string())
+}
+
+/// A custom environment name: at most [`ENV_CUSTOM_MAX`] characters, letters, digits, spaces, `-`, `_` and `.`.
+fn check_custom_env(name: &str) -> Result<(), String> {
+    if name.chars().count() > ENV_CUSTOM_MAX {
+        return Err(format!("environment: at most {ENV_CUSTOM_MAX} characters"));
+    }
+    if !name
+        .chars()
+        .all(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.'))
+    {
+        return Err("environment: letters, digits, spaces, - _ and . only".into());
+    }
+    Ok(())
 }
 
 pub struct SessionEditor {
@@ -595,6 +638,9 @@ pub struct SessionEditor {
     engine: Engine,
     favorite: bool,
     env: Option<String>,
+    /// "Custom…" is picked: `env` is what `env_text` holds.
+    env_custom: bool,
+    env_text: Entity<TextInput>,
     folders: Vec<String>,
     /// Named credentials (id, label) for the picker; `credential` is the chosen id.
     credentials: Vec<(String, String)>,
@@ -943,6 +989,19 @@ impl SessionEditor {
             cx,
         );
         let name = field("defaults to user@host", &e.name, false, 128, cx);
+        let env_custom = opens_as_custom(e.environment.as_deref());
+        // Bytes: 12 characters of any script fit; the character count is checked at Save.
+        let env_text = field(
+            "e.g. QA",
+            if env_custom {
+                e.environment.as_deref().unwrap_or("")
+            } else {
+                ""
+            },
+            false,
+            ENV_CUSTOM_MAX * 4,
+            cx,
+        );
         let folder = field(
             "e.g. DC-East/Firewalls   (empty = top level)",
             &e.folder.join("/"),
@@ -1012,6 +1071,14 @@ impl SessionEditor {
         };
         let rdp_port = field("3389", &kind_port(Kind::Rdp), true, 5, cx);
         let vnc_port = field("5900", &kind_port(Kind::Vnc), true, 5, cx);
+        // While "Custom…" is the environment, the environment is what its field holds (`None` while empty).
+        subs.push(
+            cx.subscribe(&env_text, |this: &mut Self, input, _: &InputEvent, cx| {
+                if this.env_custom {
+                    this.env = custom_env(&input.read(cx).text());
+                }
+            }),
+        );
         let focus = cx.focus_handle();
         let first = match base.kind {
             Kind::Local => &workdir,
@@ -1066,6 +1133,8 @@ impl SessionEditor {
             engine: base.ssh.engine,
             favorite: base.favorite,
             env: base.environment.clone(),
+            env_custom,
+            env_text,
             folders: folders.into_iter().map(|f| f.join("/")).collect(),
             credential: base.credential.clone(),
             pw_change: None,
@@ -1271,6 +1340,11 @@ impl SessionEditor {
     fn build(&self, cx: &App) -> Result<Entry, String> {
         let mut e = self.base.clone();
         e.kind = self.kind;
+        if self.env_custom
+            && let Some(env) = &self.env
+        {
+            check_custom_env(env)?;
+        }
         e.environment = self.env.clone();
         e.credential = self.credential.clone();
         e.favorite = self.favorite;
@@ -1567,6 +1641,7 @@ impl SessionEditor {
             putty: myxterm_sessionlog::has_putty_codes(&self.text(&self.log_template, cx)),
             raw_log,
             copy_cmd: self.error.is_none() && self.confirm.is_none() && self.preview(cx).is_some(),
+            env_custom: self.env_custom,
         }
     }
 
@@ -1585,6 +1660,7 @@ impl SessionEditor {
             // Secret fields are not text inputs: see `secret_entity`.
             Field::PwSecret | Field::PwAgain => return None,
             Field::Name => &self.name,
+            Field::EnvCustom => &self.env_text,
             Field::Key => &self.key,
             Field::RemoteCmd => &self.remote_cmd,
             Field::Keepalive => &self.keepalive,
@@ -2245,17 +2321,12 @@ impl SessionEditor {
     /// Environment as a segmented control (DES-007 §5.7): the chosen environment takes its own tint, so picking
     /// PROD visibly turns the control red.
     fn env_chips(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
-        // Built-ins first, then the custom labels (Settings > Hosts > Environment labels), then a tag this session has
-        // that is neither (kept, never dropped by opening the editor).
+        // Built-ins first, then the custom labels (Settings > Hosts > Environment labels), then "Custom…": any other
+        // name, typed in the field it reveals (a tag this session already has that is neither opens there, kept).
         let mut choices: Vec<Option<String>> =
             ENVIRONMENTS.iter().map(|e| e.map(str::to_string)).collect();
         let labels = myxterm_sessions::env_labels::installed();
         choices.extend(labels.labels().iter().map(|l| Some(l.name.clone())));
-        if let Some(cur) = self.env.as_deref()
-            && !choices.iter().flatten().any(|c| same_env(c, cur))
-        {
-            choices.push(Some(cur.to_string()));
-        }
         let envs = div()
             .flex()
             .flex_wrap()
@@ -2268,12 +2339,17 @@ impl SessionEditor {
                 color::APP
             }));
         let mut items = Vec::new();
+        let custom_at = choices.len();
+        // One chip lit: the first that matches (a label named "Live" is also the PROD chip's word).
+        let mut lit = self.env_custom;
         for (i, env) in choices.into_iter().enumerate() {
-            let on = match (self.env.as_deref(), env.as_deref()) {
-                (None, None) => true,
-                (Some(a), Some(b)) => same_env(a, b),
-                _ => false,
-            };
+            let on = !lit
+                && match (self.env.as_deref(), env.as_deref()) {
+                    (None, None) => true,
+                    (Some(a), Some(b)) => same_env(a, b),
+                    _ => false,
+                };
+            lit |= on;
             let col = env
                 .as_deref()
                 .and_then(|e| crate::workspace::env_style(Some(e)))
@@ -2313,12 +2389,70 @@ impl SessionEditor {
                 on,
                 pick(move |this, _, _| {
                     this.env = env.clone();
+                    this.env_custom = false;
                     // Like a typed edit: a pending "Save again to confirm" was about the old choice.
                     this.confirm = None;
                 }),
             ));
         }
+        // "Custom…" takes the tint of what its field holds: PROD red for "live", neutral for "QA".
+        let custom_col = self
+            .env
+            .as_deref()
+            .filter(|_| self.env_custom)
+            .and_then(|e| crate::workspace::env_style(Some(e)))
+            .map(|(col, _)| col);
+        let on = self.env_custom;
+        let chip = div()
+            .id(("env-chip", custom_at))
+            .h(px(24.0))
+            .px(px(10.0))
+            .flex()
+            .items_center()
+            .rounded(px(size::R_MD))
+            .cursor_pointer()
+            .text_size(px(size::UI_SECONDARY))
+            .font_weight(FontWeight::MEDIUM)
+            .map(|d| match (on, custom_col) {
+                (true, Some(color::PROD)) => d
+                    .bg(theme::tint(color::PROD))
+                    .text_color(c(color::PROD_TEXT)),
+                (true, _) => d
+                    .bg(c(color::RAISED))
+                    .border_1()
+                    .border_color(c(color::BORDER))
+                    .text_color(c(color::TEXT)),
+                (false, _) => d
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .hover(|s| s.text_color(c(color::TEXT))),
+            })
+            .child("Custom\u{2026}");
+        items.push((
+            chip,
+            on,
+            pick(|this, window, cx| {
+                if !this.env_custom {
+                    this.env_custom = true;
+                    this.env = custom_env(&this.env_text.read(cx).text());
+                    this.confirm = None;
+                }
+                // Straight to the name; arrow keys put focus back on the chips (`choices`).
+                window.focus(&this.env_text.focus_handle(cx), cx);
+            }),
+        ));
         self.choices(Group::Env, envs, items, cx)
+    }
+
+    /// Under the environment chips while "Custom…" is picked and its name is one of the production words: that name
+    /// is PROD everywhere (red plate, every PROD guard), so the editor says so.
+    fn env_custom_note(&self) -> Option<gpui::Div> {
+        let env = self.env.as_deref().filter(|_| self.env_custom)?;
+        myxterm_sessions::is_prod_env(env).then(|| {
+            div()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::PROD_TEXT))
+                .child("Counts as PROD")
+        })
     }
 
     /// The chosen credential's index row (no keychain access): id, label, a password (not a key passphrase), held by a
@@ -2336,13 +2470,7 @@ impl SessionEditor {
     }
 
     fn open_password_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let field = |placeholder: &'static str, cx: &mut Context<Self>| {
-            cx.new(|cx| SecureInput::new(placeholder, cx))
-        };
-        let change = PasswordChange {
-            secret: field("new password", cx),
-            again: field("type it again", cx),
-        };
+        let change = PasswordChange::new(cx);
         window.focus(&change.secret.focus_handle(cx), cx);
         self.pw_change = Some(change);
         self.pw_forget_armed = false;
@@ -2353,9 +2481,7 @@ impl SessionEditor {
     /// Closes the Change password fields and wipes what was typed.
     fn close_password_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(p) = self.pw_change.take() {
-            for f in [&p.secret, &p.again] {
-                f.update(cx, |t, cx| t.clear(cx));
-            }
+            p.clear(cx);
             // Back to Change password (it shows again), else the sign-in choice: never to the sheet itself, where
             // the next Tab would start over at the top (S14.01).
             let back: Stop = if self.shape(cx).pw_listed {
@@ -2378,23 +2504,15 @@ impl SessionEditor {
         }
         let Some(p) = &self.pw_change else { return };
         // "Type it again" is compared inside the fields; the value leaves only as the vault's zeroizing secret.
-        let same = p.secret.read(cx).same_as(p.again.read(cx));
-        let secret = p.secret.update(cx, |t, cx| {
-            t.take_with(cx, |s| myxterm_vault::Secret::from_slice(s.as_bytes()))
-        });
-        p.again.update(cx, |t, cx| t.clear(cx));
-        if secret.is_empty() {
-            self.pw_notice = Some(("Type the new password.".into(), true));
-            window.focus(&p.secret.focus_handle(cx), cx);
-            cx.notify();
-            return;
-        }
-        if !same {
-            self.pw_notice = Some(("The two entries don't match. Type them again.".into(), true));
-            window.focus(&p.secret.focus_handle(cx), cx);
-            cx.notify();
-            return;
-        }
+        let secret = match p.take(cx) {
+            Ok(s) => s,
+            Err(why) => {
+                self.pw_notice = Some((why.into(), true));
+                window.focus(&p.secret.focus_handle(cx), cx);
+                cx.notify();
+                return;
+            }
+        };
         let Some((id, label, _, external)) = self.chosen_credential() else {
             self.pw_notice = Some(("This credential no longer exists.".into(), true));
             cx.notify();
@@ -2409,31 +2527,16 @@ impl SessionEditor {
             return;
         }
         let store = crate::credentials_view::store_name();
-        let job_id = id.clone();
         self.run_password_job(
             format!("Saving the new password of \u{201c}{label}\u{201d} in the {store}\u{2026}"),
-            move || {
-                let _one_at_a_time = crate::vault_io::write_lock();
-                let mut s = crate::credentials_view::open_store()?;
-                s.rotate(&job_id, &secret).map_err(|e| e.to_string())
-            },
+            move || crate::password_change::rotate_blocking(&id, &secret),
             move |this, r, window, cx| match r {
                 Ok(()) => {
-                    crate::ssh_tab::clear_rejected(&id);
                     this.close_password_change(window, cx);
-                    this.pw_notice = Some((
-                        format!(
-                            "New password saved for \u{201c}{label}\u{201d} in the {store}. Every session that uses it sends the new one from now on."
-                        ),
-                        false,
-                    ));
+                    this.pw_notice =
+                        Some((crate::password_change::saved_text(&label, store), false));
                 }
-                Err(e) => {
-                    this.pw_notice = Some((
-                        format!("Not changed: {e}. The old password is still stored; nothing was saved anywhere else."),
-                        true,
-                    ))
-                }
+                Err(e) => this.pw_notice = Some((crate::password_change::not_saved_text(&e), true)),
             },
             window,
             cx,
@@ -2504,32 +2607,24 @@ impl SessionEditor {
     ) {
         self.pw_busy = Some(busy);
         self.pw_notice = None;
-        let rx = crate::vault_io::spawn(job);
-        self._pw_task = Some(cx.spawn_in(window, async move |this, cx| {
-            let timer = cx
-                .background_executor()
-                .timer(crate::vault_io::STORE_TIMEOUT);
-            let result = match crate::vault_io::first_or_late(rx, timer).await {
-                crate::vault_io::Waited::Done(r) => r,
-                crate::vault_io::Waited::Late(rx) => {
-                    let _ = this.update(cx, |v, cx| {
-                        v.pw_busy = Some(crate::vault_io::slow_text(
-                            crate::credentials_view::store_name(),
-                        ));
-                        cx.notify();
-                    });
-                    rx.await.ok()
-                }
-            };
-            let result = result.unwrap_or_else(|| Err(crate::vault_io::LOST.to_string()));
-            let _ = this.update_in(cx, |v, window, cx| {
+        self._pw_task = Some(crate::password_change::run_job(
+            window,
+            cx,
+            job,
+            |v: &mut Self, cx| {
+                v.pw_busy = Some(crate::vault_io::slow_text(
+                    crate::credentials_view::store_name(),
+                ));
+                cx.notify();
+            },
+            move |v, result, window, cx| {
                 v.pw_busy = None;
                 v._pw_task = None;
                 done(v, result, window, cx);
                 cx.emit(EditorEvent::CredentialsChanged);
                 cx.notify();
-            });
-        }));
+            },
+        ));
         cx.notify();
     }
 
@@ -3774,16 +3869,17 @@ impl Render for SessionEditor {
                         ),
                 )
                 .child(
+                    // The icon stays with the first line; the text takes the rest of the width and wraps.
                     div()
                         .flex()
-                        .items_center()
+                        .items_start()
                         .gap_1()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::WARN))
-                        .child(icon("lock", 12.0, color::WARN))
-                        .child(
+                        .child(div().flex_none().pt(px(2.0)).child(icon("lock", 12.0, color::WARN)))
+                        .child(div().flex_1().min_w_0().child(
                             "Telnet is unencrypted: everything you type, passwords included, crosses the network in clear text. Use SSH where the device supports it.",
-                        ),
+                        )),
                 ),
         };
         let picker = matches!(
@@ -3814,7 +3910,19 @@ impl Render for SessionEditor {
                             .flex_col()
                             .gap(px(4.0))
                             .child(Self::label("Environment"))
-                            .child(self.env_chips(cx)),
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(self.env_chips(cx))
+                                    .when(self.env_custom, |d| {
+                                        d.child(
+                                            div().w(px(112.0)).child(self.input(Field::EnvCustom)),
+                                        )
+                                    }),
+                            )
+                            .children(self.env_custom_note()),
                     ),
             );
         let kind_items = KINDS
@@ -4191,6 +4299,98 @@ mod tests {
         assert!(super::same_env("Acme DR", " acme dr"));
         assert!(!super::same_env("prod", "Acme DR"));
         assert!(!super::same_env("lab", "staging"));
+        // Production's other names are the PROD chip, never a chip or a custom label of their own.
+        assert!(super::same_env("prod", " Live "));
+        assert!(super::same_env("PRD", "production"));
+        assert!(!super::same_env("prod", "preprod"));
+    }
+
+    /// SESS-002: a custom environment is the trimmed text (empty = none), at most 12 characters of letters, digits,
+    /// spaces, `-`, `_` and `.`; a set tag with no chip (typed before, imported "qa") opens as "Custom…".
+    #[test]
+    fn a_custom_environment_is_short_plain_text_and_opens_as_custom() {
+        use super::{check_custom_env, custom_env, opens_as_custom};
+        assert_eq!(custom_env("  QA-2 "), Some("QA-2".to_string()));
+        assert_eq!(custom_env("   "), None);
+        assert!(check_custom_env("QA-2").is_ok());
+        assert!(check_custom_env("dr site_1.b").is_ok());
+        assert!(check_custom_env("Тест").is_ok());
+        assert!(check_custom_env("abcdefghijkl").is_ok());
+        let long = check_custom_env("abcdefghijklm").unwrap_err();
+        assert!(
+            long.contains("environment") && long.contains("12"),
+            "{long}"
+        );
+        assert!(check_custom_env("qa/1").is_err());
+        assert!(check_custom_env("a\u{1b}b").is_err());
+        for env in ["qa", "dev", "QA-2", "Preprod"] {
+            assert!(opens_as_custom(Some(env)), "{env}");
+        }
+        for env in [
+            None,
+            Some(""),
+            Some("prod"),
+            Some("PRODUCTION"),
+            Some("live"),
+            Some("prd"),
+            Some("staging"),
+            Some("stg"),
+            Some("lab"),
+        ] {
+            assert!(!opens_as_custom(env), "{env:?}");
+        }
+    }
+
+    /// SESS-002 safety: a custom environment named like production is PROD on every plate and in every guard, and a
+    /// custom name can't quietly take the PROD mark away.
+    #[test]
+    fn a_custom_production_name_is_prod_and_a_custom_name_never_drops_prod_silently() {
+        for env in ["live", "LIVE", " prd ", "Production"] {
+            assert!(myxterm_sessions::is_prod_env(env), "{env}");
+            assert_eq!(crate::workspace::env_label(env), "PROD", "{env}");
+            assert_eq!(
+                crate::workspace::env_style(Some(env)).map(|(c, _)| c),
+                Some(color::PROD),
+                "{env}"
+            );
+        }
+        let mut old = myxterm_sessions::entry("fw", "192.0.2.1", Some("admin"), None);
+        old.environment = Some("prod".into());
+        let mut new = old.clone();
+        // PROD → a custom production word: still PROD, nothing to confirm.
+        new.environment = Some("live".into());
+        assert!(risky_changes(&old, &new, false).is_empty());
+        // PROD → any other custom name: the second Save, naming the change.
+        new.environment = Some("qa".into());
+        assert_eq!(
+            risky_changes(&old, &new, false),
+            vec!["environment: prod → qa".to_string()]
+        );
+        // A session saved as "live" is PROD too: changing it to a custom name asks the same way.
+        let mut live = old.clone();
+        live.environment = Some("live".into());
+        assert_eq!(
+            risky_changes(&live, &new, false),
+            vec!["environment: live → qa".to_string()]
+        );
+    }
+
+    /// SESS-002: a custom (or imported) environment shows in capitals, in the neutral colour that is none of
+    /// PROD / STG / LAB.
+    #[test]
+    fn a_custom_environment_shows_in_capitals_and_neutral() {
+        for (env, label) in [("qa", "QA"), ("QA-2", "QA-2"), (" dr site ", "DR SITE")] {
+            assert_eq!(crate::workspace::env_label(env), label);
+            let (col, _) = crate::workspace::env_style(Some(env)).expect("a tag is styled");
+            assert_eq!(col, color::TEXT_TERTIARY, "{env}");
+            for builtin in ["prod", "staging", "lab"] {
+                assert_ne!(
+                    Some(col),
+                    crate::workspace::env_style(Some(builtin)).map(|(c, _)| c),
+                    "{env} vs {builtin}"
+                );
+            }
+        }
     }
 
     use super::*;
@@ -4275,6 +4475,7 @@ mod tests {
             putty: false,
             raw_log: false,
             copy_cmd: false,
+            env_custom: false,
         }
     }
 
@@ -4516,6 +4717,14 @@ mod tests {
             after(&s, Stop::Button(B::PortsRefresh))[0],
             Stop::Group(G::SerialPorts)
         );
+        // "Custom…" environment: its name field is the stop after the chips (SESS-002).
+        let mut s = new_shape(Kind::Ssh);
+        assert!(!tab_order(&s).contains(&Stop::Field(F::EnvCustom)));
+        s.env_custom = true;
+        assert_eq!(
+            after(&s, Stop::Group(G::Env))[..2],
+            [Stop::Field(F::EnvCustom), Stop::Group(G::Pages)]
+        );
         // Folder suggestions and the copyable command preview.
         let mut s = new_shape(Kind::Local);
         s.folders = true;
@@ -4542,7 +4751,7 @@ mod tests {
                     ProxyMode::Http,
                     ProxyMode::Command,
                 ] {
-                    for bits in 0u32..(1 << 11) {
+                    for bits in 0u32..(1 << 12) {
                         let bit = |i: u32| bits & (1 << i) != 0;
                         let s = Shape {
                             kind,
@@ -4559,6 +4768,7 @@ mod tests {
                             putty: bit(8),
                             raw_log: bit(9),
                             copy_cmd: bit(10),
+                            env_custom: bit(11),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -4598,6 +4808,7 @@ mod tests {
             F::PwSecret,
             F::PwAgain,
             F::Name,
+            F::EnvCustom,
             F::Key,
             F::RemoteCmd,
             F::Keepalive,
@@ -4943,5 +5154,109 @@ mod tests {
         );
         old.environment = None;
         assert!(risky_changes(&old, &new, false).is_empty());
+    }
+}
+
+/// SESS-002 in the real editor: the "Custom…" chip and its name field by keyboard, and what Save keeps.
+#[cfg(test)]
+mod env_custom_ui_tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    fn open<'a>(
+        cx: &'a mut TestAppContext,
+        env: Option<&str>,
+    ) -> (Entity<SessionEditor>, &'a mut VisualTestContext) {
+        let mut e = myxterm_sessions::entry("fw", "192.0.2.1", Some("admin"), None);
+        e.environment = env.map(str::to_string);
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        (ed, cx)
+    }
+
+    fn focused(ed: &Entity<SessionEditor>, stop: Stop, cx: &mut VisualTestContext) -> bool {
+        cx.update(|window, cx| {
+            ed.read(cx)
+                .stop_handle(stop, cx)
+                .is_some_and(|h| h.is_focused(window))
+        })
+    }
+
+    fn focus(ed: &Entity<SessionEditor>, stop: Stop, cx: &mut VisualTestContext) {
+        cx.update(|window, cx| {
+            let h = ed.read(cx).stop_handle(stop, cx).expect("a stop");
+            window.focus(&h, cx);
+        });
+        cx.run_until_parked();
+    }
+
+    fn saved_env(ed: &Entity<SessionEditor>, cx: &mut VisualTestContext) -> Option<String> {
+        cx.update(|_, cx| ed.read(cx).build(cx))
+            .expect("the form is valid")
+            .environment
+    }
+
+    /// End picks "Custom…" (the last chip), Tab goes to its name field, the typed name is the environment, Tab
+    /// goes on to the page tabs and Shift+Tab comes back; Home (None) hides the field again.
+    #[gpui::test]
+    fn the_custom_chip_and_its_field_by_keyboard(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, None);
+        let env = Stop::Group(Group::Env);
+        let field = Stop::Field(Field::EnvCustom);
+        focus(&ed, env, cx);
+        cx.simulate_keystrokes("end");
+        assert!(ed.read_with(cx, |e, _| e.env_custom));
+        assert!(focused(&ed, env, cx), "arrow keys stay on the chips");
+        assert_eq!(
+            saved_env(&ed, cx),
+            None,
+            "an empty custom name is no environment"
+        );
+        cx.simulate_keystrokes("tab");
+        assert!(focused(&ed, field, cx));
+        cx.simulate_keystrokes("q a");
+        assert_eq!(saved_env(&ed, cx).as_deref(), Some("qa"));
+        cx.simulate_keystrokes("tab");
+        assert!(focused(&ed, Stop::Group(Group::Pages), cx));
+        cx.simulate_keystrokes("shift-tab");
+        assert!(focused(&ed, field, cx));
+        cx.simulate_keystrokes("shift-tab");
+        assert!(focused(&ed, env, cx));
+        cx.simulate_keystrokes("home");
+        assert!(!ed.read_with(cx, |e, _| e.env_custom));
+        assert_eq!(saved_env(&ed, cx), None);
+        cx.simulate_keystrokes("tab");
+        assert!(
+            focused(&ed, Stop::Group(Group::Pages), cx),
+            "no hidden field in the way"
+        );
+    }
+
+    /// A session tagged with a value that has no chip (imported "qa") opens on "Custom…" with that value, and Save
+    /// keeps it; "live" typed there is saved as typed and counts as PROD; a too-long name is refused.
+    #[gpui::test]
+    fn an_unknown_tag_opens_as_custom_and_save_keeps_what_was_typed(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, Some("qa"));
+        assert!(ed.read_with(cx, |e, _| e.env_custom));
+        assert_eq!(saved_env(&ed, cx).as_deref(), Some("qa"));
+        let text = ed.read_with(cx, |e, _| e.env_text.clone());
+        cx.update(|_, cx| text.update(cx, |t, cx| t.set_text("live", cx)));
+        let saved = saved_env(&ed, cx).expect("an environment");
+        assert_eq!(saved, "live");
+        assert!(myxterm_sessions::is_prod_env(&saved));
+        cx.update(|_, cx| text.update(cx, |t, cx| t.set_text("thirteen-char", cx)));
+        let err = cx.update(|_, cx| ed.read(cx).build(cx)).unwrap_err();
+        assert!(err.contains("environment"), "{err}");
+    }
+
+    /// A built-in tag in another spelling opens on its own chip, the custom field hidden, and Save keeps it as it is.
+    #[gpui::test]
+    fn a_builtin_spelling_opens_on_its_chip(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, Some("PRODUCTION"));
+        assert!(!ed.read_with(cx, |e, _| e.env_custom));
+        assert_eq!(saved_env(&ed, cx).as_deref(), Some("PRODUCTION"));
     }
 }

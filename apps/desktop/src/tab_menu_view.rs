@@ -91,6 +91,14 @@ impl Workspace {
         self.menu_section = tab_menu::Section::Main;
         self.menu_cursor =
             keyboard.then(|| rows.iter().position(|r| r.enabled.is_ok()).unwrap_or(0));
+        // Read once here (credential index, no secret), never per frame.
+        self.menu_password = match &target {
+            MenuTarget::Tab(k) => self
+                .tab_index(*k)
+                .and_then(|i| self.tab_session(&self.tabs[i]))
+                .filter(|id| self.session_password(id).is_some()),
+            _ => None,
+        };
         self.menu = Some(ContextMenu { target, at });
         window.focus(&self.menu_focus, cx);
         cx.notify();
@@ -188,6 +196,9 @@ impl Workspace {
             files: None,
             address: false,
             ssh_command: None,
+            password: saved
+                .as_ref()
+                .is_some_and(|e| self.menu_password.as_deref() == Some(e.id.as_str())),
             live_remote: false,
             others: tab_menu::others(n, i, is_home).len(),
             left: tab_menu::left_of(n, i, is_home).len(),
@@ -285,10 +296,14 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         // The close section opens in place: the menu stays, the keyboard cursor goes to its first row.
-        if matches!(action, Action::CloseMore | Action::MoveMore | Action::Back) {
+        if matches!(
+            action,
+            Action::CloseMore | Action::MoveMore | Action::CopyMore | Action::Back
+        ) {
             self.menu_section = match action {
                 Action::CloseMore => tab_menu::Section::Close,
                 Action::MoveMore => tab_menu::Section::Move,
+                Action::CopyMore => tab_menu::Section::Copy,
                 _ => tab_menu::Section::Main,
             };
             self.menu_cursor = Some(usize::from(action != Action::Back));
@@ -329,6 +344,12 @@ impl Workspace {
             (Action::EditSession, Some(i)) => {
                 if let Some(id) = self.tab_session(&self.tabs[i]) {
                     self.open_editor(Some(id), Vec::new(), window, cx);
+                }
+            }
+            (Action::ChangePassword, Some(i)) => {
+                if let Some(id) = self.tab_session(&self.tabs[i]) {
+                    self.menu_return = None;
+                    self.open_password_sheet(&id, window, cx);
                 }
             }
             (Action::OpenFiles, Some(_)) => {
@@ -463,7 +484,10 @@ impl Workspace {
             "escape" => self.dismiss_tab_menu(window, cx),
             "right" => {
                 if let Some(r) = self.menu_cursor.and_then(|c| rows.get(c))
-                    && matches!(r.action, Action::CloseMore | Action::MoveMore)
+                    && matches!(
+                        r.action,
+                        Action::CloseMore | Action::MoveMore | Action::CopyMore
+                    )
                 {
                     let a = r.action;
                     self.run_menu_action(key, a, window, cx);

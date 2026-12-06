@@ -34,6 +34,13 @@
 //! - the new credential is scoped to exactly that host; the pane is told ([`Request::Remembered`]) so the app assigns
 //!   it to the saved session in one write, and a note says where it went or why it couldn't be saved.
 //!
+//! "Update the saved password" (the password was changed on the server): when a hop's **own** stored password was
+//! refused by the server (in this connection, or marked rejected earlier in this run), its next password card says so
+//! and offers [`RememberOffer::Update`] instead of "Remember" (ticked, except on PROD). The typed answer is held the
+//! same way and, after that hop signed in with it, replaces the secret of the **same** credential
+//! ([`Vault::update`]): every session using it gets the new password, nothing new is created, a failed sign-in
+//! stores nothing.
+//!
 //! Secrets typed into cards arrive as [`Secret`]s; nothing in this module formats a secret.
 
 use myxterm_ssh::{
@@ -41,7 +48,7 @@ use myxterm_ssh::{
     HostKeyStatus, KeyFileProblem, KnownHosts, MAX_ATTEMPTS, Notice, Prompt, PromptKind,
     PromptKindTag, Secret, Unverified,
 };
-use myxterm_vault::remember::Held;
+use myxterm_vault::remember::{Held, HeldUpdate};
 use myxterm_vault::{CredentialStore, Destination, ProviderKind, Release, SecretStore};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -66,12 +73,31 @@ pub fn remember_blocking(
     slow_after: std::time::Duration,
     on_slow: impl FnOnce(),
 ) -> Result<(String, String), String> {
-    let (tx, rx) = std::sync::mpsc::channel();
     let v = vault.clone();
+    store_blocking(move || v.remember(held), slow_after, on_slow)
+}
+
+/// [`remember_blocking`] for "Update the saved password": replaces the secret of the held credential in place.
+pub fn update_blocking(
+    vault: &Arc<dyn Vault>,
+    held: HeldUpdate,
+    slow_after: std::time::Duration,
+    on_slow: impl FnOnce(),
+) -> Result<(String, String), String> {
+    let v = vault.clone();
+    store_blocking(move || v.update(held), slow_after, on_slow)
+}
+
+fn store_blocking(
+    write: impl FnOnce() -> Result<(String, String), myxterm_vault::Error> + Send + 'static,
+    slow_after: std::time::Duration,
+    on_slow: impl FnOnce(),
+) -> Result<(String, String), String> {
+    let (tx, rx) = std::sync::mpsc::channel();
     std::thread::Builder::new()
         .name("myxterm-remember".into())
         .spawn(move || {
-            let _ = tx.send(v.remember(held).map_err(|e| e.to_string()));
+            let _ = tx.send(write().map_err(|e| e.to_string()));
         })
         .map_err(|e| format!("couldn't start the store task: {e}"))?;
     let lost = || Err("the secret-store task stopped unexpectedly".to_string());
@@ -110,6 +136,13 @@ pub trait Vault: Send + Sync + 'static {
         drop(held);
         Err(myxterm_vault::Error::Unsupported)
     }
+    /// "Update the saved password": the held secret replaces the secret of the same credential (same id), after a
+    /// successful sign-in with it; its rejected mark is cleared. Never creates a credential. Returns (id, label).
+    /// Runs on the blocking pool. Default: no store to write to.
+    fn update(&self, held: HeldUpdate) -> Result<(String, String), myxterm_vault::Error> {
+        drop(held);
+        Err(myxterm_vault::Error::Unsupported)
+    }
     /// The store's name for messages ("macOS Keychain").
     fn store_name(&self) -> String {
         "system keychain".into()
@@ -129,6 +162,10 @@ impl<S: SecretStore + 'static> Vault for Mutex<CredentialStore<S>> {
     }
 
     fn remember(&self, held: Held) -> Result<(String, String), myxterm_vault::Error> {
+        held.store(&mut self.lock().unwrap_or_else(|p| p.into_inner()))
+    }
+
+    fn update(&self, held: HeldUpdate) -> Result<(String, String), myxterm_vault::Error> {
         held.store(&mut self.lock().unwrap_or_else(|p| p.into_inner()))
     }
 }
@@ -256,13 +293,33 @@ pub enum RememberOffer {
     Offered { label: String, store: String },
     /// Show this line instead (ours, never server text): why it can't be remembered here.
     Unavailable(String),
+    /// The server refused this hop's own stored password: "Update the saved password" replaces the secret of
+    /// `credential` (shown as `label`, in `store`) after a successful sign-in with the typed one. `ticked`: how the
+    /// box starts ([`myxterm_vault::remember::update_ticked`]).
+    Update {
+        credential: String,
+        label: String,
+        store: String,
+        ticked: bool,
+    },
+}
+
+impl RememberOffer {
+    /// Whether the card shows a checkbox (Remember or Update).
+    pub fn has_checkbox(&self) -> bool {
+        matches!(
+            self,
+            RememberOffer::Offered { .. } | RememberOffer::Update { .. }
+        )
+    }
 }
 
 /// The pane's answer to a card.
 #[derive(Debug)]
 pub enum Reply {
     Answer(Answer),
-    /// The answer, with "Remember this password" ticked: stored after a successful sign-in on this hop.
+    /// The answer, with "Remember this password" (or "Update the saved password") ticked: stored after a successful
+    /// sign-in on this hop.
     AnswerAndRemember(Answer),
     /// Host key, first use: connect and append the key to known_hosts once the key exchange is verified.
     TrustAndSave,
@@ -506,13 +563,20 @@ struct InFlight {
     answered_after: u32,
 }
 
+/// What a held typed secret becomes once its hop signed in.
+enum Keep {
+    /// "Remember this password": a new credential, assigned to saved session `session`.
+    New { session: String, held: Held },
+    /// "Update the saved password": the new secret of the hop's own credential.
+    Update(HeldUpdate),
+}
+
 /// A typed secret held for "Remember this password" until its hop finishes signing in.
 struct Remembering {
     hop: usize,
     kind: PromptKindTag,
     accepted: bool,
-    session: String,
-    held: Held,
+    keep: Keep,
 }
 
 #[derive(Default)]
@@ -525,6 +589,9 @@ struct State {
     /// Hops whose own credential couldn't be used on this connection (rejected, refused by the vault): the card
     /// may offer to remember a new one.
     replaceable: HashSet<usize>,
+    /// Hops whose own stored password a server refused (now, or marked rejected earlier in this run): the card offers
+    /// "Update the saved password" for that credential instead.
+    refused: HashSet<usize>,
     /// Keyboard-interactive questions (cards or releases) seen per (hop, attempt).
     kbd_seen: HashMap<(usize, u32), u32>,
     remembering: Option<Remembering>,
@@ -827,7 +894,9 @@ impl UiBroker {
                 ))),
             },
             Err(myxterm_vault::Error::Rejected(_)) => {
-                refused(&mut self.state());
+                let mut st = self.state();
+                refused(&mut st);
+                st.refused.insert(p.hop.index);
                 Err(Some(rejected_text(label)))
             }
             Err(myxterm_vault::Error::HostNotAllowed { host, .. }) => {
@@ -870,6 +939,21 @@ impl UiBroker {
             // No credential store wired to this connection (tests, Files-only brokers): nothing to offer.
             return RememberOffer::None;
         };
+        // The server refused the hop's own stored password (changed on the server): update that credential in
+        // place, never a second one. Only for a keychain-stored login (a password-manager source is changed there).
+        if let Some(planned) = self.planned(&p.hop)
+            && self.state().refused.contains(&p.hop.index)
+        {
+            if planned.plan.external.is_some() {
+                return RememberOffer::None;
+            }
+            return RememberOffer::Update {
+                credential: planned.plan.id.clone(),
+                label: planned.plan.label.clone(),
+                store: vault.store_name(),
+                ticked: myxterm_vault::remember::update_ticked(planned.prod),
+            };
+        }
         if !self.plan.remember.iter().any(|s| s.matches(&p.hop)) {
             return RememberOffer::Unavailable(if p.hop.is_target() {
                 "Save this connection as a session to remember its password.".into()
@@ -897,14 +981,8 @@ impl UiBroker {
         }
     }
 
-    /// Holds the typed answer of a "Remember" card until its hop finishes signing in.
+    /// Holds the typed answer of a "Remember" / "Update" card until its hop finishes signing in.
     fn hold(&self, p: &Prompt, secret: &Secret, offer: &RememberOffer) {
-        let RememberOffer::Offered { label, .. } = offer else {
-            return;
-        };
-        let Some(slot) = self.plan.remember.iter().find(|s| s.matches(&p.hop)) else {
-            return;
-        };
         if self
             .state()
             .remembering
@@ -914,19 +992,33 @@ impl UiBroker {
             // An accepted password of this hop is kept; a later answer never replaces it.
             return;
         }
-        let held = Held::new(
-            myxterm_vault::Secret::from_slice(secret.expose().as_bytes()),
-            Some(&p.hop.user),
-            &p.hop.host,
-            label,
-            false,
-        );
+        let typed = || myxterm_vault::Secret::from_slice(secret.expose().as_bytes());
+        let keep = match offer {
+            RememberOffer::Offered { label, .. } => {
+                let Some(slot) = self.plan.remember.iter().find(|s| s.matches(&p.hop)) else {
+                    return;
+                };
+                Keep::New {
+                    session: slot.session.clone(),
+                    held: Held::new(typed(), Some(&p.hop.user), &p.hop.host, label, false),
+                }
+            }
+            // Only the credential planned for this very hop is ever updated.
+            RememberOffer::Update {
+                credential, label, ..
+            } if self
+                .planned(&p.hop)
+                .is_some_and(|pl| pl.plan.id == *credential) =>
+            {
+                Keep::Update(HeldUpdate::new(credential, label, typed()))
+            }
+            _ => return,
+        };
         self.state().remembering = Some(Remembering {
             hop: p.hop.index,
             kind: p.kind.tag(),
             accepted: false,
-            session: slot.session.clone(),
-            held,
+            keep,
         });
     }
 
@@ -951,13 +1043,32 @@ impl UiBroker {
         let work = move || {
             let store = vault.store_name();
             let slow_tx = tx.clone();
-            let saved = remember_blocking(&vault, r.held, STORE_SLOW, || {
+            let on_slow = || {
                 let _ = slow_tx.blocking_send(Request::Note(Note {
                     level: NoteLevel::Warn,
                     text: store_slow_text(&store),
                     action: None,
                 }));
-            });
+            };
+            let (session, held) = match r.keep {
+                Keep::New { session, held } => (session, held),
+                Keep::Update(held) => {
+                    // Same credential, new secret: nothing to assign, every session using it already points at it.
+                    let saved = update_blocking(&vault, held, STORE_SLOW, on_slow);
+                    let (text, error) = myxterm_vault::remember::update_notice(&saved, &store);
+                    let _ = tx.blocking_send(Request::Note(Note {
+                        level: if error {
+                            NoteLevel::Warn
+                        } else {
+                            NoteLevel::Info
+                        },
+                        text,
+                        action: None,
+                    }));
+                    return;
+                }
+            };
+            let saved = remember_blocking(&vault, held, STORE_SLOW, on_slow);
             let (text, error) = myxterm_vault::remember::notice(&saved, &store);
             // Blocking sends (this runs on the blocking pool): the pane's task drains the queue whether or not the
             // tab is drawn, and a lost "Remembered" would leave the credential unassigned.
@@ -973,7 +1084,7 @@ impl UiBroker {
             if let Ok((credential, label)) = saved {
                 let _ = tx.blocking_send(Request::Remembered {
                     hop,
-                    session: r.session,
+                    session,
                     credential,
                     label,
                 });
@@ -1329,13 +1440,20 @@ impl Broker for UiBroker {
                 ),
             });
         }
+        let offer = self.remember_offer(&p, kbd_first);
+        // Plain words for the common case: the password was changed on the server. Only on the card right after the
+        // saved password was refused; a later one keeps "The server didn't accept that" (then it was the typed one).
+        let saved_just_refused = p.attempt == 1
+            || (p.attempt == 2 && self.state().stored_rejected.contains_key(&p.hop.index));
+        if matches!(offer, RememberOffer::Update { .. }) && saved_just_refused {
+            note = Some(myxterm_vault::remember::refused_text(&p.hop.user));
+        }
         if let Some(k) = key_files {
             note = Some(match note {
                 Some(n) => format!("{k} {n}"),
                 None => k,
             });
         }
-        let offer = self.remember_offer(&p, kbd_first);
         let save = (p.hop.clone(), p.host_key.clone());
         let prompt = p.clone();
         match self.ask(Ask::Ssh(Box::new(p)), note, offer.clone()).await {
@@ -1416,6 +1534,7 @@ impl Broker for UiBroker {
             }
             st.stored_rejected.insert(hop.index, f.label.clone());
             st.replaceable.insert(hop.index);
+            st.refused.insert(hop.index);
             f
         };
         if let Some(vault) = &self.vault {
@@ -1725,12 +1844,211 @@ mod tests {
             Ok(Request::Note(n)) => assert!(n.text.contains("was rejected")),
             other => panic!("expected the rejected note, got {other:?}"),
         }
-        // The retry is a card with the reason, never the stored secret.
+        // The retry is a card with the reason in plain words, never the stored secret.
         let pane = cancel_next(rx);
         assert!(matches!(
             rt.block_on(b.prompt(prompt(0, 1, 2))),
             Answer::Cancel
         ));
-        assert!(pane.join().unwrap().unwrap().contains("was rejected"));
+        assert_eq!(
+            pane.join().unwrap().unwrap(),
+            "The saved password for root was refused. Type the new password."
+        );
+    }
+
+    /// The pane's side of one card: answers it with `reply(card)` and hands back what the card showed.
+    fn answer_next(
+        mut rx: mpsc::Receiver<Request>,
+        reply: impl FnOnce(&Card) -> Reply + Send + 'static,
+    ) -> std::thread::JoinHandle<(Option<String>, RememberOffer, mpsc::Receiver<Request>)> {
+        std::thread::spawn(move || {
+            loop {
+                match rx.blocking_recv() {
+                    Some(Request::Card(c)) => {
+                        let seen = (c.note.clone(), c.remember.clone());
+                        let r = reply(&c);
+                        c.answer(r);
+                        return (seen.0, seen.1, rx);
+                    }
+                    Some(_) => continue,
+                    None => panic!("no card"),
+                }
+            }
+        })
+    }
+
+    fn typed(pw: &str, tick: bool) -> Reply {
+        let a = Answer::Secret(Secret::new(pw));
+        if tick {
+            Reply::AnswerAndRemember(a)
+        } else {
+            Reply::Answer(a)
+        }
+    }
+
+    /// The password was changed on the server: the stored one is refused, the card offers "Update the saved
+    /// password" (ticked) for the same credential, and after the hop signed in with the typed one the credential's
+    /// secret is replaced in place: same id, no new credential, rejected mark cleared, a short note.
+    #[test]
+    fn a_refused_saved_password_is_updated_in_place_after_signing_in() {
+        let rt = rt();
+        let (b, rx, store) = setup("update");
+        let id = b.plan.target.as_ref().unwrap().id.clone();
+        let hop = prompt(0, 1, 1).hop;
+        assert!(matches!(
+            rt.block_on(b.prompt(prompt(0, 1, 1))),
+            Answer::Secret(_)
+        ));
+        b.outcome(&hop, PromptKindTag::Password, AuthOutcome::Rejected);
+        let pane = answer_next(rx, |_| typed("new-pw-42", true));
+        match rt.block_on(b.prompt(prompt(0, 1, 2))) {
+            Answer::Secret(s) => assert_eq!(s.expose(), "new-pw-42"),
+            other => panic!("expected the typed answer, got {other:?}"),
+        }
+        let (note, offer, mut rx) = pane.join().unwrap();
+        assert_eq!(
+            note.as_deref(),
+            Some("The saved password for root was refused. Type the new password.")
+        );
+        assert_eq!(
+            offer,
+            RememberOffer::Update {
+                credential: id.clone(),
+                label: "db-root".into(),
+                store: "system keychain".into(),
+                ticked: true,
+            }
+        );
+        // Nothing is written before the server accepted it and the hop signed in.
+        assert!(store.lock().unwrap().is_rejected(&id));
+        b.outcome(&hop, PromptKindTag::Password, AuthOutcome::Accepted);
+        assert!(store.lock().unwrap().is_rejected(&id));
+        b.notice(&hop, Notice::Phase(ConnectPhase::Authenticated));
+        let mut notes = Vec::new();
+        while let Ok(r) = rx.try_recv() {
+            match r {
+                Request::Note(n) => notes.push(n.text),
+                Request::Remembered { .. } => panic!("an update never assigns a new credential"),
+                _ => {}
+            }
+        }
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with("Saved password updated")),
+            "{notes:?}"
+        );
+        let s = store.lock().unwrap();
+        assert_eq!(s.list().len(), 1, "no duplicate credential");
+        assert!(
+            !s.is_rejected(&id),
+            "the rejected mark went with the old secret"
+        );
+        let rel = s
+            .release_to(
+                &id,
+                &Destination {
+                    host: "db.lab",
+                    encrypted: true,
+                    prod: false,
+                    exact_scope: false,
+                },
+            )
+            .unwrap();
+        assert_eq!(rel.secret.expose(), b"new-pw-42");
+    }
+
+    /// A refused typed password is wiped, never stored: the old secret stays, still marked; nothing new is created.
+    /// Unticked, nothing is stored either.
+    #[test]
+    fn a_failed_sign_in_or_an_unticked_box_stores_nothing() {
+        let rt = rt();
+        for (tag, tick, accepted) in [("upd-wrong", true, false), ("upd-unticked", false, true)] {
+            let (b, rx, store) = setup(tag);
+            let id = b.plan.target.as_ref().unwrap().id.clone();
+            let hop = prompt(0, 1, 1).hop;
+            let _ = rt.block_on(b.prompt(prompt(0, 1, 1)));
+            b.outcome(&hop, PromptKindTag::Password, AuthOutcome::Rejected);
+            let pane = answer_next(rx, move |_| typed("typed-x", tick));
+            let _ = rt.block_on(b.prompt(prompt(0, 1, 2)));
+            let (_, _, mut rx) = pane.join().unwrap();
+            b.outcome(
+                &hop,
+                PromptKindTag::Password,
+                if accepted {
+                    AuthOutcome::Accepted
+                } else {
+                    AuthOutcome::Rejected
+                },
+            );
+            b.notice(&hop, Notice::Phase(ConnectPhase::Authenticated));
+            while let Ok(r) = rx.try_recv() {
+                if let Request::Note(n) = r {
+                    assert!(!n.text.starts_with("Saved password updated"), "{tag}");
+                }
+            }
+            let s = store.lock().unwrap();
+            assert_eq!(s.list().len(), 1, "{tag}");
+            assert!(s.is_rejected(&id), "{tag}: still marked");
+            assert!(matches!(
+                s.release_to(
+                    &id,
+                    &Destination {
+                        host: "db.lab",
+                        encrypted: true,
+                        prod: false,
+                        exact_scope: false,
+                    },
+                ),
+                Err(myxterm_vault::Error::Rejected(_))
+            ));
+        }
+    }
+
+    /// Marked rejected earlier in this run (another tab, a reconnect): the first card already offers the update; on
+    /// a PROD session it starts unticked.
+    #[test]
+    fn a_credential_marked_earlier_offers_the_update_on_the_first_card_unticked_on_prod() {
+        let rt = rt();
+        for prod in [false, true] {
+            let (b, rx, store) = setup(if prod { "upd-prod" } else { "upd-early" });
+            let id = b.plan.target.as_ref().unwrap().id.clone();
+            store.lock().unwrap().mark_rejected(&id);
+            let b = if prod {
+                let t = Target::new(
+                    Hop::new("db.lab", 22, "root"),
+                    vec!["/nonexistent/kh".into()],
+                );
+                let plan = b.plan.target.clone();
+                drop(rx);
+                let (b, rx) = UiBroker::with_sign_in(
+                    &t,
+                    SignIn {
+                        target: plan,
+                        prod: true,
+                        ..SignIn::default()
+                    },
+                    Some(store.clone()),
+                );
+                (b, rx)
+            } else {
+                (b, rx)
+            };
+            let (b, rx) = b;
+            let pane = answer_next(rx, |_| Reply::Answer(Answer::Cancel));
+            assert!(matches!(
+                rt.block_on(b.prompt(prompt(0, 1, 1))),
+                Answer::Cancel
+            ));
+            let (note, offer, _) = pane.join().unwrap();
+            assert_eq!(
+                note.as_deref(),
+                Some("The saved password for root was refused. Type the new password.")
+            );
+            assert!(
+                matches!(&offer, RememberOffer::Update { credential, ticked, .. } if *credential == id && *ticked == !prod),
+                "{offer:?}"
+            );
+        }
     }
 }

@@ -104,11 +104,15 @@
         <li>O encaminhamento X11 é parcial (SSH-018): verificado com o Xvfb na CI e a partir do macOS com o XQuartz, não com desktops Xorg ou XWayland, VcXsrv, X410 ou WSLg, nem a partir de um cliente Windows.</li>
         <li>RDP para Linux: o cliente integrado ainda não tem o pipeline gráfico (MS-RDPEGFX), então o GNOME Remote Desktop, o servidor RDP padrão do Ubuntu atual, fecha a conexão depois do login. O xrdp e os servidores Windows funcionam.</li>
         <li>Métodos de entrada: a composição para japonês, chinês e outros métodos de entrada no terminal está planejada (TERM-012) e não foi testada no Linux.</li>
+        <li>Campos de senha, frase secreta e segredo não aceitam composição de métodos de entrada: mude para um layout de teclado latino para digitá-los.</li>
+        <li>Um prompt de shell mais largo que o painel pode ser redesenhado de forma errada pelo bash e pelo zsh depois de um redimensionamento, como em outros terminais que refazem a quebra de linhas; um prompt mais curto ou um painel mais largo evita isso.</li>
         <li>No Windows e no Linux, atalhos com Shift e um sinal de pontuação seguem o layout americano: onde Shift+, não gera <code>&lt;</code> (no layout alemão, por exemplo), <kbd>Ctrl+Shift+,</kbd> não abre as configurações; use o menu ou a paleta de comandos (BUG-047).</li>
         <li>A instalação de uma atualização de dentro do aplicativo ainda não foi testada em uma cópia realmente instalada.</li>
       </ul>
       <h3 id="v0.1.0-added">Adicionado</h3>
       <ul>
+        <li><strong>Atualizar uma senha salva recusada:</strong> quando o servidor recusa a senha salva de uma sessão, o cartão de login oferece guardar a nova assim que o login dá certo; <strong>Change saved password…</strong> fica no menu da aba e na árvore de sessões (VAULT-101).</li>
+        <li><strong>Ambiente personalizado:</strong> uma sessão pode ter um nome de ambiente próprio; um nome que significa produção conta como PROD (SESS-002).</li>
         <li><strong>Divisões redimensionáveis:</strong> arraste a linha entre dois painéis para redimensioná-los; a faixa de cada painel tem botões para dividi-lo e fechá-lo (TERM-004).</li>
         <li><strong>Instalação com Scoop no Windows:</strong> <code>scoop install myxterm/myxterm</code> a partir do bucket do próprio projeto (UPD-002).</li>
       </ul>
@@ -121,6 +125,9 @@
       </ul>
       <h3 id="v0.1.0-fixed">Corrigido</h3>
       <ul>
+        <li>Os campos de senha guardam exatamente o que você digitou, inclusive texto do Ditado e de outras ferramentas de entrada no macOS, e cada par <q>type it again</q> recusa uma entrada diferente (BUG-088).</li>
+        <li>Credenciais: <q>used by N sessions</q> conta todas as sessões que usam a credencial, e a página cabe em uma janela estreita (BUG-089, BUG-090).</li>
+        <li>O SSH integrado mantém o que você digita enquanto uma aba conecta, <strong>Open all</strong> reconecta uma aba que falhou, os painéis são redesenhados por completo depois de mudar o layout da divisão, e o aviso de colar em PROD aparece inteiro com o painel Files aberto (BUG-083 a BUG-087).</li>
         <li>Caracteres com AltGr (layouts alemão, francês, polonês e outros) nos terminais do Windows; ainda não verificado em uma máquina Windows real.</li>
         <li>As verificações de atualização dizem o que aconteceu; <strong>Restart now</strong> e <strong>Quit</strong> perguntam antes enquanto túneis ou transferências de arquivos estão em andamento.</li>
         <li><strong>Open all</strong> também conecta uma aba em espera da mesma sessão, não muda mais para uma aba RDP e não mantém mais o computador acordado enquanto um login aguarda.</li>

@@ -719,6 +719,10 @@ impl Workspace {
                 self.menu = None;
                 self.open_editor(Some(id.to_string()), Vec::new(), window, cx);
             }
+            // "Change saved password…": offered only when the menu found a stored login password.
+            "p" if self.menu_password.as_deref() == Some(id) => {
+                self.open_password_sheet(id, window, cx);
+            }
             "r" | "d" | "m" if e.origin == myxterm_sessions::Origin::Saved => {
                 self.menu = None;
                 if self.store.as_ref().is_some_and(|s| s.get(id).is_none()) {

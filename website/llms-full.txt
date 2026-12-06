@@ -4716,6 +4716,472 @@ All read on 4 December 2026. Addresses in the examples are documentation address
 3. OpenSSH, `sshd_config` manual page (`GatewayPorts`, `AllowTcpForwarding`, `PermitOpen`): [man.openbsd.org/sshd_config](https://man.openbsd.org/sshd_config)
 4. MyXterm tunnels: [crates/tunnels/src/lib.rs](https://github.com/adramelech/MyXterm/blob/main/crates/tunnels/src/lib.rs), [apps/desktop/src/tunnels_view.rs](https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/tunnels_view.rs), the Tunnels entries in [CHANGELOG.md](https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md), and TUN-001 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
 
+## "no matching host key type found. Their offer: ssh-rsa": the per-host fix: "no matching host key type found. Their offer: ssh-rsa": fixing SSH to old Cisco and network gear on macOS 26 and OpenSSH 10
+
+URL: https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa · Last updated: 2026-12-04
+
+By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** The device only offers algorithms that current OpenSSH no longer uses by default. Switch them back on for that one device in `~/.ssh/config`, with a `+` so the modern defaults stay first. Add only the lines whose error you actually see, and never put them under `Host *`. One case can't be fixed this way: `ssh-dss` (DSA) was removed from OpenSSH 10.0, so no option brings it back.
+
+```
+# ~/.ssh/config
+Host old-switch 192.0.2.50
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa
+    KexAlgorithms +diffie-hellman-group14-sha1
+```
+
+For a single try without touching the file, pass the same options on the command line:
+
+```
+ssh -o HostKeyAlgorithms=+ssh-rsa -o KexAlgorithms=+diffie-hellman-group14-sha1 admin@192.0.2.50
+```
+
+### Which error needs which line
+
+Each message names what the two sides couldn't agree on, and “Their offer” lists what the device has. Pick the strongest algorithm in that list and add only that one.
+
+| What ssh prints | What it means | Line for that host |
+|---|---|---|
+| `no matching host key type found. Their offer: ssh-rsa` | The device signs its RSA host key with SHA-1 only | `HostKeyAlgorithms +ssh-rsa` |
+| `no matching key exchange method found. Their offer: diffie-hellman-group14-sha1,diffie-hellman-group1-sha1` | Only SHA-1 key exchange methods are offered | `KexAlgorithms +diffie-hellman-group14-sha1`. Use `diffie-hellman-group1-sha1` only when nothing else is offered |
+| `no matching cipher found. Their offer: aes128-cbc,3des-cbc` | Only CBC ciphers are offered | `Ciphers +aes128-cbc`, or `+aes256-cbc` if the device lists it |
+| `Permission denied (publickey)` right after the host key line was fixed, with an RSA key | The device accepts only SHA-1 signatures from your RSA key | `PubkeyAcceptedAlgorithms +ssh-rsa`. Not needed for password logins |
+| `no matching host key type found. Their offer: ssh-dss` | The device has only a DSA host key | None in OpenSSH 10. See ssh-dss below |
+
+The option names are spelled as in the `ssh_config` manual [1]. To see what your client supports and what will be used for a host:
+
+```
+ssh -Q kex                      # key exchange methods this ssh can do at all
+ssh -Q key                      # key types (no ssh-dss on OpenSSH 10)
+ssh -G old-switch | grep -i -E 'kexalgorithms|hostkeyalgorithms|ciphers'
+```
+
+### Why it stopped working
+
+Nothing changed on the device. The client moved on, one release at a time, and macOS 26 ships a current client: on macOS 26.6, `ssh -V` prints `OpenSSH_10.3p1`.
+
+- **OpenSSH 7.0** (11 August 2015) disabled `diffie-hellman-group1-sha1` and `ssh-dss` keys by default [2].
+- **OpenSSH 8.2** (14 February 2020) removed `diffie-hellman-group14-sha1` from the default key exchange list [3].
+- **OpenSSH 8.8** (26 September 2021) disabled RSA signatures that use SHA-1, which is what the name `ssh-rsa` means, and gave the two-line `HostkeyAlgorithms` and `PubkeyAcceptedAlgorithms` stanza as the way to re-enable them for one host [4].
+- **OpenSSH 9.8** (1 July 2024) turned DSA off at compile time, and **OpenSSH 10.0** (9 April 2025) removed it completely [5] [6].
+
+The `ssh-rsa` case is the most common one on switches and routers, and it is milder than it looks. The RSA key itself is fine. What OpenSSH refuses is the SHA-1 signature made with it; `rsa-sha2-256` and `rsa-sha2-512` use the same key with a better hash. That is why a firmware upgrade on the device often makes the error go away without any change on your side.
+
+### Why per host, never globally
+
+Under `Host *` these lines would let every server you connect to fall back to SHA-1, including the ones that have no reason to. Inside a `Host` block they apply to the devices you named and nothing else.
+
+The `+` matters as well. Without it, the value replaces the whole default list, so the host gets only the old algorithm. With it, the old algorithm is appended, and the day the device learns something better, ssh picks that by itself [7]. OpenSSH describes re-enabling these algorithms as a stopgap until the device is upgraded [7].
+
+Patterns keep the block short when you have a rack of similar devices:
+
+```
+Host sw-old-* 192.0.2.*
+    HostKeyAlgorithms +ssh-rsa
+    KexAlgorithms +diffie-hellman-group14-sha1
+```
+
+That block is also your upgrade list: every host that matches it is a device that needs new firmware or a replacement. A July 2026 article on the APNIC Blog gives the same advice: relax the settings only for matching hosts and treat the list as a migration backlog [10].
+
+### Devices that only offer ssh-dss
+
+Older guides say to add `HostKeyAlgorithms +ssh-dss`. On OpenSSH 10 that line is itself an error, because the client no longer contains DSA [6]. On macOS 26.6 we got:
+
+```
+command-line line 0: Bad key types '+ssh-dss'.
+```
+
+What is left:
+
+- **Give the device an RSA key.** Many devices that present a DSA key can generate an RSA one. On Cisco IOS, Cisco's SSH guide uses `crypto key generate rsa` with a modulus of 2048 bits or more, and `ip ssh version 2` [8]. After that you are in the `ssh-rsa` case above, or better.
+- **Upgrade the firmware** if a release with newer SSH exists for the model.
+- **Use a client that still has DSA, from one controlled place.** That means an OpenSSH older than 10.0 that was built with DSA, kept on a jump host for this purpose only, or PuTTY, whose manual still lists DSA among its host key types [9].
+- **Use the serial console** for a device that can do none of this.
+
+### What we tested
+
+On 4 December 2026, on macOS 26.6 with the system `OpenSSH_10.3p1`, we pointed `ssh` at a local test server restricted to old algorithms. An `ssh-rsa`-only host key, SHA-1-only key exchange and CBC-only ciphers each produced the messages in the table, and each matching line fixed its own error. An RSA key was accepted only after `PubkeyAcceptedAlgorithms +ssh-rsa`. Both `diffie-hellman-group14-sha1` and `diffie-hellman-group1-sha1` are still in `ssh -Q kex`; `ssh-dss` is not in `ssh -Q key`. We did not test against a real Cisco or other network device, so the wording of “Their offer” on your device will differ.
+
+### How MyXterm handles old algorithms
+
+We make MyXterm, a free, open-source SSH client and connection manager; its first stable release is v0.1.0. Here is exactly what it does with such devices today. It has two SSH engines, chosen per session in Advanced SSH.
+
+- **System OpenSSH** is the default on macOS and Linux. The tab runs your own `ssh`, which reads `~/.ssh/config`, so the `Host` block above works for MyXterm sessions as it is. MyXterm doesn't pass algorithm options of its own, so that your configuration stays in charge [11]. The DSA limit is the same as in a terminal.
+- **The built-in engine** is the default on Windows and optional elsewhere. It offers no SHA-1 `ssh-rsa` host keys, no SHA-1 key exchange, no CBC ciphers and no DSA, and it has no switch for them yet [12]. A per-host opt-in for legacy algorithms is [planned] `SSH-015`. Until then, a device that offers only `ssh-rsa` can't be reached with this engine.
+
+We have not tested MyXterm against real legacy network devices. For the rest of the network engineer's kit (serial consoles, Telnet, SCP to devices without SFTP), see the [guide for network engineers](https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet).
+
+### FAQ
+
+#### How do I fix "no matching host key type found. Their offer: ssh-rsa"?
+
+Add HostKeyAlgorithms +ssh-rsa for that host only, in a Host block of ~/.ssh/config or with ssh -o. If you sign in with an RSA key, also add PubkeyAcceptedAlgorithms +ssh-rsa. The plus sign keeps the modern defaults first. Do not put these lines under Host *.
+
+#### Can I re-enable ssh-dss on macOS 26?
+
+No. macOS 26 ships OpenSSH 10, and OpenSSH 10.0 removed DSA completely, so HostKeyAlgorithms +ssh-dss is rejected with Bad key types. Generate an RSA host key on the device, upgrade its firmware, or use a client that still supports DSA from a dedicated jump host.
+
+#### Is it safe to enable ssh-rsa and diffie-hellman-group14-sha1?
+
+They are weaker than the defaults because they rely on SHA-1, which is why OpenSSH turned them off. Enabling them for one named device on a management network is a common stopgap; enabling them for every host is not. OpenSSH itself describes this as temporary until the device is upgraded.
+
+### Sources
+
+Read on 4 December 2026. OpenSSH facts are from its release notes and manual. MyXterm statements are from the repository on the same day; “planned” means it isn't built.
+
+1. OpenBSD manual, ssh_config(5): `HostKeyAlgorithms`, `PubkeyAcceptedAlgorithms`, `KexAlgorithms`, `Ciphers`: [man.openbsd.org/ssh_config](https://man.openbsd.org/ssh_config)
+2. OpenSSH 7.0 release notes, 11 August 2015: [openssh.org/txt/release-7.0](https://www.openssh.org/txt/release-7.0)
+3. OpenSSH 8.2 release notes, 14 February 2020: [openssh.org/txt/release-8.2](https://www.openssh.org/txt/release-8.2)
+4. OpenSSH 8.8 release notes, 26 September 2021: [openssh.org/txt/release-8.8](https://www.openssh.org/txt/release-8.8)
+5. OpenSSH 9.8 release notes, 1 July 2024: [openssh.org/txt/release-9.8](https://www.openssh.org/txt/release-9.8)
+6. OpenSSH 10.0 release notes, 9 April 2025: [openssh.org/txt/release-10.0](https://www.openssh.org/txt/release-10.0)
+7. OpenSSH, Using OpenSSH with legacy SSH implementations: [openssh.org/legacy.html](https://www.openssh.org/legacy.html)
+8. Cisco, Configure SSH on Routers (document 4145, updated 30 July 2026): [cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html](https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html)
+9. PuTTY manual, chapter 4, host key type selection: [the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html](https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html)
+10. APNIC Blog, SSH key exchange failures when managing legacy network devices, 3 July 2026: [blog.apnic.net/2026/07/03/ssh-key-exchange-failures-when-managing-legacy-network-devices](https://blog.apnic.net/2026/07/03/ssh-key-exchange-failures-when-managing-legacy-network-devices/)
+11. MyXterm feature list, SSH-106 (system OpenSSH is not overridden) and SSH-015: [docs/features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
+12. MyXterm built-in SSH engine, algorithm preferences and their tests: [crates/ssh/src/client.rs](https://github.com/adramelech/MyXterm/blob/main/crates/ssh/src/client.rs)
+
+## "WARNING: connection is not using a post-quantum key exchange algorithm": meaning and fix: "** WARNING: connection is not using a post-quantum key exchange algorithm": what it means and what to do
+
+URL: https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning · Last updated: 2026-12-04
+
+By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** OpenSSH 10.1 and later print this when the session key was agreed with a classic algorithm instead of a post-quantum one. Your login works and nothing is broken today. The concern is recordings: someone who stores the encrypted traffic now could decrypt it years later, once a large quantum computer exists. The real fix is on the server, where OpenSSH 9.0 or newer has a post-quantum key exchange on by default. If you can't upgrade the server, turn the warning off for that host only.
+
+The whole message is three lines:
+
+```
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+```
+
+To silence it for one server you can't fix, in `~/.ssh/config`:
+
+```
+Match host old-server.example.com
+    WarnWeakCrypto no-pq-kex
+```
+
+### What the warning means
+
+Every SSH connection starts with a key exchange: the two sides agree on a secret key for the session without sending it over the wire. The classic methods (`curve25519-sha256`, `ecdh-sha2-nistp256`, the `diffie-hellman` groups) are safe against today's computers. A sufficiently large quantum computer could break them.
+
+No such computer exists yet. OpenSSH's own page puts the estimates at 5 to 20 years, with many observers expecting the mid-2030s [1]. The warning is about what happens in between. An attacker who can record your encrypted sessions today can keep them and decrypt them when the hardware arrives. OpenSSH calls this “store now, decrypt later” [1].
+
+So the question to ask is not “am I being attacked” but “will what I send in this session still matter in ten or fifteen years”. Passwords you type, private keys and configuration files you copy, and customer data you view all travel inside the session.
+
+- **What is not affected:** signing in. Host keys and user keys are signatures, and a recording of a signature can't be used later to get in. OpenSSH says there is no store-now-decrypt-later problem for signatures and plans post-quantum signature algorithms later [1].
+- **What the fix looks like:** a hybrid key exchange. `mlkem768x25519-sha256` combines the post-quantum ML-KEM with the classic X25519, so it is at least as strong as the classic method even if the new part turned out to be flawed [1].
+
+### Fix it on the server
+
+The message says so itself: the server may need to be upgraded. OpenSSH has had post-quantum key exchange for years [1]:
+
+- **OpenSSH 9.0** (April 2022) made `sntrup761x25519-sha512` the default.
+- **OpenSSH 9.9** added `mlkem768x25519-sha256`, and **OpenSSH 10.0** (9 April 2025) made it the default [2].
+- **OpenSSH 10.1** (6 October 2025) added the warning and the option that controls it [3].
+
+What to do, in this order:
+
+1. Check the server's version with `ssh -V` on the server. Below 9.0, upgrade OpenSSH through the system's package manager or upgrade the system.
+2. If the version is new enough and the warning still appears, someone has pinned an old list. Run `sudo sshd -T | grep -i kexalgorithms` on the server. If `mlkem768x25519-sha256` and `sntrup761x25519-sha512` are missing, find the `KexAlgorithms` line in `sshd_config` and remove it, or put those two names first.
+3. Reconnect and check what was negotiated: `ssh -v server 2>&1 | grep 'kex: algorithm'`.
+
+If the other end isn't OpenSSH (a switch, a storage appliance, a hosted service), its key exchange list is the vendor's decision. Ask for a firmware release with `mlkem768x25519-sha256`, and until then treat it as a host you can't fix.
+
+### Turn it off on the client
+
+The option is `WarnWeakCrypto`. Its value `no-pq-kex` turns off this one warning; `no` turns off all weak-crypto warnings; the default is `yes` [4]. Prefer `no-pq-kex`: the release notes say the option will probably cover more warnings in future [3], and you'd want to see those.
+
+Keep it to the hosts that need it. OpenSSH's page shows it inside a `Match host` block [1]; a `Host` block works the same way. Under `Host *` you would also hide the warning for servers you could have fixed. For a single connection:
+
+```
+ssh -o WarnWeakCrypto=no-pq-kex admin@old-server.example.com
+```
+
+**One trap.** Setting `KexAlgorithms` yourself also makes the warning disappear, without making the connection post-quantum. In the OpenSSH 10.3 source, the warning is printed only when `KexAlgorithms` was not set in the configuration [5]. If you added `KexAlgorithms +diffie-hellman-group14-sha1` for an old switch, ssh assumes you chose the list on purpose and stays quiet.
+
+### On a Mac, no warning doesn't mean post-quantum
+
+That trap applies to every Mac out of the box. macOS ships its own defaults in `/etc/ssh/crypto.conf`, and on macOS 26.6 that file contains `KexAlgorithms ^ecdh-sha2-nistp256`: the classic NIST P-256 exchange goes to the front of the list.
+
+We checked what that does on 4 December 2026, on macOS 26.6 with `OpenSSH_10.3p1`, against a local OpenSSH server that supports `mlkem768x25519-sha256`. The stock `ssh` negotiated `ecdh-sha2-nistp256` and printed no warning. The same command with `-F none`, which ignores the configuration files, negotiated `mlkem768x25519-sha256`. Against a server limited to classic methods, `-F none` showed the warning and the stock configuration did not.
+
+If you want post-quantum key exchange from a Mac wherever the server supports it, move it to the front yourself in `~/.ssh/config`:
+
+```
+Host *
+    KexAlgorithms ^mlkem768x25519-sha256
+```
+
+We tried this setting as a command-line option (`-o`), and the connection then used `mlkem768x25519-sha256`. The warning stays off, for the reason above, so check with `ssh -v` rather than waiting for a message.
+
+### What MyXterm offers
+
+MyXterm is the free, open-source SSH client we build; its first stable release is v0.1.0. It has two SSH engines, and they differ here.
+
+- **The built-in engine** (the default on Windows) offers `mlkem768x25519-sha256` first, then `curve25519-sha256`, the NIST ECDH curves and the SHA-2 Diffie-Hellman groups; a unit test pins that order [6]. It negotiated the hybrid with github.com and gitlab.com in our interoperability run of 28 November 2026 [7]. It does not offer `sntrup761x25519-sha512`. It prints no warning of its own when a server only does classic key exchange, and the app doesn't show the negotiated algorithm yet; a connection diagnostics view is [planned] `SSH-002`.
+- **System OpenSSH** (the default on macOS and Linux) is your own `ssh` in a tab. You see exactly the warnings a terminal would show, your `WarnWeakCrypto` lines apply, and on a Mac the Apple order described above applies too. MyXterm doesn't override it [8].
+
+A setting to order algorithms per session is not built yet [partial] `SSH-106`.
+
+### FAQ
+
+#### Is my SSH connection insecure when I see the post-quantum warning?
+
+Not against today's attackers. The session is encrypted with a classic key exchange that current computers cannot break. The warning is about someone recording the traffic now and decrypting it later with a quantum computer, so it matters most for data that must stay secret for many years.
+
+#### How do I turn off the post-quantum warning for one host?
+
+In ~/.ssh/config, add WarnWeakCrypto no-pq-kex inside a Host or Match host block for that server, or pass -o WarnWeakCrypto=no-pq-kex on the command line. Upgrading the server to OpenSSH 9.0 or newer removes the cause instead of the message.
+
+#### Why don't I see the warning on macOS?
+
+macOS sets KexAlgorithms in /etc/ssh/crypto.conf to prefer ecdh-sha2-nistp256, and OpenSSH only warns when KexAlgorithms was not set in the configuration. On macOS 26.6 the stock ssh negotiated that classic method without a warning, even with a server that supports mlkem768x25519-sha256.
+
+### Sources
+
+Read on 4 December 2026. The macOS observations are from our own test on that day; MyXterm statements are from the repository on the same day.
+
+1. OpenSSH, Post-Quantum Cryptography: [openssh.org/pq.html](https://www.openssh.org/pq.html)
+2. OpenSSH 10.0 release notes, 9 April 2025: [openssh.org/txt/release-10.0](https://www.openssh.org/txt/release-10.0)
+3. OpenSSH 10.1 release notes, 6 October 2025: [openssh.org/txt/release-10.1](https://www.openssh.org/txt/release-10.1)
+4. OpenBSD manual, ssh_config(5), `WarnWeakCrypto` and `KexAlgorithms`: [man.openbsd.org/ssh_config](https://man.openbsd.org/ssh_config)
+5. OpenSSH portable 10.3p1 source, `ssh_login()` in sshconnect.c: [github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c](https://github.com/openssh/openssh-portable/blob/V_10_3_P1/sshconnect.c)
+6. MyXterm built-in SSH engine, key exchange order and the test `post_quantum_key_exchange_is_offered_first`: [crates/ssh/src/client.rs](https://github.com/adramelech/MyXterm/blob/main/crates/ssh/src/client.rs)
+7. MyXterm public interoperability run, 28 November 2026: [docs/testing/PUBLIC_INTEROP_2026-11-28.md](https://github.com/adramelech/MyXterm/blob/main/docs/testing/PUBLIC_INTEROP_2026-11-28.md)
+8. MyXterm feature list, SSH-106 and SSH-002: [docs/features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
+
+## PuTTY alternatives in 2026, and how not to download a fake PuTTY
+
+URL: https://myxterm.org/articles/putty-alternatives-fake-putty-downloads · Last updated: 2026-12-04
+
+By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** PuTTY itself is not the problem. The danger is where the installer comes from: since 2024, security companies have reported one campaign after another in which search ads and manipulated search results lead to look-alike sites with trojanised PuTTY installers. Get PuTTY only from its own site at `chiark.greenend.org.uk/~sgtatham/putty/`, never from an ad, and check the file's signature. If you want tabs, a file panel or a Mac version, the alternatives below are worth a look, and the same download rule applies to every one of them, ours included.
+
+### The fake PuTTY campaigns
+
+These are the reports we could read at the source, in date order. Each is from the security company that investigated it.
+
+- **March 2024, Malwarebytes.** A Google search ad posed as the PuTTY home page and led to a copy of it on another domain. The download there was a loader written in Go, which fetched the Rhadamanthys information stealer [1].
+- **May 2024, Rapid7.** Trojanised installers for PuTTY and WinSCP were pushed through search ads to look-alike domains, with activity since early March 2024. In one incident the intruder went on to try to deploy ransomware [2].
+- **July 2025, Arctic Wolf.** Since early June 2025, manipulated search results and ads, among them a sponsored PuTTY result on Bing, led to trojanised PuTTY and WinSCP installers. They installed a backdoor known as Oyster or Broomstick and a scheduled task that ran it every three minutes [3].
+- **October 2026, Barracuda.** An advisory described malicious Google search ads that send people looking for PuTTY to look-alike sites with trojanised installers, aimed at IT administrators [4].
+
+The pattern is the same each time. The attackers go after people who install admin tools, because an admin's PC holds SSH keys, saved passwords and access to everything else. And the way in is a search, not a flaw in PuTTY. Arctic Wolf's advice is not to reach admin tools through a search engine at all: go straight to the vendor's site or your company's own software store [3]. Rapid7 adds: bookmark the official download pages and verify hashes and signatures [2].
+
+### How to get the real PuTTY
+
+- **The project's site is** [chiark.greenend.org.uk/~sgtatham/putty/](https://www.chiark.greenend.org.uk/~sgtatham/putty/). Type it or bookmark it. The download links on it point to `the.earth.li`, which is expected: the FAQ has an entry explaining it [6].
+- **putty.org is not the project's site** and never was, says the PuTTY FAQ. Since August 2025 the developers also own `putty.software`, as a short official address [6].
+- **The Microsoft Store** has the project's own installers too, usually a few days after a release. Follow the Store link on the official download page rather than searching the Store [5].
+- **Skip anything marked Sponsored or Ad** above the search results. Every report above involves one.
+- **One more check from the FAQ:** a signed copy of PuTTY names the real site itself, under **Visit web site** in its About box [6].
+
+On 4 December 2026 the current release was 0.85, released on 16 August 2026 [5].
+
+### Check the file before you run it
+
+Every file on the PuTTY download page has a signature file next to it, with the same name plus `.gpg`, and the page links checksum files such as `sha256sums` [5]. The signatures are made with the project's Release Key, whose fingerprint is on the PuTTY keys page [7].
+
+1. Download the installer and its `.gpg` file from the official page.
+2. Import the Release Key from the keys page and compare its fingerprint with the one printed there.
+3. Verify:
+
+```
+gpg --verify putty-64bit-0.85-installer.msi.gpg putty-64bit-0.85-installer.msi
+```
+
+On Windows you can also look at the installer's built-in signature. Right-click the file, open Properties and then Digital Signatures, or run:
+
+```
+Get-AuthenticodeSignature .\putty-64bit-0.85-installer.msi | Format-List
+```
+
+The PuTTY FAQ says its Windows binaries are signed with Simon Tatham's Authenticode key [6]. A file with no signature, or one signed by a name you don't recognise, is not the project's installer.
+
+A checksum alone proves less than it seems. A SHA-256 value copied from the same page as the file only shows that the download wasn't damaged; a fake site can publish a matching checksum for its fake file. A signature is different, because the key behind it isn't on the fake site.
+
+### If you already ran a fake
+
+Treat the PC as compromised, not just the program. Disconnect it and tell your security team. From a clean machine, replace every SSH key that was on it and change the passwords that were saved or typed there. Removing the program is not enough: the 2025 campaign installed a backdoor and a scheduled task that outlive it [3].
+
+### PuTTY alternatives, and where to get them
+
+If PuTTY's one window per session is what bothers you, these are the usual choices. Platforms and licences are as each vendor publishes them, read on 28 November and 4 December 2026. The last column is the only place to download from. Tool names link to a longer comparison.
+
+| Tool | Runs on | Licence | Get it only from |
+|---|---|---|---|
+| [PuTTY](https://myxterm.org/putty-alternative) | Windows and Unix [8] | Free, MIT [8] | chiark.greenend.org.uk/~sgtatham/putty/ |
+| Windows OpenSSH | Windows 10 (build 1809 and later) and 11 [9] | Part of Windows | Nothing to download: an optional feature of Windows, command line only [9] |
+| [Tabby](https://myxterm.org/tabby-alternative) | Windows, macOS, Linux [10] | Free, MIT [10] | github.com/Eugeny/tabby, Releases |
+| [WindTerm](https://myxterm.org/windterm-alternative) | Windows, macOS, Linux [11] | Free, also for commercial use; partly open source [11] | github.com/kingToolbox/WindTerm, Releases |
+| [MobaXterm](https://myxterm.org/mobaxterm-alternative) Home | Windows [12] | Free Home edition with limits (12 sessions, 2 SSH tunnels, 4 macros); paid Professional edition [12] | mobaxterm.mobatek.net |
+| [Termius](https://myxterm.org/termius-alternative) | Mac, Windows, Linux, iOS, Android [13] | Free Starter plan; paid plans [13] | termius.com and the app stores linked from it |
+| MyXterm (v0.1.0) | macOS, Windows, Linux | Free, Apache-2.0, one edition | myxterm.org/download, which links to github.com/adramelech/MyXterm, Releases |
+
+What each one does with tabs, SFTP, serial ports and saved passwords is compared in [Free SSH client for Windows with tabs and SFTP](https://myxterm.org/articles/free-ssh-client-windows) and, across twelve tools, in [Free SSH connection manager](https://myxterm.org/articles/free-ssh-connection-manager). This page stays with the download question.
+
+### Where MyXterm stands, by the same rule
+
+We make MyXterm, so it should pass the test this page sets for PuTTY. It only partly does, and you should know which part.
+
+v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions · [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
+
+- **macOS: signed and notarized.** Builds carry the developer's Apple Developer ID signature and Apple's notarization, and you can check both with `spctl -a -vv /Applications/MyXterm.app`. [Is MyXterm safe to install?](https://myxterm.org/articles/is-myxterm-safe-to-install) shows the expected output.
+- **Windows outside the Store: not code-signed.** The `.msi` and `.zip` on GitHub Releases have no publisher signature, so SmartScreen warns, and you can't confirm who built the file the way you can for PuTTY. What you can check is the SHA-256.
+- **Microsoft Store: not yet.** The Store package was submitted on 4 December 2026 and is waiting for certification. Until it is approved, MyXterm is not in the Store.
+- **Linux: not code-signed** either; the same SHA-256 check applies.
+
+To check a Windows download, in PowerShell, in the folder with the file:
+
+```
+(Get-FileHash .\myxterm-windows-x86_64-<tag>.msi -Algorithm SHA256).Hash.ToLower()
+```
+
+The result must equal the value shown under the button on the [Windows download page](https://myxterm.org/download-windows) or the file's line in `SHA256SUMS`. By this page's own reasoning, that proves the file arrived as GitHub stored it and nothing more. Until the Windows build is signed, try it on test hosts first, and reach it only through myxterm.org or the GitHub repository, never through an ad.
+
+If you do move, MyXterm imports PuTTY's saved SSH sessions [partial] `SESS-006`; the steps are on the [PuTTY alternative](https://myxterm.org/putty-alternative) page.
+
+### FAQ
+
+#### Is PuTTY safe to use?
+
+Yes, when it comes from the project itself. The campaigns reported since 2024 did not exploit PuTTY; they tricked people into downloading a trojanised installer from a look-alike site reached through a search ad or a manipulated search result.
+
+#### What is the official PuTTY download site?
+
+The PuTTY site is chiark.greenend.org.uk/~sgtatham/putty/, and its download links point to the.earth.li. The developers also own putty.software. The PuTTY FAQ says putty.org is not the project's site and never was.
+
+#### How do I check that a PuTTY installer is genuine?
+
+Download the .gpg signature that sits next to the installer on the official page and verify it with gpg against the PuTTY Release Key, whose fingerprint is on the PuTTY keys page. On Windows, also check the installer's digital signature in its Properties. A checksum from the same site as the file only proves the download was not damaged.
+
+### Sources
+
+Read on 4 December 2026, except the vendor pages behind the table, read on 28 November and 4 December 2026. Dates are those printed on each report. Vendors change their pages and licences; check the source before you decide. MyXterm statuses are from features.toml on the same day.
+
+1. ThreatDown by Malwarebytes, New Go loader pushes Rhadamanthys stealer, 24 March 2024: [threatdown.com/blog/new-go-loader-pushes-rhadamanthys-stealer](https://www.threatdown.com/blog/new-go-loader-pushes-rhadamanthys-stealer/)
+2. Rapid7, Ongoing Malvertising Campaign Leads to Ransomware, 13 May 2024: [rapid7.com/blog/post/2024/05/13/ongoing-malvertising-campaign-leads-to-ransomware](https://www.rapid7.com/blog/post/2024/05/13/ongoing-malvertising-campaign-leads-to-ransomware/)
+3. Arctic Wolf, Malvertising Campaign Delivers Oyster/Broomstick Backdoor via SEO Poisoning and Trojanized Tools, 3 July 2025: [arcticwolf.com/resources/blog/malvertising-campaign-delivers-oyster-broomstick-backdoor-via-seo-poisoning-trojanized-tools](https://arcticwolf.com/resources/blog/malvertising-campaign-delivers-oyster-broomstick-backdoor-via-seo-poisoning-trojanized-tools/)
+4. Barracuda (Smarter MSP), Cybersecurity Threat Advisory: Trojanized PuTTY installers target IT admins, 22 October 2026: [smartermsp.com/cybersecurity-threat-advisory-fake-putty-downloads-target-it-administrators](https://smartermsp.com/cybersecurity-threat-advisory-fake-putty-downloads-target-it-administrators/)
+5. PuTTY download page for the latest release: [chiark.greenend.org.uk/~sgtatham/putty/latest.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)
+6. PuTTY FAQ, A.9.1 (putty.org), A.9.3 (where the real site is), A.9.4 (the.earth.li): [chiark.greenend.org.uk/~sgtatham/putty/faq.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html)
+7. PuTTY download keys and signatures: [chiark.greenend.org.uk/~sgtatham/putty/keys.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/keys.html)
+8. PuTTY home page and licence: [chiark.greenend.org.uk/~sgtatham/putty](https://www.chiark.greenend.org.uk/~sgtatham/putty/), [licence.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html)
+9. Microsoft Learn, OpenSSH for Windows overview: [learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview)
+10. Tabby repository and README: [github.com/Eugeny/tabby](https://github.com/Eugeny/tabby)
+11. WindTerm repository and README: [github.com/kingToolbox/WindTerm](https://github.com/kingToolbox/WindTerm)
+12. MobaXterm home page and editions: [mobaxterm.mobatek.net](https://mobaxterm.mobatek.net/), [download.html](https://mobaxterm.mobatek.net/download.html)
+13. Termius home page and pricing: [termius.com](https://termius.com/), [termius.com/pricing](https://termius.com/pricing)
+
+## X11 forwarding on macOS 26 Tahoe: XQuartz problems and fixes: X11 forwarding on macOS 26 Tahoe: XQuartz problems and how to get remote windows showing
+
+URL: https://myxterm.org/articles/x11-forwarding-macos-26-xquartz · Last updated: 2026-12-04
+
+By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** macOS has no X server of its own, so remote X11 windows need XQuartz. macOS 26 (Tahoe) broke two things in it: windows that turned black after a resize, fixed by Apple in macOS 26.5, and OpenGL programs that failed with an `Apple-DRI` error, fixed in macOS 26.6. So update macOS to 26.6 or later, install XQuartz 2.8.6, log out and back in once, and connect with `ssh -X` (or `ssh -Y` for programs that need full access to your display).
+
+```
+ssh -X user@server.example.com
+echo $DISPLAY        # on the server: something like localhost:10.0
+xclock               # or xeyes: a window should open on the Mac
+```
+
+### Get it working, step by step
+
+1. **Update macOS.** The redraw bug is gone in 26.5 and the OpenGL one in 26.6, both by Apple's changes to the system, not by an XQuartz update [1] [2].
+2. **Install XQuartz 2.8.6** (14 July 2026), the first stable release since 2.8.5 in January 2023, from xquartz.org [3].
+3. **Log out and back in once.** The release notes ask for this after a first install, so that the `DISPLAY` variable is set [3].
+4. **Check the Mac side.** In Terminal, `echo $DISPLAY` should print a path that ends in `org.xquartz:0`. XQuartz starts by itself when a program first uses it.
+5. **Check the server side.** `sshd_config` needs `X11Forwarding yes`, and the `xauth` program must be installed there.
+6. **Connect with `ssh -X`** and start a small X program such as `xclock`. If `echo $DISPLAY` on the server prints nothing, forwarding was not set up; see the table below.
+
+### ssh -X or ssh -Y
+
+`ssh -X` asks for **untrusted** forwarding. Remote programs are treated as untrusted X clients and kept from reading or tampering with what belongs to your other windows, and their access token expires after 20 minutes; after that, new windows are refused until you reconnect [4]. `ssh -Y` asks for **trusted** forwarding: remote programs get full access to your display, the same as local ones [4].
+
+Start with `-X`. Some programs, often those using OpenGL or certain toolkits, don't run under the restrictions and exit with an X error; for those, use `-Y`, and only to servers you trust, because a trusted remote program could watch the keys you type into other X windows. If the 20 minutes get in the way, set `ForwardX11Timeout` for that host [4]:
+
+```
+Host build-server.example.com
+    ForwardX11 yes
+    ForwardX11Timeout 4h
+```
+
+### Common problems and fixes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| A window turns black, or keeps old content, after a resize | A macOS 26.0 to 26.4 bug that affected X11 programs in general [1] | Update to macOS 26.5 or later. Before the fix, minimising the window and restoring it forced a redraw [6] |
+| `X Error of failed request: BadValue` with `Major opcode of failed request: 129 (Apple-DRI)` from `glxgears` or another OpenGL program | A second Tahoe bug, fixed in the system and not in XQuartz [2] | Update to macOS 26.6 or later |
+| `Error: Can't open display`, and `echo $DISPLAY` on the server is empty | Forwarding was not requested or the server refused it | Use `-X` or `-Y`; on the server set `X11Forwarding yes` and install `xauth`. `ssh -v -X` should print `Requesting X11 forwarding with authentication spoofing` |
+| `Warning: untrusted X11 forwarding setup failed: xauth key data not generated` | ssh couldn't get a restricted token from `xauth` on the Mac. macOS points ssh at `/opt/X11/bin/xauth`, which is the copy XQuartz installs | Install XQuartz and make sure it is running; then reconnect |
+| `DISPLAY` is empty on the Mac right after installing XQuartz | The variable is set at login [3] | Log out and back in |
+| Everything worked, then new windows stop opening | The 20-minute limit of untrusted forwarding [4] | Reconnect, or set `ForwardX11Timeout` |
+
+OpenGL over XQuartz is still the weak spot. A user reported in November 2026 that an OpenGL program did not refresh on macOS 26.7 with XQuartz 2.8.6, while ordinary X programs were fine [1]. The pre-release XQuartz 2.8.7_rc1 of 25 November 2026 updates Mesa with a workaround for a macOS 26 bug that can misplace OpenGL surfaces [5]. It is a release candidate; try it only if you are affected.
+
+### What broke in Tahoe, and when it was fixed
+
+- **27 June 2025:** the redraw problem is reported to XQuartz on the second macOS 26 beta: after a resize, parts of a window stay black [1].
+- **October 2025:** the same report on the Apple Developer Forums; an Apple engineer asks for a Feedback report [7].
+- **8 December 2025:** the AFNI team at the US National Institutes of Health advises its users not to upgrade to Tahoe because of it [6].
+- **May 2026:** users confirm the problem is gone in macOS 26.5, and the XQuartz maintainer closes the issue on 18 May 2026 [1]. AFNI says it had filed the problem with Apple in January [6].
+- **14 July 2026:** XQuartz 2.8.6 is released [3].
+- **28 July 2026:** the XQuartz maintainer reports that the OpenGL bug, open since September 2025, was fixed in the system with macOS 26.6 [2].
+
+The lesson for next year's macOS: when X11 breaks after a system upgrade, look at the XQuartz issue tracker before changing your SSH settings. Neither of these bugs had anything to do with SSH.
+
+### X11 forwarding in MyXterm on macOS
+
+MyXterm is the free, open-source SSH client we build; its first stable release is v0.1.0. It forwards X11 [partial] `SSH-018`, but it has no X server inside: on a Mac it needs XQuartz, like `ssh` in Terminal does. Drawing is done by XQuartz and macOS, so the two Tahoe bugs above looked the same in any SSH client, and MyXterm does not fix or work around them.
+
+What it does add [8]:
+
+- **A setting per session.** **X11 forwarding** in a session's Advanced settings, and **Trusted X11** under it. Untrusted is the default, and it is never turned into trusted behind your back: without `xauth`, X11 is not forwarded and the pane says so.
+- **It finds XQuartz without the log-out** [partial] `PROTO-005`. When `DISPLAY` isn't set yet but XQuartz is running, MyXterm uses the XQuartz socket that belongs to your user. If XQuartz is installed but not running, the pane offers **Start XQuartz**.
+- **A reason instead of silence.** With no X server, the session still connects and one line in the pane says why X11 is off.
+- **Both SSH engines.** With system OpenSSH, MyXterm sets `ForwardX11Trusted` explicitly. The built-in engine gives the server a random cookie and checks it on every X connection before that connection reaches XQuartz.
+
+**What was tested.** On 30 November 2026, on macOS 26.6 with XQuartz 2.8.6: from the Mac to an Ubuntu 24.04 server, untrusted, with both engines, a small test X client opened its window on the Mac [9]; and against a local OpenSSH server with `DISPLAY` unset, both engines reached XQuartz in untrusted and trusted mode [10]. In CI, both engines run end to end on Linux against a real OpenSSH server and Xvfb. **Not tested:** OpenGL programs, large applications, whether XQuartz enforces the restrictions on untrusted clients, and the Start XQuartz button on screen.
+
+### FAQ
+
+#### Do I still need XQuartz on macOS 26?
+
+Yes. macOS has no X server of its own, so programs forwarded with ssh -X or ssh -Y need XQuartz to draw their windows. XQuartz 2.8.6 was released on 14 July 2026. After a first install, log out and back in so that DISPLAY is set.
+
+#### Why are my X11 windows black on macOS Tahoe?
+
+macOS 26.0 to 26.4 had a bug that left X11 windows black or stale after a resize. Apple fixed it in macOS 26.5. A separate OpenGL error from the Apple-DRI extension was fixed in macOS 26.6. Update macOS first; an SSH setting will not help.
+
+#### Should I use ssh -X or ssh -Y?
+
+Start with ssh -X, which is untrusted forwarding: remote programs are restricted and access ends after 20 minutes unless you change ForwardX11Timeout. Use ssh -Y, trusted forwarding, only for programs that fail under those restrictions and only to servers you trust.
+
+### Sources
+
+Read on 4 December 2026. Dates of forum and issue posts are in UTC. MyXterm statements are from the repository on the same day; “partial” means it works in the app but does not meet its full acceptance criteria yet.
+
+1. XQuartz issue 438, macOS Tahoe: X11 applications fail to refresh properly on window resize (opened 27 June 2025, closed 18 May 2026): [github.com/XQuartz/XQuartz/issues/438](https://github.com/XQuartz/XQuartz/issues/438)
+2. XQuartz issue 446, Mesa/GLX issue on macOS Tahoe (opened 16 September 2025, closed 14 July 2026): [github.com/XQuartz/XQuartz/issues/446](https://github.com/XQuartz/XQuartz/issues/446)
+3. XQuartz 2.8.6 release notes, 14 July 2026: [xquartz.org/releases/XQuartz-2.8.6.html](https://www.xquartz.org/releases/XQuartz-2.8.6.html)
+4. OpenBSD manual, ssh_config(5): `ForwardX11`, `ForwardX11Trusted`, `ForwardX11Timeout`, `XAuthLocation`: [man.openbsd.org/ssh_config](https://man.openbsd.org/ssh_config)
+5. XQuartz 2.8.7_rc1 release notes, 25 November 2026: [xquartz.org/releases/XQuartz-2.8.7_rc1.html](https://www.xquartz.org/releases/XQuartz-2.8.7_rc1.html)
+6. AFNI message board, macOS Tahoe and XQuartz issues for AFNI users, 8 December 2025 with later updates: [discuss.afni.nimh.nih.gov/t/re-macos-tahoe-and-xquartz-issues-for-afni-users/9227](https://discuss.afni.nimh.nih.gov/t/re-macos-tahoe-and-xquartz-issues-for-afni-users/9227)
+7. Apple Developer Forums, X11 applications run with XQuartz not working properly in macOS Tahoe: [developer.apple.com/forums/thread/805567](https://developer.apple.com/forums/thread/805567)
+8. MyXterm user guide, X11 forwarding: [docs/user/X11_FORWARDING.md](https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md); pull request [#50](https://github.com/adramelech/MyXterm/pull/50)
+9. MyXterm lab log, 30 November 2026, section 3: [docs/testing/LAB_2026-11-30.md](https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md)
+10. MyXterm changelog, “X11 right after installing XQuartz”: [CHANGELOG.md](https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md)
+
 ---
 
 MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. Apache-2.0. © 2026 Pavel Stegnii and MyXterm contributors.

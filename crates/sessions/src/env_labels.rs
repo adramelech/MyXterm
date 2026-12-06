@@ -152,6 +152,15 @@ pub fn check_name(name: &str) -> Result<String, LabelError> {
     Ok(n.to_string())
 }
 
+/// A label named with one of production's other names ([`crate::PROD_ALIASES`]: `prd`, `live`) is PROD wherever it is
+/// used ([`crate::is_prod_env`]), so it is production-like whatever was ticked. Such a name stays allowed rather than
+/// built-in: a labels file saved before these words meant PROD still loads, whole (SESS-002).
+fn prod_alias_is_production_like(label: &mut EnvLabel) {
+    if crate::is_prod_alias(&label.name) {
+        label.production_like = true;
+    }
+}
+
 /// The custom labels, in the user's order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EnvLabels {
@@ -197,6 +206,7 @@ impl EnvLabels {
     /// Adds a label at the end.
     pub fn add(&mut self, mut label: EnvLabel) -> Result<(), LabelError> {
         label.name = check_name(&label.name)?;
+        prod_alias_is_production_like(&mut label);
         if let Some(l) = self.get(&label.name) {
             return Err(LabelError::Duplicate(l.name.clone()));
         }
@@ -210,6 +220,7 @@ impl EnvLabels {
     /// Replaces the label called `name` (its name may change, to one not taken by another label).
     pub fn update(&mut self, name: &str, mut label: EnvLabel) -> Result<(), LabelError> {
         label.name = check_name(&label.name)?;
+        prod_alias_is_production_like(&mut label);
         let k = key(name);
         let Some(i) = self.labels.iter().position(|l| key(&l.name) == k) else {
             return Err(LabelError::File(format!(
@@ -411,6 +422,28 @@ mod tests {
         ] {
             assert!(matches!(check_name(b), Err(LabelError::BuiltIn(_))), "{b}");
         }
+    }
+
+    /// SESS-002: "prd" and "live" mean PROD everywhere now. A label of that name (saved before, or made now) still
+    /// loads, and is production-like whatever its file says, so its plate and its guards agree.
+    #[test]
+    fn a_label_named_like_production_loads_and_is_production_like() {
+        let text = EnvLabels::new(vec![label("QA", EnvColour::Blue, false)])
+            .unwrap()
+            .to_toml()
+            .replace("QA", "Live");
+        assert!(text.contains("production_like = false"), "{text}");
+        let l = EnvLabels::from_toml(&text).expect("the file still loads");
+        assert!(l.is_production_like("live"));
+        let mut l = EnvLabels::default();
+        l.add(label("PRD", EnvColour::Slate, false)).unwrap();
+        assert!(l.is_production_like("prd"));
+        l.update("prd", label("Live", EnvColour::Green, false))
+            .unwrap();
+        assert!(l.is_production_like("LIVE"));
+        l.update("live", label("QA", EnvColour::Green, false))
+            .unwrap();
+        assert!(!l.is_production_like("qa"));
     }
 
     #[test]

@@ -26,6 +26,7 @@ mod keys;
 mod keys_view;
 mod nettools_view;
 mod palette;
+mod password_change;
 mod paste_guard;
 mod platform;
 mod rdp_files;

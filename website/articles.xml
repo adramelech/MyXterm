@@ -96,6 +96,38 @@
     <summary>Cisco console from a Mac: which USB serial cables need a driver, finding /dev/cu.*, 9600 8N1, BREAK and logging with screen, and the same in MyXterm.</summary>
   </entry>
   <entry>
+    <title>X11 forwarding on macOS 26 Tahoe: XQuartz problems and how to get remote windows showing</title>
+    <id>tag:myxterm.org,2026-12-04:articles/x11-forwarding-macos-26-xquartz</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/x11-forwarding-macos-26-xquartz"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>X11 forwarding on macOS 26 Tahoe: which updates fixed the XQuartz bugs, ssh -X or -Y, DISPLAY and xauth errors, and a step-by-step setup.</summary>
+  </entry>
+  <entry>
+    <title>&quot;no matching host key type found. Their offer: ssh-rsa&quot;: fixing SSH to old Cisco and network gear on macOS 26 and OpenSSH 10</title>
+    <id>tag:myxterm.org,2026-12-04:articles/ssh-no-matching-host-key-type-ssh-rsa</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>Fix &quot;no matching host key type found. Their offer: ssh-rsa&quot; on macOS 26 and OpenSSH 10 with a per-host setting, and what to do about ssh-dss.</summary>
+  </entry>
+  <entry>
+    <title>PuTTY alternatives in 2026, and how not to download a fake PuTTY</title>
+    <id>tag:myxterm.org,2026-12-04:articles/putty-alternatives-fake-putty-downloads</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/putty-alternatives-fake-putty-downloads"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>Fake PuTTY installers spread through search ads. Where the real download is, how to check it, and PuTTY alternatives with their official sources.</summary>
+  </entry>
+  <entry>
+    <title>&quot;** WARNING: connection is not using a post-quantum key exchange algorithm&quot;: what it means and what to do</title>
+    <id>tag:myxterm.org,2026-12-04:articles/openssh-post-quantum-key-exchange-warning</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>What the OpenSSH &quot;not using a post-quantum key exchange algorithm&quot; warning means, the fix on the server, and how to silence it for one host.</summary>
+  </entry>
+  <entry>
     <title>Is MyXterm safe to install? Signed and notarized on macOS, Microsoft Store on Windows</title>
     <id>tag:myxterm.org,2026-12-03:articles/is-myxterm-safe-to-install</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/is-myxterm-safe-to-install"/>

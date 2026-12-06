@@ -646,15 +646,22 @@ pub struct Entry {
     pub origin: Origin,
 }
 
-/// Whether an environment tag means production: `prod` or `production`, any case, surrounding spaces ignored, or a
-/// custom label marked production-like ([`env_labels`], installed by the app). The one PROD test for every gate
+/// The words that mean production on their own, whatever the labels say: `prod`, `production`, `prd` and `live`.
+pub const PROD_ALIASES: [&str; 4] = ["prod", "production", "prd", "live"];
+
+/// Whether `env` is one of the [`PROD_ALIASES`] (any case, surrounding spaces ignored). A custom environment typed in
+/// the session editor that is one of them is PROD, never a label of its own (SESS-002).
+pub fn is_prod_alias(env: &str) -> bool {
+    let e = env.trim();
+    PROD_ALIASES.iter().any(|a| e.eq_ignore_ascii_case(a))
+}
+
+/// Whether an environment tag means production: one of the [`PROD_ALIASES`], any case, surrounding spaces ignored, or
+/// a custom label marked production-like ([`env_labels`], installed by the app). The one PROD test for every gate
 /// (open-all, reconnect, restore, close sheets, paste guard) and every plate, so what the user sees and what the app
 /// enforces can never disagree (WORKSPACES_R1 M1).
 pub fn is_prod_env(env: &str) -> bool {
-    let e = env.trim();
-    e.eq_ignore_ascii_case("prod")
-        || e.eq_ignore_ascii_case("production")
-        || env_labels::installed_production_like(e)
+    is_prod_alias(env) || env_labels::installed_production_like(env.trim())
 }
 
 /// [`is_prod_env`] for an optional tag (`None` = unclassified, never PROD).
@@ -2067,6 +2074,26 @@ mod tests {
                 .expect("read")
                 .starts_with("# MyXterm saved sessions")
         );
+    }
+
+    /// SESS-002: a custom environment is saved and loaded exactly as typed (case and inner characters kept), and one
+    /// named like production comes back PROD.
+    #[test]
+    fn custom_environments_round_trip_as_typed() {
+        let p = tmp("custom-env");
+        let mut s = Store::load(&p).expect("load");
+        let mut ids = Vec::new();
+        for env in ["QA-2", "dr site", "live"] {
+            let mut e = entry(env, "192.0.2.7", None, None);
+            e.environment = Some(env.into());
+            ids.push((s.add(e).expect("add"), env));
+        }
+        let s2 = Store::load(&p).expect("reload");
+        for (id, env) in ids {
+            let e = s2.entries().iter().find(|e| e.id == id).expect("saved");
+            assert_eq!(e.environment.as_deref(), Some(env));
+            assert_eq!(e.is_prod(), env == "live", "{env}");
+        }
     }
 
     #[test]

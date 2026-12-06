@@ -45,6 +45,17 @@ use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
+/// What happens to keys typed into a built-in-engine pane before its shell is open ([`AuthPane::type_ahead`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TypeAheadFate {
+    /// Still connecting, no card so far: kept for the shell.
+    Hold,
+    /// The shell is open: what was kept goes now, in order.
+    Send,
+    /// A card came up, or the attempt failed: nothing kept is ever sent.
+    Drop,
+}
+
 /// Cards queued behind the visible one at most. The engine asks one question at a time, so this is only a bound.
 const MAX_QUEUED: usize = 4;
 
@@ -185,6 +196,14 @@ impl Field {
         }
     }
 
+    /// A secret field whose content isn't what was typed: an input method still composing, or dropped text.
+    fn input_problem(&self, cx: &App) -> bool {
+        match self {
+            Field::Secret(f) => f.read(cx).input_problem().is_some(),
+            Field::Plain(_) => false,
+        }
+    }
+
     fn take(&self, cx: &mut App) -> Secret {
         match self {
             Field::Secret(f) => f.update(cx, |f, cx| f.take_secret(cx)),
@@ -197,8 +216,11 @@ struct Active {
     card: Card,
     fields: Vec<Field>,
     /// "Remember this password" ticked (only meaningful when the card offers it). Starts unticked, or as the user
-    /// left it on this hop's previous card ([`RememberChoices`]).
+    /// left it on this hop's previous card ([`RememberChoices`]). For "Update the saved password": starts as the
+    /// broker says (ticked, except on PROD), or as the user left it.
     remember: bool,
+    /// Saved sessions that use the credential an "Update" card would change (said on the card when more than one).
+    shared: usize,
     /// Type-ahead protection, from the moment this card became visible.
     guard: KeyGuard,
 }
@@ -236,11 +258,21 @@ impl RememberChoices {
 
     /// How a card for `hop` starts.
     fn start(&self, hop: Option<&HopLabel>) -> bool {
+        self.recorded(hop)
+            .unwrap_or(myxterm_vault::remember::DEFAULT_TICKED)
+    }
+
+    /// How an "Update the saved password" card for `hop` starts: as the user left it, else `ticked` (the broker's
+    /// default: ticked, except on PROD).
+    fn start_update(&self, hop: Option<&HopLabel>, ticked: bool) -> bool {
+        self.recorded(hop).unwrap_or(ticked)
+    }
+
+    fn recorded(&self, hop: Option<&HopLabel>) -> Option<bool> {
         hop.and_then(|h| {
             let k = Self::key(h);
             self.0.iter().find(|(key, _)| *key == k).map(|(_, on)| *on)
         })
-        .unwrap_or(myxterm_vault::remember::DEFAULT_TICKED)
     }
 
     /// The user left a card for `hop` with the box `on`.
@@ -269,6 +301,8 @@ pub struct AuthPane {
     failure: Option<Failure>,
     /// System OpenSSH: OpenSSH confirmed the sign-in ([`Request::SignedIn`]).
     signed_in: bool,
+    /// A card was shown in this connection attempt (BUG-083: keys typed before the shell opened are then never sent).
+    card_seen: bool,
     /// The last sign-in activity: the pane opened, a card was shown or answered (bulk connect, RC2 S12.07).
     last_activity: std::time::Instant,
     /// Card root: takes focus for cards without fields.
@@ -324,6 +358,7 @@ impl AuthPane {
             connected: None,
             failure: None,
             signed_in: false,
+            card_seen: false,
             last_activity: std::time::Instant::now(),
             focus: cx.focus_handle(),
             remember_focus: cx.focus_handle(),
@@ -407,11 +442,22 @@ impl AuthPane {
             Ask::ConfirmRelease { .. } | Ask::ConfirmProxyRelease { .. } => {}
         }
         let remember = self.choices.start(card_hop(&card));
+        let (remember, shared) = match &card.remember {
+            RememberOffer::Update {
+                credential, ticked, ..
+            } => (
+                self.choices.start_update(card_hop(&card), *ticked),
+                crate::vault_io::sessions_using(credential),
+            ),
+            _ => (remember, 0),
+        };
         self.last_activity = std::time::Instant::now();
+        self.card_seen = true;
         self.active = Some(Active {
             card,
             fields,
             remember,
+            shared,
             guard: KeyGuard::new(cx.background_executor().now()),
         });
     }
@@ -476,16 +522,16 @@ impl AuthPane {
         }
     }
 
-    /// Whether the visible card shows the "Remember this password" checkbox.
+    /// Whether the visible card shows the "Remember this password" (or "Update the saved password") checkbox.
     fn remember_offered(&self) -> bool {
         self.active
             .as_ref()
-            .is_some_and(|a| matches!(a.card.remember, RememberOffer::Offered { .. }))
+            .is_some_and(|a| a.card.remember.has_checkbox())
     }
 
     fn toggle_remember(&mut self, cx: &mut Context<Self>) {
         if let Some(a) = self.active.as_mut()
-            && matches!(a.card.remember, RememberOffer::Offered { .. })
+            && a.card.remember.has_checkbox()
         {
             a.remember = !a.remember;
             cx.notify();
@@ -515,8 +561,9 @@ impl AuthPane {
         self.active.is_some()
     }
 
-    /// Typing goes to the remote shell only once it is open: before that, keys typed into the terminal (a password
-    /// typed too early) are dropped, never queued for the shell.
+    /// Typing goes to the remote shell only once it is open. Before that, keys typed into the terminal wait in the
+    /// terminal view and are sent once the shell is open, unless a card came up meanwhile ([`Self::type_ahead`]): a
+    /// password typed too early, or anything typed around a card, never reaches the shell.
     pub fn blocks_input(&self) -> bool {
         if self.pty {
             // ssh waits for the card's answer: anything typed now would reach the remote shell later.
@@ -527,6 +574,20 @@ impl AuthPane {
 
     pub fn connected(&self) -> Option<&Connected> {
         self.connected.as_ref()
+    }
+
+    /// What becomes of keys typed into the terminal while [`Self::blocks_input`] (BUG-083). Only the built-in
+    /// engine holds them: they are sent once the shell is open, after the host key was verified and the sign-in
+    /// completed, and only if no card came up in this attempt (keys typed around a card may be a password, or meant
+    /// for the card). System OpenSSH reads the terminal itself (its own questions are asked there).
+    pub fn type_ahead(&self) -> TypeAheadFate {
+        if self.pty || self.card_seen || self.active.is_some() || self.failure.is_some() {
+            TypeAheadFate::Drop
+        } else if self.connected.is_some() {
+            TypeAheadFate::Send
+        } else {
+            TypeAheadFate::Hold
+        }
     }
 
     /// How far this pane's sign-in got, for the bulk-connect queue (RC2 S12.07).
@@ -576,6 +637,16 @@ impl AuthPane {
             self.choices.record(card_hop(&a.card), a.remember);
         }
         let Some(a) = &self.active else { return };
+        // BUG-088 (PR #174 review F2): an input method still composing in a secret field, or text the field dropped,
+        // means it doesn't hold what was typed. Nothing is sent (a partial password is a failed attempt on a real
+        // host); the keyboard goes to that field, whose hint says why.
+        if let Some(f) = a.fields.iter().find(|f| f.input_problem(cx)) {
+            if let Some(window) = window {
+                window.focus(&f.focus(cx), cx);
+            }
+            cx.notify();
+            return;
+        }
         // The answer, marked "remember" only where the broker offered it (it re-checks).
         let answer = |a: Answer| {
             if remember {
@@ -1000,7 +1071,7 @@ impl AuthPane {
                     .children(self.remember_row(cx))
                     .child(self.buttons(cx))
                     .child(hint(if self.remember_offered() {
-                        "Enter: sign in · Tab: Remember checkbox, Space ticks it · Esc: cancel this connection".into()
+                        "Enter: sign in · Tab: the checkbox, Space ticks it · Esc: cancel this connection".into()
                     } else {
                         "Enter: sign in · Esc: cancel this connection".into()
                     })),
@@ -1089,7 +1160,7 @@ impl AuthPane {
                 .children(self.remember_row(cx))
                 .child(self.buttons(cx))
                 .child(hint(if self.remember_offered() {
-                    "Enter: sign in · Tab: Remember checkbox, Space ticks it · Esc: type it in the terminal instead".into()
+                    "Enter: sign in · Tab: the checkbox, Space ticks it · Esc: type it in the terminal instead".into()
                 } else {
                     "Enter: sign in · Esc: type it in the terminal instead".into()
                 })),
@@ -1259,14 +1330,31 @@ impl AuthPane {
     /// card), unticked until the user ticks it; or the reason it isn't offered for this hop.
     fn remember_row(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let a = self.active.as_ref()?;
-        match &a.card.remember {
-            RememberOffer::None => None,
-            RememberOffer::Unavailable(why) => Some(hint(why.clone()).into_any_element()),
-            RememberOffer::Offered { label, store } => {
-                let on = a.remember;
-                let text = format!(
+        let (text, after) = match &a.card.remember {
+            RememberOffer::None => return None,
+            RememberOffer::Unavailable(why) => return Some(hint(why.clone()).into_any_element()),
+            RememberOffer::Offered { label, store } => (
+                format!(
                     "Remember this password in the {store} as \u{201c}{label}\u{201d} (stored only after a successful sign-in)"
-                );
+                ),
+                None,
+            ),
+            // The same credential gets the new secret (no second one); say who else uses it.
+            RememberOffer::Update { label, store, .. } => (
+                format!(
+                    "Update the saved password \u{201c}{label}\u{201d} in the {store} (only after a successful sign-in)"
+                ),
+                Some(match myxterm_vault::remember::shared_text(a.shared) {
+                    Some(n) => format!(
+                        "It is {n}: all of them sign in with the new password. If the sign-in fails, nothing is changed."
+                    ),
+                    None => "If the sign-in fails, nothing is changed.".to_string(),
+                }),
+            ),
+        };
+        {
+            {
+                let on = a.remember;
                 let prod = self.prod;
                 Some(
                     div()
@@ -1327,11 +1415,17 @@ impl AuthPane {
                                 ),
                         )
                         .when(on, |d| {
-                            d.child(hint(if prod {
-                                "PROD: the password is kept for this host only and never sent to another one.".into()
-                            } else {
-                                "Kept for this host only, never in the sessions file. If the sign-in fails, nothing is stored.".into()
+                            d.child(hint(match &after {
+                                Some(t) => t.clone(),
+                                None if prod => "PROD: the password is kept for this host only and never sent to another one.".into(),
+                                None => "Kept for this host only, never in the sessions file. If the sign-in fails, nothing is stored.".into(),
                             }))
+                        })
+                        .when(!on && after.is_some(), |d| {
+                            d.child(hint(
+                                "Unticked: the typed password is used for this sign-in only; the saved one stays as it is."
+                                    .into(),
+                            ))
                         })
                         .into_any_element(),
                 )
@@ -1438,6 +1532,8 @@ mod tests {
         let code = src.split("#[cfg(test)]").next().unwrap_or(src);
         assert!(code.contains(".unwrap_or(myxterm_vault::remember::DEFAULT_TICKED)"));
         assert!(code.contains("let remember = self.choices.start(card_hop(&card));"));
+        // "Update the saved password" starts as the broker says (ticked except on PROD), or as the user left it.
+        assert!(code.contains("self.choices.start_update(card_hop(&card), *ticked)"));
         assert_eq!(
             code.matches("answer(Answer::").count(),
             3,
@@ -1873,5 +1969,17 @@ mod ui_tests {
             Ok(Reply::Answer(Answer::Secret(s))) => assert_eq!(s.expose(), "pw"),
             other => panic!("{other:?}"),
         }
+    }
+}
+
+/// For the terminal view's type-ahead tests (BUG-083). Kept after the test modules: their source checks read the code
+/// before the first `#[cfg(test)]`.
+#[cfg(test)]
+impl AuthPane {
+    /// Whether anything was typed into the visible card's fields (`None`: no card).
+    pub(crate) fn card_has_text(&self, cx: &App) -> Option<bool> {
+        self.active
+            .as_ref()
+            .map(|a| a.fields.iter().any(|f| !f.is_empty(cx)))
     }
 }

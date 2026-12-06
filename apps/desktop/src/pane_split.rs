@@ -643,7 +643,9 @@ mod tests {
         let src = include_str!("workspace.rs");
         assert!(src.contains("self.split_drag.is_some() && !cx.has_active_drag()"));
         let tv = include_str!("terminal_view.rs");
-        assert!(tv.contains("if new != self.session.size() && !self.resize_held {"));
+        assert!(tv.contains(
+            "if new == self.session.size() || self.resize_held {\n            return None;"
+        ));
     }
 
     #[test]
@@ -860,6 +862,53 @@ mod hit_tests {
         drag(&mut win, at(400.5, 300.0), at(250.0, 300.0));
         assert!(!selecting(&win));
         assert!(win.read(|h, _| h.shares.width(2, 2, 0, 0)) < 0.36);
+    }
+
+    /// One painted frame of a pane: (grid size of the screen drawn, the pane's grid size then).
+    type Frame = ((u16, u16), (u16, u16));
+
+    /// Per pane, every frame painted since the last call.
+    fn drawn(win: &mut TestAppWindow<Harness>) -> Vec<Vec<Frame>> {
+        win.update(|h, _, cx| {
+            h.terms
+                .iter()
+                .map(|t| t.update(cx, |v, _| v.take_drawn_frames()))
+                .collect()
+        })
+    }
+
+    /// BUG-086: a pane takes its new size in the canvas prepaint of the frame that lays it out, after that frame
+    /// read the screen, and GPUI drops a notify made while a frame is being drawn. So that frame itself must draw
+    /// the resized screen; before the fix it drew the old one into the new bounds and kept it until more output
+    /// arrived (stale prompt rows, the cursor in the wrong place after "Change split layout").
+    #[test]
+    fn every_pane_draws_its_new_size_in_the_frame_that_resizes_it() {
+        let n = 4;
+        let (_app, mut win) = open(n, n);
+        let mut before: Vec<(u16, u16)> =
+            win.read(|h, cx| h.terms.iter().map(|t| t.read(cx).grid_size()).collect());
+        drawn(&mut win);
+        // Columns → rows → grid → columns → rows, like Pane › Change split layout.
+        for cols in [1, 2, n, 1] {
+            win.update(|h, _, cx| {
+                h.cols = cols;
+                h.shares = splits::Splits::new(cols, n);
+                cx.notify();
+            });
+            win.draw();
+            let frames = drawn(&mut win);
+            for (i, pane) in frames.iter().enumerate() {
+                let grid = pane.last().expect("the pane was drawn").1;
+                assert_ne!(grid, before[i], "layout {cols}: pane {i} was resized");
+                for (drawn, grid) in pane {
+                    assert_eq!(
+                        drawn, grid,
+                        "layout {cols}: pane {i} drew a {drawn:?} screen on a {grid:?} grid"
+                    );
+                }
+                before[i] = grid;
+            }
+        }
     }
 
     #[test]

@@ -30,7 +30,12 @@ impl Env {
     pub fn from_tag(tag: Option<&str>) -> Env {
         match tag.map(str::trim).filter(|t| !t.is_empty()) {
             None => Env::Unset,
-            Some(t) if t.eq_ignore_ascii_case("prod") || t.eq_ignore_ascii_case("production") => {
+            // The same words as myxterm_sessions::PROD_ALIASES (this crate doesn't depend on it).
+            Some(t)
+                if ["prod", "production", "prd", "live"]
+                    .iter()
+                    .any(|a| t.eq_ignore_ascii_case(a)) =>
+            {
                 Env::Prod
             }
             Some(t) => Env::Other(t.to_lowercase()),
@@ -396,6 +401,9 @@ mod tests {
         assert!(Env::from_tag(Some("  ")).counts_as_prod());
         assert!(Env::from_tag(Some("PROD")).counts_as_prod());
         assert!(Env::from_tag(Some("production")).counts_as_prod());
+        assert!(Env::from_tag(Some("PRD")).counts_as_prod());
+        assert!(Env::from_tag(Some(" live ")).counts_as_prod());
+        assert!(!Env::from_tag(Some("qa")).counts_as_prod());
         assert!(!Env::from_tag(Some("lab")).counts_as_prod());
         assert_eq!(Env::from_tag(None).plate(), "ENV NOT SET");
         let p = RunPlan::build(
