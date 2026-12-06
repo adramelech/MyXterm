@@ -357,8 +357,10 @@ def build_llms():
     t, wrap = load("index.html")
     lede = text(find(wrap, lambda n: "lede" in n.attrs.get("class", "").split()))
     strip = text(find(wrap, lambda n: "hero-status" in n.attrs.get("class", "").split())).removeprefix(release.plate() + " ")
+    candidate = release.plate().startswith("RC")
     out = ["# MyXterm", "", "> " + lede, "",
-           f"Status (as of {updated(t.root)}): release candidate · {strip} Developer: Pavel Stegnii. "
+           f"Status (as of {updated(t.root)}): {'release candidate' if candidate else 'stable release'} · {strip} "
+           "Developer: Pavel Stegnii. "
            "Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not "
            "affiliated with Mobatek or MobaXterm.", "",
            f"The full text of the main pages, as one Markdown file: {BASE}llms-full.txt", "",
@@ -377,8 +379,12 @@ def build_llms():
         out.append("")
     out += ["## Source", "",
             "- [GitHub repository](https://github.com/adramelech/MyXterm): code, issues, discussions and releases",
-            f"- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): release candidate {release.RELEASE} "
-            "(macOS signed and notarized; Windows and Linux not code-signed yet) and preview builds; no stable release yet",
+            (f"- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): release candidate {release.RELEASE} "
+             "(macOS signed and notarized; Windows and Linux not code-signed yet) and preview builds; no stable release yet"
+             if candidate else
+             f"- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): stable release {release.RELEASE} "
+             "(macOS signed and notarized; Windows and Linux not code-signed yet), earlier release candidates and "
+             "preview builds"),
             ""]
     return "\n".join(out)
 

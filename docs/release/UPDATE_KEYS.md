@@ -77,8 +77,8 @@ pre-release tag (`v1.3.0-rc.1`) produces `"channel": "preview"`, a plain one `"s
 
 After publishing a `v*` release, run `gh workflow run update-casks.yml -R adramelech/homebrew-tap` (or wait up to 6 h)
 so the Homebrew casks `myxterm` (newest stable) and `myxterm@rc` (newest including pre-releases) pick it up. The tap's
-workflow hashes `myxterm-macos-arm64-<tag>.dmg` and checks it against the release's `SHA256SUMS`; it never uses preview
-builds.
+workflow hashes `myxterm-macos-arm64-<tag>.dmg` (and, when the release has it, `myxterm-macos-x86_64-<tag>.dmg`, for the
+cask's `on_intel` block) and checks each against the release's `SHA256SUMS`; it never uses preview builds.
 
 **Fallback: sign in CI** (`.github/workflows/update-sign.yml`, started by hand with the tag). It has no build steps
 and no third-party actions besides checkout. Its `prepare` job (no secrets) verifies every package's build

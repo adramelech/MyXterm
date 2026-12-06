@@ -179,11 +179,11 @@ runner's files or a later step's scripts. So the work is split:
 | Job | Runs | Can see |
 |---|---|---|
 | `build` (Linux, macOS, Windows) | `cargo build`, `cargo xtask bundle-macos`, `cargo install cargo-deb …`, packaging, every test that starts the programs | no environment, no secret, a read-only token |
-| `sign-macos` (macos-15) | sparse checkout of `scripts/release` + `packaging/macos`; unpacks the unsigned zip, `codesign`, `notarytool`, `stapler`, `hdiutil`; never starts the app | environment `macos-signing` (on `main` and `v*` only): `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` (or `APPLE_ID` + `APPLE_APP_PASSWORD`), variable `APPLE_TEAM_ID` |
+| `sign-macos` (macos-15; one run per architecture, `arm64` and `x86_64`) | sparse checkout of `scripts/release` + `packaging/macos`; unpacks the unsigned zip, `codesign`, `notarytool`, `stapler`, `hdiutil`; never starts the app | environment `macos-signing` (on `main` and `v*` only): `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` (or `APPLE_ID` + `APPLE_APP_PASSWORD`), variable `APPLE_TEAM_ID` |
 | `sign-windows` (windows-latest) | sparse checkout of `scripts/release` + `packaging/windows`; unpacks the unsigned zip, `signtool`, WiX (`candle`, `light`, `smoke`), administrative extraction of the `.msi`; never starts a program | environment `windows-signing` (on `main` and `v*` only): `WINDOWS_CERT_PFX_BASE64`, `WINDOWS_CERT_PASSWORD`, variable `WINDOWS_TIMESTAMP_URL` |
 
 `build` uploads the macOS and Windows packages as `unsigned-<file name>`; the signing jobs upload the final names
-(`myxterm-macos-arm64-<tag>.zip`/`.dmg`, `myxterm-windows-x86_64-<tag>.zip`/`.msi`), and only those are what
+(`myxterm-macos-arm64-<tag>.zip`/`.dmg`, `myxterm-macos-x86_64-<tag>.zip`/`.dmg`, `myxterm-windows-x86_64-<tag>.zip`/`.msi`), and only those are what
 `SHA256SUMS`, the preview and draft releases, `latest.json` and the Store package (`msix`, from the signing job's zip)
 are made from. On a pull request, another branch or a fork the signing jobs get no environment and no secret and
 still run: they repack the unsigned files (macOS: around the ad-hoc signed app; Windows: a rehearsal of the repack and

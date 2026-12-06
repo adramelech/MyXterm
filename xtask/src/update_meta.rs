@@ -12,10 +12,20 @@ use std::process::Command;
 pub const VALID_DAYS: i64 = 120;
 
 /// The `targets` id of a release artifact, from its file name (`None`: not an installable artifact).
+/// macOS has one package per architecture (ADR-0013): each id names exactly one of them, so a copy (which looks up
+/// `macos-<its own arch>-app`) never gets the other architecture's package.
 pub fn target_id(name: &str, version: &str, tag: &str) -> Option<&'static str> {
-    let table: [(String, &'static str); 8] = [
+    let table: [(String, &'static str); 10] = [
         (format!("myxterm-macos-arm64-{tag}.zip"), "macos-arm64-app"),
         (format!("myxterm-macos-arm64-{tag}.dmg"), "macos-arm64-dmg"),
+        (
+            format!("myxterm-macos-x86_64-{tag}.zip"),
+            "macos-x86_64-app",
+        ),
+        (
+            format!("myxterm-macos-x86_64-{tag}.dmg"),
+            "macos-x86_64-dmg",
+        ),
         (
             format!("myxterm-windows-x86_64-{tag}.zip"),
             "windows-x86_64-zip",
@@ -321,6 +331,8 @@ mod tests {
             "myxterm-linux-x86_64-v0.5.0.tar.gz",
             "myxterm-macos-arm64-v0.5.0.dmg",
             "myxterm-macos-arm64-v0.5.0.zip",
+            "myxterm-macos-x86_64-v0.5.0.dmg",
+            "myxterm-macos-x86_64-v0.5.0.zip",
             "myxterm-windows-x86_64-v0.5.0.msi",
             "myxterm-windows-x86_64-v0.5.0.zip",
             "myxterm_0.5.0_amd64.deb",
@@ -338,11 +350,28 @@ mod tests {
         };
         let text = build(&rel, &arts).expect("build");
         let r = metadata::parse(text.as_bytes()).expect("parse");
-        assert_eq!(r.targets.len(), 8);
+        assert_eq!(r.targets.len(), 10);
         assert_eq!(r.expires - r.date, VALID_DAYS * 86_400);
         assert_eq!(
             r.targets["macos-arm64-app"].url.to_string(),
             "https://github.com/adramelech/MyXterm/releases/download/v0.5.0/myxterm-macos-arm64-v0.5.0.zip"
+        );
+        // ADR-0013: what an installed copy of each architecture looks up (the app's own target_id) is its own
+        // architecture's package, never the other one.
+        use myxterm_update::target::{Arch, InstallKind, Os, select, target_id as app_target};
+        let app = InstallKind::MacApp {
+            bundle: "/Applications/MyXterm.app".into(),
+        };
+        for (arch, file) in [
+            (Arch::Arm64, "myxterm-macos-arm64-v0.5.0.zip"),
+            (Arch::X86_64, "myxterm-macos-x86_64-v0.5.0.zip"),
+        ] {
+            let t = select(&r, app_target(Os::Macos, arch, &app).as_deref()).expect("found");
+            assert_eq!(t.url.file_name(), Some(file), "{arch:?}");
+        }
+        assert_eq!(
+            r.targets["macos-x86_64-dmg"].url.file_name(),
+            Some("myxterm-macos-x86_64-v0.5.0.dmg")
         );
         for id in [
             "windows-x86_64-msi",
