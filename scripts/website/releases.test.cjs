@@ -206,3 +206,16 @@ test("UI strings: plural forms follow the page language", () => {
   assert.match(r.t(r.plural(1), { n: "1" }), /^1 entry /);
   assert.match(r.t(r.plural(2), { n: "2" }), /^2 entries /);
 });
+
+test("macOS: the Intel button takes the x86_64 package and the Apple silicon button the arm64 one (ADR-0013)", () => {
+  const p = r.plan([
+    rel("v0.1.0", "2026-12-06T00:00:00Z", false, [
+      "myxterm-macos-arm64-v0.1.0.dmg", "myxterm-macos-arm64-v0.1.0.zip",
+      "myxterm-macos-x86_64-v0.1.0.dmg", "myxterm-macos-x86_64-v0.1.0.zip",
+    ]),
+  ]);
+  assert.equal(p.slots["mac-arm"].asset.name, "myxterm-macos-arm64-v0.1.0.dmg");
+  assert.equal(p.slots["mac-intel"].asset.name, "myxterm-macos-x86_64-v0.1.0.dmg");
+  const armOnly = r.plan([rel("v0.1.0", "2026-12-06T00:00:00Z", false, ["myxterm-macos-arm64-v0.1.0.dmg"])]);
+  assert.equal(armOnly.slots["mac-intel"].kind, "none", "an Apple silicon package is never offered for Intel");
+});

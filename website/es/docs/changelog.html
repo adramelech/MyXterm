@@ -99,7 +99,7 @@
       <h3 id="v0.1.0-limitations">Limitaciones conocidas</h3>
       <ul>
         <li>Los paquetes de Windows y Linux no tienen firma de código: Windows SmartScreen muestra un aviso antes del primer inicio, y los paquetes de Linux no llevan firma GPG. Conviene comprobar cada archivo con <code>SHA256SUMS</code>. La versión de la Microsoft Store la firma Microsoft una vez que su ficha esté publicada; todavía está en certificación.</li>
-        <li>No hay compilación para Mac con Intel, y MyXterm no se ha probado en ninguno.</li>
+        <li>El paquete para Mac con Intel (<code>myxterm-macos-x86_64-v0.1.0.dmg</code>, añadido más tarde a la versión a partir de las mismas fuentes) solo se ha iniciado en CI en un Mac con Intel; no se ha probado a mano en ninguno.</li>
         <li>Todavía no se ha hecho ninguna auditoría de seguridad humana ni de terceros (<a href="/es/docs/security">modelo de seguridad</a>).</li>
         <li>El reenvío X11 es parcial (SSH-018): comprobado con Xvfb en CI y desde macOS con XQuartz, no con escritorios Xorg o XWayland, VcXsrv, X410 ni WSLg, ni desde un cliente Windows.</li>
         <li>RDP a Linux: el cliente integrado todavía no tiene canal de gráficos (MS-RDPEGFX), así que GNOME Remote Desktop, el servidor RDP predeterminado del Ubuntu actual, cierra la conexión después de iniciar sesión. xrdp y los servidores Windows funcionan.</li>
