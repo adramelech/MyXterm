@@ -1041,11 +1041,11 @@ fact = true
 src = '''<a href="/download-windows">Windows details: requirements, install, first run</a> · <a href="https://github.com/adramelech/MyXterm/releases">All files on GitHub Releases</a>'''
 tgt = '''<a href="/download-windows">Windows en détail : configuration requise, installation, premier lancement</a> · <a href="https://github.com/adramelech/MyXterm/releases">Tous les fichiers sur GitHub Releases</a>'''
 
-[segments.39384b17d634]
+[segments.4be97481fc11]
 pages = ["download", "download-macos"]
 fact = true
-src = ".dmg and .zip for Apple silicon; Intel later"
-tgt = ".dmg et .zip pour Apple silicon ; Intel plus tard"
+src = ".dmg and .zip, one for Apple silicon and one for Intel"
+tgt = ".dmg et .zip, une version pour Apple silicon et une pour Intel"
 
 [segments.14dfcd316347]
 pages = ["download"]
@@ -1053,11 +1053,11 @@ fact = true
 src = '''<svg/>macOS <span class="yours">your system</span>'''
 tgt = '''<svg/>macOS <span class="yours">votre système</span>'''
 
-[segments.5e851347618b]
+[segments.9d3bbf78fa39]
 pages = ["download"]
 fact = true
-src = "Apple silicon: developed and run on macOS 26. Intel Mac: not checked."
-tgt = "Apple silicon : développé et utilisé sur macOS 26. Mac Intel : non vérifié."
+src = "Apple silicon: developed and run on macOS 26. Intel: its own package, started in CI on an Intel Mac, not tried by hand yet; reports welcome."
+tgt = "Apple silicon : développé et utilisé sur macOS 26. Intel : paquet dédié, lancé en CI sur un Mac Intel, pas encore essayé à la main ; retours bienvenus."
 
 [segments.086e5dce5160]
 pages = ["download", "download-macos"]
@@ -1159,11 +1159,11 @@ fact = true
 src = "<strong>Not a release, and never what the buttons above offer.</strong> A preview build is made automatically from every change merged into <code>main</code>. Nobody has tried it by hand, it can be broken, and the in-app update check never offers it. Use one only to test a specific fix, and never against production hosts."
 tgt = "<strong>Pas une version publiée, et jamais ce que proposent les boutons ci-dessus.</strong> Une préversion est construite automatiquement à partir de chaque modification fusionnée dans <code>main</code>. Personne ne l’a essayée à la main, elle peut être cassée, et la vérification des mises à jour intégrée ne la propose jamais. Ne l’utilisez que pour tester une correction précise, et jamais sur des hôtes de production."
 
-[segments.40dfaa24ccd3]
+[segments.c9df2d7afbdc]
 pages = ["download"]
 fact = true
-src = '''Every change merged into <code>main</code> (website-only changes excepted) runs the <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">release workflow</a> in GitHub Actions. Only when every package on every system has built and passed its automatic checks are all eight files and <code>SHA256SUMS</code> published together as a GitHub pre-release named <code>preview-</code> plus the commit: Windows <code>.msi</code> and <code>.zip</code>, macOS <code>.dmg</code> and <code>.zip</code> (Apple silicon), Linux <code>.deb</code>, <code>.rpm</code>, AppImage and <code>.tar.gz</code>. The newest five previews are kept. They are built with the release profile and checked by a launch test on each system. The macOS app and <code>.dmg</code> are signed with the Developer ID of Pavel Stegnii and notarized by Apple; the Windows and Linux files are unsigned.'''
-tgt = '''Chaque modification fusionnée dans <code>main</code> (hors modifications du seul site web) lance le <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">workflow de publication</a> dans GitHub Actions. Ce n’est que lorsque chaque paquet a été construit et a passé ses vérifications automatiques sur chaque système que les huit fichiers et <code>SHA256SUMS</code> sont publiés ensemble, sous la forme d’une pré-version GitHub nommée <code>preview-</code> suivi du commit&nbsp;: <code>.msi</code> et <code>.zip</code> pour Windows, <code>.dmg</code> et <code>.zip</code> pour macOS (Apple silicon), <code>.deb</code>, <code>.rpm</code>, AppImage et <code>.tar.gz</code> pour Linux. Les cinq préversions les plus récentes sont conservées. Elles sont compilées avec le profil de publication et contrôlées par un test de lancement sur chaque système. L’application macOS et le <code>.dmg</code> sont signés avec le Developer ID de Pavel Stegnii et notarisés par Apple&nbsp;; les fichiers Windows et Linux ne sont pas signés.'''
+src = '''Every change merged into <code>main</code> (website-only changes excepted) runs the <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">release workflow</a> in GitHub Actions. Only when every package on every system has built and passed its automatic checks are all of them and <code>SHA256SUMS</code> published together as a GitHub pre-release named <code>preview-</code> plus the commit: Windows <code>.msi</code> and <code>.zip</code>, macOS <code>.dmg</code> and <code>.zip</code>, Linux <code>.deb</code>, <code>.rpm</code>, AppImage and <code>.tar.gz</code>. The newest five previews are kept. They are built with the release profile and checked by a launch test on each system. The macOS app and <code>.dmg</code> are signed with the Developer ID of Pavel Stegnii and notarized by Apple; the Windows and Linux files are unsigned.'''
+tgt = '''Chaque modification fusionnée dans <code>main</code> (hors modifications du seul site web) lance le <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">workflow de publication</a> dans GitHub Actions. Ce n’est que lorsque chaque paquet a été construit et a passé ses vérifications automatiques sur chaque système que tous les paquets et <code>SHA256SUMS</code> sont publiés ensemble, sous la forme d’une pré-version GitHub nommée <code>preview-</code> suivi du commit&nbsp;: <code>.msi</code> et <code>.zip</code> pour Windows, <code>.dmg</code> et <code>.zip</code> pour macOS, <code>.deb</code>, <code>.rpm</code>, AppImage et <code>.tar.gz</code> pour Linux. Les cinq préversions les plus récentes sont conservées. Elles sont compilées avec le profil de publication et contrôlées par un test de lancement sur chaque système. L’application macOS et le <code>.dmg</code> sont signés avec le Developer ID de Pavel Stegnii et notarisés par Apple&nbsp;; les fichiers Windows et Linux ne sont pas signés.'''
 
 [segments.63618318178f]
 pages = ["download"]
@@ -1222,11 +1222,11 @@ fact = true
 src = "Xcode command-line tools (<code>xcode-select --install</code>)"
 tgt = "Outils en ligne de commande Xcode (<code>xcode-select --install</code>)"
 
-[segments.22c7fd626e28]
+[segments.d6e6729c1afd]
 pages = ["download"]
 fact = true
-src = "developed and run on Apple silicon (macOS 26); Intel and older macOS not checked"
-tgt = "développé et utilisé sur Apple silicon (macOS 26) ; Intel et les versions antérieures de macOS non vérifiés"
+src = "developed and run on Apple silicon (macOS 26); Intel and older macOS not checked by hand"
+tgt = "développé et utilisé sur Apple silicon (macOS 26) ; Intel et les versions antérieures de macOS non vérifiés à la main"
 
 [segments.0cd8874a1cc5]
 pages = ["download", "docs/getting-started"]
@@ -1695,7 +1695,7 @@ src = "Build from source on Windows"
 tgt = "Compiler depuis les sources sous Windows"
 
 [segments.77c1a570989d]
-pages = ["download-windows"]
+pages = ["download-windows", "download-macos"]
 fact = true
 src = "The way to run a build whose origin you can check yourself."
 tgt = "La façon d’utiliser un build dont vous pouvez vérifier l’origine vous-même."
@@ -1919,11 +1919,11 @@ pages = ["download-macos"]
 src = "Free SSH and SFTP client for Mac | MyXterm"
 tgt = "Client SSH et SFTP gratuit pour Mac | MyXterm"
 
-[segments.88fe463b429e]
+[segments.34ddb1a6a019]
 pages = ["download-macos"]
 fact = true
-src = "MyXterm is a free, open-source SSH and SFTP client for Apple silicon Macs, with tabs, tunnels and Keychain secrets. Signed and notarized .dmg."
-tgt = "MyXterm : client SSH et SFTP gratuit, open source, pour Mac Apple silicon, avec onglets, tunnels et Trousseau. .dmg signé et notarisé."
+src = "MyXterm is a free, open-source SSH and SFTP client for Mac, Apple silicon or Intel, with tabs, tunnels and Keychain secrets. Signed and notarized .dmg."
+tgt = "MyXterm : client SSH et SFTP gratuit, open source, pour Mac Apple silicon ou Intel, avec onglets, tunnels et Trousseau. .dmg signé et notarisé."
 
 [segments.669a093ceb90]
 pages = ["download-macos"]
@@ -1953,11 +1953,11 @@ fact = true
 src = '''<svg/>macOS downloads <span class="yours">your system</span>'''
 tgt = '''<svg/>Téléchargements macOS <span class="yours">votre système</span>'''
 
-[segments.b773404ac376]
+[segments.bbae90dc02f6]
 pages = ["download-macos"]
 fact = true
-src = "Apple silicon (M1 and later). Files come straight from GitHub Releases; nothing is downloaded from this site."
-tgt = "Apple silicon (M1 et ultérieurs). Les fichiers viennent directement de GitHub Releases ; rien n’est téléchargé depuis ce site."
+src = "Apple silicon (M1 and later) and Intel, a separate package for each. Files come straight from GitHub Releases; nothing is downloaded from this site."
+tgt = "Apple silicon (M1 et ultérieurs) et Intel, avec un paquet distinct pour chacun. Les fichiers viennent directement de GitHub Releases ; rien n’est téléchargé depuis ce site."
 
 [segments.cf12deef65c3]
 pages = ["download-macos"]
@@ -1982,17 +1982,17 @@ pages = ["download-macos"]
 src = '''<a href="#mac">On the Mac</a>'''
 tgt = '''<a href="#mac">Spécificités du Mac</a>'''
 
-[segments.24d71484474e]
+[segments.331495b23375]
 pages = ["download-macos"]
 fact = true
-src = "<strong>A Mac with Apple silicon</strong> (M1 or later) for the preview packages. Not sure? Apple menu, About This Mac: <q>Chip</q> names an Apple M-series chip on Apple silicon, <q>Processor</q> an Intel one."
-tgt = "<strong>Un Mac avec Apple silicon</strong> (M1 ou ultérieur) pour les paquets de préversion. Vous hésitez ? Menu Apple, À propos de ce Mac : <q>Puce</q> indique une puce Apple de la série M sur Apple silicon, <q>Processeur</q> une puce Intel."
+src = "<strong>A Mac with Apple silicon or an Intel processor</strong>, and the package made for it: <code>arm64</code> for Apple silicon, <code>x86_64</code> for Intel. Not sure? Apple menu, About This Mac: <q>Chip</q> names an Apple M-series chip on Apple silicon, <q>Processor</q> an Intel one."
+tgt = "<strong>Un Mac avec Apple silicon ou un processeur Intel</strong>, et le paquet prévu pour lui : <code>arm64</code> pour Apple silicon, <code>x86_64</code> pour Intel. Vous hésitez ? Menu Apple, À propos de ce Mac : <q>Puce</q> indique une puce Apple de la série M sur Apple silicon, <q>Processeur</q> une puce Intel."
 
-[segments.9e6b32b0b3b7]
+[segments.12b46d794c3f]
 pages = ["download-macos"]
 fact = true
-src = '''<strong>Intel Macs:</strong> no package yet. <a href="#build">Building from source</a> is possible but has not been checked on Intel.'''
-tgt = '''<strong>Mac Intel :</strong> pas encore de paquet. <a href="#build">Compiler depuis les sources</a> est possible, mais n’a pas été vérifié sur Intel.'''
+src = "<strong>Intel Macs</strong> are supported with their own package: the release workflow builds it on an Intel Mac in CI and starts it there. Nobody has tried it by hand yet, so reports are welcome."
+tgt = "<strong>Les Mac Intel</strong> sont pris en charge avec leur propre paquet : le workflow de publication le construit en CI sur un Mac Intel et l’y lance. Personne ne l’a encore essayé à la main, les retours sont donc bienvenus."
 
 [segments.957a19c1659f]
 pages = ["download-macos"]
@@ -2036,17 +2036,17 @@ fact = true
 src = "You prefer an archive."
 tgt = "Vous préférez une archive."
 
-[segments.ef6da0816515]
+[segments.8622f623c439]
 pages = ["download-macos"]
 fact = true
-src = "The release workflow builds both for Apple silicon only."
-tgt = "Le workflow de publication produit les deux pour Apple silicon uniquement."
+src = "The release workflow builds both for each processor: <code>arm64</code> for Apple silicon, <code>x86_64</code> for Intel. Each package holds only its own architecture, and an installed copy updates itself only with the package for its own architecture."
+tgt = "Le workflow de publication produit les deux pour chaque processeur : <code>arm64</code> pour Apple silicon, <code>x86_64</code> pour Intel. Chaque paquet ne contient que sa propre architecture, et une copie installée ne se met à jour qu’avec le paquet de sa propre architecture."
 
-[segments.e8b42e4b3d82]
+[segments.799b19e83028]
 pages = ["download-macos"]
 fact = true
-src = "<strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code> installs the newest stable release; update it with <code>brew upgrade --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg."
-tgt = "<strong>Homebrew :</strong> <code>brew install --cask adramelech/tap/myxterm</code> installe la version stable la plus récente ; mettez-la à jour avec <code>brew upgrade --cask myxterm</code>. Les testeurs peuvent installer les versions candidates des versions ultérieures avec <code>brew install --cask adramelech/tap/myxterm@rc</code>. Les casks sont construits à partir des versions <code>v*</code> publiées sur GitHub, jamais des préversions : ils existent donc à partir de la première de ces versions qui contient un .dmg."
+src = "<strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code> installs the newest stable release; update it with <code>brew upgrade --cask myxterm</code>. Testers can install release candidates of later versions with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from <code>v*</code> releases on GitHub, never from preview builds, so they exist from the first such release with a .dmg. From the first release with an Intel package, the cask installs the package for your Mac's processor."
+tgt = "<strong>Homebrew :</strong> <code>brew install --cask adramelech/tap/myxterm</code> installe la version stable la plus récente ; mettez-la à jour avec <code>brew upgrade --cask myxterm</code>. Les testeurs peuvent installer les versions candidates des versions ultérieures avec <code>brew install --cask adramelech/tap/myxterm@rc</code>. Les casks sont construits à partir des versions <code>v*</code> publiées sur GitHub, jamais des préversions : ils existent donc à partir de la première de ces versions qui contient un .dmg. À partir de la première version comportant un paquet Intel, le cask installe le paquet adapté au processeur de votre Mac."
 
 [segments.2f29814166e0]
 pages = ["download-macos"]
@@ -2164,12 +2164,6 @@ pages = ["download-macos"]
 src = "Build from source on macOS"
 tgt = "Compiler depuis les sources sous macOS"
 
-[segments.a30f968b9c71]
-pages = ["download-macos"]
-fact = true
-src = "The way to run a build whose origin you can check yourself, and today the only way on an Intel Mac."
-tgt = "La façon d’utiliser un build dont vous pouvez vérifier l’origine vous-même, et aujourd’hui la seule sur un Mac Intel."
-
 [segments.e11e220e39a6]
 pages = ["download-macos"]
 fact = true
@@ -2216,11 +2210,11 @@ pages = ["download-macos"]
 src = "Honest status on macOS"
 tgt = "L’état réel sous macOS"
 
-[segments.4220bfeb58a2]
+[segments.5b9819384c07]
 pages = ["download-macos"]
 fact = true
-src = "As of 3 December 2026:"
-tgt = "Au 3 décembre 2026&nbsp;:"
+src = "As of 6 December 2026:"
+tgt = "Au 6 décembre 2026&nbsp;:"
 
 [segments.4cab6d059e60]
 pages = ["download-macos"]
@@ -2228,11 +2222,11 @@ fact = true
 src = "MyXterm is developed and run every day on a Mac with Apple silicon and macOS 26, built from source."
 tgt = "MyXterm est développé et utilisé chaque jour sur un Mac Apple silicon sous macOS 26, compilé depuis les sources."
 
-[segments.8c31c07d82d4]
+[segments.66f0e2d26d91]
 pages = ["download-macos"]
 fact = true
-src = "CI builds and tests it on macOS (Apple silicon). The release workflow builds the .dmg and .zip, mounts the .dmg and starts the app from it with <code>--version</code>."
-tgt = "La CI le compile et le teste sur macOS (Apple silicon). Le workflow de publication produit le .dmg et le .zip, monte le .dmg et y lance l’application avec <code>--version</code>."
+src = "CI builds and tests it on macOS (Apple silicon). The release workflow builds the .dmg and .zip for Apple silicon and, on an Intel Mac, for Intel, mounts each .dmg and starts the app from it with <code>--version</code>."
+tgt = "La CI le compile et le teste sur macOS (Apple silicon). Le workflow de publication produit le .dmg et le .zip pour Apple silicon et, sur un Mac Intel, pour Intel, monte chaque .dmg et y lance l’application avec <code>--version</code>."
 
 [segments.d2a7936a9d6e]
 pages = ["download-macos"]
@@ -2246,11 +2240,11 @@ fact = true
 src = "Since 3 December 2026 the release workflow signs the app and the .dmg with the Developer ID, notarizes them and staples the tickets. On a Mac with macOS 26, Gatekeeper (<code>spctl</code>) accepted a downloaded .dmg and the app inside it as <q>Notarized Developer ID</q>."
 tgt = "Depuis le 3 décembre 2026, le workflow de publication signe l’application et le .dmg avec le Developer ID, les fait notariser et agrafe les tickets. Sur un Mac sous macOS 26, Gatekeeper (<code>spctl</code>) a accepté un .dmg téléchargé et l’application qu’il contient comme <q>Notarized Developer ID</q>."
 
-[segments.1bd8540cbaa0]
+[segments.d4f5084a3c1a]
 pages = ["download-macos"]
 fact = true
-src = "Not checked: Intel Macs and macOS versions before 26."
-tgt = "Non vérifiés&nbsp;: les Mac Intel et les versions de macOS antérieures à 26."
+src = "Not checked by hand: Intel Macs (only CI has started the Intel build) and macOS versions before 26. Reports from Intel Mac users are welcome."
+tgt = "Non vérifié à la main : les Mac Intel (seule la CI a lancé le build Intel) et les versions de macOS antérieures à 26. Les retours des utilisateurs de Mac Intel sont bienvenus."
 
 [segments.cae25db068e8]
 pages = ["download-macos"]
@@ -2281,11 +2275,11 @@ fact = true
 src = "Does MyXterm run on Intel Macs?"
 tgt = "MyXterm fonctionne-t-il sur les Mac Intel ?"
 
-[segments.a3d11bcb8b47]
+[segments.887893d68d95]
 pages = ["download-macos"]
 fact = true
-src = "There is no Intel package yet; the preview packages are for Apple silicon. You can build it from source on an Intel Mac, but nobody has checked that yet."
-tgt = "Il n’existe pas encore de paquet Intel ; les paquets de préversion sont pour Apple silicon. Vous pouvez le compiler depuis les sources sur un Mac Intel, mais personne ne l’a encore vérifié."
+src = "Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon). It is built and started in CI on an Intel Mac, but nobody has tried it by hand yet: please report what works and what doesn't."
+tgt = "Oui, avec son propre paquet : choisissez x86_64 (Intel) au lieu de arm64 (Apple silicon). Il est construit et lancé en CI sur un Mac Intel, mais personne ne l’a encore essayé à la main : signalez-nous ce qui fonctionne et ce qui ne fonctionne pas."
 
 [segments.fd1168baad3a]
 pages = ["download-macos"]
@@ -2339,11 +2333,11 @@ pages = ["download-macos", "download-linux"]
 src = '''<a href="/mobaxterm-alternative">How MyXterm compares with MobaXterm</a> and <a href="/ssh-client-mac-linux">MyXterm as an SSH client for Mac and Linux</a>'''
 tgt = '''<a href="/mobaxterm-alternative">MyXterm comparé à MobaXterm</a> et <a href="/ssh-client-mac-linux">MyXterm comme client SSH pour Mac et Linux</a>'''
 
-[segments.0e4d98ed29fb]
+[segments.2e31fc8240e1]
 pages = ["download-macos"]
 fact = true
-src = "Free, open-source SSH client, SFTP client and connection manager for Mac (Apple silicon), with tabs, tunnels and Keychain secrets."
-tgt = "Client SSH gratuit et open source, client SFTP et gestionnaire de connexions pour Mac (Apple silicon), avec onglets, tunnels et secrets dans le Trousseau."
+src = "Free, open-source SSH client, SFTP client and connection manager for Mac (Apple silicon and Intel), with tabs, tunnels and Keychain secrets."
+tgt = "Client SSH gratuit et open source, client SFTP et gestionnaire de connexions pour Mac (Apple silicon et Intel), avec onglets, tunnels et secrets dans le Trousseau."
 
 [segments.bedb3b33e575]
 pages = ["download-macos"]
@@ -4175,11 +4169,11 @@ fact = true
 src = "Which platforms does it run on?"
 tgt = "Sur quelles plateformes fonctionne-t-il ?"
 
-[segments.f1d8f225988d]
+[segments.adfc4e1701d1]
 pages = ["faq"]
 fact = true
-src = "macOS, Windows and Linux, as one native app. Today it is developed and run on macOS with Apple silicon. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in CI on 10 distributions. Intel Macs have not been checked yet."
-tgt = "macOS, Windows et Linux, sous la forme d’une seule application native. Aujourd’hui, il est développé et utilisé sur macOS avec Apple silicon. Les versions sont testées sur macOS (Apple silicon), Windows 11 et Ubuntu Linux, et les paquets Linux sont testés à l’installation en CI sur 10 distributions. Les Mac Intel n’ont pas encore été vérifiés."
+src = "macOS, Windows and Linux, as one native app. Today it is developed and run on macOS with Apple silicon. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in CI on 10 distributions. Intel Macs have their own package, built and started in CI on an Intel Mac but not tried by hand yet."
+tgt = "macOS, Windows et Linux, sous la forme d’une seule application native. Aujourd’hui, il est développé et utilisé sur macOS avec Apple silicon. Les versions sont testées sur macOS (Apple silicon), Windows 11 et Ubuntu Linux, et les paquets Linux sont testés à l’installation en CI sur 10 distributions. Les Mac Intel ont leur propre paquet, construit et lancé en CI sur un Mac Intel, mais pas encore essayé à la main."
 
 [segments.c88dbdaf4a55]
 pages = ["faq"]
@@ -4187,11 +4181,11 @@ fact = true
 src = "Is it ready to use?"
 tgt = "Est-il prêt à l’emploi ?"
 
-[segments.59878eec0bf7]
+[segments.68e16b6a595c]
 pages = ["faq"]
 fact = true
-src = '''Yes, for daily work. MyXterm's first stable release is out: <data/>. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. There is no Intel Mac build, and no human or third-party security audit has been done. Most features work but are partial against their <a href="/docs/features">full specification</a>, and each comparison page lists where MyXterm is behind. The release notes list its <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.'''
-tgt = '''Oui, pour le travail quotidien. La première version stable de MyXterm est sortie : <data/>. Les builds macOS sont signés et notarisés ; les builds Windows et Linux ne sont pas encore signés, donc Windows SmartScreen affiche un avertissement. Il n’y a pas de build pour Mac Intel, et aucun audit de sécurité humain ou tiers n’a été réalisé. La plupart des fonctions marchent mais sont partielles au regard de leur <a href="/docs/features">spécification complète</a>, et chaque page de comparaison indique où MyXterm est en retard. Les notes de version listent ses <a href="/docs/changelog#v0.1.0-limitations">limites connues</a>.'''
+src = '''Yes, for daily work. MyXterm's first stable release is out: <data/>. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. Intel Macs have their own package, so far only started in CI; no human or third-party security audit has been done. Most features work but are partial against their <a href="/docs/features">full specification</a>, and each comparison page lists where MyXterm is behind. The release notes list its <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.'''
+tgt = '''Oui, pour le travail quotidien. La première version stable de MyXterm est sortie : <data/>. Les builds macOS sont signés et notarisés ; les builds Windows et Linux ne sont pas encore signés, donc Windows SmartScreen affiche un avertissement. Les Mac Intel ont leur propre paquet, jusqu’ici seulement lancé en CI ; aucun audit de sécurité humain ou tiers n’a été réalisé. La plupart des fonctions marchent mais sont partielles au regard de leur <a href="/docs/features">spécification complète</a>, et chaque page de comparaison indique où MyXterm est en retard. Les notes de version listent ses <a href="/docs/changelog#v0.1.0-limitations">limites connues</a>.'''
 
 [segments.35e60f859589]
 pages = ["faq"]
@@ -4199,11 +4193,11 @@ fact = true
 src = "Where can I download it?"
 tgt = "Où le télécharger ?"
 
-[segments.d5d0e591406e]
+[segments.e7a339486cae]
 pages = ["faq"]
 fact = true
-src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon) and Linux (x64), signed and notarized on macOS only, plus preview builds rebuilt after every merged change to the app; you can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
-tgt = '''Depuis la <a href="/download">page de téléchargement</a>, qui pointe vers les fichiers sur <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Aujourd’hui, il s’agit de la dernière version stable, <data/>, pour Windows (x64), macOS (Apple silicon) et Linux (x64), signée et notarisée sur macOS uniquement, ainsi que de préversions reconstruites après chaque modification fusionnée dans l’application&nbsp;; vous pouvez aussi compiler depuis les sources avec Rust 1.100 via <code>cargo run --release -p myxterm-desktop</code>.'''
+src = '''From the <a href="/download">download page</a>, which links to files on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Today that is the newest stable release, <data/>, for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64), signed and notarized on macOS only, plus preview builds rebuilt after every merged change to the app; you can also build from source with Rust 1.100 using <code>cargo run --release -p myxterm-desktop</code>.'''
+tgt = '''Depuis la <a href="/download">page de téléchargement</a>, qui pointe vers les fichiers sur <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>. Aujourd’hui, il s’agit de la dernière version stable, <data/>, pour Windows (x64), macOS (Apple silicon et Intel) et Linux (x64), signée et notarisée sur macOS uniquement, ainsi que de préversions reconstruites après chaque modification fusionnée dans l’application&nbsp;; vous pouvez aussi compiler depuis les sources avec Rust 1.100 via <code>cargo run --release -p myxterm-desktop</code>.'''
 
 [segments.1418baab9c29]
 pages = ["faq"]
@@ -4309,17 +4303,23 @@ pages = ["faq"]
 src = '''<a href="/download">Download</a> · <a href="/mobaxterm-alternative">MyXterm vs MobaXterm</a> · <a href="/docs/security">Security model</a>'''
 tgt = '''<a href="/download">Télécharger</a> · <a href="/mobaxterm-alternative">MyXterm ou MobaXterm</a> · <a href="/docs/security">Modèle de sécurité</a>'''
 
-[segments.496b528941f9]
+[segments.f1d8f225988d]
 pages = ["faq"]
 fact = true
-src = "Yes, for daily work. MyXterm's first stable release is out. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. There is no Intel Mac build, and no human or third-party security audit has been done. Most features work but are partial against their full specification, and each comparison page lists where MyXterm is behind. The release notes list its known limitations."
-tgt = "Oui, pour le travail quotidien. La première version stable de MyXterm est sortie. Les builds macOS sont signés et notarisés ; les builds Windows et Linux ne sont pas encore signés, donc Windows SmartScreen affiche un avertissement. Il n’y a pas de build pour Mac Intel, et aucun audit de sécurité humain ou tiers n’a été réalisé. La plupart des fonctions marchent mais sont partielles au regard de leur spécification complète, et chaque page de comparaison indique où MyXterm est en retard. Les notes de version listent ses limites connues."
+src = "macOS, Windows and Linux, as one native app. Today it is developed and run on macOS with Apple silicon. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in CI on 10 distributions. Intel Macs have not been checked yet."
+tgt = "macOS, Windows et Linux, sous la forme d’une seule application native. Aujourd’hui, il est développé et utilisé sur macOS avec Apple silicon. Les versions sont testées sur macOS (Apple silicon), Windows 11 et Ubuntu Linux, et les paquets Linux sont testés à l’installation en CI sur 10 distributions. Les Mac Intel n’ont pas encore été vérifiés."
 
-[segments.2cd9b2bee2aa]
+[segments.2b0cc5e3380c]
 pages = ["faq"]
 fact = true
-src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon) and Linux (x64), signed and notarized on macOS only, plus preview builds rebuilt after every merged change to the app; you can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
-tgt = "Depuis la page de téléchargement, qui renvoie vers les fichiers de GitHub Releases. Aujourd’hui, il s’agit de la dernière version stable pour Windows (x64), macOS (Apple silicon) et Linux (x64), signée et notarisée sur macOS uniquement, ainsi que de préversions reconstruites après chaque modification fusionnée dans l’application ; vous pouvez aussi compiler depuis les sources avec Rust 1.100, via cargo run --release -p myxterm-desktop."
+src = "Yes, for daily work. MyXterm's first stable release is out. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. Intel Macs have their own package, so far only started in CI; no human or third-party security audit has been done. Most features work but are partial against their full specification, and each comparison page lists where MyXterm is behind. The release notes list its known limitations."
+tgt = "Oui, pour le travail quotidien. La première version stable de MyXterm est sortie. Les builds macOS sont signés et notarisés ; les builds Windows et Linux ne sont pas encore signés, donc Windows SmartScreen affiche un avertissement. Les Mac Intel ont leur propre paquet, jusqu’ici seulement lancé en CI ; aucun audit de sécurité humain ou tiers n’a été réalisé. La plupart des fonctions marchent mais sont partielles au regard de leur spécification complète, et chaque page de comparaison indique où MyXterm est en retard. Les notes de version listent ses limites connues."
+
+[segments.d100482d4f1c]
+pages = ["faq"]
+fact = true
+src = "From the download page, which links to files on GitHub Releases. Today that is the newest stable release for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64), signed and notarized on macOS only, plus preview builds rebuilt after every merged change to the app; you can also build from source with Rust 1.100 using cargo run --release -p myxterm-desktop."
+tgt = "Depuis la page de téléchargement, qui renvoie vers les fichiers de GitHub Releases. Aujourd’hui, il s’agit de la dernière version stable pour Windows (x64), macOS (Apple silicon et Intel) et Linux (x64), signée et notarisée sur macOS uniquement, ainsi que de préversions reconstruites après chaque modification fusionnée dans l’application ; vous pouvez aussi compiler depuis les sources avec Rust 1.100, via cargo run --release -p myxterm-desktop."
 
 [segments.3776319fd71b]
 pages = ["roadmap"]
@@ -5861,11 +5861,11 @@ fact = true
 src = "Is MyXterm ready to replace my current SSH client?"
 tgt = "MyXterm est-il prêt à remplacer mon client SSH actuel ?"
 
-[segments.01221e16a18c]
+[segments.bff94a19846d]
 pages = ["alternatives"]
 fact = true
-src = "Yes, for daily work, with known limits: Windows and Linux builds are not code-signed yet, there is no Intel Mac build, there has been no human or third-party security audit, and many features are partial. Each comparison page lists who should stay with the other tool for now."
-tgt = "Oui, pour le travail quotidien, avec des limites connues : les builds Windows et Linux ne sont pas encore signés, il n’y a pas de build pour Mac Intel, aucun audit de sécurité humain ou tiers n’a été réalisé, et de nombreuses fonctions sont partielles. Chaque page de comparaison indique qui devrait garder l’autre outil pour l’instant."
+src = "Yes, for daily work, with known limits: Windows and Linux builds are not code-signed yet, the Intel Mac package has only been started in CI, there has been no human or third-party security audit, and many features are partial. Each comparison page lists who should stay with the other tool for now."
+tgt = "Oui, pour le travail quotidien, avec des limites connues : les builds Windows et Linux ne sont pas encore signés, le paquet pour Mac Intel n’a été lancé qu’en CI, aucun audit de sécurité humain ou tiers n’a été réalisé, et de nombreuses fonctions sont partielles. Chaque page de comparaison indique qui devrait garder l’autre outil pour l’instant."
 
 [segments.1133774f3335]
 pages = ["alternatives"]
@@ -14687,11 +14687,11 @@ fact = true
 src = "The Windows and Linux packages are not code-signed: Windows SmartScreen warns before the first start, and the Linux packages carry no GPG signature. Check every file against <code>SHA256SUMS</code>. The Microsoft Store version is signed by Microsoft once its listing is live; it is still in certification."
 tgt = "Les paquets Windows et Linux ne sont pas signés (signature de code) : Windows SmartScreen affiche un avertissement avant le premier lancement, et les paquets Linux ne portent aucune signature GPG. Vérifiez chaque fichier avec <code>SHA256SUMS</code>. La version du Microsoft Store est signée par Microsoft dès que sa fiche est en ligne ; elle est encore en cours de certification."
 
-[segments.3fa07d201013]
+[segments.c4455a2906f2]
 pages = ["docs/changelog"]
 fact = true
-src = "There is no build for Intel Macs, and MyXterm has not been tested on one."
-tgt = "Il n’y a pas de build pour les Mac Intel, et MyXterm n’a été testé sur aucun."
+src = "The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.0.dmg</code>, added to the release later from the same sources) has only been started in CI on an Intel Mac, not tested by hand on one."
+tgt = "Le paquet pour Mac Intel (<code>myxterm-macos-x86_64-v0.1.0.dmg</code>, ajouté plus tard à la version à partir des mêmes sources) n’a été lancé qu’en CI sur un Mac Intel, sans test à la main sur un Mac Intel."
 
 [segments.2bf3f41db9a1]
 pages = ["docs/changelog"]
