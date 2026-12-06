@@ -85,9 +85,9 @@
           </ul>
           <p class="small all-files"><a href="/uk/download-windows">Докладно про Windows: вимоги, встановлення, перший запуск</a> · <a href="https://github.com/adramelech/MyXterm/releases">Усі файли на GitHub Releases</a></p>
         </section>
-        <section class="card platform" data-os="macos" data-formats=".dmg і .zip для Apple silicon; Intel пізніше" aria-labelledby="p-macos">
+        <section class="card platform" data-os="macos" data-formats=".dmg і .zip, окремо для Apple silicon і для Intel" aria-labelledby="p-macos">
           <h2 id="p-macos"><svg class="os-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>macOS <span class="yours" hidden>ваша система</span></h2>
-          <p class="muted small">Apple silicon: розробляється й запускається на macOS 26. Mac з Intel: не перевірено.</p>
+          <p class="muted small">Apple silicon: розробляється й запускається на macOS 26. Intel: власний пакет, запущений у CI на Mac з Intel, вручну ще не перевірений; чекаємо на відгуки.</p>
           <ul class="dl-list">
             <li data-asset="mac-arm"><span class="dl-label">Apple silicon (.dmg або .zip)</span></li>
             <li data-asset="mac-intel"><span class="dl-label">Intel (.dmg або .zip)</span></li>
@@ -118,7 +118,7 @@
       <div data-i18n="fact" class="callout callout-warn" role="note">
         <p><strong>Це не реліз, і кнопки вище ніколи її не пропонують.</strong> Попередня збірка створюється автоматично з кожної зміни, злитої в <code>main</code>. Ніхто не перевіряв її вручну, вона може не працювати, і вбудована перевірка оновлень ніколи її не пропонує. Використовуйте її лише для перевірки конкретного виправлення й ніколи не використовуйте з продакшн-хостами.</p>
       </div>
-      <p data-i18n="fact">Кожна зміна, злита в <code>main</code> (крім змін лише вебсайту), запускає <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">робочий процес релізу</a> в GitHub Actions. Лише коли кожен пакет на кожній системі зібрано й він пройшов автоматичні перевірки, усі вісім файлів і <code>SHA256SUMS</code> публікуються разом як пре-реліз GitHub з назвою <code>preview-</code> плюс коміт: Windows <code>.msi</code> і <code>.zip</code>, macOS <code>.dmg</code> і <code>.zip</code> (Apple silicon), Linux <code>.deb</code>, <code>.rpm</code>, AppImage і <code>.tar.gz</code>. Зберігаються п’ять найновіших попередніх збірок. Їх збирають із профілем релізу й перевіряють тестом запуску на кожній системі. Застосунок для macOS і <code>.dmg</code> підписані Developer ID Павла Стегнія й нотаризовані Apple; файли для Windows і Linux не підписані.</p>
+      <p data-i18n="fact">Кожна зміна, злита в <code>main</code> (крім змін лише вебсайту), запускає <a href="https://github.com/adramelech/MyXterm/actions/workflows/release-build.yml">робочий процес релізу</a> в GitHub Actions. Лише коли кожен пакет на кожній системі зібрано й він пройшов автоматичні перевірки, усі пакети і <code>SHA256SUMS</code> публікуються разом як пре-реліз GitHub з назвою <code>preview-</code> плюс коміт: Windows <code>.msi</code> і <code>.zip</code>, macOS <code>.dmg</code> і <code>.zip</code>, Linux <code>.deb</code>, <code>.rpm</code>, AppImage і <code>.tar.gz</code>. Зберігаються п’ять найновіших попередніх збірок. Їх збирають із профілем релізу й перевіряють тестом запуску на кожній системі. Застосунок для macOS і <code>.dmg</code> підписані Developer ID Павла Стегнія й нотаризовані Apple; файли для Windows і Linux не підписані.</p>
       <details class="preview-files">
         <summary>Показати файли найновішої попередньої збірки</summary>
         <p id="preview-status" class="small muted" role="status">Перевіряємо GitHub Releases…</p>
@@ -135,7 +135,7 @@ cargo run --release -p myxterm-desktop</code></pre>
         <table>
           <thead><tr><th scope="col">ОС</th><th scope="col">Також потрібно</th><th scope="col">Стан</th></tr></thead>
           <tbody>
-            <tr><td>macOS (Apple Silicon, Intel)</td><td>Інструменти командного рядка Xcode (<code>xcode-select --install</code>)</td><td>розробляється й запускається на Apple silicon (macOS 26); Intel і старіші версії macOS не перевірено</td></tr>
+            <tr><td>macOS (Apple Silicon, Intel)</td><td>Інструменти командного рядка Xcode (<code>xcode-select --install</code>)</td><td>розробляється й запускається на Apple silicon (macOS 26); Intel і старіші версії macOS вручну не перевірено</td></tr>
             <tr><td>Linux (x64, ARM64)</td><td><code>pkg-config libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libfontconfig-dev libfreetype-dev</code>; сеанс Wayland або X11; <code>mold</code> за бажанням</td><td>збирається в CI; вручну ще не перевірено</td></tr>
             <tr><td>Windows 10/11 (x64)</td><td>Visual Studio 2022 Build Tools, навантаження <q>Desktop development with C++</q></td><td>збирається в CI; вручну ще не перевірено</td></tr>
           </tbody>
