@@ -14741,6 +14741,12 @@ fact = true
 src = "A shell prompt wider than its pane can be redrawn badly by bash and zsh after a resize, as in other terminals that rewrap lines; a shorter prompt or a wider pane avoids it."
 tgt = "Ein Shell-Prompt, der breiter als sein Bereich ist, kann von bash und zsh nach einer Größenänderung fehlerhaft neu gezeichnet werden, wie in anderen Terminals, die Zeilen neu umbrechen; ein kürzerer Prompt oder ein breiterer Bereich vermeidet das."
 
+[segments.4107f76ed895]
+pages = ["docs/changelog"]
+fact = true
+src = "Terminal zoom (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> on macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> on Windows and Linux) applies to the open tab and is not remembered after a restart; a saved default font size is planned."
+tgt = "Terminal-Zoom (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> unter macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> unter Windows und Linux) gilt für den geöffneten Tab und wird nach einem Neustart nicht beibehalten; eine gespeicherte Standard-Schriftgröße ist geplant."
+
 [segments.17a4635efbb8]
 pages = ["docs/changelog"]
 fact = true
@@ -14818,6 +14824,12 @@ pages = ["docs/changelog"]
 fact = true
 src = "Fixed"
 tgt = "Behoben"
+
+[segments.4fd8e2efce6b]
+pages = ["docs/changelog"]
+fact = true
+src = "The <q>close anyway?</q> sheet always names the tab you asked to close and closes only that tab: a terminal tab could share its internal key with another tab, such as <strong>About</strong>, so the sheet, the tab menu or a drag could act on the other one (BUG-091)."
+tgt = "Die Abfrage <q>close anyway?</q> nennt immer den Tab, den Sie schließen wollten, und schließt nur diesen: Ein Terminal-Tab konnte seinen internen Schlüssel mit einem anderen Tab teilen, etwa <strong>About</strong>, sodass die Abfrage, das Tab-Menü oder ein Ziehen auf den anderen Tab wirken konnte (BUG-091)."
 
 [segments.d4d6473c9686]
 pages = ["docs/changelog"]

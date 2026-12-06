@@ -14738,6 +14738,12 @@ fact = true
 src = "A shell prompt wider than its pane can be redrawn badly by bash and zsh after a resize, as in other terminals that rewrap lines; a shorter prompt or a wider pane avoids it."
 tgt = "Приглашение оболочки шире своей панели bash и zsh могут после изменения размера перерисовать неправильно, как и в других терминалах, которые переносят строки заново; помогает более короткое приглашение или более широкая панель."
 
+[segments.4107f76ed895]
+pages = ["docs/changelog"]
+fact = true
+src = "Terminal zoom (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> on macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> on Windows and Linux) applies to the open tab and is not remembered after a restart; a saved default font size is planned."
+tgt = "Масштаб терминала (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> в macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> в Windows и Linux) действует на открытую вкладку и не сохраняется после перезапуска; сохраняемый размер шрифта по умолчанию запланирован."
+
 [segments.17a4635efbb8]
 pages = ["docs/changelog"]
 fact = true
@@ -14815,6 +14821,12 @@ pages = ["docs/changelog"]
 fact = true
 src = "Fixed"
 tgt = "Исправлено"
+
+[segments.4fd8e2efce6b]
+pages = ["docs/changelog"]
+fact = true
+src = "The <q>close anyway?</q> sheet always names the tab you asked to close and closes only that tab: a terminal tab could share its internal key with another tab, such as <strong>About</strong>, so the sheet, the tab menu or a drag could act on the other one (BUG-091)."
+tgt = "Запрос <q>close anyway?</q> всегда называет вкладку, которую вы попросили закрыть, и закрывает только её: вкладка терминала могла получить тот же внутренний ключ, что и другая вкладка, например <strong>About</strong>, и тогда запрос, меню вкладки или перетаскивание могли подействовать на другую (BUG-091)."
 
 [segments.d4d6473c9686]
 pages = ["docs/changelog"]
