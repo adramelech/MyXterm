@@ -157,7 +157,7 @@ SHA256SUMS
 ```
 
 The current `release-build.yml` names (`myxterm-<label>-<tag>.zip` / `.tar.gz` with labels `windows-x86_64`,
-`macos-arm64`, `linux-x86_64`) match. Links are only accepted inside
+`macos-arm64`, `macos-x86_64`, `linux-x86_64`) match: the Intel button takes `myxterm-macos-x86_64-<tag>.dmg`. Links are only accepted inside
 `https://github.com/adramelech/MyXterm/releases/download/`. When GitHub provides an asset `digest` (`sha256:...`) the
 button shows it; the page says that this hash comes from the same API as the file.
 
@@ -167,7 +167,7 @@ Tests (fixture JSON, no network): `node --test scripts/website/releases.test.cjs
 
 Every push to `main` (a merged pull request; website-only changes excepted) runs `release-build.yml` in full and, only
 if every package on every platform, the MSIX check and `SHA256SUMS` succeeded, its job `publish-preview`
-(`scripts/release/publish-preview.sh`) publishes all 8 packages plus `SHA256SUMS` as the **unsigned pre-release**
+(`scripts/release/publish-preview.sh`) publishes all 10 packages plus `SHA256SUMS` as the **unsigned pre-release**
 `preview-<short sha>`, titled "Preview <short sha> (<date>, unsigned test build)", with the commits since the previous
 preview in its notes. Files are named after it (`myxterm-windows-x86_64-preview-<short sha>.zip`, ...), which the
 patterns above match. A newer push cancels an older run still in progress, so the newest commit wins. Only the newest

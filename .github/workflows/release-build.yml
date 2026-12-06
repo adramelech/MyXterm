@@ -1,10 +1,12 @@
 # Shipping builds (`release` profile: fat LTO, 1 CGU) of the desktop app on Linux, macOS and Windows, packaged as
 #   Linux:   myxterm-linux-x86_64-<tag>.tar.gz, myxterm_<ver>_amd64.deb, myxterm-<ver>-1.x86_64.rpm, MyXterm-<ver>-x86_64.AppImage
-#   macOS:   myxterm-macos-arm64-<tag>.zip, myxterm-macos-arm64-<tag>.dmg
+#   macOS:   myxterm-macos-arm64-<tag>.zip, myxterm-macos-arm64-<tag>.dmg (Apple silicon)
+#            myxterm-macos-x86_64-<tag>.zip, myxterm-macos-x86_64-<tag>.dmg (Intel; built natively on an Intel runner,
+#            ADR-0013: one package per architecture, never a universal binary)
 #   Windows: myxterm-windows-x86_64-<tag>.zip, myxterm-windows-x86_64-<tag>.msi
 #            (+ myxterm-windows-x86_64-<tag>-store.msix for Microsoft Store upload: never in SHA256SUMS or latest.json;
 #            attached, with its own build provenance, only to the draft release of a v* tag; job `msix`, ADR-0012)
-# plus one SHA256SUMS over all of them. The names are what website/assets/releases.js matches (website/README.md).
+# plus one SHA256SUMS over all of them (10 files). The names are what website/assets/releases.js matches (website/README.md).
 # <tag> = the ref name with "/" replaced by "-"; <ver> = a v* tag without the "v", or 0.0.0-dev+<commit> on any other run.
 # Portable mode (APP-101): the Windows .zip and the Linux .tar.gz carry packaging/portable/MyXterm.portable, so they keep
 # everything in a data/ folder beside the program; the .msi, .deb, .rpm, AppImage, macOS .zip and .dmg never do (checked).
@@ -40,6 +42,15 @@ name: release-build
 
 on:
   workflow_dispatch:
+    # Manual runs only: build these sources as an already released version, for an extra package of that release (the
+    # Intel .dmg of v0.1.0, ADR-0013), named and versioned like it. Only where the app code equals that tag's (check
+    # `git diff v<version> -- apps crates engines` first); a run on main is signed and notarized, on another branch not.
+    # The owner attaches the file by hand; the release's signed latest.json is never changed.
+    inputs:
+      as_version:
+        description: "Build as this released version (e.g. 0.1.0); empty = a normal dev build"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
     branches: [main]
@@ -179,7 +190,9 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-24.04, label: linux-x86_64 }
-          - { os: macos-15, label: macos-arm64 }
+          - { os: macos-15, label: macos-arm64, arch: arm64 }
+          # Intel Macs (APP-112, ADR-0013): built and tested natively on GitHub's Intel macOS image.
+          - { os: macos-15-intel, label: macos-x86_64, arch: x86_64 }
           - { os: windows-latest, label: windows-x86_64 }
     runs-on: ${{ matrix.os }}
     # No environment and no secret, ever: this job runs third-party build code (build.rs, proc-macros, cargo install).
@@ -211,6 +224,8 @@ jobs:
       - name: Toolchain (from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - name: Version and commit
+        env:
+          AS_VERSION: ${{ inputs.as_version }}
         run: |
           commit=$(git rev-parse --short HEAD)
           tag=${GITHUB_REF_NAME//\//-}
@@ -221,6 +236,7 @@ jobs:
           else
             ver="0.0.0-dev+${commit}"
           fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "${AS_VERSION:-}" ]]; then ver=$AS_VERSION; tag="v$AS_VERSION"; fi
           # SemVer only: the value ends up in file names, package metadata and the MSI version.
           if [[ ! "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::'$ver' is not a SemVer version (tag v<major>.<minor>.<patch>[-pre][+build])"; exit 1
@@ -334,6 +350,21 @@ jobs:
         run: |
           cargo build --release -p myxterm-desktop --locked
           cargo xtask bundle-macos
+      # Each macOS package holds its own architecture only (ADR-0013): an Intel Mac must never get an Apple silicon
+      # binary and the other way round. Both programs, and the size of each, in the log and the run summary.
+      - name: Architecture of the app (macOS)
+        if: runner.os == 'macOS'
+        env:
+          WANT_ARCH: ${{ matrix.arch }}
+        run: |
+          echo "runner: $(uname -m)"
+          [[ "$(uname -m)" == "$WANT_ARCH" ]] || { echo "::error::the $WANT_ARCH package is built on a $(uname -m) runner"; exit 1; }
+          for b in target/release/MyXterm.app/Contents/MacOS/MyXterm target/release/MyXterm.app/Contents/MacOS/myxterm-rdp-engine; do
+            lipo -info "$b"
+            [[ "$(lipo -archs "$b")" == "$WANT_ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $WANT_ARCH"; exit 1; }
+            echo "$(basename "$b") ($WANT_ARCH): $(stat -f %z "$b") bytes"
+            echo "- \`$(basename "$b")\` ($WANT_ARCH): $(stat -f %z "$b") bytes" >> "$GITHUB_STEP_SUMMARY"
+          done
       # Every run: the Developer ID options (hardened runtime, packaging/macos/entitlements.plist) on an ad-hoc signed
       # COPY, which must still start. The packaged app keeps the plain ad-hoc signature; job sign-macos signs it with the
       # Developer ID (this job never sees that certificate).
@@ -591,7 +622,7 @@ jobs:
         run: |
           # The shipped .dmg is made by job sign-macos with the same script, around the app it signed. This one proves the
           # image layout with the app as built, and that the app starts from it.
-          dmg="$RUNNER_TEMP/myxterm-macos-arm64-${PKG_TAG}.dmg"
+          dmg="$RUNNER_TEMP/myxterm-${{ matrix.label }}-${PKG_TAG}.dmg"
           scripts/release/macos-dmg.sh create target/release/MyXterm.app "$PKG_DIR/$NOTE_FILE" "$dmg"
           scripts/release/macos-dmg.sh check "$dmg" "$NOTICES" --launch
           # The zip made earlier carries the same notices (and the same app).
@@ -798,11 +829,16 @@ jobs:
   # unsigned): it unpacks the unsigned zip of job build, signs the RDP helper and the app, notarizes and staples, then
   # makes the final .zip and .dmg (with SIGNED.txt) and signs, notarizes and staples the .dmg. Without the secrets
   # (pull requests, other branches, forks) it makes the same two files around the ad-hoc signed app (UNSIGNED.txt), so
-  # every run goes through this job and the file names never change.
+  # every run goes through this job and the file names never change. One run per architecture (ADR-0013), each on the
+  # Apple silicon runner: signing and notarizing don't run the code, so the Intel package needs no Intel runner here.
   sign-macos:
-    name: sign-macos
+    name: sign-macos ${{ matrix.arch }}
     needs: [notices, build]
     runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
     timeout-minutes: 60   # two notarization round trips usually take minutes, rarely more
     environment: ${{ (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) && 'macos-signing' || '' }}
     permissions:
@@ -823,20 +859,22 @@ jobs:
           path: ${{ runner.temp }}/notices
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: unsigned-myxterm-macos-arm64-*.zip
+          pattern: unsigned-myxterm-macos-${{ matrix.arch }}-*.zip
           path: ${{ runner.temp }}/in
           merge-multiple: true
           skip-decompress: true
       - name: Unpack the unsigned app
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           in="$RUNNER_TEMP/in"
           ls -l "$in"
           [[ $(find "$in" -maxdepth 1 -type f | wc -l) -eq 1 ]] || { echo "::error::expected exactly one unsigned macOS zip"; exit 1; }
-          zip=$(find "$in" -maxdepth 1 -type f -name 'unsigned-myxterm-macos-arm64-*.zip')
+          zip=$(find "$in" -maxdepth 1 -type f -name "unsigned-myxterm-macos-$ARCH-*.zip")
           test -f "$zip"
           pkg=$(basename "$zip"); pkg=${pkg#unsigned-}
           dir=${pkg%.zip}
-          tag=${dir#myxterm-macos-arm64-}
+          tag=${dir#"myxterm-macos-$ARCH-"}
           work="$RUNNER_TEMP/work"
           rm -rf "$work" && mkdir -p "$work" "$RUNNER_TEMP/out"
           ditto -x -k "$zip" "$work"
@@ -847,11 +885,14 @@ jobs:
             ls -la "$work/$dir"; echo "::error::the unsigned zip holds more than MyXterm.app and UNSIGNED.txt"; exit 1
           fi
           codesign --verify --deep --strict --verbose=2 "$app"
+          for b in "$app/Contents/MacOS/MyXterm" "$app/Contents/MacOS/myxterm-rdp-engine"; do
+            [[ "$(lipo -archs "$b")" == "$ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $ARCH"; exit 1; }
+          done
           scripts/release/check-notices.sh "$app/Contents/Resources/THIRD_PARTY_LICENSES.md" "$RUNNER_TEMP/notices/THIRD_PARTY_LICENSES.md"
           {
             echo "PKG=$pkg"
             echo "PKG_DIR=$dir"
-            echo "PKG_DMG=myxterm-macos-arm64-$tag.dmg"
+            echo "PKG_DMG=myxterm-macos-$ARCH-$tag.dmg"
             echo "WORK=$work"
             echo "APP=$app"
             echo "NOTICES=$RUNNER_TEMP/notices/THIRD_PARTY_LICENSES.md"
@@ -876,13 +917,15 @@ jobs:
         run: |
           echo "::notice::macOS: not signed with a Developer ID and not notarized (pull request, other branch, or the macos-signing secrets are absent); the app keeps its ad-hoc signature. docs/release/SIGNING.md"
       - name: Final .zip (SIGNED.txt when notarized, else UNSIGNED.txt)
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           d="$WORK/$PKG_DIR"
           note_file=UNSIGNED.txt
           if [[ "${MAC_SIGNING:-}" == notarized ]]; then
             # Same first sentence as the build's note (version, commit, platform), then what is true now.
             head=$(sed -E 's/ UNSIGNED: .*$//' "$d/UNSIGNED.txt")
-            re='^MyXterm [^ ]+ \([0-9a-f]+, macos-arm64, release profile\)\.$'
+            re="^MyXterm [^ ]+ \\([0-9a-f]+, macos-$ARCH, release profile\\)\\.\$"
             [[ "$head" =~ $re ]] || { echo "::error::unexpected note: $head"; exit 1; }
             rm "$d/UNSIGNED.txt"
             note_file=SIGNED.txt
@@ -912,10 +955,16 @@ jobs:
         if: always() && env.SIGN_MACOS == 'true'
         run: scripts/release/macos-sign.sh cleanup
       # Static checks only: nothing that was built is started in this job.
-      - name: Check the final .dmg and app (layout, notices, signature; not launched)
+      - name: Check the final .dmg and app (layout, notices, signature, architecture; not launched)
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           scripts/release/macos-dmg.sh check "$RUNNER_TEMP/out/$PKG_DMG" "$NOTICES"
           codesign --verify --deep --strict --verbose=2 "$APP"
+          for b in "$APP/Contents/MacOS/MyXterm" "$APP/Contents/MacOS/myxterm-rdp-engine"; do
+            lipo -info "$b"
+            [[ "$(lipo -archs "$b")" == "$ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $ARCH"; exit 1; }
+          done
           ls -l "$RUNNER_TEMP/out"
       - name: Upload .zip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1256,8 +1305,8 @@ jobs:
           find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort | xargs -d '\n' sha256sum -- > SHA256SUMS
           cat SHA256SUMS
           sha256sum -c SHA256SUMS
-          # Linux 4 + macOS 2 + Windows 2, on a pull-request rehearsal too.
-          test "$(wc -l < SHA256SUMS)" -eq 8
+          # Linux 4 + macOS 4 (Apple silicon 2, Intel 2) + Windows 2, on a pull-request rehearsal too.
+          test "$(wc -l < SHA256SUMS)" -eq 10
       # UPD-001: build provenance for every package. update-sign.yml checks it, so only hashes of files this
       # workflow built (from this repository, at the release tag) are ever signed into latest.json.
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -1314,7 +1363,7 @@ jobs:
   # only the newest 5 preview-* pre-releases are kept (older ones deleted with their tags; nothing else is touched).
   # `needs` makes it all-or-nothing: if any platform build or check (the Windows import check, MSI tests, portable
   # checks, the MSIX install test) or SHA256SUMS fails, this job is skipped and nothing is published. The script
-  # publishes only the files SHA256SUMS lists and fails unless all 8 are there. No latest.json is attached: the in-app
+  # publishes only the files SHA256SUMS lists and fails unless all 10 are there. No latest.json is attached: the in-app
   # updater only trusts signed metadata, so it never offers these builds. The website's download buttons never offer
   # them either; only its separate "Preview builds" section lists the newest one (website/assets/releases.js).
   publish-preview:
@@ -1403,7 +1452,12 @@ jobs:
           else
             kind="release"; kind_flag="--latest"; build="Release build"
           fi
-          if unzip -l dist/myxterm-macos-*.zip | grep -c '/SIGNED\.txt$' > /dev/null; then
+          # Signed only if every macOS zip (Apple silicon and Intel) carries SIGNED.txt.
+          mac_signed=yes
+          for z in dist/myxterm-macos-*.zip; do
+            unzip -l "$z" | grep -c '/SIGNED\.txt$' > /dev/null || mac_signed=no
+          done
+          if [[ "$mac_signed" == yes ]]; then
             title="MyXterm ${GITHUB_REF_NAME} (${kind}; macOS signed and notarized)"
             signing="The macOS .dmg and .zip are signed with the Developer ID of Pavel Stegnii and notarized by Apple. The Windows and Linux files are not code-signed or GPG-signed yet: Windows SmartScreen will warn."
           else
@@ -1450,6 +1504,8 @@ jobs:
           merge-multiple: true
           skip-decompress: true
       - name: Version, tag and channel
+        env:
+          AS_VERSION: ${{ inputs.as_version }}
         run: |
           commit=$(git rev-parse --short HEAD)
           tag=${GITHUB_REF_NAME//\//-}
@@ -1459,6 +1515,7 @@ jobs:
           else
             ver="0.0.0-dev+${commit}"
           fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "${AS_VERSION:-}" ]]; then ver=$AS_VERSION; tag="v$AS_VERSION"; fi
           # A pre-release version (1.3.0-rc.1) is the preview channel; plain versions are stable.
           if [[ "$ver" == *-* ]]; then channel=preview; else channel=stable; fi
           { echo "UPD_VER=$ver"; echo "UPD_TAG=$tag"; echo "UPD_CHANNEL=$channel"; } >> "$GITHUB_ENV"
