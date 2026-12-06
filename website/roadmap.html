@@ -33,7 +33,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The MyXterm Hosts page with host cards tagged PROD, STG and LAB (synthetic demo data).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Roadmap: done, in review and next | MyXterm">
   <meta data-i18n="fact" name="twitter:description" content="What works in the MyXterm preview builds, what is in review, what users asked for and what comes next. Rough dates that may move. No paid editions.">
@@ -140,7 +140,7 @@
 
       <section data-i18n="fact" aria-labelledby="when">
         <h2 id="when">What's next and when</h2>
-        <p>Everything in this table is planned. The dates are rough, and dates may move.</p>
+        <p>Everything in this table is planned. The dates are targets, not promises, and they may move.</p>
         <div class="table-wrap" role="region" aria-label="Planned work by date" tabindex="0">
           <table>
             <thead><tr><th scope="col">When (rough)</th><th scope="col">What</th></tr></thead>
@@ -150,7 +150,9 @@
               <tr><th scope="row">December 2026 (done)</th><td>0.1.0, the first stable release: release candidates update to it by themselves, and Homebrew <code>adramelech/tap/myxterm</code> and Scoop <code>myxterm/myxterm</code> install it (<a href="/docs/changelog#v0.1.0">release notes</a>)</td></tr>
               <tr><th scope="row">December 2026</th><td>The Microsoft Store listing: 0.1.0-rc.5 was submitted on 4 December and is waiting for certification (Microsoft's review usually takes one to three business days); MyXterm is not in the Store yet (<a href="/news/store-submission-and-windows-11">news</a>)</td></tr>
               <tr><th scope="row">December 2026</th><td>A test of signed update notifications inside the app: every release candidate has the update signing keys built in (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), so it can be told about a newer one</td></tr>
-              <tr><th scope="row">2027</th><td>The plugin system <span class="st st-planned">planned</span> <span class="id">PLUG-001</span>, and Git integration with it; a screen for the encrypted vault; a built-in VNC client <span class="st st-planned">planned</span> <span class="id">PROTO-004</span></td></tr>
+              <tr><th scope="row">0.1.1 (in progress)</th><td>A separate build for Intel Macs (x86_64); today the Mac packages are for Apple silicon only</td></tr>
+              <tr><th scope="row">Next: work starts 11 December 2026 (target 0.1.x or 0.2)</th><td>A built-in VNC client in a tab <span class="st st-planned">planned</span> <span class="id">PROTO-004</span>; today VNC sessions open in the system VNC app</td></tr>
+              <tr><th scope="row">2027</th><td>The plugin system <span class="st st-planned">planned</span> <span class="id">PLUG-001</span>, and Git integration with it; a screen for the encrypted vault</td></tr>
               <tr><th scope="row">After 0.1.0 (no date yet)</th><td>Toward 1.0: code-signed Windows packages and signed Linux packages; an external security review; performance and long-running soak results within the <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">performance budget</a>; an update installed from inside the app, tested on every system; and about four weeks of public use of a stable release without an open critical or high bug</td></tr>
             </tbody>
           </table>
@@ -238,7 +240,7 @@
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
     </div>
   </footer>
 </body>

@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Страница Hosts в MyXterm: карточки хостов с метками PROD, STG и LAB (демонстрационные данные).">
+  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сессия, разделённая на две панели, рядом с панелью Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Дорожная карта: готово, на ревью и дальше | MyXterm">
   <meta data-i18n="fact" name="twitter:description" content="Что работает в предварительных сборках MyXterm, что на ревью, о чём просили пользователи и что дальше. Сроки примерные. Без платных редакций.">
@@ -144,7 +144,7 @@
 
       <section data-i18n="fact" aria-labelledby="when">
         <h2 id="when">Что дальше и когда</h2>
-        <p>Всё в этой таблице&nbsp;— в планах. Сроки примерные, и даты могут сдвинуться.</p>
+        <p>Всё в этой таблице&nbsp;— в планах. Сроки&nbsp;— это цели, а не обещания, и они могут сдвинуться.</p>
         <div class="table-wrap" role="region" aria-label="Запланированная работа по срокам" tabindex="0">
           <table>
             <thead><tr><th scope="col">Когда (примерно)</th><th scope="col">Что это</th></tr></thead>
@@ -154,7 +154,9 @@
               <tr><th scope="row">Декабрь 2026 (готово)</th><td>0.1.0, первый стабильный релиз: релиз-кандидаты обновляются до него сами, а Homebrew <code>adramelech/tap/myxterm</code> и Scoop <code>myxterm/myxterm</code> его устанавливают (<a href="/ru/docs/changelog#v0.1.0">примечания к релизу</a>)</td></tr>
               <tr><th scope="row">Декабрь 2026&nbsp;г.</th><td>Страница в Microsoft Store: 0.1.0-rc.5 отправлен 4&nbsp;декабря и ждёт сертификации (проверка у Microsoft обычно занимает от одного до трёх рабочих дней); в Store MyXterm пока нет (<a href="/ru/news/store-submission-and-windows-11">новость</a>)</td></tr>
               <tr><th scope="row">Декабрь 2026&nbsp;г.</th><td>Проверка подписанных уведомлений об обновлениях внутри приложения: в каждый релиз-кандидат встроены ключи для подписи обновлений (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), поэтому он сможет узнать о более новом</td></tr>
-              <tr><th scope="row">2027</th><td>Система плагинов <span class="st st-planned">в планах</span> <span class="id">PLUG-001</span> и вместе с ней интеграция с Git; экран для зашифрованного хранилища; встроенный VNC-клиент <span class="st st-planned">в планах</span> <span class="id">PROTO-004</span></td></tr>
+              <tr><th scope="row">0.1.1 (в работе)</th><td>Отдельная сборка для Mac с Intel (x86_64); сейчас пакеты для Mac есть только для Apple silicon</td></tr>
+              <tr><th scope="row">Дальше: работа начинается 11 декабря 2026 г. (цель&nbsp;— 0.1.x или 0.2)</th><td>Встроенный VNC-клиент во вкладке <span class="st st-planned">в планах</span> <span class="id">PROTO-004</span>; сейчас VNC-сессии открываются в системном VNC-приложении</td></tr>
+              <tr><th scope="row">2027</th><td>Система плагинов <span class="st st-planned">в планах</span> <span class="id">PLUG-001</span> и вместе с ней интеграция с Git; экран для зашифрованного хранилища</td></tr>
               <tr><th scope="row">После 0.1.0 (без даты)</th><td>На пути к 1.0: подписанные пакеты для Windows и Linux; внешняя проверка безопасности; результаты замеров производительности и длительных прогонов под нагрузкой в рамках <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">бюджета производительности</a>; обновление, устанавливаемое из самого приложения и проверенное на каждой системе; и около четырёх недель публичного использования стабильного релиза без открытых ошибок критического или высокого уровня</td></tr>
             </tbody>
           </table>
@@ -243,7 +245,7 @@
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>
