@@ -1,5 +1,9 @@
 // MyXterm website: makes the download button for the visitor's own system the primary one and puts it first.
-// Without JavaScript, or on a system we don't build for (phones, tablets), all three buttons stay equal.
+// Without JavaScript, or on a system we don't build for (phones, tablets), all buttons stay equal and in page order.
+// No third-party code, no network request, nothing stored: it only reads the browser's platform string.
+// A group may hold more than one button per system (for example macOS Apple silicon and macOS Intel, both
+// data-os="macos"): they all become primary and move to the front together, in page order, because the browser
+// can't tell an Apple silicon Mac from an Intel one.
 // The one visible sentence comes from STRINGS; a translated page overrides it with the JSON data block
 // <script type="application/json" id="ui-strings"> written by scripts/website/i18n.py.
 (function () {
@@ -39,11 +43,12 @@
   if (!os) return;
   var groups = document.querySelectorAll("[data-os-downloads]");
   for (var i = 0; i < groups.length; i++) {
-    var mine = groups[i].querySelector('a[data-os="' + os + '"]');
-    if (!mine) continue;
-    mine.classList.add("btn-primary");
-    mine.setAttribute("aria-describedby", "os-detected");
-    groups[i].insertBefore(mine, groups[i].firstChild);
+    var mine = groups[i].querySelectorAll('a[data-os="' + os + '"]');
+    for (var j = mine.length - 1; j >= 0; j--) {  // last first, so they keep their page order at the front
+      mine[j].classList.add("btn-primary");
+      mine[j].setAttribute("aria-describedby", "os-detected");
+      groups[i].insertBefore(mine[j], groups[i].firstChild);
+    }
   }
   if (groups.length && !document.getElementById("os-detected")) {
     var note = document.createElement("span");

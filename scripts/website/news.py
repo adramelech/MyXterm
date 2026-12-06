@@ -424,7 +424,7 @@ def site_chrome(page=None):
 
 def set_footer_date(footer, d, lang=None):
     shown = (i18n.date_local(lang, d.isoformat(), long_form=False) if lang else None) or d.isoformat()
-    return re.sub(r'(<p class="updated footer-updated">[^<]*<time datetime=")[^"]*(">)[^<]*(</time>)',
+    return re.sub(r'(<p class="updated footer-updated"[^>]*>[^<]*<time datetime=")[^"]*(">)[^<]*(</time>)',
                   lambda m: f"{m.group(1)}{d.isoformat()}{m.group(2)}{shown}{m.group(3)}", footer)
 
 
@@ -768,21 +768,25 @@ SITEMAP_PAGES = [
 
 
 def footer_date(page_html, where):
-    m = re.search(r'<p class="updated footer-updated">Last updated <time datetime="(\d{4}-\d{2}-\d{2})">', page_html)
+    m = re.search(r'<p class="updated footer-updated"[^>]*>Last updated <time datetime="(\d{4}-\d{2}-\d{2})">', page_html)
     if not m:
         raise NewsError(f"{where}: no 'Last updated' footer date for the sitemap")
     return m.group(1)
 
 
-def new_sitemap(published, news_page, translated=None, translated_posts=None):
+def new_sitemap(published, news_page, translated=None, translated_posts=None, planned=None):
     """translated: {English path: [localized path]} of indexable translations (lastmod: the English page's date);
-    translated_posts: translated posts of indexable languages, listed after the English posts."""
+    translated_posts: translated posts of indexable languages, listed after the English posts;
+    planned: {path: text} of pages this build writes (their new "Last updated" date counts, not the one on disk)."""
     translated = translated or {}
+    planned = planned or {}
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, file in SITEMAP_PAGES:
         src = SITE / file
         if file == "news.html":
             text = news_page  # the version this build writes
+        elif src in planned:
+            text = planned[src]  # i18n.py rewrites it (generated.py may move its date)
         elif src.exists():
             text = src.read_text(encoding="utf-8")
         else:
@@ -824,7 +828,7 @@ def plan(today):
     langs = news_languages()
     news_page = new_news_page(published)
     try:
-        translations = i18n.plan_files(SITE, overrides={NEWS: news_page})
+        translations = i18n.plan_files(SITE, overrides={NEWS: news_page}, today=today)
     except i18n.I18nError as e:
         raise NewsError(f"translations: {e}") from None
     files = dict(translations.files)
@@ -862,7 +866,8 @@ def plan(today):
     files[NEWS] = translations.files.get(NEWS, news_page)  # with its language blocks filled in by i18n.py
     files[FEED] = new_feed(published, all_slugs)
     files[ARTICLES_FEED] = articles_feed()
-    files[SITEMAP] = new_sitemap(published, news_page, i18n.sitemap_entries(SITE, translations), sitemap_posts)
+    files[SITEMAP] = new_sitemap(published, news_page, i18n.sitemap_entries(SITE, translations), sitemap_posts,
+                                 translations.files)
     return posts, published, files
 
 

@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Tests for scripts/website/generated.py. Run from the repository root:
+
+    python3 -m unittest scripts/website/generated_test.py
+"""
+import datetime
+import pathlib
+import re
+import sys
+import tempfile
+import tomllib
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import generated  # noqa: E402
+
+DAY1 = datetime.date(2026, 12, 6)
+DAY2 = datetime.date(2026, 12, 9)
+PAGE = ('<html><head><script type="application/ld+json">{"@type": "WebSite", "dateModified": "2026-01-01"}</script>'
+        '</head><body><main><p>Partial: <data class="fcount" value="partial">0</data></p></main>'
+        '<footer><p class="updated footer-updated">Last updated <time datetime="2026-01-01">2026-01-01</time></p>'
+        '</footer></body></html>')
+
+
+def footer_day(page):
+    return re.search(r'footer-updated"[^>]*>Last updated <time datetime="([^"]+)">\1</time>', page).group(1)
+
+
+class Counts(unittest.TestCase):
+    def test_counts_match_features_toml(self):
+        data = tomllib.loads((ROOT / "docs/features.toml").read_text(encoding="utf-8"))
+        features = data["feature"]
+        c = generated.counts()
+        self.assertEqual(c["total"], len(features))
+        self.assertEqual(sum(c[s] for s in generated.STATUSES), c["total"], "every status is one of STATUSES")
+        for tier in generated.TIERS:
+            self.assertEqual(c[tier], sum(c[f"{tier}:{s}"] for s in generated.STATUSES))
+        self.assertEqual(sum(c[t] for t in generated.TIERS), c["total"], "every feature has a tier")
+        self.assertEqual(c["partial"], sum(1 for f in features if f["status"] == "partial"))
+
+    def test_counts_are_written_into_the_page(self):
+        page = generated.apply_counts(PAGE, {"partial": 77})
+        self.assertIn('<data class="fcount" value="partial">77</data>', page)
+
+    def test_unknown_key_fails(self):
+        with self.assertRaises(generated.GeneratedError):
+            generated.apply_counts('<data class="fcount" value="done">1</data>', {"partial": 1})
+
+    def test_a_status_change_in_features_toml_changes_the_number(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            toml = pathlib.Path(tmp) / "features.toml"
+            toml.write_text('[[feature]]\nid = "A-001"\ntier = "P0"\nstatus = "partial"\n'
+                            '[[feature]]\nid = "A-002"\ntier = "P1"\nstatus = "implemented"\n', encoding="utf-8")
+            c = generated.counts(toml)
+        self.assertEqual((c["total"], c["partial"], c["implemented"], c["P0:partial"], c["P1"]), (2, 1, 1, 1, 1))
+
+
+class Dates(unittest.TestCase):
+    def test_new_content_gets_the_build_day_and_keeps_it(self):
+        first = generated.apply_date(PAGE, DAY1)
+        self.assertEqual(footer_day(first), DAY1.isoformat())
+        self.assertIn('"dateModified": "2026-12-06"', first)
+        self.assertEqual(generated.apply_date(first, DAY2), first, "unchanged content keeps its date")
+
+    def test_changed_content_moves_the_date(self):
+        first = generated.apply_date(PAGE, DAY1)
+        changed = first.replace("Partial:", "Partially done:")
+        self.assertEqual(footer_day(generated.apply_date(changed, DAY2)), DAY2.isoformat())
+
+    def test_a_new_count_moves_the_date(self):
+        first = generated.apply(next(iter(generated.AUTO_DATED)), PAGE, DAY1, {"partial": 77})
+        again = generated.apply(next(iter(generated.AUTO_DATED)), first, DAY2, {"partial": 77})
+        self.assertEqual(footer_day(again), DAY1.isoformat())
+        moved = generated.apply(next(iter(generated.AUTO_DATED)), first, DAY2, {"partial": 78})
+        self.assertEqual(footer_day(moved), DAY2.isoformat())
+
+    def test_page_without_footer_fails(self):
+        with self.assertRaises(generated.GeneratedError):
+            generated.apply_date("<main></main>", DAY1)
+
+    def test_only_listed_pages_are_dated(self):
+        self.assertEqual(generated.apply("faq.html", PAGE, DAY1, {"partial": 1}).count("2026-01-01"), 3)
+
+    def test_site_pages_carry_their_content_hash(self):
+        # After `news.py build`, every auto-dated page matches its stored hash, so the date only moves on a change.
+        for file in sorted(generated.AUTO_DATED):
+            page = (ROOT / "website" / file).read_text(encoding="utf-8")
+            self.assertIn(f'data-content="{generated.content_hash(page)}"', page, file)
+
+
+if __name__ == "__main__":
+    unittest.main()

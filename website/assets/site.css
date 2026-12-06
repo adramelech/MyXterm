@@ -592,6 +592,10 @@ details.preview-files summary { cursor: pointer; min-height: 44px; display: flex
 .works-grid { margin-top: 28px; }
 .works-grid li { font-size: 1rem; line-height: 1.55; }
 .progress-note { margin-top: 28px; color: var(--text-2); }
+.get-grid { list-style: none; padding: 0; }
+.get-grid li { margin: 0; }
+.get-grid p { color: var(--text-2); font-size: 1rem; line-height: 1.55; }
+.get-links { margin: 8px 0 0; font-weight: 600; }
 .download-band { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 40px; background: var(--surface); border-radius: 12px; margin-block: 64px; border: 0 !important; }
 .download-band p { margin-bottom: 0; color: var(--text-2); }
 .download-band .actions { flex: 0 0 auto; }
