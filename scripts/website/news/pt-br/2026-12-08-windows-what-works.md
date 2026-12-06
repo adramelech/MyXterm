@@ -1,16 +1,16 @@
 ---
-title: "MyXterm no Windows: o que já funciona"
+title: "Cliente SSH grátis no Windows: MyXterm 0.1.0"
 slug: windows-what-works
 publish: 2026-12-08
 kind: announcement
-summary: MyXterm 0.1.0 no Windows 10 e 11: MSI, zip portátil ou Scoop, abas de PowerShell e WSL, SSH e SFTP, RDP em uma aba e o que ainda não foi testado.
+summary: MyXterm 0.1.0, um cliente SSH grátis com SFTP para Windows 10 e 11: MSI, zip ou Scoop, abas de PowerShell e WSL, RDP e o que ainda não foi testado.
 image: assets/os/windows-hosts-dark.png
 image_alt: A página Hosts no Windows 11 com sessões salvas marcadas como PROD, STG e LAB, tema escuro.
 image_caption: Windows 11, 6 de dezembro de 2026. Hosts de demonstração em endereços de documentação.
-source: 4dff40453313
+source: 992893afddf9
 ---
 
-O MyXterm 0.1.0 roda no Windows 10 e 11, em PCs x64. Este post é a versão curta: o que funciona, como instalar e o que ainda não testamos. Tudo em detalhe, das abas WSL às portas COM, está no novo guia [MyXterm no Windows](/articles/myxterm-on-windows).
+O MyXterm 0.1.0 é um cliente SSH grátis e de código aberto, com navegador SFTP, para Windows 10 e 11 em PCs x64. Este post é a versão curta: o que funciona, como instalar e o que ainda não testamos. Tudo em detalhe, das abas WSL às portas COM, está no novo guia [MyXterm no Windows](/articles/myxterm-on-windows).
 
 ## Instalação
 
@@ -26,7 +26,7 @@ Os arquivos para Windows ainda não têm assinatura de código, então o SmartSc
 - **Abas locais:** PowerShell 7 ou Windows PowerShell por padrão; cmd, Git Bash, MSYS2, Cygwin e toda distribuição WSL no seletor de shell.
 - **SSH:** o motor integrado por padrão, porque o cliente OpenSSH do Windows não consegue compartilhar uma conexão entre painéis; o OpenSSH do sistema pode ser escolhido por sessão. As chaves de host são verificadas na primeira conexão e guardadas no mesmo arquivo `known_hosts` do OpenSSH.
 - **Files e Commander:** SFTP ao lado do terminal, na mesma conexão, e uma cópia em dois painéis entre o PC e o servidor.
-- **Remote Desktop** em uma aba, ou na Conexão de Área de Trabalho Remota, se você preferir. Consoles seriais em portas COM.
+- **Remote Desktop** em uma aba (ainda experimental), ou na Conexão de Área de Trabalho Remota, se você preferir. O VNC abre no seu visualizador VNC; uma aba VNC integrada está no [roadmap](/roadmap). Consoles seriais em portas COM.
 - **Senhas** no Gerenciador de Credenciais do Windows, nunca em um arquivo.
 - **Atalhos** com Ctrl+Shift, como no Windows Terminal. Caracteres do AltGr, como @ e {, funcionam nos terminais.
 

@@ -8,28 +8,28 @@
   <updated>2026-12-06T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <entry>
-    <title>MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports</title>
+    <title>MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports</title>
     <id>tag:myxterm.org,2026-12-06:articles/myxterm-on-windows</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/myxterm-on-windows"/>
     <published>2026-12-06T00:00:00Z</published>
     <updated>2026-12-06T00:00:00Z</updated>
-    <summary>Every way to install MyXterm on Windows 10 and 11, the SmartScreen step, PowerShell, cmd and WSL tabs, the two SSH engines, RDP in a tab, COM ports and known limits.</summary>
+    <summary>MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits.</summary>
   </entry>
   <entry>
-    <title>MyXterm on macOS: Homebrew, Gatekeeper, Keychain, ⌘ shortcuts and ~/.ssh/config</title>
+    <title>MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew</title>
     <id>tag:myxterm.org,2026-12-06:articles/myxterm-on-macos</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/myxterm-on-macos"/>
     <published>2026-12-06T00:00:00Z</published>
     <updated>2026-12-06T00:00:00Z</updated>
-    <summary>Installing MyXterm on a Mac from the .dmg or Homebrew, what Gatekeeper shows for the notarized app, Keychain passwords, ⌘ shortcuts, ~/.ssh/config, RDP in a tab, serial and known limits.</summary>
+    <summary>MobaXterm is Windows-only. MyXterm is a free SSH client for Mac with an SFTP browser: Homebrew, notarized .dmg, Keychain, ~/.ssh/config and known limits.</summary>
   </entry>
   <entry>
-    <title>MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH</title>
+    <title>MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports</title>
     <id>tag:myxterm.org,2026-12-06:articles/myxterm-on-linux</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/myxterm-on-linux"/>
     <published>2026-12-06T00:00:00Z</published>
     <updated>2026-12-06T00:00:00Z</updated>
-    <summary>Installing MyXterm on Linux from .deb, .rpm, AppImage or .tar.gz, which distributions are tested, Wayland and X11, Secret Service passwords, dialout for serial ports, OpenSSH and known limits.</summary>
+    <summary>MobaXterm is Windows-only. MyXterm is a free SSH client for Linux with an SFTP browser: .deb, .rpm, AppImage, Wayland, keyring, serial and known limits.</summary>
   </entry>
   <entry>
     <title>Free SecureCRT alternatives for network engineers</title>

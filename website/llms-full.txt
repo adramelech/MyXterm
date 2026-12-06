@@ -5225,22 +5225,22 @@ Read on 4 December 2026. Dates of forum and issue posts are in UTC. MyXterm stat
 9. MyXterm lab log, 30 November 2026, section 3: [docs/testing/LAB_2026-11-30.md](https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md)
 10. MyXterm changelog, “X11 right after installing XQuartz”: [CHANGELOG.md](https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md)
 
-## MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports
+## MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports
 
 URL: https://myxterm.org/articles/myxterm-on-windows · Last updated: 2026-12-06
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** MyXterm runs on Windows 10 and 11 (x64). Install it with the `.msi` (for all users, in Program Files), the portable `.zip` (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against v0.1.0.
+**Short answer.** MyXterm is a free, open-source SSH client for Windows 10 and 11 (x64), with tabs and an SFTP browser. Install it with the `.msi` (for all users, in Program Files), the portable `.zip` (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against v0.1.0.
 
-### What you need
+### System requirements for Windows
 
 - Windows 10 or Windows 11, 64-bit (x64). There is no ARM64 build for Windows yet.
 - A working graphics driver: the interface is drawn on the GPU with Direct3D 11.
 - Nothing else. The C runtime is built into `myxterm.exe`, so the Visual C++ Redistributable is not needed.
 - Optional: Remote Desktop Connection (`mstsc.exe`, part of Windows) if you prefer it to the RDP tab, and TigerVNC, RealVNC, TightVNC or UltraVNC for VNC sessions.
 
-### Install options
+### How to install MyXterm on Windows: MSI, portable zip, Scoop or Store
 
 All files come from [GitHub Releases](https://github.com/adramelech/MyXterm/releases); the [Windows download page](https://myxterm.org/download-windows) picks the right one and shows its SHA-256.
 
@@ -5271,7 +5271,7 @@ The name MyXterm is reserved in the Microsoft Store, and the Store package was s
 - **A normal installed app for everyone on the PC:** the `.msi`.
 - **You already manage tools with Scoop:** Scoop.
 
-### First run
+### First run: the SmartScreen warning and your old sessions
 
 Check the download first. In PowerShell, in the folder with the file: `(Get-FileHash .\<file> -Algorithm SHA256).Hash.ToLower()`; the result must equal the value on the download page or the file's line in `SHA256SUMS`.
 
@@ -5283,7 +5283,7 @@ MyXterm opens on the Hosts page. To look around without touching your own data, 
 
 A new local tab opens PowerShell 7 (`pwsh.exe`) when it is installed, otherwise Windows PowerShell, otherwise `cmd`. The shell picker also lists Git Bash, MSYS2 and Cygwin when they are installed, and every WSL distribution that `wsl.exe -l -q` reports; a WSL tab runs `wsl.exe -d <name>`. Local tabs run over ConPTY, the Windows pseudo console.
 
-### SSH: built-in engine or Windows OpenSSH
+### Which SSH engine: built-in or Windows OpenSSH?
 
 MyXterm has two SSH engines. On Windows new sessions use the built-in engine, because the OpenSSH client that ships with Windows can't share one connection between panes. You can choose the system OpenSSH (`System32\OpenSSH\ssh.exe`) per session. Both use the same trusted-hosts file as OpenSSH, `%USERPROFILE%\.ssh\known_hosts`; the portable `.zip` keeps its own in `data\ssh\known_hosts`.
 
@@ -5293,19 +5293,19 @@ On an SSH tab the Files panel browses the server over SFTP on the same connectio
 
 These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Earlier, release candidate 5 was tested by hand on Windows 11 Enterprise 24H2: the `.msi`, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy.
 
-### Remote Desktop and VNC
+### Remote Desktop (RDP) and VNC on Windows
 
-RDP sessions open in a MyXterm tab by default, with Network Level Authentication, a certificate check and the clipboard. If you prefer Remote Desktop Connection, choose the system app in **Settings › Remote desktop** or in the session's **Open in**; the session stays in the same sidebar. VNC sessions open in TigerVNC, RealVNC, TightVNC or UltraVNC if one is installed. MyXterm never passes a password to a system client; the client asks for it. What the RDP tab does and doesn't do is in [our RDP article](https://myxterm.org/articles/free-rdp-client-mac).
+RDP sessions open in a MyXterm tab by default. The tab is still experimental (status partial): it has Network Level Authentication, a certificate check and the clipboard. If you prefer Remote Desktop Connection, choose the system app in **Settings › Remote desktop** or in the session's **Open in**; the session stays in the same sidebar. VNC sessions open in TigerVNC, RealVNC, TightVNC or UltraVNC if one is installed; a built-in VNC tab is on the [roadmap](https://myxterm.org/roadmap). MyXterm never passes a password to a system client; the client asks for it. What the RDP tab does and doesn't do is in [our RDP article](https://myxterm.org/articles/free-rdp-client-mac).
 
 ### Serial consoles on COM ports
 
 A serial session opens a COM port such as `COM3`. The port list is read when you open it, so plug the adapter in first. Line settings are yours to set, and presets for Cisco, Juniper, Arista and FortiGate consoles fill in the vendors' documented values. `Ctrl+Shift+F9` sends BREAK. If the port won't open, it is usually open in another program. Serial was tested on a virtual port pair on a Mac; on Windows it has not been checked by hand yet.
 
-### Keyboard
+### Keyboard shortcuts on Windows
 
 Plain Ctrl+letter belongs to the shell, so app shortcuts use Ctrl+Shift, as in Windows Terminal: `Ctrl+Shift+T` new tab, `Ctrl+Shift+W` close tab, `Ctrl+Shift+K` command palette, `Ctrl+Shift+C` and `Ctrl+Shift+V` copy and paste (also `Ctrl+Insert` and `Shift+Insert`), `Ctrl+Shift+D` and `Ctrl+Shift+S` split right and down, `Alt+1` to `Alt+9` switch tabs. No shortcut needs Alt and Shift together, because that pair switches the keyboard layout on Windows. AltGr types its characters in terminals (German AltGr+Q gives @, AltGr+7 gives {), as in Windows Terminal. **Alt as Meta** in Settings makes Alt send Esc plus the key, for Emacs and shell word movement; it is off by default.
 
-### Where your data lives, and uninstalling
+### Where MyXterm keeps your data, and how to uninstall it
 
 - **Sessions, settings, tunnels and logs:** `%APPDATA%\MyXterm`, or the `data` folder of the portable `.zip`.
 - **Passwords and other secrets:** Windows Credential Manager, as generic credentials named `org.myxterm.MyXterm/<id>`, for your user on this PC only. Names never contain host names, and there is no file fallback.
@@ -5323,6 +5323,16 @@ Plain Ctrl+letter belongs to the shell, so app shortcuts use Ctrl+Shift, as in W
 ### Tell us what breaks
 
 If something doesn't work on Windows, or works differently from this page, start a [GitHub Discussion](https://github.com/adramelech/MyXterm/discussions) or open an [issue](https://github.com/adramelech/MyXterm/issues). Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.
+
+### Related guides and comparisons
+
+- [Download MyXterm for Windows](https://myxterm.org/download-windows)
+- [MyXterm on Linux](https://myxterm.org/articles/myxterm-on-linux)
+- [MyXterm on macOS](https://myxterm.org/articles/myxterm-on-macos)
+- [Free SSH client for Windows with tabs and SFTP (2026)](https://myxterm.org/articles/free-ssh-client-windows)
+- [How MyXterm compares with MobaXterm](https://myxterm.org/mobaxterm-alternative)
+- [A PuTTY alternative with saved sessions and SFTP](https://myxterm.org/putty-alternative)
+- [MyXterm compared with other SSH clients](https://myxterm.org/alternatives)
 
 ### FAQ
 
@@ -5349,15 +5359,15 @@ Because the Windows files are not code-signed yet. Check the SHA-256, then choos
 3. MyXterm feature list, with what is verified: [docs/features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
 4. Release candidate 5 on Windows 11: [news, 4 December 2026](https://myxterm.org/news/store-submission-and-windows-11)
 
-## MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH
+## MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports
 
 URL: https://myxterm.org/articles/myxterm-on-linux · Last updated: 2026-12-06
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** MyXterm runs on x64 Linux desktops under Wayland or X11 with a Vulkan driver. Install the `.deb` on Debian and Ubuntu, the `.rpm` on Fedora, RHEL and openSUSE, or the AppImage or portable `.tar.gz` anywhere else. The packages are not GPG-signed yet, so check the SHA-256. SSH uses your system OpenSSH and `~/.ssh/config` by default, passwords go to the Secret Service (GNOME Keyring, KWallet or KeePassXC), and serial ports need the `dialout` group. Checked on 6 December 2026 against v0.1.0.
+**Short answer.** MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Linux: an SSH client with tabs and an SFTP browser for x64 desktops under Wayland or X11 with a Vulkan driver. Install the `.deb` on Debian and Ubuntu, the `.rpm` on Fedora, RHEL and openSUSE, or the AppImage or portable `.tar.gz` anywhere else. The packages are not GPG-signed yet, so check the SHA-256. SSH uses your system OpenSSH and `~/.ssh/config` by default, passwords go to the Secret Service (GNOME Keyring, KWallet or KeePassXC), and serial ports need the `dialout` group. Checked on 6 December 2026 against v0.1.0.
 
-### What you need
+### System requirements for Linux
 
 - An x64 (x86_64) computer. ARM64 is a source-build target and is not built in CI.
 - A Wayland or X11 desktop session.
@@ -5365,7 +5375,7 @@ By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/a
 - libxkbcommon with its X11 part, libxcb, fontconfig, freetype and the Vulkan loader. The `.deb` and `.rpm` pull them in.
 - For saved passwords, a Secret Service provider: GNOME Keyring, KWallet 5.97 or later, or KeePassXC.
 
-### Install options
+### How to install MyXterm on Linux: .deb, .rpm, AppImage or .tar.gz
 
 All files come from [GitHub Releases](https://github.com/adramelech/MyXterm/releases); the [Linux download page](https://myxterm.org/download-linux) lists them with their SHA-256. With `SHA256SUMS` in the same folder, `sha256sum -c SHA256SUMS --ignore-missing` must print OK for your file.
 
@@ -5402,11 +5412,11 @@ Unpack it and run `./myxterm`. Because of the `MyXterm.portable` file, sessions,
 
 Every night CI installs the packages with each distribution's own package manager in a fresh container, starts them, upgrades them from the previous build and removes them again: the `.deb` on Ubuntu 22.04, 24.04 and 26.04 and Debian 12, the `.rpm` on Rocky Linux 9, AlmaLinux 9 and the current Fedora, and the AppImage on Ubuntu 24.04 with and without FUSE. Those containers have no screen. By hand, MyXterm ran on an Ubuntu 26.04 GNOME desktop under Wayland and X11, and the screenshots on this page come from a Linux desktop on 6 December 2026. Distributions with an older C library than Ubuntu 24.04 may not run the packages; build from source there.
 
-### First run
+### First run and your old sessions
 
 Linux has no SmartScreen or Gatekeeper step, but the packages carry no GPG signature yet, so check the SHA-256 before installing. Start MyXterm from the application menu or run `myxterm`; it opens on the Hosts page. `MYXTERM_DEMO=1 myxterm` starts it with synthetic hosts that are never saved. **Import** on the Hosts page reads MobaXterm, PuTTY and SecureCRT sessions, never their passwords.
 
-### Wayland and X11
+### Does MyXterm work on Wayland and X11?
 
 MyXterm draws its window through Vulkan and runs natively under Wayland and under X11. On Wayland it draws its own title bar; under X11 the window manager draws it. The app id `org.myxterm.MyXterm` is both the Wayland `app_id` and the X11 `WM_CLASS`, for window rules. Wayland has been checked less than X11. If MyXterm doesn't start, check that you are in a desktop session and that `vulkaninfo --summary` lists your GPU.
 
@@ -5414,17 +5424,17 @@ MyXterm draws its window through Vulkan and runs natively under Wayland and unde
 
 A new local tab runs your login shell from `$SHELL` with `-l`, so your profile and `PATH` load; without `$SHELL` it is `/bin/bash`. The shell picker lists the shells in `/etc/shells` and zsh, bash, fish, nushell and pwsh when they are on your `PATH`.
 
-### SSH: system OpenSSH or the built-in engine
+### SSH with OpenSSH and ~/.ssh/config, and an SFTP browser
 
 On Linux new SSH sessions use your system OpenSSH, so `~/.ssh/config`, your agent and your keys work as in a terminal. The hosts in `~/.ssh/config` are listed, read-only, in the sidebar, and the command palette finds them. The built-in engine can be chosen per session. Both engines trust the same `~/.ssh/known_hosts`; the `.tar.gz` keeps its own in `data/ssh/known_hosts`.
 
 On an SSH tab the Files panel browses the server over SFTP on the same connection, and the Commander copies between this computer and the server in two panels. Sessions tagged PROD get a red identity strip and ask before a paste with a line break.
 
-### Passwords in the Secret Service
+### Where are passwords stored? The Secret Service
 
 Saved passwords and other secrets go to the Secret Service over D-Bus, in its default collection, labelled `MyXterm credential <id>` with the attribute `application = org.myxterm.MyXterm`. Labels never contain host or user names. GNOME Keyring was checked by hand on Ubuntu 26.04. On a computer with no Secret Service, such as a server without a desktop session, MyXterm says so and doesn't save the secret; it never falls back to a file.
 
-### Serial consoles and the dialout group
+### Serial consoles: the dialout group and /dev/ttyUSB0
 
 Serial devices such as `/dev/ttyUSB0` belong to the `dialout` group (`uucp` on Arch). Add yourself once, then log out and back in:
 
@@ -5434,15 +5444,15 @@ sudo usermod -aG dialout $USER
 
 Without it, opening the port fails with a permission error that says the same. The port list is read when you open it, so plug the adapter in first. Presets for Cisco, Juniper, Arista and FortiGate consoles fill in the vendors' documented line settings, and `Ctrl+Shift+F9` sends BREAK. Serial was tested on a virtual port pair on a Mac; on Linux it has not been checked by hand yet.
 
-### Remote Desktop, VNC and X11 forwarding
+### Remote Desktop (RDP), VNC and X11 forwarding
 
-RDP sessions open in a MyXterm tab by default; every package carries the helper the tab needs. It works with xrdp and Windows servers. GNOME Remote Desktop, the default RDP server on current Ubuntu, closes the connection after sign-in, because the tab doesn't speak the graphics pipeline it requires yet. If you choose the system app in **Settings › Remote desktop**, sessions open in Remmina, or in FreeRDP when Remmina isn't installed. VNC sessions open in vncviewer or Remmina. X11 forwarding is checked against Xvfb in CI, not yet on Xorg or XWayland desktops.
+RDP sessions open in a MyXterm tab by default; every package carries the helper the tab needs. The tab is still experimental (status partial). It works with xrdp and Windows servers. GNOME Remote Desktop, the default RDP server on current Ubuntu, closes the connection after sign-in, because the tab doesn't speak the graphics pipeline it requires yet. If you choose the system app in **Settings › Remote desktop**, sessions open in Remmina, or in FreeRDP when Remmina isn't installed. VNC sessions open in vncviewer or Remmina; a built-in VNC tab is on the [roadmap](https://myxterm.org/roadmap). X11 forwarding is checked against Xvfb in CI, not yet on Xorg or XWayland desktops.
 
-### Keyboard
+### Keyboard shortcuts on Linux
 
 App shortcuts use Ctrl+Shift, as in GNOME Terminal: `Ctrl+Shift+T` new tab, `Ctrl+Shift+W` close tab, `Ctrl+Shift+K` command palette, `Ctrl+Shift+C` and `Ctrl+Shift+V` copy and paste, `Ctrl+Shift+D` and `Ctrl+Shift+S` split right and down, `Alt+1` to `Alt+9` switch tabs. No shortcut needs Alt and Shift together, so they work where Alt+Shift switches the keyboard layout.
 
-### Where your data lives, and uninstalling
+### Where MyXterm keeps your data, and how to uninstall it
 
 - **Sessions, settings, tunnels and logs:** `~/.config/myxterm` (or `$XDG_CONFIG_HOME/myxterm`), or the `data` folder of the `.tar.gz`.
 - **Uninstall:** `sudo apt remove myxterm` or `sudo dnf remove myxterm`; delete the AppImage or the folder. Then `rm -r ~/.config/myxterm` and `secret-tool clear application org.myxterm.MyXterm` if you want your data and secrets gone.
@@ -5459,6 +5469,16 @@ App shortcuts use Ctrl+Shift, as in GNOME Terminal: `Ctrl+Shift+T` new tab, `Ctr
 ### Tell us what breaks
 
 If something doesn't work on Linux, or works differently from this page, start a [GitHub Discussion](https://github.com/adramelech/MyXterm/discussions) or open an [issue](https://github.com/adramelech/MyXterm/issues). Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.
+
+### Related guides and comparisons
+
+- [Download MyXterm for Linux](https://myxterm.org/download-linux)
+- [MyXterm on Windows](https://myxterm.org/articles/myxterm-on-windows)
+- [MyXterm on macOS](https://myxterm.org/articles/myxterm-on-macos)
+- [How MyXterm compares with MobaXterm](https://myxterm.org/mobaxterm-alternative)
+- [How to move your MobaXterm sessions to a Mac or Linux](https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux)
+- [SSH client for Mac and Linux](https://myxterm.org/ssh-client-mac-linux)
+- [MyXterm compared with other SSH clients](https://myxterm.org/alternatives)
 
 ### FAQ
 
@@ -5485,21 +5505,21 @@ In your desktop's Secret Service, such as GNOME Keyring, KWallet or KeePassXC. W
 3. Nightly package install test: [package-install.yml](https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml)
 4. Linux lab test, 29 November 2026: [docs/testing/LINUX_LAB_2026-11-29.md](https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md)
 
-## MyXterm on macOS: Homebrew, Gatekeeper, Keychain, ⌘ shortcuts and ~/.ssh/config
+## MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew
 
 URL: https://myxterm.org/articles/myxterm-on-macos · Last updated: 2026-12-06
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** MyXterm runs on Macs with Apple silicon. Install it from the `.dmg` or with `brew install --cask adramelech/tap/myxterm`. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, `~/.ssh/config` and agent by default, passwords go to your login keychain, shortcuts use `⌘`, and Remote Desktop opens in a tab. Checked on 6 December 2026 against v0.1.0.
+**Short answer.** MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon; an Intel build is coming in 0.1.1. Install it from the `.dmg` or with `brew install --cask adramelech/tap/myxterm`. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, `~/.ssh/config` and agent by default, passwords go to your login keychain, shortcuts use `⌘`, and Remote Desktop opens in a tab. Checked on 6 December 2026 against v0.1.0.
 
-### What you need
+### System requirements for the Mac
 
-- A Mac with Apple silicon (M1 or later). There is no Intel package yet; building from source on an Intel Mac has not been checked.
+- A Mac with Apple silicon (M1 or later). There is no Intel package yet: a separate Intel (x86_64) build is coming in 0.1.1. Building from source on an Intel Mac has not been checked.
 - macOS 13 Ventura or later is the declared minimum. MyXterm has only been run on macOS 26 so far.
 - Optional: mosh from Homebrew or MacPorts for mosh sessions, XQuartz for X11 forwarding, and Microsoft's Windows App only if you prefer it to the RDP tab.
 
-### Install options
+### How to install MyXterm on a Mac: .dmg or Homebrew
 
 #### The .dmg
 
@@ -5513,33 +5533,33 @@ brew install --cask adramelech/tap/myxterm
 
 This installs the newest stable release; `brew upgrade --cask myxterm` updates it. Testers can install release candidates with `brew install --cask adramelech/tap/myxterm@rc`. The casks are made from releases on GitHub, never from per-commit preview builds.
 
-### First run: Gatekeeper
+### First run: Gatekeeper and the notarized app
 
 Builds from 3 December 2026 on are signed with the Developer ID of Pavel Stegnii and notarized by Apple. The first time you open MyXterm, macOS only asks whether to open an app downloaded from the internet: click **Open**. On a Mac with macOS 26, Gatekeeper accepted a downloaded `.dmg` and the app inside it as Notarized Developer ID. Older preview builds, signed ad hoc, need **System Settings › Privacy & Security › Open Anyway** instead; don't turn Gatekeeper off. If an older preview saved passwords, the first signed build may ask once whether it may use those keychain items: choose **Always Allow** only for a build you trust.
 
 MyXterm opens on the Hosts page. `MYXTERM_DEMO=1 /Applications/MyXterm.app/Contents/MacOS/MyXterm` in Terminal starts it with synthetic hosts that are never saved. **Import** on the Hosts page reads MobaXterm, PuTTY and SecureCRT sessions, never their passwords.
 
-### SSH, ~/.ssh/config and OpenSSH
+### SSH with ~/.ssh/config, and an SFTP browser
 
 On a Mac new SSH sessions use your system OpenSSH, so your `~/.ssh/config`, agent and keys work as they do in Terminal. The hosts in `~/.ssh/config` are listed, read-only, in the sidebar, and the command palette finds them. The built-in SSH engine can be chosen per session. Both trust the same `~/.ssh/known_hosts`. A new local tab runs your login shell, zsh unless `$SHELL` says otherwise, and the shell picker lists the others in `/etc/shells` or on your `PATH`. mosh from Homebrew or MacPorts is found even when MyXterm starts from the Finder with its minimal `PATH`.
 
-### Passwords in the Keychain
+### Where are passwords stored? The macOS Keychain
 
 Saved passwords and other secrets go to your login keychain as generic passwords labelled `MyXterm credential <id>`. They are not synced to iCloud Keychain, labels never contain host or user names, and there is no file fallback. While a password field in MyXterm has the keyboard, Secure Keyboard Entry is on, so other apps that watch the keyboard don't see those keys.
 
-### Shortcuts and the keyboard
+### Keyboard shortcuts on the Mac
 
 Shortcuts use `⌘` like other Mac apps: `⌘T` new tab, `⌘W` close tab, `⌘K` command palette, `⌘C` and `⌘V` copy and paste, `⌘D` split, `⌘1` to `⌘9` switch tabs. Ctrl keys go to the shell, and there is a native menu bar. **Option as Meta** in Settings makes the left, the right or both Option keys send Esc plus the key, for Emacs and word movement; it is off by default, so Option types your layout's characters.
 
-### Remote Desktop, VNC and X11
+### Remote Desktop (RDP), VNC and X11 forwarding
 
-RDP sessions open in a MyXterm tab by default, so no other app is needed. Click the desktop to work in it; `⌘;` gives the keyboard back to MyXterm. If you choose the system app in **Settings › Remote desktop**, sessions open in Windows App (or the older Microsoft Remote Desktop), or in Homebrew's FreeRDP when neither is installed. VNC sessions open in Screen Sharing or your default VNC app. For X11 forwarding you need XQuartz; if it isn't running, the tab offers to start it. X11 forwarding was checked by hand from a Mac to Ubuntu. More: [RDP on a Mac](https://myxterm.org/articles/free-rdp-client-mac) and [X11 forwarding on macOS 26](https://myxterm.org/articles/x11-forwarding-macos-26-xquartz).
+RDP sessions open in a MyXterm tab by default, so no other app is needed; the tab is still experimental (status partial). Click the desktop to work in it; `⌘;` gives the keyboard back to MyXterm. If you choose the system app in **Settings › Remote desktop**, sessions open in Windows App (or the older Microsoft Remote Desktop), or in Homebrew's FreeRDP when neither is installed. VNC sessions open in Screen Sharing or your default VNC app; a built-in VNC tab is on the [roadmap](https://myxterm.org/roadmap). For X11 forwarding you need XQuartz; if it isn't running, the tab offers to start it. X11 forwarding was checked by hand from a Mac to Ubuntu. More: [RDP on a Mac](https://myxterm.org/articles/free-rdp-client-mac) and [X11 forwarding on macOS 26](https://myxterm.org/articles/x11-forwarding-macos-26-xquartz).
 
 ### Serial consoles
 
 macOS shows every serial device twice. MyXterm offers only the `/dev/cu.*` name, which is the one a console needs, and opens a saved `/dev/tty.*` path as its `cu.*` twin. Presets fill in Cisco, Juniper, Arista and FortiGate line settings, and `⌘⌥B` sends BREAK. Serial was tested on a virtual port pair on macOS, not with a real USB adapter; [our Cisco console article](https://myxterm.org/articles/cisco-console-mac-usb-serial) covers cables and drivers.
 
-### Where your data lives, and uninstalling
+### Where MyXterm keeps your data, and how to uninstall it
 
 - **Sessions, settings, tunnels and logs:** `~/Library/Application Support/MyXterm`.
 - **Portable copy:** a `MyXterm.portable` file next to `MyXterm.app`, in a folder of your own, keeps everything in a `MyXterm Data` folder beside the app; nothing is written into the app. This has unit tests only, not a try on a real Mac yet.
@@ -5547,7 +5567,7 @@ macOS shows every serial device twice. MyXterm offers only the `/dev/cu.*` name,
 
 ### Known limitations on macOS
 
-- No Intel build, and MyXterm has not been tested on an Intel Mac or on macOS before 26.
+- No Intel build until 0.1.1, and MyXterm has not been tested on an Intel Mac or on macOS before 26.
 - X11 forwarding is partial, and the RDP tab can't connect to GNOME Remote Desktop yet.
 - Terminal zoom (`⌘+`, `⌘−`) is not remembered after a restart.
 - A shell prompt wider than its pane redraws badly after a resize, as in other terminals that rewrap lines; a shorter prompt or wider panes help.
@@ -5556,6 +5576,16 @@ macOS shows every serial device twice. MyXterm offers only the `/dev/cu.*` name,
 ### Tell us what breaks
 
 If something doesn't work on your Mac, or works differently from this page, start a [GitHub Discussion](https://github.com/adramelech/MyXterm/discussions) or open an [issue](https://github.com/adramelech/MyXterm/issues). Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.
+
+### Related guides and comparisons
+
+- [Download MyXterm for macOS](https://myxterm.org/download-macos)
+- [MyXterm on Windows](https://myxterm.org/articles/myxterm-on-windows)
+- [MyXterm on Linux](https://myxterm.org/articles/myxterm-on-linux)
+- [Is there a MobaXterm for Mac? Free alternatives in 2026](https://myxterm.org/articles/mobaxterm-for-mac)
+- [How MyXterm compares with MobaXterm](https://myxterm.org/mobaxterm-alternative)
+- [Free RDP client for Mac next to your SSH sessions](https://myxterm.org/articles/free-rdp-client-mac)
+- [MyXterm compared with other SSH clients](https://myxterm.org/alternatives)
 
 ### FAQ
 
@@ -5573,7 +5603,7 @@ Yes. With the default system OpenSSH engine your config, agent and keys work as 
 
 #### Does MyXterm run on Intel Macs?
 
-There is no Intel package yet. You can build it from source on an Intel Mac, but nobody has checked that yet.
+Not yet: the packages are for Apple silicon. A separate Intel (x86_64) build is coming in 0.1.1.
 
 ### Sources
 

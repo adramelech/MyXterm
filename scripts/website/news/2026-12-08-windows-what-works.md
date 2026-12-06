@@ -1,15 +1,15 @@
 ---
-title: "MyXterm on Windows: what works today"
+title: "Free SSH client for Windows: MyXterm 0.1.0"
 slug: windows-what-works
 publish: 2026-12-08
 kind: announcement
-summary: MyXterm 0.1.0 on Windows 10 and 11: MSI, portable zip or Scoop, PowerShell and WSL tabs, SSH and SFTP, RDP in a tab, and what is not tested yet.
+summary: MyXterm 0.1.0, a free SSH client with SFTP for Windows 10 and 11: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, and what is not tested yet.
 image: assets/os/windows-hosts-dark.png
 image_alt: The Hosts page on Windows 11 with saved sessions tagged PROD, STG and LAB, dark theme.
 image_caption: Windows 11, 6 December 2026. Demo hosts on documentation addresses.
 ---
 
-MyXterm 0.1.0 runs on Windows 10 and 11 on x64 PCs. This post is the short version: what works, how to install it and what we have not tested yet. Everything in detail, from WSL tabs to COM ports, is in the new guide [MyXterm on Windows](/articles/myxterm-on-windows).
+MyXterm 0.1.0 is a free, open-source SSH client with an SFTP browser for Windows 10 and 11 on x64 PCs. This post is the short version: what works, how to install it and what we have not tested yet. Everything in detail, from WSL tabs to COM ports, is in the new guide [MyXterm on Windows](/articles/myxterm-on-windows).
 
 ## Install
 
@@ -25,7 +25,7 @@ The Windows files are not code-signed yet, so SmartScreen shows "Windows protect
 - **Local tabs:** PowerShell 7 or Windows PowerShell by default; cmd, Git Bash, MSYS2, Cygwin and every WSL distribution in the shell picker.
 - **SSH:** the built-in engine by default, because the OpenSSH client in Windows can't share one connection between panes; the system OpenSSH can be chosen per session. Host keys are checked on first connect and kept in the same `known_hosts` file as OpenSSH.
 - **Files and Commander:** SFTP beside the terminal on the same connection, and a two-panel copy between the PC and the server.
-- **Remote Desktop** in a tab, or in Remote Desktop Connection if you prefer. Serial consoles on COM ports.
+- **Remote Desktop** in a tab (still experimental), or in Remote Desktop Connection if you prefer. VNC opens in your VNC viewer; a built-in VNC tab is on the [roadmap](/roadmap). Serial consoles on COM ports.
 - **Passwords** in Windows Credential Manager, never in a file.
 - **Shortcuts** with Ctrl+Shift, as in Windows Terminal. AltGr characters such as @ and { work in terminals.
 

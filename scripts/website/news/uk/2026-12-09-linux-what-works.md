@@ -1,16 +1,16 @@
 ---
-title: "MyXterm у Linux: що працює сьогодні"
+title: "MobaXterm для Linux? MyXterm 0.1.0"
 slug: linux-what-works
 publish: 2026-12-09
 kind: announcement
-summary: MyXterm 0.1.0 у Linux: .deb, .rpm, AppImage або .tar.gz, Wayland і X11, OpenSSH і ~/.ssh/config, Secret Service, послідовні порти та відомі обмеження.
+summary: MobaXterm працює лише у Windows. MyXterm 0.1.0 — безкоштовний SSH-клієнт із SFTP для Linux: .deb, .rpm або AppImage, Wayland і X11, serial.
 image: assets/os/linux-hosts-dark.png
 image_alt: Сторінка Hosts у Linux зі збереженими сесіями з мітками PROD, STG і LAB, темна тема.
 image_caption: Linux, 6 грудня 2026 року. Демонстраційні хости на адресах для документації.
-source: 4db8137535f8
+source: 408f6d5d92db
 ---
 
-MyXterm 0.1.0 працює на x64-стільницях Linux, під Wayland або X11, із драйвером Vulkan. Ось що працює, як це встановити й що ще не протестовано. Подробиці, від правил вікон до групи `dialout`, — у новому посібнику [MyXterm у Linux](/articles/myxterm-on-linux).
+MobaXterm — програма для Windows, у Linux вона не працює. MyXterm — безкоштовний аналог з відкритим кодом: SSH-клієнт із SFTP-оглядачем, а 0.1.0 працює на x64-стільницях Linux під Wayland або X11 із драйвером Vulkan. Ось що працює, як це встановити й що ще не протестовано. Подробиці, від правил вікон до групи `dialout`, — у новому посібнику [MyXterm у Linux](/articles/myxterm-on-linux).
 
 ## Встановлення
 
@@ -28,7 +28,7 @@ MyXterm 0.1.0 працює на x64-стільницях Linux, під Wayland �
 - **Files і Commander:** SFTP на тому самому з’єднанні та копіювання у двох панелях між вашим комп’ютером і сервером.
 - **Паролі** в Secret Service: GNOME Keyring, KWallet або KeePassXC. Без нього MyXterm повідомляє про це й ніколи не переходить на файл.
 - **Serial-консолі:** один раз додайте себе до групи `dialout` (`uucp` в Arch) і увійдіть у систему знову.
-- **Віддалений робочий стіл** у вкладці, із xrdp і серверами Windows; Remmina або FreeRDP, якщо вам так зручніше.
+- **Віддалений робочий стіл** у вкладці (поки експериментальній), із xrdp і серверами Windows; Remmina або FreeRDP, якщо вам так зручніше. VNC відкривається в vncviewer або Remmina; вбудована вкладка VNC є на [дорожній карті](/roadmap).
 - **Сполучення клавіш** з Ctrl+Shift, як у GNOME Terminal.
 
 Ці знімки екрана зроблено на стільниці Linux 6 грудня, із SSH до того самого комп’ютера:

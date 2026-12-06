@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>MyXterm в Windows: установка, оболочки, SSH, RDP и serial | MyXterm</title>
-  <meta name="description" content="Все способы установить MyXterm в Windows 10 и 11, шаг со SmartScreen, вкладки PowerShell, cmd и WSL, два SSH-движка, RDP во вкладке, COM-порты и известные ограничения.">
+  <title>Бесплатный SSH-клиент для Windows с SFTP | MyXterm</title>
+  <meta name="description" content="MyXterm — бесплатный SSH-клиент для Windows 10 и 11 с SFTP: MSI, zip или Scoop, вкладки PowerShell и WSL, RDP, COM-порты и известные ограничения.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -29,22 +29,22 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="MyXterm в Windows: установка, оболочки, SSH, RDP и serial | MyXterm">
-  <meta property="og:description" content="Все способы установить MyXterm в Windows 10 и 11, шаг со SmartScreen, вкладки PowerShell, cmd и WSL, два SSH-движка, RDP во вкладке, COM-порты и известные ограничения.">
+  <meta property="og:title" content="Бесплатный SSH-клиент для Windows с SFTP | MyXterm">
+  <meta property="og:description" content="MyXterm — бесплатный SSH-клиент для Windows 10 и 11 с SFTP: MSI, zip или Scoop, вкладки PowerShell и WSL, RDP, COM-порты и известные ограничения.">
   <meta property="og:url" content="https://myxterm.org/ru/articles/myxterm-on-windows">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="MyXterm на Mac: SSH-сессия, разделённая на две панели, рядом с панелью Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MyXterm в Windows: установка, оболочки, SSH, RDP и serial | MyXterm">
-  <meta name="twitter:description" content="Все способы установить MyXterm в Windows 10 и 11, шаг со SmartScreen, вкладки PowerShell, cmd и WSL, два SSH-движка, RDP во вкладке, COM-порты и известные ограничения.">
+  <meta name="twitter:title" content="Бесплатный SSH-клиент для Windows с SFTP | MyXterm">
+  <meta name="twitter:description" content="MyXterm — бесплатный SSH-клиент для Windows 10 и 11 с SFTP: MSI, zip или Scoop, вкладки PowerShell и WSL, RDP, COM-порты и известные ограничения.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm на Windows", "item": "https://myxterm.org/ru/articles/myxterm-on-windows"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm в Windows: варианты установки, локальные оболочки, SSH-движки, RDP и serial-порты", "description": "Все способы установить MyXterm в Windows 10 и 11, шаг со SmartScreen, вкладки PowerShell, cmd и WSL, два SSH-движка, RDP во вкладке, COM-порты и известные ограничения.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm в Windows: бесплатный SSH-клиент с SFTP, вкладками WSL, RDP и serial-портами", "description": "MyXterm — бесплатный SSH-клиент для Windows 10 и 11 с SFTP: MSI, zip или Scoop, вкладки PowerShell и WSL, RDP, COM-порты и известные ограничения.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Работает ли MyXterm с WSL?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Каждый дистрибутив WSL из вывода wsl.exe -l -q появляется в списке оболочек и открывается в локальной вкладке."}}, {"@type": "Question", "name": "Можно ли пользоваться MyXterm в Windows без прав администратора?", "acceptedAnswer": {"@type": "Answer", "text": "Да, с переносимым .zip или через Scoop. Подтверждение администратора нужно только для .msi, потому что он ставится для всех пользователей."}}, {"@type": "Question", "name": "Использует ли MyXterm клиент OpenSSH, встроенный в Windows?", "acceptedAnswer": {"@type": "Answer", "text": "По умолчанию нет. Новые сессии используют встроенный SSH-движок MyXterm; сессию можно переключить на системный OpenSSH."}}, {"@type": "Question", "name": "Почему SmartScreen предупреждает о MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Потому что файлы для Windows пока не подписаны. Проверьте SHA-256, затем нажмите «Подробнее» и «Выполнить в любом случае». SmartScreen не отключайте."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -75,15 +75,15 @@
       <p class="i18n-note" role="note">Интерфейс приложения и трекер задач на GitHub&nbsp;— на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
       <p class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/articles/">Статьи</a> / MyXterm в Windows</p>
       <article class="doc guide">
-      <h1>MyXterm в Windows: варианты установки, локальные оболочки, SSH-движки, RDP и serial-порты</h1>
+      <h1>MyXterm в Windows: бесплатный SSH-клиент с SFTP, вкладками WSL, RDP и serial-портами</h1>
       <p class="guide-meta">Автор: Pavel Stegnii · Опубликовано <time datetime="2026-12-06">06.12.2026</time> · <a href="/ru/articles/">Все статьи</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>Коротко.</strong> MyXterm работает в Windows 10 и 11 (x64). Установить его можно из <code>.msi</code> (для всех пользователей, в Program Files), из переносимого <code>.zip</code> (без установщика, данные лежат рядом с программой) или через Scoop; страница в Microsoft Store пока ждёт сертификации. Файлы для Windows пока не подписаны, поэтому перед первым запуском SmartScreen предупреждает. Локальные вкладки запускают PowerShell, cmd, Git Bash или дистрибутив WSL, SSH по умолчанию использует встроенный движок, удалённый рабочий стол открывается во вкладке, serial-консоли работают через COM-порты, а пароли попадают в Диспетчер учётных данных Windows. Проверено 6&nbsp;декабря 2026&nbsp;г. на <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
+        <p data-i18n="fact"><strong>Коротко.</strong> MyXterm — бесплатный SSH-клиент с открытым кодом для Windows 10 и 11 (x64), с вкладками и SFTP-браузером. Установить его можно из <code>.msi</code> (для всех пользователей, в Program Files), из переносимого <code>.zip</code> (без установщика, данные лежат рядом с программой) или через Scoop; страница в Microsoft Store пока ждёт сертификации. Файлы для Windows пока не подписаны, поэтому перед первым запуском SmartScreen предупреждает. Локальные вкладки запускают PowerShell, cmd, Git Bash или дистрибутив WSL, SSH по умолчанию использует встроенный движок, удалённый рабочий стол открывается во вкладке, serial-консоли работают через COM-порты, а пароли попадают в Диспетчер учётных данных Windows. Проверено 6&nbsp;декабря 2026&nbsp;г. на <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
       </div>
 
-      <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#requirements">Что понадобится</a></li><li><a href="#install">Варианты установки</a></li><li><a href="#first-run">Первый запуск</a></li><li><a href="#shells">Локальные оболочки</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">Удалённый рабочий стол</a></li><li><a href="#serial">Serial</a></li><li><a href="#keyboard">Клавиатура</a></li><li><a href="#data">Данные</a></li><li><a href="#limits">Известные ограничения</a></li><li><a href="#feedback">Обратная связь</a></li><li><a href="#faq">Вопросы</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#requirements">Что понадобится</a></li><li><a href="#install">Варианты установки</a></li><li><a href="#first-run">Первый запуск</a></li><li><a href="#shells">Локальные оболочки</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">Удалённый рабочий стол</a></li><li><a href="#serial">Serial</a></li><li><a href="#keyboard">Клавиатура</a></li><li><a href="#data">Данные</a></li><li><a href="#limits">Известные ограничения</a></li><li><a href="#feedback">Обратная связь</a></li><li><a href="#related">Ещё по теме</a></li><li><a href="#faq">Вопросы</a></li></ul></nav>
 
-      <h2 id="requirements">Что понадобится</h2>
+      <h2 id="requirements">Системные требования для Windows</h2>
       <ul data-i18n="fact">
         <li>Windows 10 или Windows 11, 64-разрядная (x64). Сборки для ARM64 в Windows пока нет.</li>
         <li>Работающий графический драйвер: интерфейс рисуется на GPU через Direct3D 11.</li>
@@ -91,7 +91,7 @@
         <li>По желанию: «Подключение к удалённому рабочему столу» (<code>mstsc.exe</code>, входит в Windows), если вы предпочитаете его вкладке RDP, а также TigerVNC, RealVNC, TightVNC или UltraVNC для сессий VNC.</li>
       </ul>
 
-      <h2 id="install">Варианты установки</h2>
+      <h2 id="install">Как установить MyXterm в Windows: MSI, переносимый zip, Scoop или Store</h2>
       <p>Все файлы лежат в <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>; <a href="/ru/download-windows">страница загрузки для Windows</a> подбирает нужный файл и показывает его SHA-256.</p>
       <h3>Установщик .msi</h3>
       <p data-i18n="fact">Обычный выбор для приложения, которое просто установлено. Дважды щёлкните файл и подтвердите запрос администратора; мастера установки нет. Программа ставится для всех пользователей в <code>C:\Program Files\MyXterm</code>, добавляет MyXterm в меню «Пуск» и обновляется поверх установленной версии. Ваши сессии и настройки хранятся в <code>%APPDATA%\MyXterm</code>. Для тихой установки из PowerShell с правами администратора: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>. Windows Installer не хранит копию старых файлов, поэтому у обновления, установленного таким способом, нет отката: чтобы вернуться назад, установите прежний <code>.msi</code>.</p>
@@ -110,7 +110,7 @@ scoop install myxterm/myxterm</code></pre>
         <li><strong>Вы уже управляете программами через Scoop:</strong> Scoop.</li>
       </ul>
 
-      <h2 id="first-run">Первый запуск</h2>
+      <h2 id="first-run">Первый запуск: предупреждение SmartScreen и ваши старые сессии</h2>
       <p data-i18n="fact">Сначала проверьте загрузку. В PowerShell, в папке с файлом: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; результат должен совпасть со значением на странице загрузки или со строкой этого файла в <code>SHA256SUMS</code>.</p>
       <p data-i18n="fact">Поскольку файлы для Windows пока не подписаны, SmartScreen показывает <strong>Система Windows защитила ваш компьютер</strong> (Windows protected your PC) с пометкой <strong>Неизвестный издатель</strong> (Unknown publisher). Нажмите <strong>Подробнее</strong> (More info), убедитесь, что имя файла&nbsp;— <code>myxterm.exe</code> или скачанный вами <code>.msi</code>, затем нажмите <strong>Выполнить в любом случае</strong> (Run anyway). SmartScreen не отключайте. Подписанные сборки будут; тогда этот шаг исчезнет.</p>
       <p data-i18n="fact">MyXterm открывается на странице Hosts. Чтобы осмотреться, не трогая собственные данные, один раз запустите его с вымышленными хостами, которые нигде не сохраняются: <code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>. Чтобы перенести свои сессии, нажмите <strong>Import</strong> на странице Hosts или воспользуйтесь палитрой команд: она читает экспорт MobaXterm <code>.mxtsessions</code> или <code>MobaXterm.ini</code>, экспорт сессий PuTTY в <code>.reg</code>, а также XML-экспорт или папку <code>Config</code> SecureCRT. Сохранённые пароли никогда не импортируются.</p>
@@ -120,7 +120,7 @@ scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Новая локальная вкладка открывает PowerShell 7 (<code>pwsh.exe</code>), если он установлен, иначе Windows PowerShell, иначе <code>cmd</code>. В списке оболочек также есть Git Bash, MSYS2 и Cygwin, если они установлены, и каждый дистрибутив WSL, о котором сообщает <code>wsl.exe -l -q</code>; вкладка WSL запускает <code>wsl.exe -d &lt;name&gt;</code>. Локальные вкладки работают через ConPTY, псевдоконсоль Windows.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-terminal-split-dark.png"><img src="/assets/os/windows-terminal-split-dark.png" width="1120" height="578" loading="lazy" decoding="async" alt="Вкладка, разделённая на две панели терминала, у каждой своя полоса идентификации."></a><figcaption>Две панели PowerShell в одной вкладке, каждая помечена LOCAL. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
 
-      <h2 id="ssh">SSH: встроенный движок или OpenSSH из Windows</h2>
+      <h2 id="ssh">Какой SSH-движок выбрать: встроенный или OpenSSH из Windows?</h2>
       <p data-i18n="fact">В MyXterm два SSH-движка. В Windows новые сессии используют встроенный движок, потому что клиент OpenSSH, поставляемый с Windows, не умеет делить одно соединение между панелями. Для отдельной сессии можно выбрать системный OpenSSH (<code>System32\OpenSSH\ssh.exe</code>). Оба движка используют тот же файл доверенных хостов, что и OpenSSH, <code>%USERPROFILE%\.ssh\known_hosts</code>; переносимый <code>.zip</code> хранит свой в <code>data\ssh\known_hosts</code>.</p>
       <p data-i18n="fact">При первом подключении к хосту показываются тип его ключа и отпечаток SHA256. Сравните его с тем, что сообщил администратор сервера, и выберите <strong>Trust and save</strong>, <strong>Trust once</strong> или <strong>Cancel</strong>. У карточки нет однобуквенного сочетания и кнопки по умолчанию, поэтому случайно ответить набором текста нельзя. Изменившийся ключ&nbsp;— жёсткая остановка.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Карточка New host key с типом ключа, отпечатком SHA256 и кнопками Trust and save, Trust once и Cancel."></a><figcaption>Проверка ключа хоста при первом подключении. <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
@@ -132,16 +132,16 @@ scoop install myxterm/myxterm</code></pre>
 
       <p data-i18n="fact">Эти скриншоты сняты в Windows 11 6&nbsp;декабря 2026&nbsp;г., SSH шёл на тот же ПК (127.0.0.1). Раньше релиз-кандидат 5 вручную проверили в Windows 11 Enterprise 24H2: <code>.msi</code>, вкладки PowerShell и cmd, разделение на панели, SSH с ключом, проверку ключа хоста, скачивание и загрузку по SFTP, локальный проброс порта и SOCKS-прокси.</p>
 
-      <h2 id="rdp">Удалённый рабочий стол и VNC</h2>
-      <p data-i18n="fact">Сессии RDP по умолчанию открываются во вкладке MyXterm, с проверкой подлинности на уровне сети (NLA), проверкой сертификата и буфером обмена. Если вы предпочитаете «Подключение к удалённому рабочему столу», выберите системное приложение в <strong>Settings › Remote desktop</strong> или в поле <strong>Open in</strong> самой сессии; сессия остаётся в той же боковой панели. Сессии VNC открываются в TigerVNC, RealVNC, TightVNC или UltraVNC, если какой-то из них установлен. MyXterm никогда не передаёт пароль системному клиенту: клиент спрашивает его сам. Что вкладка RDP умеет и чего не умеет&nbsp;— в <a href="/ru/articles/free-rdp-client-mac">нашей статье про RDP</a>.</p>
+      <h2 id="rdp">Удалённый рабочий стол (RDP) и VNC в Windows</h2>
+      <p data-i18n="fact">Сессии RDP по умолчанию открываются во вкладке MyXterm. Вкладка пока экспериментальная (статус «частично»): в ней есть проверка подлинности на уровне сети (NLA), проверка сертификата и буфер обмена. Если вы предпочитаете «Подключение к удалённому рабочему столу», выберите системное приложение в <strong>Settings › Remote desktop</strong> или в поле <strong>Open in</strong> самой сессии; сессия остаётся в той же боковой панели. Сессии VNC открываются в TigerVNC, RealVNC, TightVNC или UltraVNC, если какой-то из них установлен; встроенная вкладка VNC есть в <a href="/ru/roadmap">дорожной карте</a>. MyXterm никогда не передаёт пароль системному клиенту: клиент спрашивает его сам. Что вкладка RDP умеет и чего не умеет&nbsp;— в <a href="/ru/articles/free-rdp-client-mac">нашей статье про RDP</a>.</p>
 
       <h2 id="serial">Serial-консоли на COM-портах</h2>
       <p data-i18n="fact">Serial-сессия открывает COM-порт, например <code>COM3</code>. Список портов читается в момент открытия, поэтому сначала подключите адаптер. Параметры линии задаёте вы, а пресеты для консолей Cisco, Juniper, Arista и FortiGate подставляют значения из документации производителей. <kbd>Ctrl+Shift+F9</kbd> посылает BREAK. Если порт не открывается, обычно он занят другой программой. Serial проверяли на виртуальной паре портов на Mac; в Windows вручную его пока не проверяли.</p>
 
-      <h2 id="keyboard">Клавиатура</h2>
+      <h2 id="keyboard">Сочетания клавиш в Windows</h2>
       <p data-i18n="fact">Обычное Ctrl+буква принадлежит оболочке, поэтому сочетания приложения используют Ctrl+Shift, как в Windows Terminal: <kbd>Ctrl+Shift+T</kbd>&nbsp;— новая вкладка, <kbd>Ctrl+Shift+W</kbd>&nbsp;— закрыть вкладку, <kbd>Ctrl+Shift+K</kbd>&nbsp;— палитра команд, <kbd>Ctrl+Shift+C</kbd> и <kbd>Ctrl+Shift+V</kbd>&nbsp;— копировать и вставить (также <kbd>Ctrl+Insert</kbd> и <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> и <kbd>Ctrl+Shift+S</kbd>&nbsp;— разделить вправо и вниз, <kbd>Alt+1</kbd>&nbsp;…&nbsp;<kbd>Alt+9</kbd>&nbsp;— переключение вкладок. Ни одному сочетанию не нужны Alt и Shift вместе, потому что эта пара переключает раскладку клавиатуры в Windows. AltGr вводит свои символы в терминалах (немецкое AltGr+Q даёт @, AltGr+7 даёт {), как в Windows Terminal. Параметр <strong>Alt as Meta</strong> в настройках заставляет Alt посылать Esc и клавишу, для Emacs и перемещения по словам в оболочке; по умолчанию он выключен.</p>
 
-      <h2 id="data">Где лежат ваши данные и как удалить программу</h2>
+      <h2 id="data">Где MyXterm хранит ваши данные и как его удалить</h2>
       <ul data-i18n="fact">
         <li><strong>Сессии, настройки, туннели и журналы:</strong> <code>%APPDATA%\MyXterm</code> или папка <code>data</code> переносимого <code>.zip</code>.</li>
         <li><strong>Пароли и другие секреты:</strong> Диспетчер учётных данных Windows, как универсальные учётные данные с именами <code>org.myxterm.MyXterm/&lt;id&gt;</code>, только для вашего пользователя на этом ПК. В именах нет имён хостов, а запасного варианта с файлом нет.</li>
@@ -159,6 +159,17 @@ scoop install myxterm/myxterm</code></pre>
       </ul>
       <h2 id="feedback">Расскажите, что сломалось</h2>
       <p>Если что-то в Windows не работает или работает не так, как написано на этой странице, начните <a href="https://github.com/adramelech/MyXterm/discussions">обсуждение на GitHub</a> или откройте <a href="https://github.com/adramelech/MyXterm/issues">задачу (issue)</a>. Укажите версию, вариант установки и что вы ожидали. Большинство исправлений выходит в течение нескольких часов или дней, а примечания к релизу говорят, что изменилось.</p>
+
+      <h2 id="related">Руководства и сравнения по теме</h2>
+      <ul>
+        <li><a href="/ru/download-windows">Скачать MyXterm для Windows</a></li>
+        <li><a href="/ru/articles/myxterm-on-linux">MyXterm в Linux</a></li>
+        <li><a href="/ru/articles/myxterm-on-macos">MyXterm в macOS</a></li>
+        <li><a href="/ru/articles/free-ssh-client-windows">Бесплатный SSH-клиент для Windows с вкладками и SFTP (2026)</a></li>
+        <li><a href="/ru/mobaxterm-alternative">Чем MyXterm отличается от MobaXterm</a></li>
+        <li><a href="/ru/putty-alternative">Аналог PuTTY с сохранёнными сессиями и SFTP</a></li>
+        <li><a href="/ru/alternatives">MyXterm в сравнении с другими SSH-клиентами</a></li>
+      </ul>
       <h2 id="faq">Вопросы и ответы</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-win-1">
         <h3 id="faq-win-1">Работает ли MyXterm с WSL?</h3>

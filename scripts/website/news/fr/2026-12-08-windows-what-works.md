@@ -1,16 +1,16 @@
 ---
-title: "MyXterm sous Windows : ce qui fonctionne aujourd’hui"
+title: "Client SSH gratuit pour Windows : MyXterm"
 slug: windows-what-works
 publish: 2026-12-08
 kind: announcement
-summary: MyXterm 0.1.0 sous Windows 10 et 11 : MSI, zip portable ou Scoop, onglets PowerShell et WSL, SSH et SFTP, RDP dans un onglet, et ce qui n’est pas encore testé.
+summary: MyXterm 0.1.0, client SSH gratuit avec SFTP pour Windows 10 et 11 : MSI, zip ou Scoop, onglets PowerShell et WSL, RDP, et ce qui n’est pas testé.
 image: assets/os/windows-hosts-dark.png
 image_alt: La page Hosts sous Windows 11 avec des sessions enregistrées marquées PROD, STG et LAB, thème sombre.
 image_caption: Windows 11, 6 décembre 2026. Hôtes de démonstration sur des adresses de documentation.
-source: 4dff40453313
+source: 992893afddf9
 ---
 
-MyXterm 0.1.0 fonctionne sous Windows 10 et 11 sur les PC x64. Cet article est la version courte : ce qui marche, comment l’installer et ce que nous n’avons pas encore testé. Tout le détail, des onglets WSL aux ports COM, se trouve dans le nouveau guide [MyXterm sous Windows](/articles/myxterm-on-windows).
+MyXterm 0.1.0 est un client SSH gratuit et open source, avec navigateur SFTP, pour Windows 10 et 11 sur les PC x64. Cet article est la version courte : ce qui marche, comment l’installer et ce que nous n’avons pas encore testé. Tout le détail, des onglets WSL aux ports COM, se trouve dans le nouveau guide [MyXterm sous Windows](/articles/myxterm-on-windows).
 
 ## Installation
 
@@ -26,7 +26,7 @@ Les fichiers Windows ne sont pas encore signés numériquement : SmartScreen af
 - **Onglets locaux :** PowerShell 7 ou Windows PowerShell par défaut ; cmd, Git Bash, MSYS2, Cygwin et chaque distribution WSL dans le sélecteur de shell.
 - **SSH :** le moteur intégré par défaut, car le client OpenSSH de Windows ne peut pas partager une même connexion entre plusieurs volets ; l’OpenSSH du système peut être choisi session par session. Les clés d’hôte sont vérifiées à la première connexion et conservées dans le même fichier `known_hosts` qu’OpenSSH.
 - **Files et Commander :** SFTP à côté du terminal sur la même connexion, et une copie à deux panneaux entre le PC et le serveur.
-- **Bureau à distance** dans un onglet, ou dans Connexion Bureau à distance si vous préférez. Consoles série sur les ports COM.
+- **Bureau à distance** dans un onglet (encore expérimental), ou dans Connexion Bureau à distance si vous préférez. VNC s’ouvre dans votre visionneuse VNC ; un onglet VNC intégré figure sur la [feuille de route](/roadmap). Consoles série sur les ports COM.
 - **Mots de passe** dans le Gestionnaire d’identification Windows, jamais dans un fichier.
 - **Raccourcis** avec Ctrl+Shift, comme dans Windows Terminal. Les caractères AltGr comme @ et { fonctionnent dans les terminaux.
 

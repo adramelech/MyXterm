@@ -1,16 +1,16 @@
 ---
-title: "MyXterm en Windows: qué funciona hoy"
+title: "Cliente SSH gratis en Windows: MyXterm 0.1.0"
 slug: windows-what-works
 publish: 2026-12-08
 kind: announcement
-summary: MyXterm 0.1.0 en Windows 10 y 11: MSI, zip portable o Scoop, pestañas de PowerShell y WSL, SSH y SFTP, RDP en una pestaña y lo que aún no está probado.
+summary: MyXterm 0.1.0, cliente SSH gratis con SFTP para Windows 10 y 11: MSI, zip o Scoop, pestañas de PowerShell y WSL, RDP y lo que aún no está probado.
 image: assets/os/windows-hosts-dark.png
 image_alt: La página Hosts en Windows 11 con sesiones guardadas etiquetadas PROD, STG y LAB, tema oscuro.
 image_caption: Windows 11, 6 de diciembre de 2026. Hosts de demostración con direcciones de documentación.
-source: 4dff40453313
+source: 992893afddf9
 ---
 
-MyXterm 0.1.0 funciona en Windows 10 y 11, en equipos x64. Esta entrada es la versión corta: qué funciona, cómo instalarlo y qué todavía no hemos probado. Todo el detalle, desde las pestañas de WSL hasta los puertos COM, está en la nueva guía [MyXterm en Windows](/articles/myxterm-on-windows).
+MyXterm 0.1.0 es un cliente SSH gratuito y de código abierto, con navegador SFTP, para Windows 10 y 11 en equipos x64. Esta entrada es la versión corta: qué funciona, cómo instalarlo y qué todavía no hemos probado. Todo el detalle, desde las pestañas de WSL hasta los puertos COM, está en la nueva guía [MyXterm en Windows](/articles/myxterm-on-windows).
 
 ## Instalación
 
@@ -26,7 +26,7 @@ Los archivos para Windows aún no tienen firma de código, así que SmartScreen 
 - **Pestañas locales:** PowerShell 7 o Windows PowerShell por defecto; cmd, Git Bash, MSYS2, Cygwin y todas las distribuciones de WSL en el selector de shell.
 - **SSH:** el motor integrado por defecto, porque el cliente OpenSSH de Windows no puede compartir una conexión entre paneles; el OpenSSH del sistema se puede elegir por sesión. Las claves de host se comprueban en la primera conexión y se guardan en el mismo archivo `known_hosts` que usa OpenSSH.
 - **Files y Commander:** SFTP junto al terminal en la misma conexión, y una copia en dos paneles entre el equipo y el servidor.
-- **Escritorio remoto** en una pestaña, o en Conexión a Escritorio remoto si se prefiere. Consolas serie en puertos COM.
+- **Escritorio remoto** en una pestaña (aún experimental), o en Conexión a Escritorio remoto si se prefiere. VNC se abre en el visor VNC instalado; una pestaña VNC integrada figura en la [hoja de ruta](/roadmap). Consolas serie en puertos COM.
 - **Contraseñas** en el Administrador de credenciales de Windows, nunca en un archivo.
 - **Atajos** con Ctrl+Shift, como en Windows Terminal. Los caracteres con AltGr, como @ y {, funcionan en los terminales.
 

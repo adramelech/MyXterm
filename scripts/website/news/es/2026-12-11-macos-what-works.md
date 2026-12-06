@@ -1,16 +1,16 @@
 ---
-title: "MyXterm en macOS: qué funciona hoy"
+title: "¿MobaXterm para Mac? MyXterm 0.1.0"
 slug: macos-what-works
 publish: 2026-12-11
 kind: announcement
-summary: MyXterm 0.1.0 en el Mac: .dmg notarizado o Homebrew, OpenSSH y ~/.ssh/config, contraseñas en el Llavero, atajos con ⌘, RDP en una pestaña y limitaciones.
+summary: MobaXterm es solo para Windows. MyXterm 0.1.0 es un cliente SSH gratis con SFTP para Mac: .dmg notarizado o Homebrew, ~/.ssh/config, Llavero, RDP.
 image: assets/shots1120/hosts-dark.png
 image_alt: La página Hosts en un Mac con sesiones guardadas etiquetadas PROD, STG y LAB, tema oscuro.
 image_caption: macOS, 6 de diciembre de 2026. Hosts de demostración con direcciones de documentación.
-source: 0f357ceb9e3a
+source: 553c880a7710
 ---
 
-MyXterm se desarrolla en un Mac, y la 0.1.0 funciona en Mac con Apple silicon. Aquí está lo que funciona, cómo instalarlo y qué todavía no está probado. El detalle, desde Gatekeeper hasta los nombres de los dispositivos serie, está en la nueva guía [MyXterm en macOS](/articles/myxterm-on-macos).
+MobaXterm es un programa de Windows, y no funciona en Mac. MyXterm es una alternativa gratuita y de código abierto: un cliente SSH con navegador SFTP, desarrollado en un Mac. La 0.1.0 funciona en Mac con Apple silicon, y una compilación para Intel llegará en la 0.1.1. Aquí está lo que funciona, cómo instalarlo y qué todavía no está probado. El detalle, desde Gatekeeper hasta los nombres de los dispositivos serie, está en la nueva guía [MyXterm en macOS](/articles/myxterm-on-macos).
 
 ## Instalación
 
@@ -25,7 +25,7 @@ La aplicación está firmada con un Developer ID y notarizada por Apple, así qu
 - **Files y Commander:** SFTP junto al terminal en la misma conexión, y una copia en dos paneles entre el Mac y el servidor.
 - **Contraseñas** en el llavero de inicio de sesión, sin sincronizar con iCloud y nunca en un archivo. Secure Keyboard Entry está activado mientras un campo de contraseña tiene el teclado.
 - **Atajos** con ⌘, una barra de menús nativa y Option as Meta cuando se quiere.
-- **Escritorio remoto** en una pestaña, de modo que el escritorio de un servidor Windows queda junto a las sesiones SSH.
+- **Escritorio remoto** en una pestaña (aún experimental), de modo que el escritorio de un servidor Windows queda junto a las sesiones SSH. VNC se abre en Compartir Pantalla; una pestaña VNC integrada figura en la [hoja de ruta](/roadmap).
 - **Consolas serie** en dispositivos `/dev/cu.*`, y reenvío X11 con XQuartz.
 
 Estas capturas son de macOS del 6 de diciembre, conectado a las máquinas de laboratorio del proyecto:
@@ -38,7 +38,7 @@ Estas capturas son de macOS del 6 de diciembre, conectado a las máquinas de lab
 
 ## Limitaciones conocidas
 
-- No hay compilación para Intel, y nada se ha probado en macOS anteriores a la 26.
+- No hay compilación para Intel hasta la 0.1.1, y nada se ha probado en macOS anteriores a la 26.
 - El reenvío X11 es parcial, y la pestaña de Escritorio remoto todavía no puede conectarse a GNOME Remote Desktop.
 - El zoom del terminal no se recuerda tras reiniciar.
 - El puerto serie se probó con un par de puertos virtuales, no con un adaptador USB real.

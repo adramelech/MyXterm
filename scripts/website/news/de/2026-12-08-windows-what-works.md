@@ -1,16 +1,16 @@
 ---
-title: "MyXterm unter Windows: Was heute funktioniert"
+title: "Kostenloser SSH-Client für Windows: 0.1.0"
 slug: windows-what-works
 publish: 2026-12-08
 kind: announcement
-summary: MyXterm 0.1.0 unter Windows 10 und 11: MSI, portables Zip oder Scoop, PowerShell- und WSL-Tabs, SSH und SFTP, RDP im Tab und was noch nicht getestet ist.
+summary: MyXterm 0.1.0, ein kostenloser SSH-Client mit SFTP für Windows 10 und 11: MSI, Zip oder Scoop, PowerShell- und WSL-Tabs, RDP, offene Punkte.
 image: assets/os/windows-hosts-dark.png
 image_alt: Die Seite Hosts unter Windows 11 mit gespeicherten, mit PROD, STG und LAB markierten Sessions, dunkles Theme.
 image_caption: Windows 11, 6. Dezember 2026. Demo-Hosts auf Dokumentationsadressen.
-source: 4dff40453313
+source: 992893afddf9
 ---
 
-MyXterm 0.1.0 läuft unter Windows 10 und 11 auf x64-PCs. Dieser Beitrag ist die Kurzfassung: was funktioniert, wie Sie es installieren und was wir noch nicht getestet haben. Alles im Detail, von WSL-Tabs bis zu COM-Ports, steht im neuen Leitfaden [MyXterm unter Windows](/articles/myxterm-on-windows).
+MyXterm 0.1.0 ist ein kostenloser Open-Source-SSH-Client mit SFTP-Browser für Windows 10 und 11 auf x64-PCs. Dieser Beitrag ist die Kurzfassung: was funktioniert, wie Sie es installieren und was wir noch nicht getestet haben. Alles im Detail, von WSL-Tabs bis zu COM-Ports, steht im neuen Leitfaden [MyXterm unter Windows](/articles/myxterm-on-windows).
 
 ## Installation
 
@@ -26,7 +26,7 @@ Die Windows-Dateien sind noch nicht code-signiert, deshalb zeigt SmartScreen „
 - **Lokale Tabs:** standardmäßig PowerShell 7 oder Windows PowerShell; cmd, Git Bash, MSYS2, Cygwin und jede WSL-Distribution in der Shell-Auswahl.
 - **SSH:** standardmäßig die eingebaute Engine, weil der OpenSSH-Client in Windows eine Verbindung nicht zwischen Bereichen teilen kann; das System-OpenSSH lässt sich pro Session wählen. Host-Keys werden bei der ersten Verbindung geprüft und in derselben `known_hosts`-Datei wie bei OpenSSH gespeichert.
 - **Files und Commander:** SFTP neben dem Terminal über dieselbe Verbindung und ein Zwei-Panel-Kopieren zwischen PC und Server.
-- **Remote Desktop** in einem Tab oder, wenn Sie das vorziehen, in der Remotedesktopverbindung. Serielle Konsolen an COM-Ports.
+- **Remote Desktop** in einem Tab (noch experimentell) oder, wenn Sie das vorziehen, in der Remotedesktopverbindung. VNC öffnet sich in Ihrem VNC-Viewer; ein eingebauter VNC-Tab steht auf der [Roadmap](/roadmap). Serielle Konsolen an COM-Ports.
 - **Passwörter** in der Windows-Anmeldeinformationsverwaltung, nie in einer Datei.
 - **Kürzel** mit Ctrl+Shift, wie im Windows Terminal. AltGr-Zeichen wie @ und { funktionieren in Terminals.
 

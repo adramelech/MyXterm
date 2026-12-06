@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>MyXterm on Windows: install, shells, SSH, RDP and serial | MyXterm</title>
-  <meta name="description" content="Every way to install MyXterm on Windows 10 and 11, the SmartScreen step, PowerShell, cmd and WSL tabs, the two SSH engines, RDP in a tab, COM ports and known limits.">
+  <title>Free SSH client for Windows with SFTP: setup | MyXterm</title>
+  <meta name="description" content="MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -27,22 +27,22 @@
   <!-- i18n:alternates:end -->
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="MyXterm">
-  <meta property="og:title" content="MyXterm on Windows: install, shells, SSH, RDP and serial | MyXterm">
-  <meta property="og:description" content="Every way to install MyXterm on Windows 10 and 11, the SmartScreen step, PowerShell, cmd and WSL tabs, the two SSH engines, RDP in a tab, COM ports and known limits.">
+  <meta property="og:title" content="Free SSH client for Windows with SFTP: setup | MyXterm">
+  <meta property="og:description" content="MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits.">
   <meta property="og:url" content="https://myxterm.org/articles/myxterm-on-windows">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MyXterm on Windows: install, shells, SSH, RDP and serial | MyXterm">
-  <meta name="twitter:description" content="Every way to install MyXterm on Windows 10 and 11, the SmartScreen step, PowerShell, cmd and WSL tabs, the two SSH engines, RDP in a tab, COM ports and known limits.">
+  <meta name="twitter:title" content="Free SSH client for Windows with SFTP: setup | MyXterm">
+  <meta name="twitter:description" content="MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm on Windows", "item": "https://myxterm.org/articles/myxterm-on-windows"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports", "description": "Every way to install MyXterm on Windows 10 and 11, the SmartScreen step, PowerShell, cmd and WSL tabs, the two SSH engines, RDP in a tab, COM ports and known limits.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports", "description": "MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does MyXterm work with WSL?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every WSL distribution that wsl.exe -l -q lists appears in the shell picker and opens in a local tab."}}, {"@type": "Question", "name": "Can I use MyXterm on Windows without administrator rights?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with the portable .zip or Scoop. Only the .msi needs administrator approval, because it installs for all users."}}, {"@type": "Question", "name": "Does MyXterm use the OpenSSH client built into Windows?", "acceptedAnswer": {"@type": "Answer", "text": "Not by default. New sessions use MyXterm's built-in SSH engine; you can switch a session to the system OpenSSH."}}, {"@type": "Question", "name": "Why does SmartScreen warn about MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Because the Windows files are not code-signed yet. Check the SHA-256, then choose More info and Run anyway. Don't turn SmartScreen off."}}]}</script>
 </head>
 <body>
@@ -71,15 +71,15 @@
     <div class="wrap">
       <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / MyXterm on Windows</p>
       <article class="doc guide">
-      <h1>MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports</h1>
+      <h1>MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports</h1>
       <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-06">2026-12-06</time> · <a href="/articles/">All articles</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>Short answer.</strong> MyXterm runs on Windows 10 and 11 (x64). Install it with the <code>.msi</code> (for all users, in Program Files), the portable <code>.zip</code> (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
+        <p data-i18n="fact"><strong>Short answer.</strong> MyXterm is a free, open-source SSH client for Windows 10 and 11 (x64), with tabs and an SFTP browser. Install it with the <code>.msi</code> (for all users, in Program Files), the portable <code>.zip</code> (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
       </div>
 
-      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#requirements">What you need</a></li><li><a href="#install">Install options</a></li><li><a href="#first-run">First run</a></li><li><a href="#shells">Local shells</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">Remote Desktop</a></li><li><a href="#serial">Serial</a></li><li><a href="#keyboard">Keyboard</a></li><li><a href="#data">Data</a></li><li><a href="#limits">Known limitations</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#requirements">What you need</a></li><li><a href="#install">Install options</a></li><li><a href="#first-run">First run</a></li><li><a href="#shells">Local shells</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">Remote Desktop</a></li><li><a href="#serial">Serial</a></li><li><a href="#keyboard">Keyboard</a></li><li><a href="#data">Data</a></li><li><a href="#limits">Known limitations</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#related">Related</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
 
-      <h2 id="requirements">What you need</h2>
+      <h2 id="requirements">System requirements for Windows</h2>
       <ul data-i18n="fact">
         <li>Windows 10 or Windows 11, 64-bit (x64). There is no ARM64 build for Windows yet.</li>
         <li>A working graphics driver: the interface is drawn on the GPU with Direct3D 11.</li>
@@ -87,7 +87,7 @@
         <li>Optional: Remote Desktop Connection (<code>mstsc.exe</code>, part of Windows) if you prefer it to the RDP tab, and TigerVNC, RealVNC, TightVNC or UltraVNC for VNC sessions.</li>
       </ul>
 
-      <h2 id="install">Install options</h2>
+      <h2 id="install">How to install MyXterm on Windows: MSI, portable zip, Scoop or Store</h2>
       <p>All files come from <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>; the <a href="/download-windows">Windows download page</a> picks the right one and shows its SHA-256.</p>
       <h3>The .msi installer</h3>
       <p data-i18n="fact">The usual choice for a normal installed app. Double-click it and approve the administrator prompt; there is no wizard. It installs for all users into <code>C:\Program Files\MyXterm</code>, adds MyXterm to the Start menu and upgrades in place. Your sessions and settings go to <code>%APPDATA%\MyXterm</code>. For a silent install from an administrator PowerShell: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>. Windows Installer keeps no copy of the old files, so an update installed this way has no Revert: to go back, install the older <code>.msi</code>.</p>
@@ -106,7 +106,7 @@ scoop install myxterm/myxterm</code></pre>
         <li><strong>You already manage tools with Scoop:</strong> Scoop.</li>
       </ul>
 
-      <h2 id="first-run">First run</h2>
+      <h2 id="first-run">First run: the SmartScreen warning and your old sessions</h2>
       <p data-i18n="fact">Check the download first. In PowerShell, in the folder with the file: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; the result must equal the value on the download page or the file's line in <code>SHA256SUMS</code>.</p>
       <p data-i18n="fact">Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. Signed builds are coming; then this step goes away.</p>
       <p data-i18n="fact">MyXterm opens on the Hosts page. To look around without touching your own data, start it once with synthetic demo hosts that are never saved: <code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>. To bring your sessions along, <strong>Import</strong> on the Hosts page, or the command palette, reads a MobaXterm <code>.mxtsessions</code> export or <code>MobaXterm.ini</code>, a PuTTY <code>.reg</code> export of its sessions, and a SecureCRT XML export or <code>Config</code> folder. Saved passwords are never imported.</p>
@@ -116,7 +116,7 @@ scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">A new local tab opens PowerShell 7 (<code>pwsh.exe</code>) when it is installed, otherwise Windows PowerShell, otherwise <code>cmd</code>. The shell picker also lists Git Bash, MSYS2 and Cygwin when they are installed, and every WSL distribution that <code>wsl.exe -l -q</code> reports; a WSL tab runs <code>wsl.exe -d &lt;name&gt;</code>. Local tabs run over ConPTY, the Windows pseudo console.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-terminal-split-dark.png"><img src="/assets/os/windows-terminal-split-dark.png" width="1120" height="578" loading="lazy" decoding="async" alt="A tab split into two terminal panes, each with its own identity strip."></a><figcaption>Two PowerShell panes in one tab, each marked LOCAL. <span class="view-hint">View full window</span></figcaption></figure>
 
-      <h2 id="ssh">SSH: built-in engine or Windows OpenSSH</h2>
+      <h2 id="ssh">Which SSH engine: built-in or Windows OpenSSH?</h2>
       <p data-i18n="fact">MyXterm has two SSH engines. On Windows new sessions use the built-in engine, because the OpenSSH client that ships with Windows can't share one connection between panes. You can choose the system OpenSSH (<code>System32\OpenSSH\ssh.exe</code>) per session. Both use the same trusted-hosts file as OpenSSH, <code>%USERPROFILE%\.ssh\known_hosts</code>; the portable <code>.zip</code> keeps its own in <code>data\ssh\known_hosts</code>.</p>
       <p data-i18n="fact">The first connection to a host shows its key type and SHA256 fingerprint. Compare it with the one from the server's administrator, then choose <strong>Trust and save</strong>, <strong>Trust once</strong> or <strong>Cancel</strong>. The card has no one-letter shortcut and no default button, so typing can't answer it by accident. A changed key is a hard stop.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="New host key card with the key type, the SHA256 fingerprint and the buttons Trust and save, Trust once and Cancel."></a><figcaption>Host key check on first connect. <span class="view-hint">View full window</span></figcaption></figure>
@@ -128,16 +128,16 @@ scoop install myxterm/myxterm</code></pre>
 
       <p data-i18n="fact">These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Earlier, release candidate 5 was tested by hand on Windows 11 Enterprise 24H2: the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy.</p>
 
-      <h2 id="rdp">Remote Desktop and VNC</h2>
-      <p data-i18n="fact">RDP sessions open in a MyXterm tab by default, with Network Level Authentication, a certificate check and the clipboard. If you prefer Remote Desktop Connection, choose the system app in <strong>Settings › Remote desktop</strong> or in the session's <strong>Open in</strong>; the session stays in the same sidebar. VNC sessions open in TigerVNC, RealVNC, TightVNC or UltraVNC if one is installed. MyXterm never passes a password to a system client; the client asks for it. What the RDP tab does and doesn't do is in <a href="/articles/free-rdp-client-mac">our RDP article</a>.</p>
+      <h2 id="rdp">Remote Desktop (RDP) and VNC on Windows</h2>
+      <p data-i18n="fact">RDP sessions open in a MyXterm tab by default. The tab is still experimental (status partial): it has Network Level Authentication, a certificate check and the clipboard. If you prefer Remote Desktop Connection, choose the system app in <strong>Settings › Remote desktop</strong> or in the session's <strong>Open in</strong>; the session stays in the same sidebar. VNC sessions open in TigerVNC, RealVNC, TightVNC or UltraVNC if one is installed; a built-in VNC tab is on the <a href="/roadmap">roadmap</a>. MyXterm never passes a password to a system client; the client asks for it. What the RDP tab does and doesn't do is in <a href="/articles/free-rdp-client-mac">our RDP article</a>.</p>
 
       <h2 id="serial">Serial consoles on COM ports</h2>
       <p data-i18n="fact">A serial session opens a COM port such as <code>COM3</code>. The port list is read when you open it, so plug the adapter in first. Line settings are yours to set, and presets for Cisco, Juniper, Arista and FortiGate consoles fill in the vendors' documented values. <kbd>Ctrl+Shift+F9</kbd> sends BREAK. If the port won't open, it is usually open in another program. Serial was tested on a virtual port pair on a Mac; on Windows it has not been checked by hand yet.</p>
 
-      <h2 id="keyboard">Keyboard</h2>
+      <h2 id="keyboard">Keyboard shortcuts on Windows</h2>
       <p data-i18n="fact">Plain Ctrl+letter belongs to the shell, so app shortcuts use Ctrl+Shift, as in Windows Terminal: <kbd>Ctrl+Shift+T</kbd> new tab, <kbd>Ctrl+Shift+W</kbd> close tab, <kbd>Ctrl+Shift+K</kbd> command palette, <kbd>Ctrl+Shift+C</kbd> and <kbd>Ctrl+Shift+V</kbd> copy and paste (also <kbd>Ctrl+Insert</kbd> and <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> and <kbd>Ctrl+Shift+S</kbd> split right and down, <kbd>Alt+1</kbd> to <kbd>Alt+9</kbd> switch tabs. No shortcut needs Alt and Shift together, because that pair switches the keyboard layout on Windows. AltGr types its characters in terminals (German AltGr+Q gives @, AltGr+7 gives {), as in Windows Terminal. <strong>Alt as Meta</strong> in Settings makes Alt send Esc plus the key, for Emacs and shell word movement; it is off by default.</p>
 
-      <h2 id="data">Where your data lives, and uninstalling</h2>
+      <h2 id="data">Where MyXterm keeps your data, and how to uninstall it</h2>
       <ul data-i18n="fact">
         <li><strong>Sessions, settings, tunnels and logs:</strong> <code>%APPDATA%\MyXterm</code>, or the <code>data</code> folder of the portable <code>.zip</code>.</li>
         <li><strong>Passwords and other secrets:</strong> Windows Credential Manager, as generic credentials named <code>org.myxterm.MyXterm/&lt;id&gt;</code>, for your user on this PC only. Names never contain host names, and there is no file fallback.</li>
@@ -155,6 +155,17 @@ scoop install myxterm/myxterm</code></pre>
       </ul>
       <h2 id="feedback">Tell us what breaks</h2>
       <p>If something doesn't work on Windows, or works differently from this page, start a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or open an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.</p>
+
+      <h2 id="related">Related guides and comparisons</h2>
+      <ul>
+        <li><a href="/download-windows">Download MyXterm for Windows</a></li>
+        <li><a href="/articles/myxterm-on-linux">MyXterm on Linux</a></li>
+        <li><a href="/articles/myxterm-on-macos">MyXterm on macOS</a></li>
+        <li><a href="/articles/free-ssh-client-windows">Free SSH client for Windows with tabs and SFTP (2026)</a></li>
+        <li><a href="/mobaxterm-alternative">How MyXterm compares with MobaXterm</a></li>
+        <li><a href="/putty-alternative">A PuTTY alternative with saved sessions and SFTP</a></li>
+        <li><a href="/alternatives">MyXterm compared with other SSH clients</a></li>
+      </ul>
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-win-1">
         <h3 id="faq-win-1">Does MyXterm work with WSL?</h3>

@@ -1,15 +1,15 @@
 ---
-title: "MyXterm on macOS: what works today"
+title: "MobaXterm for Mac? MyXterm 0.1.0 on macOS"
 slug: macos-what-works
 publish: 2026-12-11
 kind: announcement
-summary: MyXterm 0.1.0 on the Mac: notarized .dmg or Homebrew, OpenSSH and ~/.ssh/config, Keychain passwords, ⌘ shortcuts, RDP in a tab, and known limits.
+summary: MobaXterm is Windows-only. MyXterm 0.1.0 is a free SSH client with SFTP for Mac: notarized .dmg or Homebrew, ~/.ssh/config, Keychain, RDP in a tab.
 image: assets/shots1120/hosts-dark.png
 image_alt: The Hosts page on a Mac with saved sessions tagged PROD, STG and LAB, dark theme.
 image_caption: macOS, 6 December 2026. Demo hosts on documentation addresses.
 ---
 
-MyXterm is developed on a Mac, and 0.1.0 runs on Macs with Apple silicon. Here is what works, how to install it and what is not tested yet. The details, from Gatekeeper to serial device names, are in the new guide [MyXterm on macOS](/articles/myxterm-on-macos).
+MobaXterm is a Windows program, so there is no MobaXterm for Mac. MyXterm is a free, open-source alternative: an SSH client with an SFTP browser, developed on a Mac. 0.1.0 runs on Macs with Apple silicon, and an Intel build is coming in 0.1.1. Here is what works, how to install it and what is not tested yet. The details, from Gatekeeper to serial device names, are in the new guide [MyXterm on macOS](/articles/myxterm-on-macos).
 
 ## Install
 
@@ -24,7 +24,7 @@ The app is signed with a Developer ID and notarized by Apple, so macOS only asks
 - **Files and Commander:** SFTP beside the terminal on the same connection, and a two-panel copy between your Mac and the server.
 - **Passwords** in your login keychain, not synced to iCloud and never in a file. Secure Keyboard Entry is on while a password field has the keyboard.
 - **Shortcuts** with ⌘, a native menu bar, and Option as Meta when you want it.
-- **Remote Desktop** in a tab, so a Windows server's desktop sits next to your SSH sessions.
+- **Remote Desktop** in a tab (still experimental), so a Windows server's desktop sits next to your SSH sessions. VNC opens in Screen Sharing; a built-in VNC tab is on the [roadmap](/roadmap).
 - **Serial consoles** on `/dev/cu.*` devices, and X11 forwarding with XQuartz.
 
 These screenshots are from macOS on 6 December, connected to the project's lab machines:
@@ -37,7 +37,7 @@ These screenshots are from macOS on 6 December, connected to the project's lab m
 
 ## Known limitations
 
-- No Intel build, and nothing tested on macOS before 26.
+- No Intel build until 0.1.1, and nothing tested on macOS before 26.
 - X11 forwarding is partial, and the Remote Desktop tab can't connect to GNOME Remote Desktop yet.
 - Terminal zoom is not remembered after a restart.
 - Serial was tested on a virtual port pair, not with a real USB adapter.

@@ -1,16 +1,16 @@
 ---
-title: "MyXterm sous Linux : ce qui fonctionne aujourd’hui"
+title: "MobaXterm pour Linux ? MyXterm 0.1.0"
 slug: linux-what-works
 publish: 2026-12-09
 kind: announcement
-summary: MyXterm 0.1.0 sous Linux : .deb, .rpm, AppImage ou .tar.gz, Wayland et X11, OpenSSH et ~/.ssh/config, Secret Service, ports série et limites connues.
+summary: MobaXterm n’existe que sous Windows. MyXterm 0.1.0 est un client SSH gratuit avec SFTP pour Linux : .deb, .rpm ou AppImage, Wayland et X11, trousseau.
 image: assets/os/linux-hosts-dark.png
 image_alt: La page Hosts sous Linux avec des sessions enregistrées marquées PROD, STG et LAB, thème sombre.
 image_caption: Linux, 6 décembre 2026. Hôtes de démonstration sur des adresses de documentation.
-source: 4db8137535f8
+source: 408f6d5d92db
 ---
 
-MyXterm 0.1.0 fonctionne sur les bureaux Linux x64, sous Wayland ou X11, avec un pilote Vulkan. Voici ce qui marche, comment l’installer et ce qui n’est pas encore testé. Le détail, des règles de fenêtre au groupe `dialout`, se trouve dans le nouveau guide [MyXterm sous Linux](/articles/myxterm-on-linux).
+MobaXterm est un programme Windows : il ne fonctionne pas sous Linux. MyXterm en est une alternative gratuite et open source, un client SSH avec navigateur SFTP, et la 0.1.0 fonctionne sur les bureaux Linux x64, sous Wayland ou X11, avec un pilote Vulkan. Voici ce qui marche, comment l’installer et ce qui n’est pas encore testé. Le détail, des règles de fenêtre au groupe `dialout`, se trouve dans le nouveau guide [MyXterm sous Linux](/articles/myxterm-on-linux).
 
 ## Installation
 
@@ -28,7 +28,7 @@ Chaque nuit, la CI installe, démarre, met à jour et supprime les paquets dans 
 - **Files et Commander :** SFTP sur la même connexion, et une copie à deux panneaux entre votre ordinateur et le serveur.
 - **Mots de passe** dans le Secret Service : GNOME Keyring, KWallet ou KeePassXC. Sans lui, MyXterm le signale et ne se rabat jamais sur un fichier.
 - **Consoles série :** ajoutez-vous une fois au groupe `dialout` (`uucp` sous Arch), puis reconnectez-vous.
-- **Bureau à distance** dans un onglet, avec xrdp et les serveurs Windows ; Remmina ou FreeRDP si vous préférez.
+- **Bureau à distance** dans un onglet (encore expérimental), avec xrdp et les serveurs Windows ; Remmina ou FreeRDP si vous préférez. VNC s’ouvre dans vncviewer ou Remmina ; un onglet VNC intégré figure sur la [feuille de route](/roadmap).
 - **Raccourcis** avec Ctrl+Shift, comme dans GNOME Terminal.
 
 Ces captures viennent d’un bureau Linux le 6 décembre, avec SSH vers le même ordinateur :

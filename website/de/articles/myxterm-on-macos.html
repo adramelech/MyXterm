@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
-  <title>MyXterm unter macOS: Homebrew, Gatekeeper, Schlüsselbund und Kürzel | MyXterm</title>
-  <meta name="description" content="MyXterm auf dem Mac aus der .dmg oder mit Homebrew installieren, was Gatekeeper bei der notarisierten App zeigt, Passwörter im Schlüsselbund, ⌘-Kürzel, ~/.ssh/config, RDP im Tab, serielle Verbindungen und bekannte Einschränkungen.">
+  <title>MobaXterm-Alternative für Mac: Anleitung | MyXterm</title>
+  <meta name="description" content="MobaXterm gibt es nur für Windows. MyXterm ist ein kostenloser SSH-Client für den Mac mit SFTP: Homebrew, notarisierte .dmg, Schlüsselbund, ~/.ssh/config.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -29,23 +29,23 @@
   <meta property="og:site_name" content="MyXterm">
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="MyXterm unter macOS: Homebrew, Gatekeeper, Schlüsselbund und Kürzel | MyXterm">
-  <meta property="og:description" content="MyXterm auf dem Mac aus der .dmg oder mit Homebrew installieren, was Gatekeeper bei der notarisierten App zeigt, Passwörter im Schlüsselbund, ⌘-Kürzel, ~/.ssh/config, RDP im Tab, serielle Verbindungen und bekannte Einschränkungen.">
+  <meta property="og:title" content="MobaXterm-Alternative für Mac: Anleitung | MyXterm">
+  <meta property="og:description" content="MobaXterm gibt es nur für Windows. MyXterm ist ein kostenloser SSH-Client für den Mac mit SFTP: Homebrew, notarisierte .dmg, Schlüsselbund, ~/.ssh/config.">
   <meta property="og:url" content="https://myxterm.org/de/articles/myxterm-on-macos">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="MyXterm auf dem Mac: eine SSH-Session in zwei Bereichen neben dem Files-Panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MyXterm unter macOS: Homebrew, Gatekeeper, Schlüsselbund und Kürzel | MyXterm">
-  <meta name="twitter:description" content="MyXterm auf dem Mac aus der .dmg oder mit Homebrew installieren, was Gatekeeper bei der notarisierten App zeigt, Passwörter im Schlüsselbund, ⌘-Kürzel, ~/.ssh/config, RDP im Tab, serielle Verbindungen und bekannte Einschränkungen.">
+  <meta name="twitter:title" content="MobaXterm-Alternative für Mac: Anleitung | MyXterm">
+  <meta name="twitter:description" content="MobaXterm gibt es nur für Windows. MyXterm ist ein kostenloser SSH-Client für den Mac mit SFTP: Homebrew, notarisierte .dmg, Schlüsselbund, ~/.ssh/config.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="alternate" type="application/atom+xml" title="MyXterm-Artikel" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Artikel", "item": "https://myxterm.org/de/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm unter macOS", "item": "https://myxterm.org/de/articles/myxterm-on-macos"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm unter macOS: Homebrew, Gatekeeper, Schlüsselbund, ⌘-Kürzel und ~/.ssh/config", "description": "MyXterm auf dem Mac aus der .dmg oder mit Homebrew installieren, was Gatekeeper bei der notarisierten App zeigt, Passwörter im Schlüsselbund, ⌘-Kürzel, ~/.ssh/config, RDP im Tab, serielle Verbindungen und bekannte Einschränkungen.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist MyXterm von Apple notarisiert?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Builds ab dem 3. Dezember 2026 sind mit einer Developer ID signiert und notarisiert, sodass macOS nur einmal fragt, ob eine aus dem Internet geladene App geöffnet werden soll."}}, {"@type": "Question", "name": "Kann ich MyXterm mit Homebrew installieren?", "acceptedAnswer": {"@type": "Answer", "text": "Ja: brew install --cask adramelech/tap/myxterm, und zum Aktualisieren brew upgrade --cask myxterm."}}, {"@type": "Question", "name": "Liest MyXterm meine ~/.ssh/config?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Mit der standardmäßigen System-OpenSSH-Engine funktionieren Ihre Config, der Agent und Ihre Schlüssel wie im Terminal, und die darin enthaltenen Hosts werden in der Seitenleiste aufgelistet."}}, {"@type": "Question", "name": "Läuft MyXterm auf Intel-Macs?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Intel-Paket gibt es noch nicht. Sie können es auf einem Intel-Mac aus dem Quellcode bauen, aber das hat bisher niemand geprüft."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm unter macOS: eine kostenlose Alternative zu MobaXterm für den Mac, mit SFTP, Schlüsselbund und Homebrew", "description": "MobaXterm gibt es nur für Windows. MyXterm ist ein kostenloser SSH-Client für den Mac mit SFTP: Homebrew, notarisierte .dmg, Schlüsselbund, ~/.ssh/config.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/de/"}, "mainEntityOfPage": "https://myxterm.org/de/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist MyXterm von Apple notarisiert?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Builds ab dem 3. Dezember 2026 sind mit einer Developer ID signiert und notarisiert, sodass macOS nur einmal fragt, ob eine aus dem Internet geladene App geöffnet werden soll."}}, {"@type": "Question", "name": "Kann ich MyXterm mit Homebrew installieren?", "acceptedAnswer": {"@type": "Answer", "text": "Ja: brew install --cask adramelech/tap/myxterm, und zum Aktualisieren brew upgrade --cask myxterm."}}, {"@type": "Question", "name": "Liest MyXterm meine ~/.ssh/config?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Mit der standardmäßigen System-OpenSSH-Engine funktionieren Ihre Config, der Agent und Ihre Schlüssel wie im Terminal, und die darin enthaltenen Hosts werden in der Seitenleiste aufgelistet."}}, {"@type": "Question", "name": "Läuft MyXterm auf Intel-Macs?", "acceptedAnswer": {"@type": "Answer", "text": "Noch nicht: Die Pakete sind für Apple Silicon. Ein separater Intel-Build (x86_64) kommt mit 0.1.1."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
 </head>
 <body>
@@ -75,54 +75,54 @@
       <p class="i18n-note" role="note">Die Oberfläche der App und der Issue-Tracker auf GitHub sind auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
       <p class="breadcrumbs"><a href="/de/">Startseite</a> / <a href="/de/articles/">Artikel</a> / MyXterm unter macOS</p>
       <article class="doc guide">
-      <h1>MyXterm unter macOS: Homebrew, Gatekeeper, Schlüsselbund, ⌘-Kürzel und ~/.ssh/config</h1>
+      <h1>MyXterm unter macOS: eine kostenlose Alternative zu MobaXterm für den Mac, mit SFTP, Schlüsselbund und Homebrew</h1>
       <p class="guide-meta">Von Pavel Stegnii · Veröffentlicht: <time datetime="2026-12-06">06.12.2026</time> · <a href="/de/articles/">Alle Artikel</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>Kurz gesagt.</strong> MyXterm läuft auf Macs mit Apple Silicon. Installieren Sie es aus der <code>.dmg</code> oder mit <code>brew install --cask adramelech/tap/myxterm</code>. Die App ist mit einer Developer ID signiert und von Apple notarisiert, sodass Gatekeeper nur einmal fragt, ob sie geöffnet werden soll. SSH nutzt standardmäßig Ihr System-OpenSSH, <code>~/.ssh/config</code> und den Agent, Passwörter landen im Schlüsselbund „Anmeldung“, die Kürzel nutzen <kbd>⌘</kbd>, und Remote Desktop öffnet sich in einem Tab. Geprüft am 6. Dezember 2026 anhand von <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
+        <p data-i18n="fact"><strong>Kurz gesagt.</strong> MobaXterm ist ein Windows-Programm. MyXterm ist eine kostenlose Open-Source-MobaXterm-Alternative für den Mac: ein SSH-Client mit Tabs und SFTP-Browser für Macs mit Apple Silicon; ein Intel-Build kommt mit 0.1.1. Installieren Sie es aus der <code>.dmg</code> oder mit <code>brew install --cask adramelech/tap/myxterm</code>. Die App ist mit einer Developer ID signiert und von Apple notarisiert, sodass Gatekeeper nur einmal fragt, ob sie geöffnet werden soll. SSH nutzt standardmäßig Ihr System-OpenSSH, <code>~/.ssh/config</code> und den Agent, Passwörter landen im Schlüsselbund „Anmeldung“, die Kürzel nutzen <kbd>⌘</kbd>, und Remote Desktop öffnet sich in einem Tab. Geprüft am 6. Dezember 2026 anhand von <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
       </div>
 
-      <nav class="on-this-page" aria-label="Auf dieser Seite"><strong>Auf dieser Seite</strong><ul><li><a href="#requirements">Voraussetzungen</a></li><li><a href="#install">Installationsoptionen</a></li><li><a href="#first-run">Erster Start</a></li><li><a href="#ssh">SSH und ~/.ssh/config</a></li><li><a href="#keychain">Schlüsselbund</a></li><li><a href="#keyboard">Kürzel</a></li><li><a href="#rdp">Remote Desktop</a></li><li><a href="#serial">Seriell</a></li><li><a href="#data">Daten</a></li><li><a href="#limits">Bekannte Einschränkungen</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+      <nav class="on-this-page" aria-label="Auf dieser Seite"><strong>Auf dieser Seite</strong><ul><li><a href="#requirements">Voraussetzungen</a></li><li><a href="#install">Installationsoptionen</a></li><li><a href="#first-run">Erster Start</a></li><li><a href="#ssh">SSH und ~/.ssh/config</a></li><li><a href="#keychain">Schlüsselbund</a></li><li><a href="#keyboard">Kürzel</a></li><li><a href="#rdp">Remote Desktop</a></li><li><a href="#serial">Seriell</a></li><li><a href="#data">Daten</a></li><li><a href="#limits">Bekannte Einschränkungen</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#related">Weiterführend</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
 
-      <h2 id="requirements">Voraussetzungen</h2>
+      <h2 id="requirements">Systemanforderungen für den Mac</h2>
       <ul data-i18n="fact">
-        <li>Ein Mac mit Apple Silicon (M1 oder neuer). Ein Intel-Paket gibt es noch nicht; der Build aus dem Quellcode auf einem Intel-Mac wurde nicht geprüft.</li>
+        <li>Ein Mac mit Apple Silicon (M1 oder neuer). Ein Intel-Paket gibt es noch nicht: Ein separater Intel-Build (x86_64) kommt mit 0.1.1. Der Build aus dem Quellcode auf einem Intel-Mac wurde nicht geprüft.</li>
         <li>macOS 13 Ventura oder neuer ist das erklärte Minimum. MyXterm lief bisher nur unter macOS 26.</li>
         <li>Optional: mosh aus Homebrew oder MacPorts für mosh-Sessions, XQuartz für X11-Forwarding und Microsofts Windows App nur, wenn Sie sie dem RDP-Tab vorziehen.</li>
       </ul>
 
-      <h2 id="install">Installationsoptionen</h2>
+      <h2 id="install">MyXterm auf dem Mac installieren: .dmg oder Homebrew</h2>
       <h3>Die .dmg</h3>
       <p data-i18n="fact">Laden Sie die <code>.dmg</code> von der <a href="/de/download-macos">Mac-Download-Seite</a> herunter, prüfen Sie sie mit <code>shasum -a 256</code> gegen den dort angezeigten Wert, doppelklicken Sie sie und ziehen Sie MyXterm auf Programme (Applications). Das <code>.zip</code> enthält dieselbe App, für skriptgesteuerte Installationen.</p>
       <h3>Homebrew</h3>
       <pre><code>brew install --cask adramelech/tap/myxterm</code></pre>
       <p data-i18n="fact">Das installiert das neueste stabile Release; <code>brew upgrade --cask myxterm</code> aktualisiert es. Tester können Release Candidates mit <code>brew install --cask adramelech/tap/myxterm@rc</code> installieren. Die Casks werden aus Releases auf GitHub erzeugt, nie aus Preview-Builds einzelner Commits.</p>
 
-      <h2 id="first-run">Erster Start: Gatekeeper</h2>
+      <h2 id="first-run">Erster Start: Gatekeeper und die notarisierte App</h2>
       <p data-i18n="fact">Builds ab dem 3. Dezember 2026 sind mit der Developer ID von Pavel Stegnii signiert und von Apple notarisiert. Beim ersten Öffnen von MyXterm fragt macOS nur, ob eine aus dem Internet geladene App geöffnet werden soll: Klicken Sie auf <strong>Öffnen</strong> (Open). Auf einem Mac mit macOS 26 akzeptierte Gatekeeper eine heruntergeladene <code>.dmg</code> und die App darin als Notarized Developer ID. Ältere Preview-Builds, ad hoc signiert, brauchen stattdessen <strong>Systemeinstellungen › Datenschutz &amp; Sicherheit › Dennoch öffnen</strong> (Open Anyway); schalten Sie Gatekeeper nicht aus. Wenn eine ältere Preview Passwörter gespeichert hat, fragt der erste signierte Build womöglich einmal, ob er diese Schlüsselbund-Einträge verwenden darf: Wählen Sie <strong>Immer erlauben</strong> (Always Allow) nur für einen Build, dem Sie vertrauen.</p>
       <p data-i18n="fact">MyXterm startet auf der Seite Hosts. <code>MYXTERM_DEMO=1 /Applications/MyXterm.app/Contents/MacOS/MyXterm</code> im Terminal startet es mit fiktiven Hosts, die nie gespeichert werden. <strong>Import</strong> auf der Seite Hosts liest MobaXterm-, PuTTY- und SecureCRT-Sessions, nie deren Passwörter.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png"><img src="/assets/shots1120/hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Die Seite Hosts mit gespeicherten Sessions, markiert mit PROD, STG und LAB, dunkles Theme."></a><figcaption>Die Seite Hosts auf einem Mac. Demo-Hosts auf Dokumentationsadressen. <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
 
-      <h2 id="ssh">SSH, ~/.ssh/config und OpenSSH</h2>
+      <h2 id="ssh">SSH mit ~/.ssh/config, und ein SFTP-Browser</h2>
       <p data-i18n="fact">Auf einem Mac nutzen neue SSH-Sessions Ihr System-OpenSSH, sodass Ihre <code>~/.ssh/config</code>, der Agent und Ihre Schlüssel funktionieren wie im Terminal. Die Hosts aus <code>~/.ssh/config</code> werden schreibgeschützt in der Seitenleiste aufgelistet, und die Befehlspalette findet sie. Die eingebaute SSH-Engine lässt sich pro Session wählen. Beide vertrauen derselben <code>~/.ssh/known_hosts</code>. Ein neuer lokaler Tab führt Ihre Login-Shell aus, zsh, sofern <code>$SHELL</code> nichts anderes sagt, und die Shell-Auswahl listet die anderen aus <code>/etc/shells</code> oder Ihrem <code>PATH</code>. mosh aus Homebrew oder MacPorts wird auch dann gefunden, wenn MyXterm aus dem Finder mit dessen minimalem <code>PATH</code> startet.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="Eine SSH-Session in zwei Bereichen, mit dem Files-Panel bei /etc auf dem Server."></a><figcaption>SSH in zwei Bereichen neben dem Files-Panel, auf einem Laborserver. <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hostkey-dark.png"><img src="/assets/shots1120/hostkey-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Karte „New host key“ mit Schlüsseltyp, SHA256-Fingerabdruck und den Schaltflächen Trust and save, Trust once und Cancel."></a><figcaption>Host-Key-Prüfung bei der ersten Verbindung. <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: der Ordner Applications dieses Macs und /var/log des Servers nebeneinander."></a><figcaption>Commander zwischen diesem Mac und einem Laborserver. <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
 
-      <h2 id="keychain">Passwörter im Schlüsselbund</h2>
+      <h2 id="keychain">Wo liegen die Passwörter? Im macOS-Schlüsselbund</h2>
       <p data-i18n="fact">Gespeicherte Passwörter und andere Geheimnisse gehen als generische Passwörter mit dem Label <code>MyXterm credential &lt;id&gt;</code> in Ihren Schlüsselbund „Anmeldung“. Sie werden nicht mit dem iCloud-Schlüsselbund synchronisiert, die Labels enthalten nie Host- oder Benutzernamen, und es gibt keinen Ausweichspeicher in einer Datei. Solange ein Passwortfeld in MyXterm die Tastatur hat, ist Secure Keyboard Entry aktiv, sodass andere Apps, die die Tastatur mitlesen, diese Tasten nicht sehen.</p>
 
-      <h2 id="keyboard">Kürzel und Tastatur</h2>
+      <h2 id="keyboard">Tastenkürzel auf dem Mac</h2>
       <p data-i18n="fact">Die Kürzel nutzen <kbd>⌘</kbd> wie andere Mac-Apps: <kbd>⌘T</kbd> neuer Tab, <kbd>⌘W</kbd> Tab schließen, <kbd>⌘K</kbd> Befehlspalette, <kbd>⌘C</kbd> und <kbd>⌘V</kbd> Kopieren und Einfügen, <kbd>⌘D</kbd> teilen, <kbd>⌘1</kbd> bis <kbd>⌘9</kbd> Tabs wechseln. Ctrl-Tasten gehen an die Shell, und es gibt eine native Menüleiste. <strong>Option as Meta</strong> in den Settings lässt die linke, die rechte oder beide Option-Tasten Esc plus die Taste senden, für Emacs und die wortweise Bewegung; standardmäßig ist es aus, sodass Option die Zeichen Ihres Layouts tippt.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/prod-strip-dark.png"><img src="/assets/shots1120/prod-strip-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Eine als PROD markierte SSH-Session: rotes Schild und rote Linie am Identitätsstreifen, PROD im Tab und in der Statusleiste."></a><figcaption>Eine mit PROD markierte Session auf einem Mac. <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
 
-      <h2 id="rdp">Remote Desktop, VNC und X11</h2>
-      <p data-i18n="fact">RDP-Sessions öffnen sich standardmäßig in einem MyXterm-Tab, es wird also keine weitere App gebraucht. Klicken Sie auf den Desktop, um darin zu arbeiten; <kbd>⌘;</kbd> gibt die Tastatur an MyXterm zurück. Wenn Sie die System-App unter <strong>Settings › Remote desktop</strong> wählen, öffnen sich Sessions in Windows App (oder dem älteren Microsoft Remote Desktop) oder, wenn keine von beiden installiert ist, in FreeRDP aus Homebrew. VNC-Sessions öffnen sich in der Bildschirmfreigabe oder Ihrer Standard-VNC-App. Für X11-Forwarding brauchen Sie XQuartz; läuft es nicht, bietet der Tab an, es zu starten. X11-Forwarding wurde von Hand von einem Mac zu Ubuntu geprüft. Mehr dazu: <a href="/de/articles/free-rdp-client-mac">RDP auf dem Mac</a> und <a href="/de/articles/x11-forwarding-macos-26-xquartz">X11-Forwarding unter macOS 26</a>.</p>
+      <h2 id="rdp">Remote Desktop (RDP), VNC und X11-Forwarding</h2>
+      <p data-i18n="fact">RDP-Sessions öffnen sich standardmäßig in einem MyXterm-Tab, es wird also keine weitere App gebraucht; der Tab ist noch experimentell (Status partial). Klicken Sie auf den Desktop, um darin zu arbeiten; <kbd>⌘;</kbd> gibt die Tastatur an MyXterm zurück. Wenn Sie die System-App unter <strong>Settings › Remote desktop</strong> wählen, öffnen sich Sessions in Windows App (oder dem älteren Microsoft Remote Desktop) oder, wenn keine von beiden installiert ist, in FreeRDP aus Homebrew. VNC-Sessions öffnen sich in der Bildschirmfreigabe oder Ihrer Standard-VNC-App; ein eingebauter VNC-Tab steht auf der <a href="/de/roadmap">Roadmap</a>. Für X11-Forwarding brauchen Sie XQuartz; läuft es nicht, bietet der Tab an, es zu starten. X11-Forwarding wurde von Hand von einem Mac zu Ubuntu geprüft. Mehr dazu: <a href="/de/articles/free-rdp-client-mac">RDP auf dem Mac</a> und <a href="/de/articles/x11-forwarding-macos-26-xquartz">X11-Forwarding unter macOS 26</a>.</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="Ein Windows-11-Desktop über Remotedesktop in einem MyXterm-Tab auf dem Mac, darin läuft MyXterm für Windows."></a><figcaption>Remote Desktop in einem Tab, verbunden mit einem Windows-11-Laborrechner. <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
 
       <h2 id="serial">Serielle Konsolen</h2>
       <p data-i18n="fact">macOS zeigt jedes serielle Gerät doppelt. MyXterm bietet nur den Namen <code>/dev/cu.*</code> an, den eine Konsole braucht, und öffnet einen gespeicherten Pfad <code>/dev/tty.*</code> als seinen <code>cu.*</code>-Zwilling. Presets tragen die Leitungseinstellungen für Cisco, Juniper, Arista und FortiGate ein, und <kbd>⌘⌥B</kbd> sendet BREAK. Seriell wurde an einem virtuellen Portpaar unter macOS getestet, nicht mit einem echten USB-Adapter; <a href="/de/articles/cisco-console-mac-usb-serial">unser Artikel zur Cisco-Konsole</a> behandelt Kabel und Treiber.</p>
 
-      <h2 id="data">Wo Ihre Daten liegen, und Deinstallation</h2>
+      <h2 id="data">Wo MyXterm Ihre Daten ablegt, und wie Sie es deinstallieren</h2>
       <ul data-i18n="fact">
         <li><strong>Sessions, Einstellungen, Tunnel und Logs:</strong> <code>~/Library/Application Support/MyXterm</code>.</li>
         <li><strong>Portable Kopie:</strong> Eine Datei <code>MyXterm.portable</code> neben <code>MyXterm.app</code>, in einem Ordner Ihrer Wahl, legt alles in einem Ordner <code>MyXterm Data</code> neben der App ab; in die App wird nichts geschrieben. Das ist nur durch Unit-Tests abgedeckt, noch nicht auf einem echten Mac ausprobiert.</li>
@@ -131,7 +131,7 @@
 
       <h2 id="limits">Bekannte Einschränkungen unter macOS</h2>
       <ul data-i18n="fact">
-        <li>Kein Intel-Build, und MyXterm wurde weder auf einem Intel-Mac noch unter macOS vor 26 getestet.</li>
+        <li>Kein Intel-Build bis 0.1.1, und MyXterm wurde weder auf einem Intel-Mac noch unter macOS vor 26 getestet.</li>
         <li>X11-Forwarding ist teilweise umgesetzt, und der RDP-Tab kann sich noch nicht mit GNOME Remote Desktop verbinden.</li>
         <li>Der Terminal-Zoom (<kbd>⌘+</kbd>, <kbd>⌘−</kbd>) wird nach einem Neustart nicht gespeichert.</li>
         <li>Ein Shell-Prompt, der breiter ist als sein Bereich, wird nach einer Größenänderung fehlerhaft neu gezeichnet, wie in anderen Terminals, die Zeilen umbrechen; ein kürzerer Prompt oder breitere Bereiche helfen.</li>
@@ -139,6 +139,17 @@
       </ul>
       <h2 id="feedback">Sagen Sie uns, was nicht funktioniert</h2>
       <p>Wenn auf Ihrem Mac etwas nicht funktioniert oder anders arbeitet als auf dieser Seite beschrieben, starten Sie eine <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> oder öffnen Sie ein <a href="https://github.com/adramelech/MyXterm/issues">Issue</a>. Nennen Sie die Version, die Installationsoption und was Sie erwartet haben. Die meisten Korrekturen erscheinen innerhalb von Stunden bis Tagen, und die Release Notes sagen, was sich geändert hat.</p>
+
+      <h2 id="related">Weiterführende Anleitungen und Vergleiche</h2>
+      <ul>
+        <li><a href="/de/download-macos">MyXterm für macOS herunterladen</a></li>
+        <li><a href="/de/articles/myxterm-on-windows">MyXterm unter Windows</a></li>
+        <li><a href="/de/articles/myxterm-on-linux">MyXterm unter Linux</a></li>
+        <li><a href="/de/articles/mobaxterm-for-mac">Gibt es MobaXterm für Mac? Kostenlose Alternativen 2026</a></li>
+        <li><a href="/de/mobaxterm-alternative">MyXterm und MobaXterm im Vergleich</a></li>
+        <li><a href="/de/articles/free-rdp-client-mac">Kostenloser RDP-Client für den Mac neben Ihren SSH-Sessions</a></li>
+        <li><a href="/de/alternatives">MyXterm im Vergleich mit anderen SSH-Clients</a></li>
+      </ul>
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-1">
         <h3 id="faq-mac-1">Ist MyXterm von Apple notarisiert?</h3>
@@ -154,7 +165,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-4">
         <h3 id="faq-mac-4">Läuft MyXterm auf Intel-Macs?</h3>
-        <p>Ein Intel-Paket gibt es noch nicht. Sie können es auf einem Intel-Mac aus dem Quellcode bauen, aber das hat bisher niemand geprüft.</p>
+        <p>Noch nicht: Die Pakete sind für Apple Silicon. Ein separater Intel-Build (x86_64) kommt mit 0.1.1.</p>
       </section>
 
       <h2 id="sources">Quellen</h2>

@@ -2322,7 +2322,7 @@ src = '''<a href="/download">All downloads</a>, or the pages for <a href="/downl
 tgt = '''<a href="/download">Todas las descargas</a>, o las páginas de <a href="/download-macos">macOS</a> y <a href="/download-linux">Linux</a>'''
 
 [segments.8f99d1f0e384]
-pages = ["download-windows"]
+pages = ["download-windows", "articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
 src = '''<a href="/mobaxterm-alternative">How MyXterm compares with MobaXterm</a>'''
 tgt = '''<a href="/mobaxterm-alternative">MyXterm frente a MobaXterm</a>'''
 
@@ -2555,7 +2555,7 @@ src = "From the .zip: double-click it to unpack, then move <code>MyXterm.app</co
 tgt = "Desde el .zip: hacer doble clic para descomprimirlo y mover <code>MyXterm.app</code> a Aplicaciones."
 
 [segments.4f35f7ed49ec]
-pages = ["download-macos", "download-linux", "articles/myxterm-on-windows", "articles/myxterm-on-linux"]
+pages = ["download-macos", "download-linux"]
 src = "First run"
 tgt = "Primer inicio"
 
@@ -6156,7 +6156,7 @@ src = '''Free SSH client downloads for <a href="/download-windows">Windows</a>, 
 tgt = '''Descargas del cliente SSH gratuito para <a href="/download-windows">Windows</a>, <a href="/download-macos">Mac</a> y <a href="/download-linux">Linux</a>, o <a href="/download">todas las descargas</a>'''
 
 [segments.685b64fb773f]
-pages = ["alternatives"]
+pages = ["alternatives", "articles/myxterm-on-linux"]
 src = '''<a href="/ssh-client-mac-linux">SSH client for Mac and Linux</a>'''
 tgt = '''<a href="/ssh-client-mac-linux">Cliente SSH para Mac y Linux</a>'''
 
@@ -18591,38 +18591,38 @@ pages = ["articles/index"]
 src = '''Engineering notes from building MyXterm: bugs we hunted down, how we test, and why we decided what we did. Newest first. Release news is in <a href="/news">News</a>; step-by-step how-tos are in the <a href="/docs/guides/">guides</a>.'''
 tgt = '''Notas de ingeniería sobre el desarrollo de MyXterm: errores que localizamos, cómo hacemos las pruebas y por qué decidimos lo que decidimos. Los más recientes, primero. Las novedades de las versiones están en <a href="/news">Noticias</a>; las instrucciones paso a paso, en las <a href="/docs/guides/">guías</a>.'''
 
-[segments.f3b4e53dbea4]
+[segments.5e51eb7a34c9]
 pages = ["articles/index"]
-src = '''<a href="/articles/myxterm-on-macos">MyXterm on macOS: Homebrew, Gatekeeper, Keychain, ⌘ shortcuts and ~/.ssh/config</a>'''
-tgt = '''<a href="/articles/myxterm-on-macos">MyXterm en macOS: Homebrew, Gatekeeper, Llavero, atajos con ⌘ y ~/.ssh/config</a>'''
+src = '''<a href="/articles/myxterm-on-macos">MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew</a>'''
+tgt = '''<a href="/articles/myxterm-on-macos">MyXterm en macOS: alternativa a MobaXterm para Mac, gratis, con SFTP, Llavero y Homebrew</a>'''
 
-[segments.7e9acab1166d]
+[segments.2e1a8f597934]
 pages = ["articles/index", "articles/myxterm-on-macos"]
 fact = true
-src = "Installing MyXterm on a Mac from the .dmg or Homebrew, what Gatekeeper shows for the notarized app, Keychain passwords, ⌘ shortcuts, ~/.ssh/config, RDP in a tab, serial and known limits."
-tgt = "Cómo instalar MyXterm en un Mac desde el .dmg o con Homebrew, qué muestra Gatekeeper con la aplicación notarizada, contraseñas en el Llavero, atajos con ⌘, ~/.ssh/config, RDP en una pestaña, puerto serie y limitaciones conocidas."
+src = "MobaXterm is Windows-only. MyXterm is a free SSH client for Mac with an SFTP browser: Homebrew, notarized .dmg, Keychain, ~/.ssh/config and known limits."
+tgt = "MobaXterm es solo para Windows. MyXterm es un cliente SSH gratis para Mac con SFTP: Homebrew, .dmg notarizado, Llavero, ~/.ssh/config, límites."
 
-[segments.6f477f0cf14d]
+[segments.631d0e9f61db]
 pages = ["articles/index"]
-src = '''<a href="/articles/myxterm-on-linux">MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH</a>'''
-tgt = '''<a href="/articles/myxterm-on-linux">MyXterm en Linux: paquetes, Wayland y X11, llavero, puertos serie y SSH</a>'''
+src = '''<a href="/articles/myxterm-on-linux">MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports</a>'''
+tgt = '''<a href="/articles/myxterm-on-linux">MyXterm en Linux: alternativa a MobaXterm para Linux, gratis, con SFTP, llavero y puertos serie</a>'''
 
-[segments.68039579d600]
+[segments.56ae1c6c74b3]
 pages = ["articles/index", "articles/myxterm-on-linux"]
 fact = true
-src = "Installing MyXterm on Linux from .deb, .rpm, AppImage or .tar.gz, which distributions are tested, Wayland and X11, Secret Service passwords, dialout for serial ports, OpenSSH and known limits."
-tgt = "Cómo instalar MyXterm en Linux desde .deb, .rpm, AppImage o .tar.gz, qué distribuciones se prueban, Wayland y X11, contraseñas en Secret Service, dialout para los puertos serie, OpenSSH y limitaciones conocidas."
+src = "MobaXterm is Windows-only. MyXterm is a free SSH client for Linux with an SFTP browser: .deb, .rpm, AppImage, Wayland, keyring, serial and known limits."
+tgt = "MobaXterm es solo para Windows. MyXterm es un cliente SSH gratis para Linux con SFTP: .deb, .rpm, AppImage, Wayland, llavero, serie y límites."
 
-[segments.213af95f1cb8]
+[segments.729b4e3d3222]
 pages = ["articles/index"]
-src = '''<a href="/articles/myxterm-on-windows">MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports</a>'''
-tgt = '''<a href="/articles/myxterm-on-windows">MyXterm en Windows: opciones de instalación, shells locales, motores SSH, RDP y puertos serie</a>'''
+src = '''<a href="/articles/myxterm-on-windows">MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports</a>'''
+tgt = '''<a href="/articles/myxterm-on-windows">MyXterm en Windows: cliente SSH gratuito con SFTP, pestañas de WSL, RDP y puertos serie</a>'''
 
-[segments.cba30c52ce20]
+[segments.8dec3914e142]
 pages = ["articles/index", "articles/myxterm-on-windows"]
 fact = true
-src = "Every way to install MyXterm on Windows 10 and 11, the SmartScreen step, PowerShell, cmd and WSL tabs, the two SSH engines, RDP in a tab, COM ports and known limits."
-tgt = "Todas las formas de instalar MyXterm en Windows 10 y 11, el paso de SmartScreen, pestañas de PowerShell, cmd y WSL, los dos motores SSH, RDP en una pestaña, puertos COM y limitaciones conocidas."
+src = "MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits."
+tgt = "MyXterm es un cliente SSH gratis para Windows 10 y 11 con SFTP: MSI, zip o Scoop, pestañas de PowerShell y WSL, RDP, puertos COM y límites."
 
 [segments.7f1757cd2889]
 pages = ["articles/index"]
@@ -18705,7 +18705,7 @@ src = "Local, remote and SOCKS forwarding with plain examples, saving tunnels in
 tgt = "Reenvío local, remoto y SOCKS con ejemplos sencillos, túneles guardados en ~/.ssh/config, los errores con la dirección de escucha y GatewayPorts, y la pestaña Tunnels de MyXterm: loopback por defecto, y qué se ha probado."
 
 [segments.de62f3d3a805]
-pages = ["articles/index"]
+pages = ["articles/index", "articles/myxterm-on-macos"]
 src = '''<a href="/articles/mobaxterm-for-mac">Is there a MobaXterm for Mac? Free alternatives in 2026</a>'''
 tgt = '''<a href="/articles/mobaxterm-for-mac">¿Existe MobaXterm para Mac? Alternativas gratuitas en 2026</a>'''
 
@@ -18715,7 +18715,7 @@ src = "MobaXterm runs on Windows only. Which Mac apps cover its session list, SF
 tgt = "MobaXterm solo funciona en Windows. Qué aplicaciones para Mac cubren su lista de sesiones, el panel SFTP, los túneles, X11, RDP, VNC y la consola serie, dónde encaja MyXterm y qué le falta."
 
 [segments.ab6ec7901f41]
-pages = ["articles/index"]
+pages = ["articles/index", "articles/myxterm-on-linux"]
 src = '''<a href="/articles/move-mobaxterm-sessions-to-mac-linux">How to move your MobaXterm sessions to a Mac or Linux</a>'''
 tgt = '''<a href="/articles/move-mobaxterm-sessions-to-mac-linux">Cómo pasar las sesiones de MobaXterm a Mac o Linux</a>'''
 
@@ -18765,7 +18765,7 @@ src = "What Mobatek's Home licence allows at work, the Home limits, what the Pro
 tgt = "Qué permite en el trabajo la licencia Home de Mobatek, los límites de Home, qué añade y cuánto cuesta la edición Professional, y una opción gratuita sin ediciones."
 
 [segments.3e025750d19b]
-pages = ["articles/index"]
+pages = ["articles/index", "articles/myxterm-on-windows"]
 src = '''<a href="/articles/free-ssh-client-windows">Free SSH client for Windows with tabs and SFTP (2026)</a>'''
 tgt = '''<a href="/articles/free-ssh-client-windows">Cliente SSH gratis para Windows con pestañas y SFTP (2026)</a>'''
 
@@ -29653,26 +29653,26 @@ fact = true
 src = "X11 forwarding on macOS 26"
 tgt = "Reenvío X11 en macOS 26"
 
-[segments.92b68c74b01e]
+[segments.9790e946e5b7]
 pages = ["articles/myxterm-on-windows"]
-src = "MyXterm on Windows: install, shells, SSH, RDP and serial | MyXterm"
-tgt = "MyXterm en Windows: instalación, shells, SSH, RDP y puerto serie | MyXterm"
+src = "Free SSH client for Windows with SFTP: setup | MyXterm"
+tgt = "Cliente SSH gratis para Windows con SFTP | MyXterm"
 
 [segments.0371cff6d07a]
 pages = ["articles/myxterm-on-windows"]
 src = '''<a href="/">Home</a> / <a href="/articles/">Articles</a> / MyXterm on Windows'''
 tgt = '''<a href="/">Inicio</a> / <a href="/articles/">Artículos</a> / MyXterm en Windows'''
 
-[segments.22a9876395f7]
+[segments.a0d9ead84fc7]
 pages = ["articles/myxterm-on-windows"]
-src = "MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports"
-tgt = "MyXterm en Windows: opciones de instalación, shells locales, motores SSH, RDP y puertos serie"
+src = "MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports"
+tgt = "MyXterm en Windows: cliente SSH gratuito con SFTP, pestañas de WSL, RDP y puertos serie"
 
-[segments.7ce983424611]
+[segments.f177be7f0ef0]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "<strong>Short answer.</strong> MyXterm runs on Windows 10 and 11 (x64). Install it with the <code>.msi</code> (for all users, in Program Files), the portable <code>.zip</code> (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against <data/>."
-tgt = "<strong>Respuesta corta.</strong> MyXterm funciona en Windows 10 y 11 (x64). Se instala con el <code>.msi</code> (para todos los usuarios, en Program Files), con el <code>.zip</code> portable (sin instalador, con los datos junto al programa) o con Scoop; la ficha de Microsoft Store sigue esperando la certificación. Los archivos para Windows aún no tienen firma de código, así que SmartScreen avisa antes del primer inicio. Las pestañas locales ejecutan PowerShell, cmd, Git Bash o una distribución de WSL, SSH usa por defecto el motor integrado, Escritorio remoto se abre en una pestaña, las consolas serie usan puertos COM y las contraseñas van al Administrador de credenciales de Windows. Comprobado el 6 de diciembre de 2026 con <data/>."
+src = "<strong>Short answer.</strong> MyXterm is a free, open-source SSH client for Windows 10 and 11 (x64), with tabs and an SFTP browser. Install it with the <code>.msi</code> (for all users, in Program Files), the portable <code>.zip</code> (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against <data/>."
+tgt = "<strong>Respuesta corta.</strong> MyXterm es un cliente SSH gratuito y de código abierto para Windows 10 y 11 (x64), con pestañas y navegador SFTP. Se instala con el <code>.msi</code> (para todos los usuarios, en Program Files), con el <code>.zip</code> portable (sin instalador, con los datos junto al programa) o con Scoop; la ficha de Microsoft Store sigue esperando la certificación. Los archivos para Windows aún no tienen firma de código, así que SmartScreen avisa antes del primer inicio. Las pestañas locales ejecutan PowerShell, cmd, Git Bash o una distribución de WSL, SSH usa por defecto el motor integrado, Escritorio remoto se abre en una pestaña, las consolas serie usan puertos COM y las contraseñas van al Administrador de credenciales de Windows. Comprobado el 6 de diciembre de 2026 con <data/>."
 
 [segments.6c0c8f2c943b]
 pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
@@ -29724,10 +29724,15 @@ pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/m
 src = '''<a href="#feedback">Feedback</a>'''
 tgt = '''<a href="#feedback">Comentarios</a>'''
 
-[segments.e17c85cc990b]
+[segments.a5c410080d58]
 pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
-src = "What you need"
-tgt = "Requisitos"
+src = '''<a href="#related">Related</a>'''
+tgt = '''<a href="#related">Relacionado</a>'''
+
+[segments.304360f71180]
+pages = ["articles/myxterm-on-windows"]
+src = "System requirements for Windows"
+tgt = "Requisitos del sistema para Windows"
 
 [segments.f874385761fb]
 pages = ["articles/myxterm-on-windows"]
@@ -29753,10 +29758,10 @@ fact = true
 src = "Optional: Remote Desktop Connection (<code>mstsc.exe</code>, part of Windows) if you prefer it to the RDP tab, and TigerVNC, RealVNC, TightVNC or UltraVNC for VNC sessions."
 tgt = "Opcional: Conexión a Escritorio remoto (<code>mstsc.exe</code>, incluida en Windows), si se prefiere a la pestaña RDP, y TigerVNC, RealVNC, TightVNC o UltraVNC para las sesiones VNC."
 
-[segments.3ff83169ff50]
-pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
-src = "Install options"
-tgt = "Opciones de instalación"
+[segments.3460545c0835]
+pages = ["articles/myxterm-on-windows"]
+src = "How to install MyXterm on Windows: MSI, portable zip, Scoop or Store"
+tgt = "Cómo instalar MyXterm en Windows: MSI, zip portable, Scoop o Store"
 
 [segments.285681e7d462]
 pages = ["articles/myxterm-on-windows"]
@@ -29817,6 +29822,11 @@ pages = ["articles/myxterm-on-windows"]
 src = "<strong>You already manage tools with Scoop:</strong> Scoop."
 tgt = "<strong>Si ya se gestionan las herramientas con Scoop:</strong> Scoop."
 
+[segments.3789a20152fe]
+pages = ["articles/myxterm-on-windows"]
+src = "First run: the SmartScreen warning and your old sessions"
+tgt = "Primer inicio: el aviso de SmartScreen y las sesiones anteriores"
+
 [segments.15073904d88a]
 pages = ["articles/myxterm-on-windows"]
 fact = true
@@ -29856,10 +29866,10 @@ pages = ["articles/myxterm-on-windows"]
 src = '''Two PowerShell panes in one tab, each marked LOCAL. <span class="view-hint">View full window</span>'''
 tgt = '''Dos paneles de PowerShell en una pestaña, cada uno marcado como LOCAL. <span class="view-hint">Ver la ventana completa</span>'''
 
-[segments.d216075e9b9c]
+[segments.9e7b6d9cad79]
 pages = ["articles/myxterm-on-windows"]
-src = "SSH: built-in engine or Windows OpenSSH"
-tgt = "SSH: motor integrado u OpenSSH de Windows"
+src = "Which SSH engine: built-in or Windows OpenSSH?"
+tgt = "¿Qué motor SSH usar: el integrado o el OpenSSH de Windows?"
 
 [segments.963c28e6d9ae]
 pages = ["articles/myxterm-on-windows"]
@@ -29905,16 +29915,16 @@ fact = true
 src = "These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Earlier, release candidate 5 was tested by hand on Windows 11 Enterprise 24H2: the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy."
 tgt = "Estas capturas se hicieron en Windows 11 el 6 de diciembre de 2026, con SSH al mismo equipo (127.0.0.1). Antes, la versión candidata 5 se probó a mano en Windows 11 Enterprise 24H2: el <code>.msi</code>, pestañas de PowerShell y cmd, paneles divididos, SSH con clave, la comprobación de la clave de host, descargas y subidas por SFTP, un reenvío de puerto local y un proxy SOCKS."
 
-[segments.573dd62404fd]
+[segments.26b1342d9392]
 pages = ["articles/myxterm-on-windows"]
-src = "Remote Desktop and VNC"
-tgt = "Escritorio remoto y VNC"
+src = "Remote Desktop (RDP) and VNC on Windows"
+tgt = "Escritorio remoto (RDP) y VNC en Windows"
 
-[segments.1195f0fa1747]
+[segments.4af252eb4eb7]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = '''RDP sessions open in a MyXterm tab by default, with Network Level Authentication, a certificate check and the clipboard. If you prefer Remote Desktop Connection, choose the system app in <strong>Settings › Remote desktop</strong> or in the session's <strong>Open in</strong>; the session stays in the same sidebar. VNC sessions open in TigerVNC, RealVNC, TightVNC or UltraVNC if one is installed. MyXterm never passes a password to a system client; the client asks for it. What the RDP tab does and doesn't do is in <a href="/articles/free-rdp-client-mac">our RDP article</a>.'''
-tgt = '''Las sesiones RDP se abren por defecto en una pestaña de MyXterm, con autenticación a nivel de red (NLA), comprobación del certificado y portapapeles. Para usar Conexión a Escritorio remoto, se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong> o en <strong>Open in</strong> de la sesión; la sesión sigue en la misma barra lateral. Las sesiones VNC se abren en TigerVNC, RealVNC, TightVNC o UltraVNC si hay alguno instalado. MyXterm nunca pasa una contraseña a un cliente del sistema; el cliente la pide. Lo que hace y lo que no hace la pestaña RDP se explica en <a href="/articles/free-rdp-client-mac">nuestro artículo sobre RDP</a>.'''
+src = '''RDP sessions open in a MyXterm tab by default. The tab is still experimental (status partial): it has Network Level Authentication, a certificate check and the clipboard. If you prefer Remote Desktop Connection, choose the system app in <strong>Settings › Remote desktop</strong> or in the session's <strong>Open in</strong>; the session stays in the same sidebar. VNC sessions open in TigerVNC, RealVNC, TightVNC or UltraVNC if one is installed; a built-in VNC tab is on the <a href="/roadmap">roadmap</a>. MyXterm never passes a password to a system client; the client asks for it. What the RDP tab does and doesn't do is in <a href="/articles/free-rdp-client-mac">our RDP article</a>.'''
+tgt = '''Las sesiones RDP se abren por defecto en una pestaña de MyXterm. La pestaña aún es experimental (estado parcial): tiene autenticación a nivel de red (NLA), comprobación del certificado y portapapeles. Para usar Conexión a Escritorio remoto, se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong> o en <strong>Open in</strong> de la sesión; la sesión sigue en la misma barra lateral. Las sesiones VNC se abren en TigerVNC, RealVNC, TightVNC o UltraVNC si hay alguno instalado; una pestaña VNC integrada figura en la <a href="/roadmap">hoja de ruta</a>. MyXterm nunca pasa una contraseña a un cliente del sistema; el cliente la pide. Lo que hace y lo que no hace la pestaña RDP se explica en <a href="/articles/free-rdp-client-mac">nuestro artículo sobre RDP</a>.'''
 
 [segments.29b9a790f785]
 pages = ["articles/myxterm-on-windows"]
@@ -29927,10 +29937,10 @@ fact = true
 src = "A serial session opens a COM port such as <code>COM3</code>. The port list is read when you open it, so plug the adapter in first. Line settings are yours to set, and presets for Cisco, Juniper, Arista and FortiGate consoles fill in the vendors' documented values. <kbd>Ctrl+Shift+F9</kbd> sends BREAK. If the port won't open, it is usually open in another program. Serial was tested on a virtual port pair on a Mac; on Windows it has not been checked by hand yet."
 tgt = "Una sesión serie abre un puerto COM, como <code>COM3</code>. La lista de puertos se lee al abrirla, así que conviene conectar antes el adaptador. Los parámetros de línea los define cada uno, y los ajustes predefinidos para consolas Cisco, Juniper, Arista y FortiGate rellenan los valores documentados por los fabricantes. <kbd>Ctrl+Shift+F9</kbd> envía BREAK. Si el puerto no se abre, lo habitual es que lo tenga abierto otro programa. El puerto serie se probó con un par de puertos virtuales en un Mac; en Windows aún no se ha comprobado a mano."
 
-[segments.2316810a5de3]
-pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux"]
-src = "Keyboard"
-tgt = "Teclado"
+[segments.c7d3a12741b5]
+pages = ["articles/myxterm-on-windows"]
+src = "Keyboard shortcuts on Windows"
+tgt = "Atajos de teclado en Windows"
 
 [segments.ac7e75d4d36f]
 pages = ["articles/myxterm-on-windows"]
@@ -29938,10 +29948,10 @@ fact = true
 src = "Plain Ctrl+letter belongs to the shell, so app shortcuts use Ctrl+Shift, as in Windows Terminal: <kbd>Ctrl+Shift+T</kbd> new tab, <kbd>Ctrl+Shift+W</kbd> close tab, <kbd>Ctrl+Shift+K</kbd> command palette, <kbd>Ctrl+Shift+C</kbd> and <kbd>Ctrl+Shift+V</kbd> copy and paste (also <kbd>Ctrl+Insert</kbd> and <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> and <kbd>Ctrl+Shift+S</kbd> split right and down, <kbd>Alt+1</kbd> to <kbd>Alt+9</kbd> switch tabs. No shortcut needs Alt and Shift together, because that pair switches the keyboard layout on Windows. AltGr types its characters in terminals (German AltGr+Q gives @, AltGr+7 gives {), as in Windows Terminal. <strong>Alt as Meta</strong> in Settings makes Alt send Esc plus the key, for Emacs and shell word movement; it is off by default."
 tgt = "Ctrl+letra pura pertenece al shell, así que los atajos de la aplicación usan Ctrl+Shift, como en Windows Terminal: <kbd>Ctrl+Shift+T</kbd> pestaña nueva, <kbd>Ctrl+Shift+W</kbd> cerrar pestaña, <kbd>Ctrl+Shift+K</kbd> paleta de comandos, <kbd>Ctrl+Shift+C</kbd> y <kbd>Ctrl+Shift+V</kbd> copiar y pegar (también <kbd>Ctrl+Insert</kbd> y <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> y <kbd>Ctrl+Shift+S</kbd> dividir a la derecha y hacia abajo, <kbd>Alt+1</kbd> a <kbd>Alt+9</kbd> cambiar de pestaña. Ningún atajo necesita Alt y Shift a la vez, porque en Windows esa combinación cambia la distribución del teclado. AltGr escribe sus caracteres en los terminales (en alemán, AltGr+Q da @ y AltGr+7 da {), como en Windows Terminal. <strong>Alt as Meta</strong> en Settings hace que Alt envíe Esc más la tecla, para Emacs y para moverse por palabras en el shell; está desactivado por defecto."
 
-[segments.99e0c3d21ab8]
+[segments.7f5cbe364420]
 pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
-src = "Where your data lives, and uninstalling"
-tgt = "Dónde están los datos y cómo desinstalar"
+src = "Where MyXterm keeps your data, and how to uninstall it"
+tgt = "Dónde guarda MyXterm los datos y cómo desinstalarlo"
 
 [segments.992f772cf2aa]
 pages = ["articles/myxterm-on-windows"]
@@ -30011,6 +30021,36 @@ tgt = "Cuéntenos qué falla"
 pages = ["articles/myxterm-on-windows"]
 src = '''If something doesn't work on Windows, or works differently from this page, start a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or open an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.'''
 tgt = '''Si algo no funciona en Windows, o funciona de otra manera que en esta página, se puede abrir una <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> o una <a href="https://github.com/adramelech/MyXterm/issues">incidencia (issue)</a>. Conviene indicar la versión, la opción de instalación y lo que se esperaba. La mayoría de las correcciones salen en horas o pocos días, y las notas de la versión dicen qué cambió.'''
+
+[segments.191185fa145b]
+pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
+src = "Related guides and comparisons"
+tgt = "Guías y comparativas relacionadas"
+
+[segments.64036e264659]
+pages = ["articles/myxterm-on-windows"]
+src = '''<a href="/download-windows">Download MyXterm for Windows</a>'''
+tgt = '''<a href="/download-windows">Descargar MyXterm para Windows</a>'''
+
+[segments.67e78c593017]
+pages = ["articles/myxterm-on-windows", "articles/myxterm-on-macos"]
+src = '''<a href="/articles/myxterm-on-linux">MyXterm on Linux</a>'''
+tgt = '''<a href="/articles/myxterm-on-linux">MyXterm en Linux</a>'''
+
+[segments.688aede07bad]
+pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux"]
+src = '''<a href="/articles/myxterm-on-macos">MyXterm on macOS</a>'''
+tgt = '''<a href="/articles/myxterm-on-macos">MyXterm en macOS</a>'''
+
+[segments.d58e3756bf0d]
+pages = ["articles/myxterm-on-windows"]
+src = '''<a href="/putty-alternative">A PuTTY alternative with saved sessions and SFTP</a>'''
+tgt = '''<a href="/putty-alternative">Una alternativa a PuTTY con sesiones guardadas y SFTP</a>'''
+
+[segments.37d634c1c3a4]
+pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
+src = '''<a href="/alternatives">MyXterm compared with other SSH clients</a>'''
+tgt = '''<a href="/alternatives">MyXterm comparado con otros clientes SSH</a>'''
 
 [segments.eecea65b0125]
 pages = ["articles/myxterm-on-windows"]
@@ -30084,26 +30124,26 @@ fact = true
 src = '''Release candidate 5 on Windows 11: <a href="/news/store-submission-and-windows-11">news, 4 December 2026</a>'''
 tgt = '''Versión candidata 5 en Windows 11: <a href="/news/store-submission-and-windows-11">noticia del 4 de diciembre de 2026</a>'''
 
-[segments.ddbd38507919]
+[segments.270c30fce0e6]
 pages = ["articles/myxterm-on-linux"]
-src = "MyXterm on Linux: packages, Wayland, keyring, serial and SSH | MyXterm"
-tgt = "MyXterm en Linux: paquetes, Wayland, llavero, puerto serie y SSH | MyXterm"
+src = "MobaXterm for Linux alternative: MyXterm guide | MyXterm"
+tgt = "Alternativa a MobaXterm para Linux: guía | MyXterm"
 
 [segments.8fcd5a8e133d]
 pages = ["articles/myxterm-on-linux"]
 src = '''<a href="/">Home</a> / <a href="/articles/">Articles</a> / MyXterm on Linux'''
 tgt = '''<a href="/">Inicio</a> / <a href="/articles/">Artículos</a> / MyXterm en Linux'''
 
-[segments.e98b3fd925f6]
+[segments.37e283bbe0d9]
 pages = ["articles/myxterm-on-linux"]
-src = "MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH"
-tgt = "MyXterm en Linux: paquetes, Wayland y X11, llavero, puertos serie y SSH"
+src = "MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports"
+tgt = "MyXterm en Linux: alternativa a MobaXterm para Linux, gratis, con SFTP, llavero y puertos serie"
 
-[segments.8add87c0e2c3]
+[segments.f896ffa551ba]
 pages = ["articles/myxterm-on-linux"]
 fact = true
-src = "<strong>Short answer.</strong> MyXterm runs on x64 Linux desktops under Wayland or X11 with a Vulkan driver. Install the <code>.deb</code> on Debian and Ubuntu, the <code>.rpm</code> on Fedora, RHEL and openSUSE, or the AppImage or portable <code>.tar.gz</code> anywhere else. The packages are not GPG-signed yet, so check the SHA-256. SSH uses your system OpenSSH and <code>~/.ssh/config</code> by default, passwords go to the Secret Service (GNOME Keyring, KWallet or KeePassXC), and serial ports need the <code>dialout</code> group. Checked on 6 December 2026 against <data/>."
-tgt = "<strong>Respuesta corta.</strong> MyXterm funciona en escritorios Linux x64 con Wayland o X11 y un controlador Vulkan. Se instala el <code>.deb</code> en Debian y Ubuntu, el <code>.rpm</code> en Fedora, RHEL y openSUSE, y el AppImage o el <code>.tar.gz</code> portable en cualquier otro sitio. Los paquetes aún no tienen firma GPG, así que conviene comprobar el SHA-256. SSH usa por defecto el OpenSSH del sistema y <code>~/.ssh/config</code>, las contraseñas van a Secret Service (GNOME Keyring, KWallet o KeePassXC) y los puertos serie necesitan el grupo <code>dialout</code>. Comprobado el 6 de diciembre de 2026 con <data/>."
+src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Linux: an SSH client with tabs and an SFTP browser for x64 desktops under Wayland or X11 with a Vulkan driver. Install the <code>.deb</code> on Debian and Ubuntu, the <code>.rpm</code> on Fedora, RHEL and openSUSE, or the AppImage or portable <code>.tar.gz</code> anywhere else. The packages are not GPG-signed yet, so check the SHA-256. SSH uses your system OpenSSH and <code>~/.ssh/config</code> by default, passwords go to the Secret Service (GNOME Keyring, KWallet or KeePassXC), and serial ports need the <code>dialout</code> group. Checked on 6 December 2026 against <data/>."
+tgt = "<strong>Respuesta corta.</strong> MobaXterm es un programa de Windows. MyXterm es una alternativa a MobaXterm para Linux, gratuita y de código abierto: un cliente SSH con pestañas y navegador SFTP para escritorios x64 con Wayland o X11 y un controlador Vulkan. Se instala el <code>.deb</code> en Debian y Ubuntu, el <code>.rpm</code> en Fedora, RHEL y openSUSE, y el AppImage o el <code>.tar.gz</code> portable en cualquier otro sitio. Los paquetes aún no tienen firma GPG, así que conviene comprobar el SHA-256. SSH usa por defecto el OpenSSH del sistema y <code>~/.ssh/config</code>, las contraseñas van a Secret Service (GNOME Keyring, KWallet o KeePassXC) y los puertos serie necesitan el grupo <code>dialout</code>. Comprobado el 6 de diciembre de 2026 con <data/>."
 
 [segments.6648249cf0de]
 pages = ["articles/myxterm-on-linux"]
@@ -30114,6 +30154,11 @@ tgt = '''<a href="#desktop">Wayland y X11</a>'''
 pages = ["articles/myxterm-on-linux"]
 src = '''<a href="#keyring">Passwords</a>'''
 tgt = '''<a href="#keyring">Contraseñas</a>'''
+
+[segments.2ec810f2015b]
+pages = ["articles/myxterm-on-linux"]
+src = "System requirements for Linux"
+tgt = "Requisitos del sistema para Linux"
 
 [segments.c17b676db79a]
 pages = ["articles/myxterm-on-linux"]
@@ -30144,6 +30189,11 @@ pages = ["articles/myxterm-on-linux"]
 fact = true
 src = "For saved passwords, a Secret Service provider: GNOME Keyring, KWallet 5.97 or later, or KeePassXC."
 tgt = "Para guardar contraseñas, un proveedor de Secret Service: GNOME Keyring, KWallet 5.97 o posterior, o KeePassXC."
+
+[segments.ac117c3a8ccf]
+pages = ["articles/myxterm-on-linux"]
+src = "How to install MyXterm on Linux: .deb, .rpm, AppImage or .tar.gz"
+tgt = "Cómo instalar MyXterm en Linux: .deb, .rpm, AppImage o .tar.gz"
 
 [segments.67fcd6d3c4e4]
 pages = ["articles/myxterm-on-linux"]
@@ -30210,16 +30260,21 @@ pages = ["articles/myxterm-on-linux"]
 src = '''The Hosts page on Linux. Demo hosts on documentation addresses. <span class="view-hint">View full window</span>'''
 tgt = '''La página Hosts en Linux. Hosts de demostración con direcciones de documentación. <span class="view-hint">Ver la ventana completa</span>'''
 
+[segments.9c0405b649b6]
+pages = ["articles/myxterm-on-linux"]
+src = "First run and your old sessions"
+tgt = "Primer inicio y las sesiones anteriores"
+
 [segments.45f303414e5b]
 pages = ["articles/myxterm-on-linux"]
 fact = true
 src = "Linux has no SmartScreen or Gatekeeper step, but the packages carry no GPG signature yet, so check the SHA-256 before installing. Start MyXterm from the application menu or run <code>myxterm</code>; it opens on the Hosts page. <code>MYXTERM_DEMO=1 myxterm</code> starts it with synthetic hosts that are never saved. <strong>Import</strong> on the Hosts page reads MobaXterm, PuTTY and SecureCRT sessions, never their passwords."
 tgt = "Linux no tiene el paso de SmartScreen ni de Gatekeeper, pero los paquetes aún no llevan firma GPG, así que conviene comprobar el SHA-256 antes de instalar. MyXterm se inicia desde el menú de aplicaciones o con <code>myxterm</code>, y se abre en la página Hosts. <code>MYXTERM_DEMO=1 myxterm</code> lo inicia con hosts ficticios que nunca se guardan. <strong>Import</strong> en la página Hosts lee las sesiones de MobaXterm, PuTTY y SecureCRT, nunca sus contraseñas."
 
-[segments.c58fa5e7e91a]
+[segments.a638669990b2]
 pages = ["articles/myxterm-on-linux"]
-src = "Wayland and X11"
-tgt = "Wayland y X11"
+src = "Does MyXterm work on Wayland and X11?"
+tgt = "¿Funciona MyXterm con Wayland y X11?"
 
 [segments.12636acf7282]
 pages = ["articles/myxterm-on-linux"]
@@ -30243,10 +30298,10 @@ pages = ["articles/myxterm-on-linux"]
 src = '''Two local panes in one tab. <span class="view-hint">View full window</span>'''
 tgt = '''Dos paneles locales en una pestaña. <span class="view-hint">Ver la ventana completa</span>'''
 
-[segments.5a0c44b7ddca]
+[segments.3950d0a1d585]
 pages = ["articles/myxterm-on-linux"]
-src = "SSH: system OpenSSH or the built-in engine"
-tgt = "SSH: OpenSSH del sistema o motor integrado"
+src = "SSH with OpenSSH and ~/.ssh/config, and an SFTP browser"
+tgt = "SSH con OpenSSH y ~/.ssh/config, y un navegador SFTP"
 
 [segments.ce6c527ab18b]
 pages = ["articles/myxterm-on-linux"]
@@ -30265,10 +30320,10 @@ pages = ["articles/myxterm-on-linux"]
 src = '''A session marked PROD. <span class="view-hint">View full window</span>'''
 tgt = '''Una sesión marcada como PROD. <span class="view-hint">Ver la ventana completa</span>'''
 
-[segments.e9e4ea70f002]
+[segments.823cce4548c0]
 pages = ["articles/myxterm-on-linux"]
-src = "Passwords in the Secret Service"
-tgt = "Contraseñas en Secret Service"
+src = "Where are passwords stored? The Secret Service"
+tgt = "¿Dónde se guardan las contraseñas? Secret Service"
 
 [segments.3f782a947f23]
 pages = ["articles/myxterm-on-linux"]
@@ -30276,10 +30331,10 @@ fact = true
 src = "Saved passwords and other secrets go to the Secret Service over D-Bus, in its default collection, labelled <code>MyXterm credential &lt;id&gt;</code> with the attribute <code>application = org.myxterm.MyXterm</code>. Labels never contain host or user names. GNOME Keyring was checked by hand on Ubuntu 26.04. On a computer with no Secret Service, such as a server without a desktop session, MyXterm says so and doesn't save the secret; it never falls back to a file."
 tgt = "Las contraseñas y otros secretos guardados van a Secret Service por D-Bus, en su colección predeterminada, con la etiqueta <code>MyXterm credential &lt;id&gt;</code> y el atributo <code>application = org.myxterm.MyXterm</code>. Las etiquetas nunca contienen nombres de host ni de usuario. GNOME Keyring se comprobó a mano en Ubuntu 26.04. En un equipo sin Secret Service, como un servidor sin sesión de escritorio, MyXterm lo indica y no guarda el secreto; nunca recurre a un archivo."
 
-[segments.52f37b0f1b1c]
+[segments.033da6717fd2]
 pages = ["articles/myxterm-on-linux"]
-src = "Serial consoles and the dialout group"
-tgt = "Consolas serie y el grupo dialout"
+src = "Serial consoles: the dialout group and /dev/ttyUSB0"
+tgt = "Consolas serie: el grupo dialout y /dev/ttyUSB0"
 
 [segments.46b1d2343915]
 pages = ["articles/myxterm-on-linux"]
@@ -30293,16 +30348,21 @@ fact = true
 src = "Without it, opening the port fails with a permission error that says the same. The port list is read when you open it, so plug the adapter in first. Presets for Cisco, Juniper, Arista and FortiGate consoles fill in the vendors' documented line settings, and <kbd>Ctrl+Shift+F9</kbd> sends BREAK. Serial was tested on a virtual port pair on a Mac; on Linux it has not been checked by hand yet."
 tgt = "Sin eso, abrir el puerto falla con un error de permisos que dice lo mismo. La lista de puertos se lee al abrirla, así que conviene conectar antes el adaptador. Los ajustes predefinidos para consolas Cisco, Juniper, Arista y FortiGate rellenan los parámetros de línea documentados por los fabricantes, y <kbd>Ctrl+Shift+F9</kbd> envía BREAK. El puerto serie se probó con un par de puertos virtuales en un Mac; en Linux aún no se ha comprobado a mano."
 
-[segments.d64719150a93]
-pages = ["articles/myxterm-on-linux"]
-src = "Remote Desktop, VNC and X11 forwarding"
-tgt = "Escritorio remoto, VNC y reenvío X11"
+[segments.2fcb8560fb87]
+pages = ["articles/myxterm-on-linux", "articles/myxterm-on-macos"]
+src = "Remote Desktop (RDP), VNC and X11 forwarding"
+tgt = "Escritorio remoto (RDP), VNC y reenvío X11"
 
-[segments.90bb96d9133f]
+[segments.6e044f75aee0]
 pages = ["articles/myxterm-on-linux"]
 fact = true
-src = "RDP sessions open in a MyXterm tab by default; every package carries the helper the tab needs. It works with xrdp and Windows servers. GNOME Remote Desktop, the default RDP server on current Ubuntu, closes the connection after sign-in, because the tab doesn't speak the graphics pipeline it requires yet. If you choose the system app in <strong>Settings › Remote desktop</strong>, sessions open in Remmina, or in FreeRDP when Remmina isn't installed. VNC sessions open in vncviewer or Remmina. X11 forwarding is checked against Xvfb in CI, not yet on Xorg or XWayland desktops."
-tgt = "Las sesiones RDP se abren por defecto en una pestaña de MyXterm; todos los paquetes incluyen el ayudante que la pestaña necesita. Funciona con xrdp y con servidores Windows. GNOME Remote Desktop, el servidor RDP predeterminado de Ubuntu actual, cierra la conexión tras iniciar sesión, porque la pestaña todavía no habla el graphics pipeline que exige. Si se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong>, las sesiones se abren en Remmina, o en FreeRDP cuando Remmina no está instalado. Las sesiones VNC se abren en vncviewer o Remmina. El reenvío X11 se comprueba contra Xvfb en la CI, todavía no en escritorios con Xorg o XWayland."
+src = '''RDP sessions open in a MyXterm tab by default; every package carries the helper the tab needs. The tab is still experimental (status partial). It works with xrdp and Windows servers. GNOME Remote Desktop, the default RDP server on current Ubuntu, closes the connection after sign-in, because the tab doesn't speak the graphics pipeline it requires yet. If you choose the system app in <strong>Settings › Remote desktop</strong>, sessions open in Remmina, or in FreeRDP when Remmina isn't installed. VNC sessions open in vncviewer or Remmina; a built-in VNC tab is on the <a href="/roadmap">roadmap</a>. X11 forwarding is checked against Xvfb in CI, not yet on Xorg or XWayland desktops.'''
+tgt = '''Las sesiones RDP se abren por defecto en una pestaña de MyXterm; todos los paquetes incluyen el ayudante que la pestaña necesita. La pestaña aún es experimental (estado parcial). Funciona con xrdp y con servidores Windows. GNOME Remote Desktop, el servidor RDP predeterminado de Ubuntu actual, cierra la conexión tras iniciar sesión, porque la pestaña todavía no habla el graphics pipeline que exige. Si se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong>, las sesiones se abren en Remmina, o en FreeRDP cuando Remmina no está instalado. Las sesiones VNC se abren en vncviewer o Remmina; una pestaña VNC integrada figura en la <a href="/roadmap">hoja de ruta</a>. El reenvío X11 se comprueba contra Xvfb en la CI, todavía no en escritorios con Xorg o XWayland.'''
+
+[segments.04893c35605b]
+pages = ["articles/myxterm-on-linux"]
+src = "Keyboard shortcuts on Linux"
+tgt = "Atajos de teclado en Linux"
 
 [segments.ec5b69f1f149]
 pages = ["articles/myxterm-on-linux"]
@@ -30368,6 +30428,16 @@ pages = ["articles/myxterm-on-linux"]
 src = '''If something doesn't work on Linux, or works differently from this page, start a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or open an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.'''
 tgt = '''Si algo no funciona en Linux, o funciona de otra manera que en esta página, se puede abrir una <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> o una <a href="https://github.com/adramelech/MyXterm/issues">incidencia (issue)</a>. Conviene indicar la versión, la opción de instalación y lo que se esperaba. La mayoría de las correcciones salen en horas o pocos días, y las notas de la versión dicen qué cambió.'''
 
+[segments.8620868a2d6a]
+pages = ["articles/myxterm-on-linux"]
+src = '''<a href="/download-linux">Download MyXterm for Linux</a>'''
+tgt = '''<a href="/download-linux">Descargar MyXterm para Linux</a>'''
+
+[segments.d9829f321a37]
+pages = ["articles/myxterm-on-linux", "articles/myxterm-on-macos"]
+src = '''<a href="/articles/myxterm-on-windows">MyXterm on Windows</a>'''
+tgt = '''<a href="/articles/myxterm-on-windows">MyXterm en Windows</a>'''
+
 [segments.0bddd62546e5]
 pages = ["articles/myxterm-on-linux"]
 fact = true
@@ -30428,26 +30498,26 @@ fact = true
 src = "MyXterm on Linux"
 tgt = "MyXterm en Linux"
 
-[segments.ba273983fa0b]
+[segments.043744f01c2b]
 pages = ["articles/myxterm-on-macos"]
-src = "MyXterm on macOS: Homebrew, Gatekeeper, Keychain and shortcuts | MyXterm"
-tgt = "MyXterm en macOS: Homebrew, Gatekeeper, Llavero y atajos | MyXterm"
+src = "MobaXterm for Mac alternative: MyXterm guide | MyXterm"
+tgt = "Alternativa a MobaXterm para Mac: guía | MyXterm"
 
 [segments.4a78b62c5f2b]
 pages = ["articles/myxterm-on-macos"]
 src = '''<a href="/">Home</a> / <a href="/articles/">Articles</a> / MyXterm on macOS'''
 tgt = '''<a href="/">Inicio</a> / <a href="/articles/">Artículos</a> / MyXterm en macOS'''
 
-[segments.1929ca7b01ba]
+[segments.7d79952a9b6b]
 pages = ["articles/myxterm-on-macos"]
-src = "MyXterm on macOS: Homebrew, Gatekeeper, Keychain, ⌘ shortcuts and ~/.ssh/config"
-tgt = "MyXterm en macOS: Homebrew, Gatekeeper, Llavero, atajos con ⌘ y ~/.ssh/config"
+src = "MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew"
+tgt = "MyXterm en macOS: alternativa a MobaXterm para Mac, gratis, con SFTP, Llavero y Homebrew"
 
-[segments.594a09c3c473]
+[segments.3f9e5f003dad]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "<strong>Short answer.</strong> MyXterm runs on Macs with Apple silicon. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Checked on 6 December 2026 against <data/>."
-tgt = "<strong>Respuesta corta.</strong> MyXterm funciona en Mac con Apple silicon. Se instala desde el <code>.dmg</code> o con <code>brew install --cask adramelech/tap/myxterm</code>. La aplicación está firmada con un Developer ID y notarizada por Apple, así que Gatekeeper solo pregunta una vez si se quiere abrir. SSH usa por defecto el OpenSSH del sistema, <code>~/.ssh/config</code> y el agente, las contraseñas van al llavero de inicio de sesión, los atajos usan <kbd>⌘</kbd> y Escritorio remoto se abre en una pestaña. Comprobado el 6 de diciembre de 2026 con <data/>."
+src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon; an Intel build is coming in 0.1.1. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Checked on 6 December 2026 against <data/>."
+tgt = "<strong>Respuesta corta.</strong> MobaXterm es un programa de Windows. MyXterm es una alternativa a MobaXterm para Mac, gratuita y de código abierto: un cliente SSH con pestañas y navegador SFTP para Mac con Apple silicon; una compilación para Intel llegará en la 0.1.1. Se instala desde el <code>.dmg</code> o con <code>brew install --cask adramelech/tap/myxterm</code>. La aplicación está firmada con un Developer ID y notarizada por Apple, así que Gatekeeper solo pregunta una vez si se quiere abrir. SSH usa por defecto el OpenSSH del sistema, <code>~/.ssh/config</code> y el agente, las contraseñas van al llavero de inicio de sesión, los atajos usan <kbd>⌘</kbd> y Escritorio remoto se abre en una pestaña. Comprobado el 6 de diciembre de 2026 con <data/>."
 
 [segments.300336ddb630]
 pages = ["articles/myxterm-on-macos"]
@@ -30464,11 +30534,16 @@ pages = ["articles/myxterm-on-macos"]
 src = '''<a href="#keyboard">Shortcuts</a>'''
 tgt = '''<a href="#keyboard">Atajos</a>'''
 
-[segments.37aa5cd3ff21]
+[segments.ee2f882505d9]
+pages = ["articles/myxterm-on-macos"]
+src = "System requirements for the Mac"
+tgt = "Requisitos del sistema para el Mac"
+
+[segments.6bdb12c82ef1]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "A Mac with Apple silicon (M1 or later). There is no Intel package yet; building from source on an Intel Mac has not been checked."
-tgt = "Un Mac con Apple silicon (M1 o posterior). Todavía no hay un paquete para Intel; compilar desde el código fuente en un Mac Intel no se ha comprobado."
+src = "A Mac with Apple silicon (M1 or later). There is no Intel package yet: a separate Intel (x86_64) build is coming in 0.1.1. Building from source on an Intel Mac has not been checked."
+tgt = "Un Mac con Apple silicon (M1 o posterior). Todavía no hay un paquete para Intel: una compilación aparte para Intel (x86_64) llegará en la 0.1.1. Compilar desde el código fuente en un Mac Intel no se ha comprobado."
 
 [segments.3deadab0b97c]
 pages = ["articles/myxterm-on-macos"]
@@ -30481,6 +30556,11 @@ pages = ["articles/myxterm-on-macos"]
 fact = true
 src = "Optional: mosh from Homebrew or MacPorts for mosh sessions, XQuartz for X11 forwarding, and Microsoft's Windows App only if you prefer it to the RDP tab."
 tgt = "Opcional: mosh de Homebrew o MacPorts para las sesiones mosh, XQuartz para el reenvío X11, y Windows App de Microsoft solo si se prefiere a la pestaña RDP."
+
+[segments.795b3820c43f]
+pages = ["articles/myxterm-on-macos"]
+src = "How to install MyXterm on a Mac: .dmg or Homebrew"
+tgt = "Cómo instalar MyXterm en un Mac: .dmg o Homebrew"
 
 [segments.48291c7480d3]
 pages = ["articles/myxterm-on-macos"]
@@ -30499,10 +30579,10 @@ fact = true
 src = "This installs the newest stable release; <code>brew upgrade --cask myxterm</code> updates it. Testers can install release candidates with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from releases on GitHub, never from per-commit preview builds."
 tgt = "Esto instala la última versión estable; <code>brew upgrade --cask myxterm</code> la actualiza. Quienes prueban pueden instalar versiones candidatas con <code>brew install --cask adramelech/tap/myxterm@rc</code>. Los casks se generan a partir de las versiones de GitHub, nunca de las compilaciones preliminares por commit."
 
-[segments.d4255eb0a2c2]
+[segments.ca44b1243f20]
 pages = ["articles/myxterm-on-macos"]
-src = "First run: Gatekeeper"
-tgt = "Primer inicio: Gatekeeper"
+src = "First run: Gatekeeper and the notarized app"
+tgt = "Primer inicio: Gatekeeper y la aplicación notarizada"
 
 [segments.231957f12067]
 pages = ["articles/myxterm-on-macos"]
@@ -30521,10 +30601,10 @@ pages = ["articles/myxterm-on-macos"]
 src = '''The Hosts page on a Mac. Demo hosts on documentation addresses. <span class="view-hint">View full window</span>'''
 tgt = '''La página Hosts en un Mac. Hosts de demostración con direcciones de documentación. <span class="view-hint">Ver la ventana completa</span>'''
 
-[segments.f09cd1d7b8c0]
+[segments.6c4f835fa185]
 pages = ["articles/myxterm-on-macos"]
-src = "SSH, ~/.ssh/config and OpenSSH"
-tgt = "SSH, ~/.ssh/config y OpenSSH"
+src = "SSH with ~/.ssh/config, and an SFTP browser"
+tgt = "SSH con ~/.ssh/config, y un navegador SFTP"
 
 [segments.c4f8aedd2fa7]
 pages = ["articles/myxterm-on-macos"]
@@ -30542,10 +30622,10 @@ pages = ["articles/myxterm-on-macos"]
 src = '''Commander between this Mac and a lab server. <span class="view-hint">View full window</span>'''
 tgt = '''Commander entre este Mac y un servidor de laboratorio. <span class="view-hint">Ver la ventana completa</span>'''
 
-[segments.991b4089d166]
+[segments.81c54ede417f]
 pages = ["articles/myxterm-on-macos"]
-src = "Passwords in the Keychain"
-tgt = "Contraseñas en el Llavero"
+src = "Where are passwords stored? The macOS Keychain"
+tgt = "¿Dónde se guardan las contraseñas? El Llavero de macOS"
 
 [segments.c4983f1846db]
 pages = ["articles/myxterm-on-macos"]
@@ -30553,10 +30633,10 @@ fact = true
 src = "Saved passwords and other secrets go to your login keychain as generic passwords labelled <code>MyXterm credential &lt;id&gt;</code>. They are not synced to iCloud Keychain, labels never contain host or user names, and there is no file fallback. While a password field in MyXterm has the keyboard, Secure Keyboard Entry is on, so other apps that watch the keyboard don't see those keys."
 tgt = "Las contraseñas y otros secretos guardados van al llavero de inicio de sesión como contraseñas genéricas con la etiqueta <code>MyXterm credential &lt;id&gt;</code>. No se sincronizan con el Llavero de iCloud, las etiquetas nunca contienen nombres de host ni de usuario y no hay alternativa en un archivo. Mientras un campo de contraseña de MyXterm tiene el teclado, Secure Keyboard Entry está activado, de modo que otras aplicaciones que vigilan el teclado no ven esas pulsaciones."
 
-[segments.da298c2c477c]
+[segments.2d680c3786c5]
 pages = ["articles/myxterm-on-macos"]
-src = "Shortcuts and the keyboard"
-tgt = "Atajos y teclado"
+src = "Keyboard shortcuts on the Mac"
+tgt = "Atajos de teclado en el Mac"
 
 [segments.cc28d910023e]
 pages = ["articles/myxterm-on-macos"]
@@ -30569,16 +30649,11 @@ pages = ["articles/myxterm-on-macos"]
 src = '''A session marked PROD on a Mac. <span class="view-hint">View full window</span>'''
 tgt = '''Una sesión marcada como PROD en un Mac. <span class="view-hint">Ver la ventana completa</span>'''
 
-[segments.1b7d4120333c]
-pages = ["articles/myxterm-on-macos"]
-src = "Remote Desktop, VNC and X11"
-tgt = "Escritorio remoto, VNC y X11"
-
-[segments.fb9898795829]
+[segments.1ee2721f4b95]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = '''RDP sessions open in a MyXterm tab by default, so no other app is needed. Click the desktop to work in it; <kbd>⌘;</kbd> gives the keyboard back to MyXterm. If you choose the system app in <strong>Settings › Remote desktop</strong>, sessions open in Windows App (or the older Microsoft Remote Desktop), or in Homebrew's FreeRDP when neither is installed. VNC sessions open in Screen Sharing or your default VNC app. For X11 forwarding you need XQuartz; if it isn't running, the tab offers to start it. X11 forwarding was checked by hand from a Mac to Ubuntu. More: <a href="/articles/free-rdp-client-mac">RDP on a Mac</a> and <a href="/articles/x11-forwarding-macos-26-xquartz">X11 forwarding on macOS 26</a>.'''
-tgt = '''Las sesiones RDP se abren por defecto en una pestaña de MyXterm, así que no hace falta ninguna otra aplicación. Se hace clic en el escritorio para trabajar en él; <kbd>⌘;</kbd> devuelve el teclado a MyXterm. Si se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong>, las sesiones se abren en Windows App (o en la antigua Microsoft Remote Desktop), o en FreeRDP de Homebrew cuando no hay ninguna de las dos. Las sesiones VNC se abren en Compartir Pantalla o en la aplicación VNC predeterminada. Para el reenvío X11 hace falta XQuartz; si no se está ejecutando, la pestaña ofrece iniciarlo. El reenvío X11 se comprobó a mano desde un Mac a Ubuntu. Más información: <a href="/articles/free-rdp-client-mac">RDP en un Mac</a> y <a href="/articles/x11-forwarding-macos-26-xquartz">reenvío X11 en macOS 26</a>.'''
+src = '''RDP sessions open in a MyXterm tab by default, so no other app is needed; the tab is still experimental (status partial). Click the desktop to work in it; <kbd>⌘;</kbd> gives the keyboard back to MyXterm. If you choose the system app in <strong>Settings › Remote desktop</strong>, sessions open in Windows App (or the older Microsoft Remote Desktop), or in Homebrew's FreeRDP when neither is installed. VNC sessions open in Screen Sharing or your default VNC app; a built-in VNC tab is on the <a href="/roadmap">roadmap</a>. For X11 forwarding you need XQuartz; if it isn't running, the tab offers to start it. X11 forwarding was checked by hand from a Mac to Ubuntu. More: <a href="/articles/free-rdp-client-mac">RDP on a Mac</a> and <a href="/articles/x11-forwarding-macos-26-xquartz">X11 forwarding on macOS 26</a>.'''
+tgt = '''Las sesiones RDP se abren por defecto en una pestaña de MyXterm, así que no hace falta ninguna otra aplicación; la pestaña aún es experimental (estado parcial). Se hace clic en el escritorio para trabajar en él; <kbd>⌘;</kbd> devuelve el teclado a MyXterm. Si se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong>, las sesiones se abren en Windows App (o en la antigua Microsoft Remote Desktop), o en FreeRDP de Homebrew cuando no hay ninguna de las dos. Las sesiones VNC se abren en Compartir Pantalla o en la aplicación VNC predeterminada; una pestaña VNC integrada figura en la <a href="/roadmap">hoja de ruta</a>. Para el reenvío X11 hace falta XQuartz; si no se está ejecutando, la pestaña ofrece iniciarlo. El reenvío X11 se comprobó a mano desde un Mac a Ubuntu. Más información: <a href="/articles/free-rdp-client-mac">RDP en un Mac</a> y <a href="/articles/x11-forwarding-macos-26-xquartz">reenvío X11 en macOS 26</a>.'''
 
 [segments.3d3e478c8785]
 pages = ["articles/myxterm-on-macos"]
@@ -30619,11 +30694,11 @@ pages = ["articles/myxterm-on-macos"]
 src = "Known limitations on macOS"
 tgt = "Limitaciones conocidas en macOS"
 
-[segments.98d68a62f4f4]
+[segments.7ff2a9ed6298]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "No Intel build, and MyXterm has not been tested on an Intel Mac or on macOS before 26."
-tgt = "No hay compilación para Intel, y MyXterm no se ha probado en un Mac Intel ni en macOS anteriores a la 26."
+src = "No Intel build until 0.1.1, and MyXterm has not been tested on an Intel Mac or on macOS before 26."
+tgt = "No hay compilación para Intel hasta la 0.1.1, y MyXterm no se ha probado en un Mac Intel ni en macOS anteriores a la 26."
 
 [segments.95cd9b5de45e]
 pages = ["articles/myxterm-on-macos"]
@@ -30653,6 +30728,16 @@ tgt = "La actualización de una copia instalada desde la propia aplicación aún
 pages = ["articles/myxterm-on-macos"]
 src = '''If something doesn't work on your Mac, or works differently from this page, start a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or open an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.'''
 tgt = '''Si algo no funciona en el Mac, o funciona de otra manera que en esta página, se puede abrir una <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> o una <a href="https://github.com/adramelech/MyXterm/issues">incidencia (issue)</a>. Conviene indicar la versión, la opción de instalación y lo que se esperaba. La mayoría de las correcciones salen en horas o pocos días, y las notas de la versión dicen qué cambió.'''
+
+[segments.5dcfb5fdb166]
+pages = ["articles/myxterm-on-macos"]
+src = '''<a href="/download-macos">Download MyXterm for macOS</a>'''
+tgt = '''<a href="/download-macos">Descargar MyXterm para macOS</a>'''
+
+[segments.e0162aef27bc]
+pages = ["articles/myxterm-on-macos"]
+src = '''<a href="/articles/free-rdp-client-mac">Free RDP client for Mac next to your SSH sessions</a>'''
+tgt = '''<a href="/articles/free-rdp-client-mac">Cliente RDP gratis para Mac junto a las sesiones SSH</a>'''
 
 [segments.8844b319e480]
 pages = ["articles/myxterm-on-macos"]
@@ -30684,11 +30769,11 @@ fact = true
 src = "Yes. With the default system OpenSSH engine your config, agent and keys work as in Terminal, and the hosts in it are listed in the sidebar."
 tgt = "Sí. Con el motor OpenSSH del sistema, que es el predeterminado, la configuración, el agente y las claves funcionan como en Terminal, y los hosts que contiene aparecen en la barra lateral."
 
-[segments.6fe2745ed3ad]
+[segments.526aa72e53a8]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "There is no Intel package yet. You can build it from source on an Intel Mac, but nobody has checked that yet."
-tgt = "Todavía no hay un paquete para Intel. Se puede compilar desde el código fuente en un Mac Intel, pero nadie lo ha comprobado aún."
+src = "Not yet: the packages are for Apple silicon. A separate Intel (x86_64) build is coming in 0.1.1."
+tgt = "Todavía no: los paquetes son para Apple silicon. Una compilación aparte para Intel (x86_64) llegará en la 0.1.1."
 
 [segments.74885f0894b3]
 pages = ["articles/myxterm-on-macos"]

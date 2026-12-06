@@ -67,9 +67,9 @@ INDEX = [
     ]),
     ("Articles (engineering blog)", [
         ("articles/index.html", "Articles: engineering notes from building MyXterm"),
-        ("articles/myxterm-on-windows.html", "MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports"),
-        ("articles/myxterm-on-linux.html", "MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH"),
-        ("articles/myxterm-on-macos.html", "MyXterm on macOS: Homebrew, Gatekeeper, Keychain, ⌘ shortcuts and ~/.ssh/config"),
+        ("articles/myxterm-on-windows.html", "MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports"),
+        ("articles/myxterm-on-linux.html", "MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports"),
+        ("articles/myxterm-on-macos.html", "MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew"),
         ("articles/ssh-no-matching-host-key-type-ssh-rsa.html", "\"no matching host key type found. Their offer: ssh-rsa\": the per-host fix"),
         ("articles/openssh-post-quantum-key-exchange-warning.html", "\"WARNING: connection is not using a post-quantum key exchange algorithm\": meaning and fix"),
         ("articles/putty-alternatives-fake-putty-downloads.html", "PuTTY alternatives in 2026, and how not to download a fake PuTTY"),

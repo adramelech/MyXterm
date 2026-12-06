@@ -1,16 +1,16 @@
 ---
-title: "MyXterm unter macOS: Was heute funktioniert"
+title: "MobaXterm für Mac? MyXterm 0.1.0"
 slug: macos-what-works
 publish: 2026-12-11
 kind: announcement
-summary: MyXterm 0.1.0 auf dem Mac: notarisierte .dmg oder Homebrew, OpenSSH und ~/.ssh/config, Passwörter im Schlüsselbund, ⌘-Kürzel, RDP im Tab und bekannte Grenzen.
+summary: MobaXterm gibt es nur für Windows. MyXterm 0.1.0 ist ein kostenloser SSH-Client mit SFTP für den Mac: notarisierte .dmg oder Homebrew, Schlüsselbund, RDP.
 image: assets/shots1120/hosts-dark.png
 image_alt: Die Seite Hosts auf einem Mac mit gespeicherten, mit PROD, STG und LAB markierten Sessions, dunkles Theme.
 image_caption: macOS, 6. Dezember 2026. Demo-Hosts auf Dokumentationsadressen.
-source: 0f357ceb9e3a
+source: 553c880a7710
 ---
 
-MyXterm wird auf einem Mac entwickelt, und 0.1.0 läuft auf Macs mit Apple Silicon. Hier steht, was funktioniert, wie Sie es installieren und was noch nicht getestet ist. Die Details, von Gatekeeper bis zu den Namen serieller Geräte, stehen im neuen Leitfaden [MyXterm unter macOS](/articles/myxterm-on-macos).
+MobaXterm ist ein Windows-Programm, es läuft nicht auf dem Mac. MyXterm ist eine kostenlose Open-Source-Alternative: ein SSH-Client mit SFTP-Browser, entwickelt auf einem Mac. 0.1.0 läuft auf Macs mit Apple Silicon, ein Intel-Build kommt mit 0.1.1. Hier steht, was funktioniert, wie Sie es installieren und was noch nicht getestet ist. Die Details, von Gatekeeper bis zu den Namen serieller Geräte, stehen im neuen Leitfaden [MyXterm unter macOS](/articles/myxterm-on-macos).
 
 ## Installation
 
@@ -25,7 +25,7 @@ Die App ist mit einer Developer ID signiert und von Apple notarisiert, sodass ma
 - **Files und Commander:** SFTP neben dem Terminal über dieselbe Verbindung und ein Zwei-Panel-Kopieren zwischen Ihrem Mac und dem Server.
 - **Passwörter** in Ihrem Schlüsselbund „Anmeldung“, nicht mit iCloud synchronisiert und nie in einer Datei. Secure Keyboard Entry ist aktiv, solange ein Passwortfeld die Tastatur hat.
 - **Kürzel** mit ⌘, eine native Menüleiste und Option as Meta, wenn Sie es möchten.
-- **Remote Desktop** in einem Tab, sodass der Desktop eines Windows-Servers neben Ihren SSH-Sessions liegt.
+- **Remote Desktop** in einem Tab (noch experimentell), sodass der Desktop eines Windows-Servers neben Ihren SSH-Sessions liegt. VNC öffnet sich in der Bildschirmfreigabe; ein eingebauter VNC-Tab steht auf der [Roadmap](/roadmap).
 - **Serielle Konsolen** an `/dev/cu.*`-Geräten und X11-Forwarding mit XQuartz.
 
 Diese Screenshots stammen vom 6. Dezember von macOS, verbunden mit den Laborrechnern des Projekts:
@@ -38,7 +38,7 @@ Diese Screenshots stammen vom 6. Dezember von macOS, verbunden mit den Laborrech
 
 ## Bekannte Einschränkungen
 
-- Kein Intel-Build, und unter macOS vor 26 wurde nichts getestet.
+- Kein Intel-Build bis 0.1.1, und unter macOS vor 26 wurde nichts getestet.
 - X11-Forwarding ist teilweise umgesetzt, und der Remote-Desktop-Tab kann sich noch nicht mit GNOME Remote Desktop verbinden.
 - Der Terminal-Zoom wird nach einem Neustart nicht gespeichert.
 - Seriell wurde an einem virtuellen Portpaar getestet, nicht mit einem echten USB-Adapter.

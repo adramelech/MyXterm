@@ -1,15 +1,15 @@
 ---
-title: "MyXterm on Linux: what works today"
+title: "MobaXterm for Linux? MyXterm 0.1.0 on Linux"
 slug: linux-what-works
 publish: 2026-12-09
 kind: announcement
-summary: MyXterm 0.1.0 on Linux: .deb, .rpm, AppImage or .tar.gz, Wayland and X11, OpenSSH and ~/.ssh/config, the Secret Service, serial ports, and known limits.
+summary: MobaXterm is Windows-only. MyXterm 0.1.0 is a free SSH client with SFTP for Linux: .deb, .rpm or AppImage, Wayland and X11, keyring, serial ports.
 image: assets/os/linux-hosts-dark.png
 image_alt: The Hosts page on Linux with saved sessions tagged PROD, STG and LAB, dark theme.
 image_caption: Linux, 6 December 2026. Demo hosts on documentation addresses.
 ---
 
-MyXterm 0.1.0 runs on x64 Linux desktops, under Wayland or X11, with a Vulkan driver. Here is what works, how to install it and what is not tested yet. The details, from window rules to the `dialout` group, are in the new guide [MyXterm on Linux](/articles/myxterm-on-linux).
+MobaXterm is a Windows program, so there is no MobaXterm for Linux. MyXterm is a free, open-source alternative: an SSH client with an SFTP browser, and 0.1.0 runs on x64 Linux desktops under Wayland or X11 with a Vulkan driver. Here is what works, how to install it and what is not tested yet. The details, from window rules to the `dialout` group, are in the new guide [MyXterm on Linux](/articles/myxterm-on-linux).
 
 ## Install
 
@@ -27,7 +27,7 @@ Every night CI installs, starts, upgrades and removes the packages in fresh cont
 - **Files and Commander:** SFTP on the same connection, and a two-panel copy between your computer and the server.
 - **Passwords** in the Secret Service: GNOME Keyring, KWallet or KeePassXC. Without one, MyXterm says so and never falls back to a file.
 - **Serial consoles:** add yourself to the `dialout` group (`uucp` on Arch) once and log in again.
-- **Remote Desktop** in a tab, with xrdp and Windows servers; Remmina or FreeRDP if you prefer.
+- **Remote Desktop** in a tab (still experimental), with xrdp and Windows servers; Remmina or FreeRDP if you prefer. VNC opens in vncviewer or Remmina; a built-in VNC tab is on the [roadmap](/roadmap).
 - **Shortcuts** with Ctrl+Shift, as in GNOME Terminal.
 
 These screenshots are from a Linux desktop on 6 December, with SSH to the same computer:
