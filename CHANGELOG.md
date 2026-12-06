@@ -6,7 +6,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-07
+## [0.1.0] - 2026-12-06
 
 MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to rc.5 plus everything below. It is free and open source (Apache-2.0) for macOS (Apple silicon), Windows (x64) and Linux (x64): local shells, SSH with a built-in engine or the system OpenSSH, SFTP and SCP file browsing, tunnels, serial and Telnet, an RDP tab, session logging, production-host guards and an update checker that only trusts signed metadata. Release candidates update to 0.1.0 by themselves, with "Include preview builds" on or off; once 0.1.0 is installed, the copy follows stable releases unless you turn that switch on. Stable is not the same as finished: read the known limitations below.
 

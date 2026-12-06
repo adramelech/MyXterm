@@ -154,13 +154,14 @@
   <url><loc>https://myxterm.org/pt-br/roadmap</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/ru/roadmap</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/uk/roadmap</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/news</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/de/news</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/es/news</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/fr/news</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/news</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/ru/news</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/uk/news</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://myxterm.org/news</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/de/news</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/es/news</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/ru/news</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/news/not-a-terminal-a-connection-manager</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/news/listed-in-awesome-mac</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/news/windows-scoop-install</loc><lastmod>2026-12-04</lastmod></url>
@@ -179,6 +180,7 @@
   <url><loc>https://myxterm.org/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/de/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/de/news/not-a-terminal-a-connection-manager</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/de/news/listed-in-awesome-mac</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/de/news/windows-scoop-install</loc><lastmod>2026-12-04</lastmod></url>
@@ -197,6 +199,7 @@
   <url><loc>https://myxterm.org/de/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/de/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/de/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/es/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/es/news/not-a-terminal-a-connection-manager</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/es/news/listed-in-awesome-mac</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/es/news/windows-scoop-install</loc><lastmod>2026-12-04</lastmod></url>
@@ -215,6 +218,7 @@
   <url><loc>https://myxterm.org/es/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/es/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/es/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/not-a-terminal-a-connection-manager</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/listed-in-awesome-mac</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/windows-scoop-install</loc><lastmod>2026-12-04</lastmod></url>
@@ -233,6 +237,7 @@
   <url><loc>https://myxterm.org/fr/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/not-a-terminal-a-connection-manager</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/listed-in-awesome-mac</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/windows-scoop-install</loc><lastmod>2026-12-04</lastmod></url>
@@ -251,6 +256,7 @@
   <url><loc>https://myxterm.org/pt-br/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/ru/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/not-a-terminal-a-connection-manager</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/listed-in-awesome-mac</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/windows-scoop-install</loc><lastmod>2026-12-04</lastmod></url>
@@ -269,6 +275,7 @@
   <url><loc>https://myxterm.org/ru/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/ru/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/not-a-terminal-a-connection-manager</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/listed-in-awesome-mac</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/windows-scoop-install</loc><lastmod>2026-12-04</lastmod></url>

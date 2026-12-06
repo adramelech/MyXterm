@@ -82,6 +82,7 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## News
 
+- [MyXterm 0.1.0, the first stable release](https://myxterm.org/news/myxterm-0-1-0) (2026-12-06): MyXterm 0.1.0 is the first stable release: everything from the five release candidates and the fixes since, with its known limitations listed.
 - [MyXterm is not a terminal emulator: it is a connection manager](https://myxterm.org/news/not-a-terminal-a-connection-manager) (2026-12-05): Ghostty, iTerm2 and tmux make the shell on your own computer better. MyXterm, like MobaXterm, manages your connections to many other computers.
 - [MyXterm is listed in Awesome Mac](https://myxterm.org/news/listed-in-awesome-mac) (2026-12-05): MyXterm is now in Awesome Mac, the curated list of good macOS apps with more than 120,000 stars on GitHub, under Terminal Apps.
 - [Install MyXterm on Windows with Scoop](https://myxterm.org/news/windows-scoop-install) (2026-12-04): MyXterm has its own Scoop bucket: two commands install the release candidate on Windows, the download is checked, and your data survives updates.

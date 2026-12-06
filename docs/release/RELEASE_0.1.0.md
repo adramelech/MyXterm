@@ -7,7 +7,7 @@ Background: `docs/release/SIGNING.md`, `docs/release/UPDATE_KEYS.md`, `docs/rele
 
 ## What the pull request already contains
 
-- `CHANGELOG.md`: section `## [0.1.0] - 2026-12-07` (summary, Known limitations, everything since rc.5) and an empty
+- `CHANGELOG.md`: section `## [0.1.0] - 2026-12-06` (summary, Known limitations, everything since rc.5) and an empty
   `## [Unreleased]` above it. `scripts/release/release-notes.sh` puts this section at the top of the GitHub release;
   `cargo xtask update-metadata` signs a plain-text copy of it into `latest.json` (the update card's notes).
 - The version: `apps/desktop/Cargo.toml` (and every crate) is already `0.1.0`; release builds take the version from the
@@ -20,7 +20,7 @@ Background: `docs/release/SIGNING.md`, `docs/release/UPDATE_KEYS.md`, `docs/rele
   (`/docs/changelog#v0.1.0-limitations`), `RELEASE = "v0.1.0"` in `scripts/website/release.py`, the 0.1.0 section of
   the release notes page, the roadmap toward 1.0, Homebrew `myxterm` and Scoop `myxterm/myxterm` as the main install
   lines. The news post "MyXterm 0.1.0, the first stable release" (`scripts/website/news/` and its six translations) is
-  dated 2026-12-07, so the site shows it from that day on: merge on release day, and tag right after.
+  dated 2026-12-06, so the site shows it from that day on: merge on release day, and tag right after.
 
 ## 1. Before merging (on the `release/0.1.0` branch)
 
@@ -31,9 +31,9 @@ Background: `docs/release/SIGNING.md`, `docs/release/UPDATE_KEYS.md`, `docs/rele
    `python3 scripts/website/i18n.py extract` and translate what it marks stale (fact segments fail the build).
    A limitation fixed by then comes off the known-limitations lists (CHANGELOG, release notes page, news post and its
    translations, `ROADMAP.md`); BUG-048 (PR #164) already has.
-3. Release date `D` (YYYY-MM-DD, the day you tag): set in the `## [0.1.0]` heading (done: 2026-12-07; if the tag
+3. Release date `D` (YYYY-MM-DD, the day you tag): set in the `## [0.1.0]` heading (done: 2026-12-06; if the tag
    moves to a later day, change the heading, the news post's date and file names below, and `news_test.py`).
-4. News post, to appear on the site with the merge (done for D=2026-12-07; this is how it was dated):
+4. News post, to appear on the site with the merge (done for D=2026-12-06; this is how it was dated):
    ```sh
    D=2026-12-08   # the release day
    for d in scripts/website/news scripts/website/news/{de,es,fr,pt-br,ru,uk}; do
@@ -46,7 +46,7 @@ Background: `docs/release/SIGNING.md`, `docs/release/UPDATE_KEYS.md`, `docs/rele
    ```
    The post says the release "is published on GitHub": merge only when you tag right after.
    `scripts/website/news_test.py` counts the posts dated after 2026-12-08 (`test_unpublished_posts_appear_nowhere`:
-   18 with `D` = 2026-12-07, 19 if `D` is later than 2026-12-08) and lists the posts published on 2026-12-08.
+   18 with `D` = 2026-12-06, 19 if `D` is later than 2026-12-08) and lists the posts published on 2026-12-08.
 5. Commit, push, wait for CI green. Mark the pull request ready and merge it (a merge commit; the website deploys from
    `main` with the merge, and the IndexNow workflow submits the changed pages by itself).
 

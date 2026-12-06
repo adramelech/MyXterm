@@ -5,9 +5,60 @@
   <id>tag:myxterm.org,2026:devlog</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/news"/>
-  <updated>2026-12-05T00:00:00Z</updated>
+  <updated>2026-12-06T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.0, the first stable release</title>
+    <id>tag:myxterm.org,2026-12-06:news/myxterm-0-1-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/news/myxterm-0-1-0"/>
+    <published>2026-12-06T00:00:00Z</published>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0 is the first stable release: everything from the five release candidates and the fixes since, with its known limitations listed.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0&quot;&gt;MyXterm v0.1.0&lt;/a&gt; is published on GitHub. It is the first stable release: the five release candidates, tested on macOS, Windows 11 and Linux, plus every fix merged since &lt;a href=&quot;https://myxterm.org/news/release-candidate-5&quot;&gt;RC5&lt;/a&gt;. It is free and open source, with no account and no telemetry. Stable does not mean finished: the known limitations are below.&lt;/p&gt;
+&lt;h2 id=&quot;install-or-update&quot;&gt;Install or update&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Mac (Apple silicon):&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt;, or the &lt;code&gt;.dmg&lt;/code&gt; from the &lt;a href=&quot;https://myxterm.org/download&quot;&gt;download page&lt;/a&gt;. The app is signed and notarized by Apple.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows (x64):&lt;/strong&gt; &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt; after &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt;, or the &lt;code&gt;.msi&lt;/code&gt; or portable &lt;code&gt;.zip&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux (x64):&lt;/strong&gt; &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage or &lt;code&gt;.tar.gz&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;A release candidate updates to 0.1.0 by itself, whether &lt;strong&gt;Include preview builds&lt;/strong&gt; is on or off. Once 0.1.0 is installed, it follows stable releases unless you turn that switch on. Check each download against &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/articles/is-myxterm-safe-to-install&quot;&gt;how&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;added-since-rc5&quot;&gt;Added since RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Resizable splits: drag the line between panes; each pane has buttons to split and close it.&lt;/li&gt;
+&lt;li&gt;Install with Scoop on Windows; a Scoop copy leaves updates to Scoop.&lt;/li&gt;
+&lt;li&gt;Update a refused saved password from the sign-in card; custom environment names.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fixed-since-rc5&quot;&gt;Fixed since RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Typing can no longer answer a new host-key card: no card has one-letter shortcuts, and keys pressed just as it appears are held back.&lt;/li&gt;
+&lt;li&gt;Passwords typed into MyXterm&#x27;s own forms go only through secure fields.&lt;/li&gt;
+&lt;li&gt;Password fields store exactly what you typed.&lt;/li&gt;
+&lt;li&gt;RDP: a trusted-certificates file that can&#x27;t be read stops the connection; clipboard file sizes can&#x27;t get past the copy limits; Disconnect wins over a long paste.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Open all&lt;/strong&gt; connects waiting tabs too, no longer switches to an RDP tab and lets the app sleep while a sign-in waits.&lt;/li&gt;
+&lt;li&gt;AltGr characters in Windows terminals, PROD guards that follow an edited session, PageUp and PageDown on the Hosts page, and clearer update checks.&lt;/li&gt;
+&lt;li&gt;Windows and Linux: no shortcut needs Alt and Shift together, so they all work where Alt+Shift switches the keyboard layout. Split right and down are now Ctrl+Shift+D and Ctrl+Shift+S.&lt;/li&gt;
+&lt;li&gt;The full list is in the &lt;a href=&quot;https://myxterm.org/docs/changelog#v0.1.0&quot;&gt;release notes&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;known-limitations&quot;&gt;Known limitations&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows and Linux packages are not code-signed: SmartScreen warns. The Microsoft Store version, signed by Microsoft, is still in certification.&lt;/li&gt;
+&lt;li&gt;No Intel Mac build.&lt;/li&gt;
+&lt;li&gt;No external security audit yet.&lt;/li&gt;
+&lt;li&gt;X11 forwarding is partial; the built-in RDP client can&#x27;t connect to GNOME Remote Desktop yet (xrdp and Windows work).&lt;/li&gt;
+&lt;li&gt;On Windows and Linux, shortcuts with Shift and a punctuation key follow the US layout: on a German layout, for example, Ctrl+Shift+, does not open Settings.&lt;/li&gt;
+&lt;li&gt;Password fields take no input methods: use a Latin keyboard layout.&lt;/li&gt;
+&lt;li&gt;bash and zsh can redraw a prompt wider than its pane badly after a resize; a shorter prompt avoids it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;not-tested-yet&quot;&gt;Not tested yet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;An Intel Mac, and input-method composition on Linux.&lt;/li&gt;
+&lt;li&gt;Installing an update from inside the app on a real installed copy.&lt;/li&gt;
+&lt;li&gt;Several fixes since RC5 by hand on Windows or Linux; CI covers them.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;What comes next is on the &lt;a href=&quot;https://myxterm.org/roadmap&quot;&gt;roadmap&lt;/a&gt;: signed Windows and Linux packages, an external security review and performance work on the way to 1.0.&lt;/p&gt;
+&lt;p&gt;Questions or problems? Start a discussion in &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; or &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;open an issue&lt;/a&gt;. We usually answer within hours, at most a few days.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm is not a terminal emulator: it is a connection manager</title>
     <id>tag:myxterm.org,2026-12-05:news/not-a-terminal-a-connection-manager</id>

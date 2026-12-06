@@ -7,7 +7,7 @@ targets, not promises. Every tier is free.
 The public version of this summary is [myxterm.org/roadmap](https://myxterm.org/roadmap); statuses come from
 `docs/features.toml` (nothing is `verified` yet; most shipped items are `partial`).
 
-**v0.1.0, the first stable release** (release date 2026-12-07; tagged after QA): the release candidates rc.1 to rc.5 plus
+**v0.1.0, the first stable release** (release date 2026-12-06; tagged after QA): the release candidates rc.1 to rc.5 plus
 everything merged after RC5, listed in `CHANGELOG.md` under `[0.1.0]` with its known limitations (Windows and Linux
 packages not code-signed, no Intel Mac build, no external security audit, X11 forwarding partial, no RDP graphics pipeline
 for GNOME Remote Desktop, IME composition planned (and not supported in password fields), a prompt wider than its pane
