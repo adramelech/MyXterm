@@ -6,6 +6,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+- **Intel Macs (APP-112)**: the release workflow builds a second macOS package for Intel, `myxterm-macos-x86_64-<tag>.dmg` and `.zip`, next to the unchanged Apple silicon `myxterm-macos-arm64-<tag>.dmg` and `.zip`. It is built natively on GitHub's Intel macOS runner, checked to hold only x86_64 code (`lipo`), mounted and started with `--version` there, then signed with the Developer ID and notarized like the Apple silicon one. Each package holds only its own architecture, and `latest.json` lists the Intel files under their own update targets (`macos-x86_64-app`, `macos-x86_64-dmg`), so an installed copy never downloads the other architecture's package (ADR-0013). `SHA256SUMS` and every preview now have 10 files. Not tried by hand on an Intel Mac yet: reports welcome.
+
 ## [0.1.0] - 2026-12-06
 
 MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to rc.5 plus everything below. It is free and open source (Apache-2.0) for macOS (Apple silicon), Windows (x64) and Linux (x64): local shells, SSH with a built-in engine or the system OpenSSH, SFTP and SCP file browsing, tunnels, serial and Telnet, an RDP tab, session logging, production-host guards and an update checker that only trusts signed metadata. Release candidates update to 0.1.0 by themselves, with "Include preview builds" on or off; once 0.1.0 is installed, the copy follows stable releases unless you turn that switch on. Stable is not the same as finished: read the known limitations below.
