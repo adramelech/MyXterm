@@ -92,6 +92,8 @@ class NewsBuild(unittest.TestCase):
         self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="news-test-"))
         shutil.copytree(ROOT / "website", self.tmp / "website")
         shutil.copytree(HERE, self.tmp / "scripts" / "website", ignore=shutil.ignore_patterns("__pycache__"))
+        (self.tmp / "docs").mkdir()
+        shutil.copy(ROOT / "docs" / "features.toml", self.tmp / "docs" / "features.toml")  # generated.py counts it
         self.site = self.tmp / "website"
 
     def tearDown(self):

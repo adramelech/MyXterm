@@ -6,7 +6,7 @@
   <script src="/assets/consent-default.js"></script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
   <title>Roadmap: fertig, im Review und als Nächstes | MyXterm</title>
-  <meta data-i18n="fact" name="description" content="Was in den MyXterm-Vorschau-Builds läuft, was im Review ist, was Nutzer wünschen, was als Nächstes kommt. Grobe Termine. Keine Bezahlversion.">
+  <meta data-i18n="fact" name="description" content="Was in MyXterm heute läuft, Zahlen zu den Funktionen, was im Review ist, was Nutzer wünschen, was als Nächstes kommt. Grobe Termine. Keine Bezahlversion.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
@@ -30,7 +30,7 @@
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Roadmap: fertig, im Review und als Nächstes | MyXterm">
-  <meta data-i18n="fact" property="og:description" content="Was in den MyXterm-Vorschau-Builds läuft, was im Review ist, was Nutzer wünschen, was als Nächstes kommt. Grobe Termine. Keine Bezahlversion.">
+  <meta data-i18n="fact" property="og:description" content="Was in MyXterm heute läuft, Zahlen zu den Funktionen, was im Review ist, was Nutzer wünschen, was als Nächstes kommt. Grobe Termine. Keine Bezahlversion.">
   <meta property="og:url" content="https://myxterm.org/de/roadmap">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
@@ -38,7 +38,7 @@
   <meta property="og:image:alt" content="Die Seite Hosts in MyXterm: Host-Karten mit den Markierungen PROD, STG und LAB (fiktive Demodaten).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Roadmap: fertig, im Review und als Nächstes | MyXterm">
-  <meta data-i18n="fact" name="twitter:description" content="Was in den MyXterm-Vorschau-Builds läuft, was im Review ist, was Nutzer wünschen, was als Nächstes kommt. Grobe Termine. Keine Bezahlversion.">
+  <meta data-i18n="fact" name="twitter:description" content="Was in MyXterm heute läuft, Zahlen zu den Funktionen, was im Review ist, was Nutzer wünschen, was als Nächstes kommt. Grobe Termine. Keine Bezahlversion.">
   <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
@@ -74,11 +74,102 @@
       <p data-i18n="fact" class="lede">MyXterm ist ein kostenloser Open-Source-SSH-Client und Verbindungsmanager für macOS, Linux und Windows. <data class="rel" value="v0.1.0">v0.1.0</data>, das erste stabile Release, ist erschienen; seine <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen</a> stehen in den Release Notes. Diese Seite zeigt, was in den aktuellen Builds funktioniert, was gerade im Review ist, was sich die ersten Nutzer gewünscht haben und was als Nächstes kommt. Die Termine im Plan sind grob und können sich verschieben, und jede Funktion ist kostenlos.</p>
       <p data-i18n="fact">Stand: <time datetime="2026-12-05">05.12.2026</time>. Der Status neben jedem Punkt stammt aus der <a href="/de/docs/features">Funktionsliste</a>; <q>teilweise</q> heißt: Es funktioniert, aber noch nicht alles aus seiner Spezifikation.</p>
 
-      <nav class="faq-index" aria-label="Auf dieser Seite"><h2>Auf dieser Seite</h2><ul><li><a href="#done">Fertig (in 0.1.0)</a></li><li><a href="#review">Gerade im Review</a></li><li><a href="#feedback">Aus dem Feedback der Nutzer</a></li><li><a href="#rc">Gefunden beim Test des Release Candidate</a></li><li><a href="#when">Was als Nächstes kommt und wann</a></li><li><a href="#next">Als Nächstes</a></li><li><a href="#later">Später</a></li><li><a href="#wont">Was wir nicht tun werden</a></li></ul></nav>
+      <nav class="faq-index" aria-label="Auf dieser Seite"><h2>Auf dieser Seite</h2><ul><li><a href="#today">Was heute funktioniert</a></li><li><a href="#done">Fertig (in 0.1.0)</a></li><li><a href="#review">Gerade im Review</a></li><li><a href="#feedback">Aus dem Feedback der Nutzer</a></li><li><a href="#rc">Gefunden beim Test des Release Candidate</a></li><li><a href="#when">Was als Nächstes kommt und wann</a></li><li><a href="#next">Als Nächstes</a></li><li><a href="#later">Später</a></li><li><a href="#wont">Was wir nicht tun werden</a></li></ul></nav>
+
+      <section data-i18n="fact" aria-labelledby="today">
+        <div class="section-head">
+          <h2 id="today">Was heute funktioniert</h2>
+          <span class="muted small">im aktuellen Release, unter macOS, Windows und Linux</span>
+        </div>
+        <p>All das steckt im aktuellen Release für macOS, Windows und Linux. Was nur für ein System gilt, ist als solches gekennzeichnet.</p>
+        <div class="grid works-grid">
+          <div class="card">
+            <h3>Terminal</h3>
+            <ul>
+              <li>GPU-gerendertes Terminal, lokale Shells (zsh, bash, fish, PowerShell, WSL-Erkennung), Tabs und geteilte Bereiche</li>
+              <li>Tab-Menü (umbenennen, duplizieren, trennen, andere schließen); Tabs per Ziehen umsortieren</li>
+              <li>Copy on select und Einfügen per Maustaste, beides standardmäßig aus</li>
+              <li>Suche im Scrollback, Einfügeschutz (fragt vor mehrzeiligem Einfügen; bei PROD vor jedem Einfügen mit Zeilenumbruch), Verfolgung des Arbeitsverzeichnisses, Schriftzoom pro Bereich</li>
+              <li>Links im Terminal, die ihre echte Adresse zeigen; Befehlsmarken zum Springen zwischen Prompts</li>
+              <li>Session-Logging mit Einstellungen pro Session, Save output to file, Hervorhebung der Ausgabe</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>SSH</h3>
+            <ul>
+              <li>System-OpenSSH oder die eingebaute Engine mit Anmeldung im Bereich: Passwort, keyboard-interactive/MFA, Schlüssel, Agent</li>
+              <li>Host-Key-Karte mit Fingerprint; ein geänderter Schlüssel führt zum harten Abbruch</li>
+              <li>ProxyJump-Ketten, SOCKS5-, HTTP- und Proxy-Command-Proxys, Import aus <code>~/.ssh/config</code></li>
+              <li>X11-Weiterleitung, standardmäßig nicht vertrauenswürdig; findet XQuartz und andere lokale X-Server</li>
+              <li>Tab für SSH-Schlüssel: Schlüssel erzeugen, die Schlüssel des Agents, bekannte Hosts, einen öffentlichen Schlüssel auf einen Host verteilen</li>
+              <li>Ein Passwort im Schlüsselbund des Betriebssystems merken, erst nachdem der Server es akzeptiert hat</li>
+              <li>Leiste zum erneuten Verbinden im selben Bereich, Scrollback bleibt erhalten</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Dateien (SFTP)</h3>
+            <ul>
+              <li>Files-Dock an die Verbindung des eigenen Tabs gebunden, nie aus dem Prompt-Text abgeleitet</li>
+              <li>Commander mit zwei Bereichen (lokal und remote)</li>
+              <li>Verifizierte Übertragungen: temporäre Datei, atomares Umbenennen, SHA-256-Prüfung; Konfliktkarten</li>
+              <li>SCP für Geräte ohne SFTP; ZMODEM (<code>sz</code>, <code>rz</code>) im Terminal</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Sessions und Zugangsdaten</h3>
+            <ul>
+              <li>Session-Speicher ausgelegt für mehr als 10.000 Hosts: Ordner, Umgebungen, Favoriten, zuletzt genutzt (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">Index der Seitenleiste mit 10.000 Sessions gemessen</a>; der Frame in der App ist noch nicht gemessen)</li>
+              <li>Import aus MobaXterm, PuTTY, SecureCRT und OpenSSH-Konfiguration (Royal&nbsp;TS geplant)</li>
+              <li>Benannte Zugangsdaten im Schlüsselbund des Betriebssystems; optional die CLIs von 1Password, Bitwarden und KeePassXC</li>
+              <li>Workspaces: Tabs und geteilte Bereiche unter einem Namen speichern und als Tabs wieder öffnen, die erst verbinden, wenn Sie es wollen</li>
+              <li>Ein gespeichertes Passwort ändern oder vergessen lassen (seit RC2)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Weitere Protokolle und Werkzeuge</h3>
+            <ul>
+              <li>SSH-Tunnel (lokal, remote, SOCKS), standardmäßig an Loopback gebunden</li>
+              <li>Serielle Konsolen, Telnet (als unverschlüsselt markiert), mosh</li>
+              <li>Einen Befehl auf vielen Hosts ausführen: Vorschau, zuerst ein Canary-Host, PROD zuletzt</li>
+              <li>RDP standardmäßig in einem integrierten Tab, die RDP-App des Systems als Option; VNC im Client des Systems; kein Passwort in einer Befehlszeile</li>
+              <li>Netzwerk-Werkzeugkasten: Ping, Traceroute, DNS, TCP-Port-Prüfung, Wake-on-LAN</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>App</h3>
+            <ul>
+              <li>Dunkles, helles und kontrastreiches Theme</li>
+              <li>Befehlsleiste, Menüs aus einer gemeinsamen Befehlstabelle, Befehlspalette</li>
+              <li>Durchsuchbare Einstellungen, Toasts, JetBrains Mono mitgeliefert</li>
+              <li>Update-Prüfung, die vorher fragt, mit signierten Update-Hinweisen; portabler Modus für das Windows-.zip und das Linux-.tar.gz</li>
+              <li>Absturzberichte, die auf Ihrem Computer bleiben; nichts wird gesendet</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Geplant, noch nicht vorhanden</h3>
+        <ul>
+          <li>Signierte Builds für Windows und Linux (macOS-Builds sind bereits signiert und notarisiert)</li>
+          <li>Snippets und Makros</li>
+          <li>FTP/FTPS in der App (Protokollkern und Übertragungs-Engine existieren; als Nächstes folgt die Anbindung an Files und Commander)</li>
+          <li>Alles unter <a href="#next">Als Nächstes</a> und <a href="#later">Später</a> weiter unten und in der <a href="/de/docs/roadmap">Meilenstein-Roadmap</a></li>
+        </ul>
+        <h3 id="numbers">Funktionsstatus in Zahlen</h3>
+        <p>Jede Funktion wird mit Abnahmekriterien in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> geführt. Diese Zahlen werden bei jedem Build der Website aus dieser Datei gezählt.</p>
+        <dl class="facts">
+          <dt>Erfasste Funktionen</dt><dd><data class="fcount" value="total">211</data></dd>
+          <dt>Umgesetzt</dt><dd><data class="fcount" value="implemented">2</data></dd>
+          <dt>Teilweise</dt><dd><data class="fcount" value="partial">77</data> (sie funktionieren, erfüllen aber noch nicht alles aus ihrer Spezifikation)</dd>
+          <dt>In Arbeit</dt><dd><data class="fcount" value="in_progress">1</data></dd>
+          <dt>Geplant</dt><dd><data class="fcount" value="planned">131</data></dd>
+          <dt>Verifiziert</dt><dd><data class="fcount" value="verified">0</data> (umgesetzt, und die Tests laufen auf jedem System durch, für das die Funktion gilt)</dd>
+        </dl>
+        <p><a href="/de/docs/features">Vollständiger Funktionsstatus, Funktion für Funktion</a></p>
+      </section>
 
       <section data-i18n="fact" aria-labelledby="done">
         <h2 id="done">Fertig (in 0.1.0)</h2>
-        <p>Das funktioniert heute, vor allem unter macOS. Die Builds für Windows und Linux bestehen die CI und wurden in ersten Tests von Hand geprüft; manuelle Tests unter Windows 11 haben mit RC5 begonnen (<a href="/de/news/store-submission-and-windows-11">News</a>). <a href="/de/download">Release 0.1.0</a> enthält all das.</p>
+        <p>Was vor 0.1.0 dazukam, Release Candidate für Release Candidate. Seit RC1 wird jedes Release von Hand unter macOS (Apple silicon), Windows 11 / Windows Server 2022 und Linux getestet; <a href="/de/download">Release 0.1.0</a> enthält all das.</p>
         <ul>
           <li><strong>Terminal:</strong> lokale Shells, Tabs und geteilte Bereiche, Suche im Scrollback, ein Einfügeschutz, der vor mehrzeiligem Einfügen fragt und bei PROD vor jedem Einfügen mit Zeilenumbruch <span class="st st-partial">teilweise</span> <span class="id">TERM-001</span> <span class="id">TERM-004</span> <span class="id">TERM-009</span></li>
           <li><strong>SSH:</strong> System-OpenSSH oder die eingebaute Engine; Passwörter, MFA, Schlüssel und Agent; Jump-Hosts; ein geänderter Host-Key führt zum harten Abbruch <span class="st st-partial">teilweise</span> <span class="id">SSH-003</span> <span class="id">SSH-009</span> <span class="id">SSH-008</span></li>
@@ -243,7 +334,7 @@
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated" data-content="0b8f128826e1">Zuletzt aktualisiert: <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

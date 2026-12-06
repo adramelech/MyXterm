@@ -80,25 +80,25 @@
       
       <p data-i18n="fact" class="doc-meta">Fuentes: <a href="https://github.com/adramelech/MyXterm/blob/main/README.md">README.md</a> (qué funciona hoy), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (cifras generadas) y <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (cada función, con sus criterios de aceptación), generados en el commit <code>d3c5c87</code>. El repositorio siempre está más al día que esta página.</p>
 
-      <p data-i18n="fact" class="lede">MyXterm sigue 210 funciones con criterios de aceptación. En el commit indicado arriba, 1 está implementada (el modo portátil para los archivos comprimidos de Windows y Linux), 73 son parciales (funcionan en la aplicación en macOS, pero aún no cumplen toda su especificación), 1 está en curso y 135 están previstas; ninguna está verificada todavía.</p>
+      <p data-i18n="fact" class="lede">MyXterm sigue cada función con criterios de aceptación. Las cifras se cuentan a partir de <code>features.toml</code> cada vez que se genera el sitio; las tablas de funciones de más abajo son una instantánea del commit indicado arriba.</p>
 
       <h2 id="numbers">Cifras</h2>
-      <p data-i18n="fact">Generadas por <code>cargo xtask status</code> a partir de <code>features.toml</code>; CI falla si están desactualizadas. <q>Verificada</q> significa implementada y con sus pruebas superadas en todas las plataformas aplicables, así que un 0&nbsp;% verificado es el estado honesto de una versión candidata con solo unas primeras comprobaciones a mano en Windows y ninguna todavía en Linux.</p>
+      <p data-i18n="fact">Se cuentan a partir de <code>features.toml</code> cada vez que se genera el sitio. <q>Parcial</q> significa que funciona, pero todavía no cumple todo lo de su especificación; <q>verificada</q> significa implementada y con sus pruebas superadas en todas las plataformas a las que se aplica.</p>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="Número de funciones por nivel" tabindex="0">
         <table>
           <thead><tr><th scope="col">Nivel</th><th scope="col" class="num">Total</th><th scope="col" class="num">Previstas</th><th scope="col" class="num">En curso</th><th scope="col" class="num">Parciales</th><th scope="col" class="num">Implementadas</th><th scope="col" class="num">Verificadas</th></tr></thead>
           <tbody>
-            <tr><th scope="row">P0 (v1.0)</th><td class="num">95</td><td class="num">34</td><td class="num">1</td><td class="num">60</td><td class="num">0</td><td class="num">0</td></tr>
-            <tr><th scope="row">P1</th><td class="num">72</td><td class="num">60</td><td class="num">0</td><td class="num">11</td><td class="num">1</td><td class="num">0</td></tr>
-            <tr><th scope="row">P2</th><td class="num">43</td><td class="num">41</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr>
-            <tr><th scope="row">Todas</th><td class="num">210</td><td class="num">135</td><td class="num">1</td><td class="num">73</td><td class="num">1</td><td class="num">0</td></tr>
+            <tr><th scope="row">P0 (v1.0)</th><td class="num"><data class="fcount" value="P0">95</data></td><td class="num"><data class="fcount" value="P0:planned">31</data></td><td class="num"><data class="fcount" value="P0:in_progress">1</data></td><td class="num"><data class="fcount" value="P0:partial">63</data></td><td class="num"><data class="fcount" value="P0:implemented">0</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">73</data></td><td class="num"><data class="fcount" value="P1:planned">59</data></td><td class="num"><data class="fcount" value="P1:in_progress">0</data></td><td class="num"><data class="fcount" value="P1:partial">12</data></td><td class="num"><data class="fcount" value="P1:implemented">2</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">43</data></td><td class="num"><data class="fcount" value="P2:planned">41</data></td><td class="num"><data class="fcount" value="P2:in_progress">0</data></td><td class="num"><data class="fcount" value="P2:partial">2</data></td><td class="num"><data class="fcount" value="P2:implemented">0</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">Todas</th><td class="num"><data class="fcount" value="total">211</data></td><td class="num"><data class="fcount" value="planned">131</data></td><td class="num"><data class="fcount" value="in_progress">1</data></td><td class="num"><data class="fcount" value="partial">77</data></td><td class="num"><data class="fcount" value="implemented">2</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">Requisitos de regresión (<code>bugs.toml</code>): 63 con seguimiento: 57 no implementados, 2 implementados, 4 superados. Defectos: 1 defecto de MyXterm (BUG-*) registrado, y está corregido.</p>
+      <p data-i18n="fact" class="small muted">Los requisitos de regresión y los defectos (<code>bugs.toml</code>) se cuentan en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>.</p>
 
       <h2 id="today">Qué funciona hoy</h2>
-      <p data-i18n="fact">Cada elemento funciona hoy en macOS, salvo el modo portátil, que es para los archivos comprimidos de Windows y Linux. La mayoría son parciales respecto a su especificación completa.</p>
+      <p data-i18n="fact">Todo esto está en la versión actual para macOS, Windows y Linux. Lo que corresponde a un solo sistema lo indica.</p>
       <div data-i18n="fact" class="grid">
         <div class="card"><h3>Terminal</h3><ul>
           <li>Terminal renderizado en la GPU, shells locales (zsh, bash, fish, PowerShell, detección de WSL), pestañas y paneles divididos.</li>
@@ -619,7 +619,7 @@
       <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-04">04/12/2026</time></p>
+      <p class="updated footer-updated" data-content="f6745abcd24f">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
     </div>
   </footer>
 </body>

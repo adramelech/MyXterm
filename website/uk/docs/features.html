@@ -80,25 +80,25 @@
       
       <p data-i18n="fact" class="doc-meta">Джерела: <a href="https://github.com/adramelech/MyXterm/blob/main/README.md">README.md</a> (що працює сьогодні), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a> (згенеровані цифри) і <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> (кожна функція з критеріями приймання), згенеровано на коміті <code>d3c5c87</code>. Репозиторій завжди актуальніший за цю сторінку.</p>
 
-      <p data-i18n="fact" class="lede">MyXterm відстежує 210 функцій із критеріями приймання. На коміті вище 1 реалізовано (портативний режим для архівів Windows і Linux), 73 реалізовано частково (працюють у застосунку на macOS, але ще не відповідають повній специфікації), 1 у роботі і 135 заплановано; жодну поки не перевірено.</p>
+      <p data-i18n="fact" class="lede">MyXterm обліковує кожну функцію разом із критеріями приймання. Числа підраховуються з <code>features.toml</code> під час кожного збирання сайту; таблиці функцій нижче&nbsp;— знімок на коміт, зазначений вище.</p>
 
       <h2 id="numbers">Цифри</h2>
-      <p data-i18n="fact">Генерується командою <code>cargo xtask status</code> з <code>features.toml</code>; CI падає, якщо вони застаріли. <q>Перевірено</q> означає, що функцію реалізовано і її тести проходять на всіх платформах, яких вона стосується, тож 0&nbsp;% перевірених&nbsp;— чесний стан реліз-кандидата, у якому на Windows зроблено лише перші ручні перевірки, а на Linux ще жодної.</p>
+      <p data-i18n="fact">Підраховуються з <code>features.toml</code> під час кожного збирання сайту. <q>Частково</q>&nbsp;— функція працює, але поки не все зі специфікації готово; <q>перевірено</q>&nbsp;— реалізовано, і тести проходять на всіх платформах, яких функція стосується.</p>
       <div data-i18n="fact" class="table-wrap" role="region" aria-label="Кількість функцій за рівнями" tabindex="0">
         <table>
           <thead><tr><th scope="col">Рівень</th><th scope="col" class="num">Усього</th><th scope="col" class="num">Заплановано</th><th scope="col" class="num">У роботі</th><th scope="col" class="num">Частково</th><th scope="col" class="num">Реалізовано</th><th scope="col" class="num">Перевірено</th></tr></thead>
           <tbody>
-            <tr><th scope="row">P0 (v1.0)</th><td class="num">95</td><td class="num">34</td><td class="num">1</td><td class="num">60</td><td class="num">0</td><td class="num">0</td></tr>
-            <tr><th scope="row">P1</th><td class="num">72</td><td class="num">60</td><td class="num">0</td><td class="num">11</td><td class="num">1</td><td class="num">0</td></tr>
-            <tr><th scope="row">P2</th><td class="num">43</td><td class="num">41</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr>
-            <tr><th scope="row">Усі</th><td class="num">210</td><td class="num">135</td><td class="num">1</td><td class="num">73</td><td class="num">1</td><td class="num">0</td></tr>
+            <tr><th scope="row">P0 (v1.0)</th><td class="num"><data class="fcount" value="P0">95</data></td><td class="num"><data class="fcount" value="P0:planned">31</data></td><td class="num"><data class="fcount" value="P0:in_progress">1</data></td><td class="num"><data class="fcount" value="P0:partial">63</data></td><td class="num"><data class="fcount" value="P0:implemented">0</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row">P1</th><td class="num"><data class="fcount" value="P1">73</data></td><td class="num"><data class="fcount" value="P1:planned">59</data></td><td class="num"><data class="fcount" value="P1:in_progress">0</data></td><td class="num"><data class="fcount" value="P1:partial">12</data></td><td class="num"><data class="fcount" value="P1:implemented">2</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row">P2</th><td class="num"><data class="fcount" value="P2">43</data></td><td class="num"><data class="fcount" value="P2:planned">41</data></td><td class="num"><data class="fcount" value="P2:in_progress">0</data></td><td class="num"><data class="fcount" value="P2:partial">2</data></td><td class="num"><data class="fcount" value="P2:implemented">0</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">Усі</th><td class="num"><data class="fcount" value="total">211</data></td><td class="num"><data class="fcount" value="planned">131</data></td><td class="num"><data class="fcount" value="in_progress">1</data></td><td class="num"><data class="fcount" value="partial">77</data></td><td class="num"><data class="fcount" value="implemented">2</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
           </tbody>
         </table>
       </div>
-      <p data-i18n="fact" class="small muted">Вимоги щодо регресій (<code>bugs.toml</code>): відстежується 63, з них 57 не реалізовано, 2 реалізовано, 4 проходять. Дефекти: зареєстровано 1 дефект MyXterm (BUG-*), і його виправлено.</p>
+      <p data-i18n="fact" class="small muted">Регресійні вимоги та дефекти (<code>bugs.toml</code>) підраховуються в <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md">docs/PROJECT_STATUS.md</a>.</p>
 
       <h2 id="today">Що працює вже зараз</h2>
-      <p data-i18n="fact">Кожен пункт уже працює на macOS, крім портативного режиму, призначеного для архівів Windows і Linux. Більшість реалізовано частково щодо повної специфікації.</p>
+      <p data-i18n="fact">Усе це є в поточному релізі для macOS, Windows і Linux. Якщо пункт стосується лише однієї системи, це зазначено.</p>
       <div data-i18n="fact" class="grid">
         <div class="card"><h3>Термінал</h3><ul>
           <li>Термінал з відмальовуванням на GPU, локальні оболонки (zsh, bash, fish, PowerShell, виявлення WSL), вкладки й розділення на панелі.</li>
@@ -619,7 +619,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated" data-content="f6745abcd24f">Оновлено <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>
