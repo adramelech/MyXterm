@@ -7,7 +7,7 @@ summary: MyXterm 0.1.0, client SSH gratuit avec SFTP pour Windows 10 et 11 : MS
 image: assets/os/windows-hosts-dark.png
 image_alt: La page Hosts sous Windows 11 avec des sessions enregistrées marquées PROD, STG et LAB, thème sombre.
 image_caption: Windows 11, 6 décembre 2026. Hôtes de démonstration sur des adresses de documentation.
-source: 992893afddf9
+source: c871430e8463
 ---
 
 MyXterm 0.1.0 est un client SSH gratuit et open source, avec navigateur SFTP, pour Windows 10 et 11 sur les PC x64. Cet article est la version courte : ce qui marche, comment l’installer et ce que nous n’avons pas encore testé. Tout le détail, des onglets WSL aux ports COM, se trouve dans le nouveau guide [MyXterm sous Windows](/articles/myxterm-on-windows).
@@ -30,7 +30,7 @@ Les fichiers Windows ne sont pas encore signés numériquement : SmartScreen af
 - **Mots de passe** dans le Gestionnaire d’identification Windows, jamais dans un fichier.
 - **Raccourcis** avec Ctrl+Shift, comme dans Windows Terminal. Les caractères AltGr comme @ et { fonctionnent dans les terminaux.
 
-La version candidate 5 a été testée à la main sous Windows 11 Enterprise 24H2 : l’installateur, les onglets PowerShell et cmd, les volets divisés, SSH avec une clé, SFTP, une redirection de port et un proxy SOCKS. Ces captures viennent de Windows 11 le 6 décembre, avec SSH vers le même PC :
+Chaque version depuis 0.1.0-rc.1 a été testée à la main sous Windows 11 et Windows Server 2022 avant sa publication, notamment SSH, SFTP et Bureau à distance. Pour la version candidate 5, cela couvrait l’installateur, les onglets PowerShell et cmd, les volets divisés, SSH avec une clé, SFTP, une redirection de port et un proxy SOCKS. Ces captures viennent de Windows 11 le 6 décembre, avec SSH vers le même PC :
 
 ![Deux volets PowerShell dans un onglet, chacun marqué LOCAL](/assets/os/windows-terminal-split-dark.png)
 ![Fiche de nouvelle clé d’hôte avec l’empreinte SHA256 et les boutons Trust and save, Trust once et Cancel](/assets/os/windows-hostkey-dark.png)
@@ -41,7 +41,7 @@ La version candidate 5 a été testée à la main sous Windows 11 Enterprise 24H
 ## Limites connues
 
 - Pas encore de signature de code, et pas de build ARM64.
-- Pas encore testés à la main sous Windows : une session Bureau à distance depuis Windows vers un autre ordinateur, le mode série avec un vrai adaptateur, la redirection X11, la mise à l’échelle de l’affichage à 125 % et 150 %, et la mise à jour depuis l’application.
+- Pas encore testés à la main sous Windows : le mode série avec un vrai adaptateur, la redirection X11, la mise à l’échelle de l’affichage à 125 % et 150 %, et la mise à jour depuis l’application.
 - Les raccourcis avec Shift et une touche de ponctuation suivent la disposition US : avec une disposition allemande, Ctrl+Shift+, n’ouvre pas Settings.
 
 ## Dites-le-nous

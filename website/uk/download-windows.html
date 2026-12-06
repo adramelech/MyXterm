@@ -76,7 +76,7 @@
       <h1 class="os-h1"><svg class="os-icon os-icon-lg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm.5 2.5v6.25h6.25V4.5zm8.75 0v6.25h6.25V4.5zM4.5 13.25v6.25h6.25v-6.25zm8.75 0v6.25h6.25v-6.25z"/></svg><span>Безкоштовний SSH-клієнт для Windows: MyXterm із SFTP і вкладками</span></h1>
 
       <p data-i18n="fact" class="lede">MyXterm — безкоштовний SSH-клієнт для Windows 10 і 11 і менеджер підключень з відкритим кодом (Apache-2.0) для ПК x64, з терміналами у вкладках і SFTP. Збережені хости, jump-хости, тунелі, serial-консолі й передавання файлів зібрано в одному застосунку, яким зручно керувати з клавіатури, і він імпортує сесії MobaXterm і PuTTY. Без облікового запису, без телеметрії, без платної редакції.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Попередня збірка запустилася на чистому Windows Server 2022; більшість функцій на Windows ще не перевірено вручну</span> <span><a href="/uk/docs/changelog#v0.1.0-limitations">Відомі обмеження</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Кожну версію протестовано вручну у Windows 11 і Windows Server 2022</span> <span><a href="/uk/docs/changelog#v0.1.0-limitations">Відомі обмеження</a></span></p>
       <p id="release-status" class="strip" role="status" aria-live="polite"><span>Перевіряємо GitHub Releases…</span></p>
       <noscript><p class="callout">Ця сторінка зчитує список релізів за допомогою JavaScript. Без нього всі файли доступні на <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>, або можна <a href="#build">зібрати з вихідного коду</a>.</p></noscript>
 
@@ -202,12 +202,12 @@ cargo run --release -p myxterm-desktop</code></pre>
       </ul>
 
       <h2 id="status">Чесно про стан на Windows</h2>
-      <p data-i18n="fact">MyXterm розробляють і щодня запускають на macOS (Apple silicon). На Windows станом на 02.12.2026:</p>
+      <p data-i18n="fact">MyXterm розробляють на macOS (Apple silicon). На Windows станом на 06.12.2026:</p>
       <ul data-i18n="fact">
-        <li>Зміни в коді на Rust збираються й тестуються в CI на Windows (форматування, лінтери, модульні тести, перевірка запуску).</li>
-        <li>Непідписану попередню збірку вручну запустили на чистій віртуальній машині з Windows Server 2022. Перша не запустилася (їй був потрібен <code>VCRUNTIME140.dll</code>); після виправлення попередня збірка запустилася на сторінці Hosts, і локальна вкладка PowerShell працювала. SmartScreen показав попередження, як і очікувалося.</li>
-        <li>30 листопада <code>--self-check</code> портативної збірки пройшов 7 із 7 перевірок на цьому комп’ютері, зокрема запуск допоміжного процесу RDP і збереження, зчитування та видалення тестового запису в Диспетчері облікових даних (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">журнал лабораторії</a>).</li>
-        <li>Ще не перевірено вручну: SSH і RDP у збірці для Windows, інсталятор .msi (CI встановлює, запускає й видаляє його на машині збирання) і робочі станції з Windows 10 або 11.</li>
+        <li>Зміни в коді на Rust збираються й тестуються в CI на Windows (форматування, лінтери, модульні тести, перевірка запуску), а CI встановлює, запускає й видаляє .msi.</li>
+        <li>Кожну версію починаючи з 0.1.0-rc.1 перед публікацією тестували вручну у Windows 11 і Windows Server 2022: SSH, SFTP, віддалений робочий стіл та інше. Версія 0.1.0 ці перевірки пройшла.</li>
+        <li>Файли .zip і .msi не мають підпису коду, тому SmartScreen попереджає під час першого запуску. Версія для Microsoft Store ще чекає на сертифікацію.</li>
+        <li>Відомі обмеження: методи введення (IME) для японської, китайської та подібних мов у терміналах поки не підтримуються, а запрошення оболонки, ширше за свою панель, після зміни розміру перемальовується неправильно. Усі обмеження перелічено в розділі <a href="/uk/docs/changelog#v0.1.0-limitations">«Відомі обмеження»</a>.</li>
       </ul>
       <p data-i18n="fact">Відповідний запис — APP-102 у <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>. Якщо щось не працює, будь ласка, <a href="https://github.com/adramelech/MyXterm/issues">створіть завдання (issue)</a>.</p>
 

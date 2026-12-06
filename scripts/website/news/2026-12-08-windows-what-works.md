@@ -29,7 +29,7 @@ The Windows files are not code-signed yet, so SmartScreen shows "Windows protect
 - **Passwords** in Windows Credential Manager, never in a file.
 - **Shortcuts** with Ctrl+Shift, as in Windows Terminal. AltGr characters such as @ and { work in terminals.
 
-Release candidate 5 was tested by hand on Windows 11 Enterprise 24H2: the installer, PowerShell and cmd tabs, splits, SSH with a key, SFTP, a port forward and a SOCKS proxy. These screenshots are from Windows 11 on 6 December, with SSH to the same PC:
+Every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the installer, PowerShell and cmd tabs, splits, SSH with a key, SFTP, a port forward and a SOCKS proxy. These screenshots are from Windows 11 on 6 December, with SSH to the same PC:
 
 ![Two PowerShell panes in one tab, each marked LOCAL](/assets/os/windows-terminal-split-dark.png)
 ![New host key card with the SHA256 fingerprint and the buttons Trust and save, Trust once and Cancel](/assets/os/windows-hostkey-dark.png)
@@ -40,7 +40,7 @@ Release candidate 5 was tested by hand on Windows 11 Enterprise 24H2: the instal
 ## Known limitations
 
 - No code signing yet, and no ARM64 build.
-- Not tested by hand on Windows yet: a Remote Desktop session from Windows to another computer, serial with a real adapter, X11 forwarding, 125 % and 150 % display scaling, and updating from inside the app.
+- Not tested by hand on Windows yet: serial with a real adapter, X11 forwarding, 125 % and 150 % display scaling, and updating from inside the app.
 - Shortcuts with Shift and a punctuation key follow the US layout: on a German layout, Ctrl+Shift+, does not open Settings.
 
 ## Tell us

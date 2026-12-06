@@ -7,7 +7,7 @@ summary: MyXterm 0.1.0, ein kostenloser SSH-Client mit SFTP für Windows 10 und 
 image: assets/os/windows-hosts-dark.png
 image_alt: Die Seite Hosts unter Windows 11 mit gespeicherten, mit PROD, STG und LAB markierten Sessions, dunkles Theme.
 image_caption: Windows 11, 6. Dezember 2026. Demo-Hosts auf Dokumentationsadressen.
-source: 992893afddf9
+source: c871430e8463
 ---
 
 MyXterm 0.1.0 ist ein kostenloser Open-Source-SSH-Client mit SFTP-Browser für Windows 10 und 11 auf x64-PCs. Dieser Beitrag ist die Kurzfassung: was funktioniert, wie Sie es installieren und was wir noch nicht getestet haben. Alles im Detail, von WSL-Tabs bis zu COM-Ports, steht im neuen Leitfaden [MyXterm unter Windows](/articles/myxterm-on-windows).
@@ -30,7 +30,7 @@ Die Windows-Dateien sind noch nicht code-signiert, deshalb zeigt SmartScreen „
 - **Passwörter** in der Windows-Anmeldeinformationsverwaltung, nie in einer Datei.
 - **Kürzel** mit Ctrl+Shift, wie im Windows Terminal. AltGr-Zeichen wie @ und { funktionieren in Terminals.
 
-Release Candidate 5 wurde von Hand unter Windows 11 Enterprise 24H2 getestet: der Installer, PowerShell- und cmd-Tabs, Teilungen, SSH mit Schlüssel, SFTP, eine Portweiterleitung und ein SOCKS-Proxy. Diese Screenshots stammen vom 6. Dezember von Windows 11, mit SSH zum selben PC:
+Jede Version seit 0.1.0-rc.1 wurde vor der Veröffentlichung von Hand unter Windows 11 und Windows Server 2022 getestet, darunter SSH, SFTP und Remote Desktop. Bei Release Candidate 5 umfasste das den Installer, PowerShell- und cmd-Tabs, Teilungen, SSH mit Schlüssel, SFTP, eine Portweiterleitung und ein SOCKS-Proxy. Diese Screenshots stammen vom 6. Dezember von Windows 11, mit SSH zum selben PC:
 
 ![Zwei PowerShell-Bereiche in einem Tab, beide mit LOCAL markiert](/assets/os/windows-terminal-split-dark.png)
 ![Karte für einen neuen Host-Key mit dem SHA256-Fingerprint und den Schaltflächen Trust and save, Trust once und Cancel](/assets/os/windows-hostkey-dark.png)
@@ -41,7 +41,7 @@ Release Candidate 5 wurde von Hand unter Windows 11 Enterprise 24H2 getestet: de
 ## Bekannte Einschränkungen
 
 - Noch keine Code-Signierung und kein ARM64-Build.
-- Unter Windows noch nicht von Hand getestet: eine Remote-Desktop-Session von Windows zu einem anderen Computer, seriell mit einem echten Adapter, X11-Forwarding, Anzeigeskalierung von 125 % und 150 % sowie das Aktualisieren aus der App heraus.
+- Unter Windows noch nicht von Hand getestet: seriell mit einem echten Adapter, X11-Forwarding, Anzeigeskalierung von 125 % und 150 % sowie das Aktualisieren aus der App heraus.
 - Kürzel mit Shift und einer Satzzeichentaste folgen dem US-Layout: Auf einem deutschen Layout öffnet Ctrl+Shift+, die Settings nicht.
 
 ## Sagen Sie uns Bescheid

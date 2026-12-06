@@ -7,7 +7,7 @@ due (see "Scheduled news"); with no post due it changes nothing.
 
 | Path | What |
 |---|---|
-| `index.html` | What MyXterm is, what works today, principles, screenshots |
+| `index.html` | Landing page: what MyXterm is, download buttons (the visitor's system first, `assets/os.js`), screenshots, a short "What you get", short answers and project facts. The feature checklist and the feature counts live on `/roadmap` and `/docs/features` |
 | `download.html` | Per-platform download buttons filled from the GitHub Releases API at runtime; build from source |
 | `download-windows.html`, `download-macos.html`, `download-linux.html` | One system each: its live download card, SHA-256 steps, requirements, package formats, install, first-run warning, data locations, uninstall, build from source, platform differences, honest status, FAQ (`FAQPage` from the visible text) |
 | `releases.html` | Every entry on GitHub Releases, read live from the API (not in the sitemap: empty without JavaScript) |
@@ -289,6 +289,21 @@ when a capture changes.
 
 The docs pages and feature tables mirror files in the repository at the commit named on each page; the repository
 wins when they differ.
+
+Generated values (`scripts/website/generated.py`, applied by `i18n.py` to every English page, so `news.py build`
+writes them into the English pages and every translation): the release (`<data class="rel">`, see above), feature
+counts from `docs/features.toml` (`<data class="fcount" value="partial">77</data>`; keys `total`, a status, a tier
+`P0`/`P1`/`P2` or `P0:partial`), never typed by hand, and the "Last updated" footer of the pages in `AUTO_DATED`
+(home, `/roadmap`, `/docs/features`): the footer carries a hash of the page's `<main>` (`data-content`), and when the
+content changes (including a new count or release) the build sets the footer date and any JSON-LD `dateModified` to
+the day of the build. Write count sentences so they read right with any number ("Partial: 77"); the catalogs hold
+`<data/>` there, so a new number needs no retranslation.
+
+OS detection: `assets/os.js` (first-party, no network request, nothing stored; the CSP allows no inline script)
+makes every button with the visitor's `data-os` primary and moves it to the front of its `[data-os-downloads]` group;
+without JavaScript, or on a phone, all buttons stay equal in page order. A second button for the same system (macOS
+Intel next to Apple silicon) only needs `data-os="macos"`: both move to the front in page order. Tests:
+`node --test scripts/website/os.test.cjs`.
 
 Theme: without JavaScript, and until the visitor picks one, the site follows `prefers-color-scheme` (dark is the
 default). `assets/theme.js` is loaded in every `<head>` without `defer` (after the two `theme-color` metas it

@@ -72,7 +72,7 @@
       <h1 class="os-h1"><svg class="os-icon os-icon-lg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm.5 2.5v6.25h6.25V4.5zm8.75 0v6.25h6.25V4.5zM4.5 13.25v6.25h6.25v-6.25zm8.75 0v6.25h6.25v-6.25z"/></svg><span>MyXterm for Windows: free SSH and SFTP client with tabs</span></h1>
 
       <p data-i18n="fact" class="lede">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Windows 10 and 11 on x64 PCs, with tabbed terminals and SFTP. Saved hosts, jump hosts, tunnels, serial consoles and file transfers sit in one keyboard-first app, and it imports MobaXterm and PuTTY sessions. No account, no telemetry, no paid edition.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>A preview build started on a clean Windows Server 2022; most features not yet checked by hand on Windows</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Every release tested by hand on Windows 11 and Windows Server 2022</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
       <p id="release-status" class="strip" role="status" aria-live="polite"><span>Checking GitHub Releases&hellip;</span></p>
       <noscript><p class="callout">This page reads the release list with JavaScript. Without it, every file is on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>, or <a href="#build">build from source</a>.</p></noscript>
 
@@ -198,12 +198,12 @@ cargo run --release -p myxterm-desktop</code></pre>
       </ul>
 
       <h2 id="status">Honest status on Windows</h2>
-      <p data-i18n="fact">MyXterm is developed and run every day on macOS (Apple silicon). On Windows, as of 2 December 2026:</p>
+      <p data-i18n="fact">MyXterm is developed on macOS (Apple silicon). On Windows, as of 6 December 2026:</p>
       <ul data-i18n="fact">
-        <li>Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check).</li>
-        <li>An unsigned preview build was run by hand on a clean Windows Server 2022 virtual machine. The first one didn't start (it needed <code>VCRUNTIME140.dll</code>); after the fix, the preview started on the Hosts page and a local PowerShell tab worked. SmartScreen warned, as expected.</li>
-        <li>On 30 November the portable build's <code>--self-check</code> passed 7 of 7 checks on that machine, among them starting the RDP helper and storing, reading back and deleting a test entry in Credential Manager (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">lab log</a>).</li>
-        <li>Not checked by hand yet: SSH and RDP from the Windows build, the .msi installer (CI installs, starts and uninstalls it on the build machine), and Windows 10 or 11 desktops.</li>
+        <li>Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi.</li>
+        <li>Every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds.</li>
+        <li>The .zip and .msi are not code-signed, so SmartScreen warns on first start. The Microsoft Store version is still waiting for certification.</li>
+        <li>Known limitations: input methods (IME) for Japanese, Chinese and similar input are not supported in terminals yet, and a shell prompt wider than its pane redraws badly after a resize. All of them are in the <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.</li>
       </ul>
       <p data-i18n="fact">The record is APP-102 in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>. If something breaks, please <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a>.</p>
 

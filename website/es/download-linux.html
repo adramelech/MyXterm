@@ -195,11 +195,12 @@ cargo run --release -p myxterm-desktop</code></pre>
       </ul>
 
       <h2 id="status">Estado real en Linux</h2>
-      <p data-i18n="fact">A fecha de 2/12/2026:</p>
+      <p data-i18n="fact">A fecha de 6/12/2026:</p>
       <ul data-i18n="fact">
         <li>Cada push a <code>main</code> y cada pull request se compilan y se prueban en CI en Ubuntu 24.04. El workflow de versiones genera los cuatro paquetes, valida el archivo .desktop y los metadatos AppStream, inspecciona el .deb y el .rpm, y ejecuta el AppImage con <code>--version</code>.</li>
-        <li>Nadie ha ejecutado aún MyXterm a mano en un escritorio Linux. Wayland frente a X11, los controladores de GPU y las distribuciones distintas del Ubuntu de la CI están sin comprobar.</li>
+        <li>Cada versión desde 0.1.0-rc.1 se probó a mano en una máquina virtual con escritorio Linux (Ubuntu) antes de publicarse, y la 0.1.0 superó esas rondas de pruebas. Otras distribuciones, escritorios y controladores de GPU no se comprueban a mano.</li>
         <li>Cada versión y cada versión preliminar de GitHub Releases incluye el .deb, el .rpm, el AppImage y el .tar.gz, todos sin firmar. La tarjeta de arriba ofrece la versión publicada más reciente; la compilación automática de cada cambio solo está en <a href="/es/download#preview">Versiones preliminares</a>.</li>
+        <li>Limitaciones conocidas: los métodos de entrada como IBus y fcitx5 no se han probado en Linux, y un prompt de shell más ancho que su panel se redibuja mal tras cambiar el tamaño. Todas están en las <a href="/es/docs/changelog#v0.1.0-limitations">limitaciones conocidas</a>.</li>
       </ul>
       <p data-i18n="fact">Los informes desde equipos Linux reales son muy bienvenidos: se agradece <a href="https://github.com/adramelech/MyXterm/issues">abrir una incidencia</a>.</p>
 

@@ -7,7 +7,7 @@ summary: MyXterm 0.1.0, um cliente SSH grátis com SFTP para Windows 10 e 11: MS
 image: assets/os/windows-hosts-dark.png
 image_alt: A página Hosts no Windows 11 com sessões salvas marcadas como PROD, STG e LAB, tema escuro.
 image_caption: Windows 11, 6 de dezembro de 2026. Hosts de demonstração em endereços de documentação.
-source: 992893afddf9
+source: c871430e8463
 ---
 
 O MyXterm 0.1.0 é um cliente SSH grátis e de código aberto, com navegador SFTP, para Windows 10 e 11 em PCs x64. Este post é a versão curta: o que funciona, como instalar e o que ainda não testamos. Tudo em detalhe, das abas WSL às portas COM, está no novo guia [MyXterm no Windows](/articles/myxterm-on-windows).
@@ -30,7 +30,7 @@ Os arquivos para Windows ainda não têm assinatura de código, então o SmartSc
 - **Senhas** no Gerenciador de Credenciais do Windows, nunca em um arquivo.
 - **Atalhos** com Ctrl+Shift, como no Windows Terminal. Caracteres do AltGr, como @ e {, funcionam nos terminais.
 
-O release candidate 5 foi testado à mão no Windows 11 Enterprise 24H2: o instalador, abas de PowerShell e cmd, divisões, SSH com chave, SFTP, um encaminhamento de porta e um proxy SOCKS. Estas capturas de tela são do Windows 11 em 6 de dezembro, com SSH para o próprio PC:
+Cada versão desde a 0.1.0-rc.1 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop. No release candidate 5 isso cobriu o instalador, abas de PowerShell e cmd, divisões, SSH com chave, SFTP, um encaminhamento de porta e um proxy SOCKS. Estas capturas de tela são do Windows 11 em 6 de dezembro, com SSH para o próprio PC:
 
 ![Dois painéis do PowerShell em uma aba, cada um marcado LOCAL](/assets/os/windows-terminal-split-dark.png)
 ![Cartão de nova chave de host com a impressão digital SHA256 e os botões Trust and save, Trust once e Cancel](/assets/os/windows-hostkey-dark.png)
@@ -41,7 +41,7 @@ O release candidate 5 foi testado à mão no Windows 11 Enterprise 24H2: o insta
 ## Limitações conhecidas
 
 - Ainda sem assinatura de código e sem build para ARM64.
-- Ainda não testado à mão no Windows: uma sessão de Remote Desktop do Windows para outro computador, serial com um adaptador real, encaminhamento X11, escala de tela de 125 % e 150 %, e a atualização de dentro do app.
+- Ainda não testado à mão no Windows: serial com um adaptador real, encaminhamento X11, escala de tela de 125 % e 150 %, e a atualização de dentro do app.
 - Atalhos com Shift e uma tecla de pontuação seguem o layout americano: no layout alemão, Ctrl+Shift+, não abre o Settings.
 
 ## Conte para nós

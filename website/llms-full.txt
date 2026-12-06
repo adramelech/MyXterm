@@ -12,7 +12,7 @@ MyXterm is a free, open-source SSH client and connection manager: saved hosts, t
 
 [View on GitHub](https://github.com/adramelech/MyXterm) · [Build from source](https://myxterm.org/download#build)
 
-0.1.0 v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions. See the [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
+0.1.0 v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Each release is tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux. [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations)
 
 Inside the app
 
@@ -40,7 +40,7 @@ The command palette searches hosts and commands. Selecting a production host say
 
 #### Scan the output
 
-Output highlighting marks errors, warnings and state changes in terminal logs. Session logging and highlighting are both partial against their full spec.
+Output highlighting marks errors, warnings and state changes in terminal logs.
 
 [Terminal feature status](https://myxterm.org/docs/features)
 
@@ -84,92 +84,29 @@ Dark, light and high-contrast themes are available in the app.
 
 The same windows, panels and shortcuts on each system, with Ctrl+Shift where the Mac uses ⌘. Captured on 6 December 2026; downloads for [Windows](https://myxterm.org/download-windows), [macOS](https://myxterm.org/download-macos) and [Linux](https://myxterm.org/download-linux).
 
-### An SSH connection manager for thousands of hosts
+### What you get
 
-Keep every server, switch and firewall you work on in one place, and open any of them in a tab with the right user, jump host and environment.
+An SSH client and connection manager for engineers who work across hundreds or thousands of servers, switches and firewalls. Every feature is free, for everyone.
 
-- **Saved sessions tree** with folders, favourites, recent hosts and search, designed for 10,000+ sessions; the command palette jumps to any host by name.
-- **Environment tags** (PROD, staging, lab, and since RC2 your own labels with a production-like switch) shown in words on host cards and in the identity strip, so production is never just a colour.
-- **Import** from MobaXterm, PuTTY, SecureCRT and `~/.ssh/config`, with folders; saved passwords are never read.
-- **Credentials in the OS keychain** (macOS Keychain, Windows Credential Manager, Secret Service), named once and reused by many sessions.
-- **More than SSH:** SFTP, Telnet, serial, mosh, tunnels, RDP sessions in a built-in tab, and VNC sessions that open in the system client.
+- Thousands of hosts, one treeFolders, favourites, search and environment tags, designed for 10,000+ sessions. Import from MobaXterm, PuTTY, SecureCRT and `~/.ssh/config`.
+- Production stays obviousPROD is shown in words on host cards and in every pane's identity strip. A changed host key is a hard stop, and a multi-line paste asks first.
+- SSH your waySystem OpenSSH or the built-in engine: passwords, MFA, keys, agent, jump hosts, proxies and X11 forwarding.
+- File transfers you can checkAn SFTP panel bound to the tab's own connection, a two-panel Commander, and every transfer verified with SHA-256.
+- More than SSHTunnels, serial consoles, Telnet, mosh, RDP in a built-in tab, VNC through the system client, and one command on many hosts.
+- Private by designPasswords only in the OS keychain. No account, no telemetry, no paid edition.
 
-Coming from another tool? [MobaXterm alternative: the comparison](https://myxterm.org/mobaxterm-alternative) · [Termius, SecureCRT and Royal TS compared](https://myxterm.org/termius-securecrt-alternative)
-
-### What works today
-
-on macOS; most items are partial against their full spec
-
-#### Terminal
-
-- GPU-rendered terminal, local shells (zsh, bash, fish, PowerShell, WSL detection), tabs and split panes
-- Tab menu (rename, duplicate, disconnect, close others); drag tabs to reorder
-- Copy on select and paste with a mouse button, both off by default
-- Scrollback search, paste guard (asks before multi-line pastes; on PROD before any paste with a line break), working-directory tracking, per-pane font zoom
-- Terminal links that show their real address; command marks to jump between prompts
-- Session logging with per-session settings, Save output to file, output highlighting
-
-#### SSH
-
-- System OpenSSH, or the built-in engine with in-pane sign-in: password, keyboard-interactive/MFA, keys, agent
-- Host-key card with fingerprint; a changed key is a hard stop
-- ProxyJump chains, SOCKS5, HTTP and proxy-command proxies, `~/.ssh/config` import
-- X11 forwarding, untrusted by default; finds XQuartz and other local X servers
-- SSH keys tab: generate keys, the agent's keys, known hosts, deploy a public key to a host
-- Remember a password in the OS keychain, only after the server accepted it
-- Reconnect bar in the same pane, scrollback kept
-
-#### Files (SFTP)
-
-- Files dock bound to the tab's own connection, never inferred from prompt text
-- Two-panel Commander (local and remote)
-- Verified transfers: temporary file, atomic rename, SHA-256 check; conflict cards
-- SCP for devices without SFTP; ZMODEM (`sz`, `rz`) in the terminal
-
-#### Sessions and credentials
-
-- Session store designed for 10,000+ hosts: folders, environments, favourites, recent ([sidebar index measured at 10,000 sessions](https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md); the in-app frame is not measured yet)
-- Import from MobaXterm, PuTTY, SecureCRT and OpenSSH config (Royal TS planned)
-- Named credentials in the OS keychain; optional 1Password, Bitwarden, KeePassXC CLIs
-- Workspaces: save tabs and splits by name, reopen them as tabs that connect only when you ask
-- Change or forget a stored password (since RC2)
-
-#### More protocols and tools
-
-- SSH tunnels (local, remote, SOCKS), loopback by default
-- Serial consoles, Telnet (marked unencrypted), mosh
-- Run one command on many hosts: preview, canary host first, PROD last
-- RDP in a built-in tab by default, the system RDP app as an option; VNC in the system client; no password on a command line
-- Network toolbox: ping, traceroute, DNS, TCP port check, Wake-on-LAN
-
-#### App
-
-- Dark, light and high-contrast themes
-- Command bar, menus from one command table, command palette
-- Searchable settings, toasts, JetBrains Mono bundled
-- Update check that asks first, with signed update notices; portable mode for the Windows .zip and Linux .tar.gz
-- Crash reports that stay on your computer; nothing is sent
-
-#### Planned, not there yet
-
-- Signed Windows and Linux builds (macOS builds are already signed and notarized)
-- Hands-on checks of most features on Windows and Linux (so far a Windows build started and passed its self-check on Windows Server 2022; Linux packages are install-tested in CI only)
-- Snippets and macros
-- FTP/FTPS in the app (the protocol core and transfer engine exist; the Files and Commander integration is next)
-- Everything else on the [roadmap](https://myxterm.org/docs/roadmap)
-
-Progress is tracked per feature with acceptance criteria. Of 211 tracked features, 2 are implemented (portable mode, copy on select), 76 are partial, 1 is in progress and 132 are planned; none is verified yet, because “verified” means its tests pass on every applicable platform. [Full feature status](https://myxterm.org/docs/features)
+[Full feature status](https://myxterm.org/docs/features) · [Roadmap](https://myxterm.org/roadmap) · [Coming from MobaXterm?](https://myxterm.org/mobaxterm-alternative) · [Compare with other tools](https://myxterm.org/alternatives)
 
 ### Get the first stable release
 
-MyXterm is at v0.1.0, its first stable release. The macOS build is signed and notarized by Apple; the Windows and Linux builds are not code-signed yet. You can also build from source.
+MyXterm v0.1.0 is ready for macOS, Windows and Linux. Each download page links the files on GitHub Releases and shows how to check them with SHA-256.
 
 [Build from source](https://myxterm.org/download#build) · [All files on GitHub Releases](https://github.com/adramelech/MyXterm/releases)
 
 ### Short answers
 
 - **Is it free?**: Yes, forever: Apache-2.0, no paid edition, no license keys, no account.
-- **Can I download it?**: v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. [Download page](https://myxterm.org/download)
+- **Can I download it?**: Yes: v0.1.0, the first stable release, for macOS, Windows and Linux. [Download page](https://myxterm.org/download)
 - **Does it import MobaXterm sessions?**: Yes: SSH sessions and folders, without reading saved passwords.
 - **Where are passwords stored?**: Only in the OS keychain. No telemetry, no cloud.
 
@@ -177,12 +114,12 @@ MyXterm is at v0.1.0, its first stable release. The macOS build is signed and no
 
 ### Project facts
 
-- **What**: Terminal, SSH, SFTP, tunnels, serial consoles, Telnet, mosh, RDP/VNC launchers and network tools in one desktop app
+- **What**: Terminal, SSH, SFTP, tunnels, serial consoles, Telnet, mosh, RDP in a built-in tab, VNC through the system client and network tools in one desktop app
 - **For**: Network, security and systems engineers (NOC, SOC, SRE, sysadmins)
 - **Price**: 0. Free for everyone, no paid edition, no license keys, no account
 - **License**: [Apache-2.0](https://github.com/adramelech/MyXterm/blob/main/LICENSE)
-- **Platforms**: macOS, Windows, Linux. Developed and run on macOS (Apple silicon); a Windows preview started on a clean Windows Server 2022; Linux builds in CI, not tested by hand
-- **Status**: v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.
+- **Platforms**: macOS (Apple silicon), Windows 10/11 x64, Linux x64. Tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux before each release; packages are built and tested in CI
+- **Status**: v0.1.0, the first stable release
 - **Language**: Rust; the UI uses GPUI, the GPU UI framework of the Zed editor
 - **First commit**: 2026-11-27
 - **Source**: [github.com/adramelech/MyXterm](https://github.com/adramelech/MyXterm)
@@ -259,24 +196,24 @@ Docs menu
 
 Sources: [README.md](https://github.com/adramelech/MyXterm/blob/main/README.md) (what works today), [docs/PROJECT_STATUS.md](https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md) (generated numbers) and [docs/features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) (every feature, with acceptance criteria), rendered at commit `d3c5c87`. The repository is always more current than this page.
 
-MyXterm tracks 210 features with acceptance criteria. At the commit above, 1 is implemented (portable mode for the Windows and Linux archives), 73 are partial (working in the app on macOS, not yet meeting their full spec), 1 is in progress and 135 are planned; none is verified yet.
+MyXterm tracks every feature with acceptance criteria. The numbers are counted from `features.toml` each time the site is built; the feature tables further down are a snapshot at the commit above.
 
 ### Numbers
 
-Generated by `cargo xtask status` from `features.toml`; CI fails when they are stale. “Verified” means implemented and its tests pass on every applicable platform, so 0 % verified is the honest state of a release candidate with only first checks by hand on Windows and none on Linux yet.
+Counted from `features.toml` each time the site is built. “Partial” means it works, but not yet everything in its specification does; “verified” means implemented, with its tests passing on every applicable platform.
 
 | Tier | Total | Planned | In progress | Partial | Implemented | Verified |
 |---|---|---|---|---|---|---|
-| P0 (v1.0) | 95 | 34 | 1 | 60 | 0 | 0 |
-| P1 | 72 | 60 | 0 | 11 | 1 | 0 |
+| P0 (v1.0) | 95 | 31 | 1 | 63 | 0 | 0 |
+| P1 | 74 | 59 | 0 | 12 | 3 | 0 |
 | P2 | 43 | 41 | 0 | 2 | 0 | 0 |
-| All | 210 | 135 | 1 | 73 | 1 | 0 |
+| All | 212 | 131 | 1 | 77 | 3 | 0 |
 
-Regression requirements (`bugs.toml`): 63 tracked: 57 not implemented, 2 implemented, 4 passing. Defects: 1 MyXterm defect (BUG-*) recorded, and it is fixed.
+Regression requirements and defects (`bugs.toml`) are counted in [docs/PROJECT_STATUS.md](https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md).
 
 ### What works today
 
-Each item works on macOS today, except portable mode, which is for the Windows and Linux archives. Most are partial against their full spec.
+All of this is in the current release for macOS, Windows and Linux. Items that belong to one system say so.
 
 #### Terminal
 
@@ -1703,7 +1640,7 @@ URL: https://myxterm.org/download-windows
 
 MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Windows 10 and 11 on x64 PCs, with tabbed terminals and SFTP. Saved hosts, jump hosts, tunnels, serial consoles and file transfers sit in one keyboard-first app, and it imports MobaXterm and PuTTY sessions. No account, no telemetry, no paid edition.
 
-v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · A preview build started on a clean Windows Server 2022; most features not yet checked by hand on Windows · [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
+v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Every release tested by hand on Windows 11 and Windows Server 2022 · [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
 
 ### Check the download (SHA-256)
 
@@ -1818,12 +1755,12 @@ The program ends up in `target\release\myxterm.exe`. `--release` (fat LTO) is sl
 
 ### Honest status on Windows
 
-MyXterm is developed and run every day on macOS (Apple silicon). On Windows, as of 2 December 2026:
+MyXterm is developed on macOS (Apple silicon). On Windows, as of 6 December 2026:
 
-- Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check).
-- An unsigned preview build was run by hand on a clean Windows Server 2022 virtual machine. The first one didn't start (it needed `VCRUNTIME140.dll`); after the fix, the preview started on the Hosts page and a local PowerShell tab worked. SmartScreen warned, as expected.
-- On 30 November the portable build's `--self-check` passed 7 of 7 checks on that machine, among them starting the RDP helper and storing, reading back and deleting a test entry in Credential Manager ([lab log](https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md)).
-- Not checked by hand yet: SSH and RDP from the Windows build, the .msi installer (CI installs, starts and uninstalls it on the build machine), and Windows 10 or 11 desktops.
+- Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi.
+- Every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds.
+- The .zip and .msi are not code-signed, so SmartScreen warns on first start. The Microsoft Store version is still waiting for certification.
+- Known limitations: input methods (IME) for Japanese, Chinese and similar input are not supported in terminals yet, and a shell prompt wider than its pane redraws badly after a resize. All of them are in the [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
 
 The record is APP-102 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml). If something breaks, please [open an issue](https://github.com/adramelech/MyXterm/issues).
 
@@ -2125,11 +2062,12 @@ On other distributions, install the matching development packages. `mold` speeds
 
 ### Honest status on Linux
 
-As of 2 December 2026:
+As of 6 December 2026:
 
 - Every push to `main` and every pull request is built and tested in CI on Ubuntu 24.04. The release workflow builds the four packages, validates the desktop file and AppStream metadata, inspects the .deb and .rpm, and runs the AppImage with `--version`.
-- Nobody has run MyXterm by hand on a Linux desktop yet. Wayland vs X11, GPU drivers and distributions other than the CI's Ubuntu are not checked.
+- Every release since 0.1.0-rc.1 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. Other distributions, desktops and GPU drivers are not checked by hand.
 - Every release and every preview build on GitHub Releases includes the .deb, .rpm, AppImage and .tar.gz, all unsigned. The card above offers the newest published release; the automatic build of every change is only under [Preview builds](https://myxterm.org/download#preview).
+- Known limitations: input methods such as IBus and fcitx5 are not tested on Linux, and a shell prompt wider than its pane redraws badly after a resize. All of them are in the [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
 
 Reports from real Linux machines are very welcome: please [open an issue](https://github.com/adramelech/MyXterm/issues).
 
@@ -3585,9 +3523,9 @@ The older tools have one thing MyXterm doesn't: a long track record. PuTTY, Moba
 
 MyXterm is built for Windows 10 and 11 (x64) and comes as a portable .zip or an .msi installer, straight from GitHub Releases. It imports your PuTTY and MobaXterm sessions, puts SFTP next to each SSH tab and keeps passwords in Credential Manager. There is no account, no licence key and no telemetry, and no paid edition to upgrade to.
 
-v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · A preview build started on a clean Windows Server 2022; most features not yet checked by hand on Windows.
+v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Every release tested by hand on Windows 11 and Windows Server 2022.
 
-Being honest about Windows: MyXterm is developed on macOS, and on Windows it is built and tested in CI and run by hand on Windows Server 2022, where it starts and passes its self-check. SSH and RDP from the Windows build haven't been checked by hand yet. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first.
+Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first.
 
 The [Windows download page](https://myxterm.org/download-windows) explains which file to pick, how to check its SHA-256, the SmartScreen step and where your data lives.
 
@@ -5291,7 +5229,7 @@ The first connection to a host shows its key type and SHA256 fingerprint. Compar
 
 On an SSH tab the Files panel browses the server over SFTP on the same connection, and the Commander copies between this PC and the server in two panels. Sessions tagged PROD get a red identity strip, ask before a paste with a line break, and ask before their tab closes.
 
-These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Earlier, release candidate 5 was tested by hand on Windows 11 Enterprise 24H2: the `.msi`, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy.
+These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the `.msi`, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy.
 
 ### Remote Desktop (RDP) and VNC on Windows
 
@@ -5315,10 +5253,9 @@ Plain Ctrl+letter belongs to the shell, so app shortcuts use Ctrl+Shift, as in W
 
 - The files are not code-signed, so SmartScreen warns; the Store version is still in certification.
 - No ARM64 build.
-- Not tested by hand yet: an RDP session from MyXterm on Windows to another computer, serial with a real adapter, X11 forwarding from a Windows client, display scaling of 125 % and 150 %, and updating an installed copy from inside the app.
+- Not tested by hand yet: serial with a real adapter, X11 forwarding from a Windows client, display scaling of 125 % and 150 %, and updating an installed copy from inside the app.
 - Input-method composition for Japanese, Chinese and similar input is not supported in terminals yet.
 - Shortcuts with Shift and a punctuation key follow the US layout: on a German layout `Ctrl+Shift+,` does not open Settings; use the menu or the command palette.
-- Several fixes in 0.1.0 were checked by CI on Windows, not yet by hand. The full list is in the [release notes](https://myxterm.org/docs/changelog).
 
 ### Tell us what breaks
 

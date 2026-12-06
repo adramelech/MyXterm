@@ -76,7 +76,7 @@
       <h1 class="os-h1"><svg class="os-icon os-icon-lg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm.5 2.5v6.25h6.25V4.5zm8.75 0v6.25h6.25V4.5zM4.5 13.25v6.25h6.25v-6.25zm8.75 0v6.25h6.25v-6.25z"/></svg><span>MyXterm para Windows: cliente SSH e SFTP grátis com abas</span></h1>
 
       <p data-i18n="fact" class="lede">O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para Windows 10 e 11 em PCs x64, com terminais em abas e SFTP. Hosts salvos, jump hosts, túneis, consoles seriais e transferências de arquivos ficam em um único aplicativo pensado para o teclado, que importa sessões do MobaXterm e do PuTTY. Sem conta, sem telemetria, sem edição paga.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Um build de prévia iniciou em um Windows Server 2022 limpo; a maioria dos recursos ainda não foi verificada manualmente no Windows</span> <span><a href="/pt-br/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Cada versão testada à mão no Windows 11 e no Windows Server 2022</span> <span><a href="/pt-br/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span></p>
       <p id="release-status" class="strip" role="status" aria-live="polite"><span>Consultando o GitHub Releases…</span></p>
       <noscript><p class="callout">Esta página lê a lista de releases com JavaScript. Sem ele, todos os arquivos estão no <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>, ou você pode <a href="#build">compilar a partir do código-fonte</a>.</p></noscript>
 
@@ -202,12 +202,12 @@ cargo run --release -p myxterm-desktop</code></pre>
       </ul>
 
       <h2 id="status">Status real no Windows</h2>
-      <p data-i18n="fact">O MyXterm é desenvolvido e usado todos os dias no macOS (Apple silicon). No Windows, em 2 de dezembro de 2026:</p>
+      <p data-i18n="fact">O MyXterm é desenvolvido no macOS (Apple silicon). No Windows, em 6 de dezembro de 2026:</p>
       <ul data-i18n="fact">
-        <li>As mudanças no código Rust são compiladas e testadas no CI no Windows (formatação, lints, testes unitários, uma verificação de inicialização).</li>
-        <li>Um build de prévia não assinado foi executado manualmente em uma máquina virtual limpa com Windows Server 2022. O primeiro não iniciou (precisava de <code>VCRUNTIME140.dll</code>); depois da correção, a prévia abriu na página Hosts e uma aba local do PowerShell funcionou. O SmartScreen exibiu o aviso, como esperado.</li>
-        <li>Em 30 de novembro, o <code>--self-check</code> do build portátil passou em 7 de 7 verificações nessa máquina, entre elas iniciar o auxiliar de RDP e gravar, ler de volta e excluir uma entrada de teste no Gerenciador de Credenciais (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">log do lab</a>).</li>
-        <li>Ainda não verificados manualmente: SSH e RDP no build para Windows, o instalador .msi (o CI o instala, inicia e desinstala na máquina de build) e desktops com Windows 10 ou 11.</li>
+        <li>As mudanças no código Rust são compiladas e testadas no CI no Windows (formatação, lints, testes unitários, uma verificação de inicialização), e o CI instala, inicia e desinstala o .msi.</li>
+        <li>Cada versão desde a 0.1.0-rc.1 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada: SSH, SFTP, Remote Desktop e mais. A 0.1.0 passou nessas rodadas de teste.</li>
+        <li>O .zip e o .msi não têm assinatura de código, então o SmartScreen mostra um aviso na primeira execução. A versão da Microsoft Store ainda aguarda certificação.</li>
+        <li>Limitações conhecidas: métodos de entrada (IME) para japonês, chinês e escritas parecidas ainda não são suportados nos terminais, e um prompt de shell mais largo que o painel é redesenhado com erro depois de um redimensionamento. Todas estão nas <a href="/pt-br/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>.</li>
       </ul>
       <p data-i18n="fact">O registro é o APP-102 em <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>. Se algo quebrar, por favor <a href="https://github.com/adramelech/MyXterm/issues">abra uma issue</a>.</p>
 
