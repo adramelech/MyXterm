@@ -106,6 +106,7 @@
         <li>Eingabemethoden: Komposition für Japanisch, Chinesisch und andere Eingabemethoden im Terminal ist geplant (TERM-012) und wurde unter Linux nicht getestet.</li>
         <li>Passwort-, Passphrase- und Geheimnisfelder nehmen keine Komposition von Eingabemethoden an: Wechseln Sie zum Eintippen auf ein lateinisches Tastaturlayout.</li>
         <li>Ein Shell-Prompt, der breiter als sein Bereich ist, kann von bash und zsh nach einer Größenänderung fehlerhaft neu gezeichnet werden, wie in anderen Terminals, die Zeilen neu umbrechen; ein kürzerer Prompt oder ein breiterer Bereich vermeidet das.</li>
+        <li>Terminal-Zoom (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> unter macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> unter Windows und Linux) gilt für den geöffneten Tab und wird nach einem Neustart nicht beibehalten; eine gespeicherte Standard-Schriftgröße ist geplant.</li>
         <li>Unter Windows und Linux folgen Kürzel mit Shift und einem Satzzeichen dem US-Layout: Wo Shift+, nicht <code>&lt;</code> ergibt (etwa im deutschen Layout), öffnet <kbd>Ctrl+Shift+,</kbd> die Einstellungen nicht; nutzen Sie das Menü oder die Befehlspalette (BUG-047).</li>
         <li>Das Installieren eines Updates aus der App heraus wurde noch nicht an einer echten installierten Kopie getestet.</li>
       </ul>
@@ -125,6 +126,7 @@
       </ul>
       <h3 id="v0.1.0-fixed">Behoben</h3>
       <ul>
+        <li>Die Abfrage <q>close anyway?</q> nennt immer den Tab, den Sie schließen wollten, und schließt nur diesen: Ein Terminal-Tab konnte seinen internen Schlüssel mit einem anderen Tab teilen, etwa <strong>About</strong>, sodass die Abfrage, das Tab-Menü oder ein Ziehen auf den anderen Tab wirken konnte (BUG-091).</li>
         <li>Passwortfelder speichern genau das, was Sie eingegeben haben, auch Text aus der Diktierfunktion und anderen Eingabewerkzeugen unter macOS, und jedes Paar mit <q>type it again</q> lehnt eine abweichende Eingabe ab (BUG-088).</li>
         <li>Zugangsdaten: <q>used by N sessions</q> zählt jede Session, die den Eintrag nutzt, und die Seite passt in ein schmales Fenster (BUG-089, BUG-090).</li>
         <li>Das integrierte SSH behält, was Sie tippen, während ein Tab verbindet, <strong>Open all</strong> verbindet einen fehlgeschlagenen Tab neu, Bereiche werden nach einer Änderung des Split-Layouts vollständig neu gezeichnet, und der PROD-Hinweis zum Einfügen bleibt bei geöffnetem Files-Bereich vollständig (BUG-083 bis BUG-087).</li>

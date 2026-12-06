@@ -106,6 +106,7 @@
         <li>Métodos de entrada: la composición para japonés, chino y otros métodos de entrada en el terminal está prevista (TERM-012) y no se ha probado en Linux.</li>
         <li>Los campos de contraseña, frase de contraseña y secreto no admiten la composición de métodos de entrada: cambie a una distribución de teclado latina para escribirlos.</li>
         <li>Un prompt de shell más ancho que su panel puede quedar mal redibujado por bash y zsh tras un cambio de tamaño, como en otros terminales que reajustan las líneas; un prompt más corto o un panel más ancho lo evita.</li>
+        <li>El zoom del terminal (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> en macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> en Windows y Linux) se aplica a la pestaña abierta y no se recuerda tras reiniciar; está previsto un tamaño de letra predeterminado que se guarde.</li>
         <li>En Windows y Linux, los atajos con Shift y un signo de puntuación siguen la distribución de EE. UU.: donde Shift+, no da <code>&lt;</code> (en la alemana, por ejemplo), <kbd>Ctrl+Shift+,</kbd> no abre la configuración; use el menú o la paleta de comandos (BUG-047).</li>
         <li>Instalar una actualización desde dentro de la aplicación aún no se ha probado en una copia instalada real.</li>
       </ul>
@@ -125,6 +126,7 @@
       </ul>
       <h3 id="v0.1.0-fixed">Corregido</h3>
       <ul>
+        <li>El aviso <q>close anyway?</q> siempre nombra la pestaña que pidió cerrar y cierra solo esa: una pestaña de terminal podía compartir su clave interna con otra pestaña, como <strong>About</strong>, de modo que el aviso, el menú de la pestaña o un arrastre podían actuar sobre la otra (BUG-091).</li>
         <li>Los campos de contraseña guardan exactamente lo que se escribió, incluido el texto del Dictado y de otras herramientas de entrada en macOS, y cada par <q>type it again</q> rechaza una entrada distinta (BUG-088).</li>
         <li>Credenciales: <q>used by N sessions</q> cuenta todas las sesiones que usan la credencial, y la página cabe en una ventana estrecha (BUG-089, BUG-090).</li>
         <li>El SSH integrado conserva lo que se escribe mientras una pestaña se conecta, <strong>Open all</strong> vuelve a conectar una pestaña fallida, los paneles se redibujan por completo tras cambiar la disposición de la división y la nota de pegado de PROD se ve entera con el panel Files abierto (BUG-083 a BUG-087).</li>

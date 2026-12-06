@@ -4099,3 +4099,36 @@ title = "The PROD mouse-paste note is drawn whole, wrapping the key under it, wi
 expected = "PROD SSH pane, window 1180 px with sidebar and Files dock (about 67 columns), short host: right/middle click shows the whole note \"Mouse paste is off in PROD sessions: use Ctrl+Shift+V\" (\"use ⌘V\") on at most two lines inside the 24 px identity strip. With a long host there, or at 1024 px: \"Mouse paste off in PROD:\" over \"use Ctrl+Shift+V\", neither cut. The strip and the terminal grid keep their size."
 status = "passing"
 test = "myxterm-desktop: terminal_view::strip_ui_tests::the_prod_note_keeps_its_key_with_the_files_dock_open, terminal_view::strip_ui_tests::the_prod_note_is_shortened_only_when_two_lines_are_too_few, terminal_view::strip_ui_tests::the_prod_note_keeps_the_key"
+
+[[bug]]
+id = "BUG-091"
+title = "Closing a live PROD tab showed \"Close “About MyXterm”?\" with 0 live sessions: a terminal tab shared its key with the About tab"
+source = "QA (Linux), build 0.0.0-dev+c332a6a: live PROD SSH tab, About tab open; asking to close the PROD tab opened a close sheet titled for the About tab with no live sessions"
+report_date = "2026-12-06"
+affected_version = "0.1.0-rc.1 .. 0.0.0-dev+c332a6a"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-146"
+# Root cause: not tab indices. Since TAB_MENU_R1 M1 the close sheet, the tab menu, rename, drag and the bulk-connect
+# queue find a tab by its key (`Tab::key`) and re-resolve it when they act. Tool tabs (About, Credentials, Tunnels,
+# Keys, RDP, Run on hosts, Commander) use their view's GPUI EntityId, which is the slotmap key `version << 32 | slot`
+# (version 1 the first time a slot is used). Terminal and cold tabs took theirs from a counter starting at 1 << 32,
+# the same range, so the n-th terminal tab could get the key of the entity in slot n. Reproduced in the real
+# workspace: About opened first got 0x1_0000_0004 and the fifth terminal tab's key was the same; request_close of
+# the PROD tab stored that key, the sheet resolved it to the first tab with it (About) and drew "Close “About
+# MyXterm”?" with 0 sessions, and confirming would have closed About and left the PROD tab open. With the About tab
+# after the terminal tab instead, the About tab's menu, rename or drag acted on the terminal tab.
+# Fix: terminal and cold tab ids are EntityIds from GPUI's one allocator (an empty entity per id), so no two tabs
+# share a key and a closed tab's key is never reused. The sheet is computed and confirmed from `pending_tabs()`: a
+# close or Disconnect re-resolves its keys (a tab that went away is skipped, a moved one followed, one opened
+# meanwhile never added); a quit counts every tab open now; a tab that goes while the sheet is open leaves it
+# (`forget_tab`), and with nothing left the sheet goes away, closes nothing and gives the keyboard back. Covered by
+# GPUI tests in a throw-away profile; not checked by hand on any OS.
+
+[[regression]]
+id = "REG-146"
+title = "The close sheet names and closes exactly the tabs asked about; no two tabs share a key"
+expected = "About opened first, then 12 live PROD SSH tabs with Credentials and Keys between them: every tab key differs; closing each PROD tab shows a PROD sheet with its name and closes it, About stays. Sheet open for a PROD tab while a tab before it closes, a live tab opens and the PROD tab is dragged: the sheet still names it and confirm closes only it. A two-tab close where one goes by itself names and closes the other. The asked tab going by itself dismisses the sheet and a late confirm closes nothing; a quit sheet counts a PROD tab opened after the question and stays a quit."
+status = "passing"
+test = "myxterm-desktop: workspace::close_guard_ui_tests::no_two_tabs_share_a_key, workspace::close_guard_ui_tests::the_sheet_closes_its_tab_after_other_tabs_change, workspace::close_guard_ui_tests::the_sheet_goes_away_when_its_tab_is_gone"

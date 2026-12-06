@@ -87,10 +87,21 @@ use crate::palette::Item as PaletteItem;
 const PALETTE_PLACEHOLDER: &str = "Search tabs, hosts and commands, or type user@host";
 const CONNECT_PLACEHOLDER: &str = "user@host, ssh command, or a saved name";
 
-/// Ids for terminal tabs that stay put while panes come and go (the palette's "most recent first").
-fn next_tab_uid() -> u64 {
-    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1 << 32);
-    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+/// The entity a terminal or saved (cold) tab takes its key from. It holds nothing.
+struct TabMark;
+
+/// Ids for terminal and cold tabs that stay put while panes come and go: the key (`Tab::key`) that the close sheet,
+/// the tab menu, rename, drag, the palette's "most recent first" and the bulk-connect queue find the tab by.
+///
+/// BUG-091: every other tab's key is its view's `EntityId`, and these ids used to come from a counter that started
+/// at 2^32, which is where GPUI's entity ids are (slot index | slot version << 32, version 1 the first time a slot is
+/// used). The n-th terminal tab could get the key of the entity in slot n, such as the About tab, and a close of the
+/// live PROD tab then showed and acted on "Close “About MyXterm”?". The id is now an `EntityId` too, taken from
+/// GPUI's one allocator: two tabs never share a key, and the id of an entity, once handed out, is never handed out
+/// again (its slot's version changes when it is freed; GPUI's weak handles rely on that). The fixed keys of the
+/// singleton tabs (0 to 3) are below every `EntityId`, whose version is never 0.
+fn next_tab_uid(cx: &mut App) -> u64 {
+    cx.new(|_| TabMark).entity_id().as_u64()
 }
 
 /// One terminal in a tab. A tab holds one or more panes (split view).
@@ -173,8 +184,8 @@ impl TermTab {
     }
 
     /// A new tab with one pane.
-    fn single(pane: Pane) -> Self {
-        Self::new(next_tab_uid(), vec![pane], 0, Layout::Columns)
+    fn single(pane: Pane, cx: &mut App) -> Self {
+        Self::new(next_tab_uid(cx), vec![pane], 0, Layout::Columns)
     }
 
     /// Panes per row in the current layout.
@@ -401,6 +412,9 @@ pub struct Workspace {
     rdp_ids: std::collections::HashMap<gpui::EntityId, String>,
     /// The pending close is a quit (⌘Q / Ctrl+Shift+Q with live sessions).
     pending_quit: bool,
+    /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
+    /// to the active tab if the sheet still had it.
+    close_refocus: bool,
     /// The one box (⌘K / Ctrl+Shift+K, alias ⌘⇧P): open tabs, hosts, commands and user@host in one fuzzy list.
     palette: Option<PaletteState>,
     /// Hosts tab layout: Some(true) = list, Some(false) = cards, None = automatic (list above 200 hosts).
@@ -760,6 +774,7 @@ impl Workspace {
             broadcast_armed: false,
             pending_close: None,
             pending_quit: false,
+            close_refocus: false,
             tunnels: None,
             desktops: None,
             rdp_client: settings.rdp_client,
@@ -1179,7 +1194,7 @@ impl Workspace {
     ) {
         match self.ssh_pane(target, session, window, cx) {
             Ok(pane) => {
-                self.tabs.push(Tab::Terminal(TermTab::single(pane)));
+                self.tabs.push(Tab::Terminal(TermTab::single(pane, cx)));
                 self.activate(self.tabs.len() - 1, window, cx);
             }
             Err(e) => {
@@ -1505,7 +1520,7 @@ impl Workspace {
         match TerminalView::open_stream(spec, identity, cx) {
             Ok(view) => {
                 let pane = self.wire_pane(view, session, window, cx);
-                self.tabs.push(Tab::Terminal(TermTab::single(pane)));
+                self.tabs.push(Tab::Terminal(TermTab::single(pane, cx)));
                 self.activate(self.tabs.len() - 1, window, cx);
             }
             Err(e) => {
@@ -1537,7 +1552,7 @@ impl Workspace {
     ) {
         match self.new_pane(cmd, identity, session, window, cx) {
             Ok(pane) => {
-                self.tabs.push(Tab::Terminal(TermTab::single(pane)));
+                self.tabs.push(Tab::Terminal(TermTab::single(pane, cx)));
                 self.activate(self.tabs.len() - 1, window, cx);
             }
             Err(e) => {
@@ -2061,7 +2076,7 @@ impl Workspace {
     /// "Close anyway?" for tabs that still hold live sessions. PROD: no keyboard default, a click is required.
     /// Remote closes name every host they disconnect (UI_SPEC §5, APP_REVIEW_R1 #14); Cancel is selected first.
     fn close_box(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
-        let tabs = self.indices_of(self.pending_close.as_ref()?);
+        let tabs = self.pending_tabs()?;
         let sheet = self.close_sheet_text(&tabs, cx);
         let prod = sheet.prod;
         Some(
@@ -2104,9 +2119,7 @@ impl Workspace {
                                 }
                                 "enter" | "space" => {
                                     if ws.close_on_confirm {
-                                        if let Some(t) = ws.pending_close.take() {
-                                            ws.confirm_pending(t, window, cx);
-                                        }
+                                        ws.confirm_pending(window, cx);
                                     } else {
                                         ws.pending_close = None;
                                         ws.pending_disconnect = false;
@@ -2257,11 +2270,7 @@ impl Workspace {
                                     })
                                     .when(self.close_on_confirm, |d| d.shadow(theme::focus_ring()))
                                     .on_click(cx.listener(
-                                        |ws, _, window, cx| {
-                                            if let Some(t) = ws.pending_close.take() {
-                                                ws.confirm_pending(t, window, cx);
-                                            }
-                                        },
+                                        |ws, _, window, cx| ws.confirm_pending(window, cx),
                                     )),
                                 ),
                         ),
@@ -2807,6 +2816,42 @@ impl Workspace {
         self.tabs.iter().position(|t| t.key() == key)
     }
 
+    /// The tabs the open close sheet is about, as they are now (BUG-091). A close or a Disconnect finds its tabs by
+    /// key: one that went away meanwhile is skipped, a moved one is found where it is now, and a tab opened meanwhile
+    /// is never added. A quit is about every tab open now, so its sheet counts what quitting really ends. A pane's
+    /// close is about that pane (the list is empty; the sheet reads `pending_pane`). `None`: no sheet, or nothing it
+    /// was about is left, so there is nothing to ask and nothing to close.
+    fn pending_tabs(&self) -> Option<Vec<usize>> {
+        let keys = self.pending_close.as_ref()?;
+        if self.pending_quit {
+            return Some(
+                (0..self.tabs.len())
+                    .filter(|&i| !matches!(self.tabs[i], Tab::Home))
+                    .collect(),
+            );
+        }
+        if let Some(v) = &self.pending_pane {
+            let open = self
+                .tabs
+                .iter()
+                .any(|t| matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == v)));
+            return open.then(Vec::new);
+        }
+        let tabs = self.indices_of(keys);
+        (!tabs.is_empty()).then_some(tabs)
+    }
+
+    /// The close sheet goes away without closing anything, and the keyboard goes back to the active tab once it is
+    /// drawn (`close_refocus`).
+    fn drop_pending_close(&mut self) {
+        if self.pending_close.take().is_some() {
+            self.close_refocus = true;
+        }
+        self.pending_disconnect = false;
+        self.pending_quit = false;
+        self.pending_pane = None;
+    }
+
     fn close_now(&mut self, mut tabs: Vec<usize>, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(view) = self.pending_pane.take() {
             self.close_pane_of(&view, window, cx);
@@ -2840,6 +2885,16 @@ impl Workspace {
 
     /// A closed tab's custom title, pill position, rename and menu go with it.
     fn forget_tab(&mut self, key: u64) {
+        // A tab that goes while the close sheet is open (its shell exited, a queue replaced it) leaves the sheet; a
+        // sheet with nothing left to close goes away and closes nothing (BUG-091). A quit stays a quit.
+        if !self.pending_quit
+            && let Some(keys) = self.pending_close.as_mut()
+        {
+            keys.retain(|k| *k != key);
+            if self.pending_tabs().is_none() {
+                self.drop_pending_close();
+            }
+        }
         self.wsp.queue.remove(key);
         self.tab_names.remove(&key);
         self.tab_bounds.borrow_mut().remove(&key);
@@ -4265,6 +4320,13 @@ impl Render for Workspace {
         }
         if std::mem::take(&mut self.upd_sheet_focus) && self.upd_sheet.is_some() {
             window.focus(&self.close_focus, cx);
+        }
+        if std::mem::take(&mut self.close_refocus)
+            && self.pending_close.is_none()
+            && self.upd_sheet.is_none()
+            && self.close_focus.is_focused(window)
+        {
+            self.refocus_active(window, cx);
         }
         self.refresh_tree();
         // Whatever changed the sessions or the labels, nothing is drawn with a pane guarding by an older state.
@@ -8857,7 +8919,7 @@ mod hosts_ui_tests {
 
     /// Runs test `name` of this binary in a child process whose home and config folders are a fresh temporary
     /// directory, so the workspace reads nothing of the user's own profile and writes nothing into it.
-    fn in_profile(name: &str) {
+    pub(super) fn in_profile(name: &str) {
         let leaf = name.rsplit("::").next().unwrap_or(name);
         let dir =
             std::env::temp_dir().join(format!("myxterm-hosts-ui-{}-{leaf}", std::process::id()));
@@ -8915,7 +8977,7 @@ mod hosts_ui_tests {
         }
     }
 
-    fn open(
+    pub(super) fn open(
         cx: &mut TestAppContext,
         sessions: usize,
     ) -> (Entity<Workspace>, &mut VisualTestContext) {
@@ -9102,5 +9164,269 @@ mod hosts_ui_tests {
             -ROW_H,
             "a tiny window still moves"
         );
+    }
+}
+
+/// REG-146 (BUG-091): the close sheet names, and closes, exactly the tabs the user asked to close, whatever happens to
+/// the other tabs while it is open. The real workspace in GPUI's test window, in a throw-away profile; the live tabs
+/// are SSH panes on a stream that stays open (no network).
+#[cfg(test)]
+mod close_guard_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{TestAppContext, VisualTestContext};
+
+    struct Quiet(std::sync::Mutex<Option<std::io::PipeWriter>>);
+    impl myxterm_terminal::StreamControl for Quiet {
+        fn close(&self) {
+            self.0.lock().map(|mut w| w.take()).ok();
+        }
+    }
+
+    /// Opens a live SSH tab for a new saved session `name` (environment `env`) at the end; returns its key.
+    fn live_tab(
+        ws: &mut Workspace,
+        name: &str,
+        env: Option<&str>,
+        cx: &mut Context<Workspace>,
+    ) -> u64 {
+        let host = format!("{name}.example.test");
+        let id = ws
+            .store
+            .as_mut()
+            .expect("store")
+            .add(Entry {
+                name: name.into(),
+                host: host.clone(),
+                environment: env.map(str::to_string),
+                ..Entry::default()
+            })
+            .expect("add");
+        let (r, w) = std::io::pipe().expect("pipe");
+        let control: std::sync::Arc<dyn myxterm_terminal::StreamControl> =
+            std::sync::Arc::new(Quiet(std::sync::Mutex::new(Some(w))));
+        let spec = StreamSpec {
+            connecting: None,
+            connect: Box::new(move || {
+                Ok(myxterm_terminal::Stream {
+                    reader: Box::new(r),
+                    writer: Box::new(std::io::sink()),
+                    control,
+                    banner: None,
+                })
+            }),
+        };
+        let target = crate::connect::parse(&format!("ops@{host}")).expect("target");
+        let view = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
+        let pane = Pane {
+            view,
+            session: Some(id),
+            files: None,
+            conn: None,
+            link: None,
+            dock: Some(false),
+            auto_dock: false,
+        };
+        let tab = TermTab::single(pane, cx);
+        let key = tab.uid;
+        ws.tabs.push(Tab::Terminal(tab));
+        key
+    }
+
+    fn index(ws: &Entity<Workspace>, cx: &mut VisualTestContext, key: u64) -> Option<usize> {
+        ws.read_with(cx, |ws, _| ws.tab_index(key))
+    }
+
+    /// The open sheet's title and whether it is a PROD sheet; `None`: no sheet is shown.
+    fn sheet(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Option<(String, bool)> {
+        ws.read_with(cx, |ws, cx| {
+            let tabs = ws.pending_tabs()?;
+            let s = ws.close_sheet_text(&tabs, cx);
+            Some((s.title, s.prod))
+        })
+    }
+
+    fn keys(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<u64> {
+        ws.read_with(cx, |ws, _| ws.tabs.iter().map(Tab::key).collect())
+    }
+
+    fn close_at(ws: &Entity<Workspace>, cx: &mut VisualTestContext, key: u64) {
+        let i = index(ws, cx, key).expect("open");
+        ws.update_in(cx, |ws, window, cx| ws.request_close(vec![i], window, cx));
+        cx.run_until_parked();
+    }
+
+    fn confirm(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
+        ws.update_in(cx, |ws, window, cx| ws.confirm_pending(window, cx));
+        cx.run_until_parked();
+    }
+
+    /// A tab that goes by itself (its shell exited, closed from elsewhere): `Workspace::close`.
+    fn gone_by_itself(ws: &Entity<Workspace>, cx: &mut VisualTestContext, key: u64) {
+        let i = index(ws, cx, key).expect("open");
+        ws.update_in(cx, |ws, window, cx| ws.close(i, window, cx));
+        cx.run_until_parked();
+    }
+
+    #[test]
+    fn no_two_tabs_share_a_key() {
+        in_profile("workspace::close_guard_ui_tests::keys_child");
+    }
+
+    /// QA (Linux): About was opened first (to read the build), later terminal tabs; closing the live PROD tab showed
+    /// "Close “About MyXterm”?" with no live session. The fifth terminal tab's key used to be About's.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by no_two_tabs_share_a_key"]
+    fn keys_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        ws.update_in(cx, |ws, window, cx| ws.open_about(window, cx));
+        let mut prod = Vec::new();
+        for n in 0..12 {
+            ws.update_in(cx, |ws, window, cx| {
+                prod.push(live_tab(ws, &format!("prod-{n}"), Some("prod"), cx));
+                if n == 3 {
+                    ws.open_credentials(window, cx);
+                }
+                if n == 7 {
+                    ws.open_keys(window, cx);
+                }
+            });
+        }
+        cx.run_until_parked();
+        let all = keys(&ws, cx);
+        let mut unique = all.clone();
+        unique.sort_unstable();
+        unique.dedup();
+        assert_eq!(
+            unique.len(),
+            all.len(),
+            "every tab has its own key: {all:x?}"
+        );
+        // A key handed out later is never one of an open tab's.
+        let later: Vec<u64> = ws.update(cx, |_, cx| (0..500).map(|_| next_tab_uid(cx)).collect());
+        assert!(later.iter().all(|k| !all.contains(k)));
+        for (n, key) in prod.into_iter().enumerate() {
+            close_at(&ws, cx, key);
+            let (title, is_prod) = sheet(&ws, cx).expect("a live tab asks first");
+            assert!(title.contains(&format!("prod-{n}")), "{n}: {title}");
+            assert!(is_prod, "{n}");
+            confirm(&ws, cx);
+            assert_eq!(index(&ws, cx, key), None, "{n}: the PROD tab closed");
+            assert!(
+                ws.read_with(cx, |ws, _| ws
+                    .tabs
+                    .iter()
+                    .any(|t| matches!(t, Tab::About(_)))),
+                "{n}: About stays"
+            );
+        }
+    }
+
+    #[test]
+    fn the_sheet_closes_its_tab_after_other_tabs_change() {
+        in_profile("workspace::close_guard_ui_tests::others_change_child");
+    }
+
+    /// Sheet open for the PROD tab; meanwhile a tab before it closes by itself (indices shift), a live tab opens and
+    /// the PROD tab is dragged to another place. The sheet still names the PROD tab; confirming closes it and only it.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_sheet_closes_its_tab_after_other_tabs_change"]
+    fn others_change_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (stg, quiet, prod) = ws.update_in(cx, |ws, window, cx| {
+            ws.open_about(window, cx);
+            let stg = live_tab(ws, "stg-web", Some("staging"), cx);
+            let quiet = live_tab(ws, "lab-sw", Some("lab"), cx);
+            let prod = live_tab(ws, "prod-db", Some("prod"), cx);
+            (stg, quiet, prod)
+        });
+        cx.run_until_parked();
+        close_at(&ws, cx, prod);
+        assert!(sheet(&ws, cx).expect("asks").0.contains("prod-db"));
+        // A tab before it goes by itself: every index after it shifts.
+        gone_by_itself(&ws, cx, quiet);
+        let (title, is_prod) = sheet(&ws, cx).expect("still asks");
+        assert!(title.contains("prod-db") && is_prod, "{title}");
+        // A live tab opens, and the PROD tab is dragged to the front.
+        let new = ws.update(cx, |ws, cx| live_tab(ws, "prod-new", Some("prod"), cx));
+        let from = index(&ws, cx, prod).expect("open");
+        ws.update(cx, |ws, cx| ws.move_tab(from, 1, cx));
+        cx.run_until_parked();
+        let (title, _) = sheet(&ws, cx).expect("still asks");
+        assert!(title.contains("prod-db"), "{title}");
+        confirm(&ws, cx);
+        assert_eq!(
+            index(&ws, cx, prod),
+            None,
+            "the PROD tab asked about closed"
+        );
+        assert!(index(&ws, cx, stg).is_some(), "the other live tab stays");
+        assert!(
+            index(&ws, cx, new).is_some(),
+            "a tab opened meanwhile stays"
+        );
+        assert!(ws.read_with(cx, |ws, _| {
+            ws.tabs.iter().any(|t| matches!(t, Tab::About(_)))
+        }));
+        assert!(sheet(&ws, cx).is_none());
+
+        // "Close other tabs" style: two tabs asked; one goes by itself, the sheet now names the other and closes it.
+        let a = ws.update(cx, |ws, cx| live_tab(ws, "prod-a", Some("prod"), cx));
+        let (ia, inew) = (index(&ws, cx, a).unwrap(), index(&ws, cx, new).unwrap());
+        ws.update_in(cx, |ws, window, cx| {
+            ws.request_close(vec![ia, inew], window, cx)
+        });
+        cx.run_until_parked();
+        gone_by_itself(&ws, cx, a);
+        let (title, _) = sheet(&ws, cx).expect("still asks for the other one");
+        assert!(title.contains("prod-new"), "{title}");
+        confirm(&ws, cx);
+        assert_eq!(index(&ws, cx, new), None);
+        assert!(index(&ws, cx, stg).is_some(), "never closed: not asked");
+    }
+
+    #[test]
+    fn the_sheet_goes_away_when_its_tab_is_gone() {
+        in_profile("workspace::close_guard_ui_tests::target_gone_child");
+    }
+
+    /// Sheet open for the PROD tab; the PROD tab goes by itself. The sheet goes away, and a confirm that still
+    /// arrives (a click already on its way) closes nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_sheet_goes_away_when_its_tab_is_gone"]
+    fn target_gone_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (stg, prod) = ws.update_in(cx, |ws, window, cx| {
+            let stg = live_tab(ws, "stg-web", Some("staging"), cx);
+            let prod = live_tab(ws, "prod-db", Some("prod"), cx);
+            ws.open_about(window, cx);
+            (stg, prod)
+        });
+        cx.run_until_parked();
+        close_at(&ws, cx, prod);
+        assert!(sheet(&ws, cx).is_some());
+        gone_by_itself(&ws, cx, prod);
+        assert!(sheet(&ws, cx).is_none(), "nothing left to ask about");
+        assert!(ws.read_with(cx, |ws, _| ws.pending_close.is_none()));
+        let before = keys(&ws, cx);
+        confirm(&ws, cx);
+        assert_eq!(keys(&ws, cx), before, "nothing closes");
+        assert!(index(&ws, cx, stg).is_some());
+
+        // A quit's sheet counts the tabs open now, a PROD tab opened after the question included.
+        let ok = ws.update_in(cx, |ws, window, cx| ws.request_quit(window, cx));
+        assert!(!ok, "a live tab asks before quitting");
+        let p2 = ws.update(cx, |ws, cx| live_tab(ws, "prod-late", Some("prod"), cx));
+        cx.run_until_parked();
+        let hosts = ws.read_with(cx, |ws, cx| {
+            let s = ws.close_sheet_text(&ws.pending_tabs().expect("quit sheet"), cx);
+            assert!(s.prod, "the PROD tab opened meanwhile is counted");
+            s.hosts.len()
+        });
+        assert_eq!(hosts, 2);
+        // The PROD tab goes again: the quit stays a quit (Cancel / Quit), never silently dropped.
+        gone_by_itself(&ws, cx, p2);
+        assert!(sheet(&ws, cx).is_some());
+        assert!(ws.read_with(cx, |ws, _| ws.pending_quit));
     }
 }
