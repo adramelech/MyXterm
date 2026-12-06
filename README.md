@@ -11,38 +11,41 @@ alternative that also runs natively on Mac and Linux.
 [![CI](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml)
 [![Security](https://github.com/adramelech/MyXterm/actions/workflows/security.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/security.yml)
 [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to/)
-![Status: release candidate (v0.1.0-rc.5)](https://img.shields.io/badge/status-release%20candidate%20v0.1.0--rc.5-orange.svg)
+![Status: stable release v0.1.0](https://img.shields.io/badge/status-stable%20v0.1.0-green.svg)
 ![Rust 1.100](https://img.shields.io/badge/rust-1.100-dea584.svg)
 
 ![MyXterm connection manager: the Hosts page with saved SSH hosts tagged PROD, STG and LAB, dark theme](docs/screenshots/hosts-dark.png)
 
 </div>
 
-> **Status: release candidate [v0.1.0-rc.5](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5)
-> (2026-12-04); no stable release yet.** MyXterm runs day to day on macOS (Apple Silicon). Builds for Windows, macOS
-> and Linux are on [GitHub Releases](https://github.com/adramelech/MyXterm/releases) and the
+> **Status: [v0.1.0](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0) is the first stable release.**
+> MyXterm runs day to day on macOS (Apple Silicon). Builds for Windows, macOS and Linux are on
+> [GitHub Releases](https://github.com/adramelech/MyXterm/releases) and the
 > [download page](https://myxterm.org/download), or build from source. **macOS builds are signed with Developer ID and
 > notarized by Apple**, so they open without the "Open Anyway" step; on a Mac, `brew install --cask
-> adramelech/tap/myxterm@rc` installs the release candidate. Windows and Linux builds are not code-signed yet, so
-> Windows SmartScreen may warn. Windows was checked by hand on a clean Windows Server 2022 and in CI; Linux packages
-> are install-tested in CI on 10 distributions, not by hand on a desktop.
+> adramelech/tap/myxterm` installs it. Windows and Linux builds are not code-signed yet, so Windows SmartScreen may
+> warn. Releases are tested by hand on macOS, Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in
+> CI on 10 distributions. Stable is not finished: the [known limitations](CHANGELOG.md#known-limitations) of 0.1.0
+> include no Intel Mac build, no external security audit yet and partial X11 forwarding.
 > Everything shown here is synthetic demo data (RFC 5737 documentation addresses).
 
-**Homebrew (macOS):** for release candidates, `brew install --cask adramelech/tap/myxterm@rc`; once a stable release
-ships, `brew install --cask adramelech/tap/myxterm`. The casks are built from the `v*` releases on GitHub (never from
-preview builds) and appear with the first such release that has a `.dmg`.
+**Homebrew (macOS):** `brew install --cask adramelech/tap/myxterm` installs the newest stable release
+(`brew upgrade --cask myxterm` updates it). Testers of later release candidates can use
+`brew install --cask adramelech/tap/myxterm@rc` instead. The casks are built from the `v*` releases on GitHub (never
+from preview builds).
 
-**Scoop (Windows):** for release candidates,
+**Scoop (Windows):**
 
 ```powershell
 scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
-scoop install myxterm/myxterm-rc
+scoop install myxterm/myxterm
 ```
 
-This is the portable `.zip`, unpacked and updated by Scoop (`scoop update myxterm-rc`). Release candidates are not
-code-signed yet; Scoop checks the download against the release's SHA-256. Your data is in
-`~\scoop\persist\myxterm-rc\data` and survives updates; `scoop uninstall --purge myxterm-rc` removes it together with
-the program. The bucket is [adramelech/scoop-bucket](https://github.com/adramelech/scoop-bucket).
+This is the portable `.zip`, unpacked and updated by Scoop (`scoop update myxterm`). It is not code-signed yet; Scoop
+checks the download against the release's SHA-256. Your data is in `~\scoop\persist\myxterm\data` and survives
+updates; `scoop uninstall --purge myxterm` removes it together with the program. `myxterm/myxterm-rc` follows the
+newest release, release candidates included, for testers. The bucket is
+[adramelech/scoop-bucket](https://github.com/adramelech/scoop-bucket).
 
 ## Why MyXterm
 

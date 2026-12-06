@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Alternatives", "item": "https://myxterm.org/alternatives"}, {"@type": "ListItem", "position": 3, "name": "PuTTY alternative", "item": "https://myxterm.org/putty-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a PuTTY alternative for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm runs natively on macOS as well as Windows and Linux, and it can import the ~/.putty/sessions folder or a .reg export from Windows. It is a release candidate; Windows and Linux builds are not code-signed yet. The PuTTY FAQ says the core PuTTY team is unlikely to finish a Mac version."}}, {"@type": "Question", "name": "Is MyXterm a PuTTY alternative with tabs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm opens SSH, Telnet and serial sessions in tabs, with up to 9 split panes per tab and a session tree with folders. Tabbed windows are on the PuTTY wishlist, rated tricky."}}, {"@type": "Question", "name": "Can MyXterm import my PuTTY sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the SSH ones: from a .reg export of the PuTTY Sessions registry key on Windows, or the ~/.putty/sessions folder on Linux. Telnet, serial and other session types are skipped and counted. PuTTY stores no passwords, so there are none to import."}}, {"@type": "Question", "name": "Can I use my PuTTY .ppk keys in MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Convert them first. PuTTY-format keys are on the feature list but not tested yet, so export each key in OpenSSH format with PuTTYgen (Conversions, Export OpenSSH key) and use that file."}}, {"@type": "Question", "name": "Is MyXterm free like PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm is free and open source under Apache-2.0, for personal and commercial use, with no paid edition and no account. PuTTY is free under the MIT licence."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a PuTTY alternative for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm runs natively on macOS as well as Windows and Linux, and it can import the ~/.putty/sessions folder or a .reg export from Windows. Its first stable release is out; Windows and Linux builds are not code-signed yet. The PuTTY FAQ says the core PuTTY team is unlikely to finish a Mac version."}}, {"@type": "Question", "name": "Is MyXterm a PuTTY alternative with tabs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm opens SSH, Telnet and serial sessions in tabs, with up to 9 split panes per tab and a session tree with folders. Tabbed windows are on the PuTTY wishlist, rated tricky."}}, {"@type": "Question", "name": "Can MyXterm import my PuTTY sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the SSH ones: from a .reg export of the PuTTY Sessions registry key on Windows, or the ~/.putty/sessions folder on Linux. Telnet, serial and other session types are skipped and counted. PuTTY stores no passwords, so there are none to import."}}, {"@type": "Question", "name": "Can I use my PuTTY .ppk keys in MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Convert them first. PuTTY-format keys are on the feature list but not tested yet, so export each key in OpenSSH format with PuTTYgen (Conversions, Export OpenSSH key) and use that file."}}, {"@type": "Question", "name": "Is MyXterm free like PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. MyXterm is free and open source under Apache-2.0, for personal and commercial use, with no paid edition and no account. PuTTY is free under the MIT licence."}}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -70,8 +70,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/">Home</a> / <a href="/alternatives">Alternatives</a> / PuTTY alternative</p>
       <h1>A PuTTY alternative with tabs, for Mac, Linux and Windows</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently a release candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). PuTTY describes itself as a free implementation of SSH and Telnet for Windows and Unix platforms <a class="src" href="#s-putty">[1]</a>. This page is for PuTTY users who want tabs, a session tree and a file browser in the same window, and it says plainly where PuTTY is still the better pick.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Release candidates are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span></p>
+      <p data-i18n="fact" class="lede">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data class="rel" value="v0.1.0">v0.1.0</data>, its first stable release. PuTTY describes itself as a free implementation of SSH and Telnet for Windows and Unix platforms <a class="src" href="#s-putty">[1]</a>. This page is for PuTTY users who want tabs, a session tree and a file browser in the same window, and it says plainly where PuTTY is still the better pick.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
 
       <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#glance">At a glance</a></li><li><a href="#stay">Who should stay with PuTTY</a></li><li><a href="#differs">Where MyXterm differs</a></li><li><a href="#behind">Where it is behind</a></li><li><a href="#move">Moving your PuTTY sessions</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
 
@@ -95,7 +95,7 @@
 
       <h2 id="stay">Who should stay with PuTTY</h2>
       <ul data-i18n="fact">
-        <li><strong>You need something proven today.</strong> PuTTY is a released tool at version 0.85 <a class="src" href="#s-putty">[1]</a>; MyXterm is a release candidate with no stable release yet.</li>
+        <li><strong>You need something proven today.</strong> PuTTY is a released tool at version 0.85 <a class="src" href="#s-putty">[1]</a>; MyXterm has only its first stable release, and no human or third-party security audit.</li>
         <li><strong>You script with Plink, PSCP or PSFTP.</strong> MyXterm has no command-line tools yet; a CLI launcher is <span class="st st-planned">planned</span> <span class="id">API-101</span>.</li>
         <li><strong>You use Rlogin, SUPDUP or raw TCP sessions.</strong> MyXterm doesn't open those (rlogin is planned, the others are not on the list).</li>
         <li><strong>You only open one or two hosts a day.</strong> For that, tabs and a session tree add little, and PuTTY is already familiar.</li>
@@ -113,7 +113,7 @@
 
       <h2 id="behind">Where MyXterm is behind today</h2>
       <ul data-i18n="fact">
-        <li><strong>Maturity.</strong> Release candidate: most features are partial against their specification, Windows and Linux builds are not code-signed yet (macOS builds are), the Windows build has been checked by hand only on Windows Server 2022 (it starts and passes its self-check, not yet on Windows 10 or 11) and Linux packages only install-tested in CI, and no human or third-party security audit has been done.</li>
+        <li><strong>Maturity.</strong> First stable release: most features are partial against their specification, Windows and Linux builds are not code-signed yet (macOS builds are), the Windows build has been checked by hand only on Windows Server 2022 (it starts and passes its self-check, not yet on Windows 10 or 11) and Linux packages only install-tested in CI, and no human or third-party security audit has been done.</li>
         <li><strong>PuTTY keys.</strong> Reading <code>.ppk</code> files is not tested yet. Convert them to OpenSSH format with PuTTYgen first (see below).</li>
         <li><strong>Port forwarding.</strong> The tunnel engine (local, remote, SOCKS, loopback by default) exists, but its tool tab is still being built <span class="st st-partial">partial</span> <span class="id">TUN-001</span>. X11 forwarding works in both SSH engines, untrusted by default <span class="st st-partial">partial</span> <span class="id">SSH-018</span>; agent forwarding <span class="st st-partial">partial</span> <span class="id">SSH-017</span> has a session setting with a warning, not yet checked in either SSH engine.</li>
         <li><strong>Imported session types.</strong> The PuTTY importer brings SSH sessions only. Telnet, serial, raw and Rlogin sessions are skipped and counted in the summary; you create those again by hand.</li>
@@ -132,7 +132,7 @@
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-1">
         <h3 id="faq-putty-1">Is there a PuTTY alternative for Mac?</h3>
-        <p>Yes. MyXterm runs natively on macOS as well as Windows and Linux, and it can import the ~/.putty/sessions folder or a .reg export from Windows. It is a release candidate; Windows and Linux builds are not code-signed yet. The PuTTY FAQ says the core PuTTY team is unlikely to finish a Mac version.</p>
+        <p>Yes. MyXterm runs natively on macOS as well as Windows and Linux, and it can import the ~/.putty/sessions folder or a .reg export from Windows. Its first stable release is out; Windows and Linux builds are not code-signed yet. The PuTTY FAQ says the core PuTTY team is unlikely to finish a Mac version.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-putty-2">
         <h3 id="faq-putty-2">Is MyXterm a PuTTY alternative with tabs?</h3>
@@ -172,7 +172,7 @@
         <li><a href="/docs/features">What works today, feature by feature</a> and the <a href="/docs/security">security model</a></li>
         <li><a href="/securecrt-alternative">SecureCRT alternative</a> and <a href="/xshell-alternative">Xshell alternative</a>, for other Windows SSH clients</li>
       </ul>
-      <p data-i18n="fact" class="updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p data-i18n="fact" class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -218,7 +218,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>PuTTY are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </footer>
 </body>

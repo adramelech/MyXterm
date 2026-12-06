@@ -7,10 +7,10 @@ and never quote a progress percentage that doesn't come from it.
 ## Current position
 | Item | Value |
 |---|---|
-| Phase | Pre-alpha. The app runs on macOS, Windows and Linux and is published as unsigned preview builds; nothing is a release yet |
+| Phase | First stable release: `v0.1.0` (prepared on `release/0.1.0`, tagged after QA; [`release/RELEASE_0.1.0.md`](release/RELEASE_0.1.0.md)). Before it: release candidates `v0.1.0-rc.1` to `rc.5` (2026-12-03/04). Most features are still `partial`; the known limitations are in `CHANGELOG.md` under `[0.1.0]` |
 | Builds | every commit on `main` becomes a public pre-release `preview-<short sha>`: macOS arm64 (`.dmg`, `.zip`), Windows x64 (`.msi`, `.zip`), Linux x64 (`.deb`, `.rpm`, AppImage, `.tar.gz`), with `SHA256SUMS` |
-| Next milestone | `v0.1.0-rc.1`, a public pre-release. What it must pass: [`docs/testing/MANUAL_CHECKLIST_v0.1.0.md`](testing/MANUAL_CHECKLIST_v0.1.0.md) and the automated gates below |
-| Signing | none yet: macOS builds are ad-hoc signed and not notarized, Windows builds have no Authenticode signature. The build signs by itself once the certificates exist ([`release/SIGNING.md`](release/SIGNING.md)) |
+| Next milestone | 0.1.x / 0.2 fixes, then 1.0: code-signed Windows and Linux packages, an external security review, performance and soak results within the budget, an in-app update tested on every OS, about four weeks of public use without an open critical or high bug (`ROADMAP.md`) |
+| Signing | macOS releases are Developer ID signed and notarized; Windows builds have no Authenticode signature and Linux packages no GPG signature yet; update metadata (`latest.json`) is minisign-signed by the owner ([`release/SIGNING.md`](release/SIGNING.md), [`release/UPDATE_KEYS.md`](release/UPDATE_KEYS.md)) |
 | Branch | `main` is protected: changes arrive as pull requests, and the required checks must pass |
 | Current commit | see `git log -1` (not recorded here, so this page doesn't change on every commit) |
 | Features and defects | the generated block below; a feature counts as verified only with a recorded test on each platform it claims |
@@ -35,14 +35,14 @@ Verified features applicable per platform: macOS 0 · Windows 0 · Linux 0.
 
 | Total | Not implemented | Implemented | Passing | Failing | Not testable |
 |---|---|---|---|---|---|
-| 144 | 56 | 5 | 83 | 0 | 0 |
+| 145 | 56 | 5 | 84 | 0 | 0 |
 
 ### Defects (from `docs/bugs.toml`)
 
 | Source | Total | Confirmed | Open | Fixed | Critical/high open |
 |---|---|---|---|---|---|
 | MobaXterm research (MOBA-*) | 140 | 9 | 140 | 0 | 60 |
-| MyXterm (BUG-*) | 89 | 84 | 2 | 87 | 0 |
+| MyXterm (BUG-*) | 90 | 85 | 2 | 88 | 0 |
 <!-- status:end -->
 
 ## Test results

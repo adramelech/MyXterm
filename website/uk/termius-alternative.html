@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Альтернативи", "item": "https://myxterm.org/uk/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Аналог Termius", "item": "https://myxterm.org/uk/termius-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи є MyXterm безкоштовною альтернативою Termius?", "acceptedAnswer": {"@type": "Answer", "text": "Для SSH і SFTP на комп’ютері — так: MyXterm безкоштовний для всіх під Apache-2.0, без облікового запису й платного плану. У нього немає мобільних застосунків і синхронізації, і це лише реліз-кандидат, тож Termius сьогодні готовіший продукт."}}, {"@type": "Question", "name": "Чи потрібен MyXterm обліковий запис?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Немає ні реєстрації, ні входу, ні сервера MyXterm. Сесії зберігаються на вашому комп’ютері, а збережені секрети — у сховищі ключів ОС."}}, {"@type": "Question", "name": "Чи синхронізує MyXterm хости між пристроями?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. У MyXterm немає синхронізації та хмарного сховища. Заплановано спільні списки сесій лише для читання через HTTPS або SFTP, але не синхронізацію пристроїв."}}, {"@type": "Question", "name": "Чи є застосунок MyXterm для iPhone або Android?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. MyXterm — настільний застосунок для macOS, Windows і Linux, мобільні застосунки не заплановані."}}, {"@type": "Question", "name": "Чи можна імпортувати мої хости з Termius у MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Не напряму: імпорту з Termius немає. Якщо ваші хости є також у ~/.ssh/config, MyXterm імпортує цей файл. Імпорт CSV і JSON заплановано."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чи є MyXterm безкоштовною альтернативою Termius?", "acceptedAnswer": {"@type": "Answer", "text": "Для SSH і SFTP на комп’ютері — так: MyXterm безкоштовний для всіх під Apache-2.0, без облікового запису й платного плану. У нього немає мобільних застосунків і синхронізації, а більшість його функцій реалізовано частково, тож Termius сьогодні готовіший продукт."}}, {"@type": "Question", "name": "Чи потрібен MyXterm обліковий запис?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Немає ні реєстрації, ні входу, ні сервера MyXterm. Сесії зберігаються на вашому комп’ютері, а збережені секрети — у сховищі ключів ОС."}}, {"@type": "Question", "name": "Чи синхронізує MyXterm хости між пристроями?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. У MyXterm немає синхронізації та хмарного сховища. Заплановано спільні списки сесій лише для читання через HTTPS або SFTP, але не синхронізацію пристроїв."}}, {"@type": "Question", "name": "Чи є застосунок MyXterm для iPhone або Android?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. MyXterm — настільний застосунок для macOS, Windows і Linux, мобільні застосунки не заплановані."}}, {"@type": "Question", "name": "Чи можна імпортувати мої хости з Termius у MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Не напряму: імпорту з Termius немає. Якщо ваші хости є також у ~/.ssh/config, MyXterm імпортує цей файл. Імпорт CSV і JSON заплановано."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
 <body>
@@ -74,8 +74,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/alternatives">Альтернативи</a> / Аналог Termius</p>
       <h1>Безкоштовний аналог Termius з відкритим кодом для комп’ютера</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим вихідним кодом (Apache-2.0) для macOS, Linux і Windows, зараз це реліз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). Termius називає себе сучасним SSH-клієнтом для Mac, Windows, Linux, iOS і Android <a class="src" href="#s-termius">[1]</a>, із безкоштовним планом Starter і платними планами, що додають хмарну синхронізацію й командні сховища <a class="src" href="#s-termius-pricing">[2]</a>. MyXterm пропонує інший компроміс: лише комп’ютери, нічого не треба реєструвати і немає платного тарифу.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Реліз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабільного релізу ще немає. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Реліз-кандидати тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span></p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим вихідним кодом (Apache-2.0) для macOS, Linux і Windows; актуальна версія&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>, його перший стабільний реліз. Termius називає себе сучасним SSH-клієнтом для Mac, Windows, Linux, iOS і Android <a class="src" href="#s-termius">[1]</a>, із безкоштовним планом Starter і платними планами, що додають хмарну синхронізацію й командні сховища <a class="src" href="#s-termius-pricing">[2]</a>. MyXterm пропонує інший компроміс: лише комп’ютери, нічого не треба реєструвати і немає платного тарифу.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Релізи тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span> <span><a href="/uk/docs/changelog#v0.1.0-limitations">Відомі обмеження</a></span></p>
 
       <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#glance">Коротко</a></li><li><a href="#stay">Кому варто лишитися на Termius</a></li><li><a href="#differs">Чим відрізняється MyXterm</a></li><li><a href="#behind">У чому він відстає</a></li><li><a href="#move">Перенесення хостів</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
 
@@ -100,7 +100,7 @@
         <li><strong>Ви підключаєтеся по SSH з телефона чи планшета.</strong> Termius має застосунки для iOS і Android; у MyXterm їх немає і вони не заплановані.</li>
         <li><strong>Вам потрібні ваші хости на кожному пристрої.</strong> Termius Pro пропонує синхронізацію між мобільними й настільними пристроями. У MyXterm синхронізації немає.</li>
         <li><strong>Ваша команда користується спільним сховищем.</strong> Termius Team і Business пропонують командні сховища. У MyXterm спільного сховища немає.</li>
-        <li><strong>Вам потрібен готовий продукт уже зараз.</strong> MyXterm&nbsp;— реліз-кандидат, а не стабільний реліз.</li>
+        <li><strong>Вам уже зараз потрібен завершеніший продукт.</strong> Більшість функцій MyXterm реалізовано частково відносно їхньої повної специфікації (<a href="/uk/docs/features">стан функцій</a>).</li>
       </ul>
 
       <h2 id="differs">Чим відрізняється MyXterm</h2>
@@ -119,7 +119,7 @@
         <li><strong>Автодоповнення:</strong> Termius пропонує інтелектуальне автодоповнення в безкоштовному плані. У MyXterm нічого подібного немає; необов’язковий локальний помічник, вимкнений за замовчуванням, <span class="st st-planned">заплановано</span> <span class="id">AI-001</span>.</li>
         <li><strong>Сніпети:</strong> <span class="st st-planned">заплановано</span> <span class="id">AUTO-001</span>.</li>
         <li><strong>Переадресація портів:</strong> вкладка Tunnels запускає збережені локальні, віддалені й SOCKS-переадресації, але ще не все, що є в її специфікації <span class="st st-partial">частково</span> <span class="id">TUN-001</span>.</li>
-        <li><strong>Зрілість:</strong> реліз-кандидат, підписаний і нотаризований для macOS, але без підпису коду для Windows і Linux; збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку), на Windows 10 і 11 ще ні, а встановлення пакетів для Linux перевірено лише в CI; стороннього аудиту безпеки не було.</li>
+        <li><strong>Зрілість:</strong> перший стабільний реліз, підписаний і нотаризований для macOS, але без підпису коду для Windows і Linux; збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку), на Windows 10 і 11 ще ні, а встановлення пакетів для Linux перевірено лише в CI; стороннього аудиту безпеки не було.</li>
       </ul>
 
       <h2 id="move">Перенесення хостів із Termius</h2>
@@ -134,7 +134,7 @@
       <h2 id="faq">Поширені запитання</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-1">
         <h3 id="faq-termius-1">Чи є MyXterm безкоштовною альтернативою Termius?</h3>
-        <p>Для SSH і SFTP на комп’ютері&nbsp;— так: MyXterm безкоштовний для всіх під Apache-2.0, без облікового запису й платного плану. У нього немає мобільних застосунків і синхронізації, і це лише реліз-кандидат, тож Termius сьогодні готовіший продукт.</p>
+        <p>Для SSH і SFTP на комп’ютері&nbsp;— так: MyXterm безкоштовний для всіх під Apache-2.0, без облікового запису й платного плану. У нього немає мобільних застосунків і синхронізації, а більшість його функцій реалізовано частково, тож Termius сьогодні готовіший продукт.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-termius-2">
         <h3 id="faq-termius-2">Чи потрібен MyXterm обліковий запис?</h3>
@@ -167,7 +167,7 @@
         <li><a href="/uk/docs/features">Що працює сьогодні: функція за функцією</a> і <a href="/uk/docs/security">модель безпеки</a></li>
         <li><a href="/uk/tabby-alternative">Аналог Tabby</a>&nbsp;— ще один кросплатформний SSH-клієнт</li>
       </ul>
-      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -214,7 +214,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Termius&nbsp;— товарні знаки їхніх власників; MyXterm не пов’язаний із ними, не схвалений і не спонсорований жодним із них. Їх згадано лише для опису сумісності й відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

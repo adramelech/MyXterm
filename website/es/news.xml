@@ -5,9 +5,60 @@
   <id>tag:myxterm.org,2026:news-es</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/es/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/es/news"/>
-  <updated>2026-12-05T00:00:00Z</updated>
+  <updated>2026-12-06T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.0, la primera versión estable</title>
+    <id>tag:myxterm.org,2026-12-06:es/news/myxterm-0-1-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/es/news/myxterm-0-1-0"/>
+    <published>2026-12-06T00:00:00Z</published>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0 es la primera versión estable: todo lo de las cinco versiones candidatas y las correcciones posteriores, con sus limitaciones conocidas.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0&quot;&gt;MyXterm v0.1.0&lt;/a&gt; está publicada en GitHub. Es la primera versión estable: las cinco versiones candidatas, probadas en macOS, Windows 11 y Linux, más todas las correcciones integradas desde &lt;a href=&quot;https://myxterm.org/es/news/release-candidate-5&quot;&gt;RC5&lt;/a&gt;. Es gratuita y de código abierto, sin cuenta y sin telemetría. Estable no significa terminada: las limitaciones conocidas están más abajo.&lt;/p&gt;
+&lt;h2 id=&quot;instalar-o-actualizar&quot;&gt;Instalar o actualizar&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Mac (Apple silicon):&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt;, o el &lt;code&gt;.dmg&lt;/code&gt; de la &lt;a href=&quot;https://myxterm.org/es/download&quot;&gt;página de descarga&lt;/a&gt;. La app está firmada y notarizada por Apple.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows (x64):&lt;/strong&gt; &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt; después de &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt;, o el &lt;code&gt;.msi&lt;/code&gt; o el &lt;code&gt;.zip&lt;/code&gt; portátil.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux (x64):&lt;/strong&gt; &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage o &lt;code&gt;.tar.gz&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Una versión candidata se actualiza a 0.1.0 por sí sola, tanto si &lt;strong&gt;Include preview builds&lt;/strong&gt; está activado como si no. Una vez instalada la 0.1.0, sigue las versiones estables salvo que active ese interruptor. Compruebe cada descarga con &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/es/articles/is-myxterm-safe-to-install&quot;&gt;cómo&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;novedades-desde-rc5&quot;&gt;Novedades desde RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Divisiones redimensionables: arrastre la línea entre los paneles; cada panel tiene botones para dividirlo y cerrarlo.&lt;/li&gt;
+&lt;li&gt;Instalación con Scoop en Windows; una copia instalada con Scoop deja las actualizaciones a Scoop.&lt;/li&gt;
+&lt;li&gt;Actualizar desde la tarjeta de inicio de sesión una contraseña guardada rechazada; nombres de entorno propios.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;corregido-desde-rc5&quot;&gt;Corregido desde RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Teclear ya no puede responder a una nueva tarjeta de clave de host: ninguna tarjeta tiene atajos de una sola letra, y las teclas pulsadas justo cuando aparece se retienen.&lt;/li&gt;
+&lt;li&gt;Las contraseñas escritas en los formularios propios de MyXterm solo pasan por campos seguros.&lt;/li&gt;
+&lt;li&gt;Los campos de contraseña guardan exactamente lo escrito.&lt;/li&gt;
+&lt;li&gt;RDP: un archivo de certificados de confianza que no se puede leer detiene la conexión; el tamaño de los archivos del portapapeles ya no puede superar los límites de copia; Disconnect se impone a un pegado largo.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Open all&lt;/strong&gt; también conecta las pestañas que estaban en espera, ya no cambia a una pestaña RDP y deja la app en reposo mientras un inicio de sesión espera.&lt;/li&gt;
+&lt;li&gt;Caracteres AltGr en los terminales de Windows, protecciones de PROD que siguen a una sesión editada, PageUp y PageDown en la página Hosts, y comprobaciones de actualizaciones más claras.&lt;/li&gt;
+&lt;li&gt;Windows y Linux: ningún atajo necesita ya Alt y Shift a la vez, así que todos funcionan donde Alt+Shift cambia la distribución del teclado. Dividir a la derecha y abajo es ahora Ctrl+Shift+D y Ctrl+Shift+S.&lt;/li&gt;
+&lt;li&gt;La lista completa está en las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v0.1.0&quot;&gt;notas de la versión&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;limitaciones-conocidas&quot;&gt;Limitaciones conocidas&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Los paquetes de Windows y Linux no tienen firma de código: SmartScreen muestra un aviso. La versión de la Microsoft Store, firmada por Microsoft, sigue en certificación.&lt;/li&gt;
+&lt;li&gt;No hay compilación para Mac con Intel.&lt;/li&gt;
+&lt;li&gt;Todavía no hay ninguna auditoría de seguridad externa.&lt;/li&gt;
+&lt;li&gt;El reenvío X11 es parcial; el cliente RDP integrado aún no puede conectarse a GNOME Remote Desktop (xrdp y Windows funcionan).&lt;/li&gt;
+&lt;li&gt;En Windows y Linux, los atajos con Shift y un signo de puntuación siguen la distribución de EE. UU.: con una distribución alemana, por ejemplo, Ctrl+Shift+, no abre la configuración.&lt;/li&gt;
+&lt;li&gt;Los campos de contraseña no admiten métodos de entrada: use una distribución latina.&lt;/li&gt;
+&lt;li&gt;bash y zsh pueden redibujar mal un prompt más ancho que su panel tras un cambio de tamaño; un prompt más corto lo evita.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;sin-probar-todavía&quot;&gt;Sin probar todavía&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Un Mac con Intel, y la composición con métodos de entrada en Linux.&lt;/li&gt;
+&lt;li&gt;Instalar una actualización desde la propia app en una copia instalada real.&lt;/li&gt;
+&lt;li&gt;Varias correcciones desde RC5, a mano en Windows o Linux; la CI las cubre.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Lo que viene después está en la &lt;a href=&quot;https://myxterm.org/es/roadmap&quot;&gt;hoja de ruta&lt;/a&gt;: paquetes firmados para Windows y Linux, una revisión de seguridad externa y trabajo de rendimiento de camino a la 1.0.&lt;/p&gt;
+&lt;p&gt;¿Preguntas o problemas? Inicie un debate en &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; o &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;abra una incidencia&lt;/a&gt;. Solemos responder en unas horas y, como mucho, en unos pocos días.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm no es un emulador de terminal: es un gestor de conexiones</title>
     <id>tag:myxterm.org,2026-12-05:es/news/not-a-terminal-a-connection-manager</id>

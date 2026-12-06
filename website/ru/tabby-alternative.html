@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Альтернативы", "item": "https://myxterm.org/ru/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Аналог Tabby", "item": "https://myxterm.org/ru/tabby-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чем Tabby отличается от MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Оба — бесплатные SSH-клиенты с открытым исходным кодом для macOS, Windows и Linux. Tabby — зрелый терминал на основе плагинов, построенный на Electron. MyXterm — нативное приложение на Rust, всё ещё на стадии релиз-кандидата, рассчитанное на большие списки сессий, с SFTP, привязанным к подключению, пометкой продакшена и секретами в хранилище ключей ОС."}}, {"@type": "Question", "name": "MyXterm легче, чем Tabby?", "acceptedAnswer": {"@type": "Answer", "text": "Мы пока этого не утверждаем. MyXterm — нативное приложение на Rust с бюджетом производительности, но опубликованного бенчмарка в сравнении с Tabby нет. Воспроизводимый набор бенчмарков запланирован."}}, {"@type": "Question", "name": "Есть ли в MyXterm плагины, как в Tabby?", "acceptedAnswer": {"@type": "Answer", "text": "Пока нет. Система плагинов на основе разрешений запланирована. Сегодня плагинов в MyXterm нет."}}, {"@type": "Question", "name": "Может ли MyXterm импортировать подключения Tabby?", "acceptedAnswer": {"@type": "Answer", "text": "Напрямую нет. Если хосты есть в ~/.ssh/config, MyXterm импортирует этот файл; импорт из MobaXterm, PuTTY и SecureCRT тоже работает."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чем Tabby отличается от MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Оба — бесплатные SSH-клиенты с открытым исходным кодом для macOS, Windows и Linux. Tabby — зрелый терминал на основе плагинов, построенный на Electron. MyXterm — нативное приложение на Rust, сейчас на первом стабильном релизе, рассчитанное на большие списки сессий, с SFTP, привязанным к подключению, пометкой продакшена и секретами в хранилище ключей ОС."}}, {"@type": "Question", "name": "MyXterm легче, чем Tabby?", "acceptedAnswer": {"@type": "Answer", "text": "Мы пока этого не утверждаем. MyXterm — нативное приложение на Rust с бюджетом производительности, но опубликованного бенчмарка в сравнении с Tabby нет. Воспроизводимый набор бенчмарков запланирован."}}, {"@type": "Question", "name": "Есть ли в MyXterm плагины, как в Tabby?", "acceptedAnswer": {"@type": "Answer", "text": "Пока нет. Система плагинов на основе разрешений запланирована. Сегодня плагинов в MyXterm нет."}}, {"@type": "Question", "name": "Может ли MyXterm импортировать подключения Tabby?", "acceptedAnswer": {"@type": "Answer", "text": "Напрямую нет. Если хосты есть в ~/.ssh/config, MyXterm импортирует этот файл; импорт из MobaXterm, PuTTY и SecureCRT тоже работает."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
 <body>
@@ -74,8 +74,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/alternatives">Альтернативы</a> / Аналог Tabby</p>
       <h1>Аналог Tabby: нативный SSH-клиент с открытым исходным кодом</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows, сейчас это релиз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). Tabby тоже распространяется с открытым кодом (MIT): в его README он назван гибко настраиваемым эмулятором терминала, SSH- и serial-клиентом для Windows, macOS и Linux <a class="src" href="#s-tabby">[1]</a>. Оба бесплатны, так что выбор зависит от устройства и зрелости, а не от цены.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Релиз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Релиз-кандидаты тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux; установка пакетов для Linux также проверяется на 10&nbsp;дистрибутивах</span></p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом (Apache-2.0) для macOS, Linux и Windows, сейчас это версия <data class="rel" value="v0.1.0">v0.1.0</data>, его первый стабильный релиз. Tabby тоже распространяется с открытым кодом (MIT): в его README он назван гибко настраиваемым эмулятором терминала, SSH- и serial-клиентом для Windows, macOS и Linux <a class="src" href="#s-tabby">[1]</a>. Оба бесплатны, так что выбор зависит от устройства и зрелости, а не от цены.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— первый стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Релизы тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux; установка пакетов для Linux также проверяется на 10&nbsp;дистрибутивах</span> <span><a href="/ru/docs/changelog#v0.1.0-limitations">Известные ограничения</a></span></p>
 
       <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#glance">Вкратце</a></li><li><a href="#stay">Кому стоит остаться на Tabby</a></li><li><a href="#differs">Чем отличается MyXterm</a></li><li><a href="#behind">В чём он отстаёт</a></li><li><a href="#move">Перенос хостов</a></li><li><a href="#faq">Вопросы</a></li><li><a href="#sources">Источники</a></li></ul></nav>
 
@@ -87,7 +87,7 @@
           <tbody>
             <tr><th scope="row">Лицензия</th><td data-label="Tabby">MIT <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Apache-2.0</td></tr>
             <tr><th scope="row">На чём построен</th><td data-label="Tabby">Electron (указан в его <code>package.json</code>) <a class="src" href="#s-tabby-pkg">[2]</a></td><td data-label="MyXterm">Rust, нативный интерфейс с отрисовкой на GPU</td></tr>
-            <tr><th scope="row">Стадия выпуска</th><td data-label="Tabby">v1.0.238, опубликован 7&nbsp;октября 2026&nbsp;г. <a class="src" href="#s-tabby-rel">[3]</a></td><td data-label="MyXterm">Релиз-кандидат; стабильного релиза пока нет</td></tr>
+            <tr><th scope="row">Стадия выпуска</th><td data-label="Tabby">v1.0.238, опубликован 7&nbsp;октября 2026&nbsp;г. <a class="src" href="#s-tabby-rel">[3]</a></td><td data-label="MyXterm">Стабильный релиз <data class="rel" value="v0.1.0">v0.1.0</data></td></tr>
             <tr><th scope="row">SSH</th><td data-label="Tabby">SSH2-клиент с менеджером подключений; проброс X11 и портов; автоматические jump-хосты; проброс агента, включая Pageant; скрипты входа <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">SSH-2 с цепочками ProxyJump <span class="st st-partial">частично</span> <span class="id">SSH-009</span>, ssh-agent <span class="st st-partial">частично</span> <span class="id">SSH-005</span>; движок проброса портов <span class="st st-partial">частично</span> <span class="id">TUN-001</span>; проброс агента <span class="st st-partial">частично</span> <span class="id">SSH-017</span>; проброс X11 <span class="st st-partial">частично</span> <span class="id">SSH-018</span>; скрипты входа <span class="st st-planned">в планах</span> <span class="id">AUTO-107</span></td></tr>
             <tr><th scope="row">Секреты</th><td data-label="Tabby">Встроенный зашифрованный контейнер для SSH-секретов и конфигурации <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Только хранилище ключей ОС, без запасного хранения в файле <span class="st st-partial">частично</span> <span class="id">VAULT-001</span></td></tr>
             <tr><th scope="row">Файлы</th><td data-label="Tabby">Передача файлов по Zmodem из SSH-сессий и в них <a class="src" href="#s-tabby">[1]</a></td><td data-label="MyXterm">Панель SFTP Files и двухпанельный Commander на подключении вкладки <span class="st st-partial">частично</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>; ZMODEM <span class="st st-partial">частично</span> <span class="id">XFER-101</span></td></tr>
@@ -99,7 +99,7 @@
 
       <h2 id="stay">Кому стоит остаться на Tabby</h2>
       <ul data-i18n="fact">
-        <li><strong>Вам нужен выпущенный терминал общего назначения</strong> (Tabby на версии v1.0.238). У MyXterm пока нет стабильного релиза.</li>
+        <li><strong>Вам нужен терминал общего назначения с более долгой историей релизов</strong> (Tabby на версии v1.0.238). У MyXterm пока только первый стабильный релиз.</li>
         <li><strong>Вы живёте плагинами и темами.</strong> У Tabby есть экосистема плагинов; у MyXterm её пока нет.</li>
         <li data-status-of="AUTO-107=planned"><strong>Вам уже сегодня нужны скрипты входа.</strong> В MyXterm они запланированы.</li>
         <li><strong>Вам нужна версия для браузера.</strong> Tabby предлагает веб-приложение, которое можно развернуть и у себя; MyXterm&nbsp;— только для настольных систем.</li>
@@ -120,7 +120,7 @@
         <li><strong>Что есть в Tabby и пока нет в MyXterm:</strong> плагины, скрипты входа, веб-приложение.</li>
         <li><strong>Проброс портов:</strong> движок туннелей сделан, его вкладка&nbsp;— нет.</li>
         <li><strong>Темы:</strong> тёмная, светлая и системная темы в работе; галереи тем от сообщества нет.</li>
-        <li><strong>Зрелость:</strong> релиз-кандидат, подписан и нотаризован для macOS, но не подписан для Windows и Linux; сборку для Windows вручную проверяли только на Windows Server 2022 (она запускается и проходит самопроверку), на Windows 10 и 11 ещё нет, а установку пакетов для Linux проверяли только в CI; аудита безопасности третьей стороной не было.</li>
+        <li><strong>Зрелость:</strong> первый стабильный релиз, подписан и нотаризован для macOS, но не подписан для Windows и Linux; сборку для Windows вручную проверяли только на Windows Server 2022 (она запускается и проходит самопроверку), на Windows 10 и 11 ещё нет, а установку пакетов для Linux проверяли только в CI; аудита безопасности третьей стороной не было.</li>
       </ul>
 
       <h2 id="move">Перенос хостов из Tabby</h2>
@@ -134,7 +134,7 @@
       <h2 id="faq">Вопросы и ответы</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-1">
         <h3 id="faq-tabby-1">Чем Tabby отличается от MyXterm?</h3>
-        <p>Оба&nbsp;— бесплатные SSH-клиенты с открытым исходным кодом для macOS, Windows и Linux. Tabby&nbsp;— зрелый терминал на основе плагинов, построенный на Electron. MyXterm&nbsp;— нативное приложение на Rust, всё ещё на стадии релиз-кандидата, рассчитанное на большие списки сессий, с SFTP, привязанным к подключению, пометкой продакшена и секретами в хранилище ключей ОС.</p>
+        <p>Оба&nbsp;— бесплатные SSH-клиенты с открытым исходным кодом для macOS, Windows и Linux. Tabby&nbsp;— зрелый терминал на основе плагинов, построенный на Electron. MyXterm&nbsp;— нативное приложение на Rust, сейчас на первом стабильном релизе, рассчитанное на большие списки сессий, с SFTP, привязанным к подключению, пометкой продакшена и секретами в хранилище ключей ОС.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-tabby-2">
         <h3 id="faq-tabby-2">MyXterm легче, чем Tabby?</h3>
@@ -164,7 +164,7 @@
         <li><a href="/ru/docs/features">Что уже работает, по каждой функции</a> и <a href="/ru/docs/security">модель безопасности</a></li>
         <li><a href="/ru/termius-alternative">Аналог Termius</a>&nbsp;— ещё один кроссплатформенный SSH-клиент</li>
       </ul>
-      <p data-i18n="fact" class="updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -211,7 +211,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Tabby&nbsp;— товарный знак своих владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ими. Название упоминается только для описания совместимости и различий.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>
