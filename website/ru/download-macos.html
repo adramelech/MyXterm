@@ -76,7 +76,7 @@
       <h1 class="os-h1"><svg class="os-icon os-icon-lg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>MyXterm для macOS: бесплатный SSH- и SFTP-клиент для Mac</span></h1>
 
       <p data-i18n="fact" class="lede">MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом (Apache-2.0) для Mac, с терминалами во вкладках и SFTP. Это нативное приложение, а не программа для Windows под Wine: сохранённые хосты, jump-хосты, туннели, serial-консоли и передача файлов в одном окне, где всё доступно с клавиатуры, а секреты хранятся в Связке ключей macOS. Импортирует сессии из MobaXterm, PuTTY и <code>~/.ssh/config</code>.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Релиз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабильного релиза пока нет. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Разрабатывается и используется на macOS 26, Apple silicon</span> <span>Mac с Intel не проверялись</span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— первый стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Разрабатывается и используется на macOS 26, Apple silicon</span> <span>Mac с Intel не проверялись</span> <span><a href="/ru/docs/changelog#v0.1.0-limitations">Известные ограничения</a></span></p>
       <p id="release-status" class="strip" role="status" aria-live="polite"><span>Проверяем GitHub Releases…</span></p>
       <noscript><p class="callout">Эта страница получает список релизов с помощью JavaScript. Без него все файлы можно найти на <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> или <a href="#build">собрать приложение из исходного кода</a>.</p></noscript>
 
@@ -118,7 +118,7 @@
         </table>
       </div>
       <p data-i18n="fact">Workflow релиза собирает оба формата только для Apple silicon.</p>
-      <p data-i18n="fact"><strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm@rc</code> устанавливает новейший релиз-кандидат, а <code>brew install --cask adramelech/tap/myxterm</code>&nbsp;— новейший стабильный релиз, когда он появится. Cask-и собираются из релизов <code>v*</code> на GitHub, никогда из предварительных сборок, поэтому они появятся с первым таким релизом, в котором есть .dmg.</p>
+      <p data-i18n="fact"><strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code> устанавливает новейший стабильный релиз; обновление: <code>brew upgrade --cask myxterm</code>. Тестировщики могут устанавливать релиз-кандидаты следующих версий командой <code>brew install --cask adramelech/tap/myxterm@rc</code>. Cask-и собираются из релизов <code>v*</code> на GitHub, никогда из предварительных сборок, поэтому они существуют начиная с первого такого релиза с .dmg.</p>
 
       <h2 id="install">Установка</h2>
       <ol>
@@ -263,7 +263,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

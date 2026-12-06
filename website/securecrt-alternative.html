@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Alternatives", "item": "https://myxterm.org/alternatives"}, {"@type": "ListItem", "position": 3, "name": "SecureCRT alternative", "item": "https://myxterm.org/securecrt-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is MyXterm a free SecureCRT alternative?", "acceptedAnswer": {"@type": "Answer", "text": "For interactive SSH, Telnet, serial and SFTP work, it aims to be: it is free under Apache-2.0 with no licence keys. It is a release candidate and has no scripting yet, so SecureCRT remains the choice for scripted work."}}, {"@type": "Question", "name": "Can MyXterm import SecureCRT sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It reads an XML export or the SecureCRT Config folder and imports SSH2 sessions with their folders, host, port and user. Other session types are skipped and counted, and saved passwords are never read."}}, {"@type": "Question", "name": "Does MyXterm support scripting like SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. Snippets and macros and login scripts are planned. Today MyXterm offers typing into all panes of a tab, with production panes excluded unless you confirm, and running one command on many hosts with a preview and a canary host first."}}, {"@type": "Question", "name": "Is MyXterm good for network engineers?", "acceptedAnswer": {"@type": "Answer", "text": "It is built with network engineers in mind: serial consoles with vendor presets and BREAK, Telnet for lab gear, keyword highlighting for device output, and production marking. These features are partial, and MyXterm is still a release candidate."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is MyXterm a free SecureCRT alternative?", "acceptedAnswer": {"@type": "Answer", "text": "For interactive SSH, Telnet, serial and SFTP work, it aims to be: it is free under Apache-2.0 with no licence keys. It has no scripting yet, so SecureCRT remains the choice for scripted work."}}, {"@type": "Question", "name": "Can MyXterm import SecureCRT sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It reads an XML export or the SecureCRT Config folder and imports SSH2 sessions with their folders, host, port and user. Other session types are skipped and counted, and saved passwords are never read."}}, {"@type": "Question", "name": "Does MyXterm support scripting like SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. Snippets and macros and login scripts are planned. Today MyXterm offers typing into all panes of a tab, with production panes excluded unless you confirm, and running one command on many hosts with a preview and a canary host first."}}, {"@type": "Question", "name": "Is MyXterm good for network engineers?", "acceptedAnswer": {"@type": "Answer", "text": "It is built with network engineers in mind: serial consoles with vendor presets and BREAK, Telnet for lab gear, keyword highlighting for device output, and production marking. These features are partial, and MyXterm has only its first stable release."}}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -70,8 +70,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/">Home</a> / <a href="/alternatives">Alternatives</a> / SecureCRT alternative</p>
       <h1>A free, open-source SecureCRT alternative for network and systems engineers</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently a release candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). SecureCRT is VanDyke Software's commercial terminal client for Windows, macOS and Linux <a class="src" href="#s-crt">[1]</a>, sold per licence with a year or three of updates <a class="src" href="#s-crt-pricing">[2]</a>. It is mature and scriptable; MyXterm is younger and free. This page sets out what that means in practice.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Release candidates are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span></p>
+      <p data-i18n="fact" class="lede">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data class="rel" value="v0.1.0">v0.1.0</data>, its first stable release. SecureCRT is VanDyke Software's commercial terminal client for Windows, macOS and Linux <a class="src" href="#s-crt">[1]</a>, sold per licence with a year or three of updates <a class="src" href="#s-crt-pricing">[2]</a>. It is mature and scriptable; MyXterm is younger and free. This page sets out what that means in practice.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
 
       <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#glance">At a glance</a></li><li><a href="#stay">Who should stay with SecureCRT</a></li><li><a href="#differs">Where MyXterm differs</a></li><li><a href="#behind">Where it is behind</a></li><li><a href="#move">Importing SecureCRT sessions</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
 
@@ -97,7 +97,7 @@
       <ul data-i18n="fact">
         <li><strong>Your work runs on scripts.</strong> If you drive devices with Python or VBScript in SecureCRT, MyXterm can't run them; automation there is planned, not built.</li>
         <li><strong>You rely on button bars, the Command Manager or snapshots.</strong> MyXterm has no equivalent yet.</li>
-        <li><strong>You need vendor support and a mature release.</strong> VanDyke licences include a year of updates and support <a class="src" href="#s-crt-pricing">[2]</a>. MyXterm is an open-source project, still a release candidate, with GitHub issues.</li>
+        <li><strong>You need vendor support and a mature release.</strong> VanDyke licences include a year of updates and support <a class="src" href="#s-crt-pricing">[2]</a>. MyXterm is an open-source project at its first stable release, with GitHub issues.</li>
         <li><strong>You need Telnet/TLS or SSH-1 for old gear.</strong> MyXterm doesn't offer either.</li>
       </ul>
 
@@ -116,7 +116,7 @@
         <li data-status-of="WS-001=partial"><strong>Workspaces:</strong> named workspaces save and restore tabs and splits, but not windows, monitor placement or tunnel groups yet, and split panes don't resize yet.</li>
         <li data-status-of="PROTO-003=partial"><strong>Protocols:</strong> no Telnet/TLS, no SSH-1, and the built-in RDP tab, the default for RDP, is still partial; ZMODEM transfers are <span class="st st-partial">partial</span> <span class="id">XFER-101</span>, XMODEM isn't there yet.</li>
         <li><strong>Keyword highlighting:</strong> built-in sets only; loading your own rules file in the app is not done.</li>
-        <li><strong>Maturity:</strong> release candidate, signed and notarized on macOS but not code-signed on Windows and Linux; the Windows build checked by hand only on Windows Server 2022 (it starts and passes its self-check), not yet on Windows 10 or 11, and Linux packages only install-tested in CI; no third-party security audit.</li>
+        <li><strong>Maturity:</strong> first stable release, signed and notarized on macOS but not code-signed on Windows and Linux; the Windows build checked by hand only on Windows Server 2022 (it starts and passes its self-check), not yet on Windows 10 or 11, and Linux packages only install-tested in CI; no third-party security audit.</li>
       </ul>
 
       <p>For a wider look at free tools for serial consoles, Telnet and bulk commands, see <a href="/articles/securecrt-alternatives-network-engineers">Free SecureCRT alternatives for network engineers</a>.</p>
@@ -132,7 +132,7 @@
       <h2 id="faq">FAQ</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-1">
         <h3 id="faq-crt-1">Is MyXterm a free SecureCRT alternative?</h3>
-        <p>For interactive SSH, Telnet, serial and SFTP work, it aims to be: it is free under Apache-2.0 with no licence keys. It is a release candidate and has no scripting yet, so SecureCRT remains the choice for scripted work.</p>
+        <p>For interactive SSH, Telnet, serial and SFTP work, it aims to be: it is free under Apache-2.0 with no licence keys. It has no scripting yet, so SecureCRT remains the choice for scripted work.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-2">
         <h3 id="faq-crt-2">Can MyXterm import SecureCRT sessions?</h3>
@@ -144,7 +144,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-4">
         <h3 id="faq-crt-4">Is MyXterm good for network engineers?</h3>
-        <p>It is built with network engineers in mind: serial consoles with vendor presets and BREAK, Telnet for lab gear, keyword highlighting for device output, and production marking. These features are partial, and MyXterm is still a release candidate.</p>
+        <p>It is built with network engineers in mind: serial consoles with vendor presets and BREAK, Telnet for lab gear, keyword highlighting for device output, and production marking. These features are partial, and MyXterm has only its first stable release.</p>
       </section>
 
       <h2 id="sources">Sources</h2>
@@ -161,7 +161,7 @@
         <li><a href="/docs/features">What works today, feature by feature</a> and the <a href="/docs/security">security model</a></li>
         <li><a href="/xshell-alternative">Xshell alternative</a> and <a href="/putty-alternative">PuTTY alternative</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p data-i18n="fact" class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -207,7 +207,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>SecureCRT, SecureFX and VanDyke are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </footer>
 </body>

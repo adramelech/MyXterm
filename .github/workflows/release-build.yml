@@ -1342,7 +1342,8 @@ jobs:
           KEEP: "5"
         run: scripts/release/publish-preview.sh dist
 
-  # Opt-in by pushing a v* tag (never on a manual run): a DRAFT pre-release with every package and SHA256SUMS.
+  # Opt-in by pushing a v* tag (never on a manual run): a DRAFT release (a pre-release for vX.Y.Z-pre tags) with every
+  # package and SHA256SUMS.
   # Drafts are visible only to the repo's writers until the owner reviews and publishes them.
   draft-release:
     name: Draft GitHub Release
@@ -1376,7 +1377,7 @@ jobs:
             CHANGELOG.md
             scripts/release/release-notes.sh
           sparse-checkout-cone-mode: false
-      - name: Create draft pre-release
+      - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -1394,14 +1395,22 @@ jobs:
           done
           # What is true of this build: the macOS archive carries SIGNED.txt only when the app was signed with the
           # Developer ID and notarized (docs/release/SIGNING.md).
+          # A tag with a pre-release part (v0.1.0-rc.5) makes a pre-release; a plain vX.Y.Z tag a stable release, which
+          # GitHub then lists as "Latest" once the owner publishes it (the Homebrew cask `myxterm`, the Scoop manifest
+          # `myxterm` and the app's stable update channel all follow that release).
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            kind="pre-release"; kind_flag="--prerelease"; build="Pre-release build"
+          else
+            kind="release"; kind_flag="--latest"; build="Release build"
+          fi
           if unzip -l dist/myxterm-macos-*.zip | grep -c '/SIGNED\.txt$' > /dev/null; then
-            title="MyXterm ${GITHUB_REF_NAME} (pre-release; macOS signed and notarized)"
+            title="MyXterm ${GITHUB_REF_NAME} (${kind}; macOS signed and notarized)"
             signing="The macOS .dmg and .zip are signed with the Developer ID of Pavel Stegnii and notarized by Apple. The Windows and Linux files are not code-signed or GPG-signed yet: Windows SmartScreen will warn."
           else
-            title="MyXterm ${GITHUB_REF_NAME} (unsigned pre-release)"
+            title="MyXterm ${GITHUB_REF_NAME} (unsigned ${kind})"
             signing="None of these files is code-signed, notarized or GPG-signed yet: macOS Gatekeeper and Windows SmartScreen will warn."
           fi
-          notes="Pre-release build of ${GITHUB_REF_NAME} (commit ${GITHUB_SHA::7}).
+          notes="${build} of ${GITHUB_REF_NAME} (commit ${GITHUB_SHA::7}).
 
           ${signing}
           Check every download against SHA256SUMS (\`sha256sum -c SHA256SUMS\` on Linux, \`shasum -a 256 -c SHA256SUMS\` on macOS).${store_note}"
@@ -1411,7 +1420,7 @@ jobs:
           cat "$RUNNER_TEMP/release-notes.md"
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --draft --prerelease --verify-tag \
+            --draft "$kind_flag" --verify-tag \
             --title "$title" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
 

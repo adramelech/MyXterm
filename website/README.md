@@ -49,9 +49,12 @@ Nothing here is live yet. These are the owner's calls:
    update `privacy.html` first.
 4. **HSTS preload**: `_headers` sends `max-age=31536000` only. Add `includeSubDomains; preload` only if every
    subdomain will be HTTPS-only for good.
-5. **Release state sentence.** The hero, FAQ, comparison, download and docs pages say: "Release candidate
-   v0.1.0-rc.N, no stable release yet. macOS builds are signed and notarized; Windows and Linux builds are not
-   code-signed yet." (plate `RCN`). The version and the plate come from one line, `RELEASE` in
+5. **Release state sentence.** The hero, FAQ, comparison, download and docs pages say: "v0.1.0 is the first stable
+   release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet." (plate `0.1.0`,
+   class `plate-ok`; release candidates had "Release candidate v0.1.0-rc.N, no stable release yet." with a `plate-warn`
+   plate `RCN`), and link the version's known limitations (`/docs/changelog#v0.1.0-limitations`). "First stable release"
+   is true of 0.1.0 only: when the next release ships, reword those sentences (for example "<version> is the current
+   stable release") and retranslate them. The version and the plate come from one line, `RELEASE` in
    `scripts/website/release.py`: the pages mark them as `<data class="rel" …>` and `<data class="… rel-plate" …>`, and
    the catalogs hold `<data/>` there, so a new release needs no retranslation. When a release is published (check
    `gh release view <tag> --json isDraft`), set `RELEASE` and run `scripts/website/news.py build`. Write new release

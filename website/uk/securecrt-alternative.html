@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Альтернативи", "item": "https://myxterm.org/uk/alternatives"}, {"@type": "ListItem", "position": 3, "name": "Аналог SecureCRT", "item": "https://myxterm.org/uk/securecrt-alternative"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm — безкоштовний аналог SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Для інтерактивної роботи з SSH, Telnet, serial і SFTP він прагне ним бути: він безкоштовний під Apache-2.0 без ліцензійних ключів. Це реліз-кандидат, і він поки не має скриптів, тож для роботи зі скриптами SecureCRT лишається правильним вибором."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати сесії SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Він читає XML-експорт або теку Config SecureCRT та імпортує сесії SSH2 з папками, хостом, портом і користувачем. Сесії інших типів пропускаються й підраховуються, а збережені паролі ніколи не читаються."}}, {"@type": "Question", "name": "Чи підтримує MyXterm скрипти, як SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Поки ні. Сніпети й макроси та скрипти входу заплановано. Сьогодні MyXterm пропонує введення в усі панелі вкладки, причому продакшн-панелі пропускаються, якщо ви не підтвердите, а також запуск однієї команди на багатьох хостах із попереднім переглядом і спершу на контрольному (canary) хості."}}, {"@type": "Question", "name": "Чи підходить MyXterm мережевим інженерам?", "acceptedAnswer": {"@type": "Answer", "text": "Він створюється з думкою про мережевих інженерів: serial-консолі з профілями виробників і BREAK, Telnet для лабораторного обладнання, підсвічування ключових слів у виводі пристроїв і позначення продакшну. Ці функції реалізовано частково, а MyXterm досі лише реліз-кандидат."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm — безкоштовний аналог SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Для інтерактивної роботи з SSH, Telnet, serial і SFTP він прагне ним бути: він безкоштовний під Apache-2.0 без ліцензійних ключів. Скриптів у ньому поки немає, тож для роботи зі скриптами SecureCRT лишається правильним вибором."}}, {"@type": "Question", "name": "Чи може MyXterm імпортувати сесії SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Він читає XML-експорт або теку Config SecureCRT та імпортує сесії SSH2 з папками, хостом, портом і користувачем. Сесії інших типів пропускаються й підраховуються, а збережені паролі ніколи не читаються."}}, {"@type": "Question", "name": "Чи підтримує MyXterm скрипти, як SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "Поки ні. Сніпети й макроси та скрипти входу заплановано. Сьогодні MyXterm пропонує введення в усі панелі вкладки, причому продакшн-панелі пропускаються, якщо ви не підтвердите, а також запуск однієї команди на багатьох хостах із попереднім переглядом і спершу на контрольному (canary) хості."}}, {"@type": "Question", "name": "Чи підходить MyXterm мережевим інженерам?", "acceptedAnswer": {"@type": "Answer", "text": "Він створюється з думкою про мережевих інженерів: serial-консолі з профілями виробників і BREAK, Telnet для лабораторного обладнання, підсвічування ключових слів у виводі пристроїв і позначення продакшну. Ці функції реалізовано частково, а MyXterm має поки лише перший стабільний реліз."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
 <body>
@@ -74,8 +74,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/uk/">Головна</a> / <a href="/uk/alternatives">Альтернативи</a> / Аналог SecureCRT</p>
       <h1>Безкоштовний аналог SecureCRT з відкритим кодом для мережевих і системних інженерів</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим вихідним кодом (Apache-2.0) для macOS, Linux і Windows, зараз це реліз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>). SecureCRT&nbsp;— комерційний термінальний клієнт VanDyke Software для Windows, macOS і Linux <a class="src" href="#s-crt">[1]</a>, що продається за ліцензіями з оновленнями на рік або три <a class="src" href="#s-crt-pricing">[2]</a>. Він зрілий і підтримує скрипти; MyXterm молодший і безкоштовний. Ця сторінка пояснює, що це означає на практиці.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-warn rel-plate" value="v0.1.0-rc.5">RC5</data> <span><strong>Реліз-кандидат <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>, стабільного релізу ще немає. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Реліз-кандидати тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span></p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень із відкритим вихідним кодом (Apache-2.0) для macOS, Linux і Windows; актуальна версія&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>, його перший стабільний реліз. SecureCRT&nbsp;— комерційний термінальний клієнт VanDyke Software для Windows, macOS і Linux <a class="src" href="#s-crt">[1]</a>, що продається за ліцензіями з оновленнями на рік або три <a class="src" href="#s-crt-pricing">[2]</a>. Він зрілий і підтримує скрипти; MyXterm молодший і безкоштовний. Ця сторінка пояснює, що це означає на практиці.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data>&nbsp;— перший стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані.</strong></span> <span>Релізи тестуються на macOS (Apple silicon), Windows 11 і Ubuntu Linux; встановлення пакетів для Linux також перевіряється на 10 дистрибутивах</span> <span><a href="/uk/docs/changelog#v0.1.0-limitations">Відомі обмеження</a></span></p>
 
       <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#glance">Коротко</a></li><li><a href="#stay">Кому варто лишитися на SecureCRT</a></li><li><a href="#differs">Чим відрізняється MyXterm</a></li><li><a href="#behind">У чому він відстає</a></li><li><a href="#move">Імпорт сесій SecureCRT</a></li><li><a href="#faq">Питання й відповіді</a></li><li><a href="#sources">Джерела</a></li></ul></nav>
 
@@ -101,7 +101,7 @@
       <ul data-i18n="fact">
         <li><strong>Ваша робота тримається на скриптах.</strong> Якщо ви керуєте пристроями через Python чи VBScript у SecureCRT, MyXterm їх не запустить; автоматизацію там заплановано, але не зроблено.</li>
         <li><strong>Ви покладаєтеся на панелі кнопок, Command Manager або знімки.</strong> У MyXterm відповідників поки немає.</li>
-        <li><strong>Вам потрібні підтримка виробника й зрілий реліз.</strong> Ліцензії VanDyke включають рік оновлень і підтримки <a class="src" href="#s-crt-pricing">[2]</a>. MyXterm&nbsp;— проєкт із відкритим кодом, що досі перебуває на стадії реліз-кандидата, із завданнями на GitHub.</li>
+        <li><strong>Вам потрібні підтримка виробника й зрілий реліз.</strong> Ліцензії VanDyke включають рік оновлень і підтримки <a class="src" href="#s-crt-pricing">[2]</a>. MyXterm&nbsp;— проєкт із відкритим кодом, що має перший стабільний реліз, із завданнями на GitHub.</li>
         <li><strong>Вам потрібні Telnet/TLS або SSH-1 для старого обладнання.</strong> MyXterm не пропонує жодного з них.</li>
       </ul>
 
@@ -120,7 +120,7 @@
         <li data-status-of="WS-001=partial"><strong>Робочі простори:</strong> іменовані робочі простори зберігають і відновлюють вкладки й розділення, але поки не вікна, розташування на моніторах чи групи тунелів, а розмір панелей поки не змінюється.</li>
         <li data-status-of="PROTO-003=partial"><strong>Протоколи:</strong> немає Telnet/TLS і SSH-1, а вбудована вкладка RDP, яка типово використовується для RDP, поки реалізована частково; передавання ZMODEM <span class="st st-partial">частково</span> <span class="id">XFER-101</span>, XMODEM поки немає.</li>
         <li><strong>Підсвічування ключових слів:</strong> лише вбудовані набори; завантаження власного файлу правил у застосунку не зроблено.</li>
-        <li><strong>Зрілість:</strong> реліз-кандидат, підписаний і нотаризований для macOS, але без підпису коду для Windows і Linux; збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку), на Windows 10 і 11 ще ні, а встановлення пакетів для Linux перевірено лише в CI; стороннього аудиту безпеки не було.</li>
+        <li><strong>Зрілість:</strong> перший стабільний реліз, підписаний і нотаризований для macOS, але без підпису коду для Windows і Linux; збірку для Windows вручну перевіряли лише на Windows Server 2022 (вона запускається й проходить самоперевірку), на Windows 10 і 11 ще ні, а встановлення пакетів для Linux перевірено лише в CI; стороннього аудиту безпеки не було.</li>
       </ul>
 
       <p>Ширший огляд безкоштовних інструментів для serial-консолей, Telnet і масових команд&nbsp;— у статті <a href="/uk/articles/securecrt-alternatives-network-engineers">Безкоштовні аналоги SecureCRT для мережевих інженерів</a>.</p>
@@ -136,7 +136,7 @@
       <h2 id="faq">Поширені запитання</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-1">
         <h3 id="faq-crt-1">MyXterm&nbsp;— безкоштовний аналог SecureCRT?</h3>
-        <p>Для інтерактивної роботи з SSH, Telnet, serial і SFTP він прагне ним бути: він безкоштовний під Apache-2.0 без ліцензійних ключів. Це реліз-кандидат, і він поки не має скриптів, тож для роботи зі скриптами SecureCRT лишається правильним вибором.</p>
+        <p>Для інтерактивної роботи з SSH, Telnet, serial і SFTP він прагне ним бути: він безкоштовний під Apache-2.0 без ліцензійних ключів. Скриптів у ньому поки немає, тож для роботи зі скриптами SecureCRT лишається правильним вибором.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-2">
         <h3 id="faq-crt-2">Чи може MyXterm імпортувати сесії SecureCRT?</h3>
@@ -148,7 +148,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-crt-4">
         <h3 id="faq-crt-4">Чи підходить MyXterm мережевим інженерам?</h3>
-        <p>Він створюється з думкою про мережевих інженерів: serial-консолі з профілями виробників і BREAK, Telnet для лабораторного обладнання, підсвічування ключових слів у виводі пристроїв і позначення продакшну. Ці функції реалізовано частково, а MyXterm досі лише реліз-кандидат.</p>
+        <p>Він створюється з думкою про мережевих інженерів: serial-консолі з профілями виробників і BREAK, Telnet для лабораторного обладнання, підсвічування ключових слів у виводі пристроїв і позначення продакшну. Ці функції реалізовано частково, а MyXterm має поки лише перший стабільний реліз.</p>
       </section>
 
       <h2 id="sources">Джерела</h2>
@@ -165,7 +165,7 @@
         <li><a href="/uk/docs/features">Що працює сьогодні: функція за функцією</a> і <a href="/uk/docs/security">модель безпеки</a></li>
         <li><a href="/uk/xshell-alternative">Аналог Xshell</a> і <a href="/uk/putty-alternative">аналог PuTTY</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -212,7 +212,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>SecureCRT, SecureFX і VanDyke&nbsp;— товарні знаки їхніх власників; MyXterm не пов’язаний із ними, не схвалений і не спонсорований жодним із них. Їх згадано лише для опису сумісності й відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

@@ -79,8 +79,8 @@
       <h1>Sicherheitsmodell</h1>
       
       <p data-i18n="fact" class="doc-meta">Quellen: der Entwicklungsleitfaden des Projekts (§&nbsp;2, §&nbsp;3, §&nbsp;5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §&nbsp;3 und §&nbsp;5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> und der <a href="/de/docs/changelog">Changelog</a>, erzeugt bei Commit <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="lede">MyXterm speichert Geheimnisse ausschließlich im Schlüsselbund des Betriebssystems, akzeptiert nie stillschweigend einen geänderten Host-Key, bindet Listener standardmäßig an Loopback und kennzeichnet Produktiv-Hosts in Worten. Es ist ein Release Candidate (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>); ein Sicherheitsaudit durch Menschen oder Dritte hat nicht stattgefunden.</p>
-      <p data-i18n="fact" class="callout" role="note">MyXterm ist ein Release Candidate und wurde noch keinem Sicherheitsaudit unterzogen (geplant für Meilenstein M13). Diese Seite trennt die <strong>Regeln</strong>, die jede Funktion einhalten muss, von dem, was <strong>heute in der App</strong> ist. Der Schutz von Produktionssystemen ist als Testsuite spezifiziert, die ein Release freigeben muss; diese Suite ist geplant (<span class="id">SAFE-001</span>), daher sind die heutigen Schutzmaßnahmen nur teilweise umgesetzt.</p>
+      <p data-i18n="fact" class="lede">MyXterm speichert Geheimnisse ausschließlich im Schlüsselbund des Betriebssystems, akzeptiert nie stillschweigend einen geänderten Host-Key, bindet Listener standardmäßig an Loopback und kennzeichnet Produktiv-Hosts in Worten. Sein erstes stabiles Release ist <data class="rel" value="v0.1.0">v0.1.0</data>; ein Sicherheitsaudit durch Menschen oder Dritte hat nicht stattgefunden.</p>
+      <p data-i18n="fact" class="callout" role="note">MyXterm wurde noch keinem Sicherheitsaudit unterzogen (geplant für Meilenstein M13); beachten Sie die <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen</a> seines ersten stabilen Release. Diese Seite trennt die <strong>Regeln</strong>, die jede Funktion einhalten muss, von dem, was <strong>heute in der App</strong> ist. Der Schutz von Produktionssystemen ist als Testsuite spezifiziert, die ein Release freigeben muss; diese Suite ist geplant (<span class="id">SAFE-001</span>), daher sind die heutigen Schutzmaßnahmen nur teilweise umgesetzt.</p>
 
       <h2 id="priorities">Prioritäten</h2>
       <p data-i18n="fact">Wenn Ziele kollidieren, <strong>gehen Sicherheit und Datenintegrität vor</strong>: nie Dateien beschädigen, nie Geheimnisse preisgeben, nie auf dem falschen Host handeln. Danach folgen in dieser Reihenfolge Geschwindigkeit, Korrektheit, Bedienung und Funktionsumfang.</p>
@@ -141,7 +141,7 @@
         <li><strong>Alternativ:</strong> E-Mail an <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a> mit dem Betreff <code>SECURITY: &lt;short summary&gt;</code>.</li>
         <li>Bitte eröffnen Sie für Sicherheitsprobleme kein öffentliches Issue. Senden Sie niemals echte Zugangsdaten, private Schlüssel oder Kundendaten; verwenden Sie fiktive Werte.</li>
       </ul>
-      <p data-i18n="fact">Eingangsbestätigung innerhalb von <strong>3 Werktagen</strong>, eine erste Einschätzung innerhalb von <strong>10 Werktagen</strong>, koordinierte Offenlegung (normalerweise ≤ 90 Tage) mit einem GitHub Security Advisory und ein dauerhafter Regressionstest für jede Korrektur. SECURITY.md: <q>Bisher nur Release Candidates; noch kein stabiles Release.</q> Sobald es stabile Releases gibt, erhalten das neueste stabile Release und das vorherige Minor-Release Sicherheitskorrekturen.</p>
+      <p data-i18n="fact">Eingangsbestätigung innerhalb von <strong>3 Werktagen</strong>, eine erste Einschätzung innerhalb von <strong>10 Werktagen</strong>, koordinierte Offenlegung (normalerweise ≤ 90 Tage) mit einem GitHub Security Advisory und ein dauerhafter Regressionstest für jede Korrektur. Unterstützte Versionen: Das neueste stabile Release und das vorherige Minor-Release erhalten Sicherheitskorrekturen. Das erste stabile Release ist <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
       </article>
       </div>
 
@@ -190,7 +190,7 @@
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

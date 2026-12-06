@@ -67,14 +67,14 @@
     <div class="wrap">
       <h1>Roadmap</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows. Release candidate <data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data> is out; there is no stable release yet. This page says what works in the current builds, what is in review now, what the first users asked for and what comes next. The dates in the plan are rough and may move, and every feature is free.</p>
-      <p data-i18n="fact">Status as of <time datetime="2026-12-04">2026-12-04</time>. The status next to each item comes from the <a href="/docs/features">feature list</a>; <q>partial</q> means it works but not yet everything in its specification does.</p>
+      <p data-i18n="fact" class="lede">MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows. <data class="rel" value="v0.1.0">v0.1.0</data>, the first stable release, is out; its <a href="/docs/changelog#v0.1.0-limitations">known limitations</a> are listed in the release notes. This page says what works in the current builds, what is in review now, what the first users asked for and what comes next. The dates in the plan are rough and may move, and every feature is free.</p>
+      <p data-i18n="fact">Status as of <time datetime="2026-12-05">2026-12-05</time>. The status next to each item comes from the <a href="/docs/features">feature list</a>; <q>partial</q> means it works but not yet everything in its specification does.</p>
 
-      <nav class="faq-index" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#done">Done (in preview builds)</a></li><li><a href="#review">In review now</a></li><li><a href="#feedback">From user feedback</a></li><li><a href="#rc">Found in release-candidate testing</a></li><li><a href="#when">What's next and when</a></li><li><a href="#next">Next</a></li><li><a href="#later">Later</a></li><li><a href="#wont">What we won't do</a></li></ul></nav>
+      <nav class="faq-index" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#done">Done (in 0.1.0)</a></li><li><a href="#review">In review now</a></li><li><a href="#feedback">From user feedback</a></li><li><a href="#rc">Found in release-candidate testing</a></li><li><a href="#when">What's next and when</a></li><li><a href="#next">Next</a></li><li><a href="#later">Later</a></li><li><a href="#wont">What we won't do</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="done">
-        <h2 id="done">Done (in preview builds)</h2>
-        <p>These work today, mostly on macOS. Windows and Linux builds pass CI and have had first hands-on checks; manual testing on Windows 11 started with RC5 (<a href="/news/store-submission-and-windows-11">news</a>). <a href="/download">The release candidate and the preview builds</a> carry them.</p>
+        <h2 id="done">Done (in 0.1.0)</h2>
+        <p>These work today, mostly on macOS. Windows and Linux builds pass CI and have had first hands-on checks; manual testing on Windows 11 started with RC5 (<a href="/news/store-submission-and-windows-11">news</a>). <a href="/download">Release 0.1.0</a> carries them.</p>
         <ul>
           <li><strong>Terminal:</strong> local shells, tabs and split panes, scrollback search, a paste guard that asks before multi-line pastes, and on PROD before any paste with a line break <span class="st st-partial">partial</span> <span class="id">TERM-001</span> <span class="id">TERM-004</span> <span class="id">TERM-009</span></li>
           <li><strong>SSH:</strong> system OpenSSH or the built-in engine; passwords, MFA, keys and agent; jump hosts; a changed host key is a hard stop <span class="st st-partial">partial</span> <span class="id">SSH-003</span> <span class="id">SSH-009</span> <span class="id">SSH-008</span></li>
@@ -93,6 +93,7 @@
           <li><strong>Landed on 3 and 4 December (in RC3):</strong> on PROD, Reconnect needs a second press and Enter alone never reconnects; a cold PROD tab reaches its Connect button with Tab (<a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>); the file conflict card names the host, answers Esc and keeps the file name whole, and removing the PROD mark asks for a visible Confirm save (<a href="https://github.com/adramelech/MyXterm/pull/127">#127</a>); Tab in the session editor reaches every field in the order they are drawn (<a href="https://github.com/adramelech/MyXterm/pull/128">#128</a>); higher-contrast terminal colours, Reopen closed tab, an import summary before anything is written, and smaller fixes (<a href="https://github.com/adramelech/MyXterm/pull/122">#122</a>) (<a href="/news/release-candidate-3">news</a>)</li>
           <li><strong>After RC3, on 4 December (in RC4):</strong> a higher open-file limit at start, so dozens of tabs no longer run out of file descriptors, and one descriptor fewer per terminal tab (<a href="https://github.com/adramelech/MyXterm/pull/129">#129</a>); Open all keeps to four sign-ins at a time and pauses when a sign-in runs out of attempts (<a href="https://github.com/adramelech/MyXterm/pull/130">#130</a>) (<a href="/news/release-candidate-4">news</a>)</li>
           <li><strong>After RC4, on 4 December (in RC5):</strong> on Windows and Linux, Ctrl+Shift+, opens Settings and Alt+Shift+= and Alt+Shift+- split the pane (<a href="https://github.com/adramelech/MyXterm/pull/133">#133</a>); plain-text session logs keep long, wrapped commands whole and have header and footer lines in every mode (<a href="https://github.com/adramelech/MyXterm/pull/135">#135</a>); a release candidate finds newer release candidates with default settings, and the highest signed version wins (<a href="https://github.com/adramelech/MyXterm/pull/136">#136</a>) (<a href="/news/release-candidate-5">news</a>)</li>
+          <li><strong>After RC5 (in 0.1.0):</strong> resizable splits with buttons on each pane (<a href="https://github.com/adramelech/MyXterm/pull/159">#159</a>); install with Scoop on Windows; typing never answers a host-key card; passwords go only through secure fields; RDP fixes for the trusted-certificates file, clipboard file sizes and Disconnect; fast output no longer queues one wake-up per chunk; fixes for Open all, PROD guards, the Files dock and update checks; on Windows and Linux no shortcut needs Alt and Shift together (<a href="https://github.com/adramelech/MyXterm/pull/164">#164</a>) (<a href="/docs/changelog#v0.1.0">release notes</a>)</li>
         </ul>
       </section>
 
@@ -100,8 +101,7 @@
         <h2 id="review">In review now</h2>
         <p>Written and being tested; each item reaches the preview builds when its review is through.</p>
         <ul>
-          <li>Damage-tracked rendering: the terminal redraws only the rows that changed (<a href="https://github.com/adramelech/MyXterm/pull/72">#72</a>)</li>
-          <li>Resizable splits (<a href="https://github.com/adramelech/MyXterm/pull/4">#4</a>)</li>
+          <li>Damage-tracked rendering: the terminal redraws only the rows that changed (<a href="https://github.com/adramelech/MyXterm/pull/162">#162</a>)</li>
         </ul>
       </section>
 
@@ -147,9 +147,11 @@
             <tbody>
               <tr><th scope="row">3 December 2026 (done)</th><td>RC1 (v0.1.0 release candidate 1) is published, with signed and notarized Mac downloads and a Homebrew cask for release candidates (<a href="/news/release-candidate-1">news</a>)</td></tr>
               <tr><th scope="row">4 December 2026 (done)</th><td>RC2, RC3, RC4 and RC5 are published (<a href="/news/release-candidate-2">RC2</a>, <a href="/news/release-candidate-3">RC3</a>, <a href="/news/release-candidate-4">RC4</a>, <a href="/news/release-candidate-5">RC5</a>)</td></tr>
+              <tr><th scope="row">December 2026 (done)</th><td>0.1.0, the first stable release: release candidates update to it by themselves, and Homebrew <code>adramelech/tap/myxterm</code> and Scoop <code>myxterm/myxterm</code> install it (<a href="/docs/changelog#v0.1.0">release notes</a>)</td></tr>
               <tr><th scope="row">December 2026</th><td>The Microsoft Store listing: 0.1.0-rc.5 was submitted on 4 December and is waiting for certification (Microsoft's review usually takes one to three business days); MyXterm is not in the Store yet (<a href="/news/store-submission-and-windows-11">news</a>)</td></tr>
               <tr><th scope="row">December 2026</th><td>A test of signed update notifications inside the app: every release candidate has the update signing keys built in (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), so it can be told about a newer one</td></tr>
               <tr><th scope="row">2027</th><td>The plugin system <span class="st st-planned">planned</span> <span class="id">PLUG-001</span>, and Git integration with it; a screen for the encrypted vault; a built-in VNC client <span class="st st-planned">planned</span> <span class="id">PROTO-004</span></td></tr>
+              <tr><th scope="row">After 0.1.0 (no date yet)</th><td>Toward 1.0: code-signed Windows packages and signed Linux packages; an external security review; performance and long-running soak results within the <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">performance budget</a>; an update installed from inside the app, tested on every system; and about four weeks of public use of a stable release without an open critical or high bug</td></tr>
             </tbody>
           </table>
         </div>
@@ -236,7 +238,7 @@
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-04">2026-12-04</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
     </div>
   </footer>
 </body>

@@ -79,8 +79,8 @@
       <h1>Модель безопасности</h1>
       
       <p data-i18n="fact" class="doc-meta">Источники: инженерное руководство проекта (§&nbsp;2, §&nbsp;3, §&nbsp;5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §&nbsp;3 и §&nbsp;5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> и <a href="/ru/docs/changelog">список изменений</a>, на коммите <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="lede">MyXterm хранит секреты только в хранилище ключей ОС, никогда молча не принимает изменившийся ключ хоста, по умолчанию слушает только loopback и помечает боевые хосты словами. Это релиз-кандидат (<data class="rel" value="v0.1.0-rc.5">v0.1.0-rc.5</data>), аудита безопасности людьми или третьей стороной не было.</p>
-      <p data-i18n="fact" class="callout" role="note">MyXterm&nbsp;— релиз-кандидат, аудита безопасности ещё не было (запланирован на веху M13). Эта страница отделяет <strong>правила</strong>, которым должна следовать каждая функция, от того, что <strong>есть в приложении сегодня</strong>. Защита продакшена задана как набор тестов, без которого релиз не выходит; этот набор в планах (<span class="id">SAFE-001</span>), поэтому сегодняшняя защита частичная.</p>
+      <p data-i18n="fact" class="lede">MyXterm хранит секреты только в хранилище ключей ОС, никогда молча не принимает изменившийся ключ хоста, по умолчанию слушает только loopback и помечает боевые хосты словами. Его первый стабильный релиз&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>, аудита безопасности людьми или третьей стороной не было.</p>
+      <p data-i18n="fact" class="callout" role="note">Аудита безопасности MyXterm ещё не было (он запланирован на веху M13); см. <a href="/ru/docs/changelog#v0.1.0-limitations">известные ограничения</a> его первого стабильного релиза. Эта страница отделяет <strong>правила</strong>, которым должна следовать каждая функция, от того, что <strong>есть в приложении сегодня</strong>. Защита продакшена задана как набор тестов, без которого релиз не выходит; этот набор в планах (<span class="id">SAFE-001</span>), поэтому сегодняшняя защита частичная.</p>
 
       <h2 id="priorities">Приоритеты</h2>
       <p data-i18n="fact">Когда цели противоречат друг другу, <strong>безопасность и целостность данных идут первыми</strong>: никогда не портить файлы, не допускать утечки секретов и не выполнять действия не на том хосте. Затем по порядку: скорость, корректность, удобство и широта возможностей.</p>
@@ -141,7 +141,7 @@
         <li><strong>Другой способ:</strong> письмо на <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a> с темой <code>SECURITY: &lt;short summary&gt;</code>.</li>
         <li>Пожалуйста, не открывайте публичную задачу о проблемах безопасности. Никогда не отправляйте настоящие учётные данные, закрытые ключи или данные клиентов; используйте вымышленные значения.</li>
       </ul>
-      <p data-i18n="fact">Подтверждение получения&nbsp;— в течение <strong>3 рабочих дней</strong>, первичная оценка&nbsp;— в течение <strong>10 рабочих дней</strong>, согласованное раскрытие (обычно не больше 90 дней) с GitHub Security Advisory и постоянный регрессионный тест для каждого исправления. В SECURITY.md: <q>Release candidates only so far; no stable release yet.</q> Когда появятся стабильные релизы, исправления безопасности будут получать последний стабильный релиз и предыдущий минорный.</p>
+      <p data-i18n="fact">Подтверждение получения в течение <strong>3 рабочих дней</strong>, первичная оценка в течение <strong>10 рабочих дней</strong>, согласованное раскрытие (обычно ≤ 90 дней) с GitHub Security Advisory и постоянный регрессионный тест для каждого исправления. Поддерживаемые версии: исправления безопасности получают последний стабильный релиз и предыдущий минорный релиз. Первый стабильный релиз&nbsp;— <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
       </article>
       </div>
 
@@ -190,7 +190,7 @@
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
     </div>
   </footer>
 </body>

@@ -5,9 +5,60 @@
   <id>tag:myxterm.org,2026:news-ru</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ru/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news"/>
-  <updated>2026-12-05T00:00:00Z</updated>
+  <updated>2026-12-06T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.0, первый стабильный релиз</title>
+    <id>tag:myxterm.org,2026-12-06:ru/news/myxterm-0-1-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/myxterm-0-1-0"/>
+    <published>2026-12-06T00:00:00Z</published>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0 — первый стабильный релиз: всё из пяти релиз-кандидатов и исправления, вышедшие после них, с перечнем известных ограничений.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0&quot;&gt;MyXterm v0.1.0&lt;/a&gt; опубликован на GitHub. Это первый стабильный релиз: пять релиз-кандидатов, протестированных на macOS, Windows 11 и Linux, плюс все исправления, влитые после &lt;a href=&quot;https://myxterm.org/ru/news/release-candidate-5&quot;&gt;RC5&lt;/a&gt;. Он бесплатный и с открытым исходным кодом, без аккаунта и без телеметрии. Стабильный не значит законченный: известные ограничения перечислены ниже.&lt;/p&gt;
+&lt;h2 id=&quot;установка-или-обновление&quot;&gt;Установка или обновление&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Mac (Apple silicon):&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt; или &lt;code&gt;.dmg&lt;/code&gt; со &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;страницы загрузки&lt;/a&gt;. Приложение подписано и нотаризовано Apple.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows (x64):&lt;/strong&gt; &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt; после &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt; или &lt;code&gt;.msi&lt;/code&gt; либо переносной &lt;code&gt;.zip&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux (x64):&lt;/strong&gt; &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage или &lt;code&gt;.tar.gz&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Релиз-кандидат обновится до 0.1.0 сам, независимо от того, включено &lt;strong&gt;Include preview builds&lt;/strong&gt; или нет. После установки 0.1.0 приложение следит только за стабильными релизами, если вы не включите этот переключатель. Сверьте каждый загруженный файл с &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/ru/articles/is-myxterm-safe-to-install&quot;&gt;как это сделать&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;добавлено-после-rc5&quot;&gt;Добавлено после RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Разделение на панели с изменяемым размером: перетащите линию между панелями; на каждой панели есть кнопки, чтобы разделить её или закрыть.&lt;/li&gt;
+&lt;li&gt;Установка через Scoop в Windows; копия, установленная через Scoop, оставляет обновления самому Scoop.&lt;/li&gt;
+&lt;li&gt;Обновление отклонённого сохранённого пароля прямо в карточке входа; собственные имена окружений.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;исправлено-после-rc5&quot;&gt;Исправлено после RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Ввод с клавиатуры больше не может ответить на новую карточку ключа хоста: ни у одной карточки нет однобуквенных сочетаний, а клавиши, нажатые в момент её появления, задерживаются.&lt;/li&gt;
+&lt;li&gt;Пароли, введённые в собственные формы MyXterm, проходят только через защищённые поля.&lt;/li&gt;
+&lt;li&gt;Поля паролей сохраняют ровно то, что вы ввели.&lt;/li&gt;
+&lt;li&gt;RDP: если файл доверенных сертификатов не удаётся прочитать, подключение останавливается; размеры файлов в буфере обмена не могут обойти ограничения копирования; Disconnect срабатывает даже во время длинной вставки.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Open all&lt;/strong&gt; подключает и ожидающие вкладки, больше не переключается на вкладку RDP и даёт приложению простаивать, пока ожидается вход.&lt;/li&gt;
+&lt;li&gt;Символы AltGr в терминалах Windows, защита PROD, которая учитывает изменения в сессии, PageUp и PageDown на странице Hosts и более понятная проверка обновлений.&lt;/li&gt;
+&lt;li&gt;Windows и Linux: ни одно сочетание больше не требует Alt и Shift вместе, поэтому все они работают там, где Alt+Shift переключает раскладку. Разделить вправо и вниз теперь Ctrl+Shift+D и Ctrl+Shift+S.&lt;/li&gt;
+&lt;li&gt;Полный список — в &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v0.1.0&quot;&gt;примечаниях к релизу&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;известные-ограничения&quot;&gt;Известные ограничения&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Пакеты для Windows и Linux не подписаны: SmartScreen показывает предупреждение. Версия из Microsoft Store, подписанная Microsoft, всё ещё проходит сертификацию.&lt;/li&gt;
+&lt;li&gt;Сборки для Mac с Intel нет.&lt;/li&gt;
+&lt;li&gt;Внешнего аудита безопасности пока не было.&lt;/li&gt;
+&lt;li&gt;Перенаправление X11 реализовано частично; встроенный RDP-клиент пока не может подключиться к GNOME Remote Desktop (xrdp и Windows работают).&lt;/li&gt;
+&lt;li&gt;В Windows и Linux сочетания с Shift и знаком препинания следуют американской раскладке: например, в немецкой раскладке Ctrl+Shift+, не открывает настройки.&lt;/li&gt;
+&lt;li&gt;Поля паролей не принимают методы ввода: используйте латинскую раскладку.&lt;/li&gt;
+&lt;li&gt;bash и zsh могут неправильно перерисовать приглашение шире своей панели после изменения размера; помогает более короткое приглашение.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;что-ещё-не-проверено&quot;&gt;Что ещё не проверено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Mac с Intel и композиция методов ввода в Linux.&lt;/li&gt;
+&lt;li&gt;Установка обновления из самого приложения на реально установленной копии.&lt;/li&gt;
+&lt;li&gt;Ряд исправлений после RC5 вручную в Windows или Linux; их проверяет CI.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Что будет дальше, сказано в &lt;a href=&quot;https://myxterm.org/ru/roadmap&quot;&gt;дорожной карте&lt;/a&gt;: подписанные пакеты для Windows и Linux, внешняя проверка безопасности и работа над производительностью на пути к 1.0.&lt;/p&gt;
+&lt;p&gt;Есть вопросы или проблемы? Начните обсуждение в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; или &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;создайте задачу (issue)&lt;/a&gt;. Обычно мы отвечаем в течение нескольких часов, самое позднее — через несколько дней.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm — не эмулятор терминала, а менеджер подключений</title>
     <id>tag:myxterm.org,2026-12-05:ru/news/not-a-terminal-a-connection-manager</id>
