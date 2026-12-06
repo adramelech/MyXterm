@@ -27,10 +27,16 @@ run() { if [[ "$dry" == 1 ]]; then echo "DRY RUN: $*"; else "$@"; fi; }
 # ---------- 1. the complete package set, nothing else ----------
 cd "$dist"
 # The macOS archive says what is true of its build: SIGNED.txt when the app was signed with the Developer ID and
-# notarized (release-build.yml, docs/release/SIGNING.md), UNSIGNED.txt otherwise (no secrets, e.g. a fork).
+# notarized (release-build.yml, docs/release/SIGNING.md), UNSIGNED.txt otherwise (no secrets, e.g. a fork). The title
+# says "signed" only when every macOS archive (Apple silicon and Intel) is.
 mac_signed=0
 for z in myxterm-macos-*.zip; do
-  [[ -f "$z" ]] && unzip -l "$z" | grep -c '/SIGNED\.txt$' > /dev/null && mac_signed=1
+  [[ -f "$z" ]] || continue
+  if unzip -l "$z" | grep -c '/SIGNED\.txt$' > /dev/null; then
+    [[ "$mac_signed" == 0 ]] && mac_signed=1
+  else
+    mac_signed=-1
+  fi
 done
 if [[ "$mac_signed" == 1 ]]; then
   title="Preview ${short} (${date}, test build; macOS signed and notarized)"
@@ -46,12 +52,14 @@ for f in *; do
   [[ "$f" == SHA256SUMS ]] && continue
   printf '%s\n' "${files[@]}" | grep -cxF -- "$f" > /dev/null || { echo "not a release file, left out: $f"; rm -rf -- "$f"; }
 done
-# Linux 4 + macOS 2 + Windows 2: one missing package means no preview at all.
+# Linux 4 + macOS 4 (Apple silicon 2, Intel 2) + Windows 2: one missing package means no preview at all.
 want=(
   "myxterm-windows-x86_64-${tag}.zip"
   "myxterm-windows-x86_64-${tag}.msi"
   "myxterm-macos-arm64-${tag}.zip"
   "myxterm-macos-arm64-${tag}.dmg"
+  "myxterm-macos-x86_64-${tag}.zip"
+  "myxterm-macos-x86_64-${tag}.dmg"
   "myxterm-linux-x86_64-${tag}.tar.gz"
 )
 for f in "${want[@]}"; do test -f "$f" || { echo "::error::missing $f"; exit 1; }; done
@@ -59,7 +67,7 @@ for g in 'myxterm_*_amd64.deb' 'myxterm-*-1.x86_64.rpm' 'MyXterm-*-x86_64.AppIma
   # shellcheck disable=SC2086
   [[ $(compgen -G "$g" | wc -l) -eq 1 ]] || { echo "::error::expected exactly one $g"; exit 1; }
 done
-if [[ ${#files[@]} -ne 8 ]]; then echo "::error::SHA256SUMS lists ${#files[@]} files, expected 8"; exit 1; fi
+if [[ ${#files[@]} -ne 10 ]]; then echo "::error::SHA256SUMS lists ${#files[@]} files, expected 10"; exit 1; fi
 ls -l
 cd - > /dev/null
 
@@ -105,7 +113,8 @@ ${signing_note} Check every download against \`SHA256SUMS\` (\`sha256sum -c SHA2
 | System | Files |
 |---|---|
 | Windows 10/11 x64 | \`.msi\` installer, portable \`.zip\` |
-| macOS (Apple silicon) | \`.dmg\`, \`.zip\` |
+| macOS (Apple silicon) | \`.dmg\`, \`.zip\` (\`macos-arm64\`) |
+| macOS (Intel) | \`.dmg\`, \`.zip\` (\`macos-x86_64\`) |
 | Linux x64 | \`.deb\`, \`.rpm\`, \`.AppImage\`, portable \`.tar.gz\` |
 
 ${since}:
