@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="La página Hosts de MyXterm con tarjetas de hosts etiquetadas como PROD, STG y LAB (datos de demostración ficticios).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Cliente RDP gratuito para Mac junto a SSH | MyXterm">
   <meta name="twitter:description" content="Qué es Windows App de Microsoft para Mac, qué clientes RDP para Mac son gratuitos y qué hace y qué no hace la pestaña RDP de MyXterm junto a SSH.">
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Cliente RDP gratuito para Mac", "item": "https://myxterm.org/es/articles/free-rdp-client-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Cliente RDP gratuito para Mac junto a las sesiones SSH (alternativa a Windows App)", "description": "Qué es Windows App de Microsoft para Mac, qué clientes RDP para Mac son gratuitos y qué hace y qué no hace la pestaña RDP de MyXterm junto a SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Cliente RDP gratuito para Mac junto a las sesiones SSH (alternativa a Windows App)", "description": "Qué es Windows App de Microsoft para Mac, qué clientes RDP para Mac son gratuitos y qué hace y qué no hace la pestaña RDP de MyXterm junto a SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué pasó con Microsoft Remote Desktop para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Cambió de nombre. Las notas de la versión de Microsoft dicen que, a partir de la versión 11.0.0, publicada el 19 de septiembre de 2024, la aplicación Remote Desktop para macOS se llama Windows App."}}, {"@type": "Question", "name": "¿Es gratis Windows App para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, la App Store la muestra como gratuita. Conectarse a un PC remoto no requiere iniciar sesión; Azure Virtual Desktop, Windows 365 y Dev Box requieren una cuenta profesional o educativa."}}, {"@type": "Question", "name": "¿Existe un cliente RDP de código abierto para Mac?", "acceptedAnswer": {"@type": "Answer", "text": "FreeRDP, bajo la licencia Apache, instalado con Homebrew y ejecutado desde la línea de comandos. MyXterm, bajo Apache-2.0, tiene una pestaña RDP integrada basada en la biblioteca de código abierto IronRDP."}}, {"@type": "Question", "name": "¿Admite MyXterm Remote Desktop Gateway o Azure Virtual Desktop?", "acceptedAnswer": {"@type": "Answer", "text": "No. Ambos están previstos, no construidos. Para esas sesiones, MyXterm puede abrir Windows App, o se puede usar Windows App directamente."}}, {"@type": "Question", "name": "¿Admite la pestaña RDP de MyXterm NLA y el portapapeles?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Network Level Authentication se usa siempre que el servidor la ofrece, y el texto y los archivos se pueden copiar en ambos sentidos. Ambas cosas se comprobaron a mano desde un Mac contra Windows Server 2022."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
@@ -117,6 +117,8 @@
       </ul>
       <p data-i18n="fact">Cómo se ha probado: a mano desde un Mac contra Windows Server 2022 con NLA (inicio de sesión, confianza en el certificado, escritorio, ratón y teclas, cambio de tamaño, Ctrl+Alt+Del, desconexión, texto del portapapeles en ambos sentidos y archivos en ambos sentidos con el mismo SHA-256) <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>, y automáticamente contra xrdp en Linux en la CI. No probado: no tenemos ninguna prueba registrada con Windows 10 o Windows 11 como PC remoto, con la sesión de GNOME Remote Desktop tras iniciar sesión, ni con copias de carpetas o de miles de archivos.</p>
 
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="Un escritorio de Windows 11 por Escritorio remoto en una pestaña de MyXterm en un Mac, con MyXterm para Windows funcionando dentro."></a><figcaption>La pestaña RDP de MyXterm en un Mac, conectada a una máquina Windows 11 de laboratorio. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
       <h2 id="not">Qué no hace la pestaña RDP de MyXterm</h2>
       <ul data-i18n="fact">
         <li><strong>Remote Desktop Gateway:</strong> no construido <span class="st st-planned">previsto</span> <span class="id">PROTO-106</span>.</li>
@@ -184,7 +186,7 @@
         <li id="s-mx-clip">Prueba en vivo del portapapeles RDP de MyXterm, 29 de noviembre de 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
         <li id="s-mx-lab">Registro de laboratorio de MyXterm, 30 de noviembre de 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
       </ol>
-      <p class="updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
+      <p class="updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -233,7 +235,7 @@
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
     </div>
   </footer>
 </body>

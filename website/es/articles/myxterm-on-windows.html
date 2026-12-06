@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm en Windows: instalación, shells, SSH, RDP y puerto serie | MyXterm</title>
+  <meta name="description" content="Todas las formas de instalar MyXterm en Windows 10 y 11, el paso de SmartScreen, pestañas de PowerShell, cmd y WSL, los dos motores SSH, RDP en una pestaña, puertos COM y limitaciones conocidas.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/es/articles/myxterm-on-windows">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/myxterm-on-windows">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/myxterm-on-windows">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm en Windows: instalación, shells, SSH, RDP y puerto serie | MyXterm">
+  <meta property="og:description" content="Todas las formas de instalar MyXterm en Windows 10 y 11, el paso de SmartScreen, pestañas de PowerShell, cmd y WSL, los dos motores SSH, RDP en una pestaña, puertos COM y limitaciones conocidas.">
+  <meta property="og:url" content="https://myxterm.org/es/articles/myxterm-on-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm en Windows: instalación, shells, SSH, RDP y puerto serie | MyXterm">
+  <meta name="twitter:description" content="Todas las formas de instalar MyXterm en Windows 10 y 11, el paso de SmartScreen, pestañas de PowerShell, cmd y WSL, los dos motores SSH, RDP en una pestaña, puertos COM y limitaciones conocidas.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Artículos de MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm en Windows", "item": "https://myxterm.org/es/articles/myxterm-on-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm en Windows: opciones de instalación, shells locales, motores SSH, RDP y puertos serie", "description": "Todas las formas de instalar MyXterm en Windows 10 y 11, el paso de SmartScreen, pestañas de PowerShell, cmd y WSL, los dos motores SSH, RDP en una pestaña, puertos COM y limitaciones conocidas.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿MyXterm funciona con WSL?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Todas las distribuciones de WSL que lista wsl.exe -l -q aparecen en el selector de shell y se abren en una pestaña local."}}, {"@type": "Question", "name": "¿Se puede usar MyXterm en Windows sin derechos de administrador?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, con el .zip portable o con Scoop. Solo el .msi necesita la aprobación de un administrador, porque se instala para todos los usuarios."}}, {"@type": "Question", "name": "¿MyXterm usa el cliente OpenSSH integrado en Windows?", "acceptedAnswer": {"@type": "Answer", "text": "No por defecto. Las sesiones nuevas usan el motor SSH integrado de MyXterm; una sesión se puede cambiar al OpenSSH del sistema."}}, {"@type": "Question", "name": "¿Por qué SmartScreen avisa sobre MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Porque los archivos para Windows aún no tienen firma de código. Hay que comprobar el SHA-256 y elegir Más información y Ejecutar de todas formas. No hay que desactivar SmartScreen."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/es/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/es/docs/">Documentación</a></li>
+          <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
+          <li><a href="/es/alternatives">Comparativa</a></li>
+          <li><a href="/es/faq">Preguntas frecuentes</a></li>
+          <li><a href="/es/roadmap">Hoja de ruta</a></li>
+          <li><a href="/es/news">Noticias</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/myxterm-on-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/myxterm-on-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/myxterm-on-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/myxterm-on-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-windows" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/es/download">Descargar</a>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">La interfaz de la aplicación y el gestor de incidencias (issues) de GitHub están en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
+      <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / MyXterm en Windows</p>
+      <article class="doc guide">
+      <h1>MyXterm en Windows: opciones de instalación, shells locales, motores SSH, RDP y puertos serie</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado: <time datetime="2026-12-06">06/12/2026</time> · <a href="/es/articles/">Todos los artículos</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Respuesta corta.</strong> MyXterm funciona en Windows 10 y 11 (x64). Se instala con el <code>.msi</code> (para todos los usuarios, en Program Files), con el <code>.zip</code> portable (sin instalador, con los datos junto al programa) o con Scoop; la ficha de Microsoft Store sigue esperando la certificación. Los archivos para Windows aún no tienen firma de código, así que SmartScreen avisa antes del primer inicio. Las pestañas locales ejecutan PowerShell, cmd, Git Bash o una distribución de WSL, SSH usa por defecto el motor integrado, Escritorio remoto se abre en una pestaña, las consolas serie usan puertos COM y las contraseñas van al Administrador de credenciales de Windows. Comprobado el 6 de diciembre de 2026 con <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#requirements">Requisitos</a></li><li><a href="#install">Opciones de instalación</a></li><li><a href="#first-run">Primer inicio</a></li><li><a href="#shells">Shells locales</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">Escritorio remoto</a></li><li><a href="#serial">Puerto serie</a></li><li><a href="#keyboard">Teclado</a></li><li><a href="#data">Datos</a></li><li><a href="#limits">Limitaciones conocidas</a></li><li><a href="#feedback">Comentarios</a></li><li><a href="#faq">Preguntas frecuentes</a></li></ul></nav>
+
+      <h2 id="requirements">Requisitos</h2>
+      <ul data-i18n="fact">
+        <li>Windows 10 o Windows 11 de 64 bits (x64). Todavía no hay una compilación ARM64 para Windows.</li>
+        <li>Un controlador gráfico que funcione: la interfaz se dibuja en la GPU con Direct3D 11.</li>
+        <li>Nada más. El runtime de C está integrado en <code>myxterm.exe</code>, así que no hace falta Visual C++ Redistributable.</li>
+        <li>Opcional: Conexión a Escritorio remoto (<code>mstsc.exe</code>, incluida en Windows), si se prefiere a la pestaña RDP, y TigerVNC, RealVNC, TightVNC o UltraVNC para las sesiones VNC.</li>
+      </ul>
+
+      <h2 id="install">Opciones de instalación</h2>
+      <p>Todos los archivos están en <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>; la <a href="/es/download-windows">página de descarga para Windows</a> elige el adecuado y muestra su SHA-256.</p>
+      <h3>El instalador .msi</h3>
+      <p data-i18n="fact">La opción habitual para una aplicación instalada con normalidad. Se abre con doble clic y se aprueba el aviso de administrador; no hay asistente. Se instala para todos los usuarios en <code>C:\Program Files\MyXterm</code>, añade MyXterm al menú Inicio y se actualiza en el mismo sitio. Las sesiones y los ajustes van a <code>%APPDATA%\MyXterm</code>. Para una instalación silenciosa desde un PowerShell de administrador: <code>msiexec /i .\myxterm-windows-x86_64-&lt;tag&gt;.msi /qn</code>. Windows Installer no conserva una copia de los archivos antiguos, así que una actualización instalada así no tiene Revertir: para volver atrás, hay que instalar el <code>.msi</code> anterior.</p>
+      <h3>El .zip portable</h3>
+      <p data-i18n="fact">Sin instalador y sin derechos de administrador. Se extrae en una carpeta propia, por ejemplo <code>%USERPROFILE%\Apps\MyXterm</code>, y se ejecuta <code>myxterm.exe</code>. El archivo <code>MyXterm.portable</code> que está a su lado hace que las sesiones, los ajustes, los túneles, los registros y los hosts SSH de confianza se guarden en una carpeta <code>data</code> junto al programa, en lugar de en el perfil de usuario. Basta copiar la carpeta a una memoria USB o a otro equipo para llevárselos. Las contraseñas guardadas se quedan en el Administrador de credenciales del equipo donde se guardaron. En una memoria protegida contra escritura, MyXterm se ejecuta en modo de solo lectura y lo indica.</p>
+      <h3>Scoop</h3>
+      <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
+scoop install myxterm/myxterm</code></pre>
+      <p data-i18n="fact">Scoop descarga el <code>.zip</code> portable y lo comprueba con el SHA-256 publicado con la versión. Los datos están en <code>%USERPROFILE%\scoop\persist\myxterm\data</code> y se conservan al actualizar. Se actualiza con <code>scoop update myxterm</code>: una copia de Scoop nunca reemplaza sus propios archivos, y cuando encuentra una versión nueva muestra ese comando en lugar de actualizarse. <code>myxterm/myxterm-rc</code> sigue también las versiones candidatas.</p>
+      <h3>Microsoft Store (pendiente)</h3>
+      <p data-i18n="fact">El nombre MyXterm está reservado en Microsoft Store y el paquete se envió el 4 de diciembre de 2026. Está esperando la certificación, así que MyXterm todavía no está en Store. La versión de Store la firmará Microsoft y la actualizará Store. Hay un paquete de winget previsto para cuando las compilaciones estén firmadas.</p>
+      <h3>Cuál elegir</h3>
+      <ul>
+        <li><strong>Para probarlo, o sin derechos de administrador:</strong> el <code>.zip</code> portable.</li>
+        <li><strong>Una aplicación instalada con normalidad para todo el equipo:</strong> el <code>.msi</code>.</li>
+        <li><strong>Si ya se gestionan las herramientas con Scoop:</strong> Scoop.</li>
+      </ul>
+
+      <h2 id="first-run">Primer inicio</h2>
+      <p data-i18n="fact">Conviene comprobar primero la descarga. En PowerShell, en la carpeta del archivo: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; el resultado debe coincidir con el valor de la página de descarga o con la línea del archivo en <code>SHA256SUMS</code>.</p>
+      <p data-i18n="fact">Como los archivos para Windows aún no tienen firma de código, SmartScreen muestra <strong>Windows protegió su PC</strong> con <strong>Editor desconocido</strong>. Hay que hacer clic en <strong>Más información</strong>, comprobar que el nombre es <code>myxterm.exe</code> o el <code>.msi</code> descargado y después en <strong>Ejecutar de todas formas</strong>. No hay que desactivar SmartScreen. Las compilaciones firmadas llegarán; entonces este paso desaparecerá.</p>
+      <p data-i18n="fact">MyXterm se abre en la página Hosts. Para echar un vistazo sin tocar los datos propios, se puede iniciar una vez con hosts de demostración ficticios que nunca se guardan: <code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>. Para traer las sesiones existentes, <strong>Import</strong> en la página Hosts, o la paleta de comandos, lee una exportación <code>.mxtsessions</code> o <code>MobaXterm.ini</code> de MobaXterm, una exportación <code>.reg</code> de las sesiones de PuTTY y una exportación XML o una carpeta <code>Config</code> de SecureCRT. Las contraseñas guardadas nunca se importan.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="La página Hosts con sesiones guardadas etiquetadas PROD, STG y LAB, tema oscuro."></a><figcaption>La página Hosts en Windows 11. Hosts de demostración con direcciones de documentación. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <h2 id="shells">Shells locales: PowerShell, cmd, Git Bash y WSL</h2>
+      <p data-i18n="fact">Una pestaña local nueva abre PowerShell 7 (<code>pwsh.exe</code>) si está instalado; si no, Windows PowerShell, y si no, <code>cmd</code>. El selector de shell también lista Git Bash, MSYS2 y Cygwin cuando están instalados, y todas las distribuciones de WSL que informa <code>wsl.exe -l -q</code>; una pestaña de WSL ejecuta <code>wsl.exe -d &lt;name&gt;</code>. Las pestañas locales funcionan sobre ConPTY, la consola de pseudoterminal de Windows.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-terminal-split-dark.png"><img src="/assets/os/windows-terminal-split-dark.png" width="1120" height="578" loading="lazy" decoding="async" alt="Una pestaña dividida en dos paneles de terminal, cada uno con su propia franja de identidad."></a><figcaption>Dos paneles de PowerShell en una pestaña, cada uno marcado como LOCAL. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <h2 id="ssh">SSH: motor integrado u OpenSSH de Windows</h2>
+      <p data-i18n="fact">MyXterm tiene dos motores SSH. En Windows las sesiones nuevas usan el motor integrado, porque el cliente OpenSSH que incluye Windows no puede compartir una conexión entre paneles. Se puede elegir el OpenSSH del sistema (<code>System32\OpenSSH\ssh.exe</code>) por sesión. Ambos usan el mismo archivo de hosts de confianza que OpenSSH, <code>%USERPROFILE%\.ssh\known_hosts</code>; el <code>.zip</code> portable guarda el suyo en <code>data\ssh\known_hosts</code>.</p>
+      <p data-i18n="fact">La primera conexión a un host muestra el tipo de su clave y su huella digital SHA256. Hay que compararla con la que da el administrador del servidor y elegir <strong>Trust and save</strong>, <strong>Trust once</strong> o <strong>Cancel</strong>. La tarjeta no tiene atajo de una sola letra ni botón predeterminado, así que no se puede responder por accidente al teclear. Una clave cambiada detiene la conexión sin excepciones.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Tarjeta New host key con el tipo de clave, la huella SHA256 y los botones Trust and save, Trust once y Cancel."></a><figcaption>Comprobación de la clave de host en la primera conexión. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <p data-i18n="fact">En una pestaña SSH, el panel Files explora el servidor por SFTP en la misma conexión, y Commander copia entre este equipo y el servidor en dos paneles. Las sesiones con la etiqueta PROD muestran una franja de identidad roja, piden confirmación antes de pegar texto con salto de línea y la piden también antes de cerrar su pestaña.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-files-dark.png"><img src="/assets/os/windows-files-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Un terminal SSH con el panel Files (SFTP) al lado."></a><figcaption>Panel Files junto a una sesión SSH. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-commander-dark.png"><img src="/assets/os/windows-commander-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Commander: este equipo y el servidor uno al lado del otro, con una copia verificada en la línea de estado."></a><figcaption>Commander, con una copia comprobada mediante SHA-256. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-prod-strip-dark.png"><img src="/assets/os/windows-prod-strip-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Cerrar una pestaña PROD pide confirmación: se desconectará una sesión remota activa."></a><figcaption>Cierre de una pestaña PROD. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <p data-i18n="fact">Estas capturas se hicieron en Windows 11 el 6 de diciembre de 2026, con SSH al mismo equipo (127.0.0.1). Antes, la versión candidata 5 se probó a mano en Windows 11 Enterprise 24H2: el <code>.msi</code>, pestañas de PowerShell y cmd, paneles divididos, SSH con clave, la comprobación de la clave de host, descargas y subidas por SFTP, un reenvío de puerto local y un proxy SOCKS.</p>
+
+      <h2 id="rdp">Escritorio remoto y VNC</h2>
+      <p data-i18n="fact">Las sesiones RDP se abren por defecto en una pestaña de MyXterm, con autenticación a nivel de red (NLA), comprobación del certificado y portapapeles. Para usar Conexión a Escritorio remoto, se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong> o en <strong>Open in</strong> de la sesión; la sesión sigue en la misma barra lateral. Las sesiones VNC se abren en TigerVNC, RealVNC, TightVNC o UltraVNC si hay alguno instalado. MyXterm nunca pasa una contraseña a un cliente del sistema; el cliente la pide. Lo que hace y lo que no hace la pestaña RDP se explica en <a href="/es/articles/free-rdp-client-mac">nuestro artículo sobre RDP</a>.</p>
+
+      <h2 id="serial">Consolas serie en puertos COM</h2>
+      <p data-i18n="fact">Una sesión serie abre un puerto COM, como <code>COM3</code>. La lista de puertos se lee al abrirla, así que conviene conectar antes el adaptador. Los parámetros de línea los define cada uno, y los ajustes predefinidos para consolas Cisco, Juniper, Arista y FortiGate rellenan los valores documentados por los fabricantes. <kbd>Ctrl+Shift+F9</kbd> envía BREAK. Si el puerto no se abre, lo habitual es que lo tenga abierto otro programa. El puerto serie se probó con un par de puertos virtuales en un Mac; en Windows aún no se ha comprobado a mano.</p>
+
+      <h2 id="keyboard">Teclado</h2>
+      <p data-i18n="fact">Ctrl+letra pura pertenece al shell, así que los atajos de la aplicación usan Ctrl+Shift, como en Windows Terminal: <kbd>Ctrl+Shift+T</kbd> pestaña nueva, <kbd>Ctrl+Shift+W</kbd> cerrar pestaña, <kbd>Ctrl+Shift+K</kbd> paleta de comandos, <kbd>Ctrl+Shift+C</kbd> y <kbd>Ctrl+Shift+V</kbd> copiar y pegar (también <kbd>Ctrl+Insert</kbd> y <kbd>Shift+Insert</kbd>), <kbd>Ctrl+Shift+D</kbd> y <kbd>Ctrl+Shift+S</kbd> dividir a la derecha y hacia abajo, <kbd>Alt+1</kbd> a <kbd>Alt+9</kbd> cambiar de pestaña. Ningún atajo necesita Alt y Shift a la vez, porque en Windows esa combinación cambia la distribución del teclado. AltGr escribe sus caracteres en los terminales (en alemán, AltGr+Q da @ y AltGr+7 da {), como en Windows Terminal. <strong>Alt as Meta</strong> en Settings hace que Alt envíe Esc más la tecla, para Emacs y para moverse por palabras en el shell; está desactivado por defecto.</p>
+
+      <h2 id="data">Dónde están los datos y cómo desinstalar</h2>
+      <ul data-i18n="fact">
+        <li><strong>Sesiones, ajustes, túneles y registros:</strong> <code>%APPDATA%\MyXterm</code>, o la carpeta <code>data</code> del <code>.zip</code> portable.</li>
+        <li><strong>Contraseñas y otros secretos:</strong> Administrador de credenciales de Windows, como credenciales genéricas con el nombre <code>org.myxterm.MyXterm/&lt;id&gt;</code>, solo para el usuario en este equipo. Los nombres nunca contienen nombres de host y no hay alternativa en un archivo.</li>
+        <li><strong>Desinstalar:</strong> el <code>.msi</code> desde Configuración › Aplicaciones (esto conserva los datos); el <code>.zip</code>, borrando su carpeta. Después, borrar <code>%APPDATA%\MyXterm</code> y las entradas <code>org.myxterm.MyXterm/</code> del Administrador de credenciales si se quiere eliminarlos. MyXterm no instala ningún servicio ni tarea programada.</li>
+      </ul>
+
+      <h2 id="limits">Limitaciones conocidas en Windows</h2>
+      <ul data-i18n="fact">
+        <li>Los archivos no tienen firma de código, por lo que SmartScreen avisa; la versión de Store sigue en certificación.</li>
+        <li>No hay compilación ARM64.</li>
+        <li>Aún sin probar a mano: una sesión de Escritorio remoto desde MyXterm en Windows a otro equipo, el puerto serie con un adaptador real, el reenvío X11 desde un cliente Windows, el escalado de pantalla al 125 % y al 150 %, y la actualización de una copia instalada desde la propia aplicación.</li>
+        <li>La composición con métodos de entrada para japonés, chino y similares aún no es compatible en los terminales.</li>
+        <li>Los atajos con Shift y una tecla de puntuación siguen la distribución de EE. UU.: con una distribución alemana, <kbd>Ctrl+Shift+,</kbd> no abre Settings; hay que usar el menú o la paleta de comandos.</li>
+        <li>Varias correcciones de la 0.1.0 se comprobaron en la CI de Windows, pero todavía no a mano. La lista completa está en las <a href="/es/docs/changelog">notas de la versión</a>.</li>
+      </ul>
+      <h2 id="feedback">Cuéntenos qué falla</h2>
+      <p>Si algo no funciona en Windows, o funciona de otra manera que en esta página, se puede abrir una <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> o una <a href="https://github.com/adramelech/MyXterm/issues">incidencia (issue)</a>. Conviene indicar la versión, la opción de instalación y lo que se esperaba. La mayoría de las correcciones salen en horas o pocos días, y las notas de la versión dicen qué cambió.</p>
+      <h2 id="faq">Preguntas frecuentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-1">
+        <h3 id="faq-win-1">¿MyXterm funciona con WSL?</h3>
+        <p>Sí. Todas las distribuciones de WSL que lista <code>wsl.exe -l -q</code> aparecen en el selector de shell y se abren en una pestaña local.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-2">
+        <h3 id="faq-win-2">¿Se puede usar MyXterm en Windows sin derechos de administrador?</h3>
+        <p>Sí, con el <code>.zip</code> portable o con Scoop. Solo el <code>.msi</code> necesita la aprobación de un administrador, porque se instala para todos los usuarios.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-3">
+        <h3 id="faq-win-3">¿MyXterm usa el cliente OpenSSH integrado en Windows?</h3>
+        <p>No por defecto. Las sesiones nuevas usan el motor SSH integrado de MyXterm; una sesión se puede cambiar al OpenSSH del sistema.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-4">
+        <h3 id="faq-win-4">¿Por qué SmartScreen avisa sobre MyXterm?</h3>
+        <p>Porque los archivos para Windows aún no tienen firma de código. Hay que comprobar el SHA-256 y elegir Más información y Ejecutar de todas formas. No hay que desactivar SmartScreen.</p>
+      </section>
+
+      <h2 id="sources">Fuentes</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/es/download-windows">MyXterm para Windows</a>: requisitos, archivos, instalación, datos y desinstalación.</li>
+        <li>Registro de cambios de MyXterm, 0.1.0 y sus limitaciones conocidas: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li>Lista de funciones de MyXterm, con lo que está verificado: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+        <li>Versión candidata 5 en Windows 11: <a href="/es/news/store-submission-and-windows-11">noticia del 4 de diciembre de 2026</a></li>
+      </ol>
+      <p class="updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuito y de código abierto para siempre. Sin cuentas. Sin telemetría.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Sitio">
+          <h2 class="footer-h">Sitio</h2>
+          <ul>
+            <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/docs/">Documentación</a></li>
+            <li><a href="/es/alternatives">Comparativa</a></li>
+            <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/docs/guides/">Guías</a></li>
+            <li><a href="/es/articles/">Artículos</a></li>
+            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
+            <li><a href="/es/faq">Preguntas frecuentes</a></li>
+            <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
+            <li><a href="/es/roadmap">Hoja de ruta</a></li>
+            <li><a href="/es/docs/security">Seguridad</a></li>
+            <li><a href="/es/privacy">Privacidad</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositorio</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Incidencias (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discusiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de seguridad</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/myxterm-on-windows" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/myxterm-on-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-windows" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/fr/articles/myxterm-on-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/myxterm-on-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/myxterm-on-windows" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Ningún hablante nativo ha revisado aún esta traducción. Ayude a mejorarla en GitHub: <a href="/es/docs/contributing#translations">cómo ayudar con la traducción</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
+      <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

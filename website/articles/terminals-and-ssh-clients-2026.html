@@ -33,7 +33,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The MyXterm Hosts page with host cards tagged PROD, STG and LAB (synthetic demo data).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Terminal emulators and SSH clients in 2026 | MyXterm">
   <meta name="twitter:description" content="Fast GPU terminals, SSH clients, all-in-one workstations and AI terminals in late 2026: strengths, weak spots, the key events, and where MyXterm fits.">
@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Terminals and SSH clients in 2026", "item": "https://myxterm.org/articles/terminals-and-ssh-clients-2026"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Terminals and SSH clients in late 2026: who is good at what", "description": "Fast GPU terminals, SSH clients, all-in-one workstations and AI terminals in late 2026: strengths, weak spots, the key events, and where MyXterm fits.", "datePublished": "2026-12-02", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/terminals-and-ssh-clients-2026", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Terminals and SSH clients in late 2026: who is good at what", "description": "Fast GPU terminals, SSH clients, all-in-one workstations and AI terminals in late 2026: strengths, weak spots, the key events, and where MyXterm fits.", "datePublished": "2026-12-02", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/terminals-and-ssh-clients-2026", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which terminal emulator is the fastest in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "There is no honest single answer. Ghostty, kitty, Alacritty and WezTerm all render on the GPU and are fast enough that the shell or the network is usually the bottleneck. Choose by platform and features: Ghostty and kitty don't run on Windows, Alacritty has no tabs, WezTerm has no recent tagged release."}}, {"@type": "Question", "name": "Do I need an SSH client if I already use Ghostty or Windows Terminal?", "acceptedAnswer": {"@type": "Answer", "text": "Not for a few dozen hosts: OpenSSH and a good ~/.ssh/config are enough. A connection manager starts paying off when you also need SFTP, serial, Telnet or RDP, want production marked on screen, or share an inventory with colleagues."}}, {"@type": "Question", "name": "Is there a free SSH client with SFTP and serial for Mac, Windows and Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tabby and electerm are free, MIT-licensed and mature; WindTerm is free and partly open source. MyXterm is free and open source (Apache-2.0) but a young project."}}, {"@type": "Question", "name": "Do AI terminals send my terminal output to the cloud?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the tool and its settings. Warp's agents run through its paid plans or your own model keys; Wave works with your own keys or a local model; iTerm2 keeps AI in a separate, optional plugin. Check which provider receives the text before you use AI on production hosts."}}]}</script>
 </head>
 <body>
@@ -220,7 +220,7 @@
 
       <h2 id="myxterm">Where MyXterm fits</h2>
       <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Windows and Linux, with no account and no telemetry. <strong><data class="rel" value="v0.1.0">v0.1.0</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></p>
-      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="View full window: MyXterm Hosts page with host cards grouped by folder and tagged PROD and STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="MyXterm Hosts page: host cards grouped by folder, each with its address, hop chain and a PROD or STG tag."></a><figcaption>MyXterm's Hosts page groups saved sessions by folder and marks the environment in words. Synthetic demo data. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="View full window: MyXterm Hosts page with host cards grouped by folder and tagged PROD and STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="MyXterm Hosts page: saved sessions as cards, each with its user, address and a PROD or STG tag."></a><figcaption>MyXterm's Hosts page groups saved sessions by folder and marks the environment in words. Synthetic demo data. <span class="view-hint">View full window</span></figcaption></figure>
       <p>It sits in the workstation corner, aimed at people with hundreds or thousands of hosts who also want a terminal that feels native. What works today, each item partial:</p>
       <ul data-i18n="fact">
         <li>A session tree built for 10,000+ entries with fast search <span class="st st-partial">partial</span> <span class="id">SESS-001</span>; imports from <code>~/.ssh/config</code>, MobaXterm, PuTTY and SecureCRT <span class="st st-partial">partial</span> <span class="id">SSH-011</span>.</li>
@@ -276,7 +276,7 @@
         <li id="s-electerm-issue">electerm issue 3832, opened 9 March 2025: <a href="https://github.com/electerm/electerm/issues/3832">github.com/electerm/electerm/issues/3832</a></li>
         <li id="s-warp-docs">Warp installation and system requirements: <a href="https://docs.warp.dev/getting-started/readme/installation-and-setup">docs.warp.dev/getting-started/readme/installation-and-setup</a></li>
       </ol>
-      <p class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
       </article>
     </div>
   </main>
@@ -324,7 +324,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Ghostty, kitty, Alacritty, WezTerm, iTerm2, Windows Terminal, Ptyxis, Warp, Wave, PuTTY, SecureCRT, Termius, MobaXterm, Tabby, electerm, WindTerm, Royal TS, Remote Desktop Manager, mRemoteNG, Xshell, Remmina and Ubuntu are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
     </div>
   </footer>
 </body>

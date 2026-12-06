@@ -2,7 +2,7 @@
 
 > MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
-Status (as of 2026-12-05): release candidate · v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions. See the [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations). Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-06): release candidate · v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions. See the [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations). Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
@@ -43,6 +43,9 @@ Language: these files are in English and cover the English pages only. Translate
 ## Articles (engineering blog)
 
 - [Articles: engineering notes from building MyXterm](https://myxterm.org/articles/): Engineering notes from building MyXterm, a free SSH client and connection manager: bugs we hunted down, how we test, design decisions.
+- [MyXterm on Windows: install options, local shells, SSH engines, RDP and serial ports](https://myxterm.org/articles/myxterm-on-windows): Every way to install MyXterm on Windows 10 and 11, the SmartScreen step, PowerShell, cmd and WSL tabs, the two SSH engines, RDP in a tab, COM ports and known limits.
+- [MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH](https://myxterm.org/articles/myxterm-on-linux): Installing MyXterm on Linux from .deb, .rpm, AppImage or .tar.gz, which distributions are tested, Wayland and X11, Secret Service passwords, dialout for serial ports, OpenSSH and known limits.
+- [MyXterm on macOS: Homebrew, Gatekeeper, Keychain, ⌘ shortcuts and ~/.ssh/config](https://myxterm.org/articles/myxterm-on-macos): Installing MyXterm on a Mac from the .dmg or Homebrew, what Gatekeeper shows for the notarized app, Keychain passwords, ⌘ shortcuts, ~/.ssh/config, RDP in a tab, serial and known limits.
 - ["no matching host key type found. Their offer: ssh-rsa": the per-host fix](https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa): Fix "no matching host key type found. Their offer: ssh-rsa" on macOS 26 and OpenSSH 10 with a per-host setting, and what to do about ssh-dss.
 - ["WARNING: connection is not using a post-quantum key exchange algorithm": meaning and fix](https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning): What the OpenSSH "not using a post-quantum key exchange algorithm" warning means, the fix on the server, and how to silence it for one host.
 - [PuTTY alternatives in 2026, and how not to download a fake PuTTY](https://myxterm.org/articles/putty-alternatives-fake-putty-downloads): Fake PuTTY installers spread through search ads. Where the real download is, how to check it, and PuTTY alternatives with their official sources.

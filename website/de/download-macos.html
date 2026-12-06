@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Die Seite Hosts in MyXterm: Host-Karten mit den Markierungen PROD, STG und LAB (fiktive Demodaten).">
+  <meta property="og:image:alt" content="MyXterm auf dem Mac: eine SSH-Session in zwei Bereichen neben dem Files-Panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kostenloser SSH- und SFTP-Client für den Mac | MyXterm">
   <meta name="twitter:description" content="MyXterm: kostenloser Open-Source-SSH- und SFTP-Client für Macs mit Apple Silicon, mit Tabs, Tunneln und Schlüsselbund. Signierte, notarisierte .dmg.">
@@ -96,6 +96,17 @@
       <p data-i18n="fact">Die SHA-256 jeder Datei steht unter ihrer Schaltfläche, wenn GitHub sie liefert, und die Datei <code>SHA256SUMS</code> eines Release ist in der Statuszeile verlinkt. Im Terminal:</p>
 <pre><code>shasum -a 256 ~/Downloads/myxterm-macos-arm64-&lt;tag&gt;.dmg</code></pre>
       <p data-i18n="fact">Das Ergebnis muss dem Wert auf dieser Seite oder der Zeile der Datei in <code>SHA256SUMS</code> entsprechen. Der Hash kommt aus derselben GitHub-API wie die Datei; er erkennt also einen beschädigten Download, aber kein kompromittiertes Konto.</p>
+
+      <h2 id="screenshots">Screenshots</h2>
+      <p>macOS auf Apple silicon, 6. Dezember 2026. Die Seite Hosts zeigt Demo-Hosts auf Dokumentationsadressen; die Bilder zu SSH, Files und Remotedesktop sind mit den Laborrechnern des Projekts verbunden.</p>
+      <div class="theme-grid">
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png"><img src="/assets/shots1120/hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Die Seite Hosts mit gespeicherten Sessions, markiert mit PROD, STG und LAB, dunkles Theme."></a><figcaption>Seite Hosts <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/prod-strip-dark.png"><img src="/assets/shots1120/prod-strip-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Eine als PROD markierte SSH-Session: rotes Schild und rote Linie am Identitätsstreifen, PROD im Tab und in der Statusleiste."></a><figcaption>Produktion markiert <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hostkey-dark.png"><img src="/assets/shots1120/hostkey-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="Karte „New host key“ mit Schlüsseltyp, SHA256-Fingerabdruck und den Schaltflächen Trust and save, Trust once und Cancel."></a><figcaption>Prüfung des Host-Schlüssels <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="Eine SSH-Session in zwei Bereichen, mit dem Files-Panel bei /etc auf dem Server."></a><figcaption>SSH und Files <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: der Ordner Applications dieses Macs und /var/log des Servers nebeneinander."></a><figcaption>Commander <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="Ein Windows-11-Desktop über Remotedesktop in einem MyXterm-Tab auf dem Mac, darin läuft MyXterm für Windows."></a><figcaption>Remotedesktop im Tab <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+      </div>
 
       <nav class="on-this-page" aria-label="Auf dieser Seite"><strong>Auf dieser Seite</strong><ul><li><a href="#requirements">Voraussetzungen</a></li><li><a href="#formats">Welche Datei</a></li><li><a href="#install">Installation</a></li><li><a href="#first-run">Erster Start</a></li><li><a href="#data">Daten und Einstellungen</a></li><li><a href="#uninstall">Deinstallation</a></li><li><a href="#build">Aus dem Quellcode bauen</a></li><li><a href="#mac">Auf dem Mac</a></li><li><a href="#status">Status</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
 
@@ -212,6 +223,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="more">Mehr</h2>
       <ul>
+        <li><a href="/de/articles/myxterm-on-macos">Der vollständige Leitfaden zu MyXterm unter macOS</a>: Installationsoptionen, Shells, SSH, Remote Desktop, serielle Verbindungen und bekannte Einschränkungen</li>
         <li><a href="/de/download">Alle Downloads</a> oder die Seiten für <a href="/de/download-windows">Windows</a> und <a href="/de/download-linux">Linux</a></li>
         <li><a href="/de/mobaxterm-alternative">MyXterm und MobaXterm im Vergleich</a> und <a href="/de/ssh-client-mac-linux">MyXterm als SSH-Client für Mac und Linux</a></li>
         <li><a href="/de/docs/getting-started">Getting started: Build aus dem Quellcode</a></li>
@@ -263,7 +275,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

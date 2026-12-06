@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Страница Hosts в MyXterm: карточки хостов с метками PROD, STG и LAB (демонстрационные данные).">
+  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сессия, разделённая на две панели, рядом с панелью Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Бесплатный SSH- и SFTP-клиент для Linux | MyXterm">
   <meta name="twitter:description" content="MyXterm&nbsp;— бесплатный SSH- и SFTP-клиент для Linux с открытым кодом: .deb для Ubuntu и Debian, .rpm для Fedora, AppImage. Wayland/X11, Vulkan.">
@@ -98,6 +98,17 @@
       <p data-i18n="fact">SHA-256 каждого файла показывается под его кнопкой, когда GitHub его сообщает, а ссылка на файл <code>SHA256SUMS</code> релиза стоит в строке статуса. Если <code>SHA256SUMS</code> лежит в той же папке, что и скачанный файл:</p>
 <pre><code>sha256sum -c SHA256SUMS --ignore-missing</code></pre>
       <p data-i18n="fact">Для вашего файла команда должна вывести <code>OK</code>. Для одного файла: <code>sha256sum myxterm_&lt;ver&gt;_amd64.deb</code> и сравните. Хеш приходит из того же API GitHub, что и файл, поэтому он выявляет повреждённую загрузку, но не взломанный аккаунт. Пакеты пока не подписаны GPG.</p>
+
+      <h2 id="screenshots">Скриншоты</h2>
+      <p>Linux, 6 декабря 2026 года. На странице Hosts — демонстрационные хосты с адресами для документации; SSH-экраны подключены к тому же компьютеру (127.0.0.1).</p>
+      <div class="theme-grid">
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Страница Hosts с сохранёнными сессиями с метками PROD, STG и LAB, тёмная тема."></a><figcaption>Страница Hosts <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-terminal-split-dark.png"><img src="/assets/os/linux-terminal-split-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Вкладка, разделённая на две панели терминала, у каждой своя полоса идентификации."></a><figcaption>Разделённые панели <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-prod-strip-dark.png"><img src="/assets/os/linux-prod-strip-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="SSH-сессия с меткой PROD: красная плашка и линия на полосе идентификации, PROD на вкладке и в строке состояния."></a><figcaption>Продакшен помечен <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hostkey-dark.png"><img src="/assets/os/linux-hostkey-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Карточка New host key с типом ключа, отпечатком SHA256 и кнопками Trust and save, Trust once и Cancel."></a><figcaption>Проверка ключа хоста <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-files-dark.png"><img src="/assets/os/linux-files-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="SSH-терминал с панелью Files (SFTP) рядом."></a><figcaption>Панель Files <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-commander-dark.png"><img src="/assets/os/linux-commander-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Commander: этот компьютер и сервер рядом, в строке состояния — проверенная копия."></a><figcaption>Commander <span class="view-hint">Открыть окно целиком</span></figcaption></figure>
+      </div>
 
       <nav class="on-this-page" aria-label="На этой странице"><strong>На этой странице</strong><ul><li><a href="#requirements">Требования</a></li><li><a href="#formats">Какой файл</a></li><li><a href="#install">Установка</a></li><li><a href="#first-run">Первый запуск</a></li><li><a href="#data">Данные и настройки</a></li><li><a href="#uninstall">Удаление</a></li><li><a href="#build">Сборка из исходного кода</a></li><li><a href="#linux">Особенности Linux</a></li><li><a href="#status">Статус</a></li><li><a href="#faq">Вопросы</a></li></ul></nav>
 
@@ -217,6 +228,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="more">Ещё</h2>
       <ul>
+        <li><a href="/ru/articles/myxterm-on-linux">Полное руководство по MyXterm в Linux</a>: варианты установки, оболочки, SSH, удалённый рабочий стол, serial и известные ограничения</li>
         <li><a href="/ru/download">Все загрузки</a> или страницы для <a href="/ru/download-windows">Windows</a> и <a href="/ru/download-macos">macOS</a></li>
         <li><a href="/ru/mobaxterm-alternative">Чем MyXterm отличается от MobaXterm</a> и <a href="/ru/ssh-client-mac-linux">MyXterm как SSH-клиент для Mac и Linux</a></li>
         <li><a href="/ru/docs/getting-started">Начало работы: сборка из исходного кода</a></li>
@@ -268,7 +280,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

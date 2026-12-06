@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Сторінка Hosts у MyXterm: картки хостів із мітками PROD, STG і LAB (вигадані демонстраційні дані).">
+  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Безкоштовний SSH-клієнт для Windows із SFTP | MyXterm">
   <meta name="twitter:description" content="Безкоштовний SSH-клієнт для Windows 10 і 11: MyXterm із SFTP і вкладками, з відкритим кодом. Портативний .zip, SHA-256. Перший стабільний реліз.">
@@ -96,6 +96,17 @@
       <p data-i18n="fact">SHA-256 кожного файлу показано під його кнопкою, якщо GitHub його надає, а посилання на файл <code>SHA256SUMS</code> релізу є в рядку стану. У PowerShell, у папці із завантаженим файлом:</p>
 <pre><code>(Get-FileHash .\myxterm-windows-x86_64-&lt;tag&gt;.zip -Algorithm SHA256).Hash.ToLower()</code></pre>
       <p data-i18n="fact">Результат має збігатися зі значенням на цій сторінці або з рядком цього файлу в <code>SHA256SUMS</code>. Можна також скористатися <code>certutil -hashfile &lt;file&gt; SHA256</code>. Хеш надходить з того самого GitHub API, що й файл, тож він виявляє пошкоджене завантаження, але не зламаний обліковий запис.</p>
+
+      <h2 id="screenshots">Знімки екрана</h2>
+      <p>Windows 11, 6 грудня 2026 року. На сторінці Hosts і в палітрі — демонстраційні хости з адресами для документації; SSH-екрани підключено до того самого ПК (127.0.0.1).</p>
+      <div class="theme-grid">
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Сторінка Hosts зі збереженими сесіями з мітками PROD, STG і LAB, темна тема."></a><figcaption>Сторінка Hosts <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-palette-dark.png"><img src="/assets/os/windows-palette-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Палітра команд із трьома знайденими PROD-хостами та підказкою Connect to PROD."></a><figcaption>Палітра команд <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-prod-strip-dark.png"><img src="/assets/os/windows-prod-strip-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Закриття вкладки PROD спершу питає: одну активну віддалену сесію буде відключено."></a><figcaption>Закриття вкладки PROD <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Картка New host key з типом ключа, відбитком SHA256 і кнопками Trust and save, Trust once та Cancel."></a><figcaption>Перевірка ключа хоста <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-files-dark.png"><img src="/assets/os/windows-files-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="SSH-термінал із панеллю Files (SFTP) поруч."></a><figcaption>Панель Files <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-commander-dark.png"><img src="/assets/os/windows-commander-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Commander: цей комп’ютер і сервер поруч, у рядку стану — перевірена копія."></a><figcaption>Commander <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+      </div>
 
       <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#requirements">Вимоги</a></li><li><a href="#formats">Який файл</a></li><li><a href="#install">Встановлення</a></li><li><a href="#first-run">Перший запуск</a></li><li><a href="#data">Дані й налаштування</a></li><li><a href="#uninstall">Видалення</a></li><li><a href="#build">Збирання з вихідного коду</a></li><li><a href="#windows">Особливості Windows</a></li><li><a href="#status">Стан</a></li><li><a href="#faq">Питання й відповіді</a></li></ul></nav>
 
@@ -224,6 +235,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="more">Більше</h2>
       <ul>
+        <li><a href="/uk/articles/myxterm-on-windows">Повний посібник із MyXterm у Windows</a>: варіанти встановлення, оболонки, SSH, віддалений робочий стіл, serial і відомі обмеження</li>
         <li><a href="/uk/download">Усі завантаження</a> або сторінки для <a href="/uk/download-macos">macOS</a> і <a href="/uk/download-linux">Linux</a></li>
         <li><a href="/uk/mobaxterm-alternative">Порівняння MyXterm і MobaXterm</a></li>
         <li><a href="/uk/docs/getting-started">Початок роботи: збирання з вихідного коду</a></li>
@@ -275,7 +287,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

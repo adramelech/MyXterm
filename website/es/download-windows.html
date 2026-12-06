@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="La página Hosts de MyXterm con tarjetas de hosts etiquetadas como PROD, STG y LAB (datos de demostración ficticios).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Cliente SSH y SFTP gratuito para Windows | MyXterm">
   <meta name="twitter:description" content="MyXterm: cliente SSH y SFTP con pestañas, gratuito y de código abierto, para Windows 10 y 11. .zip portátil, SmartScreen, SHA-256. Primera versión estable.">
@@ -96,6 +96,17 @@
       <p data-i18n="fact">El SHA-256 de cada archivo aparece bajo su botón cuando GitHub lo proporciona, y el archivo <code>SHA256SUMS</code> de la versión se enlaza en la línea de estado. En PowerShell, en la carpeta de la descarga:</p>
 <pre><code>(Get-FileHash .\myxterm-windows-x86_64-&lt;tag&gt;.zip -Algorithm SHA256).Hash.ToLower()</code></pre>
       <p data-i18n="fact">El resultado debe coincidir con el valor de esta página o con la línea del archivo en <code>SHA256SUMS</code>. También sirve <code>certutil -hashfile &lt;file&gt; SHA256</code>. El hash procede de la misma API de GitHub que el archivo, así que detecta una descarga dañada, no una cuenta comprometida.</p>
+
+      <h2 id="screenshots">Capturas de pantalla</h2>
+      <p>Windows 11, 6 de diciembre de 2026. La página Hosts y la paleta muestran hosts de demostración con direcciones de documentación; las pantallas SSH están conectadas al mismo PC (127.0.0.1).</p>
+      <div class="theme-grid">
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="La página Hosts con sesiones guardadas etiquetadas PROD, STG y LAB, tema oscuro."></a><figcaption>Página Hosts <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-palette-dark.png"><img src="/assets/os/windows-palette-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Paleta de comandos con tres hosts PROD encontrados y la indicación Connect to PROD."></a><figcaption>Paleta de comandos <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-prod-strip-dark.png"><img src="/assets/os/windows-prod-strip-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Cerrar una pestaña PROD pide confirmación: se desconectará una sesión remota activa."></a><figcaption>Cerrar una pestaña PROD <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Tarjeta New host key con el tipo de clave, la huella SHA256 y los botones Trust and save, Trust once y Cancel."></a><figcaption>Comprobación de la clave de host <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-files-dark.png"><img src="/assets/os/windows-files-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Un terminal SSH con el panel Files (SFTP) al lado."></a><figcaption>Panel Files <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-commander-dark.png"><img src="/assets/os/windows-commander-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Commander: este equipo y el servidor uno al lado del otro, con una copia verificada en la línea de estado."></a><figcaption>Commander <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+      </div>
 
       <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#requirements">Requisitos</a></li><li><a href="#formats">Qué archivo</a></li><li><a href="#install">Instalación</a></li><li><a href="#first-run">Primer inicio</a></li><li><a href="#data">Datos y ajustes</a></li><li><a href="#uninstall">Desinstalación</a></li><li><a href="#build">Compilar desde el código fuente</a></li><li><a href="#windows">En Windows</a></li><li><a href="#status">Estado</a></li><li><a href="#faq">Preguntas frecuentes</a></li></ul></nav>
 
@@ -224,6 +235,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="more">Más</h2>
       <ul>
+        <li><a href="/es/articles/myxterm-on-windows">La guía completa de MyXterm en Windows</a>: opciones de instalación, shells, SSH, Escritorio remoto, serie y limitaciones conocidas</li>
         <li><a href="/es/download">Todas las descargas</a>, o las páginas de <a href="/es/download-macos">macOS</a> y <a href="/es/download-linux">Linux</a></li>
         <li><a href="/es/mobaxterm-alternative">MyXterm frente a MobaXterm</a></li>
         <li><a href="/es/docs/getting-started">Primeros pasos: compilar desde el código fuente</a></li>
@@ -275,7 +287,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
     </div>
   </footer>
 </body>

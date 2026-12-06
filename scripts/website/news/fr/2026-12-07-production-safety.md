@@ -4,10 +4,10 @@ slug: production-safety
 publish: 2026-12-07
 summary: Comment MyXterm signale la production : bande d’identité sur chaque volet, PROD en toutes lettres et confirmations qu’Entrée seule ne valide pas.
 image: assets/crops/hosts-detail.png
-image_alt: Cartes d’hôtes DC-East marquées PROD, une marquée STG, avec les rebonds.
+image_alt: Page Hosts de MyXterm : sessions enregistrées sous forme de fiches, chacune avec son utilisateur, son adresse et une étiquette PROD ou STG.
 image_full: assets/shots1120/hosts-dark.png
 image_caption: Cartes d’hôtes marquées PROD et STG. Données de démonstration fictives.
-source: f1e25be5054f
+source: 877ee61b6e49
 ---
 
 La plupart des accidents de terminal n’ont rien d’exotique. Quelqu’un tape la bonne commande dans la mauvaise fenêtre. MyXterm traite la question « quel est cet hôte, et est-ce la production ? » comme une question à laquelle l’interface doit répondre partout, sans compter sur la seule couleur. L’essentiel de ce qui suit est arrivé les 27 et 28 novembre 2026.

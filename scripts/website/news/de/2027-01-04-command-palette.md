@@ -4,10 +4,10 @@ slug: command-palette
 publish: 2027-01-04
 summary: Die Befehlspalette auf Cmd+K / Ctrl+Shift+K: offene Tabs, letzte Hosts, jeder Befehl und user@host zum Verbinden, ohne je Produktion vorzuwählen.
 image: assets/crops/palette-detail.png
-image_alt: Befehlspalette mit Suchergebnissen für fw und dem Hinweis Connect to PROD.
+image_alt: Befehlspalette mit Suchergebnissen für „web-eu“ und dem Hinweis Connect to PROD.
 image_full: assets/shots1120/palette-dark.png
-image_caption: Die Befehlspalette mit einer Suche nach „fw“. Fiktive Demodaten.
-source: c68dc030106b
+image_caption: Die Befehlspalette mit einer Suche nach „web-eu“. Fiktive Demodaten.
+source: dd9665aefb00
 ---
 
 Wenn Sie sich in MyXterm nur ein einziges Tastenkürzel merken, dann ⌘K unter macOS oder Ctrl+Shift+K unter Windows und Linux. Es öffnet ein Feld, das Hosts und Befehle findet und sich mit einem eingetippten Ziel verbinden kann.

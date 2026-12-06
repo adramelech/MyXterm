@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm on Linux: packages, Wayland, keyring, serial and SSH | MyXterm</title>
+  <meta name="description" content="Installing MyXterm on Linux from .deb, .rpm, AppImage or .tar.gz, which distributions are tested, Wayland and X11, Secret Service passwords, dialout for serial ports, OpenSSH and known limits.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/myxterm-on-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/myxterm-on-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="MyXterm on Linux: packages, Wayland, keyring, serial and SSH | MyXterm">
+  <meta property="og:description" content="Installing MyXterm on Linux from .deb, .rpm, AppImage or .tar.gz, which distributions are tested, Wayland and X11, Secret Service passwords, dialout for serial ports, OpenSSH and known limits.">
+  <meta property="og:url" content="https://myxterm.org/articles/myxterm-on-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm on Linux: packages, Wayland, keyring, serial and SSH | MyXterm">
+  <meta name="twitter:description" content="Installing MyXterm on Linux from .deb, .rpm, AppImage or .tar.gz, which distributions are tested, Wayland and X11, Secret Service passwords, dialout for serial ports, OpenSSH and known limits.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm on Linux", "item": "https://myxterm.org/articles/myxterm-on-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH", "description": "Installing MyXterm on Linux from .deb, .rpm, AppImage or .tar.gz, which distributions are tested, Wayland and X11, Secret Service passwords, dialout for serial ports, OpenSSH and known limits.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which Linux package should I pick?", "acceptedAnswer": {"@type": "Answer", "text": "The .deb on Debian, Ubuntu and their derivatives, the .rpm on Fedora, RHEL and openSUSE, and the AppImage or .tar.gz anywhere else. All are x64 only."}}, {"@type": "Question", "name": "Does MyXterm work on Wayland?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It runs natively under Wayland and under X11. Wayland has been checked less than X11."}}, {"@type": "Question", "name": "Why can't MyXterm open my USB serial adapter?", "acceptedAnswer": {"@type": "Answer", "text": "Your user is probably not in the dialout group (uucp on Arch). Run sudo usermod -aG dialout $USER, then log out and back in."}}, {"@type": "Question", "name": "Where does MyXterm keep my passwords on Linux?", "acceptedAnswer": {"@type": "Answer", "text": "In your desktop's Secret Service, such as GNOME Keyring, KWallet or KeePassXC. Without one, MyXterm can't save passwords; it never falls back to a file."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / MyXterm on Linux</p>
+      <article class="doc guide">
+      <h1>MyXterm on Linux: packages, Wayland and X11, keyring, serial ports and SSH</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-06">2026-12-06</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Short answer.</strong> MyXterm runs on x64 Linux desktops under Wayland or X11 with a Vulkan driver. Install the <code>.deb</code> on Debian and Ubuntu, the <code>.rpm</code> on Fedora, RHEL and openSUSE, or the AppImage or portable <code>.tar.gz</code> anywhere else. The packages are not GPG-signed yet, so check the SHA-256. SSH uses your system OpenSSH and <code>~/.ssh/config</code> by default, passwords go to the Secret Service (GNOME Keyring, KWallet or KeePassXC), and serial ports need the <code>dialout</code> group. Checked on 6 December 2026 against <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#requirements">What you need</a></li><li><a href="#install">Install options</a></li><li><a href="#first-run">First run</a></li><li><a href="#desktop">Wayland and X11</a></li><li><a href="#shells">Local shells</a></li><li><a href="#ssh">SSH</a></li><li><a href="#keyring">Passwords</a></li><li><a href="#serial">Serial</a></li><li><a href="#rdp">Remote Desktop</a></li><li><a href="#keyboard">Keyboard</a></li><li><a href="#data">Data</a></li><li><a href="#limits">Known limitations</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+
+      <h2 id="requirements">What you need</h2>
+      <ul data-i18n="fact">
+        <li>An x64 (x86_64) computer. ARM64 is a source-build target and is not built in CI.</li>
+        <li>A Wayland or X11 desktop session.</li>
+        <li>A Vulkan driver: Mesa's drivers for Intel and AMD (<code>mesa-vulkan-drivers</code> on Debian and Ubuntu), or the one that comes with NVIDIA's proprietary driver. <code>vulkaninfo --summary</code> from <code>vulkan-tools</code> shows whether one works.</li>
+        <li>libxkbcommon with its X11 part, libxcb, fontconfig, freetype and the Vulkan loader. The <code>.deb</code> and <code>.rpm</code> pull them in.</li>
+        <li>For saved passwords, a Secret Service provider: GNOME Keyring, KWallet 5.97 or later, or KeePassXC.</li>
+      </ul>
+
+      <h2 id="install">Install options</h2>
+      <p>All files come from <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>; the <a href="/download-linux">Linux download page</a> lists them with their SHA-256. With <code>SHA256SUMS</code> in the same folder, <code>sha256sum -c SHA256SUMS --ignore-missing</code> must print OK for your file.</p>
+      <h3>.deb: Debian, Ubuntu, Linux Mint, Pop!_OS</h3>
+      <pre><code>sudo apt install ./myxterm_&lt;ver&gt;_amd64.deb</code></pre>
+      <p data-i18n="fact">Keep the <code>./</code>: it tells apt to use the local file. It installs <code>/usr/bin/myxterm</code>, the RDP helper and a menu entry, and apt installs the libraries. A note that the download is performed unsandboxed as root is harmless for a local file.</p>
+      <h3>.rpm: Fedora, RHEL and compatible, openSUSE</h3>
+      <pre><code>sudo dnf install ./myxterm-&lt;ver&gt;-1.x86_64.rpm</code></pre>
+      <p data-i18n="fact">On openSUSE use <code>sudo zypper install</code> with the same file; zypper may warn that the package is not signed.</p>
+      <h3>AppImage: any distribution</h3>
+      <pre><code>chmod +x MyXterm-&lt;ver&gt;-x86_64.AppImage
+./MyXterm-&lt;ver&gt;-x86_64.AppImage</code></pre>
+      <p data-i18n="fact">One file, nothing installed, no menu entry. AppImages mount themselves with FUSE; if it won't start and mentions FUSE, install <code>fuse3</code> or run it with <code>--appimage-extract-and-run</code>.</p>
+      <h3>.tar.gz: portable</h3>
+      <p data-i18n="fact">Unpack it and run <code>./myxterm</code>. Because of the <code>MyXterm.portable</code> file, sessions, settings, tunnels, logs and trusted SSH hosts stay in a <code>data</code> folder next to the program; delete that file to use <code>~/.config/myxterm</code> instead. The archive can't pull in libraries: on a fresh Ubuntu desktop you may need <code>sudo apt install libxkbcommon-x11-0 libxcb-xkb1</code>.</p>
+      <h3>Which distributions are tested</h3>
+      <p data-i18n="fact">Every night CI installs the packages with each distribution's own package manager in a fresh container, starts them, upgrades them from the previous build and removes them again: the <code>.deb</code> on Ubuntu 22.04, 24.04 and 26.04 and Debian 12, the <code>.rpm</code> on Rocky Linux 9, AlmaLinux 9 and the current Fedora, and the AppImage on Ubuntu 24.04 with and without FUSE. Those containers have no screen. By hand, MyXterm ran on an Ubuntu 26.04 GNOME desktop under Wayland and X11, and the screenshots on this page come from a Linux desktop on 6 December 2026. Distributions with an older C library than Ubuntu 24.04 may not run the packages; build from source there.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="The Hosts page with saved sessions tagged PROD, STG and LAB, dark theme."></a><figcaption>The Hosts page on Linux. Demo hosts on documentation addresses. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="first-run">First run</h2>
+      <p data-i18n="fact">Linux has no SmartScreen or Gatekeeper step, but the packages carry no GPG signature yet, so check the SHA-256 before installing. Start MyXterm from the application menu or run <code>myxterm</code>; it opens on the Hosts page. <code>MYXTERM_DEMO=1 myxterm</code> starts it with synthetic hosts that are never saved. <strong>Import</strong> on the Hosts page reads MobaXterm, PuTTY and SecureCRT sessions, never their passwords.</p>
+
+      <h2 id="desktop">Wayland and X11</h2>
+      <p data-i18n="fact">MyXterm draws its window through Vulkan and runs natively under Wayland and under X11. On Wayland it draws its own title bar; under X11 the window manager draws it. The app id <code>org.myxterm.MyXterm</code> is both the Wayland <code>app_id</code> and the X11 <code>WM_CLASS</code>, for window rules. Wayland has been checked less than X11. If MyXterm doesn't start, check that you are in a desktop session and that <code>vulkaninfo --summary</code> lists your GPU.</p>
+
+      <h2 id="shells">Local shells</h2>
+      <p data-i18n="fact">A new local tab runs your login shell from <code>$SHELL</code> with <code>-l</code>, so your profile and <code>PATH</code> load; without <code>$SHELL</code> it is <code>/bin/bash</code>. The shell picker lists the shells in <code>/etc/shells</code> and zsh, bash, fish, nushell and pwsh when they are on your <code>PATH</code>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-terminal-split-dark.png"><img src="/assets/os/linux-terminal-split-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="A tab split into two terminal panes, each with its own identity strip."></a><figcaption>Two local panes in one tab. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="ssh">SSH: system OpenSSH or the built-in engine</h2>
+      <p data-i18n="fact">On Linux new SSH sessions use your system OpenSSH, so <code>~/.ssh/config</code>, your agent and your keys work as in a terminal. The hosts in <code>~/.ssh/config</code> are listed, read-only, in the sidebar, and the command palette finds them. The built-in engine can be chosen per session. Both engines trust the same <code>~/.ssh/known_hosts</code>; the <code>.tar.gz</code> keeps its own in <code>data/ssh/known_hosts</code>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hostkey-dark.png"><img src="/assets/os/linux-hostkey-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="New host key card with the key type, the SHA256 fingerprint and the buttons Trust and save, Trust once and Cancel."></a><figcaption>Host key check on first connect. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <p data-i18n="fact">On an SSH tab the Files panel browses the server over SFTP on the same connection, and the Commander copies between this computer and the server in two panels. Sessions tagged PROD get a red identity strip and ask before a paste with a line break.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-files-dark.png"><img src="/assets/os/linux-files-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="An SSH terminal with the Files panel (SFTP) beside it."></a><figcaption>Files panel beside an SSH session. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-commander-dark.png"><img src="/assets/os/linux-commander-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Commander: this computer and the server side by side, with a verified copy in the status line."></a><figcaption>Commander, with a copy checked by SHA-256. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-prod-strip-dark.png"><img src="/assets/os/linux-prod-strip-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="An SSH session marked PROD: red plate and line on the identity strip, PROD on the tab and in the status bar."></a><figcaption>A session marked PROD. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="keyring">Passwords in the Secret Service</h2>
+      <p data-i18n="fact">Saved passwords and other secrets go to the Secret Service over D-Bus, in its default collection, labelled <code>MyXterm credential &lt;id&gt;</code> with the attribute <code>application = org.myxterm.MyXterm</code>. Labels never contain host or user names. GNOME Keyring was checked by hand on Ubuntu 26.04. On a computer with no Secret Service, such as a server without a desktop session, MyXterm says so and doesn't save the secret; it never falls back to a file.</p>
+
+      <h2 id="serial">Serial consoles and the dialout group</h2>
+      <p data-i18n="fact">Serial devices such as <code>/dev/ttyUSB0</code> belong to the <code>dialout</code> group (<code>uucp</code> on Arch). Add yourself once, then log out and back in:</p>
+      <pre><code>sudo usermod -aG dialout $USER</code></pre>
+      <p data-i18n="fact">Without it, opening the port fails with a permission error that says the same. The port list is read when you open it, so plug the adapter in first. Presets for Cisco, Juniper, Arista and FortiGate consoles fill in the vendors' documented line settings, and <kbd>Ctrl+Shift+F9</kbd> sends BREAK. Serial was tested on a virtual port pair on a Mac; on Linux it has not been checked by hand yet.</p>
+
+      <h2 id="rdp">Remote Desktop, VNC and X11 forwarding</h2>
+      <p data-i18n="fact">RDP sessions open in a MyXterm tab by default; every package carries the helper the tab needs. It works with xrdp and Windows servers. GNOME Remote Desktop, the default RDP server on current Ubuntu, closes the connection after sign-in, because the tab doesn't speak the graphics pipeline it requires yet. If you choose the system app in <strong>Settings › Remote desktop</strong>, sessions open in Remmina, or in FreeRDP when Remmina isn't installed. VNC sessions open in vncviewer or Remmina. X11 forwarding is checked against Xvfb in CI, not yet on Xorg or XWayland desktops.</p>
+
+      <h2 id="keyboard">Keyboard</h2>
+      <p data-i18n="fact">App shortcuts use Ctrl+Shift, as in GNOME Terminal: <kbd>Ctrl+Shift+T</kbd> new tab, <kbd>Ctrl+Shift+W</kbd> close tab, <kbd>Ctrl+Shift+K</kbd> command palette, <kbd>Ctrl+Shift+C</kbd> and <kbd>Ctrl+Shift+V</kbd> copy and paste, <kbd>Ctrl+Shift+D</kbd> and <kbd>Ctrl+Shift+S</kbd> split right and down, <kbd>Alt+1</kbd> to <kbd>Alt+9</kbd> switch tabs. No shortcut needs Alt and Shift together, so they work where Alt+Shift switches the keyboard layout.</p>
+
+      <h2 id="data">Where your data lives, and uninstalling</h2>
+      <ul data-i18n="fact">
+        <li><strong>Sessions, settings, tunnels and logs:</strong> <code>~/.config/myxterm</code> (or <code>$XDG_CONFIG_HOME/myxterm</code>), or the <code>data</code> folder of the <code>.tar.gz</code>.</li>
+        <li><strong>Uninstall:</strong> <code>sudo apt remove myxterm</code> or <code>sudo dnf remove myxterm</code>; delete the AppImage or the folder. Then <code>rm -r ~/.config/myxterm</code> and <code>secret-tool clear application org.myxterm.MyXterm</code> if you want your data and secrets gone.</li>
+      </ul>
+
+      <h2 id="limits">Known limitations on Linux</h2>
+      <ul data-i18n="fact">
+        <li>The packages are not GPG-signed, and there is no apt or dnf repository yet; Flatpak is possible later.</li>
+        <li>x64 only. Distributions with an older C library than Ubuntu 24.04 are not checked.</li>
+        <li>Wayland is checked less than X11; GPU drivers and desktops other than GNOME are not checked by hand.</li>
+        <li>The RDP tab can't connect to GNOME Remote Desktop yet; X11 forwarding is partial.</li>
+        <li>Input-method composition with IBus or fcitx5 is not tested.</li>
+        <li>Shortcuts with Shift and a punctuation key follow the US layout.</li>
+      </ul>
+      <h2 id="feedback">Tell us what breaks</h2>
+      <p>If something doesn't work on Linux, or works differently from this page, start a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or open an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.</p>
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-1">
+        <h3 id="faq-lin-1">Which Linux package should I pick?</h3>
+        <p>The <code>.deb</code> on Debian, Ubuntu and their derivatives, the <code>.rpm</code> on Fedora, RHEL and openSUSE, and the AppImage or <code>.tar.gz</code> anywhere else. All are x64 only.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-2">
+        <h3 id="faq-lin-2">Does MyXterm work on Wayland?</h3>
+        <p>Yes. It runs natively under Wayland and under X11. Wayland has been checked less than X11.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-3">
+        <h3 id="faq-lin-3">Why can't MyXterm open my USB serial adapter?</h3>
+        <p>Your user is probably not in the <code>dialout</code> group (<code>uucp</code> on Arch). Run <code>sudo usermod -aG dialout $USER</code>, then log out and back in.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-4">
+        <h3 id="faq-lin-4">Where does MyXterm keep my passwords on Linux?</h3>
+        <p>In your desktop's Secret Service, such as GNOME Keyring, KWallet or KeePassXC. Without one, MyXterm can't save passwords; it never falls back to a file.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/download-linux">MyXterm for Linux</a>: requirements, files, install, data and uninstall.</li>
+        <li>MyXterm changelog, 0.1.0 and its known limitations: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li>Nightly package install test: <a href="https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml">package-install.yml</a></li>
+        <li>Linux lab test, 29 November 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md">docs/testing/LINUX_LAB_2026-11-29.md</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/myxterm-on-linux" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
+    </div>
+  </footer>
+</body>
+</html>
