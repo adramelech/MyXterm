@@ -6,7 +6,7 @@ Rust **1.100** (pinned in `rust-toolchain.toml`; `rustup` installs it on first b
 
 | OS | Also needed | Status |
 |---|---|---|
-| macOS (Apple Silicon, Intel) | Xcode command-line tools (`xcode-select --install`) | daily use on Apple Silicon (macOS 26); Intel and older macOS not checked |
+| macOS (Apple Silicon, Intel) | Xcode command-line tools (`xcode-select --install`) | daily use on Apple Silicon (macOS 26); Intel built and started in CI (`macos-15-intel`), not checked by hand; older macOS not checked |
 | Linux (x64, ARM64) | `pkg-config libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libfontconfig-dev libfreetype-dev`; a Wayland or X11 session; `mold` optional | builds in CI; not checked by hand yet |
 | Windows 10/11 (x64) | Visual Studio 2022 Build Tools, "Desktop development with C++" | builds in CI; not checked by hand yet |
 
@@ -47,6 +47,7 @@ the About page and `Info.plist` show the package's version (local builds show th
 | Linux | `MyXterm-<ver>-x86_64.AppImage` | AppDir + `appimagetool` 1.9.1 with the type2 runtime 20251108, both downloaded from their GitHub releases and checked against the SHA-256s in the workflow |
 | macOS | `myxterm-macos-arm64-<tag>.zip` | `cargo xtask bundle-macos`, then `ditto` |
 | macOS | `myxterm-macos-arm64-<tag>.dmg` | `hdiutil create` (UDZO) with MyXterm.app and an `/Applications` link |
+| macOS | `myxterm-macos-x86_64-<tag>.zip`, `.dmg` | the same, built natively on the Intel runner `macos-15-intel` (ADR-0013); each package holds one architecture only |
 | Windows | `myxterm-windows-x86_64-<tag>.zip` | `myxterm.exe` + licence files |
 | Windows | `myxterm-windows-x86_64-<tag>.msi` | WiX 3.14 (preinstalled on the runner) from `packaging/windows/myxterm.wxs`: per-machine install into Program Files, Start menu shortcut |
 | all | `SHA256SUMS` | final job over every file above |
