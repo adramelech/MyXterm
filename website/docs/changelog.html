@@ -102,6 +102,7 @@
         <li>Input methods: composition for Japanese, Chinese and other input methods in the terminal is planned (TERM-012) and has not been tested on Linux.</li>
         <li>Password, passphrase and secret fields take no input-method composition: switch to a Latin keyboard layout to type them.</li>
         <li>A shell prompt wider than its pane can be redrawn badly by bash and zsh after a resize, as in other terminals that rewrap lines; a shorter prompt or a wider pane avoids it.</li>
+        <li>Terminal zoom (<kbd>⌘+</kbd>/<kbd>⌘−</kbd> on macOS, <kbd>Ctrl+=</kbd>/<kbd>Ctrl+−</kbd> on Windows and Linux) applies to the open tab and is not remembered after a restart; a saved default font size is planned.</li>
         <li>On Windows and Linux, shortcuts with Shift and a punctuation key match the US layout: where Shift+, is not <code>&lt;</code> (German, for example), <kbd>Ctrl+Shift+,</kbd> does not open Settings; use the menu or the command palette (BUG-047).</li>
         <li>Installing an update from inside the app has not been tested on a real installed copy yet.</li>
       </ul>
@@ -121,6 +122,7 @@
       </ul>
       <h3 id="v0.1.0-fixed">Fixed</h3>
       <ul>
+        <li>The <q>close anyway?</q> sheet always names the tab you asked to close and closes only that tab: a terminal tab could share its internal key with another tab, such as <strong>About</strong>, so the sheet, the tab menu or a drag could act on the other one (BUG-091).</li>
         <li>Password fields store exactly what you typed, text from Dictation and other input tools on macOS included, and every <q>type it again</q> pair refuses a different entry (BUG-088).</li>
         <li>Credentials: <q>used by N sessions</q> counts every session that uses the credential, and the page fits a narrow window (BUG-089, BUG-090).</li>
         <li>Built-in SSH keeps what you type while a tab connects, <strong>Open all</strong> reconnects a failed tab, panes redraw fully after a split layout change, and the PROD paste note stays whole with the Files panel open (BUG-083 to BUG-087).</li>
