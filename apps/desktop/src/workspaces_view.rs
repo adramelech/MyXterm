@@ -448,7 +448,7 @@ impl Workspace {
             !saved.panes.is_empty() && saved.panes.iter().all(|p| self.pane_is_local(p));
         let prod = saved.panes.iter().any(|p| self.pane_prod(p));
         ColdTab {
-            uid: next_tab_uid(),
+            uid: next_tab_uid(cx),
             errors: vec![None; saved.panes.len()],
             saved,
             icon,

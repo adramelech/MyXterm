@@ -755,13 +755,15 @@ impl Workspace {
     }
 
     /// The close sheet's confirm: a Disconnect keeps the tab, a close closes.
-    pub(super) fn confirm_pending(
-        &mut self,
-        keys: Vec<u64>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let tabs = self.indices_of(&keys);
+    /// The close sheet's confirm: acts on what the sheet is about now (`pending_tabs`, BUG-091), never on a tab
+    /// that was not in the request; when none of it is left, the sheet just goes away.
+    pub(super) fn confirm_pending(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tabs) = self.pending_tabs() else {
+            self.drop_pending_close();
+            self.activate(self.active, window, cx);
+            return;
+        };
+        self.pending_close = None;
         if std::mem::take(&mut self.pending_disconnect) {
             if let Some(&i) = tabs.first() {
                 self.disconnect_now(i, cx);
