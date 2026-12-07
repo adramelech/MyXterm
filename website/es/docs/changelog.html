@@ -96,10 +96,10 @@
 
       <h2 id="v0.1.1">0.1.1</h2>
       <p class="small muted">7 de diciembre de 2026 · <a href="/es/news/myxterm-0-1-1-terminal-scrollbar">Noticia</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">Versión de GitHub v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entradas completas</a></p>
-      <p>Una pequeña actualización de 0.1.0: el terminal gana una barra de desplazamiento y desplazamiento por el historial con el teclado, y el paquete para Mac con Intel ahora lo genera el propio flujo de trabajo de publicación. Nada más cambió para los usuarios.</p>
+      <p>Una pequeña actualización de 0.1.0: el terminal gana una barra de desplazamiento y desplazamiento por el historial con el teclado, una pestaña nueva en Windows ya no empieza con un historial en blanco, y el paquete para Mac con Intel ahora lo genera el propio flujo de trabajo de publicación. Nada más cambió para los usuarios.</p>
       <h3 id="v0.1.1-limitations">Limitaciones conocidas</h3>
       <ul>
-        <li>Siguen vigentes las limitaciones conocidas de <a href="#v0.1.0-limitations">0.1.0</a>. El paquete para Mac con Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) solo se ha iniciado en CI en un Mac con Intel; no se ha probado a mano en ninguno. La barra de desplazamiento y Shift+PgUp / Shift+PgDn solo las cubren pruebas automáticas; no se han comprobado a mano en ningún sistema.</li>
+        <li>Siguen vigentes las limitaciones conocidas de <a href="#v0.1.0-limitations">0.1.0</a>. El paquete para Mac con Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) solo se ha iniciado en CI en un Mac con Intel; no se ha probado a mano en ninguno. La barra de desplazamiento, Shift+PgUp / Shift+PgDn y la corrección de la pestaña nueva solo las cubren pruebas automáticas (la corrección, incluida una consola real de Windows en CI); no se han comprobado a mano en ningún sistema.</li>
       </ul>
       <h3 id="v0.1.1-added">Añadido</h3>
       <ul>
@@ -110,6 +110,7 @@
       <h3 id="v0.1.1-fixed">Corregido</h3>
       <ul>
         <li>La salida más larga que una pantalla no tenía barra de desplazamiento, y el historial solo se alcanzaba con la rueda del ratón o el trackpad (BUG-092, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+        <li>Una pestaña local nueva en Windows mostraba una barra de desplazamiento de altura completa antes de ejecutar nada, porque el terminal conservaba una fila en blanco en su historial cuando la consola borraba su pantalla vacía al arrancar. Un historial de solo filas en blanco que ningún programa escribió ahora se descarta, así que una pestaña recién abierta no tiene historial en ningún sistema (BUG-093).</li>
       </ul>
 
       <h2 id="v0.1.0">0.1.0</h2>

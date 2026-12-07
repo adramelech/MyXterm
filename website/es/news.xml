@@ -49,7 +49,7 @@
     <published>2026-12-07T00:00:00Z</published>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>MyXterm 0.1.1 da al terminal una barra de desplazamiento y desplazamiento por páginas con Shift+PgUp / Shift+PgDn, tras el aviso de un usuario.</summary>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; está publicado en GitHub. Es una pequeña actualización de &lt;a href=&quot;https://myxterm.org/es/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; con un cambio que se ve: el terminal ahora tiene una barra de desplazamiento. Gracias al usuario que lo &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;comunicó en la incidencia #175&lt;/a&gt;: cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; está publicado en GitHub. Es una actualización pequeña de &lt;a href=&quot;https://myxterm.org/es/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt;: el terminal ahora tiene una barra de desplazamiento, y una pestaña nueva en Windows ya no empieza con un historial en blanco. Gracias al usuario que &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;comunicó la barra que faltaba en la incidencia #175&lt;/a&gt;: cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.&lt;/p&gt;
 &lt;h2 id=&quot;novedades&quot;&gt;Novedades&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Una barra de desplazamiento en el borde derecho del terminal.&lt;/strong&gt; Es una superposición fina dibujada sobre la salida, así que el terminal conserva su tamaño y sus columnas. Aparece mientras se desplaza, mientras la vista está desplazada hacia atrás y cuando se apunta a ella, y se oculta de nuevo tras aproximadamente un segundo.&lt;/li&gt;
@@ -60,11 +60,13 @@
 &lt;h2 id=&quot;corregido&quot;&gt;Corregido&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;La salida más larga que una pantalla no tenía barra de desplazamiento ni forma de volver atrás con el teclado (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Una pestaña local nueva en Windows mostraba una barra de desplazamiento de altura completa antes de ejecutar nada, porque el terminal conservaba una fila en blanco en su historial cuando la consola borraba su pantalla vacía al arrancar. Un historial de solo filas en blanco que ningún programa escribió ahora se descarta, así que una pestaña recién abierta no tiene historial en ningún sistema (BUG-093).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Nada más ha cambiado para los usuarios: los otros commits desde 0.1.0 son pruebas, CI y el sitio web. Las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v0.1.1&quot;&gt;notas de la versión&lt;/a&gt; incluyen la entrada, y las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v0.1.0-limitations&quot;&gt;limitaciones conocidas de 0.1.0&lt;/a&gt; siguen vigentes.&lt;/p&gt;
 &lt;h2 id=&quot;sin-probar-todavía&quot;&gt;Sin probar todavía&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;La barra de desplazamiento y Shift+PgUp / Shift+PgDn en cada sistema a mano. Hasta ahora solo las cubren pruebas automáticas.&lt;/li&gt;
+&lt;li&gt;La corrección de la pestaña nueva a mano en Windows. Está cubierta por pruebas automáticas, incluida una consola real de Windows en CI.&lt;/li&gt;
 &lt;li&gt;El paquete para Mac con Intel en un Mac con Intel. Solo se ha iniciado en CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;actualizar&quot;&gt;Actualizar&lt;/h2&gt;

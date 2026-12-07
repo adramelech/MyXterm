@@ -96,10 +96,10 @@
 
       <h2 id="v0.1.1">0.1.1</h2>
       <p class="small muted">7 de dezembro de 2026 · <a href="/pt-br/news/myxterm-0-1-1-terminal-scrollbar">Notícia</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">Release v0.1.1 no GitHub</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entradas completas</a></p>
-      <p>Uma pequena atualização da 0.1.0: o terminal ganha uma barra de rolagem e rolagem do histórico pelo teclado, e o pacote para Macs com Intel agora vem do próprio workflow de release. Nada mais mudou para os usuários.</p>
+      <p>Uma pequena atualização da 0.1.0: o terminal ganha uma barra de rolagem e rolagem do histórico pelo teclado, uma aba nova no Windows não começa mais com um histórico em branco, e o pacote para Macs com Intel agora vem do próprio workflow de release. Nada mais mudou para os usuários.</p>
       <h3 id="v0.1.1-limitations">Limitações conhecidas</h3>
       <ul>
-        <li>As limitações conhecidas da <a href="#v0.1.0-limitations">0.1.0</a> continuam valendo. O pacote para Macs com Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) só foi iniciado no CI em um Mac com Intel, sem teste manual em um Mac com Intel. A barra de rolagem e Shift+PgUp / Shift+PgDn só são cobertas por testes automatizados; não foram verificadas à mão em nenhum sistema.</li>
+        <li>As limitações conhecidas da <a href="#v0.1.0-limitations">0.1.0</a> continuam valendo. O pacote para Macs com Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) só foi iniciado no CI em um Mac com Intel, sem teste manual em um Mac com Intel. A barra de rolagem, Shift+PgUp / Shift+PgDn e a correção da aba nova só são cobertas por testes automatizados (a correção, inclusive com um console real do Windows no CI); não foram verificadas à mão em nenhum sistema.</li>
       </ul>
       <h3 id="v0.1.1-added">Adicionado</h3>
       <ul>
@@ -110,6 +110,7 @@
       <h3 id="v0.1.1-fixed">Corrigido</h3>
       <ul>
         <li>A saída maior que uma tela não tinha barra de rolagem, e o histórico só era alcançável com a roda do mouse ou o trackpad (BUG-092, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+        <li>Uma aba local nova no Windows mostrava uma barra de rolagem de altura total antes de qualquer coisa rodar, porque o terminal guardava uma linha em branco no histórico quando o console limpava a tela vazia na inicialização. Um histórico só de linhas em branco que nenhum programa escreveu agora é descartado, então uma aba recém-aberta não tem histórico em nenhum sistema (BUG-093).</li>
       </ul>
 
       <h2 id="v0.1.0">0.1.0</h2>

@@ -49,7 +49,7 @@
     <published>2026-12-07T00:00:00Z</published>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>MyXterm 0.1.1 gives the terminal a scrollbar and Shift+PgUp / Shift+PgDn scrollback, after a user reported that long output had no scrollbar.</summary>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; is published on GitHub. It is a small update to &lt;a href=&quot;https://myxterm.org/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; with one change you can see: the terminal now has a scrollbar. Thank you to the user who &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;reported it in issue #175&lt;/a&gt;: when output ran past one screen, there was nothing to show where you were or to drag.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; is published on GitHub. It is a small update to &lt;a href=&quot;https://myxterm.org/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt;: the terminal now has a scrollbar, and a new tab on Windows no longer starts with a blank history. Thank you to the user who &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;reported the missing scrollbar in issue #175&lt;/a&gt;: when output ran past one screen, there was nothing to show where you were or to drag.&lt;/p&gt;
 &lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;A scrollbar on the right edge of the terminal.&lt;/strong&gt; It is a thin overlay drawn over the output, so the terminal keeps its size and its columns. It appears while you scroll, while the view is scrolled back and while you point at it, and hides again after about a second.&lt;/li&gt;
@@ -60,11 +60,13 @@
 &lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Output longer than one screen had no scrollbar and no keyboard way to scroll back (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;A new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote is now dropped, so a fresh tab has no history on every OS (BUG-093).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Nothing else changed for users: the other commits since 0.1.0 are tests, CI and the website. The &lt;a href=&quot;https://myxterm.org/docs/changelog#v0.1.1&quot;&gt;release notes&lt;/a&gt; have the entry, and the &lt;a href=&quot;https://myxterm.org/docs/changelog#v0.1.0-limitations&quot;&gt;known limitations of 0.1.0&lt;/a&gt; still apply.&lt;/p&gt;
 &lt;h2 id=&quot;not-tested-yet&quot;&gt;Not tested yet&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;The scrollbar and Shift+PgUp / Shift+PgDn on every OS by hand. Only automated tests cover them so far.&lt;/li&gt;
+&lt;li&gt;The new-tab fix by hand on Windows. It is covered by automated tests, including a real Windows console in CI.&lt;/li&gt;
 &lt;li&gt;The Intel Mac package on an Intel Mac. It has only been started in CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;update&quot;&gt;Update&lt;/h2&gt;

@@ -75,7 +75,7 @@
       <article class="doc post">
 <h1>MyXterm 0.1.1 : une barre de défilement pour le terminal</h1>
 <p class="doc-meta">Publié le <time datetime="2026-12-07">7 décembre 2026</time> · <a href="/fr/news.xml">flux Atom</a></p>
-<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> est publié sur GitHub. C’est une petite mise à jour de <a href="/fr/news/myxterm-0-1-0">0.1.0</a> avec un changement visible : le terminal a maintenant une barre de défilement. Merci à l’utilisateur qui l’a <a href="https://github.com/adramelech/MyXterm/issues/175">signalé dans le ticket #175</a> : quand la sortie dépassait un écran, rien n’indiquait où l’on se trouvait et il n’y avait rien à faire glisser.</p>
+<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> est publié sur GitHub. C’est une petite mise à jour de <a href="/fr/news/myxterm-0-1-0">0.1.0</a> : le terminal a maintenant une barre de défilement, et un nouvel onglet sous Windows ne commence plus avec un historique vide. Merci à l’utilisateur qui a <a href="https://github.com/adramelech/MyXterm/issues/175">signalé la barre manquante dans le ticket #175</a> : quand la sortie dépassait un écran, rien n’indiquait où l’on se trouvait et il n’y avait rien à faire glisser.</p>
 <h2 id="ajouté">Ajouté</h2>
 <ul>
 <li><strong>Une barre de défilement sur le bord droit du terminal.</strong> C’est une fine surcouche dessinée par-dessus la sortie : le terminal garde donc sa taille et ses colonnes. Elle apparaît pendant que vous faites défiler, tant que la vue est remontée et lorsque vous la pointez, puis se masque après environ une seconde.</li>
@@ -86,11 +86,13 @@
 <h2 id="corrigé">Corrigé</h2>
 <ul>
 <li>Une sortie plus longue qu’un écran n’avait pas de barre de défilement ni de moyen de remonter au clavier (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+<li>Un nouvel onglet local sous Windows affichait une barre de défilement sur toute la hauteur avant que quoi que ce soit s’exécute, parce que le terminal gardait une ligne vide dans son historique quand la console effaçait son écran vide au démarrage. Un historique fait uniquement de lignes vides qu’aucun programme n’a écrites est désormais supprimé, si bien qu’un onglet tout neuf n’a pas d’historique sur aucun système (BUG-093).</li>
 </ul>
 <p>Rien d’autre n’a changé pour les utilisateurs : les autres commits depuis 0.1.0 sont des tests, la CI et le site web. Les <a href="/fr/docs/changelog#v0.1.1">notes de version</a> contiennent l’entrée, et les <a href="/fr/docs/changelog#v0.1.0-limitations">limites connues de 0.1.0</a> s’appliquent toujours.</p>
 <h2 id="pas-encore-testé">Pas encore testé</h2>
 <ul>
 <li>La barre de défilement et Shift+PgUp / Shift+PgDn sur chaque système, à la main. Pour l’instant, seuls des tests automatiques les couvrent.</li>
+<li>Le correctif du nouvel onglet à la main sous Windows. Il est couvert par des tests automatiques, y compris une vraie console Windows en CI.</li>
 <li>Le paquet pour Mac Intel sur un Mac Intel. Il n’a été lancé qu’en CI.</li>
 </ul>
 <h2 id="mettre-à-jour">Mettre à jour</h2>

@@ -4,10 +4,10 @@ slug: myxterm-0-1-1-terminal-scrollbar
 publish: 2026-12-07
 kind: announcement
 summary: MyXterm 0.1.1 donne au terminal une barre de défilement et le défilement de l’historique avec Shift+PgUp / Shift+PgDn, après le signalement d’un utilisateur.
-source: 6216fc81f4ea
+source: d8fcd8f77e54
 ---
 
-[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) est publié sur GitHub. C’est une petite mise à jour de [0.1.0](/news/myxterm-0-1-0) avec un changement visible : le terminal a maintenant une barre de défilement. Merci à l’utilisateur qui l’a [signalé dans le ticket #175](https://github.com/adramelech/MyXterm/issues/175) : quand la sortie dépassait un écran, rien n’indiquait où l’on se trouvait et il n’y avait rien à faire glisser.
+[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) est publié sur GitHub. C’est une petite mise à jour de [0.1.0](/news/myxterm-0-1-0) : le terminal a maintenant une barre de défilement, et un nouvel onglet sous Windows ne commence plus avec un historique vide. Merci à l’utilisateur qui a [signalé la barre manquante dans le ticket #175](https://github.com/adramelech/MyXterm/issues/175) : quand la sortie dépassait un écran, rien n’indiquait où l’on se trouvait et il n’y avait rien à faire glisser.
 
 ## Ajouté
 
@@ -19,12 +19,14 @@ source: 6216fc81f4ea
 ## Corrigé
 
 - Une sortie plus longue qu’un écran n’avait pas de barre de défilement ni de moyen de remonter au clavier ([#175](https://github.com/adramelech/MyXterm/issues/175)).
+- Un nouvel onglet local sous Windows affichait une barre de défilement sur toute la hauteur avant que quoi que ce soit s’exécute, parce que le terminal gardait une ligne vide dans son historique quand la console effaçait son écran vide au démarrage. Un historique fait uniquement de lignes vides qu’aucun programme n’a écrites est désormais supprimé, si bien qu’un onglet tout neuf n’a pas d’historique sur aucun système (BUG-093).
 
 Rien d’autre n’a changé pour les utilisateurs : les autres commits depuis 0.1.0 sont des tests, la CI et le site web. Les [notes de version](/docs/changelog#v0.1.1) contiennent l’entrée, et les [limites connues de 0.1.0](/docs/changelog#v0.1.0-limitations) s’appliquent toujours.
 
 ## Pas encore testé
 
 - La barre de défilement et Shift+PgUp / Shift+PgDn sur chaque système, à la main. Pour l’instant, seuls des tests automatiques les couvrent.
+- Le correctif du nouvel onglet à la main sous Windows. Il est couvert par des tests automatiques, y compris une vraie console Windows en CI.
 - Le paquet pour Mac Intel sur un Mac Intel. Il n’a été lancé qu’en CI.
 
 ## Mettre à jour

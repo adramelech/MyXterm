@@ -49,7 +49,7 @@
     <published>2026-12-07T00:00:00Z</published>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>MyXterm 0.1.1 gibt dem Terminal eine Bildlaufleiste und seitenweises Scrollen mit Shift+PgUp / Shift+PgDn, nach einer Meldung zu langen Ausgaben.</summary>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; ist auf GitHub veröffentlicht. Es ist ein kleines Update zu &lt;a href=&quot;https://myxterm.org/de/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; mit einer sichtbaren Änderung: Das Terminal hat jetzt eine Bildlaufleiste. Danke an den Nutzer, der es &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;im Issue #175 gemeldet hat&lt;/a&gt;: Wenn die Ausgabe über einen Bildschirm hinauslief, zeigte nichts, wo man sich befand, und es gab nichts zum Ziehen.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; ist auf GitHub veröffentlicht. Es ist ein kleines Update zu &lt;a href=&quot;https://myxterm.org/de/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt;: Das Terminal hat jetzt eine Bildlaufleiste, und ein neuer Tab unter Windows beginnt nicht mehr mit einem leeren Verlauf. Danke an den Nutzer, der die fehlende Bildlaufleiste &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;im Issue #175 gemeldet hat&lt;/a&gt;: Wenn die Ausgabe über einen Bildschirm hinauslief, zeigte nichts, wo man sich befand, und es gab nichts zum Ziehen.&lt;/p&gt;
 &lt;h2 id=&quot;neu&quot;&gt;Neu&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Eine Bildlaufleiste am rechten Rand des Terminals.&lt;/strong&gt; Sie ist ein dünnes Overlay über der Ausgabe, das Terminal behält also seine Größe und seine Spalten. Sie erscheint, während Sie scrollen, solange die Ansicht zurückgescrollt ist und wenn Sie mit dem Mauszeiger darauf zeigen, und verschwindet nach etwa einer Sekunde wieder.&lt;/li&gt;
@@ -60,11 +60,13 @@
 &lt;h2 id=&quot;behoben&quot;&gt;Behoben&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Ausgaben, die länger als ein Bildschirm waren, hatten keine Bildlaufleiste und keine Möglichkeit, per Tastatur zurückzuscrollen (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Ein neuer lokaler Tab unter Windows zeigte eine Bildlaufleiste in voller Höhe, bevor etwas lief, weil das Terminal eine leere Zeile im Verlauf behielt, als die Konsole ihren leeren Bildschirm beim Start löschte. Ein Verlauf aus lauter leeren Zeilen, die kein Programm geschrieben hat, wird jetzt verworfen, sodass ein frischer Tab auf jedem Betriebssystem keinen Verlauf hat (BUG-093).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Sonst hat sich für Nutzer nichts geändert: Die übrigen Commits seit 0.1.0 sind Tests, CI und die Website. Die &lt;a href=&quot;https://myxterm.org/de/docs/changelog#v0.1.1&quot;&gt;Release Notes&lt;/a&gt; enthalten den Eintrag, und die &lt;a href=&quot;https://myxterm.org/de/docs/changelog#v0.1.0-limitations&quot;&gt;bekannten Einschränkungen von 0.1.0&lt;/a&gt; gelten weiterhin.&lt;/p&gt;
 &lt;h2 id=&quot;noch-nicht-getestet&quot;&gt;Noch nicht getestet&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Die Bildlaufleiste und Shift+PgUp / Shift+PgDn auf jedem Betriebssystem von Hand. Bisher decken sie nur automatisierte Tests ab.&lt;/li&gt;
+&lt;li&gt;Die Korrektur für neue Tabs unter Windows von Hand. Sie ist durch automatisierte Tests abgedeckt, auch mit einer echten Windows-Konsole in der CI.&lt;/li&gt;
 &lt;li&gt;Das Intel-Mac-Paket auf einem Intel-Mac. Es wurde bisher nur in der CI gestartet.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;aktualisieren&quot;&gt;Aktualisieren&lt;/h2&gt;

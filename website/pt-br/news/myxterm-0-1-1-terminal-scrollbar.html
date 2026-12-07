@@ -75,7 +75,7 @@
       <article class="doc post">
 <h1>MyXterm 0.1.1: uma barra de rolagem para o terminal</h1>
 <p class="doc-meta">Publicado em <time datetime="2026-12-07">7 de dezembro de 2026</time> · <a href="/pt-br/news.xml">feed Atom</a></p>
-<p>O <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> está publicado no GitHub. É uma pequena atualização da <a href="/pt-br/news/myxterm-0-1-0">0.1.0</a> com uma mudança que dá para ver: o terminal agora tem uma barra de rolagem. Obrigado ao usuário que <a href="https://github.com/adramelech/MyXterm/issues/175">relatou na issue #175</a>: quando a saída passava de uma tela, nada mostrava onde você estava e não havia nada para arrastar.</p>
+<p>O <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> está publicado no GitHub. É uma pequena atualização da <a href="/pt-br/news/myxterm-0-1-0">0.1.0</a>: o terminal agora tem uma barra de rolagem, e uma aba nova no Windows não começa mais com um histórico em branco. Obrigado ao usuário que <a href="https://github.com/adramelech/MyXterm/issues/175">relatou a barra que faltava na issue #175</a>: quando a saída passava de uma tela, nada mostrava onde você estava e não havia nada para arrastar.</p>
 <h2 id="novidades">Novidades</h2>
 <ul>
 <li><strong>Uma barra de rolagem na borda direita do terminal.</strong> É uma sobreposição fina desenhada sobre a saída, então o terminal mantém o tamanho e as colunas. Ela aparece enquanto você rola, enquanto a visualização está rolada para trás e quando você aponta para ela, e some de novo depois de cerca de um segundo.</li>
@@ -86,11 +86,13 @@
 <h2 id="corrigido">Corrigido</h2>
 <ul>
 <li>A saída maior que uma tela não tinha barra de rolagem nem como voltar pelo teclado (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+<li>Uma aba local nova no Windows mostrava uma barra de rolagem de altura total antes de qualquer coisa rodar, porque o terminal guardava uma linha em branco no histórico quando o console limpava a tela vazia na inicialização. Um histórico só de linhas em branco que nenhum programa escreveu agora é descartado, então uma aba recém-aberta não tem histórico em nenhum sistema (BUG-093).</li>
 </ul>
 <p>Nada mais mudou para os usuários: os outros commits desde a 0.1.0 são testes, CI e o site. As <a href="/pt-br/docs/changelog#v0.1.1">notas de versão</a> trazem a entrada, e as <a href="/pt-br/docs/changelog#v0.1.0-limitations">limitações conhecidas da 0.1.0</a> continuam valendo.</p>
 <h2 id="ainda-não-testado">Ainda não testado</h2>
 <ul>
 <li>A barra de rolagem e Shift+PgUp / Shift+PgDn em cada sistema, à mão. Por enquanto, só testes automatizados as cobrem.</li>
+<li>A correção da aba nova à mão no Windows. Ela é coberta por testes automatizados, incluindo um console real do Windows no CI.</li>
 <li>O pacote para Macs com Intel em um Mac com Intel. Ele só foi iniciado no CI.</li>
 </ul>
 <h2 id="atualizar">Atualizar</h2>

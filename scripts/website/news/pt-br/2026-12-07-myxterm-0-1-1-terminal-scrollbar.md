@@ -4,10 +4,10 @@ slug: myxterm-0-1-1-terminal-scrollbar
 publish: 2026-12-07
 kind: announcement
 summary: O MyXterm 0.1.1 dá ao terminal uma barra de rolagem e rolagem por páginas com Shift+PgUp / Shift+PgDn, após o relato de um usuário.
-source: 6216fc81f4ea
+source: d8fcd8f77e54
 ---
 
-O [MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) está publicado no GitHub. É uma pequena atualização da [0.1.0](/news/myxterm-0-1-0) com uma mudança que dá para ver: o terminal agora tem uma barra de rolagem. Obrigado ao usuário que [relatou na issue #175](https://github.com/adramelech/MyXterm/issues/175): quando a saída passava de uma tela, nada mostrava onde você estava e não havia nada para arrastar.
+O [MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) está publicado no GitHub. É uma pequena atualização da [0.1.0](/news/myxterm-0-1-0): o terminal agora tem uma barra de rolagem, e uma aba nova no Windows não começa mais com um histórico em branco. Obrigado ao usuário que [relatou a barra que faltava na issue #175](https://github.com/adramelech/MyXterm/issues/175): quando a saída passava de uma tela, nada mostrava onde você estava e não havia nada para arrastar.
 
 ## Novidades
 
@@ -19,12 +19,14 @@ O [MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) es
 ## Corrigido
 
 - A saída maior que uma tela não tinha barra de rolagem nem como voltar pelo teclado ([#175](https://github.com/adramelech/MyXterm/issues/175)).
+- Uma aba local nova no Windows mostrava uma barra de rolagem de altura total antes de qualquer coisa rodar, porque o terminal guardava uma linha em branco no histórico quando o console limpava a tela vazia na inicialização. Um histórico só de linhas em branco que nenhum programa escreveu agora é descartado, então uma aba recém-aberta não tem histórico em nenhum sistema (BUG-093).
 
 Nada mais mudou para os usuários: os outros commits desde a 0.1.0 são testes, CI e o site. As [notas de versão](/docs/changelog#v0.1.1) trazem a entrada, e as [limitações conhecidas da 0.1.0](/docs/changelog#v0.1.0-limitations) continuam valendo.
 
 ## Ainda não testado
 
 - A barra de rolagem e Shift+PgUp / Shift+PgDn em cada sistema, à mão. Por enquanto, só testes automatizados as cobrem.
+- A correção da aba nova à mão no Windows. Ela é coberta por testes automatizados, incluindo um console real do Windows no CI.
 - O pacote para Macs com Intel em um Mac com Intel. Ele só foi iniciado no CI.
 
 ## Atualizar

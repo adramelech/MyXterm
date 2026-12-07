@@ -49,7 +49,7 @@
     <published>2026-12-07T00:00:00Z</published>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>O MyXterm 0.1.1 dá ao terminal uma barra de rolagem e rolagem por páginas com Shift+PgUp / Shift+PgDn, após o relato de um usuário.</summary>
-    <content type="html">&lt;p&gt;O &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; está publicado no GitHub. É uma pequena atualização da &lt;a href=&quot;https://myxterm.org/pt-br/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; com uma mudança que dá para ver: o terminal agora tem uma barra de rolagem. Obrigado ao usuário que &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;relatou na issue #175&lt;/a&gt;: quando a saída passava de uma tela, nada mostrava onde você estava e não havia nada para arrastar.&lt;/p&gt;
+    <content type="html">&lt;p&gt;O &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; está publicado no GitHub. É uma pequena atualização da &lt;a href=&quot;https://myxterm.org/pt-br/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt;: o terminal agora tem uma barra de rolagem, e uma aba nova no Windows não começa mais com um histórico em branco. Obrigado ao usuário que &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;relatou a barra que faltava na issue #175&lt;/a&gt;: quando a saída passava de uma tela, nada mostrava onde você estava e não havia nada para arrastar.&lt;/p&gt;
 &lt;h2 id=&quot;novidades&quot;&gt;Novidades&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Uma barra de rolagem na borda direita do terminal.&lt;/strong&gt; É uma sobreposição fina desenhada sobre a saída, então o terminal mantém o tamanho e as colunas. Ela aparece enquanto você rola, enquanto a visualização está rolada para trás e quando você aponta para ela, e some de novo depois de cerca de um segundo.&lt;/li&gt;
@@ -60,11 +60,13 @@
 &lt;h2 id=&quot;corrigido&quot;&gt;Corrigido&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;A saída maior que uma tela não tinha barra de rolagem nem como voltar pelo teclado (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Uma aba local nova no Windows mostrava uma barra de rolagem de altura total antes de qualquer coisa rodar, porque o terminal guardava uma linha em branco no histórico quando o console limpava a tela vazia na inicialização. Um histórico só de linhas em branco que nenhum programa escreveu agora é descartado, então uma aba recém-aberta não tem histórico em nenhum sistema (BUG-093).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Nada mais mudou para os usuários: os outros commits desde a 0.1.0 são testes, CI e o site. As &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog#v0.1.1&quot;&gt;notas de versão&lt;/a&gt; trazem a entrada, e as &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog#v0.1.0-limitations&quot;&gt;limitações conhecidas da 0.1.0&lt;/a&gt; continuam valendo.&lt;/p&gt;
 &lt;h2 id=&quot;ainda-não-testado&quot;&gt;Ainda não testado&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;A barra de rolagem e Shift+PgUp / Shift+PgDn em cada sistema, à mão. Por enquanto, só testes automatizados as cobrem.&lt;/li&gt;
+&lt;li&gt;A correção da aba nova à mão no Windows. Ela é coberta por testes automatizados, incluindo um console real do Windows no CI.&lt;/li&gt;
 &lt;li&gt;O pacote para Macs com Intel em um Mac com Intel. Ele só foi iniciado no CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;atualizar&quot;&gt;Atualizar&lt;/h2&gt;

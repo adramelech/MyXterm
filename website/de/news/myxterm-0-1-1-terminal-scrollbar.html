@@ -75,7 +75,7 @@
       <article class="doc post">
 <h1>MyXterm 0.1.1: eine Bildlaufleiste für das Terminal</h1>
 <p class="doc-meta">Veröffentlicht <time datetime="2026-12-07">7. Dezember 2026</time> · <a href="/de/news.xml">Atom-Feed</a></p>
-<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> ist auf GitHub veröffentlicht. Es ist ein kleines Update zu <a href="/de/news/myxterm-0-1-0">0.1.0</a> mit einer sichtbaren Änderung: Das Terminal hat jetzt eine Bildlaufleiste. Danke an den Nutzer, der es <a href="https://github.com/adramelech/MyXterm/issues/175">im Issue #175 gemeldet hat</a>: Wenn die Ausgabe über einen Bildschirm hinauslief, zeigte nichts, wo man sich befand, und es gab nichts zum Ziehen.</p>
+<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> ist auf GitHub veröffentlicht. Es ist ein kleines Update zu <a href="/de/news/myxterm-0-1-0">0.1.0</a>: Das Terminal hat jetzt eine Bildlaufleiste, und ein neuer Tab unter Windows beginnt nicht mehr mit einem leeren Verlauf. Danke an den Nutzer, der die fehlende Bildlaufleiste <a href="https://github.com/adramelech/MyXterm/issues/175">im Issue #175 gemeldet hat</a>: Wenn die Ausgabe über einen Bildschirm hinauslief, zeigte nichts, wo man sich befand, und es gab nichts zum Ziehen.</p>
 <h2 id="neu">Neu</h2>
 <ul>
 <li><strong>Eine Bildlaufleiste am rechten Rand des Terminals.</strong> Sie ist ein dünnes Overlay über der Ausgabe, das Terminal behält also seine Größe und seine Spalten. Sie erscheint, während Sie scrollen, solange die Ansicht zurückgescrollt ist und wenn Sie mit dem Mauszeiger darauf zeigen, und verschwindet nach etwa einer Sekunde wieder.</li>
@@ -86,11 +86,13 @@
 <h2 id="behoben">Behoben</h2>
 <ul>
 <li>Ausgaben, die länger als ein Bildschirm waren, hatten keine Bildlaufleiste und keine Möglichkeit, per Tastatur zurückzuscrollen (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+<li>Ein neuer lokaler Tab unter Windows zeigte eine Bildlaufleiste in voller Höhe, bevor etwas lief, weil das Terminal eine leere Zeile im Verlauf behielt, als die Konsole ihren leeren Bildschirm beim Start löschte. Ein Verlauf aus lauter leeren Zeilen, die kein Programm geschrieben hat, wird jetzt verworfen, sodass ein frischer Tab auf jedem Betriebssystem keinen Verlauf hat (BUG-093).</li>
 </ul>
 <p>Sonst hat sich für Nutzer nichts geändert: Die übrigen Commits seit 0.1.0 sind Tests, CI und die Website. Die <a href="/de/docs/changelog#v0.1.1">Release Notes</a> enthalten den Eintrag, und die <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen von 0.1.0</a> gelten weiterhin.</p>
 <h2 id="noch-nicht-getestet">Noch nicht getestet</h2>
 <ul>
 <li>Die Bildlaufleiste und Shift+PgUp / Shift+PgDn auf jedem Betriebssystem von Hand. Bisher decken sie nur automatisierte Tests ab.</li>
+<li>Die Korrektur für neue Tabs unter Windows von Hand. Sie ist durch automatisierte Tests abgedeckt, auch mit einer echten Windows-Konsole in der CI.</li>
 <li>Das Intel-Mac-Paket auf einem Intel-Mac. Es wurde bisher nur in der CI gestartet.</li>
 </ul>
 <h2 id="aktualisieren">Aktualisieren</h2>

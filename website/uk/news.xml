@@ -49,7 +49,7 @@
     <published>2026-12-07T00:00:00Z</published>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>У MyXterm 0.1.1 термінал отримав смугу прокручування й посторінкове прокручування клавішами Shift+PgUp / Shift+PgDn за повідомленням користувача.</summary>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; опубліковано на GitHub. Це невелике оновлення &lt;a href=&quot;https://myxterm.org/uk/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; з однією помітною зміною: у терміналу тепер є смуга прокручування. Дякуємо користувачеві, який &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;повідомив про це в завданні #175&lt;/a&gt;: коли вивід виходив за межі одного екрана, ніщо не показувало, де ви перебуваєте, і не було за що тягнути.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; опубліковано на GitHub. Це невелике оновлення до &lt;a href=&quot;https://myxterm.org/uk/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt;: у терміналу тепер є смуга прокручування, а нова вкладка у Windows більше не починається з порожньої історії. Дякуємо користувачеві, який &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;повідомив про відсутню смугу в завданні #175&lt;/a&gt;: коли вивід виходив за межі одного екрана, ніщо не показувало, де ви перебуваєте, і не було за що тягнути.&lt;/p&gt;
 &lt;h2 id=&quot;додано&quot;&gt;Додано&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Смуга прокручування біля правого краю терміналу.&lt;/strong&gt; Це тонка накладка поверх виводу, тому термінал зберігає розмір і кількість стовпців. Вона з’являється, поки ви прокручуєте, поки вигляд прокручено назад і коли ви наводите на неї вказівник, а приблизно за секунду знову ховається.&lt;/li&gt;
@@ -60,11 +60,13 @@
 &lt;h2 id=&quot;виправлено&quot;&gt;Виправлено&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;У виводу довшого за один екран не було ні смуги прокручування, ні способу повернутися назад із клавіатури (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Нова локальна вкладка у Windows показувала смугу прокручування на всю висоту, поки нічого не запускалося, бо термінал зберігав порожній рядок в історії, коли консоль очищала порожній екран під час старту. Історія лише з порожніх рядків, яких не писала жодна програма, тепер відкидається, тож у свіжої вкладки немає історії в жодній ОС (BUG-093).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Для користувачів більше нічого не змінилося: решта комітів від 0.1.0 — це тести, CI і сайт. &lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v0.1.1&quot;&gt;Примітки до релізу&lt;/a&gt; містять цей запис, а &lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v0.1.0-limitations&quot;&gt;відомі обмеження 0.1.0&lt;/a&gt; досі чинні.&lt;/p&gt;
 &lt;h2 id=&quot;що-ще-не-перевірено&quot;&gt;Що ще не перевірено&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Смуга прокручування та Shift+PgUp / Shift+PgDn уручну в кожній ОС. Поки що їх покривають лише автоматичні тести.&lt;/li&gt;
+&lt;li&gt;Виправлення нової вкладки вручну у Windows. Його покривають автоматичні тести, зокрема справжня консоль Windows у CI.&lt;/li&gt;
 &lt;li&gt;Пакет для Mac з Intel на Mac з Intel. Його лише запускали в CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;оновлення&quot;&gt;Оновлення&lt;/h2&gt;

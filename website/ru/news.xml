@@ -49,7 +49,7 @@
     <published>2026-12-07T00:00:00Z</published>
     <updated>2026-12-07T00:00:00Z</updated>
     <summary>В MyXterm 0.1.1 у терминала появилась полоса прокрутки и постраничная прокрутка клавишами Shift+PgUp / Shift+PgDn по сообщению пользователя.</summary>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; опубликован на GitHub. Это небольшое обновление &lt;a href=&quot;https://myxterm.org/ru/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; с одним заметным изменением: у терминала теперь есть полоса прокрутки. Спасибо пользователю, который &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;сообщил о ней в задаче #175&lt;/a&gt;: когда вывод выходил за пределы одного экрана, ничто не показывало, где вы находитесь, и не за что было тянуть.&lt;/p&gt;
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; опубликован на GitHub. Это небольшое обновление к &lt;a href=&quot;https://myxterm.org/ru/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt;: у терминала теперь есть полоса прокрутки, а новая вкладка в Windows больше не начинается с пустой истории. Спасибо пользователю, который &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;сообщил об отсутствии полосы в задаче #175&lt;/a&gt;: когда вывод выходил за пределы одного экрана, ничто не показывало, где вы находитесь, и не за что было тянуть.&lt;/p&gt;
 &lt;h2 id=&quot;добавлено&quot;&gt;Добавлено&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Полоса прокрутки у правого края терминала.&lt;/strong&gt; Это тонкая накладка поверх вывода, поэтому терминал сохраняет размер и число столбцов. Она появляется, пока вы прокручиваете, пока вид прокручен назад и когда вы наводите на неё указатель, а примерно через секунду снова скрывается.&lt;/li&gt;
@@ -60,11 +60,13 @@
 &lt;h2 id=&quot;исправлено&quot;&gt;Исправлено&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;У вывода длиннее одного экрана не было ни полосы прокрутки, ни способа вернуться назад с клавиатуры (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Новая локальная вкладка в Windows показывала полосу прокрутки во всю высоту, пока ничего не запускалось, потому что терминал хранил пустую строку в истории, когда консоль очищала пустой экран при старте. История из одних пустых строк, которые не писала ни одна программа, теперь отбрасывается, поэтому у свежей вкладки нет истории ни в одной ОС (BUG-093).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Для пользователей больше ничего не изменилось: остальные коммиты с момента 0.1.0 — это тесты, CI и сайт. &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v0.1.1&quot;&gt;Примечания к релизу&lt;/a&gt; содержат эту запись, а &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v0.1.0-limitations&quot;&gt;известные ограничения 0.1.0&lt;/a&gt; по-прежнему действуют.&lt;/p&gt;
 &lt;h2 id=&quot;что-ещё-не-проверено&quot;&gt;Что ещё не проверено&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Полоса прокрутки и Shift+PgUp / Shift+PgDn вручную в каждой ОС. Пока их покрывают только автоматические тесты.&lt;/li&gt;
+&lt;li&gt;Исправление новой вкладки вручную в Windows. Его покрывают автоматические тесты, включая настоящую консоль Windows в CI.&lt;/li&gt;
 &lt;li&gt;Пакет для Mac с Intel на Mac с Intel. Его только запускали в CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;обновление&quot;&gt;Обновление&lt;/h2&gt;
