@@ -4191,3 +4191,29 @@ title = "A fresh session has no history: no scrollbar until real output scrolls"
 expected = "ConPTY start-up bytes (?9001h ?1004h ?25l ED2 SGR0 CUP prompt) give history 0 and no scrollbar when the pointer is at the edge; ED 2 on a blank screen saves nothing; a shrink- or grow-resize of an empty session (cursor at the top, or moved to the bottom row) gives history 0; a real cmd.exe session on Windows has history 0 at start and after resizes to 80x20, 120x40 and 90x25. Written rows, a clear of a written screen, coloured rows and more than a screen of blank lines stay in the history."
 status = "passing"
 test = "myxterm-terminal: feed::tests::conpty_start_up_leaves_no_history, feed::tests::a_clear_of_a_blank_screen_saves_nothing, feed::tests::a_shrink_resize_of_an_empty_session_saves_nothing, feed::tests::real_history_is_kept, windows_tests::a_fresh_local_shell_has_no_history_also_after_resizes (Windows); myxterm-desktop: terminal_view::scrollbar_tests::a_fresh_tab_has_no_scrollbar"
+
+[[bug]]
+id = "BUG-094"
+title = "Dragging the scrollbar thumb did not move the view (hover-widen and track clicks worked)"
+source = "QA (build 0.0.0-dev+6704788) on Windows and Linux over RDP and on macOS with an injected drag: press on the thumb, move, release; the view stayed on line 424"
+report_date = "2026-12-07"
+affected_version = "0.0.0-dev+6704788 (BUG-092's scrollbar)"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-149"
+# Root cause: the thumb drag followed only pointer moves that reported the left button held; the first move without
+# it ended the drag (meant as a guard against a missed release). Moves of a held drag can arrive without the button:
+# macOS reports input injected as plain moves as `mouseMoved`, not `mouseDragged`, and remote-input paths can do the
+# same. So the press grabbed the thumb and the first move let it go: nothing scrolled. A GPUI test with such moves
+# failed (step 0: offset 0 -> 0); drags whose moves report the button passed, also in a real workspace tab, so on
+# hardware that reports the button the drag worked. Fix: every pointer move while the thumb is held drags it; the drag
+# ends on the release (GPUI captures the pointer on a press on every platform, so the release always arrives) or at
+# the next press. Not checked by hand on any OS.
+
+[[regression]]
+id = "REG-149"
+title = "The scrollbar thumb follows a held drag in steps, both ways, whatever the moves report; the release ends it"
+expected = "500 lines: press on the thumb, five 20 px moves up each scroll further back, three down each scroll forward, release ends the drag and a later move scrolls nothing; the same with moves that report no button held; the same in a terminal tab of the real workspace."
+status = "passing"
+test = "myxterm-desktop: terminal_view::scrollbar_tests::the_thumb_follows_moves_that_do_not_report_the_button, terminal_view::scrollbar_tests::dragging_the_thumb_in_steps_scrolls_both_ways, workspace::scrollbar_ui_tests::the_thumb_drags_in_a_workspace_tab"
