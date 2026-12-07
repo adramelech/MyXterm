@@ -162,6 +162,7 @@ class NewsBuild(unittest.TestCase):
         self.assertEqual([i for i in ids if ":news/" in i],
                          ["tag:myxterm.org,2026-12-08:news/windows-what-works",
                           "tag:myxterm.org,2026-12-07:news/production-safety",
+                          "tag:myxterm.org,2026-12-07:news/myxterm-0-1-1-terminal-scrollbar",
                           "tag:myxterm.org,2026-12-06:news/myxterm-0-1-0",
                           "tag:myxterm.org,2026-12-05:news/not-a-terminal-a-connection-manager",
                           "tag:myxterm.org,2026-12-05:news/listed-in-awesome-mac",
