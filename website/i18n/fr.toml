@@ -12851,6 +12851,12 @@ fact = true
 src = '''Links that programs print with OSC 8 (<code>ls --hyperlink</code>, <code>gcc</code>, <code>git</code>) are underlined when you point at them, and a plate shows the real address before anything opens <span class="st st-partial">partial</span> <span class="id">TERM-008</span>. Links to other kinds of address open after a card that shows the whole address; <code>javascript:</code>, <code>data:</code> and similar never open. With shell integration (OSC 133), <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> (<kbd>Ctrl+Shift+PgUp</kbd> / <kbd>PgDn</kbd>) jump between prompts and the palette has <strong>Copy last command output</strong> <span class="st st-partial">partial</span> <span class="id">TERM-010</span>. Not yet in Windows local shells.'''
 tgt = '''Les liens que les programmes affichent avec OSC 8 (<code>ls --hyperlink</code>, <code>gcc</code>, <code>git</code>) sont soulignés au survol, et une plaque montre la vraie adresse avant toute ouverture <span class="st st-partial">partiel</span> <span class="id">TERM-008</span>. Les liens vers d’autres types d’adresse s’ouvrent après une fiche qui montre l’adresse complète&nbsp;; <code>javascript:</code>, <code>data:</code> et les liens similaires ne s’ouvrent jamais. Avec l’intégration du shell (OSC 133), <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> (<kbd>Ctrl+Shift+PgUp</kbd> / <kbd>PgDn</kbd>) sautent d’une invite à l’autre et la palette propose <strong>Copy last command output</strong> <span class="st st-partial">partiel</span> <span class="id">TERM-010</span>. Pas encore dans les shells locaux Windows.'''
 
+[segments.09ba5d0cbe77]
+pages = ["docs/getting-started"]
+fact = true
+src = "To scroll back through earlier output, use the mouse wheel, drag the scrollbar at the right edge of the pane (it shows while you scroll or point at it), or press <kbd>Shift+PgUp</kbd> / <kbd>Shift+PgDn</kbd>. In full-screen programs such as vim or htop these keys go to the program."
+tgt = "Pour revenir en arrière dans la sortie précédente, utilisez la molette de la souris, faites glisser la barre de défilement sur le bord droit du volet (elle apparaît pendant que vous faites défiler ou que vous la pointez) ou appuyez sur <kbd>Shift+PgUp</kbd> / <kbd>Shift+PgDn</kbd>. Dans les programmes plein écran comme vim ou htop, ces touches vont au programme."
+
 [segments.23557a27dcea]
 pages = ["docs/getting-started"]
 fact = true

@@ -12852,6 +12852,12 @@ fact = true
 src = '''Links that programs print with OSC 8 (<code>ls --hyperlink</code>, <code>gcc</code>, <code>git</code>) are underlined when you point at them, and a plate shows the real address before anything opens <span class="st st-partial">partial</span> <span class="id">TERM-008</span>. Links to other kinds of address open after a card that shows the whole address; <code>javascript:</code>, <code>data:</code> and similar never open. With shell integration (OSC 133), <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> (<kbd>Ctrl+Shift+PgUp</kbd> / <kbd>PgDn</kbd>) jump between prompts and the palette has <strong>Copy last command output</strong> <span class="st st-partial">partial</span> <span class="id">TERM-010</span>. Not yet in Windows local shells.'''
 tgt = '''Посилання, які програми виводять через OSC 8 (<code>ls --hyperlink</code>, <code>gcc</code>, <code>git</code>), підкреслюються, коли ви наводите на них вказівник, а плашка показує справжню адресу, перш ніж щось відкриється <span class="st st-partial">частково</span> <span class="id">TERM-008</span>. Посилання на інші види адрес відкриваються після картки, що показує всю адресу; <code>javascript:</code>, <code>data:</code> і подібні ніколи не відкриваються. З інтеграцією оболонки (OSC 133) <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> (<kbd>Ctrl+Shift+PgUp</kbd> / <kbd>PgDn</kbd>) переходять між запрошеннями, а в палітрі є <strong>Copy last command output</strong> <span class="st st-partial">частково</span> <span class="id">TERM-010</span>. У локальних оболонках Windows цього поки немає.'''
 
+[segments.09ba5d0cbe77]
+pages = ["docs/getting-started"]
+fact = true
+src = "To scroll back through earlier output, use the mouse wheel, drag the scrollbar at the right edge of the pane (it shows while you scroll or point at it), or press <kbd>Shift+PgUp</kbd> / <kbd>Shift+PgDn</kbd>. In full-screen programs such as vim or htop these keys go to the program."
+tgt = "Щоб прокрутити назад до попереднього виводу, використовуйте коліщатко миші, перетягніть смугу прокручування біля правого краю панелі (вона з'являється, поки ви прокручуєте або наводите на неї вказівник) або натисніть <kbd>Shift+PgUp</kbd> / <kbd>Shift+PgDn</kbd>. У повноекранних програмах, таких як vim або htop, ці клавіші отримує програма."
+
 [segments.23557a27dcea]
 pages = ["docs/getting-started"]
 fact = true

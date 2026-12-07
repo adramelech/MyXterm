@@ -619,6 +619,38 @@ mod tests {
         }
     }
 
+    /// Issue #175: Shift+PgUp / Shift+PgDn page the terminal's scrollback (or reach the program on the alternate
+    /// screen), so no app shortcut may take them in a terminal on either platform; the prompt jumps and tab switches
+    /// keep their Ctrl chords. Shift+Home / Shift+End stay unbound too (shells such as PSReadLine select with them).
+    #[test]
+    fn shift_page_keys_belong_to_the_terminal() {
+        use gpui::{KeyContext, Keystroke};
+        let in_terminal: Vec<KeyContext> = ["Workspace", "Terminal"]
+            .iter()
+            .map(|n| KeyContext::parse(n).unwrap())
+            .collect();
+        for mac in [true, false] {
+            let b = super::key_bindings_for(mac);
+            for typed in ["shift-pageup", "shift-pagedown", "shift-home", "shift-end"] {
+                let ks = Keystroke::parse(typed).unwrap();
+                let taken = b.iter().find(|kb| {
+                    kb.match_keystrokes(std::slice::from_ref(&ks)) == Some(false)
+                        && kb.predicate().is_none_or(|p| p.eval(&in_terminal))
+                });
+                assert!(
+                    taken.is_none(),
+                    "{typed} is bound to {:?} (mac: {mac})",
+                    taken.map(|kb| kb.action().name())
+                );
+            }
+            if !mac {
+                let ks = Keystroke::parse("ctrl-shift-pageup").unwrap();
+                assert!(b.iter().any(|kb| kb.action().name().ends_with("PrevPrompt")
+                    && kb.match_keystrokes(std::slice::from_ref(&ks)) == Some(false)));
+            }
+        }
+    }
+
     /// RC1 S5.02: in a text field ⌘⇧← / ⌘⇧→ (Ctrl+Shift+←/→ off macOS) select to the line's ends and move no tab;
     /// outside a field the macOS chord still moves the tab. Fails while fields have no binding for the chord.
     #[test]
