@@ -148,7 +148,7 @@ turns it on. Public version: [myxterm.org/roadmap](https://myxterm.org/roadmap#l
 | M09 Tunnels/Serial | tunnel manager, serial console → **v1.0 release candidate** | P0 (snippets, Run-on-N, broadcast, login scripts P1) |
 | M10 Protocols | Telnet, mosh (P1) · RDP/VNC, X11, FTP/FTPS/S3 (P2) | P1/P2 |
 | M11 Toolbox/Ops | network toolbox, log viewer, unified search, appliance profiles (P1) · monitoring, servers, incident workspace, mDNS service browser (P2) | P1/P2 |
-| M12 Enterprise | policy file, automation CLI, plugins, optional local AI | P1/P2 |
+| M12 Enterprise | policy file, automation CLI, plugins | P1/P2 |
 | M13 Hardening/Release | security audit, perf/soak, packaging, update installer, design audit, public release | each tier |
 | M14 Maintenance | triage, dependency hygiene, release train | ongoing |
 
