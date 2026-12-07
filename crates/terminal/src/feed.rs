@@ -71,6 +71,7 @@ impl Feeder {
             self.marks.end_chunk(term);
         }
         clamp_display_offset(term);
+        drop_blank_history(term);
     }
 
     /// Forgets a half-received OSC (before MyXterm writes its own status line into the stream).
@@ -122,6 +123,43 @@ pub(crate) fn clamp_display_offset<T: EventListener>(term: &mut Term<T>) {
     if grid.display_offset() > grid.history_size() {
         term.scroll_display(alacritty_terminal::grid::Scroll::Delta(0));
     }
+}
+
+/// alacritty 0.26 puts blank rows into the scrollback that no output wrote (issue #175, QA W-S-1):
+/// - ED 2 (`CSI 2J`) on a blank screen with no history scrolls one blank row up: its scan for the last written cell
+///   stops at row 0 and counts it. ConPTY starts every Windows session with `CSI 2J`, so each fresh tab had a
+///   one-row history (and a scrollbar).
+/// - A shrink-resize keeps the cursor in view by scrolling the rows above it into history, written or not.
+///
+/// A history of at most one screen of blank rows holds nothing any program wrote, so it is dropped (as xterm, which
+/// saves nothing on ED 2, and Windows Terminal, which saves only written rows, would have none). A longer history is
+/// real output and is never examined (O(1)); a short one is scanned newest row first and the scan stops at the first
+/// written cell. No allocation. Returns whether anything was dropped.
+pub(crate) fn drop_blank_history<T: EventListener>(term: &mut Term<T>) -> bool {
+    use alacritty_terminal::grid::GridCell;
+    use alacritty_terminal::index::{Column, Line};
+    let grid = term.grid();
+    let history = grid.history_size();
+    if history == 0 || history > grid.screen_lines() {
+        return false;
+    }
+    let cols = grid.columns();
+    for i in 1..=history {
+        let row = &grid[Line(-(i as i32))];
+        if (0..cols).any(|c| !row[Column(c)].is_empty()) {
+            return false;
+        }
+    }
+    let gone = Line(-(history as i32))..Line(0);
+    if term
+        .selection
+        .as_ref()
+        .is_some_and(|s| s.intersects_range(gone))
+    {
+        term.selection = None;
+    }
+    term.grid_mut().clear_history();
+    true
 }
 
 #[cfg(test)]
@@ -722,5 +760,107 @@ mod tests {
             }
         }
         assert!(compared > 1500, "only {compared} cases compared");
+    }
+
+    /// QA W-S-1 (issue #175 follow-up): ConPTY's start-up frame (Windows Terminal's sequence: win32-input and focus
+    /// modes, hide cursor, ED 2, SGR 0, home, then the prompt) left one blank row in the history of every fresh tab.
+    const CONPTY_START: &[u8] = b"\x1b[?9001h\x1b[?1004h\x1b[?25l\x1b[2J\x1b[m\x1b[HPS C:\\Users\\qa> \x1b]0;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\x07\x1b[?25h";
+
+    #[test]
+    fn conpty_start_up_leaves_no_history() {
+        let mut t = term(100, 30, 1000);
+        let mut f = feeder();
+        f.feed(&mut t, CONPTY_START);
+        assert_eq!(t.grid().history_size(), 0);
+        assert_eq!(text(&t, 0), "PS C:\\Users\\qa>");
+        // Upstream, without the fix: ED 2 on a blank screen scrolls one blank row up. If this ever fails, alacritty
+        // fixed it and `drop_blank_history` may be unneeded.
+        let mut raw = term(100, 30, 1000);
+        let mut p: Processor<StdSyncHandler> = Processor::new();
+        p.advance(&mut raw, CONPTY_START);
+        assert_eq!(raw.grid().history_size(), 1);
+        assert!(drop_blank_history(&mut raw));
+        assert_eq!(raw.grid().history_size(), 0);
+    }
+
+    #[test]
+    fn a_clear_of_a_blank_screen_saves_nothing() {
+        let mut t = term(80, 24, 1000);
+        let mut f = feeder();
+        for clear in [
+            &b"\x1b[2J"[..],
+            b"\x1b[12;1H\x1b[2J",
+            b"\x1b[3J\x1b[2J",
+            b"\x1b[H\x1b[2J\x1b[3J",
+        ] {
+            f.feed(&mut t, clear);
+            assert_eq!(t.grid().history_size(), 0, "{clear:?}");
+        }
+    }
+
+    #[test]
+    fn a_shrink_resize_of_an_empty_session_saves_nothing() {
+        // Cursor at the top (a fresh session) and moved to the bottom row without writing anything.
+        for setup in [&b""[..], b"\x1b[30;1H", CONPTY_START] {
+            let mut t = term(100, 30, 1000);
+            let mut f = feeder();
+            f.feed(&mut t, setup);
+            t.resize(Size {
+                cols: 80,
+                rows: 20,
+                cell_width: 8,
+                cell_height: 16,
+            });
+            drop_blank_history(&mut t);
+            assert_eq!(t.grid().history_size(), 0, "{setup:?}");
+            t.resize(Size {
+                cols: 120,
+                rows: 40,
+                cell_width: 8,
+                cell_height: 16,
+            });
+            drop_blank_history(&mut t);
+            assert_eq!(t.grid().history_size(), 0, "{setup:?} grown");
+        }
+    }
+
+    /// Real output stays: written rows, a clear of a written screen (saved, as Windows Terminal and VTE do), rows
+    /// with only a background colour, and blank lines a program printed when they are more than a screen.
+    #[test]
+    fn real_history_is_kept() {
+        let mut f = feeder();
+        let mut t = term(20, 10, 1000);
+        f.feed(&mut t, b"prompt$ \r\n");
+        f.feed(&mut t, "\r\n".repeat(30).as_bytes());
+        assert!(t.grid().history_size() > 10, "a prompt and blank lines");
+        let mut t = term(20, 10, 1000);
+        f.feed(&mut t, b"one\r\ntwo\r\nthree\x1b[2J");
+        assert_eq!(t.grid().history_size(), 3, "ED 2 saves the written rows");
+        let mut t = term(20, 10, 1000);
+        f.feed(&mut t, b"\x1b[44m\x1b[2J\x1b[m");
+        f.feed(&mut t, b"\x1b[H\x1b[2J");
+        assert_eq!(
+            t.grid().history_size(),
+            10,
+            "coloured rows are written rows"
+        );
+        let mut t = term(20, 10, 1000);
+        f.feed(&mut t, "\r\n".repeat(40).as_bytes());
+        assert_eq!(
+            t.grid().history_size(),
+            31,
+            "more than a screen of blank lines is output"
+        );
+        let mut t = term(20, 10, 1000);
+        f.feed(&mut t, b"x\x1b[12;1H");
+        f.feed(&mut t, "\r\n".repeat(5).as_bytes());
+        t.resize(Size {
+            cols: 20,
+            rows: 5,
+            cell_width: 8,
+            cell_height: 16,
+        });
+        assert!(!drop_blank_history(&mut t));
+        assert_eq!(text(&t, -(t.grid().history_size() as i32)), "x");
     }
 }
