@@ -74,7 +74,7 @@
       <p data-i18n="fact" class="lede">O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto para macOS, Linux e Windows. A <data class="rel" value="v0.1.1">v0.1.1</data>, o release estável mais recente, já saiu; as <a href="/pt-br/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> estão listadas nas notas de versão. Esta página diz o que funciona nos builds atuais, o que está em revisão agora, o que os primeiros usuários pediram e o que vem depois. As datas do plano são aproximadas e podem mudar, e todos os recursos são grátis.</p>
       <p data-i18n="fact">Status em <time datetime="2026-12-07">07/12/2026</time>. O status ao lado de cada item vem da <a href="/pt-br/docs/features">lista de recursos</a>; <q>parcial</q> quer dizer que funciona, mas ainda não tudo o que a especificação pede.</p>
 
-      <nav class="faq-index" aria-label="Nesta página"><h2>Nesta página</h2><ul><li><a href="#today">O que já funciona</a></li><li><a href="#done-0-1-1">Concluído (na 0.1.1)</a></li><li><a href="#done">Concluído (na 0.1.0)</a></li><li><a href="#review">Em revisão agora</a></li><li><a href="#feedback">Pedidos dos usuários</a></li><li><a href="#rc">Encontrado nos testes do release candidate</a></li><li><a href="#when">O que vem a seguir e quando</a></li><li><a href="#next">Próximos passos</a></li><li><a href="#later">Mais adiante</a></li><li><a href="#wont">O que não vamos fazer</a></li></ul></nav>
+      <nav class="faq-index" aria-label="Nesta página"><h2>Nesta página</h2><ul><li><a href="#today">O que já funciona</a></li><li><a href="#done-0-1-1">Concluído (na 0.1.1)</a></li><li><a href="#done">Concluído (na 0.1.0)</a></li><li><a href="#review">Em revisão agora</a></li><li><a href="#feedback">Pedidos dos usuários</a></li><li><a href="#rc">Encontrado nos testes do release candidate</a></li><li><a href="#when">O que vem a seguir e quando</a></li><li><a href="#next">Próximos passos</a></li><li><a href="#later">Mais adiante (sem datas)</a></li><li><a href="#wont">O que não vamos fazer</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -157,11 +157,11 @@
         <h3 id="numbers">Status dos recursos em números</h3>
         <p>Cada recurso é acompanhado com critérios de aceitação em <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Estes números são contados a partir desse arquivo a cada build do site.</p>
         <dl class="facts">
-          <dt>Recursos acompanhados</dt><dd><data class="fcount" value="total">212</data></dd>
+          <dt>Recursos acompanhados</dt><dd><data class="fcount" value="total">227</data></dd>
           <dt>Implementados</dt><dd><data class="fcount" value="implemented">3</data></dd>
           <dt>Parciais</dt><dd><data class="fcount" value="partial">77</data> (funcionam, mas ainda não cumprem tudo o que a especificação prevê)</dd>
           <dt>Em andamento</dt><dd><data class="fcount" value="in_progress">1</data></dd>
-          <dt>Planejados</dt><dd><data class="fcount" value="planned">131</data></dd>
+          <dt>Planejados</dt><dd><data class="fcount" value="planned">146</data></dd>
           <dt>Verificados</dt><dd><data class="fcount" value="verified">0</data> (implementados e com os testes passando em todos os sistemas a que o recurso se aplica)</dd>
         </dl>
         <p><a href="/pt-br/docs/features">Status completo, recurso por recurso</a></p>
@@ -277,15 +277,60 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="later">
-        <h2 id="later">Mais adiante</h2>
+        <h2 id="later">Mais adiante (sem datas)</h2>
+        <p>Tudo aqui está planejado, sem data e sem promessa. Construímos aos poucos, na ordem em que as pessoas pedem. Tudo continua gratuito, sem conta, sem nuvem obrigatória e sem telemetria; o que usa uma rede fica desligado até você ligar.</p>
+        <h3>Área de trabalho remota</h3>
         <ul>
-          <li>Automação: um iniciador de linha de comando, gatilhos sobre a saída e uma interface de scripts <span class="st st-planned">planejado</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
-          <li>Sessões em contêineres e Kubernetes <span class="st st-planned">planejado</span> <span class="id">PROTO-104</span></li>
+          <li>Um cliente VNC integrado em uma aba (o próximo, veja acima) <span class="st st-planned">planejado</span> <span class="id">PROTO-004</span></li>
+          <li>Sessões do Apple Remote Desktop (compartilhamento de tela) <span class="st st-planned">planejado</span> <span class="id">PROTO-109</span></li>
+        </ul>
+        <h3>Mais protocolos e transferência de arquivos</h3>
+        <ul>
+          <li>SCP como escolha comum, não só como alternativa para dispositivos sem SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span></li>
+          <li>FTP e FTPS no painel de arquivos (o motor existe, o painel ainda não o usa) <span class="st st-partial">parcial</span> <span class="id">PROTO-006</span></li>
+          <li>WebDAV <span class="st st-planned">planejado</span> <span class="id">PROTO-110</span></li>
+          <li>Armazenamento compatível com S3 <span class="st st-planned">planejado</span> <span class="id">PROTO-007</span></li>
+          <li>WinRM (PowerShell remoto) <span class="st st-planned">planejado</span> <span class="id">PROTO-111</span></li>
+        </ul>
+        <h3>Contêineres e virtualização</h3>
+        <ul>
+          <li>Docker: contêineres, logs, exec e encaminhamento de portas <span class="st st-planned">planejado</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>Kubernetes: pods, logs, exec e encaminhamento de portas <span class="st st-planned">planejado</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>Proxmox, Hyper-V e VMware: inventário e consoles <span class="st st-planned">planejado</span> <span class="id">VIRT-001</span></li>
+        </ul>
+        <h3>Bancos de dados</h3>
+        <ul>
+          <li>Um cliente de banco de dados para PostgreSQL, MySQL e MariaDB, SQL Server, Oracle, ClickHouse e MongoDB, por túneis SSH <span class="st st-planned">planejado</span> <span class="id">DB-001</span></li>
+        </ul>
+        <h3>Visão do servidor e ferramentas</h3>
+        <ul>
+          <li>Um monitor de recursos de um servidor conectado: CPU, memória, rede e os principais processos <span class="st st-planned">planejado</span> <span class="id">MON-001</span></li>
+          <li>Mais ferramentas de rede: MTR, inspeção TLS, uma calculadora de sub-redes e registros DNS (ping, traceroute, consulta DNS, teste de porta e Wake-on-LAN já existem) <span class="st st-partial">parcial</span> <span class="id">TOOL-001</span></li>
+          <li>Um scanner de rede e de portas <span class="st st-planned">planejado</span> <span class="id">TOOL-101</span></li>
+          <li>Um servidor TFTP <span class="st st-planned">planejado</span> <span class="id">SRV-001</span></li>
           <li>Um editor integrado e uma visão de diferenças <span class="st st-planned">planejado</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
-          <li>Um servidor TFTP e um scanner de portas <span class="st st-planned">planejado</span> <span class="id">SRV-001</span> <span class="id">TOOL-101</span></li>
-          <li>Sincronização por arquivos ou git sob seu controle, sem nuvem nossa <span class="st st-planned">planejado</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+        </ul>
+        <h3>Extensibilidade</h3>
+        <ul>
+          <li>Plugins: isolados, em sandbox e baseados em permissões (WebAssembly é o candidato mais provável), primeiro com Git <span class="st st-planned">planejado</span> <span class="id">PLUG-001</span></li>
+          <li>Um lançador de linha de comando, gatilhos por saída e uma interface de scripts <span class="st st-planned">planejado</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
+          <li>Um cliente REST e HTTP <span class="st st-planned">planejado</span> <span class="id">HTTP-001</span></li>
+          <li>Um servidor MCP para que ferramentas locais com modelos de linguagem controlem o MyXterm: opcional, desligado por padrão, apenas loopback <span class="st st-planned">planejado</span> <span class="id">MCP-001</span></li>
+          <li>Integração com editores: plugins para IDEs <span class="st st-planned">planejado</span> <span class="id">IDE-001</span></li>
+        </ul>
+        <h3>Assistente (opcional)</h3>
+        <ul>
+          <li data-status-of="AI-001=planned">Um assistente de comandos e diagnóstico: desligado até você ligar, com sua própria chave ou um modelo local, nada é enviado a lugar nenhum antes de você ativar, e nada roda sem a sua aprovação <span class="st st-planned">planejado</span> <span class="id">AI-001</span></li>
+        </ul>
+        <h3>Dispositivos e equipes</h3>
+        <ul>
+          <li>Aplicativos móveis para iOS e Android <span class="st st-planned">planejado</span> <span class="id">MOB-001</span></li>
+          <li>Sincronização opcional com criptografia de ponta a ponta no armazenamento que você escolher, nunca uma conta nossa; também sincronização por arquivos ou git que você controla <span class="st st-planned">planejado</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+          <li>Transferência direta de dispositivo para dispositivo <span class="st st-planned">planejado</span> <span class="id">XFER-104</span></li>
+          <li>Compartilhamento de conexões em equipe, sem compartilhar segredos <span class="st st-planned">planejado</span> <span class="id">TEAM-001</span></li>
+          <li>Login único (SAML e OIDC) com o seu próprio provedor de identidade <span class="st st-planned">planejado</span> <span class="id">ENT-103</span></li>
+          <li>Gravação de sessões e auditoria de acesso privilegiado <span class="st st-planned">planejado</span> <span class="id">REC-001</span> <span class="id">ENT-104</span></li>
           <li>O aplicativo nos idiomas deste site <span class="st st-planned">planejado</span> <span class="id">APP-111</span></li>
-          <li data-status-of="AI-001=planned">Um assistente opcional que sugere comandos: desligado até você ligar, com sua própria chave ou um modelo local, e nada roda sem a sua aprovação <span class="st st-planned">planejado</span></li>
         </ul>
       </section>
 
@@ -347,7 +392,7 @@
       <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated" data-content="0eba5e445655">Última atualização: <time datetime="2026-12-07">07/12/2026</time></p>
+      <p class="updated footer-updated" data-content="790280cd5765">Última atualização: <time datetime="2026-12-07">07/12/2026</time></p>
     </div>
   </footer>
 </body>

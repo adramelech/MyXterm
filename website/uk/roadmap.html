@@ -74,7 +74,7 @@
       <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень з відкритим кодом для macOS, Linux і Windows. <data class="rel" value="v0.1.1">v0.1.1</data>, останній стабільний реліз, уже вийшов; його <a href="/uk/docs/changelog#v0.1.0-limitations">відомі обмеження</a> перелічено в примітках до релізу. Ця сторінка розповідає, що працює в поточних збірках, що зараз на рев’ю, про що просили перші користувачі і що буде далі. Дати в плані приблизні й можуть зсуватися, а всі функції безкоштовні.</p>
       <p data-i18n="fact">Стан на <time datetime="2026-12-07">07.12.2026</time>. Статус біля кожного пункту взято зі <a href="/uk/docs/features">списку функцій</a>; <q>частково</q> означає: працює, але ще не все, що описано в специфікації.</p>
 
-      <nav class="faq-index" aria-label="На цій сторінці"><h2>На цій сторінці</h2><ul><li><a href="#today">Що працює сьогодні</a></li><li><a href="#done-0-1-1">Виконано (у 0.1.1)</a></li><li><a href="#done">Виконано (у 0.1.0)</a></li><li><a href="#review">Зараз на рев’ю</a></li><li><a href="#feedback">За відгуками користувачів</a></li><li><a href="#rc">Знайдено під час тестування реліз-кандидата</a></li><li><a href="#when">Що далі й коли</a></li><li><a href="#next">Далі</a></li><li><a href="#later">Пізніше</a></li><li><a href="#wont">Чого ми робити не будемо</a></li></ul></nav>
+      <nav class="faq-index" aria-label="На цій сторінці"><h2>На цій сторінці</h2><ul><li><a href="#today">Що працює сьогодні</a></li><li><a href="#done-0-1-1">Виконано (у 0.1.1)</a></li><li><a href="#done">Виконано (у 0.1.0)</a></li><li><a href="#review">Зараз на рев’ю</a></li><li><a href="#feedback">За відгуками користувачів</a></li><li><a href="#rc">Знайдено під час тестування реліз-кандидата</a></li><li><a href="#when">Що далі й коли</a></li><li><a href="#next">Далі</a></li><li><a href="#later">Пізніше (без дат)</a></li><li><a href="#wont">Чого ми робити не будемо</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -157,11 +157,11 @@
         <h3 id="numbers">Стан функцій у цифрах</h3>
         <p>Кожна функція обліковується разом із критеріями приймання в <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Ці числа підраховуються з цього файлу під час кожного збирання сайту.</p>
         <dl class="facts">
-          <dt>Усього функцій в обліку</dt><dd><data class="fcount" value="total">212</data></dd>
+          <dt>Усього функцій в обліку</dt><dd><data class="fcount" value="total">227</data></dd>
           <dt>Реалізовано</dt><dd><data class="fcount" value="implemented">3</data></dd>
           <dt>Частково</dt><dd><data class="fcount" value="partial">77</data> (працюють, але поки не все зі специфікації готово)</dd>
           <dt>У роботі</dt><dd><data class="fcount" value="in_progress">1</data></dd>
-          <dt>Заплановано</dt><dd><data class="fcount" value="planned">131</data></dd>
+          <dt>Заплановано</dt><dd><data class="fcount" value="planned">146</data></dd>
           <dt>Перевірено</dt><dd><data class="fcount" value="verified">0</data> (реалізовано, і тести проходять на всіх системах, яких стосується функція)</dd>
         </dl>
         <p><a href="/uk/docs/features">Повний стан: функція за функцією</a></p>
@@ -277,15 +277,60 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="later">
-        <h2 id="later">Пізніше</h2>
+        <h2 id="later">Пізніше (без дат)</h2>
+        <p>Усе, що тут перелічено, заплановано: без дат і без обіцянок. Ми робимо це поступово, у тому порядку, в якому про це просять користувачі. Усе лишається безкоштовним, без акаунта, без обов'язкової хмари і без телеметрії; усе, що використовує мережу, вимкнене, доки ви не ввімкнете.</p>
+        <h3>Віддалений робочий стіл</h3>
         <ul>
-          <li>Автоматизація: запуск із командного рядка, тригери на вивід та інтерфейс для скриптів <span class="st st-planned">заплановано</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
-          <li>Сесії в контейнерах і Kubernetes <span class="st st-planned">заплановано</span> <span class="id">PROTO-104</span></li>
+          <li>Вбудований VNC-клієнт у вкладці (наступний крок, див. вище) <span class="st st-planned">заплановано</span> <span class="id">PROTO-004</span></li>
+          <li>Сесії Apple Remote Desktop (спільний доступ до екрана) <span class="st st-planned">заплановано</span> <span class="id">PROTO-109</span></li>
+        </ul>
+        <h3>Інші протоколи та передача файлів</h3>
+        <ul>
+          <li>SCP як звичайний вибір, а не лише запасний варіант для пристроїв без SFTP <span class="st st-partial">частково</span> <span class="id">SFTP-002</span></li>
+          <li>FTP і FTPS у панелі файлів (рушій є, панель його поки не використовує) <span class="st st-partial">частково</span> <span class="id">PROTO-006</span></li>
+          <li>WebDAV <span class="st st-planned">заплановано</span> <span class="id">PROTO-110</span></li>
+          <li>Сховища, сумісні з S3 <span class="st st-planned">заплановано</span> <span class="id">PROTO-007</span></li>
+          <li>WinRM (віддалене керування PowerShell) <span class="st st-planned">заплановано</span> <span class="id">PROTO-111</span></li>
+        </ul>
+        <h3>Контейнери та віртуалізація</h3>
+        <ul>
+          <li>Docker: контейнери, логи, exec і проброс портів <span class="st st-planned">заплановано</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>Kubernetes: поди, логи, exec і проброс портів <span class="st st-planned">заплановано</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>Proxmox, Hyper-V і VMware: інвентар і консолі <span class="st st-planned">заплановано</span> <span class="id">VIRT-001</span></li>
+        </ul>
+        <h3>Бази даних</h3>
+        <ul>
+          <li>Клієнт баз даних для PostgreSQL, MySQL і MariaDB, SQL Server, Oracle, ClickHouse і MongoDB через SSH-тунелі <span class="st st-planned">заплановано</span> <span class="id">DB-001</span></li>
+        </ul>
+        <h3>Огляд сервера та інструменти</h3>
+        <ul>
+          <li>Монітор ресурсів підключеного сервера: процесор, пам'ять, мережа та найактивніші процеси <span class="st st-planned">заплановано</span> <span class="id">MON-001</span></li>
+          <li>Більше мережевих інструментів: MTR, перевірка TLS, калькулятор підмереж і DNS-записи (ping, traceroute, DNS-запит, перевірка портів і Wake-on-LAN уже є) <span class="st st-partial">частково</span> <span class="id">TOOL-001</span></li>
+          <li>Сканер мережі та портів <span class="st st-planned">заплановано</span> <span class="id">TOOL-101</span></li>
+          <li>TFTP-сервер <span class="st st-planned">заплановано</span> <span class="id">SRV-001</span></li>
           <li>Вбудований редактор і порівняння файлів <span class="st st-planned">заплановано</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
-          <li>TFTP-сервер і сканер портів <span class="st st-planned">заплановано</span> <span class="id">SRV-001</span> <span class="id">TOOL-101</span></li>
-          <li>Синхронізація через файли або git під вашим контролем, без нашої хмари <span class="st st-planned">заплановано</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+        </ul>
+        <h3>Розширюваність</h3>
+        <ul>
+          <li>Плагіни: ізольовані, у пісочниці та з видачею дозволів (найімовірніший варіант, WebAssembly), спершу з Git <span class="st st-planned">заплановано</span> <span class="id">PLUG-001</span></li>
+          <li>Запуск із командного рядка, тригери за виводом і інтерфейс для скриптів <span class="st st-planned">заплановано</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
+          <li>REST- і HTTP-клієнт <span class="st st-planned">заплановано</span> <span class="id">HTTP-001</span></li>
+          <li>MCP-сервер, щоб локальні інструменти зі штучним інтелектом могли керувати MyXterm: за бажанням, типово вимкнений, лише loopback <span class="st st-planned">заплановано</span> <span class="id">MCP-001</span></li>
+          <li>Інтеграція з редакторами: плагіни для IDE <span class="st st-planned">заплановано</span> <span class="id">IDE-001</span></li>
+        </ul>
+        <h3>Штучний інтелект (за бажанням)</h3>
+        <ul>
+          <li data-status-of="AI-001=planned">Помічник із команд і пошуку несправностей: вимкнений, доки ви його не ввімкнете, зі своїм ключем або локальною моделлю; до ввімкнення нічого нікуди не надсилається, і нічого не запускається без вашої згоди <span class="st st-planned">заплановано</span> <span class="id">AI-001</span></li>
+        </ul>
+        <h3>Пристрої та команди</h3>
+        <ul>
+          <li>Мобільні застосунки для iOS і Android <span class="st st-planned">заплановано</span> <span class="id">MOB-001</span></li>
+          <li>Необов'язкова синхронізація зі наскрізним шифруванням у вибраному вами сховищі, ніколи не акаунт у нас; а також синхронізація через файли чи git під вашим контролем <span class="st st-planned">заплановано</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+          <li>Пряма передача з пристрою на пристрій <span class="st st-planned">заплановано</span> <span class="id">XFER-104</span></li>
+          <li>Спільний доступ до підключень у команді без передачі секретів <span class="st st-planned">заплановано</span> <span class="id">TEAM-001</span></li>
+          <li>Єдиний вхід (SAML і OIDC) через вашого власного провайдера ідентифікації <span class="st st-planned">заплановано</span> <span class="id">ENT-103</span></li>
+          <li>Запис сесій і аудит привілейованого доступу <span class="st st-planned">заплановано</span> <span class="id">REC-001</span> <span class="id">ENT-104</span></li>
           <li>Інтерфейс застосунку мовами цього сайту <span class="st st-planned">заплановано</span> <span class="id">APP-111</span></li>
-          <li data-status-of="AI-001=planned">Необов’язковий помічник, який пропонує команди: вимкнений, доки ви його не ввімкнете, працює з вашим власним ключем або локальною моделлю й нічого не виконує без вашого підтвердження <span class="st st-planned">заплановано</span></li>
         </ul>
       </section>
 
@@ -347,7 +392,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated" data-content="0eba5e445655">Оновлено <time datetime="2026-12-07">07.12.2026</time></p>
+      <p class="updated footer-updated" data-content="790280cd5765">Оновлено <time datetime="2026-12-07">07.12.2026</time></p>
     </div>
   </footer>
 </body>

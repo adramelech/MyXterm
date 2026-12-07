@@ -3194,3 +3194,153 @@ acceptance = '''
 1. Sessions launch the system client with structured argv, no secrets on the command line. [all]
 2. Missing client is detected with install guidance. [all]
 '''
+
+[[feature]]
+id = "PROTO-109"
+name = "Apple Remote Desktop (ARD) / Screen Sharing sessions in a tab"
+area = "protocols"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Builds on PROTO-004 (built-in VNC)."
+
+[[feature]]
+id = "PROTO-110"
+name = "WebDAV as a Files back end"
+area = "protocols"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. TLS verification on, no silent fallback to plain HTTP."
+
+[[feature]]
+id = "PROTO-111"
+name = "WinRM / PowerShell remoting sessions"
+area = "protocols"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. HTTPS by default; credentials only from the OS keychain or the opt-in vault."
+
+[[feature]]
+id = "CONT-001"
+name = "Docker and Kubernetes: inventory, logs and port forwarding (exec is PROTO-104)"
+area = "containers"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Containers and pods are listed per explicit host or cluster identity; nothing is inferred from prompt text."
+
+[[feature]]
+id = "VIRT-001"
+name = "Hypervisor consoles and inventory: Proxmox, Hyper-V, VMware"
+area = "containers"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Inventory and consoles through each platform's own API or console protocol."
+
+[[feature]]
+id = "DB-001"
+name = "Database client (PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, ClickHouse, MongoDB) through SSH tunnels"
+area = "databases"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Connections go through the tunnel manager; PROD identity strip and read-only default are required."
+
+[[feature]]
+id = "HTTP-001"
+name = "REST / HTTP client with saved requests, through tunnels and jump hosts"
+area = "extensibility"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Saved requests carry no secrets in plain text."
+
+[[feature]]
+id = "MCP-001"
+name = "MCP server so local AI tools can drive MyXterm (opt-in, off by default, loopback only, per-capability grants)"
+area = "extensibility"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Builds on API-001 (local automation, no network listener). PROD hosts need a human confirmation."
+
+[[feature]]
+id = "MOB-001"
+name = "Mobile apps (iOS, Android): sessions, terminal and files"
+area = "mobile"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Same promises as the desktop app: no account, no telemetry."
+
+[[feature]]
+id = "SYNC-001"
+name = "Optional end-to-end encrypted sync of sessions and settings on storage the user chooses (never an account of ours)"
+area = "sync"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Key derived from a user passphrase and never stored beside the data (ADR-0008 rules apply). Off by default."
+
+[[feature]]
+id = "XFER-104"
+name = "Direct device-to-device transfer between two MyXterm installs, end-to-end encrypted, no relay we run"
+area = "transfers"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Pairing is explicit and local; nothing leaves the two devices."
+
+[[feature]]
+id = "TEAM-001"
+name = "Team connection sharing: shared session folders without sharing secrets"
+area = "teams"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Over storage the team owns (see SESS-108, SYNC-001); free like every other feature."
+
+[[feature]]
+id = "ENT-103"
+name = "Single sign-on (SAML/OIDC) for team features, against the organisation's own identity provider"
+area = "enterprise"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Optional; the app never needs an account for local use."
+
+[[feature]]
+id = "ENT-104"
+name = "Privileged-access session recording and audit export for teams (builds on REC-001 and the local audit log)"
+area = "enterprise"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Opt-in and visible to the user being recorded; free."
+
+[[feature]]
+id = "IDE-001"
+name = "Editor integration: plugins for common IDEs to open MyXterm sessions and files"
+area = "extensibility"
+tier = "P2"
+status = "planned"
+test_status = "none"
+source = "ROADMAP.md (2026-12-07)"
+notes = "Planned, no date. Local, loopback only, off by default."

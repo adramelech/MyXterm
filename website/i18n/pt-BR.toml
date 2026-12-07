@@ -4685,10 +4685,10 @@ pages = ["roadmap"]
 src = '''<a href="#next">Next</a>'''
 tgt = '''<a href="#next">Próximos passos</a>'''
 
-[segments.5d9d684b52d0]
+[segments.9f0b73a1baea]
 pages = ["roadmap"]
-src = '''<a href="#later">Later</a>'''
-tgt = '''<a href="#later">Mais adiante</a>'''
+src = '''<a href="#later">Later (no dates)</a>'''
+tgt = '''<a href="#later">Mais adiante (sem datas)</a>'''
 
 [segments.cf30e637711b]
 pages = ["roadmap"]
@@ -5499,23 +5499,137 @@ fact = true
 src = '''Performance numbers you can reproduce <span class="st st-planned">planned</span> <span class="id">BENCH-001</span>'''
 tgt = '''Números de desempenho que você pode reproduzir <span class="st st-planned">planejado</span> <span class="id">BENCH-001</span>'''
 
-[segments.73b6e48a1b55]
+[segments.d0425b8b288b]
 pages = ["roadmap"]
 fact = true
-src = "Later"
-tgt = "Mais adiante"
+src = "Later (no dates)"
+tgt = "Mais adiante (sem datas)"
 
-[segments.f2a54340de4c]
+[segments.9d97115905f8]
 pages = ["roadmap"]
 fact = true
-src = '''Automation: a command-line launcher, output triggers and a scripting interface <span class="st st-planned">planned</span> <span class="id">API-101</span> <span class="id">AUTO-101</span>'''
-tgt = '''Automação: um iniciador de linha de comando, gatilhos sobre a saída e uma interface de scripts <span class="st st-planned">planejado</span> <span class="id">API-101</span> <span class="id">AUTO-101</span>'''
+src = "Everything here is planned, with no date and no promise. We build it gradually, in the order people ask for it. All of it stays free, with no account, no required cloud and no telemetry; anything that talks to a network is off until you turn it on."
+tgt = "Tudo aqui está planejado, sem data e sem promessa. Construímos aos poucos, na ordem em que as pessoas pedem. Tudo continua gratuito, sem conta, sem nuvem obrigatória e sem telemetria; o que usa uma rede fica desligado até você ligar."
 
-[segments.16771b6b484d]
+[segments.ddd0c93c2d1b]
+pages = ["roadmap", "mremoteng-alternative", "remmina-alternative", "mobaxterm-license-key", "securecrt-license-key", "xshell-license-key", "termius-pro-free", "royal-ts-license-key", "remote-desktop-manager-license-key"]
+fact = true
+src = "Remote desktop"
+tgt = "Área de trabalho remota"
+
+[segments.41cfaa8d9361]
 pages = ["roadmap"]
 fact = true
-src = '''Containers and Kubernetes sessions <span class="st st-planned">planned</span> <span class="id">PROTO-104</span>'''
-tgt = '''Sessões em contêineres e Kubernetes <span class="st st-planned">planejado</span> <span class="id">PROTO-104</span>'''
+src = '''A built-in VNC client in a tab (next, see above) <span class="st st-planned">planned</span> <span class="id">PROTO-004</span>'''
+tgt = '''Um cliente VNC integrado em uma aba (o próximo, veja acima) <span class="st st-planned">planejado</span> <span class="id">PROTO-004</span>'''
+
+[segments.ee8ab694e219]
+pages = ["roadmap"]
+fact = true
+src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
+tgt = '''Sessões do Apple Remote Desktop (compartilhamento de tela) <span class="st st-planned">planejado</span> <span class="id">PROTO-109</span>'''
+
+[segments.b68dfda0d79f]
+pages = ["roadmap"]
+fact = true
+src = "More protocols and file transfer"
+tgt = "Mais protocolos e transferência de arquivos"
+
+[segments.3e9a79596a2c]
+pages = ["roadmap"]
+fact = true
+src = '''SCP as a regular choice, not only a fallback for devices without SFTP <span class="st st-partial">partial</span> <span class="id">SFTP-002</span>'''
+tgt = '''SCP como escolha comum, não só como alternativa para dispositivos sem SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span>'''
+
+[segments.6fea60557a65]
+pages = ["roadmap"]
+fact = true
+src = '''FTP and FTPS in the Files panel (the engine exists, the panel does not use it yet) <span class="st st-partial">partial</span> <span class="id">PROTO-006</span>'''
+tgt = '''FTP e FTPS no painel de arquivos (o motor existe, o painel ainda não o usa) <span class="st st-partial">parcial</span> <span class="id">PROTO-006</span>'''
+
+[segments.470eeef5ec1a]
+pages = ["roadmap"]
+fact = true
+src = '''WebDAV <span class="st st-planned">planned</span> <span class="id">PROTO-110</span>'''
+tgt = '''WebDAV <span class="st st-planned">planejado</span> <span class="id">PROTO-110</span>'''
+
+[segments.a615ff86ab2a]
+pages = ["roadmap"]
+fact = true
+src = '''S3-compatible storage <span class="st st-planned">planned</span> <span class="id">PROTO-007</span>'''
+tgt = '''Armazenamento compatível com S3 <span class="st st-planned">planejado</span> <span class="id">PROTO-007</span>'''
+
+[segments.88bec8d47df4]
+pages = ["roadmap"]
+fact = true
+src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
+tgt = '''WinRM (PowerShell remoto) <span class="st st-planned">planejado</span> <span class="id">PROTO-111</span>'''
+
+[segments.b15234285c86]
+pages = ["roadmap"]
+fact = true
+src = "Containers and virtualisation"
+tgt = "Contêineres e virtualização"
+
+[segments.fe628d05fa83]
+pages = ["roadmap"]
+fact = true
+src = '''Docker: containers, logs, exec and port forwarding <span class="st st-planned">planned</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
+tgt = '''Docker: contêineres, logs, exec e encaminhamento de portas <span class="st st-planned">planejado</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
+
+[segments.b46cf1ad88b3]
+pages = ["roadmap"]
+fact = true
+src = '''Kubernetes: pods, logs, exec and port forwarding <span class="st st-planned">planned</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
+tgt = '''Kubernetes: pods, logs, exec e encaminhamento de portas <span class="st st-planned">planejado</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
+
+[segments.1da0755e451d]
+pages = ["roadmap"]
+fact = true
+src = '''Proxmox, Hyper-V and VMware: inventory and consoles <span class="st st-planned">planned</span> <span class="id">VIRT-001</span>'''
+tgt = '''Proxmox, Hyper-V e VMware: inventário e consoles <span class="st st-planned">planejado</span> <span class="id">VIRT-001</span>'''
+
+[segments.61d2afe23499]
+pages = ["roadmap"]
+fact = true
+src = "Databases"
+tgt = "Bancos de dados"
+
+[segments.8300854041af]
+pages = ["roadmap"]
+fact = true
+src = '''A database client for PostgreSQL, MySQL and MariaDB, SQL Server, Oracle, ClickHouse and MongoDB, through SSH tunnels <span class="st st-planned">planned</span> <span class="id">DB-001</span>'''
+tgt = '''Um cliente de banco de dados para PostgreSQL, MySQL e MariaDB, SQL Server, Oracle, ClickHouse e MongoDB, por túneis SSH <span class="st st-planned">planejado</span> <span class="id">DB-001</span>'''
+
+[segments.af7919d75839]
+pages = ["roadmap"]
+fact = true
+src = "Server insight and tools"
+tgt = "Visão do servidor e ferramentas"
+
+[segments.4371b1817117]
+pages = ["roadmap"]
+fact = true
+src = '''A resource monitor for a connected server: CPU, memory, network and top processes <span class="st st-planned">planned</span> <span class="id">MON-001</span>'''
+tgt = '''Um monitor de recursos de um servidor conectado: CPU, memória, rede e os principais processos <span class="st st-planned">planejado</span> <span class="id">MON-001</span>'''
+
+[segments.977af208529f]
+pages = ["roadmap"]
+fact = true
+src = '''More network tools: MTR, TLS inspection, a subnet calculator and DNS records (ping, traceroute, DNS lookup, port check and Wake-on-LAN exist today) <span class="st st-partial">partial</span> <span class="id">TOOL-001</span>'''
+tgt = '''Mais ferramentas de rede: MTR, inspeção TLS, uma calculadora de sub-redes e registros DNS (ping, traceroute, consulta DNS, teste de porta e Wake-on-LAN já existem) <span class="st st-partial">parcial</span> <span class="id">TOOL-001</span>'''
+
+[segments.87dbd6813722]
+pages = ["roadmap"]
+fact = true
+src = '''A network scanner and port scanner <span class="st st-planned">planned</span> <span class="id">TOOL-101</span>'''
+tgt = '''Um scanner de rede e de portas <span class="st st-planned">planejado</span> <span class="id">TOOL-101</span>'''
+
+[segments.5568959179de]
+pages = ["roadmap"]
+fact = true
+src = '''A TFTP server <span class="st st-planned">planned</span> <span class="id">SRV-001</span>'''
+tgt = '''Um servidor TFTP <span class="st st-planned">planejado</span> <span class="id">SRV-001</span>'''
 
 [segments.8a7108761f39]
 pages = ["roadmap"]
@@ -5523,29 +5637,101 @@ fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 tgt = '''Um editor integrado e uma visão de diferenças <span class="st st-planned">planejado</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 
-[segments.f47d8d872152]
+[segments.71e36eee19a6]
 pages = ["roadmap"]
 fact = true
-src = '''A TFTP server and a port scanner <span class="st st-planned">planned</span> <span class="id">SRV-001</span> <span class="id">TOOL-101</span>'''
-tgt = '''Um servidor TFTP e um scanner de portas <span class="st st-planned">planejado</span> <span class="id">SRV-001</span> <span class="id">TOOL-101</span>'''
+src = "Extensibility"
+tgt = "Extensibilidade"
 
-[segments.e2b09b85240d]
+[segments.c8c9dbc3395b]
 pages = ["roadmap"]
 fact = true
-src = '''Sync through files or git that you control, no cloud of ours <span class="st st-planned">planned</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span>'''
-tgt = '''Sincronização por arquivos ou git sob seu controle, sem nuvem nossa <span class="st st-planned">planejado</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span>'''
+src = '''Plugins: isolated, sandboxed and capability-based (WebAssembly is the leading candidate), with Git first <span class="st st-planned">planned</span> <span class="id">PLUG-001</span>'''
+tgt = '''Plugins: isolados, em sandbox e baseados em permissões (WebAssembly é o candidato mais provável), primeiro com Git <span class="st st-planned">planejado</span> <span class="id">PLUG-001</span>'''
+
+[segments.1bdce8fab9f4]
+pages = ["roadmap"]
+fact = true
+src = '''A command-line launcher, output triggers and a scripting interface <span class="st st-planned">planned</span> <span class="id">API-101</span> <span class="id">AUTO-101</span>'''
+tgt = '''Um lançador de linha de comando, gatilhos por saída e uma interface de scripts <span class="st st-planned">planejado</span> <span class="id">API-101</span> <span class="id">AUTO-101</span>'''
+
+[segments.c14585dd7d72]
+pages = ["roadmap"]
+fact = true
+src = '''A REST and HTTP client <span class="st st-planned">planned</span> <span class="id">HTTP-001</span>'''
+tgt = '''Um cliente REST e HTTP <span class="st st-planned">planejado</span> <span class="id">HTTP-001</span>'''
+
+[segments.99ae2a523f62]
+pages = ["roadmap"]
+fact = true
+src = '''An MCP server, so local AI tools can drive MyXterm: opt-in, off by default, loopback only <span class="st st-planned">planned</span> <span class="id">MCP-001</span>'''
+tgt = '''Um servidor MCP para que ferramentas locais com modelos de linguagem controlem o MyXterm: opcional, desligado por padrão, apenas loopback <span class="st st-planned">planejado</span> <span class="id">MCP-001</span>'''
+
+[segments.caad74375f37]
+pages = ["roadmap"]
+fact = true
+src = '''Editor integration: plugins for IDEs <span class="st st-planned">planned</span> <span class="id">IDE-001</span>'''
+tgt = '''Integração com editores: plugins para IDEs <span class="st st-planned">planejado</span> <span class="id">IDE-001</span>'''
+
+[segments.52a332928f6a]
+pages = ["roadmap"]
+fact = true
+src = "AI (optional)"
+tgt = "Assistente (opcional)"
+
+[segments.bf9efec9bf14]
+pages = ["roadmap"]
+fact = true
+src = '''A command and troubleshooting assistant: off unless you turn it on, with your own key or a local model, nothing sent anywhere before you enable it, and nothing runs without your approval <span class="st st-planned">planned</span> <span class="id">AI-001</span>'''
+tgt = '''Um assistente de comandos e diagnóstico: desligado até você ligar, com sua própria chave ou um modelo local, nada é enviado a lugar nenhum antes de você ativar, e nada roda sem a sua aprovação <span class="st st-planned">planejado</span> <span class="id">AI-001</span>'''
+
+[segments.37047de9464b]
+pages = ["roadmap"]
+fact = true
+src = "Devices and teams"
+tgt = "Dispositivos e equipes"
+
+[segments.24530949af48]
+pages = ["roadmap"]
+fact = true
+src = '''Mobile apps for iOS and Android <span class="st st-planned">planned</span> <span class="id">MOB-001</span>'''
+tgt = '''Aplicativos móveis para iOS e Android <span class="st st-planned">planejado</span> <span class="id">MOB-001</span>'''
+
+[segments.3205d3f35455]
+pages = ["roadmap"]
+fact = true
+src = '''Optional end-to-end encrypted sync on storage you choose, never an account of ours; also sync through files or git that you control <span class="st st-planned">planned</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span>'''
+tgt = '''Sincronização opcional com criptografia de ponta a ponta no armazenamento que você escolher, nunca uma conta nossa; também sincronização por arquivos ou git que você controla <span class="st st-planned">planejado</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span>'''
+
+[segments.00c0896d6300]
+pages = ["roadmap"]
+fact = true
+src = '''Direct device-to-device transfer <span class="st st-planned">planned</span> <span class="id">XFER-104</span>'''
+tgt = '''Transferência direta de dispositivo para dispositivo <span class="st st-planned">planejado</span> <span class="id">XFER-104</span>'''
+
+[segments.9b894d4fa3ac]
+pages = ["roadmap"]
+fact = true
+src = '''Team connection sharing, without sharing secrets <span class="st st-planned">planned</span> <span class="id">TEAM-001</span>'''
+tgt = '''Compartilhamento de conexões em equipe, sem compartilhar segredos <span class="st st-planned">planejado</span> <span class="id">TEAM-001</span>'''
+
+[segments.4c79561d667d]
+pages = ["roadmap"]
+fact = true
+src = '''Single sign-on (SAML and OIDC) against your own identity provider <span class="st st-planned">planned</span> <span class="id">ENT-103</span>'''
+tgt = '''Login único (SAML e OIDC) com o seu próprio provedor de identidade <span class="st st-planned">planejado</span> <span class="id">ENT-103</span>'''
+
+[segments.ee6acec06578]
+pages = ["roadmap"]
+fact = true
+src = '''Session recording and audit for privileged access <span class="st st-planned">planned</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
+tgt = '''Gravação de sessões e auditoria de acesso privilegiado <span class="st st-planned">planejado</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
 
 [segments.3d9eac5dc31c]
 pages = ["roadmap"]
 fact = true
 src = '''The app in the languages of this site <span class="st st-planned">planned</span> <span class="id">APP-111</span>'''
 tgt = '''O aplicativo nos idiomas deste site <span class="st st-planned">planejado</span> <span class="id">APP-111</span>'''
-
-[segments.aa0358f28a64]
-pages = ["roadmap"]
-fact = true
-src = '''An optional assistant that suggests commands: off unless you turn it on, with your own key or a local model, and nothing runs without your approval <span class="st st-planned">planned</span>'''
-tgt = '''Um assistente opcional que sugere comandos: desligado até você ligar, com sua própria chave ou um modelo local, e nada roda sem a sua aprovação <span class="st st-planned">planejado</span>'''
 
 [segments.e6fd0fb2af25]
 pages = ["roadmap"]
@@ -9106,12 +9292,6 @@ pages = ["mremoteng-alternative"]
 fact = true
 src = '''Your system OpenSSH or the built-in engine, per session; reads <code>~/.ssh/config</code> <span class="st st-partial">partial</span> <span class="id">SSH-011</span>; a changed host key is a hard stop <span class="st st-partial">partial</span> <span class="id">SSH-008</span>'''
 tgt = '''O OpenSSH do seu sistema ou o motor integrado, por sessão; lê o <code>~/.ssh/config</code> <span class="st st-partial">parcial</span> <span class="id">SSH-011</span>; uma chave de host alterada bloqueia a conexão <span class="st st-partial">parcial</span> <span class="id">SSH-008</span>'''
-
-[segments.ddd0c93c2d1b]
-pages = ["mremoteng-alternative", "remmina-alternative", "mobaxterm-license-key", "securecrt-license-key", "xshell-license-key", "termius-pro-free", "royal-ts-license-key", "remote-desktop-manager-license-key"]
-fact = true
-src = "Remote desktop"
-tgt = "Área de trabalho remota"
 
 [segments.259c88ec003b]
 pages = ["mremoteng-alternative"]
