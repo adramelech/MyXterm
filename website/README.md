@@ -228,7 +228,7 @@ downloads or testimonials; never mention how the code was written. `lint` checks
 
 **Deployment.** The Cloudflare Pages build runs `news.py build`, so every deploy publishes what is due on that day.
 Nothing changes in the repository on a publish day, so a scheduled GitHub Actions workflow
-(`.github/workflows/news-publish.yml`, Mondays 07:00 UTC, also runnable by hand) asks Cloudflare to rebuild:
+(`.github/workflows/news-publish.yml`, daily 07:00 UTC, also runnable by hand) asks Cloudflare to rebuild:
 
 1. Cloudflare dashboard: Workers & Pages, the MyXterm project, Settings, Builds: set the build command
    `python3 scripts/website/news.py build`, the build output directory `website`, and the environment variable
