@@ -11,21 +11,21 @@ alternative that also runs natively on Mac and Linux.
 [![CI](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml)
 [![Security](https://github.com/adramelech/MyXterm/actions/workflows/security.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/security.yml)
 [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to/)
-![Status: stable release v0.1.0](https://img.shields.io/badge/status-stable%20v0.1.0-green.svg)
+![Status: stable release v0.1.1](https://img.shields.io/badge/status-stable%20v0.1.1-green.svg)
 ![Rust 1.100](https://img.shields.io/badge/rust-1.100-dea584.svg)
 
 ![MyXterm connection manager: the Hosts page with saved SSH hosts tagged PROD, STG and LAB, dark theme](docs/screenshots/hosts-dark.png)
 
 </div>
 
-> **Status: [v0.1.0](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0) is the first stable release.**
+> **Status: [v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) is the latest stable release** (0.1.1 adds a terminal scrollbar to 0.1.0).
 > MyXterm runs day to day on macOS (Apple Silicon); Intel Macs have their own package (`myxterm-macos-x86_64-<tag>.dmg`). Builds for Windows, macOS and Linux are on
 > [GitHub Releases](https://github.com/adramelech/MyXterm/releases) and the
 > [download page](https://myxterm.org/download), or build from source. **macOS builds are signed with Developer ID and
 > notarized by Apple**, so they open without the "Open Anyway" step; on a Mac, `brew install --cask
 > adramelech/tap/myxterm` installs it. Windows and Linux builds are not code-signed yet, so Windows SmartScreen may
 > warn. Releases are tested by hand on macOS, Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in
-> CI on 10 distributions. Stable is not finished: the [known limitations](CHANGELOG.md#known-limitations) of 0.1.0
+> CI on 10 distributions. Stable is not finished: the [known limitations](CHANGELOG.md#known-limitations) of 0.1.x
 > include an Intel Mac package only started in CI (not tried by hand), no external security audit yet and partial X11 forwarding.
 > The Hosts, palette and editor screenshots use synthetic demo data (RFC 5737 documentation addresses); the live
 > sessions are the project's own lab machines.
