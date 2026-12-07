@@ -33,7 +33,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The MyXterm Hosts page with host cards tagged PROD, STG and LAB (synthetic demo data).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Free SSH and SFTP client for Mac | MyXterm">
   <meta name="twitter:description" content="MyXterm is a free, open-source SSH and SFTP client for Mac, Apple silicon or Intel, with tabs, tunnels and Keychain secrets. Signed and notarized .dmg.">
@@ -93,6 +93,17 @@
 <pre><code>shasum -a 256 ~/Downloads/myxterm-macos-arm64-&lt;tag&gt;.dmg    # Apple silicon
 shasum -a 256 ~/Downloads/myxterm-macos-x86_64-&lt;tag&gt;.dmg   # Intel</code></pre>
       <p data-i18n="fact">The result must equal the value on this page or the file's line in <code>SHA256SUMS</code>. The hash comes from the same GitHub API as the file, so it detects a corrupted download, not a compromised account.</p>
+
+      <h2 id="screenshots">Screenshots</h2>
+      <p>macOS on Apple silicon, 6 December 2026. The Hosts page shows demo hosts on documentation addresses; the SSH, Files and Remote Desktop screens are connected to the project's lab machines.</p>
+      <div class="theme-grid">
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png"><img src="/assets/shots1120/hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The Hosts page with saved sessions tagged PROD, STG and LAB, dark theme."></a><figcaption>Hosts page <span class="view-hint">View full window</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/prod-strip-dark.png"><img src="/assets/shots1120/prod-strip-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="An SSH session marked PROD: red plate and line on the identity strip, PROD on the tab and in the status bar."></a><figcaption>Production marked <span class="view-hint">View full window</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hostkey-dark.png"><img src="/assets/shots1120/hostkey-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="New host key card with the key type, the SHA256 fingerprint and the buttons Trust and save, Trust once and Cancel."></a><figcaption>Host key check <span class="view-hint">View full window</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="An SSH session split into two panes, with the Files panel open at /etc on the server."></a><figcaption>SSH and Files <span class="view-hint">View full window</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: this Mac's Applications folder and the server's /var/log side by side."></a><figcaption>Commander <span class="view-hint">View full window</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="A Windows 11 desktop over Remote Desktop in a MyXterm tab on a Mac, with MyXterm for Windows running inside it."></a><figcaption>Remote Desktop in a tab <span class="view-hint">View full window</span></figcaption></figure>
+      </div>
 
       <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#requirements">Requirements</a></li><li><a href="#formats">Which file</a></li><li><a href="#install">Install</a></li><li><a href="#first-run">First run</a></li><li><a href="#data">Data and settings</a></li><li><a href="#uninstall">Uninstall</a></li><li><a href="#build">Build from source</a></li><li><a href="#mac">On the Mac</a></li><li><a href="#status">Status</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
 
@@ -209,6 +220,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="more">More</h2>
       <ul>
+        <li><a href="/articles/myxterm-on-macos">The full guide to MyXterm on macOS</a>: install options, shells, SSH, Remote Desktop, serial and known limitations</li>
         <li><a href="/download">All downloads</a>, or the pages for <a href="/download-windows">Windows</a> and <a href="/download-linux">Linux</a></li>
         <li><a href="/mobaxterm-alternative">How MyXterm compares with MobaXterm</a> and <a href="/ssh-client-mac-linux">MyXterm as an SSH client for Mac and Linux</a></li>
         <li><a href="/docs/getting-started">Getting started: build from source</a></li>
@@ -259,7 +271,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
     </div>
   </footer>
 </body>

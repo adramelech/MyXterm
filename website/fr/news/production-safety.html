@@ -34,7 +34,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
   <meta property="og:image:width" content="720">
   <meta property="og:image:height" content="300">
-  <meta property="og:image:alt" content="Cartes d’hôtes DC-East marquées PROD, une marquée STG, avec les rebonds.">
+  <meta property="og:image:alt" content="Page Hosts de MyXterm : sessions enregistrées sous forme de fiches, chacune avec son utilisateur, son adresse et une étiquette PROD ou STG.">
   <meta property="article:published_time" content="2026-12-07">
   <meta property="article:author" content="https://github.com/adramelech">
   <meta name="twitter:card" content="summary_large_image">
@@ -76,7 +76,7 @@
       <article class="doc post">
 <h1>Sécurité de la production : savoir sur quel hôte vous êtes</h1>
 <p class="doc-meta">Publié le <time datetime="2026-12-07">7 décembre 2026</time> · <a href="/fr/news.xml">flux Atom</a></p>
-<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="Voir l’image en entier : Cartes d’hôtes DC-East marquées PROD, une marquée STG, avec les rebonds."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="Cartes d’hôtes DC-East marquées PROD, une marquée STG, avec les rebonds."></a><figcaption>Cartes d’hôtes marquées PROD et STG. Données de démonstration fictives.</figcaption></figure>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="Voir l’image en entier : Page Hosts de MyXterm : sessions enregistrées sous forme de fiches, chacune avec son utilisateur, son adresse et une étiquette PROD ou STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="Page Hosts de MyXterm : sessions enregistrées sous forme de fiches, chacune avec son utilisateur, son adresse et une étiquette PROD ou STG."></a><figcaption>Cartes d’hôtes marquées PROD et STG. Données de démonstration fictives.</figcaption></figure>
 <p>La plupart des accidents de terminal n’ont rien d’exotique. Quelqu’un tape la bonne commande dans la mauvaise fenêtre. MyXterm traite la question « quel est cet hôte, et est-ce la production ? » comme une question à laquelle l’interface doit répondre partout, sans compter sur la seule couleur. L’essentiel de ce qui suit est arrivé les 27 et 28 novembre 2026.</p>
 <h2 id="la-bande-d-identité">La bande d’identité</h2>
 <p>Chaque volet de terminal a une bande d’identité qu’on ne peut pas masquer. Depuis le 28 novembre, elle commence par une plaque d’environnement pleine (PROD, STG, LAB ou votre propre libellé) et sa bande de couleur, suivies de l’hôte et des rebonds (<a href="https://github.com/adramelech/MyXterm/commit/c281596">c281596</a>). Depuis le 3 décembre, vous pouvez définir vos propres libellés avec une couleur, et un libellé marqué « comme la production » bénéficie de toutes les protections de PROD (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>). Dans un onglet divisé, chaque volet a sa propre bande. L’onglet lui-même affiche l’environnement le plus sensible parmi ses volets, si bien qu’un onglet avec un seul volet de production se lit comme de la production.</p>

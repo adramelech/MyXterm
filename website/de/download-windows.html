@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Die Seite Hosts in MyXterm: Host-Karten mit den Markierungen PROD, STG und LAB (fiktive Demodaten).">
+  <meta property="og:image:alt" content="MyXterm auf dem Mac: eine SSH-Session in zwei Bereichen neben dem Files-Panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kostenloser SSH- und SFTP-Client für Windows | MyXterm">
   <meta name="twitter:description" content="MyXterm: kostenloser Open-Source-SSH/SFTP-Client mit Tabs für Windows 10/11. Portables .zip, SmartScreen-Hilfe, SHA-256-Prüfung. Erstes stabiles Release.">
@@ -76,7 +76,7 @@
       <h1 class="os-h1"><svg class="os-icon os-icon-lg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm.5 2.5v6.25h6.25V4.5zm8.75 0v6.25h6.25V4.5zM4.5 13.25v6.25h6.25v-6.25zm8.75 0v6.25h6.25v-6.25z"/></svg><span>MyXterm für Windows: kostenloser SSH- und SFTP-Client mit Tabs</span></h1>
 
       <p data-i18n="fact" class="lede">MyXterm ist ein kostenloser Open-Source-SSH-Client (Apache-2.0) und Verbindungsmanager für Windows 10 und 11 auf x64-PCs, mit Terminals in Tabs und SFTP. Gespeicherte Hosts, Jump-Hosts, Tunnel, serielle Konsolen und Dateiübertragungen stecken in einer App, die auf die Tastatur ausgelegt ist, und MobaXterm- und PuTTY-Sessions lassen sich importieren. Kein Konto, keine Telemetrie, keine kostenpflichtige Edition.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> ist das erste stabile Release. macOS-Builds sind signiert und notarisiert; Windows- und Linux-Builds sind noch nicht codesigniert.</strong></span> <span>Ein Vorschau-Build wurde auf einem frischen Windows Server 2022 gestartet; die meisten Funktionen sind unter Windows noch nicht von Hand geprüft</span> <span><a href="/de/docs/changelog#v0.1.0-limitations">Bekannte Einschränkungen</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.0">0.1.0</data> <span><strong><data class="rel" value="v0.1.0">v0.1.0</data> ist das erste stabile Release. macOS-Builds sind signiert und notarisiert; Windows- und Linux-Builds sind noch nicht codesigniert.</strong></span> <span>Jede Version von Hand unter Windows 11 und Windows Server 2022 getestet</span> <span><a href="/de/docs/changelog#v0.1.0-limitations">Bekannte Einschränkungen</a></span></p>
       <p id="release-status" class="strip" role="status" aria-live="polite"><span>GitHub Releases wird abgefragt …</span></p>
       <noscript><p class="callout">Diese Seite liest die Release-Liste per JavaScript. Ohne JavaScript finden Sie alle Dateien auf <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>, oder Sie <a href="#build">bauen aus dem Quellcode</a>.</p></noscript>
 
@@ -96,6 +96,17 @@
       <p data-i18n="fact">Die SHA-256 jeder Datei steht unter ihrer Schaltfläche, wenn GitHub sie liefert, und die Datei <code>SHA256SUMS</code> eines Release ist in der Statuszeile verlinkt. In PowerShell, im Ordner mit dem Download:</p>
 <pre><code>(Get-FileHash .\myxterm-windows-x86_64-&lt;tag&gt;.zip -Algorithm SHA256).Hash.ToLower()</code></pre>
       <p data-i18n="fact">Das Ergebnis muss dem Wert auf dieser Seite oder der Zeile der Datei in <code>SHA256SUMS</code> entsprechen. <code>certutil -hashfile &lt;file&gt; SHA256</code> funktioniert ebenfalls. Der Hash kommt aus derselben GitHub-API wie die Datei; er erkennt also einen beschädigten Download, aber kein kompromittiertes Konto.</p>
+
+      <h2 id="screenshots">Screenshots</h2>
+      <p>Windows 11, 6. Dezember 2026. Die Seite Hosts und die Palette zeigen Demo-Hosts auf Dokumentationsadressen; die SSH-Bilder sind mit demselben PC verbunden (127.0.0.1).</p>
+      <div class="theme-grid">
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Die Seite Hosts mit gespeicherten Sessions, markiert mit PROD, STG und LAB, dunkles Theme."></a><figcaption>Seite Hosts <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-palette-dark.png"><img src="/assets/os/windows-palette-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Befehlspalette mit drei gefundenen PROD-Hosts und dem Hinweis Connect to PROD."></a><figcaption>Befehlspalette <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-prod-strip-dark.png"><img src="/assets/os/windows-prod-strip-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Das Schließen eines PROD-Tabs fragt erst nach: eine aktive Remote-Session wird getrennt."></a><figcaption>Einen PROD-Tab schließen <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Karte „New host key“ mit Schlüsseltyp, SHA256-Fingerabdruck und den Schaltflächen Trust and save, Trust once und Cancel."></a><figcaption>Prüfung des Host-Schlüssels <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-files-dark.png"><img src="/assets/os/windows-files-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Ein SSH-Terminal mit dem Files-Panel (SFTP) daneben."></a><figcaption>Files-Panel <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-commander-dark.png"><img src="/assets/os/windows-commander-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Commander: dieser Computer und der Server nebeneinander, mit einer geprüften Kopie in der Statuszeile."></a><figcaption>Commander <span class="view-hint">Ganzes Fenster ansehen</span></figcaption></figure>
+      </div>
 
       <nav class="on-this-page" aria-label="Auf dieser Seite"><strong>Auf dieser Seite</strong><ul><li><a href="#requirements">Voraussetzungen</a></li><li><a href="#formats">Welche Datei</a></li><li><a href="#install">Installation</a></li><li><a href="#first-run">Erster Start</a></li><li><a href="#data">Daten und Einstellungen</a></li><li><a href="#uninstall">Deinstallation</a></li><li><a href="#build">Aus dem Quellcode bauen</a></li><li><a href="#windows">Unter Windows</a></li><li><a href="#status">Status</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
 
@@ -191,12 +202,12 @@ cargo run --release -p myxterm-desktop</code></pre>
       </ul>
 
       <h2 id="status">Ehrlicher Stand unter Windows</h2>
-      <p data-i18n="fact">MyXterm wird täglich unter macOS (Apple Silicon) entwickelt und genutzt. Unter Windows, Stand 02.12.2026:</p>
+      <p data-i18n="fact">MyXterm wird unter macOS (Apple Silicon) entwickelt. Unter Windows, Stand 06.12.2026:</p>
       <ul data-i18n="fact">
-        <li>Änderungen am Rust-Code werden in der CI unter Windows gebaut und getestet (Formatierung, Lints, Unit-Tests, eine Startprüfung).</li>
-        <li>Ein unsignierter Vorschau-Build wurde von Hand auf einer frischen virtuellen Maschine mit Windows Server 2022 gestartet. Der erste startete nicht (er brauchte <code>VCRUNTIME140.dll</code>); nach der Korrektur startete die Vorschau auf der Seite Hosts, und ein lokaler PowerShell-Tab funktionierte. SmartScreen warnte, wie erwartet.</li>
-        <li>Am 30. November hat der <code>--self-check</code> des portablen Builds auf diesem Rechner 7 von 7 Prüfungen bestanden, darunter den Start des RDP-Hilfsprogramms sowie das Speichern, Zurücklesen und Löschen eines Testeintrags in der Windows-Anmeldeinformationsverwaltung (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">Laborprotokoll</a>).</li>
-        <li>Noch nicht von Hand geprüft: SSH und RDP aus dem Windows-Build, der .msi-Installer (die CI installiert, startet und deinstalliert ihn auf der Build-Maschine) sowie Desktops mit Windows 10 oder 11.</li>
+        <li>Änderungen am Rust-Code werden in der CI unter Windows gebaut und getestet (Formatierung, Lints, Unit-Tests, eine Startprüfung), und die CI installiert, startet und deinstalliert die .msi.</li>
+        <li>Jede Version seit 0.1.0-rc.1 wurde vor der Veröffentlichung von Hand unter Windows 11 und Windows Server 2022 getestet: SSH, SFTP, Remote Desktop und mehr. 0.1.0 hat diese Testrunden bestanden.</li>
+        <li>Die .zip und die .msi sind nicht codesigniert, daher warnt SmartScreen beim ersten Start. Die Version im Microsoft Store wartet noch auf die Zertifizierung.</li>
+        <li>Bekannte Einschränkungen: Eingabemethoden (IME) für Japanisch, Chinesisch und ähnliche Eingaben werden in Terminals noch nicht unterstützt, und ein Shell-Prompt, der breiter als sein Bereich ist, wird nach einer Größenänderung fehlerhaft neu gezeichnet. Alle stehen in den <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen</a>.</li>
       </ul>
       <p data-i18n="fact">Der Eintrag ist APP-102 in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>. Wenn etwas nicht funktioniert, <a href="https://github.com/adramelech/MyXterm/issues">eröffnen Sie bitte ein Issue</a>.</p>
 
@@ -224,6 +235,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="more">Mehr</h2>
       <ul>
+        <li><a href="/de/articles/myxterm-on-windows">Der vollständige Leitfaden zu MyXterm unter Windows</a>: Installationsoptionen, Shells, SSH, Remote Desktop, serielle Verbindungen und bekannte Einschränkungen</li>
         <li><a href="/de/download">Alle Downloads</a> oder die Seiten für <a href="/de/download-macos">macOS</a> und <a href="/de/download-linux">Linux</a></li>
         <li><a href="/de/mobaxterm-alternative">MyXterm und MobaXterm im Vergleich</a></li>
         <li><a href="/de/docs/getting-started">Getting started: Build aus dem Quellcode</a></li>
@@ -275,7 +287,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

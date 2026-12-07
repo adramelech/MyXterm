@@ -4,7 +4,7 @@ slug: two-ssh-engines
 publish: 2026-12-14
 summary: MyXterm can run your system OpenSSH or its own built-in engine. How to choose, what the built-in engine checks, and how sign-in works inside the pane.
 image: assets/crops/editor-detail.png
-image_alt: New session editor with PROD tag, SSH fields and command preview.
+image_alt: Session editor with PROD selected, SSH fields and command preview.
 image_full: assets/shots1120/editor-dark.png
 image_caption: The session editor. Synthetic demo data.
 ---

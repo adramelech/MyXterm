@@ -32,7 +32,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
   <meta property="og:image:width" content="720">
   <meta property="og:image:height" content="300">
-  <meta property="og:image:alt" content="DC-East host cards with PROD tags, one STG tag, and hop details.">
+  <meta property="og:image:alt" content="MyXterm Hosts page: saved sessions as cards, each with its user, address and a PROD or STG tag.">
   <meta property="article:published_time" content="2026-12-07">
   <meta property="article:author" content="https://github.com/adramelech">
   <meta name="twitter:card" content="summary_large_image">
@@ -73,7 +73,7 @@
       <article class="doc post">
 <h1>Production safety: knowing which host you are on</h1>
 <p class="doc-meta">Published <time datetime="2026-12-07">7 December 2026</time> · <a href="/news.xml">Atom feed</a></p>
-<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="View full image: DC-East host cards with PROD tags, one STG tag, and hop details."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="DC-East host cards with PROD tags, one STG tag, and hop details."></a><figcaption>Host cards marked PROD and STG. Synthetic demo data.</figcaption></figure>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="View full image: MyXterm Hosts page: saved sessions as cards, each with its user, address and a PROD or STG tag."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="MyXterm Hosts page: saved sessions as cards, each with its user, address and a PROD or STG tag."></a><figcaption>Host cards marked PROD and STG. Synthetic demo data.</figcaption></figure>
 <p>Most terminal accidents are not exotic. Someone types the right command into the wrong window. MyXterm treats "which host is this, and is it production?" as a question the interface must answer everywhere, without relying on colour alone. Most of what follows landed on 27 and 28 November 2026.</p>
 <h2 id="the-identity-strip">The identity strip</h2>
 <p>Every terminal pane has an identity strip that can't be hidden. Since 28 November it starts with a filled environment plate (PROD, STG, LAB or your own label) and its colour band, followed by the host and hops (<a href="https://github.com/adramelech/MyXterm/commit/c281596">c281596</a>). Since 3 December you can define your own labels with a colour, and a label marked production-like gets every PROD safeguard (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>). In a split tab each pane has its own strip. The tab itself shows the most severe environment among its panes, so a tab with one production pane reads as production.</p>

@@ -34,7 +34,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
   <meta property="og:image:width" content="720">
   <meta property="og:image:height" content="300">
-  <meta property="og:image:alt" content="Картки хостів DC-East з мітками PROD, однією міткою STG і ланцюжками переходів.">
+  <meta property="og:image:alt" content="Сторінка Hosts у MyXterm: збережені сесії у вигляді карток, у кожної користувач, адреса й мітка PROD або STG.">
   <meta property="article:published_time" content="2026-12-07">
   <meta property="article:author" content="https://github.com/adramelech">
   <meta name="twitter:card" content="summary_large_image">
@@ -76,7 +76,7 @@
       <article class="doc post">
 <h1>Безпека продакшну: завжди видно, на якому ви хості</h1>
 <p class="doc-meta">Опубліковано <time datetime="2026-12-07">7 грудня 2026 р.</time> · <a href="/uk/news.xml">Atom-стрічка</a></p>
-<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="Відкрити зображення повністю: Картки хостів DC-East з мітками PROD, однією міткою STG і ланцюжками переходів."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="Картки хостів DC-East з мітками PROD, однією міткою STG і ланцюжками переходів."></a><figcaption>Картки хостів з мітками PROD і STG. Вигадані демонстраційні дані.</figcaption></figure>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="Відкрити зображення повністю: Сторінка Hosts у MyXterm: збережені сесії у вигляді карток, у кожної користувач, адреса й мітка PROD або STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="Сторінка Hosts у MyXterm: збережені сесії у вигляді карток, у кожної користувач, адреса й мітка PROD або STG."></a><figcaption>Картки хостів з мітками PROD і STG. Вигадані демонстраційні дані.</figcaption></figure>
 <p>Більшість аварій у терміналі зовсім не екзотичні. Людина вводить правильну команду не в те вікно. MyXterm вважає запитання «що це за хост і чи це продакшн?» таким, на яке інтерфейс мусить відповідати всюди й не покладатися лише на колір. Більша частина описаного нижче з’явилася 27 і 28 листопада 2026 р.</p>
 <h2 id="смуга-ідентифікації">Смуга ідентифікації</h2>
 <p>Кожна панель термінала має смугу ідентифікації, яку не можна сховати. З 28 листопада вона починається із заповненої плашки середовища (PROD, STG, LAB або ваша власна мітка) і кольорової смуги, за якими йдуть хост і переходи (<a href="https://github.com/adramelech/MyXterm/commit/c281596">c281596</a>). З 3 грудня можна створювати власні мітки з кольором, а мітка з позначкою «як продакшн» отримує всі запобіжники PROD (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>). У розділеній вкладці кожна панель має свою смугу. Сама вкладка показує найсуворіше середовище серед своїх панелей, тож вкладка з однією продакшн-панеллю читається як продакшн.</p>

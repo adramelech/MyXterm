@@ -87,8 +87,9 @@ about the next RC with default settings (#136); fixed in 0.1.0: Alt+Shift chords
 **Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5; next: 0.1.0, the
 first stable release. December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
 the Microsoft Store listing (submitted 2026-12-04, in certification); Homebrew casks `myxterm` (stable) and `myxterm@rc`; no
-Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). 2027: the plugin system (PLUG-001) with Git,
-an encrypted vault UI, a built-in VNC client (PROTO-004).
+Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). Done in December 2026: a separate Intel (x86_64)
+macOS package, added to v0.1.0. Next, work starts Friday 2026-12-11 (target 0.1.x/0.2): a built-in VNC client in a tab (PROTO-004); VNC opens in
+the system client today. 2027: the plugin system (PLUG-001) with Git, an encrypted vault UI. Dates are targets, not promises.
 
 **Toward 1.0 (after 0.1.0; no date yet):** 0.1.x and 0.2 releases fix what users report. 1.0 needs: code-signed Windows
 packages (Authenticode; the Store version is signed by Microsoft) and signed Linux packages or repositories; an external

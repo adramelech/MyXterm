@@ -1,52 +1,178 @@
 #!/usr/bin/env python3
-"""Cut 1:1 website detail crops from real MyXterm screenshots.
+"""Website screenshots: import real MyXterm captures, then cut 1:1 detail crops from them.
 
-Run from anywhere: python3 scripts/website/crops.py. New 1120x700 shots take
-precedence; missing ones use the existing 1440x900 capture. Requires Pillow or,
-on macOS, sips. No resampling, compositing, or retouching is performed.
+    python3 scripts/website/crops.py                  # cut the detail crops from website/assets/shots1120/
+    python3 scripts/website/crops.py --import DIR     # first copy the captures in DIR into the site, then crop
+
+DIR holds one folder per system, as the QA capture runs write them:
+
+    DIR/macos/macos-<name>.png      1120 x 700, window only            -> website/assets/shots1120/<name>.png
+                                                                          and docs/screenshots/<name>.png
+    DIR/windows/windows-<name>.png  1122 x 732, window with title bar  -> website/assets/os/windows-<name>.png
+    DIR/linux/linux-<name>.png      1130 x 734, window with title bar  -> website/assets/os/linux-<name>.png
+    DIR/owner/<file>.png            larger captures of live sessions   -> website/assets/remote/<name>.png
+
+Every step is a crop at native pixels (FRAMES, OWNER, EXTRA): no resampling, compositing or retouching. A crop removes
+pixels that are not MyXterm (the 1 px of desktop around a Windows capture, a sidebar with private session names, another
+program's window). Requires Pillow (lossless PNG optimisation) or, on macOS, sips.
 """
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 
-ROOT = Path(__file__).resolve().parents[2] / 'website' / 'assets'
+REPO = Path(__file__).resolve().parents[2]
+ROOT = REPO / 'website' / 'assets'
 NEW = ROOT / 'shots1120'
 OUT = ROOT / 'crops'
-OUT.mkdir(exist_ok=True)
+DOCS = REPO / 'docs' / 'screenshots'
 
-# name: source, rectangle at 1120, rectangle at 1440 (left, top, width, height)
-CROPS = {
-    'hero-hosts-dark': ('hosts-dark', (260, 70, 720, 440), (340, 90, 720, 440)),
-    'hero-hosts-light': ('hosts-light', (260, 70, 720, 440), (340, 90, 720, 440)),
-    'hosts-detail': ('hosts-dark', (260, 145, 720, 300), (340, 185, 720, 300)),
-    'highlight-detail': ('terminal-highlight-dark', (260, 75, 760, 250), (340, 95, 760, 250)),
-    'split-detail': ('terminal-split-dark', (260, 70, 760, 180), (340, 90, 760, 180)),
-    'palette-detail': ('palette-dark', (240, 125, 640, 245), (400, 160, 640, 245)),
-    'editor-detail': ('editor-dark', (220, 0, 680, 700), (380, 90, 680, 720)),
-    'hosts-theme-light': ('hosts-light', (280, 175, 352, 200), (360, 210, 352, 200)),
-    'hosts-theme-high-contrast': ('hosts-high-contrast', (280, 175, 352, 200), (360, 210, 352, 200)),
-    'hosts-theme-dark': ('hosts-dark', (280, 175, 352, 200), (360, 210, 352, 200)),
+# The 12 captures each system has (macOS, Windows, Linux).
+NAMES = ('hosts-dark', 'hosts-light', 'hosts-high-contrast', 'terminal-highlight-dark', 'terminal-split-dark',
+         'palette-dark', 'editor-dark', 'settings-dark', 'hostkey-dark', 'prod-strip-dark', 'files-dark',
+         'commander-dark')
+
+# Per system: where its captures go and the window frame to keep (left, top, width, height); None keeps all.
+# Windows: 1 px of desktop on every side of the 1122 x 732 capture. Linux: the 1 px window-manager border.
+FRAMES = {
+    'macos': (NEW, None),
+    'windows': (ROOT / 'os', (1, 1, 1120, 730)),
+    'linux': (ROOT / 'os', (1, 1, 1128, 732)),
 }
+# Single captures that need a tighter frame than their system's (system, name): rectangle in the raw capture.
+# windows terminal-split-dark: a Windows "Run" box covers the bottom left; keep the rows above it.
+EXCEPTIONS = {('windows', 'terminal-split-dark'): (1, 1, 1120, 578)}
+# Captures not copied into the site (system, name): why. The macOS set is kept whole (docs/screenshots uses it).
+SKIP = {
+    ('linux', 'editor-dark'): 'no page shows it',
+    ('linux', 'hosts-high-contrast'): 'no page shows it',
+    ('linux', 'hosts-light'): 'no page shows it',
+    ('linux', 'palette-dark'): 'no page shows it',
+    ('linux', 'settings-dark'): 'no page shows it',
+    ('linux', 'terminal-highlight-dark'): 'no page shows it',
+    ('windows', 'editor-dark'): 'no page shows it',
+    ('windows', 'hosts-high-contrast'): 'no page shows it',
+    ('windows', 'settings-dark'): 'no page shows it',
+    ('windows', 'terminal-highlight-dark'): 'no page shows it',
+}
+
+# Owner captures (macOS, 1494 or 1694 px wide): cut off the Sessions sidebar (x < 260), which lists private session
+# names, and the command bar above the tabs (it would start mid-word); keep the window from the tab bar down.
+OWNER = {
+    'rdp-windows': ('mac-rdp-windows-split.png', (260, 36, 1434, 1039)),
+    'rdp-linux': ('mac-rdp-linux-split.png', (260, 36, 1434, 1039)),
+    'ssh-files': ('mac-ssh-files.png', (260, 36, 1234, 651)),
+    'ssh-commander': ('mac-ssh-commander.png', (260, 36, 1234, 651)),
+}
+
+# Copies of imported files under other names: destination: source (paths under the repository).
+EXTRA = {
+    # The Microsoft Store post (news 2026-12-04) shows the Windows build.
+    'website/assets/news/store-windows/hosts.png': 'website/assets/os/windows-hosts-dark.png',
+    'website/assets/news/store-windows/split.png': 'website/assets/os/windows-terminal-split-dark.png',
+    'website/assets/news/store-windows/palette.png': 'website/assets/os/windows-palette-dark.png',
+    'website/assets/news/store-windows/light.png': 'website/assets/os/windows-hosts-light.png',
+    # The README's close-confirmation shot: the PROD tab close dialog, captured on Windows.
+    'docs/screenshots/close-confirm-dark.png': 'website/assets/os/windows-prod-strip-dark.png',
+}
+
+# Open Graph card (the share image of every page): 1200 x 630 from the top left of the live SSH and SFTP capture.
+OG = ('website/assets/remote/ssh-files.png', (0, 0, 1200, 630), 'website/assets/og-card.png')
+
+# Detail crops of the macOS captures in shots1120: name: source, rectangle (left, top, width, height).
+CROPS = {
+    'hero-hosts-dark': ('hosts-dark', (260, 70, 720, 440)),
+    'hero-hosts-light': ('hosts-light', (260, 70, 720, 440)),
+    'hosts-detail': ('hosts-dark', (260, 145, 720, 300)),
+    'highlight-detail': ('terminal-highlight-dark', (260, 75, 760, 250)),
+    'split-detail': ('terminal-split-dark', (260, 70, 760, 180)),
+    'palette-detail': ('palette-dark', (240, 125, 640, 245)),
+    'editor-detail': ('editor-dark', (220, 0, 680, 700)),
+    # The right column of Favorites: one PROD and one STG card.
+    'hosts-theme-light': ('hosts-light', (624, 176, 348, 200)),
+    'hosts-theme-high-contrast': ('hosts-high-contrast', (624, 176, 348, 200)),
+    'hosts-theme-dark': ('hosts-dark', (624, 176, 348, 200)),
+    'hostkey-detail': ('hostkey-dark', (418, 106, 546, 266)),
+    'files-detail': ('files-dark', (260, 36, 760, 420)),
+}
+
 try:
     from PIL import Image
 except ImportError:
     Image = None
 
-for name, (stem, rect1120, rect1440) in CROPS.items():
-    src = NEW / f'{stem}.png'
-    rect = rect1120
-    if not src.exists():
-        src = ROOT / f'{stem}.png'
-        rect = rect1440
-    if not src.exists():
-        print(f'skip {name}: no source')
-        continue
-    x, y, w, h = rect
-    dest = OUT / f'{name}.png'
+
+def size(path):
+    if Image:
+        with Image.open(path) as im:
+            return im.size
+    out = subprocess.run(['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', str(path)], check=True,
+                         capture_output=True, text=True).stdout.split()
+    return int(out[out.index('pixelWidth:') + 1]), int(out[out.index('pixelHeight:') + 1])
+
+
+def crop(src, rect, dest):
+    """Copy src to dest, cut to rect (left, top, width, height) at native pixels; None copies it whole."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    w0, h0 = size(src)
+    x, y, w, h = rect or (0, 0, w0, h0)
+    if x + w > w0 or y + h > h0:
+        raise ValueError(f'{dest.name}: crop {rect} exceeds {src} ({w0}x{h0})')
     if Image:
         with Image.open(src) as im:
-            if x + w > im.width or y + h > im.height:
-                raise ValueError(f'{name}: crop exceeds {src}')
             im.crop((x, y, x + w, y + h)).save(dest, optimize=True)
+    elif rect is None:
+        shutil.copyfile(src, dest)
     else:
-        subprocess.run(['sips', '-c', str(h), str(w), '--cropOffset', str(y), str(x), str(src), '--out', str(dest)], check=True, stdout=subprocess.DEVNULL)
-    print(f'{dest.relative_to(ROOT)} {w}x{h} <- {src.name}')
+        subprocess.run(['sips', '-c', str(h), str(w), '--cropOffset', str(y), str(x), str(src), '--out', str(dest)],
+                       check=True, stdout=subprocess.DEVNULL)
+    print(f'{dest.relative_to(REPO)} {w}x{h} {dest.stat().st_size // 1024} KB <- {src.name}')
+
+
+def import_captures(base):
+    for system, (folder, frame) in FRAMES.items():
+        for name in NAMES:
+            if (system, name) in SKIP:
+                print(f'skip {system} {name}: {SKIP[system, name]}')
+                continue
+            src = base / system / f'{system}-{name}.png'
+            if not src.exists():
+                print(f'skip {system} {name}: no capture')
+                continue
+            rect = EXCEPTIONS.get((system, name), frame)
+            dest = folder / (f'{name}.png' if system == 'macos' else f'{system}-{name}.png')
+            crop(src, rect, dest)
+            if system == 'macos':
+                crop(dest, None, DOCS / f'{name}.png')
+    for name, (file, rect) in OWNER.items():
+        src = base / 'owner' / file
+        if src.exists():
+            crop(src, rect, ROOT / 'remote' / f'{name}.png')
+        else:
+            print(f'skip {name}: no capture {file}')
+    for dest, src in EXTRA.items():
+        if (REPO / src).exists():
+            crop(REPO / src, None, REPO / dest)
+    src, rect, dest = OG
+    if (REPO / src).exists():
+        crop(REPO / src, rect, REPO / dest)
+
+
+def main(argv):
+    if argv[:1] == ['--import']:
+        if len(argv) != 2:
+            sys.exit('usage: crops.py [--import DIR]')
+        import_captures(Path(argv[1]).expanduser())
+    elif argv:
+        sys.exit('usage: crops.py [--import DIR]')
+    OUT.mkdir(exist_ok=True)
+    for name, (stem, rect) in CROPS.items():
+        src = NEW / f'{stem}.png'
+        if not src.exists():
+            print(f'skip {name}: no source')
+            continue
+        crop(src, rect, OUT / f'{name}.png')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

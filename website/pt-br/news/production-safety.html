@@ -34,7 +34,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
   <meta property="og:image:width" content="720">
   <meta property="og:image:height" content="300">
-  <meta property="og:image:alt" content="Cartões de hosts DC-East com marcas PROD, uma marca STG e detalhes dos saltos.">
+  <meta property="og:image:alt" content="Página Hosts do MyXterm: sessões salvas como cartões, cada um com usuário, endereço e uma tag PROD ou STG.">
   <meta property="article:published_time" content="2026-12-07">
   <meta property="article:author" content="https://github.com/adramelech">
   <meta name="twitter:card" content="summary_large_image">
@@ -76,7 +76,7 @@
       <article class="doc post">
 <h1>Segurança em produção: saber em qual host você está</h1>
 <p class="doc-meta">Publicado em <time datetime="2026-12-07">7 de dezembro de 2026</time> · <a href="/pt-br/news.xml">feed Atom</a></p>
-<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="Ver a imagem inteira: Cartões de hosts DC-East com marcas PROD, uma marca STG e detalhes dos saltos."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="Cartões de hosts DC-East com marcas PROD, uma marca STG e detalhes dos saltos."></a><figcaption>Cartões de hosts marcados PROD e STG. Dados de demonstração sintéticos.</figcaption></figure>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="Ver a imagem inteira: Página Hosts do MyXterm: sessões salvas como cartões, cada um com usuário, endereço e uma tag PROD ou STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="Página Hosts do MyXterm: sessões salvas como cartões, cada um com usuário, endereço e uma tag PROD ou STG."></a><figcaption>Cartões de hosts marcados PROD e STG. Dados de demonstração sintéticos.</figcaption></figure>
 <p>A maioria dos acidentes no terminal não tem nada de exótico. Alguém digita o comando certo na janela errada. O MyXterm trata "que host é este, e ele é de produção?" como uma pergunta que a interface precisa responder em todo lugar, sem depender só da cor. Quase tudo o que segue chegou em 27 e 28 de novembro de 2026.</p>
 <h2 id="a-faixa-de-identidade">A faixa de identidade</h2>
 <p>Todo painel de terminal tem uma faixa de identidade que não pode ser ocultada. Desde 28 de novembro ela começa com uma placa de ambiente preenchida (PROD, STG, LAB ou o seu próprio rótulo) e a faixa de cor correspondente, seguidas do host e dos saltos (<a href="https://github.com/adramelech/MyXterm/commit/c281596">c281596</a>). Desde 3 de dezembro você pode definir os seus próprios rótulos com uma cor, e um rótulo marcado como tipo produção recebe todas as proteções de PROD (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>). Em uma aba dividida, cada painel tem a sua faixa. A própria aba mostra o ambiente mais sensível entre os seus painéis, então uma aba com um painel de produção aparece como produção.</p>

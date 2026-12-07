@@ -27,7 +27,8 @@ alternative that also runs natively on Mac and Linux.
 > warn. Releases are tested by hand on macOS, Windows 11 and Ubuntu Linux, and the Linux packages are install-tested in
 > CI on 10 distributions. Stable is not finished: the [known limitations](CHANGELOG.md#known-limitations) of 0.1.0
 > include an Intel Mac package only started in CI (not tried by hand), no external security audit yet and partial X11 forwarding.
-> Everything shown here is synthetic demo data (RFC 5737 documentation addresses).
+> The Hosts, palette and editor screenshots use synthetic demo data (RFC 5737 documentation addresses); the live
+> sessions are the project's own lab machines.
 
 **Homebrew (macOS):** `brew install --cask adramelech/tap/myxterm` installs the newest stable release
 (`brew upgrade --cask myxterm` updates it). Testers of later release candidates can use
@@ -73,16 +74,22 @@ feature, enterprise ones included.
 
 | | |
 |---|---|
+| ![SSH session with the Files panel: a split terminal on a Linux host beside the SFTP browser at /etc](website/assets/remote/ssh-files.png) | ![Remote Desktop to Windows 11 in a MyXterm tab, with MyXterm running inside it](website/assets/remote/rdp-windows.png) |
+| **SSH and SFTP side by side**: the Files panel is bound to the session's host and login | **Remote Desktop in a tab**: the built-in RDP client, here a Windows 11 desktop |
+| ![Commander: this Mac's Applications folder and a Linux server's /var/log side by side](website/assets/remote/ssh-commander.png) | ![New host key card with the key type, the SHA256 fingerprint and Trust and save, Trust once, Cancel](docs/screenshots/hostkey-dark.png) |
+| **Commander**: two panels, F5 copies over SCP/SFTP, copies are verified | **Host keys**: the first connection shows the fingerprint; there is no default button |
+| ![SSH session marked PROD: red identity strip, tab marker and status bar](docs/screenshots/prod-strip-dark.png) | ![Close confirmation for a PROD tab with a live session, on Windows](docs/screenshots/close-confirm-dark.png) |
+| **Production is marked** on the strip, the tab and the status bar | **No accidental closes**: live sessions ask first (Windows) |
 | ![Terminal output colouring](docs/screenshots/terminal-highlight-dark.png) | ![Split local terminals](docs/screenshots/terminal-split-dark.png) |
 | **Output colouring**: errors, warnings and state changes stand out; addresses stay plain unless you switch on Rich | **Split panes**, each with its own identity strip |
 | ![Command palette with a PROD host highlighted](docs/screenshots/palette-dark.png) | ![Session editor for a PROD host](docs/screenshots/editor-dark.png) |
 | **Command palette**: hosts and commands; Enter on a PROD host says "Connect to PROD" | **Session editor**: SSH, Mosh, Telnet, Serial, RDP, VNC, Local; the equivalent `ssh` command as you type |
-| ![Hosts page, light theme](docs/screenshots/hosts-light.png) | ![Hosts list view](docs/screenshots/hosts-list-dark.png) |
-| **Light theme**: soft paper planes, colour reserved for production | **List view** with folder paths and environments |
-| ![High-contrast theme](docs/screenshots/hosts-high-contrast.png) | ![Settings](docs/screenshots/settings-dark.png) |
-| **High contrast**: outlines instead of tints | **Settings**: searchable, local only, nothing synced |
-| ![Close confirmation for a live session](docs/screenshots/close-confirm-dark.png) | ![About page](docs/screenshots/about-dark.png) |
-| **No accidental closes**: live sessions ask first | **About**, with version info to copy into bug reports |
+| ![Hosts page, light theme](docs/screenshots/hosts-light.png) | ![High-contrast theme](docs/screenshots/hosts-high-contrast.png) |
+| **Light theme**: soft paper planes, colour reserved for production | **High contrast**: outlines instead of tints |
+| ![MyXterm on a Linux desktop, seen over Remote Desktop: Multi-input sends the typing to both panes](website/assets/remote/rdp-linux.png) | ![Settings](docs/screenshots/settings-dark.png) |
+| **Multi-input**: one keyboard, several panes, with a banner while it is on | **Settings**: searchable, local only, nothing synced |
+
+Windows and Linux screenshots are on the [download pages](https://myxterm.org/download).
 
 ## What works today
 

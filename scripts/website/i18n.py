@@ -129,6 +129,9 @@ TEMPLATES = {
     "articles/openssh-post-quantum-key-exchange-warning": ("articles/openssh-post-quantum-key-exchange-warning", "articles/openssh-post-quantum-key-exchange-warning.html"),
     "articles/putty-alternatives-fake-putty-downloads": ("articles/putty-alternatives-fake-putty-downloads", "articles/putty-alternatives-fake-putty-downloads.html"),
     "articles/x11-forwarding-macos-26-xquartz": ("articles/x11-forwarding-macos-26-xquartz", "articles/x11-forwarding-macos-26-xquartz.html"),
+    "articles/myxterm-on-windows": ("articles/myxterm-on-windows", "articles/myxterm-on-windows.html"),
+    "articles/myxterm-on-linux": ("articles/myxterm-on-linux", "articles/myxterm-on-linux.html"),
+    "articles/myxterm-on-macos": ("articles/myxterm-on-macos", "articles/myxterm-on-macos.html"),
     "404": (None, "404.html"),
 }
 # Files a language gets next to its pages, written by news.py (posts, feed): i18n.py renders news.html and news.py

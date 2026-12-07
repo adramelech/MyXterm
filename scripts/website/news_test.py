@@ -147,18 +147,20 @@ class NewsBuild(unittest.TestCase):
                 "store-submission-and-windows-11.html",
                 "tab-menu-terminal-links-and-zmodem.html",
                 "windows-scoop-install.html",
+                "windows-what-works.html",
                 "x11-forwarding-and-ssh-keys.html",
             ],
         )
         index = (self.site / "news.html").read_text(encoding="utf-8")
-        self.assertEqual(index.count('<li><article><h3><a href="/news/'), 20)
+        self.assertEqual(index.count('<li><article><h3><a href="/news/'), 21)
         self.assertLess(index.index("/news/production-safety"), index.index("/news/hosts-page-and-sessions-tree"))
         self.assertIn("Full development log", index)
         feed = ET.parse(self.site / "news.xml").getroot()
         ns = {"a": "http://www.w3.org/2005/Atom"}
         ids = [e.find("a:id", ns).text for e in feed.findall("a:entry", ns)]
         self.assertEqual([i for i in ids if ":news/" in i],
-                         ["tag:myxterm.org,2026-12-07:news/production-safety",
+                         ["tag:myxterm.org,2026-12-08:news/windows-what-works",
+                          "tag:myxterm.org,2026-12-07:news/production-safety",
                           "tag:myxterm.org,2026-12-06:news/myxterm-0-1-0",
                           "tag:myxterm.org,2026-12-05:news/not-a-terminal-a-connection-manager",
                           "tag:myxterm.org,2026-12-05:news/listed-in-awesome-mac",
@@ -178,11 +180,11 @@ class NewsBuild(unittest.TestCase):
                           "tag:myxterm.org,2026-11-29:news/ssh-proxies-run-on-many-hosts-and-scp",
                           "tag:myxterm.org,2026-11-29:news/rdp-clipboard-and-linux-packages",
                           "tag:myxterm.org,2026-11-28:news/rdp-in-a-tab"])
-        self.assertTrue(ids[0].endswith("news/production-safety"), "posts come first in the feed")
+        self.assertTrue(ids[0].endswith("news/windows-what-works"), "posts come first in the feed")
         self.assertTrue(any(i.endswith(":devlog") for i in ids), "devlog entries are kept")
         locs = [u.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text
                 for u in ET.parse(self.site / "sitemap.xml").getroot()]
-        posts = ["production-safety", "myxterm-0-1-0", "not-a-terminal-a-connection-manager", "listed-in-awesome-mac", "windows-scoop-install", "store-submission-and-windows-11", "release-candidate-5", "release-candidate-4", "release-candidate-3", "release-candidate-2", "since-rc1-labels-and-password-changes", "release-candidate-1",
+        posts = ["windows-what-works", "production-safety", "myxterm-0-1-0", "not-a-terminal-a-connection-manager", "listed-in-awesome-mac", "windows-scoop-install", "store-submission-and-windows-11", "release-candidate-5", "release-candidate-4", "release-candidate-3", "release-candidate-2", "since-rc1-labels-and-password-changes", "release-candidate-1",
                  "mac-signed-and-notarized", "first-user-feedback-and-plans", "tab-menu-terminal-links-and-zmodem", "x11-forwarding-and-ssh-keys", "hosts-page-and-sessions-tree",
                  "ssh-proxies-run-on-many-hosts-and-scp",
                  "rdp-clipboard-and-linux-packages", "rdp-in-a-tab"]
@@ -208,9 +210,9 @@ class NewsBuild(unittest.TestCase):
         self.assertIn('<a class="lang-link" href="/ru/news/production-safety" hreflang="ru" lang="ru">Русский</a>', en)
         self.assertNotIn('class="en-mark"', ru)
         index = (self.site / "ru/news.html").read_text(encoding="utf-8")
-        self.assertEqual(index.count('<li><article><h3><a href="/ru/news/'), 20)
+        self.assertEqual(index.count('<li><article><h3><a href="/ru/news/'), 21)
         feed = ET.parse(self.site / "ru/news.xml").getroot()
-        self.assertEqual(len(feed.findall("a:entry", ns)), 20)
+        self.assertEqual(len(feed.findall("a:entry", ns)), 21)
         self.assertIn("/ru/news/production-safety", ET.tostring(feed, encoding="unicode"))
         check_html(self, self.site / "ru/news/production-safety.html")
         self.assertEqual(len(locs), len(set(locs)))
@@ -229,7 +231,7 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 18)
+        self.assertEqual(len(later), 20)
         for f in self.site.rglob("*"):
             if not f.is_file() or f.suffix.lower() in (".png", ".ico"):
                 continue

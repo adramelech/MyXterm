@@ -33,7 +33,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The MyXterm Hosts page with host cards tagged PROD, STG and LAB (synthetic demo data).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Free RDP client for Mac next to your SSH tabs | MyXterm">
   <meta name="twitter:description" content="What Microsoft's Windows App for Mac is, which RDP clients for Mac are free, and what MyXterm's built-in RDP tab does and does not do next to SSH.">
@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Free RDP client for Mac", "item": "https://myxterm.org/articles/free-rdp-client-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Free RDP client for Mac next to your SSH sessions (Windows App alternative)", "description": "What Microsoft's Windows App for Mac is, which RDP clients for Mac are free, and what MyXterm's built-in RDP tab does and does not do next to SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Free RDP client for Mac next to your SSH sessions (Windows App alternative)", "description": "What Microsoft's Windows App for Mac is, which RDP clients for Mac are free, and what MyXterm's built-in RDP tab does and does not do next to SSH.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What happened to Microsoft Remote Desktop for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "It was renamed. Microsoft's release notes say that from version 11.0.0, published on 19 September 2024, the Remote Desktop app for macOS is named Windows App."}}, {"@type": "Question", "name": "Is Windows App for Mac free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the App Store lists it as free. Connecting to a remote PC needs no sign-in; Azure Virtual Desktop, Windows 365 and Dev Box need a work or school account."}}, {"@type": "Question", "name": "Is there an open-source RDP client for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "FreeRDP, under the Apache licence, installed with Homebrew and run from the command line. MyXterm, under Apache-2.0, has a built-in RDP tab based on the open-source IronRDP library."}}, {"@type": "Question", "name": "Does MyXterm support Remote Desktop Gateway or Azure Virtual Desktop?", "acceptedAnswer": {"@type": "Answer", "text": "No. Both are planned, not built. For those sessions MyXterm can open Windows App for you, or use Windows App directly."}}, {"@type": "Question", "name": "Does MyXterm's RDP tab support NLA and the clipboard?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Network Level Authentication is used whenever the server offers it, and text and files can be copied both ways. Both were checked by hand from a Mac against Windows Server 2022."}}]}</script>
 </head>
 <body>
@@ -113,6 +113,8 @@
       </ul>
       <p data-i18n="fact">How it was tested: by hand from a Mac against Windows Server 2022 over NLA (sign-in, certificate trust, desktop, mouse and keys, resize, Ctrl+Alt+Del, disconnect, clipboard text both ways and files both ways with equal SHA-256) <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>, and automatically against xrdp on Linux in CI. Not tested: we have no recorded test with Windows 10 or Windows 11 as the remote PC, with the GNOME Remote Desktop session after sign-in, or with copies of folders or of thousands of files.</p>
 
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="A Windows 11 desktop over Remote Desktop in a MyXterm tab on a Mac, with MyXterm for Windows running inside it."></a><figcaption>MyXterm's RDP tab on a Mac, connected to a Windows 11 lab machine. <span class="view-hint">View full window</span></figcaption></figure>
+
       <h2 id="not">What MyXterm's RDP tab does not do</h2>
       <ul data-i18n="fact">
         <li><strong>Remote Desktop Gateway:</strong> not built <span class="st st-planned">planned</span> <span class="id">PROTO-106</span>.</li>
@@ -180,7 +182,7 @@
         <li id="s-mx-clip">MyXterm RDP clipboard live test, 29 November 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
         <li id="s-mx-lab">MyXterm lab log, 30 November 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
       </ol>
-      <p class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
       </article>
     </div>
   </main>
@@ -228,7 +230,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
     </div>
   </footer>
 </body>
