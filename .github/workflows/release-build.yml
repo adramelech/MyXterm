@@ -1175,6 +1175,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Version
+        env:
+          AS_VERSION: ${{ inputs.as_version }}
         run: |
           commit=$(git rev-parse --short HEAD)
           tag=${GITHUB_REF_NAME//\//-}
@@ -1187,6 +1189,12 @@ jobs:
           else
             ver="0.0.0-dev+${commit}"
             msix_ver="0.0.$(( GITHUB_RUN_NUMBER % 65536 )).0"
+          fi
+          # As in job build: an as_version run names its packages v<version>, so this job must look for that name.
+          # Its MSIX is never submitted (store-submit runs on pushed v* tags only).
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "${AS_VERSION:-}" ]]; then
+            ver=$AS_VERSION; tag="v$AS_VERSION"
+            msix_ver=$(python scripts/release/msix_version.py "$tag")
           fi
           # A pull request's package is built from unreviewed code: named so, and kept 7 days (30 otherwise).
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then prefix="pr-"; days=7; else prefix=""; days=30; fi
