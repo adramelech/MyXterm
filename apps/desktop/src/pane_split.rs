@@ -743,7 +743,14 @@ mod hit_tests {
     fn term(cx: &mut App) -> Entity<TerminalView> {
         let spec = myxterm_terminal::StreamSpec {
             connecting: None,
-            connect: Box::new(|| Err(std::io::Error::other("test: never connects"))),
+            // Never opens: the session's reader thread parks in `connect`, so it never posts a notice. A failure or
+            // exit notice would wake the view's task from a thread GPUI's test scheduler doesn't own, which it rejects
+            // as non-deterministic.
+            connect: Box::new(|| {
+                loop {
+                    std::thread::park();
+                }
+            }),
         };
         let identity = Identity::Telnet {
             host: "lab-sw".into(),
