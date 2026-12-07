@@ -71,10 +71,10 @@
       <p class="i18n-note" role="note">La interfaz de la aplicación y el gestor de incidencias (issues) de GitHub están en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
       <h1>Hoja de ruta</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto para macOS, Linux y Windows. Ya está publicada la <data class="rel" value="v0.1.0">v0.1.0</data>, la primera versión estable; sus <a href="/es/docs/changelog#v0.1.0-limitations">limitaciones conocidas</a> figuran en las notas de la versión. Esta página dice qué funciona en las compilaciones actuales, qué está en revisión ahora, qué pidieron los primeros usuarios y qué viene después. Las fechas del plan son aproximadas y pueden cambiar, y todas las funciones son gratuitas.</p>
-      <p data-i18n="fact">Estado a <time datetime="2026-12-05">05/12/2026</time>. El estado junto a cada punto viene de la <a href="/es/docs/features">lista de funciones</a>; <q>parcial</q> significa que funciona, pero todavía no todo lo que pide su especificación.</p>
+      <p data-i18n="fact" class="lede">MyXterm es un cliente SSH y gestor de conexiones gratuito y de código abierto para macOS, Linux y Windows. Ya está publicada la <data class="rel" value="v0.1.1">v0.1.1</data>, la última versión estable; sus <a href="/es/docs/changelog#v0.1.0-limitations">limitaciones conocidas</a> figuran en las notas de la versión. Esta página dice qué funciona en las compilaciones actuales, qué está en revisión ahora, qué pidieron los primeros usuarios y qué viene después. Las fechas del plan son aproximadas y pueden cambiar, y todas las funciones son gratuitas.</p>
+      <p data-i18n="fact">Estado a <time datetime="2026-12-07">07/12/2026</time>. El estado junto a cada punto viene de la <a href="/es/docs/features">lista de funciones</a>; <q>parcial</q> significa que funciona, pero todavía no todo lo que pide su especificación.</p>
 
-      <nav class="faq-index" aria-label="En esta página"><h2>En esta página</h2><ul><li><a href="#today">Qué funciona hoy</a></li><li><a href="#done">Hecho (en 0.1.0)</a></li><li><a href="#review">En revisión ahora</a></li><li><a href="#feedback">A partir de lo que pidieron los usuarios</a></li><li><a href="#rc">Encontrado en las pruebas de la versión candidata</a></li><li><a href="#when">Qué viene y cuándo</a></li><li><a href="#next">Próximo</a></li><li><a href="#later">Más adelante</a></li><li><a href="#wont">Lo que no haremos</a></li></ul></nav>
+      <nav class="faq-index" aria-label="En esta página"><h2>En esta página</h2><ul><li><a href="#today">Qué funciona hoy</a></li><li><a href="#done-0-1-1">Hecho (en 0.1.1)</a></li><li><a href="#done">Hecho (en 0.1.0)</a></li><li><a href="#review">En revisión ahora</a></li><li><a href="#feedback">A partir de lo que pidieron los usuarios</a></li><li><a href="#rc">Encontrado en las pruebas de la versión candidata</a></li><li><a href="#when">Qué viene y cuándo</a></li><li><a href="#next">Próximo</a></li><li><a href="#later">Más adelante (sin fechas)</a></li><li><a href="#wont">Lo que no haremos</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -157,14 +157,25 @@
         <h3 id="numbers">Estado de las funciones en cifras</h3>
         <p>Cada función se sigue con criterios de aceptación en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Estas cifras se cuentan a partir de ese archivo cada vez que se genera el sitio.</p>
         <dl class="facts">
-          <dt>Funciones registradas</dt><dd><data class="fcount" value="total">212</data></dd>
+          <dt>Funciones registradas</dt><dd><data class="fcount" value="total">227</data></dd>
           <dt>Implementadas</dt><dd><data class="fcount" value="implemented">3</data></dd>
           <dt>Parciales</dt><dd><data class="fcount" value="partial">77</data> (funcionan, pero todavía no cumplen todo lo de su especificación)</dd>
           <dt>En curso</dt><dd><data class="fcount" value="in_progress">1</data></dd>
-          <dt>Previstas</dt><dd><data class="fcount" value="planned">131</data></dd>
+          <dt>Previstas</dt><dd><data class="fcount" value="planned">146</data></dd>
           <dt>Verificadas</dt><dd><data class="fcount" value="verified">0</data> (implementadas y con las pruebas superadas en todos los sistemas a los que se aplica la función)</dd>
         </dl>
         <p><a href="/es/docs/features">Estado completo, función por función</a></p>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-1">
+        <h2 id="done-0-1-1">Hecho (en 0.1.1)</h2>
+        <p>Una pequeña actualización de 0.1.0, publicada el 7 de diciembre de 2026 (<a href="/es/news/myxterm-0-1-1-terminal-scrollbar">noticia</a>, <a href="/es/docs/changelog#v0.1.1">notas de la versión</a>).</p>
+        <ul>
+          <li><strong>Barra de desplazamiento del terminal:</strong> una barra sobre el borde derecho del terminal y Shift+PgUp / Shift+PgDn para recorrer el historial de desplazamiento de página en página (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>); cubierta por pruebas automáticas, aún sin comprobar a mano en ningún sistema</li>
+          <li><strong>Pestaña nueva en Windows:</strong> una pestaña local recién abierta ya no empieza con una barra de desplazamiento ni con un historial en blanco; cubierto por pruebas automáticas, incluida una consola real de Windows en CI, aún sin comprobar a mano</li>
+          <li><strong>Arrastre de la barra de desplazamiento:</strong> el control deslizante ahora sigue un arrastre mantenido, también con entradas de sesiones de escritorio remoto y herramientas de automatización; cubierto por pruebas automáticas, aún sin comprobar a mano</li>
+          <li><strong>Mac con Intel:</strong> el flujo de trabajo de publicación compila él mismo el paquete aparte para Intel (x86_64); solo se ha iniciado en CI, no se ha probado a mano en un Mac con Intel</li>
+        </ul>
       </section>
 
       <section data-i18n="fact" aria-labelledby="done">
@@ -243,6 +254,7 @@
               <tr><th scope="row">3 de diciembre de 2026 (hecho)</th><td>RC1 (v0.1.0, versión candidata 1) está publicada, con descargas para Mac firmadas y notarizadas y un cask de Homebrew para las versiones candidatas (<a href="/es/news/release-candidate-1">noticia</a>)</td></tr>
               <tr><th scope="row">4 de diciembre de 2026 (hecho)</th><td>RC2, RC3, RC4 y RC5 están publicadas (<a href="/es/news/release-candidate-2">RC2</a>, <a href="/es/news/release-candidate-3">RC3</a>, <a href="/es/news/release-candidate-4">RC4</a>, <a href="/es/news/release-candidate-5">RC5</a>)</td></tr>
               <tr><th scope="row">Diciembre de 2026 (hecho)</th><td>0.1.0, la primera versión estable: las versiones candidatas se actualizan a ella por sí solas, y Homebrew <code>adramelech/tap/myxterm</code> y Scoop <code>myxterm/myxterm</code> la instalan (<a href="/es/docs/changelog#v0.1.0">notas de la versión</a>)</td></tr>
+              <tr><th scope="row">7 de diciembre de 2026 (hecho)</th><td>0.1.1: una barra de desplazamiento y Shift+PgUp / Shift+PgDn para recorrer el historial de desplazamiento del terminal, sin historial en blanco en una pestaña nueva de Windows y un control deslizante que sigue un arrastre mantenido (<a href="/es/news/myxterm-0-1-1-terminal-scrollbar">noticia</a>, <a href="/es/docs/changelog#v0.1.1">notas de la versión</a>)</td></tr>
               <tr><th scope="row">Diciembre de 2026</th><td>La ficha en Microsoft Store: 0.1.0-rc.5 se envió el 4 de diciembre y está pendiente de certificación (la revisión de Microsoft suele tardar de uno a tres días hábiles); MyXterm todavía no está en la Store (<a href="/es/news/store-submission-and-windows-11">noticia</a>)</td></tr>
               <tr><th scope="row">Diciembre de 2026</th><td>Una prueba de los avisos de actualización firmados dentro de la aplicación: cada versión candidata lleva integradas las claves de firma de actualizaciones (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), así que se le puede avisar de una más reciente</td></tr>
               <tr><th scope="row">Diciembre de 2026 (hecho)</th><td>Un paquete aparte para Mac con Intel (x86_64), añadido a la versión v0.1.0; por ahora solo se ha iniciado en CI, no se ha probado a mano</td></tr>
@@ -267,15 +279,55 @@
       </section>
 
       <section data-i18n="fact" aria-labelledby="later">
-        <h2 id="later">Más adelante</h2>
+        <h2 id="later">Más adelante (sin fechas)</h2>
+        <p>Todo lo de aquí está previsto, sin fecha y sin promesas. Lo construimos poco a poco, en el orden en que lo pide la gente. Todo seguirá siendo gratuito, sin cuenta, sin nube obligatoria y sin telemetría; lo que use una red está desactivado hasta que lo active.</p>
+        <h3>Escritorio remoto</h3>
         <ul>
-          <li>Automatización: un lanzador de línea de comandos, disparadores sobre la salida y una interfaz de scripts <span class="st st-planned">previsto</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
-          <li>Sesiones en contenedores y Kubernetes <span class="st st-planned">previsto</span> <span class="id">PROTO-104</span></li>
+          <li>Un cliente VNC integrado en una pestaña (lo siguiente, véase arriba) <span class="st st-planned">previsto</span> <span class="id">PROTO-004</span></li>
+          <li>Sesiones de Apple Remote Desktop (compartir pantalla) <span class="st st-planned">previsto</span> <span class="id">PROTO-109</span></li>
+        </ul>
+        <h3>Más protocolos y transferencia de archivos</h3>
+        <ul>
+          <li>SCP como opción normal, no solo como alternativa para dispositivos sin SFTP <span class="st st-partial">parcial</span> <span class="id">SFTP-002</span></li>
+          <li>FTP y FTPS en el panel de archivos (el motor existe, el panel aún no lo usa) <span class="st st-partial">parcial</span> <span class="id">PROTO-006</span></li>
+          <li>WebDAV <span class="st st-planned">previsto</span> <span class="id">PROTO-110</span></li>
+          <li>Almacenamiento compatible con S3 <span class="st st-planned">previsto</span> <span class="id">PROTO-007</span></li>
+          <li>WinRM (PowerShell remoto) <span class="st st-planned">previsto</span> <span class="id">PROTO-111</span></li>
+        </ul>
+        <h3>Contenedores y virtualización</h3>
+        <ul>
+          <li>Docker: contenedores, registros, exec y reenvío de puertos <span class="st st-planned">previsto</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>Kubernetes: pods, registros, exec y reenvío de puertos <span class="st st-planned">previsto</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span></li>
+          <li>Proxmox, Hyper-V y VMware: inventario y consolas <span class="st st-planned">previsto</span> <span class="id">VIRT-001</span></li>
+        </ul>
+        <h3>Bases de datos</h3>
+        <ul>
+          <li>Un cliente de bases de datos para PostgreSQL, MySQL y MariaDB, SQL Server, Oracle, ClickHouse y MongoDB, a través de túneles SSH <span class="st st-planned">previsto</span> <span class="id">DB-001</span></li>
+        </ul>
+        <h3>Información del servidor y herramientas</h3>
+        <ul>
+          <li>Un monitor de recursos de un servidor conectado: CPU, memoria, red y los procesos principales <span class="st st-planned">previsto</span> <span class="id">MON-001</span></li>
+          <li>Más herramientas de red: MTR, inspección TLS, una calculadora de subredes y registros DNS (ping, traceroute, consulta DNS, comprobación de puertos y Wake-on-LAN ya existen) <span class="st st-partial">parcial</span> <span class="id">TOOL-001</span></li>
+          <li>Un escáner de red y de puertos <span class="st st-planned">previsto</span> <span class="id">TOOL-101</span></li>
+          <li>Un servidor TFTP <span class="st st-planned">previsto</span> <span class="id">SRV-001</span></li>
           <li>Un editor integrado y una vista de diferencias <span class="st st-planned">previsto</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span></li>
-          <li>Un servidor TFTP y un escáner de puertos <span class="st st-planned">previsto</span> <span class="id">SRV-001</span> <span class="id">TOOL-101</span></li>
-          <li>Sincronización mediante archivos o git que usted controla, sin una nube nuestra <span class="st st-planned">previsto</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+        </ul>
+        <h3>Extensibilidad</h3>
+        <ul>
+          <li>Plugins: aislados, en un entorno restringido y basados en capacidades (WebAssembly es el candidato principal), primero con Git <span class="st st-planned">previsto</span> <span class="id">PLUG-001</span></li>
+          <li>Un lanzador de línea de comandos, disparadores por salida y una interfaz de scripts <span class="st st-planned">previsto</span> <span class="id">API-101</span> <span class="id">AUTO-101</span></li>
+          <li>Un cliente REST y HTTP <span class="st st-planned">previsto</span> <span class="id">HTTP-001</span></li>
+          <li>Integración con editores: plugins para IDE <span class="st st-planned">previsto</span> <span class="id">IDE-001</span></li>
+        </ul>
+        <h3>Dispositivos y equipos</h3>
+        <ul>
+          <li>Apps móviles para iOS y Android <span class="st st-planned">previsto</span> <span class="id">MOB-001</span></li>
+          <li>Sincronización opcional con cifrado de extremo a extremo en el almacenamiento que elija, nunca una cuenta nuestra; también sincronización mediante archivos o git que usted controla <span class="st st-planned">previsto</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span></li>
+          <li>Transferencia directa de dispositivo a dispositivo <span class="st st-planned">previsto</span> <span class="id">XFER-104</span></li>
+          <li>Compartir conexiones en equipo, sin compartir secretos <span class="st st-planned">previsto</span> <span class="id">TEAM-001</span></li>
+          <li>Inicio de sesión único (SAML y OIDC) con su propio proveedor de identidad <span class="st st-planned">previsto</span> <span class="id">ENT-103</span></li>
+          <li>Grabación de sesiones y auditoría del acceso privilegiado <span class="st st-planned">previsto</span> <span class="id">REC-001</span> <span class="id">ENT-104</span></li>
           <li>La aplicación en los idiomas de este sitio <span class="st st-planned">previsto</span> <span class="id">APP-111</span></li>
-          <li data-status-of="AI-001=planned">Un asistente opcional que sugiere comandos: desactivado hasta que usted lo active, con su propia clave o un modelo local, y nada se ejecuta sin su aprobación <span class="st st-planned">previsto</span></li>
         </ul>
       </section>
 
@@ -337,7 +389,7 @@
       <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated" data-content="e872252e9696">Última actualización: <time datetime="2026-12-07">07/12/2026</time></p>
+      <p class="updated footer-updated" data-content="2c15f8148557">Última actualización: <time datetime="2026-12-07">07/12/2026</time></p>
     </div>
   </footer>
 </body>

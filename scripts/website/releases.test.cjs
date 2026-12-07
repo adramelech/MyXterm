@@ -219,3 +219,25 @@ test("macOS: the Intel button takes the x86_64 package and the Apple silicon but
   const armOnly = r.plan([rel("v0.1.0", "2026-12-06T00:00:00Z", false, ["myxterm-macos-arm64-v0.1.0.dmg"])]);
   assert.equal(armOnly.slots["mac-intel"].kind, "none", "an Apple silicon package is never offered for Intel");
 });
+
+test("a patch release replaces the previous stable one on every button, whatever order the API lists them in (0.1.1)", () => {
+  const files = (tag, ver) => [
+    `myxterm-windows-x86_64-${tag}.zip`, `myxterm-windows-x86_64-${tag}.msi`, `myxterm-macos-arm64-${tag}.zip`,
+    `myxterm-macos-arm64-${tag}.dmg`, `myxterm-macos-x86_64-${tag}.zip`, `myxterm-macos-x86_64-${tag}.dmg`,
+    `myxterm_${ver}_amd64.deb`, `myxterm-${ver}-1.x86_64.rpm`, `MyXterm-${ver}-x86_64.AppImage`,
+    `myxterm-linux-x86_64-${tag}.tar.gz`, "SHA256SUMS"];
+  const list = [
+    rel("v0.1.0", "2026-12-06T00:00:00Z", false, files("v0.1.0", "0.1.0")),
+    rel("v0.1.1", "2026-12-07T12:00:00Z", false, files("v0.1.1", "0.1.1")),
+    rel("v0.1.0-rc.5", "2026-12-04T13:32:55Z", true, files("v0.1.0-rc.5", "0.1.0-rc.5")),
+  ];
+  for (const order of [list, [...list].reverse()]) {
+    const p = r.plan(order);
+    assert.equal(p.stable.tag_name, "v0.1.1");
+    for (const [slot, s] of Object.entries(p.slots)) {
+      if (s.kind === "none") continue;
+      assert.equal(s.release.tag_name, "v0.1.1", slot);
+    }
+    assert.equal(p.slots["mac-intel"].asset.name, "myxterm-macos-x86_64-v0.1.1.dmg");
+  }
+});

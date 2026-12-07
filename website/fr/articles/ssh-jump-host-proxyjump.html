@@ -141,7 +141,7 @@ rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site
       <p>Conservez les journaux SSH du bastion lui-même&nbsp;: avec ProxyJump, ils montrent qui s’est connecté et vers quelle adresse interne il a continué.</p>
 
       <h2 id="myxterm">Les hôtes de rebond dans MyXterm</h2>
-      <p data-i18n="fact">MyXterm est un gestionnaire de connexions et un terminal gratuit et open source (Apache-2.0) pour macOS, Linux et Windows. <strong><data class="rel" value="v0.1.0">v0.1.0</data> est la première version stable. Les builds macOS sont signés et notarisés&nbsp;; les builds Windows et Linux ne sont pas encore signés.</strong></p>
+      <p data-i18n="fact">MyXterm est un gestionnaire de connexions et un terminal gratuit et open source (Apache-2.0) pour macOS, Linux et Windows. <strong><data class="rel" value="v0.1.1">v0.1.1</data> est la version stable actuelle. Les builds macOS sont signés et notarisés&nbsp;; les builds Windows et Linux ne sont pas encore signés.</strong></p>
       <p data-i18n="fact">Les hôtes de rebond sont un réglage de chaque session SSH enregistrée <span class="st st-partial">partiel</span> <span class="id">SSH-009</span> <a class="src" href="#s-mx">[6]</a>&nbsp;:</p>
       <ul data-i18n="fact">
         <li><strong>Un seul champ.</strong> La page Network de l’éditeur de session a un champ <q>Jump hosts</q> qui accepte une chaîne ProxyJump dans l’ordre, par exemple <code>admin@bastion.example.com,netops@192.0.2.10:2222</code>. Chaque saut est vérifié à l’enregistrement.</li>

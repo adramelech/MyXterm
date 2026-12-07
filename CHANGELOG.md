@@ -6,13 +6,22 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
+MyXterm 0.1.1 is a small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback (#175), a new tab on Windows no longer starts with a blank history (BUG-093), the scrollbar thumb follows a held drag (BUG-094), and the release workflow now builds the Intel Mac package itself. Nothing else changed for users.
+
+### Known limitations
+- **The same as in 0.1.0**: every item under "Known limitations" of 0.1.0 still applies (see myxterm.org/docs/changelog#v0.1.0-limitations), except that there is an Intel Mac package: it has only been started in CI, not tried by hand on an Intel Mac. The scrollbar, Shift+PgUp / Shift+PgDn, the thumb drag and the new-tab fix have only automated tests (the new-tab one including a real Windows console in CI), no check by hand on any OS.
+
 ### Added
-- **Terminal scrollbar and Shift+PgUp / Shift+PgDn (issue #175)**: a thin scrollbar over the right edge of the terminal shows while you scroll, while the view is scrolled back and while you point at it, then hides after about a second. Drag it to scroll, or click its track to move a page. Shift+PgUp / Shift+PgDn move a page through the scrollback on every OS. Neither applies in full-screen programs (vim, less, htop): there the keys go to the program and no scrollbar is drawn. The scrollbar is drawn over the output, so the terminal keeps its size. Covered by automated tests; not yet checked by hand on any OS.
-- **Intel Macs (APP-112)**: the release workflow builds a second macOS package for Intel, `myxterm-macos-x86_64-<tag>.dmg` and `.zip`, next to the unchanged Apple silicon `myxterm-macos-arm64-<tag>.dmg` and `.zip`. It is built natively on GitHub's Intel macOS runner, checked to hold only x86_64 code (`lipo`), mounted and started with `--version` there, then signed with the Developer ID and notarized like the Apple silicon one. Each package holds only its own architecture, and `latest.json` lists the Intel files under their own update targets (`macos-x86_64-app`, `macos-x86_64-dmg`), so an installed copy never downloads the other architecture's package (ADR-0013). `SHA256SUMS` and every preview now have 10 files. Not tried by hand on an Intel Mac yet: reports welcome.
+- **Terminal scrollbar and Shift+PgUp / Shift+PgDn (issue #175)**: a thin scrollbar over the right edge of the terminal shows while you scroll, while the view is scrolled back and while you point at it, then hides after about a second. Drag it to scroll, or click its track to move a page. Shift+PgUp / Shift+PgDn move a page through the scrollback on every OS. Neither applies in full-screen programs (vim, less, htop): there the keys go to the program and no scrollbar is drawn. Shift+Home and Shift+End are deliberately not bound, because PowerShell's line editor (PSReadLine) uses them. The scrollbar is drawn over the output, so the terminal keeps its size. Covered by automated tests; not yet checked by hand on any OS.
+- **Intel Macs (APP-112)**: the release workflow builds a second macOS package for Intel, `myxterm-macos-x86_64-<tag>.dmg` and `.zip`, next to the Apple silicon `myxterm-macos-arm64-<tag>.dmg` and `.zip`. It is built natively on GitHub's Intel macOS runner, checked to hold only x86_64 code (`lipo`), mounted and started with `--version` there, then signed with the Developer ID and notarized like the Apple silicon one. Each package holds only its own architecture, and `latest.json` lists the Intel files under their own update targets (`macos-x86_64-app`, `macos-x86_64-dmg`), so an installed copy never downloads the other architecture's package (ADR-0013). `SHA256SUMS` and every preview now have 10 files. The v0.1.0 release already has these two files, added to it after its tag from the same sources; from 0.1.1 on every tag builds them. Not tried by hand on an Intel Mac yet: reports welcome.
 
 ### Fixed
+- **No way to see where you are in the scrollback (#175)**: the terminal had no scrollbar and no key for a page of scrollback, so you could not tell how far back you were or move quickly. Both are now there; see the Added entry above.
 - **Dragging the scrollbar thumb (BUG-094)**: dragging the thumb of the new terminal scrollbar did nothing when the pointer moves were reported without the button held (input from remote desktop sessions and automation tools), because the first such move ended the drag. The thumb now follows the pointer until the button is released. Covered by automated tests; not yet checked by hand.
 - **No scrollbar on a fresh tab (BUG-093)**: a new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote (from that clear, or from making a pane shorter) is now dropped, so a fresh tab has no history on every OS; real output is kept as before. Checked by automated tests, including a real Windows console in CI; not yet checked by hand.
+
 
 ## [0.1.0] - 2026-12-06
 
@@ -381,7 +390,8 @@ MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to 
 - OSC 7: exact host matching only (no short-name or first-octet matches), invisible Unicode format characters refused, reports coalesced (no allocation, no queue growth under a flood). The PTY tap moved to its own crate; the terminal crate forbids `unsafe` again.
 - Recursive delete refuses a folder that turned into a link while deleting and keeps its 10,000-item cap while deleting; chmod refuses symlinks.
 
-[Unreleased]: https://github.com/adramelech/MyXterm/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/adramelech/MyXterm/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/adramelech/MyXterm/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.5...v0.1.0
 [0.1.0-rc.5]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.4...v0.1.0-rc.5
 [0.1.0-rc.4]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.3...v0.1.0-rc.4

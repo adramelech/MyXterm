@@ -84,8 +84,8 @@ all starting every connection at once (#124, #130), "Too many open files" after 
 about the next RC with default settings (#136); fixed in 0.1.0: Alt+Shift chords where Alt+Shift switches the layout
 (BUG-048, #164).
 
-**Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5; next: 0.1.0, the
-first stable release. December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
+**Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5; done 2026-12-06: 0.1.0, the
+first stable release; done 2026-12-07: 0.1.1 (a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, #175). December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
 the Microsoft Store listing (submitted 2026-12-04, in certification); Homebrew casks `myxterm` (stable) and `myxterm@rc`; no
 Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). Done in December 2026: a separate Intel (x86_64)
 macOS package, added to v0.1.0. Next, work starts Friday 2026-12-11 (target 0.1.x/0.2): a built-in VNC client in a tab (PROTO-004); VNC opens in
@@ -111,10 +111,25 @@ or secrets unless the user grants them, off by default and lockable by policy; f
 Kubernetes/Docker exec, network-device config backup and syntax, a ticket-system link. Language, signing and
 distribution are decided in its ADR, with a design review, before any code.
 
-**Later (P1/P2):** CLI launcher, output triggers, scripting (API-101, AUTO-101); containers and Kubernetes
-(PROTO-104); editor and diff (EDIT-001, EDIT-002); TFTP server and port scanner (SRV-001, TOOL-101); sync through
-files or git (SESS-003, SESS-108); app UI languages (APP-111); an optional, opt-in command assistant with your own key
-or a local model (AI-001).
+**Later (no dates).** All of this is planned, with no date and no promise; it is built gradually, in the order users ask for it.
+Every item stays free, with no account, no mandatory cloud and no telemetry; anything that uses a network is off until the user
+turns it on. Public version: [myxterm.org/roadmap](https://myxterm.org/roadmap#later).
+- Remote desktop: built-in VNC tab (PROTO-004, next); Apple Remote Desktop (PROTO-109).
+- More protocols and file transfer: SCP as a regular choice (SFTP-002, fallback today); FTP/FTPS in the Files panel (PROTO-006,
+  backend exists); WebDAV (PROTO-110); S3-compatible storage (PROTO-007); WinRM (PROTO-111).
+- Containers and virtualisation: Docker and Kubernetes exec (PROTO-104), logs, inventory and port forwarding (CONT-001);
+  Proxmox, Hyper-V and VMware inventory and consoles (VIRT-001).
+- Databases: a client for PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, ClickHouse and MongoDB through SSH tunnels (DB-001).
+- Server insight and tools: resource monitor for a connected server (MON-001); MTR, TLS inspection, subnet calculator and DNS
+  records on top of today's ping, traceroute, DNS lookup, port check and Wake-on-LAN (TOOL-001); network and port scanner
+  (TOOL-101); TFTP server (SRV-001); editor and diff (EDIT-001, EDIT-002).
+- Extensibility: plugins, sandboxed and capability-based (PLUG-001; WebAssembly is the leading candidate); CLI launcher, output
+  triggers, scripting (API-101, AUTO-101); REST/HTTP client (HTTP-001); IDE plugins (IDE-001).
+- Devices and teams: mobile apps for iOS and Android (MOB-001); optional end-to-end encrypted sync on storage the user chooses,
+  never an account of ours (SYNC-001, SESS-003, SESS-108); direct device-to-device transfer (XFER-104); team connection sharing
+  without sharing secrets (TEAM-001); SSO with SAML/OIDC against the organisation's own provider (ENT-103); session recording and
+  audit for privileged access (REC-001, ENT-104). Enterprise features stay free.
+- App UI languages (APP-111).
 
 **Won't do:** accounts, a cloud sync service of ours, paid editions, telemetry.
 
@@ -133,7 +148,7 @@ or a local model (AI-001).
 | M09 Tunnels/Serial | tunnel manager, serial console → **v1.0 release candidate** | P0 (snippets, Run-on-N, broadcast, login scripts P1) |
 | M10 Protocols | Telnet, mosh (P1) · RDP/VNC, X11, FTP/FTPS/S3 (P2) | P1/P2 |
 | M11 Toolbox/Ops | network toolbox, log viewer, unified search, appliance profiles (P1) · monitoring, servers, incident workspace, mDNS service browser (P2) | P1/P2 |
-| M12 Enterprise | policy file, automation CLI, plugins, optional local AI | P1/P2 |
+| M12 Enterprise | policy file, automation CLI, plugins | P1/P2 |
 | M13 Hardening/Release | security audit, perf/soak, packaging, update installer, design audit, public release | each tier |
 | M14 Maintenance | triage, dependency hygiene, release train | ongoing |
 
