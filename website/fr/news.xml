@@ -54,7 +54,7 @@
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Une barre de défilement sur le bord droit du terminal.&lt;/strong&gt; C’est une fine surcouche dessinée par-dessus la sortie : le terminal garde donc sa taille et ses colonnes. Elle apparaît pendant que vous faites défiler, tant que la vue est remontée et lorsque vous la pointez, puis se masque après environ une seconde.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Faites glisser la barre&lt;/strong&gt; pour parcourir l’historique de défilement, ou &lt;strong&gt;cliquez sur sa piste&lt;/strong&gt; pour avancer d’une page.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Shift+PgUp et Shift+PgDn&lt;/strong&gt; parcourent l’historique de défilement page par page sur tous les systèmes. Dans les programmes plein écran comme vim, less et htop, les touches vont au programme et aucune barre n’est dessinée.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp et Shift+PgDn&lt;/strong&gt; parcourent l’historique de défilement page par page sur tous les systèmes. Dans les programmes plein écran comme vim, less et htop, les touches vont au programme et aucune barre n’est dessinée. Maj+Début et Maj+Fin ne sont volontairement pas liées, car l’éditeur de ligne de PowerShell les utilise.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Le paquet pour Mac Intel&lt;/strong&gt; est désormais construit par le workflow de publication lui-même, à côté de celui pour Apple silicon. La version 0.1.0 l’avait déjà, ajouté après son tag à partir des mêmes sources.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;corrigé&quot;&gt;Corrigé&lt;/h2&gt;
@@ -64,7 +64,7 @@
 &lt;p&gt;Rien d’autre n’a changé pour les utilisateurs : les autres commits depuis 0.1.0 sont des tests, la CI et le site web. Les &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v0.1.1&quot;&gt;notes de version&lt;/a&gt; contiennent l’entrée, et les &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v0.1.0-limitations&quot;&gt;limites connues de 0.1.0&lt;/a&gt; s’appliquent toujours.&lt;/p&gt;
 &lt;h2 id=&quot;pas-encore-testé&quot;&gt;Pas encore testé&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;La barre de défilement et Shift+PgUp / Shift+PgDn sur Windows et Linux, à la main. Elles ont été vérifiées à la main sur macOS ; sur Windows et Linux, seuls des tests automatiques les couvrent.&lt;/li&gt;
+&lt;li&gt;La barre de défilement et Shift+PgUp / Shift+PgDn sur chaque système, à la main. Pour l’instant, seuls des tests automatiques les couvrent.&lt;/li&gt;
 &lt;li&gt;Le paquet pour Mac Intel sur un Mac Intel. Il n’a été lancé qu’en CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;mettre-à-jour&quot;&gt;Mettre à jour&lt;/h2&gt;

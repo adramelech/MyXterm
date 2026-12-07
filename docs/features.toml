@@ -356,7 +356,7 @@ acceptance = '''
 Regression requirements: REG-009, REG-037
 '''
 wave = 1
-notes = "ARCH-001 (2026-11-27): narrowed. v1.0: bounded ring + compressed cold tier. P1: encrypted disk spill"
+notes = "ARCH-001 (2026-11-27): narrowed. v1.0: bounded ring + compressed cold tier. P1: encrypted disk spill | 2026-12-07 (issue #175, BUG-092): the scrollback has an overlay scrollbar (primary screen only, auto-hides after 1 s, drag and track paging) and Shift+PgUp / Shift+PgDn paging; the ring and cold tier are unchanged"
 
 [[feature]]
 id = "TERM-006"

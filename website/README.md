@@ -228,7 +228,7 @@ downloads or testimonials; never mention how the code was written. `lint` checks
 
 **Deployment.** The Cloudflare Pages build runs `news.py build`, so every deploy publishes what is due on that day.
 Nothing changes in the repository on a publish day, so a scheduled GitHub Actions workflow
-(`.github/workflows/news-publish.yml`, Mondays 07:00 UTC, also runnable by hand) asks Cloudflare to rebuild:
+(`.github/workflows/news-publish.yml`, daily 07:00 UTC, also runnable by hand) asks Cloudflare to rebuild:
 
 1. Cloudflare dashboard: Workers & Pages, the MyXterm project, Settings, Builds: set the build command
    `python3 scripts/website/news.py build`, the build output directory `website`, and the environment variable
@@ -355,6 +355,7 @@ keywords in visible text. The facts stay as they are: no claim gets stronger to 
 | `/articles/cisco-console-mac-usb-serial` | cisco console mac | putty mac serial; usb console cable mac; 9600 8N1; send BREAK from a Mac |
 | `/articles/run-command-on-multiple-servers` | run command on multiple servers | ssh multiple hosts at once; send command to multiple sessions; pssh, Ansible ad hoc, tmux synchronize-panes |
 | `/articles/move-putty-sessions-to-mac-linux` | move PuTTY sessions to a Mac or Linux (how-to intent; `/putty-alternative` keeps the comparison intent) | export putty sessions; putty sessions mac; convert .ppk to OpenSSH |
+| `/articles/ssh-jump-host-proxyjump` | ssh jump host / ProxyJump | ssh -J; bastion host ssh config; scp through jump host; channel 0: open failed: administratively prohibited; stdio forwarding failed |
 | `/articles/ssh-tunnel-port-forwarding-mac` | SSH port forwarding on a Mac | ssh tunnel gui mac; ssh -L gui; LocalForward; GatewayPorts |
 | `/articles/mobaxterm-for-mac` | MobaXterm for Mac (question form: is there a MobaXterm for Mac; `/mobaxterm-alternative` keeps the full comparison) | MobaXterm alternative for Mac; free MobaXterm alternative for Mac; X11, RDP, VNC and serial on a Mac |
 | `/articles/move-mobaxterm-sessions-to-mac-linux` | export MobaXterm sessions | import MobaXterm sessions; MobaXterm sessions file (MobaXterm.ini); move MobaXterm sessions to Mac or Linux |

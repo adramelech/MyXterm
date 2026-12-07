@@ -35,14 +35,14 @@ Verified features applicable per platform: macOS 0 · Windows 0 · Linux 0.
 
 | Total | Not implemented | Implemented | Passing | Failing | Not testable |
 |---|---|---|---|---|---|
-| 145 | 56 | 5 | 84 | 0 | 0 |
+| 146 | 56 | 5 | 85 | 0 | 0 |
 
 ### Defects (from `docs/bugs.toml`)
 
 | Source | Total | Confirmed | Open | Fixed | Critical/high open |
 |---|---|---|---|---|---|
 | MobaXterm research (MOBA-*) | 140 | 9 | 140 | 0 | 60 |
-| MyXterm (BUG-*) | 90 | 85 | 2 | 88 | 0 |
+| MyXterm (BUG-*) | 91 | 86 | 2 | 89 | 0 |
 <!-- status:end -->
 
 ## Test results

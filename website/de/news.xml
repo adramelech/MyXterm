@@ -54,7 +54,7 @@
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Eine Bildlaufleiste am rechten Rand des Terminals.&lt;/strong&gt; Sie ist ein dünnes Overlay über der Ausgabe, das Terminal behält also seine Größe und seine Spalten. Sie erscheint, während Sie scrollen, solange die Ansicht zurückgescrollt ist und wenn Sie mit dem Mauszeiger darauf zeigen, und verschwindet nach etwa einer Sekunde wieder.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Ziehen Sie die Bildlaufleiste&lt;/strong&gt;, um durch den Scrollback zu gehen, oder &lt;strong&gt;klicken Sie auf ihre Spur&lt;/strong&gt;, um eine Seite weiterzugehen.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Shift+PgUp und Shift+PgDn&lt;/strong&gt; bewegen sich auf jedem Betriebssystem eine Seite durch den Scrollback. In Vollbildprogrammen wie vim, less und htop gehen die Tasten an das Programm, und es wird keine Bildlaufleiste gezeichnet.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp und Shift+PgDn&lt;/strong&gt; bewegen sich auf jedem Betriebssystem eine Seite durch den Scrollback. In Vollbildprogrammen wie vim, less und htop gehen die Tasten an das Programm, und es wird keine Bildlaufleiste gezeichnet. Shift+Pos1 und Shift+Ende sind bewusst nicht belegt, weil die Zeileneingabe von PowerShell sie verwendet.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Das Intel-Mac-Paket&lt;/strong&gt; kommt jetzt vom Release-Workflow selbst, neben dem für Apple Silicon. Das Release 0.1.0 hatte es schon, nach seinem Tag aus denselben Quellen hinzugefügt.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;behoben&quot;&gt;Behoben&lt;/h2&gt;
@@ -64,7 +64,7 @@
 &lt;p&gt;Sonst hat sich für Nutzer nichts geändert: Die übrigen Commits seit 0.1.0 sind Tests, CI und die Website. Die &lt;a href=&quot;https://myxterm.org/de/docs/changelog#v0.1.1&quot;&gt;Release Notes&lt;/a&gt; enthalten den Eintrag, und die &lt;a href=&quot;https://myxterm.org/de/docs/changelog#v0.1.0-limitations&quot;&gt;bekannten Einschränkungen von 0.1.0&lt;/a&gt; gelten weiterhin.&lt;/p&gt;
 &lt;h2 id=&quot;noch-nicht-getestet&quot;&gt;Noch nicht getestet&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;Die Bildlaufleiste und Shift+PgUp / Shift+PgDn unter Windows und Linux von Hand. Sie wurden von Hand unter macOS geprüft; unter Windows und Linux decken sie nur automatisierte Tests ab.&lt;/li&gt;
+&lt;li&gt;Die Bildlaufleiste und Shift+PgUp / Shift+PgDn auf jedem Betriebssystem von Hand. Bisher decken sie nur automatisierte Tests ab.&lt;/li&gt;
 &lt;li&gt;Das Intel-Mac-Paket auf einem Intel-Mac. Es wurde bisher nur in der CI gestartet.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;aktualisieren&quot;&gt;Aktualisieren&lt;/h2&gt;

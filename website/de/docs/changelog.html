@@ -99,12 +99,12 @@
       <p>Ein kleines Update zu 0.1.0: Das Terminal bekommt eine Bildlaufleiste und Scrollback per Tastatur, und das Intel-Mac-Paket kommt jetzt vom Release-Workflow selbst. Für Nutzer hat sich sonst nichts geändert.</p>
       <h3 id="v0.1.1-limitations">Bekannte Einschränkungen</h3>
       <ul>
-        <li>Die bekannten Einschränkungen von <a href="#v0.1.0-limitations">0.1.0</a> gelten weiterhin. Das Paket für Intel-Macs (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) wurde nur in der CI auf einem Intel-Mac gestartet, nicht von Hand auf einem getestet. Die Bildlaufleiste und Shift+PgUp / Shift+PgDn wurden von Hand unter macOS geprüft; unter Windows und Linux decken sie nur automatisierte Tests ab.</li>
+        <li>Die bekannten Einschränkungen von <a href="#v0.1.0-limitations">0.1.0</a> gelten weiterhin. Das Paket für Intel-Macs (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) wurde nur in der CI auf einem Intel-Mac gestartet, nicht von Hand auf einem getestet. Die Bildlaufleiste und Shift+PgUp / Shift+PgDn sind nur durch automatisierte Tests abgedeckt; auf keinem Betriebssystem wurden sie von Hand geprüft.</li>
       </ul>
       <h3 id="v0.1.1-added">Hinzugefügt</h3>
       <ul>
         <li><strong>Bildlaufleiste im Terminal:</strong> Eine dünne Bildlaufleiste über dem rechten Rand des Terminals erscheint, während Sie scrollen, solange die Ansicht zurückgescrollt ist und wenn Sie mit dem Mauszeiger darauf zeigen, und verschwindet nach etwa einer Sekunde wieder. Ziehen Sie sie, um zu scrollen, oder klicken Sie auf ihre Spur, um eine Seite weiterzugehen. Sie wird über die Ausgabe gezeichnet, das Terminal behält also seine Größe (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
-        <li><strong>Shift+PgUp und Shift+PgDn</strong> bewegen sich auf jedem Betriebssystem seitenweise durch den Scrollback. In Vollbildprogrammen wie vim, less und htop gehen die Tasten an das Programm, und es wird keine Bildlaufleiste gezeichnet (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+        <li><strong>Shift+PgUp und Shift+PgDn</strong> bewegen sich auf jedem Betriebssystem seitenweise durch den Scrollback. In Vollbildprogrammen wie vim, less und htop gehen die Tasten an das Programm, und es wird keine Bildlaufleiste gezeichnet. Shift+Pos1 und Shift+Ende sind bewusst nicht belegt, weil die Zeileneingabe von PowerShell (PSReadLine) sie verwendet (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
         <li><strong>Intel-Macs:</strong> Der Release-Workflow baut das Intel-Paket (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> und <code>.zip</code>) neben dem für Apple Silicon, signiert und notarisiert, und Update-Prüfungen laden nie das Paket der anderen Architektur herunter (APP-112). Das Release v0.1.0 hat diese Dateien bereits, nach seinem Tag aus denselben Quellen hinzugefügt.</li>
       </ul>
       <h3 id="v0.1.1-fixed">Behoben</h3>

@@ -99,12 +99,12 @@
       <p>Uma pequena atualização da 0.1.0: o terminal ganha uma barra de rolagem e rolagem do histórico pelo teclado, e o pacote para Macs com Intel agora vem do próprio workflow de release. Nada mais mudou para os usuários.</p>
       <h3 id="v0.1.1-limitations">Limitações conhecidas</h3>
       <ul>
-        <li>As limitações conhecidas da <a href="#v0.1.0-limitations">0.1.0</a> continuam valendo. O pacote para Macs com Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) só foi iniciado no CI em um Mac com Intel, sem teste manual em um Mac com Intel. A barra de rolagem e Shift+PgUp / Shift+PgDn foram verificadas à mão no macOS; no Windows e no Linux, só testes automatizados as cobrem.</li>
+        <li>As limitações conhecidas da <a href="#v0.1.0-limitations">0.1.0</a> continuam valendo. O pacote para Macs com Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) só foi iniciado no CI em um Mac com Intel, sem teste manual em um Mac com Intel. A barra de rolagem e Shift+PgUp / Shift+PgDn só são cobertas por testes automatizados; não foram verificadas à mão em nenhum sistema.</li>
       </ul>
       <h3 id="v0.1.1-added">Adicionado</h3>
       <ul>
         <li><strong>Barra de rolagem do terminal:</strong> uma barra fina sobre a borda direita do terminal aparece enquanto você rola, enquanto a visualização está rolada para trás e quando você aponta para ela, e some depois de cerca de um segundo. Arraste-a para rolar ou clique na trilha dela para avançar uma página. Ela é desenhada sobre a saída, então o terminal mantém o tamanho (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
-        <li><strong>Shift+PgUp e Shift+PgDn</strong> percorrem o histórico de rolagem uma página por vez em todos os sistemas operacionais. Em programas de tela cheia, como vim, less e htop, as teclas vão para o programa e nenhuma barra de rolagem é desenhada (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+        <li><strong>Shift+PgUp e Shift+PgDn</strong> percorrem o histórico de rolagem uma página por vez em todos os sistemas operacionais. Em programas de tela cheia, como vim, less e htop, as teclas vão para o programa e nenhuma barra de rolagem é desenhada. Shift+Home e Shift+End não são ligadas de propósito, porque o editor de linha do PowerShell (PSReadLine) as usa (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
         <li><strong>Macs com Intel:</strong> o workflow de release gera o pacote para Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> e <code>.zip</code>) ao lado do de Apple silicon, assinado e notarizado, e as verificações de atualização nunca baixam o pacote da outra arquitetura (APP-112). O release v0.1.0 já tem esses arquivos, adicionados depois da tag a partir do mesmo código-fonte.</li>
       </ul>
       <h3 id="v0.1.1-fixed">Corrigido</h3>

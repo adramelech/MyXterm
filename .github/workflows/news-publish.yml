@@ -1,8 +1,8 @@
-# Weekly publish of scheduled news posts (scripts/website/news/*.md) on myxterm.org.
+# Daily publish of scheduled news posts (scripts/website/news/*.md) on myxterm.org.
 #
 # Posts are rendered by the Cloudflare Pages build (`python3 scripts/website/news.py build`), which only includes
 # posts whose publish date is on or before the build day (UTC). Nothing in the repository changes on a publish
-# day, so Cloudflare would not rebuild by itself: this job asks it to, every Monday at 07:00 UTC, by POSTing to a
+# day, so Cloudflare would not rebuild by itself: this job asks it to, every day at 07:00 UTC, by POSTing to a
 # Cloudflare Pages deploy hook. The hook URL is a secret (anyone who has it can trigger builds), stored as the
 # repository secret CF_PAGES_DEPLOY_HOOK. Without it the job only prints a notice. Setup: website/README.md,
 # "Scheduled news".
@@ -12,7 +12,7 @@ name: news-publish
 
 on:
   schedule:
-    - cron: "0 7 * * 1" # Mondays 07:00 UTC; the posts are dated Mondays
+    - cron: "0 7 * * *" # daily 07:00 UTC: posts are dated any weekday (one build a day is far inside the free tier)
   workflow_dispatch:
 
 permissions: {}

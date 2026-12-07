@@ -11,14 +11,14 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 MyXterm 0.1.1 is a small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback (#175), and the release workflow now builds the Intel Mac package itself. Nothing else changed for users.
 
 ### Known limitations
-- **The same as in 0.1.0**: every item under "Known limitations" of [0.1.0] below still applies (also on myxterm.org/docs/changelog#v0.1.0-limitations), except that there is an Intel Mac package: it has only been started in CI, not tried by hand on an Intel Mac. The scrollbar and Shift+PgUp / Shift+PgDn: see the notes under Added.
+- **The same as in 0.1.0**: every item under "Known limitations" of 0.1.0 still applies (see myxterm.org/docs/changelog#v0.1.0-limitations), except that there is an Intel Mac package: it has only been started in CI, not tried by hand on an Intel Mac. The scrollbar and Shift+PgUp / Shift+PgDn have only automated tests, no check by hand on any OS.
 
 ### Added
-- **Terminal scrollbar and keyboard scrollback (#175)**: TODO-wording-from-the-scrollbar-PR
+- **Terminal scrollbar and Shift+PgUp / Shift+PgDn (issue #175)**: a thin scrollbar over the right edge of the terminal shows while you scroll, while the view is scrolled back and while you point at it, then hides after about a second. Drag it to scroll, or click its track to move a page. Shift+PgUp / Shift+PgDn move a page through the scrollback on every OS. Neither applies in full-screen programs (vim, less, htop): there the keys go to the program and no scrollbar is drawn. Shift+Home and Shift+End are deliberately not bound, because PowerShell's line editor (PSReadLine) uses them. The scrollbar is drawn over the output, so the terminal keeps its size. Covered by automated tests; not yet checked by hand on any OS.
 - **Intel Macs (APP-112)**: the release workflow builds a second macOS package for Intel, `myxterm-macos-x86_64-<tag>.dmg` and `.zip`, next to the Apple silicon `myxterm-macos-arm64-<tag>.dmg` and `.zip`. It is built natively on GitHub's Intel macOS runner, checked to hold only x86_64 code (`lipo`), mounted and started with `--version` there, then signed with the Developer ID and notarized like the Apple silicon one. Each package holds only its own architecture, and `latest.json` lists the Intel files under their own update targets (`macos-x86_64-app`, `macos-x86_64-dmg`), so an installed copy never downloads the other architecture's package (ADR-0013). `SHA256SUMS` and every preview now have 10 files. The v0.1.0 release already has these two files, added to it after its tag from the same sources; from 0.1.1 on every tag builds them. Not tried by hand on an Intel Mac yet: reports welcome.
 
 ### Fixed
-- **No way to see where you are in the scrollback (#175)**: TODO-wording-from-the-scrollbar-PR
+- **No way to see where you are in the scrollback (#175)**: the terminal had no scrollbar and no key for a page of scrollback, so you could not tell how far back you were or move quickly. Both are now there; see the Added entry above.
 
 ## [0.1.0] - 2026-12-06
 

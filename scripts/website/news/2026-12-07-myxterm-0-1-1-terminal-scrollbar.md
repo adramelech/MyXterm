@@ -12,7 +12,7 @@ summary: MyXterm 0.1.1 gives the terminal a scrollbar and Shift+PgUp / Shift+PgD
 
 - **A scrollbar on the right edge of the terminal.** It is a thin overlay drawn over the output, so the terminal keeps its size and its columns. It appears while you scroll, while the view is scrolled back and while you point at it, and hides again after about a second.
 - **Drag the scrollbar** to move through the scrollback, or **click its track** to move one page.
-- **Shift+PgUp and Shift+PgDn** move one page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn.
+- **Shift+PgUp and Shift+PgDn** move one page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn. Shift+Home and Shift+End are deliberately not bound, because PowerShell's line editor uses them.
 - **The Intel Mac package** now comes from the release workflow itself, next to the Apple silicon one. The 0.1.0 release already had it, added after its tag from the same sources.
 
 ## Fixed
@@ -23,7 +23,7 @@ Nothing else changed for users: the other commits since 0.1.0 are tests, CI and 
 
 ## Not tested yet
 
-- The scrollbar and Shift+PgUp / Shift+PgDn on Windows and Linux by hand. They were checked by hand on macOS; on Windows and Linux only automated tests cover them.
+- The scrollbar and Shift+PgUp / Shift+PgDn on every OS by hand. Only automated tests cover them so far.
 - The Intel Mac package on an Intel Mac. It has only been started in CI.
 
 ## Update

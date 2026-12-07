@@ -95,12 +95,12 @@
       <p>A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users.</p>
       <h3 id="v0.1.1-limitations">Known limitations</h3>
       <ul>
-        <li>The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar and Shift+PgUp / Shift+PgDn were checked by hand on macOS; on Windows and Linux only automated tests cover them.</li>
+        <li>The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar and Shift+PgUp / Shift+PgDn are covered by automated tests only; they have not been checked by hand on any OS.</li>
       </ul>
       <h3 id="v0.1.1-added">Added</h3>
       <ul>
         <li><strong>Terminal scrollbar:</strong> a thin scrollbar over the right edge of the terminal shows while you scroll, while the view is scrolled back and while you point at it, then hides after about a second. Drag it to scroll, or click its track to move a page. It is drawn over the output, so the terminal keeps its size (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
-        <li><strong>Shift+PgUp and Shift+PgDn</strong> move a page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
+        <li><strong>Shift+PgUp and Shift+PgDn</strong> move a page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn. Shift+Home and Shift+End are deliberately not bound, because PowerShell's line editor (PSReadLine) uses them (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
         <li><strong>Intel Macs:</strong> the release workflow builds the Intel package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> and <code>.zip</code>) next to the Apple silicon one, signed and notarized, and update checks never download the other architecture's package (APP-112). The v0.1.0 release already has these files, added after its tag from the same sources.</li>
       </ul>
       <h3 id="v0.1.1-fixed">Fixed</h3>

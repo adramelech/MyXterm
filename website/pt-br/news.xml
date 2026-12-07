@@ -54,7 +54,7 @@
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Uma barra de rolagem na borda direita do terminal.&lt;/strong&gt; É uma sobreposição fina desenhada sobre a saída, então o terminal mantém o tamanho e as colunas. Ela aparece enquanto você rola, enquanto a visualização está rolada para trás e quando você aponta para ela, e some de novo depois de cerca de um segundo.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Arraste a barra&lt;/strong&gt; para percorrer o histórico de rolagem, ou &lt;strong&gt;clique na trilha dela&lt;/strong&gt; para avançar uma página.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Shift+PgUp e Shift+PgDn&lt;/strong&gt; percorrem o histórico de rolagem uma página por vez em todos os sistemas operacionais. Em programas de tela cheia, como vim, less e htop, as teclas vão para o programa e nenhuma barra é desenhada.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp e Shift+PgDn&lt;/strong&gt; percorrem o histórico de rolagem uma página por vez em todos os sistemas operacionais. Em programas de tela cheia, como vim, less e htop, as teclas vão para o programa e nenhuma barra é desenhada. Shift+Home e Shift+End não são ligadas de propósito, porque o editor de linha do PowerShell as usa.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;O pacote para Macs com Intel&lt;/strong&gt; agora vem do próprio workflow de release, ao lado do de Apple silicon. O release 0.1.0 já o tinha, adicionado depois da tag a partir do mesmo código-fonte.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;corrigido&quot;&gt;Corrigido&lt;/h2&gt;
@@ -64,7 +64,7 @@
 &lt;p&gt;Nada mais mudou para os usuários: os outros commits desde a 0.1.0 são testes, CI e o site. As &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog#v0.1.1&quot;&gt;notas de versão&lt;/a&gt; trazem a entrada, e as &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog#v0.1.0-limitations&quot;&gt;limitações conhecidas da 0.1.0&lt;/a&gt; continuam valendo.&lt;/p&gt;
 &lt;h2 id=&quot;ainda-não-testado&quot;&gt;Ainda não testado&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;A barra de rolagem e Shift+PgUp / Shift+PgDn no Windows e no Linux, à mão. Foram verificadas à mão no macOS; no Windows e no Linux, só testes automatizados as cobrem.&lt;/li&gt;
+&lt;li&gt;A barra de rolagem e Shift+PgUp / Shift+PgDn em cada sistema, à mão. Por enquanto, só testes automatizados as cobrem.&lt;/li&gt;
 &lt;li&gt;O pacote para Macs com Intel em um Mac com Intel. Ele só foi iniciado no CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;atualizar&quot;&gt;Atualizar&lt;/h2&gt;

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Jump host SSH e ProxyJump explicados | MyXterm</title>
+  <meta name="description" content="Jump hosts SSH explicados: ssh -J, ProxyJump no ~/.ssh/config, scp e rsync por um bastion, erros comuns e por que evitar o encaminhamento do agente.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Jump host SSH e ProxyJump explicados | MyXterm">
+  <meta property="og:description" content="Jump hosts SSH explicados: ssh -J, ProxyJump no ~/.ssh/config, scp e rsync por um bastion, erros comuns e por que evitar o encaminhamento do agente.">
+  <meta property="og:url" content="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm no Mac: uma sessão SSH dividida em dois painéis ao lado do painel Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jump host SSH e ProxyJump explicados | MyXterm">
+  <meta name="twitter:description" content="Jump hosts SSH explicados: ssh -J, ProxyJump no ~/.ssh/config, scp e rsync por um bastion, erros comuns e por que evitar o encaminhamento do agente.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Artigos do MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://myxterm.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Artigos", "item": "https://myxterm.org/pt-br/articles/"}, {"@type": "ListItem", "position": 3, "name": "Jump hosts SSH", "item": "https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Jump hosts SSH e ProxyJump explicados: -J, ~/.ssh/config e os erros mais comuns", "description": "Jump hosts SSH explicados: ssh -J, ProxyJump no ~/.ssh/config, scp e rsync por um bastion, erros comuns e por que evitar o encaminhamento do agente.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/pt-br/"}, "mainEntityOfPage": "https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Qual é a diferença entre ProxyJump e ProxyCommand?", "acceptedAnswer": {"@type": "Answer", "text": "Os dois mandam sua conexão SSH por outro host. O ProxyJump, desde o OpenSSH 7.3, recebe uma lista de jump hosts e faz o encaminhamento por você. O ProxyCommand roda qualquer comando que você indicar, como ssh -W %h:%p bastion, então também funciona com versões antigas e com proxies que não são SSH."}}, {"@type": "Question", "name": "Minha chave privada precisa estar no jump host?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Com ProxyJump, seu computador faz login sozinho no jump host e no destino, então a chave fica no seu computador. Só a chave pública precisa estar no authorized_keys de cada máquina em que você faz login."}}, {"@type": "Question", "name": "O jump host consegue ler minha sessão?", "acceptedAnswer": {"@type": "Answer", "text": "Não. A sessão com o destino é criptografada do seu computador até o destino, e o jump host só repassa os bytes. Ele vê, sim, que você se conectou, quando e para qual endereço."}}, {"@type": "Question", "name": "Como copio arquivos por um jump host?", "acceptedAnswer": {"@type": "Answer", "text": "scp e sftp aceitam -J como o ssh, e o rsync pode usar ssh -J como shell remoto. Com uma linha ProxyJump no ~/.ssh/config, qualquer ferramenta que rode ssh usa o jump host sem opções extras."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "O Google Analytics está ativado neste navegador.", "analytics_off": "Você desativou: o Google Analytics está desligado neste navegador.", "analytics_gpc": "O seu navegador envia o Global Privacy Control, então o Google Analytics está desligado.", "analytics_opt_out": "Desativar a análise", "analytics_opt_in": "Reativar a análise"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/pt-br/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/pt-br/docs/">Documentação</a></li>
+          <li><a href="/pt-br/articles/" aria-current="true">Artigos</a></li>
+          <li><a href="/pt-br/alternatives">Comparação</a></li>
+          <li><a href="/pt-br/faq">Perguntas</a></li>
+          <li><a href="/pt-br/roadmap">Roadmap</a></li>
+          <li><a href="/pt-br/news">Novidades</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/pt-br/download">Baixar</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">A interface do aplicativo e o rastreador de issues no GitHub estão em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
+      <p class="breadcrumbs"><a href="/pt-br/">Início</a> / <a href="/pt-br/articles/">Artigos</a> / Jump hosts SSH</p>
+      <article class="doc guide">
+      <h1>Jump hosts SSH e ProxyJump explicados: -J, ~/.ssh/config e os erros mais comuns</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado em <time datetime="2026-12-07">07/12/2026</time> · <a href="/pt-br/articles/">Todos os artigos</a></p>
+      <div class="tldr">
+        <p><strong>Resposta curta.</strong> Para chegar a um servidor que fica atrás de um bastion, use <code>ssh -J user@bastion user@target</code> ou coloque <code>ProxyJump bastion</code> no <code>~/.ssh/config</code>. O bastion só repassa bytes criptografados: seu computador faz login nas duas máquinas e confere as duas chaves de host, e sua chave privada nunca sai do seu computador. Não use o encaminhamento do agente (<code>-A</code>) só para passar por um bastion.</p>
+      </div>
+
+      <p>Um jump host, também chamado de bastion, é o único servidor SSH que você pode acessar de fora de uma rede privada. Todo o resto fica atrás dele. O jeito antigo de passar eram dois logins: SSH no bastion e, do shell dele, SSH de novo. Funciona, mas exige sua chave ou seu agente no bastion, e o segundo salto confia no <code>known_hosts</code> que estiver no bastion. Este artigo mostra o jeito moderno com o <code>ProxyJump</code> do OpenSSH, como salvá-lo, como copiar arquivos por ele, as mensagens de erro que as pessoas mais pesquisam e como o MyXterm lida com jump hosts.</p>
+
+      <nav class="on-this-page" aria-label="Nesta página"><strong>Nesta página</strong><ul><li><a href="#j">ssh -J</a></li><li><a href="#config">ProxyJump no ~/.ssh/config</a></li><li><a href="#agent">Por que não encaminhar o agente</a></li><li><a href="#files">scp, sftp e rsync</a></li><li><a href="#errors">Erros e soluções</a></li><li><a href="#bastion">O lado do bastion</a></li><li><a href="#myxterm">Jump hosts no MyXterm</a></li><li><a href="#limits">Limites</a></li><li><a href="#faq">Perguntas frequentes</a></li><li><a href="#sources">Fontes</a></li></ul></nav>
+
+      <h2 id="j">Um comando só: ssh -J</h2>
+      <p>O OpenSSH 7.3 trouxe a opção <code>-J</code> <a class="src" href="#s-73">[1]</a>. Ela se conecta primeiro ao jump host e depois pede a ele que abra uma conexão TCP com o destino, o mesmo tipo de encaminhamento do <code>-W</code>. Sua sessão SSH com o destino roda dentro dessa conexão, de ponta a ponta <a class="src" href="#s-ssh">[2]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com ops@10.20.0.15</code></pre>
+      <p>Vários jump hosts são separados por vírgulas e percorridos em ordem. Cada um pode ter seu próprio usuário e porta:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com,netops@192.0.2.10:2222 ops@10.20.0.15</code></pre>
+      <p>Disso decorrem duas coisas. O nome do destino é resolvido pelo último jump host, então um nome que só existe no DNS da rede privada funciona sem problema. E a chave de host do destino é conferida no <em>seu</em> <code>known_hosts</code>, não no do bastion, por isso a primeira conexão pergunta sobre duas impressões digitais.</p>
+
+      <h2 id="config">Salvar no ~/.ssh/config</h2>
+      <p>Digitar <code>-J</code> toda vez cansa. A palavra-chave <code>ProxyJump</code> faz o mesmo no arquivo de configuração <a class="src" href="#s-config">[3]</a>, e um padrão cobre uma rede inteira de uma vez:</p>
+      <pre data-i18n="skip"><code>Host bastion
+    HostName bastion.example.com
+    User admin
+
+Host 10.20.*
+    ProxyJump bastion
+    User ops
+
+Host db1
+    HostName 10.20.0.15</code></pre>
+      <p>Agora <code>ssh db1</code> e <code>ssh 10.20.0.40</code> passam pelo bastion. Mantenha o padrão restrito: um <code>Host *</code> com uma linha <code>ProxyJump</code> também mandaria a conexão com o próprio bastion através do bastion. Se não der para evitar um padrão amplo, dê ao jump host <code>ProxyJump none</code> num bloco anterior, porque vale o primeiro valor encontrado.</p>
+      <p>No OpenSSH anterior ao 7.3, a mesma ideia se escreve com <code>ProxyCommand ssh -W %h:%p bastion</code>. As versões novas aceitam as duas formas. <code>ProxyJump</code> é mais curto e mais fácil de ler.</p>
+
+      <h2 id="agent">Por que não encaminhar o agente?</h2>
+      <p>O hábito dos dois logins costuma vir com <code>ssh -A</code>, para que o segundo <code>ssh</code> no bastion possa usar suas chaves. O manual do OpenSSH alerta contra isso: qualquer pessoa que consiga contornar as permissões de arquivos nesse host, o root por exemplo, pode usar seu agente enquanto você está conectado e fazer login em qualquer lugar que suas chaves abram <a class="src" href="#s-ssh">[2]</a>. Ela não consegue copiar as chaves, mas nem precisa. Um bastion é exatamente a máquina em que muita gente pode entrar. Com <code>ProxyJump</code>, nenhum agente é necessário no bastion.</p>
+
+      <h2 id="files">scp, sftp e rsync por um jump host</h2>
+      <p><code>scp</code> e <code>sftp</code> também aceitam <code>-J</code> <a class="src" href="#s-scp">[4]</a>, e qualquer ferramenta que rode <code>ssh</code> por baixo usa o <code>ProxyJump</code> do arquivo de configuração:</p>
+      <pre data-i18n="skip"><code>scp -J admin@bastion.example.com backup.tar.gz ops@10.20.0.15:/tmp/
+sftp -J admin@bastion.example.com ops@10.20.0.15
+rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site/</code></pre>
+      <p>O arquivo vai direto do seu computador para o destino, dentro da conexão criptografada. Nada fica guardado no bastion no caminho.</p>
+
+      <h2 id="errors">Mensagens de erro e o que significam</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Mensagem</th><th scope="col">Causa comum</th><th scope="col">O que fazer</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Mensagem"><code>channel 0: open failed: administratively prohibited: open failed</code></td><td data-label="Causa comum">O bastion não permite encaminhamento TCP, ou não para esse destino</td><td data-label="O que fazer">Peça <code>AllowTcpForwarding</code>, ou o destino em <code>PermitOpen</code>, no bastion</td></tr>
+            <tr><td data-label="Mensagem"><code>stdio forwarding failed</code></td><td data-label="Causa comum">A mesma recusa, como aparece com <code>-J</code> e <code>-W</code></td><td data-label="O que fazer">O mesmo que acima; rode <code>ssh -v</code> para ver qual salto recusou</td></tr>
+            <tr><td data-label="Mensagem"><code>Permission denied (publickey)</code> depois do bastion</td><td data-label="Causa comum">O bastion aceita sua chave, mas o destino não</td><td data-label="O que fazer">Adicione sua chave pública ao <code>authorized_keys</code> do destino; ela não precisa estar no bastion</td></tr>
+            <tr><td data-label="Mensagem"><code>Could not resolve hostname</code> ou tempo esgotado no destino</td><td data-label="Causa comum">O bastion não consegue resolver ou alcançar o nome ou o endereço</td><td data-label="O que fazer">Tente o endereço, ou confira o nome a partir do lado da rede do bastion</td></tr>
+            <tr><td data-label="Mensagem"><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td data-label="Causa comum">O destino ou o bastion foi reinstalado, ou há algo no meio do caminho</td><td data-label="O que fazer">Pare e confira a nova impressão digital por outro meio antes de remover a entrada antiga</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="bastion">O lado do bastion</h2>
+      <p>O ProxyJump precisa de encaminhamento TCP no bastion, que o OpenSSH permite por padrão. Um administrador que quer que o bastion seja só uma porta pode restringi-lo <a class="src" href="#s-sshd">[5]</a>:</p>
+      <ul>
+        <li><code>PermitOpen</code> lista os hosts e portas que o encaminhamento pode alcançar, assim o bastion não serve para varrer a rede inteira.</li>
+        <li><code>AllowAgentForwarding no</code> e <code>X11Forwarding no</code> desligam o que um jump host não precisa.</li>
+        <li>Um bloco <code>Match User</code> pode aplicar essas regras às contas usadas só para saltar, sem mexer nos administradores.</li>
+      </ul>
+      <p>Guarde os logs SSH do próprio bastion: com ProxyJump eles mostram quem se conectou e para qual endereço interno seguiu.</p>
+
+      <h2 id="myxterm">Jump hosts no MyXterm</h2>
+      <p data-i18n="fact">O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data class="rel" value="v0.1.1">v0.1.1</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></p>
+      <p data-i18n="fact">Jump hosts são uma configuração de cada sessão SSH salva <span class="st st-partial">parcial</span> <span class="id">SSH-009</span> <a class="src" href="#s-mx">[6]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>Um campo só.</strong> A página Network do editor de sessão tem um campo <q>Jump hosts</q> que recebe uma cadeia ProxyJump em ordem, como <code>admin@bastion.example.com,netops@192.0.2.10:2222</code>. Cada salto é verificado ao salvar.</li>
+        <li><strong>Cada salto é verificado.</strong> No motor SSH integrado, a chave de cada jump host é conferida no mesmo repositório que a do destino. Uma chave desconhecida ganha seu próprio cartão de impressão digital, e uma chave alterada bloqueia a conexão naquele salto.</li>
+        <li><strong>Cada salto faz seu próprio login.</strong> Um cartão de senha ou de código diz qual salto está pedindo, por exemplo <q>JUMP 1/2</q>. A senha salva de um jump host vem da sessão salva desse próprio jump host, e a senha do destino nunca é enviada a um jump host.</li>
+        <li><strong>Dá para ver a rota.</strong> A faixa de identidade do painel mostra o destino seguido de <q>via</q> e dos jump hosts, e a confirmação de fechamento também os cita.</li>
+        <li><strong>As importações mantêm a cadeia.</strong> Linhas <code>ProxyJump</code> do <code>~/.ssh/config</code> e os gateways SSH do MobaXterm viram cadeias de jump hosts. As configurações de firewall e de salto do SecureCRT aparecem no relatório de importação, mas não são aplicadas.</li>
+        <li><strong>Copy SSH command</strong>, no menu da aba, entrega a linha <code>ssh -J …</code> correspondente, sem chaves, proxies nem senhas.</li>
+        <li><strong>Um proxy na frente.</strong> Um proxy SOCKS5 ou HTTP, ou um comando de proxy, pode levar o primeiro salto de uma cadeia no motor integrado.</li>
+      </ul>
+
+      <h2 id="limits">O que o MyXterm ainda não faz</h2>
+      <ul data-i18n="fact">
+        <li><strong>O que foi testado.</strong> Testes automatizados se conectam por um ambiente de teste com dois saltos (um bastion e um destino) e por uma cadeia dentro do mesmo processo. Uma cadeia de três saltos ainda não foi testada.</li>
+        <li><strong>OpenSSH do sistema.</strong> Com o motor do <code>ssh</code> do sistema, as perguntas dos jump hosts (chaves de host, senhas, códigos) são feitas no terminal, como no <code>ssh</code> puro. Esse motor não consegue combinar um proxy com jump hosts; o motor integrado consegue.</li>
+        <li><strong>Ainda não:</strong> uma tela de diagnóstico que mostre o salto e a fase em que uma conexão falhou. Sessões Mosh não podem usar jump hosts, porque o tráfego UDP do mosh vai direto ao host.</li>
+        <li><strong>Não verificado:</strong> túneis por jump hosts.</li>
+      </ul>
+      <p>Para organizar centenas de hosts atrás de vários bastions, veja <a href="/pt-br/docs/guides/manage-many-ssh-sessions">gerenciar muitas sessões SSH</a>; para encaminhar portas, <a href="/pt-br/articles/ssh-tunnel-port-forwarding-mac">túneis SSH</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/pt-br/download">Baixar o MyXterm</a> <a class="btn" href="/pt-br/docs/features">Recursos e status</a></p>
+
+      <h2 id="faq">Perguntas frequentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-1">
+        <h3 id="faq-jh-1">Qual é a diferença entre ProxyJump e ProxyCommand?</h3>
+        <p>Os dois mandam sua conexão SSH por outro host. O ProxyJump, desde o OpenSSH 7.3, recebe uma lista de jump hosts e faz o encaminhamento por você. O ProxyCommand roda qualquer comando que você indicar, como ssh -W %h:%p bastion, então também funciona com versões antigas e com proxies que não são SSH.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-2">
+        <h3 id="faq-jh-2">Minha chave privada precisa estar no jump host?</h3>
+        <p>Não. Com ProxyJump, seu computador faz login sozinho no jump host e no destino, então a chave fica no seu computador. Só a chave pública precisa estar no authorized_keys de cada máquina em que você faz login.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-3">
+        <h3 id="faq-jh-3">O jump host consegue ler minha sessão?</h3>
+        <p>Não. A sessão com o destino é criptografada do seu computador até o destino, e o jump host só repassa os bytes. Ele vê, sim, que você se conectou, quando e para qual endereço.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-4">
+        <h3 id="faq-jh-4">Como copio arquivos por um jump host?</h3>
+        <p>scp e sftp aceitam -J como o ssh, e o rsync pode usar ssh -J como shell remoto. Com uma linha ProxyJump no ~/.ssh/config, qualquer ferramenta que rode ssh usa o jump host sem opções extras.</p>
+      </section>
+
+      <h2 id="sources">Fontes</h2>
+      <p data-i18n="fact" class="small muted">Tudo consultado em 7 de dezembro de 2026. Os endereços dos exemplos são endereços de documentação e privados, e <code>example.com</code>. Os status do MyXterm vêm do <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> do mesmo dia; <q>parcial</q> significa que funciona no app, mas ainda não cumpre todos os critérios de aceitação.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-73">Notas da versão 7.3 do OpenSSH (ProxyJump, <code>-J</code>): <a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
+        <li id="s-ssh">OpenSSH, página de manual do <code>ssh</code> (<code>-J</code>, <code>-W</code>, <code>-A</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-config">OpenSSH, página de manual do <code>ssh_config</code> (<code>ProxyJump</code>, <code>ProxyCommand</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-scp">OpenSSH, páginas de manual do <code>scp</code> e do <code>sftp</code> (<code>-J</code>): <a href="https://man.openbsd.org/scp">man.openbsd.org/scp</a>, <a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-sshd">OpenSSH, página de manual do <code>sshd_config</code> (<code>AllowTcpForwarding</code>, <code>PermitOpen</code>, <code>Match</code>): <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-mx">MyXterm: SSH-009 e SSH-010 no <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, as entradas sobre jump hosts no <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> e <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/connect.rs">apps/desktop/src/connect.rs</a></li>
+      </ol>
+      <p class="updated">Última atualização: <time datetime="2026-12-07">07/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Grátis e de código aberto para sempre. Sem contas. Sem telemetria.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/docs/">Documentação</a></li>
+            <li><a href="/pt-br/alternatives">Comparação</a></li>
+            <li><a href="/pt-br/free">Grátis para sempre</a></li>
+            <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/docs/guides/">Guias</a></li>
+            <li><a href="/pt-br/articles/">Artigos</a></li>
+            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
+            <li><a href="/pt-br/faq">Perguntas</a></li>
+            <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
+            <li><a href="/pt-br/roadmap">Roadmap</a></li>
+            <li><a href="/pt-br/docs/security">Segurança</a></li>
+            <li><a href="/pt-br/privacy">Privacidade</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositório</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussões</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de segurança</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Esta tradução ainda não foi revisada por um falante nativo. Ajude a melhorá-la no GitHub: <a href="/pt-br/docs/contributing#translations">como ajudar com a tradução</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
+      <p>Rust e Cargo são marcas registradas da Rust Foundation. Docker é uma marca registrada da Docker, Inc.</p>
+      <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-07">07/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

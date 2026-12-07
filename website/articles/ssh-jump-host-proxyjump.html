@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH jump host and ProxyJump explained | MyXterm</title>
+  <meta name="description" content="SSH jump hosts explained: ssh -J, ProxyJump in ~/.ssh/config, scp and rsync through a bastion, common errors, and why to avoid agent forwarding.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="SSH jump host and ProxyJump explained | MyXterm">
+  <meta property="og:description" content="SSH jump hosts explained: ssh -J, ProxyJump in ~/.ssh/config, scp and rsync through a bastion, common errors, and why to avoid agent forwarding.">
+  <meta property="og:url" content="https://myxterm.org/articles/ssh-jump-host-proxyjump">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH jump host and ProxyJump explained | MyXterm">
+  <meta name="twitter:description" content="SSH jump hosts explained: ssh -J, ProxyJump in ~/.ssh/config, scp and rsync through a bastion, common errors, and why to avoid agent forwarding.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH jump hosts", "item": "https://myxterm.org/articles/ssh-jump-host-proxyjump"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config and the errors you meet", "description": "SSH jump hosts explained: ssh -J, ProxyJump in ~/.ssh/config, scp and rsync through a bastion, common errors, and why to avoid agent forwarding.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/ssh-jump-host-proxyjump", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between ProxyJump and ProxyCommand?", "acceptedAnswer": {"@type": "Answer", "text": "Both send your SSH connection through another host. ProxyJump, from OpenSSH 7.3, takes a list of jump hosts and does the forwarding for you. ProxyCommand runs any command you give it, such as ssh -W %h:%p bastion, so it also works with older versions and with proxies that are not SSH."}}, {"@type": "Question", "name": "Does my private key have to be on the jump host?", "acceptedAnswer": {"@type": "Answer", "text": "No. With ProxyJump your computer signs in to the jump host and to the target itself, so the key stays on your computer. Only the public key has to be in authorized_keys on each machine you sign in to."}}, {"@type": "Question", "name": "Can the jump host read my session?", "acceptedAnswer": {"@type": "Answer", "text": "No. The session to the target is encrypted from your computer to the target, and the jump host only passes the bytes along. It does see that you connected, when, and to which address."}}, {"@type": "Question", "name": "How do I copy files through a jump host?", "acceptedAnswer": {"@type": "Answer", "text": "scp and sftp accept -J like ssh, and rsync can use ssh -J as its remote shell. With a ProxyJump line in ~/.ssh/config, every tool that runs ssh uses the jump host without extra options."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / SSH jump hosts</p>
+      <article class="doc guide">
+      <h1>SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config and the errors you meet</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-07">2026-12-07</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p><strong>Short answer.</strong> To reach a server that sits behind a bastion, use <code>ssh -J user@bastion user@target</code>, or put <code>ProxyJump bastion</code> in <code>~/.ssh/config</code>. The bastion only passes encrypted bytes along: your computer signs in to both machines and checks both host keys, and your private key never leaves your computer. Don't use agent forwarding (<code>-A</code>) just to hop through a bastion.</p>
+      </div>
+
+      <p>A jump host, also called a bastion, is the one SSH server you are allowed to reach from outside a private network. Everything else sits behind it. The old way to get through was two logins: SSH to the bastion, then SSH again from its shell. That works, but it needs your key or agent on the bastion, and your second hop trusts whatever <code>known_hosts</code> the bastion has. This article shows the modern way with OpenSSH's <code>ProxyJump</code>, how to save it, how to copy files through it, the error messages people search for, and how MyXterm handles jump hosts.</p>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#j">ssh -J</a></li><li><a href="#config">ProxyJump in ~/.ssh/config</a></li><li><a href="#agent">Why not agent forwarding</a></li><li><a href="#files">scp, sftp and rsync</a></li><li><a href="#errors">Errors and fixes</a></li><li><a href="#bastion">The bastion's side</a></li><li><a href="#myxterm">Jump hosts in MyXterm</a></li><li><a href="#limits">Limits</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+
+      <h2 id="j">One command: ssh -J</h2>
+      <p>OpenSSH 7.3 added the <code>-J</code> option <a class="src" href="#s-73">[1]</a>. It connects to the jump host first and then asks it to open a TCP connection to the target, the same kind of forwarding as <code>-W</code>. Your SSH session to the target runs inside that connection, end to end <a class="src" href="#s-ssh">[2]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com ops@10.20.0.15</code></pre>
+      <p>Several jump hosts are separated by commas and visited in order. Each one can have its own user and port:</p>
+      <pre data-i18n="skip"><code>ssh -J admin@bastion.example.com,netops@192.0.2.10:2222 ops@10.20.0.15</code></pre>
+      <p>Two things follow from how this works. The target's name is resolved by the last jump host, so a name that only exists in the private network's DNS works fine. And the target's host key is checked against <em>your</em> <code>known_hosts</code>, not the bastion's, so the first connection asks you about two fingerprints.</p>
+
+      <h2 id="config">Save it in ~/.ssh/config</h2>
+      <p>Typing <code>-J</code> every time gets old. The <code>ProxyJump</code> keyword does the same in the config file <a class="src" href="#s-config">[3]</a>, and a pattern covers a whole network at once:</p>
+      <pre data-i18n="skip"><code>Host bastion
+    HostName bastion.example.com
+    User admin
+
+Host 10.20.*
+    ProxyJump bastion
+    User ops
+
+Host db1
+    HostName 10.20.0.15</code></pre>
+      <p>Now <code>ssh db1</code> and <code>ssh 10.20.0.40</code> both go through the bastion. Keep the pattern narrow: a <code>Host *</code> with a <code>ProxyJump</code> line would also send the connection to the bastion itself through the bastion. If a broad pattern can't be avoided, give the jump host <code>ProxyJump none</code> in an earlier block, because the first value found wins.</p>
+      <p>For OpenSSH older than 7.3 the same idea is written with <code>ProxyCommand ssh -W %h:%p bastion</code>. Newer versions accept both. <code>ProxyJump</code> is shorter and easier to read.</p>
+
+      <h2 id="agent">Why not agent forwarding?</h2>
+      <p>The two-logins habit usually comes with <code>ssh -A</code>, so that the second <code>ssh</code> on the bastion can use your keys. The OpenSSH manual warns against it: anyone who can bypass file permissions on that host, root for example, can use your agent while you are connected and sign in anywhere your keys open <a class="src" href="#s-ssh">[2]</a>. They can't copy the keys, but they don't need to. A bastion is exactly the machine many people can log in to. With <code>ProxyJump</code> no agent is needed on the bastion at all.</p>
+
+      <h2 id="files">scp, sftp and rsync through a jump host</h2>
+      <p><code>scp</code> and <code>sftp</code> take <code>-J</code> as well <a class="src" href="#s-scp">[4]</a>, and every tool that runs <code>ssh</code> underneath picks up <code>ProxyJump</code> from the config file:</p>
+      <pre data-i18n="skip"><code>scp -J admin@bastion.example.com backup.tar.gz ops@10.20.0.15:/tmp/
+sftp -J admin@bastion.example.com ops@10.20.0.15
+rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site/</code></pre>
+      <p>The file goes straight from your computer to the target, inside the encrypted connection. Nothing is stored on the bastion on the way.</p>
+
+      <h2 id="errors">Error messages and what they mean</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Message</th><th scope="col">Usual cause</th><th scope="col">What to do</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Message"><code>channel 0: open failed: administratively prohibited: open failed</code></td><td data-label="Usual cause">The bastion doesn't allow TCP forwarding, or doesn't allow it to that target</td><td data-label="What to do">Ask for <code>AllowTcpForwarding</code>, or for the target in <code>PermitOpen</code>, on the bastion</td></tr>
+            <tr><td data-label="Message"><code>stdio forwarding failed</code></td><td data-label="Usual cause">The same refusal, as reported for <code>-J</code> and <code>-W</code></td><td data-label="What to do">The same as above; run <code>ssh -v</code> to see which hop said no</td></tr>
+            <tr><td data-label="Message"><code>Permission denied (publickey)</code> after the bastion</td><td data-label="Usual cause">Your key is accepted by the bastion but not by the target</td><td data-label="What to do">Add your public key to the target's <code>authorized_keys</code>; it doesn't need to be on the bastion</td></tr>
+            <tr><td data-label="Message"><code>Could not resolve hostname</code> or a timeout on the target</td><td data-label="Usual cause">The bastion can't resolve or reach the name or address</td><td data-label="What to do">Try the address, or check the name from the bastion's side of the network</td></tr>
+            <tr><td data-label="Message"><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td><td data-label="Usual cause">The target or the bastion was rebuilt, or something is in the way</td><td data-label="What to do">Stop and check the new fingerprint another way before you remove the old entry</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="bastion">The bastion's side</h2>
+      <p>ProxyJump needs TCP forwarding on the bastion, which OpenSSH allows by default. An administrator who wants the bastion to be a door and nothing more can narrow it down <a class="src" href="#s-sshd">[5]</a>:</p>
+      <ul>
+        <li><code>PermitOpen</code> lists the hosts and ports that forwarding may reach, so the bastion can't be used to scan the whole network.</li>
+        <li><code>AllowAgentForwarding no</code> and <code>X11Forwarding no</code> switch off what a jump host doesn't need.</li>
+        <li>A <code>Match User</code> block can give these rules to jump-only accounts and leave administrators alone.</li>
+      </ul>
+      <p>Keep the bastion's own SSH logs: with ProxyJump they show who connected and which internal address they went on to.</p>
+
+      <h2 id="myxterm">Jump hosts in MyXterm</h2>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data class="rel" value="v0.1.1">v0.1.1</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></p>
+      <p data-i18n="fact">Jump hosts are a setting of each saved SSH session <span class="st st-partial">partial</span> <span class="id">SSH-009</span> <a class="src" href="#s-mx">[6]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>One field.</strong> The session editor's Network page has a <q>Jump hosts</q> field that takes a ProxyJump chain in order, such as <code>admin@bastion.example.com,netops@192.0.2.10:2222</code>. Each hop is checked when you save.</li>
+        <li><strong>Every hop is checked.</strong> On the built-in SSH engine each jump host's key is checked against the same store as the target. An unknown key gets its own fingerprint card, and a changed key stops the connection at that hop.</li>
+        <li><strong>Every hop signs in on its own.</strong> A password or code card says which hop is asking, for example <q>JUMP 1/2</q>. A jump host's saved password comes from that jump host's own saved session, and the target's password is never sent to a jump host.</li>
+        <li><strong>You can see the route.</strong> The pane's identity strip shows the target followed by <q>via</q> and the jump hosts, and the close confirmation names them too.</li>
+        <li><strong>Imports keep the chain.</strong> <code>ProxyJump</code> lines from <code>~/.ssh/config</code> and MobaXterm's SSH gateways become jump host chains. SecureCRT's firewall and jump settings are listed in the import report, not applied.</li>
+        <li><strong>Copy SSH command</strong> in the tab menu gives you the matching <code>ssh -J …</code> line, without keys, proxies or passwords.</li>
+        <li><strong>A proxy in front.</strong> A SOCKS5 or HTTP proxy, or a proxy command, can carry the first hop of a chain on the built-in engine.</li>
+      </ul>
+
+      <h2 id="limits">What MyXterm doesn't do yet</h2>
+      <ul data-i18n="fact">
+        <li><strong>What was tested.</strong> Automated tests connect through a two-hop fixture (a bastion and a target) and an in-process chain. A three-hop chain has not been tested yet.</li>
+        <li><strong>System OpenSSH.</strong> With the system <code>ssh</code> engine, the jump hosts' questions (host keys, passwords, codes) are asked in the terminal, as in plain <code>ssh</code>. That engine can't combine a proxy with jump hosts; the built-in engine can.</li>
+        <li><strong>Not yet:</strong> a diagnostics view that names the hop and phase where a connection failed. Mosh sessions can't use jump hosts, because mosh's UDP traffic goes straight to the host.</li>
+        <li><strong>Not verified:</strong> tunnels through jump hosts.</li>
+      </ul>
+      <p>For organising hundreds of hosts behind several bastions, see <a href="/docs/guides/manage-many-ssh-sessions">managing many SSH sessions</a>; for forwarding ports, <a href="/articles/ssh-tunnel-port-forwarding-mac">SSH tunnels</a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/docs/features">Features and status</a></p>
+
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-1">
+        <h3 id="faq-jh-1">What is the difference between ProxyJump and ProxyCommand?</h3>
+        <p>Both send your SSH connection through another host. ProxyJump, from OpenSSH 7.3, takes a list of jump hosts and does the forwarding for you. ProxyCommand runs any command you give it, such as ssh -W %h:%p bastion, so it also works with older versions and with proxies that are not SSH.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-2">
+        <h3 id="faq-jh-2">Does my private key have to be on the jump host?</h3>
+        <p>No. With ProxyJump your computer signs in to the jump host and to the target itself, so the key stays on your computer. Only the public key has to be in authorized_keys on each machine you sign in to.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-3">
+        <h3 id="faq-jh-3">Can the jump host read my session?</h3>
+        <p>No. The session to the target is encrypted from your computer to the target, and the jump host only passes the bytes along. It does see that you connected, when, and to which address.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-jh-4">
+        <h3 id="faq-jh-4">How do I copy files through a jump host?</h3>
+        <p>scp and sftp accept -J like ssh, and rsync can use ssh -J as its remote shell. With a ProxyJump line in ~/.ssh/config, every tool that runs ssh uses the jump host without extra options.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <p data-i18n="fact" class="small muted">All read on 7 December 2026. Addresses in the examples are documentation and private addresses and <code>example.com</code>. MyXterm statuses are from <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> on the same day; <q>partial</q> means it works in the app but does not meet its full acceptance criteria yet.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-73">OpenSSH 7.3 release notes (ProxyJump, <code>-J</code>): <a href="https://www.openssh.org/txt/release-7.3">openssh.org/txt/release-7.3</a></li>
+        <li id="s-ssh">OpenSSH, <code>ssh</code> manual page (<code>-J</code>, <code>-W</code>, <code>-A</code>): <a href="https://man.openbsd.org/ssh">man.openbsd.org/ssh</a></li>
+        <li id="s-config">OpenSSH, <code>ssh_config</code> manual page (<code>ProxyJump</code>, <code>ProxyCommand</code>): <a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-scp">OpenSSH, <code>scp</code> and <code>sftp</code> manual pages (<code>-J</code>): <a href="https://man.openbsd.org/scp">man.openbsd.org/scp</a>, <a href="https://man.openbsd.org/sftp">man.openbsd.org/sftp</a></li>
+        <li id="s-sshd">OpenSSH, <code>sshd_config</code> manual page (<code>AllowTcpForwarding</code>, <code>PermitOpen</code>, <code>Match</code>): <a href="https://man.openbsd.org/sshd_config">man.openbsd.org/sshd_config</a></li>
+        <li id="s-mx">MyXterm: SSH-009 and SSH-010 in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, the jump host entries in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, and <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/connect.rs">apps/desktop/src/connect.rs</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-07">2026-12-07</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/free">Free forever</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/ssh-jump-host-proxyjump" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/de/articles/ssh-jump-host-proxyjump" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-jump-host-proxyjump" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-jump-host-proxyjump" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/ssh-jump-host-proxyjump" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-jump-host-proxyjump" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-jump-host-proxyjump" hreflang="uk" lang="uk">Українська</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>Rust and Cargo are trademarks of the Rust Foundation. Docker is a trademark of Docker, Inc.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-07">2026-12-07</time></p>
+    </div>
+  </footer>
+</body>
+</html>

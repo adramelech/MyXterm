@@ -54,7 +54,7 @@
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Una barra de desplazamiento en el borde derecho del terminal.&lt;/strong&gt; Es una superposición fina dibujada sobre la salida, así que el terminal conserva su tamaño y sus columnas. Aparece mientras se desplaza, mientras la vista está desplazada hacia atrás y cuando se apunta a ella, y se oculta de nuevo tras aproximadamente un segundo.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Arrastre la barra&lt;/strong&gt; para recorrer el historial de desplazamiento, o &lt;strong&gt;haga clic en su carril&lt;/strong&gt; para avanzar una página.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Shift+PgUp y Shift+PgDn&lt;/strong&gt; recorren el historial de desplazamiento de página en página en todos los sistemas operativos. En programas de pantalla completa como vim, less y htop, las teclas llegan al programa y no se dibuja ninguna barra.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp y Shift+PgDn&lt;/strong&gt; recorren el historial de desplazamiento de página en página en todos los sistemas operativos. En programas de pantalla completa como vim, less y htop, las teclas llegan al programa y no se dibuja ninguna barra. Shift+Inicio y Shift+Fin no están asignadas a propósito, porque el editor de línea de PowerShell las usa.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;El paquete para Mac con Intel&lt;/strong&gt; ahora lo genera el propio flujo de trabajo de publicación, junto al de Apple silicon. La versión 0.1.0 ya lo tenía, añadido tras su etiqueta a partir de las mismas fuentes.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;corregido&quot;&gt;Corregido&lt;/h2&gt;
@@ -64,7 +64,7 @@
 &lt;p&gt;Nada más ha cambiado para los usuarios: los otros commits desde 0.1.0 son pruebas, CI y el sitio web. Las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v0.1.1&quot;&gt;notas de la versión&lt;/a&gt; incluyen la entrada, y las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v0.1.0-limitations&quot;&gt;limitaciones conocidas de 0.1.0&lt;/a&gt; siguen vigentes.&lt;/p&gt;
 &lt;h2 id=&quot;sin-probar-todavía&quot;&gt;Sin probar todavía&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;La barra de desplazamiento y Shift+PgUp / Shift+PgDn en Windows y Linux a mano. Se comprobaron a mano en macOS; en Windows y Linux solo las cubren pruebas automáticas.&lt;/li&gt;
+&lt;li&gt;La barra de desplazamiento y Shift+PgUp / Shift+PgDn en cada sistema a mano. Hasta ahora solo las cubren pruebas automáticas.&lt;/li&gt;
 &lt;li&gt;El paquete para Mac con Intel en un Mac con Intel. Solo se ha iniciado en CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;actualizar&quot;&gt;Actualizar&lt;/h2&gt;

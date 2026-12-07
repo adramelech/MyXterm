@@ -54,7 +54,7 @@
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;A scrollbar on the right edge of the terminal.&lt;/strong&gt; It is a thin overlay drawn over the output, so the terminal keeps its size and its columns. It appears while you scroll, while the view is scrolled back and while you point at it, and hides again after about a second.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Drag the scrollbar&lt;/strong&gt; to move through the scrollback, or &lt;strong&gt;click its track&lt;/strong&gt; to move one page.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Shift+PgUp and Shift+PgDn&lt;/strong&gt; move one page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp and Shift+PgDn&lt;/strong&gt; move one page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn. Shift+Home and Shift+End are deliberately not bound, because PowerShell&#x27;s line editor uses them.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;The Intel Mac package&lt;/strong&gt; now comes from the release workflow itself, next to the Apple silicon one. The 0.1.0 release already had it, added after its tag from the same sources.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
@@ -64,7 +64,7 @@
 &lt;p&gt;Nothing else changed for users: the other commits since 0.1.0 are tests, CI and the website. The &lt;a href=&quot;https://myxterm.org/docs/changelog#v0.1.1&quot;&gt;release notes&lt;/a&gt; have the entry, and the &lt;a href=&quot;https://myxterm.org/docs/changelog#v0.1.0-limitations&quot;&gt;known limitations of 0.1.0&lt;/a&gt; still apply.&lt;/p&gt;
 &lt;h2 id=&quot;not-tested-yet&quot;&gt;Not tested yet&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;The scrollbar and Shift+PgUp / Shift+PgDn on Windows and Linux by hand. They were checked by hand on macOS; on Windows and Linux only automated tests cover them.&lt;/li&gt;
+&lt;li&gt;The scrollbar and Shift+PgUp / Shift+PgDn on every OS by hand. Only automated tests cover them so far.&lt;/li&gt;
 &lt;li&gt;The Intel Mac package on an Intel Mac. It has only been started in CI.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;update&quot;&gt;Update&lt;/h2&gt;

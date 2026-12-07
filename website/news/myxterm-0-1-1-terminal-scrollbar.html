@@ -77,7 +77,7 @@
 <ul>
 <li><strong>A scrollbar on the right edge of the terminal.</strong> It is a thin overlay drawn over the output, so the terminal keeps its size and its columns. It appears while you scroll, while the view is scrolled back and while you point at it, and hides again after about a second.</li>
 <li><strong>Drag the scrollbar</strong> to move through the scrollback, or <strong>click its track</strong> to move one page.</li>
-<li><strong>Shift+PgUp and Shift+PgDn</strong> move one page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn.</li>
+<li><strong>Shift+PgUp and Shift+PgDn</strong> move one page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn. Shift+Home and Shift+End are deliberately not bound, because PowerShell's line editor uses them.</li>
 <li><strong>The Intel Mac package</strong> now comes from the release workflow itself, next to the Apple silicon one. The 0.1.0 release already had it, added after its tag from the same sources.</li>
 </ul>
 <h2 id="fixed">Fixed</h2>
@@ -87,7 +87,7 @@
 <p>Nothing else changed for users: the other commits since 0.1.0 are tests, CI and the website. The <a href="/docs/changelog#v0.1.1">release notes</a> have the entry, and the <a href="/docs/changelog#v0.1.0-limitations">known limitations of 0.1.0</a> still apply.</p>
 <h2 id="not-tested-yet">Not tested yet</h2>
 <ul>
-<li>The scrollbar and Shift+PgUp / Shift+PgDn on Windows and Linux by hand. They were checked by hand on macOS; on Windows and Linux only automated tests cover them.</li>
+<li>The scrollbar and Shift+PgUp / Shift+PgDn on every OS by hand. Only automated tests cover them so far.</li>
 <li>The Intel Mac package on an Intel Mac. It has only been started in CI.</li>
 </ul>
 <h2 id="update">Update</h2>

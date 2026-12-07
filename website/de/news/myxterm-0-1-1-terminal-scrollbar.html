@@ -80,7 +80,7 @@
 <ul>
 <li><strong>Eine Bildlaufleiste am rechten Rand des Terminals.</strong> Sie ist ein dünnes Overlay über der Ausgabe, das Terminal behält also seine Größe und seine Spalten. Sie erscheint, während Sie scrollen, solange die Ansicht zurückgescrollt ist und wenn Sie mit dem Mauszeiger darauf zeigen, und verschwindet nach etwa einer Sekunde wieder.</li>
 <li><strong>Ziehen Sie die Bildlaufleiste</strong>, um durch den Scrollback zu gehen, oder <strong>klicken Sie auf ihre Spur</strong>, um eine Seite weiterzugehen.</li>
-<li><strong>Shift+PgUp und Shift+PgDn</strong> bewegen sich auf jedem Betriebssystem eine Seite durch den Scrollback. In Vollbildprogrammen wie vim, less und htop gehen die Tasten an das Programm, und es wird keine Bildlaufleiste gezeichnet.</li>
+<li><strong>Shift+PgUp und Shift+PgDn</strong> bewegen sich auf jedem Betriebssystem eine Seite durch den Scrollback. In Vollbildprogrammen wie vim, less und htop gehen die Tasten an das Programm, und es wird keine Bildlaufleiste gezeichnet. Shift+Pos1 und Shift+Ende sind bewusst nicht belegt, weil die Zeileneingabe von PowerShell sie verwendet.</li>
 <li><strong>Das Intel-Mac-Paket</strong> kommt jetzt vom Release-Workflow selbst, neben dem für Apple Silicon. Das Release 0.1.0 hatte es schon, nach seinem Tag aus denselben Quellen hinzugefügt.</li>
 </ul>
 <h2 id="behoben">Behoben</h2>
@@ -90,7 +90,7 @@
 <p>Sonst hat sich für Nutzer nichts geändert: Die übrigen Commits seit 0.1.0 sind Tests, CI und die Website. Die <a href="/de/docs/changelog#v0.1.1">Release Notes</a> enthalten den Eintrag, und die <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen von 0.1.0</a> gelten weiterhin.</p>
 <h2 id="noch-nicht-getestet">Noch nicht getestet</h2>
 <ul>
-<li>Die Bildlaufleiste und Shift+PgUp / Shift+PgDn unter Windows und Linux von Hand. Sie wurden von Hand unter macOS geprüft; unter Windows und Linux decken sie nur automatisierte Tests ab.</li>
+<li>Die Bildlaufleiste und Shift+PgUp / Shift+PgDn auf jedem Betriebssystem von Hand. Bisher decken sie nur automatisierte Tests ab.</li>
 <li>Das Intel-Mac-Paket auf einem Intel-Mac. Es wurde bisher nur in der CI gestartet.</li>
 </ul>
 <h2 id="aktualisieren">Aktualisieren</h2>
