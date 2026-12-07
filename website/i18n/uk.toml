@@ -5665,29 +5665,11 @@ fact = true
 src = '''A REST and HTTP client <span class="st st-planned">planned</span> <span class="id">HTTP-001</span>'''
 tgt = '''REST- і HTTP-клієнт <span class="st st-planned">заплановано</span> <span class="id">HTTP-001</span>'''
 
-[segments.99ae2a523f62]
-pages = ["roadmap"]
-fact = true
-src = '''An MCP server, so local AI tools can drive MyXterm: opt-in, off by default, loopback only <span class="st st-planned">planned</span> <span class="id">MCP-001</span>'''
-tgt = '''MCP-сервер, щоб локальні інструменти зі штучним інтелектом могли керувати MyXterm: за бажанням, типово вимкнений, лише loopback <span class="st st-planned">заплановано</span> <span class="id">MCP-001</span>'''
-
 [segments.caad74375f37]
 pages = ["roadmap"]
 fact = true
 src = '''Editor integration: plugins for IDEs <span class="st st-planned">planned</span> <span class="id">IDE-001</span>'''
 tgt = '''Інтеграція з редакторами: плагіни для IDE <span class="st st-planned">заплановано</span> <span class="id">IDE-001</span>'''
-
-[segments.52a332928f6a]
-pages = ["roadmap"]
-fact = true
-src = "AI (optional)"
-tgt = "Штучний інтелект (за бажанням)"
-
-[segments.bf9efec9bf14]
-pages = ["roadmap"]
-fact = true
-src = '''A command and troubleshooting assistant: off unless you turn it on, with your own key or a local model, nothing sent anywhere before you enable it, and nothing runs without your approval <span class="st st-planned">planned</span> <span class="id">AI-001</span>'''
-tgt = '''Помічник із команд і пошуку несправностей: вимкнений, доки ви його не ввімкнете, зі своїм ключем або локальною моделлю; до ввімкнення нічого нікуди не надсилається, і нічого не запускається без вашої згоди <span class="st st-planned">заплановано</span> <span class="id">AI-001</span>'''
 
 [segments.37047de9464b]
 pages = ["roadmap"]

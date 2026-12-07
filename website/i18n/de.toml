@@ -5664,29 +5664,11 @@ fact = true
 src = '''A REST and HTTP client <span class="st st-planned">planned</span> <span class="id">HTTP-001</span>'''
 tgt = '''Ein REST- und HTTP-Client <span class="st st-planned">geplant</span> <span class="id">HTTP-001</span>'''
 
-[segments.99ae2a523f62]
-pages = ["roadmap"]
-fact = true
-src = '''An MCP server, so local AI tools can drive MyXterm: opt-in, off by default, loopback only <span class="st st-planned">planned</span> <span class="id">MCP-001</span>'''
-tgt = '''Ein MCP-Server, damit lokale lokale Werkzeuge mit künstlicher Intelligenz MyXterm steuern können: nur auf Wunsch, standardmäßig aus, nur Loopback <span class="st st-planned">geplant</span> <span class="id">MCP-001</span>'''
-
 [segments.caad74375f37]
 pages = ["roadmap"]
 fact = true
 src = '''Editor integration: plugins for IDEs <span class="st st-planned">planned</span> <span class="id">IDE-001</span>'''
 tgt = '''Editor-Integration: Plugins für IDEs <span class="st st-planned">geplant</span> <span class="id">IDE-001</span>'''
-
-[segments.52a332928f6a]
-pages = ["roadmap"]
-fact = true
-src = "AI (optional)"
-tgt = "Künstliche Intelligenz (optional)"
-
-[segments.bf9efec9bf14]
-pages = ["roadmap"]
-fact = true
-src = '''A command and troubleshooting assistant: off unless you turn it on, with your own key or a local model, nothing sent anywhere before you enable it, and nothing runs without your approval <span class="st st-planned">planned</span> <span class="id">AI-001</span>'''
-tgt = '''Ein Assistent für Befehle und Fehlersuche: aus, bis Sie ihn einschalten, mit Ihrem eigenen Schlüssel oder einem lokalen Modell, nichts wird vor dem Einschalten irgendwohin gesendet, und nichts läuft ohne Ihre Freigabe <span class="st st-planned">geplant</span> <span class="id">AI-001</span>'''
 
 [segments.37047de9464b]
 pages = ["roadmap"]

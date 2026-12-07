@@ -124,10 +124,7 @@ turns it on. Public version: [myxterm.org/roadmap](https://myxterm.org/roadmap#l
   records on top of today's ping, traceroute, DNS lookup, port check and Wake-on-LAN (TOOL-001); network and port scanner
   (TOOL-101); TFTP server (SRV-001); editor and diff (EDIT-001, EDIT-002).
 - Extensibility: plugins, sandboxed and capability-based (PLUG-001; WebAssembly is the leading candidate); CLI launcher, output
-  triggers, scripting (API-101, AUTO-101); REST/HTTP client (HTTP-001); an MCP server so local AI tools can drive MyXterm,
-  opt-in, off by default, loopback only (MCP-001); IDE plugins (IDE-001).
-- AI (optional): command and troubleshooting assistant, off by default, own key or local model, nothing sent before the user
-  enables it (AI-001).
+  triggers, scripting (API-101, AUTO-101); REST/HTTP client (HTTP-001); IDE plugins (IDE-001).
 - Devices and teams: mobile apps for iOS and Android (MOB-001); optional end-to-end encrypted sync on storage the user chooses,
   never an account of ours (SYNC-001, SESS-003, SESS-108); direct device-to-device transfer (XFER-104); team connection sharing
   without sharing secrets (TEAM-001); SSO with SAML/OIDC against the organisation's own provider (ENT-103); session recording and
