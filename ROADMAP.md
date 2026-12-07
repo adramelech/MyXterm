@@ -84,8 +84,8 @@ all starting every connection at once (#124, #130), "Too many open files" after 
 about the next RC with default settings (#136); fixed in 0.1.0: Alt+Shift chords where Alt+Shift switches the layout
 (BUG-048, #164).
 
-**Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5; next: 0.1.0, the
-first stable release. December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
+**Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5; done 2026-12-06: 0.1.0, the
+first stable release; done 2026-12-07: 0.1.1 (a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, #175). December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
 the Microsoft Store listing (submitted 2026-12-04, in certification); Homebrew casks `myxterm` (stable) and `myxterm@rc`; no
 Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). Done in December 2026: a separate Intel (x86_64)
 macOS package, added to v0.1.0. Next, work starts Friday 2026-12-11 (target 0.1.x/0.2): a built-in VNC client in a tab (PROTO-004); VNC opens in

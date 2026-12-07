@@ -914,12 +914,26 @@ mod tests {
     /// The day the first stable release ships: v0.1.0 (signed `stable` metadata, also behind the stable URL
     /// `releases/latest/download/latest.json`) is published after the release candidates, which stay listed.
     fn first_stable_server(w: &World) -> Server {
+        release_server(
+            w,
+            &[
+                ("0.1.0-rc.4", "preview"),
+                ("0.1.0-rc.5", "preview"),
+                ("0.1.0", "stable"),
+            ],
+            &[
+                ("v0.1.0-rc.5", true),
+                ("v0.1.0", false),
+                ("v0.1.0-rc.4", true),
+            ],
+        )
+    }
+
+    /// The day after: v0.1.1 is published next to 0.1.0 and the release candidates. `versions` run oldest to
+    /// newest, so the newest `stable` one is what the stable URL serves; `listed` is the releases API's answer.
+    fn release_server(w: &World, versions: &[(&str, &str)], listed: &[(&str, bool)]) -> Server {
         let mut files = std::collections::HashMap::new();
-        for (v, channel) in [
-            ("0.1.0-rc.4", "preview"),
-            ("0.1.0-rc.5", "preview"),
-            ("0.1.0", "stable"),
-        ] {
+        for &(v, channel) in versions {
             let meta = sample(v, channel);
             let sig = w.release.sign(meta.as_bytes());
             files.insert(format!("v{v}/latest.json"), meta.clone().into_bytes());
@@ -939,10 +953,12 @@ mod tests {
             )
         };
         let api = format!(
-            "[{},{},{}]",
-            entry("v0.1.0-rc.5", true),
-            entry("v0.1.0", false),
-            entry("v0.1.0-rc.4", true)
+            "[{}]",
+            listed
+                .iter()
+                .map(|&(tag, prerelease)| entry(tag, prerelease))
+                .collect::<Vec<_>>()
+                .join(",")
         );
         Server::start(move |r| {
             if r.path == "/repos/adramelech/MyXterm/releases" {
@@ -1028,6 +1044,60 @@ mod tests {
         ] {
             let out = check(&c, &Permit::test(), &cx, st, NOW);
             assert!(!matches!(out, Outcome::Available(_)), "{name}: {out:?}");
+        }
+    }
+
+    /// A patch release (0.1.1) after 0.1.0: every 0.1.0 copy and every release-candidate copy is offered it, with
+    /// previews on, off or locked off by policy, and an installed 0.1.1 is up to date. A pre-release listed above it
+    /// never reaches a stable copy.
+    #[test]
+    fn a_patch_release_reaches_stable_copies_and_release_candidates() {
+        let w = world();
+        let s = release_server(
+            &w,
+            &[
+                ("0.1.0-rc.5", "preview"),
+                ("0.1.0", "stable"),
+                ("0.1.1", "stable"),
+            ],
+            &[("v0.1.1", false), ("v0.1.0", false), ("v0.1.0-rc.5", true)],
+        );
+        let c = client(&s, ProxyMode::Direct);
+        let untouched = State {
+            consent: Consent::On,
+            ..State::default()
+        };
+        let mut off = untouched.clone();
+        off.set_previews(false);
+        let mut on = untouched.clone();
+        on.set_previews(true);
+        let locked = Policy {
+            allow_previews: Some(false),
+            ..Policy::default()
+        };
+        let cases = [
+            ("0.1.0, default", "0.1.0", Policy::default(), &untouched),
+            ("0.1.0, previews on", "0.1.0", Policy::default(), &on),
+            ("0.1.0, previews off", "0.1.0", Policy::default(), &off),
+            ("0.1.0, policy lock", "0.1.0", locked, &on),
+            ("rc.5, default", "0.1.0-rc.5", Policy::default(), &untouched),
+        ];
+        for (name, installed, policy, st) in cases {
+            let cx = app_ctx(&w, installed, policy, st);
+            let out = check(&c, &Permit::test(), &cx, st, NOW);
+            let Outcome::Available(f) = &out else {
+                panic!("{name}: {out:?}")
+            };
+            assert_eq!(f.version().to_string(), "0.1.1", "{name}");
+            assert_eq!(f.source, "github.com", "{name}");
+        }
+        for (name, st) in [("default", &untouched), ("previews on", &on)] {
+            let cx = app_ctx(&w, "0.1.1", Policy::default(), st);
+            let out = check(&c, &Permit::test(), &cx, st, NOW);
+            assert!(
+                !matches!(out, Outcome::Available(_)),
+                "0.1.1, {name}: {out:?}"
+            );
         }
     }
 

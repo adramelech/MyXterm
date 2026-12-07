@@ -43,6 +43,35 @@
 &lt;p&gt;As regras vêm da seção de segurança em produção da especificação de interface (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), que todo recurso precisa seguir. Em 28 de novembro de 2026 ainda não existe um arquivo de políticas que pudesse, por exemplo, obrigar o registro de log nos painéis de produção. Isso está planejado.&lt;/p&gt;</content>
   </entry>
   <entry>
+    <title>MyXterm 0.1.1: uma barra de rolagem para o terminal</title>
+    <id>tag:myxterm.org,2026-12-07:pt-br/news/myxterm-0-1-1-terminal-scrollbar</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/myxterm-0-1-1-terminal-scrollbar"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>O MyXterm 0.1.1 dá ao terminal uma barra de rolagem e rolagem por páginas com Shift+PgUp / Shift+PgDn, após o relato de um usuário.</summary>
+    <content type="html">&lt;p&gt;O &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; está publicado no GitHub. É uma pequena atualização da &lt;a href=&quot;https://myxterm.org/pt-br/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; com uma mudança que dá para ver: o terminal agora tem uma barra de rolagem. Obrigado ao usuário que &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;relatou na issue #175&lt;/a&gt;: quando a saída passava de uma tela, nada mostrava onde você estava e não havia nada para arrastar.&lt;/p&gt;
+&lt;h2 id=&quot;novidades&quot;&gt;Novidades&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Uma barra de rolagem na borda direita do terminal.&lt;/strong&gt; É uma sobreposição fina desenhada sobre a saída, então o terminal mantém o tamanho e as colunas. Ela aparece enquanto você rola, enquanto a visualização está rolada para trás e quando você aponta para ela, e some de novo depois de cerca de um segundo.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Arraste a barra&lt;/strong&gt; para percorrer o histórico de rolagem, ou &lt;strong&gt;clique na trilha dela&lt;/strong&gt; para avançar uma página.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp e Shift+PgDn&lt;/strong&gt; percorrem o histórico de rolagem uma página por vez em todos os sistemas operacionais. Em programas de tela cheia, como vim, less e htop, as teclas vão para o programa e nenhuma barra é desenhada.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;O pacote para Macs com Intel&lt;/strong&gt; agora vem do próprio workflow de release, ao lado do de Apple silicon. O release 0.1.0 já o tinha, adicionado depois da tag a partir do mesmo código-fonte.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;corrigido&quot;&gt;Corrigido&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;A saída maior que uma tela não tinha barra de rolagem nem como voltar pelo teclado (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Nada mais mudou para os usuários: os outros commits desde a 0.1.0 são testes, CI e o site. As &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog#v0.1.1&quot;&gt;notas de versão&lt;/a&gt; trazem a entrada, e as &lt;a href=&quot;https://myxterm.org/pt-br/docs/changelog#v0.1.0-limitations&quot;&gt;limitações conhecidas da 0.1.0&lt;/a&gt; continuam valendo.&lt;/p&gt;
+&lt;h2 id=&quot;ainda-não-testado&quot;&gt;Ainda não testado&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;A barra de rolagem e Shift+PgUp / Shift+PgDn no Windows e no Linux, à mão. Foram verificadas à mão no macOS; no Windows e no Linux, só testes automatizados as cobrem.&lt;/li&gt;
+&lt;li&gt;O pacote para Macs com Intel em um Mac com Intel. Ele só foi iniciado no CI.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;atualizar&quot;&gt;Atualizar&lt;/h2&gt;
+&lt;p&gt;Baixe a 0.1.1 na &lt;a href=&quot;https://myxterm.org/pt-br/download&quot;&gt;página de download&lt;/a&gt;. É grátis e de código aberto, sem conta e sem telemetria. Confira cada download com o &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/pt-br/articles/is-myxterm-safe-to-install&quot;&gt;como&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Ainda sente falta de algo no terminal? Abra uma discussão no &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;abra uma issue&lt;/a&gt;. Costumamos responder em poucas horas, no máximo em alguns dias, e uma correção como esta pode sair no mesmo dia. O que vem a seguir está no &lt;a href=&quot;https://myxterm.org/pt-br/roadmap&quot;&gt;roadmap&lt;/a&gt;: uma aba VNC integrada está planejada para o próximo release.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>MyXterm 0.1.0, o primeiro release estável</title>
     <id>tag:myxterm.org,2026-12-06:pt-br/news/myxterm-0-1-0</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/pt-br/news/myxterm-0-1-0"/>

@@ -1,0 +1,34 @@
+---
+title: MyXterm 0.1.1: una barra de desplazamiento para el terminal
+slug: myxterm-0-1-1-terminal-scrollbar
+publish: 2026-12-07
+kind: announcement
+summary: MyXterm 0.1.1 da al terminal una barra de desplazamiento y desplazamiento por páginas con Shift+PgUp / Shift+PgDn, tras el aviso de un usuario.
+source: 44a1bbf48ca5
+---
+
+[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) está publicado en GitHub. Es una pequeña actualización de [0.1.0](/news/myxterm-0-1-0) con un cambio que se ve: el terminal ahora tiene una barra de desplazamiento. Gracias al usuario que lo [comunicó en la incidencia #175](https://github.com/adramelech/MyXterm/issues/175): cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.
+
+## Novedades
+
+- **Una barra de desplazamiento en el borde derecho del terminal.** Es una superposición fina dibujada sobre la salida, así que el terminal conserva su tamaño y sus columnas. Aparece mientras se desplaza, mientras la vista está desplazada hacia atrás y cuando se apunta a ella, y se oculta de nuevo tras aproximadamente un segundo.
+- **Arrastre la barra** para recorrer el historial de desplazamiento, o **haga clic en su carril** para avanzar una página.
+- **Shift+PgUp y Shift+PgDn** recorren el historial de desplazamiento de página en página en todos los sistemas operativos. En programas de pantalla completa como vim, less y htop, las teclas llegan al programa y no se dibuja ninguna barra.
+- **El paquete para Mac con Intel** ahora lo genera el propio flujo de trabajo de publicación, junto al de Apple silicon. La versión 0.1.0 ya lo tenía, añadido tras su etiqueta a partir de las mismas fuentes.
+
+## Corregido
+
+- La salida más larga que una pantalla no tenía barra de desplazamiento ni forma de volver atrás con el teclado ([#175](https://github.com/adramelech/MyXterm/issues/175)).
+
+Nada más ha cambiado para los usuarios: los otros commits desde 0.1.0 son pruebas, CI y el sitio web. Las [notas de la versión](/docs/changelog#v0.1.1) incluyen la entrada, y las [limitaciones conocidas de 0.1.0](/docs/changelog#v0.1.0-limitations) siguen vigentes.
+
+## Sin probar todavía
+
+- La barra de desplazamiento y Shift+PgUp / Shift+PgDn en Windows y Linux a mano. Se comprobaron a mano en macOS; en Windows y Linux solo las cubren pruebas automáticas.
+- El paquete para Mac con Intel en un Mac con Intel. Solo se ha iniciado en CI.
+
+## Actualizar
+
+Descargue 0.1.1 desde la [página de descarga](/download). Es gratuito y de código abierto, sin cuenta y sin telemetría. Compruebe cada descarga con `SHA256SUMS` ([cómo](/articles/is-myxterm-safe-to-install)).
+
+¿Echa algo en falta en el terminal? Inicie un debate en [GitHub Discussions](https://github.com/adramelech/MyXterm/discussions) o [abra una incidencia](https://github.com/adramelech/MyXterm/issues). Solemos responder en unas horas y, como mucho, en unos pocos días, y una corrección como esta puede llegar el mismo día. Lo que viene después está en la [hoja de ruta](/roadmap): una pestaña VNC integrada está prevista para la próxima versión.

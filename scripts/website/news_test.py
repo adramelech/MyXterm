@@ -133,6 +133,7 @@ class NewsBuild(unittest.TestCase):
                 "listed-in-awesome-mac.html",
                 "mac-signed-and-notarized.html",
                 "myxterm-0-1-0.html",
+                "myxterm-0-1-1-terminal-scrollbar.html",
                 "not-a-terminal-a-connection-manager.html",
                 "production-safety.html",
                 "rdp-clipboard-and-linux-packages.html",
@@ -152,7 +153,7 @@ class NewsBuild(unittest.TestCase):
             ],
         )
         index = (self.site / "news.html").read_text(encoding="utf-8")
-        self.assertEqual(index.count('<li><article><h3><a href="/news/'), 21)
+        self.assertEqual(index.count('<li><article><h3><a href="/news/'), 22)
         self.assertLess(index.index("/news/production-safety"), index.index("/news/hosts-page-and-sessions-tree"))
         self.assertIn("Full development log", index)
         feed = ET.parse(self.site / "news.xml").getroot()
@@ -210,9 +211,9 @@ class NewsBuild(unittest.TestCase):
         self.assertIn('<a class="lang-link" href="/ru/news/production-safety" hreflang="ru" lang="ru">Русский</a>', en)
         self.assertNotIn('class="en-mark"', ru)
         index = (self.site / "ru/news.html").read_text(encoding="utf-8")
-        self.assertEqual(index.count('<li><article><h3><a href="/ru/news/'), 21)
+        self.assertEqual(index.count('<li><article><h3><a href="/ru/news/'), 22)
         feed = ET.parse(self.site / "ru/news.xml").getroot()
-        self.assertEqual(len(feed.findall("a:entry", ns)), 21)
+        self.assertEqual(len(feed.findall("a:entry", ns)), 22)
         self.assertIn("/ru/news/production-safety", ET.tostring(feed, encoding="unicode"))
         check_html(self, self.site / "ru/news/production-safety.html")
         self.assertEqual(len(locs), len(set(locs)))

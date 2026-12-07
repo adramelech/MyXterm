@@ -43,6 +43,35 @@
 &lt;p&gt;Правила взяты из раздела о безопасности продакшена в спецификации интерфейса (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), которой обязана следовать каждая функция. На 28 ноября 2026 г. ещё нет файла политик, который мог бы, например, принудительно включать журналирование на боевых панелях. Это запланировано.&lt;/p&gt;</content>
   </entry>
   <entry>
+    <title>MyXterm 0.1.1: полоса прокрутки для терминала</title>
+    <id>tag:myxterm.org,2026-12-07:ru/news/myxterm-0-1-1-terminal-scrollbar</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/myxterm-0-1-1-terminal-scrollbar"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>В MyXterm 0.1.1 у терминала появилась полоса прокрутки и постраничная прокрутка клавишами Shift+PgUp / Shift+PgDn по сообщению пользователя.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; опубликован на GitHub. Это небольшое обновление &lt;a href=&quot;https://myxterm.org/ru/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; с одним заметным изменением: у терминала теперь есть полоса прокрутки. Спасибо пользователю, который &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;сообщил о ней в задаче #175&lt;/a&gt;: когда вывод выходил за пределы одного экрана, ничто не показывало, где вы находитесь, и не за что было тянуть.&lt;/p&gt;
+&lt;h2 id=&quot;добавлено&quot;&gt;Добавлено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Полоса прокрутки у правого края терминала.&lt;/strong&gt; Это тонкая накладка поверх вывода, поэтому терминал сохраняет размер и число столбцов. Она появляется, пока вы прокручиваете, пока вид прокручен назад и когда вы наводите на неё указатель, а примерно через секунду снова скрывается.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Перетаскивайте полосу&lt;/strong&gt;, чтобы двигаться по буферу прокрутки, или &lt;strong&gt;щёлкните по её дорожке&lt;/strong&gt;, чтобы сдвинуться на страницу.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp и Shift+PgDn&lt;/strong&gt; листают буфер прокрутки по странице во всех ОС. В полноэкранных программах вроде vim, less и htop клавиши уходят программе, и полоса не рисуется.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Пакет для Mac с Intel&lt;/strong&gt; теперь собирает сам рабочий процесс релиза, рядом с пакетом для Apple silicon. В релизе 0.1.0 он уже был: его добавили после тега из тех же исходников.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;исправлено&quot;&gt;Исправлено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;У вывода длиннее одного экрана не было ни полосы прокрутки, ни способа вернуться назад с клавиатуры (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Для пользователей больше ничего не изменилось: остальные коммиты с момента 0.1.0 — это тесты, CI и сайт. &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v0.1.1&quot;&gt;Примечания к релизу&lt;/a&gt; содержат эту запись, а &lt;a href=&quot;https://myxterm.org/ru/docs/changelog#v0.1.0-limitations&quot;&gt;известные ограничения 0.1.0&lt;/a&gt; по-прежнему действуют.&lt;/p&gt;
+&lt;h2 id=&quot;что-ещё-не-проверено&quot;&gt;Что ещё не проверено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Полоса прокрутки и Shift+PgUp / Shift+PgDn в Windows и Linux вручную. Их проверяли вручную на macOS; в Windows и Linux их покрывают только автоматические тесты.&lt;/li&gt;
+&lt;li&gt;Пакет для Mac с Intel на Mac с Intel. Его только запускали в CI.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;обновление&quot;&gt;Обновление&lt;/h2&gt;
+&lt;p&gt;Скачайте 0.1.1 на &lt;a href=&quot;https://myxterm.org/ru/download&quot;&gt;странице загрузки&lt;/a&gt;. Он бесплатный и с открытым исходным кодом, без аккаунта и без телеметрии. Сверяйте каждый загруженный файл с &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/ru/articles/is-myxterm-safe-to-install&quot;&gt;как это сделать&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Чего-то ещё не хватает в терминале? Начните обсуждение в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; или &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;создайте задачу (issue)&lt;/a&gt;. Обычно мы отвечаем в течение нескольких часов, самое позднее — через несколько дней, а такое исправление может выйти в тот же день. Что будет дальше, сказано в &lt;a href=&quot;https://myxterm.org/ru/roadmap&quot;&gt;дорожной карте&lt;/a&gt;: встроенная вкладка VNC запланирована на следующий релиз.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>MyXterm 0.1.0, первый стабильный релиз</title>
     <id>tag:myxterm.org,2026-12-06:ru/news/myxterm-0-1-0</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/myxterm-0-1-0"/>

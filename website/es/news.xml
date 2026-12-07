@@ -43,6 +43,35 @@
 &lt;p&gt;Las reglas salen de la sección de seguridad en producción de la especificación de la interfaz (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), que toda función debe cumplir. A 28 de noviembre de 2026 todavía no hay un archivo de políticas que pueda, por ejemplo, obligar a registrar la sesión en los paneles de producción. Está previsto.&lt;/p&gt;</content>
   </entry>
   <entry>
+    <title>MyXterm 0.1.1: una barra de desplazamiento para el terminal</title>
+    <id>tag:myxterm.org,2026-12-07:es/news/myxterm-0-1-1-terminal-scrollbar</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/es/news/myxterm-0-1-1-terminal-scrollbar"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>MyXterm 0.1.1 da al terminal una barra de desplazamiento y desplazamiento por páginas con Shift+PgUp / Shift+PgDn, tras el aviso de un usuario.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; está publicado en GitHub. Es una pequeña actualización de &lt;a href=&quot;https://myxterm.org/es/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; con un cambio que se ve: el terminal ahora tiene una barra de desplazamiento. Gracias al usuario que lo &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;comunicó en la incidencia #175&lt;/a&gt;: cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.&lt;/p&gt;
+&lt;h2 id=&quot;novedades&quot;&gt;Novedades&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Una barra de desplazamiento en el borde derecho del terminal.&lt;/strong&gt; Es una superposición fina dibujada sobre la salida, así que el terminal conserva su tamaño y sus columnas. Aparece mientras se desplaza, mientras la vista está desplazada hacia atrás y cuando se apunta a ella, y se oculta de nuevo tras aproximadamente un segundo.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Arrastre la barra&lt;/strong&gt; para recorrer el historial de desplazamiento, o &lt;strong&gt;haga clic en su carril&lt;/strong&gt; para avanzar una página.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp y Shift+PgDn&lt;/strong&gt; recorren el historial de desplazamiento de página en página en todos los sistemas operativos. En programas de pantalla completa como vim, less y htop, las teclas llegan al programa y no se dibuja ninguna barra.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;El paquete para Mac con Intel&lt;/strong&gt; ahora lo genera el propio flujo de trabajo de publicación, junto al de Apple silicon. La versión 0.1.0 ya lo tenía, añadido tras su etiqueta a partir de las mismas fuentes.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;corregido&quot;&gt;Corregido&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;La salida más larga que una pantalla no tenía barra de desplazamiento ni forma de volver atrás con el teclado (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Nada más ha cambiado para los usuarios: los otros commits desde 0.1.0 son pruebas, CI y el sitio web. Las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v0.1.1&quot;&gt;notas de la versión&lt;/a&gt; incluyen la entrada, y las &lt;a href=&quot;https://myxterm.org/es/docs/changelog#v0.1.0-limitations&quot;&gt;limitaciones conocidas de 0.1.0&lt;/a&gt; siguen vigentes.&lt;/p&gt;
+&lt;h2 id=&quot;sin-probar-todavía&quot;&gt;Sin probar todavía&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;La barra de desplazamiento y Shift+PgUp / Shift+PgDn en Windows y Linux a mano. Se comprobaron a mano en macOS; en Windows y Linux solo las cubren pruebas automáticas.&lt;/li&gt;
+&lt;li&gt;El paquete para Mac con Intel en un Mac con Intel. Solo se ha iniciado en CI.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;actualizar&quot;&gt;Actualizar&lt;/h2&gt;
+&lt;p&gt;Descargue 0.1.1 desde la &lt;a href=&quot;https://myxterm.org/es/download&quot;&gt;página de descarga&lt;/a&gt;. Es gratuito y de código abierto, sin cuenta y sin telemetría. Compruebe cada descarga con &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/es/articles/is-myxterm-safe-to-install&quot;&gt;cómo&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;¿Echa algo en falta en el terminal? Inicie un debate en &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; o &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;abra una incidencia&lt;/a&gt;. Solemos responder en unas horas y, como mucho, en unos pocos días, y una corrección como esta puede llegar el mismo día. Lo que viene después está en la &lt;a href=&quot;https://myxterm.org/es/roadmap&quot;&gt;hoja de ruta&lt;/a&gt;: una pestaña VNC integrada está prevista para la próxima versión.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>MyXterm 0.1.0, la primera versión estable</title>
     <id>tag:myxterm.org,2026-12-06:es/news/myxterm-0-1-0</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/es/news/myxterm-0-1-0"/>

@@ -300,11 +300,11 @@ pages = ["index"]
 src = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">View on GitHub</a> · <a href="/download#build">Build from source</a>'''
 tgt = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">Ver no GitHub</a> · <a href="/download#build">Compilar a partir do código-fonte</a>'''
 
-[segments.d318ca922858]
+[segments.5e9acdccccaa]
 pages = ["index"]
 fact = true
-src = '''<data/> <data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Each release is tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux. <a href="/docs/changelog#v0.1.0-limitations">Known limitations</a>'''
-tgt = '''<data/> <data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Cada release é testado manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux. <a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a>'''
+src = '''<data/> <data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; 0.1.1 was checked by hand on macOS only. <a href="/docs/changelog#v0.1.0-limitations">Known limitations</a>'''
+tgt = '''<data/> <data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os releases até a 0.1.0 foram testados manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux; a 0.1.1 só foi verificada manualmente no macOS. <a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a>'''
 
 [segments.ca4124417678]
 pages = ["index"]
@@ -782,11 +782,11 @@ fact = true
 src = '''<a href="/docs/features">Full feature status</a> · <a href="/roadmap">Roadmap</a> · <a href="/mobaxterm-alternative">Coming from MobaXterm?</a> · <a href="/alternatives">Compare with other tools</a>'''
 tgt = '''<a href="/docs/features">Status completo dos recursos</a> · <a href="/roadmap">Roadmap</a> · <a href="/mobaxterm-alternative">Vem do MobaXterm?</a> · <a href="/alternatives">Comparar com outras ferramentas</a>'''
 
-[segments.dc260d5a1e81]
+[segments.4b0d26db9cbf]
 pages = ["index"]
 fact = true
-src = "Get the first stable release"
-tgt = "Baixe o primeiro release estável"
+src = "Get the latest stable release"
+tgt = "Baixe o release estável mais recente"
 
 [segments.42a36fc917b8]
 pages = ["index"]
@@ -824,11 +824,11 @@ fact = true
 src = "Can I download it?"
 tgt = "Posso baixar?"
 
-[segments.94a35bc9e1dc]
+[segments.501d8ac9a44d]
 pages = ["index"]
 fact = true
-src = '''Yes: <data/>, the first stable release, for macOS, Windows and Linux. <a href="/download">Download page</a>'''
-tgt = '''Sim: <data/>, o primeiro release estável, para macOS, Windows e Linux. <a href="/download">Página de download</a>'''
+src = '''Yes: <data/>, the latest stable release, for macOS, Windows and Linux. <a href="/download">Download page</a>'''
+tgt = '''Sim: <data/>, o release estável mais recente, para macOS, Windows e Linux. <a href="/download">Página de download</a>'''
 
 [segments.a0b958ce408c]
 pages = ["index"]
@@ -920,11 +920,11 @@ fact = true
 src = "Platforms"
 tgt = "Plataformas"
 
-[segments.d9dec9c9aff1]
+[segments.305b1e2f244b]
 pages = ["index"]
 fact = true
-src = "macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux before each release; packages are built and tested in CI"
-tgt = "macOS (Apple silicon e Intel, um build separado para cada um), Windows 10/11 x64, Linux x64. Testado manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux antes de cada release; os pacotes são gerados e testados no CI"
+src = "macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux, 0.1.1 on macOS only; packages are built and tested in CI"
+tgt = "macOS (Apple silicon e Intel, um build separado para cada um), Windows 10/11 x64, Linux x64. Releases até a 0.1.0 testados manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux, a 0.1.1 só no macOS; os pacotes são gerados e testados no CI"
 
 [segments.920e413c7d41]
 pages = ["index", "download", "docs/getting-started", "docs/features"]
@@ -932,11 +932,11 @@ fact = true
 src = "Status"
 tgt = "Status"
 
-[segments.32cfbce7da7c]
+[segments.e5f07d91bc90]
 pages = ["index"]
 fact = true
-src = "<data/>, the first stable release"
-tgt = "<data/>, o primeiro release estável"
+src = "<data/>, the latest stable release"
+tgt = "<data/>, o release estável mais recente"
 
 [segments.a4fe65264ef7]
 pages = ["index"]
@@ -1143,11 +1143,11 @@ pages = ["download"]
 src = "Download MyXterm for Windows, macOS and Linux"
 tgt = "Baixar o MyXterm para Windows, macOS e Linux"
 
-[segments.3667bbd873bd]
+[segments.399141f9b39d]
 pages = ["download"]
 fact = true
-src = '''<data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. See the <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.'''
-tgt = '''<data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Veja as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>.'''
+src = '''<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. See the <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.'''
+tgt = '''<data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Veja as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>.'''
 
 [segments.f8ea7fa90e93]
 pages = ["download", "download-windows", "download-macos", "download-linux"]
@@ -1171,11 +1171,11 @@ fact = true
 src = '''<svg/>Windows <span class="yours">your system</span>'''
 tgt = '''<svg/>Windows <span class="yours">seu sistema</span>'''
 
-[segments.a8fdfeed01c4]
+[segments.e4078b21e8d0]
 pages = ["download"]
 fact = true
-src = "Windows 10/11, x64. Every release tested by hand on Windows 11 and Windows Server 2022."
-tgt = "Windows 10/11, x64. Cada versão é testada à mão no Windows 11 e no Windows Server 2022."
+src = "Windows 10/11, x64. Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022; 0.1.1 by automated tests only."
+tgt = "Windows 10/11, x64. Versões até a 0.1.0 testadas à mão no Windows 11 e no Windows Server 2022; a 0.1.1 só por testes automatizados."
 
 [segments.f77ab6144c46]
 pages = ["download", "download-windows"]
@@ -1243,11 +1243,11 @@ fact = true
 src = '''<svg/>Linux <span class="yours">your system</span>'''
 tgt = '''<svg/>Linux <span class="yours">seu sistema</span>'''
 
-[segments.d050d2a35fe4]
+[segments.74e4e565aa20]
 pages = ["download"]
 fact = true
-src = "x64; Wayland or X11 and a Vulkan driver. Every release tested by hand on an Ubuntu desktop."
-tgt = "x64; Wayland ou X11 e um driver Vulkan. Cada versão é testada à mão em um desktop Ubuntu."
+src = "x64; Wayland or X11 and a Vulkan driver. Releases up to 0.1.0 tested by hand on an Ubuntu desktop; 0.1.1 by automated tests only."
+tgt = "x64; Wayland ou X11 e um driver Vulkan. Versões até a 0.1.0 testadas à mão em um desktop Ubuntu; a 0.1.1 só por testes automatizados."
 
 [segments.93c5a3032b68]
 pages = ["download", "download-linux"]
@@ -1279,22 +1279,22 @@ fact = true
 src = '''<a href="/download-linux">Linux details: requirements, install, first run</a> · <a href="https://github.com/adramelech/MyXterm/releases">All files on GitHub Releases</a>'''
 tgt = '''<a href="/download-linux">Detalhes do Linux: requisitos, instalação, primeira execução</a> · <a href="https://github.com/adramelech/MyXterm/releases">Todos os arquivos no GitHub Releases</a>'''
 
-[segments.6ca349e936b4]
+[segments.53b4484c48b3]
 pages = ["download"]
 fact = true
-src = '''MyXterm is free (Apache-2.0) for Windows, Mac and Linux and is at <data/>, its first stable release. The buttons below read the <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> of the project when this page loads and link straight to the files there. Nothing is downloaded from this site.'''
-tgt = '''O MyXterm é grátis (Apache-2.0) para Windows, Mac e Linux e está na <data/>, seu primeiro release estável. Os botões abaixo leem o <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> do projeto quando esta página carrega e levam direto aos arquivos de lá. Nada é baixado deste site.'''
+src = '''MyXterm is free (Apache-2.0) for Windows, Mac and Linux and is at <data/>, its latest stable release. The buttons below read the <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> of the project when this page loads and link straight to the files there. Nothing is downloaded from this site.'''
+tgt = '''O MyXterm é grátis (Apache-2.0) para Windows, Mac e Linux e está na <data/>, seu release estável mais recente. Os botões abaixo leem o <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> do projeto quando esta página carrega e levam direto aos arquivos de lá. Nada é baixado deste site.'''
 
 [segments.089ad177cbab]
 pages = ["download"]
 src = "Before you run it"
 tgt = "Antes de executar"
 
-[segments.ff976af2d832]
+[segments.5d721b7573e9]
 pages = ["download"]
 fact = true
-src = '''<strong><data/> is the first stable release.</strong> The buttons offer published releases only: the newest stable release that has a file for them, or a release candidate, marked <q>RC</q>, only when no stable release has that file. They never offer the automatic build of every change (see <a href="#preview">Preview builds</a>). <strong>macOS builds are signed with an Apple Developer ID and notarized by Apple</strong> (since 3 December 2026), so they open without a Gatekeeper warning. Windows and Linux builds are <strong>unsigned</strong> (no Windows Authenticode yet), so Windows SmartScreen may warn before the app opens. Do not use release candidates or preview builds against production hosts.'''
-tgt = '''<strong><data/> é o primeiro release estável.</strong> Os botões oferecem apenas releases publicados: o release estável mais recente que tenha um arquivo para eles ou, só quando nenhum release estável tiver esse arquivo, um release candidate, marcado como <q>RC</q>. Eles nunca oferecem o build automático de cada alteração (veja <a href="#preview">Builds de prévia</a>). <strong>Os builds para macOS são assinados com um Apple Developer ID e notarizados pela Apple</strong> (desde 3 de dezembro de 2026), então abrem sem aviso do Gatekeeper. Os builds para Windows e Linux <strong>não são assinados</strong> (ainda sem Authenticode no Windows), então o Windows SmartScreen pode exibir um aviso antes de o aplicativo abrir. Não use release candidates nem builds de prévia com hosts de produção.'''
+src = '''<strong><data/> is the current stable release.</strong> The buttons offer published releases only: the newest stable release that has a file for them, or a release candidate, marked <q>RC</q>, only when no stable release has that file. They never offer the automatic build of every change (see <a href="#preview">Preview builds</a>). <strong>macOS builds are signed with an Apple Developer ID and notarized by Apple</strong> (since 3 December 2026), so they open without a Gatekeeper warning. Windows and Linux builds are <strong>unsigned</strong> (no Windows Authenticode yet), so Windows SmartScreen may warn before the app opens. Do not use release candidates or preview builds against production hosts.'''
+tgt = '''<strong><data/> é o release estável atual.</strong> Os botões oferecem apenas releases publicados: o release estável mais recente que tenha um arquivo para eles ou, só quando nenhum release estável tiver esse arquivo, um release candidate, marcado como <q>RC</q>. Eles nunca oferecem o build automático de cada alteração (veja <a href="#preview">Builds de prévia</a>). <strong>Os builds para macOS são assinados com um Apple Developer ID e notarizados pela Apple</strong> (desde 3 de dezembro de 2026), então abrem sem aviso do Gatekeeper. Os builds para Windows e Linux <strong>não são assinados</strong> (ainda sem Authenticode no Windows), então o Windows SmartScreen pode exibir um aviso antes de o aplicativo abrir. Não use release candidates nem builds de prévia com hosts de produção.'''
 
 [segments.c3580f2cb17b]
 pages = ["download"]
@@ -1480,11 +1480,11 @@ fact = true
 src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Windows 10 and 11 on x64 PCs, with tabbed terminals and SFTP. Saved hosts, jump hosts, tunnels, serial consoles and file transfers sit in one keyboard-first app, and it imports MobaXterm and PuTTY sessions. No account, no telemetry, no paid edition."
 tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para Windows 10 e 11 em PCs x64, com terminais em abas e SFTP. Hosts salvos, jump hosts, túneis, consoles seriais e transferências de arquivos ficam em um único aplicativo pensado para o teclado, que importa sessões do MobaXterm e do PuTTY. Sem conta, sem telemetria, sem edição paga."
 
-[segments.7225f1eb59db]
+[segments.2a9cb7b713f7]
 pages = ["download-windows"]
 fact = true
-src = '''<data/> <span><strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Every release tested by hand on Windows 11 and Windows Server 2022</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
-tgt = '''<data/> <span><strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Cada versão testada à mão no Windows 11 e no Windows Server 2022</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
+src = '''<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
+tgt = '''<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Versões até a 0.1.0 testadas à mão no Windows 11 e no Windows Server 2022</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
 
 [segments.c11dc73b7570]
 pages = ["download-windows"]
@@ -1990,11 +1990,11 @@ fact = true
 src = "Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi."
 tgt = "As mudanças no código Rust são compiladas e testadas no CI no Windows (formatação, lints, testes unitários, uma verificação de inicialização), e o CI instala, inicia e desinstala o .msi."
 
-[segments.039ccf87747f]
+[segments.c211d82eb47a]
 pages = ["download-windows"]
 fact = true
-src = "Every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds."
-tgt = "Cada versão desde a 0.1.0-rc.1 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada: SSH, SFTP, Remote Desktop e mais. A 0.1.0 passou nessas rodadas de teste."
+src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 only adds the terminal scrollbar and Shift+PgUp / Shift+PgDn; on Windows they are covered by automated tests, not tested by hand."
+tgt = "Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada: SSH, SFTP, Remote Desktop e mais. A 0.1.0 passou nessas rodadas de teste. A 0.1.1 só acrescenta a barra de rolagem do terminal e Shift+PgUp / Shift+PgDn; no Windows elas são cobertas por testes automatizados, não testadas à mão."
 
 [segments.a68f2908296e]
 pages = ["download-windows"]
@@ -2160,11 +2160,11 @@ fact = true
 src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for the Mac, with tabbed terminals and SFTP. It is a native app, not a Windows tool under Wine: saved hosts, jump hosts, tunnels, serial consoles and file transfers in one keyboard-first window, with secrets in the macOS Keychain. It imports MobaXterm, PuTTY and <code>~/.ssh/config</code> sessions."
 tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para Mac, com terminais em abas e SFTP. É um aplicativo nativo, não uma ferramenta do Windows rodando no Wine: hosts salvos, jump hosts, túneis, consoles seriais e transferências de arquivos em uma única janela pensada para o teclado, com os segredos no Keychain do macOS. Ele importa sessões do MobaXterm, do PuTTY e do <code>~/.ssh/config</code>."
 
-[segments.b895506d1ed5]
+[segments.d7e0162fcc3a]
 pages = ["download-macos"]
 fact = true
-src = '''<data/> <span><strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS 26, Apple silicon</span> <span>Intel Macs not checked</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
-tgt = '''<data/> <span><strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Desenvolvido e executado no macOS 26, Apple silicon</span> <span>Macs com Intel não verificados</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
+src = '''<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS 26, Apple silicon</span> <span>Intel Macs not checked</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
+tgt = '''<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Desenvolvido e executado no macOS 26, Apple silicon</span> <span>Macs com Intel não verificados</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
 
 [segments.34a4ddfde950]
 pages = ["download-macos"]
@@ -2637,11 +2637,11 @@ fact = true
 src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Linux desktops on Wayland or X11, with tabbed terminals and SFTP. Saved hosts, jump hosts, tunnels, serial consoles and file transfers sit in one keyboard-first app, with secrets in the Secret Service. It imports MobaXterm, PuTTY and <code>~/.ssh/config</code> sessions. Packages: .deb, .rpm, AppImage and .tar.gz."
 tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para desktops Linux com Wayland ou X11, com terminais em abas e SFTP. Hosts salvos, jump hosts, túneis, consoles seriais e transferências de arquivos ficam em um único aplicativo pensado para o teclado, com os segredos no Secret Service. Ele importa sessões do MobaXterm, do PuTTY e do <code>~/.ssh/config</code>. Pacotes: .deb, .rpm, AppImage e .tar.gz."
 
-[segments.ec19b1de8874]
+[segments.da949b5feb2e]
 pages = ["download-linux"]
 fact = true
-src = '''<data/> <span><strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
-tgt = '''<data/> <span><strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Linux testado no Ubuntu e com instalação testada em 10 distribuições</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
+src = '''<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
+tgt = '''<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Linux testado no Ubuntu e com instalação testada em 10 distribuições</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
 
 [segments.e2f0eed3a82e]
 pages = ["download-linux"]
@@ -2959,11 +2959,11 @@ fact = true
 src = "Every push to <code>main</code> and every pull request is built and tested in CI on Ubuntu 24.04. The release workflow builds the four packages, validates the desktop file and AppStream metadata, inspects the .deb and .rpm, and runs the AppImage with <code>--version</code>."
 tgt = "Todo push para <code>main</code> e todo pull request é compilado e testado no CI no Ubuntu 24.04. O workflow de release gera os quatro pacotes, valida o arquivo desktop e os metadados AppStream, inspeciona o .deb e o .rpm e executa o AppImage com <code>--version</code>."
 
-[segments.ce22aecedf6e]
+[segments.0a78f4c8d0f7]
 pages = ["download-linux"]
 fact = true
-src = "Every release since 0.1.0-rc.1 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. Other distributions, desktops and GPU drivers are not checked by hand."
-tgt = "Cada versão desde a 0.1.0-rc.1 foi testada à mão em uma máquina virtual com desktop Linux (Ubuntu) antes de ser publicada, e a 0.1.0 passou nessas rodadas de teste. Outras distribuições, desktops e drivers de GPU não são verificados à mão."
+src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 only adds the terminal scrollbar and Shift+PgUp / Shift+PgDn; on Linux they are covered by automated tests, not tested by hand. Other distributions, desktops and GPU drivers are not checked by hand."
+tgt = "Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão em uma máquina virtual com desktop Linux (Ubuntu) antes de ser publicada, e a 0.1.0 passou nessas rodadas de teste. A 0.1.1 só acrescenta a barra de rolagem do terminal e Shift+PgUp / Shift+PgDn; no Linux elas são cobertas por testes automatizados, não testadas à mão. Outras distribuições, desktops e drivers de GPU não são verificados à mão."
 
 [segments.b7173d048724]
 pages = ["download-linux"]
@@ -3092,17 +3092,17 @@ pages = ["mobaxterm-alternative"]
 src = "An open-source MobaXterm alternative for macOS, Linux and Windows"
 tgt = "Uma alternativa de código aberto ao MobaXterm para macOS, Linux e Windows"
 
-[segments.dcda46faf5fe]
+[segments.c31488368df0]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "MyXterm is a free (Apache-2.0), open-source SSH client and connection manager for people who work in terminals all day, currently at <data/>, its first stable release. It runs natively on Mac and Linux as well as Windows and imports MobaXterm sessions. This page compares the two from public sources, including where MyXterm is behind."
-tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis (Apache-2.0) e de código aberto para quem passa o dia em terminais, hoje na <data/>, seu primeiro release estável. Ele roda nativamente no Mac e no Linux, além do Windows, e importa sessões do MobaXterm. Esta página compara os dois com base em fontes públicas, inclusive onde o MyXterm está atrás."
+src = "MyXterm is a free (Apache-2.0), open-source SSH client and connection manager for people who work in terminals all day, currently at <data/>, its latest stable release. It runs natively on Mac and Linux as well as Windows and imports MobaXterm sessions. This page compares the two from public sources, including where MyXterm is behind."
+tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis (Apache-2.0) e de código aberto para quem passa o dia em terminais, hoje na <data/>, seu release estável mais recente. Ele roda nativamente no Mac e no Linux, além do Windows, e importa sessões do MobaXterm. Esta página compara os dois com base em fontes públicas, inclusive onde o MyXterm está atrás."
 
-[segments.6edd4ab49fce]
+[segments.57ce13249a53]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. It is named here only to describe compatibility and differences. Many items below are partial or planned. <data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet."
-tgt = "O MyXterm é um projeto independente e não é afiliado à Mobatek nem ao MobaXterm. MobaXterm é uma marca registrada da Mobatek. Ele é citado aqui apenas para descrever compatibilidade e diferenças. Muitos itens abaixo são parciais ou planejados. <data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código."
+src = "MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. It is named here only to describe compatibility and differences. Many items below are partial or planned. <data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet."
+tgt = "O MyXterm é um projeto independente e não é afiliado à Mobatek nem ao MobaXterm. MobaXterm é uma marca registrada da Mobatek. Ele é citado aqui apenas para descrever compatibilidade e diferenças. Muitos itens abaixo são parciais ou planejados. <data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código."
 
 [segments.9e90b1ac82ac]
 pages = ["mobaxterm-alternative"]
@@ -3264,11 +3264,11 @@ fact = true
 src = '''Installer and portable editions. <a href="https://mobaxterm.mobatek.net/download.html" class="src">download page</a>'''
 tgt = '''Edições com instalador e portátil. <a href="https://mobaxterm.mobatek.net/download.html" class="src">página de download</a>'''
 
-[segments.90ba833efec8]
+[segments.a4a8b8223075]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = '''<data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Installers and packages <span class="st st-partial">partial</span> <span class="id">APP-102</span>; portable mode <span class="st st-implemented">implemented</span> <span class="id">APP-101</span>'''
-tgt = '''<data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Instaladores e pacotes <span class="st st-partial">parcial</span> <span class="id">APP-102</span>; modo portátil <span class="st st-implemented">implementado</span> <span class="id">APP-101</span>'''
+src = '''<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Installers and packages <span class="st st-partial">partial</span> <span class="id">APP-102</span>; portable mode <span class="st st-implemented">implemented</span> <span class="id">APP-101</span>'''
+tgt = '''<data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Instaladores e pacotes <span class="st st-partial">parcial</span> <span class="id">APP-102</span>; modo portátil <span class="st st-implemented">implementado</span> <span class="id">APP-101</span>'''
 
 [segments.7c76efa3b4d4]
 pages = ["mobaxterm-alternative"]
@@ -3683,11 +3683,11 @@ fact = true
 src = "MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows. This page puts it next to the tools people usually compare it with: Termius, SecureCRT, Royal TS, Remote Desktop Manager, PuTTY and Tabby. What each vendor says about itself is quoted from its own site, with the date it was read; where MyXterm is behind, it says so."
 tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto para macOS, Linux e Windows. Esta página o coloca ao lado das ferramentas com que ele costuma ser comparado: Termius, SecureCRT, Royal TS, Remote Desktop Manager, PuTTY e Tabby. O que cada fornecedor diz sobre si mesmo é citado do próprio site, com a data da leitura; onde o MyXterm está atrás, a página diz."
 
-[segments.23710be99922]
+[segments.c4a01a7eb843]
 pages = ["termius-securecrt-alternative", "alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative", "free", "mobaxterm-license-key", "securecrt-license-key", "xshell-license-key", "termius-pro-free", "royal-ts-license-key", "remote-desktop-manager-license-key", "articles/putty-alternatives-fake-putty-downloads"]
 fact = true
-src = '''<data/> <span><strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
-tgt = '''<data/> <span><strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
+src = '''<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
+tgt = '''<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
 
 [segments.cb0143ca88da]
 pages = ["termius-securecrt-alternative"]
@@ -4164,11 +4164,11 @@ fact = true
 src = "MyXterm is a free, open-source SSH client and SSH manager for the Mac and Linux, and Windows too: a multi-session terminal with tabs, split panes and SFTP. It keeps your saved hosts, jump hosts, tunnels, serial consoles and file transfers in one keyboard-first app, so you don't need a Windows tool under Wine or five separate utilities."
 tgt = "O MyXterm é um cliente SSH e gerenciador SSH grátis e de código aberto para Mac e Linux, e também para Windows: um terminal multissessão com abas, painéis divididos e SFTP. Ele reúne hosts salvos, jump hosts, túneis, consoles seriais e transferências de arquivos em um único aplicativo pensado para o teclado, então você não precisa de uma ferramenta do Windows no Wine nem de cinco utilitários separados."
 
-[segments.f3c1cd6bd65e]
+[segments.392b4f50a513]
 pages = ["ssh-client-mac-linux"]
 fact = true
-src = '''<data/> <span><strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS (Apple silicon)</span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
-tgt = '''<data/> <span><strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Desenvolvido e executado no macOS (Apple silicon)</span> <span>Linux testado no Ubuntu e com instalação testada em 10 distribuições</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
+src = '''<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Developed and run on macOS (Apple silicon)</span> <span>Linux tested on Ubuntu and install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span>'''
+tgt = '''<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Desenvolvido e executado no macOS (Apple silicon)</span> <span>Linux testado no Ubuntu e com instalação testada em 10 distribuições</span> <span><a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a></span>'''
 
 [segments.a4184a7ee689]
 pages = ["ssh-client-mac-linux"]
@@ -4364,11 +4364,11 @@ pages = ["faq"]
 src = "Frequently asked questions"
 tgt = "Perguntas frequentes"
 
-[segments.afc6db4dadb6]
+[segments.d655de265374]
 pages = ["faq"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH, SFTP and terminal app for macOS, Linux and Windows. Its first stable release is <data/>. Short, honest answers below. If yours is missing, ask in <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> or <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a>.'''
-tgt = '''O MyXterm é um aplicativo de SSH, SFTP e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. O primeiro release estável dele é a <data/>. Respostas curtas e honestas abaixo. Se a sua pergunta não estiver aqui, pergunte no <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> ou <a href="https://github.com/adramelech/MyXterm/issues">abra uma issue</a>.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH, SFTP and terminal app for macOS, Linux and Windows. Its latest stable release is <data/>. Short, honest answers below. If yours is missing, ask in <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> or <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a>.'''
+tgt = '''O MyXterm é um aplicativo de SSH, SFTP e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. O release estável mais recente dele é a <data/>. Respostas curtas e honestas abaixo. Se a sua pergunta não estiver aqui, pergunte no <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> ou <a href="https://github.com/adramelech/MyXterm/issues">abra uma issue</a>.'''
 
 [segments.9a72221a2747]
 pages = ["faq", "privacy"]
@@ -4475,11 +4475,11 @@ fact = true
 src = "Is it ready to use?"
 tgt = "Ele já está pronto para uso?"
 
-[segments.68e16b6a595c]
+[segments.81c278547766]
 pages = ["faq"]
 fact = true
-src = '''Yes, for daily work. MyXterm's first stable release is out: <data/>. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. Intel Macs have their own package, so far only started in CI; no human or third-party security audit has been done. Most features work but are partial against their <a href="/docs/features">full specification</a>, and each comparison page lists where MyXterm is behind. The release notes list its <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.'''
-tgt = '''Sim, para o trabalho diário. O primeiro release estável do MyXterm já saiu: <data/>. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código, então o Windows SmartScreen exibe um aviso. Macs com Intel têm um pacote próprio, até agora só iniciado no CI; nenhuma auditoria de segurança humana ou de terceiros foi feita. A maioria dos recursos funciona, mas é parcial em relação à sua <a href="/docs/features">especificação completa</a>, e cada página de comparação lista onde o MyXterm está atrás. As notas de versão listam as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>.'''
+src = '''Yes, for daily work. MyXterm's latest stable release is out: <data/>. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet, so Windows SmartScreen warns. Intel Macs have their own package, so far only started in CI; no human or third-party security audit has been done. Most features work but are partial against their <a href="/docs/features">full specification</a>, and each comparison page lists where MyXterm is behind. The release notes list its <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>.'''
+tgt = '''Sim, para o trabalho diário. O release estável mais recente do MyXterm já saiu: <data/>. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código, então o Windows SmartScreen exibe um aviso. Macs com Intel têm um pacote próprio, até agora só iniciado no CI; nenhuma auditoria de segurança humana ou de terceiros foi feita. A maioria dos recursos funciona, mas é parcial em relação à sua <a href="/docs/features">especificação completa</a>, e cada página de comparação lista onde o MyXterm está atrás. As notas de versão listam as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>.'''
 
 [segments.35e60f859589]
 pages = ["faq"]
@@ -4632,11 +4632,11 @@ fact = true
 src = "Roadmap"
 tgt = "Roadmap"
 
-[segments.e59bae9709b5]
+[segments.ca20242d20bc]
 pages = ["roadmap"]
 fact = true
-src = '''MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows. <data/>, the first stable release, is out; its <a href="/docs/changelog#v0.1.0-limitations">known limitations</a> are listed in the release notes. This page says what works in the current builds, what is in review now, what the first users asked for and what comes next. The dates in the plan are rough and may move, and every feature is free.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto para macOS, Linux e Windows. A <data/>, o primeiro release estável, já saiu; as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> estão listadas nas notas de versão. Esta página diz o que funciona nos builds atuais, o que está em revisão agora, o que os primeiros usuários pediram e o que vem depois. As datas do plano são aproximadas e podem mudar, e todos os recursos são grátis.'''
+src = '''MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows. <data/>, the latest stable release, is out; its <a href="/docs/changelog#v0.1.0-limitations">known limitations</a> are listed in the release notes. This page says what works in the current builds, what is in review now, what the first users asked for and what comes next. The dates in the plan are rough and may move, and every feature is free.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto para macOS, Linux e Windows. A <data/>, o release estável mais recente, já saiu; as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> estão listadas nas notas de versão. Esta página diz o que funciona nos builds atuais, o que está em revisão agora, o que os primeiros usuários pediram e o que vem depois. As datas do plano são aproximadas e podem mudar, e todos os recursos são grátis.'''
 
 [segments.1f2821ff2d7b]
 pages = ["roadmap"]
@@ -4649,6 +4649,11 @@ pages = ["roadmap", "docs/features"]
 fact = true
 src = '''<a href="#today">What works today</a>'''
 tgt = '''<a href="#today">O que já funciona</a>'''
+
+[segments.4656f58917f8]
+pages = ["roadmap"]
+src = '''<a href="#done-0-1-1">Done (in 0.1.1)</a>'''
+tgt = '''<a href="#done-0-1-1">Concluído (na 0.1.1)</a>'''
 
 [segments.da1a16c0ca24]
 pages = ["roadmap"]
@@ -5032,6 +5037,30 @@ fact = true
 src = '''<a href="/docs/features">Full feature status, feature by feature</a>'''
 tgt = '''<a href="/docs/features">Status completo, recurso por recurso</a>'''
 
+[segments.714c0024f55b]
+pages = ["roadmap"]
+fact = true
+src = "Done (in 0.1.1)"
+tgt = "Concluído (na 0.1.1)"
+
+[segments.e71d5e616c2d]
+pages = ["roadmap"]
+fact = true
+src = '''A small update to 0.1.0, published on 7 December 2026 (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>).'''
+tgt = '''Uma pequena atualização da 0.1.0, publicada em 7 de dezembro de 2026 (<a href="/news/myxterm-0-1-1-terminal-scrollbar">notícia</a>, <a href="/docs/changelog#v0.1.1">notas de versão</a>).'''
+
+[segments.a98b0d034557]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Terminal scrollbar:</strong> a scrollbar over the right edge of the terminal, and Shift+PgUp / Shift+PgDn to move a page through the scrollback (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>); checked by hand on macOS, on Windows and Linux only by automated tests'''
+tgt = '''<strong>Barra de rolagem do terminal:</strong> uma barra sobre a borda direita do terminal e Shift+PgUp / Shift+PgDn para percorrer o histórico de rolagem uma página por vez (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>); verificada à mão no macOS, no Windows e no Linux apenas por testes automatizados'''
+
+[segments.f2173006afc6]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Intel Macs:</strong> the release workflow builds the separate Intel (x86_64) package itself; it has only been started in CI, not tried by hand on an Intel Mac"
+tgt = "<strong>Macs com Intel:</strong> o workflow de release agora gera ele mesmo o pacote separado para Intel (x86_64); ele só foi iniciado no CI, não testado à mão em um Mac com Intel"
+
 [segments.1b1a54362126]
 pages = ["roadmap"]
 fact = true
@@ -5355,6 +5384,18 @@ pages = ["roadmap"]
 fact = true
 src = '''0.1.0, the first stable release: release candidates update to it by themselves, and Homebrew <code>adramelech/tap/myxterm</code> and Scoop <code>myxterm/myxterm</code> install it (<a href="/docs/changelog#v0.1.0">release notes</a>)'''
 tgt = '''0.1.0, o primeiro release estável: os release candidates se atualizam para ele sozinhos, e o Homebrew <code>adramelech/tap/myxterm</code> e o Scoop <code>myxterm/myxterm</code> o instalam (<a href="/docs/changelog#v0.1.0">notas de versão</a>)'''
+
+[segments.5d3788bd58f1]
+pages = ["roadmap"]
+fact = true
+src = "7 December 2026 (done)"
+tgt = "7 de dezembro de 2026 (concluído)"
+
+[segments.d06e90c427a3]
+pages = ["roadmap"]
+fact = true
+src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
+tgt = '''0.1.1: uma barra de rolagem e Shift+PgUp / Shift+PgDn para percorrer o histórico de rolagem do terminal (<a href="/news/myxterm-0-1-1-terminal-scrollbar">notícia</a>, <a href="/docs/changelog#v0.1.1">notas de versão</a>)'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
@@ -5700,11 +5741,11 @@ pages = ["alternatives"]
 src = "Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared"
 tgt = "Alternativas ao PuTTY, Termius, SecureCRT e outros: clientes SSH e gerenciadores de conexões comparados"
 
-[segments.a13f86c9e406]
+[segments.17010ac3124d]
 pages = ["alternatives"]
 fact = true
-src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. This page lists the twelve tools people most often compare it with, in one table, each with its own page: what the vendor says about it, who should stay with it, where MyXterm differs, where MyXterm is behind, and how to move your sessions."
-tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. Esta página reúne, em uma tabela, as doze ferramentas com que ele é comparado com mais frequência, cada uma com a sua página: o que o fornecedor diz sobre ela, quem deve continuar com ela, onde o MyXterm é diferente, onde o MyXterm está atrás e como migrar as suas sessões."
+src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. This page lists the twelve tools people most often compare it with, in one table, each with its own page: what the vendor says about it, who should stay with it, where MyXterm differs, where MyXterm is behind, and how to move your sessions."
+tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. Esta página reúne, em uma tabela, as doze ferramentas com que ele é comparado com mais frequência, cada uma com a sua página: o que o fornecedor diz sobre ela, quem deve continuar com ela, onde o MyXterm é diferente, onde o MyXterm está atrás e como migrar as suas sessões."
 
 [segments.e160f405356c]
 pages = ["alternatives"]
@@ -6329,11 +6370,11 @@ pages = ["putty-alternative"]
 src = "A PuTTY alternative with tabs, for Mac, Linux and Windows"
 tgt = "Uma alternativa ao PuTTY com abas, para Mac, Linux e Windows"
 
-[segments.2c821d3f8001]
+[segments.52af6f6af376]
 pages = ["putty-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. PuTTY describes itself as a free implementation of SSH and Telnet for Windows and Unix platforms <a href="#s-putty" class="src">[1]</a>. This page is for PuTTY users who want tabs, a session tree and a file browser in the same window, and it says plainly where PuTTY is still the better pick.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O PuTTY se descreve como uma implementação gratuita de SSH e Telnet para plataformas Windows e Unix <a href="#s-putty" class="src">[1]</a>. Esta página é para quem usa o PuTTY e quer abas, uma árvore de sessões e um navegador de arquivos na mesma janela, e diz com clareza onde o PuTTY ainda é a melhor escolha.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. PuTTY describes itself as a free implementation of SSH and Telnet for Windows and Unix platforms <a href="#s-putty" class="src">[1]</a>. This page is for PuTTY users who want tabs, a session tree and a file browser in the same window, and it says plainly where PuTTY is still the better pick.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O PuTTY se descreve como uma implementação gratuita de SSH e Telnet para plataformas Windows e Unix <a href="#s-putty" class="src">[1]</a>. Esta página é para quem usa o PuTTY e quer abas, uma árvore de sessões e um navegador de arquivos na mesma janela, e diz com clareza onde o PuTTY ainda é a melhor escolha.'''
 
 [segments.2f1dbb2b9125]
 pages = ["putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative"]
@@ -6787,11 +6828,11 @@ pages = ["termius-alternative"]
 src = "A free, open-source Termius alternative for the desktop"
 tgt = "Uma alternativa ao Termius grátis e de código aberto para o desktop"
 
-[segments.373d29405641]
+[segments.92619146fb21]
 pages = ["termius-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. Termius calls itself a modern SSH client for Mac, Windows, Linux, iOS and Android <a href="#s-termius" class="src">[1]</a>, with a free Starter plan and paid plans that add cloud sync and team vaults <a href="#s-termius-pricing" class="src">[2]</a>. MyXterm is a different trade: desktop only, nothing to sign up for, and no paid tier.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O Termius se apresenta como um cliente SSH moderno para Mac, Windows, Linux, iOS e Android <a href="#s-termius" class="src">[1]</a>, com um plano Starter grátis e planos pagos que acrescentam sincronização em nuvem e cofres de equipe <a href="#s-termius-pricing" class="src">[2]</a>. O MyXterm faz outra escolha: só desktop, nada para cadastrar e nenhum plano pago.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. Termius calls itself a modern SSH client for Mac, Windows, Linux, iOS and Android <a href="#s-termius" class="src">[1]</a>, with a free Starter plan and paid plans that add cloud sync and team vaults <a href="#s-termius-pricing" class="src">[2]</a>. MyXterm is a different trade: desktop only, nothing to sign up for, and no paid tier.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O Termius se apresenta como um cliente SSH moderno para Mac, Windows, Linux, iOS e Android <a href="#s-termius" class="src">[1]</a>, com um plano Starter grátis e planos pagos que acrescentam sincronização em nuvem e cofres de equipe <a href="#s-termius-pricing" class="src">[2]</a>. O MyXterm faz outra escolha: só desktop, nada para cadastrar e nenhum plano pago.'''
 
 [segments.bb7884e0e807]
 pages = ["termius-alternative"]
@@ -7145,11 +7186,11 @@ pages = ["securecrt-alternative"]
 src = "A free, open-source SecureCRT alternative for network and systems engineers"
 tgt = "Uma alternativa ao SecureCRT grátis e de código aberto para engenheiros de rede e de sistemas"
 
-[segments.7b038199a527]
+[segments.ac767e9c2639]
 pages = ["securecrt-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. SecureCRT is VanDyke Software's commercial terminal client for Windows, macOS and Linux <a href="#s-crt" class="src">[1]</a>, sold per licence with a year or three of updates <a href="#s-crt-pricing" class="src">[2]</a>. It is mature and scriptable; MyXterm is younger and free. This page sets out what that means in practice.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O SecureCRT é o cliente de terminal comercial da VanDyke Software para Windows, macOS e Linux <a href="#s-crt" class="src">[1]</a>, vendido por licença com um ou três anos de atualizações <a href="#s-crt-pricing" class="src">[2]</a>. Ele é maduro e programável por scripts; o MyXterm é mais novo e grátis. Esta página mostra o que isso significa na prática.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. SecureCRT is VanDyke Software's commercial terminal client for Windows, macOS and Linux <a href="#s-crt" class="src">[1]</a>, sold per licence with a year or three of updates <a href="#s-crt-pricing" class="src">[2]</a>. It is mature and scriptable; MyXterm is younger and free. This page sets out what that means in practice.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O SecureCRT é o cliente de terminal comercial da VanDyke Software para Windows, macOS e Linux <a href="#s-crt" class="src">[1]</a>, vendido por licença com um ou três anos de atualizações <a href="#s-crt-pricing" class="src">[2]</a>. Ele é maduro e programável por scripts; o MyXterm é mais novo e grátis. Esta página mostra o que isso significa na prática.'''
 
 [segments.f32e2697619e]
 pages = ["securecrt-alternative"]
@@ -7520,11 +7561,11 @@ pages = ["xshell-alternative"]
 src = "An Xshell alternative for Mac, Linux and Windows"
 tgt = "Uma alternativa ao Xshell para Mac, Linux e Windows"
 
-[segments.8072a460184d]
+[segments.8b222988b09f]
 pages = ["xshell-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. Xshell is NetSarang's SSH client for Windows <a href="#s-xshell-features" class="src">[2]</a>, sold as a perpetual licence, with a free licence for personal and educational use only <a href="#s-xshell-free" class="src">[3]</a>. If you need the same tool on a Mac or Linux, or a free tool you may use at work, read on.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O Xshell é o cliente SSH da NetSarang para Windows <a href="#s-xshell-features" class="src">[2]</a>, vendido como licença perpétua, com uma licença grátis apenas para uso pessoal e educacional <a href="#s-xshell-free" class="src">[3]</a>. Se você precisa da mesma ferramenta no Mac ou no Linux, ou de uma ferramenta grátis que possa usar no trabalho, continue lendo.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. Xshell is NetSarang's SSH client for Windows <a href="#s-xshell-features" class="src">[2]</a>, sold as a perpetual licence, with a free licence for personal and educational use only <a href="#s-xshell-free" class="src">[3]</a>. If you need the same tool on a Mac or Linux, or a free tool you may use at work, read on.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O Xshell é o cliente SSH da NetSarang para Windows <a href="#s-xshell-features" class="src">[2]</a>, vendido como licença perpétua, com uma licença grátis apenas para uso pessoal e educacional <a href="#s-xshell-free" class="src">[3]</a>. Se você precisa da mesma ferramenta no Mac ou no Linux, ou de uma ferramenta grátis que possa usar no trabalho, continue lendo.'''
 
 [segments.36cf9f30bb69]
 pages = ["xshell-alternative"]
@@ -7891,11 +7932,11 @@ pages = ["royal-ts-alternative"]
 src = "A Royal TS and Royal TSX alternative for SSH-first work"
 tgt = "Uma alternativa ao Royal TS e ao Royal TSX para quem trabalha principalmente com SSH"
 
-[segments.6871edb7229d]
+[segments.35830c2609c8]
 pages = ["royal-ts-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. Royal TS (Windows) and Royal TSX (macOS) are Royal Apps' multi-protocol remote management tools for RDP, VNC, SSH, web, file transfer and Windows administration <a href="#s-royal" class="src">[1]</a>. MyXterm covers a narrower field, terminals and files, and is free with no connection limit.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O Royal TS (Windows) e o Royal TSX (macOS) são as ferramentas multiprotocolo de gerenciamento remoto da Royal Apps para RDP, VNC, SSH, web, transferência de arquivos e administração do Windows <a href="#s-royal" class="src">[1]</a>. O MyXterm cobre um campo mais estreito, terminais e arquivos, e é grátis, sem limite de conexões.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. Royal TS (Windows) and Royal TSX (macOS) are Royal Apps' multi-protocol remote management tools for RDP, VNC, SSH, web, file transfer and Windows administration <a href="#s-royal" class="src">[1]</a>. MyXterm covers a narrower field, terminals and files, and is free with no connection limit.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O Royal TS (Windows) e o Royal TSX (macOS) são as ferramentas multiprotocolo de gerenciamento remoto da Royal Apps para RDP, VNC, SSH, web, transferência de arquivos e administração do Windows <a href="#s-royal" class="src">[1]</a>. O MyXterm cobre um campo mais estreito, terminais e arquivos, e é grátis, sem limite de conexões.'''
 
 [segments.15e75b9cdcc4]
 pages = ["royal-ts-alternative"]
@@ -8249,11 +8290,11 @@ pages = ["remote-desktop-manager-alternative"]
 src = "A Remote Desktop Manager alternative for SSH, SFTP and console work"
 tgt = "Uma alternativa ao Remote Desktop Manager para trabalho com SSH, SFTP e console"
 
-[segments.876f550e0b05]
+[segments.90c5684c9433]
 pages = ["remote-desktop-manager-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. Remote Desktop Manager (RDM) is Devolutions' application for centralising remote connections and sharing them with a team, listing 150+ protocols and 200+ integrations <a href="#s-rdm" class="src">[1]</a>. MyXterm does far less, on purpose: it is a workstation for people who spend the day in terminals.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O Remote Desktop Manager (RDM) é o aplicativo da Devolutions para centralizar conexões remotas e compartilhá-las com uma equipe, e lista mais de 150 protocolos e mais de 200 integrações <a href="#s-rdm" class="src">[1]</a>. O MyXterm faz bem menos, de propósito: é uma estação de trabalho para quem passa o dia em terminais.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. Remote Desktop Manager (RDM) is Devolutions' application for centralising remote connections and sharing them with a team, listing 150+ protocols and 200+ integrations <a href="#s-rdm" class="src">[1]</a>. MyXterm does far less, on purpose: it is a workstation for people who spend the day in terminals.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O Remote Desktop Manager (RDM) é o aplicativo da Devolutions para centralizar conexões remotas e compartilhá-las com uma equipe, e lista mais de 150 protocolos e mais de 200 integrações <a href="#s-rdm" class="src">[1]</a>. O MyXterm faz bem menos, de propósito: é uma estação de trabalho para quem passa o dia em terminais.'''
 
 [segments.1f2d02685f73]
 pages = ["remote-desktop-manager-alternative"]
@@ -8595,11 +8636,11 @@ pages = ["tabby-alternative"]
 src = "A Tabby alternative: a native, open-source SSH client"
 tgt = "Uma alternativa ao Tabby: um cliente SSH nativo e de código aberto"
 
-[segments.062ab3898a9e]
+[segments.232d119a3cb5]
 pages = ["tabby-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. Tabby is also open source (MIT): its README calls it a highly configurable terminal emulator, SSH and serial client for Windows, macOS and Linux <a href="#s-tabby" class="src">[1]</a>. Both are free, so the choice is about design and maturity, not price.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O Tabby também é de código aberto (MIT): o README dele o descreve como um emulador de terminal altamente configurável e cliente SSH e serial para Windows, macOS e Linux <a href="#s-tabby" class="src">[1]</a>. Os dois são grátis, então a escolha é sobre design e maturidade, não preço.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. Tabby is also open source (MIT): its README calls it a highly configurable terminal emulator, SSH and serial client for Windows, macOS and Linux <a href="#s-tabby" class="src">[1]</a>. Both are free, so the choice is about design and maturity, not price.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O Tabby também é de código aberto (MIT): o README dele o descreve como um emulador de terminal altamente configurável e cliente SSH e serial para Windows, macOS e Linux <a href="#s-tabby" class="src">[1]</a>. Os dois são grátis, então a escolha é sobre design e maturidade, não preço.'''
 
 [segments.a774cae867e9]
 pages = ["tabby-alternative"]
@@ -8972,11 +9013,11 @@ pages = ["mremoteng-alternative"]
 src = "An mRemoteNG alternative for macOS, Linux and Windows"
 tgt = "Uma alternativa ao mRemoteNG para macOS, Linux e Windows"
 
-[segments.64c908e9cb32]
+[segments.9e740553eeed]
 pages = ["mremoteng-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. mRemoteNG is also free and open source (GPL-2.0): its README calls it an open source, multi-protocol, tabbed remote connections manager, and lists Windows as its only supported system <a href="#s-mrem" class="src">[1]</a>. If you are looking for an mRemoteNG alternative because you moved to a Mac or Linux, or because your work is mostly SSH, this page shows where MyXterm fits and where mRemoteNG is still the better tool.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O mRemoteNG também é grátis e de código aberto (GPL-2.0): o README dele o descreve como um gerenciador de conexões remotas de código aberto, multiprotocolo e com abas, e lista o Windows como o único sistema suportado <a href="#s-mrem" class="src">[1]</a>. Se você procura uma alternativa ao mRemoteNG porque passou para um Mac ou para o Linux, ou porque o seu trabalho é principalmente SSH, esta página mostra onde o MyXterm se encaixa e onde o mRemoteNG ainda é a ferramenta mais indicada.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. mRemoteNG is also free and open source (GPL-2.0): its README calls it an open source, multi-protocol, tabbed remote connections manager, and lists Windows as its only supported system <a href="#s-mrem" class="src">[1]</a>. If you are looking for an mRemoteNG alternative because you moved to a Mac or Linux, or because your work is mostly SSH, this page shows where MyXterm fits and where mRemoteNG is still the better tool.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O mRemoteNG também é grátis e de código aberto (GPL-2.0): o README dele o descreve como um gerenciador de conexões remotas de código aberto, multiprotocolo e com abas, e lista o Windows como o único sistema suportado <a href="#s-mrem" class="src">[1]</a>. Se você procura uma alternativa ao mRemoteNG porque passou para um Mac ou para o Linux, ou porque o seu trabalho é principalmente SSH, esta página mostra onde o MyXterm se encaixa e onde o mRemoteNG ainda é a ferramenta mais indicada.'''
 
 [segments.bb357c0887fa]
 pages = ["mremoteng-alternative"]
@@ -9343,11 +9384,11 @@ pages = ["remmina-alternative"]
 src = "A Remmina alternative for SSH work, on Linux, Mac and Windows"
 tgt = "Uma alternativa ao Remmina para trabalho com SSH, no Linux, Mac e Windows"
 
-[segments.f64153eb7053]
+[segments.8a1567404d1f]
 pages = ["remmina-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. Remmina is a free, copyleft (GPLv2+) remote desktop client written in GTK; it supports RDP, VNC, SPICE, X2Go, SSH, WWW and EXEC <a href="#s-remmina" class="src">[1]</a>. The two overlap less than the word <q>alternative</q> suggests: Remmina is built around remote desktops, MyXterm around terminals. On Linux, MyXterm even opens RDP sessions in Remmina when it is installed.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O Remmina é um cliente de área de trabalho remota grátis e copyleft (GPLv2+), escrito em GTK; ele suporta RDP, VNC, SPICE, X2Go, SSH, WWW e EXEC <a href="#s-remmina" class="src">[1]</a>. Os dois se sobrepõem menos do que a palavra <q>alternativa</q> sugere: o Remmina é construído em torno de áreas de trabalho remotas, o MyXterm em torno de terminais. No Linux, o MyXterm até abre sessões RDP no Remmina, quando ele está instalado.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. Remmina is a free, copyleft (GPLv2+) remote desktop client written in GTK; it supports RDP, VNC, SPICE, X2Go, SSH, WWW and EXEC <a href="#s-remmina" class="src">[1]</a>. The two overlap less than the word <q>alternative</q> suggests: Remmina is built around remote desktops, MyXterm around terminals. On Linux, MyXterm even opens RDP sessions in Remmina when it is installed.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O Remmina é um cliente de área de trabalho remota grátis e copyleft (GPLv2+), escrito em GTK; ele suporta RDP, VNC, SPICE, X2Go, SSH, WWW e EXEC <a href="#s-remmina" class="src">[1]</a>. Os dois se sobrepõem menos do que a palavra <q>alternativa</q> sugere: o Remmina é construído em torno de áreas de trabalho remotas, o MyXterm em torno de terminais. No Linux, o MyXterm até abre sessões RDP no Remmina, quando ele está instalado.'''
 
 [segments.1a682ef793c2]
 pages = ["remmina-alternative"]
@@ -9642,11 +9683,11 @@ pages = ["windterm-alternative"]
 src = "A WindTerm alternative that is fully open source"
 tgt = "Uma alternativa ao WindTerm totalmente de código aberto"
 
-[segments.74f9d6f4bb77]
+[segments.39f37c61fad1]
 pages = ["windterm-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. WindTerm describes itself as a professional cross-platform SSH/SFTP/Shell/Telnet/Tmux/Serial terminal, free for commercial and non-commercial use <a href="#s-windterm" class="src">[1]</a>. Both cover the same ground on all three systems; they differ in how open the code is, in maturity, and in what each puts first.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O WindTerm se descreve como um terminal SSH/SFTP/Shell/Telnet/Tmux/Serial profissional e multiplataforma, grátis para uso comercial e não comercial <a href="#s-windterm" class="src">[1]</a>. Os dois cobrem o mesmo terreno nos três sistemas; diferem em quão aberto é o código, na maturidade e no que cada um coloca em primeiro lugar.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. WindTerm describes itself as a professional cross-platform SSH/SFTP/Shell/Telnet/Tmux/Serial terminal, free for commercial and non-commercial use <a href="#s-windterm" class="src">[1]</a>. Both cover the same ground on all three systems; they differ in how open the code is, in maturity, and in what each puts first.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O WindTerm se descreve como um terminal SSH/SFTP/Shell/Telnet/Tmux/Serial profissional e multiplataforma, grátis para uso comercial e não comercial <a href="#s-windterm" class="src">[1]</a>. Os dois cobrem o mesmo terreno nos três sistemas; diferem em quão aberto é o código, na maturidade e no que cada um coloca em primeiro lugar.'''
 
 [segments.22f09b2678c0]
 pages = ["windterm-alternative"]
@@ -9941,11 +9982,11 @@ pages = ["electerm-alternative"]
 src = "An electerm alternative: a native, open-source SSH client"
 tgt = "Uma alternativa ao electerm: um cliente SSH nativo e de código aberto"
 
-[segments.e869636ea9df]
+[segments.8bae9cc369d1]
 pages = ["electerm-alternative"]
 fact = true
-src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its first stable release. electerm is also free and open source (MIT): its repository calls it a terminal/ssh/sftp/ftp/telnet/serialport/RDP/VNC/Spice client for desktop and mobile systems <a href="#s-electerm" class="src">[1]</a>. Both are free, so the choice is about design, scope and maturity, not price.'''
-tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu primeiro release estável. O electerm também é grátis e de código aberto (MIT): o repositório dele o descreve como um cliente terminal/ssh/sftp/ftp/telnet/serialport/RDP/VNC/Spice para sistemas desktop e móveis <a href="#s-electerm" class="src">[1]</a>. Os dois são grátis, então a escolha é sobre design, escopo e maturidade, não preço.'''
+src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. electerm is also free and open source (MIT): its repository calls it a terminal/ssh/sftp/ftp/telnet/serialport/RDP/VNC/Spice client for desktop and mobile systems <a href="#s-electerm" class="src">[1]</a>. Both are free, so the choice is about design, scope and maturity, not price.'''
+tgt = '''O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows, hoje na <data/>, seu release estável mais recente. O electerm também é grátis e de código aberto (MIT): o repositório dele o descreve como um cliente terminal/ssh/sftp/ftp/telnet/serialport/RDP/VNC/Spice para sistemas desktop e móveis <a href="#s-electerm" class="src">[1]</a>. Os dois são grátis, então a escolha é sobre design, escopo e maturidade, não preço.'''
 
 [segments.84b7bbca50d6]
 pages = ["electerm-alternative"]
@@ -10398,11 +10439,11 @@ fact = true
 src = "<strong>Secrets:</strong> only in the OS keychain, never in a MyXterm file."
 tgt = "<strong>Segredos:</strong> somente no chaveiro do sistema, nunca em um arquivo do MyXterm."
 
-[segments.0e4f08a734e8]
+[segments.bacae5f8591d]
 pages = ["free", "mobaxterm-license-key", "securecrt-license-key", "xshell-license-key", "termius-pro-free", "royal-ts-license-key", "remote-desktop-manager-license-key"]
 fact = true
-src = "MyXterm is young: <data/> is its first stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done."
-tgt = "O MyXterm é jovem: <data/> é o seu primeiro release estável. O app para macOS é assinado e notarizado, para Apple silicon e para Intel (o pacote para Intel até agora só foi iniciado no CI, ainda não foi testado à mão). O .zip e o .msi do Windows no GitHub e os pacotes Linux não têm assinatura de código; uma versão na Microsoft Store aguarda certificação. A maioria dos recursos é parcial em relação à sua especificação completa, e nenhuma auditoria de segurança de terceiros foi feita."
+src = "MyXterm is young: <data/> is its latest stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done."
+tgt = "O MyXterm é jovem: <data/> é o seu release estável mais recente. O app para macOS é assinado e notarizado, para Apple silicon e para Intel (o pacote para Intel até agora só foi iniciado no CI, ainda não foi testado à mão). O .zip e o .msi do Windows no GitHub e os pacotes Linux não têm assinatura de código; uma versão na Microsoft Store aguarda certificação. A maioria dos recursos é parcial em relação à sua especificação completa, e nenhuma auditoria de segurança de terceiros foi feita."
 
 [segments.c3e8a9cc7d80]
 pages = ["free"]
@@ -12596,11 +12637,11 @@ fact = true
 src = '''Source: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/BUILD_GUIDE.md">docs/BUILD_GUIDE.md</a>, the README and <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, rendered at commit <code>d3c5c87</code>.'''
 tgt = '''Fonte: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/BUILD_GUIDE.md">docs/BUILD_GUIDE.md</a>, o README e o <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, gerado no commit <code>d3c5c87</code>.'''
 
-[segments.1d2575550c50]
+[segments.2e993925535b]
 pages = ["docs/getting-started"]
 fact = true
-src = '''<data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Windows and Linux builds compile in CI; a Windows build was started by hand on a clean Windows Server 2022 and passed its self-check; Linux packages are install-tested in CI on 10 distributions but have not been tested by hand on a desktop yet. Read the <a href="/docs/changelog#v0.1.0-limitations">known limitations</a> of this release.'''
-tgt = '''<data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os builds para Windows e Linux compilam na CI; um build para Windows foi iniciado manualmente em um Windows Server 2022 limpo e passou na autoverificação; os pacotes Linux têm a instalação testada na CI em 10 distribuições, mas ainda não foram testados manualmente em um desktop. Leia as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> deste release.'''
+src = '''<data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Windows and Linux builds compile in CI; a Windows build was started by hand on a clean Windows Server 2022 and passed its self-check; Linux packages are install-tested in CI on 10 distributions but have not been tested by hand on a desktop yet. Read the <a href="/docs/changelog#v0.1.0-limitations">known limitations</a> of this release.'''
+tgt = '''<data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os builds para Windows e Linux compilam na CI; um build para Windows foi iniciado manualmente em um Windows Server 2022 limpo e passou na autoverificação; os pacotes Linux têm a instalação testada na CI em 10 distribuições, mas ainda não foram testados manualmente em um desktop. Leia as <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> deste release.'''
 
 [segments.6b499421dd2d]
 pages = ["docs/getting-started"]
@@ -16475,11 +16516,11 @@ fact = true
 src = '''Sources: the project engineering guide (§2, §3, §5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §3 and §5, <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> and the <a href="/docs/changelog">changelog</a>, rendered at commit <code>d3c5c87</code>.'''
 tgt = '''Fontes: o guia de engenharia do projeto (seções 2, 3 e 5), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> seções 3 e 5, o <a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> e o <a href="/docs/changelog">changelog</a>, gerado no commit <code>d3c5c87</code>.'''
 
-[segments.761c52ff6029]
+[segments.4b87947b3789]
 pages = ["docs/security"]
 fact = true
-src = "MyXterm stores secrets only in the OS keychain, never accepts a changed host key silently, binds listeners to loopback by default and marks production hosts in words. Its first stable release is <data/>, and it has had no human or third-party security audit."
-tgt = "O MyXterm guarda segredos somente no chaveiro do sistema, nunca aceita em silêncio uma chave de host alterada, usa loopback por padrão nos listeners e marca hosts de produção com palavras. O primeiro release estável dele é a <data/>, e ele não passou por nenhuma auditoria de segurança humana ou de terceiros."
+src = "MyXterm stores secrets only in the OS keychain, never accepts a changed host key silently, binds listeners to loopback by default and marks production hosts in words. Its latest stable release is <data/>, and it has had no human or third-party security audit."
+tgt = "O MyXterm guarda segredos somente no chaveiro do sistema, nunca aceita em silêncio uma chave de host alterada, usa loopback por padrão nos listeners e marca hosts de produção com palavras. O release estável mais recente dele é a <data/>, e ele não passou por nenhuma auditoria de segurança humana ou de terceiros."
 
 [segments.6f7e8294853a]
 pages = ["docs/security"]
@@ -16763,11 +16804,11 @@ fact = true
 src = "Please don't open a public issue for security problems. Never send real credentials, private keys or customer data; use synthetic values."
 tgt = "Por favor, não abra uma issue pública para problemas de segurança. Nunca envie credenciais reais, chaves privadas ou dados de clientes; use valores sintéticos."
 
-[segments.9e15f6bd1a10]
+[segments.8d0eed922aaf]
 pages = ["docs/security"]
 fact = true
-src = "Acknowledgement within <strong>3 business days</strong>, an initial assessment within <strong>10 business days</strong>, coordinated disclosure (normally ≤ 90 days) with a GitHub Security Advisory, and a permanent regression test for each fix. Supported versions: the latest stable release and the previous minor release receive security fixes. The first stable release is <data/>."
-tgt = "Confirmação de recebimento em até <strong>3 dias úteis</strong>, uma avaliação inicial em até <strong>10 dias úteis</strong>, divulgação coordenada (normalmente ≤ 90 dias) com um GitHub Security Advisory e um teste de regressão permanente para cada correção. Versões suportadas: o release estável mais recente e o release menor anterior recebem correções de segurança. O primeiro release estável é a <data/>."
+src = "Acknowledgement within <strong>3 business days</strong>, an initial assessment within <strong>10 business days</strong>, coordinated disclosure (normally ≤ 90 days) with a GitHub Security Advisory, and a permanent regression test for each fix. Supported versions: the latest stable release and the previous minor release receive security fixes. The latest stable release is <data/>."
+tgt = "Confirmação de recebimento em até <strong>3 dias úteis</strong>, uma avaliação inicial em até <strong>10 dias úteis</strong>, divulgação coordenada (normalmente ≤ 90 dias) com um GitHub Security Advisory e um teste de regressão permanente para cada correção. Versões suportadas: o release estável mais recente e o release menor anterior recebem correções de segurança. O release estável mais recente é a <data/>."
 
 [segments.c209676da1fc]
 pages = ["docs/contributing"]
@@ -16795,10 +16836,10 @@ pages = ["docs/contributing"]
 src = '''Source: <a href="https://github.com/adramelech/MyXterm/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>, rendered at commit <code>6fb53aa</code>. See also the <a href="https://github.com/adramelech/MyXterm/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a> and <a href="https://github.com/adramelech/MyXterm/blob/main/GOVERNANCE.md">governance</a>.'''
 tgt = '''Fonte: <a href="https://github.com/adramelech/MyXterm/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>, gerado no commit <code>6fb53aa</code>. Veja também o <a href="https://github.com/adramelech/MyXterm/blob/main/CODE_OF_CONDUCT.md">Código de Conduta</a> e a <a href="https://github.com/adramelech/MyXterm/blob/main/GOVERNANCE.md">governança</a>.'''
 
-[segments.e13b52392842]
+[segments.b76b58bb2251]
 pages = ["docs/contributing"]
-src = '''Thanks for your interest! MyXterm's first stable release is <data/>: it is developed on macOS, and its Windows and Linux packages are built and checked in CI. The most useful contributions right now are bug reports, workflow descriptions from real infrastructure work, testing on Windows and Linux, and reviews of the design documents in <code>docs/</code>. Start at the <a href="https://github.com/adramelech/MyXterm/issues">issue tracker</a>.'''
-tgt = '''Obrigado pelo interesse! O primeiro release estável do MyXterm é a <data/>: ele é desenvolvido no macOS, e os pacotes para Windows e Linux são gerados e verificados na CI. As contribuições mais úteis agora são relatos de bugs, descrições de fluxos de trabalho reais de infraestrutura, testes no Windows e no Linux e revisões dos documentos de design em <code>docs/</code>. Comece pelo <a href="https://github.com/adramelech/MyXterm/issues">rastreador de issues</a>.'''
+src = '''Thanks for your interest! MyXterm's latest stable release is <data/>: it is developed on macOS, and its Windows and Linux packages are built and checked in CI. The most useful contributions right now are bug reports, workflow descriptions from real infrastructure work, testing on Windows and Linux, and reviews of the design documents in <code>docs/</code>. Start at the <a href="https://github.com/adramelech/MyXterm/issues">issue tracker</a>.'''
+tgt = '''Obrigado pelo interesse! O release estável mais recente do MyXterm é a <data/>: ele é desenvolvido no macOS, e os pacotes para Windows e Linux são gerados e verificados na CI. As contribuições mais úteis agora são relatos de bugs, descrições de fluxos de trabalho reais de infraestrutura, testes no Windows e no Linux e revisões dos documentos de design em <code>docs/</code>. Comece pelo <a href="https://github.com/adramelech/MyXterm/issues">rastreador de issues</a>.'''
 
 [segments.a22922a610c8]
 pages = ["docs/contributing"]
@@ -16963,17 +17004,17 @@ fact = true
 src = '''<a href="/docs/">Docs</a> / Release notes'''
 tgt = '''<a href="/docs/">Documentação</a> / Notas de versão'''
 
-[segments.e12c6615c868]
+[segments.4ca8bfa47dba]
 pages = ["docs/changelog"]
 fact = true
-src = "<data/> <span><strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span>"
-tgt = "<data/> <span><strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições</span>"
+src = "<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span>"
+tgt = "<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Os releases são testados no macOS (Apple silicon), no Windows 11 e no Ubuntu Linux; os pacotes Linux também têm a instalação testada em 10 distribuições</span>"
 
-[segments.12d4dd70c100]
+[segments.dcf87268c295]
 pages = ["docs/changelog"]
 fact = true
-src = '''What changed in each published version of MyXterm, newest first: what was added, what was fixed and the known issues, with the release date, the news post and the GitHub release. 0.1.0 is the first stable release; the versions before it were its release candidates, published as pre-releases. Version 1.0 is a later milestone on the <a href="/roadmap">roadmap</a>. The complete entries are in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; downloads are on the <a href="/download">download page</a>.'''
-tgt = '''O que mudou em cada versão publicada do MyXterm, da mais recente à mais antiga: o que foi adicionado, o que foi corrigido e os problemas conhecidos, com a data do release, a notícia e o release no GitHub. A 0.1.0 é o primeiro release estável; as versões anteriores foram os release candidates dela, publicados como pre-release. A versão 1.0 é um marco posterior do <a href="/roadmap">roadmap</a>. As entradas completas estão no <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; os downloads estão na <a href="/download">página de download</a>.'''
+src = '''What changed in each published version of MyXterm, newest first: what was added, what was fixed and the known issues, with the release date, the news post and the GitHub release. 0.1.1 is the current stable release; 0.1.0 was the first, and the versions before it were its release candidates, published as pre-releases. Version 1.0 is a later milestone on the <a href="/roadmap">roadmap</a>. The complete entries are in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; downloads are on the <a href="/download">download page</a>.'''
+tgt = '''O que mudou em cada versão publicada do MyXterm, da mais recente à mais antiga: o que foi adicionado, o que foi corrigido e os problemas conhecidos, com a data do release, a notícia e o release no GitHub. A 0.1.1 é o release estável atual; a 0.1.0 foi o primeiro, e as versões anteriores foram os release candidates dele, publicados como pre-release. A versão 1.0 é um marco posterior do <a href="/roadmap">roadmap</a>. As entradas completas estão no <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; os downloads estão na <a href="/download">página de download</a>.'''
 
 [segments.f89ea27036ac]
 pages = ["docs/changelog"]
@@ -16986,6 +17027,12 @@ pages = ["docs/changelog"]
 fact = true
 src = '''<a href="#unreleased">Unreleased (preview builds)</a>'''
 tgt = '''<a href="#unreleased">Ainda não lançado (builds de prévia)</a>'''
+
+[segments.dd5b0e4d5c68]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.1">0.1.1, 7 December 2026</a>'''
+tgt = '''<a href="#v0.1.1">0.1.1, 7 de dezembro de 2026</a>'''
 
 [segments.a0a19a57b246]
 pages = ["docs/changelog"]
@@ -17035,11 +17082,77 @@ fact = true
 src = "Unreleased"
 tgt = "Ainda não lançado"
 
-[segments.b2dae9cdb27f]
+[segments.81af6380ae61]
 pages = ["docs/changelog"]
 fact = true
-src = '''Changes merged after 0.1.0 are listed under Unreleased in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Until the next release they are only in the unsigned preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
-tgt = '''As alterações mescladas depois da 0.1.0 estão listadas em Unreleased no <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Até o próximo release, elas estão apenas nos builds de prévia não assinados no <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+src = '''Changes merged after 0.1.1 are listed under Unreleased in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Until the next release they are only in the unsigned preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+tgt = '''As alterações mescladas depois da 0.1.1 estão listadas em Unreleased no <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Até o próximo release, elas estão apenas nos builds de prévia não assinados no <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+
+[segments.11ee23b8fc2f]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.1"
+tgt = "0.1.1"
+
+[segments.35aef7c06f3b]
+pages = ["docs/changelog"]
+fact = true
+src = '''7 December 2026 · <a href="/news/myxterm-0-1-1-terminal-scrollbar">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">GitHub release v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Full entries</a>'''
+tgt = '''7 de dezembro de 2026 · <a href="/news/myxterm-0-1-1-terminal-scrollbar">Notícia</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">Release v0.1.1 no GitHub</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entradas completas</a>'''
+
+[segments.138f4c14ad8c]
+pages = ["docs/changelog"]
+fact = true
+src = "A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users."
+tgt = "Uma pequena atualização da 0.1.0: o terminal ganha uma barra de rolagem e rolagem do histórico pelo teclado, e o pacote para Macs com Intel agora vem do próprio workflow de release. Nada mais mudou para os usuários."
+
+[segments.a3c71b90162b]
+pages = ["docs/changelog"]
+fact = true
+src = "Known limitations"
+tgt = "Limitações conhecidas"
+
+[segments.0aca766440ae]
+pages = ["docs/changelog"]
+fact = true
+src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar and Shift+PgUp / Shift+PgDn were checked by hand on macOS; on Windows and Linux only automated tests cover them.'''
+tgt = '''As limitações conhecidas da <a href="#v0.1.0-limitations">0.1.0</a> continuam valendo. O pacote para Macs com Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) só foi iniciado no CI em um Mac com Intel, sem teste manual em um Mac com Intel. A barra de rolagem e Shift+PgUp / Shift+PgDn foram verificadas à mão no macOS; no Windows e no Linux, só testes automatizados as cobrem.'''
+
+[segments.6b02e0d363a4]
+pages = ["docs/changelog"]
+fact = true
+src = "Added"
+tgt = "Adicionado"
+
+[segments.73146d59a66d]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>Terminal scrollbar:</strong> a thin scrollbar over the right edge of the terminal shows while you scroll, while the view is scrolled back and while you point at it, then hides after about a second. Drag it to scroll, or click its track to move a page. It is drawn over the output, so the terminal keeps its size (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).'''
+tgt = '''<strong>Barra de rolagem do terminal:</strong> uma barra fina sobre a borda direita do terminal aparece enquanto você rola, enquanto a visualização está rolada para trás e quando você aponta para ela, e some depois de cerca de um segundo. Arraste-a para rolar ou clique na trilha dela para avançar uma página. Ela é desenhada sobre a saída, então o terminal mantém o tamanho (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).'''
+
+[segments.3d0fe650f067]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>Shift+PgUp and Shift+PgDn</strong> move a page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).'''
+tgt = '''<strong>Shift+PgUp e Shift+PgDn</strong> percorrem o histórico de rolagem uma página por vez em todos os sistemas operacionais. Em programas de tela cheia, como vim, less e htop, as teclas vão para o programa e nenhuma barra de rolagem é desenhada (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).'''
+
+[segments.166d0df7088f]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>Intel Macs:</strong> the release workflow builds the Intel package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> and <code>.zip</code>) next to the Apple silicon one, signed and notarized, and update checks never download the other architecture's package (APP-112). The v0.1.0 release already has these files, added after its tag from the same sources."
+tgt = "<strong>Macs com Intel:</strong> o workflow de release gera o pacote para Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> e <code>.zip</code>) ao lado do de Apple silicon, assinado e notarizado, e as verificações de atualização nunca baixam o pacote da outra arquitetura (APP-112). O release v0.1.0 já tem esses arquivos, adicionados depois da tag a partir do mesmo código-fonte."
+
+[segments.1246fc93bca0]
+pages = ["docs/changelog"]
+fact = true
+src = "Fixed"
+tgt = "Corrigido"
+
+[segments.1a380a8b9a36]
+pages = ["docs/changelog"]
+fact = true
+src = '''Output longer than one screen had no scrollbar, and the scrollback could be reached only with the mouse wheel or trackpad (BUG-092, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).'''
+tgt = '''A saída maior que uma tela não tinha barra de rolagem, e o histórico só era alcançável com a roda do mouse ou o trackpad (BUG-092, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).'''
 
 [segments.6ad9613a4557]
 pages = ["docs/changelog"]
@@ -17058,12 +17171,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "Everything in the release candidates 0.1.0-rc.1 to rc.5, plus the changes below. Release candidates update to 0.1.0 by themselves; once 0.1.0 is installed, it follows stable releases unless you turn on <strong>Include preview builds</strong>. On a Mac, <code>brew install --cask adramelech/tap/myxterm</code>; on Windows, <code>scoop install myxterm/myxterm</code> after <code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket</code>."
 tgt = "Tudo o que está nos release candidates 0.1.0-rc.1 a rc.5, mais as alterações abaixo. Os release candidates se atualizam sozinhos para a 0.1.0; depois que a 0.1.0 está instalada, ela acompanha os releases estáveis, a menos que você ative <strong>Include preview builds</strong>. No Mac, <code>brew install --cask adramelech/tap/myxterm</code>; no Windows, <code>scoop install myxterm/myxterm</code> depois de <code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket</code>."
-
-[segments.a3c71b90162b]
-pages = ["docs/changelog"]
-fact = true
-src = "Known limitations"
-tgt = "Limitações conhecidas"
 
 [segments.cf376f31915b]
 pages = ["docs/changelog"]
@@ -17131,12 +17238,6 @@ fact = true
 src = "Installing an update from inside the app has not been tested on a real installed copy yet."
 tgt = "A instalação de uma atualização de dentro do aplicativo ainda não foi testada em uma cópia realmente instalada."
 
-[segments.6b02e0d363a4]
-pages = ["docs/changelog"]
-fact = true
-src = "Added"
-tgt = "Adicionado"
-
 [segments.18f7c1d56ed3]
 pages = ["docs/changelog"]
 fact = true
@@ -17190,12 +17291,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "The release workflow's signing secrets never reach a job that compiles code."
 tgt = "Os segredos de assinatura do workflow de release nunca chegam a um job que compila código."
-
-[segments.1246fc93bca0]
-pages = ["docs/changelog"]
-fact = true
-src = "Fixed"
-tgt = "Corrigido"
 
 [segments.4fd8e2efce6b]
 pages = ["docs/changelog"]
@@ -19338,11 +19433,11 @@ pages = ["docs/guides/manage-many-ssh-sessions"]
 src = "How MyXterm handles this"
 tgt = "Como o MyXterm lida com isso"
 
-[segments.039ad9622dda]
+[segments.1edc0a3cda5b]
 pages = ["docs/guides/manage-many-ssh-sessions"]
 fact = true
-src = "MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong> What exists for the ideas above:"
-tgt = "O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong> O que existe para as ideias acima:"
+src = "MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong> What exists for the ideas above:"
+tgt = "O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong> O que existe para as ideias acima:"
 
 [segments.f1e0f2d58567]
 pages = ["docs/guides/manage-many-ssh-sessions"]
@@ -20275,11 +20370,11 @@ pages = ["docs/guides/network-engineer-ssh-serial-telnet"]
 src = "Checklist, and where MyXterm stands"
 tgt = "Checklist, e onde o MyXterm está"
 
-[segments.c0d9d83454db]
+[segments.7e263784d8d1]
 pages = ["docs/guides/network-engineer-ssh-serial-telnet"]
 fact = true
-src = "MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong> Its serial support has been tested on a virtual port pair, not yet on real USB hardware, and SCP has not met a real network device yet."
-tgt = "O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong> O suporte a serial foi testado em um par de portas virtuais, ainda não em hardware USB real, e o SCP ainda não foi usado com um equipamento de rede real."
+src = "MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong> Its serial support has been tested on a virtual port pair, not yet on real USB hardware, and SCP has not met a real network device yet."
+tgt = "O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong> O suporte a serial foi testado em um par de portas virtuais, ainda não em hardware USB real, e o SCP ainda não foi usado com um equipamento de rede real."
 
 [segments.40fa5f7f1cf5]
 pages = ["docs/guides/network-engineer-ssh-serial-telnet"]
@@ -22275,11 +22370,11 @@ pages = ["articles/what-is-a-connection-manager", "articles/terminals-and-ssh-cl
 src = "Where MyXterm fits"
 tgt = "Onde o MyXterm entra"
 
-[segments.5090327f1412]
+[segments.62ef10155d44]
 pages = ["articles/what-is-a-connection-manager", "articles/cisco-console-mac-usb-serial", "articles/run-command-on-multiple-servers", "articles/move-putty-sessions-to-mac-linux", "articles/ssh-tunnel-port-forwarding-mac"]
 fact = true
-src = "MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong>"
-tgt = "O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong>"
+src = "MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong>"
+tgt = "O MyXterm é um gerenciador de conexões e terminal grátis e de código aberto (Apache-2.0) para macOS, Linux e Windows. <strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong>"
 
 [segments.897322bd8faa]
 pages = ["articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026"]
@@ -23276,11 +23371,11 @@ pages = ["articles/terminals-and-ssh-clients-2026"]
 src = '''One more on Windows: Microsoft retired the Store "Remote Desktop" app on 27 May 2025 in favour of Windows App, and told people connecting to their own PCs to use <code>mstsc</code> in the meantime <a href="#s-msrdp" class="src">[21]</a>. Connection managers that launch RDP have to know which client is present.'''
 tgt = '''Mais uma no Windows: a Microsoft aposentou o app "Remote Desktop" da Store em 27 de maio de 2025 em favor do Windows App, e orientou quem se conecta aos próprios PCs a usar o <code>mstsc</code> enquanto isso <a href="#s-msrdp" class="src">[21]</a>. Gerenciadores de conexões que abrem RDP precisam saber qual cliente está instalado.'''
 
-[segments.9f094bbe226e]
+[segments.46cd8271e75a]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
-src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Windows and Linux, with no account and no telemetry. <strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong>"
-tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Windows e Linux, sem conta e sem telemetria. <strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong>"
+src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Windows and Linux, with no account and no telemetry. <strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong>"
+tgt = "O MyXterm é um cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0) para macOS, Windows e Linux, sem conta e sem telemetria. <strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong>"
 
 [segments.64d19fcb5899]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -23749,11 +23844,11 @@ fact = true
 src = '''Free tools die quietly, so look at the date of the last stable release before you move three hundred sessions. On 2 December 2026: PuTTY 0.85 is from August 2026 <a href="#s-putty" class="src">[7]</a>, Tabby v1.0.238 from October 2026 <a href="#s-tabby" class="src">[10]</a>, Remmina 1.4.44 from November 2026 <a href="#s-remmina" class="src">[14]</a> and electerm 6.0.6 from 1 December 2026 <a href="#s-electerm" class="src">[13]</a>. The latest stable mRemoteNG is still 1.76.20 from April 2019, and newer work is only in nightly pre-releases <a href="#s-mremoteng" class="src">[9]</a>. KiTTY's last release is from September 2023 <a href="#s-kitty" class="src">[8]</a> and WindTerm's from March 2025 <a href="#s-windterm" class="src">[12]</a>. Ásbrú shipped 6.4.1 in April 2026, more than three years after 6.4.0 <a href="#s-asbru" class="src">[15]</a>.'''
 tgt = '''Ferramentas grátis morrem em silêncio, então olhe a data do último release estável antes de mudar trezentas sessões. Em 2 de dezembro de 2026: o PuTTY 0.85 é de agosto de 2026 <a href="#s-putty" class="src">[7]</a>, o Tabby v1.0.238 de outubro de 2026 <a href="#s-tabby" class="src">[10]</a>, o Remmina 1.4.44 de novembro de 2026 <a href="#s-remmina" class="src">[14]</a> e o electerm 6.0.6 de 1º de dezembro de 2026 <a href="#s-electerm" class="src">[13]</a>. O último mRemoteNG estável ainda é o 1.76.20, de abril de 2019, e o trabalho mais novo está só em pre-releases nightly <a href="#s-mremoteng" class="src">[9]</a>. O último release do KiTTY é de setembro de 2023 <a href="#s-kitty" class="src">[8]</a> e o do WindTerm de março de 2025 <a href="#s-windterm" class="src">[12]</a>. O Ásbrú lançou o 6.4.1 em abril de 2026, mais de três anos depois do 6.4.0 <a href="#s-asbru" class="src">[15]</a>.'''
 
-[segments.eb78588fd914]
+[segments.90776629c38d]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = '''<strong>MyXterm</strong> is the youngest tool here: its first stable release is <data/>, signed and notarized on macOS, and there are preview builds after every merge. The <a href="/roadmap">roadmap</a> says what is planned and roughly when.'''
-tgt = '''<strong>O MyXterm</strong> é a ferramenta mais jovem da lista: o primeiro release estável dele é a <data/>, assinado e notarizado no macOS, e há builds de prévia depois de cada merge. O <a href="/roadmap">roadmap</a> diz o que está planejado e mais ou menos quando.'''
+src = '''<strong>MyXterm</strong> is the youngest tool here: its latest stable release is <data/>, signed and notarized on macOS, and there are preview builds after every merge. The <a href="/roadmap">roadmap</a> says what is planned and roughly when.'''
+tgt = '''<strong>O MyXterm</strong> é a ferramenta mais jovem da lista: o release estável mais recente dele é a <data/>, assinado e notarizado no macOS, e há builds de prévia depois de cada merge. O <a href="/roadmap">roadmap</a> diz o que está planejado e mais ou menos quando.'''
 
 [segments.43accfe46f9b]
 pages = ["articles/free-ssh-connection-manager"]
@@ -24236,11 +24331,11 @@ pages = ["articles/free-ssh-connection-manager"]
 src = "A comparison written by one of the contestants owes you this list."
 tgt = "Uma comparação escrita por um dos concorrentes deve esta lista a você."
 
-[segments.dc083e299e47]
+[segments.e0413b3397f0]
 pages = ["articles/free-ssh-connection-manager"]
 fact = true
-src = '''<strong>A longer track record.</strong> MyXterm is the youngest tool in the table: its first stable release is <data/>, and its feature list is full of "partial". If it must not break this month, pick a tool with a longer history.'''
-tgt = "<strong>Um histórico mais longo.</strong> O MyXterm é a ferramenta mais jovem da tabela: o primeiro release estável dele é a <data/>, e a lista de recursos dele está cheia de «parcial». Se nada pode quebrar este mês, escolha uma ferramenta com um histórico mais longo."
+src = '''<strong>A longer track record.</strong> MyXterm is the youngest tool in the table: its latest stable release is <data/>, and its feature list is full of "partial". If it must not break this month, pick a tool with a longer history.'''
+tgt = "<strong>Um histórico mais longo.</strong> O MyXterm é a ferramenta mais jovem da tabela: o release estável mais recente dele é a <data/>, e a lista de recursos dele está cheia de «parcial». Se nada pode quebrar este mês, escolha uma ferramenta com um histórico mais longo."
 
 [segments.30d0f78115f2]
 pages = ["articles/free-ssh-connection-manager"]
@@ -24734,10 +24829,10 @@ fact = true
 src = '''Safety is also about what a program does after it starts. MyXterm is free under Apache-2.0, in one edition. It has no account, no telemetry and no cloud service. Passwords go only to the system keychain or to an encrypted vault file you opt into. The check for new versions asks for your consent first, and then reads only two small signed files. The source code of every build is on <a href="https://github.com/adramelech/MyXterm">GitHub</a>, so none of this has to be taken on trust. Details: <a href="/privacy">privacy</a> and the <a href="/docs/security">security model</a>.'''
 tgt = '''Segurança também tem a ver com o que um programa faz depois de iniciar. O MyXterm é grátis sob Apache-2.0, em uma única edição. Ele não tem conta, nem telemetria, nem serviço na nuvem. As senhas vão só para o chaveiro do sistema ou para um arquivo de cofre criptografado que você escolhe ativar. A verificação de novas versões pede seu consentimento antes e depois lê só dois pequenos arquivos assinados. O código-fonte de cada build está no <a href="https://github.com/adramelech/MyXterm">GitHub</a>, então nada disso precisa ser aceito na confiança. Detalhes: <a href="/privacy">privacidade</a> e o <a href="/docs/security">modelo de segurança</a>.'''
 
-[segments.ac07baf4c6a1]
+[segments.995cbe755f3e]
 pages = ["articles/is-myxterm-safe-to-install"]
-src = '''One more honest note: MyXterm's first stable release is <data/>, and it has <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>. Signing tells you who built it. It doesn't make a young program free of bugs, so try it on test hosts before production ones.'''
-tgt = '''Mais uma observação honesta: o primeiro release estável do MyXterm é a <data/>, e ele tem <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>. A assinatura diz quem o gerou. Ela não deixa um programa jovem livre de bugs, então teste-o em hosts de teste antes de usá-lo nos de produção.'''
+src = '''One more honest note: MyXterm's latest stable release is <data/>, and it has <a href="/docs/changelog#v0.1.0-limitations">known limitations</a>. Signing tells you who built it. It doesn't make a young program free of bugs, so try it on test hosts before production ones.'''
+tgt = '''Mais uma observação honesta: o release estável mais recente do MyXterm é a <data/>, e ele tem <a href="/docs/changelog#v0.1.0-limitations">limitações conhecidas</a>. A assinatura diz quem o gerou. Ela não deixa um programa jovem livre de bugs, então teste-o em hosts de teste antes de usá-lo nos de produção.'''
 
 [segments.621d6b874e5e]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -25615,17 +25710,17 @@ fact = true
 src = "MyXterm is built for Windows 10 and 11 (x64) and comes as a portable .zip or an .msi installer, straight from GitHub Releases. It imports your PuTTY and MobaXterm sessions, puts SFTP next to each SSH tab and keeps passwords in Credential Manager. There is no account, no licence key and no telemetry, and no paid edition to upgrade to."
 tgt = "O MyXterm é feito para Windows 10 e 11 (x64) e vem como .zip portátil ou instalador .msi, direto do GitHub Releases. Ele importa suas sessões do PuTTY e do MobaXterm, coloca o SFTP ao lado de cada aba SSH e guarda as senhas no Gerenciador de Credenciais. Não há conta, chave de licença nem telemetria, nem edição paga para a qual migrar."
 
-[segments.b64ace791493]
+[segments.5d28946dc508]
 pages = ["articles/free-ssh-client-windows"]
 fact = true
-src = "<data/> <span><strong><data/> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Every release tested by hand on Windows 11 and Windows Server 2022</span>"
-tgt = "<data/> <span><strong><data/> é o primeiro release estável. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Cada versão testada à mão no Windows 11 e no Windows Server 2022</span>"
+src = "<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022</span>"
+tgt = "<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Versões até a 0.1.0 testadas à mão no Windows 11 e no Windows Server 2022</span>"
 
-[segments.bac127e27ab4]
+[segments.44c205c686ec]
 pages = ["articles/free-ssh-client-windows"]
 fact = true
-src = "Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first."
-tgt = "Sendo honestos sobre o Windows: o MyXterm é desenvolvido no macOS. No Windows, ele é compilado e testado no CI, e cada versão desde a 0.1.0-rc.1 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop. Como os arquivos não têm assinatura de código, o SmartScreen mostra um aviso na primeira execução. O MyXterm ainda não está na Microsoft Store. Experimente primeiro em hosts de teste."
+src = "Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop; 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first."
+tgt = "Sendo honestos sobre o Windows: o MyXterm é desenvolvido no macOS. No Windows, ele é compilado e testado no CI, e cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop; a 0.1.1 só acrescenta a barra de rolagem do terminal e lá é coberta por testes automatizados, sem teste à mão. Como os arquivos não têm assinatura de código, o SmartScreen mostra um aviso na primeira execução. O MyXterm ainda não está na Microsoft Store. Experimente primeiro em hosts de teste."
 
 [segments.20be8de4b1c9]
 pages = ["articles/free-ssh-client-windows"]
@@ -26033,11 +26128,11 @@ fact = true
 src = '''MyXterm is our free, open-source SSH client and connection manager, licensed under Apache-2.0. It is free for commercial use, with no editions, no per-user licences, no session caps and no licence keys, so IT can deploy it to everyone. It runs on Windows, macOS and Linux and imports MobaXterm sessions with their folders <span class="st st-partial">partial</span> <span class="id">SESS-005</span>.'''
 tgt = '''O MyXterm é o nosso cliente SSH e gerenciador de conexões grátis e de código aberto, sob a licença Apache-2.0. É grátis para uso comercial, sem edições, sem licenças por usuário, sem limite de sessões e sem chaves de licença, então a TI pode distribuí-lo para todo mundo. Roda em Windows, macOS e Linux e importa sessões do MobaXterm com as suas pastas <span class="st st-partial">parcial</span> <span class="id">SESS-005</span>.'''
 
-[segments.972faf1ea2b5]
+[segments.9b766b558163]
 pages = ["articles/is-mobaxterm-free-for-work"]
 fact = true
-src = '''It is not a drop-in replacement yet. MyXterm's first stable release is <data/>; its Windows and Linux builds are not code-signed; it has no bundled X server, macros or embedded network servers; and most of its features are marked partial. The <a href="/mobaxterm-alternative">MobaXterm comparison</a> sets out, feature by feature, where it matches and where it is behind.'''
-tgt = '''Ele ainda não é um substituto direto. O primeiro release estável do MyXterm é a <data/>; os builds dele para Windows e Linux não têm assinatura de código; ele não tem servidor X incluído, macros nem servidores de rede embutidos; e a maioria dos seus recursos está marcada como parcial. A <a href="/mobaxterm-alternative">comparação com o MobaXterm</a> mostra, recurso por recurso, onde ele se equipara e onde está atrás.'''
+src = '''It is not a drop-in replacement yet. MyXterm's latest stable release is <data/>; its Windows and Linux builds are not code-signed; it has no bundled X server, macros or embedded network servers; and most of its features are marked partial. The <a href="/mobaxterm-alternative">MobaXterm comparison</a> sets out, feature by feature, where it matches and where it is behind.'''
+tgt = '''Ele ainda não é um substituto direto. O release estável mais recente do MyXterm é a <data/>; os builds dele para Windows e Linux não têm assinatura de código; ele não tem servidor X incluído, macros nem servidores de rede embutidos; e a maioria dos seus recursos está marcada como parcial. A <a href="/mobaxterm-alternative">comparação com o MobaXterm</a> mostra, recurso por recurso, onde ele se equipara e onde está atrás.'''
 
 [segments.7c76a39b5b3a]
 pages = ["articles/is-mobaxterm-free-for-work", "articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -26445,11 +26540,11 @@ pages = ["articles/mobaxterm-for-mac"]
 src = "Where MyXterm fits on a Mac"
 tgt = "Onde o MyXterm se encaixa no Mac"
 
-[segments.832eada7a801]
+[segments.9c5d0af56ed7]
 pages = ["articles/mobaxterm-for-mac"]
 fact = true
-src = "MyXterm is our free, open-source (Apache-2.0) SSH client and connection manager, built around the same workstation layout: sessions on the left, tabs in the middle, files next to the terminal. Its first stable release is <data/>; the macOS builds are signed and notarized. What it does on a Mac today:"
-tgt = "O MyXterm é o nosso cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0), construído em torno do mesmo layout de estação de trabalho: sessões à esquerda, abas no meio, arquivos ao lado do terminal. O primeiro release estável dele é a <data/>; os builds para macOS são assinados e notarizados. O que ele faz no Mac hoje:"
+src = "MyXterm is our free, open-source (Apache-2.0) SSH client and connection manager, built around the same workstation layout: sessions on the left, tabs in the middle, files next to the terminal. Its latest stable release is <data/>; the macOS builds are signed and notarized. What it does on a Mac today:"
+tgt = "O MyXterm é o nosso cliente SSH e gerenciador de conexões grátis e de código aberto (Apache-2.0), construído em torno do mesmo layout de estação de trabalho: sessões à esquerda, abas no meio, arquivos ao lado do terminal. O release estável mais recente dele é a <data/>; os builds para macOS são assinados e notarizados. O que ele faz no Mac hoje:"
 
 [segments.69a4d60d67a7]
 pages = ["articles/mobaxterm-for-mac"]
@@ -26809,11 +26904,11 @@ pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 src = "Import MobaXterm sessions into MyXterm"
 tgt = "Importar sessões do MobaXterm no MyXterm"
 
-[segments.6687d6708182]
+[segments.18cf60f34e54]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = '''Install MyXterm on the Mac or Linux machine from the <a href="/download">download page</a>. Its first stable release is <data/>; the macOS builds are signed and notarized, the Linux packages are not code-signed.'''
-tgt = '''Instale o MyXterm no Mac ou na máquina Linux pela <a href="/download">página de download</a>. O primeiro release estável dele é a <data/>; os builds para macOS são assinados e notarizados, os pacotes Linux não têm assinatura de código.'''
+src = '''Install MyXterm on the Mac or Linux machine from the <a href="/download">download page</a>. Its latest stable release is <data/>; the macOS builds are signed and notarized, the Linux packages are not code-signed.'''
+tgt = '''Instale o MyXterm no Mac ou na máquina Linux pela <a href="/download">página de download</a>. O release estável mais recente dele é a <data/>; os builds para macOS são assinados e notarizados, os pacotes Linux não têm assinatura de código.'''
 
 [segments.706a9ba193b0]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27423,11 +27518,11 @@ fact = true
 src = '''<strong>A Termius importer.</strong> None. MyXterm reads the hosts in <code>~/.ssh/config</code> <span class="st st-partial">partial</span> <span class="id">SSH-011</span>.'''
 tgt = '''<strong>Um importador do Termius.</strong> Nenhum. O MyXterm lê os hosts do <code>~/.ssh/config</code> <span class="st st-partial">parcial</span> <span class="id">SSH-011</span>.'''
 
-[segments.7ccaf8056b4b]
+[segments.fb5cd17e2443]
 pages = ["articles/termius-without-account-or-subscription"]
 fact = true
-src = '''<strong>A long track record.</strong> MyXterm's first stable release is <data/>. The macOS builds are signed and notarized. The Windows and Linux downloads are not code-signed; a Microsoft Store package has been submitted and is still in certification <a href="#s-mx-store" class="src">[7]</a>.'''
-tgt = '''<strong>Um longo histórico.</strong> O primeiro release estável do MyXterm é a <data/>. Os builds para macOS são assinados e notarizados. Os downloads para Windows e Linux não têm assinatura de código; um pacote para a Microsoft Store foi enviado e ainda está em certificação <a href="#s-mx-store" class="src">[7]</a>.'''
+src = '''<strong>A long track record.</strong> MyXterm's latest stable release is <data/>. The macOS builds are signed and notarized. The Windows and Linux downloads are not code-signed; a Microsoft Store package has been submitted and is still in certification <a href="#s-mx-store" class="src">[7]</a>.'''
+tgt = '''<strong>Um longo histórico.</strong> O release estável mais recente do MyXterm é a <data/>. Os builds para macOS são assinados e notarizados. Os downloads para Windows e Linux não têm assinatura de código; um pacote para a Microsoft Store foi enviado e ainda está em certificação <a href="#s-mx-store" class="src">[7]</a>.'''
 
 [segments.a99c9f6b7b1f]
 pages = ["articles/termius-without-account-or-subscription"]
@@ -27694,11 +27789,11 @@ pages = ["articles/free-rdp-client-mac"]
 src = "MyXterm's RDP tab: what works"
 tgt = "A aba RDP do MyXterm: o que funciona"
 
-[segments.83cd965f73ca]
+[segments.7628e84c547c]
 pages = ["articles/free-rdp-client-mac"]
 fact = true
-src = '''MyXterm is our SSH client and connection manager. An RDP session is saved in the same sidebar as your SSH hosts and opens in a tab; no other app is needed. Its first stable release is <data/>; the macOS builds are signed and notarized. Each item below is in the changelog <a href="#s-mx-log" class="src">[9]</a> or the feature record <a href="#s-mx-feat" class="src">[8]</a>:'''
-tgt = '''O MyXterm é o nosso cliente SSH e gerenciador de conexões. Uma sessão RDP fica salva na mesma barra lateral que seus hosts SSH e abre em uma aba; nenhum outro app é necessário. O primeiro release estável dele é a <data/>; os builds para macOS são assinados e notarizados. Cada item abaixo está no changelog <a href="#s-mx-log" class="src">[9]</a> ou no registro de recursos <a href="#s-mx-feat" class="src">[8]</a>:'''
+src = '''MyXterm is our SSH client and connection manager. An RDP session is saved in the same sidebar as your SSH hosts and opens in a tab; no other app is needed. Its latest stable release is <data/>; the macOS builds are signed and notarized. Each item below is in the changelog <a href="#s-mx-log" class="src">[9]</a> or the feature record <a href="#s-mx-feat" class="src">[8]</a>:'''
+tgt = '''O MyXterm é o nosso cliente SSH e gerenciador de conexões. Uma sessão RDP fica salva na mesma barra lateral que seus hosts SSH e abre em uma aba; nenhum outro app é necessário. O release estável mais recente dele é a <data/>; os builds para macOS são assinados e notarizados. Cada item abaixo está no changelog <a href="#s-mx-log" class="src">[9]</a> ou no registro de recursos <a href="#s-mx-feat" class="src">[8]</a>:'''
 
 [segments.61d64c437238]
 pages = ["articles/free-rdp-client-mac"]
@@ -28016,11 +28111,11 @@ pages = ["articles/securecrt-alternatives-network-engineers"]
 src = "Free SecureCRT alternatives for network engineers"
 tgt = "Alternativas grátis ao SecureCRT para engenheiros de redes"
 
-[segments.8a29cf40c8b0]
+[segments.b6300a3a3c80]
 pages = ["articles/securecrt-alternatives-network-engineers"]
 fact = true
-src = "<strong>Short answer.</strong> For serial consoles, Telnet, tabs and session logs, free tools such as PuTTY, Tabby, WindTerm and MobaXterm Home cover most of what network engineers use SecureCRT for. What none of them replaces is SecureCRT's built-in Python scripting and its Command Manager. MyXterm, our free and open-source (Apache-2.0) option, adds production safety on top: PROD labels on every pane, a guard on multi-line paste and a canary-first way to run one command on many devices. It has no scripting yet, and its first stable release is <data/>."
-tgt = "<strong>Resposta curta.</strong> Para consoles seriais, Telnet, abas e logs de sessão, ferramentas grátis como PuTTY, Tabby, WindTerm e MobaXterm Home cobrem a maior parte do que engenheiros de redes usam no SecureCRT. O que nenhuma delas substitui é o scripting em Python integrado do SecureCRT e o seu Command Manager. O MyXterm, a nossa opção grátis e de código aberto (Apache-2.0), acrescenta segurança para produção: rótulos PROD em cada painel, uma proteção na colagem de várias linhas e uma forma de executar um comando em muitos dispositivos começando por um canário. Ele ainda não tem scripting, e o primeiro release estável dele é a <data/>."
+src = "<strong>Short answer.</strong> For serial consoles, Telnet, tabs and session logs, free tools such as PuTTY, Tabby, WindTerm and MobaXterm Home cover most of what network engineers use SecureCRT for. What none of them replaces is SecureCRT's built-in Python scripting and its Command Manager. MyXterm, our free and open-source (Apache-2.0) option, adds production safety on top: PROD labels on every pane, a guard on multi-line paste and a canary-first way to run one command on many devices. It has no scripting yet, and its latest stable release is <data/>."
+tgt = "<strong>Resposta curta.</strong> Para consoles seriais, Telnet, abas e logs de sessão, ferramentas grátis como PuTTY, Tabby, WindTerm e MobaXterm Home cobrem a maior parte do que engenheiros de redes usam no SecureCRT. O que nenhuma delas substitui é o scripting em Python integrado do SecureCRT e o seu Command Manager. O MyXterm, a nossa opção grátis e de código aberto (Apache-2.0), acrescenta segurança para produção: rótulos PROD em cada painel, uma proteção na colagem de várias linhas e uma forma de executar um comando em muitos dispositivos começando por um canário. Ele ainda não tem scripting, e o release estável mais recente dele é a <data/>."
 
 [segments.18eb595f06e0]
 pages = ["articles/securecrt-alternatives-network-engineers"]
@@ -28372,11 +28467,11 @@ fact = true
 src = '''<strong>Telnet through a jump host</strong> is <span class="st st-planned">planned</span> <span class="id">TUN-101</span>, and so is a paste delay for slow consoles <span class="st st-planned">planned</span> <span class="id">TERM-104</span>. XMODEM and YMODEM aren't there; only ZMODEM.'''
 tgt = '''<strong>Telnet através de um jump host</strong> está <span class="st st-planned">planejado</span> <span class="id">TUN-101</span>, assim como um atraso de colagem para consoles lentos <span class="st st-planned">planejado</span> <span class="id">TERM-104</span>. XMODEM e YMODEM não estão disponíveis; só ZMODEM.'''
 
-[segments.ab846f1b7f97]
+[segments.ae726833f34c]
 pages = ["articles/securecrt-alternatives-network-engineers"]
 fact = true
-src = "<strong>Maturity:</strong> MyXterm's first stable release is <data/>. Serial and Telnet haven't been tested on real network devices yet, the Windows and Linux builds are not code-signed, and there is no vendor support contract, only GitHub issues."
-tgt = "<strong>Maturidade:</strong> o primeiro release estável do MyXterm é a <data/>. Serial e Telnet ainda não foram testados em dispositivos de rede reais, os builds para Windows e Linux não têm assinatura de código e não há contrato de suporte de fornecedor, apenas issues no GitHub."
+src = "<strong>Maturity:</strong> MyXterm's latest stable release is <data/>. Serial and Telnet haven't been tested on real network devices yet, the Windows and Linux builds are not code-signed, and there is no vendor support contract, only GitHub issues."
+tgt = "<strong>Maturidade:</strong> o release estável mais recente do MyXterm é a <data/>. Serial e Telnet ainda não foram testados em dispositivos de rede reais, os builds para Windows e Linux não têm assinatura de código e não há contrato de suporte de fornecedor, apenas issues no GitHub."
 
 [segments.229bd13a79b3]
 pages = ["articles/securecrt-alternatives-network-engineers"]
@@ -30234,11 +30329,11 @@ pages = ["articles/ssh-no-matching-host-key-type-ssh-rsa"]
 src = "How MyXterm handles old algorithms"
 tgt = "Como o MyXterm lida com algoritmos antigos"
 
-[segments.262853dec3ab]
+[segments.006b73fe5bd6]
 pages = ["articles/ssh-no-matching-host-key-type-ssh-rsa"]
 fact = true
-src = "We make MyXterm, a free, open-source SSH client and connection manager; its first stable release is <data/>. Here is exactly what it does with such devices today. It has two SSH engines, chosen per session in Advanced SSH."
-tgt = "Nós fazemos o MyXterm, um cliente SSH e gerenciador de conexões grátis e de código aberto; o primeiro release estável dele é a <data/>. Veja exatamente o que ele faz hoje com esses dispositivos. Ele tem dois motores SSH, escolhidos por sessão em Advanced SSH."
+src = "We make MyXterm, a free, open-source SSH client and connection manager; its latest stable release is <data/>. Here is exactly what it does with such devices today. It has two SSH engines, chosen per session in Advanced SSH."
+tgt = "Nós fazemos o MyXterm, um cliente SSH e gerenciador de conexões grátis e de código aberto; o release estável mais recente dele é a <data/>. Veja exatamente o que ele faz hoje com esses dispositivos. Ele tem dois motores SSH, escolhidos por sessão em Advanced SSH."
 
 [segments.616411657371]
 pages = ["articles/ssh-no-matching-host-key-type-ssh-rsa"]
@@ -30581,11 +30676,11 @@ pages = ["articles/openssh-post-quantum-key-exchange-warning"]
 src = "What MyXterm offers"
 tgt = "O que o MyXterm oferece"
 
-[segments.5c985e7f3a6a]
+[segments.f40fb2b172e7]
 pages = ["articles/openssh-post-quantum-key-exchange-warning"]
 fact = true
-src = "MyXterm is the free, open-source SSH client we build; its first stable release is <data/>. It has two SSH engines, and they differ here."
-tgt = "O MyXterm é o cliente SSH grátis e de código aberto que desenvolvemos; o primeiro release estável dele é a <data/>. Ele tem dois motores SSH, e aqui eles se comportam de forma diferente."
+src = "MyXterm is the free, open-source SSH client we build; its latest stable release is <data/>. It has two SSH engines, and they differ here."
+tgt = "O MyXterm é o cliente SSH grátis e de código aberto que desenvolvemos; o release estável mais recente dele é a <data/>. Ele tem dois motores SSH, e aqui eles se comportam de forma diferente."
 
 [segments.923f87ae046a]
 pages = ["articles/openssh-post-quantum-key-exchange-warning"]
@@ -31489,11 +31584,11 @@ pages = ["articles/x11-forwarding-macos-26-xquartz"]
 src = "X11 forwarding in MyXterm on macOS"
 tgt = "Encaminhamento X11 no MyXterm para macOS"
 
-[segments.2bf139b71010]
+[segments.519feb6be656]
 pages = ["articles/x11-forwarding-macos-26-xquartz"]
 fact = true
-src = '''MyXterm is the free, open-source SSH client we build; its first stable release is <data/>. It forwards X11 <span class="st st-partial">partial</span> <span class="id">SSH-018</span>, but it has no X server inside: on a Mac it needs XQuartz, like <code>ssh</code> in Terminal does. Drawing is done by XQuartz and macOS, so the two Tahoe bugs above looked the same in any SSH client, and MyXterm does not fix or work around them.'''
-tgt = '''O MyXterm é o cliente SSH grátis e de código aberto que desenvolvemos; o primeiro release estável dele é a <data/>. Ele encaminha X11 <span class="st st-partial">parcial</span> <span class="id">SSH-018</span>, mas não tem servidor X embutido: no Mac, ele precisa do XQuartz, assim como o <code>ssh</code> no Terminal. O desenho fica a cargo do XQuartz e do macOS, então os dois bugs do Tahoe acima apareciam igual em qualquer cliente SSH, e o MyXterm não os corrige nem os contorna.'''
+src = '''MyXterm is the free, open-source SSH client we build; its latest stable release is <data/>. It forwards X11 <span class="st st-partial">partial</span> <span class="id">SSH-018</span>, but it has no X server inside: on a Mac it needs XQuartz, like <code>ssh</code> in Terminal does. Drawing is done by XQuartz and macOS, so the two Tahoe bugs above looked the same in any SSH client, and MyXterm does not fix or work around them.'''
+tgt = '''O MyXterm é o cliente SSH grátis e de código aberto que desenvolvemos; o release estável mais recente dele é a <data/>. Ele encaminha X11 <span class="st st-partial">parcial</span> <span class="id">SSH-018</span>, mas não tem servidor X embutido: no Mac, ele precisa do XQuartz, assim como o <code>ssh</code> no Terminal. O desenho fica a cargo do XQuartz e do macOS, então os dois bugs do Tahoe acima apareciam igual em qualquer cliente SSH, e o MyXterm não os corrige nem os contorna.'''
 
 [segments.f89c4eeda792]
 pages = ["articles/x11-forwarding-macos-26-xquartz"]
@@ -31659,11 +31754,11 @@ pages = ["articles/myxterm-on-windows"]
 src = "MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports"
 tgt = "MyXterm no Windows: um cliente SSH grátis com SFTP, abas WSL, RDP e portas seriais"
 
-[segments.f177be7f0ef0]
+[segments.113512b4d000]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "<strong>Short answer.</strong> MyXterm is a free, open-source SSH client for Windows 10 and 11 (x64), with tabs and an SFTP browser. Install it with the <code>.msi</code> (for all users, in Program Files), the portable <code>.zip</code> (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against <data/>."
-tgt = "<strong>Resposta curta.</strong> O MyXterm é um cliente SSH grátis e de código aberto para Windows 10 e 11 (x64), com abas e um navegador SFTP. Instale com o <code>.msi</code> (para todos os usuários, em Program Files), com o <code>.zip</code> portátil (sem instalador, com seus dados ao lado do programa) ou com o Scoop; a página na Microsoft Store ainda aguarda a certificação. Os arquivos para Windows ainda não têm assinatura de código, então o SmartScreen avisa antes da primeira execução. As abas locais executam PowerShell, cmd, Git Bash ou uma distribuição WSL, o SSH usa o motor integrado por padrão, o Remote Desktop abre em uma aba, os consoles seriais usam portas COM, e as senhas vão para o Gerenciador de Credenciais do Windows. Verificado em 6 de dezembro de 2026 em relação ao <data/>."
+src = "<strong>Short answer.</strong> MyXterm is a free, open-source SSH client for Windows 10 and 11 (x64), with tabs and an SFTP browser. Install it with the <code>.msi</code> (for all users, in Program Files), the portable <code>.zip</code> (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against v0.1.0."
+tgt = "<strong>Resposta curta.</strong> O MyXterm é um cliente SSH grátis e de código aberto para Windows 10 e 11 (x64), com abas e um navegador SFTP. Instale com o <code>.msi</code> (para todos os usuários, em Program Files), com o <code>.zip</code> portátil (sem instalador, com seus dados ao lado do programa) ou com o Scoop; a página na Microsoft Store ainda aguarda a certificação. Os arquivos para Windows ainda não têm assinatura de código, então o SmartScreen avisa antes da primeira execução. As abas locais executam PowerShell, cmd, Git Bash ou uma distribuição WSL, o SSH usa o motor integrado por padrão, o Remote Desktop abre em uma aba, os consoles seriais usam portas COM, e as senhas vão para o Gerenciador de Credenciais do Windows. Verificado em 6 de dezembro de 2026 em relação ao v0.1.0."
 
 [segments.6c0c8f2c943b]
 pages = ["articles/myxterm-on-windows", "articles/myxterm-on-linux", "articles/myxterm-on-macos"]
@@ -31900,11 +31995,11 @@ pages = ["articles/myxterm-on-windows"]
 src = '''Closing a PROD tab. <span class="view-hint">View full window</span>'''
 tgt = '''Fechando uma aba PROD. <span class="view-hint">Ver a janela completa</span>'''
 
-[segments.3ef38844ee20]
+[segments.394982df03ee]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Every release since 0.1.0-rc.1 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy."
-tgt = "Estas capturas de tela foram feitas no Windows 11 em 6 de dezembro de 2026, com SSH para o próprio PC (127.0.0.1). Cada versão desde a 0.1.0-rc.1 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop. No release candidate 5 isso cobriu o <code>.msi</code>, abas de PowerShell e cmd, divisões, SSH com chave, a verificação da chave de host, downloads e uploads por SFTP, um encaminhamento de porta local e um proxy SOCKS."
+src = "These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy. 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand."
+tgt = "Estas capturas de tela foram feitas no Windows 11 em 6 de dezembro de 2026, com SSH para o próprio PC (127.0.0.1). Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop. No release candidate 5 isso cobriu o <code>.msi</code>, abas de PowerShell e cmd, divisões, SSH com chave, a verificação da chave de host, downloads e uploads por SFTP, um encaminhamento de porta local e um proxy SOCKS. A 0.1.1 só acrescenta a barra de rolagem do terminal e lá é coberta por testes automatizados, sem teste à mão."
 
 [segments.26b1342d9392]
 pages = ["articles/myxterm-on-windows"]
@@ -32124,11 +32219,11 @@ pages = ["articles/myxterm-on-linux"]
 src = "MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports"
 tgt = "MyXterm no Linux: uma alternativa grátis ao MobaXterm para Linux, com SFTP, chaveiro e portas seriais"
 
-[segments.f896ffa551ba]
+[segments.be5a2086b8dc]
 pages = ["articles/myxterm-on-linux"]
 fact = true
-src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Linux: an SSH client with tabs and an SFTP browser for x64 desktops under Wayland or X11 with a Vulkan driver. Install the <code>.deb</code> on Debian and Ubuntu, the <code>.rpm</code> on Fedora, RHEL and openSUSE, or the AppImage or portable <code>.tar.gz</code> anywhere else. The packages are not GPG-signed yet, so check the SHA-256. SSH uses your system OpenSSH and <code>~/.ssh/config</code> by default, passwords go to the Secret Service (GNOME Keyring, KWallet or KeePassXC), and serial ports need the <code>dialout</code> group. Checked on 6 December 2026 against <data/>."
-tgt = "<strong>Resposta curta.</strong> O MobaXterm é um programa para Windows. O MyXterm é uma alternativa grátis e de código aberto ao MobaXterm para Linux: um cliente SSH com abas e um navegador SFTP para desktops x64 com Wayland ou X11 e um driver Vulkan. Instale o <code>.deb</code> no Debian e no Ubuntu, o <code>.rpm</code> no Fedora, RHEL e openSUSE, ou o AppImage ou o <code>.tar.gz</code> portátil em qualquer outro lugar. Os pacotes ainda não têm assinatura GPG, então confira o SHA-256. O SSH usa por padrão o OpenSSH do seu sistema e o <code>~/.ssh/config</code>, as senhas vão para o Secret Service (GNOME Keyring, KWallet ou KeePassXC), e as portas seriais exigem o grupo <code>dialout</code>. Verificado em 6 de dezembro de 2026 em relação ao <data/>."
+src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Linux: an SSH client with tabs and an SFTP browser for x64 desktops under Wayland or X11 with a Vulkan driver. Install the <code>.deb</code> on Debian and Ubuntu, the <code>.rpm</code> on Fedora, RHEL and openSUSE, or the AppImage or portable <code>.tar.gz</code> anywhere else. The packages are not GPG-signed yet, so check the SHA-256. SSH uses your system OpenSSH and <code>~/.ssh/config</code> by default, passwords go to the Secret Service (GNOME Keyring, KWallet or KeePassXC), and serial ports need the <code>dialout</code> group. Checked on 6 December 2026 against v0.1.0."
+tgt = "<strong>Resposta curta.</strong> O MobaXterm é um programa para Windows. O MyXterm é uma alternativa grátis e de código aberto ao MobaXterm para Linux: um cliente SSH com abas e um navegador SFTP para desktops x64 com Wayland ou X11 e um driver Vulkan. Instale o <code>.deb</code> no Debian e no Ubuntu, o <code>.rpm</code> no Fedora, RHEL e openSUSE, ou o AppImage ou o <code>.tar.gz</code> portátil em qualquer outro lugar. Os pacotes ainda não têm assinatura GPG, então confira o SHA-256. O SSH usa por padrão o OpenSSH do seu sistema e o <code>~/.ssh/config</code>, as senhas vão para o Secret Service (GNOME Keyring, KWallet ou KeePassXC), e as portas seriais exigem o grupo <code>dialout</code>. Verificado em 6 de dezembro de 2026 em relação ao v0.1.0."
 
 [segments.6648249cf0de]
 pages = ["articles/myxterm-on-linux"]
@@ -32498,11 +32593,11 @@ pages = ["articles/myxterm-on-macos"]
 src = "MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew"
 tgt = "MyXterm no macOS: uma alternativa grátis ao MobaXterm para Mac, com SFTP, Keychain e Homebrew"
 
-[segments.d4986cb47863]
+[segments.8a6ab5d2d7f8]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Checked on 6 December 2026 against <data/>."
-tgt = "<strong>Resposta curta.</strong> O MobaXterm é um programa para Windows. O MyXterm é uma alternativa grátis e de código aberto ao MobaXterm para Mac: um cliente SSH com abas e um navegador SFTP para Macs com Apple silicon ou Intel, com um pacote separado para cada um. Instale a partir do <code>.dmg</code> ou com <code>brew install --cask adramelech/tap/myxterm</code>. O app é assinado com um Developer ID e notarizado pela Apple, então o Gatekeeper só pergunta uma vez se deve abri-lo. O SSH usa por padrão o OpenSSH do seu sistema, o <code>~/.ssh/config</code> e o agente, as senhas vão para o seu chaveiro de login, os atalhos usam <kbd>⌘</kbd>, e o Remote Desktop abre em uma aba. Verificado em 6 de dezembro de 2026 em relação ao <data/>."
+src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Checked on 6 December 2026 against v0.1.0."
+tgt = "<strong>Resposta curta.</strong> O MobaXterm é um programa para Windows. O MyXterm é uma alternativa grátis e de código aberto ao MobaXterm para Mac: um cliente SSH com abas e um navegador SFTP para Macs com Apple silicon ou Intel, com um pacote separado para cada um. Instale a partir do <code>.dmg</code> ou com <code>brew install --cask adramelech/tap/myxterm</code>. O app é assinado com um Developer ID e notarizado pela Apple, então o Gatekeeper só pergunta uma vez se deve abri-lo. O SSH usa por padrão o OpenSSH do seu sistema, o <code>~/.ssh/config</code> e o agente, as senhas vão para o seu chaveiro de login, os atalhos usam <kbd>⌘</kbd>, e o Remote Desktop abre em uma aba. Verificado em 6 de dezembro de 2026 em relação ao v0.1.0."
 
 [segments.300336ddb630]
 pages = ["articles/myxterm-on-macos"]

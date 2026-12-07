@@ -43,6 +43,35 @@
 &lt;p&gt;The rules come from the production-safety section of the UI specification (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), which every feature has to follow. As of 28 November 2026 there is no policy file yet that could, for example, force logging on production panes. That is planned.&lt;/p&gt;</content>
   </entry>
   <entry>
+    <title>MyXterm 0.1.1: a scrollbar for the terminal</title>
+    <id>tag:myxterm.org,2026-12-07:news/myxterm-0-1-1-terminal-scrollbar</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/news/myxterm-0-1-1-terminal-scrollbar"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>MyXterm 0.1.1 gives the terminal a scrollbar and Shift+PgUp / Shift+PgDn scrollback, after a user reported that long output had no scrollbar.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; is published on GitHub. It is a small update to &lt;a href=&quot;https://myxterm.org/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt; with one change you can see: the terminal now has a scrollbar. Thank you to the user who &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;reported it in issue #175&lt;/a&gt;: when output ran past one screen, there was nothing to show where you were or to drag.&lt;/p&gt;
+&lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A scrollbar on the right edge of the terminal.&lt;/strong&gt; It is a thin overlay drawn over the output, so the terminal keeps its size and its columns. It appears while you scroll, while the view is scrolled back and while you point at it, and hides again after about a second.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Drag the scrollbar&lt;/strong&gt; to move through the scrollback, or &lt;strong&gt;click its track&lt;/strong&gt; to move one page.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp and Shift+PgDn&lt;/strong&gt; move one page through the scrollback on every OS. In full-screen programs such as vim, less and htop the keys go to the program and no scrollbar is drawn.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The Intel Mac package&lt;/strong&gt; now comes from the release workflow itself, next to the Apple silicon one. The 0.1.0 release already had it, added after its tag from the same sources.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Output longer than one screen had no scrollbar and no keyboard way to scroll back (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Nothing else changed for users: the other commits since 0.1.0 are tests, CI and the website. The &lt;a href=&quot;https://myxterm.org/docs/changelog#v0.1.1&quot;&gt;release notes&lt;/a&gt; have the entry, and the &lt;a href=&quot;https://myxterm.org/docs/changelog#v0.1.0-limitations&quot;&gt;known limitations of 0.1.0&lt;/a&gt; still apply.&lt;/p&gt;
+&lt;h2 id=&quot;not-tested-yet&quot;&gt;Not tested yet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;The scrollbar and Shift+PgUp / Shift+PgDn on Windows and Linux by hand. They were checked by hand on macOS; on Windows and Linux only automated tests cover them.&lt;/li&gt;
+&lt;li&gt;The Intel Mac package on an Intel Mac. It has only been started in CI.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;update&quot;&gt;Update&lt;/h2&gt;
+&lt;p&gt;Take 0.1.1 from the &lt;a href=&quot;https://myxterm.org/download&quot;&gt;download page&lt;/a&gt;. It is free and open source, with no account and no telemetry. Check each download against &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/articles/is-myxterm-safe-to-install&quot;&gt;how&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Something still missing in the terminal? Start a discussion in &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; or &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;open an issue&lt;/a&gt;. We usually answer within hours, at most a few days, and a fix like this one can land the same day. What comes next is on the &lt;a href=&quot;https://myxterm.org/roadmap&quot;&gt;roadmap&lt;/a&gt;: a built-in VNC tab is planned for the next release.&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <title>MyXterm 0.1.0, the first stable release</title>
     <id>tag:myxterm.org,2026-12-06:news/myxterm-0-1-0</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/news/myxterm-0-1-0"/>
