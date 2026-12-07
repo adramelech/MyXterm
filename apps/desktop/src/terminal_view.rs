@@ -643,7 +643,7 @@ impl TerminalView {
 
     /// [`Self::open_stream`] with `prelude` drawn first (tests seed output this way: no reader thread touches the
     /// UI's executor).
-    fn open_stream_seeded(
+    pub(crate) fn open_stream_seeded(
         spec: StreamSpec,
         identity: Identity,
         prelude: &[u8],
@@ -1786,6 +1786,8 @@ impl TerminalView {
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus, cx);
+        // A press always starts afresh: a thumb drag whose release was never seen ends here.
+        self.sb.drag = None;
         if ev.click_count == 1 && !ev.modifiers.secondary(cx) && self.sb_mouse_down(ev.position, cx)
         {
             return;
@@ -2208,6 +2210,26 @@ impl TerminalView {
         self.sb.hover = true;
         cx.notify();
         true
+    }
+
+    /// Tests elsewhere (the workspace): (scrollback offset, the thumb's centre in window px, a drag is held).
+    #[cfg(test)]
+    pub(crate) fn scrollbar_probe(&self) -> (usize, Option<Point<Pixels>>, bool) {
+        let (offset, history) = self.session.scroll_position();
+        let thumb = self
+            .bounds
+            .zip(self.sb_track())
+            .and_then(|(b, (top, track))| {
+                let (t, h) = thumb_geometry(
+                    history,
+                    self.session.size().rows,
+                    offset,
+                    track,
+                    SB_MIN_THUMB,
+                )?;
+                Some(point(b.right() - px(4.0), px(top + t + h / 2.0)))
+            });
+        (offset, thumb, self.sb.drag.is_some())
     }
 
     /// The thumb follows a drag: the view scrolls so the thumb's top is where the pointer holds it.
@@ -3477,19 +3499,17 @@ impl Render for TerminalView {
                                 }
                                 if sb_dragging {
                                     // Only while the thumb is held: follow the pointer anywhere in the window.
+                                    // Every move counts, also one that doesn't report the button (injected or
+                                    // remote input; BUG-094): the drag ends on the release, which the platform
+                                    // always delivers here (pointer capture), or on the next press.
                                     let e = sb_entity.clone();
                                     window.on_mouse_event(
                                         move |ev: &MouseMoveEvent, phase, _, cx| {
-                                            if phase != gpui::DispatchPhase::Bubble {
-                                                return;
+                                            if phase == gpui::DispatchPhase::Bubble {
+                                                e.update(cx, |v, cx| {
+                                                    v.sb_drag_to(ev.position.y, cx)
+                                                });
                                             }
-                                            e.update(cx, |v, cx| {
-                                                if ev.pressed_button == Some(MouseButton::Left) {
-                                                    v.sb_drag_to(ev.position.y, cx);
-                                                } else {
-                                                    v.sb_release(cx);
-                                                }
-                                            });
                                         },
                                     );
                                     let e = sb_entity.clone();
@@ -6080,6 +6100,83 @@ mod scrollbar_tests {
         cx.simulate_resize(gpui::size(px(640.0), px(300.0)));
         settle(cx);
         assert_eq!(shown(&term, cx), (0, false), "after a shrink");
+    }
+
+    /// QA (build 6704788): press on the thumb, move in steps, release. Every step up scrolls back, every step down
+    /// forward, the thumb follows the pointer, and the release ends the drag (a later move scrolls nothing).
+    #[gpui::test]
+    fn dragging_the_thumb_in_steps_scrolls_both_ways(cx: &mut TestAppContext) {
+        let (term, _wire, cx) = pane(cx, &lines(500));
+        let (b, rows) = term.read_with(cx, |t, _| {
+            (t.bounds.expect("laid out"), t.session.size().rows)
+        });
+        let x = b.right() - px(4.0);
+        cx.simulate_mouse_move(point(x, b.center().y), None, Modifiers::none());
+        settle(cx);
+        let (offset, history) = position(&term, cx);
+        assert_eq!(offset, 0);
+        let (top, track) = term.read_with(cx, |t, _| t.sb_track().expect("track"));
+        let (t_top, h) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB).expect("thumb");
+        let mut y = top + t_top + h / 2.0;
+        cx.simulate_mouse_down(point(x, px(y)), MouseButton::Left, Modifiers::none());
+        assert!(
+            term.read_with(cx, |t, _| t.sb.drag.is_some()),
+            "the press grabs the thumb"
+        );
+        let mut last = 0;
+        for step in 0..5 {
+            y -= 20.0;
+            cx.simulate_mouse_move(point(x, px(y)), MouseButton::Left, Modifiers::none());
+            let now = position(&term, cx).0;
+            assert!(now > last, "step {step} up: {last} -> {now}");
+            last = now;
+        }
+        for step in 0..3 {
+            y += 20.0;
+            cx.simulate_mouse_move(point(x, px(y)), MouseButton::Left, Modifiers::none());
+            let now = position(&term, cx).0;
+            assert!(now < last, "step {step} down: {last} -> {now}");
+            last = now;
+        }
+        cx.simulate_mouse_up(point(x, px(y)), MouseButton::Left, Modifiers::none());
+        assert!(term.read_with(cx, |t, _| t.sb.drag.is_none()), "released");
+        cx.simulate_mouse_move(point(x, px(y - 100.0)), None, Modifiers::none());
+        assert_eq!(position(&term, cx).0, last, "no drag after the release");
+    }
+
+    /// QA (build 6704788): a held drag where the pointer moves are reported without the button (macOS posts
+    /// `mouseMoved`, not `mouseDragged`, for input injected that way; remote-input paths can do the same). The thumb
+    /// must still follow until the button is released; the release still ends it.
+    #[gpui::test]
+    fn the_thumb_follows_moves_that_do_not_report_the_button(cx: &mut TestAppContext) {
+        let (term, _wire, cx) = pane(cx, &lines(500));
+        let (b, rows) = term.read_with(cx, |t, _| {
+            (t.bounds.expect("laid out"), t.session.size().rows)
+        });
+        let x = b.right() - px(4.0);
+        cx.simulate_mouse_move(point(x, b.center().y), None, Modifiers::none());
+        let (offset, history) = position(&term, cx);
+        let (top, track) = term.read_with(cx, |t, _| t.sb_track().expect("track"));
+        let (t_top, h) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB).expect("thumb");
+        let mut y = top + t_top + h / 2.0;
+        cx.simulate_mouse_down(point(x, px(y)), MouseButton::Left, Modifiers::none());
+        let mut last = 0;
+        for step in 0..4 {
+            y -= 25.0;
+            cx.simulate_mouse_move(point(x, px(y)), None, Modifiers::none());
+            let now = position(&term, cx).0;
+            assert!(now > last, "step {step} up: {last} -> {now}");
+            last = now;
+        }
+        y += 25.0;
+        cx.simulate_mouse_move(point(x, px(y)), None, Modifiers::none());
+        let now = position(&term, cx).0;
+        assert!(now < last, "down: {last} -> {now}");
+        last = now;
+        cx.simulate_mouse_up(point(x, px(y)), MouseButton::Left, Modifiers::none());
+        assert!(term.read_with(cx, |t, _| t.sb.drag.is_none()), "released");
+        cx.simulate_mouse_move(point(x, px(y - 100.0)), None, Modifiers::none());
+        assert_eq!(position(&term, cx).0, last, "no drag after the release");
     }
 
     /// Dragging the thumb to the top of the track shows the oldest line; a click on the track pages toward it; the

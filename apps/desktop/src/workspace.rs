@@ -9170,6 +9170,108 @@ mod hosts_ui_tests {
 /// REG-146 (BUG-091): the close sheet names, and closes, exactly the tabs the user asked to close, whatever happens to
 /// the other tabs while it is open. The real workspace in GPUI's test window, in a throw-away profile; the live tabs
 /// are SSH panes whose stream never opens (no network).
+/// QA (build 6704788): dragging the scrollbar thumb of a terminal tab in the real workspace.
+#[cfg(test)]
+mod scrollbar_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{Modifiers, MouseButton, TestAppContext};
+
+    #[test]
+    fn the_thumb_drags_in_a_workspace_tab() {
+        in_profile("workspace::scrollbar_ui_tests::thumb_drag_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_thumb_drags_in_a_workspace_tab"]
+    fn thumb_drag_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let out: Vec<u8> = (1..=500)
+            .map(|i| format!("{i}\r\n"))
+            .collect::<String>()
+            .into_bytes();
+        let term = ws.update_in(cx, |ws, window, cx| {
+            // A stream that never opens (see close_guard_ui_tests::live_tab): only the seeded output is shown.
+            let spec = StreamSpec {
+                connecting: None,
+                connect: Box::new(|| {
+                    loop {
+                        std::thread::park();
+                    }
+                }),
+            };
+            let view = TerminalView::open_stream_seeded(
+                spec,
+                Identity::Telnet {
+                    host: "127.0.0.1".into(),
+                    port: 23,
+                },
+                &out,
+                cx,
+            )
+            .expect("view");
+            let pane = Pane {
+                view: view.clone(),
+                session: None,
+                files: None,
+                conn: None,
+                link: None,
+                dock: Some(false),
+                auto_dock: false,
+            };
+            ws.tabs.push(Tab::Terminal(TermTab::single(pane, cx)));
+            let i = ws.tabs.len() - 1;
+            ws.activate(i, window, cx);
+            view
+        });
+        cx.run_until_parked();
+        let (offset, thumb, _) = term.read_with(cx, |t, _| t.scrollbar_probe());
+        assert_eq!(offset, 0);
+        let thumb = thumb.expect("a thumb: the tab has history");
+        cx.simulate_mouse_move(thumb, None, Modifiers::none());
+        cx.simulate_mouse_down(thumb, MouseButton::Left, Modifiers::none());
+        assert!(
+            term.read_with(cx, |t, _| t.scrollbar_probe().2),
+            "the press grabs the thumb"
+        );
+        let mut y = thumb.y;
+        let mut last = 0;
+        for step in 0..5 {
+            y -= px(20.0);
+            cx.simulate_mouse_move(
+                gpui::point(thumb.x, y),
+                MouseButton::Left,
+                Modifiers::none(),
+            );
+            let now = term.read_with(cx, |t, _| t.scrollbar_probe().0);
+            assert!(now > last, "step {step} up: {last} -> {now}");
+            last = now;
+        }
+        for step in 0..3 {
+            y += px(20.0);
+            cx.simulate_mouse_move(
+                gpui::point(thumb.x, y),
+                MouseButton::Left,
+                Modifiers::none(),
+            );
+            let now = term.read_with(cx, |t, _| t.scrollbar_probe().0);
+            assert!(now < last, "step {step} down: {last} -> {now}");
+            last = now;
+        }
+        cx.simulate_mouse_up(
+            gpui::point(thumb.x, y),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        assert!(
+            !term.read_with(cx, |t, _| t.scrollbar_probe().2),
+            "released"
+        );
+        cx.simulate_mouse_move(gpui::point(thumb.x, y - px(100.0)), None, Modifiers::none());
+        assert_eq!(term.read_with(cx, |t, _| t.scrollbar_probe().0), last);
+    }
+}
+
 #[cfg(test)]
 mod close_guard_ui_tests {
     use super::hosts_ui_tests::{in_profile, open};
