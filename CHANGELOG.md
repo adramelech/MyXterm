@@ -20,6 +20,9 @@ MyXterm 0.1.1 is a small update to 0.1.0: the terminal gets a scrollbar and keyb
 ### Fixed
 - **No way to see where you are in the scrollback (#175)**: the terminal had no scrollbar and no key for a page of scrollback, so you could not tell how far back you were or move quickly. Both are now there; see the Added entry above.
 
+### Fixed
+- **No scrollbar on a fresh tab (BUG-093)**: a new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote (from that clear, or from making a pane shorter) is now dropped, so a fresh tab has no history on every OS; real output is kept as before. Checked by automated tests, including a real Windows console in CI; not yet checked by hand.
+
 ## [0.1.0] - 2026-12-06
 
 MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to rc.5 plus everything below. It is free and open source (Apache-2.0) for macOS (Apple silicon), Windows (x64) and Linux (x64): local shells, SSH with a built-in engine or the system OpenSSH, SFTP and SCP file browsing, tunnels, serial and Telnet, an RDP tab, session logging, production-host guards and an update checker that only trusts signed metadata. Release candidates update to 0.1.0 by themselves, with "Include preview builds" on or off; once 0.1.0 is installed, the copy follows stable releases unless you turn that switch on. Stable is not the same as finished: read the known limitations below.

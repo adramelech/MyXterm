@@ -4162,3 +4162,32 @@ title = "Scrollbar over the scrollback and Shift+PgUp/PgDn paging on the primary
 expected = "500 lines of output: Shift+PgUp scrolls back one page, twice two, Shift+PgDn one forward, nothing is sent to the remote; Enter returns to the bottom. On the alternate screen Shift+PgUp sends ESC [5;2~ and the view stays; no scrollbar there. The thumb's size is the visible share with a minimum, at the bottom when live and the top at the oldest line; dragging it above the pane shows the oldest line and below returns live; a click on the track pages; the grid keeps its columns and rows. No app shortcut takes Shift+PgUp/PgDn/Home/End in a terminal."
 status = "passing"
 test = "myxterm-desktop: terminal_view::scrollbar_tests::shift_page_up_scrolls_the_primary_screen, terminal_view::scrollbar_tests::shift_page_up_passes_through_on_the_alt_screen, terminal_view::scrollbar_tests::the_thumb_drags_and_the_track_pages, terminal_view::scrollbar_tests::no_scrollback_no_thumb, terminal_view::scrollbar_tests::thumb_is_the_visible_share_and_moves_with_the_offset, terminal_view::scrollbar_tests::a_full_scrollback_keeps_a_grabbable_thumb, terminal_view::scrollbar_tests::dragging_the_thumb_maps_to_an_offset_and_clamps, terminal_view::scrollbar_tests::shown_only_on_the_primary_screen_and_while_relevant, terminal_view::scrollbar_tests::shift_page_keys_scroll_only_on_the_primary_screen, tests::shift_page_keys_belong_to_the_terminal; myxterm-terminal: tests::scroll_position_and_scroll_to_offset"
+
+[[bug]]
+id = "BUG-093"
+title = "Fresh local tab showed a full-height scrollbar thumb before anything ran: blank rows in the scrollback"
+source = "QA W-S-1 (Windows 11 VM, portable copy, preview 0.0.0-dev+6704788): fresh local PowerShell tab, only the first prompt on screen, pointer at the right edge"
+report_date = "2026-12-07"
+affected_version = "0.0.0-dev+6704788 (the scrollbar of BUG-092 made it visible; the blank rows are older)"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-148"
+# Root cause: alacritty_terminal 0.26's ED 2 (`CSI 2J`) on a blank screen with no history scrolls one blank row into
+# the history: Grid::clear_viewport looks back for the last written cell, finds none, stops at row 0 and counts it.
+# ConPTY begins every Windows session's first frame with `CSI 2J`, so each fresh tab had a one-row history and the
+# overlay scrollbar a near full-height thumb. Reproduced with the start-up bytes in a unit test (history 1 upstream).
+# Related on every OS: a shrink-resize keeps the cursor in view by scrolling the rows above it into history even when
+# nothing was written there (cursor moved to a low row, then the pane got shorter).
+# Fix: feed::drop_blank_history: a history of at most one screen of rows that are all blank (no character, colour or
+# attribute: alacritty's Cell::is_empty) is dropped, after every parsed chunk, after a resize and when the screen or
+# the scroll position is read. A longer history is never examined; real output (written rows, a clear of a written
+# screen, coloured rows, more than a screen of printed blank lines) is kept. A real-ConPTY test (cmd.exe at start and
+# after three resizes) runs on Windows CI. Not checked by hand on Windows yet.
+
+[[regression]]
+id = "REG-148"
+title = "A fresh session has no history: no scrollbar until real output scrolls"
+expected = "ConPTY start-up bytes (?9001h ?1004h ?25l ED2 SGR0 CUP prompt) give history 0 and no scrollbar when the pointer is at the edge; ED 2 on a blank screen saves nothing; a shrink- or grow-resize of an empty session (cursor at the top, or moved to the bottom row) gives history 0; a real cmd.exe session on Windows has history 0 at start and after resizes to 80x20, 120x40 and 90x25. Written rows, a clear of a written screen, coloured rows and more than a screen of blank lines stay in the history."
+status = "passing"
+test = "myxterm-terminal: feed::tests::conpty_start_up_leaves_no_history, feed::tests::a_clear_of_a_blank_screen_saves_nothing, feed::tests::a_shrink_resize_of_an_empty_session_saves_nothing, feed::tests::real_history_is_kept, windows_tests::a_fresh_local_shell_has_no_history_also_after_resizes (Windows); myxterm-desktop: terminal_view::scrollbar_tests::a_fresh_tab_has_no_scrollbar"

@@ -6056,6 +6056,32 @@ mod scrollbar_tests {
         assert!(!shown, "no scrollbar over vim or htop");
     }
 
+    /// QA W-S-1: a fresh Windows tab (ConPTY's start-up frame: ED 2 on a blank screen, then the prompt) showed a
+    /// full-height thumb at the right edge. No history, no scrollbar, also after the pane resizes.
+    #[gpui::test]
+    fn a_fresh_tab_has_no_scrollbar(cx: &mut TestAppContext) {
+        let start =
+            b"\x1b[?9001h\x1b[?1004h\x1b[?25l\x1b[2J\x1b[m\x1b[HPS C:\\Users\\qa> \x1b[?25h";
+        let (term, _wire, cx) = pane(cx, start);
+        let b = term.read_with(cx, |t, _| t.bounds.expect("laid out"));
+        cx.simulate_mouse_move(
+            point(b.right() - px(4.0), b.center().y),
+            None,
+            Modifiers::none(),
+        );
+        settle(cx);
+        let shown = |term: &Entity<TerminalView>, cx: &mut VisualTestContext| {
+            term.read_with(cx, |t, _| {
+                let (o, h) = t.session.scroll_position();
+                (h, scrollbar_shown(t.session.alt_screen(), h, o, &t.sb))
+            })
+        };
+        assert_eq!(shown(&term, cx), (0, false), "pointer at the edge");
+        cx.simulate_resize(gpui::size(px(640.0), px(300.0)));
+        settle(cx);
+        assert_eq!(shown(&term, cx), (0, false), "after a shrink");
+    }
+
     /// Dragging the thumb to the top of the track shows the oldest line; a click on the track pages toward it; the
     /// grid keeps its columns and rows while the bar shows and widens.
     #[gpui::test]
