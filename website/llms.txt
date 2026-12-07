@@ -8,6 +8,27 @@ The full text of the main pages, as one Markdown file: https://myxterm.org/llms-
 
 Language: these files are in English and cover the English pages only. Translated pages: Deutsch (https://myxterm.org/de/), Español (https://myxterm.org/es/), Français (https://myxterm.org/fr/), Português (Brasil) (https://myxterm.org/pt-br/), Русский (https://myxterm.org/ru/), Українська (https://myxterm.org/uk/).
 
+## Free forever (facts)
+
+Source: https://myxterm.org/free (last updated 2026-12-06). Current version: 0.1.0.
+
+MyXterm is a free, open-source (Apache-2.0) terminal workstation for SSH, SFTP, RDP and serial on macOS, Windows and Linux. There is nothing to buy and nothing to unlock: no payments, no editions, no license keys, no accounts, no ads and no mandatory telemetry. Companies get every feature, the enterprise ones included.
+
+Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each download page has the SHA-256 steps and the first-run notes for that system.
+
+- **No payments.** MyXterm costs nothing, for personal and commercial use, for one engineer or for every engineer in a company.
+- **No editions.** There is one edition, and it is the whole app: no Home, Pro, Team or Enterprise tiers and no premium features.
+- **No license keys.** Nothing to activate, enter or renew, and nothing expires.
+- **No accounts.** Download, install, connect. Your sessions stay in a local file and your secrets in the OS keychain.
+- **No ads and no mandatory telemetry.** The app sends no usage data. The check for new versions asks for your consent first and can be turned off.
+- **Enterprise features included.** What MyXterm builds for large teams ships in the same free edition. Today that means an MSI installer and a portable mode [implemented] `APP-101`; managed configuration [planned] `ENT-001` and policy files [planned] `POL-001` are planned.
+- **Open source.** Under Apache-2.0 you may read, build, audit, change and redistribute the code, commercially too.
+- **Terminal and files:** SSH with a built-in engine or the system OpenSSH, SFTP in a Files dock and a two-panel Commander, tunnels, serial consoles, Telnet and mosh.
+- **Remote desktop and X11:** RDP in a built-in tab (experimental), VNC through the system VNC client (a built-in VNC tab is on the roadmap) and X11 forwarding (partial).
+- **Imports:** MobaXterm, PuTTY and SecureCRT sessions and OpenSSH config. Saved passwords are never read.
+- **Production safety:** an identity strip on every remote pane that can't be hidden, PROD marked in words, and a hard stop on a changed host key.
+- **Secrets:** only in the OS keychain, never in a MyXterm file.
+
 ## Product
 
 - [Overview](https://myxterm.org/): MyXterm is a free, open-source SSH client and connection manager for macOS, Linux and Windows: tabs, SFTP, tunnels. No account. First stable release.
@@ -31,6 +52,13 @@ Language: these files are in English and cover the English pages only. Translate
 - [Remmina alternative](https://myxterm.org/remmina-alternative): Remmina is a free Linux remote desktop client. MyXterm is a free SSH client and connection manager for Linux, Mac and Windows. Where each fits.
 - [WindTerm alternative](https://myxterm.org/windterm-alternative): WindTerm is a free SSH, SFTP, Telnet and serial terminal whose source is partly open. MyXterm is fully open source (Apache-2.0). How they compare.
 - [electerm alternative](https://myxterm.org/electerm-alternative): electerm and MyXterm are both free, open-source SSH and SFTP clients. How they differ: native app vs Electron, keychain secrets, sync, AI, platforms.
+- [Free forever: no license key, no paid edition, no account](https://myxterm.org/free): MyXterm is free forever: no payments, editions, license keys, accounts, ads or mandatory telemetry. Apache-2.0, every feature for everyone, on every OS.
+- [MobaXterm license key: not needed, the free alternative](https://myxterm.org/mobaxterm-license-key): Looking for a MobaXterm key? MyXterm is a free, open-source alternative for Windows, macOS and Linux: no license key, no paid edition, imports sessions.
+- [SecureCRT license key: not needed, the free alternative](https://myxterm.org/securecrt-license-key): SecureCRT is $119 per license. MyXterm is a free, open-source SSH, serial and Telnet client for Windows, Mac and Linux, no license key, imports sessions.
+- [Xshell license: not needed for work, the free alternative](https://myxterm.org/xshell-license-key): Xshell costs $119 and its free license is for home and school only. MyXterm is free for work too: open-source SSH and SFTP for Windows, macOS and Linux.
+- [Termius Pro for free: the no-subscription alternative](https://myxterm.org/termius-pro-free): Termius Pro is $10 a month. MyXterm is a free, open-source SSH and SFTP client for Windows, macOS and Linux: no subscription, no account, no paid tier.
+- [Royal TS license key: not needed, the free alternative](https://myxterm.org/royal-ts-license-key): Royal TS Lite stops at 10 connections; a license is €49. MyXterm is a free, open-source SSH and SFTP connection manager for Windows, macOS and Linux.
+- [Remote Desktop Manager license: the free alternative](https://myxterm.org/remote-desktop-manager-license-key): RDM Team is $400 per user per year. MyXterm is a free, open-source SSH and SFTP connection manager for Windows, macOS and Linux, with no license key.
 - [SSH client for Mac and Linux](https://myxterm.org/ssh-client-mac-linux): A free, open-source SSH client and SSH manager for Mac and Linux: tabs and split panes, SFTP, jump hosts, tunnels, serial consoles, keychain secrets.
 - [Privacy](https://myxterm.org/privacy): MyXterm has no telemetry and no account. The website uses Google Analytics, which sets cookies; you can opt out, and Global Privacy Control is honoured.
 
