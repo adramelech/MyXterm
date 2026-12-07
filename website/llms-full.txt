@@ -118,7 +118,7 @@ MyXterm v0.1.0 is ready for macOS, Windows and Linux. Each download page links t
 - **For**: Network, security and systems engineers (NOC, SOC, SRE, sysadmins)
 - **Price**: 0. Free for everyone, no paid edition, no license keys, no account
 - **License**: [Apache-2.0](https://github.com/adramelech/MyXterm/blob/main/LICENSE)
-- **Platforms**: macOS (Apple silicon), Windows 10/11 x64, Linux x64. Tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux before each release; packages are built and tested in CI
+- **Platforms**: macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux before each release; packages are built and tested in CI
 - **Status**: v0.1.0, the first stable release
 - **Language**: Rust; the UI uses GPUI, the GPU UI framework of the Zed editor
 - **First commit**: 2026-11-27

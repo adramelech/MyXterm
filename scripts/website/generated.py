@@ -12,6 +12,9 @@ to the English pages and, because the elements are copied from the English page,
        <data class="fcount" value="P0">95</data>            every feature of a tier (P0, P1, P2)
        <data class="fcount" value="P0:partial">63</data>    a tier and a status
 
+       <data class="fcount" value="packages">10</data>      release packages per build (not a feature count):
+                                                            the files scripts/release/publish-preview.sh requires
+
    Statuses: planned, in_progress, partial, implemented, verified. A key that is not one of these fails the build.
    The catalogs hold `<data/>` in its place, so a new number needs no retranslation; write the sentence so that it
    reads right with any number ("Partial: 77"), because plural forms differ between languages.
@@ -36,6 +39,7 @@ import release
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FEATURES = ROOT / "docs" / "features.toml"
+PREVIEW = ROOT / "scripts" / "release" / "publish-preview.sh"
 STATUSES = ("planned", "in_progress", "partial", "implemented", "verified")
 TIERS = ("P0", "P1", "P2")
 # English pages (relative to website/) whose "Last updated" date follows their content.
@@ -66,15 +70,28 @@ def counts(path=None):
     return out
 
 
+def packages(path=None):
+    """How many packages one build publishes: the `want=( ... )` files plus the `for g in '...' '...'` globs that
+    scripts/release/publish-preview.sh insists on (one missing package means no preview at all)."""
+    text = (path or PREVIEW).read_text(encoding="utf-8")
+    want = re.search(r"^want=\((.*?)^\)", text, re.S | re.M)
+    globs = re.search(r"^for g in ((?:'[^']+'\s*)+); do", text, re.M)
+    if not want or not globs:
+        raise GeneratedError(f"{(path or PREVIEW).name}: no want=( ... ) list or `for g in` line to count packages from")
+    return len(re.findall(r'^\s*"[^"]+"\s*$', want.group(1), re.M)) + len(re.findall(r"'[^']+'", globs.group(1)))
+
+
 def apply_counts(page, known=None, where="page"):
     if 'class="fcount"' not in page:
         return page
-    known = known if known is not None else counts()
+    known = dict(known if known is not None else counts())
+    if 'value="packages"' in page and "packages" not in known:
+        known["packages"] = packages()
 
     def sub(m):
         key = m.group(1)
         if key not in known:
-            raise GeneratedError(f"{where}: unknown feature count {key!r} (keys: total, a status, a tier, tier:status)")
+            raise GeneratedError(f"{where}: unknown count {key!r} (keys: total, a status, a tier, tier:status, packages)")
         return f'<data class="fcount" value="{key}">{known[key]}</data>'
     return _COUNT.sub(sub, page)
 

@@ -57,6 +57,26 @@ class Counts(unittest.TestCase):
         self.assertEqual((c["total"], c["partial"], c["implemented"], c["P0:partial"], c["P1"]), (2, 1, 1, 1, 1))
 
 
+class Packages(unittest.TestCase):
+    def test_package_count_matches_the_preview_check(self):
+        text = generated.PREVIEW.read_text(encoding="utf-8")
+        expected = int(re.search(r'SHA256SUMS lists \$\{#files\[@\]\} files, expected (\d+)"', text).group(1))
+        self.assertEqual(generated.packages(), expected)
+
+    def test_packages_key_is_filled_in(self):
+        page = generated.apply_counts('<data class="fcount" value="packages">0</data>', {"total": 1})
+        self.assertEqual(page, f'<data class="fcount" value="packages">{generated.packages()}</data>')
+
+    def test_a_new_package_changes_the_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = pathlib.Path(tmp) / "publish-preview.sh"
+            script.write_text('want=(\n  "a.zip"\n  "b.dmg"\n)\nfor g in \'*.deb\' \'*.rpm\'; do\n', encoding="utf-8")
+            self.assertEqual(generated.packages(script), 4)
+            script.write_text("nothing here\n", encoding="utf-8")
+            with self.assertRaises(generated.GeneratedError):
+                generated.packages(script)
+
+
 class Dates(unittest.TestCase):
     def test_new_content_gets_the_build_day_and_keeps_it(self):
         first = generated.apply_date(PAGE, DAY1)
