@@ -5,9 +5,43 @@
   <id>tag:myxterm.org,2026:news-es</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/es/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/es/news"/>
-  <updated>2026-12-06T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Seguridad en producción: saber en qué host se está</title>
+    <id>tag:myxterm.org,2026-12-07:es/news/production-safety</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/es/news/production-safety"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Cómo marca MyXterm la producción: franjas de identidad en cada panel, PROD en palabras, avisos «Connect to PROD» y confirmaciones que Enter no supera.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/hosts-detail.png&quot; alt=&quot;Página Hosts de MyXterm: sesiones guardadas como tarjetas, cada una con su usuario, su dirección y una etiqueta PROD o STG.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;La mayoría de los accidentes en un terminal no son exóticos. Alguien escribe el comando correcto en la ventana equivocada. MyXterm trata «¿qué host es este y es de producción?» como una pregunta que la interfaz debe responder en todas partes, sin depender solo del color. Casi todo lo que sigue llegó el 27 y el 28 de noviembre de 2026.&lt;/p&gt;
+&lt;h2 id=&quot;la-franja-de-identidad&quot;&gt;La franja de identidad&lt;/h2&gt;
+&lt;p&gt;Cada panel de terminal tiene una franja de identidad que no se puede ocultar. Desde el 28 de noviembre empieza con una placa de entorno rellena (PROD, STG, LAB o una etiqueta propia) y su banda de color, seguida del host y los saltos (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c281596&quot;&gt;c281596&lt;/a&gt;). Desde el 3 de diciembre se pueden definir etiquetas propias con un color, y una etiqueta marcada como producción recibe todas las salvaguardas de PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;). En una pestaña dividida, cada panel tiene su propia franja. La pestaña muestra el entorno más crítico de sus paneles, de modo que una pestaña con un panel de producción se lee como producción.&lt;/p&gt;
+&lt;p&gt;Las sesiones Telnet conservan una placa de advertencia que indica que no están cifradas.&lt;/p&gt;
+&lt;h2 id=&quot;seleccionar-no-es-conectar&quot;&gt;Seleccionar no es conectar&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;En la página Hosts, un solo clic selecciona una tarjeta. El doble clic o Enter conectan (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Al seleccionar un host de producción, su identidad aparece en la barra de estado con la indicación &lt;strong&gt;↩ Connect to PROD&lt;/strong&gt; en rojo, con palabras (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8cda239&quot;&gt;8cda239&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;La paleta de comandos preselecciona un host guardado solo cuando el filtro deja exactamente uno, y nunca un host de producción. Su pie dice «Connect to PROD» cuando Enter haría eso (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/326babf&quot;&gt;326babf&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b5bf93a&quot;&gt;b5bf93a&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;confirmaciones-que-enter-no-supera&quot;&gt;Confirmaciones que Enter no supera&lt;/h2&gt;
+&lt;p&gt;En producción, las tarjetas de confirmación no tienen Enter por defecto, así que un Enter reflejo no hace nada. Tab llega a todos los botones, y Enter pulsa solo el botón que tiene el foco (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;). La mayoría exige además una segunda pulsación en el botón peligroso. La regla cubre:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;cerrar pestañas o paneles con sesiones activas (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/258fce5&quot;&gt;258fce5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;sobrescribir, borrar y cambiar permisos en el panel Files (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7ffb76b&quot;&gt;7ffb76b&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;copiar, mover y borrar en el Commander de dos paneles (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f6e63d2&quot;&gt;f6e63d2&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;volver a conectar un panel de producción caído: Enter no hace nada; hay que pulsar R o Reconnect dos veces (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bcb06b5&quot;&gt;bcb06b5&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;confiar en una clave de host nueva en una sesión de producción (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;abrir una sesión RDP o VNC marcada PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/5c7f4b9&quot;&gt;5c7f4b9&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;pegar en un panel de producción: cualquier pegado con un salto de línea pregunta antes, porque un salto de línea ejecuta el comando (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Algunas acciones dejan fuera la producción por defecto. La entrada múltiple (escribir a la vez en todos los paneles de una pestaña) omite los paneles PROD hasta que se incluyen con un segundo clic deliberado (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/cd56c0b&quot;&gt;cd56c0b&lt;/a&gt;). Los túneles nunca eligen por su cuenta un host de transporte y nunca se inician automáticamente a través de un host PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/737b696&quot;&gt;737b696&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/387de43&quot;&gt;387de43&lt;/a&gt;). «Open all» en una carpeta pregunta antes si la carpeta contiene una sesión de producción (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Algunas modificaciones de una sesión de producción muestran los cambios exactos y exigen un segundo Save: cambiar a dónde se conecta (host, usuario, puerto, host de salto, clave o credencial), activar el reenvío del agente o rebajar su entorno (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b4ff64b&quot;&gt;b4ff64b&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;dónde-está-escrito&quot;&gt;Dónde está escrito&lt;/h2&gt;
+&lt;p&gt;Las reglas salen de la sección de seguridad en producción de la especificación de la interfaz (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), que toda función debe cumplir. A 28 de noviembre de 2026 todavía no hay un archivo de políticas que pueda, por ejemplo, obligar a registrar la sesión en los paneles de producción. Está previsto.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 0.1.0, la primera versión estable</title>
     <id>tag:myxterm.org,2026-12-06:es/news/myxterm-0-1-0</id>

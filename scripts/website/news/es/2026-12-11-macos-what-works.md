@@ -7,10 +7,10 @@ summary: MobaXterm es solo para Windows. MyXterm 0.1.0 es un cliente SSH gratis 
 image: assets/shots1120/hosts-dark.png
 image_alt: La página Hosts en un Mac con sesiones guardadas etiquetadas PROD, STG y LAB, tema oscuro.
 image_caption: macOS, 6 de diciembre de 2026. Hosts de demostración con direcciones de documentación.
-source: 553c880a7710
+source: 5b4114111f66
 ---
 
-MobaXterm es un programa de Windows, y no funciona en Mac. MyXterm es una alternativa gratuita y de código abierto: un cliente SSH con navegador SFTP, desarrollado en un Mac. La 0.1.0 funciona en Mac con Apple silicon, y una compilación para Intel llegará en la 0.1.1. Aquí está lo que funciona, cómo instalarlo y qué todavía no está probado. El detalle, desde Gatekeeper hasta los nombres de los dispositivos serie, está en la nueva guía [MyXterm en macOS](/articles/myxterm-on-macos).
+MobaXterm es un programa de Windows, y no funciona en Mac. MyXterm es una alternativa gratuita y de código abierto: un cliente SSH con navegador SFTP, desarrollado en un Mac. La 0.1.0 funciona en Mac con Apple silicon y, con un paquete aparte, en Mac con Intel. Aquí está lo que funciona, cómo instalarlo y qué todavía no está probado. El detalle, desde Gatekeeper hasta los nombres de los dispositivos serie, está en la nueva guía [MyXterm en macOS](/articles/myxterm-on-macos).
 
 ## Instalación
 
@@ -38,7 +38,7 @@ Estas capturas son de macOS del 6 de diciembre, conectado a las máquinas de lab
 
 ## Limitaciones conocidas
 
-- No hay compilación para Intel hasta la 0.1.1, y nada se ha probado en macOS anteriores a la 26.
+- El paquete para Intel solo se ha iniciado en CI, no se ha probado a mano, y nada se ha probado en macOS anteriores a la 26.
 - El reenvío X11 es parcial, y la pestaña de Escritorio remoto todavía no puede conectarse a GNOME Remote Desktop.
 - El zoom del terminal no se recuerda tras reiniciar.
 - El puerto serie se probó con un par de puertos virtuales, no con un adaptador USB real.

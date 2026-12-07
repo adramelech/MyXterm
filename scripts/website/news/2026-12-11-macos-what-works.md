@@ -9,7 +9,7 @@ image_alt: The Hosts page on a Mac with saved sessions tagged PROD, STG and LAB,
 image_caption: macOS, 6 December 2026. Demo hosts on documentation addresses.
 ---
 
-MobaXterm is a Windows program, so there is no MobaXterm for Mac. MyXterm is a free, open-source alternative: an SSH client with an SFTP browser, developed on a Mac. 0.1.0 runs on Macs with Apple silicon, and an Intel build is coming in 0.1.1. Here is what works, how to install it and what is not tested yet. The details, from Gatekeeper to serial device names, are in the new guide [MyXterm on macOS](/articles/myxterm-on-macos).
+MobaXterm is a Windows program, so there is no MobaXterm for Mac. MyXterm is a free, open-source alternative: an SSH client with an SFTP browser, developed on a Mac. 0.1.0 runs on Macs with Apple silicon and, with a separate package, on Intel Macs. Here is what works, how to install it and what is not tested yet. The details, from Gatekeeper to serial device names, are in the new guide [MyXterm on macOS](/articles/myxterm-on-macos).
 
 ## Install
 
@@ -37,7 +37,7 @@ These screenshots are from macOS on 6 December, connected to the project's lab m
 
 ## Known limitations
 
-- No Intel build until 0.1.1, and nothing tested on macOS before 26.
+- The Intel package has only been started in CI, not tried by hand, and nothing is tested on macOS before 26.
 - X11 forwarding is partial, and the Remote Desktop tab can't connect to GNOME Remote Desktop yet.
 - Terminal zoom is not remembered after a restart.
 - Serial was tested on a virtual port pair, not with a real USB adapter.

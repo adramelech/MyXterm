@@ -3247,7 +3247,7 @@ macOS marks every file you download with a quarantine flag, and Gatekeeper check
 - **Unsigned build (MyXterm before 0bbbf8d):** macOS says the developer can't be verified, or even that the app is damaged. You had to go to **System Settings → Privacy & Security** and click **Open Anyway**. Our article ["MyXterm.app is damaged"](https://myxterm.org/articles/macos-app-is-damaged) explains why.
 - **Signed and notarized build (now):** macOS asks once whether you want to open an app downloaded from the internet, as it does for any app from outside the App Store, and then opens it. No setting to change, no Terminal command.
 
-Mac builds are for Apple silicon only for now. We don't publish MyXterm in the Mac App Store, because its sandbox blocks what a terminal needs: local shells, `ssh-agent`, serial ports and your `~/.ssh` folder.
+Mac builds come as two packages, one for Apple silicon and one for Intel. We don't publish MyXterm in the Mac App Store, because its sandbox blocks what a terminal needs: local shells, `ssh-agent`, serial ports and your `~/.ssh` folder.
 
 ### Check it yourself on a Mac
 
@@ -5449,11 +5449,11 @@ URL: https://myxterm.org/articles/myxterm-on-macos · Last updated: 2026-12-06
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon; an Intel build is coming in 0.1.1. Install it from the `.dmg` or with `brew install --cask adramelech/tap/myxterm`. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, `~/.ssh/config` and agent by default, passwords go to your login keychain, shortcuts use `⌘`, and Remote Desktop opens in a tab. Checked on 6 December 2026 against v0.1.0.
+**Short answer.** MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the `.dmg` or with `brew install --cask adramelech/tap/myxterm`. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, `~/.ssh/config` and agent by default, passwords go to your login keychain, shortcuts use `⌘`, and Remote Desktop opens in a tab. Checked on 6 December 2026 against v0.1.0.
 
 ### System requirements for the Mac
 
-- A Mac with Apple silicon (M1 or later). There is no Intel package yet: a separate Intel (x86_64) build is coming in 0.1.1. Building from source on an Intel Mac has not been checked.
+- A Mac with Apple silicon (M1 or later) or an Intel processor, and the package made for it: `arm64` for Apple silicon, `x86_64` for Intel. The Intel package is built and started in CI on an Intel Mac; nobody has tried it by hand yet. Building from source on an Intel Mac has not been checked.
 - macOS 13 Ventura or later is the declared minimum. MyXterm has only been run on macOS 26 so far.
 - Optional: mosh from Homebrew or MacPorts for mosh sessions, XQuartz for X11 forwarding, and Microsoft's Windows App only if you prefer it to the RDP tab.
 
@@ -5505,7 +5505,7 @@ macOS shows every serial device twice. MyXterm offers only the `/dev/cu.*` name,
 
 ### Known limitations on macOS
 
-- No Intel build until 0.1.1, and MyXterm has not been tested on an Intel Mac or on macOS before 26.
+- The Intel package has only been started in CI, not tried by hand, and MyXterm has not been tested on macOS before 26.
 - X11 forwarding is partial, and the RDP tab can't connect to GNOME Remote Desktop yet.
 - Terminal zoom (`⌘+`, `⌘−`) is not remembered after a restart.
 - A shell prompt wider than its pane redraws badly after a resize, as in other terminals that rewrap lines; a shorter prompt or wider panes help.
@@ -5541,7 +5541,7 @@ Yes. With the default system OpenSSH engine your config, agent and keys work as 
 
 #### Does MyXterm run on Intel Macs?
 
-Not yet: the packages are for Apple silicon. A separate Intel (x86_64) build is coming in 0.1.1.
+Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon). It is built and started in CI on an Intel Mac, but nobody has tried it by hand yet: please report what works and what doesn't.
 
 ### Sources
 

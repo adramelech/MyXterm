@@ -2452,7 +2452,7 @@ src = "Honest status on macOS"
 tgt = "Estado real en macOS"
 
 [segments.5b9819384c07]
-pages = ["download-macos"]
+pages = ["download-macos", "download-linux"]
 fact = true
 src = "As of 6 December 2026:"
 tgt = "A fecha de 6/12/2026:"
@@ -2517,7 +2517,7 @@ src = "Does MyXterm run on Intel Macs?"
 tgt = "¿Funciona MyXterm en Mac con Intel?"
 
 [segments.887893d68d95]
-pages = ["download-macos"]
+pages = ["download-macos", "articles/myxterm-on-macos"]
 fact = true
 src = "Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon). It is built and started in CI on an Intel Mac, but nobody has tried it by hand yet: please report what works and what doesn't."
 tgt = "Sí, con su propio paquete: hay que elegir x86_64 (Intel) en lugar de arm64 (Apple silicon). Se compila y se inicia en CI en un Mac con Intel, pero nadie lo ha probado a mano todavía: conviene informar de lo que funciona y de lo que no."
@@ -2939,12 +2939,6 @@ tgt = "<strong>Identidad de la ventana:</strong> el identificador de aplicación
 pages = ["download-linux"]
 src = "Honest status on Linux"
 tgt = "Estado real en Linux"
-
-[segments.5b9819384c07]
-pages = ["download-linux"]
-fact = true
-src = "As of 6 December 2026:"
-tgt = "A fecha de 6/12/2026:"
 
 [segments.00e34fbc148b]
 pages = ["download-linux"]
@@ -5362,17 +5356,11 @@ fact = true
 src = '''A test of signed update notifications inside the app: every release candidate has the update signing keys built in (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), so it can be told about a newer one'''
 tgt = '''Una prueba de los avisos de actualización firmados dentro de la aplicación: cada versión candidata lleva integradas las claves de firma de actualizaciones (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), así que se le puede avisar de una más reciente'''
 
-[segments.1adf94921ce9]
+[segments.6175e185b1aa]
 pages = ["roadmap"]
 fact = true
-src = "0.1.1 (in progress)"
-tgt = "0.1.1 (en curso)"
-
-[segments.161ff807ba56]
-pages = ["roadmap"]
-fact = true
-src = "A separate build for Intel Macs (x86_64); today the Mac packages are for Apple silicon only"
-tgt = "Una compilación aparte para Mac con Intel (x86_64); hoy los paquetes para Mac son solo para Apple silicon"
+src = "A separate package for Intel Macs (x86_64), added to the v0.1.0 release; so far it has only been started in CI, not tried by hand"
+tgt = "Un paquete aparte para Mac con Intel (x86_64), añadido a la versión v0.1.0; por ahora solo se ha iniciado en CI, no se ha probado a mano"
 
 [segments.7978a5a091e5]
 pages = ["roadmap"]
@@ -22584,11 +22572,11 @@ fact = true
 src = "<strong>Signed and notarized build (now):</strong> macOS asks once whether you want to open an app downloaded from the internet, as it does for any app from outside the App Store, and then opens it. No setting to change, no Terminal command."
 tgt = "<strong>Compilación firmada y notarizada (ahora):</strong> macOS pregunta una sola vez si se quiere abrir una aplicación descargada de internet, como con cualquier aplicación de fuera de la App Store, y después la abre. Sin ajustes que cambiar ni comandos en Terminal."
 
-[segments.483999a1a11a]
+[segments.de8c974658ee]
 pages = ["articles/is-myxterm-safe-to-install"]
 fact = true
-src = "Mac builds are for Apple silicon only for now. We don't publish MyXterm in the Mac App Store, because its sandbox blocks what a terminal needs: local shells, <code>ssh-agent</code>, serial ports and your <code>~/.ssh</code> folder."
-tgt = "Por ahora, las compilaciones para Mac son solo para Apple silicon. No publicamos MyXterm en la Mac App Store, porque su sandbox bloquea lo que necesita un terminal: shells locales, <code>ssh-agent</code>, puertos serie y la carpeta <code>~/.ssh</code>."
+src = "Mac builds come as two packages, one for Apple silicon and one for Intel. We don't publish MyXterm in the Mac App Store, because its sandbox blocks what a terminal needs: local shells, <code>ssh-agent</code>, serial ports and your <code>~/.ssh</code> folder."
+tgt = "Las compilaciones para Mac son dos paquetes, uno para Apple silicon y otro para Intel. No publicamos MyXterm en la Mac App Store, porque su sandbox bloquea lo que necesita un terminal: shells locales, <code>ssh-agent</code>, puertos serie y la carpeta <code>~/.ssh</code>."
 
 [segments.9bc1c65feb50]
 pages = ["articles/is-myxterm-safe-to-install"]
@@ -30507,11 +30495,11 @@ pages = ["articles/myxterm-on-macos"]
 src = "MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew"
 tgt = "MyXterm en macOS: alternativa a MobaXterm para Mac, gratis, con SFTP, Llavero y Homebrew"
 
-[segments.3f9e5f003dad]
+[segments.d4986cb47863]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon; an Intel build is coming in 0.1.1. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Checked on 6 December 2026 against <data/>."
-tgt = "<strong>Respuesta corta.</strong> MobaXterm es un programa de Windows. MyXterm es una alternativa a MobaXterm para Mac, gratuita y de código abierto: un cliente SSH con pestañas y navegador SFTP para Mac con Apple silicon; una compilación para Intel llegará en la 0.1.1. Se instala desde el <code>.dmg</code> o con <code>brew install --cask adramelech/tap/myxterm</code>. La aplicación está firmada con un Developer ID y notarizada por Apple, así que Gatekeeper solo pregunta una vez si se quiere abrir. SSH usa por defecto el OpenSSH del sistema, <code>~/.ssh/config</code> y el agente, las contraseñas van al llavero de inicio de sesión, los atajos usan <kbd>⌘</kbd> y Escritorio remoto se abre en una pestaña. Comprobado el 6 de diciembre de 2026 con <data/>."
+src = "<strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Checked on 6 December 2026 against <data/>."
+tgt = "<strong>Respuesta corta.</strong> MobaXterm es un programa de Windows. MyXterm es una alternativa a MobaXterm para Mac, gratuita y de código abierto: un cliente SSH con pestañas y navegador SFTP para Mac con Apple silicon o Intel, con un paquete distinto para cada uno. Se instala desde el <code>.dmg</code> o con <code>brew install --cask adramelech/tap/myxterm</code>. La aplicación está firmada con un Developer ID y notarizada por Apple, así que Gatekeeper solo pregunta una vez si se quiere abrir. SSH usa por defecto el OpenSSH del sistema, <code>~/.ssh/config</code> y el agente, las contraseñas van al llavero de inicio de sesión, los atajos usan <kbd>⌘</kbd> y Escritorio remoto se abre en una pestaña. Comprobado el 6 de diciembre de 2026 con <data/>."
 
 [segments.300336ddb630]
 pages = ["articles/myxterm-on-macos"]
@@ -30533,11 +30521,11 @@ pages = ["articles/myxterm-on-macos"]
 src = "System requirements for the Mac"
 tgt = "Requisitos del sistema para el Mac"
 
-[segments.6bdb12c82ef1]
+[segments.2d884792ea6e]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "A Mac with Apple silicon (M1 or later). There is no Intel package yet: a separate Intel (x86_64) build is coming in 0.1.1. Building from source on an Intel Mac has not been checked."
-tgt = "Un Mac con Apple silicon (M1 o posterior). Todavía no hay un paquete para Intel: una compilación aparte para Intel (x86_64) llegará en la 0.1.1. Compilar desde el código fuente en un Mac Intel no se ha comprobado."
+src = "A Mac with Apple silicon (M1 or later) or an Intel processor, and the package made for it: <code>arm64</code> for Apple silicon, <code>x86_64</code> for Intel. The Intel package is built and started in CI on an Intel Mac; nobody has tried it by hand yet. Building from source on an Intel Mac has not been checked."
+tgt = "Un Mac con Apple silicon (M1 o posterior) o con procesador Intel, y el paquete hecho para él: <code>arm64</code> para Apple silicon, <code>x86_64</code> para Intel. El paquete para Intel se compila y se inicia en CI en un Mac Intel; nadie lo ha probado a mano todavía. Compilar desde el código fuente en un Mac Intel no se ha comprobado."
 
 [segments.3deadab0b97c]
 pages = ["articles/myxterm-on-macos"]
@@ -30688,11 +30676,11 @@ pages = ["articles/myxterm-on-macos"]
 src = "Known limitations on macOS"
 tgt = "Limitaciones conocidas en macOS"
 
-[segments.7ff2a9ed6298]
+[segments.90b5e729e8be]
 pages = ["articles/myxterm-on-macos"]
 fact = true
-src = "No Intel build until 0.1.1, and MyXterm has not been tested on an Intel Mac or on macOS before 26."
-tgt = "No hay compilación para Intel hasta la 0.1.1, y MyXterm no se ha probado en un Mac Intel ni en macOS anteriores a la 26."
+src = "The Intel package has only been started in CI, not tried by hand, and MyXterm has not been tested on macOS before 26."
+tgt = "El paquete para Intel solo se ha iniciado en CI, no se ha probado a mano, y MyXterm no se ha probado en macOS anteriores a la 26."
 
 [segments.95cd9b5de45e]
 pages = ["articles/myxterm-on-macos"]
@@ -30762,12 +30750,6 @@ pages = ["articles/myxterm-on-macos"]
 fact = true
 src = "Yes. With the default system OpenSSH engine your config, agent and keys work as in Terminal, and the hosts in it are listed in the sidebar."
 tgt = "Sí. Con el motor OpenSSH del sistema, que es el predeterminado, la configuración, el agente y las claves funcionan como en Terminal, y los hosts que contiene aparecen en la barra lateral."
-
-[segments.526aa72e53a8]
-pages = ["articles/myxterm-on-macos"]
-fact = true
-src = "Not yet: the packages are for Apple silicon. A separate Intel (x86_64) build is coming in 0.1.1."
-tgt = "Todavía no: los paquetes son para Apple silicon. Una compilación aparte para Intel (x86_64) llegará en la 0.1.1."
 
 [segments.74885f0894b3]
 pages = ["articles/myxterm-on-macos"]
