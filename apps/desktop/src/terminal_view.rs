@@ -58,6 +58,86 @@ fn grid_dims(width: f32, height: f32, cell_w: f32, line_h: f32, scale: f32) -> (
     (cols, rows)
 }
 
+/// Overlay scrollbar (issue #175): drawn over the grid's right edge, never in a gutter, so it never changes the
+/// terminal's columns or rows. Shown on the primary screen with scrollback, while the view is scrolled back, for
+/// [`SB_LINGER`] after a scroll, and while the pointer is near it or drags it.
+const SB_WIDTH: f32 = 6.0;
+/// The thumb's width while the pointer is over the bar or drags it.
+const SB_WIDTH_HOVER: f32 = 10.0;
+/// Gap between the thumb and the pane's right edge, and at the track's ends.
+const SB_INSET: f32 = 2.0;
+/// The strip at the right edge where the pointer counts as "near" (shows the bar, takes clicks and drags).
+const SB_HIT: f32 = 14.0;
+const SB_MIN_THUMB: f32 = 24.0;
+/// How long the bar stays after the last scroll or after the pointer leaves it.
+const SB_LINGER: std::time::Duration = std::time::Duration::from_millis(1000);
+
+#[derive(Default)]
+struct Scrollbar {
+    /// Shown until then (after a scroll, or after the pointer left the bar).
+    until: Option<std::time::Instant>,
+    /// The one-shot hide timer: it sleeps until `until`, hides the bar and ends (no repeating timer).
+    timer: Option<Task<()>>,
+    /// The pointer is in the bar's strip at the right edge.
+    hover: bool,
+    /// Dragging the thumb: where on the thumb (px from its top) it was grabbed.
+    drag: Option<f32>,
+}
+
+/// Whether the overlay scrollbar is drawn.
+fn scrollbar_shown(alt_screen: bool, history: usize, offset: usize, sb: &Scrollbar) -> bool {
+    !alt_screen
+        && history > 0
+        && (offset > 0 || sb.until.is_some() || sb.hover || sb.drag.is_some())
+}
+
+/// The thumb in a track `track` px tall: (top, height) in px from the track's top. Its height is the visible share
+/// of all rows (at least `min`, at most the track); at offset 0 (live) it sits at the bottom, at `history` at the
+/// top. `None` without scrollback.
+fn thumb_geometry(
+    history: usize,
+    rows: u16,
+    offset: usize,
+    track: f32,
+    min: f32,
+) -> Option<(f32, f32)> {
+    if history == 0 || track <= 0.0 {
+        return None;
+    }
+    let rows = f32::from(rows.max(1));
+    let total = history as f32 + rows;
+    let h = (track * rows / total).max(min).min(track);
+    let offset = offset.min(history) as f32;
+    let top = (track - h) * (1.0 - offset / history as f32);
+    Some((top, h))
+}
+
+/// The scrollback offset that puts the thumb's top at `top` px (clamped to the track): the inverse of
+/// [`thumb_geometry`] for a drag.
+fn offset_for_thumb_top(history: usize, top: f32, track: f32, thumb_h: f32) -> usize {
+    let travel = track - thumb_h;
+    if history == 0 || travel <= 0.0 {
+        return 0;
+    }
+    let frac = (top / travel).clamp(0.0, 1.0);
+    ((1.0 - frac) * history as f32).round() as usize
+}
+
+/// Shift+PgUp / Shift+PgDn (issue #175): how many lines to scroll the view (positive = back into history), or `None`
+/// when the key is not one of them and goes on as usual. Only on the primary screen: on the alternate screen (vim,
+/// less, htop) the keys go to the program. Shift+Home / Shift+End are left alone (PSReadLine selects with them).
+fn scroll_key(key: &str, mods: Mods, platform: bool, alt_screen: bool, rows: u16) -> Option<i32> {
+    if alt_screen || !mods.shift || mods.ctrl || mods.alt || platform {
+        return None;
+    }
+    let page = i32::from(rows.max(1));
+    match key {
+        "pageup" => Some(page),
+        "pagedown" => Some(-page),
+        _ => None,
+    }
+}
+
 /// Clipboard chords on Windows/Linux (plain Ctrl+letter belongs to the shell there): Ctrl+Shift+C / Ctrl+Insert copy,
 /// Ctrl+Shift+V / Shift+Insert paste. On macOS ⌘C/⌘V are key bindings and this returns `None`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -248,6 +328,8 @@ pub struct TerminalView {
     link_armed_at: Option<std::time::Instant>,
     /// One-shot timer flushing an open synchronized update (DEC 2026) on a local PTY (OSC8_OSC133_R1 M4).
     sync_timer: Option<Task<()>>,
+    /// The overlay scrollbar's state (issue #175).
+    sb: Scrollbar,
     /// IME pre-edit text (e.g. Japanese/Chinese composition), drawn at the cursor until committed.
     marked: Option<String>,
     /// Cursor cell from the last frame, for placing the IME candidate window.
@@ -556,6 +638,17 @@ impl TerminalView {
         identity: Identity,
         cx: &mut App,
     ) -> std::io::Result<Entity<TerminalView>> {
+        Self::open_stream_seeded(spec, identity, &[], cx)
+    }
+
+    /// [`Self::open_stream`] with `prelude` drawn first (tests seed output this way: no reader thread touches the
+    /// UI's executor).
+    fn open_stream_seeded(
+        spec: StreamSpec,
+        identity: Identity,
+        prelude: &[u8],
+        cx: &mut App,
+    ) -> std::io::Result<Entity<TerminalView>> {
         let (inbox, notify) = notice_inbox();
         let initial = Size {
             cols: 100,
@@ -563,7 +656,7 @@ impl TerminalView {
             cell_width: 8,
             cell_height: 16,
         };
-        let session = Session::spawn_stream(spec, initial, notify)?;
+        let session = Session::spawn_stream_seeded(spec, initial, prelude, notify)?;
         Ok(cx.new(|cx| TerminalView::from_parts(session, inbox, identity, cx)))
     }
 
@@ -612,6 +705,7 @@ impl TerminalView {
             hover_cell: None,
             link_armed_at: None,
             sync_timer: None,
+            sb: Scrollbar::default(),
             marked: None,
             last_cursor: None,
             #[cfg(test)]
@@ -1605,6 +1699,27 @@ impl TerminalView {
             cx.notify();
             return;
         }
+        // Shift+PgUp / Shift+PgDn page through the scrollback on the primary screen (issue #175); on the alternate
+        // screen they fall through to the program as before. Also in an exited pane: its output stays readable.
+        if self.marked.is_none()
+            && let Some(lines) = scroll_key(
+                &k.key,
+                Mods {
+                    ctrl: k.modifiers.control,
+                    alt: k.modifiers.alt,
+                    shift: k.modifiers.shift,
+                },
+                k.modifiers.platform,
+                self.session.alt_screen(),
+                self.session.size().rows,
+            )
+        {
+            self.session.scroll(lines);
+            self.sb_poke(cx);
+            cx.stop_propagation();
+            cx.notify();
+            return;
+        }
         if self.exited {
             // Reconnect bar keys (SSH-012). Nothing runs in the pane, so no key is taken from a shell. Tab and
             // Shift+Tab reach the bar's buttons (RC1 S7.04).
@@ -1671,6 +1786,10 @@ impl TerminalView {
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus, cx);
+        if ev.click_count == 1 && !ev.modifiers.secondary(cx) && self.sb_mouse_down(ev.position, cx)
+        {
+            return;
+        }
         let (col, row) = self.cell_at(ev.position);
         // ⌘-click (Ctrl-click on Windows/Linux): an OSC 8 link goes through the scheme policy (TERM-008); a plain web
         // address gets the link card first and opens in the browser on Enter (TERM-107, S3.08).
@@ -1728,6 +1847,13 @@ impl TerminalView {
         // it, and a drag of something else (a split divider, files) never extends it.
         if self.selecting && ev.pressed_button != Some(MouseButton::Left) {
             self.selecting = false;
+        }
+        if self.sb.drag.is_some() {
+            // The thumb drag follows the pointer through a window listener (see `render`), also outside the pane.
+            return;
+        }
+        if ev.pressed_button.is_none() {
+            self.sb_set_hover(self.sb_near(ev.position), cx);
         }
         if self.selecting && !cx.has_active_drag() {
             let (col, row) = self.cell_at(ev.position);
@@ -1922,6 +2048,7 @@ impl TerminalView {
     }
 
     fn mouse_up(&mut self, _ev: &MouseUpEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        self.sb_release(cx);
         // "Copy on select" (TERM-124): the selection just finished with the mouse goes to the clipboard. A plain
         // click selects nothing and leaves the clipboard alone.
         if copy_on_release(self.selecting, copy_on_select())
@@ -1989,8 +2116,123 @@ impl TerminalView {
             }
         } else {
             self.session.scroll(lines as i32);
+            self.sb_poke(cx);
         }
         cx.notify();
+    }
+
+    /// Shows the overlay scrollbar for [`SB_LINGER`] more (issue #175). One one-shot timer per burst: it sleeps until
+    /// the latest deadline, hides the bar and ends; nothing runs without input.
+    fn sb_poke(&mut self, cx: &mut Context<Self>) {
+        let (_, history) = self.session.scroll_position();
+        if history == 0 || self.session.alt_screen() {
+            return;
+        }
+        self.sb.until = Some(std::time::Instant::now() + SB_LINGER);
+        if self.sb.timer.is_some() {
+            return;
+        }
+        self.sb.timer = Some(cx.spawn(async move |this, cx| {
+            loop {
+                let wait = this
+                    .update(cx, |v, _| {
+                        v.sb.until
+                            .map(|u| u.saturating_duration_since(std::time::Instant::now()))
+                    })
+                    .ok()
+                    .flatten();
+                match wait {
+                    Some(w) if !w.is_zero() => cx.background_executor().timer(w).await,
+                    _ => break,
+                }
+            }
+            this.update(cx, |v, cx| {
+                v.sb.until = None;
+                v.sb.timer = None;
+                cx.notify();
+            })
+            .ok();
+        }));
+    }
+
+    /// The scrollbar's track in window px: (top, height).
+    fn sb_track(&self) -> Option<(f32, f32)> {
+        let b = self.bounds?;
+        let h = f32::from(b.size.height) - 2.0 * SB_INSET;
+        (h > 0.0).then_some((f32::from(b.origin.y) + SB_INSET, h))
+    }
+
+    /// The pointer is in the scrollbar's strip at the pane's right edge.
+    fn sb_near(&self, pos: Point<Pixels>) -> bool {
+        self.bounds.is_some_and(|b| {
+            let (x, y) = (f32::from(pos.x), f32::from(pos.y));
+            x >= f32::from(b.right()) - SB_HIT
+                && x <= f32::from(b.right())
+                && y >= f32::from(b.top())
+                && y <= f32::from(b.bottom())
+        })
+    }
+
+    /// The pointer entered or left the bar's strip: show it while there, then for [`SB_LINGER`].
+    fn sb_set_hover(&mut self, near: bool, cx: &mut Context<Self>) {
+        if self.sb.hover != near {
+            self.sb.hover = near;
+            if !near {
+                self.sb_poke(cx);
+            }
+            cx.notify();
+        }
+    }
+
+    /// A left press on the bar: on the thumb it starts a drag; on the track it pages toward the press. Whether the
+    /// bar took the press (then no selection starts).
+    fn sb_mouse_down(&mut self, pos: Point<Pixels>, cx: &mut Context<Self>) -> bool {
+        if !self.sb_near(pos) || self.session.alt_screen() {
+            return false;
+        }
+        let (offset, history) = self.session.scroll_position();
+        let rows = self.session.size().rows;
+        let Some((top, track)) = self.sb_track() else {
+            return false;
+        };
+        let Some((t, h)) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB) else {
+            return false;
+        };
+        let y = f32::from(pos.y) - top;
+        if y >= t && y <= t + h {
+            self.sb.drag = Some(y - t);
+        } else {
+            let page = i32::from(rows.max(1));
+            self.session.scroll(if y < t { page } else { -page });
+        }
+        self.sb.hover = true;
+        cx.notify();
+        true
+    }
+
+    /// The thumb follows a drag: the view scrolls so the thumb's top is where the pointer holds it.
+    fn sb_drag_to(&mut self, y: Pixels, cx: &mut Context<Self>) {
+        let Some(grab) = self.sb.drag else { return };
+        let (offset, history) = self.session.scroll_position();
+        let Some((top, track)) = self.sb_track() else {
+            return;
+        };
+        let rows = self.session.size().rows;
+        let Some((_, h)) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB) else {
+            return;
+        };
+        let to = offset_for_thumb_top(history, f32::from(y) - top - grab, track, h);
+        if to != offset {
+            self.session.scroll_to_offset(to);
+            cx.notify();
+        }
+    }
+
+    fn sb_release(&mut self, cx: &mut Context<Self>) {
+        if self.sb.drag.take().is_some() {
+            self.sb_poke(cx);
+            cx.notify();
+        }
     }
 
     /// Removes note `i`; focus goes back to the terminal (the button had it, or the pointer was there).
@@ -3116,6 +3358,16 @@ impl Render for TerminalView {
         let entity_for_tests = cx.entity();
         let input_focus = self.focus.clone();
         self.last_cursor = snapshot.cursor.map(|c| (c.col, c.row));
+        // The overlay scrollbar (issue #175): whether it shows this frame, and wide while pointed at or dragged.
+        let sb_on = scrollbar_shown(
+            snapshot.alt_screen,
+            snapshot.history,
+            snapshot.display_offset,
+            &self.sb,
+        );
+        let sb_wide = self.sb.hover || self.sb.drag.is_some();
+        let sb_dragging = self.sb.drag.is_some();
+        let sb_entity = cx.entity();
         let marked = self.marked.clone();
         // A sign-in card takes focus only from this pane's own terminal, never from another tab or pane: the card is
         // this pane's own connection asking, and a keyboard user must be able to answer it. Typing that was meant
@@ -3169,6 +3421,7 @@ impl Render for TerminalView {
                         if !*hovered {
                             this.hover_cell = None;
                             this.set_hover(None, cx);
+                            this.sb_set_hover(false, cx);
                         }
                     }))
                     .on_action(cx.listener(Self::dismiss_notes))
@@ -3218,6 +3471,33 @@ impl Render for TerminalView {
                                         snapshot, &palette, bounds, pad, mono, font_size, cell_w,
                                         line_h, &text, window, cx,
                                     );
+                                }
+                                if sb_on {
+                                    paint_scrollbar(snapshot, bounds, sb_wide, window);
+                                }
+                                if sb_dragging {
+                                    // Only while the thumb is held: follow the pointer anywhere in the window.
+                                    let e = sb_entity.clone();
+                                    window.on_mouse_event(
+                                        move |ev: &MouseMoveEvent, phase, _, cx| {
+                                            if phase != gpui::DispatchPhase::Bubble {
+                                                return;
+                                            }
+                                            e.update(cx, |v, cx| {
+                                                if ev.pressed_button == Some(MouseButton::Left) {
+                                                    v.sb_drag_to(ev.position.y, cx);
+                                                } else {
+                                                    v.sb_release(cx);
+                                                }
+                                            });
+                                        },
+                                    );
+                                    let e = sb_entity.clone();
+                                    window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
+                                        if phase == gpui::DispatchPhase::Bubble {
+                                            e.update(cx, |v, cx| v.sb_release(cx));
+                                        }
+                                    });
                                 }
                             },
                         )
@@ -3386,6 +3666,35 @@ impl TerminalView {
                 cx,
             ))
     }
+}
+
+/// The overlay scrollbar's thumb (issue #175), over the grid's right edge: never part of the layout, so the grid
+/// keeps its columns and rows. Theme roles, so it reads in dark, light and high contrast.
+fn paint_scrollbar(snapshot: &Snapshot, bounds: Bounds<Pixels>, wide: bool, window: &mut Window) {
+    let track = f32::from(bounds.size.height) - 2.0 * SB_INSET;
+    let Some((top, h)) = thumb_geometry(
+        snapshot.history,
+        snapshot.rows,
+        snapshot.display_offset,
+        track,
+        SB_MIN_THUMB,
+    ) else {
+        return;
+    };
+    let w = if wide { SB_WIDTH_HOVER } else { SB_WIDTH };
+    let rect = Bounds::new(
+        point(
+            bounds.right() - px(SB_INSET + w),
+            bounds.top() + px(SB_INSET + top),
+        ),
+        gsize(px(w), px(h)),
+    );
+    let role = if wide {
+        color::TEXT_SECONDARY
+    } else {
+        color::SEPARATOR_STRONG
+    };
+    window.paint_quad(fill(rect, c(role)).corner_radii(px(w / 2.0)));
 }
 
 /// Keyword highlighting (TERM-015) is app-wide: the Settings switches flip these and windows repaint.
@@ -5458,5 +5767,360 @@ mod type_ahead_tests {
                 .any(|t| t.starts_with("6 typed characters were not sent")),
             "{n:?}"
         );
+    }
+}
+
+/// Issue #175: the overlay scrollbar and Shift+PgUp / Shift+PgDn over the scrollback.
+#[cfg(test)]
+mod scrollbar_tests {
+    use super::*;
+    use gpui::{Modifiers, TestAppContext, VisualTestContext, point};
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    #[test]
+    fn no_scrollback_no_thumb() {
+        assert_eq!(thumb_geometry(0, 30, 0, 600.0, SB_MIN_THUMB), None);
+        assert!(!scrollbar_shown(false, 0, 0, &Scrollbar::default()));
+    }
+
+    #[test]
+    fn thumb_is_the_visible_share_and_moves_with_the_offset() {
+        // 30 rows over 90 lines of history: the thumb is a quarter of the track.
+        let (top, h) = thumb_geometry(90, 30, 0, 600.0, SB_MIN_THUMB).expect("thumb");
+        assert!((h - 150.0).abs() < 0.01, "{h}");
+        assert!((top - 450.0).abs() < 0.01, "live: at the bottom ({top})");
+        let (top, _) = thumb_geometry(90, 30, 90, 600.0, SB_MIN_THUMB).expect("thumb");
+        assert!(top.abs() < 0.01, "oldest: at the top ({top})");
+        let (top, _) = thumb_geometry(90, 30, 45, 600.0, SB_MIN_THUMB).expect("thumb");
+        assert!((top - 225.0).abs() < 0.01, "half way ({top})");
+    }
+
+    #[test]
+    fn a_full_scrollback_keeps_a_grabbable_thumb() {
+        // 10 000 lines of history: the share would be under 2 px; the thumb keeps its minimum and stays in the track.
+        for offset in [0, 5_000, 10_000, 99_999] {
+            let (top, h) = thumb_geometry(10_000, 30, offset, 600.0, SB_MIN_THUMB).expect("thumb");
+            assert_eq!(h, SB_MIN_THUMB);
+            assert!(top >= 0.0 && top + h <= 600.0 + 0.01, "{offset}: {top}");
+        }
+        // A track shorter than the minimum: the thumb fills it.
+        let (top, h) = thumb_geometry(100, 30, 0, 10.0, SB_MIN_THUMB).expect("thumb");
+        assert_eq!((top, h), (0.0, 10.0));
+    }
+
+    #[test]
+    fn dragging_the_thumb_maps_to_an_offset_and_clamps() {
+        let (history, track) = (90, 600.0);
+        let (_, h) = thumb_geometry(history, 30, 0, track, SB_MIN_THUMB).expect("thumb");
+        assert_eq!(
+            offset_for_thumb_top(history, 0.0, track, h),
+            90,
+            "top = oldest"
+        );
+        assert_eq!(
+            offset_for_thumb_top(history, track - h, track, h),
+            0,
+            "bottom = live"
+        );
+        assert_eq!(offset_for_thumb_top(history, 225.0, track, h), 45);
+        assert_eq!(
+            offset_for_thumb_top(history, -500.0, track, h),
+            90,
+            "above the track"
+        );
+        assert_eq!(
+            offset_for_thumb_top(history, 5_000.0, track, h),
+            0,
+            "below the track"
+        );
+        // The inverse of the geometry, for every offset.
+        for offset in 0..=history {
+            let (top, h) = thumb_geometry(history, 30, offset, track, SB_MIN_THUMB).expect("thumb");
+            assert_eq!(offset_for_thumb_top(history, top, track, h), offset);
+        }
+        assert_eq!(offset_for_thumb_top(0, 10.0, track, h), 0);
+        assert_eq!(offset_for_thumb_top(90, 0.0, 20.0, 24.0), 0, "no travel");
+    }
+
+    #[test]
+    fn shown_only_on_the_primary_screen_and_while_relevant() {
+        let idle = Scrollbar::default();
+        assert!(
+            !scrollbar_shown(false, 100, 0, &idle),
+            "live and idle: hidden"
+        );
+        assert!(
+            scrollbar_shown(false, 100, 5, &idle),
+            "scrolled back: shown"
+        );
+        assert!(
+            !scrollbar_shown(true, 100, 5, &idle),
+            "never on the alt screen"
+        );
+        let hover = Scrollbar {
+            hover: true,
+            ..Default::default()
+        };
+        assert!(scrollbar_shown(false, 100, 0, &hover));
+        let recent = Scrollbar {
+            until: Some(std::time::Instant::now()),
+            ..Default::default()
+        };
+        assert!(scrollbar_shown(false, 100, 0, &recent));
+        assert!(!scrollbar_shown(true, 100, 0, &recent));
+    }
+
+    #[test]
+    fn shift_page_keys_scroll_only_on_the_primary_screen() {
+        let shift = Mods {
+            shift: true,
+            ..Default::default()
+        };
+        assert_eq!(scroll_key("pageup", shift, false, false, 30), Some(30));
+        assert_eq!(scroll_key("pagedown", shift, false, false, 30), Some(-30));
+        assert_eq!(
+            scroll_key("pageup", shift, false, true, 30),
+            None,
+            "alt screen"
+        );
+        assert_eq!(
+            scroll_key("pageup", Mods::default(), false, false, 30),
+            None
+        );
+        let ctrl_shift = Mods {
+            ctrl: true,
+            ..shift
+        };
+        assert_eq!(
+            scroll_key("pageup", ctrl_shift, false, false, 30),
+            None,
+            "Ctrl+Shift+PgUp is the prompt jump"
+        );
+        assert_eq!(
+            scroll_key("pageup", shift, true, false, 30),
+            None,
+            "⌘ chords"
+        );
+        for key in ["home", "end", "up", "a"] {
+            assert_eq!(scroll_key(key, shift, false, false, 30), None, "{key}");
+        }
+    }
+
+    /// What the remote end received.
+    #[derive(Clone, Default)]
+    struct Wire(Arc<Mutex<Vec<u8>>>);
+    impl std::io::Write for Wire {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().expect("wire").extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    struct Host {
+        term: Entity<TerminalView>,
+    }
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(self.term.clone())
+        }
+    }
+
+    /// Keeps the remote end of the test stream open: nothing arrives from it.
+    struct Idle(Mutex<Option<std::io::PipeWriter>>);
+    impl myxterm_terminal::StreamControl for Idle {
+        fn close(&self) {
+            self.0.lock().map(|mut w| w.take()).ok();
+        }
+    }
+
+    /// A focused stream pane showing `output` (seeded before the stream starts, so no reader thread runs into the
+    /// test scheduler); what the pane sends lands in the wire.
+    fn pane<'a>(
+        cx: &'a mut TestAppContext,
+        output: &[u8],
+    ) -> (Entity<TerminalView>, Wire, &'a mut VisualTestContext) {
+        let wire = Wire::default();
+        let (r, w) = std::io::pipe().expect("pipe");
+        let control: Arc<dyn myxterm_terminal::StreamControl> = Arc::new(Idle(Mutex::new(Some(w))));
+        let writer = wire.clone();
+        let spec = StreamSpec {
+            connecting: None,
+            connect: Box::new(move || {
+                Ok(myxterm_terminal::Stream {
+                    reader: Box::new(r),
+                    writer: Box::new(writer),
+                    control,
+                    banner: None,
+                })
+            }),
+        };
+        let (host, cx) = cx.add_window_view(|window, cx| {
+            let term = TerminalView::open_stream_seeded(
+                spec,
+                Identity::Telnet {
+                    host: "127.0.0.1".into(),
+                    port: 23,
+                },
+                output,
+                cx,
+            )
+            .expect("view");
+            window.focus(&term.focus_handle(cx), cx);
+            Host { term }
+        });
+        cx.simulate_resize(gpui::size(px(800.0), px(600.0)));
+        cx.run_until_parked();
+        let term = host.read_with(cx, |h, _| h.term.clone());
+        (term, wire, cx)
+    }
+
+    /// The session's reader and writer are real threads: give them time.
+    fn settle(cx: &mut VisualTestContext) {
+        for _ in 0..20 {
+            std::thread::sleep(Duration::from_millis(10));
+            cx.run_until_parked();
+        }
+    }
+
+    fn position(term: &Entity<TerminalView>, cx: &mut VisualTestContext) -> (usize, usize) {
+        term.read_with(cx, |t, _| t.session.scroll_position())
+    }
+
+    fn lines(n: usize) -> Vec<u8> {
+        (1..=n)
+            .map(|i| format!("{i}\r\n"))
+            .collect::<String>()
+            .into_bytes()
+    }
+
+    /// Shift+PgUp / Shift+PgDn page the view on the primary screen and send nothing to the remote; typing still
+    /// returns the view to the bottom.
+    #[gpui::test]
+    fn shift_page_up_scrolls_the_primary_screen(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, &lines(500));
+        let rows = term.read_with(cx, |t, _| usize::from(t.session.size().rows));
+        let (offset, history) = position(&term, cx);
+        assert_eq!(offset, 0);
+        assert!(history > rows, "history {history}");
+        cx.simulate_keystrokes("shift-pageup");
+        settle(cx);
+        assert_eq!(position(&term, cx).0, rows, "one page back");
+        cx.simulate_keystrokes("shift-pageup");
+        settle(cx);
+        assert_eq!(position(&term, cx).0, 2 * rows);
+        cx.simulate_keystrokes("shift-pagedown");
+        settle(cx);
+        assert_eq!(position(&term, cx).0, rows);
+        assert!(wire.0.lock().expect("wire").is_empty(), "nothing sent");
+        // The bar shows while scrolled back.
+        let shown = term.read_with(cx, |t, _| {
+            let (o, h) = t.session.scroll_position();
+            scrollbar_shown(t.session.alt_screen(), h, o, &t.sb)
+        });
+        assert!(shown);
+        // Typing returns to the live bottom, as before.
+        cx.simulate_keystrokes("enter");
+        settle(cx);
+        assert_eq!(position(&term, cx).0, 0, "input goes back to the bottom");
+        assert_eq!(
+            String::from_utf8_lossy(&wire.0.lock().expect("wire")),
+            "\r",
+            "only the Enter"
+        );
+    }
+
+    /// The alternate screen (vim, less, htop): Shift+PgUp reaches the program unchanged (xterm's ESC [5;2~), the
+    /// view stays put and no scrollbar is drawn.
+    #[gpui::test]
+    fn shift_page_up_passes_through_on_the_alt_screen(cx: &mut TestAppContext) {
+        let mut out = lines(500);
+        out.extend_from_slice(b"\x1b[?1049h");
+        let (term, wire, cx) = pane(cx, &out);
+        assert!(term.read_with(cx, |t, _| t.session.alt_screen()));
+        cx.simulate_keystrokes("shift-pageup");
+        settle(cx);
+        assert_eq!(position(&term, cx).0, 0, "the view stays");
+        assert_eq!(
+            String::from_utf8_lossy(&wire.0.lock().expect("wire")),
+            "\x1b[5;2~",
+            "the program gets the key"
+        );
+        let shown = term.read_with(cx, |t, _| {
+            let (o, h) = t.session.scroll_position();
+            scrollbar_shown(t.session.alt_screen(), h, o, &t.sb)
+        });
+        assert!(!shown, "no scrollbar over vim or htop");
+    }
+
+    /// Dragging the thumb to the top of the track shows the oldest line; a click on the track pages toward it; the
+    /// grid keeps its columns and rows while the bar shows and widens.
+    #[gpui::test]
+    fn the_thumb_drags_and_the_track_pages(cx: &mut TestAppContext) {
+        let (term, _wire, cx) = pane(cx, &lines(500));
+        let (b, grid, rows) = term.read_with(cx, |t, _| {
+            let s = t.session.size();
+            (t.bounds.expect("laid out"), (s.cols, s.rows), s.rows)
+        });
+        let x = b.right() - px(4.0);
+        // Pointer near the edge: the bar shows (and nothing about the grid changes).
+        cx.simulate_mouse_move(point(x, b.center().y), None, Modifiers::none());
+        settle(cx);
+        assert!(term.read_with(cx, |t, _| t.sb.hover));
+        // A click on the track above the thumb (live: the thumb is at the bottom) pages back.
+        cx.simulate_click(point(x, b.top() + px(10.0)), Modifiers::none());
+        settle(cx);
+        assert_eq!(position(&term, cx).0, usize::from(rows));
+        // Drag the thumb to the very top: the oldest line.
+        let (offset, history) = position(&term, cx);
+        let (top, track) = term.read_with(cx, |t, _| t.sb_track().expect("track"));
+        let (t_top, h) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB).expect("thumb");
+        let grab = point(x, px(top + t_top + h / 2.0));
+        cx.simulate_mouse_down(grab, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_move(
+            point(x, b.top() - px(200.0)),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        cx.simulate_mouse_up(
+            point(x, b.top() - px(200.0)),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        settle(cx);
+        assert_eq!(position(&term, cx).0, history, "dragged to the top");
+        assert!(term.read_with(cx, |t, _| t.sb.drag.is_none()), "released");
+        assert!(
+            term.read_with(cx, |t, _| t.session.selection_text().is_none()),
+            "the bar's press starts no selection"
+        );
+        // Back to the bottom by dragging down past the track.
+        let (offset, history) = position(&term, cx);
+        let (t_top, h) = thumb_geometry(history, rows, offset, track, SB_MIN_THUMB).expect("thumb");
+        cx.simulate_mouse_down(
+            point(x, px(top + t_top + h / 2.0)),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        cx.simulate_mouse_move(
+            point(x, b.bottom() + px(200.0)),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        cx.simulate_mouse_up(
+            point(x, b.bottom() + px(200.0)),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        settle(cx);
+        assert_eq!(position(&term, cx).0, 0);
+        let after = term.read_with(cx, |t, _| {
+            let s = t.session.size();
+            (s.cols, s.rows)
+        });
+        assert_eq!(after, grid, "the overlay never resizes the terminal");
     }
 }

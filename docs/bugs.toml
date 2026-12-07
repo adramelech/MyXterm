@@ -4132,3 +4132,33 @@ title = "The close sheet names and closes exactly the tabs asked about; no two t
 expected = "About opened first, then 12 live PROD SSH tabs with Credentials and Keys between them: every tab key differs; closing each PROD tab shows a PROD sheet with its name and closes it, About stays. Sheet open for a PROD tab while a tab before it closes, a live tab opens and the PROD tab is dragged: the sheet still names it and confirm closes only it. A two-tab close where one goes by itself names and closes the other. The asked tab going by itself dismisses the sheet and a late confirm closes nothing; a quit sheet counts a PROD tab opened after the question and stays a quit."
 status = "passing"
 test = "myxterm-desktop: workspace::close_guard_ui_tests::no_two_tabs_share_a_key, workspace::close_guard_ui_tests::the_sheet_closes_its_tab_after_other_tabs_change, workspace::close_guard_ui_tests::the_sheet_goes_away_when_its_tab_is_gone"
+
+[[bug]]
+id = "BUG-092"
+title = "Terminal: no scrollbar when output is longer than one screen; scrollback only reachable with the mouse wheel"
+source = "GitHub issue #175 (user report, Terminal)"
+report_date = "2026-12-07"
+affected_version = "0.1.0"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-147"
+# Root cause: not a defect in the scrollback, a missing control. The pane drew no scrollbar and bound no key to the
+# scrollback, so history was reachable only with a wheel or trackpad (Shift+PgUp went to the shell as ESC [5;2~).
+# Fix: an overlay scrollbar drawn over the grid's right edge (never a gutter: columns and rows never change), shown
+# only on the primary screen with scrollback, while scrolled back, for 1 s after a scroll (one one-shot timer per
+# burst that ends; nothing runs without input) and while the pointer is in the 14 px strip or drags it. The thumb is
+# 6 px (10 px pointed at), sized by visible rows / all rows with a 24 px minimum, in theme roles (SEPARATOR_STRONG,
+# TEXT_SECONDARY on hover) for dark, light and high contrast. Dragging the thumb scrolls (followed outside the pane
+# while held); a click on the track pages toward it. Shift+PgUp / Shift+PgDn page the view on the primary screen on
+# every OS; on the alternate screen (vim, less, htop) they reach the program unchanged. Shift+Home / Shift+End are
+# not bound (PSReadLine selects with them). Typing still returns the view to the bottom, and new output while
+# scrolled back keeps the view where it was, as before. New Session::scroll_position / scroll_to_offset accessors.
+# Covered by GPUI tests (keys, drag, track click, alt screen); not yet checked on screen on any OS.
+
+[[regression]]
+id = "REG-147"
+title = "Scrollbar over the scrollback and Shift+PgUp/PgDn paging on the primary screen only"
+expected = "500 lines of output: Shift+PgUp scrolls back one page, twice two, Shift+PgDn one forward, nothing is sent to the remote; Enter returns to the bottom. On the alternate screen Shift+PgUp sends ESC [5;2~ and the view stays; no scrollbar there. The thumb's size is the visible share with a minimum, at the bottom when live and the top at the oldest line; dragging it above the pane shows the oldest line and below returns live; a click on the track pages; the grid keeps its columns and rows. No app shortcut takes Shift+PgUp/PgDn/Home/End in a terminal."
+status = "passing"
+test = "myxterm-desktop: terminal_view::scrollbar_tests::shift_page_up_scrolls_the_primary_screen, terminal_view::scrollbar_tests::shift_page_up_passes_through_on_the_alt_screen, terminal_view::scrollbar_tests::the_thumb_drags_and_the_track_pages, terminal_view::scrollbar_tests::no_scrollback_no_thumb, terminal_view::scrollbar_tests::thumb_is_the_visible_share_and_moves_with_the_offset, terminal_view::scrollbar_tests::a_full_scrollback_keeps_a_grabbable_thumb, terminal_view::scrollbar_tests::dragging_the_thumb_maps_to_an_offset_and_clamps, terminal_view::scrollbar_tests::shown_only_on_the_primary_screen_and_while_relevant, terminal_view::scrollbar_tests::shift_page_keys_scroll_only_on_the_primary_screen, tests::shift_page_keys_belong_to_the_terminal; myxterm-terminal: tests::scroll_position_and_scroll_to_offset"

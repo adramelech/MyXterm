@@ -12850,6 +12850,12 @@ fact = true
 src = '''Links that programs print with OSC 8 (<code>ls --hyperlink</code>, <code>gcc</code>, <code>git</code>) are underlined when you point at them, and a plate shows the real address before anything opens <span class="st st-partial">partial</span> <span class="id">TERM-008</span>. Links to other kinds of address open after a card that shows the whole address; <code>javascript:</code>, <code>data:</code> and similar never open. With shell integration (OSC 133), <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> (<kbd>Ctrl+Shift+PgUp</kbd> / <kbd>PgDn</kbd>) jump between prompts and the palette has <strong>Copy last command output</strong> <span class="st st-partial">partial</span> <span class="id">TERM-010</span>. Not yet in Windows local shells.'''
 tgt = '''Links, die Programme mit OSC 8 ausgeben (<code>ls --hyperlink</code>, <code>gcc</code>, <code>git</code>), werden unterstrichen, wenn Sie darauf zeigen, und eine Einblendung zeigt die echte Adresse, bevor sich etwas öffnet <span class="st st-partial">teilweise</span> <span class="id">TERM-008</span>. Links auf andere Arten von Adressen öffnen sich erst nach einer Karte, die die ganze Adresse zeigt; <code>javascript:</code>, <code>data:</code> und Ähnliches öffnen sich nie. Mit Shell-Integration (OSC 133) springen <kbd>⌘↑</kbd> / <kbd>⌘↓</kbd> (<kbd>Ctrl+Shift+PgUp</kbd> / <kbd>PgDn</kbd>) zwischen Prompts, und die Palette enthält <strong>Copy last command output</strong> <span class="st st-partial">teilweise</span> <span class="id">TERM-010</span>. Noch nicht in lokalen Shells unter Windows.'''
 
+[segments.09ba5d0cbe77]
+pages = ["docs/getting-started"]
+fact = true
+src = "To scroll back through earlier output, use the mouse wheel, drag the scrollbar at the right edge of the pane (it shows while you scroll or point at it), or press <kbd>Shift+PgUp</kbd> / <kbd>Shift+PgDn</kbd>. In full-screen programs such as vim or htop these keys go to the program."
+tgt = "Um durch frühere Ausgaben zurückzublättern, verwenden Sie das Mausrad, ziehen Sie die Bildlaufleiste am rechten Rand des Bereichs (sie erscheint, während Sie scrollen oder darauf zeigen) oder drücken Sie <kbd>Shift+PgUp</kbd> / <kbd>Shift+PgDn</kbd>. In Vollbildprogrammen wie vim oder htop gehen diese Tasten an das Programm."
+
 [segments.23557a27dcea]
 pages = ["docs/getting-started"]
 fact = true

@@ -2902,6 +2902,8 @@ When tmux, vim or neovim on a server copies to the system clipboard (OSC 52), th
 
 Links that programs print with OSC 8 (`ls --hyperlink`, `gcc`, `git`) are underlined when you point at them, and a plate shows the real address before anything opens [partial] `TERM-008`. Links to other kinds of address open after a card that shows the whole address; `javascript:`, `data:` and similar never open. With shell integration (OSC 133), `⌘↑` / `⌘↓` (`Ctrl+Shift+PgUp` / `PgDn`) jump between prompts and the palette has **Copy last command output** [partial] `TERM-010`. Not yet in Windows local shells.
 
+To scroll back through earlier output, use the mouse wheel, drag the scrollbar at the right edge of the pane (it shows while you scroll or point at it), or press `Shift+PgUp` / `Shift+PgDn`. In full-screen programs such as vim or htop these keys go to the program.
+
 #### Remote desktop: rdp:// and vnc://, RDP in a tab
 
 In the Connect box (⌘K or Ctrl+Shift+K), `rdp://user@host` or `vnc://host` opens an unsaved RDP or VNC session: RDP the way a saved session opens, VNC in the system client.

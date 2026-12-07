@@ -840,6 +840,27 @@ impl Session {
         self.term.lock().scroll_display(Scroll::Bottom);
     }
 
+    /// The view's place in the scrollback: (lines scrolled back from the live bottom, lines of history). Cheaper
+    /// than a snapshot; the offset never exceeds the history.
+    pub fn scroll_position(&self) -> (usize, usize) {
+        let t = self.term.lock();
+        let history = t.grid().history_size();
+        (t.grid().display_offset().min(history), history)
+    }
+
+    /// Scrolls the view to `offset` lines back from the live bottom (clamped to the history).
+    pub fn scroll_to_offset(&self, offset: usize) {
+        let mut t = self.term.lock();
+        feed::clamp_display_offset(&mut t);
+        let history = t.grid().history_size();
+        let now = t.grid().display_offset();
+        let to = offset.min(history);
+        let delta = i32::try_from(to).unwrap_or(i32::MAX) - i32::try_from(now).unwrap_or(i32::MAX);
+        if delta != 0 {
+            t.scroll_display(Scroll::Delta(delta));
+        }
+    }
+
     pub fn clear_scrollback(&self) {
         let mut t = self.term.lock();
         t.grid_mut().clear_history();
@@ -2010,6 +2031,29 @@ mod tests {
         assert_eq!((m.start.line, m.start.col), (0, 16));
         assert_eq!((m.end.line, m.end.col), (1, 5));
         assert_eq!(s.match_text(&m), "HELLOWORLD");
+    }
+
+    /// The scrollbar's view of the scrollback (BUG #175): position and history, and a jump to an offset, clamped.
+    #[test]
+    fn scroll_position_and_scroll_to_offset() {
+        let s = sh(
+            r"i=0; while [ $i -lt 100 ]; do echo line $i; i=$((i+1)); done; printf 'end'",
+            size(),
+        );
+        assert!(wait_for(&s, "end"));
+        let (offset, history) = s.scroll_position();
+        assert_eq!(offset, 0, "live at the bottom");
+        assert!(history > 50, "history {history}");
+        s.scroll_to_offset(10);
+        assert_eq!(s.scroll_position(), (10, history));
+        s.scroll_to_offset(usize::MAX);
+        assert_eq!(
+            s.scroll_position(),
+            (history, history),
+            "clamped to the top"
+        );
+        s.scroll_to_offset(0);
+        assert_eq!(s.scroll_position(), (0, history));
     }
 
     #[test]
