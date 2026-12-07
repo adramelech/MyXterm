@@ -6253,6 +6253,141 @@ Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon).
 3. MyXterm feature list, with what is verified: [docs/features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
 4. Data locations and portable mode: [docs/user/DATA_LOCATIONS.md](https://github.com/adramelech/MyXterm/blob/main/docs/user/DATA_LOCATIONS.md)
 
+## SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config, scp through a bastion, errors: SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config and the errors you meet
+
+URL: https://myxterm.org/articles/ssh-jump-host-proxyjump · Last updated: 2026-12-07
+
+By Pavel Stegnii · Published 2026-12-07 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** To reach a server that sits behind a bastion, use `ssh -J user@bastion user@target`, or put `ProxyJump bastion` in `~/.ssh/config`. The bastion only passes encrypted bytes along: your computer signs in to both machines and checks both host keys, and your private key never leaves your computer. Don't use agent forwarding (`-A`) just to hop through a bastion.
+
+A jump host, also called a bastion, is the one SSH server you are allowed to reach from outside a private network. Everything else sits behind it. The old way to get through was two logins: SSH to the bastion, then SSH again from its shell. That works, but it needs your key or agent on the bastion, and your second hop trusts whatever `known_hosts` the bastion has. This article shows the modern way with OpenSSH's `ProxyJump`, how to save it, how to copy files through it, the error messages people search for, and how MyXterm handles jump hosts.
+
+### One command: ssh -J
+
+OpenSSH 7.3 added the `-J` option [1]. It connects to the jump host first and then asks it to open a TCP connection to the target, the same kind of forwarding as `-W`. Your SSH session to the target runs inside that connection, end to end [2]:
+
+```
+ssh -J admin@bastion.example.com ops@10.20.0.15
+```
+
+Several jump hosts are separated by commas and visited in order. Each one can have its own user and port:
+
+```
+ssh -J admin@bastion.example.com,netops@192.0.2.10:2222 ops@10.20.0.15
+```
+
+Two things follow from how this works. The target's name is resolved by the last jump host, so a name that only exists in the private network's DNS works fine. And the target's host key is checked against *your* `known_hosts`, not the bastion's, so the first connection asks you about two fingerprints.
+
+### Save it in ~/.ssh/config
+
+Typing `-J` every time gets old. The `ProxyJump` keyword does the same in the config file [3], and a pattern covers a whole network at once:
+
+```
+Host bastion
+    HostName bastion.example.com
+    User admin
+
+Host 10.20.*
+    ProxyJump bastion
+    User ops
+
+Host db1
+    HostName 10.20.0.15
+```
+
+Now `ssh db1` and `ssh 10.20.0.40` both go through the bastion. Keep the pattern narrow: a `Host *` with a `ProxyJump` line would also send the connection to the bastion itself through the bastion. If a broad pattern can't be avoided, give the jump host `ProxyJump none` in an earlier block, because the first value found wins.
+
+For OpenSSH older than 7.3 the same idea is written with `ProxyCommand ssh -W %h:%p bastion`. Newer versions accept both. `ProxyJump` is shorter and easier to read.
+
+### Why not agent forwarding?
+
+The two-logins habit usually comes with `ssh -A`, so that the second `ssh` on the bastion can use your keys. The OpenSSH manual warns against it: anyone who can bypass file permissions on that host, root for example, can use your agent while you are connected and sign in anywhere your keys open [2]. They can't copy the keys, but they don't need to. A bastion is exactly the machine many people can log in to. With `ProxyJump` no agent is needed on the bastion at all.
+
+### scp, sftp and rsync through a jump host
+
+`scp` and `sftp` take `-J` as well [4], and every tool that runs `ssh` underneath picks up `ProxyJump` from the config file:
+
+```
+scp -J admin@bastion.example.com backup.tar.gz ops@10.20.0.15:/tmp/
+sftp -J admin@bastion.example.com ops@10.20.0.15
+rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site/
+```
+
+The file goes straight from your computer to the target, inside the encrypted connection. Nothing is stored on the bastion on the way.
+
+### Error messages and what they mean
+
+| Message | Usual cause | What to do |
+|---|---|---|
+| `channel 0: open failed: administratively prohibited: open failed` | The bastion doesn't allow TCP forwarding, or doesn't allow it to that target | Ask for `AllowTcpForwarding`, or for the target in `PermitOpen`, on the bastion |
+| `stdio forwarding failed` | The same refusal, as reported for `-J` and `-W` | The same as above; run `ssh -v` to see which hop said no |
+| `Permission denied (publickey)` after the bastion | Your key is accepted by the bastion but not by the target | Add your public key to the target's `authorized_keys`; it doesn't need to be on the bastion |
+| `Could not resolve hostname` or a timeout on the target | The bastion can't resolve or reach the name or address | Try the address, or check the name from the bastion's side of the network |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | The target or the bastion was rebuilt, or something is in the way | Stop and check the new fingerprint another way before you remove the old entry |
+
+### The bastion's side
+
+ProxyJump needs TCP forwarding on the bastion, which OpenSSH allows by default. An administrator who wants the bastion to be a door and nothing more can narrow it down [5]:
+
+- `PermitOpen` lists the hosts and ports that forwarding may reach, so the bastion can't be used to scan the whole network.
+- `AllowAgentForwarding no` and `X11Forwarding no` switch off what a jump host doesn't need.
+- A `Match User` block can give these rules to jump-only accounts and leave administrators alone.
+
+Keep the bastion's own SSH logs: with ProxyJump they show who connected and which internal address they went on to.
+
+### Jump hosts in MyXterm
+
+MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. **v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.**
+
+Jump hosts are a setting of each saved SSH session [partial] `SSH-009` [6]:
+
+- **One field.** The session editor's Network page has a “Jump hosts” field that takes a ProxyJump chain in order, such as `admin@bastion.example.com,netops@192.0.2.10:2222`. Each hop is checked when you save.
+- **Every hop is checked.** On the built-in SSH engine each jump host's key is checked against the same store as the target. An unknown key gets its own fingerprint card, and a changed key stops the connection at that hop.
+- **Every hop signs in on its own.** A password or code card says which hop is asking, for example “JUMP 1/2”. A jump host's saved password comes from that jump host's own saved session, and the target's password is never sent to a jump host.
+- **You can see the route.** The pane's identity strip shows the target followed by “via” and the jump hosts, and the close confirmation names them too.
+- **Imports keep the chain.** `ProxyJump` lines from `~/.ssh/config` and MobaXterm's SSH gateways become jump host chains. SecureCRT's firewall and jump settings are listed in the import report, not applied.
+- **Copy SSH command** in the tab menu gives you the matching `ssh -J …` line, without keys, proxies or passwords.
+- **A proxy in front.** A SOCKS5 or HTTP proxy, or a proxy command, can carry the first hop of a chain on the built-in engine.
+
+### What MyXterm doesn't do yet
+
+- **What was tested.** Automated tests connect through a two-hop fixture (a bastion and a target) and an in-process chain. A three-hop chain has not been tested yet.
+- **System OpenSSH.** With the system `ssh` engine, the jump hosts' questions (host keys, passwords, codes) are asked in the terminal, as in plain `ssh`. That engine can't combine a proxy with jump hosts; the built-in engine can.
+- **Not yet:** a diagnostics view that names the hop and phase where a connection failed. Mosh sessions can't use jump hosts, because mosh's UDP traffic goes straight to the host.
+- **Not verified:** tunnels through jump hosts.
+
+For organising hundreds of hosts behind several bastions, see [managing many SSH sessions](https://myxterm.org/docs/guides/manage-many-ssh-sessions); for forwarding ports, [SSH tunnels](https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac).
+
+### FAQ
+
+#### What is the difference between ProxyJump and ProxyCommand?
+
+Both send your SSH connection through another host. ProxyJump, from OpenSSH 7.3, takes a list of jump hosts and does the forwarding for you. ProxyCommand runs any command you give it, such as ssh -W %h:%p bastion, so it also works with older versions and with proxies that are not SSH.
+
+#### Does my private key have to be on the jump host?
+
+No. With ProxyJump your computer signs in to the jump host and to the target itself, so the key stays on your computer. Only the public key has to be in authorized_keys on each machine you sign in to.
+
+#### Can the jump host read my session?
+
+No. The session to the target is encrypted from your computer to the target, and the jump host only passes the bytes along. It does see that you connected, when, and to which address.
+
+#### How do I copy files through a jump host?
+
+scp and sftp accept -J like ssh, and rsync can use ssh -J as its remote shell. With a ProxyJump line in ~/.ssh/config, every tool that runs ssh uses the jump host without extra options.
+
+### Sources
+
+All read on 7 December 2026. Addresses in the examples are documentation and private addresses and `example.com`. MyXterm statuses are from [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) on the same day; “partial” means it works in the app but does not meet its full acceptance criteria yet.
+
+1. OpenSSH 7.3 release notes (ProxyJump, `-J`): [openssh.org/txt/release-7.3](https://www.openssh.org/txt/release-7.3)
+2. OpenSSH, `ssh` manual page (`-J`, `-W`, `-A`): [man.openbsd.org/ssh](https://man.openbsd.org/ssh)
+3. OpenSSH, `ssh_config` manual page (`ProxyJump`, `ProxyCommand`): [man.openbsd.org/ssh_config](https://man.openbsd.org/ssh_config)
+4. OpenSSH, `scp` and `sftp` manual pages (`-J`): [man.openbsd.org/scp](https://man.openbsd.org/scp), [man.openbsd.org/sftp](https://man.openbsd.org/sftp)
+5. OpenSSH, `sshd_config` manual page (`AllowTcpForwarding`, `PermitOpen`, `Match`): [man.openbsd.org/sshd_config](https://man.openbsd.org/sshd_config)
+6. MyXterm: SSH-009 and SSH-010 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml), the jump host entries in [CHANGELOG.md](https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md), and [apps/desktop/src/connect.rs](https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/connect.rs)
+
 ---
 
 MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. Apache-2.0. © 2026 Pavel Stegnii and MyXterm contributors.
