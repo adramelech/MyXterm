@@ -139,6 +139,7 @@ TEMPLATES = {
     "articles/myxterm-on-windows": ("articles/myxterm-on-windows", "articles/myxterm-on-windows.html"),
     "articles/myxterm-on-linux": ("articles/myxterm-on-linux", "articles/myxterm-on-linux.html"),
     "articles/myxterm-on-macos": ("articles/myxterm-on-macos", "articles/myxterm-on-macos.html"),
+    "articles/ssh-jump-host-proxyjump": ("articles/ssh-jump-host-proxyjump", "articles/ssh-jump-host-proxyjump.html"),
     "404": (None, "404.html"),
 }
 # Files a language gets next to its pages, written by news.py (posts, feed): i18n.py renders news.html and news.py
