@@ -2,7 +2,7 @@
 
 > MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
-Status (as of 2026-12-06): stable release · v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Each release is tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux. [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-07): stable release · v0.1.0 is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Each release is tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux. [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
@@ -82,6 +82,7 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## News
 
+- [Production safety: knowing which host you are on](https://myxterm.org/news/production-safety) (2026-12-07): How MyXterm marks production: identity strips on every pane, PROD in words, "Connect to PROD" hints, and confirmations that Enter alone can't pass.
 - [MyXterm 0.1.0, the first stable release](https://myxterm.org/news/myxterm-0-1-0) (2026-12-06): MyXterm 0.1.0 is the first stable release: everything from the five release candidates and the fixes since, with its known limitations listed.
 - [MyXterm is not a terminal emulator: it is a connection manager](https://myxterm.org/news/not-a-terminal-a-connection-manager) (2026-12-05): Ghostty, iTerm2 and tmux make the shell on your own computer better. MyXterm, like MobaXterm, manages your connections to many other computers.
 - [MyXterm is listed in Awesome Mac](https://myxterm.org/news/listed-in-awesome-mac) (2026-12-05): MyXterm is now in Awesome Mac, the curated list of good macOS apps with more than 120,000 stars on GitHub, under Terminal Apps.

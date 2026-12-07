@@ -5,9 +5,43 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-06T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Безпека продакшну: завжди видно, на якому ви хості</title>
+    <id>tag:myxterm.org,2026-12-07:uk/news/production-safety</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/production-safety"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Як MyXterm позначає продакшн: смуги ідентифікації на кожній панелі, PROD словами, підказки «Connect to PROD» і підтвердження, які не пройти самим Enter.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/hosts-detail.png&quot; alt=&quot;Картки хостів DC-East з мітками PROD, однією міткою STG і ланцюжками переходів.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;Більшість аварій у терміналі зовсім не екзотичні. Людина вводить правильну команду не в те вікно. MyXterm вважає запитання «що це за хост і чи це продакшн?» таким, на яке інтерфейс мусить відповідати всюди й не покладатися лише на колір. Більша частина описаного нижче з’явилася 27 і 28 листопада 2026 р.&lt;/p&gt;
+&lt;h2 id=&quot;смуга-ідентифікації&quot;&gt;Смуга ідентифікації&lt;/h2&gt;
+&lt;p&gt;Кожна панель термінала має смугу ідентифікації, яку не можна сховати. З 28 листопада вона починається із заповненої плашки середовища (PROD, STG, LAB або ваша власна мітка) і кольорової смуги, за якими йдуть хост і переходи (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c281596&quot;&gt;c281596&lt;/a&gt;). З 3 грудня можна створювати власні мітки з кольором, а мітка з позначкою «як продакшн» отримує всі запобіжники PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;). У розділеній вкладці кожна панель має свою смугу. Сама вкладка показує найсуворіше середовище серед своїх панелей, тож вкладка з однією продакшн-панеллю читається як продакшн.&lt;/p&gt;
+&lt;p&gt;Сесії Telnet мають окрему попереджувальну плашку про те, що з’єднання не шифрується.&lt;/p&gt;
+&lt;h2 id=&quot;вибрати-не-означає-підключитися&quot;&gt;Вибрати — не означає підключитися&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;На сторінці Hosts одне клацання вибирає картку. Підключає подвійне клацання або Enter (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Якщо вибрати продакшн-хост, його дані з’являються в рядку стану з червоною підказкою &lt;strong&gt;↩ Connect to PROD&lt;/strong&gt; — словами (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8cda239&quot;&gt;8cda239&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Палітра команд заздалегідь вибирає збережений хост, лише коли після фільтра лишається рівно один, і ніколи не вибирає продакшн-хост. Її нижній рядок каже «Connect to PROD», коли саме це зробить Enter (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/326babf&quot;&gt;326babf&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b5bf93a&quot;&gt;b5bf93a&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;підтвердження-які-не-пройти-самим-enter&quot;&gt;Підтвердження, які не пройти самим Enter&lt;/h2&gt;
+&lt;p&gt;На продакшні картки підтвердження не мають дії за замовчуванням для Enter, тож рефлекторне натискання нічого не робить. Tab доходить до кожної кнопки, а Enter натискає лише ту кнопку, на якій фокус (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;). Більшість із них також вимагає повторного натискання небезпечної кнопки. Правило охоплює:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;закриття вкладок або панелей з активними сесіями (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/258fce5&quot;&gt;258fce5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;перезапис, видалення та зміну прав у панелі Files (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7ffb76b&quot;&gt;7ffb76b&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;копіювання, переміщення й видалення у двопанельному Commander (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f6e63d2&quot;&gt;f6e63d2&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;повторне підключення продакшн-панелі, що втратила з’єднання: Enter нічого не робить, R або Reconnect треба натиснути двічі (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bcb06b5&quot;&gt;bcb06b5&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;довіру новому ключу хоста в продакшн-сесії (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;відкриття сесії RDP або VNC з міткою PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/5c7f4b9&quot;&gt;5c7f4b9&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;вставлення в продакшн-панель: будь-яке вставлення з розривом рядка спершу потребує підтвердження, бо розрив рядка запускає команду (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Деякі дії за замовчуванням оминають продакшн. Мультивведення (набір тексту в усі панелі вкладки одночасно) пропускає панелі PROD, доки ви свідомо не ввімкнете їх другим клацанням (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/cd56c0b&quot;&gt;cd56c0b&lt;/a&gt;). Тунелі ніколи не вибирають проміжний хост за вас і ніколи не запускаються автоматично через хост PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/737b696&quot;&gt;737b696&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/387de43&quot;&gt;387de43&lt;/a&gt;). «Open all» для папки спершу питає, якщо в папці є продакшн-сесія (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Деякі зміни продакшн-сесії показують точні відмінності й вимагають повторного Save: зміна того, куди вона підключається (хост, користувач, порт, jump-хост, ключ або облікові дані), увімкнення переспрямування агента або зниження її середовища (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b4ff64b&quot;&gt;b4ff64b&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;де-це-записано&quot;&gt;Де це записано&lt;/h2&gt;
+&lt;p&gt;Правила взято з розділу про безпеку продакшну у специфікації інтерфейсу (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), якої має дотримуватися кожна функція. Станом на 28 листопада 2026 р. ще немає файлу політик, який міг би, наприклад, примусово вмикати журналювання на продакшн-панелях. Це заплановано.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 0.1.0, перший стабільний реліз</title>
     <id>tag:myxterm.org,2026-12-06:uk/news/myxterm-0-1-0</id>

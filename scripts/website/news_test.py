@@ -94,6 +94,8 @@ class NewsBuild(unittest.TestCase):
         shutil.copytree(HERE, self.tmp / "scripts" / "website", ignore=shutil.ignore_patterns("__pycache__"))
         (self.tmp / "docs").mkdir()
         shutil.copy(ROOT / "docs" / "features.toml", self.tmp / "docs" / "features.toml")  # generated.py counts it
+        (self.tmp / "scripts" / "release").mkdir()
+        shutil.copy(ROOT / "scripts" / "release" / "publish-preview.sh", self.tmp / "scripts" / "release")  # and packages
         self.site = self.tmp / "website"
 
     def tearDown(self):

@@ -282,11 +282,11 @@ fact = true
 src = "MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition."
 tgt = "MyXterm — безкоштовний SSH-клієнт і менеджер підключень з відкритим кодом: збережені хости, термінали у вкладках, SFTP, тунелі та serial-консолі в одному застосунку, який завжди показує, на який хост ідуть ваші натискання клавіш. Без облікових записів, без телеметрії, без платної редакції."
 
-[segments.d775acb85b8d]
+[segments.f23cd8f37cbd]
 pages = ["index"]
 fact = true
-src = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">Download for Windows<span class="os-formats">Windows 10/11 x64 · .zip, .msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">Download for macOS<span class="os-formats">Apple silicon · .dmg, .zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">Download for Linux<span class="os-formats">x64 · .deb, .rpm, AppImage</span></span></a>'''
-tgt = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">Завантажити для Windows<span class="os-formats">Windows 10/11 x64 · .zip, .msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">Завантажити для macOS<span class="os-formats">Apple silicon · .dmg, .zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">Завантажити для Linux<span class="os-formats">x64 · .deb, .rpm, AppImage</span></span></a>'''
+src = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">Download for Windows<span class="os-formats">Windows 10/11 x64 · .zip, .msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">Download for macOS<span class="os-formats">Apple silicon · .dmg, .zip</span></span></a><a href="/download-macos#platforms" class="btn btn-os"><svg/><span class="os-label">Download for macOS<span class="os-formats">Intel · .dmg, .zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">Download for Linux<span class="os-formats">x64 · .deb, .rpm, AppImage</span></span></a>'''
+tgt = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">Завантажити для Windows<span class="os-formats">Windows 10/11 x64 · .zip, .msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">Завантажити для macOS<span class="os-formats">Apple silicon · .dmg, .zip</span></span></a><a href="/download-macos#platforms" class="btn btn-os"><svg/><span class="os-label">Завантажити для macOS<span class="os-formats">Intel · .dmg, .zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">Завантажити для Linux<span class="os-formats">x64 · .deb, .rpm, AppImage</span></span></a>'''
 
 [segments.b205635c8d1b]
 pages = ["index"]
@@ -773,11 +773,11 @@ fact = true
 src = "Platforms"
 tgt = "Платформи"
 
-[segments.f27cecb65c6f]
+[segments.d9dec9c9aff1]
 pages = ["index"]
 fact = true
-src = "macOS (Apple silicon), Windows 10/11 x64, Linux x64. Tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux before each release; packages are built and tested in CI"
-tgt = "macOS (Apple silicon), Windows 10/11 x64, Linux x64. Перед кожним релізом тестується вручну на macOS (Apple silicon), Windows 11 / Windows Server 2022 і Linux; пакети збираються й тестуються в CI"
+src = "macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux before each release; packages are built and tested in CI"
+tgt = "macOS (Apple silicon та Intel, окрема збірка для кожного), Windows 10/11 x64, Linux x64. Перед кожним релізом тестується вручну на macOS (Apple silicon), Windows 11 / Windows Server 2022 і Linux; пакети збираються й тестуються в CI"
 
 [segments.920e413c7d41]
 pages = ["index", "download", "docs/getting-started", "docs/features"]
@@ -4799,11 +4799,11 @@ fact = true
 src = '''<strong>Landed on 29 November:</strong> post-quantum ML-KEM key exchange first in the built-in SSH engine <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; clipboard from the remote over OSC 52, guarded <span class="st st-partial">partial</span> <span class="id">TERM-007</span>; Cmd/Ctrl-click on web addresses; SSH through SOCKS5, HTTP CONNECT and proxy commands, also in front of jump hosts <span class="st st-partial">partial</span> <span class="id">SSH-010</span>; one command on many hosts with a preview, a canary host first and grouped results <span class="st st-partial">partial</span> <span class="id">AUTO-002</span>; SCP for devices without SFTP, single files only <span class="st st-partial">partial</span> <span class="id">SFTP-002</span>'''
 tgt = '''<strong>Додано 29&nbsp;листопада:</strong> постквантовий обмін ключами ML-KEM першим у списку вбудованого SSH-рушія <span class="st st-partial">частково</span> <span class="id">SSH-106</span>; буфер обміну з віддаленого боку через OSC 52, із захистом <span class="st st-partial">частково</span> <span class="id">TERM-007</span>; Cmd/Ctrl-клік на вебадресах; SSH через SOCKS5, HTTP CONNECT і проксі-команди, зокрема перед jump-хостами <span class="st st-partial">частково</span> <span class="id">SSH-010</span>; одна команда на багатьох хостах із попереднім переглядом, пробним хостом першим і згрупованими результатами <span class="st st-partial">частково</span> <span class="id">AUTO-002</span>; SCP для пристроїв без SFTP, лише окремі файли <span class="st st-partial">частково</span> <span class="id">SFTP-002</span>'''
 
-[segments.aa8c89b6a5ee]
+[segments.d11ee9f55b94]
 pages = ["roadmap"]
 fact = true
-src = '''<strong>Builds:</strong> a fresh preview after every merge, published only when all eight packages pass their checks; downloads that start on a clean Windows and open on macOS without the "damaged" message; a Microsoft Store package, submitted on 4 December 2026 and waiting for certification <span class="st st-partial">partial</span> <span class="id">APP-102</span>'''
-tgt = '''<strong>Збірки:</strong> свіжа попередня збірка після кожного злиття, публікується, лише якщо всі вісім пакетів пройшли перевірки; завантаження, що запускаються на чистій Windows і відкриваються в macOS без повідомлення про «пошкоджений» застосунок; пакет для Microsoft Store, поданий 4&nbsp;грудня 2026&nbsp;року, чекає на сертифікацію <span class="st st-partial">частково</span> <span class="id">APP-102</span>'''
+src = '''<strong>Builds:</strong> a fresh preview after every merge, published only when every package (<data/> in all) passes its checks; downloads that start on a clean Windows and open on macOS without the "damaged" message; a Microsoft Store package, submitted on 4 December 2026 and waiting for certification <span class="st st-partial">partial</span> <span class="id">APP-102</span>'''
+tgt = '''<strong>Збірки:</strong> свіжа попередня збірка після кожного злиття, публікується, лише якщо кожен пакет (усього їх <data/>) пройшов перевірки; завантаження, що запускаються на чистій Windows і відкриваються в macOS без повідомлення про «пошкоджений» застосунок; пакет для Microsoft Store, поданий 4&nbsp;грудня 2026&nbsp;року, чекає на сертифікацію <span class="st st-partial">частково</span> <span class="id">APP-102</span>'''
 
 [segments.2a65fb7c3a5d]
 pages = ["roadmap"]

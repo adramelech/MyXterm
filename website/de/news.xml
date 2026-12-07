@@ -5,9 +5,43 @@
   <id>tag:myxterm.org,2026:news-de</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/de/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/de/news"/>
-  <updated>2026-12-06T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Sicherheit in der Produktion: immer wissen, auf welchem Host Sie sind</title>
+    <id>tag:myxterm.org,2026-12-07:de/news/production-safety</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/de/news/production-safety"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Wie MyXterm Produktion kennzeichnet: Identitätsstreifen in jedem Bereich, PROD in Worten, „Connect to PROD“ und Bestätigungen, die Enter allein nicht passiert.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/hosts-detail.png&quot; alt=&quot;Host-Karten von DC-East mit PROD-Markierungen, einer STG-Markierung und Hop-Angaben.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;Die meisten Unfälle im Terminal sind nicht exotisch. Jemand tippt den richtigen Befehl ins falsche Fenster. MyXterm behandelt „Welcher Host ist das, und ist das Produktion?“ als Frage, die die Oberfläche überall beantworten muss, ohne sich allein auf Farbe zu verlassen. Das meiste davon kam am 27. und 28. November 2026 hinzu.&lt;/p&gt;
+&lt;h2 id=&quot;der-identitätsstreifen&quot;&gt;Der Identitätsstreifen&lt;/h2&gt;
+&lt;p&gt;Jeder Terminalbereich hat einen Identitätsstreifen, der sich nicht ausblenden lässt. Seit dem 28. November beginnt er mit einer gefüllten Umgebungsplakette (PROD, STG, LAB oder Ihre eigene Bezeichnung) und ihrem Farbband, gefolgt von Host und Hops (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c281596&quot;&gt;c281596&lt;/a&gt;). Seit dem 3. Dezember können Sie eigene Labels mit einer Farbe festlegen, und ein als „wie Produktion“ markiertes Label erhält jede PROD-Schutzmaßnahme (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;). In einem geteilten Tab hat jeder Bereich seinen eigenen Streifen. Der Tab selbst zeigt die kritischste Umgebung seiner Bereiche, ein Tab mit einem einzigen Produktivbereich gilt also als Produktion.&lt;/p&gt;
+&lt;p&gt;Telnet-Sessions behalten eine Warnplakette, die sagt, dass sie unverschlüsselt sind.&lt;/p&gt;
+&lt;h2 id=&quot;auswählen-ist-nicht-verbinden&quot;&gt;Auswählen ist nicht Verbinden&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Auf der Seite Hosts wählt ein einfacher Klick eine Karte aus. Erst ein Doppelklick oder Enter verbindet (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Wird ein Produktiv-Host ausgewählt, erscheint seine Identität in der Statusleiste mit dem Hinweis &lt;strong&gt;↩ Connect to PROD&lt;/strong&gt; in Rot, in Worten (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8cda239&quot;&gt;8cda239&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Die Befehlspalette wählt einen gespeicherten Host nur dann vor, wenn Ihr Filter genau einen übrig lässt, und nie einen Produktiv-Host. Ihre Fußzeile sagt „Connect to PROD“, wenn Enter genau das tun würde (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/326babf&quot;&gt;326babf&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b5bf93a&quot;&gt;b5bf93a&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;bestätigungen-die-enter-nicht-passiert&quot;&gt;Bestätigungen, die Enter nicht passiert&lt;/h2&gt;
+&lt;p&gt;In der Produktion haben Bestätigungskarten keine Enter-Vorgabe, ein reflexhaftes Enter bewirkt also nichts. Tab erreicht jede Schaltfläche, und Enter betätigt nur die Schaltfläche, die den Fokus hat (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;). Die meisten verlangen außerdem einen zweiten Druck auf die gefährliche Schaltfläche. Die Regel gilt für:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;das Schließen von Tabs oder Bereichen mit laufenden Sessions (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/258fce5&quot;&gt;258fce5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;Überschreiben, Löschen und Rechteänderungen im Files-Panel (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7ffb76b&quot;&gt;7ffb76b&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;Kopieren, Verschieben und Löschen im zweispaltigen Commander (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f6e63d2&quot;&gt;f6e63d2&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;das erneute Verbinden eines abgebrochenen Produktivbereichs: Enter bewirkt nichts, R oder Reconnect muss zweimal gedrückt werden (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bcb06b5&quot;&gt;bcb06b5&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;das Vertrauen in einen neuen Host-Key bei einer Produktiv-Session (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;das Öffnen einer als PROD markierten RDP- oder VNC-Session (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/5c7f4b9&quot;&gt;5c7f4b9&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;das Einfügen in einen Produktivbereich: Jedes Einfügen mit Zeilenumbruch fragt zuerst nach, weil ein Zeilenumbruch den Befehl ausführt (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Manche Aktionen lassen Produktion standardmäßig aus. Multi-Input (Eingabe in alle Bereiche eines Tabs gleichzeitig) überspringt PROD-Bereiche, bis Sie sie mit einem bewussten zweiten Klick einbeziehen (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/cd56c0b&quot;&gt;cd56c0b&lt;/a&gt;). Tunnel wählen nie selbst einen Träger-Host und starten nie automatisch über einen PROD-Host (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/737b696&quot;&gt;737b696&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/387de43&quot;&gt;387de43&lt;/a&gt;). „Open all“ für einen Ordner fragt zuerst nach, wenn der Ordner eine Produktiv-Session enthält (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Manche Änderungen an einer Produktiv-Session zeigen die genauen Änderungen an und verlangen ein zweites Save: wenn sich das Verbindungsziel ändert (Host, Benutzer, Port, Jump-Host, Schlüssel oder Zugangsdaten), wenn Agent Forwarding eingeschaltet oder die Umgebung herabgestuft wird (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b4ff64b&quot;&gt;b4ff64b&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;wo-das-festgeschrieben-ist&quot;&gt;Wo das festgeschrieben ist&lt;/h2&gt;
+&lt;p&gt;Die Regeln stammen aus dem Abschnitt zur Produktionssicherheit der UI-Spezifikation (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), an die sich jede Funktion halten muss. Stand 28. November 2026 gibt es noch keine Richtliniendatei, die zum Beispiel das Logging in Produktivbereichen erzwingen könnte. Sie ist geplant.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 0.1.0, das erste stabile Release</title>
     <id>tag:myxterm.org,2026-12-06:de/news/myxterm-0-1-0</id>
