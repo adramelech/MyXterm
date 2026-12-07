@@ -186,7 +186,7 @@ class NewsBuild(unittest.TestCase):
         self.assertTrue(any(i.endswith(":devlog") for i in ids), "devlog entries are kept")
         locs = [u.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text
                 for u in ET.parse(self.site / "sitemap.xml").getroot()]
-        posts = ["windows-what-works", "production-safety", "myxterm-0-1-0", "not-a-terminal-a-connection-manager", "listed-in-awesome-mac", "windows-scoop-install", "store-submission-and-windows-11", "release-candidate-5", "release-candidate-4", "release-candidate-3", "release-candidate-2", "since-rc1-labels-and-password-changes", "release-candidate-1",
+        posts = ["windows-what-works", "production-safety", "myxterm-0-1-1-terminal-scrollbar", "myxterm-0-1-0", "not-a-terminal-a-connection-manager", "listed-in-awesome-mac", "windows-scoop-install", "store-submission-and-windows-11", "release-candidate-5", "release-candidate-4", "release-candidate-3", "release-candidate-2", "since-rc1-labels-and-password-changes", "release-candidate-1",
                  "mac-signed-and-notarized", "first-user-feedback-and-plans", "tab-menu-terminal-links-and-zmodem", "x11-forwarding-and-ssh-keys", "hosts-page-and-sessions-tree",
                  "ssh-proxies-run-on-many-hosts-and-scp",
                  "rdp-clipboard-and-linux-packages", "rdp-in-a-tab"]
