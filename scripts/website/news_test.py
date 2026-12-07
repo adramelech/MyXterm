@@ -207,7 +207,7 @@ class NewsBuild(unittest.TestCase):
             self.assertIn(a, en)
         self.assertIn('<link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/production-safety">', en)
         self.assertIn('<time datetime="2026-12-07">7 декабря 2026 г.</time>', ru)
-        self.assertIn('href="/ru/news/myxterm-0-1-0" rel="prev"', ru)
+        self.assertIn('href="/ru/news/myxterm-0-1-1-terminal-scrollbar" rel="prev"', ru)
         self.assertIn('<a class="lang-link" href="/news/production-safety" hreflang="en" lang="en">English</a>', ru)
         self.assertIn('<a class="lang-link" href="/ru/news/production-safety" hreflang="ru" lang="ru">Русский</a>', en)
         self.assertNotIn('class="en-mark"', ru)
