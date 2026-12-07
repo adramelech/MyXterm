@@ -1994,11 +1994,11 @@ fact = true
 src = "Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi."
 tgt = "Зміни в коді на Rust збираються й тестуються в CI на Windows (форматування, лінтери, модульні тести, перевірка запуску), а CI встановлює, запускає й видаляє .msi."
 
-[segments.d764f9ad0ccc]
+[segments.39750abd731f]
 pages = ["download-windows"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn and fixes a blank history on a new tab; on Windows these are covered by automated tests (the fix including a real Windows console in CI), not tested by hand."
-tgt = "Кожну версію з 0.1.0-rc.1 по 0.1.0 перед публікацією тестували вручну у Windows 11 і Windows Server 2022: SSH, SFTP, віддалений робочий стіл та інше. Версія 0.1.0 ці перевірки пройшла. Версія 0.1.1 додає смугу прокручування терміналу, Shift+PgUp / Shift+PgDn і виправлення порожньої історії в нових вкладках; у Windows їх покривають автоматичні тести (виправлення, зокрема на справжній консолі Windows у CI), вручну вони не перевірялися."
+src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn fixes a blank history on a new tab and lets the scrollbar thumb follow a held drag; on Windows these are covered by automated tests (the new-tab fix including a real Windows console in CI), not tested by hand."
+tgt = "Кожну версію з 0.1.0-rc.1 по 0.1.0 перед публікацією тестували вручну у Windows 11 і Windows Server 2022: SSH, SFTP, віддалений робочий стіл та інше. Версія 0.1.0 ці перевірки пройшла. Версія 0.1.1 додає смугу прокручування терміналу, Shift+PgUp / Shift+PgDn, виправлення порожньої історії в нових вкладках і повзунок, що йде за утримуваним перетягуванням; у Windows їх покривають автоматичні тести (виправлення нової вкладки, зокрема на справжній консолі Windows у CI), вручну вони не перевірялися."
 
 [segments.a68f2908296e]
 pages = ["download-windows"]
@@ -2963,11 +2963,11 @@ fact = true
 src = "Every push to <code>main</code> and every pull request is built and tested in CI on Ubuntu 24.04. The release workflow builds the four packages, validates the desktop file and AppStream metadata, inspects the .deb and .rpm, and runs the AppImage with <code>--version</code>."
 tgt = "Кожен push у <code>main</code> і кожен pull request збирається й тестується в CI на Ubuntu 24.04. Робочий процес релізу збирає чотири пакети, перевіряє desktop-файл і метадані AppStream, інспектує .deb і .rpm та запускає AppImage з <code>--version</code>."
 
-[segments.8aff856d7bdb]
+[segments.79bc3e9b8844]
 pages = ["download-linux"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn and drops a blank history on a fresh tab; on Linux these are covered by automated tests, not tested by hand. Other distributions, desktops and GPU drivers are not checked by hand."
-tgt = "Кожну версію з 0.1.0-rc.1 по 0.1.0 перед публікацією тестували вручну на віртуальній машині з робочим столом Linux (Ubuntu), і версія 0.1.0 ці перевірки пройшла. Версія 0.1.1 додає смугу прокручування терміналу та Shift+PgUp / Shift+PgDn і відкидає порожню історію у свіжій вкладці; у Linux їх покривають автоматичні тести, вручну вони не перевірялися. Інші дистрибутиви, робочі середовища й драйвери GPU вручну не перевіряються."
+src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn drops a blank history on a fresh tab and lets the scrollbar thumb follow a held drag; on Linux these are covered by automated tests, not tested by hand. Other distributions, desktops and GPU drivers are not checked by hand."
+tgt = "Кожну версію з 0.1.0-rc.1 по 0.1.0 перед публікацією тестували вручну на віртуальній машині з робочим столом Linux (Ubuntu), і версія 0.1.0 ці перевірки пройшла. Версія 0.1.1 додає смугу прокручування терміналу та Shift+PgUp / Shift+PgDn, відкидає порожню історію у свіжій вкладці й змушує повзунок іти за утримуваним перетягуванням; у Linux їх покривають автоматичні тести, вручну вони не перевірялися. Інші дистрибутиви, робочі середовища й драйвери GPU вручну не перевіряються."
 
 [segments.b7173d048724]
 pages = ["download-linux"]
@@ -5065,6 +5065,12 @@ fact = true
 src = "<strong>New tab on Windows:</strong> a fresh local tab no longer starts with a scrollbar and a blank history; covered by automated tests, including a real Windows console in CI, not yet checked by hand"
 tgt = "<strong>Нова вкладка у Windows:</strong> свіжа локальна вкладка більше не починається зі смуги прокручування і порожньої історії; покрито автоматичними тестами, зокрема на справжній консолі Windows у CI, вручну поки не перевірялося"
 
+[segments.de538b4e671a]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Scrollbar drag:</strong> the thumb now follows a held drag, also for input from remote desktop sessions and automation tools; covered by automated tests, not yet checked by hand"
+tgt = "<strong>Перетягування смуги прокручування:</strong> повзунок тепер іде за утримуваним перетягуванням, зокрема й для вводу із сесій віддаленого робочого стола та засобів автоматизації; покрито автоматичними тестами, вручну поки не перевірялося"
+
 [segments.f2173006afc6]
 pages = ["roadmap"]
 fact = true
@@ -5401,11 +5407,11 @@ fact = true
 src = "7 December 2026 (done)"
 tgt = "7&nbsp;грудня 2026&nbsp;р. (виконано)"
 
-[segments.34e88a3511f1]
+[segments.afcf45219b19]
 pages = ["roadmap"]
 fact = true
-src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, and no blank history on a new Windows tab (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
-tgt = '''0.1.1: смуга прокручування та Shift+PgUp / Shift+PgDn для гортання буфера прокручування терміналу і без порожньої історії в новій вкладці Windows (<a href="/news/myxterm-0-1-1-terminal-scrollbar">новина</a>, <a href="/docs/changelog#v0.1.1">примітки до релізу</a>)'''
+src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, no blank history on a new Windows tab, and a scrollbar thumb that follows a held drag (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
+tgt = '''0.1.1: смуга прокручування та Shift+PgUp / Shift+PgDn для гортання буфера прокручування терміналу, без порожньої історії в новій вкладці Windows і повзунок, що йде за утримуваним перетягуванням (<a href="/news/myxterm-0-1-1-terminal-scrollbar">новина</a>, <a href="/docs/changelog#v0.1.1">примітки до релізу</a>)'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
@@ -17278,11 +17284,11 @@ fact = true
 src = '''7 December 2026 · <a href="/news/myxterm-0-1-1-terminal-scrollbar">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">GitHub release v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Full entries</a>'''
 tgt = '''7&nbsp;грудня 2026&nbsp;р. · <a href="/news/myxterm-0-1-1-terminal-scrollbar">Новина</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">Реліз на GitHub v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Повні записи</a>'''
 
-[segments.558c89cc5e29]
+[segments.022b5c621d2c]
 pages = ["docs/changelog"]
 fact = true
-src = "A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, a new tab on Windows no longer starts with a blank history, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users."
-tgt = "Невелике оновлення 0.1.0: у терміналу з’явилася смуга прокручування й прокручування буфера з клавіатури, нова вкладка у Windows більше не починається з порожньої історії, а пакет для Mac з Intel тепер збирає сам робочий процес релізу. Більше для користувачів нічого не змінилося."
+src = "A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, a new tab on Windows no longer starts with a blank history, the scrollbar thumb follows a held drag, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users."
+tgt = "Невелике оновлення 0.1.0: у терміналу з’явилася смуга прокручування й прокручування буфера з клавіатури, нова вкладка у Windows більше не починається з порожньої історії, повзунок смуги йде за утримуваним перетягуванням, а пакет для Mac з Intel тепер збирає сам робочий процес релізу. Більше для користувачів нічого не змінилося."
 
 [segments.a3c71b90162b]
 pages = ["docs/changelog"]
@@ -17290,11 +17296,11 @@ fact = true
 src = "Known limitations"
 tgt = "Відомі обмеження"
 
-[segments.cae347b1864d]
+[segments.313b7b502986]
 pages = ["docs/changelog"]
 fact = true
-src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar, Shift+PgUp / Shift+PgDn and the new-tab fix are covered by automated tests only (the new-tab fix including a real Windows console in CI); they have not been checked by hand on any OS.'''
-tgt = '''Відомі обмеження <a href="#v0.1.0-limitations">0.1.0</a> досі чинні. Пакет для Mac з Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) запускали лише в CI на Mac з Intel, вручну на Mac з Intel його не тестували. Смугу прокручування, Shift+PgUp / Shift+PgDn і виправлення нової вкладки покривають лише автоматичні тести (виправлення, зокрема на справжній консолі Windows у CI); вручну в жодній ОС їх не перевіряли.'''
+src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar, Shift+PgUp / Shift+PgDn, the thumb drag and the new-tab fix are covered by automated tests only (the new-tab fix including a real Windows console in CI); they have not been checked by hand on any OS.'''
+tgt = '''Відомі обмеження <a href="#v0.1.0-limitations">0.1.0</a> досі чинні. Пакет для Mac з Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) запускали лише в CI на Mac з Intel, вручну на Mac з Intel його не тестували. Смугу прокручування, Shift+PgUp / Shift+PgDn, перетягування повзунка і виправлення нової вкладки покривають лише автоматичні тести (виправлення, зокрема на справжній консолі Windows у CI); вручну в жодній ОС їх не перевіряли.'''
 
 [segments.6b02e0d363a4]
 pages = ["docs/changelog"]
@@ -17337,6 +17343,12 @@ pages = ["docs/changelog"]
 fact = true
 src = "A new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote is now dropped, so a fresh tab has no history on every OS (BUG-093)."
 tgt = "Нова локальна вкладка у Windows показувала смугу прокручування на всю висоту, поки нічого не запускалося, бо термінал зберігав порожній рядок в історії, коли консоль очищала порожній екран під час старту. Історія лише з порожніх рядків, яких не писала жодна програма, тепер відкидається, тож у свіжої вкладки немає історії в жодній ОС (BUG-093)."
+
+[segments.1964ecbe7f6a]
+pages = ["docs/changelog"]
+fact = true
+src = "Dragging the thumb of the new scrollbar did nothing when the pointer moves were reported without the button held (input from remote desktop sessions and automation tools), because the first such move ended the drag. The thumb now follows the pointer until the button is released (BUG-094)."
+tgt = "Перетягування повзунка нової смуги прокручування нічого не робило, коли рухи вказівника надходили без натиснутої кнопки (ввід із сесій віддаленого робочого стола та засобів автоматизації), бо перший такий рух завершував перетягування. Тепер повзунок іде за вказівником, доки кнопку не відпущено (BUG-094)."
 
 [segments.6ad9613a4557]
 pages = ["docs/changelog"]

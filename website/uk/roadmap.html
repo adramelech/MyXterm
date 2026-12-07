@@ -173,6 +173,7 @@
         <ul>
           <li><strong>Смуга прокручування терміналу:</strong> смуга поверх правого краю терміналу та Shift+PgUp / Shift+PgDn, щоб гортати буфер прокручування по сторінці (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>); покрито автоматичними тестами, вручну поки не перевірялося в жодній ОС</li>
           <li><strong>Нова вкладка у Windows:</strong> свіжа локальна вкладка більше не починається зі смуги прокручування і порожньої історії; покрито автоматичними тестами, зокрема на справжній консолі Windows у CI, вручну поки не перевірялося</li>
+          <li><strong>Перетягування смуги прокручування:</strong> повзунок тепер іде за утримуваним перетягуванням, зокрема й для вводу із сесій віддаленого робочого стола та засобів автоматизації; покрито автоматичними тестами, вручну поки не перевірялося</li>
           <li><strong>Mac з Intel:</strong> робочий процес релізу тепер сам збирає окремий пакет для Intel (x86_64); його лише запускали в CI, вручну на Mac з Intel не пробували</li>
         </ul>
       </section>
@@ -253,7 +254,7 @@
               <tr><th scope="row">3&nbsp;грудня 2026&nbsp;р. (виконано)</th><td>RC1 (реліз-кандидат&nbsp;1 версії v0.1.0) опубліковано, з підписаними й нотаризованими завантаженнями для Mac і cask для Homebrew з реліз-кандидатами (<a href="/uk/news/release-candidate-1">новина</a>)</td></tr>
               <tr><th scope="row">4&nbsp;грудня 2026&nbsp;р. (виконано)</th><td>RC2, RC3, RC4 і RC5 опубліковано (<a href="/uk/news/release-candidate-2">RC2</a>, <a href="/uk/news/release-candidate-3">RC3</a>, <a href="/uk/news/release-candidate-4">RC4</a>, <a href="/uk/news/release-candidate-5">RC5</a>)</td></tr>
               <tr><th scope="row">Грудень 2026 (виконано)</th><td>0.1.0, перший стабільний реліз: реліз-кандидати оновлюються до нього самі, а Homebrew <code>adramelech/tap/myxterm</code> і Scoop <code>myxterm/myxterm</code> встановлюють саме його (<a href="/uk/docs/changelog#v0.1.0">примітки до релізу</a>)</td></tr>
-              <tr><th scope="row">7&nbsp;грудня 2026&nbsp;р. (виконано)</th><td>0.1.1: смуга прокручування та Shift+PgUp / Shift+PgDn для гортання буфера прокручування терміналу і без порожньої історії в новій вкладці Windows (<a href="/uk/news/myxterm-0-1-1-terminal-scrollbar">новина</a>, <a href="/uk/docs/changelog#v0.1.1">примітки до релізу</a>)</td></tr>
+              <tr><th scope="row">7&nbsp;грудня 2026&nbsp;р. (виконано)</th><td>0.1.1: смуга прокручування та Shift+PgUp / Shift+PgDn для гортання буфера прокручування терміналу, без порожньої історії в новій вкладці Windows і повзунок, що йде за утримуваним перетягуванням (<a href="/uk/news/myxterm-0-1-1-terminal-scrollbar">новина</a>, <a href="/uk/docs/changelog#v0.1.1">примітки до релізу</a>)</td></tr>
               <tr><th scope="row">Грудень 2026</th><td>Сторінка в Microsoft Store: 0.1.0-rc.5 подано 4&nbsp;грудня, він чекає на сертифікацію (перевірка в Microsoft зазвичай триває від одного до трьох робочих днів); у Store MyXterm поки немає (<a href="/uk/news/store-submission-and-windows-11">новина</a>)</td></tr>
               <tr><th scope="row">Грудень 2026</th><td>Перевірка підписаних сповіщень про оновлення в самому застосунку: у кожен реліз-кандидат вбудовано ключі для підписування оновлень (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), тож він зможе дізнатися про новіший</td></tr>
               <tr><th scope="row">Грудень 2026 (виконано)</th><td>Окремий пакет для Mac з Intel (x86_64), доданий до релізу v0.1.0; поки його лише запускали в CI, вручну не пробували</td></tr>
@@ -388,7 +389,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated" data-content="ca37f33d7d0a">Оновлено <time datetime="2026-12-07">07.12.2026</time></p>
+      <p class="updated footer-updated" data-content="2c15f8148557">Оновлено <time datetime="2026-12-07">07.12.2026</time></p>
     </div>
   </footer>
 </body>

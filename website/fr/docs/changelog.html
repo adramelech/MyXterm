@@ -96,10 +96,10 @@
 
       <h2 id="v0.1.1">0.1.1</h2>
       <p class="small muted">7 décembre 2026 · <a href="/fr/news/myxterm-0-1-1-terminal-scrollbar">Article d’actualité</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">Version GitHub v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entrées complètes</a></p>
-      <p>Une petite mise à jour de 0.1.0&nbsp;: le terminal reçoit une barre de défilement et le défilement de l’historique au clavier, un nouvel onglet sous Windows ne commence plus avec un historique vide, et le paquet pour Mac Intel est désormais construit par le workflow de publication lui-même. Rien d’autre n’a changé pour les utilisateurs.</p>
+      <p>Une petite mise à jour de 0.1.0&nbsp;: le terminal reçoit une barre de défilement et le défilement de l’historique au clavier, un nouvel onglet sous Windows ne commence plus avec un historique vide, le curseur de la barre suit un glissement maintenu, et le paquet pour Mac Intel est désormais construit par le workflow de publication lui-même. Rien d’autre n’a changé pour les utilisateurs.</p>
       <h3 id="v0.1.1-limitations">Limites connues</h3>
       <ul>
-        <li>Les limitations connues de <a href="#v0.1.0-limitations">0.1.0</a> s’appliquent toujours. Le paquet pour Mac Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) n’a été lancé qu’en CI sur un Mac Intel, sans test à la main sur un Mac Intel. La barre de défilement, Shift+PgUp / Shift+PgDn et la correction du nouvel onglet ne sont couvertes que par des tests automatiques (la correction aussi avec une vraie console Windows en CI)&nbsp;; elles n’ont été vérifiées à la main sur aucun système.</li>
+        <li>Les limitations connues de <a href="#v0.1.0-limitations">0.1.0</a> s’appliquent toujours. Le paquet pour Mac Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) n’a été lancé qu’en CI sur un Mac Intel, sans test à la main sur un Mac Intel. La barre de défilement, Shift+PgUp / Shift+PgDn, le glissement du curseur et la correction du nouvel onglet ne sont couvertes que par des tests automatiques (la correction aussi avec une vraie console Windows en CI)&nbsp;; elles n’ont été vérifiées à la main sur aucun système.</li>
       </ul>
       <h3 id="v0.1.1-added">Ajouts</h3>
       <ul>
@@ -111,6 +111,7 @@
       <ul>
         <li>Une sortie plus longue qu’un écran n’avait pas de barre de défilement, et l’historique n’était accessible qu’avec la molette ou le pavé tactile (BUG-092, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
         <li>Un nouvel onglet local sous Windows affichait une barre de défilement sur toute la hauteur avant que quoi que ce soit s’exécute, parce que le terminal gardait une ligne vide dans son historique quand la console effaçait son écran vide au démarrage. Un historique fait uniquement de lignes vides qu’aucun programme n’a écrites est désormais supprimé, si bien qu’un onglet tout neuf n’a d’historique sur aucun système (BUG-093).</li>
+        <li>Faire glisser le curseur de la nouvelle barre de défilement ne faisait rien quand les mouvements du pointeur étaient signalés sans le bouton enfoncé (entrées de sessions de bureau à distance et d’outils d’automatisation), parce que le premier mouvement de ce genre mettait fin au glissement. Le curseur suit maintenant le pointeur jusqu’au relâchement du bouton (BUG-094).</li>
       </ul>
 
       <h2 id="v0.1.0">0.1.0</h2>

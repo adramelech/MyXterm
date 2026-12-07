@@ -4,10 +4,10 @@ slug: myxterm-0-1-1-terminal-scrollbar
 publish: 2026-12-07
 kind: announcement
 summary: MyXterm 0.1.1 da al terminal una barra de desplazamiento y desplazamiento por páginas con Shift+PgUp / Shift+PgDn, tras el aviso de un usuario.
-source: d8fcd8f77e54
+source: 356fec8ec573
 ---
 
-[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) está publicado en GitHub. Es una actualización pequeña de [0.1.0](/news/myxterm-0-1-0): el terminal ahora tiene una barra de desplazamiento, y una pestaña nueva en Windows ya no empieza con un historial en blanco. Gracias al usuario que [comunicó la barra que faltaba en la incidencia #175](https://github.com/adramelech/MyXterm/issues/175): cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.
+[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) está publicado en GitHub. Es una actualización pequeña de [0.1.0](/news/myxterm-0-1-0): el terminal ahora tiene una barra de desplazamiento, una pestaña nueva en Windows ya no empieza con un historial en blanco, y el control deslizante de la barra sigue un arrastre mantenido. Gracias al usuario que [comunicó la barra que faltaba en la incidencia #175](https://github.com/adramelech/MyXterm/issues/175): cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.
 
 ## Novedades
 
@@ -20,12 +20,14 @@ source: d8fcd8f77e54
 
 - La salida más larga que una pantalla no tenía barra de desplazamiento ni forma de volver atrás con el teclado ([#175](https://github.com/adramelech/MyXterm/issues/175)).
 - Una pestaña local nueva en Windows mostraba una barra de desplazamiento de altura completa antes de ejecutar nada, porque el terminal conservaba una fila en blanco en su historial cuando la consola borraba su pantalla vacía al arrancar. Un historial de solo filas en blanco que ningún programa escribió ahora se descarta, así que una pestaña recién abierta no tiene historial en ningún sistema (BUG-093).
+- Arrastrar el control deslizante de la barra de desplazamiento no hacía nada cuando los movimientos del puntero se notificaban sin el botón pulsado (entradas de sesiones de escritorio remoto y herramientas de automatización), porque el primer movimiento así terminaba el arrastre. Ahora el control deslizante sigue al puntero hasta que se suelta el botón (BUG-094).
 
 Nada más ha cambiado para los usuarios: los otros commits desde 0.1.0 son pruebas, CI y el sitio web. Las [notas de la versión](/docs/changelog#v0.1.1) incluyen la entrada, y las [limitaciones conocidas de 0.1.0](/docs/changelog#v0.1.0-limitations) siguen vigentes.
 
 ## Sin probar todavía
 
 - La barra de desplazamiento y Shift+PgUp / Shift+PgDn en cada sistema a mano. Hasta ahora solo las cubren pruebas automáticas.
+- El arrastre del control deslizante en cualquier sistema a mano. Está cubierto por pruebas automáticas.
 - La corrección de la pestaña nueva a mano en Windows. Está cubierta por pruebas automáticas, incluida una consola real de Windows en CI.
 - El paquete para Mac con Intel en un Mac con Intel. Solo se ha iniciado en CI.
 

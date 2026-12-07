@@ -6,7 +6,7 @@ kind: announcement
 summary: MyXterm 0.1.1 gives the terminal a scrollbar and Shift+PgUp / Shift+PgDn scrollback, after a user reported that long output had no scrollbar.
 ---
 
-[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) is published on GitHub. It is a small update to [0.1.0](/news/myxterm-0-1-0): the terminal now has a scrollbar, and a new tab on Windows no longer starts with a blank history. Thank you to the user who [reported the missing scrollbar in issue #175](https://github.com/adramelech/MyXterm/issues/175): when output ran past one screen, there was nothing to show where you were or to drag.
+[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) is published on GitHub. It is a small update to [0.1.0](/news/myxterm-0-1-0): the terminal now has a scrollbar, a new tab on Windows no longer starts with a blank history, and the scrollbar thumb follows a held drag. Thank you to the user who [reported the missing scrollbar in issue #175](https://github.com/adramelech/MyXterm/issues/175): when output ran past one screen, there was nothing to show where you were or to drag.
 
 ## Added
 
@@ -19,12 +19,14 @@ summary: MyXterm 0.1.1 gives the terminal a scrollbar and Shift+PgUp / Shift+PgD
 
 - Output longer than one screen had no scrollbar and no keyboard way to scroll back ([#175](https://github.com/adramelech/MyXterm/issues/175)).
 - A new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote is now dropped, so a fresh tab has no history on every OS (BUG-093).
+- Dragging the scrollbar thumb did nothing when the pointer moves were reported without the button held (input from remote desktop sessions and automation tools), because the first such move ended the drag. The thumb now follows the pointer until the button is released (BUG-094).
 
 Nothing else changed for users: the other commits since 0.1.0 are tests, CI and the website. The [release notes](/docs/changelog#v0.1.1) have the entry, and the [known limitations of 0.1.0](/docs/changelog#v0.1.0-limitations) still apply.
 
 ## Not tested yet
 
 - The scrollbar and Shift+PgUp / Shift+PgDn on every OS by hand. Only automated tests cover them so far.
+- The thumb drag on any OS by hand. It is covered by automated tests.
 - The new-tab fix by hand on Windows. It is covered by automated tests, including a real Windows console in CI.
 - The Intel Mac package on an Intel Mac. It has only been started in CI.
 

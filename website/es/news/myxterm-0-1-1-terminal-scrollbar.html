@@ -75,7 +75,7 @@
       <article class="doc post">
 <h1>MyXterm 0.1.1: una barra de desplazamiento para el terminal</h1>
 <p class="doc-meta">Publicado <time datetime="2026-12-07">7 de diciembre de 2026</time> · <a href="/es/news.xml">feed Atom</a></p>
-<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> está publicado en GitHub. Es una actualización pequeña de <a href="/es/news/myxterm-0-1-0">0.1.0</a>: el terminal ahora tiene una barra de desplazamiento, y una pestaña nueva en Windows ya no empieza con un historial en blanco. Gracias al usuario que <a href="https://github.com/adramelech/MyXterm/issues/175">comunicó la barra que faltaba en la incidencia #175</a>: cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.</p>
+<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> está publicado en GitHub. Es una actualización pequeña de <a href="/es/news/myxterm-0-1-0">0.1.0</a>: el terminal ahora tiene una barra de desplazamiento, una pestaña nueva en Windows ya no empieza con un historial en blanco, y el control deslizante de la barra sigue un arrastre mantenido. Gracias al usuario que <a href="https://github.com/adramelech/MyXterm/issues/175">comunicó la barra que faltaba en la incidencia #175</a>: cuando la salida pasaba de una pantalla, nada mostraba dónde estaba y no había nada que arrastrar.</p>
 <h2 id="novedades">Novedades</h2>
 <ul>
 <li><strong>Una barra de desplazamiento en el borde derecho del terminal.</strong> Es una superposición fina dibujada sobre la salida, así que el terminal conserva su tamaño y sus columnas. Aparece mientras se desplaza, mientras la vista está desplazada hacia atrás y cuando se apunta a ella, y se oculta de nuevo tras aproximadamente un segundo.</li>
@@ -87,11 +87,13 @@
 <ul>
 <li>La salida más larga que una pantalla no tenía barra de desplazamiento ni forma de volver atrás con el teclado (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
 <li>Una pestaña local nueva en Windows mostraba una barra de desplazamiento de altura completa antes de ejecutar nada, porque el terminal conservaba una fila en blanco en su historial cuando la consola borraba su pantalla vacía al arrancar. Un historial de solo filas en blanco que ningún programa escribió ahora se descarta, así que una pestaña recién abierta no tiene historial en ningún sistema (BUG-093).</li>
+<li>Arrastrar el control deslizante de la barra de desplazamiento no hacía nada cuando los movimientos del puntero se notificaban sin el botón pulsado (entradas de sesiones de escritorio remoto y herramientas de automatización), porque el primer movimiento así terminaba el arrastre. Ahora el control deslizante sigue al puntero hasta que se suelta el botón (BUG-094).</li>
 </ul>
 <p>Nada más ha cambiado para los usuarios: los otros commits desde 0.1.0 son pruebas, CI y el sitio web. Las <a href="/es/docs/changelog#v0.1.1">notas de la versión</a> incluyen la entrada, y las <a href="/es/docs/changelog#v0.1.0-limitations">limitaciones conocidas de 0.1.0</a> siguen vigentes.</p>
 <h2 id="sin-probar-todavía">Sin probar todavía</h2>
 <ul>
 <li>La barra de desplazamiento y Shift+PgUp / Shift+PgDn en cada sistema a mano. Hasta ahora solo las cubren pruebas automáticas.</li>
+<li>El arrastre del control deslizante en cualquier sistema a mano. Está cubierto por pruebas automáticas.</li>
 <li>La corrección de la pestaña nueva a mano en Windows. Está cubierta por pruebas automáticas, incluida una consola real de Windows en CI.</li>
 <li>El paquete para Mac con Intel en un Mac con Intel. Solo se ha iniciado en CI.</li>
 </ul>

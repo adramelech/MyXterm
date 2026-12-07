@@ -72,7 +72,7 @@
       <article class="doc post">
 <h1>MyXterm 0.1.1: a scrollbar for the terminal</h1>
 <p class="doc-meta">Published <time datetime="2026-12-07">7 December 2026</time> · <a href="/news.xml">Atom feed</a></p>
-<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> is published on GitHub. It is a small update to <a href="/news/myxterm-0-1-0">0.1.0</a>: the terminal now has a scrollbar, and a new tab on Windows no longer starts with a blank history. Thank you to the user who <a href="https://github.com/adramelech/MyXterm/issues/175">reported the missing scrollbar in issue #175</a>: when output ran past one screen, there was nothing to show where you were or to drag.</p>
+<p><a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">MyXterm v0.1.1</a> is published on GitHub. It is a small update to <a href="/news/myxterm-0-1-0">0.1.0</a>: the terminal now has a scrollbar, a new tab on Windows no longer starts with a blank history, and the scrollbar thumb follows a held drag. Thank you to the user who <a href="https://github.com/adramelech/MyXterm/issues/175">reported the missing scrollbar in issue #175</a>: when output ran past one screen, there was nothing to show where you were or to drag.</p>
 <h2 id="added">Added</h2>
 <ul>
 <li><strong>A scrollbar on the right edge of the terminal.</strong> It is a thin overlay drawn over the output, so the terminal keeps its size and its columns. It appears while you scroll, while the view is scrolled back and while you point at it, and hides again after about a second.</li>
@@ -84,11 +84,13 @@
 <ul>
 <li>Output longer than one screen had no scrollbar and no keyboard way to scroll back (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>).</li>
 <li>A new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote is now dropped, so a fresh tab has no history on every OS (BUG-093).</li>
+<li>Dragging the scrollbar thumb did nothing when the pointer moves were reported without the button held (input from remote desktop sessions and automation tools), because the first such move ended the drag. The thumb now follows the pointer until the button is released (BUG-094).</li>
 </ul>
 <p>Nothing else changed for users: the other commits since 0.1.0 are tests, CI and the website. The <a href="/docs/changelog#v0.1.1">release notes</a> have the entry, and the <a href="/docs/changelog#v0.1.0-limitations">known limitations of 0.1.0</a> still apply.</p>
 <h2 id="not-tested-yet">Not tested yet</h2>
 <ul>
 <li>The scrollbar and Shift+PgUp / Shift+PgDn on every OS by hand. Only automated tests cover them so far.</li>
+<li>The thumb drag on any OS by hand. It is covered by automated tests.</li>
 <li>The new-tab fix by hand on Windows. It is covered by automated tests, including a real Windows console in CI.</li>
 <li>The Intel Mac package on an Intel Mac. It has only been started in CI.</li>
 </ul>

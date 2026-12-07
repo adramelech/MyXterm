@@ -4,10 +4,10 @@ slug: myxterm-0-1-1-terminal-scrollbar
 publish: 2026-12-07
 kind: announcement
 summary: MyXterm 0.1.1 gibt dem Terminal eine Bildlaufleiste und seitenweises Scrollen mit Shift+PgUp / Shift+PgDn, nach einer Meldung zu langen Ausgaben.
-source: d8fcd8f77e54
+source: 356fec8ec573
 ---
 
-[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) ist auf GitHub veröffentlicht. Es ist ein kleines Update zu [0.1.0](/news/myxterm-0-1-0): Das Terminal hat jetzt eine Bildlaufleiste, und ein neuer Tab unter Windows beginnt nicht mehr mit einem leeren Verlauf. Danke an den Nutzer, der die fehlende Bildlaufleiste [im Issue #175 gemeldet hat](https://github.com/adramelech/MyXterm/issues/175): Wenn die Ausgabe über einen Bildschirm hinauslief, zeigte nichts, wo man sich befand, und es gab nichts zum Ziehen.
+[MyXterm v0.1.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.1) ist auf GitHub veröffentlicht. Es ist ein kleines Update zu [0.1.0](/news/myxterm-0-1-0): Das Terminal hat jetzt eine Bildlaufleiste, ein neuer Tab unter Windows beginnt nicht mehr mit einem leeren Verlauf, und der Schieber der Bildlaufleiste folgt einem gehaltenen Ziehen. Danke an den Nutzer, der die fehlende Bildlaufleiste [im Issue #175 gemeldet hat](https://github.com/adramelech/MyXterm/issues/175): Wenn die Ausgabe über einen Bildschirm hinauslief, zeigte nichts, wo man sich befand, und es gab nichts zum Ziehen.
 
 ## Neu
 
@@ -20,12 +20,14 @@ source: d8fcd8f77e54
 
 - Ausgaben, die länger als ein Bildschirm waren, hatten keine Bildlaufleiste und keine Möglichkeit, per Tastatur zurückzuscrollen ([#175](https://github.com/adramelech/MyXterm/issues/175)).
 - Ein neuer lokaler Tab unter Windows zeigte eine Bildlaufleiste in voller Höhe, bevor etwas lief, weil das Terminal eine leere Zeile im Verlauf behielt, als die Konsole ihren leeren Bildschirm beim Start löschte. Ein Verlauf aus lauter leeren Zeilen, die kein Programm geschrieben hat, wird jetzt verworfen, sodass ein frischer Tab auf jedem Betriebssystem keinen Verlauf hat (BUG-093).
+- Das Ziehen des Schiebers der Bildlaufleiste bewirkte nichts, wenn Mausbewegungen ohne gedrückte Taste gemeldet wurden (Eingaben aus Remote-Desktop-Sitzungen und Automatisierungswerkzeugen), weil schon die erste solche Bewegung das Ziehen beendete. Der Schieber folgt jetzt dem Zeiger, bis die Taste losgelassen wird (BUG-094).
 
 Sonst hat sich für Nutzer nichts geändert: Die übrigen Commits seit 0.1.0 sind Tests, CI und die Website. Die [Release Notes](/docs/changelog#v0.1.1) enthalten den Eintrag, und die [bekannten Einschränkungen von 0.1.0](/docs/changelog#v0.1.0-limitations) gelten weiterhin.
 
 ## Noch nicht getestet
 
 - Die Bildlaufleiste und Shift+PgUp / Shift+PgDn auf jedem Betriebssystem von Hand. Bisher decken sie nur automatisierte Tests ab.
+- Das Ziehen des Schiebers auf jedem Betriebssystem von Hand. Es ist durch automatisierte Tests abgedeckt.
 - Die Korrektur für neue Tabs unter Windows von Hand. Sie ist durch automatisierte Tests abgedeckt, auch mit einer echten Windows-Konsole in der CI.
 - Das Intel-Mac-Paket auf einem Intel-Mac. Es wurde bisher nur in der CI gestartet.
 

@@ -1993,11 +1993,11 @@ fact = true
 src = "Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi."
 tgt = "Les modifications du code Rust sont compilées et testées en CI sous Windows (formatage, lints, tests unitaires, contrôle de démarrage), et la CI installe, lance et désinstalle le .msi."
 
-[segments.d764f9ad0ccc]
+[segments.39750abd731f]
 pages = ["download-windows"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn and fixes a blank history on a new tab; on Windows these are covered by automated tests (the fix including a real Windows console in CI), not tested by hand."
-tgt = "Chaque version depuis 0.1.0-rc.1 jusqu’à la 0.1.0 a été testée à la main sous Windows 11 et Windows Server 2022 avant sa publication : SSH, SFTP, Bureau à distance et plus encore. La 0.1.0 a réussi ces séries de tests. La 0.1.1 ajoute la barre de défilement du terminal, Shift+PgUp / Shift+PgDn et la correction d’un historique vide dans les nouveaux onglets ; sous Windows, ils sont couverts par des tests automatiques (la correction aussi avec une vraie console Windows en CI), pas testés à la main."
+src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn fixes a blank history on a new tab and lets the scrollbar thumb follow a held drag; on Windows these are covered by automated tests (the new-tab fix including a real Windows console in CI), not tested by hand."
+tgt = "Chaque version depuis 0.1.0-rc.1 jusqu’à la 0.1.0 a été testée à la main sous Windows 11 et Windows Server 2022 avant sa publication : SSH, SFTP, Bureau à distance et plus encore. La 0.1.0 a réussi ces séries de tests. La 0.1.1 ajoute la barre de défilement du terminal, Shift+PgUp / Shift+PgDn, la correction d’un historique vide dans les nouveaux onglets et un curseur qui suit un glissement maintenu ; sous Windows, ils sont couverts par des tests automatiques (la correction du nouvel onglet aussi avec une vraie console Windows en CI), pas testés à la main."
 
 [segments.a68f2908296e]
 pages = ["download-windows"]
@@ -2962,11 +2962,11 @@ fact = true
 src = "Every push to <code>main</code> and every pull request is built and tested in CI on Ubuntu 24.04. The release workflow builds the four packages, validates the desktop file and AppStream metadata, inspects the .deb and .rpm, and runs the AppImage with <code>--version</code>."
 tgt = "Chaque push sur <code>main</code> et chaque pull request est compilé et testé en CI sur Ubuntu 24.04. Le workflow de publication produit les quatre paquets, valide le fichier desktop et les métadonnées AppStream, inspecte le .deb et le .rpm, et lance l’AppImage avec <code>--version</code>."
 
-[segments.8aff856d7bdb]
+[segments.79bc3e9b8844]
 pages = ["download-linux"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn and drops a blank history on a fresh tab; on Linux these are covered by automated tests, not tested by hand. Other distributions, desktops and GPU drivers are not checked by hand."
-tgt = "Chaque version depuis 0.1.0-rc.1 jusqu’à la 0.1.0 a été testée à la main sur une machine virtuelle avec un bureau Linux (Ubuntu) avant sa publication, et la 0.1.0 a réussi ces séries de tests. La 0.1.1 ajoute la barre de défilement du terminal et Shift+PgUp / Shift+PgDn, et supprime un historique vide dans un onglet tout neuf ; sous Linux, ils sont couverts par des tests automatiques, pas testées à la main. Les autres distributions, bureaux et pilotes GPU ne sont pas vérifiés à la main."
+src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn drops a blank history on a fresh tab and lets the scrollbar thumb follow a held drag; on Linux these are covered by automated tests, not tested by hand. Other distributions, desktops and GPU drivers are not checked by hand."
+tgt = "Chaque version depuis 0.1.0-rc.1 jusqu’à la 0.1.0 a été testée à la main sur une machine virtuelle avec un bureau Linux (Ubuntu) avant sa publication, et la 0.1.0 a réussi ces séries de tests. La 0.1.1 ajoute la barre de défilement du terminal et Shift+PgUp / Shift+PgDn, supprime un historique vide dans un onglet tout neuf et fait suivre au curseur un glissement maintenu ; sous Linux, ils sont couverts par des tests automatiques, pas testées à la main. Les autres distributions, bureaux et pilotes GPU ne sont pas vérifiés à la main."
 
 [segments.b7173d048724]
 pages = ["download-linux"]
@@ -5064,6 +5064,12 @@ fact = true
 src = "<strong>New tab on Windows:</strong> a fresh local tab no longer starts with a scrollbar and a blank history; covered by automated tests, including a real Windows console in CI, not yet checked by hand"
 tgt = "<strong>Nouvel onglet sous Windows :</strong> un onglet local tout neuf ne commence plus avec une barre de défilement et un historique vide ; couvert par des tests automatiques, y compris une vraie console Windows en CI, pas encore vérifié à la main"
 
+[segments.de538b4e671a]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Scrollbar drag:</strong> the thumb now follows a held drag, also for input from remote desktop sessions and automation tools; covered by automated tests, not yet checked by hand"
+tgt = "<strong>Glissement de la barre de défilement :</strong> le curseur suit maintenant un glissement maintenu, y compris pour les entrées venant de sessions de bureau à distance et d’outils d’automatisation ; couvert par des tests automatiques, pas encore vérifié à la main"
+
 [segments.f2173006afc6]
 pages = ["roadmap"]
 fact = true
@@ -5400,11 +5406,11 @@ fact = true
 src = "7 December 2026 (done)"
 tgt = "7 décembre 2026 (fait)"
 
-[segments.34e88a3511f1]
+[segments.afcf45219b19]
 pages = ["roadmap"]
 fact = true
-src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, and no blank history on a new Windows tab (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
-tgt = '''0.1.1 : une barre de défilement et Shift+PgUp / Shift+PgDn pour parcourir l’historique de défilement du terminal, et plus d’historique vide dans un nouvel onglet Windows (<a href="/news/myxterm-0-1-1-terminal-scrollbar">actualité</a>, <a href="/docs/changelog#v0.1.1">notes de version</a>)'''
+src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, no blank history on a new Windows tab, and a scrollbar thumb that follows a held drag (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
+tgt = '''0.1.1 : une barre de défilement et Shift+PgUp / Shift+PgDn pour parcourir l’historique de défilement du terminal, plus d’historique vide dans un nouvel onglet Windows et un curseur qui suit un glissement maintenu (<a href="/news/myxterm-0-1-1-terminal-scrollbar">actualité</a>, <a href="/docs/changelog#v0.1.1">notes de version</a>)'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
@@ -17277,11 +17283,11 @@ fact = true
 src = '''7 December 2026 · <a href="/news/myxterm-0-1-1-terminal-scrollbar">News post</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">GitHub release v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Full entries</a>'''
 tgt = '''7 décembre 2026 · <a href="/news/myxterm-0-1-1-terminal-scrollbar">Article d’actualité</a> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.1">Version GitHub v0.1.1</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entrées complètes</a>'''
 
-[segments.558c89cc5e29]
+[segments.022b5c621d2c]
 pages = ["docs/changelog"]
 fact = true
-src = "A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, a new tab on Windows no longer starts with a blank history, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users."
-tgt = "Une petite mise à jour de 0.1.0 : le terminal reçoit une barre de défilement et le défilement de l’historique au clavier, un nouvel onglet sous Windows ne commence plus avec un historique vide, et le paquet pour Mac Intel est désormais construit par le workflow de publication lui-même. Rien d’autre n’a changé pour les utilisateurs."
+src = "A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, a new tab on Windows no longer starts with a blank history, the scrollbar thumb follows a held drag, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users."
+tgt = "Une petite mise à jour de 0.1.0 : le terminal reçoit une barre de défilement et le défilement de l’historique au clavier, un nouvel onglet sous Windows ne commence plus avec un historique vide, le curseur de la barre suit un glissement maintenu, et le paquet pour Mac Intel est désormais construit par le workflow de publication lui-même. Rien d’autre n’a changé pour les utilisateurs."
 
 [segments.a3c71b90162b]
 pages = ["docs/changelog"]
@@ -17289,11 +17295,11 @@ fact = true
 src = "Known limitations"
 tgt = "Limites connues"
 
-[segments.cae347b1864d]
+[segments.313b7b502986]
 pages = ["docs/changelog"]
 fact = true
-src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar, Shift+PgUp / Shift+PgDn and the new-tab fix are covered by automated tests only (the new-tab fix including a real Windows console in CI); they have not been checked by hand on any OS.'''
-tgt = '''Les limitations connues de <a href="#v0.1.0-limitations">0.1.0</a> s’appliquent toujours. Le paquet pour Mac Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) n’a été lancé qu’en CI sur un Mac Intel, sans test à la main sur un Mac Intel. La barre de défilement, Shift+PgUp / Shift+PgDn et la correction du nouvel onglet ne sont couvertes que par des tests automatiques (la correction aussi avec une vraie console Windows en CI) ; elles n’ont été vérifiées à la main sur aucun système.'''
+src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar, Shift+PgUp / Shift+PgDn, the thumb drag and the new-tab fix are covered by automated tests only (the new-tab fix including a real Windows console in CI); they have not been checked by hand on any OS.'''
+tgt = '''Les limitations connues de <a href="#v0.1.0-limitations">0.1.0</a> s’appliquent toujours. Le paquet pour Mac Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) n’a été lancé qu’en CI sur un Mac Intel, sans test à la main sur un Mac Intel. La barre de défilement, Shift+PgUp / Shift+PgDn, le glissement du curseur et la correction du nouvel onglet ne sont couvertes que par des tests automatiques (la correction aussi avec une vraie console Windows en CI) ; elles n’ont été vérifiées à la main sur aucun système.'''
 
 [segments.6b02e0d363a4]
 pages = ["docs/changelog"]
@@ -17336,6 +17342,12 @@ pages = ["docs/changelog"]
 fact = true
 src = "A new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote is now dropped, so a fresh tab has no history on every OS (BUG-093)."
 tgt = "Un nouvel onglet local sous Windows affichait une barre de défilement sur toute la hauteur avant que quoi que ce soit s’exécute, parce que le terminal gardait une ligne vide dans son historique quand la console effaçait son écran vide au démarrage. Un historique fait uniquement de lignes vides qu’aucun programme n’a écrites est désormais supprimé, si bien qu’un onglet tout neuf n’a d’historique sur aucun système (BUG-093)."
+
+[segments.1964ecbe7f6a]
+pages = ["docs/changelog"]
+fact = true
+src = "Dragging the thumb of the new scrollbar did nothing when the pointer moves were reported without the button held (input from remote desktop sessions and automation tools), because the first such move ended the drag. The thumb now follows the pointer until the button is released (BUG-094)."
+tgt = "Faire glisser le curseur de la nouvelle barre de défilement ne faisait rien quand les mouvements du pointeur étaient signalés sans le bouton enfoncé (entrées de sessions de bureau à distance et d’outils d’automatisation), parce que le premier mouvement de ce genre mettait fin au glissement. Le curseur suit maintenant le pointeur jusqu’au relâchement du bouton (BUG-094)."
 
 [segments.6ad9613a4557]
 pages = ["docs/changelog"]

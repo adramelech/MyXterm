@@ -8,10 +8,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [0.1.1] - 2026-12-07
 
-MyXterm 0.1.1 is a small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback (#175), a new tab on Windows no longer starts with a blank history (BUG-093), and the release workflow now builds the Intel Mac package itself. Nothing else changed for users.
+MyXterm 0.1.1 is a small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback (#175), a new tab on Windows no longer starts with a blank history (BUG-093), the scrollbar thumb follows a held drag (BUG-094), and the release workflow now builds the Intel Mac package itself. Nothing else changed for users.
 
 ### Known limitations
-- **The same as in 0.1.0**: every item under "Known limitations" of 0.1.0 still applies (see myxterm.org/docs/changelog#v0.1.0-limitations), except that there is an Intel Mac package: it has only been started in CI, not tried by hand on an Intel Mac. The scrollbar, Shift+PgUp / Shift+PgDn and the new-tab fix have only automated tests (the new-tab one including a real Windows console in CI), no check by hand on any OS.
+- **The same as in 0.1.0**: every item under "Known limitations" of 0.1.0 still applies (see myxterm.org/docs/changelog#v0.1.0-limitations), except that there is an Intel Mac package: it has only been started in CI, not tried by hand on an Intel Mac. The scrollbar, Shift+PgUp / Shift+PgDn, the thumb drag and the new-tab fix have only automated tests (the new-tab one including a real Windows console in CI), no check by hand on any OS.
 
 ### Added
 - **Terminal scrollbar and Shift+PgUp / Shift+PgDn (issue #175)**: a thin scrollbar over the right edge of the terminal shows while you scroll, while the view is scrolled back and while you point at it, then hides after about a second. Drag it to scroll, or click its track to move a page. Shift+PgUp / Shift+PgDn move a page through the scrollback on every OS. Neither applies in full-screen programs (vim, less, htop): there the keys go to the program and no scrollbar is drawn. Shift+Home and Shift+End are deliberately not bound, because PowerShell's line editor (PSReadLine) uses them. The scrollbar is drawn over the output, so the terminal keeps its size. Covered by automated tests; not yet checked by hand on any OS.
@@ -19,6 +19,7 @@ MyXterm 0.1.1 is a small update to 0.1.0: the terminal gets a scrollbar and keyb
 
 ### Fixed
 - **No way to see where you are in the scrollback (#175)**: the terminal had no scrollbar and no key for a page of scrollback, so you could not tell how far back you were or move quickly. Both are now there; see the Added entry above.
+- **Dragging the scrollbar thumb (BUG-094)**: dragging the thumb of the new terminal scrollbar did nothing when the pointer moves were reported without the button held (input from remote desktop sessions and automation tools), because the first such move ended the drag. The thumb now follows the pointer until the button is released. Covered by automated tests; not yet checked by hand.
 - **No scrollbar on a fresh tab (BUG-093)**: a new local tab on Windows showed a full-height scrollbar before anything ran, because the terminal kept a blank row in its history when the console cleared its empty screen at start. A history of only blank rows that no program wrote (from that clear, or from making a pane shorter) is now dropped, so a fresh tab has no history on every OS; real output is kept as before. Checked by automated tests, including a real Windows console in CI; not yet checked by hand.
 
 

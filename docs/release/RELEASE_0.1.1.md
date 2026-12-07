@@ -11,4 +11,4 @@ A patch release (terminal scrollbar, #175). Follow `docs/release/RELEASE_0.1.0.m
 - Sign: `zsh ~/myxterm-keys/sign-updates.sh v0.1.1`, then publish with `--draft=false --prerelease=false --latest`.
 - After publishing: Homebrew and Scoop follow the release by themselves (`gh workflow run update-casks.yml -R adramelech/homebrew-tap`
   to start it now); `/download` shows v0.1.1 from the GitHub API.
-- Not tested by hand: the scrollbar, Shift+PgUp / Shift+PgDn and the new-tab history fix (BUG-093) on any OS (automated tests only); the Intel Mac package on an Intel Mac.
+- Not tested by hand: the scrollbar, Shift+PgUp / Shift+PgDn and the new-tab history fix (BUG-093) and the thumb drag fix (BUG-094) on any OS (automated tests only); the Intel Mac package on an Intel Mac.
