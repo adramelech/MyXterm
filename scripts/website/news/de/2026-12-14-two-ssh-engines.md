@@ -4,10 +4,10 @@ slug: two-ssh-engines
 publish: 2026-12-14
 summary: MyXterm nutzt Ihr System-OpenSSH oder eine eigene eingebaute Engine. Wie Sie wählen, was die eingebaute Engine prüft und wie die Anmeldung im Bereich abläuft.
 image: assets/crops/editor-detail.png
-image_alt: Editor für eine neue Session mit PROD-Markierung, SSH-Feldern und Befehlsvorschau.
+image_alt: Session-Editor mit ausgewähltem PROD, SSH-Feldern und Befehlsvorschau.
 image_full: assets/shots1120/editor-dark.png
 image_caption: Der Session-Editor. Fiktive Demodaten.
-source: ec9e03065fe1
+source: 68fc2108ac34
 ---
 
 MyXterm kennt zwei Wege, eine SSH-Verbindung aufzubauen, und Sie wählen einen pro Session. Beide kamen am 27. November 2026 hinzu.

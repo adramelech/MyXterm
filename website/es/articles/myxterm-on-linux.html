@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Alternativa a MobaXterm para Linux: guía | MyXterm</title>
+  <meta name="description" content="MobaXterm es solo para Windows. MyXterm es un cliente SSH gratis para Linux con SFTP: .deb, .rpm, AppImage, Wayland, llavero, serie y límites.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/es/articles/myxterm-on-linux">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/myxterm-on-linux">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/myxterm-on-linux">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Alternativa a MobaXterm para Linux: guía | MyXterm">
+  <meta property="og:description" content="MobaXterm es solo para Windows. MyXterm es un cliente SSH gratis para Linux con SFTP: .deb, .rpm, AppImage, Wayland, llavero, serie y límites.">
+  <meta property="og:url" content="https://myxterm.org/es/articles/myxterm-on-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Alternativa a MobaXterm para Linux: guía | MyXterm">
+  <meta name="twitter:description" content="MobaXterm es solo para Windows. MyXterm es un cliente SSH gratis para Linux con SFTP: .deb, .rpm, AppImage, Wayland, llavero, serie y límites.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="Artículos de MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm en Linux", "item": "https://myxterm.org/es/articles/myxterm-on-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm en Linux: alternativa a MobaXterm para Linux, gratis, con SFTP, llavero y puertos serie", "description": "MobaXterm es solo para Windows. MyXterm es un cliente SSH gratis para Linux con SFTP: .deb, .rpm, AppImage, Wayland, llavero, serie y límites.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué paquete de Linux conviene elegir?", "acceptedAnswer": {"@type": "Answer", "text": "El .deb en Debian, Ubuntu y derivadas, el .rpm en Fedora, RHEL y openSUSE, y el AppImage o el .tar.gz en cualquier otro sitio. Todos son solo x64."}}, {"@type": "Question", "name": "¿MyXterm funciona en Wayland?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Funciona de forma nativa en Wayland y en X11. Wayland se ha comprobado menos que X11."}}, {"@type": "Question", "name": "¿Por qué MyXterm no puede abrir mi adaptador serie USB?", "acceptedAnswer": {"@type": "Answer", "text": "Probablemente el usuario no está en el grupo dialout (uucp en Arch). Se ejecuta sudo usermod -aG dialout $USER y después se cierra sesión y se vuelve a iniciar."}}, {"@type": "Question", "name": "¿Dónde guarda MyXterm las contraseñas en Linux?", "acceptedAnswer": {"@type": "Answer", "text": "En el Secret Service del escritorio, como GNOME Keyring, KWallet o KeePassXC. Sin uno, MyXterm no puede guardar contraseñas; nunca recurre a un archivo."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/es/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/es/docs/">Documentación</a></li>
+          <li><a href="/es/articles/" aria-current="true">Artículos</a></li>
+          <li><a href="/es/alternatives">Comparativa</a></li>
+          <li><a href="/es/faq">Preguntas frecuentes</a></li>
+          <li><a href="/es/roadmap">Hoja de ruta</a></li>
+          <li><a href="/es/news">Noticias</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Español ES"><span class="lang-name" lang="es">Español</span><span class="lang-code" aria-hidden="true">ES</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/es/download">Descargar</a>
+      <details class="mobile-menu"><summary>Menú</summary><nav aria-label="Navegación principal (móvil)"><a href="/es/docs/">Documentación</a><a href="/es/articles/">Artículos</a><a href="/es/alternatives">Comparativa</a><a href="/es/faq">Preguntas frecuentes</a><a href="/es/roadmap">Hoja de ruta</a><a href="/es/news">Noticias</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: oscuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">La interfaz de la aplicación y el gestor de incidencias (issues) de GitHub están en inglés. Las incidencias se leen en inglés (también se aceptan en ruso).</p>
+      <p class="breadcrumbs"><a href="/es/">Inicio</a> / <a href="/es/articles/">Artículos</a> / MyXterm en Linux</p>
+      <article class="doc guide">
+      <h1>MyXterm en Linux: alternativa a MobaXterm para Linux, gratis, con SFTP, llavero y puertos serie</h1>
+      <p class="guide-meta">Por Pavel Stegnii · Publicado: <time datetime="2026-12-06">06/12/2026</time> · <a href="/es/articles/">Todos los artículos</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Respuesta corta.</strong> MobaXterm es un programa de Windows. MyXterm es una alternativa a MobaXterm para Linux, gratuita y de código abierto: un cliente SSH con pestañas y navegador SFTP para escritorios x64 con Wayland o X11 y un controlador Vulkan. Se instala el <code>.deb</code> en Debian y Ubuntu, el <code>.rpm</code> en Fedora, RHEL y openSUSE, y el AppImage o el <code>.tar.gz</code> portable en cualquier otro sitio. Los paquetes aún no tienen firma GPG, así que conviene comprobar el SHA-256. SSH usa por defecto el OpenSSH del sistema y <code>~/.ssh/config</code>, las contraseñas van a Secret Service (GNOME Keyring, KWallet o KeePassXC) y los puertos serie necesitan el grupo <code>dialout</code>. Comprobado el 6 de diciembre de 2026 con <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="En esta página"><strong>En esta página</strong><ul><li><a href="#requirements">Requisitos</a></li><li><a href="#install">Opciones de instalación</a></li><li><a href="#first-run">Primer inicio</a></li><li><a href="#desktop">Wayland y X11</a></li><li><a href="#shells">Shells locales</a></li><li><a href="#ssh">SSH</a></li><li><a href="#keyring">Contraseñas</a></li><li><a href="#serial">Puerto serie</a></li><li><a href="#rdp">Escritorio remoto</a></li><li><a href="#keyboard">Teclado</a></li><li><a href="#data">Datos</a></li><li><a href="#limits">Limitaciones conocidas</a></li><li><a href="#feedback">Comentarios</a></li><li><a href="#related">Relacionado</a></li><li><a href="#faq">Preguntas frecuentes</a></li></ul></nav>
+
+      <h2 id="requirements">Requisitos del sistema para Linux</h2>
+      <ul data-i18n="fact">
+        <li>Un equipo x64 (x86_64). ARM64 es un destino de compilación desde el código fuente y no se compila en la CI.</li>
+        <li>Una sesión de escritorio Wayland o X11.</li>
+        <li>Un controlador Vulkan: los de Mesa para Intel y AMD (<code>mesa-vulkan-drivers</code> en Debian y Ubuntu), o el que viene con el controlador propietario de NVIDIA. <code>vulkaninfo --summary</code>, de <code>vulkan-tools</code>, indica si hay alguno funcionando.</li>
+        <li>libxkbcommon con su parte X11, libxcb, fontconfig, freetype y el cargador de Vulkan. El <code>.deb</code> y el <code>.rpm</code> las instalan como dependencias.</li>
+        <li>Para guardar contraseñas, un proveedor de Secret Service: GNOME Keyring, KWallet 5.97 o posterior, o KeePassXC.</li>
+      </ul>
+
+      <h2 id="install">Cómo instalar MyXterm en Linux: .deb, .rpm, AppImage o .tar.gz</h2>
+      <p>Todos los archivos están en <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>; la <a href="/es/download-linux">página de descarga para Linux</a> los lista con su SHA-256. Con <code>SHA256SUMS</code> en la misma carpeta, <code>sha256sum -c SHA256SUMS --ignore-missing</code> debe imprimir OK para el archivo descargado.</p>
+      <h3>.deb: Debian, Ubuntu, Linux Mint, Pop!_OS</h3>
+      <pre><code>sudo apt install ./myxterm_&lt;ver&gt;_amd64.deb</code></pre>
+      <p data-i18n="fact">Hay que mantener el <code>./</code>: indica a apt que use el archivo local. Instala <code>/usr/bin/myxterm</code>, el ayudante de RDP y una entrada de menú, y apt instala las bibliotecas. Un aviso de que la descarga se hace sin sandbox como root es inofensivo con un archivo local.</p>
+      <h3>.rpm: Fedora, RHEL y compatibles, openSUSE</h3>
+      <pre><code>sudo dnf install ./myxterm-&lt;ver&gt;-1.x86_64.rpm</code></pre>
+      <p data-i18n="fact">En openSUSE se usa <code>sudo zypper install</code> con el mismo archivo; zypper puede avisar de que el paquete no está firmado.</p>
+      <h3>AppImage: cualquier distribución</h3>
+      <pre><code>chmod +x MyXterm-&lt;ver&gt;-x86_64.AppImage
+./MyXterm-&lt;ver&gt;-x86_64.AppImage</code></pre>
+      <p data-i18n="fact">Un solo archivo, sin instalar nada y sin entrada de menú. Los AppImage se montan solos con FUSE; si no arranca y el mensaje menciona FUSE, hay que instalar <code>fuse3</code> o ejecutarlo con <code>--appimage-extract-and-run</code>.</p>
+      <h3>.tar.gz: portable</h3>
+      <p data-i18n="fact">Se descomprime y se ejecuta <code>./myxterm</code>. Por el archivo <code>MyXterm.portable</code>, las sesiones, los ajustes, los túneles, los registros y los hosts SSH de confianza se guardan en una carpeta <code>data</code> junto al programa; si se borra ese archivo, se usa <code>~/.config/myxterm</code>. El archivo comprimido no puede instalar bibliotecas: en un escritorio Ubuntu recién instalado puede hacer falta <code>sudo apt install libxkbcommon-x11-0 libxcb-xkb1</code>.</p>
+      <h3>Qué distribuciones se prueban</h3>
+      <p data-i18n="fact">Cada noche la CI instala los paquetes con el gestor de paquetes de cada distribución en un contenedor limpio, los inicia, los actualiza desde la compilación anterior y los vuelve a eliminar: el <code>.deb</code> en Ubuntu 22.04, 24.04 y 26.04 y Debian 12, el <code>.rpm</code> en Rocky Linux 9, AlmaLinux 9 y la Fedora actual, y el AppImage en Ubuntu 24.04 con y sin FUSE. Esos contenedores no tienen pantalla. A mano, MyXterm se ejecutó en un escritorio GNOME de Ubuntu 26.04 con Wayland y X11, y las capturas de esta página provienen de un escritorio Linux del 6 de diciembre de 2026. Las distribuciones con una biblioteca C más antigua que la de Ubuntu 24.04 quizá no ejecuten los paquetes; allí hay que compilar desde el código fuente.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="La página Hosts con sesiones guardadas etiquetadas PROD, STG y LAB, tema oscuro."></a><figcaption>La página Hosts en Linux. Hosts de demostración con direcciones de documentación. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <h2 id="first-run">Primer inicio y las sesiones anteriores</h2>
+      <p data-i18n="fact">Linux no tiene el paso de SmartScreen ni de Gatekeeper, pero los paquetes aún no llevan firma GPG, así que conviene comprobar el SHA-256 antes de instalar. MyXterm se inicia desde el menú de aplicaciones o con <code>myxterm</code>, y se abre en la página Hosts. <code>MYXTERM_DEMO=1 myxterm</code> lo inicia con hosts ficticios que nunca se guardan. <strong>Import</strong> en la página Hosts lee las sesiones de MobaXterm, PuTTY y SecureCRT, nunca sus contraseñas.</p>
+
+      <h2 id="desktop">¿Funciona MyXterm con Wayland y X11?</h2>
+      <p data-i18n="fact">MyXterm dibuja su ventana con Vulkan y funciona de forma nativa en Wayland y en X11. En Wayland dibuja su propia barra de título; en X11 la dibuja el gestor de ventanas. El identificador de aplicación <code>org.myxterm.MyXterm</code> es a la vez el <code>app_id</code> de Wayland y el <code>WM_CLASS</code> de X11, para las reglas de ventana. Wayland se ha comprobado menos que X11. Si MyXterm no arranca, hay que verificar que se está en una sesión de escritorio y que <code>vulkaninfo --summary</code> lista la GPU.</p>
+
+      <h2 id="shells">Shells locales</h2>
+      <p data-i18n="fact">Una pestaña local nueva ejecuta el shell de inicio de sesión de <code>$SHELL</code> con <code>-l</code>, de modo que se cargan el perfil y <code>PATH</code>; sin <code>$SHELL</code> es <code>/bin/bash</code>. El selector de shell lista los shells de <code>/etc/shells</code> y zsh, bash, fish, nushell y pwsh cuando están en <code>PATH</code>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-terminal-split-dark.png"><img src="/assets/os/linux-terminal-split-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Una pestaña dividida en dos paneles de terminal, cada uno con su propia franja de identidad."></a><figcaption>Dos paneles locales en una pestaña. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <h2 id="ssh">SSH con OpenSSH y ~/.ssh/config, y un navegador SFTP</h2>
+      <p data-i18n="fact">En Linux las sesiones SSH nuevas usan el OpenSSH del sistema, así que <code>~/.ssh/config</code>, el agente y las claves funcionan como en un terminal. Los hosts de <code>~/.ssh/config</code> aparecen, de solo lectura, en la barra lateral, y la paleta de comandos los encuentra. El motor integrado se puede elegir por sesión. Ambos motores confían en el mismo <code>~/.ssh/known_hosts</code>; el <code>.tar.gz</code> guarda el suyo en <code>data/ssh/known_hosts</code>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hostkey-dark.png"><img src="/assets/os/linux-hostkey-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Tarjeta New host key con el tipo de clave, la huella SHA256 y los botones Trust and save, Trust once y Cancel."></a><figcaption>Comprobación de la clave de host en la primera conexión. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <p data-i18n="fact">En una pestaña SSH, el panel Files explora el servidor por SFTP en la misma conexión, y Commander copia entre este equipo y el servidor en dos paneles. Las sesiones con la etiqueta PROD muestran una franja de identidad roja y piden confirmación antes de pegar texto con salto de línea.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-files-dark.png"><img src="/assets/os/linux-files-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Un terminal SSH con el panel Files (SFTP) al lado."></a><figcaption>Panel Files junto a una sesión SSH. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-commander-dark.png"><img src="/assets/os/linux-commander-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Commander: este equipo y el servidor uno al lado del otro, con una copia verificada en la línea de estado."></a><figcaption>Commander, con una copia comprobada mediante SHA-256. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-prod-strip-dark.png"><img src="/assets/os/linux-prod-strip-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Una sesión SSH marcada como PROD: placa y línea rojas en la franja de identidad, PROD en la pestaña y en la barra de estado."></a><figcaption>Una sesión marcada como PROD. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
+      <h2 id="keyring">¿Dónde se guardan las contraseñas? Secret Service</h2>
+      <p data-i18n="fact">Las contraseñas y otros secretos guardados van a Secret Service por D-Bus, en su colección predeterminada, con la etiqueta <code>MyXterm credential &lt;id&gt;</code> y el atributo <code>application = org.myxterm.MyXterm</code>. Las etiquetas nunca contienen nombres de host ni de usuario. GNOME Keyring se comprobó a mano en Ubuntu 26.04. En un equipo sin Secret Service, como un servidor sin sesión de escritorio, MyXterm lo indica y no guarda el secreto; nunca recurre a un archivo.</p>
+
+      <h2 id="serial">Consolas serie: el grupo dialout y /dev/ttyUSB0</h2>
+      <p data-i18n="fact">Los dispositivos serie como <code>/dev/ttyUSB0</code> pertenecen al grupo <code>dialout</code> (<code>uucp</code> en Arch). Hay que añadirse una vez y luego cerrar sesión y volver a iniciarla:</p>
+      <pre><code>sudo usermod -aG dialout $USER</code></pre>
+      <p data-i18n="fact">Sin eso, abrir el puerto falla con un error de permisos que dice lo mismo. La lista de puertos se lee al abrirla, así que conviene conectar antes el adaptador. Los ajustes predefinidos para consolas Cisco, Juniper, Arista y FortiGate rellenan los parámetros de línea documentados por los fabricantes, y <kbd>Ctrl+Shift+F9</kbd> envía BREAK. El puerto serie se probó con un par de puertos virtuales en un Mac; en Linux aún no se ha comprobado a mano.</p>
+
+      <h2 id="rdp">Escritorio remoto (RDP), VNC y reenvío X11</h2>
+      <p data-i18n="fact">Las sesiones RDP se abren por defecto en una pestaña de MyXterm; todos los paquetes incluyen el ayudante que la pestaña necesita. La pestaña aún es experimental (estado parcial). Funciona con xrdp y con servidores Windows. GNOME Remote Desktop, el servidor RDP predeterminado de Ubuntu actual, cierra la conexión tras iniciar sesión, porque la pestaña todavía no habla el graphics pipeline que exige. Si se elige la aplicación del sistema en <strong>Settings › Remote desktop</strong>, las sesiones se abren en Remmina, o en FreeRDP cuando Remmina no está instalado. Las sesiones VNC se abren en vncviewer o Remmina; una pestaña VNC integrada figura en la <a href="/es/roadmap">hoja de ruta</a>. El reenvío X11 se comprueba contra Xvfb en la CI, todavía no en escritorios con Xorg o XWayland.</p>
+
+      <h2 id="keyboard">Atajos de teclado en Linux</h2>
+      <p data-i18n="fact">Los atajos de la aplicación usan Ctrl+Shift, como en GNOME Terminal: <kbd>Ctrl+Shift+T</kbd> pestaña nueva, <kbd>Ctrl+Shift+W</kbd> cerrar pestaña, <kbd>Ctrl+Shift+K</kbd> paleta de comandos, <kbd>Ctrl+Shift+C</kbd> y <kbd>Ctrl+Shift+V</kbd> copiar y pegar, <kbd>Ctrl+Shift+D</kbd> y <kbd>Ctrl+Shift+S</kbd> dividir a la derecha y hacia abajo, <kbd>Alt+1</kbd> a <kbd>Alt+9</kbd> cambiar de pestaña. Ningún atajo necesita Alt y Shift a la vez, así que funcionan donde Alt+Shift cambia la distribución del teclado.</p>
+
+      <h2 id="data">Dónde guarda MyXterm los datos y cómo desinstalarlo</h2>
+      <ul data-i18n="fact">
+        <li><strong>Sesiones, ajustes, túneles y registros:</strong> <code>~/.config/myxterm</code> (o <code>$XDG_CONFIG_HOME/myxterm</code>), o la carpeta <code>data</code> del <code>.tar.gz</code>.</li>
+        <li><strong>Desinstalar:</strong> <code>sudo apt remove myxterm</code> o <code>sudo dnf remove myxterm</code>; se borra el AppImage o la carpeta. Después, <code>rm -r ~/.config/myxterm</code> y <code>secret-tool clear application org.myxterm.MyXterm</code> si se quieren eliminar los datos y los secretos.</li>
+      </ul>
+
+      <h2 id="limits">Limitaciones conocidas en Linux</h2>
+      <ul data-i18n="fact">
+        <li>Los paquetes no tienen firma GPG y aún no hay un repositorio apt ni dnf; Flatpak es posible más adelante.</li>
+        <li>Solo x64. Las distribuciones con una biblioteca C más antigua que la de Ubuntu 24.04 no se comprueban.</li>
+        <li>Wayland se comprueba menos que X11; los controladores de GPU y los escritorios distintos de GNOME no se han comprobado a mano.</li>
+        <li>La pestaña RDP todavía no puede conectarse a GNOME Remote Desktop; el reenvío X11 es parcial.</li>
+        <li>La composición con métodos de entrada como IBus o fcitx5 no está probada.</li>
+        <li>Los atajos con Shift y una tecla de puntuación siguen la distribución de EE. UU.</li>
+      </ul>
+      <h2 id="feedback">Cuéntenos qué falla</h2>
+      <p>Si algo no funciona en Linux, o funciona de otra manera que en esta página, se puede abrir una <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> o una <a href="https://github.com/adramelech/MyXterm/issues">incidencia (issue)</a>. Conviene indicar la versión, la opción de instalación y lo que se esperaba. La mayoría de las correcciones salen en horas o pocos días, y las notas de la versión dicen qué cambió.</p>
+
+      <h2 id="related">Guías y comparativas relacionadas</h2>
+      <ul>
+        <li><a href="/es/download-linux">Descargar MyXterm para Linux</a></li>
+        <li><a href="/es/articles/myxterm-on-windows">MyXterm en Windows</a></li>
+        <li><a href="/es/articles/myxterm-on-macos">MyXterm en macOS</a></li>
+        <li><a href="/es/mobaxterm-alternative">MyXterm frente a MobaXterm</a></li>
+        <li><a href="/es/articles/move-mobaxterm-sessions-to-mac-linux">Cómo pasar las sesiones de MobaXterm a Mac o Linux</a></li>
+        <li><a href="/es/ssh-client-mac-linux">Cliente SSH para Mac y Linux</a></li>
+        <li><a href="/es/alternatives">MyXterm comparado con otros clientes SSH</a></li>
+      </ul>
+      <h2 id="faq">Preguntas frecuentes</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-1">
+        <h3 id="faq-lin-1">¿Qué paquete de Linux conviene elegir?</h3>
+        <p>El <code>.deb</code> en Debian, Ubuntu y derivadas, el <code>.rpm</code> en Fedora, RHEL y openSUSE, y el AppImage o el <code>.tar.gz</code> en cualquier otro sitio. Todos son solo x64.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-2">
+        <h3 id="faq-lin-2">¿MyXterm funciona en Wayland?</h3>
+        <p>Sí. Funciona de forma nativa en Wayland y en X11. Wayland se ha comprobado menos que X11.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-3">
+        <h3 id="faq-lin-3">¿Por qué MyXterm no puede abrir mi adaptador serie USB?</h3>
+        <p>Probablemente el usuario no está en el grupo <code>dialout</code> (<code>uucp</code> en Arch). Se ejecuta <code>sudo usermod -aG dialout $USER</code> y después se cierra sesión y se vuelve a iniciar.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-4">
+        <h3 id="faq-lin-4">¿Dónde guarda MyXterm las contraseñas en Linux?</h3>
+        <p>En el Secret Service del escritorio, como GNOME Keyring, KWallet o KeePassXC. Sin uno, MyXterm no puede guardar contraseñas; nunca recurre a un archivo.</p>
+      </section>
+
+      <h2 id="sources">Fuentes</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/es/download-linux">MyXterm para Linux</a>: requisitos, archivos, instalación, datos y desinstalación.</li>
+        <li>Registro de cambios de MyXterm, 0.1.0 y sus limitaciones conocidas: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li>Prueba nocturna de instalación de paquetes: <a href="https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml">package-install.yml</a></li>
+        <li>Prueba en el laboratorio Linux, 29 de noviembre de 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md">docs/testing/LINUX_LAB_2026-11-29.md</a></li>
+      </ol>
+      <p class="updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Gratuito y de código abierto para siempre. Sin cuentas. Sin telemetría.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Sitio">
+          <h2 class="footer-h">Sitio</h2>
+          <ul>
+            <li><a href="/es/download">Descargar</a></li>
+            <li><a href="/es/docs/">Documentación</a></li>
+            <li><a href="/es/alternatives">Comparativa</a></li>
+            <li><a href="/es/free">Gratuito para siempre</a></li>
+            <li><a href="/es/mobaxterm-alternative">Alternativa a MobaXterm</a></li>
+            <li><a href="/es/docs/guides/">Guías</a></li>
+            <li><a href="/es/articles/">Artículos</a></li>
+            <li><a href="/es/termius-securecrt-alternative">Alternativa a Termius y SecureCRT</a></li>
+            <li><a href="/es/faq">Preguntas frecuentes</a></li>
+            <li><a href="/es/news">Noticias</a></li>
+            <li><a href="/es/docs/changelog">Notas de la versión</a></li>
+            <li><a href="/es/roadmap">Hoja de ruta</a></li>
+            <li><a href="/es/docs/security">Seguridad</a></li>
+            <li><a href="/es/privacy">Privacidad</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositorio</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Incidencias (issues)</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discusiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Versiones</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de seguridad</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-linux" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Ningún hablante nativo ha revisado aún esta traducción. Ayude a mejorarla en GitHub: <a href="/es/docs/contributing#translations">cómo ayudar con la traducción</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden y KeePassXC son marcas de sus respectivos propietarios; MyXterm no está afiliado a ninguno de ellos ni cuenta con su respaldo o patrocinio. Se nombran solo para describir la compatibilidad y las diferencias.</p>
+      <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

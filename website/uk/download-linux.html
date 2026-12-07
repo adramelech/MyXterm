@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Сторінка Hosts у MyXterm: картки хостів із мітками PROD, STG і LAB (вигадані демонстраційні дані).">
+  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Безкоштовний SSH-клієнт для Linux із SFTP | MyXterm">
   <meta name="twitter:description" content="MyXterm&nbsp;— безкоштовний SSH-клієнт для Linux з відкритим кодом і SFTP: .deb для Ubuntu/Debian, .rpm для Fedora, AppImage. Wayland чи X11, Vulkan.">
@@ -98,6 +98,17 @@
       <p data-i18n="fact">SHA-256 кожного файлу показано під його кнопкою, коли GitHub його надає, а посилання на файл <code>SHA256SUMS</code> релізу є в рядку стану. Коли <code>SHA256SUMS</code> лежить у тій самій теці, що й завантажений файл:</p>
 <pre><code>sha256sum -c SHA256SUMS --ignore-missing</code></pre>
       <p data-i18n="fact">Для вашого файлу команда має вивести <code>OK</code>. Для одного файлу: <code>sha256sum myxterm_&lt;ver&gt;_amd64.deb</code>, а потім порівняйте. Хеш надходить із того самого GitHub API, що й файл, тож він виявляє пошкоджене завантаження, але не скомпрометований обліковий запис. Пакети поки не підписано GPG.</p>
+
+      <h2 id="screenshots">Знімки екрана</h2>
+      <p>Linux, 6 грудня 2026 року. На сторінці Hosts — демонстраційні хости з адресами для документації; SSH-екрани підключено до того самого комп’ютера (127.0.0.1).</p>
+      <div class="theme-grid">
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Сторінка Hosts зі збереженими сесіями з мітками PROD, STG і LAB, темна тема."></a><figcaption>Сторінка Hosts <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-terminal-split-dark.png"><img src="/assets/os/linux-terminal-split-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Вкладка, розділена на дві панелі термінала, у кожної власна смуга ідентифікації."></a><figcaption>Розділені панелі <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-prod-strip-dark.png"><img src="/assets/os/linux-prod-strip-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="SSH-сесія з міткою PROD: червона плашка й лінія на смузі ідентифікації, PROD на вкладці та в рядку стану."></a><figcaption>Продакшн позначено <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hostkey-dark.png"><img src="/assets/os/linux-hostkey-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Картка New host key з типом ключа, відбитком SHA256 і кнопками Trust and save, Trust once та Cancel."></a><figcaption>Перевірка ключа хоста <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-files-dark.png"><img src="/assets/os/linux-files-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="SSH-термінал із панеллю Files (SFTP) поруч."></a><figcaption>Панель Files <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+        <figure class="detail-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-commander-dark.png"><img src="/assets/os/linux-commander-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Commander: цей комп’ютер і сервер поруч, у рядку стану — перевірена копія."></a><figcaption>Commander <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+      </div>
 
       <nav class="on-this-page" aria-label="На цій сторінці"><strong>На цій сторінці</strong><ul><li><a href="#requirements">Вимоги</a></li><li><a href="#formats">Який файл</a></li><li><a href="#install">Встановлення</a></li><li><a href="#first-run">Перший запуск</a></li><li><a href="#data">Дані й налаштування</a></li><li><a href="#uninstall">Видалення</a></li><li><a href="#build">Збирання з вихідного коду</a></li><li><a href="#linux">Особливості Linux</a></li><li><a href="#status">Стан</a></li><li><a href="#faq">Питання й відповіді</a></li></ul></nav>
 
@@ -184,11 +195,12 @@ cargo run --release -p myxterm-desktop</code></pre>
       </ul>
 
       <h2 id="status">Чесно про стан справ у Linux</h2>
-      <p data-i18n="fact">Станом на 02.12.2026:</p>
+      <p data-i18n="fact">Станом на 06.12.2026:</p>
       <ul data-i18n="fact">
         <li>Кожен push у <code>main</code> і кожен pull request збирається й тестується в CI на Ubuntu 24.04. Робочий процес релізу збирає чотири пакети, перевіряє desktop-файл і метадані AppStream, інспектує .deb і .rpm та запускає AppImage з <code>--version</code>.</li>
-        <li>Ніхто ще не запускав MyXterm вручну на робочому столі Linux. Відмінності між Wayland і X11, драйвери GPU та дистрибутиви, крім Ubuntu з CI, не перевірено.</li>
+        <li>Кожну версію починаючи з 0.1.0-rc.1 перед публікацією тестували вручну на віртуальній машині з робочим столом Linux (Ubuntu), і версія 0.1.0 ці перевірки пройшла. Інші дистрибутиви, робочі середовища й драйвери GPU вручну не перевіряються.</li>
         <li>Кожен реліз і кожна попередня збірка на GitHub Releases містять .deb, .rpm, AppImage і .tar.gz, усі непідписані. Картка вище пропонує найновіший опублікований реліз; автоматична збірка кожної зміни є лише в розділі <a href="/uk/download#preview">Попередні збірки</a>.</li>
+        <li>Відомі обмеження: методи введення, як-от IBus і fcitx5, у Linux не тестувалися, а запрошення оболонки, ширше за свою панель, після зміни розміру перемальовується неправильно. Усі обмеження перелічено в розділі <a href="/uk/docs/changelog#v0.1.0-limitations">«Відомі обмеження»</a>.</li>
       </ul>
       <p data-i18n="fact">Будемо дуже вдячні за звіти з реальних Linux-машин: будь ласка, <a href="https://github.com/adramelech/MyXterm/issues">створіть завдання (issue)</a>.</p>
 
@@ -217,6 +229,7 @@ cargo run --release -p myxterm-desktop</code></pre>
 
       <h2 id="more">Більше</h2>
       <ul>
+        <li><a href="/uk/articles/myxterm-on-linux">Повний посібник із MyXterm у Linux</a>: варіанти встановлення, оболонки, SSH, віддалений робочий стіл, serial і відомі обмеження</li>
         <li><a href="/uk/download">Усі завантаження</a> або сторінки для <a href="/uk/download-windows">Windows</a> і <a href="/uk/download-macos">macOS</a></li>
         <li><a href="/uk/mobaxterm-alternative">Порівняння MyXterm і MobaXterm</a> і <a href="/uk/ssh-client-mac-linux">MyXterm як SSH-клієнт для Mac і Linux</a></li>
         <li><a href="/uk/docs/getting-started">Початок роботи: збирання з вихідного коду</a></li>
@@ -269,7 +282,7 @@ cargo run --release -p myxterm-desktop</code></pre>
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

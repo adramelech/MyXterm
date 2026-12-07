@@ -33,7 +33,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The MyXterm Hosts page with host cards tagged PROD, STG and LAB (synthetic demo data).">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Run a command on multiple servers at once, safely | MyXterm">
   <meta name="twitter:description" content="Run a command on multiple servers or switches over SSH: pssh, Ansible, tmux and ClusterSSH, what goes wrong, a canary-first routine, and MyXterm&#x27;s guards.">
@@ -42,7 +42,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "One command on many hosts", "item": "https://myxterm.org/articles/run-command-on-multiple-servers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Run one command on many servers or switches at once, safely", "description": "Run a command on multiple servers or switches over SSH: pssh, Ansible, tmux and ClusterSSH, what goes wrong, a canary-first routine, and MyXterm's guards.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Run one command on many servers or switches at once, safely", "description": "Run a command on multiple servers or switches over SSH: pssh, Ansible, tmux and ClusterSSH, what goes wrong, a canary-first routine, and MyXterm's guards.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I run a command on multiple servers over SSH?", "acceptedAnswer": {"@type": "Answer", "text": "From a shell, pssh reads a host file and runs the command on every host in parallel, and an Ansible ad hoc command does the same from an inventory. Both work best with key or agent sign-in. Run on one host first and read its output before you widen."}}, {"@type": "Question", "name": "How do I send a command to multiple sessions at once?", "acceptedAnswer": {"@type": "Answer", "text": "In tmux, turn on synchronize-panes for the window and your typing goes to every pane. ClusterSSH does the same with one window per host. In MyXterm, multi-input types into every pane of a tab and leaves production panes out until you include them."}}, {"@type": "Question", "name": "What is a canary host?", "acceptedAnswer": {"@type": "Answer", "text": "One host that gets the command before the others. You read its result, and only then let the rest run. It turns a mistake on forty hosts into a mistake on one."}}, {"@type": "Question", "name": "Can MyXterm run a command on switches and routers?", "acceptedAnswer": {"@type": "Answer", "text": "Run command on hosts works over SSH on the built-in engine and sends the command without a terminal. That suits servers. Network devices differ in how they handle it, and we have not tested it on real ones. Telnet and serial sessions are left out."}}]}</script>
 </head>
 <body>
@@ -146,6 +146,8 @@ tmux set-option -w synchronize-panes off</code></pre>
       <h3 id="multi-input">Multi-input</h3>
       <p data-i18n="fact">For interactive work, multi-input (⌘⌥I on macOS, Ctrl+Shift+I on Windows and Linux) sends what you type to every pane of a tab <span class="st st-partial">partial</span> <span class="id">AUTO-003</span>. Every pane that takes part gets an outline and a MULTI-INPUT badge, so the mode is never invisible. PROD panes are left out until you include them with a second click, and a paste with a line break that is mirrored into a PROD pane still asks in that pane <span class="st st-partial">partial</span> <span class="id">TERM-009</span>.</p>
 
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="1039" loading="lazy" decoding="async" alt="MyXterm on a Linux desktop: Multi-input is on, a banner says typing goes to 2 of 2 panes, and each pane has a MULTI-INPUT badge."></a><figcaption>Multi-input in MyXterm on Linux, seen over Remote Desktop from a Mac. <span class="view-hint">View full window</span></figcaption></figure>
+
       <h2 id="limits">What MyXterm doesn't do yet</h2>
       <ul data-i18n="fact">
         <li><strong>SSH on the built-in engine only.</strong> Run command on hosts leaves out sessions that use the system OpenSSH engine, hosts that would need a typed sign-in, and Telnet and serial sessions. They appear in the Preview as excluded.</li>
@@ -184,7 +186,7 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li id="s-cssh">ClusterSSH repository and README: <a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
         <li id="s-mx">MyXterm: the <q>Run command on hosts</q> and multi-input entries in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, the rules in <a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a>, and AUTO-002 and AUTO-003 in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
       </article>
     </div>
   </main>
@@ -233,7 +235,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Rust and Cargo are trademarks of the Rust Foundation. Docker is a trademark of Docker, Inc.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
     </div>
   </footer>
 </body>

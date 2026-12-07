@@ -4,10 +4,10 @@ slug: command-palette
 publish: 2027-01-04
 summary: A paleta de comandos em Cmd+K / Ctrl+Shift+K: abas abertas, hosts recentes, todos os comandos e user@host para conectar, sem nunca pré-selecionar produção.
 image: assets/crops/palette-detail.png
-image_alt: Paleta de comandos com resultados da busca por fw e a dica Connect to PROD.
+image_alt: Paleta de comandos com resultados da busca por “web-eu” e a dica Connect to PROD.
 image_full: assets/shots1120/palette-dark.png
-image_caption: A paleta de comandos com uma busca por "fw". Dados de demonstração sintéticos.
-source: c68dc030106b
+image_caption: A paleta de comandos com uma busca por "web-eu". Dados de demonstração sintéticos.
+source: dd9665aefb00
 ---
 
 Se for aprender um único atalho no MyXterm, que seja ⌘K no macOS ou Ctrl+Shift+K no Windows e no Linux. Ele abre uma caixa que encontra hosts e comandos e consegue conectar a um destino que você digita.

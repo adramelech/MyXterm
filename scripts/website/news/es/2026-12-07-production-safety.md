@@ -4,10 +4,10 @@ slug: production-safety
 publish: 2026-12-07
 summary: Cómo marca MyXterm la producción: franjas de identidad en cada panel, PROD en palabras, avisos «Connect to PROD» y confirmaciones que Enter no supera.
 image: assets/crops/hosts-detail.png
-image_alt: Tarjetas de hosts de DC-East con etiquetas PROD, una etiqueta STG y detalles de saltos.
+image_alt: Página Hosts de MyXterm: sesiones guardadas como tarjetas, cada una con su usuario, su dirección y una etiqueta PROD o STG.
 image_full: assets/shots1120/hosts-dark.png
 image_caption: Tarjetas de hosts marcadas PROD y STG. Datos de demostración ficticios.
-source: f1e25be5054f
+source: 877ee61b6e49
 ---
 
 La mayoría de los accidentes en un terminal no son exóticos. Alguien escribe el comando correcto en la ventana equivocada. MyXterm trata «¿qué host es este y es de producción?» como una pregunta que la interfaz debe responder en todas partes, sin depender solo del color. Casi todo lo que sigue llegó el 27 y el 28 de noviembre de 2026.

@@ -24,7 +24,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60 # the Python tests build the whole site several times (~22 min on 2026-12-04, 32-45 min on 2026-12-06)
+    timeout-minutes: 75 # the Python tests build the whole site several times (~22 min on 2026-12-04, 32-45+ min by 2026-12-06)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

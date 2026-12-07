@@ -47,6 +47,12 @@
 /assets/crops/*
   Cache-Control: public, max-age=3600
 
+/assets/os/*
+  Cache-Control: public, max-age=3600
+
+/assets/remote/*
+  Cache-Control: public, max-age=3600
+
 /assets/og-card.png
   Cache-Control: public, max-age=3600
 

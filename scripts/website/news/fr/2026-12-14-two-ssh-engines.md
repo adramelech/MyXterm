@@ -4,10 +4,10 @@ slug: two-ssh-engines
 publish: 2026-12-14
 summary: MyXterm peut utiliser l’OpenSSH du système ou son propre moteur intégré. Comment choisir, ce que vérifie le moteur intégré et la connexion dans le volet.
 image: assets/crops/editor-detail.png
-image_alt: Éditeur de nouvelle session avec la plaque PROD, les champs SSH et l’aperçu de la commande.
+image_alt: Éditeur de session avec PROD sélectionné, champs SSH et aperçu de la commande.
 image_full: assets/shots1120/editor-dark.png
 image_caption: L’éditeur de session. Données de démonstration fictives.
-source: ec9e03065fe1
+source: 68fc2108ac34
 ---
 
 MyXterm a deux façons d’établir une connexion SSH, et vous choisissez l’une ou l’autre pour chaque session. Les deux sont arrivées le 27 novembre 2026.

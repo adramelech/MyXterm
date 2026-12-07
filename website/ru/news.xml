@@ -5,9 +5,43 @@
   <id>tag:myxterm.org,2026:news-ru</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ru/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news"/>
-  <updated>2026-12-06T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>Безопасность продакшена: всегда видно, на каком вы хосте</title>
+    <id>tag:myxterm.org,2026-12-07:ru/news/production-safety</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/production-safety"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>Как MyXterm помечает продакшен: полоса идентификации на каждой панели, PROD словами, подсказки «Connect to PROD» и подтверждения, которые не пройти одним Enter.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/hosts-detail.png&quot; alt=&quot;Страница Hosts в MyXterm: сохранённые сессии в виде карточек, у каждой пользователь, адрес и метка PROD или STG.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;Большинство аварий в терминале вовсе не экзотические. Человек вводит правильную команду не в то окно. MyXterm считает вопрос «что это за хост и не продакшен ли он?» таким, на который интерфейс обязан отвечать везде и не только цветом. Большая часть описанного ниже появилась 27 и 28 ноября 2026 г.&lt;/p&gt;
+&lt;h2 id=&quot;полоса-идентификации&quot;&gt;Полоса идентификации&lt;/h2&gt;
+&lt;p&gt;У каждой панели терминала есть полоса идентификации, которую нельзя скрыть. С 28 ноября она начинается с залитой плашки окружения (PROD, STG, LAB или ваша собственная метка) и цветной полосы, за которыми следуют хост и переходы (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c281596&quot;&gt;c281596&lt;/a&gt;). С 3 декабря можно задавать собственные метки с цветом, а метка с признаком «как продакшен» получает все защитные меры PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;). Во вкладке с разделением у каждой панели своя полоса. Сама вкладка показывает самое опасное окружение среди своих панелей, поэтому вкладка, где хотя бы одна панель боевая, выглядит как продакшен.&lt;/p&gt;
+&lt;p&gt;Сессии Telnet сохраняют предупреждающую плашку о том, что они не шифруются.&lt;/p&gt;
+&lt;h2 id=&quot;выделить-не-значит-подключиться&quot;&gt;Выделить — не значит подключиться&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;На странице Hosts одиночный щелчок выделяет карточку. Подключают двойной щелчок или Enter (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Если выделен боевой хост, строка состояния показывает его идентификацию и красную подсказку &lt;strong&gt;↩ Connect to PROD&lt;/strong&gt; — словами (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8cda239&quot;&gt;8cda239&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Палитра команд заранее выделяет сохранённый хост, только когда после фильтра остаётся ровно один, и никогда не выделяет боевой хост. Её нижняя строка пишет «Connect to PROD», когда Enter сделал бы именно это (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/326babf&quot;&gt;326babf&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b5bf93a&quot;&gt;b5bf93a&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;подтверждения-которые-не-пройти-одним-enter&quot;&gt;Подтверждения, которые не пройти одним Enter&lt;/h2&gt;
+&lt;p&gt;На продакшене у карточек подтверждения нет действия по умолчанию на Enter, так что рефлекторное нажатие Enter ничего не делает. Tab доходит до каждой кнопки, а Enter нажимает только ту кнопку, на которой фокус (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;). Для большинства из них нужно ещё и второе нажатие на опасную кнопку. Правило касается:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;закрытия вкладок или панелей с активными сессиями (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/258fce5&quot;&gt;258fce5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;перезаписи, удаления и изменения прав в панели Files (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7ffb76b&quot;&gt;7ffb76b&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;копирования, перемещения и удаления в двухпанельном Commander (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f6e63d2&quot;&gt;f6e63d2&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;переподключения оборвавшейся боевой панели: Enter ничего не делает, R или Reconnect нужно нажать дважды (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bcb06b5&quot;&gt;bcb06b5&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;доверия новому ключу хоста в боевой сессии (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;открытия сессии RDP или VNC с меткой PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/5c7f4b9&quot;&gt;5c7f4b9&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;вставки в боевую панель: любая вставка с переводом строки сначала требует подтверждения, потому что перевод строки запускает команду (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Некоторые действия по умолчанию обходят продакшен стороной. Ввод в несколько панелей (одновременный набор во всех панелях вкладки) пропускает панели PROD, пока вы не включите их осознанным вторым щелчком (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/cd56c0b&quot;&gt;cd56c0b&lt;/a&gt;). Туннели никогда не выбирают за вас хост-носитель и никогда не запускаются автоматически через хост PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/737b696&quot;&gt;737b696&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/387de43&quot;&gt;387de43&lt;/a&gt;). «Open all» для папки сначала спрашивает, если в папке есть боевая сессия (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Ряд правок боевой сессии показывает точный список изменений и требует второго нажатия Save: смена того, куда она подключается (хост, пользователь, порт, jump-хост, ключ или учётные данные), включение проброса агента или понижение окружения (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b4ff64b&quot;&gt;b4ff64b&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;где-это-записано&quot;&gt;Где это записано&lt;/h2&gt;
+&lt;p&gt;Правила взяты из раздела о безопасности продакшена в спецификации интерфейса (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), которой обязана следовать каждая функция. На 28 ноября 2026 г. ещё нет файла политик, который мог бы, например, принудительно включать журналирование на боевых панелях. Это запланировано.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MyXterm 0.1.0, первый стабильный релиз</title>
     <id>tag:myxterm.org,2026-12-06:ru/news/myxterm-0-1-0</id>
@@ -156,10 +190,10 @@ scoop install myxterm/myxterm-rc&lt;/code&gt;&lt;/pre&gt;
 &lt;li&gt;&lt;strong&gt;То же приложение.&lt;/strong&gt; Его собирает тот же CI из того же коммита, что и релиз на GitHub.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Скриншоты для страницы в Store сняты с настоящей сборки для Windows, с вымышленными хостами и адресами из документации:&lt;/p&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot; width=&quot;1588&quot; height=&quot;893&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Страница Hosts в Windows&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot; width=&quot;1588&quot; height=&quot;893&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Две панели PowerShell рядом&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot; width=&quot;1588&quot; height=&quot;893&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Палитра команд&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
-&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot; width=&quot;1588&quot; height=&quot;893&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Тема Light&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Страница Hosts в Windows&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot; width=&quot;1120&quot; height=&quot;578&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Две панели PowerShell рядом&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Палитра команд&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Тема Light&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
 &lt;h2 id=&quot;rc5-на-windows-11-ручное-тестирование&quot;&gt;RC5 на Windows 11: ручное тестирование&lt;/h2&gt;
 &lt;p&gt;RC5 прошёл два круга ручных тестов на нашей новой тестовой машине с Windows 11 Enterprise 24H2.&lt;/p&gt;
 &lt;h3 id=&quot;что-работает&quot;&gt;Что работает&lt;/h3&gt;

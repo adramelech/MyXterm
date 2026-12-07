@@ -4,10 +4,10 @@ slug: command-palette
 publish: 2027-01-04
 summary: La palette de commandes sur Cmd+K / Ctrl+Shift+K : onglets ouverts, hôtes récents, toutes les commandes et user@host, sans jamais présélectionner la production.
 image: assets/crops/palette-detail.png
-image_alt: Palette de commandes avec des résultats pour « fw » et l’indication Connect to PROD.
+image_alt: Palette de commandes avec les résultats de la recherche « web-eu » et l’indication Connect to PROD.
 image_full: assets/shots1120/palette-dark.png
-image_caption: La palette de commandes avec une recherche sur « fw ». Données de démonstration fictives.
-source: c68dc030106b
+image_caption: La palette de commandes avec une recherche sur « web-eu ». Données de démonstration fictives.
+source: dd9665aefb00
 ---
 
 Si vous ne retenez qu’un raccourci dans MyXterm, retenez ⌘K sur macOS ou Ctrl+Shift+K sous Windows et Linux. Il ouvre une seule boîte qui trouve les hôtes et les commandes, et qui peut se connecter à une destination que vous tapez.

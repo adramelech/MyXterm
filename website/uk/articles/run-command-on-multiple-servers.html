@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Сторінка Hosts у MyXterm: картки хостів із мітками PROD, STG і LAB (вигадані демонстраційні дані).">
+  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Виконати команду на кількох серверах одночасно | MyXterm">
   <meta name="twitter:description" content="Як виконати команду на кількох серверах чи комутаторах через SSH: pssh, Ansible, tmux, ClusterSSH, що йде не так, спершу контрольний хост і захист MyXterm.">
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Одна команда на багатьох хостах", "item": "https://myxterm.org/uk/articles/run-command-on-multiple-servers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Як безпечно виконати одну команду на кількох серверах або комутаторах одночасно", "description": "Як виконати команду на кількох серверах чи комутаторах через SSH: pssh, Ansible, tmux, ClusterSSH, що йде не так, спершу контрольний хост і захист MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Як безпечно виконати одну команду на кількох серверах або комутаторах одночасно", "description": "Як виконати команду на кількох серверах чи комутаторах через SSH: pssh, Ansible, tmux, ClusterSSH, що йде не так, спершу контрольний хост і захист MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Як виконати команду на кількох серверах через SSH?", "acceptedAnswer": {"@type": "Answer", "text": "З оболонки pssh читає файл хостів і паралельно виконує команду на кожному хості, а ad hoc-команда Ansible робить те саме за інвентарем. Обидва інструменти краще працюють із входом за ключем або через агент. Спершу виконайте команду на одному хості й прочитайте вивід, а вже потім розширюйте коло."}}, {"@type": "Question", "name": "Як надіслати команду в кілька сесій одночасно?", "acceptedAnswer": {"@type": "Answer", "text": "У tmux увімкніть synchronize-panes для вікна, і ваше введення піде в усі панелі. ClusterSSH робить те саме з окремим вікном для кожного хоста. У MyXterm введення в кілька панелей друкує в усі панелі вкладки й пропускає продакшн-панелі, доки ви їх не додасте."}}, {"@type": "Question", "name": "Що таке контрольний (canary) хост?", "acceptedAnswer": {"@type": "Answer", "text": "Один хост, який отримує команду раніше за інші. Ви читаєте його результат і лише тоді дозволяєте виконання на решті. Так помилка на сорока хостах перетворюється на помилку на одному."}}, {"@type": "Question", "name": "Чи може MyXterm виконати команду на комутаторах і маршрутизаторах?", "acceptedAnswer": {"@type": "Answer", "text": "Run command on hosts працює через SSH на вбудованому рушії й надсилає команду без термінала. Це підходить для серверів. Мережеві пристрої поводяться з цим по-різному, і на реальних пристроях ми цього не тестували. Сесії Telnet і serial не враховуються."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
@@ -150,6 +150,8 @@ tmux set-option -w synchronize-panes off</code></pre>
       <h3 id="multi-input">Введення в кілька панелей (multi-input)</h3>
       <p data-i18n="fact">Для інтерактивної роботи введення в кілька панелей (⌘⌥I на macOS, Ctrl+Shift+I у Windows і Linux) надсилає те, що ви вводите, в усі панелі вкладки <span class="st st-partial">частково</span> <span class="id">AUTO-003</span>. Кожна панель, що бере участь, отримує контур і значок MULTI-INPUT, тож режим ніколи не буває непомітним. Панелі PROD пропускаються, доки ви не додасте їх другим клацанням, а вставлення з розривом рядка, віддзеркалене в панель PROD, однаково викликає запит у цій панелі <span class="st st-partial">частково</span> <span class="id">TERM-009</span>.</p>
 
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="1039" loading="lazy" decoding="async" alt="MyXterm на робочому столі Linux: Multi-input увімкнено, банер повідомляє, що введення йде у 2 з 2 панелей, і на кожній панелі значок MULTI-INPUT."></a><figcaption>Multi-input у MyXterm на Linux, вигляд через RDP з Mac. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+
       <h2 id="limits">Чого MyXterm поки не вміє</h2>
       <ul data-i18n="fact">
         <li><strong>Лише SSH на вбудованому рушії.</strong> Run command on hosts пропускає сесії, що використовують системний рушій OpenSSH, хости, для входу на які потрібно щось вводити, а також сесії Telnet і serial. У Preview їх показано як виключені.</li>
@@ -188,7 +190,7 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li id="s-cssh">Репозиторій і README ClusterSSH: <a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
         <li id="s-mx">MyXterm: записи <q>Run command on hosts</q> і multi-input у <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, правила в <a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a>, а також AUTO-002 і AUTO-003 у <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated">Оновлено <time datetime="2026-12-06">06.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -238,7 +240,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Rust і Cargo&nbsp;— торговельні марки Rust Foundation. Docker&nbsp;— торговельна марка Docker, Inc.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

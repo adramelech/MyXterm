@@ -4,10 +4,10 @@ slug: command-palette
 publish: 2027-01-04
 summary: Палітра команд на Cmd+K / Ctrl+Shift+K: відкриті вкладки, недавні хости, усі команди й user@host для підключення, і жодного попереднього вибору продакшну.
 image: assets/crops/palette-detail.png
-image_alt: Палітра команд із результатами пошуку fw і підказкою Connect to PROD.
+image_alt: Палітра команд із результатами пошуку «web-eu» та підказкою Connect to PROD.
 image_full: assets/shots1120/palette-dark.png
-image_caption: Палітра команд із пошуком «fw». Вигадані демонстраційні дані.
-source: c68dc030106b
+image_caption: Палітра команд із пошуком «web-eu». Вигадані демонстраційні дані.
+source: dd9665aefb00
 ---
 
 Якщо запам’ятати в MyXterm лише одне поєднання клавіш, хай це буде ⌘K на macOS або Ctrl+Shift+K у Windows і Linux. Воно відкриває одне поле, яке знаходить хости й команди та вміє підключатися до адреси, яку ви введете.

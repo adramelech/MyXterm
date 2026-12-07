@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Сторінка Hosts у MyXterm: картки хостів із мітками PROD, STG і LAB (вигадані демонстраційні дані).">
+  <meta property="og:image:alt" content="MyXterm на Mac: SSH-сесія, розділена на дві панелі, поруч із панеллю Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Безкоштовний RDP-клієнт для Mac поруч із SSH | MyXterm">
   <meta name="twitter:description" content="Що таке Windows App від Microsoft для Mac, які RDP-клієнти для Mac безкоштовні і що вбудована вкладка RDP у MyXterm уміє поруч із SSH, а чого ні.">
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Головна", "item": "https://myxterm.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Статті", "item": "https://myxterm.org/uk/articles/"}, {"@type": "ListItem", "position": 3, "name": "Безкоштовний RDP-клієнт для Mac", "item": "https://myxterm.org/uk/articles/free-rdp-client-mac"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Безкоштовний RDP-клієнт для Mac поруч із вашими SSH-сесіями (альтернатива Windows App)", "description": "Що таке Windows App від Microsoft для Mac, які RDP-клієнти для Mac безкоштовні і що вбудована вкладка RDP у MyXterm уміє поруч із SSH, а чого ні.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Безкоштовний RDP-клієнт для Mac поруч із вашими SSH-сесіями (альтернатива Windows App)", "description": "Що таке Windows App від Microsoft для Mac, які RDP-клієнти для Mac безкоштовні і що вбудована вкладка RDP у MyXterm уміє поруч із SSH, а чого ні.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/uk/"}, "mainEntityOfPage": "https://myxterm.org/uk/articles/free-rdp-client-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Що сталося з Microsoft Remote Desktop для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Його перейменували. У примітках до релізу Microsoft сказано, що починаючи з версії 11.0.0, опублікованої 19 вересня 2024 р., застосунок Remote Desktop для macOS називається Windows App."}}, {"@type": "Question", "name": "Чи безкоштовний Windows App для Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Так, у App Store він указаний як безкоштовний. Для підключення до віддаленого ПК вхід не потрібен; для Azure Virtual Desktop, Windows 365 і Dev Box потрібен робочий або навчальний обліковий запис."}}, {"@type": "Question", "name": "Чи є RDP-клієнт для Mac з відкритим кодом?", "acceptedAnswer": {"@type": "Answer", "text": "FreeRDP під ліцензією Apache: встановлюється через Homebrew і запускається з командного рядка. MyXterm під Apache-2.0 має вбудовану вкладку RDP на основі бібліотеки з відкритим кодом IronRDP."}}, {"@type": "Question", "name": "Чи підтримує MyXterm Remote Desktop Gateway або Azure Virtual Desktop?", "acceptedAnswer": {"@type": "Answer", "text": "Ні. Обидва заплановано, але не реалізовано. Для таких сесій MyXterm може сам відкрити Windows App, або ж використовуйте Windows App напряму."}}, {"@type": "Question", "name": "Чи підтримує вкладка RDP у MyXterm NLA і буфер обміну?", "acceptedAnswer": {"@type": "Answer", "text": "Так. Network Level Authentication використовується щоразу, коли сервер її пропонує, а текст і файли можна копіювати в обидва боки. Обидві функції перевірено вручну з Mac на Windows Server 2022."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics увімкнено в цьому браузері.", "analytics_off": "Ви відмовилися: Google Analytics у цьому браузері вимкнено.", "analytics_gpc": "Ваш браузер надсилає сигнал Global Privacy Control, тому Google Analytics вимкнено.", "analytics_opt_out": "Відмовитися від аналітики", "analytics_opt_in": "Знову ввімкнути аналітику"}</script>
 </head>
@@ -117,6 +117,8 @@
       </ul>
       <p data-i18n="fact">Як це тестували: вручну з Mac на Windows Server 2022 через NLA (вхід, довіра до сертифіката, робочий стіл, миша й клавіші, зміна розміру, Ctrl+Alt+Del, від’єднання, текст через буфер обміну в обидва боки й файли в обидва боки з однаковим SHA-256) <a class="src" href="#s-mx-feat">[8]</a> <a class="src" href="#s-mx-clip">[10]</a> <a class="src" href="#s-mx-lab">[11]</a>, а також автоматично на xrdp у Linux у CI. Не протестовано: у нас немає записаних тестів з Windows 10 чи Windows 11 як віддаленим ПК, із сеансом GNOME Remote Desktop після входу, а також із копіюванням папок або тисяч файлів.</p>
 
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="Робочий стіл Windows 11 через RDP у вкладці MyXterm на Mac, усередині запущено MyXterm для Windows."></a><figcaption>RDP-вкладка MyXterm на Mac, підключення до лабораторної машини з Windows 11. <span class="view-hint">Відкрити повне вікно</span></figcaption></figure>
+
       <h2 id="not">Чого не вміє вкладка RDP у MyXterm</h2>
       <ul data-i18n="fact">
         <li><strong>Remote Desktop Gateway:</strong> не реалізовано <span class="st st-planned">заплановано</span> <span class="id">PROTO-106</span>.</li>
@@ -184,7 +186,7 @@
         <li id="s-mx-clip">Живий тест буфера обміну RDP у MyXterm, 29&nbsp;листопада 2026&nbsp;р.: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md">docs/testing/RDP_CLIPBOARD_LIVE_2026-11-29.md</a></li>
         <li id="s-mx-lab">Лабораторний журнал MyXterm, 30&nbsp;листопада 2026&nbsp;р.: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md">docs/testing/LAB_2026-11-30.md</a></li>
       </ol>
-      <p class="updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated">Оновлено <time datetime="2026-12-06">06.12.2026</time></p>
       </article>
     </div>
   </main>
@@ -234,7 +236,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden і KeePassXC&nbsp;— торговельні марки їхніх власників; MyXterm не пов’язаний із жодним із них, і жоден із них не схвалює й не спонсорує MyXterm. Їх згадано лише для опису сумісності та відмінностей.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-06">06.12.2026</time></p>
     </div>
   </footer>
 </body>

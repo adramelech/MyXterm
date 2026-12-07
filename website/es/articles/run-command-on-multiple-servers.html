@@ -35,7 +35,7 @@
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="La página Hosts de MyXterm con tarjetas de hosts etiquetadas como PROD, STG y LAB (datos de demostración ficticios).">
+  <meta property="og:image:alt" content="MyXterm en un Mac: una sesión SSH dividida en dos paneles junto al panel Files (SFTP).">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ejecutar un comando en varios servidores a la vez | MyXterm">
   <meta name="twitter:description" content="Ejecutar un comando en varios servidores o switches por SSH: pssh, Ansible, tmux, ClusterSSH, qué falla, rutina con canario y protecciones de MyXterm.">
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://myxterm.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Artículos", "item": "https://myxterm.org/es/articles/"}, {"@type": "ListItem", "position": 3, "name": "Un comando en muchos hosts", "item": "https://myxterm.org/es/articles/run-command-on-multiple-servers"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Ejecutar un comando en varios servidores o switches a la vez, con seguridad", "description": "Ejecutar un comando en varios servidores o switches por SSH: pssh, Ansible, tmux, ClusterSSH, qué falla, rutina con canario y protecciones de MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Ejecutar un comando en varios servidores o switches a la vez, con seguridad", "description": "Ejecutar un comando en varios servidores o switches por SSH: pssh, Ansible, tmux, ClusterSSH, qué falla, rutina con canario y protecciones de MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/es/"}, "mainEntityOfPage": "https://myxterm.org/es/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo ejecuto un comando en varios servidores por SSH?", "acceptedAnswer": {"@type": "Answer", "text": "Desde un shell, pssh lee un archivo de hosts y ejecuta el comando en todos los hosts en paralelo, y un comando ad hoc de Ansible hace lo mismo a partir de un inventario. Los dos funcionan mejor con inicio de sesión por clave o por agente. Conviene ejecutar primero en un host y leer su salida antes de ampliar."}}, {"@type": "Question", "name": "¿Cómo envío un comando a varias sesiones a la vez?", "acceptedAnswer": {"@type": "Answer", "text": "En tmux, se activa synchronize-panes en la ventana y lo que se escribe va a todos los paneles. ClusterSSH hace lo mismo con una ventana por host. En MyXterm, la entrada múltiple escribe en todos los paneles de una pestaña y deja fuera los paneles de producción hasta que se incluyen."}}, {"@type": "Question", "name": "¿Qué es un host canario?", "acceptedAnswer": {"@type": "Answer", "text": "Un host que recibe el comando antes que los demás. Se lee su resultado y solo entonces se deja que se ejecute el resto. Convierte un error en cuarenta hosts en un error en uno."}}, {"@type": "Question", "name": "¿Puede MyXterm ejecutar un comando en switches y routers?", "acceptedAnswer": {"@type": "Answer", "text": "Run command on hosts funciona por SSH con el motor integrado y envía el comando sin terminal. Eso va bien con servidores. Los dispositivos de red se comportan de forma distinta ante eso, y no lo hemos probado con dispositivos reales. Las sesiones Telnet y serie quedan fuera."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics está activado en este navegador.", "analytics_off": "La analítica está desactivada: Google Analytics no se ejecuta en este navegador.", "analytics_gpc": "El navegador envía Global Privacy Control, así que Google Analytics está desactivado.", "analytics_opt_out": "Desactivar la analítica", "analytics_opt_in": "Volver a activar la analítica"}</script>
 </head>
@@ -150,6 +150,8 @@ tmux set-option -w synchronize-panes off</code></pre>
       <h3 id="multi-input">Entrada múltiple</h3>
       <p data-i18n="fact">Para el trabajo interactivo, la entrada múltiple (⌘⌥I en macOS, Ctrl+Shift+I en Windows y Linux) envía lo que se escribe a todos los paneles de una pestaña <span class="st st-partial">parcial</span> <span class="id">AUTO-003</span>. Cada panel que participa lleva un contorno y una insignia MULTI-INPUT, así que el modo nunca es invisible. Los paneles PROD quedan fuera hasta que se incluyen con un segundo clic, y un pegado con un salto de línea que se replica en un panel PROD sigue pidiendo confirmación en ese panel <span class="st st-partial">parcial</span> <span class="id">TERM-009</span>.</p>
 
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="1039" loading="lazy" decoding="async" alt="MyXterm en un escritorio Linux: Multi-input está activado, un aviso dice que lo que se escribe va a 2 de 2 paneles y cada panel lleva una insignia MULTI-INPUT."></a><figcaption>Multi-input en MyXterm en Linux, visto por Escritorio remoto desde un Mac. <span class="view-hint">Ver la ventana completa</span></figcaption></figure>
+
       <h2 id="limits">Lo que MyXterm todavía no hace</h2>
       <ul data-i18n="fact">
         <li><strong>SSH solo con el motor integrado.</strong> Run command on hosts deja fuera las sesiones que usan el motor OpenSSH del sistema, los hosts que necesitarían un inicio de sesión tecleado y las sesiones Telnet y serie. Aparecen en la vista previa (Preview) como excluidos.</li>
@@ -188,7 +190,7 @@ tmux set-option -w synchronize-panes off</code></pre>
         <li id="s-cssh">Repositorio y README de ClusterSSH: <a href="https://github.com/duncs/clusterssh">github.com/duncs/clusterssh</a></li>
         <li id="s-mx">MyXterm: las entradas <q>Run command on hosts</q> y de entrada múltiple en <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, las reglas en <a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs">crates/runon/src/lib.rs</a>, y AUTO-002 y AUTO-003 en <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
       </ol>
-      <p class="updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
+      <p class="updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
       </article>
     </div>
   </main>
@@ -238,7 +240,7 @@ tmux set-option -w synchronize-panes off</code></pre>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Rust y Cargo son marcas comerciales de la Rust Foundation. Docker es una marca comercial de Docker, Inc.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-05">05/12/2026</time></p>
+      <p class="updated footer-updated">Última actualización: <time datetime="2026-12-06">06/12/2026</time></p>
     </div>
   </footer>
 </body>
