@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Segurança em produção: saber em qual host você está · Notícias do MyXterm</title>
+  <meta name="description" content="Como o MyXterm marca a produção: faixas de identidade em todo painel, PROD por extenso, a dica &quot;Connect to PROD&quot; e confirmações que o Enter sozinho não passa.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="Notícias do MyXterm" href="/pt-br/news.xml">
+  <link rel="canonical" href="https://myxterm.org/pt-br/news/production-safety">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/production-safety">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/production-safety">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/production-safety">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/production-safety">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/production-safety">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/production-safety">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/production-safety">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/production-safety">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Segurança em produção: saber em qual host você está">
+  <meta property="og:description" content="Como o MyXterm marca a produção: faixas de identidade em todo painel, PROD por extenso, a dica &quot;Connect to PROD&quot; e confirmações que o Enter sozinho não passa.">
+  <meta property="og:url" content="https://myxterm.org/pt-br/news/production-safety">
+  <meta property="og:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
+  <meta property="og:image:width" content="720">
+  <meta property="og:image:height" content="300">
+  <meta property="og:image:alt" content="Página Hosts do MyXterm: sessões salvas como cartões, cada um com usuário, endereço e uma tag PROD ou STG.">
+  <meta property="article:published_time" content="2026-12-07">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Segurança em produção: saber em qual host você está">
+  <meta name="twitter:description" content="Como o MyXterm marca a produção: faixas de identidade em todo painel, PROD por extenso, a dica &quot;Connect to PROD&quot; e confirmações que o Enter sozinho não passa.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/crops/hosts-detail.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Segurança em produção: saber em qual host você está", "description": "Como o MyXterm marca a produção: faixas de identidade em todo painel, PROD por extenso, a dica \"Connect to PROD\" e confirmações que o Enter sozinho não passa.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "url": "https://myxterm.org/pt-br/news/production-safety", "mainEntityOfPage": "https://myxterm.org/pt-br/news/production-safety", "inLanguage": "pt-BR", "image": "https://myxterm.org/assets/crops/hosts-detail.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Notícias", "item": "https://myxterm.org/pt-br/news"}, {"@type": "ListItem", "position": 2, "name": "Segurança em produção: saber em qual host você está", "item": "https://myxterm.org/pt-br/news/production-safety"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/pt-br/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/pt-br/docs/">Documentação</a></li>
+          <li><a href="/pt-br/articles/">Artigos</a></li>
+          <li><a href="/pt-br/alternatives">Comparação</a></li>
+          <li><a href="/pt-br/faq">Perguntas</a></li>
+          <li><a href="/pt-br/roadmap">Roadmap</a></li>
+          <li><a href="/pt-br/news" aria-current="page">Novidades</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/news/production-safety" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/news/production-safety" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/production-safety" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/production-safety" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/ru/news/production-safety" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/production-safety" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/pt-br/download">Baixar</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">A interface do aplicativo e o rastreador de issues no GitHub estão em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
+      <p class="breadcrumbs"><a href="/pt-br/news">Notícias</a> / Segurança em produção: saber em qual host você está</p>
+      <article class="doc post">
+<h1>Segurança em produção: saber em qual host você está</h1>
+<p class="doc-meta">Publicado em <time datetime="2026-12-07">7 de dezembro de 2026</time> · <a href="/pt-br/news.xml">feed Atom</a></p>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="Ver a imagem inteira: Página Hosts do MyXterm: sessões salvas como cartões, cada um com usuário, endereço e uma tag PROD ou STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" decoding="async" alt="Página Hosts do MyXterm: sessões salvas como cartões, cada um com usuário, endereço e uma tag PROD ou STG."></a><figcaption>Cartões de hosts marcados PROD e STG. Dados de demonstração sintéticos.</figcaption></figure>
+<p>A maioria dos acidentes no terminal não tem nada de exótico. Alguém digita o comando certo na janela errada. O MyXterm trata "que host é este, e ele é de produção?" como uma pergunta que a interface precisa responder em todo lugar, sem depender só da cor. Quase tudo o que segue chegou em 27 e 28 de novembro de 2026.</p>
+<h2 id="a-faixa-de-identidade">A faixa de identidade</h2>
+<p>Todo painel de terminal tem uma faixa de identidade que não pode ser ocultada. Desde 28 de novembro ela começa com uma placa de ambiente preenchida (PROD, STG, LAB ou o seu próprio rótulo) e a faixa de cor correspondente, seguidas do host e dos saltos (<a href="https://github.com/adramelech/MyXterm/commit/c281596">c281596</a>). Desde 3 de dezembro você pode definir os seus próprios rótulos com uma cor, e um rótulo marcado como tipo produção recebe todas as proteções de PROD (<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>). Em uma aba dividida, cada painel tem a sua faixa. A própria aba mostra o ambiente mais sensível entre os seus painéis, então uma aba com um painel de produção aparece como produção.</p>
+<p>Sessões Telnet mantêm uma placa de alerta dizendo que não são criptografadas.</p>
+<h2 id="selecionar-não-é-conectar">Selecionar não é conectar</h2>
+<ul>
+<li>Na página Hosts, um clique seleciona o cartão. Clique duplo ou Enter conecta (<a href="https://github.com/adramelech/MyXterm/commit/8b14f13">8b14f13</a>).</li>
+<li>Selecionar um host de produção coloca a identidade dele na barra de status com a dica <strong>↩ Connect to PROD</strong> em vermelho, por extenso (<a href="https://github.com/adramelech/MyXterm/commit/8cda239">8cda239</a>).</li>
+<li>A paleta de comandos só pré-seleciona um host salvo quando o seu filtro deixa exatamente um, e nunca um host de produção. O rodapé diz "Connect to PROD" quando o Enter faria isso (<a href="https://github.com/adramelech/MyXterm/commit/326babf">326babf</a>, <a href="https://github.com/adramelech/MyXterm/commit/b5bf93a">b5bf93a</a>, <a href="https://github.com/adramelech/MyXterm/pull/106">#106</a>).</li>
+</ul>
+<h2 id="confirmações-que-o-enter-não-passa">Confirmações que o Enter não passa</h2>
+<p>Em produção, os cartões de confirmação não têm Enter como padrão, então um Enter por reflexo não faz nada. O Tab alcança todos os botões, e o Enter aciona só o botão que está em foco (<a href="https://github.com/adramelech/MyXterm/pull/104">#104</a>). A maioria também exige um segundo clique no botão perigoso. A regra vale para:</p>
+<ul>
+<li>fechar abas ou painéis com sessões ativas (<a href="https://github.com/adramelech/MyXterm/commit/258fce5">258fce5</a>);</li>
+<li>sobrescrever, excluir e alterar permissões no painel Files (<a href="https://github.com/adramelech/MyXterm/commit/7ffb76b">7ffb76b</a>);</li>
+<li>copiar, mover e excluir no Commander de dois painéis (<a href="https://github.com/adramelech/MyXterm/commit/f6e63d2">f6e63d2</a>);</li>
+<li>reconectar um painel de produção que caiu: o Enter não faz nada, é preciso apertar R ou Reconnect duas vezes (<a href="https://github.com/adramelech/MyXterm/commit/bcb06b5">bcb06b5</a>, <a href="https://github.com/adramelech/MyXterm/pull/104">#104</a>, <a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>);</li>
+<li>confiar em uma nova chave de host em uma sessão de produção (<a href="https://github.com/adramelech/MyXterm/commit/fef3cb5">fef3cb5</a>);</li>
+<li>abrir uma sessão RDP ou VNC marcada PROD (<a href="https://github.com/adramelech/MyXterm/commit/5c7f4b9">5c7f4b9</a>);</li>
+<li>colar em um painel de produção: qualquer colagem com quebra de linha pergunta antes, porque uma quebra de linha executa o comando (<a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>).</li>
+</ul>
+<p>Algumas ações deixam a produção de fora por padrão. A entrada múltipla (digitar em todos os painéis de uma aba ao mesmo tempo) pula os painéis PROD até que você os inclua com um segundo clique deliberado (<a href="https://github.com/adramelech/MyXterm/commit/cd56c0b">cd56c0b</a>). Os túneis nunca escolhem um host de transporte por você e nunca iniciam sozinhos através de um host PROD (<a href="https://github.com/adramelech/MyXterm/commit/737b696">737b696</a>, <a href="https://github.com/adramelech/MyXterm/commit/387de43">387de43</a>). "Open all" em uma pasta pergunta antes quando a pasta contém uma sessão de produção (<a href="https://github.com/adramelech/MyXterm/commit/4b07f1b">4b07f1b</a>).</p>
+<p>Algumas edições em uma sessão de produção mostram exatamente o que muda e exigem um segundo Save: mudar para onde ela conecta (host, usuário, porta, jump host, chave ou credencial), ativar o encaminhamento do agente ou rebaixar o ambiente (<a href="https://github.com/adramelech/MyXterm/commit/b4ff64b">b4ff64b</a>).</p>
+<h2 id="onde-isso-está-escrito">Onde isso está escrito</h2>
+<p>As regras vêm da seção de segurança em produção da especificação de interface (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">UI_SPEC.md</a>), que todo recurso precisa seguir. Em 28 de novembro de 2026 ainda não existe um arquivo de políticas que pudesse, por exemplo, obrigar o registro de log nos painéis de produção. Isso está planejado.</p>
+<nav class="post-nav" aria-label="Mais notícias"><a href="/pt-br/news/myxterm-0-1-0" rel="prev">Anterior: MyXterm 0.1.0, o primeiro release estável</a> <a href="/pt-br/news">Todas as notícias</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Grátis e de código aberto para sempre. Sem contas. Sem telemetria.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/docs/">Documentação</a></li>
+            <li><a href="/pt-br/alternatives">Comparação</a></li>
+            <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/docs/guides/">Guias</a></li>
+            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
+            <li><a href="/pt-br/faq">Perguntas</a></li>
+            <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
+            <li><a href="/pt-br/roadmap">Roadmap</a></li>
+            <li><a href="/pt-br/docs/security">Segurança</a></li>
+            <li><a href="/pt-br/privacy">Privacidade</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositório</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussões</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de segurança</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/news/production-safety" hreflang="en" lang="en">English</a></li><li><a href="/de/news/production-safety" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/production-safety" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/production-safety" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/news/production-safety" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="/ru/news/production-safety" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/production-safety" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Esta tradução ainda não foi revisada por um falante nativo. Ajude a melhorá-la no GitHub: <a href="/pt-br/docs/contributing#translations">como ajudar com a tradução</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
+      <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-07">07/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

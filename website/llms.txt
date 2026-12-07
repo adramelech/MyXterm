@@ -43,6 +43,9 @@ Language: these files are in English and cover the English pages only. Translate
 ## Articles (engineering blog)
 
 - [Articles: engineering notes from building MyXterm](https://myxterm.org/articles/): Engineering notes from building MyXterm, a free SSH client and connection manager: bugs we hunted down, how we test, design decisions.
+- [MyXterm on Windows: a free SSH client with SFTP, WSL tabs, RDP and serial ports](https://myxterm.org/articles/myxterm-on-windows): MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits.
+- [MyXterm on Linux: a free MobaXterm alternative for Linux, with SFTP, keyring and serial ports](https://myxterm.org/articles/myxterm-on-linux): MobaXterm is Windows-only. MyXterm is a free SSH client for Linux with an SFTP browser: .deb, .rpm, AppImage, Wayland, keyring, serial and known limits.
+- [MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew](https://myxterm.org/articles/myxterm-on-macos): MobaXterm is Windows-only. MyXterm is a free SSH client for Mac with an SFTP browser: Homebrew, notarized .dmg, Keychain, ~/.ssh/config and known limits.
 - ["no matching host key type found. Their offer: ssh-rsa": the per-host fix](https://myxterm.org/articles/ssh-no-matching-host-key-type-ssh-rsa): Fix "no matching host key type found. Their offer: ssh-rsa" on macOS 26 and OpenSSH 10 with a per-host setting, and what to do about ssh-dss.
 - ["WARNING: connection is not using a post-quantum key exchange algorithm": meaning and fix](https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning): What the OpenSSH "not using a post-quantum key exchange algorithm" warning means, the fix on the server, and how to silence it for one host.
 - [PuTTY alternatives in 2026, and how not to download a fake PuTTY](https://myxterm.org/articles/putty-alternatives-fake-putty-downloads): Fake PuTTY installers spread through search ads. Where the real download is, how to check it, and PuTTY alternatives with their official sources.
@@ -82,6 +85,7 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## News
 
+- [Production safety: knowing which host you are on](https://myxterm.org/news/production-safety) (2026-12-07): How MyXterm marks production: identity strips on every pane, PROD in words, "Connect to PROD" hints, and confirmations that Enter alone can't pass.
 - [MyXterm 0.1.0, the first stable release](https://myxterm.org/news/myxterm-0-1-0) (2026-12-06): MyXterm 0.1.0 is the first stable release: everything from the five release candidates and the fixes since, with its known limitations listed.
 - [MyXterm is not a terminal emulator: it is a connection manager](https://myxterm.org/news/not-a-terminal-a-connection-manager) (2026-12-05): Ghostty, iTerm2 and tmux make the shell on your own computer better. MyXterm, like MobaXterm, manages your connections to many other computers.
 - [MyXterm is listed in Awesome Mac](https://myxterm.org/news/listed-in-awesome-mac) (2026-12-05): MyXterm is now in Awesome Mac, the curated list of good macOS apps with more than 120,000 stars on GitHub, under Terminal Apps.

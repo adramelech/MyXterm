@@ -4,9 +4,9 @@ slug: command-palette
 publish: 2027-01-04
 summary: The command palette on Cmd+K / Ctrl+Shift+K: open tabs, recent hosts, every command, and user@host to connect, without ever preselecting production.
 image: assets/crops/palette-detail.png
-image_alt: Command palette with fw search results and the Connect to PROD hint.
+image_alt: Command palette with web-eu search results and the Connect to PROD hint.
 image_full: assets/shots1120/palette-dark.png
-image_caption: The command palette with a search for "fw". Synthetic demo data.
+image_caption: The command palette with a search for "web-eu". Synthetic demo data.
 ---
 
 If you only learn one shortcut in MyXterm, make it ⌘K on macOS or Ctrl+Shift+K on Windows and Linux. It opens one box that finds hosts and commands and can connect to a destination you type.

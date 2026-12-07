@@ -4,7 +4,7 @@ slug: production-safety
 publish: 2026-12-07
 summary: How MyXterm marks production: identity strips on every pane, PROD in words, "Connect to PROD" hints, and confirmations that Enter alone can't pass.
 image: assets/crops/hosts-detail.png
-image_alt: DC-East host cards with PROD tags, one STG tag, and hop details.
+image_alt: MyXterm Hosts page: saved sessions as cards, each with its user, address and a PROD or STG tag.
 image_full: assets/shots1120/hosts-dark.png
 image_caption: Host cards marked PROD and STG. Synthetic demo data.
 ---

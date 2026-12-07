@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MobaXterm for Mac alternative: MyXterm guide | MyXterm</title>
+  <meta name="description" content="MobaXterm is Windows-only. MyXterm is a free SSH client for Mac with an SFTP browser: Homebrew, notarized .dmg, Keychain, ~/.ssh/config and known limits.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/articles/myxterm-on-macos">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/myxterm-on-macos">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/myxterm-on-macos">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/myxterm-on-macos">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/myxterm-on-macos">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/myxterm-on-macos">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/myxterm-on-macos">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/myxterm-on-macos">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/myxterm-on-macos">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:title" content="MobaXterm for Mac alternative: MyXterm guide | MyXterm">
+  <meta property="og:description" content="MobaXterm is Windows-only. MyXterm is a free SSH client for Mac with an SFTP browser: Homebrew, notarized .dmg, Keychain, ~/.ssh/config and known limits.">
+  <meta property="og:url" content="https://myxterm.org/articles/myxterm-on-macos">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MobaXterm for Mac alternative: MyXterm guide | MyXterm">
+  <meta name="twitter:description" content="MobaXterm is Windows-only. MyXterm is a free SSH client for Mac with an SFTP browser: Homebrew, notarized .dmg, Keychain, ~/.ssh/config and known limits.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm articles" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm on macOS", "item": "https://myxterm.org/articles/myxterm-on-macos"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew", "description": "MobaXterm is Windows-only. MyXterm is a free SSH client for Mac with an SFTP browser: Homebrew, notarized .dmg, Keychain, ~/.ssh/config and known limits.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is MyXterm notarized by Apple?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Builds from 3 December 2026 on are signed with a Developer ID and notarized, so macOS only asks once whether to open an app downloaded from the internet."}}, {"@type": "Question", "name": "Can I install MyXterm with Homebrew?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: brew install --cask adramelech/tap/myxterm, and brew upgrade --cask myxterm to update."}}, {"@type": "Question", "name": "Does MyXterm read my ~/.ssh/config?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. With the default system OpenSSH engine your config, agent and keys work as in Terminal, and the hosts in it are listed in the sidebar."}}, {"@type": "Question", "name": "Does MyXterm run on Intel Macs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon). It is built and started in CI on an Intel Mac, but nobody has tried it by hand yet: please report what works and what doesn't."}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/">MyXterm</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/articles/" aria-current="true">Articles</a></li>
+          <li><a href="/alternatives">Compare</a></li>
+          <li><a href="/faq">FAQ</a></li>
+          <li><a href="/roadmap">Roadmap</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Language: English EN"><span class="lang-name" lang="en">English</span><span class="lang-code" aria-hidden="true">EN</span></summary><nav aria-label="Language"><a class="lang-link" href="/de/articles/myxterm-on-macos" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-macos" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-macos" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/myxterm-on-macos" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-macos" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-macos" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/download">Download</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile main"><a href="/docs/">Docs</a><a href="/articles/">Articles</a><a href="/alternatives">Compare</a><a href="/faq">FAQ</a><a href="/roadmap">Roadmap</a><a href="/news">News</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Theme: system" title="Theme: system" data-label-light="Theme: light" data-label-dark="Theme: dark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / MyXterm on macOS</p>
+      <article class="doc guide">
+      <h1>MyXterm on macOS: a free MobaXterm alternative for Mac, with SFTP, Keychain and Homebrew</h1>
+      <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-06">2026-12-06</time> · <a href="/articles/">All articles</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>Short answer.</strong> MobaXterm is a Windows program. MyXterm is a free, open-source MobaXterm alternative for Mac: an SSH client with tabs and an SFTP browser for Macs with Apple silicon or Intel, with a separate package for each. Install it from the <code>.dmg</code> or with <code>brew install --cask adramelech/tap/myxterm</code>. The app is signed with a Developer ID and notarized by Apple, so Gatekeeper only asks once whether to open it. SSH uses your system OpenSSH, <code>~/.ssh/config</code> and agent by default, passwords go to your login keychain, shortcuts use <kbd>⌘</kbd>, and Remote Desktop opens in a tab. Checked on 6 December 2026 against <data class="rel" value="v0.1.0">v0.1.0</data>.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#requirements">What you need</a></li><li><a href="#install">Install options</a></li><li><a href="#first-run">First run</a></li><li><a href="#ssh">SSH and ~/.ssh/config</a></li><li><a href="#keychain">Keychain</a></li><li><a href="#keyboard">Shortcuts</a></li><li><a href="#rdp">Remote Desktop</a></li><li><a href="#serial">Serial</a></li><li><a href="#data">Data</a></li><li><a href="#limits">Known limitations</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#related">Related</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+
+      <h2 id="requirements">System requirements for the Mac</h2>
+      <ul data-i18n="fact">
+        <li>A Mac with Apple silicon (M1 or later) or an Intel processor, and the package made for it: <code>arm64</code> for Apple silicon, <code>x86_64</code> for Intel. The Intel package is built and started in CI on an Intel Mac; nobody has tried it by hand yet. Building from source on an Intel Mac has not been checked.</li>
+        <li>macOS 13 Ventura or later is the declared minimum. MyXterm has only been run on macOS 26 so far.</li>
+        <li>Optional: mosh from Homebrew or MacPorts for mosh sessions, XQuartz for X11 forwarding, and Microsoft's Windows App only if you prefer it to the RDP tab.</li>
+      </ul>
+
+      <h2 id="install">How to install MyXterm on a Mac: .dmg or Homebrew</h2>
+      <h3>The .dmg</h3>
+      <p data-i18n="fact">Download the <code>.dmg</code> from the <a href="/download-macos">Mac download page</a>, check it with <code>shasum -a 256</code> against the value shown there, double-click it and drag MyXterm onto Applications. The <code>.zip</code> holds the same app, for scripted installs.</p>
+      <h3>Homebrew</h3>
+      <pre><code>brew install --cask adramelech/tap/myxterm</code></pre>
+      <p data-i18n="fact">This installs the newest stable release; <code>brew upgrade --cask myxterm</code> updates it. Testers can install release candidates with <code>brew install --cask adramelech/tap/myxterm@rc</code>. The casks are made from releases on GitHub, never from per-commit preview builds.</p>
+
+      <h2 id="first-run">First run: Gatekeeper and the notarized app</h2>
+      <p data-i18n="fact">Builds from 3 December 2026 on are signed with the Developer ID of Pavel Stegnii and notarized by Apple. The first time you open MyXterm, macOS only asks whether to open an app downloaded from the internet: click <strong>Open</strong>. On a Mac with macOS 26, Gatekeeper accepted a downloaded <code>.dmg</code> and the app inside it as Notarized Developer ID. Older preview builds, signed ad hoc, need <strong>System Settings › Privacy &amp; Security › Open Anyway</strong> instead; don't turn Gatekeeper off. If an older preview saved passwords, the first signed build may ask once whether it may use those keychain items: choose <strong>Always Allow</strong> only for a build you trust.</p>
+      <p data-i18n="fact">MyXterm opens on the Hosts page. <code>MYXTERM_DEMO=1 /Applications/MyXterm.app/Contents/MacOS/MyXterm</code> in Terminal starts it with synthetic hosts that are never saved. <strong>Import</strong> on the Hosts page reads MobaXterm, PuTTY and SecureCRT sessions, never their passwords.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png"><img src="/assets/shots1120/hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="The Hosts page with saved sessions tagged PROD, STG and LAB, dark theme."></a><figcaption>The Hosts page on a Mac. Demo hosts on documentation addresses. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="ssh">SSH with ~/.ssh/config, and an SFTP browser</h2>
+      <p data-i18n="fact">On a Mac new SSH sessions use your system OpenSSH, so your <code>~/.ssh/config</code>, agent and keys work as they do in Terminal. The hosts in <code>~/.ssh/config</code> are listed, read-only, in the sidebar, and the command palette finds them. The built-in SSH engine can be chosen per session. Both trust the same <code>~/.ssh/known_hosts</code>. A new local tab runs your login shell, zsh unless <code>$SHELL</code> says otherwise, and the shell picker lists the others in <code>/etc/shells</code> or on your <code>PATH</code>. mosh from Homebrew or MacPorts is found even when MyXterm starts from the Finder with its minimal <code>PATH</code>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="An SSH session split into two panes, with the Files panel open at /etc on the server."></a><figcaption>SSH in two panes beside the Files panel, on a lab server. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hostkey-dark.png"><img src="/assets/shots1120/hostkey-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="New host key card with the key type, the SHA256 fingerprint and the buttons Trust and save, Trust once and Cancel."></a><figcaption>Host key check on first connect. <span class="view-hint">View full window</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: this Mac's Applications folder and the server's /var/log side by side."></a><figcaption>Commander between this Mac and a lab server. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="keychain">Where are passwords stored? The macOS Keychain</h2>
+      <p data-i18n="fact">Saved passwords and other secrets go to your login keychain as generic passwords labelled <code>MyXterm credential &lt;id&gt;</code>. They are not synced to iCloud Keychain, labels never contain host or user names, and there is no file fallback. While a password field in MyXterm has the keyboard, Secure Keyboard Entry is on, so other apps that watch the keyboard don't see those keys.</p>
+
+      <h2 id="keyboard">Keyboard shortcuts on the Mac</h2>
+      <p data-i18n="fact">Shortcuts use <kbd>⌘</kbd> like other Mac apps: <kbd>⌘T</kbd> new tab, <kbd>⌘W</kbd> close tab, <kbd>⌘K</kbd> command palette, <kbd>⌘C</kbd> and <kbd>⌘V</kbd> copy and paste, <kbd>⌘D</kbd> split, <kbd>⌘1</kbd> to <kbd>⌘9</kbd> switch tabs. Ctrl keys go to the shell, and there is a native menu bar. <strong>Option as Meta</strong> in Settings makes the left, the right or both Option keys send Esc plus the key, for Emacs and word movement; it is off by default, so Option types your layout's characters.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/prod-strip-dark.png"><img src="/assets/shots1120/prod-strip-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="An SSH session marked PROD: red plate and line on the identity strip, PROD on the tab and in the status bar."></a><figcaption>A session marked PROD on a Mac. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="rdp">Remote Desktop (RDP), VNC and X11 forwarding</h2>
+      <p data-i18n="fact">RDP sessions open in a MyXterm tab by default, so no other app is needed; the tab is still experimental (status partial). Click the desktop to work in it; <kbd>⌘;</kbd> gives the keyboard back to MyXterm. If you choose the system app in <strong>Settings › Remote desktop</strong>, sessions open in Windows App (or the older Microsoft Remote Desktop), or in Homebrew's FreeRDP when neither is installed. VNC sessions open in Screen Sharing or your default VNC app; a built-in VNC tab is on the <a href="/roadmap">roadmap</a>. For X11 forwarding you need XQuartz; if it isn't running, the tab offers to start it. X11 forwarding was checked by hand from a Mac to Ubuntu. More: <a href="/articles/free-rdp-client-mac">RDP on a Mac</a> and <a href="/articles/x11-forwarding-macos-26-xquartz">X11 forwarding on macOS 26</a>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="A Windows 11 desktop over Remote Desktop in a MyXterm tab on a Mac, with MyXterm for Windows running inside it."></a><figcaption>Remote Desktop in a tab, connected to a Windows 11 lab machine. <span class="view-hint">View full window</span></figcaption></figure>
+
+      <h2 id="serial">Serial consoles</h2>
+      <p data-i18n="fact">macOS shows every serial device twice. MyXterm offers only the <code>/dev/cu.*</code> name, which is the one a console needs, and opens a saved <code>/dev/tty.*</code> path as its <code>cu.*</code> twin. Presets fill in Cisco, Juniper, Arista and FortiGate line settings, and <kbd>⌘⌥B</kbd> sends BREAK. Serial was tested on a virtual port pair on macOS, not with a real USB adapter; <a href="/articles/cisco-console-mac-usb-serial">our Cisco console article</a> covers cables and drivers.</p>
+
+      <h2 id="data">Where MyXterm keeps your data, and how to uninstall it</h2>
+      <ul data-i18n="fact">
+        <li><strong>Sessions, settings, tunnels and logs:</strong> <code>~/Library/Application Support/MyXterm</code>.</li>
+        <li><strong>Portable copy:</strong> a <code>MyXterm.portable</code> file next to <code>MyXterm.app</code>, in a folder of your own, keeps everything in a <code>MyXterm Data</code> folder beside the app; nothing is written into the app. This has unit tests only, not a try on a real Mac yet.</li>
+        <li><strong>Uninstall:</strong> quit MyXterm and drag it to the Bin, or <code>brew uninstall --cask myxterm</code>. Then delete <code>~/Library/Application Support/MyXterm</code> and, in Keychain Access, the <code>MyXterm credential</code> items if you want them gone.</li>
+      </ul>
+
+      <h2 id="limits">Known limitations on macOS</h2>
+      <ul data-i18n="fact">
+        <li>The Intel package has only been started in CI, not tried by hand, and MyXterm has not been tested on macOS before 26.</li>
+        <li>X11 forwarding is partial, and the RDP tab can't connect to GNOME Remote Desktop yet.</li>
+        <li>Terminal zoom (<kbd>⌘+</kbd>, <kbd>⌘−</kbd>) is not remembered after a restart.</li>
+        <li>A shell prompt wider than its pane redraws badly after a resize, as in other terminals that rewrap lines; a shorter prompt or wider panes help.</li>
+        <li>Updating an installed copy from inside the app has not been tested on a real installed copy yet.</li>
+      </ul>
+      <h2 id="feedback">Tell us what breaks</h2>
+      <p>If something doesn't work on your Mac, or works differently from this page, start a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or open an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Say which version, which install option and what you expected. Most fixes ship within hours to days, and the release notes say what changed.</p>
+
+      <h2 id="related">Related guides and comparisons</h2>
+      <ul>
+        <li><a href="/download-macos">Download MyXterm for macOS</a></li>
+        <li><a href="/articles/myxterm-on-windows">MyXterm on Windows</a></li>
+        <li><a href="/articles/myxterm-on-linux">MyXterm on Linux</a></li>
+        <li><a href="/articles/mobaxterm-for-mac">Is there a MobaXterm for Mac? Free alternatives in 2026</a></li>
+        <li><a href="/mobaxterm-alternative">How MyXterm compares with MobaXterm</a></li>
+        <li><a href="/articles/free-rdp-client-mac">Free RDP client for Mac next to your SSH sessions</a></li>
+        <li><a href="/alternatives">MyXterm compared with other SSH clients</a></li>
+      </ul>
+      <h2 id="faq">FAQ</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-1">
+        <h3 id="faq-mac-1">Is MyXterm notarized by Apple?</h3>
+        <p>Yes. Builds from 3 December 2026 on are signed with a Developer ID and notarized, so macOS only asks once whether to open an app downloaded from the internet.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-2">
+        <h3 id="faq-mac-2">Can I install MyXterm with Homebrew?</h3>
+        <p>Yes: <code>brew install --cask adramelech/tap/myxterm</code>, and <code>brew upgrade --cask myxterm</code> to update.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-3">
+        <h3 id="faq-mac-3">Does MyXterm read my ~/.ssh/config?</h3>
+        <p>Yes. With the default system OpenSSH engine your config, agent and keys work as in Terminal, and the hosts in it are listed in the sidebar.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-4">
+        <h3 id="faq-mac-4">Does MyXterm run on Intel Macs?</h3>
+        <p>Yes, with its own package: pick x86_64 (Intel) instead of arm64 (Apple silicon). It is built and started in CI on an Intel Mac, but nobody has tried it by hand yet: please report what works and what doesn't.</p>
+      </section>
+
+      <h2 id="sources">Sources</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/download-macos">MyXterm for macOS</a>: requirements, files, install, data and uninstall.</li>
+        <li>MyXterm changelog, 0.1.0 and its known limitations: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
+        <li>MyXterm feature list, with what is verified: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
+        <li>Data locations and portable mode: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/DATA_LOCATIONS.md">docs/user/DATA_LOCATIONS.md</a></li>
+      </ol>
+      <p class="updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Free and open source forever. No accounts. No telemetry.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/download">Download</a></li>
+            <li><a href="/docs/">Docs</a></li>
+            <li><a href="/alternatives">Compare</a></li>
+            <li><a href="/mobaxterm-alternative">MobaXterm alternative</a></li>
+            <li><a href="/docs/guides/">Guides</a></li>
+            <li><a href="/articles/">Articles</a></li>
+            <li><a href="/termius-securecrt-alternative">Termius, SecureCRT alternative</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/news">News</a></li>
+            <li><a href="/docs/changelog">Release notes</a></li>
+            <li><a href="/roadmap">Roadmap</a></li>
+            <li><a href="/docs/security">Security</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repository</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussions</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Security policy</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Language">
+          <h2 class="footer-h">Language</h2>
+          <ul><li><a href="/articles/myxterm-on-macos" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="/de/articles/myxterm-on-macos" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-macos" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/myxterm-on-macos" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/articles/myxterm-on-macos" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-macos" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/myxterm-on-macos" hreflang="uk" lang="uk">Українська</a></li></ul>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
+      <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
+      <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
+    </div>
+  </footer>
+</body>
+</html>
