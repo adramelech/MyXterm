@@ -778,7 +778,7 @@ table.stack.stack-4 thead th:nth-child(4) { width: 36%; }
 .analytics-control p { margin: 0; flex: 1 1 320px; }
 .analytics-control .btn { min-height: 40px; padding: 7px 16px; font: inherit; font-weight: 600; cursor: pointer; }
 /* Directory badges in the home page footer. */
-.footer-badges { margin: 16px 0 0; }
+.footer-badges { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
 .footer-badges img { display: block; height: 20px; width: auto; }
 /* Translated pages (scripts/website/i18n.py): language links, notes, the mark on links to English-only pages */
 /* Language menu in the header: one <details> for any number of languages (scripts/website/i18n.py header_switch). */
