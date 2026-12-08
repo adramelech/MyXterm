@@ -4217,3 +4217,29 @@ title = "The scrollbar thumb follows a held drag in steps, both ways, whatever t
 expected = "500 lines: press on the thumb, five 20 px moves up each scroll further back, three down each scroll forward, release ends the drag and a later move scrolls nothing; the same with moves that report no button held; the same in a terminal tab of the real workspace."
 status = "passing"
 test = "myxterm-desktop: terminal_view::scrollbar_tests::the_thumb_follows_moves_that_do_not_report_the_button, terminal_view::scrollbar_tests::dragging_the_thumb_in_steps_scrolls_both_ways, workspace::scrollbar_ui_tests::the_thumb_drags_in_a_workspace_tab"
+
+[[bug]]
+id = "BUG-095"
+title = "System OpenSSH could exit with 'too long for Unix domain socket' when the control-socket directory had a mid-length path"
+source = "GitHub issue #196 (external report with a patch and tests)"
+report_date = "2026-12-08"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-150"
+# Root cause: pick_control_dir() accepted a directory when dir + "/" + 40-byte socket name < 100 bytes, assuming that
+# left room for OpenSSH's temporary socket. It does not: OpenSSH's master first binds "<ControlPath>.<16 random chars>"
+# (mux.c), 17 more bytes, and if that bind fails with a too-long path ssh exits instead of turning sharing off. So a
+# directory of 46..58 bytes passed the check and the SSH tab failed to connect. On macOS the first candidate is
+# ~/Library/Caches/MyXterm/cm, 33 bytes + the user name: user names of 13..25 characters hit it. Fix (from the
+# report): reserve "/" + 40 + "." + 16 = 58 bytes and require the total below the 104-byte macOS sun_path (room for
+# the NUL); a longer candidate falls through to $TMPDIR, then /tmp/myxterm-cm-<uid>, else multiplexing is off. Not
+# checked by hand with a long user name.
+
+[[regression]]
+id = "REG-150"
+title = "The control-socket directory leaves room for OpenSSH's temporary socket suffix"
+expected = "A 50-byte directory is skipped for a shorter fallback (none: sharing off); 45 bytes fits, 46 does not; lengths count bytes, not characters; a socket named like OpenSSH's temporary one binds in the chosen directory."
+status = "passing"
+test = "myxterm-desktop: connect::tests::control_dir_reserves_openssh_temporary_suffix, connect::tests::control_dir_checks_temporary_socket_byte_boundaries, connect::tests::control_socket_temporary_name_binds_in_selected_directory"
