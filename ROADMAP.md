@@ -75,7 +75,7 @@ built-in RDP tab by default, so Microsoft's app is not needed on a Mac (Discussi
 RC2: change or forget a stored password (#87, PR #101); custom environment labels with a production-like flag (#86, PR #105). Git
 integration (#66) comes with the plugin system (PLUG-001); Git works in a terminal tab today.
 
-**From user feedback (Pikabu post, 2026-12-08/09):** in review (#PR, 0.1.2): RDP to Windows Server with RDS licensing
+**From user feedback (Pikabu post, 2026-12-08/09):** in review (#199, 0.1.2): RDP to Windows Server with RDS licensing
 failed during the licensing exchange ("invalid securityHeaderFlags", BUG-096; upstream IronRDP fix backported); MobaXterm
 import brings RDP and VNC sessions, not only SSH (BUG-097). To check: Settings that don't scroll on a small window (BUG-098).
 myxterm.org is behind Cloudflare, which is throttled or blocked in Russia: GitHub Releases is the mirror for downloads today;
