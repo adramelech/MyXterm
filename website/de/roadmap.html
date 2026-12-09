@@ -157,11 +157,11 @@
         <h3 id="numbers">Funktionsstatus in Zahlen</h3>
         <p>Jede Funktion wird mit Abnahmekriterien in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> geführt. Diese Zahlen werden bei jedem Build der Website aus dieser Datei gezählt.</p>
         <dl class="facts">
-          <dt>Erfasste Funktionen</dt><dd><data class="fcount" value="total">227</data></dd>
+          <dt>Erfasste Funktionen</dt><dd><data class="fcount" value="total">228</data></dd>
           <dt>Umgesetzt</dt><dd><data class="fcount" value="implemented">3</data></dd>
           <dt>Teilweise</dt><dd><data class="fcount" value="partial">77</data> (sie funktionieren, erfüllen aber noch nicht alles aus ihrer Spezifikation)</dd>
           <dt>In Arbeit</dt><dd><data class="fcount" value="in_progress">1</data></dd>
-          <dt>Geplant</dt><dd><data class="fcount" value="planned">146</data></dd>
+          <dt>Geplant</dt><dd><data class="fcount" value="planned">147</data></dd>
           <dt>Verifiziert</dt><dd><data class="fcount" value="verified">0</data> (umgesetzt, und die Tests laufen auf jedem System durch, für das die Funktion gilt)</dd>
         </dl>
         <p><a href="/de/docs/features">Vollständiger Funktionsstatus, Funktion für Funktion</a></p>
@@ -222,6 +222,18 @@
           <li>Eigene Umgebungslabels mit einer Kennzeichnung „wie Produktion“ (<a href="https://github.com/adramelech/MyXterm/discussions/86">#86</a>): behoben in <a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>, in RC2</li>
         </ul>
         <p>Die Git-Integration (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) ist zusammen mit dem Plugin-System geplant. Bis dahin funktioniert Git in jedem Terminal-Tab.</p>
+        <h3 id="feedback-0-1">Nach 0.1.0</h3>
+        <p>Was Nutzer in GitHub-Issues und in Kommentaren zu den Launch-Beiträgen gewünscht haben, mit Stand vom 9. Dezember 2026.</p>
+        <ul>
+          <li>Eine Bildlaufleiste im Terminal und Zurückblättern mit Umschalt+Bild↑ / Umschalt+Bild↓ (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): behoben in 0.1.1</li>
+          <li>Die Einstellungen und die anderen Werkzeugseiten lassen sich scrollen, wenn sie höher als das Fenster sind (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): behoben in <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, in Prüfung, für 0.1.2</li>
+          <li>RDP zu Servern mit Remotedesktop-Lizenzierung sowie RDP- und VNC-Sitzungen beim MobaXterm-Import: behoben in <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, in Prüfung, für 0.1.2</li>
+          <li>Tastenkürzel in den Einstellungen neu belegen, und Strg+Bild↑ / Strg+Bild↓ erreichen Programme wie vim, statt den Tab zu wechseln (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): geplant</li>
+          <li>Ein Befehlsverlauf als Seitenleiste mit Filter, in der ein Doppelklick einen Befehl einfügt (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): geplant</li>
+          <li>Ein gemeinsamer Sitzungsordner oder eine gemeinsame Datei, aus der ein ganzes Team seine Verbindungen lädt: geplant</li>
+          <li>XMODEM und YMODEM für die serielle Konsole von Geräten, zusätzlich zum vorhandenen ZMODEM: geplant</li>
+          <li>Snippets und Makros: geplant</li>
+        </ul>
       </section>
 
       <section data-i18n="fact" aria-labelledby="rc">
@@ -389,7 +401,7 @@
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated" data-content="2c15f8148557">Zuletzt aktualisiert: <time datetime="2026-12-07">07.12.2026</time></p>
+      <p class="updated footer-updated" data-content="3db00b3d1259">Zuletzt aktualisiert: <time datetime="2026-12-09">09.12.2026</time></p>
     </div>
   </footer>
 </body>

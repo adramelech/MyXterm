@@ -5265,6 +5265,66 @@ fact = true
 src = '''Git integration (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) is planned together with the plugin system. Until then, Git works in any terminal tab.'''
 tgt = '''A integração com Git (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) está planejada junto com o sistema de plugins. Até lá, o Git funciona em qualquer aba de terminal.'''
 
+[segments.e90a4ca5fa83]
+pages = ["roadmap"]
+fact = true
+src = "After 0.1.0"
+tgt = "Depois da 0.1.0"
+
+[segments.0fbcf0511105]
+pages = ["roadmap"]
+fact = true
+src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 9 December 2026."
+tgt = "O que os usuários pediram nas issues do GitHub e nos comentários das publicações de lançamento, com a situação em 9 de dezembro de 2026."
+
+[segments.0bce59b244dd]
+pages = ["roadmap"]
+fact = true
+src = '''A scrollbar in the terminal and Shift+PgUp / Shift+PgDn scrollback (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): fixed in 0.1.1'''
+tgt = '''Uma barra de rolagem no terminal e rolagem do histórico com Shift+PgUp / Shift+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): corrigido na 0.1.1'''
+
+[segments.e1afbf980b92]
+pages = ["roadmap"]
+fact = true
+src = '''Settings and the other tool pages scroll when they are taller than the window (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, in review, for 0.1.2'''
+tgt = '''As configurações e as outras páginas de ferramentas rolam quando são mais altas que a janela (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): corrigido em <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, em revisão, para a 0.1.2'''
+
+[segments.7e3470549d22]
+pages = ["roadmap"]
+fact = true
+src = '''RDP to servers with Remote Desktop licensing, and RDP and VNC sessions in the MobaXterm import: fixed in <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, in review, for 0.1.2'''
+tgt = '''RDP para servidores com licenciamento da Área de Trabalho Remota, e sessões RDP e VNC na importação do MobaXterm: corrigido em <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, em revisão, para a 0.1.2'''
+
+[segments.fbc3e6efdc19]
+pages = ["roadmap"]
+fact = true
+src = '''Rebind keyboard shortcuts in Settings, and let Ctrl+PgUp / Ctrl+PgDn reach programs such as vim instead of switching tabs (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): planned'''
+tgt = '''Redefinir atalhos de teclado nas configurações, e fazer Ctrl+PgUp / Ctrl+PgDn chegarem a programas como o vim em vez de trocar de aba (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): planejado'''
+
+[segments.05b9a1b474f4]
+pages = ["roadmap"]
+fact = true
+src = '''A command history panel with a filter, where a double-click pastes a command (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): planned'''
+tgt = '''Um painel de histórico de comandos com filtro, em que um clique duplo cola um comando (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): planejado'''
+
+[segments.12255783c505]
+pages = ["roadmap"]
+fact = true
+src = "A shared sessions folder or file that a whole team loads its connections from: planned"
+tgt = "Uma pasta ou um arquivo de sessões compartilhado de onde uma equipe inteira carrega suas conexões: planejado"
+
+[segments.2275cb0c1e32]
+pages = ["roadmap"]
+fact = true
+src = "XMODEM and YMODEM for serial console equipment, next to today's ZMODEM: planned"
+tgt = "XMODEM e YMODEM para o console serial de equipamentos, além do ZMODEM que já funciona: planejado"
+
+[segments.4e43b253f674]
+pages = ["roadmap"]
+fact = true
+src = "Snippets and macros: planned"
+tgt = "Snippets e macros: planejado"
+
 [segments.91547599afd4]
 pages = ["roadmap"]
 fact = true
