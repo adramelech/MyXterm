@@ -702,9 +702,12 @@ impl Workspace {
             .id("settings-page")
             .size_full()
             .overflow_y_scroll()
+            .track_scroll(&self.settings_scroll)
             .bg(c(color::TERMINAL))
             .flex()
             .justify_center()
+            // BUG-098: the page keeps its own height; stretched to the window's, it left nothing to scroll.
+            .items_start()
             .text_size(px(size::UI_TEXT))
             .child(page)
             .into_any_element()

@@ -152,6 +152,7 @@ impl Render for AboutView {
             .bg(c(color::TERMINAL))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .text_size(px(size::UI_TEXT))
             .text_color(c(color::TEXT))
             .child(

@@ -875,6 +875,7 @@ impl Workspace {
             .bg(c(color::TERMINAL))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .text_size(px(size::UI_TEXT))
             .child(page)
             .into_any_element()

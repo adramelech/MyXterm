@@ -840,6 +840,7 @@ impl Render for TunnelsView {
             .text_size(px(size::UI_TEXT))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .child(
                 div()
                     .w_full()
