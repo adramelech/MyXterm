@@ -75,6 +75,15 @@ built-in RDP tab by default, so Microsoft's app is not needed on a Mac (Discussi
 RC2: change or forget a stored password (#87, PR #101); custom environment labels with a production-like flag (#86, PR #105). Git
 integration (#66) comes with the plugin system (PLUG-001); Git works in a terminal tab today.
 
+**What users asked for after 0.1.0 (GitHub issues and comments on the launch posts; state on 2026-12-09):** fixed in
+0.1.1: a terminal scrollbar and Shift+PgUp / Shift+PgDn scrollback (#175). In review, for 0.1.2: Settings and the other
+tool pages scroll when they are taller than the window (#175, #203, PR #200); RDP to servers with RDS licensing and
+RDP/VNC sessions in the MobaXterm import (PR #199). Planned: rebinding shortcuts in Settings, and Ctrl+PgUp / Ctrl+PgDn
+reaching programs such as vim instead of switching tabs (#201, APP-009); a command history panel with a filter and
+double-click to paste (#202, TERM-125); a shared sessions folder or file that a team loads its connections from
+(TEAM-001, SESS-108); XMODEM/YMODEM for serial console gear, next to today's ZMODEM (XFER-101); snippets and macros
+(AUTO-001).
+
 **Found in independent manual testing of the build before RC1:** fixed in RC1: a credential-save freeze on macOS
 (#99); portable Linux packages crashing on start (#107); PROD dialogs by keyboard (#104). Fixed in RC2:
 Remember password (#101); a PROD paste-guard gap (#102); RDP redraw after a resize (#97). **Found in testing of
