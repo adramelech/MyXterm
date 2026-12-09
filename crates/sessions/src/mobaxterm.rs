@@ -18,7 +18,7 @@
 //! never imported: MobaXterm keeps them encrypted in other sections (`[Passwords]`, `[Credentials]`), which this
 //! parser doesn't read, and nothing here tries to decrypt anything (ENGINEERING_RULES §5).
 
-use crate::{Entry, Origin};
+use crate::{Entry, Kind, Origin};
 use std::collections::{BTreeMap, HashSet};
 
 /// Lines longer than this are ignored (reported in [`MobaImport::skipped`] when inside a bookmarks section).
@@ -265,9 +265,14 @@ impl Parser {
                 format!("line {lineno}: session type is missing or not a number"),
             );
         };
-        if kind != 0 {
-            let (label, reason) = other_kind(kind);
-            return self.skip(key, &label, reason);
+        match kind {
+            0 => {}
+            4 => return self.desktop(key, name, Kind::Rdp, &fields, &groups, folder),
+            5 => return self.desktop(key, name, Kind::Vnc, &fields, &groups, folder),
+            _ => {
+                let (label, reason) = other_kind(kind);
+                return self.skip(key, &label, reason);
+            }
         }
         let field = |i: usize| decode_escapes(fields.get(i).map_or("", |f| f.trim()));
 
@@ -323,17 +328,7 @@ impl Parser {
             *self.unsupported.entry("proxy settings").or_default() += 1;
         }
 
-        let notes = groups
-            .get(5)
-            .map(|c| {
-                decode_escapes(c.trim())
-                    .chars()
-                    .map(|ch| if ch.is_control() { ' ' } else { ch })
-                    .collect::<String>()
-                    .trim()
-                    .to_string()
-            })
-            .filter(|c| !c.is_empty());
+        let notes = comments(&groups);
 
         self.out.entries.push(Entry {
             id,
@@ -351,6 +346,101 @@ impl Parser {
         });
     }
 
+    /// RDP (type 4) and VNC (type 5) sessions (BUG-097). Fields per the format write-up in the module docs:
+    /// RDP 1 host, 2 port, 3 user, 4 admin console, 12 remote command, 13/14/15 SSH gateways, 20 RDP gateway;
+    /// VNC 1 host, 2 port, 4 view only, 5/6/7 SSH gateways, 13 proxy type.
+    fn desktop(
+        &mut self,
+        key: &str,
+        name: String,
+        kind: Kind,
+        fields: &[&str],
+        groups: &[&str],
+        folder: &[String],
+    ) {
+        let label = kind.name();
+        let field = |i: usize| decode_escapes(fields.get(i).map_or("", |f| f.trim()));
+        let host = field(1);
+        if let Err(why) = check_host(&host) {
+            return self.skip(key, label, format!("host {why}"));
+        }
+        let port = match parse_port(&field(2)) {
+            Ok(p) => p,
+            Err(why) => return self.skip(key, label, why),
+        };
+        let user = if kind == Kind::Rdp {
+            optional_user(&field(3))
+        } else {
+            None
+        };
+        if let Some(u) = &user
+            && let Err(why) = check_user(u)
+        {
+            return self.skip(key, label, format!("user name {why}"));
+        }
+        // A gateway would reach the host by another network path; importing without it could connect somewhere
+        // else, so skip, as for SSH sessions whose gateway can't be carried over.
+        let (gw_hosts, rdp_gateway) = match kind {
+            Kind::Rdp => (field(13), field(20)),
+            _ => (field(5), String::new()),
+        };
+        if !gw_hosts.replace('|', "").trim().is_empty() {
+            return self.skip(
+                key,
+                label,
+                "goes through an SSH gateway; add it in MyXterm with \"Tunnel through\" a saved SSH session".into(),
+            );
+        }
+        if !rdp_gateway.is_empty() {
+            return self.skip(
+                key,
+                label,
+                "goes through an RD Gateway, which MyXterm doesn't support yet".into(),
+            );
+        }
+
+        let id = stable_id(folder, &name);
+        if !self.ids.insert(id.clone()) {
+            return self.skip(
+                key,
+                label,
+                "another session with this name is in the same folder (the first one was imported)"
+                    .into(),
+            );
+        }
+        match kind {
+            Kind::Rdp => {
+                if field(4) == "-1" {
+                    *self.unsupported.entry("RDP admin console").or_default() += 1;
+                }
+                if !field(12).is_empty() {
+                    *self.unsupported.entry("RDP remote command").or_default() += 1;
+                }
+            }
+            _ => {
+                if field(4) == "-1" {
+                    *self.unsupported.entry("VNC view only").or_default() += 1;
+                }
+                if !matches!(field(13).as_str(), "" | "0") {
+                    *self.unsupported.entry("proxy settings").or_default() += 1;
+                }
+            }
+        }
+
+        self.out.entries.push(Entry {
+            id,
+            name,
+            folder: folder.to_vec(),
+            host,
+            user,
+            port,
+            notes: comments(groups),
+            kind,
+            origin: Origin::Saved,
+            ..Entry::default()
+        });
+    }
+
     fn finish(mut self) -> MobaImport {
         self.out.unsupported_fields = self
             .unsupported
@@ -362,6 +452,21 @@ impl Parser {
             .collect();
         self.out
     }
+}
+
+/// The session's comment (sixth `#` group), control characters blanked; `None` when empty.
+fn comments(groups: &[&str]) -> Option<String> {
+    groups
+        .get(5)
+        .map(|c| {
+            decode_escapes(c.trim())
+                .chars()
+                .map(|ch| if ch.is_control() { ' ' } else { ch })
+                .collect::<String>()
+                .trim()
+                .to_string()
+        })
+        .filter(|c| !c.is_empty())
 }
 
 fn other_kind(kind: u32) -> (String, String) {
@@ -389,11 +494,11 @@ fn other_kind(kind: u32) -> (String, String) {
     };
     let reason = match kind {
         1 => "telnet sessions arrive with telnet support (P0, not yet in this build)".to_string(),
-        4 | 5 | 8 => format!(
+        8 => format!(
             "{label} sessions are planned for a later tier and are not imported by this build"
         ),
         6 | 7 => format!(
-            "standalone {label} sessions are not imported by this build; only SSH sessions are"
+            "standalone {label} sessions are not imported by this build; only SSH, RDP and VNC sessions are"
         ),
         10 | 14 => "local shell sessions are not imported; open a local tab instead".to_string(),
         _ => format!("{label} sessions are not supported by this build"),
@@ -604,6 +709,62 @@ mod tests {
     }
 
     #[test]
+    fn rdp_and_vnc_sessions_are_imported() {
+        // RDP as MobaXterm 23.x writes it (synthetic host / user), with a comment in the sixth group.
+        let text = "[Bookmarks_1]\nSubRep=Windows\nImgNum=41\n\
+            ts= #91#4%192.0.2.30%3390%CORP__PIPE__x%0%0%0%0%-1%0%0%-1%%%%%0%0%%-1%%-1%-1%0%-1%0%-1%0%0%0%0%\
+            #MobaFont%10%0%0%-1%15%236,236,236%30,30,30%180,180,192%0%-1%0%%xterm%-1%0%_Std_Colors_0_%80%24%0%1%-1%\
+            <none>%%0%0%-1%-1#0# terminal server#-1\n\
+            plain= #91#4%rdp.example.net%%<default>%-1\n\
+            vnc= #128#5%192.0.2.31%%-1%-1%%%%%-1%0%0%%2%proxy.example.net\n";
+        let imp = parse(text);
+        assert!(imp.skipped.is_empty(), "{:?}", imp.skipped);
+        assert_eq!(imp.entries.len(), 3);
+        let ts = &imp.entries[0];
+        assert_eq!(ts.kind, Kind::Rdp);
+        assert_eq!(
+            (ts.host.as_str(), ts.port, ts.user.as_deref()),
+            ("192.0.2.30", Some(3390), Some("CORP|x"))
+        );
+        assert_eq!(ts.folder, vec!["Windows"]);
+        assert_eq!(ts.notes.as_deref(), Some("terminal server"));
+        assert!(ts.id.starts_with("moba:"));
+        let plain = &imp.entries[1];
+        assert_eq!(
+            (plain.kind, plain.port, plain.user.as_deref()),
+            (Kind::Rdp, None, None)
+        );
+        let vnc = &imp.entries[2];
+        assert_eq!(
+            (vnc.kind, vnc.host.as_str(), vnc.port, vnc.user.as_deref()),
+            (Kind::Vnc, "192.0.2.31", None, None)
+        );
+        assert_eq!(
+            imp.unsupported_fields,
+            vec![
+                "RDP admin console (1 session, not imported)",
+                "VNC view only (1 session, not imported)",
+                "proxy settings (1 session, not imported)",
+            ]
+        );
+    }
+
+    #[test]
+    fn rdp_and_vnc_through_a_gateway_are_skipped() {
+        let text = "[Bookmarks]\n\
+            viassh= #91#4%192.0.2.40%3389%%0%0%0%0%-1%0%0%-1%%jump.example.net%22%ops\n\
+            viagw= #91#4%192.0.2.41%3389%%0%0%0%0%-1%0%0%-1%%%%%0%0%%-1%rdgw.example.net\n\
+            vncssh= #128#5%192.0.2.42%5900%-1%0%jump.example.net%22%ops\n\
+            badhost= #91#4%-oProxyCommand=x%3389\n";
+        let imp = parse(text);
+        assert!(imp.entries.is_empty(), "{:?}", imp.entries);
+        assert!(reason_for(&imp, "viassh").contains("SSH gateway"));
+        assert!(reason_for(&imp, "viagw").contains("RD Gateway"));
+        assert!(reason_for(&imp, "vncssh").contains("SSH gateway"));
+        assert!(reason_for(&imp, "badhost").starts_with("host"));
+    }
+
+    #[test]
     fn non_ssh_types_are_skipped_with_reasons() {
         let text = "[Bookmarks]\nSubRep=\n\
             tn= #98#1%192.0.2.20%23%%%0%%22%%%0\n\
@@ -614,18 +775,14 @@ mod tests {
             sh= #97#10%0%%\n\
             wat= #1#99%x\n";
         let imp = parse(text);
-        assert!(imp.entries.is_empty());
-        assert_eq!(imp.skipped.len(), 7);
+        assert_eq!(imp.entries.len(), 2, "RDP and VNC are imported");
+        assert_eq!(imp.skipped.len(), 5);
         assert_eq!(
             reason_for(&imp, "tn"),
             "telnet sessions arrive with telnet support (P0, not yet in this build)"
         );
         let kinds: Vec<&str> = imp.skipped.iter().map(|s| s.kind.as_str()).collect();
-        assert_eq!(
-            kinds,
-            vec!["Telnet", "RDP", "VNC", "Serial", "SFTP", "Shell", "unknown"]
-        );
-        assert!(reason_for(&imp, "rdp").contains("later tier"));
+        assert_eq!(kinds, vec!["Telnet", "Serial", "SFTP", "Shell", "unknown"]);
         assert!(reason_for(&imp, "wat").contains("99"));
     }
 

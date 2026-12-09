@@ -75,6 +75,17 @@ built-in RDP tab by default, so Microsoft's app is not needed on a Mac (Discussi
 RC2: change or forget a stored password (#87, PR #101); custom environment labels with a production-like flag (#86, PR #105). Git
 integration (#66) comes with the plugin system (PLUG-001); Git works in a terminal tab today.
 
+**From user feedback (Pikabu post, 2026-12-08/09):** in review (#PR, 0.1.2): RDP to Windows Server with RDS licensing
+failed during the licensing exchange ("invalid securityHeaderFlags", BUG-096; upstream IronRDP fix backported); MobaXterm
+import brings RDP and VNC sessions, not only SSH (BUG-097). To check: Settings that don't scroll on a small window (BUG-098).
+myxterm.org is behind Cloudflare, which is throttled or blocked in Russia: GitHub Releases is the mirror for downloads today;
+a GitHub Pages mirror of the site is planned (no date). Asked for, planned: XMODEM / 1K-XMODEM chosen on the fly in the
+same session (XFER-101), quick buttons and macros (AUTO-001), scripts that generate device configs (AUTO-101), a Russian UI
+(APP-111). Asked for, new: SSH key generation in the key manager, a terminal type per session (xterm / vt100 / linux, the
+TERM sent to the host), local echo per session, function keys F1-F12 sent per terminal type (for mc), a size limit for
+session logs. Already there: light theme and separate terminal color schemes; host-key trust on first use with a hard stop
+on a changed key, and the known_hosts list with removal in the key manager.
+
 **Found in independent manual testing of the build before RC1:** fixed in RC1: a credential-save freeze on macOS
 (#99); portable Linux packages crashing on start (#107); PROD dialogs by keyboard (#104). Fixed in RC2:
 Remember password (#101); a PROD paste-guard gap (#102); RDP redraw after a resize (#97). **Found in testing of
