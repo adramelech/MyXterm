@@ -1,4 +1,8 @@
 #![cfg_attr(doc, doc = include_str!("../README.md"))]
+// MyXterm: vendored third-party code (see MYXTERM_PATCH.md). As a path dependency it doesn't get the
+// `--cap-lints` that crates.io dependencies get, so CI's `-D warnings` would apply upstream's own lint
+// expectations (written for IronRDP's workspace lints) to it. Keep its lints quiet, as for any registry crate.
+#![allow(warnings)]
 #![doc(html_logo_url = "https://cdnweb.devolutions.net/images/projects/devolutions/logos/devolutions-icon-shadow.svg")]
 
 mod macros;
