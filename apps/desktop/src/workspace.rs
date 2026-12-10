@@ -476,6 +476,8 @@ pub struct Workspace {
     tab_nav: bool,
     /// The Settings page's search field (created when the page first opens).
     settings_search: Option<Entity<TextInput>>,
+    /// Settings page scroll position, also used to paint a visible overlay scrollbar.
+    settings_scroll: gpui::ScrollHandle,
     /// Settings > Hosts > Environment labels (discussion #86).
     envl: env_labels_page::EnvLabelsState,
     close_focus: FocusHandle,
@@ -518,6 +520,7 @@ pub struct Workspace {
     restore_last: bool,
     connect_restored: bool,
     open_many_cold: bool,
+    confirm_quit: bool,
     active: usize,
     /// A warning or error (stays until dismissed). Confirmations go to `info` and become toasts.
     banner: Option<String>,
@@ -843,6 +846,7 @@ impl Workspace {
             tab_mru: Vec::new(),
             tab_nav: false,
             settings_search: None,
+            settings_scroll: gpui::ScrollHandle::new(),
             envl: Default::default(),
             close_focus: cx.focus_handle(),
             close_on_confirm: false,
@@ -863,6 +867,7 @@ impl Workspace {
             restore_last: settings.restore_last_session,
             connect_restored: settings.connect_restored,
             open_many_cold: settings.open_many_cold,
+            confirm_quit: settings.confirm_quit,
             active: 0,
             banner,
             data_notice: settings_notice,
@@ -2299,6 +2304,50 @@ impl Workspace {
                                 div()
                                     .text_color(c(color::TEXT_SECONDARY))
                                     .child(sheet.tail.clone()),
+                            )
+                        })
+                        .when(self.pending_quit, |d| {
+                            d.child(
+                                focusable(div().id("quit-suppress-confirm"))
+                                    .role(gpui::Role::CheckBox)
+                                    .aria_label("Don't show this message again")
+                                    .aria_toggled(if self.confirm_quit {
+                                        gpui::Toggled::False
+                                    } else {
+                                        gpui::Toggled::True
+                                    })
+                                    .flex()
+                                    .items_center()
+                                    .gap_2()
+                                    .cursor_pointer()
+                                    .on_click(cx.listener(|ws, _, _, cx| {
+                                        ws.confirm_quit = !ws.confirm_quit;
+                                        ws.save_settings();
+                                        cx.notify();
+                                    }))
+                                    .child(
+                                        div()
+                                            .size(px(16.0))
+                                            .flex_none()
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                            .rounded(px(size::R_SM))
+                                            .when(self.confirm_quit, |d| {
+                                                d.bg(c(color::APP))
+                                                    .border_1()
+                                                    .border_color(c(color::CONTROL_BORDER))
+                                            })
+                                            .when(!self.confirm_quit, |d| {
+                                                d.bg(c(color::ACCENT_FILL)).child(icon(
+                                                    "check",
+                                                    12.0,
+                                                    color::ON_ACCENT,
+                                                ))
+                                            }),
+                                    )
+                                    .text_color(c(color::TEXT_SECONDARY))
+                                    .child("Don't show this message again"),
                             )
                         })
                         .child(
@@ -4883,6 +4932,13 @@ pub(crate) fn label_role(colour: myxterm_sessions::env_labels::EnvColour) -> u32
     }
 }
 
+fn label_color(l: &myxterm_sessions::env_labels::EnvLabel) -> u32 {
+    l.custom_color
+        .as_deref()
+        .and_then(|hex| u32::from_str_radix(hex.trim_start_matches('#'), 16).ok())
+        .unwrap_or_else(|| label_role(l.colour))
+}
+
 /// Whether `role` is a custom label colour.
 fn is_label_role(role: u32) -> bool {
     matches!(
@@ -4902,8 +4958,15 @@ pub(crate) fn env_style(env: Option<&str>) -> Option<(u32, Pattern)> {
     if myxterm_sessions::is_prod_env(env) {
         return Some((color::PROD, Pattern::Solid));
     }
+    match env.trim().to_ascii_lowercase().as_str() {
+        "stg" | "staging" | "stage" => return Some((color::STG, Pattern::Hatched)),
+        "stand" => return Some((color::ENV_STAND, Pattern::Dotted)),
+        "test" => return Some((color::ENV_TEST, Pattern::Dotted)),
+        "lab" | "dev" => return Some((color::LAB, Pattern::Dotted)),
+        _ => {}
+    }
     if let Some(l) = myxterm_sessions::env_labels::installed().get(env) {
-        return Some((label_role(l.colour), Pattern::Dotted));
+        return Some((label_color(l), Pattern::Dotted));
     }
     Some(match env.trim().to_lowercase().as_str() {
         "staging" | "stage" | "stg" => (color::STG, Pattern::Hatched),
@@ -5095,7 +5158,16 @@ pub(crate) fn list_mark(env: Option<&str>) -> ListMark {
     match env_style(env.map(str::trim).filter(|e| !e.is_empty())) {
         None => ListMark::Nothing,
         Some((color::PROD, _)) => ListMark::Plate,
-        Some((col, _)) if col == color::STG || col == color::LAB || is_label_role(col) => {
+        Some((col, _))
+            if col == color::STG
+                || col == color::LAB
+                || col == color::ENV_STAND
+                || col == color::ENV_TEST
+                || is_label_role(col)
+                || env.is_some_and(|e| {
+                    myxterm_sessions::env_labels::installed().get(e).is_some()
+                }) =>
+        {
             ListMark::Square(mark_of(col))
         }
         Some(_) => ListMark::Label,
@@ -5471,9 +5543,11 @@ impl Workspace {
             ))
             .child(
                 div()
-                    .w(px(3.0))
-                    .h_full()
+                    .w(px(2.0))
+                    .h(px(64.0))
+                    .my(px(1.0))
                     .flex_none()
+                    .rounded(px(1.0))
                     .when_some(edge, |d, col| d.bg(c(col))),
             )
             .child(
@@ -6500,6 +6574,9 @@ impl Workspace {
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !self.confirm_quit {
+            return true;
+        }
         let all: Vec<usize> = (0..self.tabs.len()).collect();
         if !self.close_asks(&all, cx) && self.quit_work(cx).is_empty() {
             return true;
@@ -6651,6 +6728,7 @@ impl Workspace {
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,
             open_many_cold: self.open_many_cold,
+            confirm_quit: self.confirm_quit,
         };
         if let Err(e) = crate::app_settings::save(&s) {
             self.banner = Some(format!("Couldn't save preferences: {e}"));
@@ -8594,11 +8672,13 @@ mod tests {
             EnvLabel {
                 name: calm.into(),
                 colour: EnvColour::Violet,
+                custom_color: None,
                 production_like: false,
             },
             EnvLabel {
                 name: prodlike.into(),
                 colour: EnvColour::Orange,
+                custom_color: None,
                 production_like: true,
             },
         ])
@@ -8964,9 +9044,14 @@ mod tests {
         for v in ["staging", "stage", "stg"] {
             assert_eq!(list_mark(Some(v)), ListMark::Square(color::STG_MARK), "{v}");
         }
-        for v in ["lab", "dev", "test", "LAB"] {
+        for v in ["lab", "dev", "LAB"] {
             assert_eq!(list_mark(Some(v)), ListMark::Square(color::LAB_MARK), "{v}");
         }
+        assert_eq!(
+            list_mark(Some("test")),
+            ListMark::Square(color::ENV_TEST),
+            "TEST is its own environment"
+        );
         for v in ["dmz", "customer-a"] {
             assert_eq!(list_mark(Some(v)), ListMark::Label, "{v}");
         }

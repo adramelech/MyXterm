@@ -4799,6 +4799,7 @@ mod tests {
             EnvLabels::new(vec![EnvLabel {
                 name: name.into(),
                 colour: EnvColour::Orange,
+                custom_color: None,
                 production_like,
             }])
             .expect("labels")

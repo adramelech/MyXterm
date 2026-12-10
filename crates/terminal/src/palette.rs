@@ -67,6 +67,39 @@ impl Palette {
         }
     }
 
+    /// JetBrains Darcula terminal colours, matched to the desktop theme's `#2B2B2B` terminal plane.
+    pub fn darcula() -> Palette {
+        Palette {
+            foreground: 0xD4D4D4,
+            background: 0x2B2B2B,
+            cursor: 0xA9B7C6,
+            cursor_text: 0x2B2B2B,
+            selection: 0x214283,
+            search_match: 0x514735,
+            search_current: 0xCC7832,
+            search_current_text: 0x1E1E1E,
+            ansi: [
+                0x2B2B2B, // black
+                0xE8757D, // red
+                0xA5C261, // green
+                0xE6B566, // yellow
+                0x82AAFF, // blue
+                0xBF8234, // amber (matches the Darcula folder accent)
+                0x80CBC4, // cyan
+                0xD4D4D4, // white
+                0x858585, // bright black
+                0xF07178, // bright red
+                0xB5D99C, // bright green
+                0xF0C674, // bright yellow
+                0xA9C6FF, // bright blue
+                0xBF8234, // bright amber (matches the Darcula folder accent)
+                0x9DE0D3, // bright cyan
+                0xFFFFFF, // bright white
+            ],
+            black_text: 0x2B2B2B,
+        }
+    }
+
     /// "MyXterm Day": light companion of [`Palette::dark`]. On a light background "white" can't be near-white and stay
     /// readable, so white/bright white are mid and dark greys (≥ 4.5:1), like the other colours.
     pub fn light() -> Palette {
@@ -340,6 +373,16 @@ mod tests {
         let p = Palette::dark();
         assert_eq!(p.background, 0x0E0F12, "matches the app's TERMINAL plane");
         check(&p, "dark", 4.5, 3.0, 3.0);
+    }
+
+    #[test]
+    fn darcula_contrast() {
+        let p = Palette::darcula();
+        assert_eq!(p.background, 0x2B2B2B);
+        assert_eq!(p.ansi[5], 0xBF8234, "magenta uses the folder amber");
+        assert_eq!(p.ansi[13], 0xBF8234, "bright magenta uses the folder amber");
+        // The requested folder amber is a non-text icon colour; in the terminal its 4.35:1 contrast is just under AA.
+        check(&p, "Darcula", 4.0, 3.0, 3.0);
     }
 
     #[test]

@@ -521,7 +521,8 @@ const KINDS: [Kind; 7] = [
     Kind::Local,
 ];
 
-const ENVIRONMENTS: [Option<&str>; 4] = [None, Some("prod"), Some("staging"), Some("lab")];
+const ENVIRONMENTS: [Option<&str>; 5] =
+    [None, Some("prod"), Some("stg"), Some("stand"), Some("test")];
 
 /// Two environment tags are the same chip: case and surrounding spaces ignored, and a built-in's other spellings
 /// (`production`, `prd`, `live`, `stage`, `stg`) are that built-in.
@@ -2326,7 +2327,17 @@ impl SessionEditor {
         let mut choices: Vec<Option<String>> =
             ENVIRONMENTS.iter().map(|e| e.map(str::to_string)).collect();
         let labels = myxterm_sessions::env_labels::installed();
-        choices.extend(labels.labels().iter().map(|l| Some(l.name.clone())));
+        choices.extend(
+            labels
+                .labels()
+                .iter()
+                .filter(|l| {
+                    !["PROD", "STG", "STAND", "TEST"]
+                        .iter()
+                        .any(|b| same_env(b, &l.name))
+                })
+                .map(|l| Some(l.name.clone())),
+        );
         let envs = div()
             .flex()
             .flex_wrap()
@@ -3887,44 +3898,39 @@ impl Render for SessionEditor {
             Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial
         )
         .then(|| self.credential_picker(cx));
-        let basic = div()
+        let mut basic = div()
             .flex()
             .flex_col()
             .gap_3()
             .child(basic)
             .children(picker)
             .child(
-                div()
-                    .flex()
-                    .gap_3()
-                    .items_end()
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .child(self.field("Session name", Field::Name)),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap(px(4.0))
-                            .child(Self::label("Environment"))
-                            .child(
-                                div()
-                                    .flex()
-                                    .items_center()
-                                    .gap_2()
-                                    .child(self.env_chips(cx))
-                                    .when(self.env_custom, |d| {
-                                        d.child(
-                                            div().w(px(112.0)).child(self.input(Field::EnvCustom)),
-                                        )
-                                    }),
-                            )
-                            .children(self.env_custom_note()),
-                    ),
+                div().flex().gap_3().items_end().child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(self.field("Session name", Field::Name)),
+                ),
             );
+        basic = basic.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(4.0))
+                .child(Self::label("Environment"))
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_2()
+                        .child(self.env_chips(cx))
+                        .when(self.env_custom, |d| {
+                            d.child(div().w(px(160.0)).child(self.input(Field::EnvCustom)))
+                        }),
+                )
+                .children(self.env_custom_note()),
+        );
         let kind_items = KINDS
             .iter()
             .map(|&k| self.type_tile(k, !fit.type_labels, cx))
@@ -4069,7 +4075,15 @@ impl Render for SessionEditor {
                     .flex()
                     .flex_col()
                     .font_family(theme::UI_FONT)
-                    .children(band(self.env.as_deref(), false))
+                    .child(
+                        div()
+                            .mx(px(1.0))
+                            .h(px(size::BAND))
+                            .flex_none()
+                            .overflow_hidden()
+                            .rounded(px(1.0))
+                            .children(band(self.env.as_deref(), false)),
+                    )
                     // Header
                     .child(
                         div()
@@ -4335,10 +4349,13 @@ mod tests {
             Some("prd"),
             Some("staging"),
             Some("stg"),
-            Some("lab"),
         ] {
             assert!(!opens_as_custom(env), "{env:?}");
         }
+        assert!(
+            opens_as_custom(Some("lab")),
+            "legacy LAB remains editable as Custom"
+        );
     }
 
     /// SESS-002 safety: a custom environment named like production is PROD on every plate and in every guard, and a

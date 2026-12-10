@@ -157,6 +157,9 @@ pub struct Settings {
     /// "Open all" / "Open selected" (SESS-102) open cold tabs instead of connecting. Off by default.
     #[serde(default)]
     pub open_many_cold: bool,
+    /// Ask before quitting while sessions or background work are active. On by default.
+    #[serde(default = "yes")]
+    pub confirm_quit: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -398,6 +401,7 @@ impl Default for Settings {
             option_as_meta: OptionAsMeta::Off,
             connect_restored: false,
             open_many_cold: false,
+            confirm_quit: true,
         }
     }
 }
@@ -747,6 +751,7 @@ mod tests {
         assert_eq!(old.window_geometry, None);
         assert_eq!(old.sidebar_width, SIDEBAR_WIDTH_MIN);
         assert_eq!(old.files_width, FILES_WIDTH_MIN);
+        assert!(old.confirm_quit);
 
         let mut settings = Settings::default();
         settings.window_geometry = Some(WindowGeometry {
@@ -771,6 +776,19 @@ mod tests {
             }
             .valid()
         );
+    }
+
+    #[test]
+    fn quit_confirmation_defaults_on_and_can_be_disabled_persistently() {
+        let old: Settings = toml::from_str("theme = \"dark\"").expect("old settings");
+        assert!(old.confirm_quit);
+        let disabled = Settings {
+            confirm_quit: false,
+            ..Settings::default()
+        };
+        let decoded: Settings =
+            toml::from_str(&toml::to_string(&disabled).expect("serialize")).expect("deserialize");
+        assert!(!decoded.confirm_quit);
     }
 
     /// Discussion #89: RDP opens in the built-in client by default; a file from before the setting (with or without

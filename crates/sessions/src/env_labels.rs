@@ -1,12 +1,11 @@
 //! Custom environment labels (discussion #86): a name, a colour and a "production-like" flag, kept in
 //! `environments.toml` next to `sessions.toml`.
 //!
-//! - **PROD stays built in**: `prod` / `production` (and the built-in `staging` / `lab` words) can't be redefined.
-//!   A custom label marked production-like gets every PROD guard, because [`crate::is_prod_env`] asks the installed
-//!   labels ([`install`]); the app draws it with PROD's red so what is enforced and what is seen agree.
+//! - **Built-ins stay protected**: PROD, STG, STAND and TEST cannot be renamed or removed. PROD's production guards
+//!   cannot be disabled. A custom label marked production-like gets every PROD guard.
 //! - **Validated**: names are 1–[`MAX_NAME`] characters (letters, digits, space, `-`, `_`, `.`), unique ignoring
-//!   case and surrounding spaces; colours come from a fixed palette that has accessible values in every theme; at
-//!   most [`MAX_LABELS`] labels. A file that fails any rule is refused whole, never half-loaded.
+//!   case and surrounding spaces; custom colours are `#RRGGBB`; at most [`MAX_LABELS`] user labels. A file that fails
+//!   any rule is refused whole, never half-loaded.
 //! - **Import / export**: the same TOML; exporting and importing gives back the same labels.
 //! - Writes are atomic (`myxterm_paths::store`), and a newer file's unknown fields are refused, not dropped.
 
@@ -21,7 +20,7 @@ pub const MAX_NAME: usize = 24;
 /// Largest file read (import or load).
 const MAX_FILE: u64 = 64 * 1024;
 /// File format version.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// The colours a label can take. The app maps each to a theme role with dark, light and high-contrast values; red
 /// is not offered (red means PROD only).
@@ -61,6 +60,9 @@ impl EnvColour {
 pub struct EnvLabel {
     pub name: String,
     pub colour: EnvColour,
+    /// Optional user-picked `#RRGGBB` value; absent keeps the selected theme swatch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_color: Option<String>,
     /// Sessions with this label get the PROD guards (confirmations, paste guard, strip, close sheets).
     #[serde(default)]
     pub production_like: bool,
@@ -101,12 +103,13 @@ impl std::fmt::Display for LabelError {
 impl std::error::Error for LabelError {}
 
 /// Words with a built-in meaning: PROD (and its long form), staging and lab (see the app's environment styles).
-const BUILT_IN: [&str; 8] = [
+const BUILT_IN: [&str; 9] = [
     "prod",
     "production",
     "staging",
     "stage",
     "stg",
+    "stand",
     "lab",
     "dev",
     "test",
@@ -162,7 +165,7 @@ fn prod_alias_is_production_like(label: &mut EnvLabel) {
 }
 
 /// The custom labels, in the user's order.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EnvLabels {
     labels: Vec<EnvLabel>,
 }
@@ -178,7 +181,7 @@ struct File {
 impl EnvLabels {
     /// Validates every label (names trimmed); refused whole on the first problem.
     pub fn new(labels: Vec<EnvLabel>) -> Result<EnvLabels, LabelError> {
-        let mut out = EnvLabels::default();
+        let mut out = EnvLabels { labels: Vec::new() };
         for l in labels {
             out.add(l)?;
         }
@@ -206,11 +209,18 @@ impl EnvLabels {
     /// Adds a label at the end.
     pub fn add(&mut self, mut label: EnvLabel) -> Result<(), LabelError> {
         label.name = check_name(&label.name)?;
+        label.custom_color = check_color(label.custom_color)?;
         prod_alias_is_production_like(&mut label);
         if let Some(l) = self.get(&label.name) {
             return Err(LabelError::Duplicate(l.name.clone()));
         }
-        if self.labels.len() >= MAX_LABELS {
+        if self
+            .labels
+            .iter()
+            .filter(|l| !is_builtin_label(&l.name))
+            .count()
+            >= MAX_LABELS
+        {
             return Err(LabelError::TooMany);
         }
         self.labels.push(label);
@@ -219,8 +229,17 @@ impl EnvLabels {
 
     /// Replaces the label called `name` (its name may change, to one not taken by another label).
     pub fn update(&mut self, name: &str, mut label: EnvLabel) -> Result<(), LabelError> {
-        label.name = check_name(&label.name)?;
+        label.name = if is_builtin_label(name) && same(name, &label.name) {
+            name.trim().to_ascii_uppercase()
+        } else {
+            check_name(&label.name)?
+        };
         prod_alias_is_production_like(&mut label);
+        if is_builtin_label(name) && label.production_like != same(name, "PROD") {
+            return Err(LabelError::File(
+                "built-in production safety cannot be changed".into(),
+            ));
+        }
         let k = key(name);
         let Some(i) = self.labels.iter().position(|l| key(&l.name) == k) else {
             return Err(LabelError::File(format!(
@@ -236,12 +255,16 @@ impl EnvLabels {
         {
             return Err(LabelError::Duplicate(other.1.name.clone()));
         }
+        label.custom_color = check_color(label.custom_color)?;
         self.labels[i] = label;
         Ok(())
     }
 
     /// Removes the label called `name`; whether there was one.
     pub fn remove(&mut self, name: &str) -> bool {
+        if is_builtin_label(name) {
+            return false;
+        }
         let k = key(name);
         let before = self.labels.len();
         self.labels.retain(|l| key(&l.name) != k);
@@ -285,19 +308,49 @@ impl EnvLabels {
                 e.message().lines().next().unwrap_or("unreadable")
             ))
         })?;
-        if file.version != VERSION {
+        if file.version != 1 && file.version != VERSION {
             return Err(LabelError::File(format!(
                 "labels file version {} (this MyXterm reads version {VERSION})",
                 file.version
             )));
         }
-        if file.labels.len() > MAX_LABELS {
+        if file.labels.len() > MAX_LABELS + 4 {
             return Err(LabelError::TooMany);
         }
-        EnvLabels::new(file.labels)
+        if file.version == 1 {
+            let mut labels = EnvLabels::default();
+            for label in file.labels {
+                labels.add(label)?;
+            }
+            return Ok(labels);
+        }
+        let contains_builtins = file
+            .labels
+            .iter()
+            .any(|label| is_builtin_label(&label.name));
+        let mut labels = if contains_builtins {
+            EnvLabels::default()
+        } else {
+            EnvLabels { labels: Vec::new() }
+        };
+        let mut seen = Vec::new();
+        for label in file.labels {
+            let normalized = key(&label.name);
+            if seen.contains(&normalized) {
+                return Err(LabelError::Duplicate(label.name));
+            }
+            seen.push(normalized);
+            if is_builtin_label(&label.name) {
+                let name = label.name.clone();
+                labels.update(&name, label)?;
+            } else {
+                labels.add(label)?;
+            }
+        }
+        Ok(labels)
     }
 
-    /// Loads `path`; a missing file is no labels. A file that is too large or invalid is an error (and the caller
+    /// Loads `path`; a missing file gets the four built-in environments. A file that is too large or invalid is an error (and the caller
     /// keeps whatever it had: nothing is half-loaded).
     pub fn load(path: &Path) -> Result<EnvLabels, LabelError> {
         let meta = match std::fs::metadata(path) {
@@ -321,6 +374,48 @@ impl EnvLabels {
     /// Writes the labels to `path` atomically (the previous file kept as `.bak`).
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
         myxterm_paths::store::write_atomic(path, self.to_toml().as_bytes(), true)
+    }
+}
+
+fn is_builtin_label(name: &str) -> bool {
+    ["PROD", "STG", "STAND", "TEST"]
+        .iter()
+        .any(|b| same(name, b))
+}
+
+fn check_color(color: Option<String>) -> Result<Option<String>, LabelError> {
+    let Some(color) = color else {
+        return Ok(None);
+    };
+    let value = color.trim();
+    let hex = value.strip_prefix('#').unwrap_or(value);
+    if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(LabelError::File(
+            "colour must be a #RRGGBB hex value".into(),
+        ));
+    }
+    Ok(Some(format!("#{hex}").to_ascii_uppercase()))
+}
+
+fn builtin(name: &str, colour: EnvColour, production_like: bool) -> EnvLabel {
+    EnvLabel {
+        name: name.into(),
+        colour,
+        custom_color: None,
+        production_like,
+    }
+}
+
+impl Default for EnvLabels {
+    fn default() -> Self {
+        EnvLabels {
+            labels: vec![
+                builtin("PROD", EnvColour::Orange, true),
+                builtin("STG", EnvColour::Orange, false),
+                builtin("STAND", EnvColour::Slate, false),
+                builtin("TEST", EnvColour::Green, false),
+            ],
+        }
     }
 }
 
@@ -389,6 +484,7 @@ mod tests {
         EnvLabel {
             name: name.into(),
             colour,
+            custom_color: None,
             production_like,
         }
     }
@@ -421,6 +517,47 @@ mod tests {
             "Test",
         ] {
             assert!(matches!(check_name(b), Err(LabelError::BuiltIn(_))), "{b}");
+        }
+    }
+
+    #[test]
+    fn built_in_environments_have_editable_colours_and_fixed_production_safety() {
+        let mut labels = EnvLabels::default();
+        assert_eq!(
+            labels
+                .labels()
+                .iter()
+                .map(|label| label.name.as_str())
+                .collect::<Vec<_>>(),
+            ["PROD", "STG", "STAND", "TEST"]
+        );
+        assert!(labels.is_production_like("prod"));
+        assert!(!labels.is_production_like("test"));
+
+        let mut stand = labels.get("stand").unwrap().clone();
+        stand.custom_color = Some("#123ABC".into());
+        labels.update("stand", stand).unwrap();
+        let loaded = EnvLabels::from_toml(&labels.to_toml()).unwrap();
+        assert_eq!(loaded, labels);
+        assert_eq!(
+            loaded.get("STAND").unwrap().custom_color.as_deref(),
+            Some("#123ABC")
+        );
+
+        let mut prod = labels.get("prod").unwrap().clone();
+        prod.production_like = false;
+        labels.update("prod", prod).unwrap();
+        assert!(labels.is_production_like("prod"));
+        assert!(!labels.remove("prod"));
+    }
+
+    #[test]
+    fn custom_environment_colors_must_be_rgb_hex() {
+        for bad in ["red", "#FFF", "#GG0000", "1234567"] {
+            let mut labels = EnvLabels::new(vec![label("QA", EnvColour::Blue, false)]).unwrap();
+            let mut qa = labels.get("QA").unwrap().clone();
+            qa.custom_color = Some(bad.into());
+            assert!(labels.update("QA", qa).is_err(), "{bad}");
         }
     }
 
@@ -512,7 +649,7 @@ mod tests {
     #[test]
     fn bad_files_are_refused_whole_with_a_reason() {
         let cases = [
-            ("version = 2\n", "version 2"),
+            ("version = 3\n", "version 3"),
             ("nonsense", "not a MyXterm labels file"),
             (
                 "version = 1\n[[label]]\nname = \"QA\"\ncolour = \"red\"\n",
@@ -540,8 +677,14 @@ mod tests {
             many.push_str(&format!("[[label]]\nname = \"L{i}\"\ncolour = \"blue\"\n"));
         }
         assert_eq!(EnvLabels::from_toml(&many), Err(LabelError::TooMany));
-        // An empty file of the right version is no labels.
-        assert!(EnvLabels::from_toml("version = 1\n").unwrap().is_empty());
+        // Old files gain the four editable built-ins without losing custom labels.
+        assert_eq!(
+            EnvLabels::from_toml("version = 1\n")
+                .unwrap()
+                .labels()
+                .len(),
+            4
+        );
     }
 
     /// A production-like custom label gets every PROD guard: the one PROD test says so, and only while installed.

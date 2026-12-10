@@ -42,7 +42,7 @@ pub fn terminal_palette() -> myxterm_terminal::Palette {
         Theme::Dark => myxterm_terminal::Palette::dark(),
         Theme::Light => myxterm_terminal::Palette::light(),
         Theme::HighContrast => myxterm_terminal::Palette::high_contrast(),
-        Theme::Darcula => myxterm_terminal::Palette::dark(),
+        Theme::Darcula => myxterm_terminal::Palette::darcula(),
     }
 }
 
@@ -167,6 +167,23 @@ pub fn focus_ring() -> Vec<gpui::BoxShadow> {
 
 /// Role → colour for a theme. Dark is the identity; unknown values pass through unchanged.
 pub fn resolve(t: Theme, role: u32) -> u32 {
+    let builtin = match role {
+        color::PROD | color::PROD_MARK => Some("PROD"),
+        color::STG | color::STG_MARK => Some("STG"),
+        color::ENV_STAND => Some("STAND"),
+        color::ENV_TEST => Some("TEST"),
+        _ => None,
+    };
+    if let Some(name) = builtin {
+        let labels = myxterm_sessions::env_labels::installed();
+        if let Some(hex) = labels
+            .get(name)
+            .and_then(|label| label.custom_color.as_deref())
+            && let Ok(rgb) = u32::from_str_radix(hex.trim_start_matches('#'), 16)
+        {
+            return rgb;
+        }
+    }
     let id = match t {
         Theme::Dark => "myxterm-dark",
         Theme::Light => "myxterm-light",
@@ -260,6 +277,8 @@ fn profile_color(id: &str, role: u32) -> Option<u32> {
         color::PROD_TEXT => "PROD_TEXT",
         color::LOCAL => "LOCAL",
         color::STG => "STG",
+        color::ENV_STAND => "ENV_STAND",
+        color::ENV_TEST => "ENV_TEST",
         color::LAB => "LAB",
         color::BROADCAST => "BROADCAST",
         color::PROD_MARK => "PROD_MARK",
@@ -312,6 +331,8 @@ pub mod color {
     pub const PROD: u32 = 0xE5484D; // fills, bands
     pub const PROD_TEXT: u32 = 0xFF7377; // PROD as text and tinted plates
     pub const STG: u32 = 0xE9A23B; // staging has its own role
+    pub const ENV_STAND: u32 = 0x9BA6B5;
+    pub const ENV_TEST: u32 = 0xA4C977;
     pub const LAB: u32 = 0x35BFAA;
     /// Multi-input is on: its own colour, never the staging/warning amber.
     pub const BROADCAST: u32 = 0xF06FC6;
@@ -510,6 +531,8 @@ mod tests {
             ACCENT_FILL,
             ON_ACCENT,
             STG,
+            ENV_STAND,
+            ENV_TEST,
             PROD_MARK,
             STG_MARK,
             LAB_MARK,
@@ -545,7 +568,7 @@ mod tests {
                     (
                         Theme::HighContrast,
                         ACCENT | OK | WARN | ERROR | PROD_TEXT | LAB | BROADCAST | STG | ENV_BLUE
-                        | ENV_VIOLET | ENV_GREEN | ENV_ORANGE | ENV_SLATE,
+                        | ENV_VIOLET | ENV_GREEN | ENV_ORANGE | ENV_SLATE | ENV_STAND | ENV_TEST,
                         HOVER | SELECTED,
                     ) => 4.5,
                     _ => text_min,
@@ -565,6 +588,8 @@ mod tests {
                     LAB,
                     BROADCAST,
                     STG,
+                    ENV_STAND,
+                    ENV_TEST,
                     ENV_BLUE,
                     ENV_VIOLET,
                     ENV_GREEN,
@@ -577,7 +602,7 @@ mod tests {
                 }
                 for mark in [
                     PROD_MARK, STG_MARK, LAB_MARK, PROD, LAB, FOLDER, ENV_BLUE, ENV_VIOLET,
-                    ENV_GREEN, ENV_ORANGE, ENV_SLATE,
+                    ENV_GREEN, ENV_ORANGE, ENV_SLATE, ENV_STAND, ENV_TEST,
                 ] {
                     let v = ratio(r(mark), r(plane));
                     assert!(v >= 3.0, "{t:?}: mark {mark:06X} on {plane:06X} = {v:.2}");
@@ -598,7 +623,7 @@ mod tests {
             }
             for fill in [
                 ACCENT, WARN, PROD, BROADCAST, STG, LAB, ENV_BLUE, ENV_VIOLET, ENV_GREEN,
-                ENV_ORANGE, ENV_SLATE,
+                ENV_ORANGE, ENV_SLATE, ENV_STAND, ENV_TEST,
             ] {
                 let v = ratio(r(ON_FILL), r(fill));
                 assert!(v >= 4.0, "{t:?}: text on {fill:06X} fill = {v:.2}");
@@ -615,6 +640,8 @@ mod tests {
             for (fg, tint) in [
                 (PROD_TEXT, PROD),
                 (STG, STG),
+                (ENV_STAND, ENV_STAND),
+                (ENV_TEST, ENV_TEST),
                 (LAB, LAB),
                 (WARN, WARN),
                 (ERROR, ERROR),

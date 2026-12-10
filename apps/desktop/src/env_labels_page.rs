@@ -17,6 +17,9 @@ const ARM: Duration = Duration::from_secs(5);
 #[derive(Default)]
 pub(crate) struct EnvLabelsState {
     pub name: Option<Entity<TextInput>>,
+    pub new_color: Option<Entity<TextInput>>,
+    pub colors: std::collections::HashMap<String, Entity<TextInput>>,
+    pub picker: Option<String>,
     pub colour: Option<EnvColour>,
     pub production_like: bool,
     /// The last outcome: (text, is an error).
@@ -64,20 +67,59 @@ pub(crate) fn arm_text(names: &[String], n: usize) -> String {
 impl Workspace {
     /// Creates the name field the first time Settings opens.
     pub(super) fn env_labels_init(&mut self, cx: &mut Context<Self>) {
-        if self.envl.name.is_some() {
-            return;
+        if self.envl.name.is_none() {
+            let input = cx.new(|cx| {
+                TextInput::new("New label, e.g. QA or Acme DR", "", cx)
+                    .first_line_paste()
+                    .max_len(env_labels::MAX_NAME)
+            });
+            self._subs.push(
+                cx.subscribe(&input, |_, _, _: &crate::text_input::InputEvent, cx| {
+                    cx.notify()
+                }),
+            );
+            self.envl.name = Some(input);
         }
-        let input = cx.new(|cx| {
-            TextInput::new("New label, e.g. QA or Acme DR", "", cx)
-                .first_line_paste()
-                .max_len(env_labels::MAX_NAME)
-        });
-        self._subs.push(
-            cx.subscribe(&input, |_, _, _: &crate::text_input::InputEvent, cx| {
-                cx.notify()
-            }),
-        );
-        self.envl.name = Some(input);
+        if self.envl.new_color.is_none() {
+            let input = cx.new(|cx| {
+                TextInput::new("#RRGGBB (optional)", "", cx)
+                    .mono()
+                    .first_line_paste()
+                    .max_len(7)
+            });
+            self._subs.push(
+                cx.subscribe(&input, |_, _, _: &crate::text_input::InputEvent, cx| {
+                    cx.notify()
+                }),
+            );
+            self.envl.new_color = Some(input);
+        }
+        let labels = env_labels::installed();
+        for label in labels.labels() {
+            if self.envl.colors.contains_key(&label.name) {
+                continue;
+            }
+            let name = label.name.clone();
+            let initial = label.custom_color.clone().unwrap_or_default();
+            let input = cx.new(|cx| {
+                TextInput::new("#RRGGBB", &initial, cx)
+                    .mono()
+                    .first_line_paste()
+                    .max_len(7)
+            });
+            let input_name = name.clone();
+            self._subs.push(cx.subscribe(
+                &input,
+                move |ws, field, _: &crate::text_input::InputEvent, cx| {
+                    let value = field.read(cx).text();
+                    let Some(value) = valid_hex(&value) else {
+                        return;
+                    };
+                    ws.env_label_change(input_name.clone(), |label| label.custom_color = value, cx);
+                },
+            ));
+            self.envl.colors.insert(name, input);
+        }
     }
 
     fn env_entries(&self) -> Vec<Entry> {
@@ -145,10 +187,25 @@ impl Workspace {
         };
         let name = input.read(cx).text();
         let colour = self.envl.colour.unwrap_or(EnvColour::Blue);
+        let raw_color = self
+            .envl
+            .new_color
+            .as_ref()
+            .map(|field| field.read(cx).text())
+            .unwrap_or_default();
+        let Some(custom_color) = valid_hex(&raw_color) else {
+            self.envl.notice = Some((
+                "Not added: colour must be a #RRGGBB hex value.".into(),
+                true,
+            ));
+            cx.notify();
+            return;
+        };
         let mut next = (*env_labels::installed()).clone();
         let label = EnvLabel {
             name,
             colour,
+            custom_color: custom_color.clone(),
             production_like: self.envl.production_like,
         };
         if let Err(e) = next.add(label) {
@@ -164,7 +221,26 @@ impl Workspace {
         let done = format!("Added \u{201c}{added}\u{201d}. Pick it in a session's Environment.");
         if self.env_labels_commit(format!("add {added}"), next, done, cx) {
             input.update(cx, |i, cx| i.set_text("", cx));
+            if let Some(color) = self.envl.new_color.as_ref() {
+                color.update(cx, |i, cx| i.set_text("", cx));
+            }
             self.envl.production_like = false;
+            let field = cx.new(|cx| {
+                TextInput::new("#RRGGBB", custom_color.as_deref().unwrap_or_default(), cx)
+                    .mono()
+                    .first_line_paste()
+                    .max_len(7)
+            });
+            let label_name = added.clone();
+            self._subs.push(cx.subscribe(
+                &field,
+                move |ws, field, _: &crate::text_input::InputEvent, cx| {
+                    if let Some(value) = valid_hex(&field.read(cx).text()) {
+                        ws.env_label_change(label_name.clone(), |l| l.custom_color = value, cx);
+                    }
+                },
+            ));
+            self.envl.colors.insert(added, field);
         }
     }
 
@@ -178,7 +254,11 @@ impl Workspace {
         let Some(mut l) = next.get(&name).cloned() else {
             return;
         };
+        let before = l.clone();
         change(&mut l);
+        if l == before {
+            return;
+        }
         let done = format!(
             "\u{201c}{}\u{201d}: {}, {}.",
             l.name,
@@ -325,33 +405,6 @@ impl Workspace {
             )
     }
 
-    /// The colour swatches; `pick` gets the chosen colour.
-    fn env_swatches(
-        id: &str,
-        current: EnvColour,
-        cx: &mut Context<Self>,
-        pick: impl Fn(&mut Workspace, EnvColour, &mut Context<Workspace>) + Clone + 'static,
-    ) -> gpui::Div {
-        let mut row = div().flex().items_center().gap(px(6.0));
-        for colour in EnvColour::ALL {
-            let on = colour == current;
-            let pick = pick.clone();
-            row = row.child(
-                focusable(div().id(gpui::SharedString::from(format!("{id}-{}", colour.name()))))
-                    .size(px(20.0))
-                    .flex_none()
-                    .rounded_full()
-                    .cursor_pointer()
-                    .bg(c(label_role(colour)))
-                    // The chosen one has a ring in the text colour (not colour alone: UI_SPEC §17).
-                    .when(on, |d| d.border_2().border_color(c(color::TEXT)))
-                    .on_click(cx.listener(move |ws, _, _, cx| pick(ws, colour, cx)))
-                    .tooltip(crate::files_panel::tip(colour.name(), &[])),
-            );
-        }
-        row
-    }
-
     /// The card under the Hosts settings.
     pub(super) fn env_labels_card(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let labels = env_labels::installed();
@@ -374,19 +427,6 @@ impl Workspace {
                 .border_b_1()
                 .border_color(c(color::SEPARATOR))
         };
-        // Built in: shown, not editable.
-        card = card.child(
-            row()
-                .child(env_plate("prod", false))
-                .child(env_plate("staging", false))
-                .child(env_plate("lab", false))
-                .child(
-                    div()
-                        .flex_1()
-                        .text_color(c(color::TEXT_SECONDARY))
-                        .child("Built in. PROD always has every production guard."),
-                ),
-        );
         if env_labels::failed_closed() {
             card = card.child(row().child(div().text_color(c(color::PROD_TEXT)).child(
                 "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here.",
@@ -395,32 +435,43 @@ impl Workspace {
         for (i, l) in labels.labels().iter().enumerate() {
             let name = l.name.clone();
             let n = usage(&entries, &name);
-            let (n1, n2, n3) = (name.clone(), name.clone(), name.clone());
+            let (n2, n3) = (name.clone(), name.clone());
             let prod = l.production_like;
-            card =
-                card.child(
-                    row()
-                        .child(
-                            div()
-                                .w(px(150.0))
-                                .flex_none()
-                                .child(env_plate(&name, false)),
-                        )
-                        .child(Self::env_swatches(
-                            &format!("envl-{i}"),
-                            l.colour,
-                            cx,
-                            move |ws, colour, cx| {
-                                ws.env_label_change(n1.clone(), |l| l.colour = colour, cx)
-                            },
-                        ))
-                        .child(
-                            div()
-                                .flex_1()
-                                .flex()
-                                .items_center()
-                                .gap_2()
-                                .child(Self::env_switch(
+            let builtin = ["PROD", "STG", "STAND", "TEST"]
+                .iter()
+                .any(|b| same(b, &name));
+            let color_input = self.envl.colors.get(&name).cloned();
+            let picker_name = name.clone();
+            let picker_color = l.custom_color.as_deref().and_then(parse_hex);
+            card = card.child(
+                row()
+                    .child(
+                        div()
+                            .w(px(150.0))
+                            .flex_none()
+                            .child(env_plate(&name, false)),
+                    )
+                    .children(color_input.map(|field| div().w(px(100.0)).flex_none().child(field)))
+                    .child(
+                        Self::button_kind(("envl-pick", i), "", "Pick…", ButtonKind::Ghost)
+                            .on_click(cx.listener(move |ws, _, _, cx| {
+                                ws.envl.picker =
+                                    if ws.envl.picker.as_deref() == Some(picker_name.as_str()) {
+                                        None
+                                    } else {
+                                        Some(picker_name.clone())
+                                    };
+                                cx.notify();
+                            })),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .when(!builtin, |d| {
+                                d.child(Self::env_switch(
                                     ("envl-prod", i),
                                     prod,
                                     cx,
@@ -432,29 +483,58 @@ impl Workspace {
                                         )
                                     },
                                 ))
-                                .child(div().text_color(c(color::TEXT_SECONDARY)).child(if prod {
+                            })
+                            .child(div().text_color(c(color::TEXT_SECONDARY)).child(
+                                if builtin && prod {
+                                    "Production · protected"
+                                } else if same(&name, "STG") {
+                                    "Staging"
+                                } else if same(&name, "STAND") {
+                                    "Stand"
+                                } else if same(&name, "TEST") {
+                                    "Test"
+                                } else if prod {
                                     "Production-like: PROD guards"
                                 } else {
                                     "Production-like"
-                                })),
-                        )
-                        .child(
-                            div()
-                                .flex_none()
-                                .text_color(c(color::TEXT_SECONDARY))
-                                .child(match n {
-                                    0 => "unused".to_string(),
-                                    1 => "1 session".to_string(),
-                                    n => format!("{n} sessions"),
-                                }),
-                        )
-                        .child(
+                                },
+                            )),
+                    )
+                    .child(
+                        div()
+                            .flex_none()
+                            .text_color(c(color::TEXT_SECONDARY))
+                            .child(match n {
+                                0 => "unused".to_string(),
+                                1 => "1 session".to_string(),
+                                n => format!("{n} sessions"),
+                            }),
+                    )
+                    .when(!builtin, |d| {
+                        d.child(
                             Self::button_kind(("envl-del", i), "", "Delete", ButtonKind::Ghost)
                                 .on_click(cx.listener(move |ws, _, _, cx| {
                                     ws.env_label_delete(n3.clone(), cx)
                                 })),
+                        )
+                    }),
+            );
+            if self.envl.picker.as_deref() == Some(name.as_str()) {
+                let picker_name = name.clone();
+                card = card.child(
+                    row()
+                        .child(
+                            div()
+                                .flex_1()
+                                .child(color_spectrum(&picker_name, picker_color, cx)),
+                        )
+                        .child(
+                            div()
+                                .text_color(c(color::TEXT_SECONDARY))
+                                .child("Drag across the spectrum; the label updates as you move."),
                         ),
                 );
+            }
         }
         if labels.is_empty() {
             card = card.child(
@@ -466,7 +546,6 @@ impl Workspace {
             );
         }
         // The add row.
-        let colour = self.envl.colour.unwrap_or(EnvColour::Blue);
         let prod = self.envl.production_like;
         card = card.child(
             row()
@@ -476,15 +555,24 @@ impl Workspace {
                         .clone()
                         .map(|i| div().w(px(220.0)).flex_none().child(i)),
                 )
-                .child(Self::env_swatches(
-                    "envl-new",
-                    colour,
-                    cx,
-                    |ws, colour, cx| {
-                        ws.envl.colour = Some(colour);
-                        cx.notify();
-                    },
-                ))
+                .children(
+                    self.envl
+                        .new_color
+                        .clone()
+                        .map(|field| div().w(px(120.0)).flex_none().child(field)),
+                )
+                .child(
+                    Self::button_kind("envl-new-pick", "", "Pick…", ButtonKind::Ghost).on_click(
+                        cx.listener(|ws, _, _, cx| {
+                            ws.envl.picker = if ws.envl.picker.as_deref() == Some("__new__") {
+                                None
+                            } else {
+                                Some("__new__".into())
+                            };
+                            cx.notify();
+                        }),
+                    ),
+                )
                 .child(
                     div()
                         .flex_1()
@@ -506,6 +594,20 @@ impl Workspace {
                         .on_click(cx.listener(|ws, _, _, cx| ws.env_label_add(cx))),
                 ),
         );
+        if self.envl.picker.as_deref() == Some("__new__") {
+            let selected = self
+                .envl
+                .new_color
+                .as_ref()
+                .and_then(|field| parse_hex(&field.read(cx).text()));
+            card = card.child(
+                row().child(
+                    div()
+                        .flex_1()
+                        .child(color_spectrum("__new__", selected, cx)),
+                ),
+            );
+        }
         let mut footer = div()
             .px_4()
             .py_3()
@@ -537,6 +639,165 @@ impl Workspace {
     }
 }
 
+fn valid_hex(value: &str) -> Option<Option<String>> {
+    let value = value.trim();
+    if value.is_empty() {
+        return Some(None);
+    }
+    let hex = value.strip_prefix('#')?;
+    (hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| Some(format!("#{hex}").to_ascii_uppercase()))
+}
+
+fn parse_hex(value: &str) -> Option<u32> {
+    let value = value.strip_prefix('#').unwrap_or(value);
+    (value.len() == 6)
+        .then(|| u32::from_str_radix(value, 16).ok())
+        .flatten()
+}
+
+#[derive(Clone)]
+struct ColorDrag {
+    name: String,
+}
+
+fn color_spectrum(
+    name: &str,
+    selected_color: Option<u32>,
+    cx: &mut Context<Workspace>,
+) -> gpui::Stateful<gpui::Div> {
+    let drag_name = name.to_string();
+    let paint_id = name.to_string();
+    let marker = selected_color.map(picker_marker);
+    div()
+        .id(gpui::SharedString::from(format!(
+            "env-color-spectrum-{paint_id}"
+        )))
+        .relative()
+        .w(px(240.0))
+        .h(px(64.0))
+        .rounded(px(size::R_SM))
+        .overflow_hidden()
+        .cursor(gpui::CursorStyle::Crosshair)
+        .on_drag(ColorDrag { name: drag_name }, |_, _, _, cx| {
+            cx.new(|_| super::pane_split::NoPreview)
+        })
+        .on_drag_move(
+            cx.listener(|ws, ev: &gpui::DragMoveEvent<ColorDrag>, _, cx| {
+                let bounds = ev.bounds;
+                let width = f32::from(bounds.size.width).max(1.0);
+                let height = f32::from(bounds.size.height).max(1.0);
+                let dx = f32::from(ev.event.position.x - bounds.origin.x);
+                let dy = f32::from(ev.event.position.y - bounds.origin.y);
+                if dx < 0.0 || dy < 0.0 || dx >= width || dy >= height {
+                    return;
+                }
+                let x = dx / width;
+                let y = dy / height;
+                let color = hsv_rgb(x * 360.0, 0.88, 1.0 - y * 0.68);
+                let hex = format!("#{color:06X}");
+                let name = ev.drag(cx).name.clone();
+                if name == "__new__" {
+                    if let Some(field) = ws.envl.new_color.clone() {
+                        field.update(cx, |input, cx| input.set_text(&hex, cx));
+                    }
+                    cx.notify();
+                } else {
+                    ws.env_label_change(
+                        name.clone(),
+                        |label| label.custom_color = Some(hex.clone()),
+                        cx,
+                    );
+                    if let Some(field) = ws.envl.colors.get(&name).cloned() {
+                        field.update(cx, |input, cx| input.set_text(&hex, cx));
+                    }
+                }
+            }),
+        )
+        .child(
+            gpui::canvas(
+                |_, _, _| {},
+                move |bounds, (), window, _| {
+                    let width = f32::from(bounds.size.width);
+                    let height = f32::from(bounds.size.height);
+                    let columns = 48;
+                    let rows = 12;
+                    for x in 0..columns {
+                        for y in 0..rows {
+                            let hue = x as f32 / columns as f32 * 360.0;
+                            let value = 1.0 - y as f32 / rows as f32 * 0.68;
+                            let color = hsv_rgb(hue, 0.88, value);
+                            let left = width * x as f32 / columns as f32;
+                            let top = height * y as f32 / rows as f32;
+                            let rect = gpui::Bounds::new(
+                                gpui::point(bounds.origin.x + px(left), bounds.origin.y + px(top)),
+                                gpui::size(
+                                    px(width / columns as f32 + 0.5),
+                                    px(height / rows as f32 + 0.5),
+                                ),
+                            );
+                            window.paint_quad(gpui::fill(rect, theme::lit(color)));
+                        }
+                    }
+                },
+            )
+            .absolute()
+            .size_full(),
+        )
+        .when_some(marker, |picker, (x, y)| {
+            picker.child(
+                div()
+                    .absolute()
+                    .left(px(x * 240.0 - 6.0))
+                    .top(px(y * 64.0 - 6.0))
+                    .w(px(12.0))
+                    .h(px(12.0))
+                    .rounded_full()
+                    .border_2()
+                    .border_color(gpui::white()),
+            )
+        })
+}
+
+/// Approximate the current RGB color on this picker (the picker fixes saturation to 88%).
+fn picker_marker(rgb: u32) -> (f32, f32) {
+    let r = ((rgb >> 16) & 0xff) as f32 / 255.0;
+    let g = ((rgb >> 8) & 0xff) as f32 / 255.0;
+    let b = (rgb & 0xff) as f32 / 255.0;
+    let max = r.max(g).max(b);
+    let min = r.min(g).min(b);
+    let delta = max - min;
+    let hue = if delta == 0.0 {
+        0.0
+    } else if max == r {
+        60.0 * (((g - b) / delta).rem_euclid(6.0))
+    } else if max == g {
+        60.0 * ((b - r) / delta + 2.0)
+    } else {
+        60.0 * ((r - g) / delta + 4.0)
+    };
+    let x = (hue / 360.0).clamp(0.0, 1.0);
+    let y = ((1.0 - max) / 0.68).clamp(0.0, 1.0);
+    (x, y)
+}
+
+fn hsv_rgb(hue: f32, saturation: f32, value: f32) -> u32 {
+    let chroma = value * saturation;
+    let h = hue.rem_euclid(360.0) / 60.0;
+    let x = chroma * (1.0 - (h.rem_euclid(2.0) - 1.0).abs());
+    let (r, g, b) = match h as u32 {
+        0 => (chroma, x, 0.0),
+        1 => (x, chroma, 0.0),
+        2 => (0.0, chroma, x),
+        3 => (0.0, x, chroma),
+        4 => (x, 0.0, chroma),
+        _ => (chroma, 0.0, x),
+    };
+    let m = value - chroma;
+    let channel = |v: f32| ((v + m) * 255.0).round() as u32;
+    (channel(r) << 16) | (channel(g) << 8) | channel(b)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -545,6 +806,7 @@ mod tests {
         EnvLabel {
             name: name.into(),
             colour: EnvColour::Slate,
+            custom_color: None,
             production_like,
         }
     }

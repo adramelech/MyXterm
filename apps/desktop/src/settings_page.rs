@@ -24,7 +24,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 32] = [
+pub(crate) const SETTINGS: [SettingDef; 33] = [
     SettingDef {
         id: "theme",
         section: "Appearance",
@@ -252,7 +252,7 @@ pub(crate) const SETTINGS: [SettingDef; 32] = [
         id: "environment_labels",
         section: "Hosts",
         label: "Environment labels",
-        help: "Your own environments beside PROD, STG and LAB: a name and a colour. Production-like ones get every PROD guard. Edited below.",
+        help: "Configure PROD, STG, STAND and TEST colours, and add your own named environments. Production-like custom labels get every PROD guard. Edited below.",
         synonyms: &[
             "environment",
             "label",
@@ -317,6 +317,14 @@ pub(crate) const SETTINGS: [SettingDef; 32] = [
         needs: Needs::Reconnect,
     },
     // WS-001 / SESS-102 (WORKSPACES_R1): PROD never connects by itself; that is not a setting.
+    SettingDef {
+        id: "confirm_quit",
+        section: "Workspaces",
+        label: "Confirm before quitting",
+        help: "When off, closing MyXterm immediately closes all sessions and stops background work without asking.",
+        synonyms: &["quit", "close", "exit", "confirmation", "disconnect"],
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "restore_last_session",
         section: "Workspaces",
@@ -532,6 +540,7 @@ impl Workspace {
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             "open_many_cold" => self.open_many_cold != d.open_many_cold,
+            "confirm_quit" => self.confirm_quit != d.confirm_quit,
             _ => false,
         }
     }
@@ -567,6 +576,7 @@ impl Workspace {
             }
             "connect_restored" => self.connect_restored = d.connect_restored,
             "open_many_cold" => self.open_many_cold = d.open_many_cold,
+            "confirm_quit" => self.confirm_quit = d.confirm_quit,
             "highlight_output" => {
                 self.highlight = d.highlight_output;
                 crate::terminal_view::set_highlight(self.highlight);
@@ -624,6 +634,7 @@ impl Workspace {
         let mut page = div()
             .w(px(size::TOOL_PAGE))
             .max_w_full()
+            .flex_none()
             .px_6()
             .pt_8()
             .pb_8()
@@ -713,13 +724,63 @@ impl Workspace {
         div()
             .id("settings-page")
             .size_full()
-            .overflow_y_scroll()
+            .relative()
             .bg(c(color::TERMINAL))
-            .flex()
-            .justify_center()
-            .text_size(px(size::UI_TEXT))
-            .child(page)
+            .child(
+                div()
+                    .id("settings-page-scroll")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .track_scroll(&self.settings_scroll)
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .text_size(px(size::UI_TEXT))
+                    .child(page),
+            )
+            // This overlay is a sibling of the scrolling content, so it remains in the viewport
+            // while its thumb follows the scroll offset.
+            .child(self.settings_scrollbar())
             .into_any_element()
+    }
+
+    /// GPUI scroll containers don't draw a desktop scrollbar themselves, so Settings paints a slim
+    /// persistent thumb to make the long page's scroll affordance visible.
+    fn settings_scrollbar(&self) -> impl IntoElement {
+        let handle = &self.settings_scroll;
+        let viewport = f32::from(handle.bounds().size.height).max(0.0);
+        let max_offset = f32::from(handle.max_offset().y).abs();
+        let content = viewport + max_offset;
+        let thumb = if content > 0.0 {
+            (viewport * viewport / content).max(28.0).min(viewport)
+        } else {
+            viewport
+        };
+        let offset = f32::from(handle.offset().y).abs().min(max_offset);
+        let top = if max_offset > 0.0 {
+            offset / max_offset * (viewport - thumb).max(0.0)
+        } else {
+            0.0
+        };
+        div()
+            .id("settings-scrollbar")
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .right_0()
+            .w(px(8.0))
+            .when(max_offset > 0.5, |rail| {
+                rail.child(
+                    div()
+                        .absolute()
+                        .top(px(top))
+                        .right(px(2.0))
+                        .w(px(4.0))
+                        .h(px(thumb))
+                        .rounded_full()
+                        .bg(c(color::SEPARATOR_STRONG)),
+                )
+            })
     }
 
     fn setting_row(
@@ -946,6 +1007,19 @@ impl Workspace {
                     cx,
                     |ws, _, cx| {
                         ws.open_many_cold = !ws.open_many_cold;
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "confirm_quit" => self
+                .switch(
+                    "set-confirm-quit",
+                    self.confirm_quit,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.confirm_quit = !ws.confirm_quit;
                         ws.save_settings();
                         cx.notify();
                     },
@@ -1471,6 +1545,7 @@ const SETTING_RESET_IDS: [&str; SETTINGS.len()] = [
     "reset-tree-lock",
     "reset-rdp-tab",
     "reset-rdp-clipboard",
+    "reset-confirm-quit",
     "reset-restore-last",
     "reset-connect-restored",
     "reset-open-cold",
