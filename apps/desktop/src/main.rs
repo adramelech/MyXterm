@@ -528,10 +528,26 @@ fn main() {
                 }
             })
             .detach();
-            let (w, h) = initial_window_size();
-            let bounds = Bounds::centered(None, size(px(w), px(h)), cx);
+            let saved = std::env::var_os("MYXTERM_WINDOW")
+                .is_none()
+                .then(crate::app_settings::startup_window_geometry)
+                .flatten();
+            let (w, h) = saved
+                .map(|g| (g.width as f32, g.height as f32))
+                .unwrap_or_else(initial_window_size);
+            let bounds = saved.map_or_else(
+                || Bounds::centered(None, size(px(w), px(h)), cx),
+                |g| Bounds {
+                    origin: point(px(g.x as f32), px(g.y as f32)),
+                    size: size(px(w), px(h)),
+                },
+            );
             let options = WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                window_bounds: Some(if saved.is_some_and(|g| g.maximized) {
+                    WindowBounds::Maximized(bounds)
+                } else {
+                    WindowBounds::Windowed(bounds)
+                }),
                 titlebar: Some(TitlebarOptions {
                     title: Some("MyXterm".into()),
                     // macOS: content under a transparent title bar, traffic lights in the command bar row. Windows

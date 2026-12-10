@@ -15,8 +15,6 @@ pub(super) const OPEN_ALL_MAX: usize = 50;
 const COLLAPSE_DEFAULT_ABOVE: usize = 200;
 /// Indentation stops growing after this level; the tooltip carries the full path (R1 §1.2).
 const MAX_INDENT_LEVEL: u16 = 6;
-/// The address column shows only in a sidebar at least this wide; never per row (ENV_COLOUR_R1 §2.7).
-const ADDRESS_MIN_SIDEBAR: f32 = 320.0;
 /// The chevron slot before every row's glyph (ENV_COLOUR_R1 §7.2): a chevron for folders, empty for sessions.
 const CHEVRON_SLOT: f32 = 14.0;
 
@@ -394,22 +392,26 @@ impl Workspace {
     }
 
     /// The window position of a row's bottom-left corner (keyboard-opened menus anchor there).
-    fn row_anchor(&self, i: usize, window: &Window) -> gpui::Point<gpui::Pixels> {
+    fn row_anchor(&self, i: usize) -> gpui::Point<gpui::Pixels> {
         let state = self.tree.scroll.0.borrow();
         let b = state.base_handle.bounds();
         let off = state.base_handle.offset().y;
         let y = b.origin.y + off + px(ROW_H * (i as f32 + 1.0));
         let y = y.clamp(b.origin.y, b.origin.y + b.size.height);
-        gpui::point(px(sidebar_w(window) - 40.0), y)
+        gpui::point(px(f32::from(self.sidebar_width) - 40.0), y)
     }
 
     /// Opens the cursor row's context menu (Shift+F10, the Menu key, R1 §1.8).
-    pub(super) fn open_cursor_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    pub(super) fn open_cursor_menu(
+        &mut self,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         self.refresh_tree();
         let Some(i) = self.cursor_row() else {
             return false;
         };
-        let at = self.row_anchor(i, window);
+        let at = self.row_anchor(i);
         let target = match self.tree.cursor.clone() {
             Some(Key::Folder(p)) => MenuTarget::Folder(p),
             Some(Key::Session(id) | Key::Favorite(id) | Key::SshConfig(id)) => {
@@ -973,7 +975,6 @@ impl Workspace {
             return div().h(px(ROW_H)).into_any_element();
         };
         let tree_focused = self.tree.focus.is_focused(window);
-        let wide = sidebar_w(window) >= ADDRESS_MIN_SIDEBAR;
         match row {
             Row::Group(g, count) => self.group_row(i, g, count, cx),
             Row::Folder {
@@ -994,7 +995,6 @@ impl Workspace {
                     draggable: false,
                 },
                 tree_focused,
-                wide,
                 cx,
             ),
             Row::Session { entry, depth } => {
@@ -1002,7 +1002,7 @@ impl Workspace {
                     return div().h(px(ROW_H)).into_any_element();
                 };
                 let data = SessionRowData::of(e, depth, true);
-                self.session_row(i, data, tree_focused, wide, cx)
+                self.session_row(i, data, tree_focused, cx)
             }
             Row::Favorite { entry } => {
                 let Some(e) = self.saved_entries().get(entry as usize) else {
@@ -1010,14 +1010,14 @@ impl Workspace {
                 };
                 // Favorites list a session twice; drag it from its folder (R1 §2.1).
                 let data = SessionRowData::of(e, 0, false);
-                self.session_row(i, data, tree_focused, wide, cx)
+                self.session_row(i, data, tree_focused, cx)
             }
             Row::SshConfig { entry } => {
                 let Some(e) = self.imported.get(entry as usize) else {
                     return div().h(px(ROW_H)).into_any_element();
                 };
                 let data = SessionRowData::of(e, 0, false);
-                self.session_row(i, data, tree_focused, wide, cx)
+                self.session_row(i, data, tree_focused, cx)
             }
             Row::NewFolder { depth } => self.new_folder_row(i, depth),
         }
@@ -1317,7 +1317,6 @@ impl Workspace {
         i: usize,
         d: SessionRowData,
         tree_focused: bool,
-        wide: bool,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         let SessionRowData {
@@ -1338,9 +1337,6 @@ impl Workspace {
         let open = id != "local" && self.is_open(&id);
         let key = self.key_at(i);
         let indent = row_x0(depth);
-        // ENV_COLOUR_R1 §2.7: the address is a column decided per sidebar, not per row (a per-row fit made it
-        // appear on 3 of 19 rows). Below the width it is in the tooltip, on the card and in the editor.
-        let show_detail = wide;
         let tip = match kind_note(kind) {
             Some(note) => format!("{name}  {detail}  ·  {note}"),
             None => format!("{name}  {detail}"),
@@ -1433,19 +1429,6 @@ impl Workspace {
                         .text_color(c(color::TEXT))
                         .when(selected, |d| d.font_weight(FontWeight::MEDIUM))
                         .child(name),
-                )
-            })
-            .when(show_detail && !renaming, |d| {
-                d.child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .overflow_hidden()
-                        .whitespace_nowrap()
-                        .font_family(theme::MONO_FONT)
-                        .text_size(px(size::CAPTION))
-                        .text_color(c(color::TEXT_TERTIARY))
-                        .child(detail),
                 )
             })
             // ENV_COLOUR_R1 §2.1 / §2.2: the marker (PROD plate, quiet marker or label) at the row's right edge,
@@ -2938,8 +2921,8 @@ impl Workspace {
         self.menu = None;
         let at = self
             .cursor_row()
-            .map(|i| self.row_anchor(i, window))
-            .unwrap_or_else(|| gpui::point(px(sidebar_w(window) - 40.0), px(120.0)));
+            .map(|i| self.row_anchor(i))
+            .unwrap_or_else(|| gpui::point(px(f32::from(self.sidebar_width) - 40.0), px(120.0)));
         let input = cx.new(|cx| {
             TextInput::new("Folder (type a new path to create it)", "", cx)
                 .bare()
