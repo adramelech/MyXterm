@@ -6,6 +6,14 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
+### Added
+- **Window and sidebar layout persistence**: the app remembers the window's last position and size, restores maximized state on launch, and lets the Sessions sidebar be resized from its default width up to twice that width. The sidebar width is also remembered.
+
+### Changed
+- **Sessions sidebar**: removed the local-machine label and host addresses from tree rows to keep the sidebar uncluttered; details remain available in tooltips.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added
@@ -404,7 +412,8 @@ MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to 
 - OSC 7: exact host matching only (no short-name or first-octet matches), invisible Unicode format characters refused, reports coalesced (no allocation, no queue growth under a flood). The PTY tap moved to its own crate; the terminal crate forbids `unsafe` again.
 - Recursive delete refuses a folder that turned into a link while deleting and keeps its 10,000-item cap while deleting; chmod refuses symlinks.
 
-[Unreleased]: https://github.com/kilanoff/MyXterm/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/kilanoff/MyXterm/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/kilanoff/MyXterm/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kilanoff/MyXterm/releases/tag/v0.2.0
 [0.1.1]: https://github.com/adramelech/MyXterm/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.5...v0.1.0

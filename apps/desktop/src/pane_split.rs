@@ -72,7 +72,7 @@ pub(crate) fn prod_included_after_join(included: bool, joining_prod: bool) -> bo
 }
 
 /// The drag preview: nothing (the divider itself moves).
-struct NoPreview;
+pub(super) struct NoPreview;
 
 impl Render for NoPreview {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {

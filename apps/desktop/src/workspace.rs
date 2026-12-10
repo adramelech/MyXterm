@@ -26,12 +26,32 @@ use myxterm_terminal::{Command, StreamSpec};
 
 /// How long quitting waits for session logs to reach the disk (F-SEC-3).
 const LOG_FLUSH_AT_QUIT: std::time::Duration = std::time::Duration::from_secs(2);
-const SIDEBAR_W: f32 = 260.0;
+const SIDEBAR_W: f32 = crate::app_settings::SIDEBAR_WIDTH_MIN as f32;
+const SIDEBAR_W_MAX: f32 = crate::app_settings::SIDEBAR_WIDTH_MAX as f32;
 
-/// Sidebar width: 260 px, narrower in small windows (never below 200) so the content keeps room.
-fn sidebar_w(window: &Window) -> f32 {
-    (f32::from(window.viewport_size().width) * 0.3).clamp(200.0, SIDEBAR_W)
+fn clamp_sidebar_width(width: f32) -> u16 {
+    width.round().clamp(SIDEBAR_W, SIDEBAR_W_MAX) as u16
 }
+
+fn window_geometry(window: &Window) -> Option<crate::app_settings::WindowGeometry> {
+    let (bounds, maximized) = match window.window_bounds() {
+        gpui::WindowBounds::Windowed(bounds) => (bounds, false),
+        gpui::WindowBounds::Maximized(bounds) => (bounds, true),
+        gpui::WindowBounds::Fullscreen(_) => return None,
+    };
+    let geometry = crate::app_settings::WindowGeometry {
+        x: f32::from(bounds.origin.x).round() as i32,
+        y: f32::from(bounds.origin.y).round() as i32,
+        width: f32::from(bounds.size.width).round() as u32,
+        height: f32::from(bounds.size.height).round() as u32,
+        maximized,
+    };
+    geometry.valid().then_some(geometry)
+}
+
+#[derive(Clone, Copy)]
+struct SidebarResize;
+
 const ROW_H: f32 = 28.0;
 /// APP_REVIEW_R1 #9: room under the Hosts page's last card row or list row, so the fixed 24 px status bar never
 /// cuts it (16-24 px asked; one spacer element, so it counts in the scroll extent whatever the padding rules).
@@ -512,6 +532,10 @@ pub struct Workspace {
     demo: bool,
     focus: FocusHandle,
     sidebar_open: bool,
+    sidebar_width: u16,
+    sidebar_drag: bool,
+    window_geometry: Option<crate::app_settings::WindowGeometry>,
+    window_save_generation: u64,
     files_open: bool,
     /// "Open Files automatically" (files_auto).
     files_auto: bool,
@@ -841,6 +865,13 @@ impl Workspace {
             demo,
             focus: cx.focus_handle(),
             sidebar_open: true,
+            sidebar_width: settings.sidebar_width.clamp(
+                crate::app_settings::SIDEBAR_WIDTH_MIN,
+                crate::app_settings::SIDEBAR_WIDTH_MAX,
+            ),
+            sidebar_drag: false,
+            window_geometry: window_geometry(window),
+            window_save_generation: 0,
             files_open: false,
             files_auto: settings.files_auto_open,
             files_seen: settings.files_seen.clone(),
@@ -889,6 +920,29 @@ impl Workspace {
         // from (two integers and a pointer); only a change there walks the panes.
         let sub = cx.observe_self(|ws, cx| ws.sync_safety(cx));
         ws._subs.push(sub);
+        let bounds = cx.observe_window_bounds(window, |ws, window, cx| {
+            let Some(geometry) = window_geometry(window) else {
+                return;
+            };
+            if ws.window_geometry == Some(geometry) {
+                return;
+            }
+            ws.window_geometry = Some(geometry);
+            ws.window_save_generation = ws.window_save_generation.wrapping_add(1);
+            let generation = ws.window_save_generation;
+            cx.spawn(async move |ws, cx| {
+                cx.background_executor()
+                    .timer(std::time::Duration::from_millis(350))
+                    .await;
+                let _ = ws.update(cx, |ws, _| {
+                    if ws.window_save_generation == generation {
+                        ws.save_settings();
+                    }
+                });
+            })
+            .detach();
+        });
+        ws._subs.push(bounds);
         // An update notice from this start: warnings stay as a banner, "Updated to …" is a toast.
         if let Some(n) = ws.upd.notice.take() {
             if n.is_warning() {
@@ -902,6 +956,7 @@ impl Workspace {
         }
         // A staged update installs when the app quits (Unix: renames; Windows: the helper after exit).
         let quit = cx.on_app_quit(|ws, _cx| {
+            ws.save_settings();
             // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
             // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
             // update swap, which may replace the executable.
@@ -3537,7 +3592,8 @@ impl Workspace {
         let list = self.tree_list(cx);
         let has_filter = !self.filter.is_empty();
         div()
-            .w(px(sidebar_w(window)))
+            .relative()
+            .w(px(f32::from(self.sidebar_width)))
             .h_full()
             .flex_none()
             .flex()
@@ -3699,6 +3755,37 @@ impl Workspace {
                 ),
             )
             .child(list)
+            .child(
+                div()
+                    .id("sidebar-resize")
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .right(px(-4.0))
+                    .w(px(8.0))
+                    .occlude()
+                    .cursor(gpui::CursorStyle::ResizeLeftRight)
+                    .hover(|style| style.bg(c(color::SEPARATOR_STRONG)))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|ws, _: &MouseDownEvent, _, _| {
+                            ws.sidebar_drag = true;
+                        }),
+                    )
+                    .on_drag(SidebarResize, |_, _, _, cx| {
+                        cx.new(|_| pane_split::NoPreview)
+                    })
+                    .on_drag_move(cx.listener(
+                        |ws, ev: &gpui::DragMoveEvent<SidebarResize>, _, cx| {
+                            let x = f32::from(ev.event.position.x);
+                            let width = clamp_sidebar_width(x);
+                            if width != ws.sidebar_width {
+                                ws.sidebar_width = width;
+                                cx.notify();
+                            }
+                        },
+                    )),
+            )
     }
 
     fn tab_bar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -3723,7 +3810,7 @@ impl Workspace {
         let order: Vec<usize> = {
             use crate::tab_overflow as ov;
             let side = if self.sidebar_open {
-                sidebar_w(window)
+                f32::from(self.sidebar_width)
             } else {
                 0.0
             };
@@ -4295,7 +4382,7 @@ impl Workspace {
     fn main_width(&self, window: &Window, cx: &App) -> f32 {
         let vw = f32::from(window.viewport_size().width);
         let side = if self.sidebar_open {
-            sidebar_w(window)
+            f32::from(self.sidebar_width)
         } else {
             0.0
         };
@@ -4375,6 +4462,13 @@ impl Render for Workspace {
             .capture_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                 if ev.keystroke.key == "escape" && ws.cancel_tree_drag(window, cx) {
                     cx.stop_propagation();
+                }
+            }))
+            .capture_any_mouse_up(cx.listener(|ws, _: &gpui::MouseUpEvent, _, cx| {
+                if ws.sidebar_drag {
+                    ws.sidebar_drag = false;
+                    ws.save_settings();
+                    cx.notify();
                 }
             }))
             .on_action(cx.listener(|ws, _: &NewTab, window, cx| ws.open_local(window, cx)))
@@ -4600,7 +4694,10 @@ impl Render for Workspace {
                 }
                 // Keyboard / menu-bar route to the same menu a right-click opens (shown beside the sidebar).
                 if let Some(id) = ws.selected.clone().filter(|id| id != "local") {
-                    let at = gpui::point(px(sidebar_w(window) - 24.0), px(ws.bar_height() + 120.0));
+                    let at = gpui::point(
+                        px(f32::from(ws.sidebar_width) - 24.0),
+                        px(ws.bar_height() + 120.0),
+                    );
                     ws.open_menu(MenuTarget::Session(id), at, cx)
                 }
             }))
@@ -6469,6 +6566,8 @@ impl Workspace {
 
     fn save_settings(&mut self) {
         let s = crate::app_settings::Settings {
+            window_geometry: self.window_geometry,
+            sidebar_width: self.sidebar_width,
             theme: self.theme_choice,
             command_bar_pinned: self.bar_pinned,
             command_bar_labels: self.bar_labels,
@@ -8246,6 +8345,14 @@ pub(crate) fn labels_test_lock() -> std::sync::MutexGuard<'static, ()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn sidebar_width_is_clamped_to_the_default_through_twice_the_default() {
+        assert_eq!(super::clamp_sidebar_width(0.0), 260);
+        assert_eq!(super::clamp_sidebar_width(259.0), 260);
+        assert_eq!(super::clamp_sidebar_width(400.4), 400);
+        assert_eq!(super::clamp_sidebar_width(900.0), 520);
+    }
+
     /// BUG-089: every kind of saved session counts for the credential it signs in with (the report: a Telnet
     /// session), and a proxy password is a use too; a session counts once per credential.
     #[test]

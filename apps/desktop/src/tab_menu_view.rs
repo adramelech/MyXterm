@@ -125,7 +125,7 @@ impl Workspace {
             // A tab in the overflow list isn't drawn: under the strip, at its start.
             None => gpui::point(
                 px(if self.sidebar_open {
-                    sidebar_w(window)
+                    f32::from(self.sidebar_width)
                 } else {
                     0.0
                 } + 8.0),
