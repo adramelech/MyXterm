@@ -276,6 +276,7 @@ impl Parser {
             return self.skip(key, "SSH", format!("host {why}"));
         }
         let user = optional_user(&field(3));
+        let stored_credential = credential_name(&field(3)).is_some_and(|c| !c.is_empty());
         if let Some(u) = &user
             && let Err(why) = check_user(u)
         {
@@ -301,6 +302,12 @@ impl Parser {
             );
         }
 
+        if stored_credential {
+            *self
+                .unsupported
+                .entry("stored credential password ([name] in the user field became Username name: check it)")
+                .or_default() += 1;
+        }
         if !field(7).is_empty() {
             *self
                 .unsupported
@@ -442,9 +449,19 @@ fn check_user(user: &str) -> Result<(), &'static str> {
     }
 }
 
-/// Empty and `<default>` mean MobaXterm's global default login, which isn't part of the export.
+/// Empty and `<default>` mean MobaXterm's global default login, which isn't part of the export. `[name]` is a
+/// reference to MobaXterm's stored credential `name` (its user name and password are in `[Credentials]`, never
+/// read): the name is taken as the user name, the usual case, and the import summary asks to check it (BUG-100).
+/// Keeping `[name]` would send a user name with brackets; leaving it empty would silently sign in as the local
+/// account instead.
 fn optional_user(u: &str) -> Option<String> {
+    let u = credential_name(u).unwrap_or(u);
     (!u.is_empty() && !u.eq_ignore_ascii_case("<default>")).then(|| u.to_string())
+}
+
+/// The credential name in a `[name]` user field.
+fn credential_name(u: &str) -> Option<&str> {
+    u.strip_prefix('[')?.strip_suffix(']').map(str::trim)
 }
 
 fn parse_port(p: &str) -> Result<Option<u16>, String> {
@@ -664,6 +681,30 @@ mod tests {
             "never drop a gateway and connect directly"
         );
         assert!(reason_for(&imp, "inner").contains("gateway host"));
+    }
+
+    #[test]
+    fn a_stored_credential_reference_becomes_its_name_and_is_reported() {
+        // BUG-100: MobaXterm writes `[admin]` when a session uses its stored credential "admin".
+        let text = format!(
+            "[Bookmarks]\r\nSubRep=\r\nImgNum=42\r\n{}\r\n{}\r\n{}\r\n",
+            ssh_line("logserver", "192.0.2.88", "22", "[admin]"),
+            ssh_line("fw", "192.0.2.1", "22", "[ ops ]"),
+            ssh_line("odd", "192.0.2.2", "22", "[]"),
+        );
+        let imp = parse(&text);
+        assert!(imp.skipped.is_empty(), "{:?}", imp.skipped);
+        let users: Vec<_> = imp.entries.iter().map(|e| e.user.as_deref()).collect();
+        assert_eq!(users, [Some("admin"), Some("ops"), None]);
+        assert_eq!(
+            imp.unsupported_fields,
+            [
+                "stored credential password ([name] in the user field became Username name: check it) (2 sessions, not imported)"
+            ]
+        );
+        assert_eq!(optional_user("[x]"), Some("x".into()));
+        assert_eq!(optional_user("[<default>]"), None);
+        assert_eq!(optional_user("a[b]"), Some("a[b]".into()));
     }
 
     #[test]

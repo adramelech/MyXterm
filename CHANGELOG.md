@@ -7,6 +7,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ## [Unreleased]
 
 ### Fixed
+- **Sessions imported from MobaXterm that use a stored MobaXterm credential could not sign in (BUG-100)**: MobaXterm writes such a session's user as `[name]`, and MyXterm imported it literally, so the server got the user name `[admin]` and refused the password. The credential's name is now used as the user name, and the import summary lists how many sessions to check (MobaXterm's stored passwords are never imported). Covered by automated tests; not yet checked with a real MobaXterm export.
 - **SSH tab exits with "too long for Unix domain socket" (BUG-095, issue #196)**: with the system OpenSSH backend, the folder for shared-connection sockets could be just short enough for the socket but too long for the temporary name OpenSSH binds first, so `ssh` exited and the tab did not connect. On macOS this hit user names of about 13 to 25 characters. MyXterm now leaves room for that temporary name and falls back to a shorter folder (or turns sharing off). Reported with a fix and tests by @zhendeguoke1008. Covered by automated tests; not yet checked by hand.
 
 ## [0.1.1] - 2026-12-07

@@ -4243,3 +4243,27 @@ title = "The control-socket directory leaves room for OpenSSH's temporary socket
 expected = "A 50-byte directory is skipped for a shorter fallback (none: sharing off); 45 bytes fits, 46 does not; lengths count bytes, not characters; a socket named like OpenSSH's temporary one binds in the chosen directory."
 status = "passing"
 test = "myxterm-desktop: connect::tests::control_dir_reserves_openssh_temporary_suffix, connect::tests::control_dir_checks_temporary_socket_byte_boundaries, connect::tests::control_socket_temporary_name_binds_in_selected_directory"
+
+[[bug]]
+id = "BUG-100"
+title = "MobaXterm import kept a stored-credential reference '[name]' as the literal SSH user name"
+source = "user report (Windows 0.1.1 portable, Check Point log server)"
+report_date = "2026-12-10"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-155"
+# Root cause: MobaXterm writes "[name]" in a session's user field when the session uses its stored credential "name"
+# (user and password live in [Credentials], which the importer never reads). optional_user() kept "[admin]" as the
+# user, so the server got the user "[admin]" and refused every password; the tab showed "[admin]@host". The reporter
+# then edited Username and a remembered credential was involved, which made it look like an auth-method problem.
+# Fix: "[name]" imports as user "name" (the usual case) and the import summary counts these sessions and asks to check
+# Username; the password is never imported. Not checked by hand with a real MobaXterm export.
+
+[[regression]]
+id = "REG-155"
+title = "A MobaXterm '[credential]' user field imports as the credential's name and is reported"
+expected = "'[admin]' and '[ ops ]' import as users admin and ops, '[]' as no user, 'a[b]' unchanged; the summary counts the two sessions."
+status = "passing"
+test = "myxterm-sessions: mobaxterm::tests::a_stored_credential_reference_becomes_its_name_and_is_reported"
