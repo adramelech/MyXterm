@@ -725,7 +725,7 @@ impl FileList {
                 let short = middle_ellipsis(&shown, name_cols);
                 let shortened = short.is_some();
                 let (kind, kind_col) = if e.is_dir {
-                    ("folder", color::TEXT_SECONDARY)
+                    ("folder", color::SFTP_FOLDER)
                 } else if e.is_symlink {
                     ("link", color::TEXT_TERTIARY)
                 } else {

@@ -87,6 +87,9 @@ pub struct Settings {
     /// Sessions sidebar width in logical pixels; constrained to the shipped width through twice that width.
     #[serde(default = "default_sidebar_width")]
     pub sidebar_width: u16,
+    /// SFTP dock width in logical pixels; constrained to the shipped width through twice that width.
+    #[serde(default = "default_files_width")]
+    pub files_width: u16,
     #[serde(default)]
     pub theme: ThemeChoice,
     /// The command bar is a layout row (pinned) or hidden until asked for (unpinned). Pinned on first run.
@@ -177,9 +180,15 @@ impl WindowGeometry {
 
 pub const SIDEBAR_WIDTH_MIN: u16 = 260;
 pub const SIDEBAR_WIDTH_MAX: u16 = SIDEBAR_WIDTH_MIN * 2;
+pub const FILES_WIDTH_MIN: u16 = 380;
+pub const FILES_WIDTH_MAX: u16 = FILES_WIDTH_MIN * 2;
 
 fn default_sidebar_width() -> u16 {
     SIDEBAR_WIDTH_MIN
+}
+
+fn default_files_width() -> u16 {
+    FILES_WIDTH_MIN
 }
 
 /// Session log format (see `myxterm_sessionlog::Format`).
@@ -368,6 +377,7 @@ impl Default for Settings {
         Settings {
             window_geometry: None,
             sidebar_width: default_sidebar_width(),
+            files_width: default_files_width(),
             theme: ThemeChoice::default(),
             command_bar_pinned: true,
             command_bar_labels: true,
@@ -736,6 +746,7 @@ mod tests {
         let old: Settings = toml::from_str("theme = \"dark\"").expect("old settings");
         assert_eq!(old.window_geometry, None);
         assert_eq!(old.sidebar_width, SIDEBAR_WIDTH_MIN);
+        assert_eq!(old.files_width, FILES_WIDTH_MIN);
 
         let mut settings = Settings::default();
         settings.window_geometry = Some(WindowGeometry {
@@ -746,10 +757,12 @@ mod tests {
             maximized: true,
         });
         settings.sidebar_width = SIDEBAR_WIDTH_MAX;
+        settings.files_width = FILES_WIDTH_MAX;
         let encoded = toml::to_string(&settings).expect("serialize");
         let decoded: Settings = toml::from_str(&encoded).expect("deserialize");
         assert_eq!(decoded.window_geometry, settings.window_geometry);
         assert_eq!(decoded.sidebar_width, SIDEBAR_WIDTH_MAX);
+        assert_eq!(decoded.files_width, FILES_WIDTH_MAX);
         assert!(decoded.window_geometry.unwrap().valid());
         assert!(
             !WindowGeometry {

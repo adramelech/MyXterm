@@ -76,9 +76,18 @@ pub fn ready_hint(auto: bool, tab: ActiveTab, sftp: Sftp) -> bool {
         )
 }
 
-/// What the dock takes from the terminal's column in a window `vw` wide: nothing while closed.
-pub fn dock_width(vw: f32, open: bool) -> f32 {
-    if open { (vw * 0.45).min(380.0) } else { 0.0 }
+/// Width limits for the SFTP dock: its present width is the minimum, and the user may expand it to twice that.
+pub const DOCK_WIDTH_MIN: u16 = crate::app_settings::FILES_WIDTH_MIN;
+pub const DOCK_WIDTH_MAX: u16 = crate::app_settings::FILES_WIDTH_MAX;
+
+/// What the dock takes from the terminal's column in a window `vw` wide: nothing while closed. The viewport cap only
+/// keeps a narrow window usable; at normal desktop widths the saved choice ranges from 380 through 760 px.
+pub fn dock_width(vw: f32, open: bool, requested: u16) -> f32 {
+    if open {
+        f32::from(requested.clamp(DOCK_WIDTH_MIN, DOCK_WIDTH_MAX)).min((vw * 0.7).max(0.0))
+    } else {
+        0.0
+    }
 }
 
 /// At most this many sessions are remembered as having SFTP (ids only; the oldest is forgotten first).
@@ -149,10 +158,18 @@ mod tests {
         Sftp::Missing,
     ];
 
+    #[test]
+    fn dock_width_uses_the_saved_double_width_limit_and_fits_narrow_windows() {
+        assert_eq!(dock_width(1440.0, true, DOCK_WIDTH_MIN), 380.0);
+        assert_eq!(dock_width(1440.0, true, DOCK_WIDTH_MAX), 760.0);
+        assert_eq!(dock_width(800.0, true, DOCK_WIDTH_MAX), 560.0);
+        assert_eq!(dock_width(1440.0, false, DOCK_WIDTH_MAX), 0.0);
+    }
+
     /// The terminal's columns in a 1440 px window with the sidebar closed and 8 px cells, from the width
     /// `Workspace::main_width` leaves it.
     fn cols(dock: bool) -> u32 {
-        ((1440.0 - dock_width(1440.0, dock)) / 8.0) as u32
+        ((1440.0 - dock_width(1440.0, dock, DOCK_WIDTH_MIN)) / 8.0) as u32
     }
 
     /// One SSH pane as the workspace keeps it: `decided` is written when the pane opens and when the user acts,
