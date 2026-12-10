@@ -29,13 +29,15 @@ The Store version uses exactly the Windows folders in the table above: the real 
 - Switching between the Store version and the .msi keeps your sessions and settings; both see the same files.
 - **Uninstalling the Store version keeps your data**, like the .msi. Remove it by hand as described above if you want to.
 - Store apps normally write into a private copy (`%LOCALAPPDATA%\Packages\<package>\LocalCache\Roaming\…`) that
-  Windows deletes on uninstall. MyXterm's package turns that redirection off for files (ADR-0012), so nothing of
-  MyXterm's is kept there. The release workflow checks this on every build: a test file written by the installed
+  Windows deletes on uninstall. MyXterm's package excludes exactly its two folders, `%APPDATA%\MyXterm` and
+  `%LOCALAPPDATA%\MyXterm`, from that redirection (ADR-0012), so nothing of MyXterm's is kept there. This uses a
+  Windows 11 feature, so the Store version needs Windows 11; on Windows 10 use the .msi, zip or winget package. The release workflow checks this on every build: a test file written by the installed
   package appears in the real folders, not in `LocalCache`, and stays after uninstall.
 - Saved passwords: Windows Credential Manager, as for every Windows build (`org.myxterm.MyXterm/…` entries).
   Uninstalling keeps them too.
 - What you do in a MyXterm terminal (files in your profile, `HKCU` registry settings, tools you install) goes to the
-  real places, as in any other terminal: the package turns Windows' private redirection off for the registry too.
+  real places, as in any other terminal. The release workflow checks this too: a file in `%APPDATA%` and an `HKCU` key
+  written by a program the installed package starts are in the real folder and registry, and stay after uninstall.
 - Portable mode does not exist in the Store version: a `MyXterm.portable` file is ignored.
 - `myxterm --paths` in a terminal prints the folders and `package: <the Store package name>`.
 
