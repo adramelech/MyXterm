@@ -21,6 +21,7 @@ pub enum ThemeChoice {
     Dark,
     Light,
     HighContrast,
+    Darcula,
 }
 
 /// Which program opens RDP sessions left on "As in Settings".
@@ -47,8 +48,8 @@ pub enum OptionAsMeta {
     Both,
 }
 
-/// "Paste with the mouse" (TERM-124): which mouse button pastes the clipboard into a terminal, as PuTTY's right
-/// click and the X11 middle click do. Off by default on every OS; never active in PROD panes (UI_SPEC §5).
+/// Middle-click paste (TERM-124). Right-click copy/paste is always enabled; this setting controls middle click.
+/// Legacy RightClick/Both values are retained so existing settings files still deserialize.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "kebab-case")]
 pub enum MousePaste {
@@ -124,9 +125,12 @@ pub struct Settings {
     /// when the button is released. Off by default.
     #[serde(default)]
     pub copy_on_select: bool,
-    /// "Paste with the mouse" (TERM-124). Off by default.
+    /// Middle-click paste (TERM-124). Right-click copy/paste is always active.
     #[serde(default)]
     pub mouse_paste: MousePaste,
+    /// Ask Bash Readline to clear paste highlighting. Keeps the original `plain_paste` settings key.
+    #[serde(default)]
+    pub plain_paste: bool,
     /// "Clipboard in RDP tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
     #[serde(default = "yes")]
     pub rdp_clipboard: bool,
@@ -344,6 +348,7 @@ impl Default for Settings {
             rdp_client: RdpClient::Builtin,
             copy_on_select: false,
             mouse_paste: MousePaste::Off,
+            plain_paste: false,
             rdp_clipboard: true,
             restore_last_session: false,
             option_as_meta: OptionAsMeta::Off,
@@ -671,6 +676,13 @@ mod tests {
         assert_eq!(s.theme, ThemeChoice::HighContrast);
         let back = toml::to_string(&s).expect("ser");
         assert!(back.contains("high-contrast"));
+        let s: Settings = toml::from_str("theme = \"darcula\"").expect("Darcula");
+        assert_eq!(s.theme, ThemeChoice::Darcula);
+        assert!(
+            toml::to_string(&s)
+                .expect("ser")
+                .contains("theme = \"darcula\"")
+        );
     }
 
     /// Discussion #89: RDP opens in the built-in client by default; a file from before the setting (with or without

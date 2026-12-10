@@ -78,7 +78,7 @@ not repeated here. Written 2026-12-02 against `main` at `5da033d`.
 - [ ] Scroll back while output arrives; clear the scrollback while scrolled back. **Expected:** no jump, no crash.
 - [ ] Select text with the mouse while output arrives; double-click a word; triple-click a line; copy; paste.
       **Expected:** the selection follows the text; paste gives exactly what was copied.
-- [ ] Paste 5 lines into a shell. **Expected:** the paste guard asks first. On the PROD session it always asks.
+- [ ] Paste 5 lines into a shell with Ctrl+V and right-click. **Expected:** the paste guard asks first, including on PROD.
 - [ ] Type with an input method (for example Japanese or Pinyin), a dead key (`´` then `e`), and Option as Meta.
       **Expected:** the pre-edit text shows at the cursor and the final text arrives once.
 - [ ] Print wide characters and emoji at the right edge of the window. **Expected:** no half characters, no shift.
@@ -117,7 +117,7 @@ Do each step once with the session's engine set to **System OpenSSH** and once w
 - [ ] Built-in engine: run `cat big.bin | base64` and grab the window title bar for 10 s (this pauses drawing).
       **Expected:** the session stays open and continues. (This is BUG-010; it must not say "the channel was closed".)
 - [ ] PROD session: look at the strip and the tab. Paste one line. Try to include the pane in multi-input.
-      **Expected:** the PROD plate is always visible; paste asks; multi-input needs a second confirmation.
+      **Expected:** the PROD plate is always visible; multi-line paste asks; right-click paste works; multi-input needs a second confirmation.
 
 ### 1.5 Files and transfers (20 min)
 

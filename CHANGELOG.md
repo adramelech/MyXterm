@@ -6,7 +6,18 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
+### Added
+- **Appearance themes**: choose System, MyXterm Dark, MyXterm Light, High contrast, or Darcula — WebStorm Edition from the Appearance menu. System follows the OS light or dark preference. UI colors live in bundled TOML profiles and Darcula uses the existing dark terminal palette.
+- **Close all tabs**: close all session tabs from the tab context menu, with the usual confirmation where required.
+- **Clear Bash paste highlighting**: optionally clear Readline's highlight after single-line and multi-line pastes while retaining bracketed paste. The option applies on the terminal's main screen.
+
+### Changed
+- **Terminal clipboard**: on Windows and Linux, Ctrl+C copies and clears a selection, or sends an interrupt when nothing is selected. Ctrl+V pastes. Right-click copies and clears a selection or pastes when nothing is selected, including in PROD sessions. Middle-click paste is optional. The usual paste confirmation still applies.
+
 ### Fixed
+- **Double-click in text fields**: double-clicking an ordinary single-line text field selects its full value for quick replacement or deletion.
 - **SSH tab exits with "too long for Unix domain socket" (BUG-095, issue #196)**: with the system OpenSSH backend, the folder for shared-connection sockets could be just short enough for the socket but too long for the temporary name OpenSSH binds first, so `ssh` exited and the tab did not connect. On macOS this hit user names of about 13 to 25 characters. MyXterm now leaves room for that temporary name and falls back to a shorter folder (or turns sharing off). Reported with a fix and tests by @zhendeguoke1008. Covered by automated tests; not yet checked by hand.
 
 ## [0.1.1] - 2026-12-07
@@ -393,7 +404,8 @@ MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to 
 - OSC 7: exact host matching only (no short-name or first-octet matches), invisible Unicode format characters refused, reports coalesced (no allocation, no queue growth under a flood). The PTY tap moved to its own crate; the terminal crate forbids `unsafe` again.
 - Recursive delete refuses a folder that turned into a link while deleting and keeps its 10,000-item cap while deleting; chmod refuses symlinks.
 
-[Unreleased]: https://github.com/adramelech/MyXterm/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/kilanoff/MyXterm/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kilanoff/MyXterm/releases/tag/v0.2.0
 [0.1.1]: https://github.com/adramelech/MyXterm/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.5...v0.1.0
 [0.1.0-rc.5]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.4...v0.1.0-rc.5

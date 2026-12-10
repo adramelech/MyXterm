@@ -67,7 +67,7 @@ terminal resize (one row, single frame). **If detection misses a listed case on 
 ## 5. Production safety (R1 §2.47; cross-cutting, release-gating test suite)
 Always on for a PROD pane: `PROD` text tag in strip, tab, tree, status bar, Go-to rows and every confirmation; 3 px solid band
 (staging hatch, lab dotted: environments differ without colour). Defaults, each configurable and lockable:
-multi-line paste always confirmed · right-click paste off · excluded from broadcast unless ticked · no auto-reconnect · no auto-connect on restore ·
+multi-line paste always confirmed · right-click copy/paste always available (including PROD) · excluded from broadcast unless ticked · no auto-reconnect · no auto-connect on restore ·
 close confirms with host name · save/delete/overwrite/chmod confirms host+path · snippets go through preview · monitoring/AI off unless opted in per folder ·
 host-key first use has no default button. Optional **input lock / observe mode** (`Cmd+Shift+R` / `Ctrl+Shift+R`). No pattern-matching "dangerous command"
 interceptor by default (false confidence).

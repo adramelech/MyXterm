@@ -4,7 +4,7 @@
 //!
 //! Rules (review R1): a row the tab's *kind* can't do is hidden; a row only the current *state* blocks is greyed with
 //! the reason. Pane-scoped commands (split down, multi-input, logging) stay in the Pane menu and the strip. At most
-//! 12 rows: a tab whose rows would pass that folds its two Copy rows into a "Copy ›" section. Shortcuts show only on
+//! 13 rows: a tab whose rows would pass that folds its two Copy rows into a "Copy ›" section. Shortcuts show only on
 //! the active tab's menu (on a background tab they would act on another tab).
 
 use crate::platform::key;
@@ -91,13 +91,14 @@ pub(crate) enum Action {
     CloseMore,
     /// Opens the "Move tab" section (left / right) in place of the menu's rows.
     MoveMore,
-    /// Opens the "Copy" section (host address / SSH command) when the menu would pass 12 rows.
+    /// Opens the "Copy" section (host address / SSH command) when the menu would pass 13 rows.
     CopyMore,
     /// Back from that section.
     Back,
     CloseLeft,
     CloseOthers,
     CloseRight,
+    CloseAllTabs,
     // The tab strip's empty area (and the Hosts tab).
     NewLocal,
     NewSession,
@@ -310,7 +311,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
         });
     }
     // 5. Ending, last and furthest from the pointer. Disconnect keeps the tab; live sessions always go through the
-    // close sheet. Closing several tabs is one row that opens its own section, so no tab's menu passes 12 rows.
+    // close sheet. Closing several tabs is one row that opens its own section, so no tab's menu passes 13 rows.
     if matches!(f.kind, TabKind::Remote | TabKind::Rdp) && f.live_remote {
         out.push(row(Action::Disconnect, "Disconnect", "x", 5));
     }
@@ -318,10 +319,11 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
         shortcut: shortcut(key("⌘W", "Ctrl+Shift+W")),
         ..row(Action::Close, "Close tab", "c", 5)
     });
+    out.push(row(Action::CloseAllTabs, "Close all tabs", "z", 5));
     if f.others > 0 {
         out.push(row(Action::CloseMore, "Close other tabs \u{203a}", "o", 5));
     }
-    // No menu passes 12 rows: the two Copy rows become one section row when they would.
+    // No menu passes 13 rows: the two Copy rows become one section row when they would.
     if out.len() > MAX_ROWS
         && let Some(at) = out.iter().position(|r| r.action == Action::CopyAddress)
         && out.get(at + 1).is_some_and(|r| r.action == Action::CopySsh)
@@ -332,7 +334,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
 }
 
 /// The most rows a tab menu shows (R1).
-pub(crate) const MAX_ROWS: usize = 12;
+pub(crate) const MAX_ROWS: usize = 13;
 
 /// The "Copy" section: host address, SSH command, Back.
 pub(crate) fn copy_rows(f: &Facts) -> Vec<Row> {
@@ -635,6 +637,7 @@ mod tests {
                 CopySsh,
                 Disconnect,
                 Close,
+                CloseAllTabs,
                 CloseMore
             ]
         );
@@ -653,6 +656,7 @@ mod tests {
                 SplitRight,
                 Disconnect,
                 Close,
+                CloseAllTabs,
                 CloseMore
             ]
         );
@@ -662,7 +666,14 @@ mod tests {
         // A local shell has nothing to disconnect: Close tab is the same act.
         assert_eq!(
             actions(&facts(TabKind::Local)),
-            [Duplicate, Rename, SplitRight, Close, CloseMore]
+            [
+                Duplicate,
+                Rename,
+                SplitRight,
+                Close,
+                CloseAllTabs,
+                CloseMore
+            ]
         );
         assert_eq!(
             actions(&facts(TabKind::Rdp)),
@@ -672,16 +683,21 @@ mod tests {
                 CopyAddress,
                 Disconnect,
                 Close,
+                CloseAllTabs,
                 CloseMore
             ]
         );
         for k in [TabKind::Commander, TabKind::Tool] {
-            assert_eq!(actions(&facts(k)), [Close, CloseMore], "{k:?}");
+            assert_eq!(
+                actions(&facts(k)),
+                [Close, CloseAllTabs, CloseMore],
+                "{k:?}"
+            );
         }
     }
 
     /// "Change saved password…" only for a tab whose saved session has a stored login password (SSH, Telnet, serial,
-    /// RDP, a cold tab), next to Edit session; never more than 12 rows: the Copy rows fold into a section then.
+    /// RDP, a cold tab), next to Edit session; never more than 13 rows: the Copy rows fold into a section then.
     #[test]
     fn change_saved_password_shows_only_with_a_stored_password() {
         for k in [TabKind::Remote, TabKind::Rdp, TabKind::Cold] {
@@ -702,7 +718,7 @@ mod tests {
             f.password = true;
             assert!(!actions(&f).contains(&ChangePassword), "{k:?}");
         }
-        // The fullest SSH tab (dropped, movable, a stored password): 12 rows, Copy folded into its section.
+        // The fullest SSH tab (dropped, movable, a stored password): 13 rows, Copy folded into its section.
         let mut ssh = facts(TabKind::Remote);
         ssh.dropped = true;
         ssh.can_left = true;
@@ -937,7 +953,7 @@ mod tests {
         let mut worst = facts(TabKind::Remote);
         worst.dropped = true;
         worst.can_left = true;
-        assert_eq!(rows(&worst).len(), 12);
+        assert_eq!(rows(&worst).len(), MAX_ROWS);
     }
 
     #[test]
@@ -985,6 +1001,7 @@ mod tests {
             CloseOthers,
             CloseLeft,
             CloseRight,
+            CloseAllTabs,
             Duplicate,
         ] {
             assert!(!a.activates(), "{a:?}");
