@@ -4243,3 +4243,49 @@ title = "The control-socket directory leaves room for OpenSSH's temporary socket
 expected = "A 50-byte directory is skipped for a shorter fallback (none: sharing off); 45 bytes fits, 46 does not; lengths count bytes, not characters; a socket named like OpenSSH's temporary one binds in the chosen directory."
 status = "passing"
 test = "myxterm-desktop: connect::tests::control_dir_reserves_openssh_temporary_suffix, connect::tests::control_dir_checks_temporary_socket_byte_boundaries, connect::tests::control_socket_temporary_name_binds_in_selected_directory"
+
+[[bug]]
+id = "BUG-099"
+title = "Follow terminal folder did nothing on servers whose shell sends no OSC 7 (Check Point Expert mode, stock bash)"
+source = "User report to the owner, 2026-12-10 (Windows 0.1.1 portable, Check Point management server)"
+report_date = "2026-12-10"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-154"
+# Root cause: the Files panel only learned the terminal's folder from OSC 7, which stock bash and most appliances
+# never send; turning Follow on then changed nothing and said nothing (only a tooltip mentioned OSC 7). Fix: with
+# no OSC 7 from the pane, Enter in the terminal (debounced 0.4 s), turning Follow on, or "Go to terminal folder" asks
+# the server: one constant read-only script on its own channel of the same connection finds the connection's sshd,
+# its child with a controlling tty, that tty's foreground process group leader, and prints its name and readlink of
+# /proc/<pid>/cwd. Nothing is typed into the terminal. ssh/telnet/docker-like clients mean "different host"; tmux,
+# screen, another user's process or two terminals on one connection mean "can't tell" (tooltip says so). OSC 7, when
+# the shell sends it, still wins. Checked by hand against a Linux lab host over a shared connection (cd, a foreground
+# program, two terminals); not yet checked on Check Point Gaia or Windows.
+
+[[regression]]
+id = "REG-154"
+title = "The server's answer about the terminal's folder is validated, and the probe script needs no quoting"
+expected = "name + absolute path is used; ssh/telnet mean another host; tmux means unknown; relative, '..', deleted, control or bidi characters, invalid UTF-8, over 4096 bytes are ignored; the script has no quote, backslash, '!' or newline."
+status = "passing"
+test = "myxterm-files: tests::term_folder_answer_is_validated, tests::term_folder_script_needs_no_quoting"
+
+[[bug]]
+id = "BUG-100"
+title = "Password sign-in fails on one server where MobaXterm signs in with the same password; the server then offers no method"
+source = "User report to the owner, 2026-12-10 (Windows 0.1.1 portable)"
+report_date = "2026-12-10"
+affected_version = "0.1.1"
+verification = "unconfirmed"
+severity = "high"
+status = "open"
+# Error: "authentication failed (tried: agent (Pageant, not answering), password; server accepts: nothing)". The
+# server answered the password attempt with an empty method list, which ends the sign-in (russh gives up on an
+# empty list). MobaXterm (PuTTY) tries keyboard-interactive before password, as OpenSSH does; MyXterm tries password
+# first. Likely cause: the server's PAM stack accepts the password only through keyboard-interactive. Not confirmed:
+# need the server type/SSH version and which method MobaXterm used. Done so far: the error now names what the server
+# offered at first. Workaround to test: untick "Built-in SSH engine" for that session (system OpenSSH tries
+# keyboard-interactive first). Candidate fix (needs the SSH review gate): keyboard-interactive before password when
+# both are offered, with a saved password answering a single hidden password prompt, as MobaXterm does.
+

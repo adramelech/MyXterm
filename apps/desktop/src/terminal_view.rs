@@ -249,6 +249,8 @@ pub enum TerminalEvent {
     Pasted(String),
     /// The shell reported a new working directory (OSC 7); read it with [`TerminalView::cwd`].
     CwdChanged,
+    /// The user pressed Enter in this pane (the Files panel asks where the terminal is now, for shells without OSC 7).
+    Submitted,
     /// A sign-in card started or stopped waiting (tab badge), or the connection came up (identity strip).
     Attention,
     /// Reconnect pressed on the reconnect bar (SSH-012): re-open the bound session into this pane, then call
@@ -1378,7 +1380,11 @@ impl TerminalView {
             cx.emit(TerminalEvent::Input(bytes.clone()));
         }
         self.typed_at = Some(std::time::Instant::now());
+        let submitted = bytes.contains(&b'\r');
         self.session.write(bytes);
+        if submitted {
+            cx.emit(TerminalEvent::Submitted);
+        }
     }
 
     fn pasted(&mut self, text: &str, cx: &mut Context<Self>) {
