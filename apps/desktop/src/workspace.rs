@@ -33,6 +33,13 @@ fn clamp_sidebar_width(width: f32) -> u16 {
     width.round().clamp(SIDEBAR_W, SIDEBAR_W_MAX) as u16
 }
 
+fn clamp_files_width(width: f32) -> u16 {
+    width.round().clamp(
+        f32::from(crate::files_auto::DOCK_WIDTH_MIN),
+        f32::from(crate::files_auto::DOCK_WIDTH_MAX),
+    ) as u16
+}
+
 fn window_geometry(window: &Window) -> Option<crate::app_settings::WindowGeometry> {
     let (bounds, maximized) = match window.window_bounds() {
         gpui::WindowBounds::Windowed(bounds) => (bounds, false),
@@ -51,6 +58,9 @@ fn window_geometry(window: &Window) -> Option<crate::app_settings::WindowGeometr
 
 #[derive(Clone, Copy)]
 struct SidebarResize;
+
+#[derive(Clone, Copy)]
+struct FilesResize;
 
 const ROW_H: f32 = 28.0;
 /// APP_REVIEW_R1 #9: room under the Hosts page's last card row or list row, so the fixed 24 px status bar never
@@ -534,6 +544,8 @@ pub struct Workspace {
     sidebar_open: bool,
     sidebar_width: u16,
     sidebar_drag: bool,
+    files_width: u16,
+    files_drag: bool,
     window_geometry: Option<crate::app_settings::WindowGeometry>,
     window_save_generation: u64,
     files_open: bool,
@@ -870,6 +882,11 @@ impl Workspace {
                 crate::app_settings::SIDEBAR_WIDTH_MAX,
             ),
             sidebar_drag: false,
+            files_width: settings.files_width.clamp(
+                crate::files_auto::DOCK_WIDTH_MIN,
+                crate::files_auto::DOCK_WIDTH_MAX,
+            ),
+            files_drag: false,
             window_geometry: window_geometry(window),
             window_save_generation: 0,
             files_open: false,
@@ -4386,7 +4403,7 @@ impl Workspace {
         } else {
             0.0
         };
-        vw - side - crate::files_auto::dock_width(vw, self.dock_visible(cx))
+        vw - side - crate::files_auto::dock_width(vw, self.dock_visible(cx), self.files_width)
     }
 }
 
@@ -4465,8 +4482,9 @@ impl Render for Workspace {
                 }
             }))
             .capture_any_mouse_up(cx.listener(|ws, _: &gpui::MouseUpEvent, _, cx| {
-                if ws.sidebar_drag {
+                if ws.sidebar_drag || ws.files_drag {
                     ws.sidebar_drag = false;
+                    ws.files_drag = false;
                     ws.save_settings();
                     cx.notify();
                 }
@@ -4739,14 +4757,58 @@ impl Render for Workspace {
                                     .flex()
                                     .child(div().flex_1().min_w_0().children(content))
                                     .when(self.dock_visible(cx), |d| {
+                                        let dock_width = crate::files_auto::dock_width(
+                                            f32::from(window.viewport_size().width),
+                                            true,
+                                            self.files_width,
+                                        );
                                         d.child(
                                             div()
-                                                .w(px(380.0))
-                                                .max_w(gpui::relative(0.45))
+                                                .w(px(dock_width))
                                                 .flex_none()
                                                 .border_l_1()
                                                 .border_color(c(color::SEPARATOR))
-                                                .child(self.files_dock(cx)),
+                                                .child(self.files_dock(cx))
+                                                .child(
+                                                    div()
+                                                        .id("files-dock-resize")
+                                                        .absolute()
+                                                        .top_0()
+                                                        .bottom_0()
+                                                        .left(px(-4.0))
+                                                        .w(px(8.0))
+                                                        .occlude()
+                                                        .cursor(gpui::CursorStyle::ResizeLeftRight)
+                                                        .hover(|style| {
+                                                            style.bg(c(color::SEPARATOR_STRONG))
+                                                        })
+                                                        .on_mouse_down(
+                                                            MouseButton::Left,
+                                                            cx.listener(
+                                                                |ws, _: &MouseDownEvent, _, _| {
+                                                                    ws.files_drag = true;
+                                                                },
+                                                            ),
+                                                        )
+                                                        .on_drag(FilesResize, |_, _, _, cx| {
+                                                            cx.new(|_| pane_split::NoPreview)
+                                                        })
+                                                        .on_drag_move(cx.listener(
+                                                            |ws,
+                                                             ev: &gpui::DragMoveEvent<FilesResize>,
+                                                             window,
+                                                             cx| {
+                                                                let width = f32::from(
+                                                                    window.viewport_size().width,
+                                                                ) - f32::from(ev.event.position.x);
+                                                                let width = clamp_files_width(width);
+                                                                if width != ws.files_width {
+                                                                    ws.files_width = width;
+                                                                    cx.notify();
+                                                                }
+                                                            },
+                                                        )),
+                                                ),
                                         )
                                     }),
                             )
@@ -6568,6 +6630,7 @@ impl Workspace {
         let s = crate::app_settings::Settings {
             window_geometry: self.window_geometry,
             sidebar_width: self.sidebar_width,
+            files_width: self.files_width,
             theme: self.theme_choice,
             command_bar_pinned: self.bar_pinned,
             command_bar_labels: self.bar_labels,
@@ -8351,6 +8414,14 @@ mod tests {
         assert_eq!(super::clamp_sidebar_width(259.0), 260);
         assert_eq!(super::clamp_sidebar_width(400.4), 400);
         assert_eq!(super::clamp_sidebar_width(900.0), 520);
+    }
+
+    #[test]
+    fn files_dock_width_is_clamped_to_the_default_through_twice_the_default() {
+        assert_eq!(super::clamp_files_width(0.0), 380);
+        assert_eq!(super::clamp_files_width(379.0), 380);
+        assert_eq!(super::clamp_files_width(600.4), 600);
+        assert_eq!(super::clamp_files_width(900.0), 760);
     }
 
     /// BUG-089: every kind of saved session counts for the credential it signs in with (the report: a Telnet

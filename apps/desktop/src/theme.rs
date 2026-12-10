@@ -324,6 +324,8 @@ pub mod color {
     /// The folder glyph in the session tree (ENV_COLOUR_R1 §7): one fixed low-chroma slate with a blue cast,
     /// never an environment or status colour, never user-set. A non-text mark: >= 3:1 on every row plane.
     pub const FOLDER: u32 = 0x8793AE;
+    /// SFTP folder outline (requested contrast against the neutral file glyphs).
+    pub const SFTP_FOLDER: u32 = 0xBF8234;
     /// Custom environment labels (discussion #86): the palette a user picks from. No red (red is PROD only); each
     /// is text on every plane, a mark, a fill under ON_FILL and text on its own tint (tests below).
     pub const ENV_BLUE: u32 = 0x7DB8FA;
@@ -512,6 +514,7 @@ mod tests {
             STG_MARK,
             LAB_MARK,
             FOLDER,
+            SFTP_FOLDER,
             ENV_BLUE,
             ENV_VIOLET,
             ENV_GREEN,
@@ -641,6 +644,18 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    #[test]
+    fn sftp_folder_outline_keeps_its_requested_colour_in_every_theme() {
+        for theme in [
+            Theme::Dark,
+            Theme::Light,
+            Theme::HighContrast,
+            Theme::Darcula,
+        ] {
+            assert_eq!(resolve(theme, SFTP_FOLDER), 0xBF8234);
         }
     }
 }

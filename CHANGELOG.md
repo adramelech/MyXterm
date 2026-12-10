@@ -6,6 +6,15 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10
+
+### Added
+- **Resizable SFTP dock**: drag its left edge to expand the Files panel from 380 up to 760 logical pixels; the chosen width is remembered.
+
+### Changed
+- **SFTP folders**: folder icons use the requested warm amber outline (`#BF8234`) to distinguish them from file icons.
+- **SFTP downloads**: refresh the remote directory before starting a selected-file download, so current server metadata is used instead of a stale listing.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
@@ -412,7 +421,8 @@ MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to 
 - OSC 7: exact host matching only (no short-name or first-octet matches), invisible Unicode format characters refused, reports coalesced (no allocation, no queue growth under a flood). The PTY tap moved to its own crate; the terminal crate forbids `unsafe` again.
 - Recursive delete refuses a folder that turned into a link while deleting and keeps its 10,000-item cap while deleting; chmod refuses symlinks.
 
-[Unreleased]: https://github.com/kilanoff/MyXterm/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/kilanoff/MyXterm/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/kilanoff/MyXterm/releases/tag/v0.4.0
 [0.3.0]: https://github.com/kilanoff/MyXterm/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kilanoff/MyXterm/releases/tag/v0.2.0
 [0.1.1]: https://github.com/adramelech/MyXterm/compare/v0.1.0...v0.1.1

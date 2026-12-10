@@ -123,6 +123,8 @@ enum Pending {
     Browse,
     /// Same folder again: keep the selection.
     Refresh,
+    /// The selected file must be re-read from the server before starting the transfer.
+    Download(String),
     /// A symlink was opened: a folder is entered, a file is downloaded.
     OpenLink,
 }
@@ -899,6 +901,21 @@ impl FilesPanel {
                 self.error = None;
                 let select = self.reselect.take();
                 self.list.set_listing(path, entries, select);
+                let download = match std::mem::replace(&mut self.pending, Pending::Browse) {
+                    Pending::Download(name) => Some(name),
+                    _ => None,
+                };
+                if let Some(name) = download {
+                    if let Some(entry) = refreshed_download_entry(&self.list.entries, &name) {
+                        if let Some(remote) = join_remote(&self.list.path, &entry.name) {
+                            self.start_download(remote, entry.name, entry.size, cx);
+                        }
+                    } else {
+                        self.notice = Some(format!(
+                            "{name} is no longer a regular file in this remote folder. Refresh the list and try again."
+                        ));
+                    }
+                }
             }
             ConnEvent::Error {
                 generation,
@@ -992,7 +1009,7 @@ impl FilesPanel {
         } else if e.is_symlink {
             self.navigate(full, Pending::OpenLink, cx);
         } else {
-            self.start_download(full, e.name, e.size, cx);
+            self.navigate(self.list.path.clone(), Pending::Download(e.name), cx);
         }
     }
 
@@ -1007,7 +1024,7 @@ impl FilesPanel {
             if e.is_symlink {
                 self.navigate(full, Pending::OpenLink, cx);
             } else {
-                self.start_download(full, e.name, e.size, cx);
+                self.navigate(self.list.path.clone(), Pending::Download(e.name), cx);
             }
         }
     }
@@ -1556,6 +1573,17 @@ fn downloads_dir() -> PathBuf {
     crate::platform::home_dir()
         .map(|h| h.join("Downloads"))
         .unwrap_or_else(std::env::temp_dir)
+}
+
+/// Uses the metadata from the listing just received, not a possibly stale size from the visible row.
+fn refreshed_download_entry(
+    entries: &[myxterm_files::FileEntry],
+    name: &str,
+) -> Option<myxterm_files::FileEntry> {
+    entries
+        .iter()
+        .find(|entry| entry.name == name && !entry.is_dir && !entry.is_symlink)
+        .cloned()
 }
 
 /// A path typed in the path bar: absolute, `~`-relative (the remote home) or relative to the current folder.
@@ -3717,6 +3745,21 @@ mod tests {
             mtime: Some(mtime),
             permissions: Some(0o644),
         }
+    }
+
+    #[test]
+    fn a_download_uses_the_file_metadata_from_the_refreshed_listing() {
+        let visible = entry("backup.tar", false, 0, 1);
+        let refreshed = entry("backup.tar", false, 4_294_967_296, 2);
+        assert_eq!(
+            refreshed_download_entry(std::slice::from_ref(&refreshed), &visible.name)
+                .map(|e| (e.name, e.size, e.mtime)),
+            Some(("backup.tar".into(), 4_294_967_296, Some(2)))
+        );
+        assert!(refreshed_download_entry(&[], "backup.tar").is_none());
+        assert!(
+            refreshed_download_entry(&[entry("backup.tar", true, 0, 2)], "backup.tar").is_none()
+        );
     }
 
     fn names(entries: &[FileEntry], view: &[usize]) -> Vec<String> {
