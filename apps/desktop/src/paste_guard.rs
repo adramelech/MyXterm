@@ -166,7 +166,12 @@ mod tests {
             "paste + send_paste"
         );
         assert_eq!(
-            code.matches("session.paste(").count(),
+            code.matches("session.paste_with_readline_redraw(").count(),
+            1,
+            "all paste paths converge on paste_to_session"
+        );
+        assert_eq!(
+            code.matches("self.paste_to_session(").count(),
             3,
             "send_paste, pasted, mirrored Enter"
         );

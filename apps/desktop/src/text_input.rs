@@ -194,7 +194,11 @@ impl TextInput {
         self.is_selecting = true;
         window.request_virtual_keyboard();
 
-        if event.modifiers.shift {
+        if event.click_count >= 2 {
+            // Text fields are single-line values in this app: double-click selects the whole value so the next
+            // keystroke or Backspace replaces/clears it, rather than selecting only one word.
+            self.select_all(&SelectAll, window, cx);
+        } else if event.modifiers.shift {
             self.select_to(self.index_for_mouse_position(event.position), window, cx);
         } else {
             self.move_to(self.index_for_mouse_position(event.position), window, cx)
@@ -923,6 +927,64 @@ impl Focusable for TextInput {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use gpui::{
+        MouseButton, MouseDownEvent, MouseUpEvent, Render, TestAppContext, VisualTestContext, div,
+        point, px,
+    };
+
+    struct InputHost {
+        input: Entity<TextInput>,
+    }
+
+    impl Render for InputHost {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(self.input.clone())
+        }
+    }
+
+    fn double_click(cx: &mut VisualTestContext) {
+        let at = point(px(24.0), px(10.0));
+        for count in 1..=2 {
+            cx.simulate_event(MouseDownEvent {
+                button: MouseButton::Left,
+                position: at,
+                modifiers: gpui::Modifiers::default(),
+                click_count: count,
+                first_mouse: false,
+            });
+            cx.simulate_event(MouseUpEvent {
+                button: MouseButton::Left,
+                position: at,
+                modifiers: gpui::Modifiers::default(),
+                click_count: count,
+            });
+        }
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn double_click_selects_the_whole_field_for_replacement(cx: &mut TestAppContext) {
+        let (host, cx) = cx.add_window_view(|_, cx| InputHost {
+            input: cx.new(|cx| TextInput::new("value", "server.example", cx)),
+        });
+        cx.run_until_parked();
+
+        double_click(cx);
+        assert_eq!(
+            host.read_with(cx, |host, cx| {
+                host.input.read(cx).selected_range.clone()
+            }),
+            0.."server.example".len()
+        );
+
+        cx.simulate_keystrokes("x");
+        assert_eq!(
+            host.read_with(cx, |host, cx| host.input.read(cx).text()),
+            "x"
+        );
+    }
+
     /// Owner review 2026-11-30: the whole field is the click target. A press focuses the field itself and stops
     /// there, so a clickable container (an RDP pane, a card, a list row) can't take the focus back in the same click.
     #[test]

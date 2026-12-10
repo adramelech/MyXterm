@@ -1,6 +1,7 @@
 //! UI design tokens (UI_SPEC v1.2 §9, dark palette from DES-003 C7). Single source for chrome colours and sizes.
 
 use gpui::{Hsla, rgb};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 /// The app theme. `color::*` constants are *roles* (their dark values double as keys); [`c`] maps a role to the
@@ -10,6 +11,7 @@ pub enum Theme {
     Dark,
     Light,
     HighContrast,
+    Darcula,
 }
 
 impl Theme {
@@ -29,6 +31,7 @@ pub fn theme() -> Theme {
     match THEME.load(Ordering::Relaxed) {
         1 => Theme::Light,
         2 => Theme::HighContrast,
+        3 => Theme::Darcula,
         _ => Theme::Dark,
     }
 }
@@ -39,6 +42,7 @@ pub fn terminal_palette() -> myxterm_terminal::Palette {
         Theme::Dark => myxterm_terminal::Palette::dark(),
         Theme::Light => myxterm_terminal::Palette::light(),
         Theme::HighContrast => myxterm_terminal::Palette::high_contrast(),
+        Theme::Darcula => myxterm_terminal::Palette::dark(),
     }
 }
 
@@ -58,7 +62,7 @@ pub fn c(role: u32) -> Hsla {
 /// returns transparent, and callers draw a 2 px border in the role colour instead ([`tints`] is false).
 pub fn tint(role: u32) -> Hsla {
     let a = match theme() {
-        Theme::Dark => 0.16,
+        Theme::Dark | Theme::Darcula => 0.16,
         // PROD a little stronger in Light so it isn't the quietest plate there (DES-007 R2 #14).
         Theme::Light if role == color::PROD => 0.14,
         Theme::Light => 0.10,
@@ -163,88 +167,120 @@ pub fn focus_ring() -> Vec<gpui::BoxShadow> {
 
 /// Role → colour for a theme. Dark is the identity; unknown values pass through unchanged.
 pub fn resolve(t: Theme, role: u32) -> u32 {
-    use color::*;
-    match t {
-        Theme::Dark => role,
-        Theme::Light => match role {
-            // ENV_COLOUR_R1 §6.3: every plane about 5 % lower, no pure white, the page-to-card step widened so
-            // cards separate by tone; primary text softer and tertiary darker (it must hold 4.5:1 on hover/selected).
-            TERMINAL => 0xF0EFEB,
-            APP => 0xE1E0DA,
-            SURFACE => 0xE8E7E2,
-            RAISED => 0xFCFBF9,
-            HOVER => 0xDBD9D2,
-            SEPARATOR => 0xD8D6CF,
-            BORDER => 0xCBC8C0,
-            SEPARATOR_STRONG => 0x777469,
-            CONTROL_BORDER => 0x75726B,
-            TEXT => 0x26251F,
-            TEXT_SECONDARY => 0x4F4C46,
-            TEXT_TERTIARY => 0x5C5953,
-            ACCENT => 0x2F49B8,
-            ACCENT_FILL => 0x3B5BDB,
-            ON_ACCENT => 0xFFFFFF,
-            SELECTED => 0xD3DCF6,
-            OK => 0x11612F,
-            WARN => 0x744B00,
-            ERROR => 0xA8231B,
-            LOCAL => 0x6B6862,
-            PROD => 0xC62F35,
-            PROD_TEXT => 0x961E17,
-            STG => 0x754D00,
-            LAB => 0x096055,
-            BROADCAST => 0x981467,
-            ON_FILL => 0xFFFFFF,
-            PROD_MARK => 0xCF2F35,
-            STG_MARK => 0xA36B00,
-            LAB_MARK => 0x0C7A6C,
-            FOLDER => 0x66738F,
-            ENV_BLUE => 0x184F8F,
-            ENV_VIOLET => 0x5A3DAE,
-            ENV_GREEN => 0x285C19,
-            ENV_ORANGE => 0x82400D,
-            ENV_SLATE => 0x4A5468,
-            other => other,
-        },
-        Theme::HighContrast => match role {
-            TERMINAL => 0x000000,
-            APP => 0x000000,
-            SURFACE => 0x0A0A0A,
-            RAISED => 0x161616,
-            HOVER => 0x262626,
-            SEPARATOR => 0x5A5A5A,
-            BORDER => 0x8A8A8A,
-            SEPARATOR_STRONG => 0x9A9A9A,
-            CONTROL_BORDER => 0xC8C8C8,
-            TEXT => 0xFFFFFF,
-            TEXT_SECONDARY => 0xEDEDED,
-            TEXT_TERTIARY => 0xD6D6D6,
-            ACCENT => 0x9CC2FF,
-            ACCENT_FILL => 0x9CC2FE,
-            ON_ACCENT => 0x000000,
-            SELECTED => 0x1F3A70,
-            OK => 0x7CF29A,
-            WARN => 0xFFE066,
-            ERROR => 0xFF8A80,
-            LOCAL => 0xB0B0B0,
-            PROD => 0xFF5A5F,
-            PROD_TEXT => 0xFF8A81,
-            STG => 0xFFC233,
-            LAB => 0x6FF0F0,
-            BROADCAST => 0xFF8AD8,
-            ON_FILL => 0x000000,
-            PROD_MARK => 0xFF5A5F,
-            STG_MARK => 0xFFC233,
-            LAB_MARK => 0x6FF0F0,
-            FOLDER => 0xEDEDED,
-            ENV_BLUE => 0x9ED0FF,
-            ENV_VIOLET => 0xD6C2FF,
-            ENV_GREEN => 0xA9F28E,
-            ENV_ORANGE => 0xFFBE8F,
-            ENV_SLATE => 0xD2DAE8,
-            other => other,
-        },
+    let id = match t {
+        Theme::Dark => "myxterm-dark",
+        Theme::Light => "myxterm-light",
+        Theme::HighContrast => "myxterm-high-contrast",
+        Theme::Darcula => "darcula-webstorm",
+    };
+    profile_color(id, role).unwrap_or(role)
+}
+
+#[derive(serde::Deserialize)]
+struct ThemeFile {
+    id: String,
+    name: String,
+    appearance: String,
+    #[serde(default)]
+    extends: Option<String>,
+    colors: HashMap<String, String>,
+}
+
+fn profile_color(id: &str, role: u32) -> Option<u32> {
+    struct Profile {
+        extends: Option<String>,
+        colors: HashMap<String, u32>,
     }
+    static COLORS: std::sync::OnceLock<HashMap<&'static str, Profile>> = std::sync::OnceLock::new();
+    let colors = COLORS.get_or_init(|| {
+        let files = [
+            ("myxterm-dark", include_str!("../themes/myxterm-dark.toml")),
+            (
+                "myxterm-light",
+                include_str!("../themes/myxterm-light.toml"),
+            ),
+            (
+                "myxterm-high-contrast",
+                include_str!("../themes/myxterm-high-contrast.toml"),
+            ),
+            (
+                "darcula-webstorm",
+                include_str!("../themes/darcula-webstorm.toml"),
+            ),
+        ];
+        files
+            .into_iter()
+            .map(|(expected_id, text)| {
+                let file: ThemeFile =
+                    toml::from_str(text).expect("bundled theme must be valid TOML");
+                assert_eq!(
+                    file.id, expected_id,
+                    "theme file id must match its registry id"
+                );
+                assert!(!file.name.is_empty());
+                assert!(matches!(
+                    file.appearance.as_str(),
+                    "dark" | "light" | "high-contrast"
+                ));
+                let extends = file.extends;
+                let colors = file
+                    .colors
+                    .into_iter()
+                    .filter_map(|(name, value)| {
+                        u32::from_str_radix(value.trim_start_matches('#'), 16)
+                            .ok()
+                            .map(|rgb| (name, rgb))
+                    })
+                    .collect();
+                (expected_id, Profile { extends, colors })
+            })
+            .collect()
+    });
+    let name = match role {
+        color::TERMINAL => "TERMINAL",
+        color::APP => "APP",
+        color::SURFACE => "SURFACE",
+        color::RAISED => "RAISED",
+        color::HOVER => "HOVER",
+        color::SEPARATOR => "SEPARATOR",
+        color::BORDER => "BORDER",
+        color::SEPARATOR_STRONG => "SEPARATOR_STRONG",
+        color::CONTROL_BORDER => "CONTROL_BORDER",
+        color::TEXT => "TEXT",
+        color::TEXT_SECONDARY => "TEXT_SECONDARY",
+        color::TEXT_TERTIARY => "TEXT_TERTIARY",
+        color::ACCENT => "ACCENT",
+        color::ACCENT_FILL => "ACCENT_FILL",
+        color::ON_ACCENT => "ON_ACCENT",
+        color::SELECTED => "SELECTED",
+        color::OK => "OK",
+        color::WARN => "WARN",
+        color::ERROR => "ERROR",
+        color::PROD => "PROD",
+        color::PROD_TEXT => "PROD_TEXT",
+        color::LOCAL => "LOCAL",
+        color::STG => "STG",
+        color::LAB => "LAB",
+        color::BROADCAST => "BROADCAST",
+        color::PROD_MARK => "PROD_MARK",
+        color::STG_MARK => "STG_MARK",
+        color::LAB_MARK => "LAB_MARK",
+        color::ON_FILL => "ON_FILL",
+        color::FOLDER => "FOLDER",
+        color::ENV_BLUE => "ENV_BLUE",
+        color::ENV_VIOLET => "ENV_VIOLET",
+        color::ENV_GREEN => "ENV_GREEN",
+        color::ENV_ORANGE => "ENV_ORANGE",
+        color::ENV_SLATE => "ENV_SLATE",
+        _ => return None,
+    };
+    let profile = colors.get(id)?;
+    profile.colors.get(name).copied().or_else(|| {
+        profile
+            .extends
+            .as_deref()
+            .and_then(|base| profile_color(base, role))
+    })
 }
 
 pub mod color {
@@ -368,8 +404,22 @@ mod tests {
     fn title_bar_darkness_follows_the_theme() {
         assert!(Theme::Dark.is_dark());
         assert!(Theme::HighContrast.is_dark());
+        assert!(Theme::Darcula.is_dark());
         assert!(!Theme::Light.is_dark());
         assert!(lum(myxterm_terminal::Palette::high_contrast().background) < 0.05);
+    }
+
+    #[test]
+    fn darcula_profile_is_dark_and_keeps_text_legible() {
+        assert_eq!(resolve(Theme::Darcula, TERMINAL), 0x2B2B2B);
+        assert_eq!(resolve(Theme::Darcula, SURFACE), 0x3C3F41);
+        for plane in [TERMINAL, APP, SURFACE, RAISED, HOVER] {
+            let contrast = ratio(
+                resolve(Theme::Darcula, TEXT),
+                resolve(Theme::Darcula, plane),
+            );
+            assert!(contrast >= 4.5, "TEXT on {plane:06X} = {contrast:.2}");
+        }
     }
 
     fn lum(hex: u32) -> f64 {

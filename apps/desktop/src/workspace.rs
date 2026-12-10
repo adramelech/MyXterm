@@ -427,6 +427,7 @@ pub struct Workspace {
     /// The palette's host texts and the scored hosts of its last query (scored once per keystroke).
     palette_hosts: std::cell::RefCell<crate::host_index::PaletteHosts>,
     theme_choice: crate::app_settings::ThemeChoice,
+    theme_picker_open: bool,
     /// Command bar (DES-006): a layout row when pinned; when unpinned it takes no space and shows as an
     /// overlay only on an explicit request (`bar_peek`), so it never resizes a terminal.
     bar_pinned: bool,
@@ -521,9 +522,10 @@ pub struct Workspace {
     highlight: bool,
     /// The Rich highlighting profile (ENV_COLOUR_R1 §4.2), app-wide.
     highlight_rich: bool,
-    /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
+    /// "Copy on select" and optional middle-click paste (TERM-124), app-wide. Right-click copy/paste is always active.
     copy_on_select: bool,
     mouse_paste: crate::app_settings::MousePaste,
+    plain_paste: bool,
     /// Session logging preferences (TERM-014).
     log_settings: crate::app_settings::LogSettings,
     /// The Settings page's log folder and file name fields (created with the page).
@@ -582,6 +584,7 @@ fn apply_theme(choice: crate::app_settings::ThemeChoice, window: &Window) {
         ThemeChoice::Dark => Theme::Dark,
         ThemeChoice::Light => Theme::Light,
         ThemeChoice::HighContrast => Theme::HighContrast,
+        ThemeChoice::Darcula => Theme::Darcula,
         ThemeChoice::System => match window.appearance() {
             gpui::WindowAppearance::Light | gpui::WindowAppearance::VibrantLight => Theme::Light,
             _ => Theme::Dark,
@@ -794,6 +797,7 @@ impl Workspace {
             home_list_scroll: gpui::UniformListScrollHandle::new(),
             palette_hosts: Default::default(),
             theme_choice: settings.theme,
+            theme_picker_open: false,
             bar_pinned: settings.command_bar_pinned,
             bar_labels: settings.command_bar_labels,
             bar_peek: false,
@@ -855,6 +859,10 @@ impl Workspace {
             mouse_paste: {
                 crate::terminal_view::set_mouse_paste(settings.mouse_paste);
                 settings.mouse_paste
+            },
+            plain_paste: {
+                crate::terminal_view::set_readline_paste_redraw(settings.plain_paste);
+                settings.plain_paste
             },
             log_settings: settings.logging.clone(),
             log_inputs: None,
@@ -3696,7 +3704,7 @@ impl Workspace {
     fn tab_bar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
         // DES-007 §5.3: inset pills, 4 px apart, no accent line. R3 T5: a 1 × 14 divider in the gap between two
         // inactive, unhovered tabs, so fixed-width inactive tabs still read as separate targets.
-        let dark = theme::theme() == theme::Theme::Dark;
+        let dark = theme::theme().is_dark();
         let n_tabs = self.tabs.len();
         // Refilled by the drawn pills' prepaint: a tab that moved into the overflow list has no position.
         self.tab_bounds.borrow_mut().clear();
@@ -6470,6 +6478,7 @@ impl Workspace {
             highlight_rich: self.highlight_rich,
             copy_on_select: self.copy_on_select,
             mouse_paste: self.mouse_paste,
+            plain_paste: self.plain_paste,
             recent: self.recent.clone(),
             logging: self.log_settings.clone(),
             collapsed_folders: self.tree.collapsed_for_settings(),

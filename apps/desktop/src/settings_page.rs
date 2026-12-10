@@ -24,7 +24,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 31] = [
+pub(crate) const SETTINGS: [SettingDef; 32] = [
     SettingDef {
         id: "theme",
         section: "Appearance",
@@ -207,17 +207,24 @@ pub(crate) const SETTINGS: [SettingDef; 31] = [
     SettingDef {
         id: "mouse_paste",
         section: "Terminal",
-        label: "Paste with the mouse",
-        help: "A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. Several lines or hidden characters still wait for Enter. Never in PROD sessions: paste there with ⌘V (Ctrl+Shift+V on Windows and Linux).",
+        label: "Paste with middle click",
+        help: "Right-click always copies a selection or pastes when nothing is selected. Optionally enable middle-click paste here. Multi-line or hidden-character text still waits for confirmation, including in PROD sessions.",
         synonyms: &[
             "putty",
             "paste",
-            "right click",
             "middle click",
             "mouse",
             "clipboard",
             "button",
         ],
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "plain_paste",
+        section: "Terminal",
+        label: "Clear Bash paste highlighting",
+        help: "Redraws Bash's command line after single-line and multi-line pastes while keeping bracketed paste enabled. Turn off if another shell or program handles the redraw differently.",
+        synonyms: &["bracketed paste", "paste highlight", "readline"],
         needs: Needs::Now,
     },
     SettingDef {
@@ -507,6 +514,7 @@ impl Workspace {
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
+            "plain_paste" => self.plain_paste != d.plain_paste,
             "recent" => !self.recent.is_empty(),
             "log_sessions" => self.log_settings.enabled != d.logging.enabled,
             "log_folder" => self.log_settings.folder != d.logging.folder,
@@ -543,6 +551,10 @@ impl Workspace {
             "mouse_paste" => {
                 self.mouse_paste = d.mouse_paste;
                 crate::terminal_view::set_mouse_paste(self.mouse_paste);
+            }
+            "plain_paste" => {
+                self.plain_paste = d.plain_paste;
+                crate::terminal_view::set_readline_paste_redraw(self.plain_paste);
             }
             "rdp_clipboard" => {
                 self.rdp_clipboard = d.rdp_clipboard;
@@ -721,7 +733,7 @@ impl Workspace {
         let locked = policy.lock_of(id);
         let changed = self.setting_changed(id);
         let control: gpui::AnyElement = match id {
-            "theme" => self.theme_segments(locked.is_none(), cx).into_any_element(),
+            "theme" => self.theme_picker(locked.is_none(), cx).into_any_element(),
             "command_bar_pinned" => self
                 .switch(
                     "set-pin",
@@ -793,19 +805,31 @@ impl Workspace {
             "mouse_paste" => self
                 .segments(
                     "set-mouse-paste",
-                    &["Off", "Right click", "Middle click", "Both"],
-                    crate::app_settings::MousePaste::ALL
-                        .iter()
-                        .position(|c| *c == self.mouse_paste)
-                        .unwrap_or(0),
+                    &["Off", "Middle click"],
+                    usize::from(self.mouse_paste.pastes_on(false)),
                     locked.is_none(),
                     cx,
                     |ws, i| {
-                        ws.mouse_paste = crate::app_settings::MousePaste::ALL
-                            .get(i)
-                            .copied()
-                            .unwrap_or_default();
+                        ws.mouse_paste = if i == 1 {
+                            crate::app_settings::MousePaste::MiddleClick
+                        } else {
+                            crate::app_settings::MousePaste::Off
+                        };
                         crate::terminal_view::set_mouse_paste(ws.mouse_paste);
+                    },
+                )
+                .into_any_element(),
+            "plain_paste" => self
+                .switch(
+                    "set-plain-paste",
+                    self.plain_paste,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.plain_paste = !ws.plain_paste;
+                        crate::terminal_view::set_readline_paste_redraw(ws.plain_paste);
+                        ws.save_settings();
+                        cx.notify();
                     },
                 )
                 .into_any_element(),
@@ -1239,66 +1263,89 @@ impl Workspace {
             .child(div().flex_none().child(control))
     }
 
-    fn theme_segments(&self, enabled: bool, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut track = div()
+    fn theme_picker(&self, enabled: bool, cx: &mut Context<Self>) -> impl IntoElement {
+        let current = match self.theme_choice {
+            ThemeChoice::System => "System",
+            ThemeChoice::Dark => "MyXterm Dark",
+            ThemeChoice::Light => "MyXterm Light",
+            ThemeChoice::HighContrast => "High contrast",
+            ThemeChoice::Darcula => "Darcula — WebStorm Edition",
+        };
+        let mut picker = div()
+            .id("theme-picker")
+            .relative()
             .flex()
-            .p(px(2.0))
-            .gap(px(2.0))
-            .rounded(px(size::R_LG))
-            .bg(c(theme::segment_track()))
-            .when(!enabled, |d| d.opacity(0.45));
-        for (sid, choice, ic, label) in [
-            ("set-theme-system", ThemeChoice::System, "monitor", "System"),
-            ("set-theme-dark", ThemeChoice::Dark, "moon", "Dark"),
-            ("set-theme-light", ThemeChoice::Light, "sun", "Light"),
-            (
-                "set-theme-hc",
-                ThemeChoice::HighContrast,
-                "contrast",
-                "High contrast",
-            ),
-        ] {
-            let on = self.theme_choice == choice;
-            track = track.child(
-                focusable(div().id(sid))
-                    .h(px(26.0))
-                    .px(px(10.0))
+            .flex_col()
+            .items_end()
+            .when(!enabled, |d| d.opacity(0.45))
+            .child(focusable(
+                div()
+                    .id("theme-picker-button")
+                    .h(px(30.0))
+                    .min_w(px(210.0))
+                    .px_3()
                     .flex()
                     .items_center()
-                    .gap(px(6.0))
+                    .justify_between()
+                    .gap_2()
                     .rounded(px(size::R_MD))
-                    .cursor_pointer()
+                    .border_1()
+                    .border_color(c(color::CONTROL_BORDER))
+                    .bg(c(color::APP))
+                    .text_color(c(color::TEXT))
                     .text_size(px(size::UI_SECONDARY))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(c(if on {
-                        color::TEXT
-                    } else {
-                        color::TEXT_SECONDARY
-                    }))
-                    .when(on, |d| {
-                        d.bg(c(color::RAISED))
-                            .border_1()
-                            .border_color(c(color::BORDER))
-                            .shadow(theme::elevation(1))
-                    })
+                    .cursor_pointer()
+                    .child(current)
+                    .child(icon("chevron-down", 14.0, color::TEXT_SECONDARY))
                     .when(enabled, |d| {
-                        d.on_click(cx.listener(move |ws, _, window, cx| {
-                            ws.set_theme_choice(choice, window, cx)
+                        d.on_click(cx.listener(|ws, _, _, cx| {
+                            ws.theme_picker_open = !ws.theme_picker_open;
+                            cx.notify();
                         }))
-                    })
-                    .child(icon(
-                        ic,
-                        14.0,
-                        if on {
-                            color::ACCENT
+                    }),
+            ));
+        if self.theme_picker_open {
+            for (index, (choice, label)) in [
+                (ThemeChoice::System, "System"),
+                (ThemeChoice::Dark, "MyXterm Dark"),
+                (ThemeChoice::Light, "MyXterm Light"),
+                (ThemeChoice::HighContrast, "High contrast"),
+                (ThemeChoice::Darcula, "Darcula — WebStorm Edition"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let selected = self.theme_choice == choice;
+                picker = picker.child(
+                    div()
+                        .id(("theme-option", index))
+                        .absolute()
+                        .top(px(34.0 + index as f32 * 30.0))
+                        .right_0()
+                        .w(px(210.0))
+                        .h(px(30.0))
+                        .px_3()
+                        .flex()
+                        .items_center()
+                        .rounded(px(size::R_MD))
+                        .bg(c(if selected {
+                            color::SELECTED
                         } else {
-                            color::TEXT_TERTIARY
-                        },
-                    ))
-                    .child(label),
-            );
+                            color::RAISED
+                        }))
+                        .text_color(c(color::TEXT))
+                        .text_size(px(size::UI_SECONDARY))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(c(color::HOVER)))
+                        .child(label)
+                        .on_click(cx.listener(move |ws, _, window, cx| {
+                            ws.theme_picker_open = false;
+                            ws.set_theme_choice(choice, window, cx);
+                        })),
+                );
+            }
         }
-        track
+        picker
     }
 
     /// A segmented choice (like the theme picker); `pick` sets the setting, which is then saved.
@@ -1397,7 +1444,7 @@ impl Workspace {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 31] = [
+const SETTING_RESET_IDS: [&str; SETTINGS.len()] = [
     "reset-theme",
     "reset-pin",
     "reset-labels",
@@ -1416,6 +1463,7 @@ const SETTING_RESET_IDS: [&str; 31] = [
     "reset-highlight-rich",
     "reset-copy-on-select",
     "reset-mouse-paste",
+    "reset-plain-paste",
     "reset-option-meta",
     "reset-files",
     "reset-env-labels",

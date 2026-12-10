@@ -138,8 +138,9 @@ fn scroll_key(key: &str, mods: Mods, platform: bool, alt_screen: bool, rows: u16
     }
 }
 
-/// Clipboard chords on Windows/Linux (plain Ctrl+letter belongs to the shell there): Ctrl+Shift+C / Ctrl+Insert copy,
-/// Ctrl+Shift+V / Shift+Insert paste. On macOS ⌘C/⌘V are key bindings and this returns `None`.
+/// Clipboard chords on Windows/Linux: Ctrl+C copies only when a selection exists (otherwise it is sent to the
+/// shell), while Ctrl+Shift+C / Ctrl+Insert always copy. Ctrl+V / Ctrl+Shift+V / Shift+Insert paste.
+/// On macOS ⌘C/⌘V are key bindings and this returns `None`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ClipChord {
     Copy,
@@ -152,7 +153,7 @@ fn clip_chord(key: &str, ctrl: bool, shift: bool, alt: bool, mac: bool) -> Optio
     }
     match (key.to_ascii_lowercase().as_str(), ctrl, shift) {
         ("c", true, true) | ("insert", true, false) => Some(ClipChord::Copy),
-        ("v", true, true) | ("insert", false, true) => Some(ClipChord::Paste),
+        ("v", true, _) | ("insert", false, true) => Some(ClipChord::Paste),
         _ => None,
     }
 }
@@ -444,7 +445,7 @@ fn type_ahead_note(n: usize) -> String {
     )
 }
 
-/// A short note at the end of the identity strip (Send BREAK, prompt navigation, copy output, PROD mouse paste).
+/// A short note at the end of the identity strip (Send BREAK, prompt navigation, copy output).
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct StripNote {
     pub text: String,
@@ -489,20 +490,6 @@ impl StripNote {
 impl From<(String, bool)> for StripNote {
     fn from((text, err): (String, bool)) -> StripNote {
         StripNote::new(text, err)
-    }
-}
-
-/// Right or middle click in a PROD pane (UI_SPEC §5): why nothing was pasted, and the key that pastes. The key, with
-/// "use", is never cut (BUG-084: on Windows the note ended at "Ctrl+Shift", on macOS without the final "V"); in a
-/// narrow pane the note wraps onto two lines, or in a very narrow one takes its short form, instead of cutting the
-/// reason (BUG-087).
-pub(crate) fn prod_paste_note(mac: bool) -> StripNote {
-    let tail = format!("use {}", if mac { "⌘V" } else { "Ctrl+Shift+V" });
-    StripNote {
-        text: format!("Mouse paste is off in PROD sessions: {tail}"),
-        err: true,
-        keep: tail.len(),
-        short: Some("Mouse paste off in PROD:"),
     }
 }
 
@@ -818,8 +805,8 @@ impl TerminalView {
 
     /// The bound session's PROD state and environment as they are now (BUG-072): the workspace calls this for every
     /// open pane when saved sessions or environment labels change, in both directions. Every guard of the pane
-    /// (paste card, right-click paste, reconnect's second press, the saved-password button, the strip) reads
-    /// [`Link::prod`], so they all follow at once. A pane that became PROD loses its "Send saved password" offer.
+    /// (paste card, reconnect's second press, the saved-password button, the strip) reads [`Link::prod`], so they all
+    /// follow at once. Right-click paste is not restricted by environment. A pane that became PROD loses its offer.
     pub fn rebind_safety(
         &mut self,
         prod: bool,
@@ -1360,7 +1347,7 @@ impl TerminalView {
             return;
         }
         self.session.scroll_to_bottom();
-        self.session.paste(text);
+        self.paste_to_session(text);
         cx.notify();
     }
 
@@ -1393,7 +1380,14 @@ impl TerminalView {
         if self.broadcast {
             cx.emit(TerminalEvent::Pasted(text.to_string()));
         }
-        self.session.paste(text);
+        self.paste_to_session(text);
+    }
+
+    fn paste_to_session(&mut self, text: &str) {
+        self.session.selection_clear();
+        self.selecting = false;
+        let redraw = READLINE_PASTE_REDRAW.load(std::sync::atomic::Ordering::Relaxed);
+        self.session.paste_with_readline_redraw(text, redraw);
     }
 
     /// The frames painted since the last call: (grid size of the screen drawn, session grid size then).
@@ -1654,6 +1648,19 @@ impl TerminalView {
             cx.stop_propagation();
             return;
         }
+        // Ctrl+C copies a terminal selection, but with no selection it remains Ctrl+C for the remote shell
+        // (interrupt). The copy path clears the selection after writing it to the system clipboard.
+        if !cfg!(target_os = "macos")
+            && k.key.eq_ignore_ascii_case("c")
+            && k.modifiers.control
+            && !k.modifiers.shift
+            && !k.modifiers.alt
+            && self.session.selection_text().is_some()
+        {
+            self.copy(&Copy, window, cx);
+            cx.stop_propagation();
+            return;
+        }
         if let Some(chord) = clip_chord(
             &k.key,
             k.modifiers.control,
@@ -1686,7 +1693,7 @@ impl TerminalView {
                         // Already sent to the other panes by the one it came from: this pane only.
                         if !self.exited && !self.input_blocked(cx) {
                             self.session.scroll_to_bottom();
-                            self.session.paste(&text);
+                            self.paste_to_session(&text);
                         }
                     } else {
                         self.pasted(&text, cx);
@@ -2070,21 +2077,30 @@ impl TerminalView {
         }
     }
 
-    /// Right or middle click: "Paste with the mouse" (TERM-124), when Settings turns that button on. Never in a PROD
-    /// pane (UI_SPEC §5: right-click paste off); the paste itself takes the same path as ⌘V / Ctrl+Shift+V, so a
-    /// multi-line or hidden-character paste still waits for Enter.
+    /// Right click copies and clears a selection; without one, it pastes. Middle click retains its configurable
+    /// paste behavior.
     fn mouse_paste(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let right = ev.button == MouseButton::Right;
-        // The same PROD state as every other guard of the pane (kept current by `rebind_safety`).
-        let prod = self.link.prod();
-        match click_paste(mouse_paste_setting(), right, prod) {
-            ClickPaste::Ignore => {}
-            ClickPaste::RefusedProd => {
-                window.focus(&self.focus, cx);
-                self.break_note = Some(prod_paste_note(cfg!(target_os = "macos")));
+        if right {
+            // Claim the context click even when this is a paste, so an ancestor/native context menu cannot eat it.
+            cx.stop_propagation();
+            if let Some(text) = self.session.selection_text() {
+                cx.write_to_clipboard(ClipboardItem::new_string(text));
+                self.session.selection_clear();
+                self.selecting = false;
                 cx.notify();
+                return;
             }
+        }
+        let decision = if right {
+            click_paste(crate::app_settings::MousePaste::RightClick, true)
+        } else {
+            click_paste(mouse_paste_setting(), false)
+        };
+        match decision {
+            ClickPaste::Ignore => {}
             ClickPaste::Paste => {
+                cx.stop_propagation();
                 window.focus(&self.focus, cx);
                 let text = cx.read_from_clipboard().and_then(|i| i.text());
                 self.paste_text(text, cx);
@@ -2433,6 +2449,9 @@ impl TerminalView {
     fn copy(&mut self, _: &Copy, _window: &mut Window, cx: &mut Context<Self>) {
         if let Some(text) = self.session.selection_text() {
             cx.write_to_clipboard(ClipboardItem::new_string(text));
+            self.session.selection_clear();
+            self.selecting = false;
+            cx.notify();
         }
     }
 
@@ -2450,6 +2469,10 @@ impl TerminalView {
         if self.exited || text.is_empty() || self.link_card.is_some() || self.link_focus.is_some() {
             return;
         }
+        // A terminal click can leave a zero-width selection anchor. Once new output is written at that cell, it
+        // would look as if the pasted text itself were selected; clear both the anchor and drag state first.
+        self.session.selection_clear();
+        self.selecting = false;
         // Paste guard (TERM-009 / SAFE-101, UI_SPEC §5): never send multi-line or hidden-character pastes without a
         // deliberate Enter, and on PROD nothing with a line break at all (BUG-021).
         let check = crate::paste_guard::check(&text);
@@ -2890,7 +2913,7 @@ impl TerminalView {
                         // BUG-081/084/087: the strip's engine detail gives way first. When the note still doesn't fit
                         // on the strip's one line it wraps at word breaks onto a second line, inside the strip's own
                         // height, so the strip (and the terminal under it) never changes size; its kept end ("use
-                        // Ctrl+Shift+V") never breaks. In a pane too narrow for that, its short form goes on the first
+                        // Ctrl+V") never breaks. In a pane too narrow for that, its short form goes on the first
                         // line and the kept end, never cut, on the second. The whole note is on hover.
                         let tint = c(if n.err {
                             color::ERROR
@@ -3748,6 +3771,12 @@ fn option_as_meta() -> OptionAsMeta {
 
 /// "Copy on select" and "Paste with the mouse" (TERM-124) are app-wide: Settings flips these.
 static COPY_ON_SELECT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static READLINE_PASTE_REDRAW: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn set_readline_paste_redraw(on: bool) {
+    READLINE_PASTE_REDRAW.store(on, std::sync::atomic::Ordering::Relaxed);
+}
 static MOUSE_PASTE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
 pub(crate) fn set_copy_on_select(on: bool) {
@@ -3784,17 +3813,13 @@ fn copy_on_release(was_selecting: bool, setting: bool) -> bool {
 enum ClickPaste {
     /// The setting doesn't give this button a paste: nothing happens.
     Ignore,
-    /// The button would paste, but the pane is PROD (UI_SPEC §5): a note says so and nothing is read or sent.
-    RefusedProd,
     /// Paste through the normal paste path (the paste guard still applies).
     Paste,
 }
 
-fn click_paste(setting: crate::app_settings::MousePaste, right: bool, prod: bool) -> ClickPaste {
+fn click_paste(setting: crate::app_settings::MousePaste, right: bool) -> ClickPaste {
     if !setting.pastes_on(right) {
         ClickPaste::Ignore
-    } else if prod {
-        ClickPaste::RefusedProd
     } else {
         ClickPaste::Paste
     }
@@ -4673,30 +4698,24 @@ mod tests {
         );
     }
 
-    /// UI_SPEC §5: a mouse button pastes only when Settings gives it that job, and never in a PROD pane.
+    /// Mouse paste follows the setting for middle click; right click is always enabled, including in PROD panes.
     #[test]
-    fn mouse_paste_follows_the_setting_and_is_refused_in_prod() {
+    fn mouse_paste_follows_the_setting_without_a_prod_restriction() {
         use crate::app_settings::MousePaste::*;
-        for prod in [false, true] {
-            for right in [false, true] {
-                assert_eq!(click_paste(Off, right, prod), ClickPaste::Ignore);
-            }
-        }
-        assert_eq!(click_paste(RightClick, true, false), ClickPaste::Paste);
-        assert_eq!(click_paste(RightClick, false, false), ClickPaste::Ignore);
-        assert_eq!(click_paste(MiddleClick, false, false), ClickPaste::Paste);
-        assert_eq!(click_paste(MiddleClick, true, false), ClickPaste::Ignore);
-        assert_eq!(click_paste(Both, true, false), ClickPaste::Paste);
-        assert_eq!(click_paste(Both, false, false), ClickPaste::Paste);
-        // PROD: the button that would paste says why it doesn't; the other stays silent.
-        assert_eq!(click_paste(RightClick, true, true), ClickPaste::RefusedProd);
-        assert_eq!(click_paste(Both, false, true), ClickPaste::RefusedProd);
-        assert_eq!(click_paste(RightClick, false, true), ClickPaste::Ignore);
+        assert_eq!(click_paste(Off, true), ClickPaste::Ignore);
+        assert_eq!(click_paste(Off, false), ClickPaste::Ignore);
+        assert_eq!(click_paste(RightClick, true), ClickPaste::Paste);
+        assert_eq!(click_paste(RightClick, false), ClickPaste::Ignore);
+        assert_eq!(click_paste(MiddleClick, false), ClickPaste::Paste);
+        assert_eq!(click_paste(MiddleClick, true), ClickPaste::Ignore);
+        assert_eq!(click_paste(Both, true), ClickPaste::Paste);
+        assert_eq!(click_paste(Both, false), ClickPaste::Paste);
     }
 
     /// REG-126 (BUG-072): a pane that is already open follows its saved session into PROD and out of it, and every
-    /// guard of the pane answers from that one current state: the paste card, right-click paste, and the reconnect
-    /// bar's second press. Covers both ways a session becomes PROD: an edit of the session, and its custom label
+    /// guard of the pane answers from that one current state: the paste card and the reconnect bar's second press.
+    /// Right-click paste is allowed regardless of environment. Covers both ways a session becomes PROD: an edit of
+    /// the session, and its custom label
     /// being marked production-like.
     #[test]
     fn an_open_pane_follows_its_session_into_and_out_of_prod() {
@@ -4707,15 +4726,14 @@ mod tests {
         use myxterm_sessions::Entry;
         use myxterm_sessions::env_labels::{self, EnvColour, EnvLabel, EnvLabels};
 
-        // What the pane does with one line ending in Enter, a right click and a press of Reconnect, all read from
-        // the pane's link, as `paste_text`, `send_paste`, `mouse_paste` and the bar do.
+        // The text paste guard and reconnect press follow the pane's current environment; mouse paste does not.
         fn guards(link: &mut Link) -> (bool, ClickPaste, Press) {
             link.dropped(Some("connection lost".into()));
             // Each look starts unarmed (Esc), so a second press is never mistaken for the first.
             let _ = link.key("escape");
             let asks =
                 crate::paste_guard::check("systemctl restart nginx\n").needs_confirm(link.prod());
-            let click = click_paste(RightClick, true, link.prod());
+            let click = click_paste(RightClick, true);
             (asks, click, link.press(Ask::Reconnect))
         }
         // What the workspace does for every open pane when sessions or labels change (`rebind_open`).
@@ -4732,7 +4750,7 @@ mod tests {
         const OPEN: (bool, ClickPaste, Press) =
             (false, ClickPaste::Paste, Press::Run(Ask::Reconnect));
         const GUARDED: (bool, ClickPaste, Press) =
-            (true, ClickPaste::RefusedProd, Press::Armed(Ask::Reconnect));
+            (true, ClickPaste::Paste, Press::Armed(Ask::Reconnect));
 
         let _labels = crate::workspace::labels_test_lock();
         let mut entry = Entry {
@@ -4809,13 +4827,11 @@ mod tests {
         assert_eq!(guards(&mut link), GUARDED);
     }
 
-    /// REG-126: the pane has one PROD state. Nothing in the pane decides PROD from its own copy of the environment
-    /// (the right-click paste did, so it could disagree with the paste card), and `rebind_safety` is the one place
-    /// that changes it after the pane opened.
+    /// REG-126: the pane has one PROD state for guards that depend on the environment; mouse paste is not one.
     #[test]
     fn every_guard_of_the_pane_reads_the_link() {
-        let src = include_str!("terminal_view.rs");
-        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let src = include_str!("terminal_view.rs").replace("\r\n", "\n");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(&src);
         assert_eq!(
             code.matches("is_prod_env").count(),
             0,
@@ -4827,12 +4843,7 @@ mod tests {
                 .unwrap_or_else(|| panic!("fn {name}"));
             &code[start..start + code[start..].find("\n    }\n").expect("end")]
         };
-        for guard in [
-            "mouse_paste",
-            "paste_text",
-            "send_paste",
-            "send_saved_password",
-        ] {
+        for guard in ["paste_text", "send_paste", "send_saved_password"] {
             assert!(body(guard).contains("self.link.prod()"), "{guard}");
         }
         let rebind = body("rebind_safety");
@@ -4845,27 +4856,22 @@ mod tests {
     /// handler never writes to the session itself.
     #[test]
     fn mouse_paste_goes_through_the_guarded_paste_path() {
-        let src = include_str!("terminal_view.rs");
-        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let src = include_str!("terminal_view.rs").replace("\r\n", "\n");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(&src);
         let start = code.find("fn mouse_paste(").expect("mouse_paste");
         let body = &code[start..start + code[start..].find("\n    }\n").expect("end")];
         assert!(body.contains("self.paste_text("));
-        assert!(!body.contains("self.session.paste(") && !body.contains("self.pasted("));
+        assert!(!body.contains("self.session.paste") && !body.contains("self.pasted("));
         assert!(!body.contains("self.session.write("));
-        // PROD is refused before the clipboard is read.
-        let refused = body
-            .find("ClickPaste::RefusedProd =>")
-            .expect("refusal arm");
-        let read = body.find("read_from_clipboard").expect("clipboard read");
-        assert!(refused < read);
+        assert!(!body.contains("self.link.prod()"));
     }
 
     /// The paint code draws palette and server colours with `lit`, never with the role resolver `c`
     /// (theme::literal_colours_ignore_roles explains the high-contrast bug this prevents).
     #[test]
     fn terminal_colours_never_go_through_the_role_resolver() {
-        let src = include_str!("terminal_view.rs");
-        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let src = include_str!("terminal_view.rs").replace("\r\n", "\n");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(&src);
         for bad in ["c(palette.", "c(run.", "map(c)"] {
             let hits: Vec<usize> = code
                 .lines()
@@ -4884,8 +4890,8 @@ mod tests {
     /// output path (`handle`) never releases a credential.
     #[test]
     fn telnet_never_sends_the_saved_password_by_itself() {
-        let src = include_str!("terminal_view.rs");
-        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let src = include_str!("terminal_view.rs").replace("\r\n", "\n");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(&src);
         let calls: Vec<&str> = code
             .match_indices("send_saved_password")
             .map(|(at, _)| {
@@ -4944,8 +4950,8 @@ mod tests {
     /// covered the first lines, and its × didn't take clicks).
     #[test]
     fn notes_render_outside_the_terminal_box() {
-        let src = include_str!("terminal_view.rs");
-        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let src = include_str!("terminal_view.rs").replace("\r\n", "\n");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(&src);
         let strip = code
             .find(".child(self.identity_strip(focused, cx))")
             .expect("strip");
@@ -5102,10 +5108,10 @@ mod tests {
         assert_eq!(off_mac("C", true, true), Some(ClipChord::Copy));
         assert_eq!(off_mac("insert", true, false), Some(ClipChord::Copy));
         assert_eq!(off_mac("v", true, true), Some(ClipChord::Paste));
+        assert_eq!(off_mac("v", true, false), Some(ClipChord::Paste));
         assert_eq!(off_mac("insert", false, true), Some(ClipChord::Paste));
-        // Plain Ctrl+C / Ctrl+V belong to the shell (SIGINT, literal-next).
+        // Ctrl+C is handled conditionally in key_down (copy if selected, otherwise SIGINT).
         assert_eq!(off_mac("c", true, false), None);
-        assert_eq!(off_mac("v", true, false), None);
         assert_eq!(
             clip_chord("c", true, true, true, false),
             None,
@@ -5116,7 +5122,7 @@ mod tests {
     }
 
     /// BUG-067: in key_down's order (clipboard chord, then `keys::route`), Windows AltGr+C / AltGr+V (Polish ć, and
-    /// AltGr+Shift+C Ć) are typed, never copy or paste, and Ctrl+Shift+C / Ctrl+Shift+V still are.
+    /// AltGr+Shift+C Ć) are typed, never copy or paste, and Ctrl+Shift+C / Ctrl+V still are.
     #[test]
     fn altgr_letters_are_text_and_ctrl_shift_c_still_copies() {
         let decide = |key: &str, ch: Option<&str>, ctrl, shift, alt| {
@@ -5205,8 +5211,8 @@ mod pane_tests {
     /// The strip's pane buttons emit pane actions; the workspace runs them through the split and close paths.
     #[test]
     fn strip_buttons_are_pane_actions_with_tooltips() {
-        let src = include_str!("terminal_view.rs");
-        let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let src = include_str!("terminal_view.rs").replace("\r\n", "\n");
+        let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(&src);
         for (id, action, tip) in [
             ("pane-split-r", "PaneAction::SplitRight", "\"Split right\""),
             ("pane-split-d", "PaneAction::SplitDown", "\"Split down\""),
@@ -5223,8 +5229,8 @@ mod pane_tests {
     /// note uses the same fit as the real layout.
     #[test]
     fn a_held_resize_skips_the_grid_fit() {
-        let src = include_str!("terminal_view.rs");
-        let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        let src = include_str!("terminal_view.rs").replace("\r\n", "\n");
+        let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(&src);
         assert!(src.contains(
             "if new == self.session.size() || self.resize_held {\n            return None;"
         ));
@@ -5233,291 +5239,6 @@ mod pane_tests {
         assert!(body.contains("self.pad.0") && body.contains("+ 1e-3).floor().clamp(2.0, 1000.0)"));
         let fit = src.find("fn grid_dims(").expect("grid_dims");
         assert!(src[fit..fit + 600].contains("+ 1e-3).floor().clamp(2.0, 1000.0)"));
-    }
-}
-
-/// The pane as it is drawn: a real terminal view over an idle stream in GPUI's test window.
-#[cfg(test)]
-mod strip_ui_tests {
-    use super::*;
-    use gpui::{Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext, point, size};
-
-    /// The remote end of the test stream: nothing arrives until the test ends.
-    struct Idle(std::sync::Mutex<Option<std::io::PipeWriter>>);
-    impl myxterm_terminal::StreamControl for Idle {
-        fn close(&self) {
-            self.0.lock().map(|mut w| w.take()).ok();
-        }
-    }
-
-    /// The window: a fixed-width column on the left (sidebar plus Files dock, as on a 1280 px screen) and the pane.
-    /// The window as the workspace lays it out: the sidebar on the left, the pane, and the Files dock on the right
-    /// (`files_auto::dock_width`), each a fixed column.
-    struct Host {
-        term: Entity<TerminalView>,
-        left: f32,
-        right: f32,
-    }
-    impl Render for Host {
-        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div()
-                .size_full()
-                .flex()
-                .child(div().w(px(self.left)).flex_none())
-                .child(div().flex_1().min_w_0().child(self.term.clone()))
-                .child(
-                    div()
-                        .debug_selector(|| "files-dock".into())
-                        .w(px(self.right))
-                        .h_full()
-                        .flex_none(),
-                )
-        }
-    }
-
-    /// A PROD SSH pane to `who` in a window `width` px wide with the sidebar and the Files dock open.
-    fn prod_ssh_pane<'a>(
-        cx: &'a mut TestAppContext,
-        who: &str,
-        width: f32,
-    ) -> (Entity<TerminalView>, &'a mut VisualTestContext) {
-        let (r, w) = std::io::pipe().expect("pipe");
-        let control: std::sync::Arc<dyn myxterm_terminal::StreamControl> =
-            std::sync::Arc::new(Idle(std::sync::Mutex::new(Some(w))));
-        let spec = StreamSpec {
-            connecting: None,
-            connect: Box::new(move || {
-                Ok(myxterm_terminal::Stream {
-                    reader: Box::new(r),
-                    writer: Box::new(std::io::sink()),
-                    control,
-                    banner: None,
-                })
-            }),
-        };
-        let target = crate::connect::parse(who).expect("target");
-        // The workspace's columns at this width: sidebar 30 % up to 260 px, Files dock 45 % up to 380 px.
-        let left = (width * 0.3).clamp(200.0, 260.0);
-        let right = crate::files_auto::dock_width(width, true);
-        let (host, cx) = cx.add_window_view(|_, cx| {
-            let term = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
-            term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
-            Host { term, left, right }
-        });
-        cx.simulate_resize(size(px(width), px(720.0)));
-        cx.run_until_parked();
-        let term = host.read_with(cx, |h, _| h.term.clone());
-        (term, cx)
-    }
-
-    fn inside(inner: Bounds<Pixels>, outer: Bounds<Pixels>) -> bool {
-        inner.left() >= outer.left()
-            && inner.right() <= outer.right()
-            && inner.top() >= outer.top()
-            && inner.bottom() <= outer.bottom()
-    }
-
-    /// The strip as drawn now with the PROD note: the note, and who and where, inside the strip, the strip its usual
-    /// height and left of the Files dock, nothing overlapping, and nothing of the note cut at the width it is drawn
-    /// (BUG-087): the whole note on at most the two lines the strip holds, or its short form on one line and the key
-    /// on the next. Returns the note's drawn height.
-    fn check_strip(cx: &mut VisualTestContext, what: &str, mac: bool) -> Pixels {
-        // Any input draws the window first: then the bounds are this frame's.
-        cx.simulate_mouse_move(point(px(400.0), px(301.0)), None, Modifiers::none());
-        let strip = cx.debug_bounds("strip-row").expect("strip");
-        let dock = cx.debug_bounds("files-dock").expect("dock");
-        let note = cx.debug_bounds("strip-note").expect("the note is drawn");
-        let text = cx.debug_bounds("strip-text").expect("who and where");
-        assert!(
-            strip.right() <= dock.left(),
-            "{what}: strip {strip:?} dock {dock:?}"
-        );
-        assert_eq!(
-            strip.size.height,
-            px(crate::theme::size::IDENTITY_STRIP),
-            "{what}: the strip keeps its height"
-        );
-        assert!(inside(note, strip), "{what}: note {note:?} strip {strip:?}");
-        assert!(inside(text, strip), "{what}: text {text:?} strip {strip:?}");
-        assert!(note.left() >= text.right(), "{what}: nothing overlaps");
-        // The text shaped as the strip shapes it, wrapped at `width` (less a pixel, for layout rounding): how many
-        // lines it takes and its width on one line.
-        let shape = |cx: &mut VisualTestContext, shown: &str, width: Option<Pixels>| {
-            cx.update(|window, _| {
-                let run = gpui::TextRun {
-                    len: shown.len(),
-                    font: window.text_style().font(),
-                    color: gpui::Hsla::default(),
-                    background_color: None,
-                    underline: None,
-                    strikethrough: None,
-                };
-                let shaped = window
-                    .text_system()
-                    .shape_text(
-                        shown.to_string().into(),
-                        px(NOTE_TEXT),
-                        &[run],
-                        width.map(|w| w - px(1.0)),
-                        None,
-                    )
-                    .expect("shaped");
-                let lines = shaped
-                    .iter()
-                    .map(|l| l.wrap_boundaries().len() + 1)
-                    .sum::<usize>();
-                (lines, shaped[0].unwrapped_layout.width)
-            })
-        };
-        let n = prod_paste_note(mac);
-        match cx.debug_bounds("strip-note-key") {
-            // The short form: its text whole on the first line, the key whole on the second.
-            Some(key) => {
-                let short = cx.debug_bounds("strip-note-short").expect("short form");
-                assert!(inside(key, note), "{what}: key {key:?} note {note:?}");
-                assert!(key.top() >= short.bottom(), "{what}: the key is under it");
-                // Drawn on one line each, as wide as the text: nothing cut.
-                let text = n.short.expect("a short form");
-                let (_, natural) = shape(cx, text, None);
-                assert!(short.size.width >= natural.floor(), "{what}: {text} whole");
-                let (_, natural) = shape(cx, n.parts().1, None);
-                assert!(key.size.width >= natural.floor(), "{what}: key whole");
-            }
-            // The whole note, on at most the two lines the strip holds.
-            None => {
-                let (needs, _) = shape(cx, &n.display(), Some(note.size.width));
-                assert!(
-                    needs <= NOTE_LINES,
-                    "{what}: the note needs {needs} lines at {:?}",
-                    note.size.width
-                );
-            }
-        }
-        note.size.height
-    }
-
-    /// REG-135 (BUG-081), B14, and REG-139 (BUG-084), B15: right- or middle-click in a PROD pane pastes nothing and
-    /// says why in the identity strip. B14: the note ran past the pane's edge, under the Files dock. That fix was
-    /// tested in a 640 px pane with a short host and passed, but B15 QA, with the Files dock open (a pane of about
-    /// 67 columns), saw the note cut after "Ctrl+Shift" on Windows and without the final "V" on macOS: the note never
-    /// gave way, so its end went past the strip. Now the strip's engine detail goes first, then the note's text
-    /// (with an ellipsis); the note's end, the key to use, and who and where are never cut.
-    #[gpui::test]
-    fn the_prod_mouse_paste_note_is_inside_a_narrow_pane(cx: &mut TestAppContext) {
-        set_mouse_paste(crate::app_settings::MousePaste::Both);
-        let (term, cx) = prod_ssh_pane(cx, "ops@127.0.0.1", 1280.0);
-        for button in [MouseButton::Right, MouseButton::Middle] {
-            let at = point(px(400.0), px(300.0));
-            cx.simulate_mouse_move(at, None, Modifiers::none());
-            cx.simulate_mouse_down(at, button, Modifiers::none());
-            cx.simulate_mouse_up(at, button, Modifiers::none());
-            cx.run_until_parked();
-            let note = term.read_with(cx, |t, _| t.break_note.clone());
-            assert_eq!(
-                note,
-                Some(prod_paste_note(cfg!(target_os = "macos"))),
-                "{button:?}"
-            );
-            check_strip(cx, &format!("{button:?}"), cfg!(target_os = "macos"));
-        }
-    }
-
-    /// REG-139 (BUG-084) and REG-142 (BUG-087): the real layout (sidebar, pane, Files dock) at QA's width and
-    /// narrower, both platforms' key texts, a short and a long host. B16 QA (about 67 columns, Files dock open) still
-    /// saw the note's text cut ("Mouse paste is off in PR… use Ctrl+Shift+V"): now it wraps onto a second line
-    /// inside the strip, whole; narrower (a long host at QA's width, or 1024 px) it takes its short form over the key,
-    /// both whole. The strip and the terminal keep their size when it shows.
-    #[gpui::test]
-    fn the_prod_note_keeps_its_key_with_the_files_dock_open(cx: &mut TestAppContext) {
-        // In a wide pane the note is one line.
-        let (term, wide) = prod_ssh_pane(cx, "ops@127.0.0.1", 2400.0);
-        for mac in [false, true] {
-            term.update(wide, |t, cx| {
-                t.break_note = Some(prod_paste_note(mac));
-                cx.notify();
-            });
-            wide.run_until_parked();
-            let height = check_strip(wide, &format!("wide, mac {mac}"), mac);
-            assert_eq!(height, px(NOTE_LINE), "wide, mac {mac}: one line");
-        }
-        // QA's pane was about 67 columns with the Files dock open: a window about 1180 px wide. Narrower still, a
-        // short host. (Who and where is never cut, so a pane too narrow for it and two lines of note can't show
-        // both.)
-        for (width, who, short) in [
-            (1180.0, "ops@127.0.0.1", false),
-            (1180.0, "admin@fw-edge-01.dc2.example.net", true),
-            (1024.0, "ops@127.0.0.1", true),
-        ] {
-            let (term, cx) = prod_ssh_pane(cx, who, width);
-            let grid = term.read_with(cx, |t, _| t.grid_size());
-            assert!(grid.0 <= 70, "{width}: {} columns", grid.0);
-            for mac in [false, true] {
-                term.update(cx, |t, cx| {
-                    t.break_note = Some(prod_paste_note(mac));
-                    cx.notify();
-                });
-                cx.run_until_parked();
-                let what = format!("{width} px, {who}, mac {mac}");
-                check_strip(cx, &what, mac);
-                assert_eq!(
-                    cx.debug_bounds("strip-note-short").is_some(),
-                    short,
-                    "{what}: the short form"
-                );
-                assert_eq!(
-                    term.read_with(cx, |t, _| t.grid_size()),
-                    grid,
-                    "{what}: the terminal keeps its size"
-                );
-            }
-        }
-    }
-
-    /// BUG-087: the PROD note takes its short form only when two lines of what the strip leaves it are too few.
-    #[test]
-    fn the_prod_note_is_shortened_only_when_two_lines_are_too_few() {
-        let prod_ssh = |host: &str| StripContent {
-            text_chars: host.chars().count(),
-            env: true,
-            kind: true,
-            ..StripContent::default()
-        };
-        let chars = prod_paste_note(false).text.chars().count();
-        // QA's pane (about 540 px) with a short host: two lines; a long host there, or a 384 px pane: short form.
-        assert!(note_fits(540.0, &prod_ssh("ops@127.0.0.1"), false, chars));
-        let long = prod_ssh("admin@fw-edge-01.dc2.example.net");
-        assert!(!note_fits(540.0, &long, false, chars));
-        assert!(!note_fits(384.0, &prod_ssh("ops@127.0.0.1"), false, chars));
-        // Room taken by the pane buttons counts.
-        let short = prod_ssh("ops@127.0.0.1");
-        let edge = (300..900)
-            .map(|w| w as f32)
-            .find(|w| note_fits(*w, &short, false, chars))
-            .expect("fits somewhere");
-        assert!(!note_fits(edge, &short, true, chars));
-    }
-
-    /// The part of the note that is never cut is the key, with "use".
-    #[test]
-    fn the_prod_note_keeps_the_key() {
-        assert_eq!(
-            prod_paste_note(false).parts(),
-            ("Mouse paste is off in PROD sessions: ", "use Ctrl+Shift+V")
-        );
-        assert_eq!(
-            prod_paste_note(true).parts(),
-            ("Mouse paste is off in PROD sessions: ", "use ⌘V")
-        );
-        assert_eq!(
-            StripNote::new("BREAK sent", false).parts(),
-            ("BREAK sent", "")
-        );
-        // Drawn with no break opportunity inside the key part (BUG-087).
-        assert_eq!(
-            prod_paste_note(false).display(),
-            "Mouse paste is off in PROD sessions: use\u{a0}Ctrl+Shift+V"
-        );
-        assert_eq!(StripNote::new("BREAK sent", false).display(), "BREAK sent");
     }
 }
 

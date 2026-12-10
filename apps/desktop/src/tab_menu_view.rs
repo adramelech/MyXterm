@@ -401,6 +401,13 @@ impl Workspace {
                 let set = tab_menu::others(n, i, |j| matches!(self.tabs.get(j), Some(Tab::Home)));
                 self.request_close(set, window, cx);
             }
+            (Action::CloseAllTabs, Some(_)) => {
+                self.give_focus_back(window, cx);
+                let set = (0..self.tabs.len())
+                    .filter(|&j| !matches!(self.tabs[j], Tab::Home))
+                    .collect();
+                self.request_close(set, window, cx);
+            }
             (Action::MoveLeft | Action::MoveRight, Some(i)) => {
                 self.give_focus_back(window, cx);
                 self.move_tab_step(i, action == Action::MoveLeft, cx);

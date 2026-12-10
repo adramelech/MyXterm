@@ -1,6 +1,6 @@
 [package]
 name = "myxterm-desktop"
-version = "0.1.0"
+version = "0.2.0"
 publish = false
 description = "Remote infrastructure workstation: terminals, SSH, SFTP and tunnels"
 homepage = "https://myxterm.org"

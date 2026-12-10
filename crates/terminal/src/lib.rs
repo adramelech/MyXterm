@@ -790,20 +790,13 @@ impl Session {
 
     /// Pastes text, honouring bracketed-paste mode; the paste guard (TERM-009) runs in the UI before this.
     pub fn paste(&self, text: &str) {
-        let bracketed = self.term.lock().mode().contains(TermMode::BRACKETED_PASTE);
-        // Normalise newlines to CR like a typed Enter; strip ESC so pasted text can't close the bracket early.
-        let clean: String = text
-            .replace("\r\n", "\r")
-            .replace('\n', "\r")
-            .chars()
-            .filter(|c| *c != '\x1b')
-            .collect();
-        let bytes = if bracketed {
-            format!("\x1b[200~{clean}\x1b[201~")
-        } else {
-            clean
-        };
-        self.write(bytes.into_bytes());
+        self.paste_with_readline_redraw(text, false);
+    }
+
+    /// With the Bash compatibility option, ask Readline to redisplay after inserting the text.
+    pub fn paste_with_readline_redraw(&self, text: &str, redraw: bool) {
+        let mode = *self.term.lock().mode();
+        self.write(paste_bytes(text, mode, redraw));
     }
 
     pub fn resize(&mut self, size: Size) {
@@ -1301,6 +1294,51 @@ fn viewport_point(t: &Term<Listener>, col: u16, row: u16) -> Point {
     let line = Line(i32::try_from(vp.line).unwrap_or(0) - i32::try_from(offset).unwrap_or(0));
     // Never above the oldest line, even if output pushed the offset past the history (see feed::clamp_display_offset).
     Point::new(line.max(t.topmost_line()), vp.column)
+}
+
+fn paste_bytes(text: &str, mode: TermMode, readline_redraw: bool) -> Vec<u8> {
+    // Normalise line endings and strip ESC so clipboard text cannot end the bracketed paste early.
+    let clean: String = text
+        .replace("\r\n", "\r")
+        .replace('\n', "\r")
+        .chars()
+        .filter(|c| *c != '\x1b')
+        .collect();
+    if !mode.contains(TermMode::BRACKETED_PASTE) {
+        return clean.into_bytes();
+    }
+
+    let mut framed = format!("\x1b[200~{clean}\x1b[201~");
+    // Readline redraws its active region on an empty paste without moving the cursor or inserting text.
+    if readline_redraw && !clean.is_empty() && !mode.contains(TermMode::ALT_SCREEN) {
+        framed.push_str("\x1b[200~\x1b[201~");
+    }
+    framed.into_bytes()
+}
+
+#[cfg(test)]
+mod paste_tests {
+    use super::*;
+
+    #[test]
+    fn readline_redraw_keeps_multiline_text_framed_and_skips_alternate_screen() {
+        let text = "один\r\ntwo\nthree\x1b";
+        let mode = TermMode::BRACKETED_PASTE;
+        let standard = "\x1b[200~один\rtwo\rthree\x1b[201~";
+        assert_eq!(
+            paste_bytes(text, mode, true),
+            format!("{standard}\x1b[200~\x1b[201~").into_bytes()
+        );
+        assert_eq!(paste_bytes(text, mode, false), standard.as_bytes());
+        assert_eq!(
+            paste_bytes(text, mode | TermMode::ALT_SCREEN, true),
+            standard.as_bytes()
+        );
+        assert_eq!(
+            paste_bytes(text, TermMode::empty(), true),
+            "один\rtwo\rthree".as_bytes()
+        );
+    }
 }
 
 #[cfg(all(test, unix))]
