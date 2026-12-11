@@ -551,6 +551,8 @@ pub struct Workspace {
     upd_sheet: Option<update_view::UpdateSheet>,
     /// The sheet just opened from the Updates page: give it the keyboard on the next frame.
     upd_sheet_focus: bool,
+    /// The main window's size, position and state, written when it changes and restored at the next start (#212).
+    geometry: crate::window_geometry::Tracker,
     _subs: Vec<Subscription>,
 }
 
@@ -875,8 +877,23 @@ impl Workspace {
             upd_started: false,
             upd_sheet: None,
             upd_sheet_focus: false,
+            geometry: crate::window_geometry::Tracker::new(),
             _subs: Vec::new(),
         };
+        // Issue #212: the window comes back where it was (written once it has been still for a moment, and at quit).
+        let sub = cx.observe_window_bounds(window, |ws, window, cx| {
+            ws.geometry
+                .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
+        });
+        ws._subs.push(sub);
+        // A change while the window was covered or minimized is recorded once it shows again.
+        let sub = cx.observe_window_visibility(window, |ws, visibility, window, cx| {
+            if visibility.is_visible() {
+                ws.geometry
+                    .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
+            }
+        });
+        ws._subs.push(sub);
         // BUG-072: every change of the workspace is followed by a look at what the open panes' PROD state derives
         // from (two integers and a pointer); only a change there walks the panes.
         let sub = cx.observe_self(|ws, cx| ws.sync_safety(cx));
@@ -959,6 +976,7 @@ impl Workspace {
         // The last session is written when the app quits too (also coalesced on every tab change while it runs).
         let quit_last = cx.on_app_quit(|ws, cx| {
             ws.write_last_session_now(cx);
+            ws.geometry.flush();
             async {}
         });
         ws._subs.push(quit_last);
