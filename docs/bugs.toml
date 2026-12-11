@@ -4243,3 +4243,87 @@ title = "The control-socket directory leaves room for OpenSSH's temporary socket
 expected = "A 50-byte directory is skipped for a shorter fallback (none: sharing off); 45 bytes fits, 46 does not; lengths count bytes, not characters; a socket named like OpenSSH's temporary one binds in the chosen directory."
 status = "passing"
 test = "myxterm-desktop: connect::tests::control_dir_reserves_openssh_temporary_suffix, connect::tests::control_dir_checks_temporary_socket_byte_boundaries, connect::tests::control_socket_temporary_name_binds_in_selected_directory"
+
+[[bug]]
+id = "BUG-102"
+title = "The main window forgot its size, position and maximized state: every start opened a centred 1180x760 window"
+source = "GitHub issue #212 item 1 (user report)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-157"
+# Root cause: main() opened the window with Bounds::centered(initial_window_size()) and nothing ever saved the window's
+# bounds. Fix: `window_geometry` keeps the normal (restore) bounds, the state (normal / maximized / full screen) and the
+# display id in window.toml in the data folder (myxterm-paths, so portable and Store builds use their own folders).
+# Written ~1 s after the window is still (each move/resize restarts the wait), off the UI thread, and at quit if a
+# change is waiting. A window that is not visible (minimized, or covered: macOS reports both) is not recorded; it is
+# recorded when it shows again. At start the record is checked against the connected displays: a display that is gone
+# or a title bar out of reach opens centred on the primary display (saved size, shrunk to fit), a window larger than
+# its display is shrunk and moved inside, a damaged or missing file is the default window. Demo mode and
+# MYXTERM_WINDOW neither read nor write it. Checked by hand on macOS only (portable dev build, one display): restore,
+# saving after a move and a resize, off-screen / unknown display / damaged / missing / oversized records, maximized
+# (opens zoomed). Not checked by hand: full screen, un-maximize back to the saved bounds, several displays, Windows,
+# Linux.
+
+[[regression]]
+id = "REG-157"
+title = "The window comes back where it was, inside the displays connected now; a damaged record is the default window"
+expected = "window.toml round-trips; missing keys, an unknown state (e.g. minimized), NaN/inf, a size below the minimum or above 10000 and absurd coordinates all mean the default window; a saved window on a connected display opens at its bounds; a display that is gone, or a title bar above, below or beside every display, opens centred on the primary with the saved size; the same monitor under a new id is found by position; a window larger than its display is shrunk and moved inside; maximized and full screen come back with their restore bounds, also on the primary when their display is gone; recording keeps the last normal bounds while maximized or full screen and ignores minimized or tiny reports."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::the_file_round_trips_and_damage_means_the_default, window_geometry::tests::no_saved_window_opens_centred_at_the_default_size, window_geometry::tests::a_saved_window_comes_back_where_it_was, window_geometry::tests::a_window_on_a_display_that_is_gone_opens_centred_on_the_primary, window_geometry::tests::an_unreachable_window_opens_centred_on_the_primary, window_geometry::tests::a_window_larger_than_its_display_is_shrunk_to_fit, window_geometry::tests::maximized_and_full_screen_come_back_with_their_restore_bounds, window_geometry::tests::recording_keeps_the_restore_bounds_and_never_a_minimized_window"
+
+[[bug]]
+id = "BUG-104"
+title = "Tunnels page: the type chips and the autostart caption were drawn in black, invisible in Dark and High contrast"
+source = "GitHub issue #219 (user report, Linux, 0.1.1)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-158"
+# Root cause: not a hard-coded colour but text that set no colour of its own. GPUI's default text colour is black and
+# neither the window root nor the Tunnels page set one, so the New/Edit tunnel form's type chips ("Local -> remote",
+# "Remote -> local", "SOCKS proxy"), the "Change" / "Use ... directly" / "Use a saved session instead" chips and the
+# "Start when MyXterm opens" caption were black: unreadable on the Dark and High contrast planes, fine only in Light.
+# Reproduced on macOS with a dev build (black chip labels and caption in Dark and High contrast). The same gap (a page
+# root without a text colour, with chips or captions that set none) is on the Credentials page (the kind and source
+# chips of its form), SSH keys and Commander; no tool page had a hard-coded rgb/hsla colour. Fix: the window root
+# gives every text the theme's TEXT colour; the Tunnels, Credentials, SSH keys and Commander roots set it too; the
+# tunnel chips and caption set it themselves.
+
+[[regression]]
+id = "REG-158"
+title = "Text that sets no colour of its own follows the theme; tool pages draw no hard-coded colour"
+expected = "The window root sets the theme's TEXT colour; the Tunnels, Credentials, SSH keys, Network tools, Run on hosts, About and Commander roots set it too; the tunnel chips set it on their label; no tool page, the Settings, Updates, Workspaces, environment labels, import and session editor views, or the workspace itself contains rgb(, rgba(, hsla(, ::black() or ::white(). Checked by hand on macOS: the Tunnels page (empty, with two tunnels, and the New tunnel form) in Dark, High contrast, Light and Follow system (macOS in dark mode)."
+status = "passing"
+test = "myxterm-desktop: workspace::tests::text_without_its_own_colour_follows_the_theme"
+
+[[bug]]
+id = "BUG-105"
+title = "On a small or scaled screen the first window was as large as the screen and its Windows title bar sat above the top edge: it could not be moved, resized, minimized or closed with the mouse"
+source = "GitHub issue #221 (user report, Windows 10, 0.1.1)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+regression = "REG-160"
+# Root cause (from the code; not reproduced on Windows): the window opened at 1180x760 logical px via
+# Bounds::centered, which shrinks the size to the display's work area but treats the bounds as the whole window. On
+# Windows GPUI's bounds are the client area (Linux with server-side decorations likely the same; not checked): the OS title bar and frame lie
+# outside them. On 1366x768 at 125 % (about 1093x582 logical px of work area) the client area filled the work area
+# from its top edge, so the title bar was above the screen. Fix: the first window is at most 90 % of the room left
+# after a title bar of 32 px and an 8 px frame (Chrome::OS_TITLE_BAR; none on macOS, whose bounds include the title
+# bar), never below the minimum size unless the screen is smaller, and is centred in that room; MYXTERM_WINDOW and
+# saved windows are fitted to the same room. Windows' work area excludes the taskbar; on Linux GPUI reports the whole
+# display. Not checked by hand on Windows or Linux.
+
+[[regression]]
+id = "REG-160"
+title = "The first window fits small and scaled displays with its title bar and frame on screen"
+expected = "1366x768 at 125 % (1092.8x582.4 work area): 90 % of the room below a 32 px title bar and inside an 8 px frame, smaller than 1180x760, title bar and frame inside the work area; the same on 1280x720 and on a display left of the primary; 4K at 150 %: 1180x760; a display smaller than the minimum gets the room there; room between 90 % and the minimum gets the minimum; MYXTERM_WINDOW sizes are kept where they fit and shrunk to the room where they don't; a saved full-display window comes back below the title bar."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::the_first_window_fits_small_and_scaled_displays_with_its_title_bar_on_screen"
