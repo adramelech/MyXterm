@@ -4,11 +4,13 @@
   (identity from packaging/msix/store-identity.json, version from the release tag) and packs it with makeappx.
   - Windows.Desktop only, full trust (runFullTrust): MyXterm is an ordinary Win32 program (ConPTY shells, OpenSSH,
     serial ports, helper processes), not a sandboxed app.
-  - File-system and registry write virtualization are OFF for the whole package (unvirtualizedResources +
-    desktop6:FileSystemWriteVirtualization / RegistryWriteVirtualization): %APPDATA%\MyXterm is the real per-user folder
-    (the same one the MSI and zip builds use, kept on uninstall, docs/user/DATA_LOCATIONS.md), and what the user's
-    shells in MyXterm tabs write to HKCU goes to the real registry. This needs Windows 10 2004 (build 19041), hence
-    MinVersion.
+  - Flexible virtualization (Store policy 10.6.3, ADR-0012 §4): MSIX write virtualization stays ON, except for the app's
+    own two data folders, %APPDATA%\MyXterm and %LOCALAPPDATA%\MyXterm. Those are the real per-user folders (the same
+    ones the MSI and zip builds use, kept on uninstall, docs/user/DATA_LOCATIONS.md). No other folder and no registry
+    key is excluded: MyXterm writes no registry keys. unvirtualizedResources is the restricted capability these
+    exclusions need. Flexible virtualization is a Windows 11 feature (ignored on Windows 10, where every new file in
+    AppData would be virtualized and deleted on uninstall), hence MinVersion 10.0.22000.0; Windows 10 users have the MSI,
+    zip and winget packages.
   - Never carries the portable marker (MyXterm.portable); the app ignores one inside a package anyway.
   - `myxterm` on the command line through the app execution alias.
 -->
@@ -17,9 +19,9 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 desktop desktop6 rescap">
+  IgnorableNamespaces="uap uap3 desktop virtualization rescap">
 
   <Identity
     Name="@IDENTITY_NAME@"
@@ -32,12 +34,16 @@
     <PublisherDisplayName>@PUBLISHER_DISPLAY_NAME@</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Remote infrastructure workstation: terminals, SSH, SFTP and tunnels. Free and open source forever. No accounts. No telemetry.</Description>
-    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
-    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <virtualization:FileSystemWriteVirtualization>
+      <virtualization:ExcludedDirectories>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\MyXterm</virtualization:ExcludedDirectory>
+        <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\MyXterm</virtualization:ExcludedDirectory>
+      </virtualization:ExcludedDirectories>
+    </virtualization:FileSystemWriteVirtualization>
   </Properties>
 
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
   <Resources>

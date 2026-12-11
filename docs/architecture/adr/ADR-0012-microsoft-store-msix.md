@@ -93,6 +93,29 @@ submits; the project builds the package.
     copy does with it, is an open follow-up (review MSIX_STORE R1 should-fix 3), as is an in-app "remove all MyXterm
     data and saved passwords" action for users who expect uninstall to do that.
 
+## Revision 2026-12-10: flexible virtualization (Store policy 10.6.3)
+
+Store certification denied `unvirtualizedResources` as used in §4 and §5a (virtualization off for the whole package,
+both file system and registry) and asked why flexible virtualization or narrowly scoped exclusions would not do. They
+do, with one cost:
+
+- The manifest no longer has `desktop6:FileSystemWriteVirtualization` / `RegistryWriteVirtualization`. It declares
+  `virtualization:FileSystemWriteVirtualization` with exactly two `ExcludedDirectory` entries,
+  `$(KnownFolder:RoamingAppData)\MyXterm` and `$(KnownFolder:LocalAppData)\MyXterm`, and no registry exclusion (MyXterm
+  writes none). `unvirtualizedResources` stays declared: Microsoft's flexible virtualization requires it for the
+  exclusions (https://learn.microsoft.com/en-us/windows/msix/desktop/flexible-virtualization).
+- Flexible virtualization is a Windows 11 feature; Windows 10 ignores it and would virtualize new files in AppData
+  (deleted on uninstall: §4's data-integrity failure). So MinVersion is now `10.0.22000.0`. Windows 10 users keep the
+  MSI, zip and winget packages, which have every feature; nothing is lost, only the Store channel is Windows 11 only.
+- Child processes (§5a): with the package-wide switch gone, the job now measures instead of assuming. A child the
+  packaged app starts (`reg.exe`, `cmd.exe`, as a shell in a tab would be) writes an `HKCU` key and a new file directly
+  in `%APPDATA%`; msix-test.ps1 fails unless both are in the real registry and folder and survive the uninstall. The
+  2026-11-30 run already saw a child's `HKCU` write reach the real registry with registry virtualization on. If a
+  future Windows virtualizes children, the fix is breakaway (`PROC_THREAD_ATTRIBUTE_DESKTOP_APP_POLICY` with
+  `PROCESS_CREATION_DESKTOP_APP_BREAKAWAY_ENABLE_PROCESS_TREE`) in the PTY spawn, not a wider exclusion.
+- Precedent: Windows Terminal's Store manifest also declares `unvirtualizedResources` with a narrow
+  `virtualization:` exclusion list.
+
 ## Alternatives considered
 
 - **Store listing of the unpackaged MSI/EXE** (the Store's "Win32 app" submission, an installer URL): no MSIX work, but
@@ -114,7 +137,8 @@ submits; the project builds the package.
   the one predicate.
 - **`virtualization:ExcludedDirectories`** (newer Windows; the build that introduced it is not verified here): would
   exclude only MyXterm's own folders from file-system virtualization, but raises MinVersion and does nothing for the
-  registry writes of child shells. Not taken.
+  registry writes of child shells. Not taken at first; taken on 2026-12-10 after certification refused the
+  package-wide switch-off (see "Revision 2026-12-10"; the job measures the child-shell writes).
 
 ## Not verified
 
