@@ -223,6 +223,12 @@ class NewsBuild(unittest.TestCase):
         self.assertEqual(self.run_news("check", "--today", "2026-12-08").returncode, 0)
         self.assertNotEqual(self.run_news("check", "--today", "2026-12-14").returncode, 0, "a due post is missing")
 
+    def test_quoted_header_values_lose_their_quotes(self):
+        self.assertEqual(news.unquote('"Free SSH client: MyXterm"'), "Free SSH client: MyXterm")
+        self.assertEqual(news.unquote("'a: b'"), "a: b")
+        self.assertEqual(news.unquote('"half'), '"half')
+        self.assertEqual(news.unquote('plain "inner" text'), 'plain "inner" text')
+
     def test_build_is_idempotent(self):
         self.build("2026-12-08")
         before = {p: p.read_bytes() for p in self.site.rglob("*") if p.is_file()}
