@@ -14,5 +14,9 @@ serialport = { version = "4.10.1", default-features = false }
 # Same version serialport uses (no second copy): poll(2) on the port plus a wake-up socket, so an idle tab costs nothing.
 nix = { version = "0.26", default-features = false, features = ["poll"] }
 
+[target.'cfg(windows)'.dependencies]
+# Overlapped COM I/O, so typing never waits for a pending read (BUG-106, issue #217). `serialport` still lists ports.
+myxterm-comport = { path = "../comport" }
+
 [dev-dependencies]
 serialport = { version = "4.10.1", default-features = false }
