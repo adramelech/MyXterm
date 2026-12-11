@@ -1595,7 +1595,7 @@ impl Workspace {
                     cx.notify()
                 }
                 // The pane's Files panel subscribes to this itself (ensure_files).
-                TerminalEvent::CwdChanged => {}
+                TerminalEvent::CwdChanged | TerminalEvent::Submitted => {}
                 TerminalEvent::CloseRequested => ws.close_pane_of(view, window, cx),
                 TerminalEvent::Input(bytes) => ws.mirror(view, cx, |v, cx| v.send_input(bytes, cx)),
                 TerminalEvent::Pasted(text) => ws.mirror(view, cx, |v, cx| v.send_paste(text, cx)),
@@ -2538,6 +2538,9 @@ impl Workspace {
                     && let Some(wd) = view.read(cx).cwd().cloned()
                 {
                     let _ = weak.update(cx, |p, cx| p.set_terminal_cwd(wd, cx));
+                }
+                if matches!(ev, TerminalEvent::Submitted) {
+                    let _ = weak.update(cx, |p, cx| p.terminal_submitted(cx));
                 }
             }));
         let source = view.downgrade();

@@ -4286,3 +4286,30 @@ title = "Programs that ask for the mouse get xterm mouse reports from the focuse
 expected = "With 1000/1002/1003 and 1006 (mc, htop, tmux) a click, a drag across cells, the release and the wheel arrive as SGR reports (1-based, release as m, wheel 64/65); the default encoding sends CSI M with release as button 3 and drops cells past 223; 1003 reports a move with no button once per cell; right and middle buttons go to the program; a release outside the pane is reported at the grid edge; no local selection starts; Shift+drag selects and Shift+wheel scrolls back locally; scrolled back, the mouse stays local; on the alternate screen without tracking the wheel sends cursor keys only while 1007 is on; encoding allocates nothing. A reported right press focuses its pane (and the tab's focused pane) and the next key goes there; the focusing click into a PROD pane only focuses (drag and release swallowed), into another pane it is reported; a held press ends with its release on blur and window deactivation, silently when tracking stops; an unfocused pane or a background window reports no motion or wheel; input lock and transfers keep the mouse local; the find bar, the paste card and the link plate are never reported through."
 status = "passing"
 test = "myxterm-terminal: mouse::tests (12 tests incl. the_engine_sets_the_modes_programs_ask_for), tests/mouse_alloc.rs encoding_a_report_allocates_nothing; myxterm-desktop: terminal_view::mouse_report_tests::{mc_gets_sgr_clicks_drags_and_the_wheel, right_and_middle_go_to_the_program, shift_keeps_selection_and_scrollback_local, default_encoding_and_any_motion, alternate_scroll_sends_cursor_keys_while_1007_is_on, without_tracking_the_mouse_selects_as_before, prod_keeps_mouse_paste_off, a_reported_right_click_focuses_its_pane_and_keys_follow, the_click_that_focuses_a_prod_pane_only_focuses, a_held_press_ends_with_its_release_on_blur, the_window_going_to_the_background_ends_a_press, a_drag_ends_when_the_program_stops_tracking, an_unfocused_pane_reports_no_motion_or_wheel, the_input_lock_and_a_transfer_keep_the_mouse_local, overlays_over_the_grid_are_never_reported}, terminal_view::tests::mouse_reports_need_tracking_a_live_view_and_no_card, workspace::mouse_focus_ui_tests::a_reported_right_press_focuses_its_split_pane"
+
+[[bug]]
+id = "BUG-099"
+title = "Follow terminal folder did nothing on servers whose shell sends no OSC 7 (Check Point Expert mode, stock bash)"
+source = "User report to the owner, 2026-12-10 (Windows 0.1.1 portable, Check Point management server)"
+report_date = "2026-12-10"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-154"
+# Root cause: the Files panel only learned the terminal's folder from OSC 7, which stock bash and most appliances
+# never send; turning Follow on then changed nothing and said nothing (only a tooltip mentioned OSC 7). Fix: with
+# no OSC 7 from the pane, Enter in the terminal (debounced 0.4 s), turning Follow on, or "Go to terminal folder" asks
+# the server: one constant read-only script on its own channel of the same connection finds the connection's sshd,
+# its child with a controlling tty, that tty's foreground process group leader, and prints its name and readlink of
+# /proc/<pid>/cwd. Nothing is typed into the terminal. ssh/telnet/docker-like clients mean "different host"; tmux,
+# screen, another user's process or two terminals on one connection mean "can't tell" (tooltip says so). OSC 7, when
+# the shell sends it, still wins. Checked by hand against a Linux lab host over a shared connection (cd, a foreground
+# program, two terminals); not yet checked on Check Point Gaia or Windows.
+
+[[regression]]
+id = "REG-154"
+title = "The server's answer about the terminal's folder is validated, and the probe script needs no quoting"
+expected = "name + absolute path is used; ssh/telnet mean another host; tmux means unknown; relative, '..', deleted, control or bidi characters, invalid UTF-8, over 4096 bytes are ignored; the script has no quote, backslash, '!' or newline."
+status = "passing"
+test = "myxterm-files: tests::term_folder_answer_is_validated, tests::term_folder_script_needs_no_quoting"
