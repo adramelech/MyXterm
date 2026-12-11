@@ -274,7 +274,8 @@ status = "not_implemented"
 id = "REG-041"
 title = "Mouse reporting override"
 expected = "When a remote app enables mouse tracking or the alternate screen, a modifier (e.g. Shift) still allows local selection and scrollback; tmux mouse mode works without extra settings."
-status = "not_implemented"
+status = "implemented"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::shift_keeps_selection_and_scrollback_local, terminal_view::mouse_report_tests::prod_keeps_mouse_paste_off (Shift override with 1002/1006 on; tmux itself not run in a test or by hand yet)"
 
 [[regression]]
 id = "REG-042"
@@ -3172,7 +3173,6 @@ status = "fixed"
 # HWND from GPUI via raw-window-handle; after a Windows mode change it is set again on the next frame, after GPUI's own
 # call. No-op on macOS and Linux. Not verified on a real Windows machine yet (CI compiles it).
 
-
 [[regression]]
 id = "REG-113"
 title = "Nothing published on the channel is an answer, not a \"not found\" error"
@@ -3331,7 +3331,6 @@ regression = "REG-119"
 # from main made after rc.5 was offered rc.5: an update backwards. Fix: version::is_update refuses offers to a 0.0.0
 # version (version::is_unversioned); the check reports up to date and names the newest release instead.
 
-
 [[regression]]
 id = "REG-120"
 title = "Keys typed for the terminal never answer a sign-in card (host key, send stored password)"
@@ -3359,7 +3358,6 @@ regression = "REG-120"
 # count); Tab into a trust card lands on its safe button first. Held-back keys reach nothing (not the card, not the
 # shell, never replayed) and the card says typing was paused. Behavioural tests on GPUI's test platform (ui_tests).
 
-
 [[regression]]
 id = "REG-121"
 title = "Windows: AltGr characters are typed in terminals, never sent as Ctrl/Alt control bytes"
@@ -3386,8 +3384,6 @@ regression = "REG-121"
 # (platform::CTRL_ALT_IS_ALTGR) and leaves it to the OS text input, the same path as plain typing; GPUI already skips
 # key bindings for such a key while a terminal or text field has focus. The find bar no longer reads AltGr+U as Ctrl+U.
 # Not yet verified on real Windows: QA re-tests with the on-screen keyboard.
-
-
 
 [[regression]]
 id = "REG-126"
@@ -3453,8 +3449,6 @@ regression = "REG-127"
 # cold::Exclusion::SystemClient and are never queued; the restore bar says "N opening in another app stay manual" and
 # the card says why. An explicit open (double-click, the card's Connect) is unchanged.
 # Confirmed by reading the code and by the unit tests; not reproduced by hand in the running app.
-
-
 
 [[regression]]
 id = "REG-128"
@@ -3522,7 +3516,6 @@ regression = "REG-131"
 # with the keyboard, and Enter on a focused control clicks it instead of also saving. SecureInput is unchanged (its
 # value is still wiped; focus moves never read it).
 # Not verified by hand on screen yet, on Windows or macOS; no scroll-into-view (both forms fit in the tool page).
-
 
 [[regression]]
 id = "REG-122"
@@ -3610,9 +3603,6 @@ regression = "REG-124"
 # that is still in the OS pipe buffer in front of the Disconnect frame can be acted on until the helper reads the
 # frame; bounded by the pipe buffer and by the 250 ms / 2 s kills.
 
-
-
-
 [[regression]]
 id = "REG-129"
 title = "Opening Files automatically never changes a terminal's size after its shell started"
@@ -3675,8 +3665,6 @@ regression = "REG-130"
 # picks up a place freed outside a pane event (two comparisons per frame). Not measured with a profiler; the model test
 # counts looks and timers (ten idle minutes with four cards: one look, no timer).
 
-
-
 [[regression]]
 id = "REG-125"
 title = "macOS: portable mode never needs a file inside the app bundle"
@@ -3702,7 +3690,6 @@ regression = "REG-125"
 # marker is ignored and reported; a bundle directly in /Applications, ~/Applications or ~/Downloads never switches
 # (shared folders; the .dmg and the cask install there); a translocated copy stays installed and says why.
 # Not verified by hand: the signed app in portable mode on a real Mac.
-
 
 [[regression]]
 id = "REG-132"
@@ -3736,7 +3723,6 @@ regression = "REG-132"
 # can't answer a card and arrive at the remote shell after sign-in, like type-ahead in any terminal. Open all /
 # several selected: unchanged, one activation in add_cold_tabs; the connect queue never focuses (BUG-073).
 # Not checked by hand in the app yet; not checked on Windows or Linux.
-
 
 [[bug]]
 id = "BUG-079"
@@ -3860,7 +3846,6 @@ expected = "On the sign-in card, Tab goes user name, password, Remember, Connect
 status = "passing"
 test = "myxterm-desktop: rdp_view::card_ui_tests::tab_and_shift_tab_cycle_the_sign_in_card, rdp_view::card_ui_tests::the_platforms_tab_moves_from_a_clicked_user_name_to_the_password, rdp_view::card_ui_tests::tab_from_the_pane_enters_the_card, rdp_view::tests::tab_walks_the_sign_in_card_in_screen_order"
 
-
 [[bug]]
 id = "BUG-083"
 title = "Built-in SSH: the first characters typed while a tab connected were lost (\"ho qa157\")"
@@ -3949,7 +3934,6 @@ expected = "Folder of four sessions to 127.0.0.1 port 1 plus a PROD one; lab-1 a
 status = "passing"
 test = "myxterm-desktop: workspace::workspaces_view::open_all_ui_tests::open_all_reconnects_ended_tabs_in_place, cold::tests::open_all_reconnects_ended_tabs_and_counts_prod"
 
-
 [[bug]]
 id = "BUG-086"
 title = "After \"Change split layout\" a pane drew its old screen in its new size until more output arrived"
@@ -3984,7 +3968,6 @@ title = "Every pane draws its new size in the frame that resizes it"
 expected = "Four panes; switch the layout columns, rows, grid, columns, rows, drawing one frame each: in every frame every pane draws a screen of exactly its new grid size."
 status = "passing"
 test = "myxterm-desktop: pane_split::hit_tests::every_pane_draws_its_new_size_in_the_frame_that_resizes_it"
-
 
 [[bug]]
 id = "BUG-088"
@@ -4024,7 +4007,6 @@ expected = "Type qa-test-three and qa-test-thrXX into Secret and Again as macOS 
 status = "passing"
 test = "myxterm-desktop: secure_input::tests::a_replacement_at_the_end_replaces_and_any_other_range_is_refused, secure_input::tests::composing_shows_the_keyboard_hint_and_refuses, password_change::ui_tests::replacements_and_compositions_never_give_a_wrong_secret, password_change::ui_tests::the_sheet_refuses_while_an_input_method_composes, keys_view::tests::the_passphrase_pair_uses_the_shared_rule, secure_input::tests::no_key_down_types_a_character, secure_input::tests::committed_text_is_what_the_field_holds, secure_input::tests::type_it_again_refuses_an_empty_first_entry_and_any_difference, password_change::ui_tests::the_fields_hold_the_committed_text_and_refuse_a_mismatch, password_change::ui_tests::the_sheet_refuses_a_mismatch_by_enter_and_by_save, credentials_view::tests::save_refuses_a_mismatch_before_any_store_job"
 
-
 [[bug]]
 id = "BUG-089"
 title = "Credentials tab said \"used by 0 sessions\" for a credential a saved Telnet session uses"
@@ -4050,7 +4032,6 @@ expected = "Credentials tab open; a Telnet session with credential c-telnet is a
 status = "passing"
 test = "myxterm-desktop: workspace::hosts_ui_tests::the_credentials_tab_counts_follow_the_sessions_file, workspace::tests::credential_usage_counts_every_kind_and_the_proxy"
 
-
 [[bug]]
 id = "BUG-090"
 title = "Credential rows clipped their two lines; the unencrypted and Telnet warnings ran past the right edge"
@@ -4072,6 +4053,7 @@ title = "Credential rows grow with their text; the unencrypted and Telnet warnin
 expected = "The credential row has a minimum, not a fixed, height; the checkbox explanation and the Telnet warning take the rest of their row (flex_1, min_w_0) so they wrap."
 status = "passing"
 test = "myxterm-desktop: credentials_view::tests::rows_grow_and_long_warnings_wrap"
+
 [[bug]]
 id = "BUG-087"
 title = "PROD pane: the \"Mouse paste is off\" note's text was cut with the Files dock open (\"Mouse paste is off in PR… use Ctrl+Shift+V\")"
@@ -4267,3 +4249,40 @@ title = "A MobaXterm '[credential]' user field imports as the credential's name 
 expected = "'[admin]' and '[ ops ]' import as users admin and ops, '[]' as no user, 'a[b]' unchanged; the summary counts the two sessions."
 status = "passing"
 test = "myxterm-sessions: mobaxterm::tests::a_stored_credential_reference_becomes_its_name_and_is_reported"
+
+[[bug]]
+id = "BUG-101"
+title = "The mouse did nothing in Midnight Commander, htop, vim or tmux: the terminal never sent mouse reports"
+source = "GitHub issue #220 (mc over SSH to Ubuntu 26.04, TERM=xterm-256color)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-156"
+# Root cause: not the terminal type. The engine (alacritty_terminal 0.26) recorded the mouse modes programs set
+# (1000/1002/1003, 1005/1006, 1007), but the terminal view never read them: every click, drag and wheel turn stayed
+# local (selection, scrollback; the wheel became cursor keys on the alternate screen), so mc and htop never saw the
+# mouse. Fix: a report encoder in myxterm-terminal (mouse.rs: default, UTF-8 and SGR encodings, Shift/Meta/Control
+# bits, fixed stack buffer) and the view routes presses, releases, drags (1002), any-motion (1003, once per cell) and
+# the wheel (64/65) to the program while it asked for the mouse, the view is at the live bottom and no card of the
+# pane waits. Shift keeps selection, scrollback and the mouse-paste buttons local (REG-041); the scrollbar stays
+# local; PROD keeps mouse paste off. The wheel's cursor keys on the alternate screen now follow 1007. Modes 9 (X10)
+# and 1015 (urxvt) are not parsed by the engine and get no reports. Not yet checked by hand in a real mc, htop, vim
+# or tmux session.
+# Design review (F1-F6) changes: a reported press (right and middle too) focuses its pane, and the tab's focused pane
+# follows, so the next key goes to the same host; a held press ends with its release when the pane loses focus (other
+# pane, tab switch, card), when the window goes to the background, and ends silently when the program stops tracking;
+# motion and the wheel are reported only from the focused pane of the active window; with the input lock set or a
+# transfer owning the wire the mouse stays local (selection without Shift); the link plate's area is never reported
+# and the pane's cards, the sign-in card and the ZMODEM card occlude the grid. Decision (F4): the click that moves
+# focus into a PROD pane (from another pane or another window) only focuses it, and its drag and release are
+# swallowed; in other panes that click is reported too, as in xterm. A release whose press was reported goes out
+# even if a card came up or the view scrolled back meanwhile, clamped to the encoding's last cell.
+
+[[regression]]
+id = "REG-156"
+title = "Programs that ask for the mouse get xterm mouse reports from the focused pane; Shift keeps the mouse local"
+expected = "With 1000/1002/1003 and 1006 (mc, htop, tmux) a click, a drag across cells, the release and the wheel arrive as SGR reports (1-based, release as m, wheel 64/65); the default encoding sends CSI M with release as button 3 and drops cells past 223; 1003 reports a move with no button once per cell; right and middle buttons go to the program; a release outside the pane is reported at the grid edge; no local selection starts; Shift+drag selects and Shift+wheel scrolls back locally; scrolled back, the mouse stays local; on the alternate screen without tracking the wheel sends cursor keys only while 1007 is on; encoding allocates nothing. A reported right press focuses its pane (and the tab's focused pane) and the next key goes there; the focusing click into a PROD pane only focuses (drag and release swallowed), into another pane it is reported; a held press ends with its release on blur and window deactivation, silently when tracking stops; an unfocused pane or a background window reports no motion or wheel; input lock and transfers keep the mouse local; the find bar, the paste card and the link plate are never reported through."
+status = "passing"
+test = "myxterm-terminal: mouse::tests (12 tests incl. the_engine_sets_the_modes_programs_ask_for), tests/mouse_alloc.rs encoding_a_report_allocates_nothing; myxterm-desktop: terminal_view::mouse_report_tests::{mc_gets_sgr_clicks_drags_and_the_wheel, right_and_middle_go_to_the_program, shift_keeps_selection_and_scrollback_local, default_encoding_and_any_motion, alternate_scroll_sends_cursor_keys_while_1007_is_on, without_tracking_the_mouse_selects_as_before, prod_keeps_mouse_paste_off, a_reported_right_click_focuses_its_pane_and_keys_follow, the_click_that_focuses_a_prod_pane_only_focuses, a_held_press_ends_with_its_release_on_blur, the_window_going_to_the_background_ends_a_press, a_drag_ends_when_the_program_stops_tracking, an_unfocused_pane_reports_no_motion_or_wheel, the_input_lock_and_a_transfer_keep_the_mouse_local, overlays_over_the_grid_are_never_reported}, terminal_view::tests::mouse_reports_need_tracking_a_live_view_and_no_card, workspace::mouse_focus_ui_tests::a_reported_right_press_focuses_its_split_pane"

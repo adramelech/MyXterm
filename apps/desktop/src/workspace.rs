@@ -7147,6 +7147,7 @@ impl Workspace {
                 let receives = self.pane_receives(t, p);
                 let excluded = t.broadcast && !receives;
                 let view = p.view.clone();
+                let took = view.clone();
                 frame
                     .on_mouse_down(
                         MouseButton::Left,
@@ -7161,6 +7162,13 @@ impl Workspace {
                             }
                         }),
                     )
+                    // A right or middle press the pane took (a mouse report to its program, a mouse paste) focused
+                    // that pane: the tab follows, so pane actions and the next keys go to the same host (BUG-101).
+                    .on_any_mouse_down(cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
+                        if ev.button != MouseButton::Left {
+                            ws.follow_pane_focus(&took, window, cx);
+                        }
+                    }))
                     .child(p.view.clone())
                     // Participation (amber) and focus (accent) are separate rings, so focus never disappears. Only with
                     // multi-input on: otherwise the 1 px divider is the only line between panes.
@@ -8103,6 +8111,26 @@ impl Workspace {
             }
         })
         .detach();
+    }
+
+    /// The active tab's focused pane follows keyboard focus into `view` (after a press the pane took itself).
+    fn follow_pane_focus(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !view.focus_handle(cx).contains_focused(window, cx) {
+            return;
+        }
+        if let Some(Tab::Terminal(t)) = self.tabs.get_mut(self.active)
+            && let Some(pi) = t.panes.iter().position(|p| &p.view == view)
+            && t.focused != pi
+        {
+            t.focused = pi;
+            self.settle_dock(cx);
+            cx.notify();
+        }
     }
 
     /// "Duplicate as new tab" on a pane's reconnect bar: the same destination in a new tab (this pane stays).
@@ -9170,6 +9198,96 @@ mod hosts_ui_tests {
 /// REG-146 (BUG-091): the close sheet names, and closes, exactly the tabs the user asked to close, whatever happens to
 /// the other tabs while it is open. The real workspace in GPUI's test window, in a throw-away profile; the live tabs
 /// are SSH panes whose stream never opens (no network).
+/// BUG-101 review F1: a right press that a split pane reports to its program (tmux, mc) makes that pane the tab's
+/// focused pane, keyboard focus included, as a left press does: the next key and pane action go to the same host.
+#[cfg(test)]
+mod mouse_focus_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{Modifiers, MouseButton, TestAppContext};
+
+    #[test]
+    fn a_reported_right_press_focuses_its_split_pane() {
+        in_profile("workspace::mouse_focus_ui_tests::right_press_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_reported_right_press_focuses_its_split_pane"]
+    fn right_press_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (a, b) = ws.update_in(cx, |ws, window, cx| {
+            // Streams that never open (see scrollbar_ui_tests): only the seeded output is shown. B runs a program
+            // with the mouse on.
+            let pane = |out: &[u8], cx: &mut Context<Workspace>| {
+                let spec = StreamSpec {
+                    connecting: None,
+                    connect: Box::new(|| {
+                        loop {
+                            std::thread::park();
+                        }
+                    }),
+                };
+                let view = TerminalView::open_stream_seeded(
+                    spec,
+                    Identity::Telnet {
+                        host: "127.0.0.1".into(),
+                        port: 23,
+                    },
+                    out,
+                    cx,
+                )
+                .expect("view");
+                Pane {
+                    view,
+                    session: None,
+                    files: None,
+                    conn: None,
+                    link: None,
+                    dock: Some(false),
+                    auto_dock: false,
+                }
+            };
+            let a = pane(b"", cx);
+            let b = pane(b"\x1b[?1049h\x1b[?1000h\x1b[?1006h", cx);
+            let views = (a.view.clone(), b.view.clone());
+            let uid = next_tab_uid(cx);
+            ws.tabs.push(Tab::Terminal(TermTab::new(
+                uid,
+                vec![a, b],
+                0,
+                Layout::Columns,
+            )));
+            let i = ws.tabs.len() - 1;
+            ws.activate(i, window, cx);
+            views
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let focused_pane = |ws: &Entity<Workspace>, cx: &mut gpui::VisualTestContext| {
+            ws.read_with(cx, |ws, _| match ws.tabs.get(ws.active) {
+                Some(Tab::Terminal(t)) => t.focused,
+                _ => usize::MAX,
+            })
+        };
+        assert_eq!(focused_pane(&ws, cx), 0);
+        let p = b
+            .read_with(cx, |t, _| t.cell_centre(1, 1))
+            .expect("pane B laid out");
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        cx.run_until_parked();
+        assert_eq!(focused_pane(&ws, cx), 1, "the tab's focused pane follows");
+        let (fa, fb) = cx.update(|window, cx| {
+            (
+                a.focus_handle(cx).is_focused(window),
+                b.focus_handle(cx).is_focused(window),
+            )
+        });
+        assert!(fb && !fa, "keyboard focus is in pane B");
+    }
+}
+
 /// QA (build 6704788): dragging the scrollbar thumb of a terminal tab in the real workspace.
 #[cfg(test)]
 mod scrollbar_ui_tests {

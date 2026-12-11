@@ -13,12 +13,13 @@ use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
 use gpui::{
     App, Bounds, ClipboardItem, Context, ElementInputHandler, Entity, EntityInputHandler,
-    EventEmitter, FocusHandle, Focusable, FontStyle, FontWeight, KeyDownEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollEvent, SharedString,
-    Subscription, Task, TextAlign, TextRun, UTF16Selection, UnderlineStyle, Window, canvas, div,
-    fill, point, prelude::*, px, size as gsize,
+    EventEmitter, FocusHandle, Focusable, FontStyle, FontWeight, KeyDownEvent, Modifiers,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollEvent,
+    SharedString, Subscription, Task, TextAlign, TextRun, UTF16Selection, UnderlineStyle, Window,
+    canvas, div, fill, point, prelude::*, px, size as gsize,
 };
 use myxterm_sshterm::{Note, NoteAction, NoteLevel};
+use myxterm_terminal::mouse::{self, MouseMode};
 use myxterm_terminal::{
     Command, LinkAction, LinkHit, Notice, NoticeInbox, NoticeSet, Palette, SelectKind, Session,
     Size, Snapshot, StreamSpec, Why,
@@ -71,6 +72,8 @@ const SB_HIT: f32 = 14.0;
 const SB_MIN_THUMB: f32 = 24.0;
 /// How long the bar stays after the last scroll or after the pointer leaves it.
 const SB_LINGER: std::time::Duration = std::time::Duration::from_millis(1000);
+/// Most lines one wheel event sends to the program (as reports or cursor keys): a fling is not a flood.
+const WHEEL_MAX_LINES: usize = 50;
 
 #[derive(Default)]
 struct Scrollbar {
@@ -312,6 +315,17 @@ pub struct TerminalView {
     bounds: Option<Bounds<Pixels>>,
     scroll_acc: f32,
     selecting: bool,
+    /// The button whose press went to the program as a mouse report (TERM-102): its motion and release go there too.
+    mouse_held: Option<mouse::Button>,
+    /// The cell of the last reported mouse event: motion is reported only when the pointer reaches another cell.
+    mouse_cell: Option<(u16, u16)>,
+    /// The button of a press that only moved focus into a PROD pane (F4 decision, BUG-101): its drag and release
+    /// are swallowed too.
+    mouse_swallowed: Option<mouse::Button>,
+    /// Blur and window-deactivation hooks that end a held press (registered at the first render, which has a window).
+    mouse_subs: Vec<Subscription>,
+    /// Where the link plate was drawn this frame: the pointer over it is not over the grid (no report).
+    plate_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     pending_paste: Option<PendingPaste>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
     break_note: Option<StripNote>,
@@ -697,6 +711,11 @@ impl TerminalView {
             bounds: None,
             scroll_acc: 0.0,
             selecting: false,
+            mouse_held: None,
+            mouse_cell: None,
+            mouse_swallowed: None,
+            mouse_subs: Vec::new(),
+            plate_bounds: Default::default(),
             pending_paste: None,
             break_note: None,
             hover_link: None,
@@ -1785,11 +1804,16 @@ impl TerminalView {
     }
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let was_focused = self.mouse_focused(window, cx);
         window.focus(&self.focus, cx);
         // A press always starts afresh: a thumb drag whose release was never seen ends here.
         self.sb.drag = None;
         if ev.click_count == 1 && !ev.modifiers.secondary(cx) && self.sb_mouse_down(ev.position, cx)
         {
+            return;
+        }
+        // A program that asked for the mouse (mc, htop, vim, tmux) gets the press; Shift keeps it local (REG-041).
+        if self.mouse_press(mouse::Button::Left, ev, was_focused, window, cx) {
             return;
         }
         let (col, row) = self.cell_at(ev.position);
@@ -1844,7 +1868,7 @@ impl TerminalView {
         cx.notify();
     }
 
-    fn mouse_move(&mut self, ev: &MouseMoveEvent, _window: &mut Window, cx: &mut Context<Self>) {
+    fn mouse_move(&mut self, ev: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
         // A selection only follows the button that started it: a move without it (the release was missed) ends
         // it, and a drag of something else (a split divider, files) never extends it.
         if self.selecting && ev.pressed_button != Some(MouseButton::Left) {
@@ -1852,6 +1876,9 @@ impl TerminalView {
         }
         if self.sb.drag.is_some() {
             // The thumb drag follows the pointer through a window listener (see `render`), also outside the pane.
+            return;
+        }
+        if self.mouse_motion(ev, window, cx) {
             return;
         }
         if ev.pressed_button.is_none() {
@@ -1870,6 +1897,12 @@ impl TerminalView {
 
     /// The OSC 8 link under a window position, if the position is on a grid cell.
     fn link_under(&self, pos: Point<Pixels>) -> Option<LinkHit> {
+        let (col, row) = self.grid_cell(pos)?;
+        self.session.link_at(col, row)
+    }
+
+    /// The grid cell under a window position; `None` on the padding or outside the grid.
+    fn grid_cell(&self, pos: Point<Pixels>) -> Option<(u16, u16)> {
         let b = self.bounds?;
         let x = f32::from(pos.x - b.origin.x - self.pad.0);
         let y = f32::from(pos.y - b.origin.y - self.pad.1);
@@ -1878,10 +1911,260 @@ impl TerminalView {
         }
         let (col, row) = self.cell_at(pos);
         let size = self.session.size();
-        if col >= size.cols || row >= size.rows {
+        (col < size.cols && row < size.rows).then_some((col, row))
+    }
+
+    /// The grid cell nearest a window position (a drag or release outside the grid reports the edge, as in xterm).
+    fn grid_cell_clamped(&self, pos: Point<Pixels>) -> (u16, u16) {
+        let (col, row) = self.cell_at(pos);
+        let size = self.session.size();
+        (
+            col.min(size.cols.saturating_sub(1)),
+            row.min(size.rows.saturating_sub(1)),
+        )
+    }
+
+    /// Something of the pane's own waits for the user (a link card, link keyboard focus, a paste or sign-in card, a
+    /// ZMODEM offer): the mouse stays local then and nothing reaches the program.
+    fn mouse_busy(&self, cx: &App) -> bool {
+        self.link_card.is_some()
+            || self.link_focus.is_some()
+            || self.pending_paste.is_some()
+            || self.input_blocked(cx)
+            || self.zmodem_attention()
+    }
+
+    /// Whether a new press, motion or wheel turn with `mode` goes to the program as a report (TERM-102) rather than
+    /// to the terminal (selection, scrollback, paste). `local` is the user's override: Shift (REG-041). With the
+    /// input lock set or a transfer owning the wire the mouse stays local, so selection works without Shift.
+    fn mouse_routes(&self, mode: &MouseMode, local: bool, cx: &App) -> bool {
+        !local
+            && !self.exited
+            && !self.session.input_dropped()
+            && mouse_to_program(mode, self.mouse_busy(cx))
+    }
+
+    /// The program's mouse modes when a new event goes to it (see [`Self::mouse_routes`]), else `None`.
+    fn mouse_target(&self, local: bool, cx: &App) -> Option<MouseMode> {
+        let mode = self.session.mouse_mode();
+        self.mouse_routes(&mode, local, cx).then_some(mode)
+    }
+
+    /// This pane is where the user works: its terminal (or a child) has keyboard focus and the window is active.
+    /// Motion and the wheel are reported only then; a press first focuses the pane (BUG-101 review F1, F3).
+    fn mouse_focused(&self, window: &Window, cx: &App) -> bool {
+        window.is_window_active() && self.focus.contains_focused(window, cx)
+    }
+
+    /// The modes for the release of a press the program got: it goes out whenever the program still tracks the
+    /// mouse and input can reach it (a card or scrollback that came up meanwhile stops new presses only).
+    fn release_target(&self, cx: &App) -> Option<MouseMode> {
+        if self.exited || self.input_blocked(cx) || self.session.input_dropped() {
             return None;
         }
-        self.session.link_at(col, row)
+        let mode = self.session.mouse_mode();
+        mode.reporting().then_some(mode)
+    }
+
+    /// The grid cell under a window position for a new report: `None` off the grid and over the link plate (an
+    /// overlay drawn above the grid; the other cards occlude or make the pane busy).
+    fn report_cell(&self, pos: Point<Pixels>) -> Option<(u16, u16)> {
+        if self.plate_bounds.get().is_some_and(|b| b.contains(&pos)) {
+            return None;
+        }
+        self.grid_cell(pos)
+    }
+
+    /// Writes a mouse report (never mirrored to other panes: its cells are this pane's). Kept type-ahead goes first;
+    /// the session's input lock and a running transfer still drop it. A release past what the encoding carries goes
+    /// out at its last cell, so the program never keeps a button down.
+    fn send_mouse(&mut self, ev: &mouse::MouseEvent, mode: MouseMode, cx: &mut Context<Self>) {
+        if !mode.tracking.wants(ev) {
+            return;
+        }
+        let mut ev = *ev;
+        if ev.action == mouse::Action::Release
+            && let Some(limit) = mode.encoding.limit()
+        {
+            ev.col = ev.col.min(limit - 1);
+            ev.row = ev.row.min(limit - 1);
+        }
+        if let Some(r) = mouse::encode(&ev, mode.encoding) {
+            self.settle_type_ahead(cx);
+            self.session.write(r.as_bytes().to_vec());
+        }
+    }
+
+    /// A press of `button` in the grid: reported to the program when it asked for the mouse and neither Shift nor
+    /// ⌘ (Ctrl on Windows/Linux: links) is held. Whether it was taken. A taken press focuses the pane first, so the
+    /// next key goes to the same host as the click (review F1).
+    ///
+    /// The press that moves focus into the pane (`was_focused` false: another pane or another window had it) is
+    /// decided by the pane (review F4): in a PROD pane it only focuses, and its drag and release are swallowed, so a
+    /// click meant to start typing never lands on a button of htop or mc on a production host; elsewhere it is
+    /// reported too, as xterm and most terminals do.
+    fn mouse_press(
+        &mut self,
+        button: mouse::Button,
+        ev: &MouseDownEvent,
+        was_focused: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if ev.modifiers.secondary(cx) {
+            return false;
+        }
+        let Some(mode) = self.mouse_target(ev.modifiers.shift, cx) else {
+            return false;
+        };
+        let Some((col, row)) = self.report_cell(ev.position) else {
+            return false;
+        };
+        window.focus(&self.focus, cx);
+        // A press always starts afresh (a release that never came ends here).
+        self.mouse_held = None;
+        self.mouse_swallowed = None;
+        if !was_focused && self.link.prod() {
+            self.mouse_swallowed = Some(button);
+            cx.notify();
+            return true;
+        }
+        self.mouse_held = Some(button);
+        self.mouse_cell = Some((col, row));
+        let report = mouse::MouseEvent {
+            action: mouse::Action::Press,
+            button: Some(button),
+            mods: mouse_mods(&ev.modifiers),
+            col,
+            row,
+        };
+        self.send_mouse(&report, mode, cx);
+        true
+    }
+
+    /// Pointer motion: reported (1002 with the held button, 1003 also with none) when it reaches another cell.
+    /// Whether the move belonged to the program (a held or swallowed press): then nothing local follows it.
+    fn mouse_motion(
+        &mut self,
+        ev: &MouseMoveEvent,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.mouse_swallowed.is_some() {
+            return true;
+        }
+        let Some(held) = self.mouse_held else {
+            // A drag of something else (a selection, a divider, files) is never reported; nor is a move over a pane
+            // the user is not working in, or in a window in the background (review F3).
+            if ev.pressed_button.is_some() || !self.mouse_focused(window, cx) {
+                return false;
+            }
+            let Some(mode) = self.mouse_target(ev.modifiers.shift, cx) else {
+                return false;
+            };
+            let Some(cell) = self.report_cell(ev.position) else {
+                return false;
+            };
+            if self.mouse_cell != Some(cell) {
+                self.mouse_cell = Some(cell);
+                let report = mouse::MouseEvent {
+                    action: mouse::Action::Motion,
+                    button: None,
+                    mods: mouse_mods(&ev.modifiers),
+                    col: cell.0,
+                    row: cell.1,
+                };
+                self.send_mouse(&report, mode, cx);
+            }
+            return false;
+        };
+        let mode = self.session.mouse_mode();
+        if !mode.reporting() {
+            // The program stopped tracking: the drag is over, with nothing to release (review F2).
+            self.mouse_held = None;
+            return false;
+        }
+        if !self.mouse_routes(&mode, false, cx) {
+            // A card came up or the view scrolled back: no motion, the release still goes out.
+            return true;
+        }
+        // A held drag follows the pointer to the grid's edge.
+        let cell = self.grid_cell_clamped(ev.position);
+        if self.mouse_cell != Some(cell) {
+            self.mouse_cell = Some(cell);
+            let report = mouse::MouseEvent {
+                action: mouse::Action::Motion,
+                button: Some(held),
+                mods: mouse_mods(&ev.modifiers),
+                col: cell.0,
+                row: cell.1,
+            };
+            self.send_mouse(&report, mode, cx);
+        }
+        true
+    }
+
+    /// The release of a button whose press went to the program: reported there (wherever the pointer is now).
+    /// Whether it was such a button (or a swallowed one).
+    fn mouse_release(
+        &mut self,
+        button: mouse::Button,
+        ev: &MouseUpEvent,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.mouse_swallowed == Some(button) {
+            self.mouse_swallowed = None;
+            return true;
+        }
+        if self.mouse_held != Some(button) {
+            return false;
+        }
+        self.mouse_held = None;
+        // The press was reported, so the release is too, Shift or not.
+        if let Some(mode) = self.release_target(cx) {
+            let (col, row) = self.grid_cell_clamped(ev.position);
+            self.mouse_cell = Some((col, row));
+            let report = mouse::MouseEvent {
+                action: mouse::Action::Release,
+                button: Some(button),
+                mods: mouse_mods(&ev.modifiers),
+                col,
+                row,
+            };
+            self.send_mouse(&report, mode, cx);
+        }
+        true
+    }
+
+    /// Ends a held press whose release this pane will not see (review F2): it lost focus (another pane, a tab
+    /// switch, a card), or the window went to the background. The program gets the release at the last reported
+    /// cell if it still tracks the mouse, so a later move is never taken for a drag.
+    fn end_mouse_press(&mut self, cx: &mut Context<Self>) {
+        self.mouse_swallowed = None;
+        let Some(button) = self.mouse_held.take() else {
+            return;
+        };
+        if let Some(mode) = self.release_target(cx) {
+            let (col, row) = self.mouse_cell.unwrap_or((0, 0));
+            let report = mouse::MouseEvent {
+                action: mouse::Action::Release,
+                button: Some(button),
+                mods: mouse::Mods::default(),
+                col,
+                row,
+            };
+            self.send_mouse(&report, mode, cx);
+        }
+    }
+
+    /// Right or middle button released (over the pane or, after a reported press, anywhere).
+    fn mouse_up_other(&mut self, ev: &MouseUpEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        let button = match ev.button {
+            MouseButton::Right => mouse::Button::Right,
+            MouseButton::Middle => mouse::Button::Middle,
+            _ => return,
+        };
+        self.mouse_release(button, ev, cx);
     }
 
     fn set_hover(&mut self, hit: Option<LinkHit>, cx: &mut Context<Self>) {
@@ -2049,8 +2332,11 @@ impl TerminalView {
         cx.notify();
     }
 
-    fn mouse_up(&mut self, _ev: &MouseUpEvent, _window: &mut Window, cx: &mut Context<Self>) {
+    fn mouse_up(&mut self, ev: &MouseUpEvent, _window: &mut Window, cx: &mut Context<Self>) {
         self.sb_release(cx);
+        if self.mouse_release(mouse::Button::Left, ev, cx) {
+            return;
+        }
         // "Copy on select" (TERM-124): the selection just finished with the mouse goes to the clipboard. A plain
         // click selects nothing and leaves the clipboard alone.
         if copy_on_release(self.selecting, copy_on_select())
@@ -2065,7 +2351,8 @@ impl TerminalView {
     /// A left release outside the terminal (over another pane, the strip or a divider): ends this pane's selection
     /// there too. Every other pane ignores it (no redraw for a click elsewhere).
     fn mouse_up_out(&mut self, ev: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.selecting {
+        let left = Some(mouse::Button::Left);
+        if self.selecting || self.mouse_held == left || self.mouse_swallowed == left {
             self.mouse_up(ev, window, cx);
         }
     }
@@ -2075,6 +2362,16 @@ impl TerminalView {
     /// multi-line or hidden-character paste still waits for Enter.
     fn mouse_paste(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let right = ev.button == MouseButton::Right;
+        let was_focused = self.mouse_focused(window, cx);
+        // A program that asked for the mouse gets the button instead (mc's menus, tmux); Shift pastes as before.
+        let button = if right {
+            mouse::Button::Right
+        } else {
+            mouse::Button::Middle
+        };
+        if self.mouse_press(button, ev, was_focused, window, cx) {
+            return;
+        }
         // The same PROD state as every other guard of the pane (kept current by `rebind_safety`).
         let prod = self.link.prod();
         match click_paste(mouse_paste_setting(), right, prod) {
@@ -2092,7 +2389,7 @@ impl TerminalView {
         }
     }
 
-    fn scroll_wheel(&mut self, ev: &ScrollEvent, _window: &mut Window, cx: &mut Context<Self>) {
+    fn scroll_wheel(&mut self, ev: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
         let line_h = self.cell.1;
         self.scroll_acc += f32::from(ev.delta.pixel_delta(line_h).y) / f32::from(line_h);
         let lines = self.scroll_acc.trunc();
@@ -2100,22 +2397,43 @@ impl TerminalView {
             return;
         }
         self.scroll_acc -= lines;
-        if self.session.alt_screen() {
+        let up = lines > 0.0;
+        let n = (lines.abs() as usize).min(WHEEL_MAX_LINES);
+        // Shift keeps the wheel on the local scrollback whatever the program asked for (REG-041).
+        let shift = ev.modifiers.shift;
+        // A program that asked for the mouse gets wheel reports (64 up, 65 down), one per line, from the pane the
+        // user works in (review F3); over another pane the wheel stays local.
+        let mode = self.session.mouse_mode();
+        if self.mouse_routes(&mode, shift, cx)
+            && self.mouse_focused(window, cx)
+            && let Some((col, row)) = self.report_cell(ev.position)
+        {
+            let report = mouse::MouseEvent {
+                action: mouse::Action::Press,
+                button: Some(if up {
+                    mouse::Button::WheelUp
+                } else {
+                    mouse::Button::WheelDown
+                }),
+                mods: mouse_mods(&ev.modifiers),
+                col,
+                row,
+            };
+            self.mouse_cell = Some((col, row));
+            if let Some(r) = mouse::encode(&report, mode.encoding) {
+                self.settle_type_ahead(cx);
+                self.session.write(r.as_bytes().repeat(n));
+            }
+            return;
+        }
+        if !shift && mode.wheel_as_arrows() {
             // While sign-in holds input back (a card is up), the wheel sends no arrow keys either.
             if self.link_card.is_some() || self.link_focus.is_some() || self.input_blocked(cx) {
                 return;
             }
-            // Alternate screen (vim, less, htop): wheel becomes arrow keys, as most terminals do.
-            let seq: &[u8] = if self.session.app_cursor() {
-                if lines > 0.0 { b"\x1bOA" } else { b"\x1bOB" }
-            } else if lines > 0.0 {
-                b"\x1b[A"
-            } else {
-                b"\x1b[B"
-            };
-            for _ in 0..(lines.abs() as usize).min(50) {
-                self.session.write(seq.to_vec());
-            }
+            // Alternate screen (vim, less) with 1007 on, as xterm and alacritty do: the wheel becomes cursor keys.
+            let key = mouse::alternate_scroll_key(up, mode.app_cursor);
+            self.session.write(key.repeat(n));
         } else {
             self.session.scroll(lines as i32);
             self.sb_poke(cx);
@@ -2210,6 +2528,16 @@ impl TerminalView {
         self.sb.hover = true;
         cx.notify();
         true
+    }
+
+    /// Tests elsewhere (the workspace): the centre of grid cell (col, row) in window px, once laid out.
+    #[cfg(test)]
+    pub(crate) fn cell_centre(&self, col: u16, row: u16) -> Option<Point<Pixels>> {
+        let b = self.bounds?;
+        Some(point(
+            b.origin.x + self.pad.0 + self.cell.0 * (f32::from(col) + 0.5),
+            b.origin.y + self.pad.1 + self.cell.1 * (f32::from(row) + 0.5),
+        ))
     }
 
     /// Tests elsewhere (the workspace): (scrollback offset, the thumb's centre in window px, a drag is held).
@@ -3228,6 +3556,10 @@ impl TerminalView {
                 .justify_center()
                 .child(
                     div()
+                        // A card over the grid: pointer events on it never reach the terminal (no selection, no
+                        // mouse report to the program underneath).
+                        .occlude()
+                        .debug_selector(|| "pane-card".into())
                         .max_w(px(560.0))
                         .p_3()
                         .bg(c(color::RAISED))
@@ -3283,6 +3615,7 @@ impl TerminalView {
         let shown = myxterm_terminal::links::display(uri, 140);
         let (head, host, tail) = split_host(&shown);
         let open_hint = crate::platform::key("⌘-click to open", "Ctrl+click to open");
+        let plate = self.plate_bounds.clone();
         Some(
             div()
                 .absolute()
@@ -3292,6 +3625,16 @@ impl TerminalView {
                 .flex()
                 .child(
                     div()
+                        .debug_selector(|| "link-plate".into())
+                        // Not occluding: the plate shows while the pointer is on a link, and it can cover that link
+                        // (bottom rows); occluding would hide the hover that shows it. Its bounds keep mouse reports
+                        // from going to the cell under it instead (BUG-101 review F6).
+                        .relative()
+                        .child(
+                            canvas(move |b, _, _| plate.set(Some(b)), |_, _, _, _| {})
+                                .absolute()
+                                .size_full(),
+                        )
                         .max_w_full()
                         .px_2()
                         .py_1()
@@ -3371,6 +3714,20 @@ impl Render for TerminalView {
         let scale = window.scale_factor();
         let line_h = px(snap((self.font_size * size::LINE_HEIGHT).round(), scale));
         self.take_frame_damage(cx);
+        if self.mouse_subs.is_empty() {
+            // A held press must end even when its release never reaches this pane (review F2): on blur (another
+            // pane or tab, a card) and when the window goes to the background.
+            self.mouse_subs
+                .push(cx.on_blur(&self.focus, window, |v, _, cx| v.end_mouse_press(cx)));
+            self.mouse_subs
+                .push(cx.observe_window_activation(window, |v, window, cx| {
+                    if !window.is_window_active() {
+                        v.end_mouse_press(cx);
+                    }
+                }));
+        }
+        // Set again at prepaint while the link plate is drawn.
+        self.plate_bounds.set(None);
         let snapshot = self.session.snapshot(&self.palette);
         let palette = self.palette.clone();
         let focused = self.focus.is_focused(window);
@@ -3424,6 +3781,11 @@ impl Render for TerminalView {
                     .on_mouse_up_out(MouseButton::Left, cx.listener(Self::mouse_up_out))
                     .on_mouse_down(MouseButton::Right, cx.listener(Self::mouse_paste))
                     .on_mouse_down(MouseButton::Middle, cx.listener(Self::mouse_paste))
+                    // The release of a right or middle press that went to the program (TERM-102), also outside.
+                    .on_mouse_up(MouseButton::Right, cx.listener(Self::mouse_up_other))
+                    .on_mouse_up(MouseButton::Middle, cx.listener(Self::mouse_up_other))
+                    .on_mouse_up_out(MouseButton::Right, cx.listener(Self::mouse_up_other))
+                    .on_mouse_up_out(MouseButton::Middle, cx.listener(Self::mouse_up_other))
                     .on_scroll(cx.listener(Self::scroll_wheel))
                     .on_action(cx.listener(Self::copy))
                     .on_action(cx.listener(Self::paste))
@@ -3797,6 +4159,22 @@ fn click_paste(setting: crate::app_settings::MousePaste, right: bool, prod: bool
         ClickPaste::RefusedProd
     } else {
         ClickPaste::Paste
+    }
+}
+
+/// Whether a pointer event goes to the program as a mouse report (TERM-102): it asked for the mouse, the view is at
+/// the live bottom (scrolled back, the mouse scrolls and selects what is shown), and nothing of the pane's own waits
+/// for the user. Shift, the user's override (REG-041), is checked by the caller.
+fn mouse_to_program(mode: &MouseMode, busy: bool) -> bool {
+    mode.reporting() && mode.display_offset == 0 && !busy
+}
+
+/// Modifier bits of a report: Shift, Alt/Option as Meta, Control. ⌘ has no xterm bit.
+fn mouse_mods(m: &Modifiers) -> mouse::Mods {
+    mouse::Mods {
+        shift: m.shift,
+        meta: m.alt,
+        ctrl: m.control,
     }
 }
 
@@ -4674,6 +5052,44 @@ mod tests {
     }
 
     /// UI_SPEC §5: a mouse button pastes only when Settings gives it that job, and never in a PROD pane.
+    /// TERM-102: reports go to the program only when it asked for the mouse, the view is live and nothing of the
+    /// pane's own waits for the user.
+    #[test]
+    fn mouse_reports_need_tracking_a_live_view_and_no_card() {
+        let on = MouseMode {
+            tracking: mouse::Tracking::Drag,
+            ..MouseMode::default()
+        };
+        assert!(mouse_to_program(&on, false));
+        assert!(
+            !mouse_to_program(&on, true),
+            "a card or the link focus is up"
+        );
+        assert!(
+            !mouse_to_program(&MouseMode::default(), false),
+            "no tracking"
+        );
+        let back = MouseMode {
+            display_offset: 3,
+            ..on
+        };
+        assert!(!mouse_to_program(&back, false), "scrolled back");
+        let mods = Modifiers {
+            alt: true,
+            control: true,
+            platform: true,
+            ..Modifiers::none()
+        };
+        assert_eq!(
+            mouse_mods(&mods),
+            mouse::Mods {
+                shift: false,
+                meta: true,
+                ctrl: true
+            }
+        );
+    }
+
     #[test]
     fn mouse_paste_follows_the_setting_and_is_refused_in_prod() {
         use crate::app_settings::MousePaste::*;
@@ -5929,7 +6345,7 @@ mod scrollbar_tests {
 
     /// What the remote end received.
     #[derive(Clone, Default)]
-    struct Wire(Arc<Mutex<Vec<u8>>>);
+    pub(super) struct Wire(pub(super) Arc<Mutex<Vec<u8>>>);
     impl std::io::Write for Wire {
         fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
             self.0.lock().expect("wire").extend_from_slice(buf);
@@ -5959,12 +6375,20 @@ mod scrollbar_tests {
 
     /// A focused stream pane showing `output` (seeded before the stream starts, so no reader thread runs into the
     /// test scheduler); what the pane sends lands in the wire.
-    fn pane<'a>(
+    pub(super) fn pane<'a>(
         cx: &'a mut TestAppContext,
         output: &[u8],
     ) -> (Entity<TerminalView>, Wire, &'a mut VisualTestContext) {
+        let (term, wire, _feed, cx) = pane_fed(cx, output);
+        (term, wire, cx)
+    }
+
+    /// A test stream: what the pane sends lands in the wire; what is written to the returned pipe end arrives as
+    /// output after `output` (the reader is a real thread: [`settle`]).
+    pub(super) fn test_stream() -> (StreamSpec, Wire, std::io::PipeWriter) {
         let wire = Wire::default();
         let (r, w) = std::io::pipe().expect("pipe");
+        let feed = w.try_clone().expect("pipe clone");
         let control: Arc<dyn myxterm_terminal::StreamControl> = Arc::new(Idle(Mutex::new(Some(w))));
         let writer = wire.clone();
         let spec = StreamSpec {
@@ -5978,6 +6402,20 @@ mod scrollbar_tests {
                 })
             }),
         };
+        (spec, wire, feed)
+    }
+
+    /// [`pane`], plus the pipe end that feeds the pane more output.
+    pub(super) fn pane_fed<'a>(
+        cx: &'a mut TestAppContext,
+        output: &[u8],
+    ) -> (
+        Entity<TerminalView>,
+        Wire,
+        std::io::PipeWriter,
+        &'a mut VisualTestContext,
+    ) {
+        let (spec, wire, feed) = test_stream();
         let (host, cx) = cx.add_window_view(|window, cx| {
             let term = TerminalView::open_stream_seeded(
                 spec,
@@ -5993,13 +6431,15 @@ mod scrollbar_tests {
             Host { term }
         });
         cx.simulate_resize(gpui::size(px(800.0), px(600.0)));
+        // The window is in front, as the user's is (mouse reports need an active window).
+        cx.update(|window, _| window.activate_window());
         cx.run_until_parked();
         let term = host.read_with(cx, |h, _| h.term.clone());
-        (term, wire, cx)
+        (term, wire, feed, cx)
     }
 
     /// The session's reader and writer are real threads: give them time.
-    fn settle(cx: &mut VisualTestContext) {
+    pub(super) fn settle(cx: &mut VisualTestContext) {
         for _ in 0..20 {
             std::thread::sleep(Duration::from_millis(10));
             cx.run_until_parked();
@@ -6010,7 +6450,7 @@ mod scrollbar_tests {
         term.read_with(cx, |t, _| t.session.scroll_position())
     }
 
-    fn lines(n: usize) -> Vec<u8> {
+    pub(super) fn lines(n: usize) -> Vec<u8> {
         (1..=n)
             .map(|i| format!("{i}\r\n"))
             .collect::<String>()
@@ -6245,5 +6685,547 @@ mod scrollbar_tests {
             (s.cols, s.rows)
         });
         assert_eq!(after, grid, "the overlay never resizes the terminal");
+    }
+}
+
+/// Mouse reporting in a real pane (TERM-102, issue #220, REG-156): what mc, htop, vim and tmux receive, and what
+/// Shift keeps local (REG-041).
+#[cfg(test)]
+mod mouse_report_tests {
+    use super::scrollbar_tests::{Wire, lines, pane, pane_fed, settle, test_stream};
+    use super::*;
+    use gpui::{Modifiers, ScrollDelta, TestAppContext, VisualTestContext, point};
+
+    /// The centre of grid cell (col, row), 0-based, in window px.
+    fn at(
+        term: &Entity<TerminalView>,
+        cx: &mut VisualTestContext,
+        col: f32,
+        row: f32,
+    ) -> Point<Pixels> {
+        term.read_with(cx, |t, _| {
+            let b = t.bounds.expect("laid out");
+            point(
+                b.origin.x + t.pad.0 + t.cell.0 * (col + 0.5),
+                b.origin.y + t.pad.1 + t.cell.1 * (row + 0.5),
+            )
+        })
+    }
+
+    fn sent(wire: &Wire) -> String {
+        String::from_utf8_lossy(&std::mem::take(&mut *wire.0.lock().expect("wire"))).into_owned()
+    }
+
+    fn shift() -> Modifiers {
+        Modifiers {
+            shift: true,
+            ..Modifiers::none()
+        }
+    }
+
+    fn wheel(cx: &mut VisualTestContext, pos: Point<Pixels>, lines: f32, modifiers: Modifiers) {
+        cx.simulate_event(ScrollEvent {
+            position: pos,
+            delta: ScrollDelta::Lines(point(0.0, lines)),
+            modifiers,
+            ..Default::default()
+        });
+    }
+
+    /// mc over SSH (issue #220): 1002 + 1006 on the alternate screen. A click, a drag across cells and the release
+    /// arrive as SGR reports, 1-based; the click starts no local selection; the wheel sends 64/65 per line.
+    #[gpui::test]
+    fn mc_gets_sgr_clicks_drags_and_the_wheel(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h\x1b[?1000h\x1b[?1002h\x1b[?1006h");
+        let p = at(&term, cx, 4.0, 2.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        // Within the same cell: no motion report.
+        cx.simulate_mouse_move(
+            p + point(px(1.0), px(1.0)),
+            MouseButton::Left,
+            Modifiers::none(),
+        );
+        let q = at(&term, cx, 6.0, 2.0);
+        cx.simulate_mouse_move(q, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(q, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<0;5;3M\x1b[<32;7;3M\x1b[<0;7;3m");
+        assert!(
+            !term.read_with(cx, |t, _| t.is_selecting()),
+            "no local selection"
+        );
+        assert_eq!(term.read_with(cx, |t, _| t.session.selection_text()), None);
+        wheel(cx, q, 2.0, Modifiers::none());
+        wheel(cx, q, -1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<64;7;3M\x1b[<64;7;3M\x1b[<65;7;3M");
+        // Alt/Option and Control reach the program as Meta (8) and Control (16).
+        let alt = Modifiers {
+            alt: true,
+            ..Modifiers::none()
+        };
+        cx.simulate_mouse_down(p, MouseButton::Left, alt);
+        cx.simulate_mouse_up(p, MouseButton::Left, alt);
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<8;5;3M\x1b[<8;5;3m");
+    }
+
+    /// Right and middle buttons go to the program while it has the mouse (mc's menus, tmux), whatever the
+    /// "Paste with the mouse" setting; released outside the pane, the release is still reported (at the edge).
+    #[gpui::test]
+    fn right_and_middle_go_to_the_program(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h\x1b[?1000h\x1b[?1006h");
+        let p = at(&term, cx, 0.0, 0.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Middle, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Middle, Modifiers::none());
+        settle(cx);
+        assert_eq!(
+            sent(&wire),
+            "\x1b[<2;1;1M\x1b[<2;1;1m\x1b[<1;1;1M\x1b[<1;1;1m"
+        );
+        // 1000 reports no motion; a release far outside lands on the grid's last cell.
+        let (cols, rows) = term.read_with(cx, |t, _| t.grid_size());
+        let b = term.read_with(cx, |t, _| t.bounds.expect("laid out"));
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        let mid = at(&term, cx, 3.0, 3.0);
+        cx.simulate_mouse_move(mid, MouseButton::Left, Modifiers::none());
+        let out = point(b.right() + px(300.0), b.bottom() + px(300.0));
+        cx.simulate_mouse_up(out, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), format!("\x1b[<0;1;1M\x1b[<0;{cols};{rows}m"));
+    }
+
+    /// REG-041: with tracking on, Shift keeps the mouse local: Shift+drag selects and sends nothing, Shift+wheel
+    /// scrolls the local scrollback and sends nothing.
+    #[gpui::test]
+    fn shift_keeps_selection_and_scrollback_local(cx: &mut TestAppContext) {
+        // A program on the primary screen that asked for the mouse, with scrollback above it.
+        let mut out = lines(200);
+        out.extend_from_slice(b"\x1b[?1002h\x1b[?1006h");
+        let (term, wire, cx) = pane(cx, &out);
+        let p = at(&term, cx, 0.0, 1.0);
+        let q = at(&term, cx, 5.0, 3.0);
+        cx.simulate_mouse_move(p, None, shift());
+        cx.simulate_mouse_down(p, MouseButton::Left, shift());
+        assert!(
+            term.read_with(cx, |t, _| t.is_selecting()),
+            "Shift+press selects"
+        );
+        cx.simulate_mouse_move(q, MouseButton::Left, shift());
+        cx.simulate_mouse_up(q, MouseButton::Left, shift());
+        settle(cx);
+        assert!(
+            term.read_with(cx, |t, _| t.session.selection_text())
+                .is_some()
+        );
+        wheel(cx, q, 3.0, shift());
+        settle(cx);
+        assert_eq!(term.read_with(cx, |t, _| t.session.scroll_position().0), 3);
+        assert_eq!(sent(&wire), "", "nothing reached the program");
+        // Scrolled back, the mouse is local without Shift too: the wheel scrolls back to the live bottom...
+        wheel(cx, q, -3.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(term.read_with(cx, |t, _| t.session.scroll_position().0), 0);
+        assert_eq!(sent(&wire), "");
+        // ...where the program has the mouse again.
+        wheel(cx, q, -1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<65;6;4M");
+    }
+
+    /// The default encoding (1000 without 1006): `CSI M` and three bytes, release as button 3; 1003 reports a move
+    /// with no button (35) once per cell.
+    #[gpui::test]
+    fn default_encoding_and_any_motion(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h\x1b[?1003h");
+        let p = at(&term, cx, 1.0, 0.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_move(p + point(px(1.0), px(0.0)), None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        // 32+35 = 'C', col 2 → 34 = '"', row 1 → '!'; press 32+0 = ' '; release 32+3 = '#'.
+        assert_eq!(sent(&wire), "\x1b[MC\"!\x1b[M \"!\x1b[M#\"!");
+    }
+
+    /// The wheel on the alternate screen without tracking (less, man): cursor keys while 1007 is on (SS3 form under
+    /// DECCKM), nothing once the program turns 1007 off.
+    #[gpui::test]
+    fn alternate_scroll_sends_cursor_keys_while_1007_is_on(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h");
+        let p = at(&term, cx, 2.0, 2.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        wheel(cx, p, 2.0, Modifiers::none());
+        wheel(cx, p, -1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[A\x1b[A\x1b[B");
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h\x1b[?1h");
+        let p = at(&term, cx, 2.0, 2.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        wheel(cx, p, 1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1bOA");
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h\x1b[?1007l");
+        let p = at(&term, cx, 2.0, 2.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        wheel(cx, p, 1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "");
+    }
+
+    /// No program asked for the mouse: everything stays as before (selection, no bytes sent).
+    #[gpui::test]
+    fn without_tracking_the_mouse_selects_as_before(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"hello world");
+        let p = at(&term, cx, 0.0, 0.0);
+        let q = at(&term, cx, 4.0, 0.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_move(q, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(q, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(
+            term.read_with(cx, |t, _| t.session.selection_text())
+                .as_deref(),
+            Some("hello")
+        );
+        assert_eq!(sent(&wire), "");
+    }
+
+    /// PROD (UI_SPEC §5): a right click the program asked for is its own input, not a paste, so it is reported;
+    /// Shift+right-click is the local paste button and stays refused with the usual note, sending nothing.
+    #[gpui::test]
+    fn prod_keeps_mouse_paste_off(cx: &mut TestAppContext) {
+        set_mouse_paste(crate::app_settings::MousePaste::Both);
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h\x1b[?1000h\x1b[?1006h");
+        term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
+        let p = at(&term, cx, 0.0, 0.0);
+        cx.simulate_mouse_move(p, None, shift());
+        cx.simulate_mouse_down(p, MouseButton::Right, shift());
+        cx.simulate_mouse_up(p, MouseButton::Right, shift());
+        settle(cx);
+        assert_eq!(sent(&wire), "", "no paste, no report");
+        assert_eq!(
+            term.read_with(cx, |t, _| t.break_note.clone()),
+            Some(prod_paste_note(cfg!(target_os = "macos")))
+        );
+        cx.simulate_mouse_down(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<2;1;1M\x1b[<2;1;1m");
+    }
+    /// Two panes side by side in one window, A focused; what each sends lands in its own wire.
+    struct Two {
+        a: Entity<TerminalView>,
+        b: Entity<TerminalView>,
+    }
+    impl Render for Two {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .flex()
+                .child(div().flex_1().min_w_0().h_full().child(self.a.clone()))
+                .child(div().flex_1().min_w_0().h_full().child(self.b.clone()))
+        }
+    }
+
+    #[allow(clippy::type_complexity)]
+    fn two_panes<'a>(
+        cx: &'a mut TestAppContext,
+        out_a: &[u8],
+        out_b: &[u8],
+    ) -> (
+        Entity<TerminalView>,
+        Wire,
+        Entity<TerminalView>,
+        Wire,
+        &'a mut VisualTestContext,
+    ) {
+        let (spec_a, wire_a, _) = test_stream();
+        let (spec_b, wire_b, _) = test_stream();
+        let id = || Identity::Telnet {
+            host: "127.0.0.1".into(),
+            port: 23,
+        };
+        let (host, cx) = cx.add_window_view(|window, cx| {
+            let a = TerminalView::open_stream_seeded(spec_a, id(), out_a, cx).expect("a");
+            let b = TerminalView::open_stream_seeded(spec_b, id(), out_b, cx).expect("b");
+            window.focus(&a.focus_handle(cx), cx);
+            Two { a, b }
+        });
+        cx.simulate_resize(gpui::size(px(1200.0), px(600.0)));
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let (a, b) = host.read_with(cx, |h, _| (h.a.clone(), h.b.clone()));
+        (a, wire_a, b, wire_b, cx)
+    }
+
+    fn focused(term: &Entity<TerminalView>, cx: &mut VisualTestContext) -> bool {
+        cx.update(|window, cx| term.read(cx).focus.is_focused(window))
+    }
+
+    const TRACK: &[u8] = b"\x1b[?1049h\x1b[?1002h\x1b[?1006h";
+
+    /// Review F1: a right press reported to the program in an unfocused pane focuses that pane first, so the next
+    /// key goes to the same host as the click. Review F4: outside PROD, the focusing click itself is reported.
+    #[gpui::test]
+    fn a_reported_right_click_focuses_its_pane_and_keys_follow(cx: &mut TestAppContext) {
+        let (a, wire_a, b, wire_b, cx) = two_panes(cx, b"", TRACK);
+        assert!(focused(&a, cx));
+        let p = at(&b, cx, 0.0, 0.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        settle(cx);
+        assert!(focused(&b, cx), "the right press focused its pane");
+        assert_eq!(sent(&wire_b), "\x1b[<2;1;1M\x1b[<2;1;1m");
+        cx.simulate_keystrokes("x");
+        settle(cx);
+        assert_eq!(sent(&wire_b), "x", "the key goes where the click went");
+        assert_eq!(sent(&wire_a), "");
+    }
+
+    /// Review F4 decision: the click that moves focus into a PROD pane only focuses it; its drag and release are
+    /// swallowed (no report, no selection). The next click is reported.
+    #[gpui::test]
+    fn the_click_that_focuses_a_prod_pane_only_focuses(cx: &mut TestAppContext) {
+        let (a, wire_a, b, wire_b, cx) = two_panes(cx, b"", TRACK);
+        b.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
+        let p = at(&b, cx, 2.0, 1.0);
+        let q = at(&b, cx, 5.0, 1.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_move(q, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(q, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert!(focused(&b, cx));
+        assert!(!focused(&a, cx));
+        assert_eq!(
+            sent(&wire_b),
+            "",
+            "the focusing click is not reported in PROD"
+        );
+        assert!(!b.read_with(cx, |t, _| t.is_selecting()));
+        assert_eq!(b.read_with(cx, |t, _| t.session.selection_text()), None);
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire_b), "\x1b[<0;3;2M\x1b[<0;3;2m");
+        // A right click into the unfocused PROD pane is swallowed the same way.
+        let fh = a.read_with(cx, |t, _| t.focus.clone());
+        cx.update(|window, cx| window.focus(&fh, cx));
+        cx.simulate_mouse_down(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        settle(cx);
+        assert!(focused(&b, cx));
+        assert_eq!(sent(&wire_b), "");
+        assert_eq!(sent(&wire_a), "");
+    }
+
+    /// Review F2: a held press whose release this pane won't see (focus went to another pane, as on a tab switch)
+    /// ends with its release at the last cell; later moves are never taken for a drag.
+    #[gpui::test]
+    fn a_held_press_ends_with_its_release_on_blur(cx: &mut TestAppContext) {
+        let (a, wire_a, b, _wire_b, cx) = two_panes(cx, TRACK, b"");
+        let p = at(&a, cx, 2.0, 1.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire_a), "\x1b[<0;3;2M");
+        let fh = b.read_with(cx, |t, _| t.focus.clone());
+        cx.update(|window, cx| window.focus(&fh, cx));
+        settle(cx);
+        assert_eq!(
+            sent(&wire_a),
+            "\x1b[<0;3;2m",
+            "the release goes out on blur"
+        );
+        // The button "still down" (its release lost): moves over A report nothing.
+        let pt = at(&a, cx, 6.0, 3.0);
+
+        cx.simulate_mouse_move(pt, MouseButton::Left, Modifiers::none());
+        let pt = at(&a, cx, 7.0, 3.0);
+
+        cx.simulate_mouse_move(pt, None, Modifiers::none());
+        let pt = at(&a, cx, 7.0, 3.0);
+
+        cx.simulate_mouse_up(pt, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire_a), "");
+    }
+
+    /// Review F2 and F3: the window going to the background ends a held press with its release, and a window in
+    /// the background reports no motion (1003) and no wheel.
+    #[gpui::test]
+    fn the_window_going_to_the_background_ends_a_press(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, b"\x1b[?1049h\x1b[?1003h\x1b[?1006h");
+        let p = at(&term, cx, 2.0, 1.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<35;3;2M\x1b[<0;3;2M");
+        cx.deactivate_window();
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<0;3;2m");
+        let pt = at(&term, cx, 6.0, 3.0);
+
+        cx.simulate_mouse_move(pt, None, Modifiers::none());
+        let pt = at(&term, cx, 6.0, 3.0);
+
+        wheel(cx, pt, 1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "", "nothing from a window in the background");
+    }
+
+    /// Review F2: the program turning tracking off mid-drag ends the drag; nothing more is reported.
+    #[gpui::test]
+    fn a_drag_ends_when_the_program_stops_tracking(cx: &mut TestAppContext) {
+        let (term, wire, mut feed, cx) = pane_fed(cx, TRACK);
+        let p = at(&term, cx, 2.0, 1.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<0;3;2M");
+        // The reader thread delivers this output: not deterministic for the scheduler, so allowed here.
+        cx.executor().allow_parking();
+        std::io::Write::write_all(&mut feed, b"\x1b[?1002l").expect("feed");
+        settle(cx);
+        assert!(!term.read_with(cx, |t, _| t.session.mouse_mode().reporting()));
+        let q = at(&term, cx, 6.0, 1.0);
+        cx.simulate_mouse_move(q, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(q, MouseButton::Left, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "");
+        assert_eq!(term.read_with(cx, |t, _| t.mouse_held), None);
+    }
+
+    /// Review F3: an unfocused pane reports no motion (1003) and no wheel; clicking it first makes it the pane.
+    #[gpui::test]
+    fn an_unfocused_pane_reports_no_motion_or_wheel(cx: &mut TestAppContext) {
+        let (_a, wire_a, b, wire_b, cx) = two_panes(cx, b"", b"\x1b[?1049h\x1b[?1003h\x1b[?1006h");
+        let p = at(&b, cx, 1.0, 1.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        let pt = at(&b, cx, 2.0, 1.0);
+
+        cx.simulate_mouse_move(pt, None, Modifiers::none());
+        wheel(cx, p, 2.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(
+            sent(&wire_b),
+            "",
+            "nothing from the pane the user is not in"
+        );
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Left, Modifiers::none());
+        let pt = at(&b, cx, 4.0, 1.0);
+
+        cx.simulate_mouse_move(pt, None, Modifiers::none());
+        wheel(cx, p, 1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(
+            sent(&wire_b),
+            "\x1b[<0;2;2M\x1b[<0;2;2m\x1b[<35;5;2M\x1b[<64;2;2M"
+        );
+        assert_eq!(sent(&wire_a), "");
+    }
+
+    /// Review F5: with the input lock set, or while a transfer owns the wire, the mouse stays local: a drag selects
+    /// without Shift and nothing is taken for the program.
+    #[gpui::test]
+    fn the_input_lock_and_a_transfer_keep_the_mouse_local(cx: &mut TestAppContext) {
+        for transfer in [false, true] {
+            let mut out = b"hello world\r\n".to_vec();
+            out.extend_from_slice(b"\x1b[?1002h\x1b[?1006h");
+            let (term, wire, cx) = pane(cx, &out);
+            term.update(cx, |t, _| {
+                if transfer {
+                    t.session.raw_writer().own_wire(true);
+                } else {
+                    t.session
+                        .input_lock()
+                        .store(true, std::sync::atomic::Ordering::SeqCst);
+                }
+            });
+            let p = at(&term, cx, 0.0, 0.0);
+            let q = at(&term, cx, 4.0, 0.0);
+            cx.simulate_mouse_move(p, None, Modifiers::none());
+            cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+            cx.simulate_mouse_move(q, MouseButton::Left, Modifiers::none());
+            cx.simulate_mouse_up(q, MouseButton::Left, Modifiers::none());
+            settle(cx);
+            assert_eq!(
+                term.read_with(cx, |t, _| t.session.selection_text())
+                    .as_deref(),
+                Some("hello"),
+                "transfer {transfer}"
+            );
+            assert_eq!(term.read_with(cx, |t, _| t.mouse_held), None);
+            assert_eq!(sent(&wire), "", "transfer {transfer}");
+        }
+    }
+
+    fn press_release_wheel(cx: &mut VisualTestContext, p: Point<Pixels>) {
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        wheel(cx, p, 1.0, Modifiers::none());
+        settle(cx);
+    }
+
+    /// Review F6: a press, a right press and a wheel turn on an overlay drawn over the grid are never reported to
+    /// the program under it: the find bar, the link plate (which can cover the link it describes) and the paste
+    /// card. (The link card shares the paste card's element; the sign-in card and ZMODEM card occlude too.)
+    #[gpui::test]
+    fn overlays_over_the_grid_are_never_reported(cx: &mut TestAppContext) {
+        // The find bar.
+        let (term, wire, cx) = pane(cx, TRACK);
+        cx.dispatch_action(Find);
+        settle(cx);
+        let bar = cx.debug_bounds("find-bar").expect("find bar drawn");
+        press_release_wheel(cx, bar.center());
+        assert_eq!(sent(&wire), "", "find bar");
+        drop(term);
+
+        // The paste card (the same element as the link card): the pane is busy, and the card occludes.
+        let (term, wire, cx) = pane(cx, TRACK);
+        term.update(cx, |t, cx| t.paste_text(Some("one\ntwo".into()), cx));
+        settle(cx);
+        let card = cx.debug_bounds("pane-card").expect("paste card drawn");
+        press_release_wheel(cx, card.center());
+        assert_eq!(sent(&wire), "", "paste card");
+        drop(term);
+
+        // The link plate over a link on the bottom row, with the pointer on both. The link comes through the live
+        // stream (its target goes through the link table; seeded output bypasses it), so the reader thread runs.
+        let (term, wire, mut feed, cx) = pane_fed(cx, b"\x1b[?1002h\x1b[?1006h");
+        cx.executor().allow_parking();
+        std::io::Write::write_all(
+            &mut feed,
+            b"\x1b[999;1H\x1b]8;;https://example.com/\x07example-link-text\x1b]8;;\x07",
+        )
+        .expect("feed");
+        settle(cx);
+        let rows = term.read_with(cx, |t, _| t.grid_size().1);
+        let p = at(&term, cx, 3.0, f32::from(rows - 1));
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_move(p + point(px(1.0), px(0.0)), None, Modifiers::none());
+        settle(cx);
+        assert!(
+            term.read_with(cx, |t, _| t.hover_link.is_some()),
+            "the link is hovered"
+        );
+        let plate = cx.debug_bounds("link-plate").expect("plate drawn");
+        assert!(
+            plate.contains(&p),
+            "the plate covers the pointer: {plate:?} {p:?}"
+        );
+        press_release_wheel(cx, p);
+        assert_eq!(sent(&wire), "", "link plate");
     }
 }

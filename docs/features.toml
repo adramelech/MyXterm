@@ -385,7 +385,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "M05 T5.4"
-notes = "v0.1: drag/double/triple/Alt-block selection, ⌘C copy; OSC 52 writes dropped"
+notes = "v0.1: drag/double/triple/Alt-block selection, ⌘C copy; OSC 52 writes dropped | Acceptance 4 (Shift+drag selects and Shift+wheel scrolls back while a program has the mouse) covered by terminal_view::mouse_report_tests (REG-041); tmux/vim not run by hand yet"
 acceptance = '''
 1. Word (double-click), line (triple-click) and rectangular (modifier-drag) selection on fixture screens copy the expected text, including wide CJK cells; a soft-wrapped logical line copies without an inserted newline. [all]
 2. The clipboard changes only on an explicit copy action (with copy-on-select off) (REG-036); X11 PRIMARY and CLIPBOARD and Wayland behave per platform (REG-020). [all]
@@ -1911,7 +1911,7 @@ acceptance = '''
 Regression requirements: REG-005, REG-041, REG-053
 '''
 wave = 1
-notes = "MobaXterm: PuTTY-based engine, 24-bit colour (8.3), alt-screen toggle (24.0), hollow cursor on blur (26.0). No existing feature row covered emulation conformance itself. | v0.1: xterm keys incl. app-cursor, F-keys, modifiers (keys.rs tests); emulation by alacritty_terminal"
+notes = "MobaXterm: PuTTY-based engine, 24-bit colour (8.3), alt-screen toggle (24.0), hollow cursor on blur (26.0). No existing feature row covered emulation conformance itself. | v0.1: xterm keys incl. app-cursor, F-keys, modifiers (keys.rs tests); emulation by alacritty_terminal | Mouse reporting (issue #220, BUG-101, REG-156): 1000/1002/1003 with the default, 1005 UTF-8 and 1006 SGR encodings, Shift/Meta/Control bits, wheel 64/65, alternate scroll 1007; Shift keeps the mouse local (REG-041). Acceptance 3 is met except modes 9 (X10) and 1015 (urxvt): alacritty_terminal 0.26 / vte 0.15 do not parse them, so they get no reports. Automated tests only; not yet checked by hand in mc, htop, vim or tmux."
 
 [[feature]]
 id = "TERM-103"

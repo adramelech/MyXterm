@@ -346,6 +346,7 @@ impl Render for FindBar {
             .id("find-bar")
             .track_focus(&self.focus)
             .key_context("FindBar")
+            .debug_selector(|| "find-bar".into())
             .on_key_down(cx.listener(Self::key_down))
             .on_action(cx.listener(Self::paste))
             .occlude()
