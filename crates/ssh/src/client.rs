@@ -1083,7 +1083,7 @@ async fn authenticate(
 }
 
 /// "server accepts: …" for the error. A server that answers a failed attempt with an empty list ends the sign-in;
-/// saying what it offered at first tells a wrong password from a method this client didn't try (BUG-100).
+/// saying what it offered at first tells a wrong password from a method this client didn't try (issue #208).
 fn remaining_text(st: &AuthState) -> String {
     let now = method_names(&st.remaining);
     if st.remaining.is_empty() && !st.offered.is_empty() {

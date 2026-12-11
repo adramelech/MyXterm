@@ -4270,22 +4270,3 @@ title = "The server's answer about the terminal's folder is validated, and the p
 expected = "name + absolute path is used; ssh/telnet mean another host; tmux means unknown; relative, '..', deleted, control or bidi characters, invalid UTF-8, over 4096 bytes are ignored; the script has no quote, backslash, '!' or newline."
 status = "passing"
 test = "myxterm-files: tests::term_folder_answer_is_validated, tests::term_folder_script_needs_no_quoting"
-
-[[bug]]
-id = "BUG-100"
-title = "Password sign-in fails on one server where MobaXterm signs in with the same password; the server then offers no method"
-source = "User report to the owner, 2026-12-10 (Windows 0.1.1 portable)"
-report_date = "2026-12-10"
-affected_version = "0.1.1"
-verification = "unconfirmed"
-severity = "high"
-status = "open"
-# Error: "authentication failed (tried: agent (Pageant, not answering), password; server accepts: nothing)". The
-# server answered the password attempt with an empty method list, which ends the sign-in (russh gives up on an
-# empty list). MobaXterm (PuTTY) tries keyboard-interactive before password, as OpenSSH does; MyXterm tries password
-# first. Likely cause: the server's PAM stack accepts the password only through keyboard-interactive. Not confirmed:
-# need the server type/SSH version and which method MobaXterm used. Done so far: the error now names what the server
-# offered at first. Workaround to test: untick "Built-in SSH engine" for that session (system OpenSSH tries
-# keyboard-interactive first). Candidate fix (needs the SSH review gate): keyboard-interactive before password when
-# both are offered, with a saved password answering a single hidden password prompt, as MobaXterm does.
-
