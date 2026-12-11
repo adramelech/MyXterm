@@ -758,7 +758,6 @@ Host *.lab * !nojump
             "a > f",
             "a $HOME",
             "a `x`",
-            "a \\x",
             "~/bin/p %h",
             "a 'open",
             "a \"$x\"",
@@ -766,6 +765,19 @@ Host *.lab * !nojump
             "",
         ] {
             assert!(proxy_argv(bad).is_err(), "{bad}");
+        }
+        // A backslash is a shell escape on Unix, a path separator on Windows (Windows OpenSSH takes it literally).
+        assert_eq!(proxy_argv(r"a \x").is_err(), !cfg!(windows));
+        if cfg!(windows) {
+            assert_eq!(
+                proxy_argv(r"C:\Windows\System32\OpenSSH\ssh.exe -W %h:%p bastion").unwrap(),
+                [
+                    r"C:\Windows\System32\OpenSSH\ssh.exe",
+                    "-W",
+                    "%h:%p",
+                    "bastion"
+                ]
+            );
         }
         assert_eq!(
             proxy_argv("/usr/bin/nc 'a b' %h %p").unwrap(),
