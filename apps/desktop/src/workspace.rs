@@ -763,10 +763,14 @@ impl Workspace {
             (Some(l), Some(b)) => Some(format!("{l} {b}")),
             (l, b) => l.or(b),
         };
-        let imported = if demo {
-            Vec::new()
+        let (imported, sshcfg_note) = if demo {
+            (Vec::new(), None)
         } else {
-            ssh_config::import_user_config().entries
+            let import = ssh_config::import_user_config();
+            // Hosts left out because their jump host can't be known here (issue #205): said, never silent, so nobody
+            // re-creates them by hand without the proxy.
+            let note = import.not_imported_summary();
+            (import.entries, note)
         };
         let mut ws = Workspace {
             tabs: Vec::new(),
@@ -891,6 +895,12 @@ impl Workspace {
                     n.text()
                 ));
             }
+        }
+        if let Some(note) = sshcfg_note {
+            ws.banner = Some(match ws.banner.take() {
+                Some(b) => format!("{b} {note}"),
+                None => note,
+            });
         }
         // A staged update installs when the app quits (Unix: renames; Windows: the helper after exit).
         let quit = cx.on_app_quit(|ws, _cx| {
