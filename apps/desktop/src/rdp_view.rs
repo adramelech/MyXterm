@@ -1942,6 +1942,9 @@ impl RdpView {
             self.captured = true;
             self.withdraw_after_copy = false;
             self.keyboard.begin_capture();
+            // The remote starts from what is held now (BUG-118).
+            let out = self.keyboard.modifiers_changed(mods(&window.modifiers()));
+            self.send(&out);
             self.offer_clipboard(false, cx);
             cx.notify();
         }
@@ -2879,6 +2882,16 @@ impl RdpView {
         Some(fit.to_remote(f32::from(pos.x - b.origin.x), f32::from(pos.y - b.origin.y)))
     }
 
+    /// Before a mouse or wheel event goes to the remote: it holds exactly the modifiers the event reports, so a
+    /// click or wheel turn never carries one nobody holds (BUG-118: Shift a synthesized character pressed) and
+    /// Shift+click or Ctrl+drag work. Only while the pane has the keyboard: otherwise the remote holds none.
+    fn pointer_modifiers(&mut self, m: &gpui::Modifiers) {
+        if self.captured && matches!(self.phase, Phase::Connected) {
+            let out = self.keyboard.pointer(mods(m));
+            self.send(&out);
+        }
+    }
+
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         // Over a card, a click on its background must not take the keyboard from the card's field (owner review
         // 2026-11-30: clicking a sign-in field seemed to do nothing). The desktop itself takes it on any click.
@@ -2897,6 +2910,7 @@ impl RdpView {
         self.copy_gesture = Some(Instant::now());
         if let Some(b) = button_index(ev.button) {
             self.buttons |= 1 << b;
+            self.pointer_modifiers(&ev.modifiers);
             self.send(&[
                 Command::MouseMove { x, y },
                 Command::MouseButton {
@@ -2916,6 +2930,7 @@ impl RdpView {
             return;
         }
         self.buttons &= !(1 << b);
+        self.pointer_modifiers(&ev.modifiers);
         let mut cmds = Vec::with_capacity(2);
         if let Some((x, y)) = self.remote_point(ev.position) {
             cmds.push(Command::MouseMove { x, y });
@@ -2945,6 +2960,7 @@ impl RdpView {
                 }
             }
         }
+        self.pointer_modifiers(&ev.modifiers);
         self.send(&[Command::MouseMove { x, y }]);
     }
 
@@ -2952,6 +2968,7 @@ impl RdpView {
         if self.remote_point(ev.position).is_none() {
             return;
         }
+        self.pointer_modifiers(&ev.modifiers);
         let out = match ev.delta {
             ScrollDelta::Pixels(p) => self.wheel.scroll(f32::from(p.x), f32::from(p.y), false),
             ScrollDelta::Lines(p) => self.wheel.scroll(p.x, p.y, true),
@@ -4477,6 +4494,29 @@ mod tests {
 
     /// Owner review 2026-11-30: with the saved credential ticked, the password's place says how to type one, and a
     /// click there unticks and focuses the field; a click on a card never takes the keyboard from its field.
+    /// QA B27 (BUG-118): every mouse and wheel event brings the remote's modifiers to the event's own before it is
+    /// sent, and a capture starts from what is held, so no click or wheel turn carries a modifier nobody holds.
+    #[test]
+    fn pointer_events_sync_the_remote_modifiers_first() {
+        let src = include_str!("rdp_view.rs");
+        let body = |name: &str| {
+            let f = &src[src.find(&format!("fn {name}(")).unwrap()..];
+            f[..f.find("\n    }\n").unwrap()].to_string()
+        };
+        for name in ["mouse_down", "mouse_up", "mouse_move", "scroll"] {
+            let f = body(name);
+            let sync = f
+                .find("self.pointer_modifiers(&ev.modifiers);")
+                .unwrap_or_else(|| panic!("{name} syncs modifiers"));
+            let last_send = f.rfind("self.send(").unwrap();
+            assert!(sync < last_send, "{name}: modifiers before the event");
+        }
+        let capture = body("capture");
+        assert!(capture.contains("self.keyboard.modifiers_changed(mods(&window.modifiers()))"));
+        let pointer = body("pointer_modifiers");
+        assert!(pointer.contains("self.captured"));
+    }
+
     #[test]
     fn saved_credential_explains_the_password_field_and_cards_keep_field_focus() {
         let src = include_str!("rdp_view.rs");

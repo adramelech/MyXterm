@@ -4519,6 +4519,16 @@ regression = "REG-171"
 # don't need it. That it is what QA hit is not shown. Two wheel defects found on the way are fixed (BUG-116, BUG-117).
 # Next: hand test with `printf '\e[?1049h\e[?1002h\e[?1006h'; cat -v` in the same tab, which shows exactly what the
 # wheel sends (nothing, a modifier bit, or a wrong cell), and tmux -V on the lab host.
+# Follow-up, stuck RDP modifier (QA drives these desktops through MyXterm's own RDP tab): real, and fixed (BUG-121),
+# but most likely not this bug. The RDP client did leave Shift held on the remote after a shifted character with no
+# Shift key event (synthesized typing, Caps Lock), and Ctrl/Alt/Win after a synthesized chord; a remote Shift would
+# keep the inner MyXterm's wheel local (REG-041), a remote Ctrl/Alt would add a modifier bit that tmux and mc ignore.
+# But the stuck state ended at the next key sent as a key with its own (empty) modifiers, Enter included, and every
+# QA repro runs a command (Enter) after the last shifted character and before the wheel: tmux's split was followed by
+# the command that printed 300 lines, mc by `mc` + Enter. It also fits badly with the evidence: clicks would have been
+# Shift-clicks (kept local) or unbound modified clicks, yet pane focus clicks worked, and mc's wheel worked in the same
+# Linux session where tmux's failed. So this explains B27 only if a step not in the repro came between Enter and the
+# wheel. Still open; the cat -v hand test above is the next step.
 
 [[regression]]
 id = "REG-171"
@@ -4570,3 +4580,32 @@ title = "NaN and infinite wheel deltas are dropped and the next turn works"
 expected = "NaN, +inf and -inf turns send nothing; the next 1-line turn sends CSI<64;2;2M."
 status = "passing"
 test = "myxterm-desktop: terminal_view::mouse_report_tests::a_wheel_delta_that_is_not_a_number_is_dropped"
+
+[[bug]]
+id = "BUG-121"
+title = "RDP tab: a synthesized shifted character, a Caps Lock capital or a synthesized chord left Shift, Ctrl, Alt or Win held on the remote"
+source = "Found while tracing QA B27 (the QA desktops are driven through MyXterm's own RDP tab)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-177"
+# Root cause: the RDP keyboard (crates/rdp/src/input.rs) pressed the modifiers a key or character needed and left
+# them for the next modifier change to release. Typing with real modifier keys sends those changes; a capital typed
+# with Caps Lock, text from automation, auto-type, dictation or the character viewer, and a synthesized chord
+# (Ctrl+B from automation) send none, so Shift (or Ctrl, Alt, Win) stayed down on the remote until the next key sent
+# as a key. Mouse and wheel events never touched the modifiers, so a click or wheel turn in between carried it:
+# Shift-clicks, Ctrl-wheel zoom, a Shift wheel kept local by a terminal on the remote. Fix: after every key and
+# character the client releases each modifier it pressed that the user doesn't hold (a held one the character needed
+# up is not tapped again: a lone Alt tap opens the remote's menu bar); before every mouse press, release, move and
+# wheel turn the remote is brought to the event's own modifiers, so Shift+click and Ctrl+drag work; capturing the
+# keyboard starts from the modifiers held then; focus loss still releases everything. Input translation only: the
+# client's key events; the engine and the protocol are unchanged. Not checked by hand over a live RDP session.
+
+[[regression]]
+id = "REG-177"
+title = "No modifier stays held on the remote after a synthesized chord or shifted character; pointer events carry exactly the local modifiers"
+expected = "A synthesized Ctrl+B is LCtrl down, B, LCtrl up; text % is LShift down, 5, LShift up; AB has one Shift around both; a pointer event afterwards sends nothing. With Shift held (modifier event) A% send no Shift keys, a then releases Shift and the next Shift pointer event presses it again; with Ctrl held, Ctrl+C is the key alone and a Ctrl pointer event sends nothing. A pointer event with no modifiers after Ctrl+Shift releases both; focus loss releases what a pointer event pressed. Every mouse and wheel handler in the RDP pane syncs modifiers before it sends, only while it has the keyboard, and a capture starts from the window's modifiers."
+status = "passing"
+test = "myxterm-rdp: input::tests::synthesized_chords_and_shifted_text_leave_no_modifier_held, input::tests::physically_held_modifiers_stay_held, input::tests::a_pointer_event_carries_exactly_the_local_modifiers; myxterm-desktop: rdp_view::tests::pointer_events_sync_the_remote_modifiers_first"
