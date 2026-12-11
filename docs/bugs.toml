@@ -4523,6 +4523,6 @@ regression = "REG-162"
 id = "REG-162"
 title = "Serial on Windows: a write goes out while a read is pending"
 expected = "With the reader blocked waiting for data, a write completes at once (not after the read), close ends the pending read within a second, and the write timeout stays the writer's 5 s."
-status = "implemented"
+status = "passing"
 test = "myxterm-comport: win::tests::a_write_does_not_wait_for_a_pending_read, win::tests::close_ends_a_pending_read_at_once (Windows CI, named pipe in place of the device); tests::reads_wait_for_the_first_byte_and_writes_keep_their_own_timeout"
 platforms = ["windows"]
