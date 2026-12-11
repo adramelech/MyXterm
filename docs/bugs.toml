@@ -4555,3 +4555,36 @@ title = "Every tool page scrolls to its end with the wheel, shows a scrollbar th
 expected = "In 800x500 and 1024x700 windows, each of Settings, Updates, About, Tunnels, Credentials, SSH keys, Network tools, Run on hosts and Workspaces that is taller than its area moves with the wheel, reaches its very end and comes back to the top, has a thumb at the right edge, moves down when the thumb is dragged down and when the track below the thumb is pressed; a page that fits has no thumb; Settings, Updates and About are taller than an 800x500 window."
 status = "passing"
 test = "myxterm-desktop: workspace::settings_scroll_ui_tests::every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar, workspace::settings_scroll_ui_tests::the_settings_page_scrolls, page_scroll::tests::the_thumb_follows_the_page_and_back"
+
+[[bug]]
+id = "BUG-111"
+title = "Closing the last window with its own close button skipped the work done at quit: session logs lost their end, a staged update was not installed"
+source = "Found while fixing BUG-109 (QA B27): the same quit-ordering gap, confirmed by an automated test"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 before this fix, and 0.1.1 and earlier"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-167"
+# Root cause: the end-of-run work lived in the workspace's `cx.on_app_quit` handler (apps/desktop/src/workspace.rs,
+# Workspace::new): flush every session log to its end with the footer (F-SEC-3), install a staged update, clear the
+# RDP clipboard staging folder, withdraw this run's crash note; a second handler wrote the last tabs and the window's
+# place. Quit from the menu, the keys, the drawn close button or "Restart now" calls `cx.quit()` while the workspace
+# is alive, so they ran. Closing the last window with the OS title-bar button (red button on macOS, X on Windows and
+# Linux) goes another way in GPUI: the window is removed and its root view (the workspace, and with it its
+# `on_app_quit` subscriptions) is released first, then `on_window_closed` sees no window and calls `cx.quit()`, whose
+# quit observers no longer include the workspace's. So none of it ran: a log's last lines and footer could be lost
+# (the writer thread was cut off at process exit), a staged update stayed staged, RDP staging files waited for the
+# next start's sweep, and a caught-panic note was reported as a crash next time. BUG-109 patched only the window's
+# place and the last tabs into the should-close handler. Fix: one `Workspace::shutdown`, guarded by a `shut_down`
+# flag so it runs at most once, called from `on_app_quit` and from the should-close handler once the live-session
+# guard (`request_quit`) lets the close go ahead and this is the last window (closing one of several windows ends
+# nothing app-wide). The update step is the same as at Quit: install, never restart (only "Restart now" sets that),
+# and only after the guard, so never over live sessions. Not checked by hand on any OS.
+
+[[regression]]
+id = "REG-167"
+title = "The work done at quit runs once whether the app ends by Quit or by closing its last window, and not when one of two windows closes"
+expected = "With a session log open (20,000 lines and a last line without a newline): the last window closed with its own button, then removed with the workspace released, then the app quit: the end-of-run work ran once and the log ends with its last line and footer (before the fix: it never ran); Quit does the same, and asking again runs nothing twice; with a second window open, closing the workspace window leaves the log running and runs nothing until the quit."
+status = "passing"
+test = "myxterm-desktop: workspace::quit_tests::closing_the_last_window_with_its_button_ends_the_run_like_quit, workspace::quit_tests::quit_ends_the_run_once, workspace::quit_tests::closing_one_of_two_windows_ends_nothing_app_wide"

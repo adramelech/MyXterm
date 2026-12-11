@@ -557,6 +557,8 @@ pub struct Workspace {
     upd_sheet_focus: bool,
     /// The main window's size, position and state, written when it changes and restored at the next start (#212).
     geometry: crate::window_geometry::Tracker,
+    /// The end-of-run work ran (`shutdown`): once, from whichever comes first, the quit or the last window closing.
+    shut_down: bool,
     _subs: Vec<Subscription>,
 }
 
@@ -889,6 +891,7 @@ impl Workspace {
             upd_sheet: None,
             upd_sheet_focus: false,
             geometry: crate::window_geometry::Tracker::new(),
+            shut_down: false,
             _subs: Vec::new(),
         };
         // Issue #212: the window comes back where it was (written once it has been still for a moment, and at quit).
@@ -931,22 +934,10 @@ impl Workspace {
                 None => note,
             });
         }
-        // A staged update installs when the app quits (Unix: renames; Windows: the helper after exit).
-        let quit = cx.on_app_quit(|ws, _cx| {
-            // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
-            // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
-            // update swap, which may replace the executable.
-            let pending = myxterm_sessionlog::flush_all(LOG_FLUSH_AT_QUIT);
-            if pending > 0 {
-                eprintln!(
-                    "myxterm: {pending} session log(s) still writing after {LOG_FLUSH_AT_QUIT:?} at quit; their end may be missing"
-                );
-            }
-            ws.upd.apply_at_quit();
-            // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
-            crate::rdp_files::sweep_staging();
-            // A normal quit: a crash note left by a panic that was caught after all is withdrawn.
-            myxterm_paths::crash::clean_exit();
+        // Quit (menu, keys, the drawn close button, "Restart now"): the app's end-of-run work (`shutdown`). A close with
+        // the window's own button runs it from the should-close handler below instead (BUG-111).
+        let quit = cx.on_app_quit(|ws, cx| {
+            ws.shutdown(cx);
             async {}
         });
         // ...nor a run that ended without a clean quit: swept once per start, off the UI thread.
@@ -984,16 +975,16 @@ impl Workspace {
         }
         // The window's own close button (red button, title-bar X, drawn Linux control) goes through the same
         // live-session guard as Quit: it must never drop sessions without asking.
-        // QA B27: when it closes, what quitting writes is written now. The window and this workspace are gone before
-        // the app quits, so `on_app_quit` below never runs for a close with the window's button: the window's size
-        // and place (and the last tabs) changed in the last moment were lost.
+        // BUG-109 / BUG-111: when the last window closes, the app's end-of-run work runs now. The window and this
+        // workspace are gone before the app quits, so `on_app_quit` above never runs after a close with the window's
+        // button: session logs lost their end, a staged update was not installed, and the window's size was not
+        // saved. Closing one of several windows ends nothing app-wide.
         let this = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
             this.update(cx, |ws, cx| {
                 let close = ws.request_quit(window, cx);
-                if close {
-                    ws.write_last_session_now(cx);
-                    ws.geometry.flush();
+                if close && cx.windows().len() <= 1 {
+                    ws.shutdown(cx);
                 }
                 close
             })
@@ -1005,13 +996,6 @@ impl Workspace {
         if ws.restore_last && !demo {
             ws.restore_last_session(window, cx);
         }
-        // The last session is written when the app quits too (also coalesced on every tab change while it runs).
-        let quit_last = cx.on_app_quit(|ws, cx| {
-            ws.write_last_session_now(cx);
-            ws.geometry.flush();
-            async {}
-        });
-        ws._subs.push(quit_last);
         // Layout checks (like MYXTERM_WINDOW): MYXTERM_OPEN=updates opens the Updates tab at start, and
         // MYXTERM_OPEN=updates-sheet also its restart sheet. UI only: nothing is checked, downloaded or installed.
         match std::env::var("MYXTERM_OPEN").as_deref() {
@@ -6397,6 +6381,38 @@ impl Workspace {
             )
     }
 
+    /// The app's end-of-run work (BUG-111): one path for every way the app ends, run at most once. Called by
+    /// `on_app_quit` (Quit, the drawn close button, "Restart now") and by the window's should-close handler when the
+    /// last window closes with its own button, where the workspace is dropped before the app quits and its
+    /// `on_app_quit` would never run. Only after the live-session guard let the app end (`request_quit`), so a
+    /// staged update never installs or restarts over live sessions.
+    fn shutdown(&mut self, cx: &mut Context<Self>) {
+        if std::mem::replace(&mut self.shut_down, true) {
+            return;
+        }
+        #[cfg(test)]
+        quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
+        // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
+        // update swap, which may replace the executable.
+        let pending = myxterm_sessionlog::flush_all(LOG_FLUSH_AT_QUIT);
+        if pending > 0 {
+            eprintln!(
+                "myxterm: {pending} session log(s) still writing after {LOG_FLUSH_AT_QUIT:?} at quit; their end may be missing"
+            );
+        }
+        // The last tabs and the window's place, before the update step: "Restart now" starts the new copy from there,
+        // and it reads both.
+        self.write_last_session_now(cx);
+        self.geometry.flush();
+        // A staged update installs now (Unix: renames; Windows: the helper after exit).
+        self.upd.apply_at_quit();
+        // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
+        crate::rdp_files::sweep_staging();
+        // A normal end: a crash note left by a panic that was caught after all is withdrawn.
+        myxterm_paths::crash::clean_exit();
+    }
+
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -9135,7 +9151,8 @@ mod hosts_ui_tests {
         );
         assert!(
             out.status.success() && text.contains("1 passed"),
-            "{name}:\n{text}"
+            "{name} ({:?}):\n{text}",
+            out.status
         );
     }
 
@@ -10024,5 +10041,166 @@ mod window_geometry_ui_tests {
         assert!(cx.simulate_close(), "no live sessions: the window closes");
         let s = saved().expect("window.toml written at close");
         assert_eq!((s.width, s.height), (910.0, 610.0), "{s:?}");
+    }
+}
+
+/// BUG-111: the app's end-of-run work (`Workspace::shutdown`: session logs to the end, the staged update, RDP
+/// staging, the crash note, the last tabs and the window's place) runs once when the app ends, whichever way it ends:
+/// Quit, or the last window closed with its own button. Closing one of several windows ends nothing app-wide.
+#[cfg(test)]
+pub(crate) mod quit_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use gpui::TestAppContext;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    /// How many times `shutdown` did its work in this process (each test runs in its own child process).
+    pub(crate) static SHUTDOWNS: AtomicUsize = AtomicUsize::new(0);
+
+    fn shutdowns() -> usize {
+        SHUTDOWNS.load(Ordering::SeqCst)
+    }
+
+    /// The app quits (`cx.quit()` from Quit): GPUI's shutdown runs every `on_app_quit` handler. Not
+    /// `TestAppContext::quit`, which also frees this test's window context.
+    fn quit(cx: &mut gpui::VisualTestContext) {
+        cx.cx.update(|app| app.shutdown());
+    }
+
+    /// A session log, as a pane would write it, kept open (the pane is still there when the app ends), holding
+    /// 20,000 lines and a last line without its newline. Returns the logger (alive) and the file.
+    fn session_log() -> (myxterm_sessionlog::Logger, std::path::PathBuf) {
+        use myxterm_sessionlog::{Config, Event, Format, IfExists, Names, Timestamps, start};
+        let root = std::path::PathBuf::from(
+            std::env::var_os("MYXTERM_TEST_PROFILE").expect("run by in_profile"),
+        )
+        .join("logs");
+        let (tx, rx) = std::sync::mpsc::channel();
+        let tx = std::sync::Mutex::new(tx);
+        let logger = start(
+            Config {
+                root,
+                template: "{host}.log".into(),
+                format: Format::Plain,
+                timestamps: Timestamps::Off,
+                rotate_bytes: None,
+                input_lock: None,
+                if_exists: IfExists::New,
+                header: true,
+                resume: None,
+            },
+            Names {
+                folder: String::new(),
+                host: "core-sw".into(),
+                user: "ops".into(),
+                session: "core-sw".into(),
+                port: "22".into(),
+            },
+            move |e| {
+                let _ = tx.lock().map(|t| t.send(e));
+            },
+        )
+        .expect("start");
+        let path = loop {
+            match rx
+                .recv_timeout(std::time::Duration::from_secs(10))
+                .expect("event")
+            {
+                Event::Opened { path } => break path,
+                Event::Failed(f) => panic!("{f}"),
+                _ => {}
+            }
+        };
+        let mut tap = logger.tap();
+        for i in 0..20_000u32 {
+            tap.observe(format!("line {i}\n").as_bytes());
+        }
+        tap.observe(b"the last line");
+        (logger, path)
+    }
+
+    /// The log ends with what was received and its footer.
+    fn written_to_the_end(path: &std::path::Path) -> bool {
+        let text = std::fs::read_to_string(path).unwrap_or_default();
+        let lines: Vec<&str> = text.lines().collect();
+        lines.len() == 20_000 + 3
+            && lines[lines.len() - 2] == "the last line"
+            && lines[lines.len() - 1].starts_with("=== MyXterm log · ended ")
+    }
+
+    #[test]
+    fn closing_the_last_window_with_its_button_ends_the_run_like_quit() {
+        in_profile("workspace::quit_tests::close_last_child");
+    }
+
+    /// REG-167: the last window closed with its title-bar button (no live sessions: it closes at once), then what
+    /// GPUI does next: the window goes, the workspace with it, and the app quits. The session log is written to the
+    /// end and the end-of-run work ran, once. Before the fix it ran only from the workspace's `on_app_quit`, which is
+    /// gone by the time the app quits after this close: the log kept no end, and no staged update was installed.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by closing_the_last_window_with_its_button_ends_the_run_like_quit"]
+    fn close_last_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (logger, path) = session_log();
+        let gone = ws.downgrade();
+        assert_eq!(shutdowns(), 0);
+        assert!(cx.simulate_close(), "no live sessions: the window closes");
+        cx.update(|window, _| window.remove_window());
+        drop(ws);
+        cx.run_until_parked();
+        assert!(
+            gone.upgrade().is_none(),
+            "the workspace went with its window"
+        );
+        quit(cx);
+        assert_eq!(shutdowns(), 1, "the end-of-run work ran, once");
+        assert!(
+            written_to_the_end(&path),
+            "the session log has its end and footer"
+        );
+        drop(logger);
+    }
+
+    #[test]
+    fn quit_ends_the_run_once() {
+        in_profile("workspace::quit_tests::quit_child");
+    }
+
+    /// REG-167: Quit (menu, keys, the drawn close button) runs the same work, once.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by quit_ends_the_run_once"]
+    fn quit_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (logger, path) = session_log();
+        quit(cx);
+        assert_eq!(shutdowns(), 1);
+        assert!(
+            written_to_the_end(&path),
+            "the session log has its end and footer"
+        );
+        // Asked again (the close handler after a quit already began): nothing runs twice.
+        cx.cx.update(|app| ws.update(app, |ws, cx| ws.shutdown(cx)));
+        assert_eq!(shutdowns(), 1, "once");
+        drop(logger);
+    }
+
+    #[test]
+    fn closing_one_of_two_windows_ends_nothing_app_wide() {
+        in_profile("workspace::quit_tests::one_of_two_child");
+    }
+
+    /// REG-167: another window is still open: closing this one leaves session logs running and installs nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by closing_one_of_two_windows_ends_nothing_app_wide"]
+    fn one_of_two_child(cx: &mut TestAppContext) {
+        let (_ws, cx) = open(cx, 0);
+        let (logger, path) = session_log();
+        cx.add_empty_window();
+        assert!(cx.simulate_close(), "no live sessions: the window closes");
+        assert_eq!(shutdowns(), 0, "another window is open");
+        assert!(!written_to_the_end(&path), "the session log keeps running");
+        quit(cx);
+        assert_eq!(shutdowns(), 1, "the quit ends the run");
+        assert!(written_to_the_end(&path));
+        drop(logger);
     }
 }
