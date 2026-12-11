@@ -6,6 +6,14 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-15
+
+MyXterm 0.1.2 fixes what users reported after 0.1.0 and 0.1.1: the mouse now works in Midnight Commander, htop, vim and tmux (#220), hosts from `~/.ssh/config` keep their jump host (#205), the Files panel follows the terminal folder on Linux servers without OSC 7 (#207), sessions imported from MobaXterm with a stored credential get the right user name (BUG-100) and the import brings RDP and VNC sessions too (BUG-097), Settings and other tool pages scroll (#175, #203, #212), the window remembers its size and place and fits small screens (#212, #221), the Tunnels page is readable in dark themes (#219), and an SSH tab no longer exits with "too long for Unix domain socket" (#196). The RDP tab answers the requests that broke RDP to servers with RDS licensing (BUG-096), a refused sign-in names the methods the server offered (#208), the Microsoft Store package follows the Store's policy and now needs Windows 11, and p521 is updated for RUSTSEC-2026-0662.
+
+### Known limitations
+- **The same as in 0.1.1**: every item under "Known limitations" of 0.1.0 still applies (see myxterm.org/docs/changelog#v0.1.0-limitations).
+- **Most fixes have only automated tests so far**: the mouse in mc, htop, vim and tmux, the MobaXterm import (credential user, RDP and VNC), the `~/.ssh/config` jump hosts, the short socket folder (#196) and the Settings scroll on Windows have not been checked by hand. The window size and place were checked by hand on macOS with one display only; full screen, several displays, Windows and Linux are covered by automated tests only. Follow terminal folder was checked by hand against a Linux server, not on Check Point or from Windows. The Tunnels colours were checked by hand on macOS, not on Linux. RDP with RDS licensing has not been tried against an RDS-licensed server; until it is, "Open in system client" is the workaround. The Store package has not been checked by installing it from the Store.
+
 ### Changed
 - **Microsoft Store package: Windows 11, flexible virtualization (ADR-0012)**: Microsoft's Store certification refused the package because it turned file and registry virtualization off for the whole app. The package now keeps Windows' virtualization on and excludes only MyXterm's two data folders, `%APPDATA%\MyXterm` and `%LOCALAPPDATA%\MyXterm`, so sessions and settings still live in the same real folders as the .msi and zip and are kept on uninstall. That Windows feature exists only on Windows 11, so the Store version now needs Windows 11; on Windows 10 use the .msi, zip or winget package, which have every feature. The release workflow checks that a shell started from a tab still writes files and `HKCU` keys to the real places. Not yet checked by installing from the Store.
 
@@ -411,7 +419,8 @@ MyXterm 0.1.0 is the first stable release: the release candidates 0.1.0-rc.1 to 
 - OSC 7: exact host matching only (no short-name or first-octet matches), invisible Unicode format characters refused, reports coalesced (no allocation, no queue growth under a flood). The PTY tap moved to its own crate; the terminal crate forbids `unsafe` again.
 - Recursive delete refuses a folder that turned into a link while deleting and keeps its 10,000-item cap while deleting; chmod refuses symlinks.
 
-[Unreleased]: https://github.com/adramelech/MyXterm/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/adramelech/MyXterm/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/adramelech/MyXterm/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/adramelech/MyXterm/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.5...v0.1.0
 [0.1.0-rc.5]: https://github.com/adramelech/MyXterm/compare/v0.1.0-rc.4...v0.1.0-rc.5

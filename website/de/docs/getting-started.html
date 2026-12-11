@@ -165,7 +165,39 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p data-i18n="fact">Das Windows-<code>.zip</code> und das Linux-<code>.tar.gz</code> enthalten eine Datei <code>MyXterm.portable</code>; daher legen sie Einstellungen, gespeicherte Sessions, Logs und vertrauenswürdige SSH-Hosts in einem Ordner <code>data</code> neben dem Programm ab und schreiben nichts in das Profil des Computers. Gespeicherte Passwörter bleiben im Schlüsselbund des Computers, auf dem sie gespeichert wurden. <code>myxterm --paths</code> zeigt, wo die Daten liegen. Die Installer schalten den portablen Modus nie ein. In der CI geprüft; noch nicht auf einem echten USB-Stick.</p>
 
       <h3 id="store">Paket für den Microsoft Store</h3>
-      <p data-i18n="fact">Der Release-Workflow baut außerdem ein MSIX-Paket für den Microsoft Store, und der Name MyXterm ist dort reserviert. MyXterm ist noch nicht im Store: Das Paket wurde am 4. Dezember 2026 eingereicht und wartet auf die Zertifizierung. Innerhalb dieses Pakets ist der eingebaute Updater aus, und der portable Modus lässt sich nicht einschalten.</p>
+      <p data-i18n="fact">Der Release-Workflow baut außerdem ein MSIX-Paket für den Microsoft Store, und der Name MyXterm ist dort reserviert. MyXterm ist noch nicht im Store. Die Store-Zertifizierung hat das erste Paket abgelehnt, weil es die Datei- und Registry-Virtualisierung von Windows für die ganze App abgeschaltet hatte. Ab 0.1.2 lässt das Paket sie eingeschaltet und nimmt nur die beiden Datenordner von MyXterm aus; deshalb braucht die Store-Version Windows 11, unter Windows 10 nutzen Sie das .msi-, das zip- oder das winget-Paket. Im Store-Paket ist der eingebaute Updater aus, und der portable Modus lässt sich nicht einschalten.</p>
+
+      <h2 id="new-0-1-2">Neu in 0.1.2</h2>
+      <p data-i18n="fact">Was sich in 0.1.2 geändert hat und wie Sie es nutzen. Das meiste ist nur durch automatisierte Tests abgedeckt; die <a href="/de/docs/changelog#v0.1.2-limitations">Release Notes</a> sagen, was von Hand geprüft wurde.</p>
+
+      <h3 id="mouse">Die Maus in mc, htop, vim und tmux</h3>
+      <p data-i18n="fact">Programme, die die Maus anfordern, etwa Midnight Commander, htop, vim mit <code>mouse=a</code> und tmux, erhalten Klicks, Ziehen, Rechts- und Mittelklicks und das Mausrad <span class="st st-partial">teilweise</span> <span class="id">TERM-102</span>. Solange ein solches Programm läuft, halten Sie <kbd>Shift</kbd> gedrückt, um Text zu markieren oder wie gewohnt in der Ausgabe zurückzuscrollen. Die Bildlaufleiste bleibt immer bei MyXterm. Mausbewegungen und das Mausrad erreichen nur den Bereich, in dem Sie arbeiten, im vordersten Fenster.</p>
+      <ul data-i18n="fact">
+        <li>Ein Klick, der an ein Programm geht, fokussiert auch dessen Bereich, sodass Ihre nächste Taste am selben Host ankommt.</li>
+        <li>In einem PROD-Bereich fokussiert der Klick, der den Fokus dorthin bringt, den Bereich nur; so kann er nicht versehentlich eine Schaltfläche des Programms drücken. Klicken Sie erneut, um dort die Maus zu verwenden. Das Einfügen per Maus bleibt in PROD-Tabs aus.</li>
+        <li>Solange die Eingabe gesperrt ist oder eine Dateiübertragung läuft, markiert die Maus Text wie gewohnt.</li>
+        <li>In Programmen, die die Maus nicht nutzen, etwa less und man, sendet das Mausrad weiterhin Pfeiltasten, es sei denn, das Programm schaltet das ab.</li>
+      </ul>
+
+      <h3 id="ssh-config">Hosts aus ~/.ssh/config</h3>
+      <p data-i18n="fact">Hosts aus <code>~/.ssh/config</code> werden so aufgelöst, wie <code>ssh</code> sie auflöst <span class="st st-partial">teilweise</span> <span class="id">SSH-011</span>: Zeilen oberhalb des ersten <code>Host</code>, jeder passende <code>Host</code>-Block (Platzhalter und <code>!</code> eingeschlossen), die Blöcke <code>Match all</code>, <code>Match host</code> und <code>Match originalhost</code> sowie <code>Include</code>-Dateien, der Reihe nach, wobei der erste Wert gilt. <code>ProxyJump</code> wird zur Jump-Host-Kette der Session und <code>ProxyCommand</code> zu ihrem Proxy-Befehl, ohne Shell gestartet. Hat ein Host mehrere <code>IdentityFile</code>-Zeilen, wird nur die erste verwendet.</p>
+      <p data-i18n="fact">Wenn MyXterm nicht sicher sein kann, wie <code>ssh</code> einen Host erreichen würde, lässt es den Host aus und nennt ihn beim Start in einer Meldung, statt ihn ohne seinen Jump-Host zu importieren. Das passiert bei:</p>
+      <ul data-i18n="fact">
+        <li>einem <code>ProxyCommand</code>, der eine Shell braucht, zum Beispiel eine Pipe, <code>$</code>, <code>~</code> oder ein <code>%</code>-Token außer <code>%h</code>, <code>%p</code>, <code>%r</code> und <code>%%</code>;</li>
+        <li>einem <code>Match exec</code>, <code>Match final</code> oder anderen <code>Match</code>, das MyXterm nicht auswerten kann und das einen Jump-Host oder die Adresse setzt;</li>
+        <li><code>CanonicalizeHostname</code> zusammen mit Jump-Hosts, die in anderen Blöcken gesetzt werden;</li>
+        <li>einem <code>Port</code>, der keine Zahl ist, oder einem <code>HostName</code> mit einem Token, das MyXterm nicht auflöst.</li>
+      </ul>
+      <p data-i18n="fact">Schreiben Sie für einen solchen Host die Route als einfache <code>ProxyJump</code>-Zeile oder legen Sie die Session von Hand mit ihrem Jump-Host an. Diese Regeln sind durch automatisierte Tests abgedeckt; gegen einen echten Bastion-Host wurden sie noch nicht von Hand geprüft.</p>
+
+      <h3 id="follow-folder">Files-Panel: dem Terminal-Ordner folgen</h3>
+      <p data-i18n="fact">Schalten Sie im Files-Panel <strong>Follow terminal folder</strong> ein oder nutzen Sie einmalig <strong>Go to terminal folder</strong> <span class="st st-partial">teilweise</span> <span class="id">SFTP-003</span>. Meldet die Shell des Servers ihren Ordner per OSC 7, nutzt das Panel diese Angabe. Bei Linux-Servern, deren Shell das nicht tut (etwa Standard-bash), fragt das Panel den Server jedes Mal, wenn Sie im Terminal die Eingabetaste drücken: ein fester, schreibgeschützter Befehl auf einem eigenen Kanal derselben Verbindung, sodass nichts in Ihr Terminal getippt wird. Nach <code>sudo -i</code>, in tmux oder screen oder bei Servern, die kein Linux sind, sagt der Tooltip, dass er es nicht feststellen kann; nach <code>ssh</code> auf einen anderen Rechner steht dort, dass das Terminal auf einem anderen Host ist. Von Hand gegen einen Linux-Server geprüft; noch nicht auf Check Point und nicht von Windows aus.</p>
+
+      <h3 id="window">Fenstergröße und -position</h3>
+      <p data-i18n="fact">MyXterm öffnet sich wieder dort, wo Sie es verlassen haben: gleiche Größe, Position und Monitor, maximiert oder im Vollbild, falls es das war. Es speichert das Fenster etwa eine Sekunde, nachdem Sie aufgehört haben, es zu verschieben oder in der Größe zu ändern, sowie beim Beenden, in <code>window.toml</code> neben Ihren anderen MyXterm-Dateien; eine portable Kopie legt es in ihrem eigenen Ordner ab. Ein Monitor, der nicht mehr angeschlossen ist, oder eine Position, an der die Titelleiste außerhalb des Bildschirms läge, öffnet das Fenster zentriert auf dem Hauptmonitor, und ein Fenster, das größer als sein Monitor ist, wird verkleinert. Auf kleinen oder skalierten Bildschirmen ist das erste Fenster höchstens 90 % des Platzes unterhalb der Titelleiste groß. Demo-Modus und <code>MYXTERM_WINDOW</code> lesen und schreiben das gespeicherte Fenster nicht.</p>
+
+      <h3 id="mobaxterm-import">Import aus MobaXterm: RDP, VNC und gespeicherte Zugangsdaten</h3>
+      <p data-i18n="fact"><strong>Session › Import from MobaXterm…</strong> übernimmt neben SSH- auch RDP- und VNC-Sessions: Host, Port, Benutzername (RDP), Ordner und Kommentar <span class="st st-partial">teilweise</span> <span class="id">SESS-005</span>. Sessions, die MobaXterm über ein SSH-Gateway oder ein RD Gateway erreicht, werden mit Begründung übersprungen, weil sie ohne das Gateway den Host auf einem anderen Netzwerkweg erreichen würden. Admin-Console-Modus, ein Remote-Befehl, VNC nur ansehen und Proxy-Einstellungen werden als nicht angewendet aufgeführt. Eine Session, die gespeicherte MobaXterm-Zugangsdaten nutzt, in der Datei als <code>[name]</code> geschrieben, erhält <code>name</code> als Benutzernamen, und die Zusammenfassung nennt, wie viele Sessions zu prüfen sind. Passwörter werden nie importiert.</p>
 
       <h2 id="profiles">Profile</h2>
       <ul data-i18n="fact">
@@ -229,7 +261,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-11">11.12.2026</time></p>
     </div>
   </footer>
 </body>

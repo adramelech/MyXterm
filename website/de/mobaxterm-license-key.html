@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Start", "item": "https://myxterm.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Für immer kostenlos", "item": "https://myxterm.org/de/free"}, {"@type": "ListItem", "position": 3, "name": "MobaXterm-Lizenzschlüssel", "item": "https://myxterm.org/de/mobaxterm-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Brauche ich einen Lizenzschlüssel für MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. MyXterm hat keine Lizenzschlüssel, keine Aktivierung und kein Konto. Alle Funktionen stecken in der einen kostenlosen Edition, für private und geschäftliche Nutzung, unter der Lizenz Apache-2.0."}}, {"@type": "Question", "name": "Ist MobaXterm kostenlos?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm hat eine kostenlose Home Edition, begrenzt auf 12 Sessions, 2 SSH-Tunnel und 4 Makros. Die Professional Edition steht mit $69 oder 49€ pro Nutzer, ohne Steuer, in der Liste, Stand 6. Dezember 2026."}}, {"@type": "Question", "name": "Kann MyXterm MobaXterm-Sessions importieren?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Es importiert SSH-Sessions mit ihren Ordnern aus einem Export .mxtsessions oder aus MobaXterm.ini. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen."}}, {"@type": "Question", "name": "Wird MyXterm von Mobatek entwickelt?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. MyXterm ist ein unabhängiges Open-Source-Projekt von Pavel Stegnii und Mitwirkenden. Es steht weder mit Mobatek noch mit MobaXterm in Verbindung."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Brauche ich einen Lizenzschlüssel für MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. MyXterm hat keine Lizenzschlüssel, keine Aktivierung und kein Konto. Alle Funktionen stecken in der einen kostenlosen Edition, für private und geschäftliche Nutzung, unter der Lizenz Apache-2.0."}}, {"@type": "Question", "name": "Ist MobaXterm kostenlos?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm hat eine kostenlose Home Edition, begrenzt auf 12 Sessions, 2 SSH-Tunnel und 4 Makros. Die Professional Edition steht mit $69 oder 49€ pro Nutzer, ohne Steuer, in der Liste, Stand 6. Dezember 2026."}}, {"@type": "Question", "name": "Kann MyXterm MobaXterm-Sessions importieren?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Es importiert SSH-, RDP- und VNC-Sessions mit ihren Ordnern aus einem .mxtsessions-Export oder aus MobaXterm.ini. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen."}}, {"@type": "Question", "name": "Wird MyXterm von Mobatek entwickelt?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. MyXterm ist ein unabhängiges Open-Source-Projekt von Pavel Stegnii und Mitwirkenden. Es steht weder mit Mobatek noch mit MobaXterm in Verbindung."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics ist in diesem Browser eingeschaltet.", "analytics_off": "Sie haben widersprochen: Google Analytics ist in diesem Browser ausgeschaltet.", "analytics_gpc": "Ihr Browser sendet Global Privacy Control, daher ist Google Analytics ausgeschaltet.", "analytics_opt_out": "Analytics deaktivieren", "analytics_opt_in": "Analytics wieder einschalten"}</script>
 </head>
 <body>
@@ -136,7 +136,7 @@
       <ol data-i18n="fact">
         <li>Klicken Sie in MobaXterm mit der rechten Maustaste auf einen Sessions-Ordner und wählen Sie <q>Export sessions from this folder</q>, oder kopieren Sie <code>MobaXterm.ini</code>, während MobaXterm geschlossen ist.</li>
         <li>Wählen Sie in MyXterm <q>Import from MobaXterm…</q> (Menü Session, Befehlspalette oder Import auf der Seite Hosts) und dann die Datei <code>.mxtsessions</code> oder <code>MobaXterm.ini</code> <span class="st st-partial">teilweise</span> <span class="id">SESS-005</span>.</li>
-        <li>Lesen Sie die Zusammenfassung: SSH-Sessions kommen mit Ordnern, Host, Port, Benutzer, Jump-Hosts und Kommentaren mit. Andere Session-Typen werden übersprungen und gezählt, und ein erneuter Import derselben Datei erzeugt keine Duplikate.</li>
+        <li>Lesen Sie die Zusammenfassung: SSH-Sessions kommen mit Ordnern, Host, Port, Benutzer, Jump-Hosts und Kommentaren mit, RDP- und VNC-Sessions mit Ordnern, Host, Port, Benutzer (RDP) und Kommentaren. Andere Session-Typen werden übersprungen und gezählt, und ein erneuter Import derselben Datei erzeugt keine Duplikate.</li>
         <li>Passwörter werden nie gelesen oder entschlüsselt. Geben Sie jedes einmal in MyXterm ein; ein gemerktes Passwort landet im Schlüsselbund des Betriebssystems.</li>
       </ol>
       <p data-i18n="fact">Schritt für Schritt, mit dem, was mitkommt und was nicht: <a href="/de/articles/move-mobaxterm-sessions-to-mac-linux">So übernehmen Sie Ihre MobaXterm-Sessions auf einen Mac oder unter Linux</a>.</p>
@@ -156,7 +156,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-moba-3">
         <h3 id="faq-moba-3">Kann MyXterm MobaXterm-Sessions importieren?</h3>
-        <p>Ja. Es importiert SSH-Sessions mit ihren Ordnern aus einem Export .mxtsessions oder aus MobaXterm.ini. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen.</p>
+        <p>Ja. Es importiert SSH-, RDP- und VNC-Sessions mit ihren Ordnern aus einem .mxtsessions-Export oder aus MobaXterm.ini. Andere Session-Typen werden übersprungen und gezählt, und gespeicherte Passwörter werden nie gelesen.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-moba-4">
         <h3 id="faq-moba-4">Wird MyXterm von Mobatek entwickelt?</h3>
@@ -179,7 +179,7 @@
         <li>Kostenlose SSH-Clients zum Download für <a href="/de/download-windows">Windows</a>, <a href="/de/download-macos">Mac</a> und <a href="/de/download-linux">Linux</a> oder <a href="/de/download">alle Downloads</a></li>
         <li><a href="/de/alternatives">Alle Alternativen im Vergleich</a> und <a href="/de/docs/features">was heute funktioniert, Funktion für Funktion</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Zuletzt aktualisiert: <time datetime="2026-12-06">06.12.2026</time></p>
+      <p data-i18n="fact" class="updated">Zuletzt aktualisiert: <time datetime="2026-12-11">11.12.2026</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -227,7 +227,7 @@
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-06">06.12.2026</time></p>
+      <p class="updated footer-updated">Zuletzt aktualisiert: <time datetime="2026-12-11">11.12.2026</time></p>
     </div>
   </footer>
 </body>

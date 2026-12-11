@@ -104,11 +104,13 @@
           <li>Programs on a server can copy to your clipboard (OSC 52) only right after you typed in that pane; ⌘-click or Ctrl-click opens web addresses.</li>
           <li>Session logging with per-session settings (folder, file name template, append or new file, timestamps), and Save output to a text or HTML file.</li>
           <li>Output highlighting: errors, warnings, state changes and addresses.</li>
+          <li>The mouse in programs that ask for it, such as Midnight Commander, htop, vim and tmux; hold Shift to select text or scroll back as usual.</li>
+          <li>The window reopens with its last size, position and display, maximized or full screen if it was.</li>
         </ul></div>
         <div class="card"><h3>SSH</h3><ul>
           <li>System OpenSSH, or the built-in engine (russh) with in-pane sign-in: password, keyboard-interactive/MFA, keys, agent.</li>
           <li>Host-key card with fingerprint; a changed key is a hard stop.</li>
-          <li>ProxyJump chains, <code>~/.ssh/config</code> import.</li>
+          <li>ProxyJump chains; <code>~/.ssh/config</code> import that resolves each host as <code>ssh</code> does, <code>ProxyCommand</code> included, and leaves out a host whose route it can't be sure of.</li>
           <li>SOCKS5, HTTP CONNECT and proxy-command proxies in front of the first hop; a failed proxy never falls back to a direct connection.</li>
           <li>X11 forwarding in both SSH engines, untrusted by default; MyXterm finds the local X server (XQuartz, Xorg or XWayland, WSLg, VcXsrv).</li>
           <li>An SSH keys tab: your keys with fingerprints, Ed25519, ECDSA and RSA key generation, the agent's keys, a known-hosts manager, and deploying a public key to a host (like <code>ssh-copy-id</code>).</li>
@@ -117,6 +119,7 @@
         </ul></div>
         <div class="card"><h3>Files (SFTP)</h3><ul>
           <li>The Files dock opens by itself on SSH tabs, bound to the tab's own connection, never inferred from prompt text.</li>
+          <li>Follow the terminal folder: from OSC 7, or on Linux servers by asking the server on a channel of its own, without typing into the terminal.</li>
           <li>A two-panel Commander (local and remote, Total Commander style).</li>
           <li>Verified transfers: temporary file plus atomic rename, SHA-256 check, success only after verification. Conflict cards with apply-to-all. Uploads keep more data in flight on distant servers, and slow links no longer fail with a timeout (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">results next to OpenSSH</a>).</li>
           <li>SCP mode for devices without SFTP: one file at a time by typed path, no folder browsing.</li>
@@ -125,7 +128,7 @@
         <div class="card"><h3>Sessions</h3><ul>
           <li>A session store designed for 10,000+ hosts: folders, environments (PROD / STG / LAB / custom), favourites, recent (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">sidebar index measured at 10,000 sessions</a>; the in-app frame is not measured yet).</li>
           <li>Grid and list views. Quick connect and paste-to-connect.</li>
-          <li>Import from MobaXterm, PuTTY, SecureCRT and OpenSSH config (Royal TS planned).</li>
+          <li>Import from MobaXterm (SSH, RDP and VNC sessions), PuTTY, SecureCRT and OpenSSH config (Royal TS planned).</li>
         </ul></div>
         <div class="card"><h3>Credentials</h3><ul>
           <li>Named credentials in the OS keychain; one change updates every session that uses one.</li>
@@ -615,7 +618,7 @@
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated" data-content="1db774529b66">Last updated <time datetime="2026-12-09">2026-12-09</time></p>
+      <p class="updated footer-updated" data-content="9049125e4a80">Last updated <time datetime="2026-12-11">2026-12-11</time></p>
     </div>
   </footer>
 </body>

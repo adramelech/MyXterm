@@ -108,11 +108,13 @@
           <li>Los programas de un servidor pueden copiar a tu portapapeles (OSC 52) solo justo después de haber escrito en ese panel; ⌘-clic o Ctrl-clic abre direcciones web.</li>
           <li>Registro de sesión con ajustes por sesión (carpeta, plantilla de nombre de archivo, añadir o archivo nuevo, marcas de tiempo) y Save output a un archivo de texto o HTML.</li>
           <li>Resaltado de la salida: errores, advertencias, cambios de estado y direcciones.</li>
+          <li>El ratón en los programas que lo piden, como Midnight Commander, htop, vim y tmux; mantenga pulsada Shift para seleccionar texto o recorrer hacia atrás como siempre.</li>
+          <li>La ventana se reabre con su último tamaño, posición y pantalla, maximizada o a pantalla completa si lo estaba.</li>
         </ul></div>
         <div class="card"><h3>SSH</h3><ul>
           <li>OpenSSH del sistema o el motor integrado (russh) con inicio de sesión dentro del panel: contraseña, keyboard-interactive/MFA, claves, agente.</li>
           <li>Tarjeta de clave de host con la huella digital; una clave cambiada detiene la conexión sin excepciones.</li>
-          <li>Cadenas ProxyJump, importación de <code>~/.ssh/config</code>.</li>
+          <li>Cadenas ProxyJump; importación de <code>~/.ssh/config</code> que resuelve cada host como lo hace <code>ssh</code>, <code>ProxyCommand</code> incluido, y deja fuera un host cuya ruta no puede asegurar.</li>
           <li>Proxies SOCKS5, HTTP CONNECT y de comando delante del primer salto; si el proxy falla, nunca se recurre a una conexión directa.</li>
           <li>Reenvío X11 en los dos motores SSH, no confiable por defecto; MyXterm encuentra el servidor X local (XQuartz, Xorg o XWayland, WSLg, VcXsrv).</li>
           <li>Una pestaña de claves SSH: las claves propias con sus huellas digitales, generación de claves Ed25519, ECDSA y RSA, las claves del agente, un gestor de hosts conocidos e instalación de una clave pública en un host (como <code>ssh-copy-id</code>).</li>
@@ -121,6 +123,7 @@
         </ul></div>
         <div class="card"><h3>Archivos (SFTP)</h3><ul>
           <li>El panel Files se abre solo en las pestañas SSH, vinculado a la conexión de su propia pestaña, nunca deducido del texto del prompt.</li>
+          <li>Seguir la carpeta del terminal: a partir de OSC 7 o, en servidores Linux, preguntando al servidor por un canal propio, sin escribir en el terminal.</li>
           <li>Un Commander de dos paneles (local y remoto, al estilo de Total Commander).</li>
           <li>Transferencias verificadas: archivo temporal más cambio de nombre atómico, comprobación SHA-256, éxito solo tras la verificación. Tarjetas de conflicto con «aplicar a todos». Las subidas mantienen más datos en vuelo con servidores lejanos, y los enlaces lentos ya no fallan por tiempo de espera agotado (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">resultados junto a OpenSSH</a>).</li>
           <li>Modo SCP para equipos sin SFTP: un archivo cada vez, indicando la ruta a mano, sin explorar carpetas.</li>
@@ -129,7 +132,7 @@
         <div class="card"><h3>Sesiones</h3><ul>
           <li>Un almacén de sesiones pensado para más de 10&nbsp;000 hosts: carpetas, entornos (PROD / STG / LAB / personalizados), favoritos, recientes (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">índice de la barra lateral medido con 10&nbsp;000 sesiones</a>; el fotograma dentro de la aplicación aún no se ha medido).</li>
           <li>Vistas de cuadrícula y de lista. Conexión rápida y conexión pegando una dirección.</li>
-          <li>Importación desde MobaXterm, PuTTY, SecureCRT y la configuración de OpenSSH (Royal TS previsto).</li>
+          <li>Importación desde MobaXterm (sesiones SSH, RDP y VNC), PuTTY, SecureCRT y la configuración de OpenSSH (Royal TS previsto).</li>
         </ul></div>
         <div class="card"><h3>Credenciales</h3><ul>
           <li>Credenciales con nombre en el llavero del sistema operativo; un solo cambio actualiza todas las sesiones que la usan.</li>
@@ -620,7 +623,7 @@
       <p>© 2026 Pavel Stegnii y colaboradores de MyXterm · Licencia <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desarrollado por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm es un proyecto independiente y no está afiliado a Mobatek ni a MobaXterm. MobaXterm es una marca comercial de Mobatek. Este sitio usa Google Analytics, que instala cookies, para contar las visitas (<a href="/es/privacy#analytics">privacidad y desactivación</a>); las páginas de descarga y de versiones también consultan la API pública de GitHub para obtener la lista de versiones.</p>
       <p>Apple y macOS son marcas comerciales de Apple Inc. Windows es una marca comercial de Microsoft Corporation. Linux es una marca registrada de Linus Torvalds. Iconos de Apple y Linux de <a href="https://simpleicons.org/">Simple Icons</a> (CC0); el icono de Windows es una ventana genérica dibujada para este sitio.</p>
-      <p class="updated footer-updated" data-content="1db774529b66">Última actualización: <time datetime="2026-12-09">09/12/2026</time></p>
+      <p class="updated footer-updated" data-content="9049125e4a80">Última actualización: <time datetime="2026-12-11">11/12/2026</time></p>
     </div>
   </footer>
 </body>

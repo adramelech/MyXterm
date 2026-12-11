@@ -239,7 +239,7 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 20)
+        self.assertEqual(len(later), 21)
         for f in self.site.rglob("*"):
             if not f.is_file() or f.suffix.lower() in (".png", ".ico"):
                 continue
@@ -302,6 +302,12 @@ class Drafts(unittest.TestCase):
     def test_lint(self):
         r = subprocess.run([sys.executable, str(HERE / "news.py"), "lint"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+
+    def test_placeholders_fail_lint(self):
+        self.assertEqual(news.placeholder_problems("t.md", "Text.\n\n- `<b>` is code, not a comment.\n"), [])
+        found = news.placeholder_problems("t.md", "Text.\n\n<!-- QA: fill in -->\n\nMore <!-- open\nend")
+        self.assertEqual(len(found), 2)
+        self.assertIn("<!-- QA: fill in -->", found[0])
 
     def test_markdown_subset(self):
         r = news.Renderer("t", {"a"}, {"a", "b"})

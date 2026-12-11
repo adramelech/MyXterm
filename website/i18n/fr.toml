@@ -3290,11 +3290,11 @@ fact = true
 src = "Not applicable"
 tgt = "Sans objet"
 
-[segments.6c2852ec3d1b]
+[segments.11eb13ab9a84]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = '''Imports MobaXterm SSH sessions and folders, never reads passwords <span class="st st-partial">partial</span> <span class="id">SESS-005</span>; also PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS planned), OpenSSH config <span class="id">SSH-011</span>'''
-tgt = '''Importe les sessions SSH et les dossiers de MobaXterm, sans jamais lire les mots de passe <span class="st st-partial">partiel</span> <span class="id">SESS-005</span> ; aussi PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS prévu), configuration OpenSSH <span class="id">SSH-011</span>'''
+src = '''Imports MobaXterm SSH, RDP and VNC sessions and folders, never reads passwords <span class="st st-partial">partial</span> <span class="id">SESS-005</span>; also PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS planned), OpenSSH config <span class="id">SSH-011</span>'''
+tgt = '''Importe les sessions SSH, RDP et VNC et les dossiers de MobaXterm, sans jamais lire les mots de passe <span class="st st-partial">partiel</span> <span class="id">SESS-005</span> ; aussi PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS prévu), configuration OpenSSH <span class="id">SSH-011</span>'''
 
 [segments.67303207dcad]
 pages = ["mobaxterm-alternative"]
@@ -3630,11 +3630,11 @@ fact = true
 src = "In MyXterm: File → Import MobaXterm Sessions… (or Import on the Hosts page) and pick a <code>.mxtsessions</code> export or your <code>MobaXterm.ini</code>."
 tgt = "Dans MyXterm : File → Import MobaXterm Sessions… (ou Import sur la page Hosts), puis choisissez un export <code>.mxtsessions</code> ou votre <code>MobaXterm.ini</code>."
 
-[segments.a80415ce13de]
+[segments.b5599df7e2c2]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "MyXterm imports your SSH sessions and their folders; other session types are skipped and counted in the summary. Re-importing the same file doesn't duplicate them. It never reads saved passwords: store credentials again in MyXterm, where they go into the OS keychain."
-tgt = "MyXterm importe vos sessions SSH et leurs dossiers ; les autres types de sessions sont ignorés et comptés dans le récapitulatif. Réimporter le même fichier ne crée pas de doublons. Les mots de passe enregistrés ne sont jamais lus : enregistrez à nouveau vos identifiants dans MyXterm, qui les place dans le trousseau du système."
+src = "MyXterm imports your SSH, RDP and VNC sessions and their folders; other session types are skipped and counted in the summary. Re-importing the same file doesn't duplicate them. It never reads saved passwords: store credentials again in MyXterm, where they go into the OS keychain."
+tgt = "MyXterm importe vos sessions SSH, RDP et VNC et leurs dossiers ; les autres types de sessions sont ignorés et comptés dans le récapitulatif. Réimporter le même fichier ne crée pas de doublons. Les mots de passe enregistrés ne sont jamais lus : enregistrez à nouveau vos identifiants dans MyXterm, qui les place dans le trousseau du système."
 
 [segments.e32adea436d2]
 pages = ["mobaxterm-alternative"]
@@ -4553,11 +4553,11 @@ fact = true
 src = "Can it import my MobaXterm sessions?"
 tgt = "Peut-il importer mes sessions MobaXterm ?"
 
-[segments.1efbc9d30573]
+[segments.5aea874c8012]
 pages = ["faq"]
 fact = true
-src = "Yes. File, Import MobaXterm Sessions reads a .mxtsessions export or MobaXterm.ini and imports SSH sessions with their folders. Other session types are skipped and counted. It never reads saved passwords. PuTTY, SecureCRT and OpenSSH config imports exist too; Royal TS is planned. MyXterm is not affiliated with Mobatek or MobaXterm."
-tgt = "Oui. File, Import MobaXterm Sessions lit un export .mxtsessions ou le fichier MobaXterm.ini et importe les sessions SSH avec leurs dossiers. Les autres types de sessions sont ignorés et comptés. Il ne lit jamais les mots de passe enregistrés. Les imports PuTTY, SecureCRT et configuration OpenSSH existent aussi ; Royal TS est prévu. MyXterm n’a aucun lien avec Mobatek ni MobaXterm."
+src = "Yes. File, Import MobaXterm Sessions reads a .mxtsessions export or MobaXterm.ini and imports SSH, RDP and VNC sessions with their folders. Other session types are skipped and counted. It never reads saved passwords. PuTTY, SecureCRT and OpenSSH config imports exist too; Royal TS is planned. MyXterm is not affiliated with Mobatek or MobaXterm."
+tgt = "Oui. File, Import MobaXterm Sessions lit un export .mxtsessions ou le fichier MobaXterm.ini et importe les sessions SSH, RDP et VNC avec leurs dossiers. Les autres types de sessions sont ignorés et comptés. Il ne lit jamais les mots de passe enregistrés. Les imports PuTTY, SecureCRT et configuration OpenSSH existent aussi ; Royal TS est prévu. MyXterm n’a aucun lien avec Mobatek ni MobaXterm."
 
 [segments.e6e06a86e494]
 pages = ["faq"]
@@ -6408,17 +6408,17 @@ pages = ["alternatives"]
 src = "What MyXterm imports today"
 tgt = "Ce que MyXterm importe aujourd’hui"
 
-[segments.788549c7b2b4]
+[segments.59599e2f457d]
 pages = ["alternatives"]
 fact = true
-src = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> or <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (<code>.reg</code> export or <code>~/.putty/sessions</code>) and <strong>SecureCRT</strong> (XML export or the <code>Config</code> folder): SSH sessions with their folders. Other session types are skipped and counted in the summary."
-tgt = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> ou <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (export <code>.reg</code> ou <code>~/.putty/sessions</code>) et <strong>SecureCRT</strong> (export XML ou dossier <code>Config</code>) : les sessions SSH avec leurs dossiers. Les autres types de sessions sont ignorés et comptés dans le récapitulatif."
+src = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> or <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (<code>.reg</code> export or <code>~/.putty/sessions</code>) and <strong>SecureCRT</strong> (XML export or the <code>Config</code> folder): SSH sessions with their folders, and from MobaXterm also RDP and VNC sessions. Other session types are skipped and counted in the summary."
+tgt = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> ou <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (export <code>.reg</code> ou <code>~/.putty/sessions</code>) et <strong>SecureCRT</strong> (export XML ou dossier <code>Config</code>) : les sessions SSH avec leurs dossiers et, depuis MobaXterm, aussi les sessions RDP et VNC. Les autres types de sessions sont ignorés et comptés dans le récapitulatif."
 
-[segments.dd11314f0d99]
+[segments.4144d682c9d9]
 pages = ["alternatives"]
 fact = true
-src = "<strong><code>~/.ssh/config</code></strong>: Host, HostName, User, Port, ProxyJump, IdentityFile and Include."
-tgt = "<strong><code>~/.ssh/config</code></strong> : Host, HostName, User, Port, ProxyJump, IdentityFile et Include."
+src = "<strong><code>~/.ssh/config</code></strong>: Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile and Include, resolved per host as <code>ssh</code> does; a host whose route can't be read with certainty is left out and named."
+tgt = "<strong><code>~/.ssh/config</code></strong> : Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile et Include, résolus hôte par hôte comme le fait <code>ssh</code> ; un hôte dont le trajet ne peut pas être lu avec certitude est écarté et nommé."
 
 [segments.a5d8be340cc6]
 pages = ["alternatives"]
@@ -6438,11 +6438,11 @@ fact = true
 src = "Which tools can MyXterm import sessions from?"
 tgt = "Depuis quels outils MyXterm peut-il importer des sessions ?"
 
-[segments.2ece89ec527a]
+[segments.4396955cd8af]
 pages = ["alternatives"]
 fact = true
-src = "Today: MobaXterm, PuTTY and SecureCRT (SSH sessions with their folders) and ~/.ssh/config. Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan and CSV/JSON importers are planned. Passwords are never imported."
-tgt = "Aujourd’hui : MobaXterm, PuTTY et SecureCRT (sessions SSH avec leurs dossiers) et ~/.ssh/config. Des importateurs pour Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan et CSV/JSON sont prévus. Les mots de passe ne sont jamais importés."
+src = "Today: MobaXterm, PuTTY and SecureCRT (SSH sessions with their folders, plus RDP and VNC from MobaXterm) and ~/.ssh/config. Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan and CSV/JSON importers are planned. Passwords are never imported."
+tgt = "Aujourd’hui : MobaXterm, PuTTY et SecureCRT (sessions SSH avec leurs dossiers, plus RDP et VNC depuis MobaXterm) et ~/.ssh/config. Des importateurs pour Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan et CSV/JSON sont prévus. Les mots de passe ne sont jamais importés."
 
 [segments.b7c4db51f309]
 pages = ["alternatives", "mremoteng-alternative"]
@@ -11279,11 +11279,11 @@ fact = true
 src = '''In MyXterm, choose <q>Import from MobaXterm…</q> (Session menu, command palette, or Import on the Hosts page) and pick the <code>.mxtsessions</code> file or <code>MobaXterm.ini</code> <span class="st st-partial">partial</span> <span class="id">SESS-005</span>.'''
 tgt = '''Dans MyXterm, choisissez <q>Import from MobaXterm…</q> (menu Session, palette de commandes, ou Import sur la page Hosts) et sélectionnez le fichier <code>.mxtsessions</code> ou <code>MobaXterm.ini</code> <span class="st st-partial">partiel</span> <span class="id">SESS-005</span>.'''
 
-[segments.9ab58dbbca33]
+[segments.a70540f35b52]
 pages = ["mobaxterm-license-key"]
 fact = true
-src = "Read the summary: SSH sessions come across with their folders, host, port, user, jump hosts and comments. Other session types are skipped and counted, and importing the same file again creates no duplicates."
-tgt = "Lisez le récapitulatif : les sessions SSH arrivent avec leurs dossiers, hôte, port, utilisateur, hôtes de rebond et commentaires. Les autres types de session sont ignorés et comptés, et réimporter le même fichier ne crée aucun doublon."
+src = "Read the summary: SSH sessions come across with their folders, host, port, user, jump hosts and comments, and RDP and VNC sessions with their folders, host, port, user (RDP) and comments. Other session types are skipped and counted, and importing the same file again creates no duplicates."
+tgt = "Lisez le récapitulatif : les sessions SSH arrivent avec leurs dossiers, hôte, port, utilisateur, hôtes de rebond et commentaires, et les sessions RDP et VNC avec leurs dossiers, hôte, port, utilisateur (RDP) et commentaires. Les autres types de session sont ignorés et comptés, et réimporter le même fichier ne crée aucun doublon."
 
 [segments.08c1882a56a1]
 pages = ["mobaxterm-license-key"]
@@ -11320,11 +11320,11 @@ fact = true
 src = "Can MyXterm import MobaXterm sessions?"
 tgt = "MyXterm peut-il importer des sessions MobaXterm ?"
 
-[segments.b66d3de4db6d]
+[segments.7042489c66e8]
 pages = ["mobaxterm-license-key"]
 fact = true
-src = "Yes. It imports SSH sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read."
-tgt = "Oui. Il importe les sessions SSH avec leurs dossiers depuis un export .mxtsessions ou MobaXterm.ini. Les autres types de session sont ignorés et comptés, et les mots de passe enregistrés ne sont jamais lus."
+src = "Yes. It imports SSH, RDP and VNC sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read."
+tgt = "Oui. Il importe les sessions SSH, RDP et VNC avec leurs dossiers depuis un export .mxtsessions ou MobaXterm.ini. Les autres types de session sont ignorés et comptés, et les mots de passe enregistrés ne sont jamais lus."
 
 [segments.6b65ec156b9f]
 pages = ["mobaxterm-license-key"]
@@ -13173,11 +13173,143 @@ fact = true
 src = "Microsoft Store package"
 tgt = "Paquet Microsoft Store"
 
-[segments.142ba9a8750b]
+[segments.73680e9f3906]
 pages = ["docs/getting-started"]
 fact = true
-src = "The release workflow also builds an MSIX package for the Microsoft Store, and the name MyXterm is reserved there. MyXterm is not in the Store yet: the package was submitted on 4 December 2026 and is waiting for certification. Inside that package the built-in updater is off and portable mode can't switch on."
-tgt = "Le workflow de publication construit aussi un paquet MSIX pour le Microsoft Store, où le nom MyXterm est réservé. MyXterm n’est pas encore dans le Store&nbsp;: le paquet a été soumis le 4&nbsp;décembre 2026 et attend sa certification. Dans ce paquet, le système de mise à jour intégré est désactivé et le mode portable ne peut pas s’activer."
+src = "The release workflow also builds an MSIX package for the Microsoft Store, and the name MyXterm is reserved there. MyXterm is not in the Store yet. Store certification refused the first package because it turned Windows' file and registry virtualization off for the whole app. From 0.1.2 the package keeps it on and excludes only MyXterm's two data folders, so the Store version needs Windows 11; on Windows 10 use the .msi, zip or winget package. Inside the Store package the built-in updater is off and portable mode can't switch on."
+tgt = "Le workflow de publication construit aussi un paquet MSIX pour le Microsoft Store, et le nom MyXterm y est réservé. MyXterm n’est pas encore dans le Store. La certification du Store a refusé le premier paquet parce qu’il désactivait la virtualisation des fichiers et du registre de Windows pour toute l’application. À partir de la 0.1.2, le paquet la laisse activée et n’exclut que les deux dossiers de données de MyXterm ; la version du Store exige donc Windows 11, et sous Windows 10 il faut utiliser le paquet .msi, zip ou winget. Dans le paquet du Store, le programme de mise à jour intégré est désactivé et le mode portable ne peut pas être activé."
+
+[segments.6f0f1329c2a0]
+pages = ["docs/getting-started"]
+fact = true
+src = "New in 0.1.2"
+tgt = "Nouveautés de la 0.1.2"
+
+[segments.acc68c5992c2]
+pages = ["docs/getting-started"]
+fact = true
+src = '''What changed in 0.1.2 and how to use it. Most of it is covered by automated tests only; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say what was checked by hand.'''
+tgt = '''Ce qui a changé dans la 0.1.2 et comment l’utiliser. La plupart des changements ne sont couverts que par des tests automatiques ; les <a href="/docs/changelog#v0.1.2-limitations">notes de version</a> indiquent ce qui a été vérifié à la main.'''
+
+[segments.a38cbbe87d5e]
+pages = ["docs/getting-started"]
+fact = true
+src = "The mouse in mc, htop, vim and tmux"
+tgt = "La souris dans mc, htop, vim et tmux"
+
+[segments.f9f7552890ea]
+pages = ["docs/getting-started"]
+fact = true
+src = '''Programs that ask for the mouse, such as Midnight Commander, htop, vim with <code>mouse=a</code> and tmux, get clicks, drags, right and middle clicks and the wheel <span class="st st-partial">partial</span> <span class="id">TERM-102</span>. While such a program runs, hold <kbd>Shift</kbd> to select text or to scroll back through the output as usual. The scrollbar always stays with MyXterm. Moving the pointer and turning the wheel reach only the pane you are working in, in the window in front.'''
+tgt = '''Les programmes qui demandent la souris, comme Midnight Commander, htop, vim avec <code>mouse=a</code> et tmux, reçoivent les clics, les glissements, les clics droit et du milieu et la molette <span class="st st-partial">partiel</span> <span class="id">TERM-102</span>. Tant qu’un tel programme tourne, maintenez <kbd>Shift</kbd> pour sélectionner du texte ou remonter dans la sortie comme d’habitude. La barre de défilement reste toujours à MyXterm. Les déplacements du pointeur et la molette n’atteignent que le volet dans lequel vous travaillez, dans la fenêtre au premier plan.'''
+
+[segments.c6171a1cd62a]
+pages = ["docs/getting-started"]
+fact = true
+src = "A click that goes to a program also focuses its pane, so your next key goes to the same host."
+tgt = "Un clic qui part vers un programme donne aussi le focus à son volet, si bien que votre prochaine touche va au même hôte."
+
+[segments.1b4e138dc79e]
+pages = ["docs/getting-started"]
+fact = true
+src = "In a PROD pane, the click that moves focus into it only focuses it, so it can't press a button of the program by accident; click again to use the mouse there. Mouse paste stays off in PROD tabs."
+tgt = "Dans un volet PROD, le clic qui y déplace le focus ne fait que lui donner le focus, de sorte qu’il ne peut pas appuyer par accident sur un bouton du programme ; cliquez à nouveau pour y utiliser la souris. Le collage à la souris reste désactivé dans les onglets PROD."
+
+[segments.04b7a2673bd8]
+pages = ["docs/getting-started"]
+fact = true
+src = "While input is locked or a file transfer runs, the mouse selects text as usual."
+tgt = "Tant que la saisie est verrouillée ou qu’un transfert de fichier est en cours, la souris sélectionne le texte comme d’habitude."
+
+[segments.40d46cf57216]
+pages = ["docs/getting-started"]
+fact = true
+src = "In programs that don't use the mouse, such as less and man, the wheel still sends arrow keys, unless the program turns that off."
+tgt = "Dans les programmes qui n’utilisent pas la souris, comme less et man, la molette envoie toujours des touches fléchées, sauf si le programme le désactive."
+
+[segments.a2c28fd5c966]
+pages = ["docs/getting-started"]
+fact = true
+src = "Hosts from ~/.ssh/config"
+tgt = "Les hôtes de ~/.ssh/config"
+
+[segments.9b94771e316c]
+pages = ["docs/getting-started"]
+fact = true
+src = '''Hosts from <code>~/.ssh/config</code> are resolved the way <code>ssh</code> resolves them <span class="st st-partial">partial</span> <span class="id">SSH-011</span>: lines above the first <code>Host</code>, every matching <code>Host</code> block (wildcards and <code>!</code> included), <code>Match all</code>, <code>Match host</code> and <code>Match originalhost</code> blocks and <code>Include</code> files, in order, and the first value wins. <code>ProxyJump</code> becomes the session's jump host chain, and <code>ProxyCommand</code> its proxy command, started without a shell. If a host has several <code>IdentityFile</code> lines, only the first is used.'''
+tgt = '''Les hôtes de <code>~/.ssh/config</code> sont résolus comme <code>ssh</code> les résout <span class="st st-partial">partiel</span> <span class="id">SSH-011</span> : les lignes au-dessus du premier <code>Host</code>, chaque bloc <code>Host</code> correspondant (jokers et <code>!</code> compris), les blocs <code>Match all</code>, <code>Match host</code> et <code>Match originalhost</code> et les fichiers <code>Include</code>, dans l’ordre, la première valeur l’emportant. <code>ProxyJump</code> devient la chaîne d’hôtes de rebond de la session, et <code>ProxyCommand</code> sa commande de proxy, lancée sans shell. Si un hôte a plusieurs lignes <code>IdentityFile</code>, seule la première est utilisée.'''
+
+[segments.db3c805a01cc]
+pages = ["docs/getting-started"]
+fact = true
+src = "When MyXterm can't be sure how <code>ssh</code> would reach a host, it leaves the host out and names it in a notice at start, rather than importing it without its jump host. That happens with:"
+tgt = "Quand MyXterm ne peut pas être sûr de la façon dont <code>ssh</code> atteindrait un hôte, il laisse cet hôte de côté et le nomme dans un avis au démarrage, plutôt que de l’importer sans son hôte de rebond. C’est le cas avec :"
+
+[segments.55509333e6ef]
+pages = ["docs/getting-started"]
+fact = true
+src = "a <code>ProxyCommand</code> that needs a shell, for example a pipe, <code>$</code>, <code>~</code> or a <code>%</code> token other than <code>%h</code>, <code>%p</code>, <code>%r</code> and <code>%%</code>;"
+tgt = "une <code>ProxyCommand</code> qui a besoin d’un shell, par exemple un tube, <code>$</code>, <code>~</code> ou un jeton <code>%</code> autre que <code>%h</code>, <code>%p</code>, <code>%r</code> et <code>%%</code> ;"
+
+[segments.aa00fa371b4e]
+pages = ["docs/getting-started"]
+fact = true
+src = "a <code>Match exec</code>, <code>Match final</code> or other <code>Match</code> that MyXterm can't evaluate, when it sets a jump host or the address;"
+tgt = "un <code>Match exec</code>, <code>Match final</code> ou un autre <code>Match</code> que MyXterm ne peut pas évaluer, quand il définit un hôte de rebond ou l’adresse ;"
+
+[segments.ba76c71ba71b]
+pages = ["docs/getting-started"]
+fact = true
+src = "<code>CanonicalizeHostname</code> together with jump hosts set in other blocks;"
+tgt = "<code>CanonicalizeHostname</code> combiné à des hôtes de rebond définis dans d’autres blocs ;"
+
+[segments.bba8bb858e4f]
+pages = ["docs/getting-started"]
+fact = true
+src = "a <code>Port</code> that isn't a number, or a <code>HostName</code> with a token MyXterm doesn't expand."
+tgt = "un <code>Port</code> qui n’est pas un nombre, ou un <code>HostName</code> contenant un jeton que MyXterm ne développe pas."
+
+[segments.a6130dc6c71b]
+pages = ["docs/getting-started"]
+fact = true
+src = "For such a host, write the route as a plain <code>ProxyJump</code> line, or create the session by hand with its jump host. These rules are covered by automated tests; they have not been checked by hand against a real bastion yet."
+tgt = "Pour un tel hôte, écrivez le trajet sous la forme d’une simple ligne <code>ProxyJump</code>, ou créez la session à la main avec son hôte de rebond. Ces règles sont couvertes par des tests automatiques ; elles n’ont pas encore été vérifiées à la main sur un vrai bastion."
+
+[segments.e1da0920ad21]
+pages = ["docs/getting-started"]
+fact = true
+src = "Files panel: follow the terminal folder"
+tgt = "Panneau Fichiers : suivre le dossier du terminal"
+
+[segments.f2a41f27b2de]
+pages = ["docs/getting-started"]
+fact = true
+src = '''Turn on <strong>Follow terminal folder</strong> in the Files panel, or use <strong>Go to terminal folder</strong> once <span class="st st-partial">partial</span> <span class="id">SFTP-003</span>. When the server's shell reports its folder with OSC 7, the panel uses that. On Linux servers whose shell doesn't (stock bash, for example), the panel asks the server each time you press Enter in the terminal: one fixed, read-only command on its own channel of the same connection, so nothing is typed into your terminal. After <code>sudo -i</code>, inside tmux or screen, or on servers that aren't Linux, the tooltip says it can't tell; after <code>ssh</code> to another machine, it says the terminal is on a different host. Checked by hand against a Linux server; not yet on Check Point or from Windows.'''
+tgt = '''Activez <strong>Follow terminal folder</strong> dans le panneau Fichiers, ou utilisez <strong>Go to terminal folder</strong> une fois <span class="st st-partial">partiel</span> <span class="id">SFTP-003</span>. Quand le shell du serveur signale son dossier avec OSC 7, le panneau l’utilise. Sur les serveurs Linux dont le shell ne le fait pas (bash standard, par exemple), le panneau interroge le serveur à chaque fois que vous appuyez sur Entrée dans le terminal : une commande fixe, en lecture seule, sur son propre canal de la même connexion, donc rien n’est tapé dans votre terminal. Après <code>sudo -i</code>, dans tmux ou screen, ou sur des serveurs qui ne sont pas sous Linux, l’info-bulle dit qu’elle ne peut pas le savoir ; après un <code>ssh</code> vers une autre machine, elle indique que le terminal est sur un autre hôte. Vérifié à la main sur un serveur Linux ; pas encore sur Check Point ni depuis Windows.'''
+
+[segments.b4563ab89c9e]
+pages = ["docs/getting-started"]
+fact = true
+src = "Window size and place"
+tgt = "Taille et position de la fenêtre"
+
+[segments.70ae677a5c3d]
+pages = ["docs/getting-started"]
+fact = true
+src = "MyXterm reopens where you left it: same size, position and display, maximized or full screen if it was. It saves the window about a second after you stop moving or resizing it, and when you quit, in <code>window.toml</code> next to your other MyXterm files; a portable copy keeps it in its own folder. A display that is no longer connected, or a position where the title bar would be off screen, opens the window centred on the main display, and a window larger than its display is shrunk to fit. On small or scaled screens the first window is at most 90 % of the space below the title bar. Demo mode and <code>MYXTERM_WINDOW</code> neither read nor write the saved window."
+tgt = "MyXterm se rouvre là où vous l’avez laissé : même taille, même position et même écran, agrandi ou en plein écran si c’était le cas. Il enregistre la fenêtre environ une seconde après que vous avez cessé de la déplacer ou de la redimensionner, et à la fermeture, dans <code>window.toml</code> à côté de vos autres fichiers MyXterm ; une copie portable le garde dans son propre dossier. Un écran qui n’est plus connecté, ou une position où la barre de titre serait hors de l’écran, ouvre la fenêtre centrée sur l’écran principal, et une fenêtre plus grande que son écran est réduite pour y tenir. Sur les écrans petits ou mis à l’échelle, la première fenêtre occupe au plus 90 % de l’espace sous la barre de titre. Le mode démo et <code>MYXTERM_WINDOW</code> ne lisent ni n’écrivent la fenêtre enregistrée."
+
+[segments.676b0618460c]
+pages = ["docs/getting-started"]
+fact = true
+src = "Import from MobaXterm: RDP, VNC and stored credentials"
+tgt = "Import depuis MobaXterm : RDP, VNC et identifiants enregistrés"
+
+[segments.4dc91f4a7d73]
+pages = ["docs/getting-started"]
+fact = true
+src = '''<strong>Session › Import from MobaXterm…</strong> brings RDP and VNC sessions as well as SSH ones: host, port, user name (RDP), folder and comment <span class="st st-partial">partial</span> <span class="id">SESS-005</span>. Sessions that MobaXterm reaches through an SSH gateway or an RD Gateway are skipped with the reason, because without the gateway they would reach the host by another network path. Admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied. A session that uses a stored MobaXterm credential, written <code>[name]</code> in the file, gets <code>name</code> as its user name, and the summary says how many sessions to check. Passwords are never imported.'''
+tgt = '''<strong>Session › Import from MobaXterm…</strong> importe les sessions RDP et VNC en plus des sessions SSH : hôte, port, nom d’utilisateur (RDP), dossier et commentaire <span class="st st-partial">partiel</span> <span class="id">SESS-005</span>. Les sessions que MobaXterm atteint par une passerelle SSH ou une RD Gateway sont ignorées avec la raison, car sans la passerelle elles atteindraient l’hôte par un autre chemin réseau. Le mode console d’administration, une commande distante, le VNC en lecture seule et les réglages de proxy sont listés comme non appliqués. Une session qui utilise un identifiant MobaXterm enregistré, écrit <code>[name]</code> dans le fichier, reçoit <code>name</code> comme nom d’utilisateur, et le récapitulatif indique combien de sessions vérifier. Les mots de passe ne sont jamais importés.'''
 
 [segments.535e52e4a261]
 pages = ["docs/getting-started"]
@@ -13376,6 +13508,18 @@ fact = true
 src = "Output highlighting: errors, warnings, state changes and addresses."
 tgt = "Mise en évidence de la sortie&nbsp;: erreurs, avertissements, changements d’état et adresses."
 
+[segments.6a7a706b1664]
+pages = ["docs/features"]
+fact = true
+src = "The mouse in programs that ask for it, such as Midnight Commander, htop, vim and tmux; hold Shift to select text or scroll back as usual."
+tgt = "La souris dans les programmes qui la demandent, comme Midnight Commander, htop, vim et tmux ; maintenez Shift pour sélectionner du texte ou remonter dans l’historique comme d’habitude."
+
+[segments.d733c4dbccc6]
+pages = ["docs/features"]
+fact = true
+src = "The window reopens with its last size, position and display, maximized or full screen if it was."
+tgt = "La fenêtre se rouvre avec sa dernière taille, position et son dernier écran, agrandie ou en plein écran si c’était le cas."
+
 [segments.245b859a632a]
 pages = ["docs/features"]
 fact = true
@@ -13388,11 +13532,11 @@ fact = true
 src = "Host-key card with fingerprint; a changed key is a hard stop."
 tgt = "Fiche de clé d’hôte avec son empreinte&nbsp;; une clé modifiée bloque net la connexion."
 
-[segments.9927090103aa]
+[segments.c1463b3af3e0]
 pages = ["docs/features"]
 fact = true
-src = "ProxyJump chains, <code>~/.ssh/config</code> import."
-tgt = "Chaînes ProxyJump, import de <code>~/.ssh/config</code>."
+src = "ProxyJump chains; <code>~/.ssh/config</code> import that resolves each host as <code>ssh</code> does, <code>ProxyCommand</code> included, and leaves out a host whose route it can't be sure of."
+tgt = "Chaînes ProxyJump ; import de <code>~/.ssh/config</code> qui résout chaque hôte comme le fait <code>ssh</code>, <code>ProxyCommand</code> compris, et laisse de côté un hôte dont il ne peut pas être sûr du trajet."
 
 [segments.fef3f5ae530b]
 pages = ["docs/features"]
@@ -13430,6 +13574,12 @@ fact = true
 src = "The Files dock opens by itself on SSH tabs, bound to the tab's own connection, never inferred from prompt text."
 tgt = "Le dock Files s’ouvre de lui-même sur les onglets SSH, lié à la connexion propre de l’onglet, jamais déduit du texte de l’invite."
 
+[segments.5e4b066ea530]
+pages = ["docs/features"]
+fact = true
+src = "Follow the terminal folder: from OSC 7, or on Linux servers by asking the server on a channel of its own, without typing into the terminal."
+tgt = "Suivre le dossier du terminal : via OSC 7, ou sur les serveurs Linux en interrogeant le serveur sur un canal à part, sans rien taper dans le terminal."
+
 [segments.132405bc2eae]
 pages = ["docs/features"]
 fact = true
@@ -13466,11 +13616,11 @@ fact = true
 src = "Grid and list views. Quick connect and paste-to-connect."
 tgt = "Vues en grille et en liste. Connexion rapide et connexion par collage."
 
-[segments.4080ec9dc392]
+[segments.8992fb186a05]
 pages = ["docs/features"]
 fact = true
-src = "Import from MobaXterm, PuTTY, SecureCRT and OpenSSH config (Royal TS planned)."
-tgt = "Import depuis MobaXterm, PuTTY, SecureCRT et la configuration OpenSSH (Royal TS prévu)."
+src = "Import from MobaXterm (SSH, RDP and VNC sessions), PuTTY, SecureCRT and OpenSSH config (Royal TS planned)."
+tgt = "Import depuis MobaXterm (sessions SSH, RDP et VNC), PuTTY, SecureCRT et la configuration OpenSSH (Royal TS prévu)."
 
 [segments.d909fa046974]
 pages = ["docs/features"]
@@ -17258,11 +17408,11 @@ fact = true
 src = "<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span>"
 tgt = "<data/> <span><strong><data/> est la version stable actuelle. Les builds macOS sont signés et notarisés ; les builds Windows et Linux ne sont pas encore signés.</strong></span> <span>Les versions sont testées sur macOS (Apple silicon), Windows 11 et Ubuntu Linux ; les paquets Linux sont aussi testés à l’installation sur 10 distributions</span>"
 
-[segments.dcf87268c295]
+[segments.9c0baba7d00d]
 pages = ["docs/changelog"]
 fact = true
-src = '''What changed in each published version of MyXterm, newest first: what was added, what was fixed and the known issues, with the release date, the news post and the GitHub release. 0.1.1 is the current stable release; 0.1.0 was the first, and the versions before it were its release candidates, published as pre-releases. Version 1.0 is a later milestone on the <a href="/roadmap">roadmap</a>. The complete entries are in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; downloads are on the <a href="/download">download page</a>.'''
-tgt = '''Ce qui a changé dans chaque version publiée de MyXterm, la plus récente d’abord : ce qui a été ajouté, ce qui a été corrigé et les problèmes connus, avec la date de publication, l’article d’actualité et la version GitHub. 0.1.1 est la version stable actuelle ; la 0.1.0 a été la première, et les versions précédentes étaient ses versions candidates, publiées en tant que versions préliminaires (pre-releases). La version 1.0 est une étape ultérieure de la <a href="/roadmap">feuille de route</a>. Les entrées complètes se trouvent dans <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> ; les téléchargements sont sur la <a href="/download">page de téléchargement</a>.'''
+src = '''What changed in each published version of MyXterm, newest first: what was added, what was fixed and the known issues, with the release date, the news post and the GitHub release. <data/> is the current stable release; 0.1.0 was the first, and the versions before it were its release candidates, published as pre-releases. Version 1.0 is a later milestone on the <a href="/roadmap">roadmap</a>. The complete entries are in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; downloads are on the <a href="/download">download page</a>.'''
+tgt = '''Ce qui a changé dans chaque version publiée de MyXterm, la plus récente d’abord : ce qui a été ajouté, ce qui a été corrigé et les problèmes connus, avec la date de publication, l’article d’actualité et la version GitHub. <data/> est la version stable actuelle ; la 0.1.0 a été la première, et les versions précédentes étaient ses versions candidates, publiées en tant que versions préliminaires (pre-releases). La version 1.0 est une étape ultérieure de la <a href="/roadmap">feuille de route</a>. Les entrées complètes se trouvent dans <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> ; les téléchargements sont sur la <a href="/download">page de téléchargement</a>.'''
 
 [segments.f89ea27036ac]
 pages = ["docs/changelog"]
@@ -17275,6 +17425,12 @@ pages = ["docs/changelog"]
 fact = true
 src = '''<a href="#unreleased">Unreleased (preview builds)</a>'''
 tgt = '''<a href="#unreleased">Non publié (préversions)</a>'''
+
+[segments.d1b86bd97fe5]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.2">0.1.2, <time/></a>'''
+tgt = '''<a href="#v0.1.2">0.1.2, <time/></a>'''
 
 [segments.dd5b0e4d5c68]
 pages = ["docs/changelog"]
@@ -17330,11 +17486,173 @@ fact = true
 src = "Unreleased"
 tgt = "Non publié"
 
-[segments.81af6380ae61]
+[segments.89ede3df6137]
 pages = ["docs/changelog"]
 fact = true
-src = '''Changes merged after 0.1.1 are listed under Unreleased in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Until the next release they are only in the unsigned preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
-tgt = '''Les modifications fusionnées après 0.1.1 sont listées sous Unreleased dans <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Jusqu’à la prochaine version, elles ne se trouvent que dans les préversions non signées sur <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+src = '''Changes merged after 0.1.2 are listed under Unreleased in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Until the next release they are only in the unsigned preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+tgt = '''Les modifications fusionnées après 0.1.2 sont listées sous Unreleased dans <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Jusqu’à la prochaine version, elles ne se trouvent que dans les préversions non signées sur <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+
+[segments.54a46c644c4e]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.2"
+tgt = "0.1.2"
+
+[segments.42c7406e3c58]
+pages = ["docs/changelog"]
+fact = true
+src = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">GitHub release v0.1.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Full entries</a>'''
+tgt = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">Version GitHub v0.1.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entrées complètes</a>'''
+
+[segments.e1f7d5d338fd]
+pages = ["docs/changelog"]
+fact = true
+src = "Fixes for what users reported after 0.1.0 and 0.1.1: the mouse in terminal programs, jump hosts from <code>~/.ssh/config</code>, the Files panel following the terminal folder, the MobaXterm import, scrolling tool pages, the window's size and place, and the Tunnels page in dark themes. The Microsoft Store version now needs Windows 11."
+tgt = "Correctifs pour ce que des utilisateurs ont signalé après la 0.1.0 et la 0.1.1 : la souris dans les programmes du terminal, les hôtes de rebond de <code>~/.ssh/config</code>, le panneau Fichiers qui suit le dossier du terminal, l’import MobaXterm, le défilement des pages d’outils, la taille et la position de la fenêtre, et la page Tunnels dans les thèmes sombres. La version du Microsoft Store exige désormais Windows 11."
+
+[segments.a3c71b90162b]
+pages = ["docs/changelog"]
+fact = true
+src = "Known limitations"
+tgt = "Limites connues"
+
+[segments.e1c07f74bb91]
+pages = ["docs/changelog"]
+fact = true
+src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply.'''
+tgt = '''Les limites connues de la <a href="#v0.1.0-limitations">0.1.0</a> s’appliquent toujours.'''
+
+[segments.3406b00bf8d3]
+pages = ["docs/changelog"]
+fact = true
+src = "Covered by automated tests only, not checked by hand: the mouse in mc, htop, vim and tmux; the MobaXterm import changes; the <code>~/.ssh/config</code> rules; the socket folder fix; the Settings scroll on Windows; the first-window fit on small screens."
+tgt = "Couvert par des tests automatiques uniquement, pas vérifié à la main : la souris dans mc, htop, vim et tmux ; les changements de l’import MobaXterm ; les règles de <code>~/.ssh/config</code> ; le correctif du dossier des sockets ; le défilement de Settings sous Windows ; l’ajustement de la première fenêtre sur les petits écrans."
+
+[segments.06e3c6eadbed]
+pages = ["docs/changelog"]
+fact = true
+src = "The window's size and place were checked by hand on macOS with one display; full screen, several displays, Windows and Linux are covered by automated tests only. Follow terminal folder was checked by hand against a Linux server, not on Check Point or from Windows. The Tunnels colours were checked by hand on macOS, not on Linux."
+tgt = "La taille et la position de la fenêtre ont été vérifiées à la main sous macOS avec un seul écran ; le plein écran, plusieurs écrans, Windows et Linux ne sont couverts que par des tests automatiques. Follow terminal folder a été vérifié à la main sur un serveur Linux, pas sur Check Point ni depuis Windows. Les couleurs de Tunnels ont été vérifiées à la main sous macOS, pas sous Linux."
+
+[segments.f0a69b2cb426]
+pages = ["docs/changelog"]
+fact = true
+src = "RDP with Remote Desktop licensing has not been tried against an RDS-licensed server; until it is, <strong>Open in system client</strong> is the workaround. The Store package has not been checked by installing it from the Store."
+tgt = "Le RDP avec licences Bureau à distance n’a pas été essayé sur un serveur doté de licences RDS ; d’ici là, <strong>Open in system client</strong> est la solution de contournement. Le paquet du Store n’a pas été vérifié en l’installant depuis le Store."
+
+[segments.6b02e0d363a4]
+pages = ["docs/changelog"]
+fact = true
+src = "Added"
+tgt = "Ajouts"
+
+[segments.2e21065240f5]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>Mouse in terminal programs:</strong> Midnight Commander, htop, vim with <code>mouse=a</code> and tmux get clicks, drags, right and middle clicks and the wheel when they ask for the mouse (xterm modes 1000, 1002 and 1003, SGR 1006 and UTF-8 1005 formats). Hold <kbd>Shift</kbd> to select text or scroll back as before. A click that goes to a program also focuses its pane; in a PROD pane, the click that moves focus into it only focuses it. Modes 9 and 1015 are not supported (BUG-101, <a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>).'''
+tgt = '''<strong>Souris dans les programmes du terminal :</strong> Midnight Commander, htop, vim avec <code>mouse=a</code> et tmux reçoivent les clics, les glissements, les clics droit et du milieu et la molette quand ils demandent la souris (modes xterm 1000, 1002 et 1003, formats SGR 1006 et UTF-8 1005). Maintenez <kbd>Shift</kbd> pour sélectionner du texte ou remonter dans l’historique comme avant. Un clic qui part vers un programme donne aussi le focus à son volet ; dans un volet PROD, le clic qui y déplace le focus ne fait que lui donner le focus. Les modes 9 et 1015 ne sont pas pris en charge (BUG-101, <a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>).'''
+
+[segments.c0dd6b361af8]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>The window remembers its size and place:</strong> same size, position and display, maximized or full screen if it was, saved about a second after you stop moving it and when you quit. A display that is gone, or a title bar that would be off screen, opens the window centred on the main display (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+tgt = '''<strong>La fenêtre se souvient de sa taille et de sa position :</strong> même taille, même position et même écran, agrandie ou en plein écran si c’était le cas, enregistrées environ une seconde après que vous avez cessé de la déplacer et à la fermeture. Un écran disparu, ou une barre de titre qui serait hors de l’écran, ouvre la fenêtre centrée sur l’écran principal (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+
+[segments.0cac8f8d6bdc]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>RDP and VNC sessions in the MobaXterm import</strong>, with host, port, user name (RDP), folder and comment. Sessions reached through an SSH gateway or an RD Gateway are skipped with the reason; admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied. Passwords are still never imported (BUG-097)."
+tgt = "<strong>Sessions RDP et VNC dans l’import MobaXterm</strong>, avec hôte, port, nom d’utilisateur (RDP), dossier et commentaire. Les sessions atteintes par une passerelle SSH ou une RD Gateway sont ignorées avec la raison ; le mode console d’administration, une commande distante, le VNC en lecture seule et les réglages de proxy sont listés comme non appliqués. Les mots de passe ne sont toujours jamais importés (BUG-097)."
+
+[segments.2a6141e43be0]
+pages = ["docs/changelog"]
+fact = true
+src = "Changed"
+tgt = "Modifications"
+
+[segments.a47f1ac5daa7]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>Microsoft Store package:</strong> keeps Windows' file and registry virtualization on and excludes only <code>%APPDATA%\MyXterm</code> and <code>%LOCALAPPDATA%\MyXterm</code>, as the Store's policy asks, so sessions and settings stay in the same folders as with the .msi and zip. That needs Windows 11; on Windows 10 use the .msi, zip or winget package (APP-102, <a href="https://github.com/adramelech/MyXterm/pull/209">#209</a>).'''
+tgt = '''<strong>Paquet Microsoft Store :</strong> garde activée la virtualisation des fichiers et du registre de Windows et n’exclut que <code>%APPDATA%\MyXterm</code> et <code>%LOCALAPPDATA%\MyXterm</code>, comme l’exige la politique du Store, de sorte que les sessions et les réglages restent dans les mêmes dossiers qu’avec le .msi et le zip. Cela exige Windows 11 ; sous Windows 10, utilisez le paquet .msi, zip ou winget (APP-102, <a href="https://github.com/adramelech/MyXterm/pull/209">#209</a>).'''
+
+[segments.1246fc93bca0]
+pages = ["docs/changelog"]
+fact = true
+src = "Fixed"
+tgt = "Corrections"
+
+[segments.dc19b16e0d1b]
+pages = ["docs/changelog"]
+fact = true
+src = '''Hosts from <code>~/.ssh/config</code> went around their jump host when it was set with <code>ProxyCommand</code>, in a wildcard block such as <code>Host *.lab</code>, above the first <code>Host</code> line or in a <code>Match</code> block. Each host is now resolved the way <code>ssh</code> resolves it, and <code>ProxyCommand</code> becomes the session's proxy command, run without a shell. A host whose route MyXterm can't be sure of is not imported, and a notice at start names it (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>).'''
+tgt = '''Les hôtes de <code>~/.ssh/config</code> contournaient leur hôte de rebond quand il était défini avec <code>ProxyCommand</code>, dans un bloc à joker comme <code>Host *.lab</code>, au-dessus de la première ligne <code>Host</code> ou dans un bloc <code>Match</code>. Chaque hôte est maintenant résolu comme <code>ssh</code> le résout, et <code>ProxyCommand</code> devient la commande de proxy de la session, exécutée sans shell. Un hôte dont MyXterm ne peut pas être sûr du trajet n’est pas importé, et un avis au démarrage le nomme (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>).'''
+
+[segments.6d8dec314655]
+pages = ["docs/changelog"]
+fact = true
+src = '''The Files panel didn't follow the terminal folder when the server's shell doesn't report it with OSC 7. On Linux servers it now asks the server, with one fixed read-only command on its own channel, each time you press Enter while Follow is on; nothing is typed into your terminal (BUG-099, <a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>).'''
+tgt = '''Le panneau Fichiers ne suivait pas le dossier du terminal quand le shell du serveur ne le signale pas avec OSC 7. Sur les serveurs Linux, il interroge maintenant le serveur, avec une commande fixe en lecture seule sur son propre canal, à chaque appui sur Entrée tant que Follow est activé ; rien n’est tapé dans votre terminal (BUG-099, <a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>).'''
+
+[segments.3b7ed62e17bd]
+pages = ["docs/changelog"]
+fact = true
+src = "Sessions imported from MobaXterm that use a stored MobaXterm credential got the user name <code>[name]</code>; the credential's name is now the user name, and the import summary says how many sessions to check (BUG-100)."
+tgt = "Les sessions importées de MobaXterm qui utilisent un identifiant MobaXterm enregistré recevaient le nom d’utilisateur <code>[name]</code> ; le nom de l’identifiant est maintenant le nom d’utilisateur, et le récapitulatif de l’import indique combien de sessions vérifier (BUG-100)."
+
+[segments.5294aa71c7d2]
+pages = ["docs/changelog"]
+fact = true
+src = '''When a server refuses every sign-in method, the error now also names the methods it offered at first (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>).'''
+tgt = '''Quand un serveur refuse toutes les méthodes de connexion, l’erreur nomme désormais aussi les méthodes qu’il avait proposées au départ (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>).'''
+
+[segments.89d28d535ae9]
+pages = ["docs/changelog"]
+fact = true
+src = '''Settings, Updates, About and the other tool pages scroll when they are taller than the window (BUG-098, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+tgt = '''Settings, Updates, About et les autres pages d’outils défilent quand elles sont plus hautes que la fenêtre (BUG-098, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+
+[segments.f4d8b21e3ae8]
+pages = ["docs/changelog"]
+fact = true
+src = '''About and the copied version info named the Metal renderer on every OS; Windows now says Direct3D 11 and Linux wgpu (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>).'''
+tgt = '''About et les informations de version copiées nommaient le moteur de rendu Metal sur tous les systèmes ; Windows indique maintenant Direct3D 11 et Linux wgpu (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>).'''
+
+[segments.6b0ef013748f]
+pages = ["docs/changelog"]
+fact = true
+src = '''On a small or scaled screen, such as 1366x768 at 125 %, the first window's title bar sat above the top edge, so the window could not be moved or closed with the mouse. The first window is now at most 90 % of the room below the title bar (BUG-105, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>).'''
+tgt = '''Sur un écran petit ou mis à l’échelle, comme 1366x768 à 125 %, la barre de titre de la première fenêtre se trouvait au-dessus du bord supérieur, si bien que la fenêtre ne pouvait être ni déplacée ni fermée à la souris. La première fenêtre occupe désormais au plus 90 % de la place sous la barre de titre (BUG-105, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>).'''
+
+[segments.7659486ed00c]
+pages = ["docs/changelog"]
+fact = true
+src = '''In the Dark and High contrast themes, the Tunnels form's type buttons and the "Start when MyXterm opens" caption were black; text without a colour of its own now takes the theme's text colour everywhere (BUG-104, <a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>).'''
+tgt = '''Dans les thèmes Dark et High contrast, les boutons de type du formulaire Tunnels et la légende « Start when MyXterm opens » étaient noirs ; le texte sans couleur propre prend désormais partout la couleur de texte du thème (BUG-104, <a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>).'''
+
+[segments.a479077747ef]
+pages = ["docs/changelog"]
+fact = true
+src = '''RDP to a Windows Server with Remote Desktop licensing failed with "invalid securityHeaderFlags"; the RDP tab now answers the server's auto-detection requests during licensing (BUG-096, <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>).'''
+tgt = '''Le RDP vers un Windows Server avec licences Bureau à distance échouait avec « invalid securityHeaderFlags » ; l’onglet RDP répond maintenant aux demandes d’auto-détection du serveur pendant l’octroi de licence (BUG-096, <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>).'''
+
+[segments.e052e161581b]
+pages = ["docs/changelog"]
+fact = true
+src = '''With the system OpenSSH, an SSH tab could exit with "too long for Unix domain socket"; the socket folder now leaves room for OpenSSH's temporary name (BUG-095, <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>).'''
+tgt = '''Avec l’OpenSSH du système, un onglet SSH pouvait se terminer avec « too long for Unix domain socket » ; le dossier des sockets laisse maintenant de la place au nom temporaire d’OpenSSH (BUG-095, <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>).'''
+
+[segments.8f6fb4eb7f42]
+pages = ["docs/changelog"]
+fact = true
+src = "Security"
+tgt = "Sécurité"
+
+[segments.ab4900297a6a]
+pages = ["docs/changelog"]
+fact = true
+src = "p521 0.14.1 and ecdsa 0.17.1 (RUSTSEC-2026-0662): the earlier P-521 signing code could leak a private key when it signed a prehash of 66 bytes or more. MyXterm signs only SHA-512 hashes (64 bytes) with an <code>ecdsa-sha2-nistp521</code> key, so we don't believe it hit the bad path."
+tgt = "p521 0.14.1 et ecdsa 0.17.1 (RUSTSEC-2026-0662) : l’ancien code de signature P-521 pouvait divulguer une clé privée quand il signait un pré-hachage de 66 octets ou plus. MyXterm ne signe que des hachages SHA-512 (64 octets) avec une clé <code>ecdsa-sha2-nistp521</code>, donc nous ne pensons pas qu’il ait emprunté le chemin défaillant."
 
 [segments.11ee23b8fc2f]
 pages = ["docs/changelog"]
@@ -17354,23 +17672,11 @@ fact = true
 src = "A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, a new tab on Windows no longer starts with a blank history, the scrollbar thumb follows a held drag, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users."
 tgt = "Une petite mise à jour de 0.1.0 : le terminal reçoit une barre de défilement et le défilement de l’historique au clavier, un nouvel onglet sous Windows ne commence plus avec un historique vide, le curseur de la barre suit un glissement maintenu, et le paquet pour Mac Intel est désormais construit par le workflow de publication lui-même. Rien d’autre n’a changé pour les utilisateurs."
 
-[segments.a3c71b90162b]
-pages = ["docs/changelog"]
-fact = true
-src = "Known limitations"
-tgt = "Limites connues"
-
 [segments.313b7b502986]
 pages = ["docs/changelog"]
 fact = true
 src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar, Shift+PgUp / Shift+PgDn, the thumb drag and the new-tab fix are covered by automated tests only (the new-tab fix including a real Windows console in CI); they have not been checked by hand on any OS.'''
 tgt = '''Les limitations connues de <a href="#v0.1.0-limitations">0.1.0</a> s’appliquent toujours. Le paquet pour Mac Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) n’a été lancé qu’en CI sur un Mac Intel, sans test à la main sur un Mac Intel. La barre de défilement, Shift+PgUp / Shift+PgDn, le glissement du curseur et la correction du nouvel onglet ne sont couvertes que par des tests automatiques (la correction aussi avec une vraie console Windows en CI) ; elles n’ont été vérifiées à la main sur aucun système.'''
-
-[segments.6b02e0d363a4]
-pages = ["docs/changelog"]
-fact = true
-src = "Added"
-tgt = "Ajouts"
 
 [segments.73146d59a66d]
 pages = ["docs/changelog"]
@@ -17389,12 +17695,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "<strong>Intel Macs:</strong> the release workflow builds the Intel package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> and <code>.zip</code>) next to the Apple silicon one, signed and notarized, and update checks never download the other architecture's package (APP-112). The v0.1.0 release already has these files, added after its tag from the same sources."
 tgt = "<strong>Mac Intel :</strong> le workflow de publication construit le paquet Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> et <code>.zip</code>) à côté de celui pour Apple silicon, signé et notarisé, et les vérifications de mise à jour ne téléchargent jamais le paquet de l’autre architecture (APP-112). La version v0.1.0 contient déjà ces fichiers, ajoutés après son tag à partir des mêmes sources."
-
-[segments.1246fc93bca0]
-pages = ["docs/changelog"]
-fact = true
-src = "Fixed"
-tgt = "Corrections"
 
 [segments.1a380a8b9a36]
 pages = ["docs/changelog"]
@@ -17521,12 +17821,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "<strong>Install with Scoop on Windows:</strong> <code>scoop install myxterm/myxterm</code> from the project's own bucket (UPD-002)."
 tgt = "<strong>Installation avec Scoop sous Windows :</strong> <code>scoop install myxterm/myxterm</code> depuis le bucket propre au projet (UPD-002)."
-
-[segments.8f6fb4eb7f42]
-pages = ["docs/changelog"]
-fact = true
-src = "Security"
-tgt = "Sécurité"
 
 [segments.332780c3cf9b]
 pages = ["docs/changelog"]
@@ -17659,12 +17953,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "Update check: a release candidate finds newer release candidates by default, the highest signed version wins, and on Linux a <code>.tar.gz</code> copy is no longer taken for the <code>.deb</code> install."
 tgt = "Vérification des mises à jour : une version candidate trouve par défaut les versions candidates plus récentes, la version signée la plus haute l’emporte, et sous Linux une copie <code>.tar.gz</code> n’est plus prise pour l’installation <code>.deb</code>."
-
-[segments.2a6141e43be0]
-pages = ["docs/changelog"]
-fact = true
-src = "Changed"
-tgt = "Modifications"
 
 [segments.cd7bd2ebbb58]
 pages = ["docs/changelog"]
@@ -19705,11 +19993,11 @@ fact = true
 src = '''A session tree with folders, favourites and environment tags; bulk edit and folder defaults are not done yet <span class="st st-partial">partial</span> <span class="id">SESS-002</span>.'''
 tgt = '''Une arborescence de sessions avec dossiers, favoris et étiquettes d’environnement ; l’édition en masse et les valeurs par défaut par dossier ne sont pas encore faites <span class="st st-partial">partiel</span> <span class="id">SESS-002</span>.'''
 
-[segments.184f44949dcc]
+[segments.85f09d97c02e]
 pages = ["docs/guides/manage-many-ssh-sessions"]
 fact = true
-src = '''Import of <code>~/.ssh/config</code> (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">partial</span> <span class="id">SSH-011</span>, and of MobaXterm, PuTTY and SecureCRT sessions <span class="st st-partial">partial</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
-tgt = '''Import de <code>~/.ssh/config</code> (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">partiel</span> <span class="id">SSH-011</span>, et des sessions MobaXterm, PuTTY et SecureCRT <span class="st st-partial">partiel</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
+src = '''Import of <code>~/.ssh/config</code> (Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile, Include), resolved per host the way <code>ssh</code> does; a host whose route can't be read with certainty is left out and named, never imported without its jump host <span class="st st-partial">partial</span> <span class="id">SSH-011</span>, and of MobaXterm, PuTTY and SecureCRT sessions <span class="st st-partial">partial</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
+tgt = '''Import de <code>~/.ssh/config</code> (Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile, Include), résolu hôte par hôte comme le fait <code>ssh</code> ; un hôte dont le trajet ne peut pas être lu avec certitude est écarté et nommé, jamais importé sans son hôte de rebond <span class="st st-partial">partiel</span> <span class="id">SSH-011</span>, et des sessions MobaXterm, PuTTY et SecureCRT <span class="st st-partial">partiel</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
 
 [segments.1c42f4ed4ba5]
 pages = ["docs/guides/manage-many-ssh-sessions"]
@@ -26893,11 +27181,11 @@ fact = true
 src = '''<strong>No macros, plugins, text editor, remote monitoring or embedded servers.</strong> All <span class="st st-planned">planned</span> <span class="id">AUTO-001</span> <span class="id">PLUG-001</span> <span class="id">EDIT-001</span> <span class="id">MON-001</span> <span class="id">SRV-001</span>.'''
 tgt = '''<strong>Pas de macros, de plugins, d’éditeur de texte, de supervision à distance ni de serveurs embarqués.</strong> Tous <span class="st st-planned">prévu</span> <span class="id">AUTO-001</span> <span class="id">PLUG-001</span> <span class="id">EDIT-001</span> <span class="id">MON-001</span> <span class="id">SRV-001</span>.'''
 
-[segments.5b7f44283d27]
+[segments.4e720b950209]
 pages = ["articles/mobaxterm-for-mac"]
 fact = true
-src = "<strong>The import brings SSH sessions only.</strong> Passwords and other session types stay behind."
-tgt = "<strong>L’import ne reprend que les sessions SSH.</strong> Les mots de passe et les autres types de sessions restent derrière."
+src = "<strong>The import brings SSH, RDP and VNC sessions only.</strong> Passwords, gateway RDP and VNC sessions and other session types stay behind."
+tgt = "<strong>L’import reprend les sessions SSH, RDP et VNC.</strong> Les mots de passe, les sessions RDP et VNC passant par une passerelle et les autres types de sessions restent derrière."
 
 [segments.6d6daef6cf27]
 pages = ["articles/mobaxterm-for-mac"]
@@ -26958,11 +27246,11 @@ fact = true
 src = "Can I bring my MobaXterm sessions to a Mac?"
 tgt = "Puis-je transférer mes sessions MobaXterm sur un Mac ?"
 
-[segments.e89c114c078f]
+[segments.5c863435704b]
 pages = ["articles/mobaxterm-for-mac"]
 fact = true
-src = "Yes, the SSH ones. Export them in MobaXterm on Windows and import the file in MyXterm on the Mac. Folders come along; passwords are never read, and RDP, VNC and other session types are skipped and counted."
-tgt = "Oui, les sessions SSH. Exportez-les dans MobaXterm sous Windows et importez le fichier dans MyXterm sur le Mac. Les dossiers suivent ; les mots de passe ne sont jamais lus, et les sessions RDP, VNC et des autres types sont ignorées et comptées."
+src = "Yes, the SSH, RDP and VNC ones. Export them in MobaXterm on Windows and import the file in MyXterm on the Mac. Folders come along; passwords are never read, and serial, Telnet and other session types are skipped and counted."
+tgt = "Oui, les sessions SSH, RDP et VNC. Exportez-les dans MobaXterm sous Windows et importez le fichier dans MyXterm sur le Mac. Les dossiers suivent ; les mots de passe ne sont jamais lus, et les sessions série, Telnet et des autres types sont ignorées et comptées."
 
 [segments.4b46898df36e]
 pages = ["articles/mobaxterm-for-mac", "articles/termius-without-account-or-subscription"]
@@ -27057,11 +27345,11 @@ pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 src = "How to move your MobaXterm sessions to a Mac or Linux"
 tgt = "Comment transférer vos sessions MobaXterm vers un Mac ou Linux"
 
-[segments.445d5a3d47cb]
+[segments.28d7b81cc55f]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = '''<strong>Short answer.</strong> To export MobaXterm sessions, right-click a sessions folder in MobaXterm on Windows and choose "Export sessions from this folder", or take a copy of <code>MobaXterm.ini</code>. Copy that file to the Mac or Linux machine and open it in MyXterm with Session › Import from MobaXterm…. Your SSH sessions arrive with their folders, ports, user names and jump hosts. Passwords are never read, and RDP, VNC, Telnet, serial and other session types are skipped and counted in a summary you confirm first.'''
-tgt = "<strong>En bref.</strong> Pour exporter vos sessions MobaXterm, faites un clic droit sur un dossier de sessions dans MobaXterm sous Windows et choisissez « Export sessions from this folder », ou faites une copie de <code>MobaXterm.ini</code>. Copiez ce fichier sur la machine Mac ou Linux et ouvrez-le dans MyXterm avec Session › Import from MobaXterm…. Vos sessions SSH arrivent avec leurs dossiers, ports, noms d’utilisateur et hôtes de rebond. Les mots de passe ne sont jamais lus, et les sessions RDP, VNC, Telnet, série et des autres types sont ignorées et comptées dans un récapitulatif que vous confirmez d’abord."
+src = '''<strong>Short answer.</strong> To export MobaXterm sessions, right-click a sessions folder in MobaXterm on Windows and choose "Export sessions from this folder", or take a copy of <code>MobaXterm.ini</code>. Copy that file to the Mac or Linux machine and open it in MyXterm with Session › Import from MobaXterm…. Your SSH, RDP and VNC sessions arrive with their folders, ports and user names, SSH ones with their jump hosts. Passwords are never read, and Telnet, serial and other session types are skipped and counted in a summary you confirm first.'''
+tgt = "<strong>En bref.</strong> Pour exporter vos sessions MobaXterm, faites un clic droit sur un dossier de sessions dans MobaXterm sous Windows et choisissez « Export sessions from this folder », ou faites une copie de <code>MobaXterm.ini</code>. Copiez ce fichier sur la machine Mac ou Linux et ouvrez-le dans MyXterm avec Session › Import from MobaXterm…. Vos sessions SSH, RDP et VNC arrivent avec leurs dossiers, ports et noms d’utilisateur, les sessions SSH avec leurs hôtes de rebond. Les mots de passe ne sont jamais lus, et les sessions Telnet, série et des autres types sont ignorées et comptées dans un récapitulatif que vous confirmez d’abord."
 
 [segments.ae4131d93156]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27192,11 +27480,11 @@ fact = true
 src = "Pick the <code>.mxtsessions</code> file or <code>MobaXterm.ini</code>."
 tgt = "Choisissez le fichier <code>.mxtsessions</code> ou <code>MobaXterm.ini</code>."
 
-[segments.f48f95826865]
+[segments.4ca4faa45873]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "Read the summary. It lists how many new SSH sessions will be saved and in which folders, how many are already saved, what is skipped and why, and which settings are not applied. Nothing is saved until you press <strong>Import</strong>; Cancel is the default button."
-tgt = "Lisez le récapitulatif. Il indique combien de nouvelles sessions SSH seront enregistrées et dans quels dossiers, combien le sont déjà, ce qui est ignoré et pourquoi, et quels réglages ne sont pas appliqués. Rien n’est enregistré tant que vous n’appuyez pas sur <strong>Import</strong> ; Cancel est le bouton par défaut."
+src = "Read the summary. It lists how many new sessions will be saved and in which folders, how many are already saved, what is skipped and why, and which settings are not applied. Nothing is saved until you press <strong>Import</strong>; Cancel is the default button."
+tgt = "Lisez le récapitulatif. Il indique combien de nouvelles sessions seront enregistrées et dans quels dossiers, combien le sont déjà, ce qui est ignoré et pourquoi, et quels réglages ne sont pas appliqués. Rien n’est enregistré tant que vous n’appuyez pas sur <strong>Import</strong> ; Cancel est le bouton par défaut."
 
 [segments.fe7b1d9fb919]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27269,11 +27557,11 @@ fact = true
 src = "User name"
 tgt = "Nom d’utilisateur"
 
-[segments.0db5844b6e04]
+[segments.db6475487b18]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "User name; a session set to MobaXterm's default login arrives with no user name"
-tgt = "Nom d’utilisateur ; une session réglée sur l’identifiant par défaut de MobaXterm arrive sans nom d’utilisateur"
+src = "User name; a session set to MobaXterm's default login arrives with no user name, and a stored MobaXterm credential, written <code>[name]</code>, arrives as the user name <code>name</code>, counted in the summary so you can check it"
+tgt = "Nom d’utilisateur ; une session réglée sur la connexion par défaut de MobaXterm arrive sans nom d’utilisateur, et un identifiant MobaXterm enregistré, écrit <code>[name]</code>, arrive avec le nom d’utilisateur <code>name</code>, compté dans le récapitulatif pour que vous puissiez le vérifier"
 
 [segments.c03a6a94f0ce]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27298,6 +27586,12 @@ pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
 src = "Session notes"
 tgt = "Notes de session"
+
+[segments.85416e717283]
+pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
+fact = true
+src = '''RDP and VNC sessions (from MyXterm 0.1.2) arrive with host, port, user name (RDP only), folder and comment <span class="st st-partial">partial</span> <span class="id">SESS-005</span>. Admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied.'''
+tgt = '''Les sessions RDP et VNC (à partir de MyXterm 0.1.2) arrivent avec hôte, port, nom d’utilisateur (RDP seulement), dossier et commentaire <span class="st st-partial">partiel</span> <span class="id">SESS-005</span>. Le mode console d’administration, une commande distante, le VNC en lecture seule et les réglages de proxy sont listés comme non appliqués.'''
 
 [segments.b5e25c630baa]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27328,11 +27622,17 @@ fact = true
 src = '''<strong>Command at login, gateway private keys and proxy settings.</strong> Not applied, and counted in the summary under "Not applied".'''
 tgt = "<strong>La commande à la connexion, les clés privées des passerelles et les réglages de proxy.</strong> Non appliqués, et comptés dans le récapitulatif sous « Not applied »."
 
-[segments.4c10ed26d5f6]
+[segments.51a48548b1c1]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "<strong>Other session types.</strong> Telnet, RDP, VNC, SFTP, FTP, serial, Mosh, shell, WSL, browser and the rest are skipped and counted by type. MyXterm has Telnet, RDP, VNC, serial and mosh sessions, but you create those again by hand."
-tgt = "<strong>Les autres types de sessions.</strong> Telnet, RDP, VNC, SFTP, FTP, série, Mosh, shell, WSL, navigateur et les autres sont ignorés et comptés par type. MyXterm a des sessions Telnet, RDP, VNC, série et mosh, mais vous devez les recréer à la main."
+src = "<strong>RDP and VNC sessions behind a gateway.</strong> A session that MobaXterm reaches through an SSH gateway or an RD Gateway is skipped with the reason, because without the gateway it would reach the host by another network path."
+tgt = "<strong>Sessions RDP et VNC derrière une passerelle.</strong> Une session que MobaXterm atteint par une passerelle SSH ou une RD Gateway est ignorée avec la raison, car sans la passerelle elle atteindrait l’hôte par un autre chemin réseau."
+
+[segments.48b717925839]
+pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
+fact = true
+src = "<strong>Other session types.</strong> Telnet, SFTP, FTP, serial, Mosh, shell, WSL, browser and the rest are skipped and counted by type. MyXterm has Telnet, serial and mosh sessions, but you create those again by hand."
+tgt = "<strong>Les autres types de sessions.</strong> Telnet, SFTP, FTP, série, Mosh, shell, WSL, navigateur et les autres sont ignorés et comptés par type. MyXterm a des sessions Telnet, série et mosh, mais vous devez les recréer à la main."
 
 [segments.6d328b281e2b]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27375,11 +27675,11 @@ fact = true
 src = "Copy your private keys into <code>~/.ssh</code> with permissions <code>600</code>, or load them into your SSH agent."
 tgt = "Copiez vos clés privées dans <code>~/.ssh</code> avec les permissions <code>600</code>, ou chargez-les dans votre agent SSH."
 
-[segments.54bfa9e58c2d]
+[segments.ce2e144c461a]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "Recreate the RDP, VNC, Telnet and serial sessions you still need."
-tgt = "Recréez les sessions RDP, VNC, Telnet et série dont vous avez encore besoin."
+src = "Recreate the Telnet and serial sessions you still need, and any RDP or VNC session that was skipped because of its gateway."
+tgt = "Recréez les sessions Telnet et série dont vous avez encore besoin, ainsi que toute session RDP ou VNC ignorée à cause de sa passerelle."
 
 [segments.28e10dd3324a]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27429,11 +27729,11 @@ fact = true
 src = "Does the import include RDP, VNC and serial sessions?"
 tgt = "L’import comprend-il les sessions RDP, VNC et série ?"
 
-[segments.6463dbfb7d6d]
+[segments.81a03f62bd16]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "No. Only SSH sessions are imported today. Other session types are skipped and counted by type in the summary, so you know what to create again by hand."
-tgt = "Non. Seules les sessions SSH sont importées aujourd’hui. Les autres types de sessions sont ignorés et comptés par type dans le récapitulatif, pour que vous sachiez quoi recréer à la main."
+src = "RDP and VNC, yes, from MyXterm 0.1.2, unless MobaXterm reaches them through a gateway. Serial, Telnet and other session types are skipped and counted by type in the summary, so you know what to create again by hand."
+tgt = "RDP et VNC, oui, à partir de MyXterm 0.1.2, sauf si MobaXterm les atteint par une passerelle. Les sessions série, Telnet et des autres types sont ignorées et comptées par type dans le récapitulatif, pour que vous sachiez quoi recréer à la main."
 
 [segments.9b14ab2d8817]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27447,11 +27747,11 @@ fact = true
 src = "No. MyXterm reads .mxtsessions exports and MobaXterm.ini. A .mobaconf file is MobaXterm's own configuration export for another MobaXterm installation."
 tgt = "Non. MyXterm lit les exports .mxtsessions et MobaXterm.ini. Un fichier .mobaconf est l’export de configuration propre à MobaXterm, destiné à une autre installation de MobaXterm."
 
-[segments.17a964719530]
+[segments.16296b71dd6c]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "Mobatek's pages read on 4 December 2026; they can change. MyXterm behaviour is from the code and feature list on the main branch on the same day."
-tgt = "Pages de Mobatek lues le 4 décembre 2026 ; elles peuvent changer. Le comportement de MyXterm vient du code et de la liste des fonctions de la branche main le même jour."
+src = "Mobatek's pages read on 4 December 2026; they can change. MyXterm behaviour is from the code and feature list on the main branch on the same day, updated for the RDP, VNC and stored-credential import of 0.1.2."
+tgt = "Pages de Mobatek lues le 4 décembre 2026 ; elles peuvent changer. Le comportement de MyXterm vient du code et de la liste des fonctions de la branche main le même jour, mis à jour pour l’import RDP, VNC et identifiants enregistrés de la 0.1.2."
 
 [segments.9272dd40857c]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -33414,11 +33714,11 @@ fact = true
 src = "<strong>You can see the route.</strong> The pane's identity strip shows the target followed by <q>via</q> and the jump hosts, and the close confirmation names them too."
 tgt = "<strong>Le chemin est visible.</strong> Le bandeau d’identité du volet affiche la cible suivie de <q>via</q> et des hôtes de rebond, et la confirmation de fermeture les nomme aussi."
 
-[segments.c4dbc8c60b27]
+[segments.3b6da7f26d8d]
 pages = ["articles/ssh-jump-host-proxyjump"]
 fact = true
-src = "<strong>Imports keep the chain.</strong> <code>ProxyJump</code> lines from <code>~/.ssh/config</code> and MobaXterm's SSH gateways become jump host chains. SecureCRT's firewall and jump settings are listed in the import report, not applied."
-tgt = "<strong>Les imports gardent la chaîne.</strong> Les lignes <code>ProxyJump</code> de <code>~/.ssh/config</code> et les passerelles SSH de MobaXterm deviennent des chaînes d’hôtes de rebond. Les réglages de pare-feu et de rebond de SecureCRT sont listés dans le rapport d’import, sans être appliqués."
+src = "<strong>Imports keep the chain.</strong> <code>ProxyJump</code> lines from <code>~/.ssh/config</code> and MobaXterm's SSH gateways become jump host chains, and a <code>ProxyCommand</code> such as <code>ssh bastion -W %h:%p</code> becomes the session's proxy command, run without a shell. Each host from <code>~/.ssh/config</code> is resolved as <code>ssh</code> resolves it, wildcard <code>Host</code> blocks and <code>Match</code> blocks included; a host whose route MyXterm can't be sure of is left out and named, never imported without its jump host. SecureCRT's firewall and jump settings are listed in the import report, not applied."
+tgt = "<strong>Les imports gardent la chaîne.</strong> Les lignes <code>ProxyJump</code> de <code>~/.ssh/config</code> et les passerelles SSH de MobaXterm deviennent des chaînes d’hôtes de rebond, et une <code>ProxyCommand</code> comme <code>ssh bastion -W %h:%p</code> devient la commande de proxy de la session, exécutée sans shell. Chaque hôte de <code>~/.ssh/config</code> est résolu comme <code>ssh</code> le résout, blocs <code>Host</code> à joker et blocs <code>Match</code> compris ; un hôte dont MyXterm ne peut pas être sûr du trajet est laissé de côté et nommé, jamais importé sans son hôte de rebond. Les réglages de pare-feu et de rebond de SecureCRT sont listés dans le rapport d’import, pas appliqués."
 
 [segments.ed9352f16df7]
 pages = ["articles/ssh-jump-host-proxyjump"]
