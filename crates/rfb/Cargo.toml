@@ -1,0 +1,14 @@
+[package]
+name = "myxterm-rfb"
+version = "0.1.0"
+publish = false
+description = "MyXterm's sans-IO RFB (VNC) client core: handshake and security policy, VNC authentication, VeNCrypt negotiation. Runs only in the VNC helper process, never in the app (ADR-0014)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# VNC authentication is DES-ECB over the challenge (RFC 6143 §7.2.2). RustCrypto's implementation, already in the
+# lockfile; `zeroize` wipes the key schedule on drop.
+des = { version = "0.9", features = ["zeroize"] }
+zeroize = "1.7"

@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 exclude = ["prototypes", "engines", "crates/vault-format/fuzz", "third_party"]
-members = ["xtask", "benchmarks/mxbench", "benchmarks/tree-index", "benchmarks/host-index", "benchmarks/vault-kdf", "crates/paths", "crates/terminal", "crates/pty-tap", "crates/kbd-probe", "crates/package-identity", "crates/title-bar", "crates/sessions", "crates/files", "crates/vault", "crates/vault-format", "crates/vault-format/floor-check", "crates/ssh", "crates/runon", "crates/sshterm", "crates/tunnels", "crates/nettools", "crates/serial", "crates/telnet", "crates/ftp", "crates/highlight", "crates/sessionlog", "crates/update", "crates/tlstrust", "crates/rdp", "crates/zmodem", "apps/desktop"]
+members = ["xtask", "benchmarks/mxbench", "benchmarks/tree-index", "benchmarks/host-index", "benchmarks/vault-kdf", "crates/paths", "crates/terminal", "crates/pty-tap", "crates/kbd-probe", "crates/package-identity", "crates/title-bar", "crates/sessions", "crates/files", "crates/vault", "crates/vault-format", "crates/vault-format/floor-check", "crates/ssh", "crates/runon", "crates/sshterm", "crates/tunnels", "crates/nettools", "crates/serial", "crates/telnet", "crates/ftp", "crates/highlight", "crates/sessionlog", "crates/update", "crates/tlstrust", "crates/rfb", "crates/rdp", "crates/zmodem", "apps/desktop"]
 
 [workspace.package]
 edition = "2024"
@@ -20,6 +20,12 @@ incremental = false
 
 [profile.dev.package."*"]
 opt-level = 3
+
+# The RFB core parses server bytes: integer overflow panics there in every build, not only in debug (ADR-0014). The
+# source also denies unchecked arithmetic (clippy::arithmetic_side_effects), because a profile key like this one does
+# not travel to another workspace root (VNC-ARCH-R2 M10).
+[profile.release.package.myxterm-rfb]
+overflow-checks = true
 
 # Everyday local runs (`cargo xtask run`): optimized, but thin local LTO, parallel codegen and incremental,
 # so a one-file change rebuilds in seconds. Releases and benchmarks still use `release` (fat LTO, 1 CGU).

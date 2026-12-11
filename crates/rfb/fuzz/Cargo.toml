@@ -1,0 +1,28 @@
+# cargo-fuzz targets for the RFB handshake: everything a VNC server sends before the first framebuffer update. Its own
+# workspace (the `[workspace]` table below), so normal builds, tests and `cargo deny` never see libfuzzer-sys. Seeds
+# (committed): `seeds/`. Working corpora go to `corpus/<target>` (git-ignored).
+#
+# Short run of every target on the stable toolchain, no sanitizer (from the repository root):
+#   scripts/ci/fuzz-smoke.sh crates/rfb/fuzz 30
+[package]
+name = "myxterm-rfb-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+myxterm-rfb = { path = ".." }
+
+[[bin]]
+name = "handshake"
+path = "fuzz_targets/handshake.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

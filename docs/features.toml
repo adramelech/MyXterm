@@ -1613,10 +1613,11 @@ id = "PROTO-004"
 name = "Embedded VNC sessions"
 area = "protocols"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "M10 T10.3"
+notes = "2026-12-11 started (ADR-0014, VNC-ARCH-R2). Phase 1: QEMU/libvirt lab VMs and Linux desktops (TigerVNC, x11vnc, wayvnc); Apple Screen Sharing (Apple DH, type 30) is phase 1b. Own sans-IO RFB core (crates/rfb, linked only by the helper) + one helper process per tab (engines/vnc-engine, not built yet) + app-side crate (crates/vnc, not built yet); shared remote-display crate pulled out of crates/rdp (framebuffer, pipe primitives, generic helper supervisor, fit). Built: the RFB handshake state machine (versions 3.3/3.7/3.8, 003.889 read as 3.8; security types None, VNC authentication, VeNCrypt X509None/X509Vnc/X509Plain, VeNCrypt only with 3.8; choice by the client's policy, never the server's order; nothing sent between the version line and the app's Go; STARTTLS refused when unread bytes are held; ServerInit size cap and 4 KiB name cap; fixed zeroizing outbound buffer, no allocation while handshaking), VNC-auth DES response with known answers. Tests: split invariance at every two-way split, byte by byte and random reads; version table; full policy matrix with every rotation of the server's list; each wait, misuse and poison; SecurityResult per version; VeNCrypt versions/acks/subtypes; credential and size caps; counting-allocator no-alloc test; fuzz target crates/rfb/fuzz (CI parser-fuzz job). Not built: decoders (Raw, CopyRect, RRE, Hextile, ZRLE), client messages, keysyms, the helper, the tab, SSH tunnels, the identity strip and cards. Default transport (when built): non-PROD through an SSH tunnel when an SSH session for the same host exists, else 'Allow unencrypted' with a red UNENCRYPTED strip; PROD never unencrypted. Nothing tried against a real VNC server yet."
 
 [[feature]]
 id = "PROTO-005"

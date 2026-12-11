@@ -6,6 +6,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+- **Built-in VNC, first piece (PROTO-004, not usable yet)**: the start of VNC sessions in a MyXterm tab, for lab VMs (QEMU/libvirt) and Linux desktops (TigerVNC, x11vnc, wayvnc) first. This release has only the protocol's sign-in part, as a library with tests: it reads RFB 3.3, 3.7 and 3.8 servers, picks the security type by the session's policy rather than by what the server lists first, supports no password, the VNC password and VeNCrypt with an X.509 certificate (TLS), and sends nothing the app has not approved. Nothing in the app uses it yet: VNC sessions still open in the system client. The design is in ADR-0014. Covered by automated tests and a fuzz target; not tried against a real VNC server yet.
+
 ### Security
 - **p521 0.14.1, ecdsa 0.17.1 (RUSTSEC-2026-0662)**: the P-521 signing code in the earlier versions could leak a private key when it deterministically signed a prehash of 66 bytes or more. MyXterm uses it only inside the SSH engine to sign with a user's `ecdsa-sha2-nistp521` key, where the signed hash is SHA-512 (64 bytes), so we don't believe MyXterm hit the bad path; if you sign with a P-521 key in other tools too, read the advisory.
 
