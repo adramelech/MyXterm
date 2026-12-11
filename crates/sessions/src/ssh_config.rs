@@ -73,8 +73,6 @@ struct Criterion {
 #[derive(Clone, Debug)]
 enum Crit {
     All,
-    /// `final`: MyXterm resolves the final configuration, so it holds.
-    Final,
     /// `host`: comma-separated patterns against the host name resolved so far.
     Host(Vec<String>),
     /// `originalhost`: comma-separated patterns against the name the user typed.
@@ -194,8 +192,9 @@ fn parse_match(args: &[String]) -> Vec<Criterion> {
         };
         let kind = match word.as_str() {
             "all" => Crit::All,
-            "final" => Crit::Final,
-            "canonical" => Crit::Unknown(word),
+            // `final` blocks apply in a second pass, after the first pass's values are set: not modelled here, so
+            // a final block that could set the route leaves the host out (Fable round 2, R2-1).
+            "final" | "canonical" => Crit::Unknown(word),
             "host" => Crit::Host(list(it.next())),
             "originalhost" => Crit::OriginalHost(list(it.next())),
             _ => {
@@ -340,9 +339,17 @@ fn applies(conds: &[Cond], alias: &str, host: &str) -> Result<bool, String> {
                 }
             }
             Cond::Match(crits) => {
+                // A `final` block is evaluated in OpenSSH's second pass, against values this pass doesn't have yet
+                // (for example the HostName set further down): none of its criteria can be judged here.
+                if crits
+                    .iter()
+                    .any(|c| matches!(&c.kind, Crit::Unknown(w) if w == "final"))
+                {
+                    return Err("final".into());
+                }
                 for cr in crits {
                     let r = match &cr.kind {
-                        Crit::All | Crit::Final => Some(true),
+                        Crit::All => Some(true),
                         Crit::Host(p) => Some(host_matches(p, host)),
                         Crit::OriginalHost(p) => Some(host_matches(p, alias)),
                         Crit::Unknown(name) => {
@@ -460,18 +467,15 @@ fn resolve(blocks: &[Block], alias: &str) -> Result<Resolved, String> {
             }
         }
     }
-    let wildcard_routes = blocks.iter().any(|b| {
+    // With CanonicalizeHostname, OpenSSH reads the file again under the canonical name (needs DNS): any block that
+    // sets a route might then apply. Only a route the host already got from a block of its own is certain.
+    let any_route = blocks.iter().any(|b| {
         b.directives
             .iter()
             .any(|d| matches!(d, Directive::Jump(_) | Directive::Command(_)))
-            && (b.conds.is_empty()
-                || b.conds.iter().any(|c| match c {
-                    Cond::Host(p) => p.iter().any(|p| p.contains(['*', '?'])),
-                    Cond::Match(_) => true,
-                }))
     });
-    if r.canonicalize && (wildcard_routes || route_from_wildcard) {
-        return Err("CanonicalizeHostname is on and wildcard blocks set jump hosts".into());
+    if r.canonicalize && any_route && (r.route.is_none() || route_from_wildcard) {
+        return Err("CanonicalizeHostname is on and other blocks set jump hosts".into());
     }
     Ok(r)
 }
@@ -841,7 +845,6 @@ Host *.lab * !nojump
         let base = "Host web1\n  HostName 10.0.0.5\n";
         for m in [
             "Match all",
-            "Match final all",
             "Match originalhost web1",
             "Match host 10.0.0.*",
         ] {
@@ -863,6 +866,12 @@ Host *.lab * !nojump
         );
         let why = jump(&format!("{base}Match exec \"true\"\n  ProxyJump bastion\n")).unwrap_err();
         assert!(why.contains("Match exec"), "{why}");
+        // Fable round 2 (R2-1): `final` blocks apply in a second pass; never guessed.
+        let cfg = "Match final all\n  ProxyCommand none\nHost *\n  ProxyJump bastion\nHost web1\n  User u\n";
+        assert!(jump(cfg).unwrap_err().contains("Match final"));
+        let cfg =
+            "Match final host 10.0.0.*\n  ProxyJump bastion\nHost web1\n  HostName 10.0.0.1\n";
+        assert!(jump(cfg).unwrap_err().contains("Match final"));
         // An unknown Match that can only set what is already decided changes nothing.
         let cfg = "Host web1\n  ProxyJump j\nMatch user root\n  ProxyJump other\n  User x\n";
         assert_eq!(jump(cfg), Ok(Some("j".into())));
@@ -912,5 +921,10 @@ Host *.lab * !nojump
                 .contains("CanonicalizeHostname")
         );
         assert!(resolve_one("CanonicalizeHostname yes\nHost db\n  User u\n", "db").is_ok());
+        // A concrete block for the canonical name could apply too (Fable round 2).
+        let cfg = "CanonicalizeHostname yes\nHost db\n  User u\nHost db.corp.example\n  ProxyJump bastion\n";
+        assert!(resolve_one(cfg, "db").is_err());
+        let cfg = "CanonicalizeHostname yes\nHost db\n  ProxyJump own\nHost db.corp.example\n  ProxyJump bastion\n";
+        assert_eq!(resolve_one(cfg, "db").unwrap().jump.as_deref(), Some("own"));
     }
 }
