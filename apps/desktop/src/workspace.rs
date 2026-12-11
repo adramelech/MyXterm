@@ -988,6 +988,17 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
+            // The tool pages and the new-tunnel form (their text is checked in dark, light and high contrast, #219).
+            Ok("tunnels") => ws.open_tunnels(window, cx),
+            Ok("tunnels-form") => {
+                ws.open_tunnels(window, cx);
+                if let Some(t) = ws.tunnels.clone() {
+                    t.update(cx, |t, cx| t.open_form(None, window, cx));
+                }
+            }
+            Ok("credentials") => ws.open_credentials(window, cx),
+            Ok("keys") => ws.open_keys(window, cx),
+            Ok("network") => ws.open_nettools(window, cx),
             Ok("updates-sheet") => {
                 ws.open_updates(window, cx);
                 ws.upd_sheet = Some(update_view::UpdateSheet {
@@ -4377,6 +4388,9 @@ impl Render for Workspace {
             .font_family(theme::UI_FONT)
             // DES-007 R2 #1: the base size for everything that doesn't set one (GPUI's default is ~16 px).
             .text_size(px(size::UI_TEXT))
+            // Issue #219: and the base colour. GPUI's default is black, unreadable on the Dark and High contrast
+            // planes, so text that sets no colour of its own (a chip label, a checkbox caption) vanished there.
+            .text_color(c(color::TEXT))
             // Inherited by every text below: no ligatures anywhere (hosts, ports and commands are facts).
             .font_features(theme::no_ligatures())
             .track_focus(&self.focus)
@@ -8774,6 +8788,96 @@ mod tests {
     /// A source file without its test module (so a needle in a test never matches itself).
     fn code(src: &'static str) -> &'static str {
         src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src)
+    }
+
+    /// Issue #219 (BUG-104): GPUI draws text that sets no colour of its own in black, which vanished on the Dark and
+    /// High contrast planes (the Tunnels page's type chips and autostart caption). The window root gives every text
+    /// the theme's TEXT, each tool page sets it again on its own root, and no page draws a hard-coded colour: every
+    /// colour is a theme role (`c`, `tint`) or a deliberate literal (`lit`).
+    #[test]
+    fn text_without_its_own_colour_follows_the_theme() {
+        fn root_sets_text(src: &str, from: &str, what: &str) {
+            let at = src
+                .find(from)
+                .unwrap_or_else(|| panic!("{what}: `{from}` not found"));
+            let root = &src[at..];
+            let root = &root[..root.find(".child(").expect("the root has children")];
+            assert!(
+                root.contains(".text_color(c(color::TEXT))"),
+                "{what}: the root sets no text colour"
+            );
+        }
+        let ws = code(include_str!("workspace.rs"));
+        let render = &ws[ws.find("impl Render for Workspace").expect("render")..];
+        root_sets_text(render, ".font_family(theme::UI_FONT)", "window root");
+        let commander = code(include_str!("commander.rs"));
+        let commander = &commander[commander
+            .find("impl Render for CommanderView")
+            .expect("render")..];
+        root_sets_text(commander, ".font_family(theme::UI_FONT)", "commander.rs");
+        let pages = [
+            (
+                "tunnels_view.rs",
+                code(include_str!("tunnels_view.rs")),
+                "\"tunnels\"",
+            ),
+            (
+                "credentials_view.rs",
+                code(include_str!("credentials_view.rs")),
+                "\"credentials\"",
+            ),
+            (
+                "keys_view.rs",
+                code(include_str!("keys_view.rs")),
+                "\"ssh-keys\"",
+            ),
+            (
+                "nettools_view.rs",
+                code(include_str!("nettools_view.rs")),
+                "\"nettools\"",
+            ),
+            (
+                "run_on_view.rs",
+                code(include_str!("run_on_view.rs")),
+                "\"run-on\"",
+            ),
+            ("about.rs", code(include_str!("about.rs")), "\"about-page\""),
+        ];
+        for (file, src, id) in pages {
+            root_sets_text(src, &format!(".id({id})"), file);
+        }
+        // The Tunnels form's own labels (the regression of #219), in case the page root ever changes.
+        let tunnels = code(include_str!("tunnels_view.rs"));
+        let chip = &tunnels[tunnels.find("    fn chip(").expect("chip")..];
+        let chip = &chip[..chip.find(".child(label.into())").expect("label")];
+        assert!(
+            chip.contains(".text_color(c(color::TEXT))"),
+            "tunnel chips colour their label"
+        );
+        let others = [
+            ("commander.rs", commander),
+            ("settings_page.rs", code(include_str!("settings_page.rs"))),
+            ("update_view.rs", code(include_str!("update_view.rs"))),
+            (
+                "workspaces_view.rs",
+                code(include_str!("workspaces_view.rs")),
+            ),
+            (
+                "env_labels_page.rs",
+                code(include_str!("env_labels_page.rs")),
+            ),
+            ("import_view.rs", code(include_str!("import_view.rs"))),
+            ("session_editor.rs", code(include_str!("session_editor.rs"))),
+            ("workspace.rs", ws),
+        ];
+        for (file, src) in pages.iter().map(|(f, s, _)| (*f, *s)).chain(others) {
+            for literal in ["rgb(", "rgba(", "hsla(", "::black()", "::white()"] {
+                assert!(
+                    !src.contains(literal),
+                    "{file}: a hard-coded colour (`{literal}`); use a theme role"
+                );
+            }
+        }
     }
 
     /// The argument lists of every `env_plate(` call in `src`.

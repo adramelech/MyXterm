@@ -2690,6 +2690,7 @@ impl Render for CommanderView {
             .bg(c(color::TERMINAL))
             .font_family(theme::UI_FONT)
             .text_size(px(size::UI_TEXT))
+            .text_color(c(color::TEXT))
             .child(
                 div().absolute().top_0().left_0().size_full().child(
                     canvas(
