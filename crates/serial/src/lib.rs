@@ -5,8 +5,9 @@
 //! writer thread, and a [`Control`] that sends BREAK and closes the port.
 //!
 //! - **Idle cost.** On macOS/Linux the reader waits in `poll(2)` on the port and a wake-up socket with no timeout,
-//!   so an idle serial tab makes no system calls at all, and closing the tab wakes it at once. Windows has no
-//!   equivalent for COM handles here; the reader wakes every [`WINDOWS_READ_TICK`] to notice a close.
+//!   so an idle serial tab makes no system calls at all, and closing the tab wakes it at once. On Windows the port is
+//!   opened for overlapped I/O (`myxterm-comport`): the reader waits on its pending read and a close event with no
+//!   timer, and the writer's requests run alongside it, so a keystroke never waits for a read (BUG-106, issue #217).
 //! - **Unplug.** A device that disappears turns into a read error ("device disconnected"), never a panic or a hang.
 //! - **Discovery** is on demand ([`list_ports`]): no polling, no hot-plug thread. The UI refreshes when the editor
 //!   opens and when the user asks.
@@ -14,7 +15,9 @@
 #![forbid(unsafe_code)]
 
 use std::io::{self, Read, Write};
+#[cfg(unix)]
 use std::sync::Arc;
+#[cfg(unix)]
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -33,8 +36,6 @@ pub const BAUD_MAX: u32 = 4_000_000;
 pub const DEFAULT_BREAK: Duration = Duration::from_millis(250);
 /// Longest BREAK accepted (anything longer is a mistake, not a signal).
 pub const MAX_BREAK: Duration = Duration::from_secs(5);
-/// Windows only: how often the reader wakes to notice that the tab was closed.
-pub const WINDOWS_READ_TICK: Duration = Duration::from_millis(500);
 /// Bound on one blocking write (a device holding XOFF or CTS low forever must not wedge the writer thread).
 pub const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -112,6 +113,30 @@ impl LineSettings {
         Ok(())
     }
 
+    /// The settings for `myxterm-comport` (Windows), validated.
+    #[cfg(windows)]
+    fn comport(&self) -> Result<myxterm_comport::Config, String> {
+        use myxterm_comport::{Flow, Parity as P};
+        self.validate()?;
+        Ok(myxterm_comport::Config {
+            baud: self.baud,
+            data_bits: self.data_bits,
+            parity: match self.parity {
+                Parity::None => P::None,
+                Parity::Odd => P::Odd,
+                Parity::Even => P::Even,
+            },
+            stop_bits: self.stop_bits,
+            flow: match self.flow {
+                FlowControl::None => Flow::None,
+                FlowControl::RtsCts => Flow::RtsCts,
+                FlowControl::XonXoff => Flow::XonXoff,
+            },
+            write_timeout: WRITE_TIMEOUT,
+        })
+    }
+
+    #[cfg(unix)]
     fn builder(&self, path: &str) -> Result<serialport::SerialPortBuilder, String> {
         self.validate()?;
         Ok(serialport::new(path, self.baud)
@@ -389,6 +414,7 @@ pub fn permission_hint() -> &'static str {
     }
 }
 
+#[cfg(unix)]
 fn map_open_error(path: &str, e: serialport::Error) -> OpenError {
     use serialport::ErrorKind as K;
     match e.kind() {
@@ -396,6 +422,22 @@ fn map_open_error(path: &str, e: serialport::Error) -> OpenError {
         K::InvalidInput => OpenError::InvalidSettings(e.to_string()),
         K::Io(io::ErrorKind::PermissionDenied) => OpenError::PermissionDenied(path.into()),
         K::Io(io::ErrorKind::NotFound) => OpenError::NotFound(path.into()),
+        _ => OpenError::Other(format!("couldn't open {path}: {e}")),
+    }
+}
+
+/// Windows open errors. A COM port is opened exclusively, so "access denied" (and a sharing violation) means another
+/// program holds it; "file/path not found" means no such port.
+#[cfg(windows)]
+fn map_open_error(path: &str, e: io::Error) -> OpenError {
+    const ERROR_FILE_NOT_FOUND: i32 = 2;
+    const ERROR_PATH_NOT_FOUND: i32 = 3;
+    const ERROR_ACCESS_DENIED: i32 = 5;
+    const ERROR_SHARING_VIOLATION: i32 = 32;
+    match (e.raw_os_error(), e.kind()) {
+        (Some(ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND), _) => OpenError::NotFound(path.into()),
+        (Some(ERROR_ACCESS_DENIED | ERROR_SHARING_VIOLATION), _) => OpenError::Busy(path.into()),
+        (_, io::ErrorKind::InvalidInput) => OpenError::InvalidSettings(e.to_string()),
         _ => OpenError::Other(format!("couldn't open {path}: {e}")),
     }
 }
@@ -415,6 +457,30 @@ pub fn open(path: &str, settings: &LineSettings) -> Result<Connection, OpenError
     if path.is_empty() {
         return Err(OpenError::InvalidSettings("no port selected".into()));
     }
+    // Settings first, so a bad baud rate is reported as such whatever the name.
+    settings.validate().map_err(OpenError::InvalidSettings)?;
+    check_port_name(&path).map_err(OpenError::Other)?;
+    open_native(path, settings)
+}
+
+/// Checks a port name from the editor or a session file. On Windows only device names are accepted (`COM3`,
+/// `\\.\COM12`, com0com's `CNCA0`): a session file must not make Windows open a network share (which would offer the
+/// user's credentials to that host), a file, or another namespace. Elsewhere any path is a device path and the OS
+/// decides; the editor already refuses empty names and control characters.
+pub fn check_port_name(path: &str) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        myxterm_comport::device_path(path).map(|_| ())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        Ok(())
+    }
+}
+
+#[cfg(unix)]
+fn open_native(path: String, settings: &LineSettings) -> Result<Connection, OpenError> {
     let builder = settings
         .builder(&path)
         .map_err(OpenError::InvalidSettings)?;
@@ -424,8 +490,22 @@ pub fn open(path: &str, settings: &LineSettings) -> Result<Connection, OpenError
     attach(port, path.clone()).map_err(|e| OpenError::Other(format!("couldn't open {path}: {e}")))
 }
 
+#[cfg(windows)]
+fn open_native(path: String, settings: &LineSettings) -> Result<Connection, OpenError> {
+    let config = settings.comport().map_err(OpenError::InvalidSettings)?;
+    let (reader, writer, control) =
+        myxterm_comport::open(&path, &config).map_err(|e| map_open_error(&path, e))?;
+    Ok(Connection {
+        reader: PortReader { port: reader },
+        writer: PortWriter { port: writer },
+        control: Control { port: control },
+        path,
+    })
+}
+
 /// Wraps an already open, configured port (`open` uses it; tests attach a pseudo-terminal, whose line settings
 /// macOS can't set).
+#[cfg(unix)]
 pub fn attach(port: Native, path: String) -> io::Result<Connection> {
     let writer = serialport::SerialPort::try_clone(&port).map_err(io::Error::other)?;
     let ctl = serialport::SerialPort::try_clone(&port).map_err(io::Error::other)?;
@@ -444,11 +524,9 @@ pub fn attach(port: Native, path: String) -> io::Result<Connection> {
     })
 }
 
-/// The platform's native port type.
+/// The platform's native port type (Unix; Windows ports are opened by `myxterm-comport`).
 #[cfg(unix)]
 pub type Native = serialport::TTYPort;
-#[cfg(windows)]
-pub type Native = serialport::COMPort;
 
 #[cfg(unix)]
 struct Waker {
@@ -468,23 +546,16 @@ impl Waker {
     }
 }
 
-#[cfg(not(unix))]
-struct Waker;
-
-#[cfg(not(unix))]
-impl Waker {
-    fn new() -> io::Result<Waker> {
-        Ok(Waker)
-    }
-    fn wake(&self) {}
-}
-
 /// Reads from the port. A missing device is an error ("device disconnected"), never `Ok(0)` forever.
 pub struct PortReader {
+    #[cfg(unix)]
     port: Native,
+    #[cfg(unix)]
     closed: Arc<AtomicBool>,
     #[cfg(unix)]
     wake: std::os::unix::net::UnixStream,
+    #[cfg(windows)]
+    port: myxterm_comport::Reader,
 }
 
 fn disconnected(e: Option<io::Error>) -> io::Error {
@@ -505,12 +576,6 @@ impl PortReader {
             closed,
             wake: waker.rx.try_clone()?,
         })
-    }
-
-    #[cfg(not(unix))]
-    fn new(mut port: Native, closed: Arc<AtomicBool>, _waker: &Waker) -> io::Result<PortReader> {
-        serialport::SerialPort::set_timeout(&mut port, WINDOWS_READ_TICK)?;
-        Ok(PortReader { port, closed })
     }
 }
 
@@ -562,33 +627,19 @@ impl Read for PortReader {
         }
     }
 
-    #[cfg(not(unix))]
+    /// Blocks in an overlapped read with no timer; `Ok(0)` only after [`Control::close`].
+    #[cfg(windows)]
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        loop {
-            if self.closed.load(Ordering::Acquire) {
-                return Ok(0);
-            }
-            match self.port.read(buf) {
-                Ok(0) => continue,
-                Ok(n) => return Ok(n),
-                // The tick passed with no data: look at the close flag again.
-                Err(e)
-                    if matches!(
-                        e.kind(),
-                        io::ErrorKind::TimedOut | io::ErrorKind::Interrupted
-                    ) =>
-                {
-                    continue;
-                }
-                Err(e) => return Err(disconnected(Some(e))),
-            }
-        }
+        self.port.read(buf).map_err(|e| disconnected(Some(e)))
     }
 }
 
 /// Writes to the port. A write that can't complete within [`WRITE_TIMEOUT`] (flow control held) fails.
 pub struct PortWriter {
+    #[cfg(unix)]
     port: Box<dyn serialport::SerialPort>,
+    #[cfg(windows)]
+    port: myxterm_comport::Writer,
 }
 
 impl Write for PortWriter {
@@ -603,14 +654,20 @@ impl Write for PortWriter {
 
 /// BREAK and close. Safe to share between threads.
 pub struct Control {
+    #[cfg(unix)]
     port: std::sync::Mutex<Box<dyn serialport::SerialPort>>,
+    #[cfg(unix)]
     closed: Arc<AtomicBool>,
+    #[cfg(unix)]
     waker: Waker,
+    #[cfg(windows)]
+    port: myxterm_comport::Control,
 }
 
 impl Control {
     /// Holds the line in BREAK for `duration` (clamped to [`MAX_BREAK`]). Blocks for that long: call it from the
     /// session's writer thread, not the UI thread.
+    #[cfg(unix)]
     pub fn send_break(&self, duration: Duration) -> io::Result<()> {
         let port = self.port.lock().unwrap_or_else(|e| e.into_inner());
         port.set_break().map_err(io::Error::other)?;
@@ -618,10 +675,24 @@ impl Control {
         port.clear_break().map_err(io::Error::other)
     }
 
-    /// Ends the session: the reader returns end-of-stream at once (Windows: within one tick). Never blocks.
+    /// Holds the line in BREAK for `duration` (clamped to [`MAX_BREAK`]). Blocks for that long: call it from the
+    /// session's writer thread, not the UI thread.
+    #[cfg(windows)]
+    pub fn send_break(&self, duration: Duration) -> io::Result<()> {
+        self.port.set_break(true)?;
+        std::thread::sleep(duration.min(MAX_BREAK));
+        self.port.set_break(false)
+    }
+
+    /// Ends the session: the reader returns end-of-stream at once. Never blocks.
     pub fn close(&self) {
-        self.closed.store(true, Ordering::Release);
-        self.waker.wake();
+        #[cfg(unix)]
+        {
+            self.closed.store(true, Ordering::Release);
+            self.waker.wake();
+        }
+        #[cfg(windows)]
+        self.port.close();
     }
 }
 
@@ -791,10 +862,25 @@ mod tests {
         let e = open("/dev/cu.myxterm-no-such-port", &LineSettings::default())
             .err()
             .expect("no such port");
-        // NotFound everywhere but Windows, where serialport reports a missing port like a busy one.
+        // On Windows that path isn't a device name at all; a COM port that doesn't exist is checked below.
         if !cfg!(windows) {
             assert!(matches!(e, OpenError::NotFound(_)), "{e:?}");
             assert!(e.to_string().contains("refresh the port list"));
+        }
+        assert!(check_port_name("COM3").is_ok());
+        if cfg!(windows) {
+            // A UNC path in a session file is refused before Windows would connect to the host.
+            assert!(check_port_name(r"\\host\share\x").is_err());
+            let e = open(r"\\host\share\x", &LineSettings::default())
+                .err()
+                .expect("refused");
+            assert!(matches!(e, OpenError::Other(_)), "{e:?}");
+            assert!(e.to_string().contains("COM3"), "{e}");
+            // COM ports are numbered from 1 and no runner has 254 of them.
+            let e = open("COM254", &LineSettings::default())
+                .err()
+                .expect("no such port");
+            assert!(matches!(e, OpenError::NotFound(_)), "{e:?}");
         }
         let io: io::Error = OpenError::Busy("COM3".into()).into();
         assert_eq!(io.kind(), io::ErrorKind::ResourceBusy);

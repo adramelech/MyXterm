@@ -4588,3 +4588,34 @@ title = "The work done at quit runs once whether the app ends by Quit or by clos
 expected = "With a session log open (20,000 lines and a last line without a newline): the last window closed with its own button, then removed with the workspace released, then the app quit: the end-of-run work ran once and the log ends with its last line and footer (before the fix: it never ran); Quit does the same, and asking again runs nothing twice; with a second window open, closing the workspace window leaves the log running and runs nothing until the quit."
 status = "passing"
 test = "myxterm-desktop: workspace::quit_tests::closing_the_last_window_with_its_button_ends_the_run_like_quit, workspace::quit_tests::quit_ends_the_run_once, workspace::quit_tests::closing_one_of_two_windows_ends_nothing_app_wide"
+
+[[bug]]
+id = "BUG-106"
+title = "Serial on Windows: typing stalled in command prompts while the port waited for data"
+source = "GitHub issue #217 (user report, Windows, 0.1.1: USB converter and motherboard COM port, 115200 and 1.5 Mbaud, Linux board)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+regression = "REG-162"
+# Root cause (from the code; not reproduced on a COM port): serialport opens COM ports without FILE_FLAG_OVERLAPPED,
+# and the reader, writer and control handles were duplicates of that one synchronous file object. Windows serializes
+# all I/O on a synchronous file object, so each WriteFile (and SetCommBreak) waited for the reader's pending ReadFile,
+# which returned only on data or its 500 ms tick; the board echoes a key only after receiving it, so typing stalled.
+# The reader's set_timeout also set COMMTIMEOUTS for the whole device, cutting the 5 s write timeout to 500 ms.
+# Fix: new crate myxterm-comport (the only unsafe: crates/comport/src/win.rs) opens the port with FILE_FLAG_OVERLAPPED;
+# reader and writer issue overlapped requests with their own events, the reader waits on its read and a close event
+# with no timer (close cancels the read at once), COMMTIMEOUTS are set once at open (read: first byte or 24 h; write:
+# 5 s), BREAK no longer queues behind a read. Line settings as before (DTR off, RTS on only with RTS/CTS).
+# Review (PR #234): every request goes through a guard that cancels and drains it on any exit; port names are limited
+# to device names (no UNC/file paths). Follow-ups: SER-103 (release the port on disconnect), SER-104 (DTR/RTS, RTS/CTS
+# handshake). Not verified on hardware: tests use a named pipe, which is not a COM port.
+
+[[regression]]
+id = "REG-162"
+title = "Serial on Windows: a write goes out while a read is pending"
+expected = "With the reader blocked waiting for data, a write completes at once (not after the read), close ends the pending read within a second, and the write timeout stays the writer's 5 s."
+status = "passing"
+test = "myxterm-comport: win::tests::a_write_does_not_wait_for_a_pending_read, win::tests::close_ends_a_pending_read_at_once, win::tests::close_ends_a_pending_write_at_once, win::tests::a_write_that_never_completes_times_out, win::tests::close_racing_data_never_hangs (Windows CI, named pipe in place of the device); tests::reads_wait_for_the_first_byte_and_writes_keep_their_own_timeout"
+platforms = ["windows"]
