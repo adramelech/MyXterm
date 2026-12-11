@@ -13,8 +13,8 @@
 use crate::theme::{c, color};
 use gpui::{
     App, Bounds, DispatchPhase, Div, Hitbox, HitboxBehavior, IntoElement, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, ScrollHandle, Stateful,
-    StatefulInteractiveElement, Styled, Window, canvas, div, fill, point, px, size,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, ScrollEvent, ScrollHandle,
+    Stateful, StatefulInteractiveElement, Styled, Window, canvas, div, fill, point, px, size,
 };
 use std::cell::Cell;
 use std::rc::Rc;
@@ -61,6 +61,9 @@ pub fn offset_at(top: f32, thumb_h: f32, track: f32, max: f32) -> f32 {
 /// What one frame of the bar needs: the strip, the track and the thumb (window px).
 struct Frame {
     hitbox: Hitbox,
+    /// The whole page, above everything in it and below whatever is drawn over the page (sheets, menus, toasts):
+    /// the wheel's fallback asks it whether the pointer is over the page and not covered (BUG-123).
+    page: Hitbox,
     track_top: f32,
     track: f32,
     thumb: (f32, f32),
@@ -121,6 +124,7 @@ impl PageScroll {
         );
         Some(Frame {
             hitbox: window.insert_hitbox(strip, HitboxBehavior::Normal),
+            page: window.insert_hitbox(b, HitboxBehavior::Normal),
             track_top: f32::from(b.top()) + INSET,
             track,
             thumb,
@@ -129,6 +133,44 @@ impl PageScroll {
             offset,
             right: b.right(),
         })
+    }
+
+    /// BUG-123 (QA B28): a wheel turned anywhere over the page moves it. GPUI moves a scroll container only when the
+    /// wheel event reaches the container's own listener with the pointer on its hitbox; anything in the page that
+    /// stops the event or covers the page's hitbox (an `occlude`d block, a handler that stops propagation) leaves
+    /// the page where it was, which QA saw on parts of Updates, Credentials and Run on hosts. Here the page notes its
+    /// offset before the event goes through the page (capture phase) and, once the event is done, moves the page
+    /// itself by the same amount if nothing did. Never over a sheet, menu or toast drawn over the page (`page` is
+    /// below them), and once only: when GPUI moved the page, this does nothing.
+    fn paint_wheel(&self, page: Hitbox, max: f32, window: &mut Window) {
+        let handle = self.handle.clone();
+        let line = window.line_height();
+        let win = window.window_handle();
+        window.on_mouse_event(move |e: &ScrollEvent, phase, window, cx| {
+            if phase != DispatchPhase::Capture || !page.should_handle_scroll(window) {
+                return;
+            }
+            // As GPUI's own listener for a container that scrolls up and down only: the vertical turn, or the
+            // sideways one (Shift+wheel) when there is no vertical part.
+            let d = e.delta.pixel_delta(line);
+            let dy = f32::from(if d.y != px(0.0) { d.y } else { d.x });
+            if dy == 0.0 {
+                return;
+            }
+            let before = handle.offset();
+            let handle = handle.clone();
+            cx.defer(move |cx| {
+                if handle.offset() != before {
+                    return; // the page's own listener moved it
+                }
+                let y = f32::from(before.y);
+                let to = (y + dy).clamp(-max, 0.0);
+                if to != y {
+                    handle.set_offset(point(before.x, px(to)));
+                    let _ = win.update(cx, |_, window, _| window.refresh());
+                }
+            });
+        });
     }
 
     fn paint(&self, f: Frame, window: &mut Window, _cx: &mut App) {
@@ -147,6 +189,7 @@ impl PageScroll {
 
         let (hitbox, track_top, track, (t, h)) = (f.hitbox.clone(), f.track_top, f.track, f.thumb);
         let (view, max, offset) = (f.view, f.max, f.offset);
+        self.paint_wheel(f.page, max, window);
         let bar = self.clone();
         window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
             if phase != DispatchPhase::Bubble
@@ -172,6 +215,13 @@ impl PageScroll {
         window.on_mouse_event(move |e: &MouseMoveEvent, phase, window, cx| {
             if phase != DispatchPhase::Bubble {
                 return;
+            }
+            // BUG-123: a drag ends when the button is no longer held, even if its release never reached the page
+            // (released over a sheet that stops it, outside the window, or lost on the way through a remote desktop).
+            // Before, the page went on following the pointer and undid every wheel turn at the next move.
+            if bar.drag.get().is_some() && e.pressed_button != Some(MouseButton::Left) {
+                bar.drag.set(None);
+                window.refresh();
             }
             if let Some(grab) = bar.drag.get() {
                 let top = f32::from(e.position.y) - track_top - grab;
@@ -242,5 +292,147 @@ mod tests {
         // Past either end: clamped to the page.
         assert_eq!(offset_at(-50.0, 248.0, 496.0, 500.0), 0.0);
         assert_eq!(offset_at(1000.0, 248.0, 496.0, 500.0), -500.0);
+    }
+
+    use gpui::prelude::FluentBuilder;
+
+    /// A page with what QA's pages have and worse: a plain header, a block whose wheel handler stops the event, a
+    /// block that covers the page (`occlude`), then a long body; optionally a sheet over the whole page.
+    struct TestPage {
+        scroll: PageScroll,
+        sheet: bool,
+    }
+
+    impl gpui::Render for TestPage {
+        fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+            use gpui::InteractiveElement;
+            let page = div()
+                .id("page")
+                .size_full()
+                .overflow_y_scroll()
+                .flex()
+                .flex_col()
+                .child(div().flex_none().h(px(60.0)).child("Header"))
+                .child(
+                    div()
+                        .id("swallows")
+                        .flex_none()
+                        .h(px(80.0))
+                        .on_scroll(|_, _, cx| cx.stop_propagation()),
+                )
+                .child(div().flex_none().h(px(80.0)).occlude())
+                .child(div().flex_none().h(px(1500.0)));
+            div()
+                .size_full()
+                .relative()
+                .child(self.scroll.wrap(page))
+                .when(self.sheet, |d| {
+                    d.child(div().absolute().inset_0().occlude())
+                })
+        }
+    }
+
+    fn page(
+        cx: &mut gpui::TestAppContext,
+        sheet: bool,
+    ) -> (PageScroll, &mut gpui::VisualTestContext) {
+        let scroll = PageScroll::new();
+        let s = scroll.clone();
+        let (_, cx) = cx.add_window_view(move |_, _| TestPage { scroll: s, sheet });
+        cx.simulate_resize(size(px(400.0), px(300.0)));
+        cx.run_until_parked();
+        assert!(
+            scroll.handle.max_offset().y > px(1000.0),
+            "the page scrolls"
+        );
+        (scroll, cx)
+    }
+
+    fn wheel(cx: &mut gpui::VisualTestContext, y: f32, lines: f32) {
+        use gpui::{Modifiers, ScrollDelta, TouchPhase};
+        let at = point(px(150.0), px(y));
+        cx.simulate_mouse_move(at, None, Modifiers::none());
+        cx.simulate_event(ScrollEvent {
+            position: at,
+            delta: ScrollDelta::Lines(point(0.0, lines)),
+            modifiers: Modifiers::none(),
+            touch_phase: TouchPhase::Moved,
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+
+    fn reset(s: &PageScroll, cx: &mut gpui::VisualTestContext) {
+        s.handle.set_offset(point(px(0.0), px(0.0)));
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+    }
+
+    /// REG-179 (BUG-123): the wheel moves the page by the same amount over its header, over a block whose handler
+    /// stops the wheel event and over a block that covers the page, never twice; and it scrolls back up there too.
+    #[gpui::test]
+    fn the_wheel_moves_the_page_whatever_is_under_the_pointer(cx: &mut gpui::TestAppContext) {
+        let (s, cx) = page(cx, false);
+        wheel(cx, 30.0, -3.0);
+        let step = s.handle.offset().y;
+        assert!(step < px(0.0), "over the header ({step:?})");
+        for (y, what) in [
+            (100.0, "a block that stops the wheel"),
+            (180.0, "a covering block"),
+        ] {
+            reset(&s, cx);
+            wheel(cx, y, -3.0);
+            assert_eq!(
+                s.handle.offset().y,
+                step,
+                "over {what}: the same step, once"
+            );
+            wheel(cx, y, 3.0);
+            assert_eq!(s.handle.offset().y, px(0.0), "over {what}: and back up");
+            wheel(cx, y, 3.0);
+            assert_eq!(
+                s.handle.offset().y,
+                px(0.0),
+                "over {what}: never above the top"
+            );
+        }
+    }
+
+    /// REG-179: a sheet drawn over the page keeps the wheel: the page underneath stays put.
+    #[gpui::test]
+    fn a_sheet_over_the_page_keeps_the_wheel(cx: &mut gpui::TestAppContext) {
+        let (s, cx) = page(cx, true);
+        for y in [30.0, 100.0, 180.0, 250.0] {
+            wheel(cx, y, -3.0);
+            assert_eq!(s.handle.offset().y, px(0.0), "at y {y}");
+        }
+    }
+
+    /// REG-179: a thumb drag whose release never arrives ends at the next move without the button; after that the
+    /// wheel moves the page and moving the pointer doesn't undo it.
+    #[gpui::test]
+    fn a_drag_without_its_release_ends_and_the_wheel_still_works(cx: &mut gpui::TestAppContext) {
+        use gpui::Modifiers;
+        let (s, cx) = page(cx, false);
+        let thumb = s.thumb_centre().expect("a thumb");
+        cx.simulate_mouse_move(thumb, None, Modifiers::none());
+        cx.simulate_mouse_down(thumb, MouseButton::Left, Modifiers::none());
+        let to = point(thumb.x, thumb.y + px(40.0));
+        cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::none());
+        cx.run_until_parked();
+        let dragged = s.handle.offset().y;
+        assert!(dragged < px(0.0), "the drag moved the page");
+        // No release: the pointer moves on with no button held, then the wheel.
+        cx.simulate_mouse_move(point(px(150.0), px(250.0)), None, Modifiers::none());
+        wheel(cx, 250.0, -3.0);
+        let wheeled = s.handle.offset().y;
+        assert!(wheeled < dragged, "the wheel moved the page ({wheeled:?})");
+        cx.simulate_mouse_move(point(px(150.0), px(20.0)), None, Modifiers::none());
+        cx.run_until_parked();
+        assert_eq!(
+            s.handle.offset().y,
+            wheeled,
+            "moving the pointer leaves the page where the wheel put it"
+        );
     }
 }
