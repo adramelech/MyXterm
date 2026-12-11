@@ -1,0 +1,792 @@
+//! The main window's size, position and maximized / full-screen state across runs (issue #212, BUG-102).
+//!
+//! - Kept in `window.toml` in the data folder (`myxterm-paths`, so portable copies keep it beside the program and the
+//!   Store build in its own folder). View state only: no hosts, no secrets. Demo mode and `MYXTERM_WINDOW` (layout
+//!   checks) neither read nor write it.
+//! - Written about a second after the window stops moving or resizing (each change restarts the wait; nothing runs
+//!   while the window is still), off the UI thread, and once more at quit if a change is still waiting.
+//! - The bounds saved are the window's normal ("restore") bounds; a maximized or full-screen window is saved as that
+//!   state plus the bounds it returns to. A minimized window is never saved: it reopens as it was before.
+//! - At start the saved bounds are checked against the displays connected now: a display that is gone, or a window
+//!   whose title bar would be out of reach, opens centred on the primary display; a window larger than its display is
+//!   shrunk to fit. A damaged or unreadable file means the default window, never an error.
+//! - Without a record the window opens centred on the primary display at 1180x760, or at 90 % of the room there if
+//!   that is smaller (issue #221: on a 1366x768 screen at 125 % the old size filled the screen and the Windows title
+//!   bar ended up above its top edge, so the window could not be moved, resized or closed). On Windows the title bar
+//!   and frame lie outside the bounds GPUI reports, so room is kept for them ([`Chrome`]); Linux gets the same room.
+
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+use std::time::Duration;
+
+/// The window opens at this size without a saved one (or `MYXTERM_WINDOW`).
+pub const DEFAULT_SIZE: (f32, f32) = (1180.0, 760.0);
+/// The window's minimum size (`WindowOptions::window_min_size`); a saved size below it is not ours.
+pub const MIN_SIZE: (f32, f32) = (480.0, 300.0);
+const MAX_SIDE: f32 = 10_000.0;
+/// Coordinates further out than this are damage, not a monitor arrangement.
+const MAX_COORD: f32 = 100_000.0;
+/// So much of the window's top edge must lie on a display for the window to be reachable there (dragged back by
+/// its title bar); less and the window opens centred on the primary display instead.
+const REACH_W: f32 = 120.0;
+const REACH_H: f32 = 40.0;
+/// A window may sit this far above the area it is checked against (rounding, a title bar a little shorter than
+/// [`Chrome::OS_TITLE_BAR`]) and still count as reachable.
+const REACH_SLACK: f32 = 8.0;
+/// Quiet time after the last move or resize before the file is written.
+const WRITE_DELAY: Duration = Duration::from_millis(1000);
+const FILE: &str = "window.toml";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum Mode {
+    #[default]
+    Normal,
+    Maximized,
+    Fullscreen,
+}
+
+/// A rectangle in logical pixels, in the platform's window coordinates.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Rect {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+impl Rect {
+    fn right(&self) -> f32 {
+        self.x + self.w
+    }
+    fn bottom(&self) -> f32 {
+        self.y + self.h
+    }
+}
+
+/// What `window.toml` holds.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Saved {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+    #[serde(default)]
+    pub mode: Mode,
+    /// The display the window was on (the platform's stable display id), if it reported one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display: Option<String>,
+}
+
+impl Saved {
+    fn rect(&self) -> Rect {
+        Rect {
+            x: self.x,
+            y: self.y,
+            w: self.width,
+            h: self.height,
+        }
+    }
+
+    fn valid(&self) -> bool {
+        valid_rect(self.rect())
+    }
+}
+
+fn valid_rect(r: Rect) -> bool {
+    [r.x, r.y, r.w, r.h].iter().all(|v| v.is_finite())
+        && r.x.abs() <= MAX_COORD
+        && r.y.abs() <= MAX_COORD
+        && (MIN_SIZE.0..=MAX_SIDE).contains(&r.w)
+        && (MIN_SIZE.1..=MAX_SIDE).contains(&r.h)
+}
+
+/// `window.toml` as text. `None` (the default window) for anything that isn't a whole, sane record.
+pub fn parse(text: &str) -> Option<Saved> {
+    toml::from_str::<Saved>(text).ok().filter(Saved::valid)
+}
+
+pub fn to_text(s: &Saved) -> String {
+    format!(
+        "# MyXterm window size and position (rewritten when the window moves)\n\n{}",
+        toml::to_string(s).unwrap_or_default()
+    )
+}
+
+/// A connected display: its stable id (if the platform has one) and the area windows may use (the work area: no
+/// menu bar, Dock or taskbar, where the platform reports it).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Screen {
+    pub id: Option<String>,
+    pub visible: Rect,
+}
+
+/// What the OS draws around the bounds GPUI reports and takes: on Windows the bounds are the client area and the
+/// title bar and frame lie outside them (Linux with server-side decorations is treated the same: a little extra room
+/// is harmless); on macOS the bounds are the whole window.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Chrome {
+    pub top: f32,
+    pub side: f32,
+    pub bottom: f32,
+}
+
+impl Chrome {
+    pub const NONE: Chrome = Chrome {
+        top: 0.0,
+        side: 0.0,
+        bottom: 0.0,
+    };
+    /// A title bar of about 31 logical px plus the resize frame (Windows 10/11; GNOME and KDE title bars are in the
+    /// same range). Generous on purpose: a few px lower is harmless, a title bar above the screen is not (#221).
+    pub const OS_TITLE_BAR: Chrome = Chrome {
+        top: 32.0,
+        side: 8.0,
+        bottom: 8.0,
+    };
+
+    /// This build's platform.
+    pub fn platform() -> Chrome {
+        if cfg!(target_os = "macos") {
+            Chrome::NONE
+        } else {
+            Chrome::OS_TITLE_BAR
+        }
+    }
+}
+
+/// Where the window opens.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Placement {
+    /// Index into the screens given to [`place`]; `None` only when there are none.
+    pub screen: Option<usize>,
+    /// The normal bounds (for a maximized or full-screen window: the ones it returns to).
+    pub bounds: Rect,
+    pub mode: Mode,
+}
+
+/// The part of `area` the window's own bounds may cover, so its title bar and frame stay on the display.
+fn inner(area: Rect, chrome: Chrome) -> Rect {
+    Rect {
+        x: area.x + chrome.side,
+        y: area.y + chrome.top,
+        w: (area.w - 2.0 * chrome.side).max(1.0),
+        h: (area.h - chrome.top - chrome.bottom).max(1.0),
+    }
+}
+
+/// `size` shrunk to fit `area`, centred in it.
+fn centred(size: (f32, f32), area: Rect) -> Rect {
+    let (w, h) = (size.0.min(area.w), size.1.min(area.h));
+    Rect {
+        x: area.x + (area.w - w) / 2.0,
+        y: area.y + (area.h - h) / 2.0,
+        w,
+        h,
+    }
+}
+
+/// The first-start size on a display with this usable area (issue #221): [`DEFAULT_SIZE`], but at most 90 % of the
+/// area so the window is visibly a window with its title bar on screen, never below [`MIN_SIZE`] unless the area
+/// itself is smaller.
+pub fn default_size(area: Rect) -> (f32, f32) {
+    let side = |default: f32, min: f32, room: f32| default.min(room * 0.9).max(min).min(room);
+    (
+        side(DEFAULT_SIZE.0, MIN_SIZE.0, area.w),
+        side(DEFAULT_SIZE.1, MIN_SIZE.1, area.h),
+    )
+}
+
+/// Whether the window's top edge (its title bar) is on `area` far enough to grab it.
+fn reachable(r: Rect, area: Rect) -> bool {
+    let overlap = r.right().min(area.right()) - r.x.max(area.x);
+    overlap >= REACH_W.min(r.w) && r.y >= area.y - REACH_SLACK && r.y <= area.bottom() - REACH_H
+}
+
+/// `r` shrunk to fit `area` and moved just enough to lie inside it.
+fn fit(r: Rect, area: Rect) -> Rect {
+    let (w, h) = (r.w.min(area.w), r.h.min(area.h));
+    Rect {
+        x: r.x.clamp(area.x, area.right() - w),
+        y: r.y.clamp(area.y, area.bottom() - h),
+        w,
+        h,
+    }
+}
+
+/// Where the window opens, given what was saved (or `MYXTERM_WINDOW`'s size as `requested`) and the displays
+/// connected now. `chrome`: [`Chrome::platform`].
+pub fn place(
+    saved: Option<&Saved>,
+    requested: Option<(f32, f32)>,
+    screens: &[Screen],
+    primary: Option<usize>,
+    chrome: Chrome,
+) -> Placement {
+    let primary = primary
+        .filter(|&i| i < screens.len())
+        .or((!screens.is_empty()).then_some(0));
+    // A display that reports no usable area can't size a window: the window keeps its size at 0,0 then.
+    let area = |i: usize| {
+        let v = screens[i].visible;
+        (v.w.is_finite() && v.h.is_finite() && v.w >= 1.0 && v.h >= 1.0).then(|| inner(v, chrome))
+    };
+    let primary_area = primary.and_then(area);
+    let on_primary = |size: (f32, f32), mode: Mode| Placement {
+        screen: primary,
+        bounds: match primary_area {
+            Some(a) => centred(size, a),
+            None => Rect {
+                x: 0.0,
+                y: 0.0,
+                w: size.0,
+                h: size.1,
+            },
+        },
+        mode,
+    };
+    if let Some(size) = requested {
+        return on_primary(size, Mode::Normal);
+    }
+    let Some(s) = saved.filter(|s| s.valid()) else {
+        let size = primary_area.map_or(DEFAULT_SIZE, default_size);
+        return on_primary(size, Mode::Normal);
+    };
+    let r = s.rect();
+    // The display it was on, if that one is still connected; otherwise any display it is reachable on (the same
+    // monitor can come back under another id).
+    let same = s
+        .display
+        .as_ref()
+        .and_then(|id| screens.iter().position(|sc| sc.id.as_ref() == Some(id)));
+    let on = |i: usize| area(i).filter(|a| reachable(r, *a)).map(|a| (i, a));
+    let target = match same {
+        Some(i) => on(i),
+        None => (0..screens.len()).find_map(on),
+    };
+    match target {
+        Some((i, a)) => Placement {
+            screen: Some(i),
+            bounds: fit(r, a),
+            mode: s.mode,
+        },
+        None => on_primary((s.width, s.height), s.mode),
+    }
+}
+
+/// What the platform reports for the window now.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Reported {
+    Windowed(Rect),
+    Maximized(Rect),
+    Fullscreen(Rect),
+}
+
+/// The record for what the window reports now, given the last one. `None`: nothing to record (a minimized or
+/// half-created window reports sizes that aren't a place to come back to).
+pub fn record(prev: Option<&Saved>, now: Reported, display: Option<String>) -> Option<Saved> {
+    let saved = |r: Rect, mode: Mode, display: Option<String>| Saved {
+        x: r.x,
+        y: r.y,
+        width: r.w,
+        height: r.h,
+        mode,
+        display,
+    };
+    match now {
+        Reported::Windowed(r) => valid_rect(r).then(|| saved(r, Mode::Normal, display)),
+        Reported::Maximized(r) | Reported::Fullscreen(r) => {
+            let mode = if matches!(now, Reported::Maximized(_)) {
+                Mode::Maximized
+            } else {
+                Mode::Fullscreen
+            };
+            // The bounds to return to: the last normal ones we saw (X11 reports the maximized size here, not the
+            // restore size), else what the platform says.
+            match prev.filter(|p| p.valid()) {
+                Some(p) => Some(saved(p.rect(), mode, display.or_else(|| p.display.clone()))),
+                None => valid_rect(r).then(|| saved(r, mode, display)),
+            }
+        }
+    }
+}
+
+/// Where `window.toml` lives; `None` = nothing is read or written in this run.
+fn path() -> Option<PathBuf> {
+    if std::env::var_os("MYXTERM_DEMO").is_some() || std::env::var_os("MYXTERM_WINDOW").is_some() {
+        return None;
+    }
+    myxterm_paths::config_dir().map(|d| d.join(FILE))
+}
+
+static LOADED: std::sync::OnceLock<Option<Saved>> = std::sync::OnceLock::new();
+
+/// Reads `window.toml` once, before the window opens. Missing, unreadable or damaged: `None` (the default window).
+pub fn load() -> Option<Saved> {
+    LOADED
+        .get_or_init(|| {
+            let bytes = myxterm_paths::store::read(&path()?).ok()??;
+            parse(std::str::from_utf8(&bytes).ok()?)
+        })
+        .clone()
+}
+
+fn write(path: &std::path::Path, s: &Saved) -> std::io::Result<()> {
+    myxterm_paths::ensure_writable().map_err(std::io::Error::other)?;
+    myxterm_paths::store::write_atomic(path, to_text(s).as_bytes(), false)
+}
+
+/// The main window's record while the app runs (owned by the workspace).
+pub struct Tracker {
+    path: Option<PathBuf>,
+    /// The window as last reported (what the next write saves).
+    current: Option<Saved>,
+    /// What the file holds, as far as this run knows.
+    written: Option<Saved>,
+    /// The pending write (replaced by every change, so it fires once the window is still).
+    task: Option<gpui::Task<()>>,
+}
+
+impl Tracker {
+    pub fn new() -> Tracker {
+        let path = path();
+        let loaded = path.as_ref().and_then(|_| load());
+        Tracker {
+            path,
+            current: loaded.clone(),
+            written: loaded,
+            task: None,
+        }
+    }
+
+    /// The window moved, resized, or changed state: remember it and write it once the window is still.
+    /// `this` finds the tracker in the owning view (for the delayed write).
+    pub fn changed<T: 'static>(
+        &mut self,
+        window: &gpui::Window,
+        cx: &mut gpui::Context<T>,
+        this: fn(&mut T) -> &mut Tracker,
+    ) {
+        // Minimized, or covered by other windows (macOS reports both as not visible): not recorded now. The window
+        // calls this again when it becomes visible, so a change made meanwhile is not lost.
+        if self.path.is_none() || !window.visibility().is_visible() {
+            return;
+        }
+        let rect = |b: gpui::Bounds<gpui::Pixels>| Rect {
+            x: b.origin.x.as_f32(),
+            y: b.origin.y.as_f32(),
+            w: b.size.width.as_f32(),
+            h: b.size.height.as_f32(),
+        };
+        let now = match window.window_bounds() {
+            gpui::WindowBounds::Windowed(b) => Reported::Windowed(rect(b)),
+            gpui::WindowBounds::Maximized(b) => Reported::Maximized(rect(b)),
+            gpui::WindowBounds::Fullscreen(b) => Reported::Fullscreen(rect(b)),
+        };
+        let display = window
+            .display(cx)
+            .and_then(|d| d.uuid().ok())
+            .map(|u| u.to_string());
+        let Some(next) = record(self.current.as_ref(), now, display) else {
+            return;
+        };
+        self.current = Some(next);
+        if self.current == self.written {
+            self.task = None;
+            return;
+        }
+        self.task = Some(cx.spawn(async move |view, cx| {
+            cx.background_executor().timer(WRITE_DELAY).await;
+            let job = view
+                .update(cx, |v, _| {
+                    let t = this(v);
+                    t.task = None;
+                    t.pending()
+                })
+                .ok()
+                .flatten();
+            let Some((path, s)) = job else { return };
+            let result = {
+                let s = s.clone();
+                cx.background_executor()
+                    .spawn(async move { write(&path, &s) })
+                    .await
+            };
+            match result {
+                Ok(()) => {
+                    let _ = view.update(cx, |v, _| this(v).written = Some(s));
+                }
+                Err(e) => eprintln!("myxterm: couldn't remember the window size: {e}"),
+            }
+        }));
+    }
+
+    /// The path and record to write, if the file is behind.
+    fn pending(&self) -> Option<(PathBuf, Saved)> {
+        let s = self.current.clone()?;
+        let path = self.path.clone()?;
+        (self.written.as_ref() != Some(&s)).then_some((path, s))
+    }
+
+    /// At quit: writes a change that is still waiting (a small file; the app is closing).
+    pub fn flush(&mut self) {
+        self.task = None;
+        if let Some((path, s)) = self.pending() {
+            match write(&path, &s) {
+                Ok(()) => self.written = Some(s),
+                Err(e) => eprintln!("myxterm: couldn't remember the window size: {e}"),
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn near(a: (f32, f32), b: (f32, f32)) -> bool {
+        (a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01
+    }
+
+    fn screen(id: &str, x: f32, y: f32, w: f32, h: f32) -> Screen {
+        Screen {
+            id: Some(id.into()),
+            visible: Rect { x, y, w, h },
+        }
+    }
+
+    fn saved(x: f32, y: f32, w: f32, h: f32, mode: Mode, display: Option<&str>) -> Saved {
+        Saved {
+            x,
+            y,
+            width: w,
+            height: h,
+            mode,
+            display: display.map(str::to_string),
+        }
+    }
+
+    #[test]
+    fn the_file_round_trips_and_damage_means_the_default() {
+        let s = saved(100.0, 80.0, 1400.0, 900.0, Mode::Maximized, Some("abc"));
+        assert_eq!(parse(&to_text(&s)), Some(s));
+        // Older or hand-written files without the optional keys.
+        assert_eq!(
+            parse("x = 1\ny = 2\nwidth = 800\nheight = 600\n"),
+            Some(saved(1.0, 2.0, 800.0, 600.0, Mode::Normal, None))
+        );
+        for bad in [
+            "",
+            "not toml at all [",
+            "x = 1\ny = 2\nwidth = 800\n",
+            "x = 1\ny = 2\nwidth = 800\nheight = 600\nmode = \"minimized\"\n",
+            "x = 1\ny = 2\nwidth = 10\nheight = 600\n",
+            "x = 1\ny = 2\nwidth = 800\nheight = 1e9\n",
+            "x = nan\ny = 2\nwidth = 800\nheight = 600\n",
+            "x = inf\ny = 2\nwidth = 800\nheight = 600\n",
+            "x = 1e9\ny = 2\nwidth = 800\nheight = 600\n",
+            "x = \"left\"\ny = 2\nwidth = 800\nheight = 600\n",
+        ] {
+            assert_eq!(parse(bad), None, "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn no_saved_window_opens_centred_at_the_default_size() {
+        let screens = [screen("a", 0.0, 25.0, 1920.0, 1055.0)];
+        let p = place(None, None, &screens, Some(0), Chrome::NONE);
+        assert_eq!(p.screen, Some(0));
+        assert_eq!(p.mode, Mode::Normal);
+        assert_eq!(
+            p.bounds,
+            Rect {
+                x: 370.0,
+                y: 172.5,
+                w: 1180.0,
+                h: 760.0
+            }
+        );
+        // A small screen: the default shrinks to fit.
+        let small = [screen("s", 0.0, 0.0, 1024.0, 600.0)];
+        let p = place(None, None, &small, Some(0), Chrome::NONE);
+        assert!(
+            near((p.bounds.w, p.bounds.h), (921.6, 540.0)),
+            "{:?}",
+            p.bounds
+        );
+        // No display reported at all (headless): still a window, never a panic.
+        let p = place(None, None, &[], None, Chrome::NONE);
+        assert_eq!((p.screen, p.bounds.w), (None, 1180.0));
+    }
+
+    #[test]
+    fn a_saved_window_comes_back_where_it_was() {
+        let screens = [
+            screen("left", 0.0, 0.0, 1920.0, 1040.0),
+            screen("right", 1920.0, 0.0, 2560.0, 1400.0),
+        ];
+        let s = saved(2100.0, 50.0, 1600.0, 1000.0, Mode::Normal, Some("right"));
+        let p = place(Some(&s), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!(p.screen, Some(1));
+        assert_eq!(p.bounds, s.rect());
+    }
+
+    #[test]
+    fn a_window_on_a_display_that_is_gone_opens_centred_on_the_primary() {
+        let screens = [screen("laptop", 0.0, 25.0, 1512.0, 920.0)];
+        // It was on an external monitor to the right; that one is unplugged.
+        let s = saved(1700.0, 100.0, 1400.0, 800.0, Mode::Normal, Some("external"));
+        let p = place(Some(&s), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!(p.screen, Some(0));
+        assert_eq!(
+            p.bounds,
+            Rect {
+                x: 56.0,
+                y: 85.0,
+                w: 1400.0,
+                h: 800.0
+            }
+        );
+        // The same monitor back under another id (global coordinates): found by where it is.
+        let screens = [
+            screen("laptop", 0.0, 0.0, 1512.0, 920.0),
+            screen("ext-new-id", 1512.0, 0.0, 2560.0, 1400.0),
+        ];
+        let p = place(Some(&s), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!(p.screen, Some(1));
+        assert_eq!(p.bounds, s.rect());
+    }
+
+    #[test]
+    fn an_unreachable_window_opens_centred_on_the_primary() {
+        let screens = [
+            screen("a", 0.0, 25.0, 1920.0, 1055.0),
+            screen("b", 1920.0, 0.0, 1920.0, 1080.0),
+        ];
+        for s in [
+            // Far off every display.
+            saved(-5000.0, -5000.0, 800.0, 600.0, Mode::Normal, Some("a")),
+            // Title bar above the top of its display (only the bottom of the window shows).
+            saved(200.0, -500.0, 800.0, 600.0, Mode::Normal, Some("a")),
+            // Only a sliver on the left edge.
+            saved(-780.0, 100.0, 800.0, 600.0, Mode::Normal, Some("a")),
+            // Below the bottom edge.
+            saved(200.0, 1060.0, 800.0, 600.0, Mode::Normal, None),
+        ] {
+            let p = place(Some(&s), None, &screens, Some(0), Chrome::NONE);
+            assert_eq!(p.screen, Some(0), "{s:?}");
+            assert_eq!(
+                p.bounds,
+                centred((800.0, 600.0), screens[0].visible),
+                "{s:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_window_larger_than_its_display_is_shrunk_to_fit() {
+        // The display got smaller (resolution or scaling changed): clamp and pull inside.
+        let screens = [screen("a", 0.0, 25.0, 1440.0, 875.0)];
+        let s = saved(300.0, 40.0, 2400.0, 1500.0, Mode::Normal, Some("a"));
+        let p = place(Some(&s), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!(
+            p.bounds,
+            Rect {
+                x: 0.0,
+                y: 25.0,
+                w: 1440.0,
+                h: 875.0
+            }
+        );
+        // Partly past the right edge but reachable: moved in, size kept.
+        let s = saved(1000.0, 100.0, 800.0, 600.0, Mode::Normal, Some("a"));
+        let p = place(Some(&s), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!(
+            p.bounds,
+            Rect {
+                x: 640.0,
+                y: 100.0,
+                w: 800.0,
+                h: 600.0
+            }
+        );
+    }
+
+    #[test]
+    fn maximized_and_full_screen_come_back_with_their_restore_bounds() {
+        let screens = [screen("a", 0.0, 0.0, 1920.0, 1040.0)];
+        for mode in [Mode::Maximized, Mode::Fullscreen] {
+            let s = saved(100.0, 100.0, 1000.0, 700.0, mode, Some("a"));
+            let p = place(Some(&s), None, &screens, Some(0), Chrome::NONE);
+            assert_eq!(p.mode, mode);
+            assert_eq!(p.bounds, s.rect());
+            // Its display is gone: still maximized / full screen, on the primary.
+            let s = saved(100.0, 100.0, 1000.0, 700.0, mode, Some("gone"));
+            let p = place(
+                Some(&s),
+                None,
+                &[screen("b", 0.0, 0.0, 800.0, 600.0)],
+                Some(0),
+                Chrome::NONE,
+            );
+            assert_eq!((p.mode, p.screen), (mode, Some(0)));
+        }
+    }
+
+    #[test]
+    fn recording_keeps_the_restore_bounds_and_never_a_minimized_window() {
+        let normal = Rect {
+            x: 100.0,
+            y: 120.0,
+            w: 1200.0,
+            h: 800.0,
+        };
+        let first = record(None, Reported::Windowed(normal), Some("a".into())).unwrap();
+        assert_eq!(
+            first,
+            saved(100.0, 120.0, 1200.0, 800.0, Mode::Normal, Some("a"))
+        );
+        // Maximized: X11 reports the maximized size; the bounds to return to are the last normal ones.
+        let full = Rect {
+            x: 0.0,
+            y: 0.0,
+            w: 1920.0,
+            h: 1080.0,
+        };
+        let max = record(Some(&first), Reported::Maximized(full), Some("a".into())).unwrap();
+        assert_eq!(
+            max,
+            saved(100.0, 120.0, 1200.0, 800.0, Mode::Maximized, Some("a"))
+        );
+        let fs = record(Some(&max), Reported::Fullscreen(full), None).unwrap();
+        assert_eq!(fs.mode, Mode::Fullscreen);
+        assert_eq!((fs.rect(), fs.display.as_deref()), (normal, Some("a")));
+        // Nothing seen before (it opened maximized without a file): what the platform reports.
+        let max = record(None, Reported::Maximized(full), None).unwrap();
+        assert_eq!((max.mode, max.rect()), (Mode::Maximized, full));
+        // A minimized or half-created window on some platforms reports a zero or tiny size: not recorded.
+        let tiny = Rect {
+            x: -32000.0,
+            y: -32000.0,
+            w: 160.0,
+            h: 28.0,
+        };
+        assert_eq!(record(Some(&first), Reported::Windowed(tiny), None), None);
+        let zero = Rect {
+            x: 0.0,
+            y: 0.0,
+            w: 0.0,
+            h: 0.0,
+        };
+        assert_eq!(record(None, Reported::Windowed(zero), None), None);
+        // A Mode for "minimized" does not exist, so the file can't hold one (parse rejects it, above).
+    }
+
+    /// Issue #221: the first window must fit the primary display with its OS title bar on screen. 1366x768 at 125 %
+    /// is 1092.8 x 614.4 logical px; the taskbar takes 32 of that (the work area GPUI reports on Windows).
+    #[test]
+    fn the_first_window_fits_small_and_scaled_displays_with_its_title_bar_on_screen() {
+        let chrome = Chrome::OS_TITLE_BAR;
+        let check = |area: Rect, size: (f32, f32)| {
+            let screens = [Screen {
+                id: None,
+                visible: area,
+            }];
+            let p = place(None, None, &screens, Some(0), chrome);
+            let b = p.bounds;
+            assert!(near((b.w, b.h), size), "{b:?} on {area:?}, want {size:?}");
+            // The title bar (above the client area) and the frame stay inside the work area.
+            assert!(
+                b.y - chrome.top >= area.y,
+                "title bar above the screen: {b:?} on {area:?}"
+            );
+            assert!(b.x - chrome.side >= area.x && b.right() + chrome.side <= area.right() + 0.01);
+            assert!(
+                b.bottom() + chrome.bottom <= area.bottom() + 0.01,
+                "{b:?} on {area:?}"
+            );
+            b
+        };
+        let laptop = Rect {
+            x: 0.0,
+            y: 0.0,
+            w: 1092.8,
+            h: 582.4,
+        };
+        // 90 % of the room left after the title bar and frame.
+        let b = check(laptop, (1076.8 * 0.9, 542.4 * 0.9));
+        assert!(b.w < DEFAULT_SIZE.0 && b.h < DEFAULT_SIZE.1);
+        // 1280x720 at 100 % with a 40 px taskbar.
+        check(
+            Rect {
+                x: 0.0,
+                y: 0.0,
+                w: 1280.0,
+                h: 680.0,
+            },
+            (1264.0 * 0.9, 640.0 * 0.9),
+        );
+        // 4K at 150 %: plenty of room, the default size.
+        check(
+            Rect {
+                x: 0.0,
+                y: 0.0,
+                w: 2560.0,
+                h: 1400.0,
+            },
+            DEFAULT_SIZE,
+        );
+        // A display on the left of the primary (negative coordinates) is no different.
+        check(
+            Rect {
+                x: -1366.0,
+                y: 0.0,
+                w: 1366.0,
+                h: 728.0,
+            },
+            (1180.0, 688.0 * 0.9),
+        );
+        // A display smaller than the minimum window: the room there, never more.
+        check(
+            Rect {
+                x: 0.0,
+                y: 0.0,
+                w: 400.0,
+                h: 250.0,
+            },
+            (384.0, 210.0),
+        );
+        // Room between 90 % and the minimum: the minimum.
+        assert_eq!(
+            default_size(Rect {
+                x: 0.0,
+                y: 0.0,
+                w: 500.0,
+                h: 320.0
+            }),
+            MIN_SIZE
+        );
+        // MYXTERM_WINDOW asks for a size: kept where it fits, shrunk (not to 90 %) where it doesn't.
+        let screens = [Screen {
+            id: None,
+            visible: laptop,
+        }];
+        let p = place(None, Some((800.0, 500.0)), &screens, Some(0), chrome);
+        assert_eq!((p.bounds.w, p.bounds.h), (800.0, 500.0));
+        let p = place(None, Some((1600.0, 900.0)), &screens, Some(0), chrome);
+        assert!(
+            near((p.bounds.w, p.bounds.h), (1076.8, 542.4)),
+            "{:?}",
+            p.bounds
+        );
+        // A saved window as large as the whole display comes back below the title bar.
+        let s = saved(0.0, 0.0, 1092.8, 582.4, Mode::Normal, None);
+        let p = place(Some(&s), None, &screens, Some(0), chrome);
+        assert!(p.bounds.y >= chrome.top, "{:?}", p.bounds);
+        assert!(
+            near((p.bounds.w, p.bounds.h), (1076.8, 542.4)),
+            "{:?}",
+            p.bounds
+        );
+    }
+}

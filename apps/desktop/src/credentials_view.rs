@@ -2103,6 +2103,7 @@ impl Render for CredentialsView {
             .overflow_y_scroll()
             .bg(c(color::TERMINAL))
             .text_size(px(size::UI_TEXT))
+            .text_color(c(color::TEXT))
             .flex()
             .justify_center()
             .items_start() // BUG-098: the page keeps its own height, so it scrolls
