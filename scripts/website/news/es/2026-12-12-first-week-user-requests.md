@@ -4,7 +4,7 @@ slug: first-week-user-requests
 publish: 2026-12-12
 kind: announcement
 summary: Ratón en mc y vim, hosts de salto de ~/.ssh/config, una ventana que recuerda su sitio: lo que se informó tras 0.1.0 y en qué punto está cada cosa.
-source: 79aab0bc4c79
+source: 066e0f1c8a74
 ---
 
 En la semana siguiente a [0.1.0](/news/myxterm-0-1-0) y [0.1.1](/news/myxterm-0-1-1-terminal-scrollbar), los usuarios abrieron incidencias en GitHub y comentaron las publicaciones del lanzamiento. Gracias a todos los que escribieron, sobre todo a quienes añadieron pasos, capturas o, en un caso, una corrección con pruebas. Este es el estado a 11 de diciembre de 2026.
@@ -22,7 +22,7 @@ Estas correcciones están escritas y en revisión para la próxima versión, 0.1
 | Settings y otras páginas de herramientas no se desplazaban ([#175](https://github.com/adramelech/MyXterm/issues/175), [#203](https://github.com/adramelech/MyXterm/issues/203)) | Se desplazan cuando son más altas que la ventana. |
 | La ventana olvidaba su tamaño y posición ([#212](https://github.com/adramelech/MyXterm/issues/212)); en pantallas pequeñas o escaladas su barra de título quedaba fuera de alcance ([#221](https://github.com/adramelech/MyXterm/issues/221)) | Se recuerdan el tamaño, la posición y el estado maximizado, y la primera ventana cabe en la pantalla. |
 | Texto ilegible en la página Tunnels con Dark y High Contrast ([#219](https://github.com/adramelech/MyXterm/issues/219)) | El texto sigue el tema. |
-| Una pestaña SSH se cierra con "too long for Unix domain socket" ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Corregido con el parche y las pruebas de quien lo informó. |
+| Una pestaña SSH se cierra con "too long for Unix domain socket" ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Corregido con el parche y las pruebas de quien lo informó, ya integrado. |
 | RDP a un servidor Windows con licencias de Escritorio remoto falla | La pestaña RDP responde a las peticiones del servidor durante la licencia ([#199](https://github.com/adramelech/MyXterm/pull/199)). Aún no probado con un servidor así. |
 
 Además, en 0.1.2 la importación de MobaXterm trae también sesiones RDP y VNC.

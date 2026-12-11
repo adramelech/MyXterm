@@ -4,7 +4,7 @@ slug: first-week-user-requests
 publish: 2026-12-12
 kind: announcement
 summary: Mouse no mc e no vim, jump hosts do ~/.ssh/config, uma janela que lembra o lugar: o que foi relatado depois da 0.1.0 e como está cada item.
-source: 79aab0bc4c79
+source: 066e0f1c8a74
 ---
 
 Na semana depois da [0.1.0](/news/myxterm-0-1-0) e da [0.1.1](/news/myxterm-0-1-1-terminal-scrollbar), usuários abriram issues no GitHub e comentaram nos posts de lançamento. Obrigado a todos que escreveram, principalmente a quem mandou passos, capturas de tela ou, em um caso, uma correção com testes. Esta é a situação em 11 de dezembro de 2026.
@@ -22,7 +22,7 @@ Estas correções estão escritas e em revisão para a próxima versão, a 0.1.2
 | Settings e outras páginas de ferramentas não rolavam ([#175](https://github.com/adramelech/MyXterm/issues/175), [#203](https://github.com/adramelech/MyXterm/issues/203)) | Elas rolam quando são mais altas que a janela. |
 | A janela esquecia tamanho e posição ([#212](https://github.com/adramelech/MyXterm/issues/212)); em telas pequenas ou com escala, a barra de título ficava fora de alcance ([#221](https://github.com/adramelech/MyXterm/issues/221)) | Tamanho, posição e estado maximizado são lembrados, e a primeira janela cabe na tela. |
 | Texto ilegível na página Tunnels nos temas Dark e High Contrast ([#219](https://github.com/adramelech/MyXterm/issues/219)) | O texto segue o tema. |
-| Uma aba SSH fecha com "too long for Unix domain socket" ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Corrigido com o patch e os testes de quem relatou. |
+| Uma aba SSH fecha com "too long for Unix domain socket" ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Corrigido com o patch e os testes de quem relatou, já integrado. |
 | RDP para um servidor Windows com licenciamento de Área de Trabalho Remota falha | A aba RDP responde às requisições do servidor durante o licenciamento ([#199](https://github.com/adramelech/MyXterm/pull/199)). Ainda não testado com um servidor assim. |
 
 Além disso, na 0.1.2 a importação do MobaXterm também traz sessões RDP e VNC.

@@ -21,7 +21,7 @@ These fixes are written and in review for the next release, 0.1.2, in [one pull 
 | Settings and other tool pages didn't scroll ([#175](https://github.com/adramelech/MyXterm/issues/175), [#203](https://github.com/adramelech/MyXterm/issues/203)) | They scroll when they are taller than the window. |
 | The window forgot its size and place ([#212](https://github.com/adramelech/MyXterm/issues/212)); on small or scaled screens its title bar was out of reach ([#221](https://github.com/adramelech/MyXterm/issues/221)) | Size, position and maximized state are remembered, and the first window fits the screen. |
 | Unreadable text on the Tunnels page in Dark and High Contrast ([#219](https://github.com/adramelech/MyXterm/issues/219)) | The text follows the theme. |
-| An SSH tab exits with "too long for Unix domain socket" ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Fixed with the reporter's own patch and tests. |
+| An SSH tab exits with "too long for Unix domain socket" ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Fixed with the reporter's own patch and tests, already merged. |
 | RDP to a Windows server with Remote Desktop licensing fails | The RDP tab answers the server's requests during licensing ([#199](https://github.com/adramelech/MyXterm/pull/199)). Not yet tried against such a server. |
 
 The MobaXterm import also brings RDP and VNC sessions in 0.1.2.

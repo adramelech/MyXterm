@@ -4,7 +4,7 @@ slug: first-week-user-requests
 publish: 2026-12-12
 kind: announcement
 summary: Мышь в mc и vim, jump-хосты из ~/.ssh/config, окно, которое помнит своё место: о чём сообщили после 0.1.0 и что с каждым пунктом сейчас.
-source: 79aab0bc4c79
+source: 066e0f1c8a74
 ---
 
 За неделю после выхода [0.1.0](/news/myxterm-0-1-0) и [0.1.1](/news/myxterm-0-1-1-terminal-scrollbar) пользователи открывали задачи (issues) на GitHub и оставляли комментарии под публикациями о запуске. Спасибо всем, кто написал, и особенно тем, кто приложил шаги воспроизведения, снимки экрана, а в одном случае — готовое исправление с тестами. Ниже — положение дел на 11 декабря 2026 г.
@@ -22,7 +22,7 @@ source: 79aab0bc4c79
 | Settings и другие служебные страницы не прокручивались ([#175](https://github.com/adramelech/MyXterm/issues/175), [#203](https://github.com/adramelech/MyXterm/issues/203)) | Теперь они прокручиваются, если не помещаются в окно. |
 | Окно не запоминало размер и положение ([#212](https://github.com/adramelech/MyXterm/issues/212)); на маленьких экранах или при масштабировании его заголовок оказывался вне досягаемости ([#221](https://github.com/adramelech/MyXterm/issues/221)) | Размер, положение и развёрнутое состояние запоминаются, а первое окно помещается на экран. |
 | Нечитаемый текст на странице Tunnels в темах Dark и High Contrast ([#219](https://github.com/adramelech/MyXterm/issues/219)) | Текст следует теме оформления. |
-| SSH-вкладка завершается с ошибкой «too long for Unix domain socket» ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Исправлено патчем и тестами от автора сообщения. |
+| SSH-вкладка завершается с ошибкой «too long for Unix domain socket» ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Исправлено патчем и тестами от автора сообщения; уже влито. |
 | RDP к серверу Windows с лицензированием удалённых рабочих столов не подключается | Вкладка RDP отвечает на запросы сервера во время лицензирования ([#199](https://github.com/adramelech/MyXterm/pull/199)). С таким сервером ещё не проверено. |
 
 Кроме того, в 0.1.2 импорт из MobaXterm переносит и сессии RDP и VNC.

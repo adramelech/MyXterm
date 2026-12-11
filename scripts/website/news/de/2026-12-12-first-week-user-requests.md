@@ -4,7 +4,7 @@ slug: first-week-user-requests
 publish: 2026-12-12
 kind: announcement
 summary: Maus in mc und vim, Jump-Hosts aus ~/.ssh/config, ein Fenster, das seinen Platz behält: was nach 0.1.0 gemeldet wurde und wo jeder Punkt steht.
-source: 79aab0bc4c79
+source: 066e0f1c8a74
 ---
 
 In der Woche nach [0.1.0](/news/myxterm-0-1-0) und [0.1.1](/news/myxterm-0-1-1-terminal-scrollbar) haben Nutzer Issues auf GitHub eröffnet und unter den Beiträgen zum Start kommentiert. Danke an alle, die geschrieben haben, besonders an jene, die Schritte zum Nachstellen, Screenshots oder in einem Fall gleich eine Korrektur mit Tests mitgeschickt haben. Dies ist der Stand vom 11. Dezember 2026.
@@ -22,7 +22,7 @@ Diese Korrekturen sind geschrieben und werden für das nächste Release, 0.1.2, 
 | Settings und andere Werkzeugseiten ließen sich nicht scrollen ([#175](https://github.com/adramelech/MyXterm/issues/175), [#203](https://github.com/adramelech/MyXterm/issues/203)) | Sie scrollen, wenn sie höher als das Fenster sind. |
 | Das Fenster vergaß Größe und Position ([#212](https://github.com/adramelech/MyXterm/issues/212)); auf kleinen oder skalierten Bildschirmen war seine Titelleiste nicht erreichbar ([#221](https://github.com/adramelech/MyXterm/issues/221)) | Größe, Position und maximierter Zustand werden gespeichert, und das erste Fenster passt auf den Bildschirm. |
 | Unlesbarer Text auf der Seite Tunnels in Dark und High Contrast ([#219](https://github.com/adramelech/MyXterm/issues/219)) | Der Text folgt dem Theme. |
-| Ein SSH-Tab endet mit „too long for Unix domain socket“ ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Behoben mit dem Patch und den Tests der meldenden Person. |
+| Ein SSH-Tab endet mit „too long for Unix domain socket“ ([#196](https://github.com/adramelech/MyXterm/issues/196)) | Behoben mit dem Patch und den Tests der meldenden Person, bereits gemergt. |
 | RDP zu einem Windows-Server mit Remotedesktop-Lizenzierung schlägt fehl | Der RDP-Tab beantwortet die Anfragen des Servers während der Lizenzierung ([#199](https://github.com/adramelech/MyXterm/pull/199)). Mit einem solchen Server noch nicht getestet. |
 
 Außerdem übernimmt der MobaXterm-Import in 0.1.2 auch RDP- und VNC-Sitzungen.
