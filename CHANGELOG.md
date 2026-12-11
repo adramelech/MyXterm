@@ -6,6 +6,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Security
+- **p521 0.14.1, ecdsa 0.17.1 (RUSTSEC-2026-0662)**: the P-521 signing code in the earlier versions could leak a private key when it deterministically signed a prehash of 66 bytes or more. MyXterm uses it only inside the SSH engine to sign with a user's `ecdsa-sha2-nistp521` key, where the signed hash is SHA-512 (64 bytes), so we don't believe MyXterm hit the bad path; if you sign with a P-521 key in other tools too, read the advisory.
+
 ### Fixed
 - **Files panel didn't follow the terminal folder (BUG-099)**: "Follow terminal folder" only worked when the server's shell reports its folder with OSC 7, which stock bash and appliances such as Check Point (Expert mode) don't do, so turning it on changed nothing. On Linux servers the panel now asks the server where the terminal is each time you press Enter while Follow is on. It runs one fixed, read-only command on its own channel of the same connection, and nothing is typed into your terminal. "Go to terminal folder" works the same way. After `sudo -i`, inside tmux or screen, or on servers that aren't Linux, the tooltip says it can't tell; after `ssh` to another machine it says the terminal is on a different host. Checked by hand against a Linux server over a shared connection; not yet checked on Check Point or on Windows.
 - **Clearer error when a server refuses every sign-in method (BUG-100)**: when a server answers a failed password with no further methods, the error now also says what it offered at first (for example "password, keyboard-interactive"), instead of only "server accepts: nothing". The underlying sign-in failure reported on one server is still being investigated.
