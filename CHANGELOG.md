@@ -9,6 +9,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ### Changed
 - **Microsoft Store package: Windows 11, flexible virtualization (ADR-0012)**: Microsoft's Store certification refused the package because it turned file and registry virtualization off for the whole app. The package now keeps Windows' virtualization on and excludes only MyXterm's two data folders, `%APPDATA%\MyXterm` and `%LOCALAPPDATA%\MyXterm`, so sessions and settings still live in the same real folders as the .msi and zip and are kept on uninstall. That Windows feature exists only on Windows 11, so the Store version now needs Windows 11; on Windows 10 use the .msi, zip or winget package, which have every feature. The release workflow checks that a shell started from a tab still writes files and `HKCU` keys to the real places. Not yet checked by installing from the Store.
 
+### Security
+- **p521 0.14.1, ecdsa 0.17.1 (RUSTSEC-2026-0662)**: the P-521 signing code in the earlier versions could leak a private key when it deterministically signed a prehash of 66 bytes or more. MyXterm uses it only inside the SSH engine to sign with a user's `ecdsa-sha2-nistp521` key, where the signed hash is SHA-512 (64 bytes), so we don't believe MyXterm hit the bad path; if you sign with a P-521 key in other tools too, read the advisory.
+
 ### Fixed
 - **SSH tab exits with "too long for Unix domain socket" (BUG-095, issue #196)**: with the system OpenSSH backend, the folder for shared-connection sockets could be just short enough for the socket but too long for the temporary name OpenSSH binds first, so `ssh` exited and the tab did not connect. On macOS this hit user names of about 13 to 25 characters. MyXterm now leaves room for that temporary name and falls back to a shorter folder (or turns sharing off). Reported with a fix and tests by @zhendeguoke1008. Covered by automated tests; not yet checked by hand.
 
