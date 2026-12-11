@@ -4479,10 +4479,21 @@ test = "myxterm-sessions: mobaxterm::tests::rdp_and_vnc_sessions_are_imported, m
 
 [[bug]]
 id = "BUG-098"
-title = "Settings don't scroll (reported on Windows, window size unknown)"
-source = "Pikabu comment, 2026-12-09"
+title = "Settings and other tool pages don't scroll when taller than the window"
+source = "Pikabu comment, 2026-12-09; GitHub issues #175, #203, #212"
 report_date = "2026-12-09"
-affected_version = "0.1.1"
-verification = "unverified"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
 severity = "medium"
-status = "open"
+status = "fixed"
+regression = "REG-161"
+# Root cause: the scroll container was a centred flex row whose page stretched to the row's height, so the content was
+# never taller than the container and there was nothing to scroll. Fix (PR #200): the page keeps its own height on
+# Settings, Updates, About, Credentials, Keys, Tunnels, Net tools and Run on. Not checked by hand on Windows.
+
+[[regression]]
+id = "REG-161"
+title = "Settings scroll in a window shorter than the page"
+expected = "In a 1024x700 window the wheel moves the Settings page (the maximum offset was 0 before the fix)."
+status = "passing"
+test = "myxterm-desktop: workspace::settings_scroll_ui_tests::the_settings_page_scrolls"
