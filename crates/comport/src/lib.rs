@@ -9,11 +9,29 @@
 //! request with their own event, so both run at the same time:
 //!
 //! - **Reading** waits on the read's event and a close event with no timeout: an idle port makes no system calls,
-//!   and [`Control::close`] wakes the reader at once (the pending read is cancelled and waited for before `read`
+//!   and `Control::close` wakes the reader at once (the pending read is cancelled and waited for before `read`
 //!   returns, so the buffer is never written after it).
 //! - **Writing** is bounded by the driver's write timeout (`COMMTIMEOUTS`, set once at open and never overwritten
 //!   by the reader) plus a grace period after which the write is cancelled; close cancels it too.
 //! - **BREAK** (`SetCommBreak`/`ClearCommBreak`) no longer queues behind a pending read either.
+//! - **Port names** are checked before Windows sees them ([`device_path`]): device names only, never a UNC or file
+//!   path.
+//!
+//! Known limits:
+//!
+//! - **Drivers that complete empty reads at once.** The read mode asks the driver to wait for the first byte (up to
+//!   [`READ_WAIT`]). A driver that ignores that and completes reads empty right away would make the reader spin, so
+//!   after such a read it waits [`EMPTY_READ_BACKOFF`] on the close event: about 50 wake-ups a second on that driver
+//!   only, so "idle costs nothing" does not hold there. The first time it happens on a port, one line goes to stderr
+//!   (`myxterm: serial: ...`) so a report can be tied to the driver. On drivers that honour the read mode it never
+//!   triggers. If a common driver turns out to behave like this, the event-driven fix is an overlapped
+//!   `WaitCommEvent(EV_RXCHAR)`.
+//! - **A driver that never completes a cancelled request** keeps that reader or writer thread (and the port handle)
+//!   until the process exits: the thread must wait for the request to complete, because returning earlier would let
+//!   the OS write into memory that is gone. It costs that one session; `Control::close` itself never blocks.
+//! - **Unplugging while idle** is noticed when the driver fails the pending read, which drivers normally do on
+//!   surprise removal; one that left it pending would look connected until the next write fails. Not verified on
+//!   hardware.
 //!
 //! The rest of the app stays `#![forbid(unsafe_code)]`; the `unsafe` these calls need lives in `src/win.rs` (the
 //! same arrangement as `myxterm-kbd-probe` and `myxterm-package-identity`). This file holds the parts that are plain
@@ -45,7 +63,7 @@ pub enum Flow {
     XonXoff,
 }
 
-/// Line settings for [`open`] (validated by `myxterm-serial` before they get here).
+/// Line settings for `open` (validated by `myxterm-serial` before they get here).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Config {
     pub baud: u32,
@@ -168,14 +186,33 @@ pub fn dcb_stop_bits(stop_bits: u8) -> u8 {
     if stop_bits == 2 { 2 } else { 0 }
 }
 
-/// `\\.\COM10`-style device path for `COM10` (needed from COM10 up; harmless below). Paths already starting with `\`
-/// are used as given.
-pub fn device_path(path: &str) -> String {
-    if path.starts_with('\\') {
-        path.to_string()
-    } else {
-        format!(r"\\.\{path}")
+/// The device path to open for a port name: `COM3` → `\\.\COM3` (the prefix is needed from COM10 up and harmless
+/// below); `\\.\COM12` is kept.
+///
+/// Port names come from session files, which are imported and shared, so anything else is refused before Windows
+/// sees it: only an optional `\\.\` prefix followed by a device name of ASCII letters, digits, `_`, `.` and `-` (COM
+/// ports and com0com-style `CNCA0`). That rules out UNC paths (`\\host\share\x` would make Windows connect to that
+/// host and offer the user's credentials), `\\.\UNC\...`, `\\?\` paths, drive paths and anything with a separator.
+/// Platform-neutral so it is tested on every OS; `myxterm-serial` applies it on Windows.
+pub fn device_path(path: &str) -> Result<String, String> {
+    let name = path.strip_prefix(r"\\.\").unwrap_or(path);
+    let refuse = || {
+        Err(format!(
+            "{path:?} isn't a serial port name: use a name like COM3 (or \\\\.\\COM3)"
+        ))
+    };
+    if name.is_empty()
+        || !name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+    {
+        return refuse();
     }
+    // `.` and `..` are path steps, and `UNC` is the network-path root under `\\.\`.
+    if name.starts_with('.') || name.eq_ignore_ascii_case("UNC") {
+        return refuse();
+    }
+    Ok(format!(r"\\.\{name}"))
 }
 
 #[cfg(test)]
@@ -247,8 +284,47 @@ mod tests {
 
     #[test]
     fn device_paths() {
-        assert_eq!(device_path("COM3"), r"\\.\COM3");
-        assert_eq!(device_path("COM10"), r"\\.\COM10");
-        assert_eq!(device_path(r"\\.\COM12"), r"\\.\COM12");
+        let ok = |p: &str| device_path(p).expect(p);
+        assert_eq!(ok("COM3"), r"\\.\COM3");
+        assert_eq!(ok("COM10"), r"\\.\COM10");
+        assert_eq!(ok(r"\\.\COM12"), r"\\.\COM12");
+        assert_eq!(ok("CNCA0"), r"\\.\CNCA0");
+        assert_eq!(ok("com_0-x.1"), r"\\.\com_0-x.1");
+        assert_eq!(ok(r"\\.\NUL"), r"\\.\NUL");
+    }
+
+    /// A session file must not make Windows open a network share, a file or another namespace.
+    #[test]
+    fn device_paths_refuse_everything_but_a_device_name() {
+        for bad in [
+            "",
+            r"\\.\",
+            r"\\host\share\x",
+            r"\\host\share",
+            r"\\.\UNC\host\share\x",
+            r"UNC\host\share\x",
+            r"\\.\UNC",
+            "unc",
+            r"\\?\COM3",
+            r"\\?\UNC\host\share",
+            r"\\.\GLOBALROOT\Device\Serial0",
+            r"C:\some\file",
+            "C:file",
+            "/dev/ttyUSB0",
+            "COM3 ",
+            " COM3",
+            "COM3\0",
+            "COM3:",
+            ".",
+            "..",
+            r"\\.\..",
+            r"\\.\.\COM3",
+            "COM\u{0663}",
+            r"\COM3",
+            r"\\.\\COM3",
+        ] {
+            assert!(device_path(bad).is_err(), "{bad:?} must be refused");
+        }
+        assert!(device_path(r"\\host\share\x").unwrap_err().contains("COM3"));
     }
 }

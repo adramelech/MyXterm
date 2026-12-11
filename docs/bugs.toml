@@ -4517,7 +4517,9 @@ regression = "REG-162"
 # reader and writer issue overlapped requests with their own events, the reader waits on its read and a close event
 # with no timer (close cancels the read at once), COMMTIMEOUTS are set once at open (read: first byte or 24 h; write:
 # 5 s), BREAK no longer queues behind a read. Line settings as before (DTR off, RTS on only with RTS/CTS).
-# Not verified on hardware: tests use a named pipe, which is not a COM port.
+# Review (PR #234): every request goes through a guard that cancels and drains it on any exit; port names are limited
+# to device names (no UNC/file paths). Follow-ups: SER-103 (release the port on disconnect), SER-104 (DTR/RTS, RTS/CTS
+# handshake). Not verified on hardware: tests use a named pipe, which is not a COM port.
 
 [[regression]]
 id = "REG-162"

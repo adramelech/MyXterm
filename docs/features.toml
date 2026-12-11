@@ -3090,6 +3090,33 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "SER-103"
+name = "Serial: a disconnected tab releases the port at once"
+area = "serial"
+tier = "P1"
+status = "planned"
+test_status = "none"
+source = "PR #234 review (BUG-106 follow-up, finding F10)"
+notes = "When the reader ends (device gone, remote end closed) it calls close(), but the writer thread stays in rx.recv() holding the writer half, and with it the port handle, until the session object is dropped. A Disconnected serial tab therefore keeps the COM port open; on Windows a stale handle across a USB replug is a classic cause of 'port in use'. Same before PR #234. Fix: the reader's exit path sends Out::Shutdown (crates/terminal/src/stream.rs)."
+acceptance = '''
+1. After the reader reports a disconnect, the writer thread ends and the port handle is closed without closing the tab; reopening the same port from another tab succeeds. [all; pty pair on macOS/Linux, named-pipe stand-in on Windows]
+'''
+
+[[feature]]
+id = "SER-104"
+name = "Serial line control at open: per-session DTR/RTS (default asserted) and true RTS/CTS handshake on Windows"
+area = "serial"
+tier = "P1"
+status = "planned"
+test_status = "none"
+source = "PR #234 review (BUG-106 follow-up, finding F11)"
+notes = "Inherited from serialport and kept unchanged by PR #234: on Windows DTR is forced off and, without RTS/CTS, RTS too, while opening a tty on macOS/Linux raises both (PuTTY raises both on Windows), so devices that wait for DTR or draw power from the control lines stay silent on Windows only. RTS/CTS uses RTS_CONTROL_ENABLE (outbound flow control only), not RTS_CONTROL_HANDSHAKE; at 1.5 Mbaud inbound data relies on the driver's default receive buffer. Proposed: a per-session DTR/RTS setting defaulting to asserted on every OS; RTS_CONTROL_HANDSHAKE plus SetupComm with a larger receive buffer for RTS/CTS. Needs hardware checks (CDC-ACM board, FTDI, CP210x, CH340)."
+acceptance = '''
+1. A per-session DTR/RTS setting, default asserted, gives the same line state on macOS, Linux and Windows (checked on a virtual pair and one USB adapter per OS). [all]
+2. With RTS/CTS on Windows, RTS drops when the receive buffer fills (RTS_CONTROL_HANDSHAKE); no overruns streaming at 1.5 Mbaud on an FTDI adapter. [windows]
+'''
+
+[[feature]]
 id = "SESS-121"
 name = "Import Windows Terminal profiles (settings.json) and Xshell (.xsh) sessions"
 area = "sessions"

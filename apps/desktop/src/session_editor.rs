@@ -1455,6 +1455,8 @@ impl SessionEditor {
                 if port.chars().any(char::is_control) {
                     return Err("serial port can't contain control characters".into());
                 }
+                // Windows: device names only (COM3, \\.\COM12), never a UNC or file path.
+                myxterm_serial::check_port_name(&port).map_err(|e| format!("serial port: {e}"))?;
                 let break_ms = parse_num::<u32>("BREAK length", &self.text(&self.break_ms, cx))?;
                 if let Some(ms) = break_ms
                     && !(1..=5000).contains(&ms)

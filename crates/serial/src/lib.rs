@@ -457,7 +457,24 @@ pub fn open(path: &str, settings: &LineSettings) -> Result<Connection, OpenError
     if path.is_empty() {
         return Err(OpenError::InvalidSettings("no port selected".into()));
     }
+    check_port_name(&path).map_err(OpenError::Other)?;
     open_native(path, settings)
+}
+
+/// Checks a port name from the editor or a session file. On Windows only device names are accepted (`COM3`,
+/// `\\.\COM12`, com0com's `CNCA0`): a session file must not make Windows open a network share (which would offer the
+/// user's credentials to that host), a file, or another namespace. Elsewhere any path is a device path and the OS
+/// decides; the editor already refuses empty names and control characters.
+pub fn check_port_name(path: &str) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        myxterm_comport::device_path(path).map(|_| ())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        Ok(())
+    }
 }
 
 #[cfg(unix)]
@@ -848,7 +865,15 @@ mod tests {
             assert!(matches!(e, OpenError::NotFound(_)), "{e:?}");
             assert!(e.to_string().contains("refresh the port list"));
         }
+        assert!(check_port_name("COM3").is_ok());
         if cfg!(windows) {
+            // A UNC path in a session file is refused before Windows would connect to the host.
+            assert!(check_port_name(r"\\host\share\x").is_err());
+            let e = open(r"\\host\share\x", &LineSettings::default())
+                .err()
+                .expect("refused");
+            assert!(matches!(e, OpenError::Other(_)), "{e:?}");
+            assert!(e.to_string().contains("COM3"), "{e}");
             // COM ports are numbered from 1 and no runner has 254 of them.
             let e = open("COM254", &LineSettings::default())
                 .err()
