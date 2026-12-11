@@ -4243,3 +4243,28 @@ title = "The control-socket directory leaves room for OpenSSH's temporary socket
 expected = "A 50-byte directory is skipped for a shorter fallback (none: sharing off); 45 bytes fits, 46 does not; lengths count bytes, not characters; a socket named like OpenSSH's temporary one binds in the chosen directory."
 status = "passing"
 test = "myxterm-desktop: connect::tests::control_dir_reserves_openssh_temporary_suffix, connect::tests::control_dir_checks_temporary_socket_byte_boundaries, connect::tests::control_socket_temporary_name_binds_in_selected_directory"
+
+[[bug]]
+id = "BUG-103"
+title = "Hosts from ~/.ssh/config whose jump host is set by ProxyCommand or a wildcard Host block were connected directly"
+source = "GitHub issue #205"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-159"
+# Root cause: the ~/.ssh/config import (crates/sessions/src/ssh_config.rs) read only ProxyJump, reported ProxyCommand
+# as "not applied" but imported the host anyway, and skipped wildcard Host blocks entirely, so a ProxyJump set by
+# `Host *.lab` never reached the hosts it covers. Such sessions connected straight to the target, bypassing the
+# bastion (wrong network path; security priority). Fix: values are resolved per host name as OpenSSH does (all matching
+# blocks in order, wildcards and !negation, first value wins, Include read in place); ProxyCommand is imported as an
+# argv list (no shell: quotes split words, %h %p %r %% only); a ProxyCommand that needs a shell (pipes, $, ~, other %
+# tokens) makes the host not imported rather than imported without it. Not checked by hand against a real bastion.
+
+[[regression]]
+id = "REG-159"
+title = "~/.ssh/config: ProxyCommand becomes the session's proxy argv, wildcard blocks apply, a shell-only ProxyCommand is never dropped"
+expected = "ssh some.bastion -W %h:%p -l %r imports as that argv; Host *.lab ProxyJump applies to db.lab; ProxyJump none first wins; !negation excludes; a piped or %n ProxyCommand makes the host not imported."
+status = "passing"
+test = "myxterm-sessions: ssh_config::tests::a_proxy_command_is_imported_as_argv_and_never_dropped, ssh_config::tests::wildcard_blocks_apply_to_concrete_hosts_like_openssh, ssh_config::tests::proxy_argv_refuses_what_needs_a_shell"
