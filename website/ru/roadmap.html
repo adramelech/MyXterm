@@ -157,11 +157,11 @@
         <h3 id="numbers">Состояние функций в цифрах</h3>
         <p>Каждая функция учитывается вместе с критериями приёмки в <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Эти числа подсчитываются по этому файлу при каждой сборке сайта.</p>
         <dl class="facts">
-          <dt>Всего функций в учёте</dt><dd><data class="fcount" value="total">227</data></dd>
+          <dt>Всего функций в учёте</dt><dd><data class="fcount" value="total">228</data></dd>
           <dt>Реализовано</dt><dd><data class="fcount" value="implemented">3</data></dd>
           <dt>Частично</dt><dd><data class="fcount" value="partial">77</data> (работают, но пока не всё из спецификации готово)</dd>
           <dt>В работе</dt><dd><data class="fcount" value="in_progress">1</data></dd>
-          <dt>В планах</dt><dd><data class="fcount" value="planned">146</data></dd>
+          <dt>В планах</dt><dd><data class="fcount" value="planned">147</data></dd>
           <dt>Проверено</dt><dd><data class="fcount" value="verified">0</data> (реализовано, и тесты проходят на всех системах, к которым относится функция)</dd>
         </dl>
         <p><a href="/ru/docs/features">Полное состояние, по каждой функции</a></p>
@@ -222,6 +222,18 @@
           <li>Свои метки окружений с флагом «как продакшен» (<a href="https://github.com/adramelech/MyXterm/discussions/86">#86</a>): исправлено в <a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>, в RC2</li>
         </ul>
         <p>Интеграция с Git (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) запланирована вместе с системой плагинов. До тех пор Git работает в любой вкладке терминала.</p>
+        <h3 id="feedback-0-1">После 0.1.0</h3>
+        <p>О чём пользователи просили в GitHub Issues и в комментариях к публикациям о запуске; состояние на 9 декабря 2026 года.</p>
+        <ul>
+          <li>Полоса прокрутки в терминале и прокрутка истории по Shift+PgUp / Shift+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): исправлено в 0.1.1</li>
+          <li>Настройки и другие служебные страницы прокручиваются, если не помещаются в окно (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): исправлено в <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, на проверке, войдёт в 0.1.2</li>
+          <li>RDP к серверам с лицензированием удалённых рабочих столов, сессии RDP и VNC при импорте из MobaXterm: исправлено в <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, на проверке, войдёт в 0.1.2</li>
+          <li>Переназначение горячих клавиш в настройках; Ctrl+PgUp / Ctrl+PgDn доходят до программ вроде vim, а не переключают вкладки (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): запланировано</li>
+          <li>Панель истории команд с фильтром: двойной щелчок вставляет команду (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): запланировано</li>
+          <li>Общая папка или файл с сессиями, откуда вся команда берёт подключения: запланировано</li>
+          <li>XMODEM и YMODEM для консольных портов оборудования, в дополнение к уже работающему ZMODEM: запланировано</li>
+          <li>Сниппеты и макросы: запланировано</li>
+        </ul>
       </section>
 
       <section data-i18n="fact" aria-labelledby="rc">
@@ -389,7 +401,7 @@
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated" data-content="2c15f8148557">Обновлено <time datetime="2026-12-07">07.12.2026</time></p>
+      <p class="updated footer-updated" data-content="3db00b3d1259">Обновлено <time datetime="2026-12-09">09.12.2026</time></p>
     </div>
   </footer>
 </body>
