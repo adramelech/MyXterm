@@ -15,6 +15,7 @@ mod feed;
 mod filter;
 pub mod links;
 pub mod marks;
+pub mod mouse;
 mod notice;
 mod osc7;
 pub mod osc_filter;
@@ -1189,6 +1190,13 @@ impl Session {
     /// Whether the alternate screen (vim, less, htop) is showing. Cheaper than a snapshot.
     pub fn alt_screen(&self) -> bool {
         self.term.lock().mode().contains(TermMode::ALT_SCREEN)
+    }
+
+    /// The mouse modes the program set (1000/1002/1003, 1005/1006, 1007) with the cursor-key mode, the screen and
+    /// the view's scrollback offset: everything a mouse event needs, under one lock (TERM-102).
+    pub fn mouse_mode(&self) -> mouse::MouseMode {
+        let t = self.term.lock();
+        mouse::MouseMode::from_term(*t.mode(), t.grid().display_offset())
     }
 }
 

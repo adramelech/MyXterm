@@ -274,7 +274,8 @@ status = "not_implemented"
 id = "REG-041"
 title = "Mouse reporting override"
 expected = "When a remote app enables mouse tracking or the alternate screen, a modifier (e.g. Shift) still allows local selection and scrollback; tmux mouse mode works without extra settings."
-status = "not_implemented"
+status = "implemented"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::shift_keeps_selection_and_scrollback_local, terminal_view::mouse_report_tests::prod_keeps_mouse_paste_off (Shift override with 1002/1006 on; tmux itself not run in a test or by hand yet)"
 
 [[regression]]
 id = "REG-042"
@@ -4243,3 +4244,31 @@ title = "The control-socket directory leaves room for OpenSSH's temporary socket
 expected = "A 50-byte directory is skipped for a shorter fallback (none: sharing off); 45 bytes fits, 46 does not; lengths count bytes, not characters; a socket named like OpenSSH's temporary one binds in the chosen directory."
 status = "passing"
 test = "myxterm-desktop: connect::tests::control_dir_reserves_openssh_temporary_suffix, connect::tests::control_dir_checks_temporary_socket_byte_boundaries, connect::tests::control_socket_temporary_name_binds_in_selected_directory"
+
+[[bug]]
+id = "BUG-101"
+title = "The mouse did nothing in Midnight Commander, htop, vim or tmux: the terminal never sent mouse reports"
+source = "GitHub issue #220 (mc over SSH to Ubuntu 26.04, TERM=xterm-256color)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-156"
+# Root cause: not the terminal type. The engine (alacritty_terminal 0.26) recorded the mouse modes programs set
+# (1000/1002/1003, 1005/1006, 1007), but the terminal view never read them: every click, drag and wheel turn stayed
+# local (selection, scrollback; the wheel became cursor keys on the alternate screen), so mc and htop never saw the
+# mouse. Fix: a report encoder in myxterm-terminal (mouse.rs: default, UTF-8 and SGR encodings, Shift/Meta/Control
+# bits, fixed stack buffer) and the view routes presses, releases, drags (1002), any-motion (1003, once per cell) and
+# the wheel (64/65) to the program while it asked for the mouse, the view is at the live bottom and no card of the
+# pane waits. Shift keeps selection, scrollback and the mouse-paste buttons local (REG-041); the scrollbar stays
+# local; PROD keeps mouse paste off. The wheel's cursor keys on the alternate screen now follow 1007. Modes 9 (X10)
+# and 1015 (urxvt) are not parsed by the engine and get no reports. Not yet checked by hand in a real mc, htop, vim
+# or tmux session.
+
+[[regression]]
+id = "REG-156"
+title = "Programs that ask for the mouse get xterm mouse reports; Shift keeps the mouse local"
+expected = "With 1000/1002/1003 and 1006 (mc, htop, tmux) a click, a drag across cells, the release and the wheel arrive as SGR reports (1-based, release as m, wheel 64/65); the default encoding sends CSI M with release as button 3 and drops cells past 223; 1003 reports a move with no button once per cell; right and middle buttons go to the program; a release outside the pane is reported at the grid edge; no local selection starts; Shift+drag selects and Shift+wheel scrolls back locally; scrolled back, the mouse stays local; on the alternate screen without tracking the wheel sends cursor keys only while 1007 is on; encoding allocates nothing."
+status = "passing"
+test = "myxterm-terminal: mouse::tests (11 tests incl. the_engine_sets_the_modes_programs_ask_for), tests/mouse_alloc.rs encoding_a_report_allocates_nothing; myxterm-desktop: terminal_view::mouse_report_tests::{mc_gets_sgr_clicks_drags_and_the_wheel, right_and_middle_go_to_the_program, shift_keeps_selection_and_scrollback_local, default_encoding_and_any_motion, alternate_scroll_sends_cursor_keys_while_1007_is_on, without_tracking_the_mouse_selects_as_before, prod_keeps_mouse_paste_off}, terminal_view::tests::mouse_reports_need_tracking_a_live_view_and_no_card"
