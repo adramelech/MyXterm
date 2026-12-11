@@ -143,11 +143,14 @@ fn sanitize(ev: Event) -> Event {
 mod tests {
     use super::*;
     use myxterm_remote_display::framebuffer::{Framebuffer, Rect};
+    #[cfg(unix)]
+    use myxterm_remote_display::supervisor::hang_up;
     use myxterm_remote_display::supervisor::{
-        EVENT_QUEUE, Hangup, INPUT_QUEUE, Shared, child_env, hang_up, push, push_final,
+        EVENT_QUEUE, Hangup, INPUT_QUEUE, Shared, child_env, push, push_final,
     };
     use std::collections::VecDeque;
     use std::io::Write;
+    #[cfg(unix)]
     use std::process::{Child, Command as Process, Stdio};
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
