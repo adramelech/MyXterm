@@ -457,6 +457,8 @@ pub fn open(path: &str, settings: &LineSettings) -> Result<Connection, OpenError
     if path.is_empty() {
         return Err(OpenError::InvalidSettings("no port selected".into()));
     }
+    // Settings first, so a bad baud rate is reported as such whatever the name.
+    settings.validate().map_err(OpenError::InvalidSettings)?;
     check_port_name(&path).map_err(OpenError::Other)?;
     open_native(path, settings)
 }
