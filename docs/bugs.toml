@@ -4429,3 +4429,60 @@ title = "The first window fits small and scaled displays with its title bar and 
 expected = "1366x768 at 125 % (1092.8x582.4 work area): 90 % of the room below a 32 px title bar and inside an 8 px frame, smaller than 1180x760, title bar and frame inside the work area; the same on 1280x720 and on a display left of the primary; 4K at 150 %: 1180x760; a display smaller than the minimum gets the room there; room between 90 % and the minimum gets the minimum; MYXTERM_WINDOW sizes are kept where they fit and shrunk to the room where they don't; a saved full-display window comes back below the title bar."
 status = "passing"
 test = "myxterm-desktop: window_geometry::tests::the_first_window_fits_small_and_scaled_displays_with_its_title_bar_on_screen"
+
+[[bug]]
+id = "BUG-096"
+title = "RDP to Windows Server with RDS licensing failed during the licensing exchange ('invalid securityHeaderFlags')"
+source = "Pikabu comment, 2026-12-09 (user screenshot: decode during SERVER_NEW_LICENSE/LicenseExchangeState::UpgradeLicense)"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+# Matches upstream IronRDP issue #1629; not reproduced here (no RDS-licensed server in the lab).
+verification = "unverified"
+severity = "high"
+status = "fixed"
+regression = "REG-151"
+# Root cause (upstream Devolutions/IronRDP#1629): Windows Server with RDS licensing sends Auto-Detect Requests on the MCS
+# message channel in the middle of the licensing exchange (and again before the Demand Active). ironrdp-connector 0.12.0
+# answers them only in its connect-time auto-detection phase; in licensing it decodes them as licensing PDUs, finds no
+# SEC_LICENSE_PKT and ends the connection. Fix: upstream commit 905c28b (PR #2128, merged 2026-10-29, not in any release
+# yet) applied to a vendored ironrdp-connector 0.12.0 via [patch.crates-io] in engines/rdp-engine. Remove the vendor copy
+# when a release after 0.12.0 ships it.
+
+[[regression]]
+id = "REG-151"
+title = "Auto-Detect Requests during licensing, capabilities exchange and finalization are answered, not decoded as the phase's PDU"
+expected = "The connector answers or ignores a message-channel PDU in every phase from connect-time auto-detection to finalization and keeps waiting for the phase's own PDU."
+status = "not_implemented"
+test = "not written here yet: covered upstream by ironrdp-testsuite-core tests/connector/autodetect.rs (commit 905c28b); needs an RDS-licensed server or a recorded handshake"
+
+[[bug]]
+id = "BUG-097"
+title = "MobaXterm import skipped RDP and VNC sessions"
+source = "Pikabu comment, 2026-12-09"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+# Confirmed in code: crates/sessions/src/mobaxterm.rs imported type 0 only.
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-152"
+# RDP (type 4) and VNC (type 5) lines are imported as Kind::Rdp / Kind::Vnc: host, port, RDP user, comment, folder.
+# Sessions through an SSH gateway or an RD Gateway are skipped with a reason (they would otherwise reach the host by
+# another path); admin console, remote command, VNC view-only and proxy are reported as not applied.
+
+[[regression]]
+id = "REG-152"
+title = "MobaXterm RDP and VNC lines import; gateway sessions are skipped"
+expected = "RDP and VNC sessions arrive with host, port, user (RDP), folder and comment; SSH-gateway and RD-Gateway sessions are skipped with a reason; hostile hosts are rejected."
+status = "passing"
+test = "myxterm-sessions: mobaxterm::tests::rdp_and_vnc_sessions_are_imported, mobaxterm::tests::rdp_and_vnc_through_a_gateway_are_skipped"
+
+[[bug]]
+id = "BUG-098"
+title = "Settings don't scroll (reported on Windows, window size unknown)"
+source = "Pikabu comment, 2026-12-09"
+report_date = "2026-12-09"
+affected_version = "0.1.1"
+verification = "unverified"
+severity = "medium"
+status = "open"
