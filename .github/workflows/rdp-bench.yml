@@ -11,6 +11,7 @@ on:
     paths:
       - engines/rdp-engine/**
       - crates/rdp/**
+      - crates/remote-display/**
       - benchmarks/rdp-gfx/**
       - .github/workflows/rdp-bench.yml
 

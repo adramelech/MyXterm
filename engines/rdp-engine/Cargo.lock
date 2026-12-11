@@ -1564,8 +1564,8 @@ dependencies = [
 name = "myxterm-rdp"
 version = "0.1.0"
 dependencies = [
+ "myxterm-remote-display",
  "myxterm-tlstrust",
- "win32job",
  "zeroize",
 ]
 
@@ -1595,6 +1595,14 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "x509-parser",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-remote-display"
+version = "0.1.0"
+dependencies = [
+ "win32job",
  "zeroize",
 ]
 

@@ -6,6 +6,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Changed
+- **Groundwork for VNC in a tab (PROTO-004)**: the parts of the RDP tab that don't depend on the protocol (starting and supervising the helper process, the app-to-helper pipe framing, the desktop picture with its damage tracking, fitting the desktop into the pane) moved into a shared crate, `crates/remote-display`, so the coming VNC tab reuses the same reviewed code. Nothing changes for RDP users: the pipe protocol, its version and every RDP test are unchanged (the tests of the moved code moved with it).
+
 ### Security
 - **p521 0.14.1, ecdsa 0.17.1 (RUSTSEC-2026-0662)**: the P-521 signing code in the earlier versions could leak a private key when it deterministically signed a prehash of 66 bytes or more. MyXterm uses it only inside the SSH engine to sign with a user's `ecdsa-sha2-nistp521` key, where the signed hash is SHA-512 (64 bytes), so we don't believe MyXterm hit the bad path; if you sign with a P-521 key in other tools too, read the advisory.
 
