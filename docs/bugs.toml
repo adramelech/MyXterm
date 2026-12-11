@@ -4313,3 +4313,35 @@ title = "The server's answer about the terminal's folder is validated, and the p
 expected = "name + absolute path is used; ssh/telnet mean another host; tmux means unknown; relative, '..', deleted, control or bidi characters, invalid UTF-8, over 4096 bytes are ignored; the script has no quote, backslash, '!' or newline."
 status = "passing"
 test = "myxterm-files: tests::term_folder_answer_is_validated, tests::term_folder_script_needs_no_quoting"
+
+[[bug]]
+id = "BUG-103"
+title = "Hosts from ~/.ssh/config whose jump host is set by ProxyCommand or a wildcard Host block were connected directly"
+source = "GitHub issue #205"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-159"
+# Root cause: the ~/.ssh/config import (crates/sessions/src/ssh_config.rs) read only ProxyJump, reported ProxyCommand
+# as "not applied" but imported the host anyway, and skipped wildcard Host blocks entirely, so a ProxyJump set by
+# `Host *.lab` never reached the hosts it covers. Such sessions connected straight to the target, bypassing the
+# bastion (wrong network path; security priority). Fix: values are resolved per host name as OpenSSH does (all matching
+# blocks in order, wildcards and !negation, first value wins, Include read in place); ProxyCommand is imported as an
+# argv list (no shell: quotes split words, %h %p %r %% only); a ProxyCommand that needs a shell (pipes, $, ~, other %
+# tokens) makes the host not imported rather than imported without it. Not checked by hand against a real bastion.
+# Fable review 2026-12-11 (blocked the first version): also directives before the first Host apply to every host;
+# `ProxyJump none` stops only later ProxyJump values, not a later ProxyCommand; Match all/final/host/originalhost are
+# evaluated, and an unevaluable Match (exec, user, final, canonical, …) that could still set the route or address leaves the host out;
+# an Include inside a Host block belongs to that block; patterns match case-sensitively; trailing # comments are
+# dropped; a Port that does not parse, an unexpanded HostName token, or CanonicalizeHostname with wildcard jump hosts
+# leaves the host out. Hosts left out are named in a banner at start, never silently. Each case was checked by Fable
+# against `ssh -G` (OpenSSH 10.3p1). Not done: IdentityFile values are not accumulated (first one is kept).
+
+[[regression]]
+id = "REG-159"
+title = "~/.ssh/config: ProxyCommand becomes the session's proxy argv, wildcard blocks apply, a shell-only ProxyCommand is never dropped"
+expected = "ssh some.bastion -W %h:%p -l %r imports as that argv; Host *.lab ProxyJump applies to db.lab; ProxyJump none first wins over a later ProxyJump but not a later ProxyCommand; !negation excludes; global directives apply; Match all/host/originalhost apply and Match exec/final leave the host out; an Include in a Host block belongs to it; trailing comments, bad Port, %l HostName and CanonicalizeHostname as OpenSSH; a piped or %n ProxyCommand makes the host not imported."
+status = "passing"
+test = "myxterm-sessions: ssh_config::tests::a_proxy_command_is_imported_as_argv_and_never_dropped, ssh_config::tests::wildcard_blocks_apply_to_concrete_hosts_like_openssh, ssh_config::tests::proxy_argv_refuses_what_needs_a_shell, ssh_config::tests::directives_before_the_first_host_apply_to_every_host, ssh_config::tests::proxy_jump_none_does_not_cancel_a_later_proxy_command, ssh_config::tests::match_blocks_are_applied_or_the_host_is_left_out, ssh_config::tests::an_include_inside_a_host_block_belongs_to_that_block, ssh_config::tests::comments_ports_and_tokens_as_openssh_reads_them, ssh_config::tests::canonicalization_with_wildcard_jumps_is_not_guessed"
