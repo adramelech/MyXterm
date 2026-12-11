@@ -6,6 +6,9 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Security
+- **p521 0.14.1, ecdsa 0.17.1 (RUSTSEC-2026-0662)**: the P-521 signing code in the earlier versions could leak a private key when it deterministically signed a prehash of 66 bytes or more. MyXterm uses it only inside the SSH engine to sign with a user's `ecdsa-sha2-nistp521` key, where the signed hash is SHA-512 (64 bytes), so we don't believe MyXterm hit the bad path; if you sign with a P-521 key in other tools too, read the advisory.
+
 ### Fixed
 - **RDP to a Windows Server with RDS licensing fails with "invalid securityHeaderFlags" (BUG-096)**: some Windows hosts that run Remote Desktop licensing send network auto-detection requests in the middle of the licensing exchange. IronRDP 0.12, which the RDP tab uses, read them as licensing messages and dropped the connection with "Session setup (capabilities): ... decode during SERVER_NEW_LICENSE". The RDP tab now answers those requests and goes on, using the fix the IronRDP project has merged but not yet released (Devolutions/IronRDP#2128). Reported on Pikabu. Not yet checked against an RDS-licensed server; until it is, "Open in system client" is the workaround.
 - **MobaXterm import skipped RDP and VNC sessions (BUG-097)**: the MobaXterm import now brings RDP and VNC sessions too, with host, port, user name (RDP), folder and comment. Sessions that MobaXterm reaches through an SSH gateway or an RD Gateway are skipped with the reason shown, because without the gateway they would reach the host by another network path; admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied. Passwords are still never imported. Covered by automated tests; not yet checked by hand.

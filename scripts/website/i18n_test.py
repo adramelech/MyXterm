@@ -75,6 +75,18 @@ class Keys(unittest.TestCase):
         canons = {s.canon for s in t.segments}
         self.assertTrue({"T", "Desc", "A picture", "<img/> Text", "Q?"} <= canons, canons)
 
+    def test_breadcrumb_item_must_be_a_url(self):
+        ok = ('<script type="application/ld+json">{"@type": "BreadcrumbList", "itemListElement": '
+              '[{"@type": "ListItem", "position": 1, "name": "Docs", "item": "https://myxterm.org/docs/"}]}</script>')
+        template('<p>x</p>', head=ok)
+        bad = ('<script type="application/ld+json">{"@type": "BreadcrumbList", "itemListElement": '
+               '[{"@type": "ListItem", "position": 1, "item": {"@type": "SoftwareApplication", "name": "MyXterm"}}]}'
+               '</script>')
+        with self.assertRaises(i18n.I18nError) as cm:
+            template('<p>x</p>', head=bad)
+        self.assertIn("ItemList", str(cm.exception))
+        template('<p>x</p>', head=bad.replace("BreadcrumbList", "ItemList"))
+
     def test_diagram_text_is_translated_other_svg_is_copied(self):
         t = template('<figure><svg data-i18n="diagram" role="img" aria-label="A chain" viewBox="0 0 10 10">'
                      '<title>Jump host chain</title><desc>Laptop to bastion</desc><rect x="0" y="0" width="5" height="5"/>'

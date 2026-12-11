@@ -157,11 +157,11 @@
         <h3 id="numbers">Стан функцій у цифрах</h3>
         <p>Кожна функція обліковується разом із критеріями приймання в <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a>. Ці числа підраховуються з цього файлу під час кожного збирання сайту.</p>
         <dl class="facts">
-          <dt>Усього функцій в обліку</dt><dd><data class="fcount" value="total">227</data></dd>
+          <dt>Усього функцій в обліку</dt><dd><data class="fcount" value="total">228</data></dd>
           <dt>Реалізовано</dt><dd><data class="fcount" value="implemented">3</data></dd>
           <dt>Частково</dt><dd><data class="fcount" value="partial">77</data> (працюють, але поки не все зі специфікації готово)</dd>
           <dt>У роботі</dt><dd><data class="fcount" value="in_progress">1</data></dd>
-          <dt>Заплановано</dt><dd><data class="fcount" value="planned">146</data></dd>
+          <dt>Заплановано</dt><dd><data class="fcount" value="planned">147</data></dd>
           <dt>Перевірено</dt><dd><data class="fcount" value="verified">0</data> (реалізовано, і тести проходять на всіх системах, яких стосується функція)</dd>
         </dl>
         <p><a href="/uk/docs/features">Повний стан: функція за функцією</a></p>
@@ -222,6 +222,18 @@
           <li>Власні мітки середовищ із позначкою «як продакшн» (<a href="https://github.com/adramelech/MyXterm/discussions/86">#86</a>): виправлено в <a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>, у RC2</li>
         </ul>
         <p>Інтеграцію з Git (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) заплановано разом із системою плагінів. А поки що Git працює в будь-якій вкладці термінала.</p>
+        <h3 id="feedback-0-1">Після 0.1.0</h3>
+        <p>Що користувачі просили в GitHub Issues і в коментарях до публікацій про запуск; стан на 9 грудня 2026 року.</p>
+        <ul>
+          <li>Смуга прокручування в терміналі та прокручування історії через Shift+PgUp / Shift+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): виправлено в 0.1.1</li>
+          <li>Налаштування та інші службові сторінки прокручуються, якщо не вміщаються у вікно (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): виправлено в <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, на перевірці, увійде в 0.1.2</li>
+          <li>RDP до серверів з ліцензуванням віддалених робочих столів, сесії RDP і VNC під час імпорту з MobaXterm: виправлено в <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, на перевірці, увійде в 0.1.2</li>
+          <li>Перепризначення гарячих клавіш у налаштуваннях; Ctrl+PgUp / Ctrl+PgDn доходять до програм на кшталт vim, а не перемикають вкладки (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): заплановано</li>
+          <li>Панель історії команд із фільтром: подвійне клацання вставляє команду (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): заплановано</li>
+          <li>Спільна тека або файл із сесіями, звідки вся команда бере підключення: заплановано</li>
+          <li>XMODEM і YMODEM для консольних портів обладнання, на додачу до вже наявного ZMODEM: заплановано</li>
+          <li>Сніпети та макроси: заплановано</li>
+        </ul>
       </section>
 
       <section data-i18n="fact" aria-labelledby="rc">
@@ -389,7 +401,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated" data-content="2c15f8148557">Оновлено <time datetime="2026-12-07">07.12.2026</time></p>
+      <p class="updated footer-updated" data-content="3db00b3d1259">Оновлено <time datetime="2026-12-09">09.12.2026</time></p>
     </div>
   </footer>
 </body>

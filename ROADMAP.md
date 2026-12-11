@@ -75,6 +75,15 @@ built-in RDP tab by default, so Microsoft's app is not needed on a Mac (Discussi
 RC2: change or forget a stored password (#87, PR #101); custom environment labels with a production-like flag (#86, PR #105). Git
 integration (#66) comes with the plugin system (PLUG-001); Git works in a terminal tab today.
 
+**What users asked for after 0.1.0 (GitHub issues and comments on the launch posts; state on 2026-12-09):** fixed in
+0.1.1: a terminal scrollbar and Shift+PgUp / Shift+PgDn scrollback (#175). In review, for 0.1.2: Settings and the other
+tool pages scroll when they are taller than the window (#175, #203, PR #200); RDP to servers with RDS licensing and
+RDP/VNC sessions in the MobaXterm import (PR #199). Planned: rebinding shortcuts in Settings, and Ctrl+PgUp / Ctrl+PgDn
+reaching programs such as vim instead of switching tabs (#201, APP-009); a command history panel with a filter and
+double-click to paste (#202, TERM-125); a shared sessions folder or file that a team loads its connections from
+(TEAM-001, SESS-108); XMODEM/YMODEM for serial console gear, next to today's ZMODEM (XFER-101); snippets and macros
+(AUTO-001).
+
 **From user feedback (Pikabu post, 2026-12-08/09):** in review (#199, 0.1.2): RDP to Windows Server with RDS licensing
 failed during the licensing exchange ("invalid securityHeaderFlags", BUG-096; upstream IronRDP fix backported); MobaXterm
 import brings RDP and VNC sessions, not only SSH (BUG-097). To check: Settings that don't scroll on a small window (BUG-098).

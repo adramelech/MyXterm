@@ -175,7 +175,7 @@ tier = "P0"
 status = "planned"
 test_status = "none"
 mobaxterm = "both"
-source = "UI_SPEC §6"
+source = "UI_SPEC §6; GitHub issue #201 (rebind shortcuts in Settings; Ctrl+PgUp/Ctrl+PgDn must reach vim)"
 acceptance = '''
 1. Key-to-bytes matrix test with a terminal focused: on Windows/Linux every Ctrl+letter, Alt+letter, bare F1–F12 and Esc reach the PTY with the expected bytes and trigger no app action; on macOS every Ctrl+key (and Opt+key with Option-as-Meta on) does the same (UI_SPEC §6, REG-040). [all]
 2. Keymap lint in CI over the Default, tmux, MobaXterm, PuTTY and iTerm presets: no Ctrl+Alt+key, no Ctrl+Shift+U/E, app chords use Cmd (macOS) / Ctrl+Shift (Win/Linux) only. [all]
@@ -3179,6 +3179,22 @@ acceptance = '''
 2. With "Copy on select" on, a finished mouse selection is on the clipboard at button release; a plain click leaves the clipboard alone. [all]
 3. A mouse paste goes through the paste guard: multi-line or hidden-character text waits for Enter. [all]
 4. A mouse button never pastes into a PROD pane, whatever the setting (UI_SPEC §5). [all]
+'''
+
+[[feature]]
+id = "TERM-125"
+name = "Command history panel: commands typed in a tab, filterable, double-click to paste (WindTerm style)"
+area = "terminal"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "GitHub issue #202"
+notes = "2026-12-09: asked for in #202 (WindTerm has it). Open design points: where the list comes from (lines sent from the keyboard vs. shell integration OSC 133 marks), never recording what was typed at a no-echo prompt (passwords, OTP), bounded size, per-session or per-host scope, and whether it is kept on disk (off by default). A paste from the panel goes through the paste guard and PROD rules (UI_SPEC §5)."
+acceptance = '''
+1. Commands entered in a tab appear in the panel in order; text typed while the terminal does not echo (password and OTP prompts) is never recorded. [all]
+2. Typing in the panel's filter narrows the list; double-click or Enter pastes the command into the tab through the paste guard, without pressing Enter. [all]
+3. The list has a hard size cap, and nothing is written to disk unless the user turns that on. [all]
 '''
 
 [[feature]]
