@@ -316,19 +316,45 @@ fn path() -> Option<PathBuf> {
     if std::env::var_os("MYXTERM_DEMO").is_some() || std::env::var_os("MYXTERM_WINDOW").is_some() {
         return None;
     }
-    myxterm_paths::config_dir().map(|d| d.join(FILE))
+    path_in(myxterm_paths::layout())
+}
+
+/// `window.toml` in `layout`'s config folder (a portable copy: `<exe dir>/data/config/window.toml`).
+fn path_in(layout: &myxterm_paths::Layout) -> Option<PathBuf> {
+    layout.config_dir().map(|d| d.join(FILE))
 }
 
 static LOADED: std::sync::OnceLock<Option<Saved>> = std::sync::OnceLock::new();
 
 /// Reads `window.toml` once, before the window opens. Missing, unreadable or damaged: `None` (the default window).
 pub fn load() -> Option<Saved> {
-    LOADED
-        .get_or_init(|| {
-            let bytes = myxterm_paths::store::read(&path()?).ok()??;
-            parse(std::str::from_utf8(&bytes).ok()?)
-        })
-        .clone()
+    LOADED.get_or_init(|| read_file(&path()?)).clone()
+}
+
+fn read_file(path: &std::path::Path) -> Option<Saved> {
+    let bytes = myxterm_paths::store::read(path).ok()??;
+    parse(std::str::from_utf8(&bytes).ok()?)
+}
+
+/// How the window is asked to open for a saved `mode`, and the state to ask for once it is on screen. X11 window
+/// managers ignore a maximize or full-screen request for a window they don't manage yet, and GPUI sends that request
+/// before it maps the window: there the window opens normal at its restore bounds and the state follows once it
+/// shows (QA B27: a maximized window came back unmaximized on Xfce).
+pub fn open_mode(mode: Mode, x11: bool) -> (Mode, Option<Mode>) {
+    match mode {
+        Mode::Normal => (Mode::Normal, None),
+        m if x11 => (Mode::Normal, Some(m)),
+        m => (m, None),
+    }
+}
+
+/// The state [`open_mode`] left for later, handed from `main` to the window's [`Tracker`].
+static DEFERRED: std::sync::Mutex<Option<Mode>> = std::sync::Mutex::new(None);
+
+pub fn defer(mode: Option<Mode>) {
+    if let Ok(mut d) = DEFERRED.lock() {
+        *d = mode;
+    }
 }
 
 fn write(path: &std::path::Path, s: &Saved) -> std::io::Result<()> {
@@ -345,6 +371,8 @@ pub struct Tracker {
     written: Option<Saved>,
     /// The pending write (replaced by every change, so it fires once the window is still).
     task: Option<gpui::Task<()>>,
+    /// Maximized / full screen to ask for once the window shows ([`open_mode`]).
+    deferred: Option<Mode>,
 }
 
 impl Tracker {
@@ -356,6 +384,16 @@ impl Tracker {
             current: loaded.clone(),
             written: loaded,
             task: None,
+            deferred: DEFERRED.lock().ok().and_then(|mut d| d.take()),
+        }
+    }
+
+    /// The window is on screen: asks once for the state [`open_mode`] left for this moment.
+    pub fn shown(&mut self, window: &mut gpui::Window) {
+        match self.deferred.take() {
+            Some(Mode::Maximized) if !window.is_maximized() => window.zoom_window(),
+            Some(Mode::Fullscreen) if !window.is_fullscreen() => window.toggle_fullscreen(),
+            _ => {}
         }
     }
 
@@ -397,14 +435,10 @@ impl Tracker {
         }
         self.task = Some(cx.spawn(async move |view, cx| {
             cx.background_executor().timer(WRITE_DELAY).await;
-            let job = view
-                .update(cx, |v, _| {
-                    let t = this(v);
-                    t.task = None;
-                    t.pending()
-                })
-                .ok()
-                .flatten();
+            // BUG-109: this task must not drop its own handle (`task = None`) here. Dropping a running task cancels
+            // it at its next await, the write below: window.toml was never written by this delayed save. The
+            // finished task stays in `task` until the next change replaces it.
+            let job = view.update(cx, |v, _| this(v).pending()).ok().flatten();
             let Some((path, s)) = job else { return };
             let result = {
                 let s = s.clone();
@@ -428,7 +462,7 @@ impl Tracker {
         (self.written.as_ref() != Some(&s)).then_some((path, s))
     }
 
-    /// At quit: writes a change that is still waiting (a small file; the app is closing).
+    /// At quit, and when the window closes: writes a change that is still waiting (a small file; the app is closing).
     pub fn flush(&mut self) {
         self.task = None;
         if let Some((path, s)) = self.pending() {
@@ -788,5 +822,72 @@ mod tests {
             "{:?}",
             p.bounds
         );
+    }
+
+    /// REG-165 (BUG-109, QA B27): a portable copy keeps `window.toml` in `data/config` beside the program, and what
+    /// it writes there comes back at the next start: a 900x600 window where it was (not clamped away by the #221
+    /// room for the title bar), and a maximized one maximized.
+    #[test]
+    fn a_portable_copy_writes_window_toml_beside_the_program_and_reads_it_back() {
+        use myxterm_paths::{Layout, MARKER, Os, Probe};
+        let root = std::env::temp_dir().join(format!("myxterm-wg-portable-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let bin = root.join("MyXterm");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::write(bin.join(MARKER), b"").unwrap();
+        let exe = bin.join(if cfg!(windows) {
+            "myxterm.exe"
+        } else {
+            "myxterm"
+        });
+        std::fs::write(&exe, b"").unwrap();
+        let none = |_: &str| None;
+        let layout = Layout::resolve(&Probe {
+            os: Os::current(),
+            exe: Some(exe),
+            var: &none,
+            package: None,
+        });
+        assert!(layout.is_portable(), "{layout:?}");
+        let path = path_in(&layout).expect("a config folder");
+        assert_eq!(path, bin.join("data").join("config").join(FILE));
+        // Nothing saved yet: the default window.
+        assert_eq!(read_file(&path), None);
+
+        // Windows 11 at 100 %: a 1920x1080 display, the taskbar takes 40 px; the window was moved and resized.
+        let screens = [screen("mon", 0.0, 0.0, 1920.0, 1040.0)];
+        let chrome = Chrome::OS_TITLE_BAR;
+        for s in [
+            saved(300.0, 200.0, 900.0, 600.0, Mode::Normal, Some("mon")),
+            // Dragged to the top edge: the client area starts just under the title bar.
+            saved(40.0, 31.0, 900.0, 600.0, Mode::Normal, None),
+            saved(300.0, 200.0, 900.0, 600.0, Mode::Maximized, Some("mon")),
+        ] {
+            write(&path, &s).unwrap();
+            let back = read_file(&path).expect("window.toml read back");
+            assert_eq!(back, s);
+            let p = place(Some(&back), None, &screens, Some(0), chrome);
+            assert_eq!(p.mode, s.mode, "{s:?}");
+            assert_eq!((p.bounds.w, p.bounds.h), (900.0, 600.0), "{s:?}");
+            assert!(
+                (p.bounds.x - s.x).abs() <= 8.0 && (p.bounds.y - s.y).abs() <= 8.0,
+                "{p:?}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// REG-165 (BUG-109): X11 window managers ignore a maximize request for a window they don't manage yet, so on X11
+    /// the window opens normal at its restore bounds and the state is asked for once it shows; elsewhere GPUI opens
+    /// it in that state directly.
+    #[test]
+    fn on_x11_maximized_and_full_screen_wait_until_the_window_shows() {
+        for x11 in [false, true] {
+            assert_eq!(open_mode(Mode::Normal, x11), (Mode::Normal, None));
+        }
+        for m in [Mode::Maximized, Mode::Fullscreen] {
+            assert_eq!(open_mode(m, false), (m, None));
+            assert_eq!(open_mode(m, true), (Mode::Normal, Some(m)));
+        }
     }
 }

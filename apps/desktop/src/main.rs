@@ -25,6 +25,7 @@ mod host_index_reference;
 mod keys;
 mod keys_view;
 mod nettools_view;
+mod page_scroll;
 mod palette;
 mod password_change;
 mod paste_guard;
@@ -405,7 +406,10 @@ fn initial_window(cx: &App) -> (WindowBounds, Option<gpui::DisplayId>) {
         point(px(p.bounds.x), px(p.bounds.y)),
         size(px(p.bounds.w), px(p.bounds.h)),
     );
-    let bounds = match p.mode {
+    // X11: maximized / full screen is asked for once the window is mapped (see `window_geometry::open_mode`).
+    let (mode, later) = wg::open_mode(p.mode, cx.compositor_name() == "X11");
+    wg::defer(later);
+    let bounds = match mode {
         wg::Mode::Normal => WindowBounds::Windowed(b),
         wg::Mode::Maximized => WindowBounds::Maximized(b),
         wg::Mode::Fullscreen => WindowBounds::Fullscreen(b),

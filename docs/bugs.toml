@@ -4497,3 +4497,94 @@ title = "Settings scroll in a window shorter than the page"
 expected = "In a 1024x700 window the wheel moves the Settings page (the maximum offset was 0 before the fix)."
 status = "passing"
 test = "myxterm-desktop: workspace::settings_scroll_ui_tests::the_settings_page_scrolls"
+
+[[bug]]
+id = "BUG-109"
+title = "The window's size, place and maximized state were not remembered after closing it with the title-bar X"
+source = "Hand QA B27 (build 0.0.0-dev+cf18a9a, portable): Windows 11 and Linux (Xfce over xrdp); GitHub issue #212"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 before this fix (BUG-102's fix, not yet released)"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-165"
+# Root cause, three parts. (1) apps/desktop/src/window_geometry.rs, Tracker::changed: the delayed save set
+# `t.task = None` from inside its own task. Dropping a running GPUI task cancels it at its next await, which was the
+# background write: window.toml was never written by the delayed save. (2) Only the at-quit flush wrote the file, and
+# it runs from `on_app_quit` of the Workspace; when the window closes with its own button (title-bar X, red button,
+# drawn Linux close) the window and the Workspace are gone before the app quits, so the flush never ran. macOS's hand
+# check passed because it quit with Cmd+Q. (3) X11: GPUI asks for the maximized (or full-screen) state before it maps
+# the window, and window managers such as xfwm4 ignore the request for a window they don't manage yet, so a saved
+# maximized window opened normal. Fix: the delayed save keeps its task handle; the close button's path writes
+# window.toml (and the last session) when the close goes ahead; on X11 the window opens normal at its restore bounds
+# and the state is asked for once the window is shown (`window_geometry::open_mode`). Not checked by hand: Windows,
+# Linux (X11 and Wayland), macOS after the change, several displays.
+
+[[regression]]
+id = "REG-165"
+title = "window.toml is written after a resize and when the close button closes the window; a portable copy reads it back"
+expected = "Resized to 900x600 and left alone, window.toml holds 900x600 a moment later (it was never written before the fix); resized and closed at once with the close button, it holds the new size; a portable layout keeps window.toml in data/config beside the program, and a 900x600 or maximized record written there comes back at that size and state on a 1920x1040 work area with the Windows title-bar room (#221); on X11 a maximized or full-screen record opens normal and asks for the state once shown."
+status = "passing"
+test = "myxterm-desktop: workspace::window_geometry_ui_tests::the_window_size_is_written_once_the_window_is_still, workspace::window_geometry_ui_tests::the_window_size_is_written_when_its_close_button_closes_it, window_geometry::tests::a_portable_copy_writes_window_toml_beside_the_program_and_reads_it_back, window_geometry::tests::on_x11_maximized_and_full_screen_wait_until_the_window_shows"
+
+[[bug]]
+id = "BUG-110"
+title = "The Updates page did not scroll in a small window, and no tool page had a scrollbar to see or drag"
+source = "Hand QA B27 (build 0.0.0-dev+cf18a9a, portable, ~800x500 window): Windows 11 and Linux; follow-up to BUG-098, GitHub issues #175 and #203"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 before this fix, and 0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-166"
+# Root cause: after BUG-098, Settings kept its scroll position in a ScrollHandle (track_scroll) and scrolled for QA, but
+# Updates (apps/desktop/src/update_view.rs, updates_page: `overflow_y_scroll` with no handle) relied on GPUI's
+# per-element state, and QA saw it stay at the top on Windows and Linux. In the automated test window both pages
+# scroll, so why the per-element position did not hold there was not reproduced. Separately, GPUI's
+# `overflow_y_scroll` draws no scrollbar at all, so no page (Settings included) had a thumb to see or drag. UI_SPEC
+# says nothing about page scrollbars; the terminal's overlay bar (issue #175) is the app's pattern. Fix: every tool
+# page (Settings, Updates, Workspaces, About, Tunnels, Credentials, SSH keys, Network tools, Run on hosts) goes
+# through `page_scroll::PageScroll`: the position lives in the page's own ScrollHandle (what makes Settings work) and
+# an overlay thumb is drawn over the right edge whenever the page is taller than its area, without a timer (shown
+# while scrollable rather than auto-hidden: a page has no columns to protect and idle stays at zero); it widens when
+# pointed at, follows a drag, and a press on the track moves one screen. Not checked by hand on any OS.
+
+[[regression]]
+id = "REG-166"
+title = "Every tool page scrolls to its end with the wheel, shows a scrollbar thumb and moves when the thumb is dragged"
+expected = "In 800x500 and 1024x700 windows, each of Settings, Updates, About, Tunnels, Credentials, SSH keys, Network tools, Run on hosts and Workspaces that is taller than its area moves with the wheel, reaches its very end and comes back to the top, has a thumb at the right edge, moves down when the thumb is dragged down and when the track below the thumb is pressed; a page that fits has no thumb; Settings, Updates and About are taller than an 800x500 window."
+status = "passing"
+test = "myxterm-desktop: workspace::settings_scroll_ui_tests::every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar, workspace::settings_scroll_ui_tests::the_settings_page_scrolls, page_scroll::tests::the_thumb_follows_the_page_and_back"
+
+[[bug]]
+id = "BUG-111"
+title = "Closing the last window with its own close button skipped the work done at quit: session logs lost their end, a staged update was not installed"
+source = "Found while fixing BUG-109 (QA B27): the same quit-ordering gap, confirmed by an automated test"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 before this fix, and 0.1.1 and earlier"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-167"
+# Root cause: the end-of-run work lived in the workspace's `cx.on_app_quit` handler (apps/desktop/src/workspace.rs,
+# Workspace::new): flush every session log to its end with the footer (F-SEC-3), install a staged update, clear the
+# RDP clipboard staging folder, withdraw this run's crash note; a second handler wrote the last tabs and the window's
+# place. Quit from the menu, the keys, the drawn close button or "Restart now" calls `cx.quit()` while the workspace
+# is alive, so they ran. Closing the last window with the OS title-bar button (red button on macOS, X on Windows and
+# Linux) goes another way in GPUI: the window is removed and its root view (the workspace, and with it its
+# `on_app_quit` subscriptions) is released first, then `on_window_closed` sees no window and calls `cx.quit()`, whose
+# quit observers no longer include the workspace's. So none of it ran: a log's last lines and footer could be lost
+# (the writer thread was cut off at process exit), a staged update stayed staged, RDP staging files waited for the
+# next start's sweep, and a caught-panic note was reported as a crash next time. BUG-109 patched only the window's
+# place and the last tabs into the should-close handler. Fix: one `Workspace::shutdown`, guarded by a `shut_down`
+# flag so it runs at most once, called from `on_app_quit` and from the should-close handler once the live-session
+# guard (`request_quit`) lets the close go ahead and this is the last window (closing one of several windows ends
+# nothing app-wide). The update step is the same as at Quit: install, never restart (only "Restart now" sets that),
+# and only after the guard, so never over live sessions. Not checked by hand on any OS.
+
+[[regression]]
+id = "REG-167"
+title = "The work done at quit runs once whether the app ends by Quit or by closing its last window, and not when one of two windows closes"
+expected = "With a session log open (20,000 lines and a last line without a newline): the last window closed with its own button, then removed with the workspace released, then the app quit: the end-of-run work ran once and the log ends with its last line and footer (before the fix: it never ran); Quit does the same, and asking again runs nothing twice; with a second window open, closing the workspace window leaves the log running and runs nothing until the quit."
+status = "passing"
+test = "myxterm-desktop: workspace::quit_tests::closing_the_last_window_with_its_button_ends_the_run_like_quit, workspace::quit_tests::quit_ends_the_run_once, workspace::quit_tests::closing_one_of_two_windows_ends_nothing_app_wide"
