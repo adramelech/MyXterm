@@ -9822,7 +9822,7 @@ mod settings_scroll_ui_tests {
     use super::*;
     use crate::page_scroll::PageScroll;
     use gpui::{
-        Modifiers, MouseButton, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
+        Modifiers, MouseButton, Pixels, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
         VisualTestContext,
     };
 
@@ -9873,7 +9873,11 @@ mod settings_scroll_ui_tests {
 
     /// One wheel event of `lines` lines over the middle of the page.
     fn wheel(cx: &mut VisualTestContext, s: &PageScroll, lines: f32) {
-        let at = s.handle.bounds().center();
+        wheel_at(cx, s.handle.bounds().center(), lines);
+    }
+
+    /// One wheel event of `lines` lines at `at` (window px), the pointer moved there first.
+    fn wheel_at(cx: &mut VisualTestContext, at: gpui::Point<Pixels>, lines: f32) {
         cx.simulate_mouse_move(at, None, Modifiers::none());
         cx.simulate_event(ScrollEvent {
             position: at,
@@ -9979,6 +9983,88 @@ mod settings_scroll_ui_tests {
         }
         eprintln!("scrolled: {scrolled:?}");
         assert!(scrolled.len() >= 8, "{scrolled:?}");
+    }
+
+    #[test]
+    fn the_wheel_anywhere_over_a_tool_page_scrolls_it() {
+        in_profile("workspace::settings_scroll_ui_tests::wheel_anywhere_child");
+    }
+
+    /// REG-179 (BUG-123, QA B28): the wheel turned anywhere over a tool page moves it, not only over its middle:
+    /// over the header, an empty state, body text, cards and inner lists. For each page taller than its area, at 795x526
+    /// (QA's window), 800x500 and 1024x700, a grid of points over the page (all but the scrollbar strip): from the top
+    /// a turn down moves the page, and from the end a turn up does.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_wheel_anywhere_over_a_tool_page_scrolls_it"]
+    fn wheel_anywhere_child(cx: &mut TestAppContext) {
+        type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+        let pages: [Open; 9] = [
+            |ws, w, cx| ws.open_settings(w, cx),
+            |ws, w, cx| ws.open_updates(w, cx),
+            |ws, w, cx| ws.open_about(w, cx),
+            |ws, w, cx| ws.open_tunnels(w, cx),
+            |ws, w, cx| ws.open_credentials(w, cx),
+            |ws, w, cx| ws.open_keys(w, cx),
+            |ws, w, cx| ws.open_nettools(w, cx),
+            |ws, w, cx| ws.open_run_on(w, cx),
+            |ws, w, cx| ws.open_workspaces_page(w, cx),
+        ];
+        const XS: [f32; 6] = [0.02, 0.2, 0.4, 0.5, 0.7, 0.95];
+        const YS: [f32; 9] = [0.01, 0.06, 0.12, 0.2, 0.35, 0.5, 0.65, 0.8, 0.97];
+        let (ws, cx) = open(cx, 30);
+        let mut missed = Vec::new();
+        let mut checked = Vec::new();
+        for (w, h) in [(795.0, 526.0), (800.0, 500.0), (1024.0, 700.0)] {
+            cx.simulate_resize(gpui::size(px(w), px(h)));
+            cx.run_until_parked();
+            for open_page in pages {
+                ws.update_in(cx, open_page);
+                cx.run_until_parked();
+                let (name, s) = ws.read_with(cx, active_page);
+                let set = |cx: &mut VisualTestContext, y: Pixels| {
+                    s.handle.set_offset(gpui::point(px(0.0), y));
+                    cx.update(|window, _| window.refresh());
+                    cx.run_until_parked();
+                };
+                set(cx, px(0.0));
+                let max = s.handle.max_offset().y;
+                if max <= px(1.0) {
+                    continue;
+                }
+                checked.push(format!(
+                    "{w}x{h} {name} max {max:?} area {:?}",
+                    s.handle.bounds().size
+                ));
+                let b = s.handle.bounds();
+                let width = f32::from(b.size.width) - 16.0;
+                let height = f32::from(b.size.height);
+                for fy in YS {
+                    for fx in XS {
+                        let at = gpui::point(
+                            b.left() + px((width * fx).round()),
+                            b.top() + px((height * fy).round()),
+                        );
+                        set(cx, px(0.0));
+                        wheel_at(cx, at, -3.0);
+                        if s.handle.offset().y >= px(0.0) {
+                            missed.push(format!("{w}x{h} {name} down at {fx},{fy} {at:?}"));
+                        }
+                        set(cx, -max);
+                        wheel_at(cx, at, 3.0);
+                        if s.handle.offset().y <= -max {
+                            missed.push(format!("{w}x{h} {name} up at {fx},{fy} {at:?}"));
+                        }
+                    }
+                }
+            }
+        }
+        eprintln!("checked: {checked:?}");
+        assert!(
+            missed.is_empty(),
+            "the wheel did nothing at:\n{}",
+            missed.join("\n")
+        );
+        assert!(checked.len() >= 20, "{checked:?}");
     }
 }
 
