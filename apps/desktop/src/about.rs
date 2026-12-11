@@ -79,10 +79,20 @@ pub fn portable_tooltip() -> String {
     t
 }
 
+/// The GPU backend GPUI draws with on this OS, for version info. It was "Metal" everywhere, so Windows and Linux
+/// bug reports named the wrong renderer.
+const RENDERER: &str = if cfg!(target_os = "macos") {
+    "Metal, runtime shaders"
+} else if cfg!(target_os = "windows") {
+    "Direct3D 11"
+} else {
+    "wgpu"
+};
+
 /// Exactly what "Copy version info" puts on the clipboard: no hostnames, usernames or locale.
 pub fn version_info() -> String {
     format!(
-        "{NAME} {} ({}, {})\nOS: {} {}\nArch: {}\nRenderer: GPUI (Metal, runtime shaders)\nEngine: alacritty_terminal 0.26 (interim, ADR-0002)",
+        "{NAME} {} ({}, {})\nOS: {} {}\nArch: {}\nRenderer: GPUI ({RENDERER})\nEngine: alacritty_terminal 0.26 (interim, ADR-0002)",
         version(),
         commit(),
         install_kind(),
@@ -152,6 +162,7 @@ impl Render for AboutView {
             .bg(c(color::TERMINAL))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .text_size(px(size::UI_TEXT))
             .text_color(c(color::TEXT))
             .child(

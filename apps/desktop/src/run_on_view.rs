@@ -1574,6 +1574,7 @@ impl Render for RunOnView {
             .text_color(c(color::TEXT))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .child(
                 div()
                     .w_full()

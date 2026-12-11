@@ -423,6 +423,8 @@ pub struct Workspace {
     home_order: std::cell::RefCell<crate::host_index::HomeOrder>,
     /// Where the Hosts page's card column and list are scrolled: PageUp / PageDown in the search box move them (BUG-080).
     home_scroll: gpui::ScrollHandle,
+    /// The Settings page's scroll position (BUG-098: wheel, scrollbar and PageUp / PageDown all move it).
+    pub(super) settings_scroll: gpui::ScrollHandle,
     home_list_scroll: gpui::UniformListScrollHandle,
     /// The palette's host texts and the scored hosts of its last query (scored once per keystroke).
     palette_hosts: std::cell::RefCell<crate::host_index::PaletteHosts>,
@@ -791,6 +793,7 @@ impl Workspace {
             home_list: None,
             home_order: Default::default(),
             home_scroll: gpui::ScrollHandle::new(),
+            settings_scroll: gpui::ScrollHandle::new(),
             home_list_scroll: gpui::UniformListScrollHandle::new(),
             palette_hosts: Default::default(),
             theme_choice: settings.theme,
@@ -9642,5 +9645,48 @@ mod close_guard_ui_tests {
         gone_by_itself(&ws, cx, p2);
         assert!(sheet(&ws, cx).is_some());
         assert!(ws.read_with(cx, |ws, _| ws.pending_quit));
+    }
+}
+
+#[cfg(test)]
+mod settings_scroll_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{Modifiers, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase};
+
+    #[test]
+    fn the_settings_page_scrolls() {
+        in_profile("workspace::settings_scroll_ui_tests::settings_scroll_child");
+    }
+
+    /// REG-153 (BUG-098): in a 1024x700 window the Settings page is taller than the window; the wheel moves it.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_settings_page_scrolls"]
+    fn settings_scroll_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        let (offset, max, bounds) = ws.read_with(cx, |ws, _| {
+            (
+                ws.settings_scroll.offset(),
+                ws.settings_scroll.max_offset(),
+                ws.settings_scroll.bounds(),
+            )
+        });
+        eprintln!("settings before: offset {offset:?} max {max:?} bounds {bounds:?}");
+        assert!(max.y > px(0.0), "the page is taller than the window");
+        let at = gpui::point(px(600.0), px(400.0));
+        cx.simulate_mouse_move(at, None, Modifiers::none());
+        cx.simulate_event(ScrollEvent {
+            position: at,
+            delta: ScrollDelta::Lines(gpui::point(0.0, -5.0)),
+            modifiers: Modifiers::none(),
+            touch_phase: TouchPhase::Moved,
+            ..Default::default()
+        });
+        cx.run_until_parked();
+        let after = ws.read_with(cx, |ws, _| ws.settings_scroll.offset());
+        eprintln!("settings after wheel: {after:?}");
+        assert!(after.y < px(0.0), "the wheel moves the settings page");
     }
 }
