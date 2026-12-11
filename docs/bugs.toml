@@ -4497,3 +4497,76 @@ title = "Settings scroll in a window shorter than the page"
 expected = "In a 1024x700 window the wheel moves the Settings page (the maximum offset was 0 before the fix)."
 status = "passing"
 test = "myxterm-desktop: workspace::settings_scroll_ui_tests::the_settings_page_scrolls"
+
+[[bug]]
+id = "BUG-115"
+title = "QA B27: the wheel did not put tmux (mouse on) into copy mode, and did not move mc's panel over SSH"
+source = "QA batch B27 (W-8, W-11 on Windows 11 over SSH; L-5 on Linux Xfce, local tab), build 0.0.0-dev+cf18a9a, both through an RDP session"
+report_date = "2026-12-11"
+affected_version = "0.0.0-dev+cf18a9a (PR #232)"
+verification = "unverified"
+severity = "medium"
+status = "open"
+regression = "REG-171"
+# Not reproduced. Clicks, double clicks, menus and divider drags worked in the same sessions, and the wheel worked in
+# htop and vim (and in mc in the Linux local tab). What was checked: tmux 3.4's attach and `mouse on` bytes (also with
+# 3.6's colour-scheme request) and mc 4.8.33's startup bytes, fed through the live stream, leave 1000/1002 + SGR on;
+# the view then sends `CSI < 64 ; x ; y M` / 65 per line, no modifier bits, at the right cell (REG-171). tmux's default
+# root table binds only the plain WheelUpPane; mc 4.8.33 (run here in a pty with the same reports) moves only the
+# active panel and ignores a wheel over the inactive one and any wheel report with a modifier bit, while vim scrolls
+# with one: so the W-8 mc result matches a wheel over the inactive panel or a held modifier, not a missing report.
+# The view's one wheel-only condition is "the pane has focus and GPUI says the window is active" (review F3); clicks
+# don't need it. That it is what QA hit is not shown. Two wheel defects found on the way are fixed (BUG-116, BUG-117).
+# Next: hand test with `printf '\e[?1049h\e[?1002h\e[?1006h'; cat -v` in the same tab, which shows exactly what the
+# wheel sends (nothing, a modifier bit, or a wrong cell), and tmux -V on the lab host.
+
+[[regression]]
+id = "REG-171"
+title = "tmux and mc's own mode bytes leave the mouse on, and the wheel reaches them as plain SGR 64/65 reports"
+expected = "After tmux 3.4's attach and mouse-on bytes (with and without 3.6's ?2031h / ?996n) and 300 lines: Drag tracking, SGR, alternate screen, live view; a click then the wheel give CSI<0;5;3M CSI<0;5;3m and three CSI<64;5;3M; three 0.4-line steps down give one CSI<65;11;6M. After mc 4.8.33's startup bytes (?1001s included): Drag + SGR; the wheel gives 65, 65, 64 at the cell under the pointer."
+status = "passing"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::tmux_with_mouse_on_gets_the_wheel, terminal_view::mouse_report_tests::mc_startup_bytes_get_the_wheel"
+
+[[bug]]
+id = "BUG-116"
+title = "Shift+wheel did nothing in a terminal on Windows, Linux (X11) and with macOS mice, also over mc or tmux"
+source = "Found while tracing QA B27 (W-14 left Shift+wheel unverified)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-172"
+# Root cause: GPUI turns Shift+wheel into a horizontal turn (gpui_windows events.rs handle_mouse_wheel_msg,
+# gpui_linux x11 make_scroll_wheel_event; macOS does the same for mice), and the terminal read only the vertical part:
+# the turn was 0 lines and nothing happened, though Shift+wheel is the documented way to the local scrollback over a
+# program that has the mouse (REG-041). The tests sent a vertical delta with Shift, so they passed. Fix: with Shift
+# held and no vertical part, the horizontal part is the turn. Not checked by hand.
+
+[[regression]]
+id = "REG-172"
+title = "Shift+wheel that arrives as a horizontal turn scrolls the local scrollback"
+expected = "With 1002+1006 on and 200 lines of scrollback, a Shift turn of (3, 0) lines scrolls back 3 lines and sends nothing; the same turn without Shift scrolls nothing and sends nothing."
+status = "passing"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::shift_wheel_turned_horizontal_still_scrolls_the_scrollback"
+
+[[bug]]
+id = "BUG-117"
+title = "A wheel delta that is not a number would stop the wheel in that pane for good"
+source = "Found while tracing QA B27"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-173"
+# Root cause: the view adds every wheel delta to an accumulator; a NaN or infinite delta (GPUI's X11 smooth-scroll
+# multiplier divides by the axis increment without a zero check) made it NaN for good, after which every turn sent
+# zero reports and scrolled nothing. Fix: a turn that is not a finite number of lines is dropped. Not seen in the field.
+
+[[regression]]
+id = "REG-173"
+title = "NaN and infinite wheel deltas are dropped and the next turn works"
+expected = "NaN, +inf and -inf turns send nothing; the next 1-line turn sends CSI<64;2;2M."
+status = "passing"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::a_wheel_delta_that_is_not_a_number_is_dropped"
