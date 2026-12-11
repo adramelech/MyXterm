@@ -4766,3 +4766,35 @@ title = "The wheel moves a tool page wherever the pointer is over it, once, neve
 expected = "Each tool page taller than its area moves with the wheel at every point of a 6x9 grid over it (down from the top, up from the end) at 795x526, 800x500 and 1024x700 with 30 saved sessions; on a test page the wheel over a block whose handler stops the event and over an occluding block moves the page by the same step as over the header, once, and back up, never above the top; a sheet over the page keeps the wheel; after a thumb drag whose release never arrives, the next move without the button ends the drag, the wheel moves the page and moving the pointer leaves it there."
 status = "passing"
 test = "myxterm-desktop: workspace::settings_scroll_ui_tests::the_wheel_anywhere_over_a_tool_page_scrolls_it, page_scroll::tests::the_wheel_moves_the_page_whatever_is_under_the_pointer, page_scroll::tests::a_sheet_over_the_page_keeps_the_wheel, page_scroll::tests::a_drag_without_its_release_ends_and_the_wheel_still_works"
+
+[[bug]]
+id = "BUG-125"
+title = "Linux X11: a window maximized, closed and opened again restored to nearly full screen instead of its size before maximizing"
+source = "Hand QA B28 (build 0.0.0-dev+b64fdf7, Linux Xfce over xrdp): ~1220x860, maximize, close with the title-bar X, launch again: maximized (good), Restore gave ~1355x1000 (1/1); Windows passed the same steps"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 with BUG-109, and 0.1.1 and earlier"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+regression = "REG-181"
+# Root cause (code reading of GPUI's X11 backend; QA's result matches it): gpui_linux x11/window.rs reports bounds
+# from ConfigureNotify (`set_bounds`, which fires the bounds observers at once) and the maximized state from the
+# `_NET_WM_STATE` property (`set_wm_properties`, a separate PropertyNotify), and `window_bounds()` returns
+# Windowed(current bounds) until both maximized flags are set, then Maximized(current bounds), the maximized frame,
+# never the restore size. xfwm4 configures the window to the maximized size before it sets the state, so for one
+# report the window is "normal at 1355x1000". apps/desktop/src/window_geometry.rs `record` took that as the new
+# normal bounds, and the Maximized report that followed kept them as the bounds to return to (it keeps the last
+# normal ones because X11 gives no restore size). window.toml then held Maximized + 1355x1000; on X11 the next run
+# opens the window normal at the saved bounds and maximizes it after it shows (BUG-109), so the window manager's own
+# restore size was 1355x1000 too. Windows reports the restore size with the maximized state (GetWindowPlacement),
+# so it never had this. Fix: on X11 the tracker keeps the last normal bounds it saw (eight) and a maximized or
+# full-screen window returns to the newest of them whose size isn't the maximized frame (`restore_bounds`); with
+# none, the default size centred. A record written before the fix (maximized, bounds to return to filling the
+# display) opens maximized and returns to the default size (`place`). Other platforms unchanged. Not checked by hand.
+
+[[regression]]
+id = "REG-181"
+title = "X11: a maximized window comes back maximized and returns to its size before maximizing, whatever order the size and state arrive in"
+expected = "Reports normal 1220x860, normal 1355x1000 (the maximized size before the state), maximized 1355x1000: the record is maximized with 1220x860 to return to (the old record() alone gave 1355x1000). Opened again from that record (normal at 1220x860, then maximized), and with the state before the size, the record is the same; restored, it is normal 1220x860. A record maximized at the frame's size with nothing else known returns to the default size; elsewhere than X11 nothing changes. A saved maximized record whose bounds fill the display opens maximized with the default size to return to; a normal window that fills the display keeps its size; a real restore size is kept."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::on_x11_a_maximized_window_returns_to_its_size_before_maximizing, window_geometry::tests::a_maximized_record_whose_restore_bounds_fill_the_display_returns_to_the_default_size"

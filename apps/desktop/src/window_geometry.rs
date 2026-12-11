@@ -264,14 +264,24 @@ pub fn place(
         Some(i) => on(i),
         None => (0..screens.len()).find_map(on),
     };
-    match target {
+    let mut p = match target {
         Some((i, a)) => Placement {
             screen: Some(i),
             bounds: fit(r, a),
             mode: s.mode,
         },
         None => on_primary((s.width, s.height), s.mode),
+    };
+    // BUG-125: a maximized or full-screen record whose bounds to return to fill the whole display is one written on
+    // X11 before this fix (the maximized frame saved as the normal bounds; often at 0,0, so not reachable and placed
+    // on the primary); Restore would give a window as big as the maximized one. It returns to the default size.
+    if let Some(a) = p.screen.and_then(area)
+        && s.mode != Mode::Normal
+        && same_size(p.bounds, a)
+    {
+        p.bounds = centred(default_size(a), a);
     }
+    p
 }
 
 /// What the platform reports for the window now.
@@ -309,6 +319,27 @@ pub fn record(prev: Option<&Saved>, now: Reported, display: Option<String>) -> O
             }
         }
     }
+}
+
+/// How many normal bounds the tracker remembers on X11 ([`restore_bounds`]).
+const NORMALS: usize = 8;
+
+/// Two sizes within a couple of px of each other (a frame and a window that fills it).
+fn same_size(a: Rect, b: Rect) -> bool {
+    (a.w - b.w).abs() <= 2.0 && (a.h - b.h).abs() <= 2.0
+}
+
+/// X11 (BUG-125, QA B28): the bounds a window maximized (or full screen) into `frame` returns to, from the normal
+/// bounds seen so far, oldest first. GPUI reports a ConfigureNotify as soon as it comes and the maximized state only
+/// when the `_NET_WM_STATE` property changes; xfwm4 sends the new size first, so the moment before the window counts
+/// as maximized it reports itself normal at the maximized size. That report is not a place to return to: the newest
+/// normal bounds of another size are.
+pub fn restore_bounds(normals: &[Rect], frame: Rect) -> Option<Rect> {
+    normals
+        .iter()
+        .rev()
+        .find(|r| valid_rect(**r) && !same_size(**r, frame))
+        .copied()
 }
 
 /// Where `window.toml` lives; `None` = nothing is read or written in this run.
@@ -373,6 +404,8 @@ pub struct Tracker {
     task: Option<gpui::Task<()>>,
     /// Maximized / full screen to ask for once the window shows ([`open_mode`]).
     deferred: Option<Mode>,
+    /// X11: the normal bounds reported lately, oldest first ([`restore_bounds`]).
+    normals: Vec<Rect>,
 }
 
 impl Tracker {
@@ -385,6 +418,43 @@ impl Tracker {
             written: loaded,
             task: None,
             deferred: DEFERRED.lock().ok().and_then(|mut d| d.take()),
+            normals: Vec::new(),
+        }
+    }
+
+    /// The record for `now`. On X11 a maximized or full-screen window keeps the newest normal bounds that aren't its
+    /// maximized frame ([`restore_bounds`]); when there are none, the default size centred in the frame.
+    fn next(&mut self, now: Reported, display: Option<String>, x11: bool) -> Option<Saved> {
+        if !x11 {
+            return record(self.current.as_ref(), now, display);
+        }
+        match now {
+            Reported::Windowed(r) => {
+                if valid_rect(r) {
+                    if self.normals.len() == NORMALS {
+                        self.normals.remove(0);
+                    }
+                    self.normals.push(r);
+                }
+                record(self.current.as_ref(), now, display)
+            }
+            Reported::Maximized(frame) | Reported::Fullscreen(frame) => {
+                let restore = restore_bounds(&self.normals, frame)
+                    .or_else(|| {
+                        let saved = self.current.as_ref().filter(|s| s.valid())?.rect();
+                        (!same_size(saved, frame)).then_some(saved)
+                    })
+                    .unwrap_or_else(|| centred(default_size(frame), frame));
+                let prev = Saved {
+                    x: restore.x,
+                    y: restore.y,
+                    width: restore.w,
+                    height: restore.h,
+                    mode: Mode::Normal,
+                    display: self.current.as_ref().and_then(|s| s.display.clone()),
+                };
+                record(Some(&prev), now, display)
+            }
         }
     }
 
@@ -425,7 +495,8 @@ impl Tracker {
             .display(cx)
             .and_then(|d| d.uuid().ok())
             .map(|u| u.to_string());
-        let Some(next) = record(self.current.as_ref(), now, display) else {
+        let x11 = cx.compositor_name() == "X11";
+        let Some(next) = self.next(now, display, x11) else {
             return;
         };
         self.current = Some(next);
@@ -665,6 +736,116 @@ mod tests {
             );
             assert_eq!((p.mode, p.screen), (mode, Some(0)));
         }
+    }
+
+    /// A tracker that reads and writes no file.
+    fn tracker(current: Option<Saved>) -> Tracker {
+        Tracker {
+            path: None,
+            current: current.clone(),
+            written: current,
+            task: None,
+            deferred: None,
+            normals: Vec::new(),
+        }
+    }
+
+    fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
+        Rect { x, y, w, h }
+    }
+
+    /// REG-181 (BUG-125, QA B28 on Xfce): a ~1220x860 window maximized, closed and opened again comes back maximized
+    /// and returns to ~1220x860, not to a window as big as the maximized one. xfwm4 sends the maximized size
+    /// (ConfigureNotify) before the maximized state (`_NET_WM_STATE`), so GPUI reports the window normal at the
+    /// maximized size for a moment; before the fix that report became the bounds to return to.
+    #[test]
+    fn on_x11_a_maximized_window_returns_to_its_size_before_maximizing() {
+        let normal = rect(70.0, 40.0, 1220.0, 860.0);
+        let frame = rect(0.0, 0.0, 1355.0, 1000.0);
+        let maximized = |r: Rect| saved(r.x, r.y, r.w, r.h, Mode::Maximized, None);
+
+        // First run: opened at 1220x860, then maximized with the title bar's button.
+        let mut t = tracker(None);
+        let report = |t: &mut Tracker, now: Reported| {
+            let next = t.next(now, None, true);
+            if let Some(n) = next.clone() {
+                t.current = Some(n);
+            }
+            next
+        };
+        report(&mut t, Reported::Windowed(normal));
+        let transient = report(&mut t, Reported::Windowed(frame)).unwrap();
+        // What happened before the fix: the moment before the state came, the maximized frame counted as normal,
+        // and the maximized record kept it.
+        assert_eq!(
+            record(Some(&transient), Reported::Maximized(frame), None),
+            Some(maximized(frame))
+        );
+        let first = report(&mut t, Reported::Maximized(frame)).unwrap();
+        assert_eq!(
+            first,
+            maximized(normal),
+            "the bounds to return to are the size before maximizing"
+        );
+
+        // Second run: window.toml holds `first`. On X11 the window opens normal at those bounds, then is maximized.
+        assert_eq!(
+            open_mode(first.mode, true),
+            (Mode::Normal, Some(Mode::Maximized))
+        );
+        let mut t = tracker(Some(first.clone()));
+        report(&mut t, Reported::Windowed(normal));
+        report(&mut t, Reported::Windowed(frame));
+        assert_eq!(
+            report(&mut t, Reported::Maximized(frame)),
+            Some(first.clone())
+        );
+        // The state first, then the size: the same record once both have come.
+        let mut t = tracker(Some(first.clone()));
+        report(&mut t, Reported::Windowed(normal));
+        report(&mut t, Reported::Maximized(normal));
+        assert_eq!(
+            report(&mut t, Reported::Maximized(frame)),
+            Some(first.clone())
+        );
+        // Restored: normal at its size again.
+        assert_eq!(
+            report(&mut t, Reported::Windowed(normal)),
+            Some(saved(70.0, 40.0, 1220.0, 860.0, Mode::Normal, None))
+        );
+        // Opened maximized with nothing else known (a record written before the fix): the default size, centred.
+        let mut t = tracker(Some(maximized(frame)));
+        report(&mut t, Reported::Windowed(frame));
+        let r = report(&mut t, Reported::Maximized(frame)).unwrap().rect();
+        assert_eq!((r.w, r.h), default_size(frame));
+        assert!(r.w < frame.w && r.h < frame.h);
+        // Not X11 (Windows, macOS, Wayland): unchanged, the platform's restore bounds or the last normal ones.
+        let mut t = tracker(None);
+        assert_eq!(
+            t.next(Reported::Windowed(normal), None, false)
+                .map(|s| s.rect()),
+            Some(normal)
+        );
+    }
+
+    /// REG-181: a maximized record written on X11 before the fix (its bounds to return to fill the display) opens
+    /// maximized and returns to the default size; a normal window that fills the display keeps its size.
+    #[test]
+    fn a_maximized_record_whose_restore_bounds_fill_the_display_returns_to_the_default_size() {
+        let screens = [screen("a", 0.0, 0.0, 1366.0, 1040.0)];
+        let chrome = Chrome::OS_TITLE_BAR;
+        let area = inner(screens[0].visible, chrome);
+        let big = saved(0.0, 0.0, 1355.0, 1000.0, Mode::Maximized, Some("a"));
+        let p = place(Some(&big), None, &screens, Some(0), chrome);
+        assert_eq!(p.mode, Mode::Maximized);
+        assert_eq!(p.bounds, centred(default_size(area), area));
+        let normal = saved(0.0, 0.0, 1355.0, 1000.0, Mode::Normal, Some("a"));
+        let p = place(Some(&normal), None, &screens, Some(0), chrome);
+        assert_eq!(p.bounds, fit(normal.rect(), area));
+        // A real restore size is kept as it was.
+        let ok = saved(70.0, 60.0, 1220.0, 860.0, Mode::Maximized, Some("a"));
+        let p = place(Some(&ok), None, &screens, Some(0), chrome);
+        assert_eq!(p.bounds, ok.rect());
     }
 
     #[test]
