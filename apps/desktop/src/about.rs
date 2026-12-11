@@ -114,11 +114,15 @@ fn macos_version() -> String {
 
 pub struct AboutView {
     copied: bool,
+    pub(crate) scroll: crate::page_scroll::PageScroll,
 }
 
 impl AboutView {
     pub fn new() -> AboutView {
-        AboutView { copied: false }
+        AboutView {
+            copied: false,
+            scroll: crate::page_scroll::PageScroll::new(),
+        }
     }
 }
 
@@ -155,7 +159,7 @@ fn link(id: &'static str, text: &'static str, url: &'static str) -> impl IntoEle
 impl Render for AboutView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::workspace::{ButtonKind, Workspace};
-        div()
+        let page = div()
             .id("about-page")
             .size_full()
             .overflow_y_scroll()
@@ -356,7 +360,9 @@ impl Render for AboutView {
                             .text_color(c(color::TEXT_TERTIARY))
                             .child("Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."),
                     ),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }
 

@@ -164,6 +164,8 @@ struct DeployCard {
 }
 
 pub struct KeysView {
+    /// The page's scroll position and scrollbar (BUG-110).
+    pub(crate) scroll: crate::page_scroll::PageScroll,
     targets: TargetSource,
     deploy: Option<DeployCard>,
     focus: FocusHandle,
@@ -284,6 +286,7 @@ impl KeysView {
             this.refilter(cx)
         });
         let mut v = KeysView {
+            scroll: crate::page_scroll::PageScroll::new(),
             focus: cx.focus_handle(),
             key_dir: myxterm_ssh::default_ssh_dir(),
             kh_path: known_hosts_path(),
@@ -1854,7 +1857,7 @@ impl Render for KeysView {
             .child(self.agent_section(cx))
             .child(self.hosts_section(window, cx));
 
-        div()
+        let page = div()
             .id("ssh-keys")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key))
@@ -1877,7 +1880,9 @@ impl Render for KeysView {
                     .gap_4()
                     .child(header)
                     .child(body),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }
 

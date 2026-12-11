@@ -38,6 +38,8 @@ struct Form {
 }
 
 pub struct TunnelsView {
+    /// The page's scroll position and scrollbar (BUG-110).
+    pub(crate) scroll: crate::page_scroll::PageScroll,
     store: Result<TunnelStore, String>,
     runner: Tunnels,
     states: HashMap<String, State>,
@@ -120,6 +122,7 @@ impl TunnelsView {
             }
         });
         let mut view = TunnelsView {
+            scroll: crate::page_scroll::PageScroll::new(),
             store: open_store(),
             runner,
             states: HashMap::new(),
@@ -838,7 +841,7 @@ impl Render for TunnelsView {
                 body = body.child(list);
             }
         }
-        div()
+        let page = div()
             .id("tunnels")
             .track_focus(&self.focus)
             .size_full()
@@ -894,6 +897,8 @@ impl Render for TunnelsView {
                             }),
                     )
                     .child(body),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }

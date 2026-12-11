@@ -357,6 +357,8 @@ fn kdbx_placeholder() -> &'static str {
 }
 
 pub struct CredentialsView {
+    /// The page's scroll position and scrollbar (BUG-110).
+    pub(crate) scroll: crate::page_scroll::PageScroll,
     store: Result<Store, String>,
     /// credential id → number of saved sessions that reference it.
     usage: HashMap<String, usize>,
@@ -439,6 +441,7 @@ impl CredentialsView {
                 })
             });
         CredentialsView {
+            scroll: crate::page_scroll::PageScroll::new(),
             store: open_store(),
             usage,
             form: None,
@@ -2096,7 +2099,7 @@ impl Render for CredentialsView {
             }
         }
 
-        div()
+        let page = div()
             .id("credentials")
             .track_focus(&self.focus)
             .size_full()
@@ -2118,7 +2121,9 @@ impl Render for CredentialsView {
                     .gap_4()
                     .child(header)
                     .child(body),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }
 

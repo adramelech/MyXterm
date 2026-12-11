@@ -423,8 +423,10 @@ pub struct Workspace {
     home_order: std::cell::RefCell<crate::host_index::HomeOrder>,
     /// Where the Hosts page's card column and list are scrolled: PageUp / PageDown in the search box move them (BUG-080).
     home_scroll: gpui::ScrollHandle,
-    /// The Settings page's scroll position (BUG-098: wheel, scrollbar and PageUp / PageDown all move it).
-    pub(super) settings_scroll: gpui::ScrollHandle,
+    /// The Settings, Updates and Workspaces pages' scroll positions and scrollbars (BUG-098, BUG-110).
+    pub(super) settings_scroll: crate::page_scroll::PageScroll,
+    pub(super) updates_scroll: crate::page_scroll::PageScroll,
+    pub(super) workspaces_scroll: crate::page_scroll::PageScroll,
     home_list_scroll: gpui::UniformListScrollHandle,
     /// The palette's host texts and the scored hosts of its last query (scored once per keystroke).
     palette_hosts: std::cell::RefCell<crate::host_index::PaletteHosts>,
@@ -799,7 +801,9 @@ impl Workspace {
             home_list: None,
             home_order: Default::default(),
             home_scroll: gpui::ScrollHandle::new(),
-            settings_scroll: gpui::ScrollHandle::new(),
+            settings_scroll: crate::page_scroll::PageScroll::new(),
+            updates_scroll: crate::page_scroll::PageScroll::new(),
+            workspaces_scroll: crate::page_scroll::PageScroll::new(),
             home_list_scroll: gpui::UniformListScrollHandle::new(),
             palette_hosts: Default::default(),
             theme_choice: settings.theme,
@@ -893,14 +897,19 @@ impl Workspace {
                 .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
         });
         ws._subs.push(sub);
-        // A change while the window was covered or minimized is recorded once it shows again.
+        // A change while the window was covered or minimized is recorded once it shows again. X11: the first time it
+        // shows, a saved maximized / full-screen state is asked for (the window manager ignores it any earlier).
         let sub = cx.observe_window_visibility(window, |ws, visibility, window, cx| {
             if visibility.is_visible() {
+                ws.geometry.shown(window);
                 ws.geometry
                     .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
             }
         });
         ws._subs.push(sub);
+        if window.is_visible() {
+            ws.geometry.shown(window);
+        }
         // BUG-072: every change of the workspace is followed by a look at what the open panes' PROD state derives
         // from (two integers and a pointer); only a change there walks the panes.
         let sub = cx.observe_self(|ws, cx| ws.sync_safety(cx));
@@ -975,10 +984,20 @@ impl Workspace {
         }
         // The window's own close button (red button, title-bar X, drawn Linux control) goes through the same
         // live-session guard as Quit: it must never drop sessions without asking.
+        // QA B27: when it closes, what quitting writes is written now. The window and this workspace are gone before
+        // the app quits, so `on_app_quit` below never runs for a close with the window's button: the window's size
+        // and place (and the last tabs) changed in the last moment were lost.
         let this = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
-            this.update(cx, |ws, cx| ws.request_quit(window, cx))
-                .unwrap_or(true)
+            this.update(cx, |ws, cx| {
+                let close = ws.request_quit(window, cx);
+                if close {
+                    ws.write_last_session_now(cx);
+                    ws.geometry.flush();
+                }
+                close
+            })
+            .unwrap_or(true)
         });
         ws.tabs.push(Tab::Home);
         ws.activate(0, window, cx);
@@ -9784,41 +9803,226 @@ mod close_guard_ui_tests {
 mod settings_scroll_ui_tests {
     use super::hosts_ui_tests::{in_profile, open};
     use super::*;
-    use gpui::{Modifiers, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase};
+    use crate::page_scroll::PageScroll;
+    use gpui::{
+        Modifiers, MouseButton, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
+        VisualTestContext,
+    };
 
     #[test]
     fn the_settings_page_scrolls() {
         in_profile("workspace::settings_scroll_ui_tests::settings_scroll_child");
     }
 
-    /// REG-153 (BUG-098): in a 1024x700 window the Settings page is taller than the window; the wheel moves it.
+    /// REG-161 (BUG-098): in a 1024x700 window the Settings page is taller than the window; the wheel moves it.
     #[gpui::test]
     #[ignore = "runs in a throw-away profile, started by the_settings_page_scrolls"]
     fn settings_scroll_child(cx: &mut TestAppContext) {
         let (ws, cx) = open(cx, 0);
         ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
         cx.run_until_parked();
-        let (offset, max, bounds) = ws.read_with(cx, |ws, _| {
-            (
-                ws.settings_scroll.offset(),
-                ws.settings_scroll.max_offset(),
-                ws.settings_scroll.bounds(),
-            )
-        });
-        eprintln!("settings before: offset {offset:?} max {max:?} bounds {bounds:?}");
-        assert!(max.y > px(0.0), "the page is taller than the window");
-        let at = gpui::point(px(600.0), px(400.0));
+        let s = ws.read_with(cx, |ws, _| ws.settings_scroll.clone());
+        assert!(
+            s.handle.max_offset().y > px(0.0),
+            "the page is taller than the window"
+        );
+        wheel(cx, &s, -5.0);
+        assert!(
+            s.handle.offset().y < px(0.0),
+            "the wheel moves the settings page"
+        );
+    }
+
+    #[test]
+    fn every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar() {
+        in_profile("workspace::settings_scroll_ui_tests::every_page_child");
+    }
+
+    /// The page shown in the active tab, and its scroll position.
+    fn active_page(ws: &Workspace, cx: &App) -> (&'static str, PageScroll) {
+        match &ws.tabs[ws.active] {
+            Tab::Settings => ("Settings", ws.settings_scroll.clone()),
+            Tab::Updates => ("Updates", ws.updates_scroll.clone()),
+            Tab::Workspaces => ("Workspaces", ws.workspaces_scroll.clone()),
+            Tab::About(v) => ("About", v.read(cx).scroll.clone()),
+            Tab::Credentials(v) => ("Credentials", v.read(cx).scroll.clone()),
+            Tab::Tunnels(v) => ("Tunnels", v.read(cx).scroll.clone()),
+            Tab::NetTools(v) => ("Network tools", v.read(cx).scroll.clone()),
+            Tab::Keys(v) => ("SSH keys", v.read(cx).scroll.clone()),
+            Tab::RunOn(v) => ("Run on hosts", v.read(cx).scroll.clone()),
+            _ => panic!("not a tool page"),
+        }
+    }
+
+    /// One wheel event of `lines` lines over the middle of the page.
+    fn wheel(cx: &mut VisualTestContext, s: &PageScroll, lines: f32) {
+        let at = s.handle.bounds().center();
         cx.simulate_mouse_move(at, None, Modifiers::none());
         cx.simulate_event(ScrollEvent {
             position: at,
-            delta: ScrollDelta::Lines(gpui::point(0.0, -5.0)),
+            delta: ScrollDelta::Lines(gpui::point(0.0, lines)),
             modifiers: Modifiers::none(),
             touch_phase: TouchPhase::Moved,
             ..Default::default()
         });
         cx.run_until_parked();
-        let after = ws.read_with(cx, |ws, _| ws.settings_scroll.offset());
-        eprintln!("settings after wheel: {after:?}");
-        assert!(after.y < px(0.0), "the wheel moves the settings page");
+    }
+
+    /// REG-166 (BUG-110, QA B27): in an 800x500 window (QA's size) and in a 1024x700 one every tool
+    /// page that is taller than its area scrolls with the wheel to its very end, shows a scrollbar thumb, and
+    /// dragging the thumb moves the page. QA saw the Updates page stay at the top on Windows and Linux; Settings,
+    /// Updates and About must be taller than an 800x500 window.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar"]
+    fn every_page_child(cx: &mut TestAppContext) {
+        type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+        let pages: [(Open, bool); 9] = [
+            (|ws, w, cx| ws.open_settings(w, cx), true),
+            (|ws, w, cx| ws.open_updates(w, cx), true),
+            (|ws, w, cx| ws.open_about(w, cx), true),
+            (|ws, w, cx| ws.open_tunnels(w, cx), false),
+            (|ws, w, cx| ws.open_credentials(w, cx), false),
+            (|ws, w, cx| ws.open_keys(w, cx), false),
+            (|ws, w, cx| ws.open_nettools(w, cx), false),
+            (|ws, w, cx| ws.open_run_on(w, cx), false),
+            (|ws, w, cx| ws.open_workspaces_page(w, cx), false),
+        ];
+        let (ws, cx) = open(cx, 0);
+        let mut scrolled = Vec::new();
+        for (w, h) in [(800.0, 500.0), (1024.0, 700.0)] {
+            cx.simulate_resize(gpui::size(px(w), px(h)));
+            cx.run_until_parked();
+            for (open_page, tall) in pages {
+                ws.update_in(cx, open_page);
+                cx.run_until_parked();
+                let (name, s) = ws.read_with(cx, active_page);
+                s.handle.set_offset(gpui::point(px(0.0), px(0.0)));
+                cx.update(|window, _| window.refresh());
+                cx.run_until_parked();
+                let max = s.handle.max_offset().y;
+                eprintln!(
+                    "{w}x{h} {name}: max offset {max:?}, area {:?}",
+                    s.handle.bounds()
+                );
+                if max <= px(1.0) {
+                    assert!(!tall || w > 800.0, "{name} fits an {w}x{h} window?");
+                    assert!(
+                        s.thumb_centre().is_none(),
+                        "{name}: no scrollbar when nothing scrolls"
+                    );
+                    continue;
+                }
+                scrolled.push(format!("{w}x{h} {name}"));
+                // The wheel, a little and then far: down to the very end, never past it.
+                wheel(cx, &s, -3.0);
+                let y = s.handle.offset().y;
+                assert!(
+                    y < px(0.0),
+                    "{w}x{h} {name}: the wheel moves the page ({y:?})"
+                );
+                wheel(cx, &s, -10_000.0);
+                let y = s.handle.offset().y;
+                assert!(
+                    (y + max).abs() < px(1.0),
+                    "{w}x{h} {name}: the wheel reaches the end ({y:?} of {max:?})"
+                );
+                wheel(cx, &s, 10_000.0);
+                assert_eq!(
+                    s.handle.offset().y,
+                    px(0.0),
+                    "{w}x{h} {name}: and back to the top"
+                );
+                // The scrollbar: a thumb at the right edge; dragging it down moves the page down.
+                let thumb = s
+                    .thumb_centre()
+                    .unwrap_or_else(|| panic!("{w}x{h} {name}: a scrollbar thumb"));
+                cx.simulate_mouse_move(thumb, None, Modifiers::none());
+                cx.simulate_mouse_down(thumb, MouseButton::Left, Modifiers::none());
+                let to = gpui::point(thumb.x, thumb.y + px(60.0));
+                cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::none());
+                cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+                cx.run_until_parked();
+                let y = s.handle.offset().y;
+                assert!(
+                    y < px(0.0),
+                    "{w}x{h} {name}: dragging the thumb moves the page ({y:?})"
+                );
+                // A press on the track below the thumb moves a screen further.
+                let thumb = s.thumb_centre().expect("thumb");
+                let below = gpui::point(thumb.x, s.handle.bounds().bottom() - px(4.0));
+                let before = s.handle.offset().y;
+                cx.simulate_mouse_move(below, None, Modifiers::none());
+                cx.simulate_click(below, Modifiers::none());
+                cx.run_until_parked();
+                assert!(
+                    s.handle.offset().y < before || (before + max).abs() < px(1.0),
+                    "{w}x{h} {name}: the track pages down"
+                );
+            }
+        }
+        eprintln!("scrolled: {scrolled:?}");
+        assert!(scrolled.len() >= 8, "{scrolled:?}");
+    }
+}
+
+/// QA B27 (BUG-109): the window's size and place are written to window.toml, by the delayed save and when the window
+/// closes with its own button.
+#[cfg(test)]
+mod window_geometry_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::TestAppContext;
+
+    fn saved() -> Option<crate::window_geometry::Saved> {
+        let dir = std::path::PathBuf::from(
+            std::env::var_os("MYXTERM_TEST_PROFILE").expect("run by in_profile"),
+        );
+        let path = myxterm_paths::config_dir()
+            .expect("config dir")
+            .join("window.toml");
+        assert!(
+            path.starts_with(&dir),
+            "not the throw-away profile: {path:?}"
+        );
+        let text = std::fs::read_to_string(&path).ok()?;
+        crate::window_geometry::parse(&text)
+    }
+
+    #[test]
+    fn the_window_size_is_written_once_the_window_is_still() {
+        in_profile("workspace::window_geometry_ui_tests::still_child");
+    }
+
+    /// REG-165: resized to 900x600, nothing else: a moment later window.toml holds 900x600. Before the fix the
+    /// delayed save dropped its own task and with it the write; the file was never written.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_window_size_is_written_once_the_window_is_still"]
+    fn still_child(cx: &mut TestAppContext) {
+        let (_ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(900.0), px(600.0)));
+        cx.run_until_parked();
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(3));
+        cx.run_until_parked();
+        let s = saved().expect("window.toml written");
+        assert_eq!((s.width, s.height), (900.0, 600.0), "{s:?}");
+    }
+
+    #[test]
+    fn the_window_size_is_written_when_its_close_button_closes_it() {
+        in_profile("workspace::window_geometry_ui_tests::close_child");
+    }
+
+    /// REG-165: resized, then closed at once with the title-bar button (the window and the workspace are gone
+    /// before the app's quit handlers run): window.toml holds the new size.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_window_size_is_written_when_its_close_button_closes_it"]
+    fn close_child(cx: &mut TestAppContext) {
+        let (_ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(910.0), px(610.0)));
+        cx.run_until_parked();
+        assert!(cx.simulate_close(), "no live sessions: the window closes");
+        let s = saved().expect("window.toml written at close");
+        assert_eq!((s.width, s.height), (910.0, 610.0), "{s:?}");
     }
 }
