@@ -12,7 +12,9 @@
 
 use alacritty_terminal::term::TermMode;
 
-/// Which mouse events the program asked for (the last of 1000/1002/1003 set wins, as in xterm).
+/// Which mouse events the program asked for. The engine clears the other two when one of 1000/1002/1003 is set, so
+/// the last one set wins, as in xterm. Unlike xterm, resetting a mode that is not the current one (`?1000l` while
+/// 1002 is on) leaves tracking on: the engine only clears the bit named.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Tracking {
     /// No reports: the mouse is the terminal's own (selection, scrollback).
@@ -36,6 +38,17 @@ pub enum Encoding {
     Utf8,
     /// 1006: `CSI < b ; x ; y M` (press, motion) or `m` (release), decimal; no coordinate limit.
     Sgr,
+}
+
+impl Encoding {
+    /// The highest 1-based coordinate this encoding can carry (`None`: no limit).
+    pub fn limit(self) -> Option<u16> {
+        match self {
+            Encoding::Default => Some(DEFAULT_LIMIT as u16),
+            Encoding::Utf8 => Some(UTF8_LIMIT as u16),
+            Encoding::Sgr => None,
+        }
+    }
 }
 
 /// The mouse-related modes of a terminal, read under one lock ([`crate::Session::mouse_mode`]).
@@ -460,6 +473,18 @@ mod tests {
             bytes(&e(u16::MAX - 1, u16::MAX - 1), Encoding::Sgr).unwrap(),
             b"\x1b[<0;65535;65535M"
         );
+    }
+
+    #[test]
+    fn limits_match_what_the_encodings_carry() {
+        for enc in [Encoding::Default, Encoding::Utf8] {
+            let last = enc.limit().expect("limit") - 1;
+            let e = ev(Action::Release, Some(Button::Left), last, last);
+            assert!(encode(&e, enc).is_some(), "{enc:?}");
+            let e = ev(Action::Release, Some(Button::Left), last + 1, 0);
+            assert!(encode(&e, enc).is_none(), "{enc:?}");
+        }
+        assert_eq!(Encoding::Sgr.limit(), None);
     }
 
     #[test]

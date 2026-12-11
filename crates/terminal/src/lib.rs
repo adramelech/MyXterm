@@ -719,6 +719,12 @@ impl Session {
         self.tee.is_some()
     }
 
+    /// Whether ordinary input is dropped right now: the input lock is set, or a protocol (an in-band file transfer)
+    /// owns the wire. The mouse stays the terminal's own then (TERM-102): a report would only be dropped.
+    pub fn input_dropped(&self) -> bool {
+        tee::locked(&self.input_lock) || self.gate.owned()
+    }
+
     /// The session's input lock: while set, nothing reaches the child or stream (typed input, pastes and the
     /// terminal's own replies alike).
     pub fn input_lock(&self) -> InputLock {
