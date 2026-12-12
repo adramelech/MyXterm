@@ -72,5 +72,55 @@ class MirrorTest(unittest.TestCase):
         self.assertFalse((self.out / "stale.html").exists())
 
 
+class HomeLanguageTest(unittest.TestCase):
+    EN = ('<html lang="en"><a class="wordmark" href="/">MyXterm</a>'
+          '<a href="/" hreflang="en">English</a><a href="/ru/" hreflang="ru">Русский</a></html>')
+    RU = ('<html lang="ru"><a class="wordmark" href="/ru/">MyXterm</a>'
+          '<a class="lang-link" href="/" hreflang="en" lang="en">English</a><a href="/ru/" hreflang="ru">Русский</a>'
+          '<a href="/">not a language link</a></html>')
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.site = root / "website"
+        self.out = root / "_mirror"
+        (self.site / "ru").mkdir(parents=True)
+        (self.site / "index.html").write_text(self.EN, "utf-8")
+        (self.site / "faq.html").write_text(self.EN, "utf-8")
+        (self.site / "ru" / "index.html").write_text(self.RU, "utf-8")
+        (self.site / "_redirects").write_text(REDIRECTS, "utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_front_page_is_the_language_home_and_english_moves_to_en(self):
+        written = mirror.build(self.site, self.out, "ru.myxterm.org", "ru")
+        front = (self.out / "index.html").read_text("utf-8")
+        self.assertTrue(front.startswith('<html lang="ru">'))
+        self.assertIn('href="/en/" hreflang="en"', front)
+        en_home = (self.out / "en" / "index.html").read_text("utf-8")
+        self.assertTrue(en_home.startswith('<html lang="en">'))
+        self.assertNotIn('href="/"', en_home)
+        self.assertNotIn("/en", written)  # the real /en/ page wins over the /en -> / redirect
+
+    def test_english_pages_link_home_to_en_and_other_links_stay(self):
+        mirror.build(self.site, self.out, "ru.myxterm.org", "ru")
+        faq = (self.out / "faq.html").read_text("utf-8")
+        self.assertIn('class="wordmark" href="/en/"', faq)
+        self.assertIn('href="/ru/" hreflang="ru"', faq)
+        ru = (self.out / "ru" / "index.html").read_text("utf-8")
+        self.assertIn('href="/en/" hreflang="en" lang="en"', ru)
+        self.assertIn('<a href="/">not a language link</a>', ru)
+
+    def test_main_site_files_are_not_touched(self):
+        mirror.build(self.site, self.out, "ru.myxterm.org", "ru")
+        self.assertEqual((self.site / "index.html").read_text("utf-8"), self.EN)
+        self.assertEqual((self.site / "ru" / "index.html").read_text("utf-8"), self.RU)
+
+    def test_unknown_language_fails(self):
+        with self.assertRaises(SystemExit):
+            mirror.build(self.site, self.out, "ru.myxterm.org", "xx")
+
+
 if __name__ == "__main__":
     unittest.main()

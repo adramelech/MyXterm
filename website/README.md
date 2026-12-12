@@ -123,7 +123,9 @@ Some networks (Russia since 2025) slow down traffic to Cloudflare. The mirror se
 CDN instead. The workflow `.github/workflows/website-mirror.yml` runs the Cloudflare build command, then
 `scripts/website/mirror.py`: it drops `_headers`, `_redirects` and this README, writes `CNAME`, and turns each plain
 redirect rule into a forwarding page (wildcard rules such as `/en/*` have no static equivalent). Pages keep their
-canonical and hreflang links to `https://myxterm.org`, so search engines index the main site, not the copy. It runs on
+canonical and hreflang links to `https://myxterm.org`, so search engines index the main site, not the copy. The
+mirror opens in Russian: its `/` is the Russian home page and the English home is at `/en/` (`mirror.py`'s last
+argument, `ru`); the main site is not affected. It runs on
 every push to main that touches the site and daily at 07:00 UTC, so scheduled news appears on both on the same day.
 
 Setup (done 2026-12-12): repository Settings, Pages, Source "GitHub Actions"; custom domain `ru.myxterm.org`, Enforce
