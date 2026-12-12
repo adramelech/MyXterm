@@ -406,6 +406,7 @@ mod tests {
         Mutex::new(Shared {
             fb: Framebuffer::default(),
             events: VecDeque::new(),
+            ..Shared::default()
         })
     }
 

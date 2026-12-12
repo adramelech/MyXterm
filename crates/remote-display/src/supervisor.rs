@@ -42,6 +42,10 @@ pub enum Control {
     Resize { width: u16, height: u16 },
     /// End of a frame: wake the UI, nothing is queued.
     FrameEnd,
+    /// Only the newest of its kind matters (bell, dropped-clipboard counters, the cursor): the event takes the queue
+    /// position of the first one not yet polled and the newest value, so a flood of them takes one queue entry and
+    /// never ends the session, and the order relative to other events is kept. `slot` < [`SLOTS`].
+    Latest { slot: u8 },
     /// Anything else: queued for the UI.
     Other,
 }
@@ -129,6 +133,9 @@ const EXIT_GRACE: Duration = Duration::from_secs(2);
 /// and is killed instead of being left to work through it.
 const DISCONNECT_DELIVERY: Duration = Duration::from_millis(250);
 
+/// Number of [`Control::Latest`] slots.
+pub const SLOTS: usize = 4;
+
 /// What the UI gets from [`Client::poll`].
 #[derive(Debug, PartialEq, Eq)]
 pub enum Update<E> {
@@ -142,6 +149,8 @@ pub enum Update<E> {
 pub struct Shared<E> {
     pub fb: Framebuffer,
     pub events: VecDeque<Update<E>>,
+    /// Where each [`Control::Latest`] slot's not-yet-polled event sits in `events`.
+    pub latest: [Option<usize>; SLOTS],
 }
 
 impl<E> Default for Shared<E> {
@@ -149,6 +158,7 @@ impl<E> Default for Shared<E> {
         Shared {
             fb: Framebuffer::default(),
             events: VecDeque::new(),
+            latest: [None; SLOTS],
         }
     }
 }
@@ -198,8 +208,37 @@ pub fn push_final<E>(shared: &Mutex<Shared<E>>, u: Update<E>) {
     let mut s = shared.lock().unwrap_or_else(|p| p.into_inner());
     if s.events.len() >= EVENT_QUEUE {
         s.events.pop_back();
+        let gone = s.events.len();
+        for at in &mut s.latest {
+            if *at == Some(gone) {
+                *at = None;
+            }
+        }
     }
     s.events.push_back(u);
+}
+
+/// Queues a latest-wins event ([`Control::Latest`]): replaces the slot's queued event if there is one, else queues
+/// it like [`push`]. `false` for a slot out of range or a full queue.
+#[doc(hidden)]
+pub fn push_latest<E>(shared: &Mutex<Shared<E>>, slot: u8, ev: E) -> bool {
+    let mut s = shared.lock().unwrap_or_else(|p| p.into_inner());
+    let Some(at) = s.latest.get(usize::from(slot)).copied() else {
+        return false;
+    };
+    if let Some(i) = at
+        && let Some(e) = s.events.get_mut(i)
+    {
+        *e = Update::Event(ev);
+        return true;
+    }
+    if s.events.len() >= EVENT_QUEUE {
+        return false;
+    }
+    s.events.push_back(Update::Event(ev));
+    let i = s.events.len() - 1;
+    s.latest[usize::from(slot)] = Some(i);
+    true
 }
 
 impl<P: Protocol> Client<P> {
@@ -386,6 +425,7 @@ impl<P: Protocol> Client<P> {
         self.pending.store(false, Ordering::Release);
         let mut s = self.shared.lock().unwrap_or_else(|p| p.into_inner());
         out.extend(s.events.drain(..));
+        s.latest = [None; SLOTS];
     }
 
     /// Runs `f` with the framebuffer locked (the UI copies damaged tiles out of it).
@@ -588,6 +628,16 @@ pub fn reader<P: Protocol>(
                 wake();
                 continue;
             }
+            Control::Latest { slot } => {
+                if !push_latest(shared, slot, ev) {
+                    return Err(std::io::Error::other(format!(
+                        "the {} engine sent more messages than the app can take",
+                        P::NAME
+                    )));
+                }
+                wake();
+                continue;
+            }
             Control::Other => {}
         }
         if !push(shared, Update::Event(ev)) {
@@ -685,7 +735,140 @@ impl Outbox {
 
 #[cfg(test)]
 mod tests {
-    use super::{Flush, Frame, Outbox, TrySend};
+    use super::{
+        Control, DecodeError, EVENT_QUEUE, Flush, Frame, Outbox, Protocol, Shared, TrySend, Update,
+        push_final, reader,
+    };
+    use std::sync::Mutex;
+
+    /// A protocol with just enough to drive the reader: hello, an ordinary event and two latest-wins kinds.
+    #[derive(Debug, PartialEq, Eq)]
+    enum Toy {
+        Hello,
+        Note(u8),
+        Bell(u8),
+        Cut(u8),
+    }
+
+    struct ToyProtocol;
+
+    impl Protocol for ToyProtocol {
+        type Request = ();
+        type Command = ();
+        type Event = Toy;
+        const NAME: &'static str = "Toy";
+        const PREFIX: &'static str = "toy";
+        const VERSION: u16 = 1;
+        const RECT_TAG: u8 = 0xEE;
+        fn hello() -> Frame {
+            frame(0)
+        }
+        fn connect((): ()) -> Frame {
+            frame(0)
+        }
+        fn disconnect() -> Frame {
+            frame(0)
+        }
+        fn encode((): &()) -> Frame {
+            frame(0)
+        }
+        fn decode(tag: u8, p: &[u8]) -> Result<Toy, DecodeError> {
+            match (tag, p) {
+                (1, []) => Ok(Toy::Hello),
+                (2, [n]) => Ok(Toy::Note(*n)),
+                (3, [n]) => Ok(Toy::Bell(*n)),
+                (4, [n]) => Ok(Toy::Cut(*n)),
+                _ => Err(DecodeError("toy")),
+            }
+        }
+        fn sanitize(e: Toy) -> Toy {
+            e
+        }
+        fn control(e: &Toy) -> Control {
+            match e {
+                Toy::Hello => Control::HelloAck { version: 1 },
+                Toy::Note(_) => Control::Other,
+                Toy::Bell(_) => Control::Latest { slot: 0 },
+                Toy::Cut(_) => Control::Latest { slot: 1 },
+            }
+        }
+    }
+
+    fn msg(tag: u8, payload: &[u8]) -> Vec<u8> {
+        let mut v = u32::try_from(payload.len() + 1)
+            .unwrap()
+            .to_le_bytes()
+            .to_vec();
+        v.push(tag);
+        v.extend_from_slice(payload);
+        v
+    }
+
+    fn drain(s: &Mutex<Shared<Toy>>) -> Vec<Update<Toy>> {
+        let mut g = s.lock().unwrap();
+        g.latest = [None; super::SLOTS];
+        g.events.drain(..).collect()
+    }
+
+    #[test]
+    fn latest_wins_events_keep_their_place_and_never_flood_the_queue() {
+        let s = Mutex::new(Shared::<Toy>::default());
+        let mut bytes = msg(1, &[]);
+        bytes.extend(msg(2, &[1]));
+        for i in 0..10_000u32 {
+            bytes.extend(msg(3, &[(i % 251) as u8]));
+            bytes.extend(msg(4, &[(i % 241) as u8]));
+        }
+        bytes.extend(msg(2, &[2]));
+        bytes.extend(msg(3, &[200]));
+        reader::<ToyProtocol>(&bytes[..], &s, &|| {}).unwrap();
+        // The first bell and cut keep their place (before Note(2)) and carry the newest values.
+        assert_eq!(
+            drain(&s),
+            vec![
+                Update::Event(Toy::Note(1)),
+                Update::Event(Toy::Bell(200)),
+                Update::Event(Toy::Cut((9_999 % 241) as u8)),
+                Update::Event(Toy::Note(2)),
+            ]
+        );
+        // After a poll, the next one queues anew.
+        let mut more = msg(1, &[]);
+        more.extend(msg(3, &[5]));
+        reader::<ToyProtocol>(&more[..], &s, &|| {}).unwrap();
+        assert_eq!(drain(&s), vec![Update::Event(Toy::Bell(5))]);
+    }
+
+    #[test]
+    fn a_full_queue_still_ends_the_session_and_slots_stay_consistent() {
+        let s = Mutex::new(Shared::<Toy>::default());
+        let mut bytes = msg(1, &[]);
+        for i in 0..EVENT_QUEUE - 1 {
+            bytes.extend(msg(2, &[(i % 251) as u8]));
+        }
+        bytes.extend(msg(3, &[1]));
+        reader::<ToyProtocol>(&bytes[..], &s, &|| {}).unwrap();
+        assert_eq!(s.lock().unwrap().events.len(), EVENT_QUEUE);
+        // A full queue refuses a new kind; the queued bell is still replaced in place.
+        assert!(
+            reader::<ToyProtocol>(&[msg(1, &[]), msg(4, &[1])].concat()[..], &s, &|| {}).is_err()
+        );
+        reader::<ToyProtocol>(&[msg(1, &[]), msg(3, &[9])].concat()[..], &s, &|| {}).unwrap();
+        assert_eq!(
+            s.lock().unwrap().events.back(),
+            Some(&Update::Event(Toy::Bell(9)))
+        );
+        // The final update replaces the bell; the slot no longer points at it.
+        push_final(&s, Update::Exited(None));
+        assert_eq!(s.lock().unwrap().latest, [None; super::SLOTS]);
+        assert_eq!(s.lock().unwrap().events.back(), Some(&Update::Exited(None)));
+    }
+
+    #[test]
+    fn a_slot_out_of_range_ends_the_session() {
+        let s = Mutex::new(Shared::<Toy>::default());
+        assert!(!super::push_latest(&s, super::SLOTS as u8, Toy::Bell(1)));
+    }
 
     fn frame(n: u8) -> Frame {
         zeroize::Zeroizing::new(vec![n])
