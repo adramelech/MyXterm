@@ -1472,6 +1472,10 @@ impl Render for AuthPane {
         };
         div()
             .id("auth-pane")
+            // Drawn over the terminal: no pointer event on the card, its progress line or banner reaches the grid
+            // (selection) or the program underneath (mouse reports). Nothing is drawn, nothing is blocked.
+            .occlude()
+            .debug_selector(|| "auth-pane".into())
             .absolute()
             .top(px(10.0))
             .left(px(12.0))

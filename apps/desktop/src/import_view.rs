@@ -24,7 +24,7 @@ pub(super) fn summary_lines(
     let n = preview.counts.added;
     let mut lines = Vec::new();
     let folders = &preview.folders;
-    let mut first = format!("{} new SSH {}", n, plural(n, "session", "sessions"));
+    let mut first = format!("{} new {}", n, plural(n, "session", "sessions"));
     if folders.is_empty() {
         first.push_str(", at the top level.");
     } else {
@@ -51,7 +51,7 @@ pub(super) fn summary_lines(
         ));
     }
     if !p.skipped.is_empty() {
-        // "2 RDP, 1 Telnet, 1 malformed", most first, then by name.
+        // "2 Serial, 1 Telnet, 1 malformed", most first, then by name.
         let mut kinds: std::collections::BTreeMap<&str, usize> = Default::default();
         for s in &p.skipped {
             *kinds.entry(s.kind.as_str()).or_default() += 1;
@@ -60,7 +60,7 @@ pub(super) fn summary_lines(
         kinds.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
         let list: Vec<String> = kinds.iter().map(|(k, c)| format!("{c} {k}")).collect();
         lines.push(format!(
-            "{} skipped ({}): only SSH sessions are imported for now.",
+            "{} skipped ({}): these session types aren't imported yet.",
             p.skipped.len(),
             list.join(", ")
         ));
@@ -255,7 +255,7 @@ impl Workspace {
         let message = match self.store.as_mut().map(|s| s.import(entries)) {
             Some(Ok((added, dup))) => {
                 let mut m = format!(
-                    "{} import: {added} SSH session{} added, {dup} already present, {skipped} skipped (other session types come later), {unsupported} unsupported setting{} not applied.",
+                    "{} import: {added} session{} added, {dup} already present, {skipped} skipped (session types not imported yet), {unsupported} unsupported setting{} not applied.",
                     source.name(),
                     if added == 1 { "" } else { "s" },
                     if unsupported == 1 { "" } else { "s" }
@@ -300,7 +300,7 @@ mod tests {
         let p = PendingImport {
             source: ImportSource::MobaXterm,
             entries: Vec::new(),
-            skipped: vec![skipped("RDP"), skipped("Telnet"), skipped("RDP")],
+            skipped: vec![skipped("Serial"), skipped("Telnet"), skipped("Serial")],
             unsupported: vec![
                 "X11 forwarding (2 sessions)".into(),
                 "Compression (1 session)".into(),
@@ -325,9 +325,9 @@ mod tests {
         assert_eq!(
             summary_lines(&p, &preview),
             [
-                "5 new SSH sessions in 4 folders: DC / Core, Lab, Lab / Old and 1 more.",
+                "5 new sessions in 4 folders: DC / Core, Lab, Lab / Old and 1 more.",
                 "1 already saved: left as it is.",
-                "3 skipped (2 RDP, 1 Telnet): only SSH sessions are imported for now.",
+                "3 skipped (2 Serial, 1 Telnet): these session types aren't imported yet.",
                 "Not applied: X11 forwarding (2 sessions); Compression (1 session); Keepalive (4 sessions); and 1 more.",
                 "1 log setting pointed outside the app's log folder: reset to it.",
                 "2 saved passwords in the file were not read: add them as credentials.",
@@ -349,7 +349,7 @@ mod tests {
         assert_eq!(
             summary_lines(&plain, &one),
             [
-                "1 new SSH session, at the top level.",
+                "1 new session, at the top level.",
                 "Passwords are never imported.",
             ]
         );

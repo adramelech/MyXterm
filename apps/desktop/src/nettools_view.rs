@@ -102,6 +102,8 @@ impl ToolState {
 }
 
 pub struct NettoolsView {
+    /// The page's scroll position and scrollbar (BUG-110).
+    pub(crate) scroll: crate::page_scroll::PageScroll,
     tool: Tool,
     states: [ToolState; 5],
     target: Entity<TextInput>,
@@ -146,6 +148,7 @@ impl NettoolsView {
             })
         };
         NettoolsView {
+            scroll: crate::page_scroll::PageScroll::new(),
             tool: Tool::Ping,
             states: Default::default(),
             target: field(
@@ -943,7 +946,7 @@ impl Render for NettoolsView {
                     }),
             );
         }
-        div()
+        let page = div()
             .id("nettools")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key))
@@ -954,6 +957,7 @@ impl Render for NettoolsView {
             .text_color(c(color::TEXT))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .child(
                 div()
                     .w_full()
@@ -967,7 +971,9 @@ impl Render for NettoolsView {
                     .child(segments)
                     .child(self.form(cx))
                     .child(self.results()),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }
 

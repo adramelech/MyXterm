@@ -439,7 +439,7 @@ python3 scripts/website/i18n.py status --stale     # per page: share shown in En
 python3 scripts/website/i18n.py check              # what CI runs: markup, facts, 14-day rule, hreflang, generated files
 python3 scripts/website/news.py lint               # English drafts and their translations (source hash, links, code)
 python3 scripts/website/news.py build              # writes website/<lang>/, the language blocks of the English pages, _redirects
-python3 -m unittest scripts/website/i18n_test.py scripts/website/news_test.py
+python3 scripts/website/run_tests.py scripts/website/*_test.py   # all Python tests, in parallel (-j N)
 ```
 
 - **Facts.** Elements with `data-i18n="fact"` (release and platform status, security and privacy claims, comparison

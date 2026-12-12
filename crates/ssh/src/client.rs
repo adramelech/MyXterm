@@ -937,6 +937,8 @@ impl Asker {
 
 struct AuthState {
     remaining: MethodSet,
+    /// What the server offered before the first attempt (for the error: after a failure it may offer nothing more).
+    offered: MethodSet,
     tried: Vec<String>,
     /// Public-key offers left on this hop (agent identities, key files and certificates share it: M6).
     key_offers_left: usize,
@@ -1021,6 +1023,7 @@ async fn authenticate(
         AuthResult::Failure {
             remaining_methods, ..
         } => AuthState {
+            offered: remaining_methods.clone(),
             remaining: remaining_methods,
             tried: Vec::new(),
             key_offers_left: cfg.max_key_offers,
@@ -1075,8 +1078,22 @@ async fn authenticate(
         } else {
             st.tried.join(", ")
         },
-        remaining: method_names(&st.remaining),
+        remaining: remaining_text(&st),
     })
+}
+
+/// "server accepts: …" for the error. A server that answers a failed attempt with an empty list ends the sign-in;
+/// saying what it offered at first tells a wrong password from a method this client didn't try (issue #208).
+fn remaining_text(st: &AuthState) -> String {
+    let now = method_names(&st.remaining);
+    if st.remaining.is_empty() && !st.offered.is_empty() {
+        format!(
+            "nothing more; it first offered {}",
+            method_names(&st.offered)
+        )
+    } else {
+        now
+    }
 }
 
 type DynAgent = AgentClient<Box<dyn AgentStream + Send + Unpin + 'static>>;
@@ -1750,6 +1767,27 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn empty_list_after_a_failure_names_what_the_server_first_offered() {
+        let st = |remaining: &[MethodKind], offered: &[MethodKind]| AuthState {
+            remaining: remaining.into(),
+            offered: offered.into(),
+            tried: vec!["password".into()],
+            key_offers_left: 0,
+            legacy_used: Vec::new(),
+        };
+        use MethodKind::{KeyboardInteractive as Kbd, Password};
+        assert_eq!(
+            remaining_text(&st(&[], &[Password, Kbd])),
+            "nothing more; it first offered password, keyboard-interactive"
+        );
+        assert_eq!(
+            remaining_text(&st(&[Kbd], &[Password, Kbd])),
+            "keyboard-interactive"
+        );
+        assert_eq!(remaining_text(&st(&[], &[])), "nothing");
+    }
 
     #[test]
     fn aead_ciphers_report_an_implicit_mac() {

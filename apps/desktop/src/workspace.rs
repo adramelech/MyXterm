@@ -423,6 +423,10 @@ pub struct Workspace {
     home_order: std::cell::RefCell<crate::host_index::HomeOrder>,
     /// Where the Hosts page's card column and list are scrolled: PageUp / PageDown in the search box move them (BUG-080).
     home_scroll: gpui::ScrollHandle,
+    /// The Settings, Updates and Workspaces pages' scroll positions and scrollbars (BUG-098, BUG-110).
+    pub(super) settings_scroll: crate::page_scroll::PageScroll,
+    pub(super) updates_scroll: crate::page_scroll::PageScroll,
+    pub(super) workspaces_scroll: crate::page_scroll::PageScroll,
     home_list_scroll: gpui::UniformListScrollHandle,
     /// The palette's host texts and the scored hosts of its last query (scored once per keystroke).
     palette_hosts: std::cell::RefCell<crate::host_index::PaletteHosts>,
@@ -551,6 +555,10 @@ pub struct Workspace {
     upd_sheet: Option<update_view::UpdateSheet>,
     /// The sheet just opened from the Updates page: give it the keyboard on the next frame.
     upd_sheet_focus: bool,
+    /// The main window's size, position and state, written when it changes and restored at the next start (#212).
+    geometry: crate::window_geometry::Tracker,
+    /// The end-of-run work ran (`shutdown`): once, from whichever comes first, the quit or the last window closing.
+    shut_down: bool,
     _subs: Vec<Subscription>,
 }
 
@@ -763,10 +771,14 @@ impl Workspace {
             (Some(l), Some(b)) => Some(format!("{l} {b}")),
             (l, b) => l.or(b),
         };
-        let imported = if demo {
-            Vec::new()
+        let (imported, sshcfg_note) = if demo {
+            (Vec::new(), None)
         } else {
-            ssh_config::import_user_config().entries
+            let import = ssh_config::import_user_config();
+            // Hosts left out because their jump host can't be known here (issue #205): said, never silent, so nobody
+            // re-creates them by hand without the proxy.
+            let note = import.not_imported_summary();
+            (import.entries, note)
         };
         let mut ws = Workspace {
             tabs: Vec::new(),
@@ -791,6 +803,9 @@ impl Workspace {
             home_list: None,
             home_order: Default::default(),
             home_scroll: gpui::ScrollHandle::new(),
+            settings_scroll: crate::page_scroll::PageScroll::new(),
+            updates_scroll: crate::page_scroll::PageScroll::new(),
+            workspaces_scroll: crate::page_scroll::PageScroll::new(),
             home_list_scroll: gpui::UniformListScrollHandle::new(),
             palette_hosts: Default::default(),
             theme_choice: settings.theme,
@@ -875,8 +890,29 @@ impl Workspace {
             upd_started: false,
             upd_sheet: None,
             upd_sheet_focus: false,
+            geometry: crate::window_geometry::Tracker::new(),
+            shut_down: false,
             _subs: Vec::new(),
         };
+        // Issue #212: the window comes back where it was (written once it has been still for a moment, and at quit).
+        let sub = cx.observe_window_bounds(window, |ws, window, cx| {
+            ws.geometry
+                .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
+        });
+        ws._subs.push(sub);
+        // A change while the window was covered or minimized is recorded once it shows again. X11: the first time it
+        // shows, a saved maximized / full-screen state is asked for (the window manager ignores it any earlier).
+        let sub = cx.observe_window_visibility(window, |ws, visibility, window, cx| {
+            if visibility.is_visible() {
+                ws.geometry.shown(window);
+                ws.geometry
+                    .changed(window, cx, |ws: &mut Workspace| &mut ws.geometry);
+            }
+        });
+        ws._subs.push(sub);
+        if window.is_visible() {
+            ws.geometry.shown(window);
+        }
         // BUG-072: every change of the workspace is followed by a look at what the open panes' PROD state derives
         // from (two integers and a pointer); only a change there walks the panes.
         let sub = cx.observe_self(|ws, cx| ws.sync_safety(cx));
@@ -892,22 +928,16 @@ impl Workspace {
                 ));
             }
         }
-        // A staged update installs when the app quits (Unix: renames; Windows: the helper after exit).
-        let quit = cx.on_app_quit(|ws, _cx| {
-            // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
-            // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
-            // update swap, which may replace the executable.
-            let pending = myxterm_sessionlog::flush_all(LOG_FLUSH_AT_QUIT);
-            if pending > 0 {
-                eprintln!(
-                    "myxterm: {pending} session log(s) still writing after {LOG_FLUSH_AT_QUIT:?} at quit; their end may be missing"
-                );
-            }
-            ws.upd.apply_at_quit();
-            // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
-            crate::rdp_files::sweep_staging();
-            // A normal quit: a crash note left by a panic that was caught after all is withdrawn.
-            myxterm_paths::crash::clean_exit();
+        if let Some(note) = sshcfg_note {
+            ws.banner = Some(match ws.banner.take() {
+                Some(b) => format!("{b} {note}"),
+                None => note,
+            });
+        }
+        // Quit (menu, keys, the drawn close button, "Restart now"): the app's end-of-run work (`shutdown`). A close with
+        // the window's own button runs it from the should-close handler below instead (BUG-111).
+        let quit = cx.on_app_quit(|ws, cx| {
+            ws.shutdown(cx);
             async {}
         });
         // ...nor a run that ended without a clean quit: swept once per start, off the UI thread.
@@ -945,10 +975,20 @@ impl Workspace {
         }
         // The window's own close button (red button, title-bar X, drawn Linux control) goes through the same
         // live-session guard as Quit: it must never drop sessions without asking.
+        // BUG-109 / BUG-111: when the last window closes, the app's end-of-run work runs now. The window and this
+        // workspace are gone before the app quits, so `on_app_quit` above never runs after a close with the window's
+        // button: session logs lost their end, a staged update was not installed, and the window's size was not
+        // saved. Closing one of several windows ends nothing app-wide.
         let this = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
-            this.update(cx, |ws, cx| ws.request_quit(window, cx))
-                .unwrap_or(true)
+            this.update(cx, |ws, cx| {
+                let close = ws.request_quit(window, cx);
+                if close && cx.windows().len() <= 1 {
+                    ws.shutdown(cx);
+                }
+                close
+            })
+            .unwrap_or(true)
         });
         ws.tabs.push(Tab::Home);
         ws.activate(0, window, cx);
@@ -956,12 +996,6 @@ impl Workspace {
         if ws.restore_last && !demo {
             ws.restore_last_session(window, cx);
         }
-        // The last session is written when the app quits too (also coalesced on every tab change while it runs).
-        let quit_last = cx.on_app_quit(|ws, cx| {
-            ws.write_last_session_now(cx);
-            async {}
-        });
-        ws._subs.push(quit_last);
         // Layout checks (like MYXTERM_WINDOW): MYXTERM_OPEN=updates opens the Updates tab at start, and
         // MYXTERM_OPEN=updates-sheet also its restart sheet. UI only: nothing is checked, downloaded or installed.
         match std::env::var("MYXTERM_OPEN").as_deref() {
@@ -970,6 +1004,17 @@ impl Workspace {
             Ok("run-on") => ws.open_run_on(window, cx),
             // The About page (its app icon is checked in dark, light and high contrast).
             Ok("about") => ws.open_about(window, cx),
+            // The tool pages and the new-tunnel form (their text is checked in dark, light and high contrast, #219).
+            Ok("tunnels") => ws.open_tunnels(window, cx),
+            Ok("tunnels-form") => {
+                ws.open_tunnels(window, cx);
+                if let Some(t) = ws.tunnels.clone() {
+                    t.update(cx, |t, cx| t.open_form(None, window, cx));
+                }
+            }
+            Ok("credentials") => ws.open_credentials(window, cx),
+            Ok("keys") => ws.open_keys(window, cx),
+            Ok("network") => ws.open_nettools(window, cx),
             Ok("updates-sheet") => {
                 ws.open_updates(window, cx);
                 ws.upd_sheet = Some(update_view::UpdateSheet {
@@ -1595,7 +1640,7 @@ impl Workspace {
                     cx.notify()
                 }
                 // The pane's Files panel subscribes to this itself (ensure_files).
-                TerminalEvent::CwdChanged => {}
+                TerminalEvent::CwdChanged | TerminalEvent::Submitted => {}
                 TerminalEvent::CloseRequested => ws.close_pane_of(view, window, cx),
                 TerminalEvent::Input(bytes) => ws.mirror(view, cx, |v, cx| v.send_input(bytes, cx)),
                 TerminalEvent::Pasted(text) => ws.mirror(view, cx, |v, cx| v.send_paste(text, cx)),
@@ -2538,6 +2583,9 @@ impl Workspace {
                     && let Some(wd) = view.read(cx).cwd().cloned()
                 {
                     let _ = weak.update(cx, |p, cx| p.set_terminal_cwd(wd, cx));
+                }
+                if matches!(ev, TerminalEvent::Submitted) {
+                    let _ = weak.update(cx, |p, cx| p.terminal_submitted(cx));
                 }
             }));
         let source = view.downgrade();
@@ -4359,6 +4407,9 @@ impl Render for Workspace {
             .font_family(theme::UI_FONT)
             // DES-007 R2 #1: the base size for everything that doesn't set one (GPUI's default is ~16 px).
             .text_size(px(size::UI_TEXT))
+            // Issue #219: and the base colour. GPUI's default is black, unreadable on the Dark and High contrast
+            // planes, so text that sets no colour of its own (a chip label, a checkbox caption) vanished there.
+            .text_color(c(color::TEXT))
             // Inherited by every text below: no ligatures anywhere (hosts, ports and commands are facts).
             .font_features(theme::no_ligatures())
             .track_focus(&self.focus)
@@ -6330,6 +6381,38 @@ impl Workspace {
             )
     }
 
+    /// The app's end-of-run work (BUG-111): one path for every way the app ends, run at most once. Called by
+    /// `on_app_quit` (Quit, the drawn close button, "Restart now") and by the window's should-close handler when the
+    /// last window closes with its own button, where the workspace is dropped before the app quits and its
+    /// `on_app_quit` would never run. Only after the live-session guard let the app end (`request_quit`), so a
+    /// staged update never installs or restarts over live sessions.
+    fn shutdown(&mut self, cx: &mut Context<Self>) {
+        if std::mem::replace(&mut self.shut_down, true) {
+            return;
+        }
+        #[cfg(test)]
+        quit_tests::SHUTDOWNS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        // F-SEC-3: every session log gets what was received before the quit, its footer, and a flush, before the
+        // process ends (bounded: a stalled disk can't hold the quit for more than LOG_FLUSH_AT_QUIT). Before the
+        // update swap, which may replace the executable.
+        let pending = myxterm_sessionlog::flush_all(LOG_FLUSH_AT_QUIT);
+        if pending > 0 {
+            eprintln!(
+                "myxterm: {pending} session log(s) still writing after {LOG_FLUSH_AT_QUIT:?} at quit; their end may be missing"
+            );
+        }
+        // The last tabs and the window's place, before the update step: "Restart now" starts the new copy from there,
+        // and it reads both.
+        self.write_last_session_now(cx);
+        self.geometry.flush();
+        // A staged update installs now (Unix: renames; Windows: the helper after exit).
+        self.upd.apply_at_quit();
+        // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
+        crate::rdp_files::sweep_staging();
+        // A normal end: a crash note left by a panic that was caught after all is withdrawn.
+        myxterm_paths::crash::clean_exit();
+    }
+
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
@@ -7147,6 +7230,7 @@ impl Workspace {
                 let receives = self.pane_receives(t, p);
                 let excluded = t.broadcast && !receives;
                 let view = p.view.clone();
+                let took = view.clone();
                 frame
                     .on_mouse_down(
                         MouseButton::Left,
@@ -7161,6 +7245,13 @@ impl Workspace {
                             }
                         }),
                     )
+                    // A right or middle press the pane took (a mouse report to its program, a mouse paste) focused
+                    // that pane: the tab follows, so pane actions and the next keys go to the same host (BUG-101).
+                    .on_any_mouse_down(cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
+                        if ev.button != MouseButton::Left {
+                            ws.follow_pane_focus(&took, window, cx);
+                        }
+                    }))
                     .child(p.view.clone())
                     // Participation (amber) and focus (accent) are separate rings, so focus never disappears. Only with
                     // multi-input on: otherwise the 1 px divider is the only line between panes.
@@ -8105,6 +8196,26 @@ impl Workspace {
         .detach();
     }
 
+    /// The active tab's focused pane follows keyboard focus into `view` (after a press the pane took itself).
+    fn follow_pane_focus(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !view.focus_handle(cx).contains_focused(window, cx) {
+            return;
+        }
+        if let Some(Tab::Terminal(t)) = self.tabs.get_mut(self.active)
+            && let Some(pi) = t.panes.iter().position(|p| &p.view == view)
+            && t.focused != pi
+        {
+            t.focused = pi;
+            self.settle_dock(cx);
+            cx.notify();
+        }
+    }
+
     /// "Duplicate as new tab" on a pane's reconnect bar: the same destination in a new tab (this pane stays).
     fn duplicate_pane(
         &mut self,
@@ -8758,6 +8869,96 @@ mod tests {
         src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src)
     }
 
+    /// Issue #219 (BUG-104): GPUI draws text that sets no colour of its own in black, which vanished on the Dark and
+    /// High contrast planes (the Tunnels page's type chips and autostart caption). The window root gives every text
+    /// the theme's TEXT, each tool page sets it again on its own root, and no page draws a hard-coded colour: every
+    /// colour is a theme role (`c`, `tint`) or a deliberate literal (`lit`).
+    #[test]
+    fn text_without_its_own_colour_follows_the_theme() {
+        fn root_sets_text(src: &str, from: &str, what: &str) {
+            let at = src
+                .find(from)
+                .unwrap_or_else(|| panic!("{what}: `{from}` not found"));
+            let root = &src[at..];
+            let root = &root[..root.find(".child(").expect("the root has children")];
+            assert!(
+                root.contains(".text_color(c(color::TEXT))"),
+                "{what}: the root sets no text colour"
+            );
+        }
+        let ws = code(include_str!("workspace.rs"));
+        let render = &ws[ws.find("impl Render for Workspace").expect("render")..];
+        root_sets_text(render, ".font_family(theme::UI_FONT)", "window root");
+        let commander = code(include_str!("commander.rs"));
+        let commander = &commander[commander
+            .find("impl Render for CommanderView")
+            .expect("render")..];
+        root_sets_text(commander, ".font_family(theme::UI_FONT)", "commander.rs");
+        let pages = [
+            (
+                "tunnels_view.rs",
+                code(include_str!("tunnels_view.rs")),
+                "\"tunnels\"",
+            ),
+            (
+                "credentials_view.rs",
+                code(include_str!("credentials_view.rs")),
+                "\"credentials\"",
+            ),
+            (
+                "keys_view.rs",
+                code(include_str!("keys_view.rs")),
+                "\"ssh-keys\"",
+            ),
+            (
+                "nettools_view.rs",
+                code(include_str!("nettools_view.rs")),
+                "\"nettools\"",
+            ),
+            (
+                "run_on_view.rs",
+                code(include_str!("run_on_view.rs")),
+                "\"run-on\"",
+            ),
+            ("about.rs", code(include_str!("about.rs")), "\"about-page\""),
+        ];
+        for (file, src, id) in pages {
+            root_sets_text(src, &format!(".id({id})"), file);
+        }
+        // The Tunnels form's own labels (the regression of #219), in case the page root ever changes.
+        let tunnels = code(include_str!("tunnels_view.rs"));
+        let chip = &tunnels[tunnels.find("    fn chip(").expect("chip")..];
+        let chip = &chip[..chip.find(".child(label.into())").expect("label")];
+        assert!(
+            chip.contains(".text_color(c(color::TEXT))"),
+            "tunnel chips colour their label"
+        );
+        let others = [
+            ("commander.rs", commander),
+            ("settings_page.rs", code(include_str!("settings_page.rs"))),
+            ("update_view.rs", code(include_str!("update_view.rs"))),
+            (
+                "workspaces_view.rs",
+                code(include_str!("workspaces_view.rs")),
+            ),
+            (
+                "env_labels_page.rs",
+                code(include_str!("env_labels_page.rs")),
+            ),
+            ("import_view.rs", code(include_str!("import_view.rs"))),
+            ("session_editor.rs", code(include_str!("session_editor.rs"))),
+            ("workspace.rs", ws),
+        ];
+        for (file, src) in pages.iter().map(|(f, s, _)| (*f, *s)).chain(others) {
+            for literal in ["rgb(", "rgba(", "hsla(", "::black()", "::white()"] {
+                assert!(
+                    !src.contains(literal),
+                    "{file}: a hard-coded colour (`{literal}`); use a theme role"
+                );
+            }
+        }
+    }
+
     /// The argument lists of every `env_plate(` call in `src`.
     fn env_plate_calls(src: &str) -> Vec<&str> {
         src.match_indices("env_plate(")
@@ -8950,7 +9151,8 @@ mod hosts_ui_tests {
         );
         assert!(
             out.status.success() && text.contains("1 passed"),
-            "{name}:\n{text}"
+            "{name} ({:?}):\n{text}",
+            out.status
         );
     }
 
@@ -9170,6 +9372,96 @@ mod hosts_ui_tests {
 /// REG-146 (BUG-091): the close sheet names, and closes, exactly the tabs the user asked to close, whatever happens to
 /// the other tabs while it is open. The real workspace in GPUI's test window, in a throw-away profile; the live tabs
 /// are SSH panes whose stream never opens (no network).
+/// BUG-101 review F1: a right press that a split pane reports to its program (tmux, mc) makes that pane the tab's
+/// focused pane, keyboard focus included, as a left press does: the next key and pane action go to the same host.
+#[cfg(test)]
+mod mouse_focus_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{Modifiers, MouseButton, TestAppContext};
+
+    #[test]
+    fn a_reported_right_press_focuses_its_split_pane() {
+        in_profile("workspace::mouse_focus_ui_tests::right_press_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_reported_right_press_focuses_its_split_pane"]
+    fn right_press_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (a, b) = ws.update_in(cx, |ws, window, cx| {
+            // Streams that never open (see scrollbar_ui_tests): only the seeded output is shown. B runs a program
+            // with the mouse on.
+            let pane = |out: &[u8], cx: &mut Context<Workspace>| {
+                let spec = StreamSpec {
+                    connecting: None,
+                    connect: Box::new(|| {
+                        loop {
+                            std::thread::park();
+                        }
+                    }),
+                };
+                let view = TerminalView::open_stream_seeded(
+                    spec,
+                    Identity::Telnet {
+                        host: "127.0.0.1".into(),
+                        port: 23,
+                    },
+                    out,
+                    cx,
+                )
+                .expect("view");
+                Pane {
+                    view,
+                    session: None,
+                    files: None,
+                    conn: None,
+                    link: None,
+                    dock: Some(false),
+                    auto_dock: false,
+                }
+            };
+            let a = pane(b"", cx);
+            let b = pane(b"\x1b[?1049h\x1b[?1000h\x1b[?1006h", cx);
+            let views = (a.view.clone(), b.view.clone());
+            let uid = next_tab_uid(cx);
+            ws.tabs.push(Tab::Terminal(TermTab::new(
+                uid,
+                vec![a, b],
+                0,
+                Layout::Columns,
+            )));
+            let i = ws.tabs.len() - 1;
+            ws.activate(i, window, cx);
+            views
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let focused_pane = |ws: &Entity<Workspace>, cx: &mut gpui::VisualTestContext| {
+            ws.read_with(cx, |ws, _| match ws.tabs.get(ws.active) {
+                Some(Tab::Terminal(t)) => t.focused,
+                _ => usize::MAX,
+            })
+        };
+        assert_eq!(focused_pane(&ws, cx), 0);
+        let p = b
+            .read_with(cx, |t, _| t.cell_centre(1, 1))
+            .expect("pane B laid out");
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        cx.simulate_mouse_down(p, MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        cx.run_until_parked();
+        assert_eq!(focused_pane(&ws, cx), 1, "the tab's focused pane follows");
+        let (fa, fb) = cx.update(|window, cx| {
+            (
+                a.focus_handle(cx).is_focused(window),
+                b.focus_handle(cx).is_focused(window),
+            )
+        });
+        assert!(fb && !fa, "keyboard focus is in pane B");
+    }
+}
+
 /// QA (build 6704788): dragging the scrollbar thumb of a terminal tab in the real workspace.
 #[cfg(test)]
 mod scrollbar_ui_tests {
@@ -9521,5 +9813,480 @@ mod close_guard_ui_tests {
         gone_by_itself(&ws, cx, p2);
         assert!(sheet(&ws, cx).is_some());
         assert!(ws.read_with(cx, |ws, _| ws.pending_quit));
+    }
+}
+
+#[cfg(test)]
+mod settings_scroll_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use crate::page_scroll::PageScroll;
+    use gpui::{
+        Modifiers, MouseButton, Pixels, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
+        VisualTestContext,
+    };
+
+    #[test]
+    fn the_settings_page_scrolls() {
+        in_profile("workspace::settings_scroll_ui_tests::settings_scroll_child");
+    }
+
+    /// REG-161 (BUG-098): in a 1024x700 window the Settings page is taller than the window; the wheel moves it.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_settings_page_scrolls"]
+    fn settings_scroll_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        let s = ws.read_with(cx, |ws, _| ws.settings_scroll.clone());
+        assert!(
+            s.handle.max_offset().y > px(0.0),
+            "the page is taller than the window"
+        );
+        wheel(cx, &s, -5.0);
+        assert!(
+            s.handle.offset().y < px(0.0),
+            "the wheel moves the settings page"
+        );
+    }
+
+    #[test]
+    fn every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar() {
+        in_profile("workspace::settings_scroll_ui_tests::every_page_child");
+    }
+
+    /// The page shown in the active tab, and its scroll position.
+    fn active_page(ws: &Workspace, cx: &App) -> (&'static str, PageScroll) {
+        match &ws.tabs[ws.active] {
+            Tab::Settings => ("Settings", ws.settings_scroll.clone()),
+            Tab::Updates => ("Updates", ws.updates_scroll.clone()),
+            Tab::Workspaces => ("Workspaces", ws.workspaces_scroll.clone()),
+            Tab::About(v) => ("About", v.read(cx).scroll.clone()),
+            Tab::Credentials(v) => ("Credentials", v.read(cx).scroll.clone()),
+            Tab::Tunnels(v) => ("Tunnels", v.read(cx).scroll.clone()),
+            Tab::NetTools(v) => ("Network tools", v.read(cx).scroll.clone()),
+            Tab::Keys(v) => ("SSH keys", v.read(cx).scroll.clone()),
+            Tab::RunOn(v) => ("Run on hosts", v.read(cx).scroll.clone()),
+            _ => panic!("not a tool page"),
+        }
+    }
+
+    /// One wheel event of `lines` lines over the middle of the page.
+    fn wheel(cx: &mut VisualTestContext, s: &PageScroll, lines: f32) {
+        wheel_at(cx, s.handle.bounds().center(), lines);
+    }
+
+    /// One wheel event of `lines` lines at `at` (window px), the pointer moved there first.
+    fn wheel_at(cx: &mut VisualTestContext, at: gpui::Point<Pixels>, lines: f32) {
+        cx.simulate_mouse_move(at, None, Modifiers::none());
+        cx.simulate_event(ScrollEvent {
+            position: at,
+            delta: ScrollDelta::Lines(gpui::point(0.0, lines)),
+            modifiers: Modifiers::none(),
+            touch_phase: TouchPhase::Moved,
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+
+    /// REG-166 (BUG-110, QA B27): in an 800x500 window (QA's size) and in a 1024x700 one every tool
+    /// page that is taller than its area scrolls with the wheel to its very end, shows a scrollbar thumb, and
+    /// dragging the thumb moves the page. QA saw the Updates page stay at the top on Windows and Linux; Settings,
+    /// Updates and About must be taller than an 800x500 window.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar"]
+    fn every_page_child(cx: &mut TestAppContext) {
+        type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+        let pages: [(Open, bool); 9] = [
+            (|ws, w, cx| ws.open_settings(w, cx), true),
+            (|ws, w, cx| ws.open_updates(w, cx), true),
+            (|ws, w, cx| ws.open_about(w, cx), true),
+            (|ws, w, cx| ws.open_tunnels(w, cx), false),
+            (|ws, w, cx| ws.open_credentials(w, cx), false),
+            (|ws, w, cx| ws.open_keys(w, cx), false),
+            (|ws, w, cx| ws.open_nettools(w, cx), false),
+            (|ws, w, cx| ws.open_run_on(w, cx), false),
+            (|ws, w, cx| ws.open_workspaces_page(w, cx), false),
+        ];
+        let (ws, cx) = open(cx, 0);
+        let mut scrolled = Vec::new();
+        for (w, h) in [(800.0, 500.0), (1024.0, 700.0)] {
+            cx.simulate_resize(gpui::size(px(w), px(h)));
+            cx.run_until_parked();
+            for (open_page, tall) in pages {
+                ws.update_in(cx, open_page);
+                cx.run_until_parked();
+                let (name, s) = ws.read_with(cx, active_page);
+                s.handle.set_offset(gpui::point(px(0.0), px(0.0)));
+                cx.update(|window, _| window.refresh());
+                cx.run_until_parked();
+                let max = s.handle.max_offset().y;
+                eprintln!(
+                    "{w}x{h} {name}: max offset {max:?}, area {:?}",
+                    s.handle.bounds()
+                );
+                if max <= px(1.0) {
+                    assert!(!tall || w > 800.0, "{name} fits an {w}x{h} window?");
+                    assert!(
+                        s.thumb_centre().is_none(),
+                        "{name}: no scrollbar when nothing scrolls"
+                    );
+                    continue;
+                }
+                scrolled.push(format!("{w}x{h} {name}"));
+                // The wheel, a little and then far: down to the very end, never past it.
+                wheel(cx, &s, -3.0);
+                let y = s.handle.offset().y;
+                assert!(
+                    y < px(0.0),
+                    "{w}x{h} {name}: the wheel moves the page ({y:?})"
+                );
+                wheel(cx, &s, -10_000.0);
+                let y = s.handle.offset().y;
+                assert!(
+                    (y + max).abs() < px(1.0),
+                    "{w}x{h} {name}: the wheel reaches the end ({y:?} of {max:?})"
+                );
+                wheel(cx, &s, 10_000.0);
+                assert_eq!(
+                    s.handle.offset().y,
+                    px(0.0),
+                    "{w}x{h} {name}: and back to the top"
+                );
+                // The scrollbar: a thumb at the right edge; dragging it down moves the page down.
+                let thumb = s
+                    .thumb_centre()
+                    .unwrap_or_else(|| panic!("{w}x{h} {name}: a scrollbar thumb"));
+                cx.simulate_mouse_move(thumb, None, Modifiers::none());
+                cx.simulate_mouse_down(thumb, MouseButton::Left, Modifiers::none());
+                let to = gpui::point(thumb.x, thumb.y + px(60.0));
+                cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::none());
+                cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+                cx.run_until_parked();
+                let y = s.handle.offset().y;
+                assert!(
+                    y < px(0.0),
+                    "{w}x{h} {name}: dragging the thumb moves the page ({y:?})"
+                );
+                // A press on the track below the thumb moves a screen further.
+                let thumb = s.thumb_centre().expect("thumb");
+                let below = gpui::point(thumb.x, s.handle.bounds().bottom() - px(4.0));
+                let before = s.handle.offset().y;
+                cx.simulate_mouse_move(below, None, Modifiers::none());
+                cx.simulate_click(below, Modifiers::none());
+                cx.run_until_parked();
+                assert!(
+                    s.handle.offset().y < before || (before + max).abs() < px(1.0),
+                    "{w}x{h} {name}: the track pages down"
+                );
+            }
+        }
+        eprintln!("scrolled: {scrolled:?}");
+        assert!(scrolled.len() >= 8, "{scrolled:?}");
+    }
+
+    #[test]
+    fn the_wheel_anywhere_over_a_tool_page_scrolls_it() {
+        in_profile("workspace::settings_scroll_ui_tests::wheel_anywhere_child");
+    }
+
+    /// REG-179 (BUG-123, QA B28): the wheel turned anywhere over a tool page moves it, not only over its middle:
+    /// over the header, an empty state, body text, cards and inner lists. For each page taller than its area, at 795x526
+    /// (QA's window), 800x500 and 1024x700, a grid of points over the page (all but the scrollbar strip): from the top
+    /// a turn down moves the page, and from the end a turn up does.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_wheel_anywhere_over_a_tool_page_scrolls_it"]
+    fn wheel_anywhere_child(cx: &mut TestAppContext) {
+        type Open = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
+        let pages: [Open; 9] = [
+            |ws, w, cx| ws.open_settings(w, cx),
+            |ws, w, cx| ws.open_updates(w, cx),
+            |ws, w, cx| ws.open_about(w, cx),
+            |ws, w, cx| ws.open_tunnels(w, cx),
+            |ws, w, cx| ws.open_credentials(w, cx),
+            |ws, w, cx| ws.open_keys(w, cx),
+            |ws, w, cx| ws.open_nettools(w, cx),
+            |ws, w, cx| ws.open_run_on(w, cx),
+            |ws, w, cx| ws.open_workspaces_page(w, cx),
+        ];
+        const XS: [f32; 6] = [0.02, 0.2, 0.4, 0.5, 0.7, 0.95];
+        const YS: [f32; 9] = [0.01, 0.06, 0.12, 0.2, 0.35, 0.5, 0.65, 0.8, 0.97];
+        let (ws, cx) = open(cx, 30);
+        let mut missed = Vec::new();
+        let mut checked = Vec::new();
+        for (w, h) in [(795.0, 526.0), (800.0, 500.0), (1024.0, 700.0)] {
+            cx.simulate_resize(gpui::size(px(w), px(h)));
+            cx.run_until_parked();
+            for open_page in pages {
+                ws.update_in(cx, open_page);
+                cx.run_until_parked();
+                let (name, s) = ws.read_with(cx, active_page);
+                let set = |cx: &mut VisualTestContext, y: Pixels| {
+                    s.handle.set_offset(gpui::point(px(0.0), y));
+                    cx.update(|window, _| window.refresh());
+                    cx.run_until_parked();
+                };
+                set(cx, px(0.0));
+                let max = s.handle.max_offset().y;
+                if max <= px(1.0) {
+                    continue;
+                }
+                checked.push(format!(
+                    "{w}x{h} {name} max {max:?} area {:?}",
+                    s.handle.bounds().size
+                ));
+                let b = s.handle.bounds();
+                let width = f32::from(b.size.width) - 16.0;
+                let height = f32::from(b.size.height);
+                for fy in YS {
+                    for fx in XS {
+                        let at = gpui::point(
+                            b.left() + px((width * fx).round()),
+                            b.top() + px((height * fy).round()),
+                        );
+                        set(cx, px(0.0));
+                        wheel_at(cx, at, -3.0);
+                        if s.handle.offset().y >= px(0.0) {
+                            missed.push(format!("{w}x{h} {name} down at {fx},{fy} {at:?}"));
+                        }
+                        set(cx, -max);
+                        wheel_at(cx, at, 3.0);
+                        if s.handle.offset().y <= -max {
+                            missed.push(format!("{w}x{h} {name} up at {fx},{fy} {at:?}"));
+                        }
+                    }
+                }
+            }
+        }
+        eprintln!("checked: {checked:?}");
+        assert!(
+            missed.is_empty(),
+            "the wheel did nothing at:\n{}",
+            missed.join("\n")
+        );
+        assert!(checked.len() >= 20, "{checked:?}");
+    }
+}
+
+/// QA B27 (BUG-109): the window's size and place are written to window.toml, by the delayed save and when the window
+/// closes with its own button.
+#[cfg(test)]
+mod window_geometry_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::TestAppContext;
+
+    fn saved() -> Option<crate::window_geometry::Saved> {
+        let dir = std::path::PathBuf::from(
+            std::env::var_os("MYXTERM_TEST_PROFILE").expect("run by in_profile"),
+        );
+        let path = myxterm_paths::config_dir()
+            .expect("config dir")
+            .join("window.toml");
+        assert!(
+            path.starts_with(&dir),
+            "not the throw-away profile: {path:?}"
+        );
+        let text = std::fs::read_to_string(&path).ok()?;
+        crate::window_geometry::parse(&text)
+    }
+
+    #[test]
+    fn the_window_size_is_written_once_the_window_is_still() {
+        in_profile("workspace::window_geometry_ui_tests::still_child");
+    }
+
+    /// REG-165: resized to 900x600, nothing else: a moment later window.toml holds 900x600. Before the fix the
+    /// delayed save dropped its own task and with it the write; the file was never written.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_window_size_is_written_once_the_window_is_still"]
+    fn still_child(cx: &mut TestAppContext) {
+        let (_ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(900.0), px(600.0)));
+        cx.run_until_parked();
+        cx.executor()
+            .advance_clock(std::time::Duration::from_secs(3));
+        cx.run_until_parked();
+        let s = saved().expect("window.toml written");
+        assert_eq!((s.width, s.height), (900.0, 600.0), "{s:?}");
+    }
+
+    #[test]
+    fn the_window_size_is_written_when_its_close_button_closes_it() {
+        in_profile("workspace::window_geometry_ui_tests::close_child");
+    }
+
+    /// REG-165: resized, then closed at once with the title-bar button (the window and the workspace are gone
+    /// before the app's quit handlers run): window.toml holds the new size.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_window_size_is_written_when_its_close_button_closes_it"]
+    fn close_child(cx: &mut TestAppContext) {
+        let (_ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(910.0), px(610.0)));
+        cx.run_until_parked();
+        assert!(cx.simulate_close(), "no live sessions: the window closes");
+        let s = saved().expect("window.toml written at close");
+        assert_eq!((s.width, s.height), (910.0, 610.0), "{s:?}");
+    }
+}
+
+/// BUG-111: the app's end-of-run work (`Workspace::shutdown`: session logs to the end, the staged update, RDP
+/// staging, the crash note, the last tabs and the window's place) runs once when the app ends, whichever way it ends:
+/// Quit, or the last window closed with its own button. Closing one of several windows ends nothing app-wide.
+#[cfg(test)]
+pub(crate) mod quit_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use gpui::TestAppContext;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    /// How many times `shutdown` did its work in this process (each test runs in its own child process).
+    pub(crate) static SHUTDOWNS: AtomicUsize = AtomicUsize::new(0);
+
+    fn shutdowns() -> usize {
+        SHUTDOWNS.load(Ordering::SeqCst)
+    }
+
+    /// The app quits (`cx.quit()` from Quit): GPUI's shutdown runs every `on_app_quit` handler. Not
+    /// `TestAppContext::quit`, which also frees this test's window context.
+    fn quit(cx: &mut gpui::VisualTestContext) {
+        cx.cx.update(|app| app.shutdown());
+    }
+
+    /// A session log, as a pane would write it, kept open (the pane is still there when the app ends), holding
+    /// 20,000 lines and a last line without its newline. Returns the logger (alive) and the file.
+    fn session_log() -> (myxterm_sessionlog::Logger, std::path::PathBuf) {
+        use myxterm_sessionlog::{Config, Event, Format, IfExists, Names, Timestamps, start};
+        let root = std::path::PathBuf::from(
+            std::env::var_os("MYXTERM_TEST_PROFILE").expect("run by in_profile"),
+        )
+        .join("logs");
+        let (tx, rx) = std::sync::mpsc::channel();
+        let tx = std::sync::Mutex::new(tx);
+        let logger = start(
+            Config {
+                root,
+                template: "{host}.log".into(),
+                format: Format::Plain,
+                timestamps: Timestamps::Off,
+                rotate_bytes: None,
+                input_lock: None,
+                if_exists: IfExists::New,
+                header: true,
+                resume: None,
+            },
+            Names {
+                folder: String::new(),
+                host: "core-sw".into(),
+                user: "ops".into(),
+                session: "core-sw".into(),
+                port: "22".into(),
+            },
+            move |e| {
+                let _ = tx.lock().map(|t| t.send(e));
+            },
+        )
+        .expect("start");
+        let path = loop {
+            match rx
+                .recv_timeout(std::time::Duration::from_secs(10))
+                .expect("event")
+            {
+                Event::Opened { path } => break path,
+                Event::Failed(f) => panic!("{f}"),
+                _ => {}
+            }
+        };
+        let mut tap = logger.tap();
+        for i in 0..20_000u32 {
+            tap.observe(format!("line {i}\n").as_bytes());
+        }
+        tap.observe(b"the last line");
+        (logger, path)
+    }
+
+    /// The log ends with what was received and its footer.
+    fn written_to_the_end(path: &std::path::Path) -> bool {
+        let text = std::fs::read_to_string(path).unwrap_or_default();
+        let lines: Vec<&str> = text.lines().collect();
+        lines.len() == 20_000 + 3
+            && lines[lines.len() - 2] == "the last line"
+            && lines[lines.len() - 1].starts_with("=== MyXterm log · ended ")
+    }
+
+    #[test]
+    fn closing_the_last_window_with_its_button_ends_the_run_like_quit() {
+        in_profile("workspace::quit_tests::close_last_child");
+    }
+
+    /// REG-167: the last window closed with its title-bar button (no live sessions: it closes at once), then what
+    /// GPUI does next: the window goes, the workspace with it, and the app quits. The session log is written to the
+    /// end and the end-of-run work ran, once. Before the fix it ran only from the workspace's `on_app_quit`, which is
+    /// gone by the time the app quits after this close: the log kept no end, and no staged update was installed.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by closing_the_last_window_with_its_button_ends_the_run_like_quit"]
+    fn close_last_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (logger, path) = session_log();
+        let gone = ws.downgrade();
+        assert_eq!(shutdowns(), 0);
+        assert!(cx.simulate_close(), "no live sessions: the window closes");
+        cx.update(|window, _| window.remove_window());
+        drop(ws);
+        cx.run_until_parked();
+        assert!(
+            gone.upgrade().is_none(),
+            "the workspace went with its window"
+        );
+        quit(cx);
+        assert_eq!(shutdowns(), 1, "the end-of-run work ran, once");
+        assert!(
+            written_to_the_end(&path),
+            "the session log has its end and footer"
+        );
+        drop(logger);
+    }
+
+    #[test]
+    fn quit_ends_the_run_once() {
+        in_profile("workspace::quit_tests::quit_child");
+    }
+
+    /// REG-167: Quit (menu, keys, the drawn close button) runs the same work, once.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by quit_ends_the_run_once"]
+    fn quit_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (logger, path) = session_log();
+        quit(cx);
+        assert_eq!(shutdowns(), 1);
+        assert!(
+            written_to_the_end(&path),
+            "the session log has its end and footer"
+        );
+        // Asked again (the close handler after a quit already began): nothing runs twice.
+        cx.cx.update(|app| ws.update(app, |ws, cx| ws.shutdown(cx)));
+        assert_eq!(shutdowns(), 1, "once");
+        drop(logger);
+    }
+
+    #[test]
+    fn closing_one_of_two_windows_ends_nothing_app_wide() {
+        in_profile("workspace::quit_tests::one_of_two_child");
+    }
+
+    /// REG-167: another window is still open: closing this one leaves session logs running and installs nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by closing_one_of_two_windows_ends_nothing_app_wide"]
+    fn one_of_two_child(cx: &mut TestAppContext) {
+        let (_ws, cx) = open(cx, 0);
+        let (logger, path) = session_log();
+        cx.add_empty_window();
+        assert!(cx.simulate_close(), "no live sessions: the window closes");
+        assert_eq!(shutdowns(), 0, "another window is open");
+        assert!(!written_to_the_end(&path), "the session log keeps running");
+        quit(cx);
+        assert_eq!(shutdowns(), 1, "the quit ends the run");
+        assert!(written_to_the_end(&path));
+        drop(logger);
     }
 }

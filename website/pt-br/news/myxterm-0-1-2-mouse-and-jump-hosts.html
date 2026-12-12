@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm 0.1.2: o mouse no mc e no vim, jump hosts preservados · Notícias do MyXterm</title>
+  <meta name="description" content="O MyXterm 0.1.2 leva o mouse ao mc, htop, vim e tmux, preserva os jump hosts do ~/.ssh/config e corrige o que usuários relataram depois da 0.1.0.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="Notícias do MyXterm" href="/pt-br/news.xml">
+  <link rel="canonical" href="https://myxterm.org/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm 0.1.2: o mouse no mc e no vim, jump hosts preservados">
+  <meta property="og:description" content="O MyXterm 0.1.2 leva o mouse ao mc, htop, vim e tmux, preserva os jump hosts do ~/.ssh/config e corrige o que usuários relataram depois da 0.1.0.">
+  <meta property="og:url" content="https://myxterm.org/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="article:published_time" content="2026-12-12">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm 0.1.2: o mouse no mc e no vim, jump hosts preservados">
+  <meta name="twitter:description" content="O MyXterm 0.1.2 leva o mouse ao mc, htop, vim e tmux, preserva os jump hosts do ~/.ssh/config e corrige o que usuários relataram depois da 0.1.0.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MyXterm 0.1.2: o mouse no mc e no vim, jump hosts preservados", "description": "O MyXterm 0.1.2 leva o mouse ao mc, htop, vim e tmux, preserva os jump hosts do ~/.ssh/config e corrige o que usuários relataram depois da 0.1.0.", "datePublished": "2026-12-12", "dateModified": "2026-12-12", "url": "https://myxterm.org/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts", "mainEntityOfPage": "https://myxterm.org/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts", "inLanguage": "pt-BR", "image": "https://myxterm.org/assets/og-card.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Notícias", "item": "https://myxterm.org/pt-br/news"}, {"@type": "ListItem", "position": 2, "name": "MyXterm 0.1.2: o mouse no mc e no vim, jump hosts preservados", "item": "https://myxterm.org/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/pt-br/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/pt-br/docs/">Documentação</a></li>
+          <li><a href="/pt-br/articles/">Artigos</a></li>
+          <li><a href="/pt-br/alternatives">Comparação</a></li>
+          <li><a href="/pt-br/faq">Perguntas</a></li>
+          <li><a href="/pt-br/roadmap">Roadmap</a></li>
+          <li><a href="/pt-br/news" aria-current="page">Novidades</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/ru/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/pt-br/download">Baixar</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">A interface do aplicativo e o rastreador de issues no GitHub estão em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
+      <p class="breadcrumbs"><a href="/pt-br/news">Notícias</a> / MyXterm 0.1.2: o mouse no mc e no vim, jump hosts preservados</p>
+      <article class="doc post">
+<h1>MyXterm 0.1.2: o mouse no mc e no vim, jump hosts preservados</h1>
+<p class="doc-meta">Publicado em <time datetime="2026-12-12">12 de dezembro de 2026</time> · <a href="/pt-br/news.xml">feed Atom</a></p>
+<p>O <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">MyXterm v0.1.2</a> está publicado no GitHub. Ele corrige o que usuários relataram depois da <a href="/pt-br/news/myxterm-0-1-1-terminal-scrollbar">0.1.1</a>. Obrigado a todos que escreveram, e ao usuário que enviou uma correção para a <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a> com os testes dela.</p>
+<h2 id="novidades">Novidades</h2>
+<ul>
+<li><strong>O mouse em programas de terminal.</strong> Midnight Commander, htop, vim com <code>mouse=a</code> e tmux agora recebem cliques, arrastos e a roda quando pedem o mouse (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>). Segure <strong>Shift</strong> para selecionar texto ou rolar para trás como antes. Conferido à mão no Windows 11, no Linux e no macOS.</li>
+<li><strong>A janela lembra o tamanho e a posição</strong>, e volta maximizada ou em tela cheia se estava (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).</li>
+<li><strong>Sessões RDP e VNC na importação do MobaXterm</strong>, com host, porta, nome de usuário (RDP), pasta e comentário. As sessões atrás de um gateway SSH ou de um RD Gateway são ignoradas com o motivo. As senhas continuam nunca sendo importadas.</li>
+</ul>
+<h2 id="corrigido">Corrigido</h2>
+<ul>
+<li>Os hosts do <code>~/.ssh/config</code> contornavam o jump host quando ele era definido com <code>ProxyCommand</code>, em um bloco com curinga como <code>Host *.lab</code> ou em um bloco <code>Match</code> (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>). Agora cada host é resolvido como o <code>ssh</code> o resolve. Um host cuja rota o MyXterm não tem certeza não é importado, e um aviso o nomeia.</li>
+<li>O painel Files não seguia a pasta do terminal quando o shell não a informa com OSC 7, como no bash padrão (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>). Em servidores Linux, agora ele pergunta ao servidor em um canal próprio quando você pressiona Enter; nada é digitado no seu terminal.</li>
+<li>Sessões do MobaXterm com credencial guardada eram importadas com o nome de usuário <code>[admin]</code>; agora é <code>admin</code>.</li>
+<li>Um login recusado agora nomeia os métodos que o servidor ofereceu (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>); a falha relatada ali ainda está sendo investigada.</li>
+<li>Settings e as outras páginas de ferramentas rolam quando são mais altas que a janela (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>).</li>
+<li>Em telas pequenas ou com escala, a barra de título da primeira janela ficava acima da tela (<a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>). Agora a janela cabe.</li>
+<li>Parte do texto da página Tunnels era preta nos temas escuro e de alto contraste (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>).</li>
+<li>Uma aba SSH com o OpenSSH do sistema podia terminar com "too long for Unix domain socket" (<a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>).</li>
+<li>O RDP para um Windows Server com licenciamento de Área de Trabalho Remota falhava com "invalid securityHeaderFlags" (<a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>). Conferido à mão contra um servidor assim.</li>
+<li>O pacote da Microsoft Store agora segue a política de virtualização da Store (<a href="https://github.com/adramelech/MyXterm/pull/209">#209</a>), então exige o Windows 11. No Windows 10, use o pacote .msi, zip ou winget.</li>
+<li>Digitar numa porta COM no Windows travava enquanto a porta esperava dados (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>).</li>
+<li>Fechar a janela pelo botão X agora encerra os logs de sessão, como o Quit.</li>
+</ul>
+<p>As <a href="/pt-br/docs/changelog#v0.1.2">notas de versão</a> trazem todas as entradas, incluindo uma atualização de segurança do código de assinatura P-521.</p>
+<h2 id="ainda-não-testado">Ainda não testado</h2>
+<ul>
+<li>Serial no Windows, a correção do socket e o ajuste em telas pequenas: só testes automatizados.</li>
+<li>Selecionar com Shift+arrastar sobre mc, htop, vim e tmux: só testes automatizados.</li>
+<li>O tamanho e a posição da janela: conferidos à mão no macOS, e maximizada no Linux; não no Windows.</li>
+<li>As duas importações: conferidas à mão com arquivos de teste, não através de um jump host real.</li>
+<li>Follow terminal folder: ainda não no Check Point.</li>
+<li>As cores do Tunnels: não conferidas por completo no Linux.</li>
+<li>O pacote da Store: ainda não instalado pela Store.</li>
+</ul>
+<h2 id="atualizar">Atualizar</h2>
+<p>Baixe a 0.1.2 na <a href="/pt-br/download">página de download</a>. Confira cada download com o <code>SHA256SUMS</code> (<a href="/pt-br/articles/is-myxterm-safe-to-install">como</a>).</p>
+<p>Algo ainda errado ou faltando? Abra uma discussão no <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> ou <a href="https://github.com/adramelech/MyXterm/issues">abra uma issue</a>. Costumamos responder em poucas horas, no máximo em alguns dias.</p>
+<nav class="post-nav" aria-label="Mais notícias"><a href="/pt-br/news/macos-what-works" rel="prev">Anterior: MobaXterm para Mac? MyXterm 0.1.0 no macOS</a> <a href="/pt-br/news">Todas as notícias</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Grátis e de código aberto para sempre. Sem contas. Sem telemetria.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/docs/">Documentação</a></li>
+            <li><a href="/pt-br/alternatives">Comparação</a></li>
+            <li><a href="/pt-br/free">Grátis para sempre</a></li>
+            <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/docs/guides/">Guias</a></li>
+            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
+            <li><a href="/pt-br/faq">Perguntas</a></li>
+            <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
+            <li><a href="/pt-br/roadmap">Roadmap</a></li>
+            <li><a href="/pt-br/docs/security">Segurança</a></li>
+            <li><a href="/pt-br/privacy">Privacidade</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositório</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussões</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de segurança</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="en" lang="en">English</a></li><li><a href="/de/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="/ru/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/myxterm-0-1-2-mouse-and-jump-hosts" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Esta tradução ainda não foi revisada por um falante nativo. Ajude a melhorá-la no GitHub: <a href="/pt-br/docs/contributing#translations">como ajudar com a tradução</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
+      <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-12">12/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

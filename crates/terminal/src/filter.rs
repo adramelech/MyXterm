@@ -88,6 +88,11 @@ pub(crate) struct WireGate {
 }
 
 impl WireGate {
+    /// Whether a protocol owns the wire now (ordinary input is dropped).
+    pub(crate) fn owned(&self) -> bool {
+        self.owned.load(Ordering::Acquire)
+    }
+
     /// True (and the bytes counted) when ordinary input must be dropped because a protocol owns the wire.
     pub(crate) fn blocks(&self, len: usize) -> bool {
         if self.owned.load(Ordering::Acquire) {

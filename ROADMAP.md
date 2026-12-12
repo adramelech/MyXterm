@@ -75,14 +75,36 @@ built-in RDP tab by default, so Microsoft's app is not needed on a Mac (Discussi
 RC2: change or forget a stored password (#87, PR #101); custom environment labels with a production-like flag (#86, PR #105). Git
 integration (#66) comes with the plugin system (PLUG-001); Git works in a terminal tab today.
 
-**What users asked for after 0.1.0 (GitHub issues and comments on the launch posts; state on 2026-12-09):** fixed in
-0.1.1: a terminal scrollbar and Shift+PgUp / Shift+PgDn scrollback (#175). In review, for 0.1.2: Settings and the other
+**What users asked for after 0.1.0 (GitHub issues and comments on the launch posts; state on 2026-12-12):** fixed in
+0.1.1: a terminal scrollbar and Shift+PgUp / Shift+PgDn scrollback (#175). Fixed in 0.1.2: Settings and the other
 tool pages scroll when they are taller than the window (#175, #203, PR #200); RDP to servers with RDS licensing and
 RDP/VNC sessions in the MobaXterm import (PR #199). Planned: rebinding shortcuts in Settings, and Ctrl+PgUp / Ctrl+PgDn
 reaching programs such as vim instead of switching tabs (#201, APP-009); a command history panel with a filter and
 double-click to paste (#202, TERM-125); a shared sessions folder or file that a team loads its connections from
 (TEAM-001, SESS-108); XMODEM/YMODEM for serial console gear, next to today's ZMODEM (XFER-101); snippets and macros
 (AUTO-001).
+
+**Reported 2026-12-09 to 12-11 (state on 2026-12-12), fixed in 0.1.2 (released 2026-12-12):** mouse in mc, htop, vim and tmux over SSH
+(xterm mouse reporting, #220, TERM-102); the window remembers its size, position and maximized state, and the first window fits small screens (#212, #221); Tunnels page
+text colours in Dark and High Contrast (#219); the Files panel follows `cd` on Linux servers without shell setup (#207);
+sessions imported from MobaXterm that use a stored credential (#208, PR #211); a jump host set by ProxyCommand in
+~/.ssh/config (#205); the Microsoft Store package (PR #209); typing on a Windows COM port no longer waits for the port's
+pending read (#217, BUG-106; not yet tried with a real COM port). Planned: choosing the terminal and interface fonts (#212); moving tabs by drag and drop and with the keyboard
+(#213); a per-session terminal type such as `vt100` for old network gear (#220); a default terminal font size (#225); the
+clipboard text shown in the multi-line paste confirmation (#226); an option to close active sessions without asking,
+except PROD (#227); dragging saved sessions into a custom order (#228); WinGet (#215, submitted as
+microsoft/winget-pkgs#500542).
+**From user feedback (Pikabu post, 2026-12-08/09):** fixed in 0.1.2 (#199): RDP to Windows Server with RDS licensing
+failed during the licensing exchange ("invalid securityHeaderFlags", BUG-096; upstream IronRDP fix backported; checked by
+hand against an RDS-licensed server); MobaXterm import brings RDP and VNC sessions, not only SSH (BUG-097); Settings that
+don't scroll on a small window (BUG-098).
+myxterm.org is behind Cloudflare, which is throttled or blocked in Russia: GitHub Releases is the mirror for downloads today;
+a GitHub Pages mirror of the site is planned (no date). Asked for, planned: XMODEM / 1K-XMODEM chosen on the fly in the
+same session (XFER-101), quick buttons and macros (AUTO-001), scripts that generate device configs (AUTO-101), a Russian UI
+(APP-111). Asked for, new: SSH key generation in the key manager, a terminal type per session (xterm / vt100 / linux, the
+TERM sent to the host), local echo per session, function keys F1-F12 sent per terminal type (for mc), a size limit for
+session logs. Already there: light theme and separate terminal color schemes; host-key trust on first use with a hard stop
+on a changed key, and the known_hosts list with removal in the key manager.
 
 **Found in independent manual testing of the build before RC1:** fixed in RC1: a credential-save freeze on macOS
 (#99); portable Linux packages crashing on start (#107); PROD dialogs by keyboard (#104). Fixed in RC2:
@@ -94,7 +116,9 @@ about the next RC with default settings (#136); fixed in 0.1.0: Alt+Shift chords
 (BUG-048, #164).
 
 **Planned (rough dates; dates may move):** done 2026-12-03: RC1; done 2026-12-04: RC2, RC3, RC4 and RC5; done 2026-12-06: 0.1.0, the
-first stable release; done 2026-12-07: 0.1.1 (a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, #175). December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
+first stable release; done 2026-12-07: 0.1.1 (a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, #175); done
+2026-12-12: 0.1.2 (mouse in terminal programs, ~/.ssh/config jump hosts, follow terminal folder, MobaXterm RDP/VNC import, window
+size and place, RDS licensing). December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
 the Microsoft Store listing (submitted 2026-12-04, in certification); Homebrew casks `myxterm` (stable) and `myxterm@rc`; no
 Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). Done in December 2026: a separate Intel (x86_64)
 macOS package, added to v0.1.0. Next, work starts Friday 2026-12-11 (target 0.1.x/0.2): a built-in VNC client in a tab (PROTO-004); VNC opens in

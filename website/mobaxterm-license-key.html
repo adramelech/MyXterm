@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Free forever", "item": "https://myxterm.org/free"}, {"@type": "ListItem", "position": 3, "name": "MobaXterm license key", "item": "https://myxterm.org/mobaxterm-license-key"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need a license key for MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm has no license keys, no activation and no account. Every feature is in the one free edition, for personal and commercial use, under the Apache-2.0 license."}}, {"@type": "Question", "name": "Is MobaXterm free?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm has a free Home Edition, limited to 12 sessions, 2 SSH tunnels and 4 macros. The Professional Edition is listed at $69 or 49€ per user, excluding tax, as checked on 6 December 2026."}}, {"@type": "Question", "name": "Can MyXterm import MobaXterm sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It imports SSH sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read."}}, {"@type": "Question", "name": "Is MyXterm made by Mobatek?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm is an independent open-source project by Pavel Stegnii and contributors. It is not affiliated with Mobatek or MobaXterm."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need a license key for MyXterm?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm has no license keys, no activation and no account. Every feature is in the one free edition, for personal and commercial use, under the Apache-2.0 license."}}, {"@type": "Question", "name": "Is MobaXterm free?", "acceptedAnswer": {"@type": "Answer", "text": "MobaXterm has a free Home Edition, limited to 12 sessions, 2 SSH tunnels and 4 macros. The Professional Edition is listed at $69 or 49€ per user, excluding tax, as checked on 6 December 2026."}}, {"@type": "Question", "name": "Can MyXterm import MobaXterm sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It imports SSH, RDP and VNC sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read."}}, {"@type": "Question", "name": "Is MyXterm made by Mobatek?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm is an independent open-source project by Pavel Stegnii and contributors. It is not affiliated with Mobatek or MobaXterm."}}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -71,7 +71,7 @@
       <h1>Looking for a MobaXterm license key? You don't need one</h1>
 
       <p data-i18n="fact" class="lede">If you searched for a MobaXterm key, crack or keygen, here is the short answer: you don't need one. MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for Windows, macOS and Linux, with no license key, no paid edition and no account, and it imports your MobaXterm SSH sessions. MobaXterm also has a free Home Edition of its own. Below: what MobaXterm Professional costs, what MyXterm covers today and what it doesn't yet.</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.1">0.1.1</data> <span><strong><data class="rel" value="v0.1.1">v0.1.1</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.2">0.1.2</data> <span><strong><data class="rel" value="v0.1.2">v0.1.2</data> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span> <span><a href="/docs/changelog#v0.1.0-limitations">Known limitations</a></span></p>
 
       <nav class="on-this-page" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#price">Price</a></li><li><a href="#no-key">No key needed</a></li><li><a href="#covers">What MyXterm covers</a></li><li><a href="#stay">When to stay</a></li><li><a href="#move">Moving your sessions</a></li><li><a href="#download">Download</a></li><li><a href="#faq">FAQ</a></li><li><a href="#sources">Sources</a></li></ul></nav>
 
@@ -132,13 +132,13 @@
       <ol data-i18n="fact">
         <li>In MobaXterm, right-click a sessions folder and choose <q>Export sessions from this folder</q>, or copy <code>MobaXterm.ini</code> while MobaXterm is closed.</li>
         <li>In MyXterm, choose <q>Import from MobaXterm&hellip;</q> (Session menu, command palette, or Import on the Hosts page) and pick the <code>.mxtsessions</code> file or <code>MobaXterm.ini</code> <span class="st st-partial">partial</span> <span class="id">SESS-005</span>.</li>
-        <li>Read the summary: SSH sessions come across with their folders, host, port, user, jump hosts and comments. Other session types are skipped and counted, and importing the same file again creates no duplicates.</li>
+        <li>Read the summary: SSH sessions come across with their folders, host, port, user, jump hosts and comments, and RDP and VNC sessions with their folders, host, port, user (RDP) and comments. Other session types are skipped and counted, and importing the same file again creates no duplicates.</li>
         <li>Passwords are never read or decrypted. Type each one once in MyXterm; a remembered password goes into the OS keychain.</li>
       </ol>
       <p data-i18n="fact">Step by step, with what carries over and what doesn't: <a href="/articles/move-mobaxterm-sessions-to-mac-linux">How to move your MobaXterm sessions to a Mac or Linux</a>.</p>
 
       <h2 id="download">Download MyXterm</h2>
-      <p data-i18n="fact">MyXterm is young: <data class="rel" value="v0.1.1">v0.1.1</data> is its latest stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.</p>
+      <p data-i18n="fact">MyXterm is young: <data class="rel" value="v0.1.2">v0.1.2</data> is its latest stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.</p>
       <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm for free</a> <a class="btn" href="/free">Why MyXterm is free</a></p>
 
       <h2 id="faq">FAQ</h2>
@@ -152,7 +152,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-moba-3">
         <h3 id="faq-moba-3">Can MyXterm import MobaXterm sessions?</h3>
-        <p>Yes. It imports SSH sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read.</p>
+        <p>Yes. It imports SSH, RDP and VNC sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-moba-4">
         <h3 id="faq-moba-4">Is MyXterm made by Mobatek?</h3>
@@ -175,7 +175,7 @@
         <li>Free SSH client downloads for <a href="/download-windows">Windows</a>, <a href="/download-macos">Mac</a> and <a href="/download-linux">Linux</a>, or <a href="/download">all downloads</a></li>
         <li><a href="/alternatives">All alternatives compared</a> and <a href="/docs/features">what works today, feature by feature</a></li>
       </ul>
-      <p data-i18n="fact" class="updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
+      <p data-i18n="fact" class="updated">Last updated <time datetime="2026-12-11">2026-12-11</time></p>
     </div>
   </main>
   <footer class="site-footer">
@@ -222,7 +222,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-06">2026-12-06</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-11">2026-12-11</time></p>
     </div>
   </footer>
 </body>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://myxterm.org/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/de/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/es/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/fr/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/uk/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://myxterm.org/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/de/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/es/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/fr/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/uk/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://myxterm.org/download</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/de/download</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/es/download</loc><lastmod>2026-12-05</lastmod></url>
@@ -30,12 +30,12 @@
   <url><loc>https://myxterm.org/fr/download-linux</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/download-linux</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/uk/download-linux</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/mobaxterm-alternative</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/de/mobaxterm-alternative</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/es/mobaxterm-alternative</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/fr/mobaxterm-alternative</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/mobaxterm-alternative</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/uk/mobaxterm-alternative</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://myxterm.org/mobaxterm-alternative</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/mobaxterm-alternative</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/mobaxterm-alternative</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/mobaxterm-alternative</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/mobaxterm-alternative</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/mobaxterm-alternative</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://myxterm.org/ssh-client-mac-linux</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/de/ssh-client-mac-linux</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/es/ssh-client-mac-linux</loc><lastmod>2026-12-06</lastmod></url>
@@ -48,12 +48,12 @@
   <url><loc>https://myxterm.org/fr/termius-securecrt-alternative</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/termius-securecrt-alternative</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/uk/termius-securecrt-alternative</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/alternatives</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/de/alternatives</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/es/alternatives</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/fr/alternatives</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/alternatives</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/uk/alternatives</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://myxterm.org/alternatives</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/alternatives</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/alternatives</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/alternatives</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/alternatives</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/alternatives</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://myxterm.org/putty-alternative</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/de/putty-alternative</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/es/putty-alternative</loc><lastmod>2026-12-05</lastmod></url>
@@ -126,12 +126,12 @@
   <url><loc>https://myxterm.org/fr/free</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/free</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/uk/free</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/mobaxterm-license-key</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/de/mobaxterm-license-key</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/es/mobaxterm-license-key</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/fr/mobaxterm-license-key</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/mobaxterm-license-key</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/uk/mobaxterm-license-key</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/mobaxterm-license-key</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/mobaxterm-license-key</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/mobaxterm-license-key</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/mobaxterm-license-key</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/mobaxterm-license-key</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/mobaxterm-license-key</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://myxterm.org/securecrt-license-key</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/de/securecrt-license-key</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/es/securecrt-license-key</loc><lastmod>2026-12-06</lastmod></url>
@@ -162,24 +162,28 @@
   <url><loc>https://myxterm.org/fr/remote-desktop-manager-license-key</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/remote-desktop-manager-license-key</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/uk/remote-desktop-manager-license-key</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/faq</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/de/faq</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/es/faq</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/fr/faq</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/faq</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/uk/faq</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/roadmap</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/de/roadmap</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/es/roadmap</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/fr/roadmap</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/roadmap</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/uk/roadmap</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/news</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/de/news</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/es/news</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/fr/news</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/news</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/uk/news</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://myxterm.org/faq</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/faq</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/faq</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/faq</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/faq</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/faq</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/roadmap</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/de/roadmap</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/es/roadmap</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/fr/roadmap</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/roadmap</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/uk/roadmap</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/news</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/de/news</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/es/news</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/news/myxterm-0-1-2-mouse-and-jump-hosts</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/news/macos-what-works</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/news/linux-what-works</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://myxterm.org/news/windows-what-works</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://myxterm.org/news/production-safety</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/news/myxterm-0-1-1-terminal-scrollbar</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
@@ -201,6 +205,10 @@
   <url><loc>https://myxterm.org/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/de/news/myxterm-0-1-2-mouse-and-jump-hosts</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/de/news/macos-what-works</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/news/linux-what-works</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://myxterm.org/de/news/windows-what-works</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://myxterm.org/de/news/production-safety</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/de/news/myxterm-0-1-1-terminal-scrollbar</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/de/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
@@ -222,6 +230,10 @@
   <url><loc>https://myxterm.org/de/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/de/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/de/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/es/news/myxterm-0-1-2-mouse-and-jump-hosts</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/es/news/macos-what-works</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/news/linux-what-works</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://myxterm.org/es/news/windows-what-works</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://myxterm.org/es/news/production-safety</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/es/news/myxterm-0-1-1-terminal-scrollbar</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/es/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
@@ -243,6 +255,10 @@
   <url><loc>https://myxterm.org/es/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/es/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/es/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news/myxterm-0-1-2-mouse-and-jump-hosts</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news/macos-what-works</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news/linux-what-works</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://myxterm.org/fr/news/windows-what-works</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/production-safety</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/myxterm-0-1-1-terminal-scrollbar</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
@@ -264,6 +280,10 @@
   <url><loc>https://myxterm.org/fr/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/fr/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news/myxterm-0-1-2-mouse-and-jump-hosts</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news/macos-what-works</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news/linux-what-works</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/news/windows-what-works</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/production-safety</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/myxterm-0-1-1-terminal-scrollbar</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
@@ -285,6 +305,10 @@
   <url><loc>https://myxterm.org/pt-br/news/ssh-proxies-run-on-many-hosts-and-scp</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/rdp-clipboard-and-linux-packages</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/news/rdp-in-a-tab</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news/myxterm-0-1-2-mouse-and-jump-hosts</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news/macos-what-works</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news/linux-what-works</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://myxterm.org/uk/news/windows-what-works</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/production-safety</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/myxterm-0-1-1-terminal-scrollbar</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://myxterm.org/uk/news/myxterm-0-1-0</loc><lastmod>2026-12-06</lastmod></url>
@@ -318,18 +342,18 @@
   <url><loc>https://myxterm.org/fr/docs/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/docs/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/uk/docs/</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/docs/getting-started</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/de/docs/getting-started</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/es/docs/getting-started</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/fr/docs/getting-started</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/docs/getting-started</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/uk/docs/getting-started</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/docs/features</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/de/docs/features</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/es/docs/features</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/fr/docs/features</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/docs/features</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://myxterm.org/uk/docs/features</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://myxterm.org/docs/getting-started</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/docs/getting-started</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/docs/getting-started</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/docs/getting-started</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/docs/getting-started</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/docs/getting-started</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/docs/features</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/de/docs/features</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/es/docs/features</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/fr/docs/features</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/docs/features</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://myxterm.org/uk/docs/features</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://myxterm.org/docs/roadmap</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://myxterm.org/de/docs/roadmap</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://myxterm.org/es/docs/roadmap</loc><lastmod>2026-11-28</lastmod></url>
@@ -348,24 +372,24 @@
   <url><loc>https://myxterm.org/fr/docs/contributing</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/docs/contributing</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/uk/docs/contributing</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/docs/changelog</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/de/docs/changelog</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/es/docs/changelog</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/fr/docs/changelog</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/docs/changelog</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/uk/docs/changelog</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://myxterm.org/docs/changelog</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/docs/changelog</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/docs/changelog</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/docs/changelog</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/docs/changelog</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/docs/changelog</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://myxterm.org/docs/guides/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://myxterm.org/de/docs/guides/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://myxterm.org/es/docs/guides/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://myxterm.org/fr/docs/guides/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/docs/guides/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://myxterm.org/uk/docs/guides/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://myxterm.org/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/de/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/es/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/fr/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/uk/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://myxterm.org/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/docs/guides/manage-many-ssh-sessions</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/de/docs/guides/network-engineer-ssh-serial-telnet</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/es/docs/guides/network-engineer-ssh-serial-telnet</loc><lastmod>2026-12-06</lastmod></url>
@@ -432,18 +456,18 @@
   <url><loc>https://myxterm.org/fr/articles/is-mobaxterm-free-for-work</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/articles/is-mobaxterm-free-for-work</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/uk/articles/is-mobaxterm-free-for-work</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/articles/mobaxterm-for-mac</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/de/articles/mobaxterm-for-mac</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/es/articles/mobaxterm-for-mac</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/fr/articles/mobaxterm-for-mac</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/articles/mobaxterm-for-mac</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/uk/articles/mobaxterm-for-mac</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/es/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/fr/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-05</lastmod></url>
-  <url><loc>https://myxterm.org/uk/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://myxterm.org/articles/mobaxterm-for-mac</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/articles/mobaxterm-for-mac</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/articles/mobaxterm-for-mac</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/articles/mobaxterm-for-mac</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/articles/mobaxterm-for-mac</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/articles/mobaxterm-for-mac</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/articles/move-mobaxterm-sessions-to-mac-linux</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://myxterm.org/articles/termius-without-account-or-subscription</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/de/articles/termius-without-account-or-subscription</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://myxterm.org/es/articles/termius-without-account-or-subscription</loc><lastmod>2026-12-05</lastmod></url>
@@ -528,10 +552,10 @@
   <url><loc>https://myxterm.org/fr/articles/myxterm-on-macos</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/pt-br/articles/myxterm-on-macos</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/uk/articles/myxterm-on-macos</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://myxterm.org/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/de/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/es/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/fr/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://myxterm.org/uk/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://myxterm.org/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/de/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/es/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/fr/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://myxterm.org/uk/articles/ssh-jump-host-proxyjump</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

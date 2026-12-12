@@ -75,3 +75,11 @@ inherits = "release"
 lto = "off"
 codegen-units = 16
 incremental = true
+
+# BUG-096: ironrdp-connector 0.12.0 with upstream fix 905c28b (Devolutions/IronRDP#2128, issue #1629) applied.
+# Windows Server with RDS licensing sends Auto-Detect Requests on the message channel in the middle of the
+# licensing exchange; 0.12.0 decodes them as licensing PDUs and drops the connection ("invalid
+# securityHeaderFlags" during UpgradeLicense). The fix is merged upstream but not released yet.
+# Remove this patch and vendor/ironrdp-connector when a release after 0.12.0 ships it.
+[patch.crates-io]
+ironrdp-connector = { path = "vendor/ironrdp-connector" }

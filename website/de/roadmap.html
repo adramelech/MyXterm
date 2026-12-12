@@ -71,10 +71,10 @@
       <p class="i18n-note" role="note">Die Oberfläche der App und der Issue-Tracker auf GitHub sind auf Englisch. Issues lesen wir auf Englisch (auf Russisch geht es auch).</p>
       <h1>Roadmap</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm ist ein kostenloser Open-Source-SSH-Client und Verbindungsmanager für macOS, Linux und Windows. <data class="rel" value="v0.1.1">v0.1.1</data>, das neueste stabile Release, ist erschienen; seine <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen</a> stehen in den Release Notes. Diese Seite zeigt, was in den aktuellen Builds funktioniert, was gerade im Review ist, was sich die ersten Nutzer gewünscht haben und was als Nächstes kommt. Die Termine im Plan sind grob und können sich verschieben, und jede Funktion ist kostenlos.</p>
+      <p data-i18n="fact" class="lede">MyXterm ist ein kostenloser Open-Source-SSH-Client und Verbindungsmanager für macOS, Linux und Windows. <data class="rel" value="v0.1.2">v0.1.2</data>, das neueste stabile Release, ist erschienen; seine <a href="/de/docs/changelog#v0.1.0-limitations">bekannten Einschränkungen</a> stehen in den Release Notes. Diese Seite zeigt, was in den aktuellen Builds funktioniert, was gerade im Review ist, was sich die ersten Nutzer gewünscht haben und was als Nächstes kommt. Die Termine im Plan sind grob und können sich verschieben, und jede Funktion ist kostenlos.</p>
       <p data-i18n="fact">Stand: <time datetime="2026-12-07">07.12.2026</time>. Der Status neben jedem Punkt stammt aus der <a href="/de/docs/features">Funktionsliste</a>; <q>teilweise</q> heißt: Es funktioniert, aber noch nicht alles aus seiner Spezifikation.</p>
 
-      <nav class="faq-index" aria-label="Auf dieser Seite"><h2>Auf dieser Seite</h2><ul><li><a href="#today">Was heute funktioniert</a></li><li><a href="#done-0-1-1">Fertig (in 0.1.1)</a></li><li><a href="#done">Fertig (in 0.1.0)</a></li><li><a href="#review">Gerade im Review</a></li><li><a href="#feedback">Aus dem Feedback der Nutzer</a></li><li><a href="#rc">Gefunden beim Test des Release Candidate</a></li><li><a href="#when">Was als Nächstes kommt und wann</a></li><li><a href="#next">Als Nächstes</a></li><li><a href="#later">Später (ohne Termine)</a></li><li><a href="#wont">Was wir nicht tun werden</a></li></ul></nav>
+      <nav class="faq-index" aria-label="Auf dieser Seite"><h2>Auf dieser Seite</h2><ul><li><a href="#today">Was heute funktioniert</a></li><li><a href="#done-0-1-2">Fertig (in 0.1.2)</a></li><li><a href="#done-0-1-1">Fertig (in 0.1.1)</a></li><li><a href="#done">Fertig (in 0.1.0)</a></li><li><a href="#review">Gerade im Review</a></li><li><a href="#feedback">Aus dem Feedback der Nutzer</a></li><li><a href="#rc">Gefunden beim Test des Release Candidate</a></li><li><a href="#when">Was als Nächstes kommt und wann</a></li><li><a href="#next">Als Nächstes</a></li><li><a href="#later">Später (ohne Termine)</a></li><li><a href="#wont">Was wir nicht tun werden</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -157,14 +157,29 @@
         <h3 id="numbers">Funktionsstatus in Zahlen</h3>
         <p>Jede Funktion wird mit Abnahmekriterien in <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a> geführt. Diese Zahlen werden bei jedem Build der Website aus dieser Datei gezählt.</p>
         <dl class="facts">
-          <dt>Erfasste Funktionen</dt><dd><data class="fcount" value="total">228</data></dd>
+          <dt>Erfasste Funktionen</dt><dd><data class="fcount" value="total">230</data></dd>
           <dt>Umgesetzt</dt><dd><data class="fcount" value="implemented">3</data></dd>
           <dt>Teilweise</dt><dd><data class="fcount" value="partial">77</data> (sie funktionieren, erfüllen aber noch nicht alles aus ihrer Spezifikation)</dd>
           <dt>In Arbeit</dt><dd><data class="fcount" value="in_progress">1</data></dd>
-          <dt>Geplant</dt><dd><data class="fcount" value="planned">147</data></dd>
+          <dt>Geplant</dt><dd><data class="fcount" value="planned">149</data></dd>
           <dt>Verifiziert</dt><dd><data class="fcount" value="verified">0</data> (umgesetzt, und die Tests laufen auf jedem System durch, für das die Funktion gilt)</dd>
         </dl>
         <p><a href="/de/docs/features">Vollständiger Funktionsstatus, Funktion für Funktion</a></p>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="done-0-1-2">
+        <h2 id="done-0-1-2">Fertig (in 0.1.2)</h2>
+        <p>Korrekturen zu dem, was Nutzer nach 0.1.0 und 0.1.1 gemeldet haben, veröffentlicht am 12. Dezember 2026 (<a href="/de/docs/changelog#v0.1.2">Release Notes</a>).</p>
+        <ul>
+          <li><strong>Maus in Terminalprogrammen:</strong> Midnight Commander, htop, vim und tmux erhalten Klicks, Ziehen und das Mausrad; mit gedrückter Shift-Taste markieren Sie Text wie bisher (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); von Hand geprüft unter Windows 11, Linux und macOS</li>
+          <li><strong>Jump-Hosts aus <code>~/.ssh/config</code>:</strong> <code>ProxyCommand</code>, Platzhalter-Blöcke und <code>Match</code> werden so aufgelöst, wie <code>ssh</code> sie auflöst, und ein Host mit unklarer Route wird mit einem Hinweis ausgelassen (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)</li>
+          <li><strong>Files-Panel:</strong> folgt dem Terminal-Ordner auf Linux-Servern, deren Shell ihn nicht meldet (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)</li>
+          <li><strong>MobaXterm-Import:</strong> auch RDP- und VNC-Sitzungen, und der richtige Benutzername für Sitzungen mit gespeicherten Zugangsdaten</li>
+          <li><strong>Fenster:</strong> merkt sich Größe und Position und passt auf kleine oder skalierte Bildschirme (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>); Werkzeugseiten scrollen und haben eine Bildlaufleiste (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>); die Tunnels-Seite ist in dunklen Themes lesbar (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)</li>
+          <li><strong>RDP:</strong> verbindet sich mit Windows-Servern mit Remotedesktop-Lizenzierung, von Hand von Windows 11 aus geprüft; Modifikatortasten bleiben auf dem entfernten Rechner nicht mehr gedrückt</li>
+          <li><strong>Seriell unter Windows:</strong> Tippen stockt nicht mehr, während der Port auf Daten wartet (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>); durch automatisierte Tests abgedeckt, noch nicht mit einem echten COM-Port ausprobiert</li>
+          <li><strong>Microsoft-Store-Paket:</strong> folgt der Virtualisierungsrichtlinie des Stores und braucht Windows 11</li>
+        </ul>
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-1">
@@ -223,11 +238,11 @@
         </ul>
         <p>Die Git-Integration (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) ist zusammen mit dem Plugin-System geplant. Bis dahin funktioniert Git in jedem Terminal-Tab.</p>
         <h3 id="feedback-0-1">Nach 0.1.0</h3>
-        <p>Was Nutzer in GitHub-Issues und in Kommentaren zu den Launch-Beiträgen gewünscht haben, mit Stand vom 9. Dezember 2026.</p>
+        <p>Was Nutzer in GitHub-Issues und in Kommentaren zu den Launch-Beiträgen gewünscht haben, mit Stand vom 12. Dezember 2026.</p>
         <ul>
           <li>Eine Bildlaufleiste im Terminal und Zurückblättern mit Umschalt+Bild↑ / Umschalt+Bild↓ (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): behoben in 0.1.1</li>
-          <li>Die Einstellungen und die anderen Werkzeugseiten lassen sich scrollen, wenn sie höher als das Fenster sind (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): behoben in <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, in Prüfung, für 0.1.2</li>
-          <li>RDP zu Servern mit Remotedesktop-Lizenzierung sowie RDP- und VNC-Sitzungen beim MobaXterm-Import: behoben in <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, in Prüfung, für 0.1.2</li>
+          <li>Die Einstellungen und die anderen Werkzeugseiten lassen sich scrollen, wenn sie höher als das Fenster sind (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): behoben in 0.1.2</li>
+          <li>RDP zu Servern mit Remotedesktop-Lizenzierung sowie RDP- und VNC-Sitzungen beim MobaXterm-Import: behoben in 0.1.2</li>
           <li>Tastenkürzel in den Einstellungen neu belegen, und Strg+Bild↑ / Strg+Bild↓ erreichen Programme wie vim, statt den Tab zu wechseln (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): geplant</li>
           <li>Ein Befehlsverlauf als Seitenleiste mit Filter, in der ein Doppelklick einen Befehl einfügt (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): geplant</li>
           <li>Ein gemeinsamer Sitzungsordner oder eine gemeinsame Datei, aus der ein ganzes Team seine Verbindungen lädt: geplant</li>
@@ -267,6 +282,7 @@
               <tr><th scope="row">4. Dezember 2026 (erledigt)</th><td>RC2, RC3, RC4 und RC5 sind veröffentlicht (<a href="/de/news/release-candidate-2">RC2</a>, <a href="/de/news/release-candidate-3">RC3</a>, <a href="/de/news/release-candidate-4">RC4</a>, <a href="/de/news/release-candidate-5">RC5</a>)</td></tr>
               <tr><th scope="row">Dezember 2026 (fertig)</th><td>0.1.0, das erste stabile Release: Release Candidates aktualisieren sich von selbst darauf, und Homebrew <code>adramelech/tap/myxterm</code> und Scoop <code>myxterm/myxterm</code> installieren es (<a href="/de/docs/changelog#v0.1.0">Release Notes</a>)</td></tr>
               <tr><th scope="row">7. Dezember 2026 (erledigt)</th><td>0.1.1: eine Bildlaufleiste und Shift+PgUp / Shift+PgDn zum Blättern im Scrollback des Terminals, kein leerer Verlauf mehr in einem neuen Windows-Tab und ein Schieber, der einem gehaltenen Ziehen folgt (<a href="/de/news/myxterm-0-1-1-terminal-scrollbar">News</a>, <a href="/de/docs/changelog#v0.1.1">Release Notes</a>)</td></tr>
+              <tr><th scope="row">12. Dezember 2026 (erledigt)</th><td>0.1.2: die Maus in mc, htop, vim und tmux, Jump-Hosts aus <code>~/.ssh/config</code>, Follow terminal folder ohne OSC 7, der MobaXterm-Import von RDP- und VNC-Sitzungen, Größe und Position des Fensters und RDP zu Servern mit Remotedesktop-Lizenzierung (<a href="/de/docs/changelog#v0.1.2">Release Notes</a>)</td></tr>
               <tr><th scope="row">Dezember 2026</th><td>Der Eintrag im Microsoft Store: 0.1.0-rc.5 wurde am 4. Dezember eingereicht und wartet auf die Zertifizierung (die Prüfung durch Microsoft dauert meist ein bis drei Werktage); MyXterm ist noch nicht im Store (<a href="/de/news/store-submission-and-windows-11">News</a>)</td></tr>
               <tr><th scope="row">Dezember 2026</th><td>Ein Test signierter Update-Hinweise in der App: In jedem Release Candidate sind die Signaturschlüssel für Updates eingebaut (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), daher kann er von einem neueren erfahren</td></tr>
               <tr><th scope="row">Dezember 2026 (fertig)</th><td>Ein eigenes Paket für Intel-Macs (x86_64), nachträglich zum Release v0.1.0 hinzugefügt; bisher nur in der CI gestartet, nicht von Hand ausprobiert</td></tr>
@@ -401,7 +417,7 @@
       <p>© 2026 Pavel Stegnii und die Mitwirkenden von MyXterm · Lizenziert unter <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Entwickelt von Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm ist ein unabhängiges Projekt und steht in keiner Verbindung zu Mobatek oder MobaXterm. MobaXterm ist eine Marke von Mobatek. Diese Website nutzt Google Analytics, das Cookies setzt, um Besuche zu zählen (<a href="/de/privacy#analytics">Datenschutz und Opt-out</a>); die Download- und Release-Seiten fragen außerdem die Release-Liste bei der öffentlichen GitHub-API ab.</p>
       <p>Apple und macOS sind Marken von Apple Inc. Windows ist eine Marke der Microsoft Corporation. Linux ist eine eingetragene Marke von Linus Torvalds. Apple- und Linux-Symbole von <a href="https://simpleicons.org/">Simple Icons</a> (CC0); das Windows-Symbol ist ein allgemeines Fenster, das für diese Website gezeichnet wurde.</p>
-      <p class="updated footer-updated" data-content="3db00b3d1259">Zuletzt aktualisiert: <time datetime="2026-12-09">09.12.2026</time></p>
+      <p class="updated footer-updated" data-content="9a8e8ee3449c">Zuletzt aktualisiert: <time datetime="2026-12-12">12.12.2026</time></p>
     </div>
   </footer>
 </body>

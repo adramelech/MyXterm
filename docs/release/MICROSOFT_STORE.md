@@ -49,7 +49,8 @@ Everything below is the owner's (an account in your name, a submission under you
      location sharing; no purchases. The app does connect to servers the user chooses (SSH, RDP…) and can download
      files from them: answer "yes" to unrestricted internet access if the questionnaire asks (a terminal can reach
      anything). Expected result: the lowest age rating, possibly with an "unrestricted internet" note.
-   - **Packages**: upload the `.msix` from step 4. Device family: Windows 10/11 Desktop only.
+   - **Packages**: upload the `.msix` from step 4. Device family: Windows Desktop, Windows 11 and later (MinVersion
+     10.0.22000.0: flexible virtualization, ADR-0012 §4).
    - **Store listing** (English): description and short description from `README.md`, plus this sentence at the end
      of the description: "Uninstalling MyXterm keeps your saved sessions, settings and logs (%APPDATA%\MyXterm) and
      your saved passwords (Windows Credential Manager), shared with the MyXterm installer and zip; delete them
@@ -69,17 +70,29 @@ Everything below is the owner's (an account in your name, a submission under you
 > helper process from its package folder. None of this is possible in an app container, so the app needs full trust.
 > It installs no services, drivers or scheduled tasks and writes nothing to the registry.
 
-**unvirtualizedResources**
+**unvirtualizedResources** (resubmission after the 2026-12-10 report, policy 10.6.3; answers its four questions)
 
-> MyXterm is a terminal: the user's own shells (PowerShell, cmd, WSL) and the tools they run inside it are child
-> processes of the app. The package turns off file-system and registry write virtualization
-> (FileSystemWriteVirtualization and RegistryWriteVirtualization disabled, for the whole package) so that:
-> (1) MyXterm's saved sessions, settings and logs stay in %APPDATA%\MyXterm, the same folder the MSI and portable
-> versions of MyXterm use, instead of a package-private copy that other installs and backup tools can't see and that
-> Windows deletes on uninstall or reinstall (users keep hundreds of saved sessions; losing them is a data-loss bug);
-> (2) what administrators do in a MyXterm terminal (create files in their profile, change HKCU settings, run
-> installers and tools) has the same effect as in any other terminal, instead of silently going into the package's
-> private copy. MyXterm itself writes no registry keys.
+> This submission no longer turns virtualization off for the package. It uses flexible virtualization: file-system
+> and registry write virtualization stay on, and exactly two folders are excluded, the app's own data folders
+> `$(KnownFolder:RoamingAppData)\MyXterm` and `$(KnownFolder:LocalAppData)\MyXterm`. No registry key is excluded.
+> unvirtualizedResources is declared only because Microsoft's flexible virtualization requires it for these
+> exclusions.
+>
+> 1. Why the exclusions are needed: MyXterm is a free, open-source SSH and terminal workstation for administrators
+> (https://github.com/adramelech/MyXterm). Its saved sessions (often hundreds), settings, known SSH host keys and
+> session logs live in those two folders, the same folders the MSI and zip versions of MyXterm use. With the default
+> virtualization, new files there would go to a package-private copy that Windows deletes on uninstall or reinstall,
+> so a reinstall would silently lose a user's sessions and host-key trust, and the Store and MSI versions would see
+> different data. Nothing else is excluded, so narrower scoping is not possible.
+> 2. Locations: only those two folders, written by MyXterm itself. MyXterm writes no registry keys and excludes none.
+> Child processes (the shells a user opens in a tab) get no exclusion from the manifest.
+> 3. User data: the two folders hold plain-text TOML settings and sessions, known_hosts and optional logs. No passwords
+> are stored there; saved passwords are in Windows Credential Manager. Uninstalling keeps the folders, as the MSI does,
+> so a reinstall or a switch to the MSI keeps the user's sessions. To remove everything, the user deletes
+> %APPDATA%\MyXterm and %LOCALAPPDATA%\MyXterm and the org.myxterm.MyXterm entries in Credential Manager; this is
+> documented at https://github.com/adramelech/MyXterm/blob/main/docs/user/DATA_LOCATIONS.md.
+> 4. Scope: the capability is used only for these two exclusions, which are essential to keep users' data. Our
+> release pipeline installs the package on every build and checks that only these two folders are excluded.
 
 ### Screenshots (1366×768 or larger, PNG; at least one, up to ten)
 

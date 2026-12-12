@@ -21,6 +21,9 @@
 //!   may sit elsewhere on the physical keyboard: documented limitation until the GPUI patch lands.
 //! - Non-modifier keys are sent as press + release at key-down (local auto-repeat sends more key-downs), so a
 //!   missed key-up can never leave a key stuck. Modifiers follow the local state and are released on focus loss.
+//!   A modifier a key or character needs that the user doesn't hold (synthesized input carries no modifier key
+//!   events) is released right after it, and every mouse event first brings the remote to the event's own
+//!   modifiers, so nothing the user doesn't hold reaches a remote click or wheel turn (BUG-118).
 //! - A key-down the platform swallowed before the pane saw it (macOS: a non-text key goes to the input context
 //!   first, and GPUI drops it when the context claims it without calling back) still has its key-up: a named key
 //!   whose key-up arrives with no key-down since its last key-up is sent then ([`Keyboard::key_up`]), once the
@@ -45,6 +48,10 @@ const LCTRL: u16 = 0x1D;
 const LSHIFT: u16 = 0x2A;
 const LALT: u16 = 0x38;
 const LWIN: u16 = 0xE05B;
+
+fn is_modifier(code: u16) -> bool {
+    matches!(code, LCTRL | LSHIFT | LALT | LWIN)
+}
 
 /// Set-1 scancode (`0xE0xx` = extended) for a GPUI key name, and whether the name implies Shift (`"!"` is Shift+1).
 pub fn scancode(key: &str) -> Option<(u16, bool)> {
@@ -244,6 +251,10 @@ impl Pairing {
 #[derive(Debug, Default)]
 pub struct Keyboard {
     remote: Mods,
+    /// The modifiers the user physically holds, as far as the pane knows: from modifier changes and pointer events,
+    /// never from a key's own modifiers (synthesized input carries those without any modifier key event). After
+    /// every key or character the remote is brought back to this (BUG-118).
+    local: Mods,
     pairing: Pairing,
     /// The text of the last key-down sent as a key (Space, Win+R): the OS may commit it as text as well
     /// (Windows posts WM_CHAR for every key-down), and it must not be typed twice.
@@ -272,11 +283,34 @@ impl Keyboard {
         Self::set(out, &mut self.remote.platform, m.platform, LWIN);
     }
 
+    /// After a key or character: releases every modifier it pressed that the user doesn't hold. One the user holds
+    /// but the character needed up (AltGr text, Shift before a Unicode character) is not pressed again here (a
+    /// lone Alt press and release opens the remote's menu bar); the next chord, modifier change or mouse event
+    /// brings it back.
+    fn restore(&mut self, out: &mut Vec<Command>) {
+        let (r, l) = (self.remote, self.local);
+        let keep = Mods {
+            control: r.control && l.control,
+            alt: r.alt && l.alt,
+            shift: r.shift && l.shift,
+            platform: r.platform && l.platform,
+        };
+        self.sync(keep, out);
+    }
+
     /// The local modifiers changed (GPUI `ModifiersChangedEvent`).
     pub fn modifiers_changed(&mut self, m: Mods) -> Vec<Command> {
+        self.local = m;
         let mut out = Vec::new();
         self.sync(m, &mut out);
         out
+    }
+
+    /// A mouse press, release, move or wheel turn is about to go to the remote with the modifiers the platform
+    /// reports for it: the remote holds exactly those first, so a click or wheel turn never carries a modifier
+    /// nobody holds (BUG-118) and Shift+click or Ctrl+drag still work.
+    pub fn pointer(&mut self, m: Mods) -> Vec<Command> {
+        self.modifiers_changed(m)
     }
 
     /// An input-method composition started, changed or committed: the keys it consumed never reached the pane,
@@ -301,7 +335,10 @@ impl Keyboard {
     /// One key-down. `key` is GPUI's key name, `key_char` the typed text.
     pub fn key_down(&mut self, key: &str, key_char: Option<&str>, m: Mods) -> Vec<Command> {
         let out = self.key_down_inner(key, key_char, m);
-        if out.iter().any(|c| matches!(c, Command::Key { .. })) {
+        if out
+            .iter()
+            .any(|c| matches!(c, Command::Key { scancode, .. } if !is_modifier(*scancode)))
+        {
             self.sent_as_key = printable(key_char).map(str::to_string);
         }
         out
@@ -344,6 +381,7 @@ impl Keyboard {
                 }
             }
         }
+        self.restore(&mut out);
         out
     }
 
@@ -356,7 +394,15 @@ impl Keyboard {
         self.key_down_inner(key, None, m)
     }
 
+    /// One key as press + release with the modifiers it needs, then the remote back to what the user holds: a
+    /// chord whose modifier no local event pressed (synthesized input) leaves nothing held.
     fn key_down_inner(&mut self, key: &str, key_char: Option<&str>, m: Mods) -> Vec<Command> {
+        let mut out = self.key_alone(key, key_char, m);
+        self.restore(&mut out);
+        out
+    }
+
+    fn key_alone(&mut self, key: &str, key_char: Option<&str>, m: Mods) -> Vec<Command> {
         let mut out = Vec::new();
         let altgr = m.control && m.alt && !m.platform;
         let text = printable(key_char).filter(|_| altgr || !(m.control || m.alt || m.platform));
@@ -397,6 +443,8 @@ impl Keyboard {
     /// Focus left the pane (or capture was released): nothing may stay held on the remote.
     pub fn release_all(&mut self) -> Vec<Command> {
         self.begin_capture();
+        // The pane no longer sees the keyboard: what is held now is learned again from the next event.
+        self.local = Mods::default();
         let mut out = Vec::new();
         self.sync(Mods::default(), &mut out);
         out.push(Command::ReleaseAll);
@@ -569,23 +617,148 @@ mod tests {
             control: true,
             ..Mods::default()
         };
+        // Ctrl held locally → held remotely; the chord is just the key.
+        assert_eq!(keys(&k.modifiers_changed(ctrl)), vec![(LCTRL, true)]);
         let out = k.key_down("c", Some("c"), ctrl);
-        assert_eq!(keys(&out), vec![(LCTRL, true), (0x2E, true), (0x2E, false)]);
+        assert_eq!(keys(&out), vec![(0x2E, true), (0x2E, false)]);
         assert!(chars(&out).is_empty());
         // Ctrl released locally → released remotely.
         assert_eq!(
             keys(&k.modifiers_changed(Mods::default())),
             vec![(LCTRL, false)]
         );
-        // Cmd maps to the Windows key.
+        // Cmd maps to the Windows key. A chord with no modifier event of its own (synthesized) carries its
+        // modifier around the key only.
         let cmd = Mods {
             platform: true,
             ..Mods::default()
         };
         assert_eq!(
             keys(&k.key_down("r", Some("r"), cmd)),
-            vec![(LWIN, true), (0x13, true), (0x13, false)]
+            vec![(LWIN, true), (0x13, true), (0x13, false), (LWIN, false)]
         );
+    }
+
+    const CTRL: Mods = Mods {
+        control: true,
+        alt: false,
+        shift: false,
+        platform: false,
+    };
+    const SHIFT: Mods = Mods {
+        control: false,
+        alt: false,
+        shift: true,
+        platform: false,
+    };
+
+    /// What the remote holds after these commands (its modifier keys only).
+    fn held_after(cmds: &[Command]) -> Mods {
+        let mut m = Mods::default();
+        for (code, down) in keys(cmds) {
+            match code {
+                LCTRL => m.control = down,
+                LALT => m.alt = down,
+                LSHIFT => m.shift = down,
+                LWIN => m.platform = down,
+                _ => {}
+            }
+        }
+        m
+    }
+
+    /// QA B27 (BUG-118): synthesized input (automation, auto-type, the character viewer) has no modifier key events
+    /// of its own, so the pane sees no ModifiersChanged. Ctrl+B then `%` (tmux's split) left Shift held on the
+    /// remote; the next click and wheel turn there carried a Shift nobody held. A synthesized chord or shifted
+    /// character releases what it pressed.
+    #[test]
+    fn synthesized_chords_and_shifted_text_leave_no_modifier_held() {
+        let mut k = Keyboard::new();
+        let mut all = Vec::new();
+        let out = k.key_down("b", Some("b"), CTRL);
+        assert_eq!(
+            keys(&out),
+            vec![(LCTRL, true), (0x30, true), (0x30, false), (LCTRL, false)]
+        );
+        all.extend(out);
+        let out = k.text("%");
+        assert_eq!(
+            keys(&out),
+            vec![(LSHIFT, true), (0x06, true), (0x06, false), (LSHIFT, false)]
+        );
+        all.extend(out);
+        // A shifted word: Shift once around it.
+        let out = k.text("AB");
+        assert_eq!(
+            keys(&out),
+            vec![
+                (LSHIFT, true),
+                (0x1E, true),
+                (0x1E, false),
+                (0x30, true),
+                (0x30, false),
+                (LSHIFT, false)
+            ]
+        );
+        all.extend(out);
+        assert_eq!(held_after(&all), Mods::default());
+        // The wheel turn after it goes out with nothing held, and needs nothing released first.
+        assert!(k.pointer(Mods::default()).is_empty());
+        assert_eq!(k.remote, Mods::default());
+    }
+
+    /// Modifiers the user really holds (the pane saw them change) stay held through keys and text, so Shift+click
+    /// and Ctrl+drag on the remote still work.
+    #[test]
+    fn physically_held_modifiers_stay_held() {
+        let mut k = Keyboard::new();
+        assert_eq!(keys(&k.modifiers_changed(SHIFT)), vec![(LSHIFT, true)]);
+        assert_eq!(
+            keys(&k.text("A%")),
+            vec![(0x1E, true), (0x1E, false), (0x06, true), (0x06, false)]
+        );
+        // A character that needs no Shift while Shift is held: up for it, and not tapped again (a lone modifier
+        // tap means something on the remote); the next mouse event brings it back, so Shift+click works.
+        assert_eq!(
+            keys(&k.text("a")),
+            vec![(LSHIFT, false), (0x1E, true), (0x1E, false)]
+        );
+        assert_eq!(keys(&k.pointer(SHIFT)), vec![(LSHIFT, true)], "Shift+click");
+        assert!(keys(&k.pointer(SHIFT)).is_empty());
+        assert_eq!(
+            keys(&k.modifiers_changed(Mods::default())),
+            vec![(LSHIFT, false)]
+        );
+        assert_eq!(keys(&k.modifiers_changed(CTRL)), vec![(LCTRL, true)]);
+        assert_eq!(
+            keys(&k.key_down("c", Some("c"), CTRL)),
+            vec![(0x2E, true), (0x2E, false)]
+        );
+        assert!(keys(&k.pointer(CTRL)).is_empty(), "Ctrl+drag");
+        assert_eq!(k.remote, CTRL);
+    }
+
+    /// A mouse event brings the remote to its own modifiers first: a held state the pane never saw released ends,
+    /// and a modifier only the pointer event reports (pressed while another window had the keyboard) is held.
+    #[test]
+    fn a_pointer_event_carries_exactly_the_local_modifiers() {
+        let mut k = Keyboard::new();
+        let ctrl_shift = Mods {
+            control: true,
+            shift: true,
+            ..Mods::default()
+        };
+        let _ = k.modifiers_changed(ctrl_shift);
+        assert_eq!(
+            keys(&k.pointer(Mods::default())),
+            vec![(LCTRL, false), (LSHIFT, false)]
+        );
+        assert_eq!(keys(&k.pointer(SHIFT)), vec![(LSHIFT, true)]);
+        // A shifted character typed meanwhile keeps the Shift the pointer reported as held.
+        assert_eq!(keys(&k.text("X")), vec![(0x2D, true), (0x2D, false)]);
+        // Focus loss releases everything and forgets what was held.
+        assert_eq!(keys(&k.release_all()), vec![(LSHIFT, false)]);
+        assert!(keys(&k.text("x")).iter().all(|(c, _)| !is_modifier(*c)));
     }
 
     #[test]
@@ -617,9 +790,10 @@ mod tests {
             shift: true,
             ..Mods::default()
         };
+        let _ = k.modifiers_changed(shift);
         assert_eq!(
             keys(&k.key_down("right", None, shift)),
-            vec![(LSHIFT, true), (0xE04D, true), (0xE04D, false)]
+            vec![(0xE04D, true), (0xE04D, false)]
         );
     }
 
@@ -759,19 +933,16 @@ mod tests {
         let _ = k.modifiers_changed(none);
         let out = type_key(&mut k, "a", "a", none, "a");
         assert_eq!(keys(&out), vec![(0x1E, true), (0x1E, false)]);
-        // A capital typed without the local Shift key (Caps Lock): Shift is pressed on the remote...
+        // A capital typed without the local Shift key (Caps Lock): Shift is pressed on the remote around it...
         let out = type_key(&mut k, "a", "A", none, "A");
         assert_eq!(
             keys(&out),
-            vec![(LSHIFT, true), (0x1E, true), (0x1E, false)]
+            vec![(LSHIFT, true), (0x1E, true), (0x1E, false), (LSHIFT, false)]
         );
         assert_eq!(typed_on_us_remote(&out), "A");
-        // ...and released for the next lowercase letter.
+        // ...so the next lowercase letter is just its key.
         let out = type_key(&mut k, "b", "b", none, "b");
-        assert_eq!(
-            keys(&out),
-            vec![(LSHIFT, false), (0x30, true), (0x30, false)]
-        );
+        assert_eq!(keys(&out), vec![(0x30, true), (0x30, false)]);
         // A layout where the character sits elsewhere (German Shift+7 = "/"): the US "/" key, no Shift.
         let _ = k.modifiers_changed(shift);
         let out = type_key(&mut k, "/", "/", shift, "/");
@@ -816,20 +987,14 @@ mod tests {
         // "+", "/" and "_": their own keys, with Shift exactly when the US layout needs it.
         assert_eq!(
             keys(&k.text("+")),
-            vec![(LSHIFT, true), (0x0D, true), (0x0D, false)]
+            vec![(LSHIFT, true), (0x0D, true), (0x0D, false), (LSHIFT, false)]
         );
-        assert_eq!(
-            keys(&k.text("/")),
-            vec![(LSHIFT, false), (0x35, true), (0x35, false)]
-        );
+        assert_eq!(keys(&k.text("/")), vec![(0x35, true), (0x35, false)]);
         assert_eq!(
             keys(&k.text("_")),
-            vec![(LSHIFT, true), (0x0C, true), (0x0C, false)]
+            vec![(LSHIFT, true), (0x0C, true), (0x0C, false), (LSHIFT, false)]
         );
-        assert_eq!(
-            keys(&k.text("-")),
-            vec![(LSHIFT, false), (0x0C, true), (0x0C, false)]
-        );
+        assert_eq!(keys(&k.text("-")), vec![(0x0C, true), (0x0C, false)]);
     }
 
     #[test]
@@ -900,7 +1065,7 @@ mod tests {
         );
         assert_eq!(
             keys(&press(&mut k, "c", Some("c"), ctrl)),
-            vec![(LCTRL, true), (0x2E, true), (0x2E, false)]
+            vec![(LCTRL, true), (0x2E, true), (0x2E, false), (LCTRL, false)]
         );
     }
 

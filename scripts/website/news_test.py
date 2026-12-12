@@ -238,6 +238,12 @@ class NewsBuild(unittest.TestCase):
         self.assertEqual(self.run_news("check", "--today", "2026-12-08").returncode, 0)
         self.assertNotEqual(self.run_news("check", "--today", "2026-12-14").returncode, 0, "a due post is missing")
 
+    def test_quoted_header_values_lose_their_quotes(self):
+        self.assertEqual(news.unquote('"Free SSH client: MyXterm"'), "Free SSH client: MyXterm")
+        self.assertEqual(news.unquote("'a: b'"), "a: b")
+        self.assertEqual(news.unquote('"half'), '"half')
+        self.assertEqual(news.unquote('plain "inner" text'), 'plain "inner" text')
+
     def test_build_is_idempotent(self):
         self.build("2026-12-08")
         before = {p: p.read_bytes() for p in self.site.rglob("*") if p.is_file()}
@@ -248,7 +254,7 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 20)
+        self.assertEqual(len(later), 21)
         for f in self.site.rglob("*"):
             if not f.is_file() or f.suffix.lower() in (".png", ".ico"):
                 continue
@@ -292,10 +298,11 @@ class NewsBuild(unittest.TestCase):
             page = self.site / f"{path}.html"
             check_html(self, page)
             self.assertIn(f'<link rel="canonical" href="{news.BASE}{path}">', page.read_text(encoding="utf-8"))
-        # Every top-level page that is meant to be found is in the sitemap (releases: empty without JS; 404: not a page).
+        # Every top-level page that is meant to be found is in the sitemap (releases: empty without JS; 404: not a page;
+        # yandex_*.html: Yandex Webmaster's ownership files, not pages).
         listed = {file for _, file in news.SITEMAP_PAGES}
         for f in self.site.glob("*.html"):
-            if f.name not in ("404.html", "releases.html"):
+            if f.name not in ("404.html", "releases.html") and not f.name.startswith("yandex_"):
                 self.assertIn(f.name, listed, f"{f.name} is missing from SITEMAP_PAGES")
 
     def test_link_to_a_later_post_fails(self):
@@ -311,6 +318,12 @@ class Drafts(unittest.TestCase):
     def test_lint(self):
         r = subprocess.run([sys.executable, str(HERE / "news.py"), "lint"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+
+    def test_placeholders_fail_lint(self):
+        self.assertEqual(news.placeholder_problems("t.md", "Text.\n\n- `<b>` is code, not a comment.\n"), [])
+        found = news.placeholder_problems("t.md", "Text.\n\n<!-- QA: fill in -->\n\nMore <!-- open\nend")
+        self.assertEqual(len(found), 2)
+        self.assertIn("<!-- QA: fill in -->", found[0])
 
     def test_markdown_subset(self):
         r = news.Renderer("t", {"a"}, {"a", "b"})

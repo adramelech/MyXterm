@@ -141,6 +141,13 @@ def asset_path(value, field, where):
     return rel
 
 
+def unquote(value):
+    """A header value written in YAML quotes ("…" or '…', needed when it contains ': ') is the text inside them."""
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
 def parse_draft(path, code=None):
     text = path.read_text(encoding="utf-8")
     where = path.relative_to(ROOT)
@@ -154,7 +161,7 @@ def parse_draft(path, code=None):
         if ":" not in line:
             raise NewsError(f"{where}:{n}: header line without 'key: value'")
         key, value = line.split(":", 1)
-        key, value = key.strip(), value.strip()
+        key, value = key.strip(), unquote(value.strip())
         if key not in REQUIRED + OPTIONAL:
             raise NewsError(f"{where}:{n}: unknown header field {key!r}")
         if key in meta:
@@ -958,6 +965,13 @@ def word_count(md):
     return len(re.findall(r"[\w’'./+-]+", md))
 
 
+def placeholder_problems(where, md):
+    """HTML comments in a draft: the Markdown subset has no comments, so one would be published as visible text.
+    Drafts prepared before an event (a release) mark what is still to fill with <!-- ... -->; lint fails until it is."""
+    return [f"{where}: unfilled placeholder {m.group(0)[:60]!r}: drafts have no comments, it would show as text"
+            for m in re.finditer(r"<!--.*?(?:-->|$)", md, flags=re.S)]
+
+
 def git_ok(*args):
     try:
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True).returncode == 0
@@ -974,6 +988,7 @@ def cmd_lint():
         n = word_count(p.body)
         if not WORDS_MIN <= n <= WORDS_MAX:
             problems.append(f"{where}: {n} words (want {WORDS_MIN}-{WORDS_MAX})")
+        problems += placeholder_problems(where, p.body)
         for field, text in (("title", p.title), ("summary", p.summary), ("body", p.body), ("image_alt", p.image_alt)):
             for m in BANNED.finditer(text):
                 problems.append(f"{where}: {field} mentions {m.group(0)!r}")
@@ -1044,6 +1059,7 @@ def translation_problems(lang, posts):
         n = word_count(t.body)
         if not WORDS_TRANSLATED[0] <= n <= WORDS_TRANSLATED[1]:
             problems.append(f"{where}: {n} words (want {WORDS_TRANSLATED[0]}-{WORDS_TRANSLATED[1]})")
+        problems += placeholder_problems(where, t.body)
         for field, text in (("title", t.title), ("summary", t.summary), ("body", t.body), ("image_alt", t.image_alt)):
             m = i18n.banned_match(text)
             if m:

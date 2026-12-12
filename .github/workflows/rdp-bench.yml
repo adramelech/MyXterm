@@ -43,7 +43,7 @@ jobs:
           workspaces: engines/rdp-engine -> ../../target
           key: rdp-bench-release
       - name: Install mold
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mold
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mold
       - name: Build the helper and the benchmark (release)
         run: cargo test --release --manifest-path engines/rdp-engine/Cargo.toml --target-dir target --locked --test gfx_bench --no-run
       - name: Runner

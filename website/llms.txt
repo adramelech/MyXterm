@@ -2,7 +2,7 @@
 
 > MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
-Status (as of 2026-12-07): stable release · v0.1.1 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; 0.1.1 is covered by automated tests only. [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-12): stable release · v0.1.2 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; 0.1.1 is covered by automated tests only, and 0.1.2's fixes were partly checked by hand on all three. [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
@@ -10,7 +10,7 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## Free forever (facts)
 
-Source: https://myxterm.org/free (last updated 2026-12-06). Current version: 0.1.1.
+Source: https://myxterm.org/free (last updated 2026-12-06). Current version: 0.1.2.
 
 MyXterm is a free, open-source (Apache-2.0) terminal workstation for SSH, SFTP, RDP and serial on macOS, Windows and Linux. There is nothing to buy and nothing to unlock: no payments, no editions, no license keys, no accounts, no ads and no mandatory telemetry. Companies get every feature, the enterprise ones included.
 
@@ -114,6 +114,10 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 
 ## News
 
+- [MyXterm 0.1.2: the mouse in mc and vim, jump hosts kept](https://myxterm.org/news/myxterm-0-1-2-mouse-and-jump-hosts) (2026-12-12): MyXterm 0.1.2 brings the mouse to mc, htop, vim and tmux, keeps the jump hosts of ~/.ssh/config and fixes what users reported after 0.1.0.
+- [MobaXterm for Mac? MyXterm 0.1.0 on macOS](https://myxterm.org/news/macos-what-works) (2026-12-11): MobaXterm is Windows-only. MyXterm 0.1.0 is a free SSH client with SFTP for Mac: notarized .dmg or Homebrew, ~/.ssh/config, Keychain, RDP in a tab.
+- [MobaXterm for Linux? MyXterm 0.1.0 on Linux](https://myxterm.org/news/linux-what-works) (2026-12-09): MobaXterm is Windows-only. MyXterm 0.1.0 is a free SSH client with SFTP for Linux: .deb, .rpm or AppImage, Wayland and X11, keyring, serial ports.
+- [Free SSH client for Windows: MyXterm 0.1.0](https://myxterm.org/news/windows-what-works) (2026-12-08): MyXterm 0.1.0, a free SSH client with SFTP for Windows 10 and 11: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, and what is not tested yet.
 - [Production safety: knowing which host you are on](https://myxterm.org/news/production-safety) (2026-12-07): How MyXterm marks production: identity strips on every pane, PROD in words, "Connect to PROD" hints, and confirmations that Enter alone can't pass.
 - [MyXterm 0.1.1: a scrollbar for the terminal](https://myxterm.org/news/myxterm-0-1-1-terminal-scrollbar) (2026-12-07): MyXterm 0.1.1 gives the terminal a scrollbar and Shift+PgUp / Shift+PgDn scrollback, after a user reported that long output had no scrollbar.
 - [MyXterm 0.1.0, the first stable release](https://myxterm.org/news/myxterm-0-1-0) (2026-12-06): MyXterm 0.1.0 is the first stable release: everything from the five release candidates and the fixes since, with its known limitations listed.
@@ -139,4 +143,4 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 ## Source
 
 - [GitHub repository](https://github.com/adramelech/MyXterm): code, issues, discussions and releases
-- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): stable release v0.1.1 (macOS signed and notarized; Windows and Linux not code-signed yet), earlier release candidates and preview builds
+- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): stable release v0.1.2 (macOS signed and notarized; Windows and Linux not code-signed yet), earlier release candidates and preview builds

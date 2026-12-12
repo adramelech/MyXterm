@@ -300,11 +300,11 @@ pages = ["index"]
 src = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">View on GitHub</a> · <a href="/download#build">Build from source</a>'''
 tgt = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">Открыть на GitHub</a> · <a href="/download#build">Собрать из исходного кода</a>'''
 
-[segments.4952f10a5a85]
+[segments.adfbd22ce5a8]
 pages = ["index"]
 fact = true
-src = '''<data/> <data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; 0.1.1 is covered by automated tests only. <a href="/docs/changelog#v0.1.0-limitations">Known limitations</a>'''
-tgt = '''<data/> <data/>&nbsp;— текущий стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны. Релизы до 0.1.0 тестировались вручную на macOS (Apple silicon), Windows 11 / Windows Server 2022 и Linux; 0.1.1 покрыт только автоматическими тестами. <a href="/docs/changelog#v0.1.0-limitations">Известные ограничения</a>'''
+src = '''<data/> <data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; 0.1.1 is covered by automated tests only, and 0.1.2's fixes were partly checked by hand on all three. <a href="/docs/changelog#v0.1.0-limitations">Known limitations</a>'''
+tgt = '''<data/> <data/>&nbsp;— текущий стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны. Релизы до 0.1.0 тестировались вручную на macOS (Apple silicon), Windows 11 / Windows Server 2022 и Linux; 0.1.1 покрыт только автоматическими тестами, а исправления 0.1.2 частично проверены вручную на всех трёх. <a href="/docs/changelog#v0.1.0-limitations">Известные ограничения</a>'''
 
 [segments.ca4124417678]
 pages = ["index"]
@@ -920,11 +920,11 @@ fact = true
 src = "Platforms"
 tgt = "Платформы"
 
-[segments.48d66f9268ed]
+[segments.b2561f058775]
 pages = ["index"]
 fact = true
-src = "macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux, 0.1.1 by automated tests only; packages are built and tested in CI"
-tgt = "macOS (Apple silicon и Intel, отдельная сборка для каждого), Windows 10/11 x64, Linux x64. Релизы до 0.1.0 тестировались вручную на macOS (Apple silicon), Windows 11 / Windows Server 2022 и Linux, 0.1.1&nbsp;— только автоматическими тестами; пакеты собираются и тестируются в CI"
+src = "macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux, 0.1.1 by automated tests only, 0.1.2's fixes partly by hand; packages are built and tested in CI"
+tgt = "macOS (Apple silicon и Intel, отдельная сборка для каждого), Windows 10/11 x64, Linux x64. Релизы до 0.1.0 тестировались вручную на macOS (Apple silicon), Windows 11 / Windows Server 2022 и Linux, 0.1.1&nbsp;— только автоматическими тестами, исправления 0.1.2&nbsp;— частично вручную; пакеты собираются и тестируются в CI"
 
 [segments.920e413c7d41]
 pages = ["index", "download", "docs/getting-started", "docs/features"]
@@ -1176,11 +1176,11 @@ fact = true
 src = '''<svg/>Windows <span class="yours">your system</span>'''
 tgt = '''<svg/>Windows <span class="yours">ваша система</span>'''
 
-[segments.e4078b21e8d0]
+[segments.da994c2492a6]
 pages = ["download"]
 fact = true
-src = "Windows 10/11, x64. Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022; 0.1.1 by automated tests only."
-tgt = "Windows 10/11, x64. Версии до 0.1.0 проверены вручную в Windows 11 и Windows Server 2022; 0.1.1&nbsp;— только автоматическими тестами."
+src = "Windows 10/11, x64. Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022; 0.1.1 by automated tests only; 0.1.2's fixes partly by hand on Windows 11 (see the release notes)."
+tgt = "Windows 10/11, x64. Версии до 0.1.0 проверены вручную в Windows 11 и Windows Server 2022; 0.1.1&nbsp;— только автоматическими тестами; исправления 0.1.2&nbsp;— частично вручную в Windows 11 (см. примечания к релизу)."
 
 [segments.f77ab6144c46]
 pages = ["download", "download-windows"]
@@ -1248,11 +1248,11 @@ fact = true
 src = '''<svg/>Linux <span class="yours">your system</span>'''
 tgt = '''<svg/>Linux <span class="yours">ваша система</span>'''
 
-[segments.74e4e565aa20]
+[segments.35b615c9f33d]
 pages = ["download"]
 fact = true
-src = "x64; Wayland or X11 and a Vulkan driver. Releases up to 0.1.0 tested by hand on an Ubuntu desktop; 0.1.1 by automated tests only."
-tgt = "x64; Wayland или X11 и драйвер Vulkan. Версии до 0.1.0 проверены вручную на рабочем столе Ubuntu; 0.1.1&nbsp;— только автоматическими тестами."
+src = "x64; Wayland or X11 and a Vulkan driver. Releases up to 0.1.0 tested by hand on an Ubuntu desktop; 0.1.1 by automated tests only; 0.1.2's fixes partly by hand on Linux (see the release notes)."
+tgt = "x64; Wayland или X11 и драйвер Vulkan. Версии до 0.1.0 проверены вручную на рабочем столе Ubuntu; 0.1.1&nbsp;— только автоматическими тестами; исправления 0.1.2&nbsp;— частично вручную в Linux (см. примечания к релизу)."
 
 [segments.93c5a3032b68]
 pages = ["download", "download-linux"]
@@ -1995,11 +1995,11 @@ fact = true
 src = "Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi."
 tgt = "Изменения кода на Rust собираются и тестируются в CI на Windows (форматирование, линтеры, модульные тесты, проверка запуска), а CI устанавливает, запускает и удаляет .msi."
 
-[segments.39750abd731f]
+[segments.14867da76856]
 pages = ["download-windows"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn fixes a blank history on a new tab and lets the scrollbar thumb follow a held drag; on Windows these are covered by automated tests (the new-tab fix including a real Windows console in CI), not tested by hand."
-tgt = "Каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную в Windows 11 и Windows Server 2022: SSH, SFTP, удалённый рабочий стол и многое другое. Версия 0.1.0 эти проверки прошла. Версия 0.1.1 добавляет полосу прокрутки терминала, Shift+PgUp / Shift+PgDn, исправление пустой истории в новых вкладках и ползунок, который следует за удерживаемым перетаскиванием; в Windows их покрывают автоматические тесты (исправление новой вкладки, в том числе на настоящей консоли Windows в CI), вручную они не проверялись."
+src = '''Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn fixes a blank history on a new tab and lets the scrollbar thumb follow a held drag; on Windows these are covered by automated tests (the new-tab fix including a real Windows console in CI), not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11: the mouse in terminal programs over SSH, follow terminal folder, the MobaXterm import, scrolling the tool pages, the Tunnels colours, the session log after closing with the X button and RDP to a server with Remote Desktop licensing. The rest have automated tests only (see the <a href="/docs/changelog#v0.1.2-limitations">release notes</a>).'''
+tgt = '''Каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную в Windows 11 и Windows Server 2022: SSH, SFTP, удалённый рабочий стол и многое другое. Версия 0.1.0 эти проверки прошла. Версия 0.1.1 добавляет полосу прокрутки терминала, Shift+PgUp / Shift+PgDn, исправление пустой истории в новых вкладках и ползунок, который следует за удерживаемым перетаскиванием; в Windows их покрывают автоматические тесты (исправление новой вкладки, в том числе на настоящей консоли Windows в CI), вручную они не проверялись. Многие исправления 0.1.2 проверены вручную в Windows 11: мышь в программах терминала по SSH, Follow terminal folder, импорт из MobaXterm, прокрутка служебных страниц, цвета Tunnels, журнал сессии после закрытия кнопкой X и RDP к серверу с лицензированием удалённых рабочих столов. Остальное покрыто только автоматическими тестами (см. <a href="/docs/changelog#v0.1.2-limitations">примечания к релизу</a>).'''
 
 [segments.a68f2908296e]
 pages = ["download-windows"]
@@ -2964,11 +2964,11 @@ fact = true
 src = "Every push to <code>main</code> and every pull request is built and tested in CI on Ubuntu 24.04. The release workflow builds the four packages, validates the desktop file and AppStream metadata, inspects the .deb and .rpm, and runs the AppImage with <code>--version</code>."
 tgt = "Каждый push в <code>main</code> и каждый pull request собирается и тестируется в CI на Ubuntu 24.04. Workflow релиза собирает четыре пакета, проверяет desktop-файл и метаданные AppStream, исследует .deb и .rpm и запускает AppImage с <code>--version</code>."
 
-[segments.79bc3e9b8844]
+[segments.9ad771af68a1]
 pages = ["download-linux"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn drops a blank history on a fresh tab and lets the scrollbar thumb follow a held drag; on Linux these are covered by automated tests, not tested by hand. Other distributions, desktops and GPU drivers are not checked by hand."
-tgt = "Каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную на виртуальной машине с рабочим столом Linux (Ubuntu), и версия 0.1.0 эти проверки прошла. Версия 0.1.1 добавляет полосу прокрутки терминала и Shift+PgUp / Shift+PgDn, отбрасывает пустую историю в свежей вкладке и заставляет ползунок следовать за удерживаемым перетаскиванием; в Linux их покрывают автоматические тесты, вручную они не проверялись. Другие дистрибутивы, рабочие среды и драйверы GPU вручную не проверяются."
+src = '''Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn drops a blank history on a fresh tab and lets the scrollbar thumb follow a held drag; on Linux these are covered by automated tests, not tested by hand. Several of 0.1.2's fixes were checked by hand on Linux: the mouse in mc and tmux, scrolling the tool pages and their scrollbar, a maximized window after a restart, the session log after closing with the X button and the <code>~/.ssh/config</code> import; the rest have automated tests only (see the <a href="/docs/changelog#v0.1.2-limitations">release notes</a>). Other distributions, desktops and GPU drivers are not checked by hand.'''
+tgt = '''Каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную на виртуальной машине с рабочим столом Linux (Ubuntu), и версия 0.1.0 эти проверки прошла. Версия 0.1.1 добавляет полосу прокрутки терминала и Shift+PgUp / Shift+PgDn, отбрасывает пустую историю в свежей вкладке и заставляет ползунок следовать за удерживаемым перетаскиванием; в Linux их покрывают автоматические тесты, вручную они не проверялись. Несколько исправлений 0.1.2 проверены вручную в Linux: мышь в mc и tmux, прокрутка служебных страниц и их полоса прокрутки, развёрнутое окно после перезапуска, журнал сессии после закрытия кнопкой X и импорт <code>~/.ssh/config</code>; остальное покрыто только автоматическими тестами (см. <a href="/docs/changelog#v0.1.2-limitations">примечания к релизу</a>). Другие дистрибутивы, рабочие среды и драйверы GPU вручную не проверяются.'''
 
 [segments.b7173d048724]
 pages = ["download-linux"]
@@ -3287,11 +3287,11 @@ fact = true
 src = "Not applicable"
 tgt = "Неприменимо"
 
-[segments.6c2852ec3d1b]
+[segments.11eb13ab9a84]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = '''Imports MobaXterm SSH sessions and folders, never reads passwords <span class="st st-partial">partial</span> <span class="id">SESS-005</span>; also PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS planned), OpenSSH config <span class="id">SSH-011</span>'''
-tgt = '''Импортирует SSH-сессии и папки MobaXterm, пароли никогда не читает <span class="st st-partial">частично</span> <span class="id">SESS-005</span>; также PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS в планах), конфигурация OpenSSH <span class="id">SSH-011</span>'''
+src = '''Imports MobaXterm SSH, RDP and VNC sessions and folders, never reads passwords <span class="st st-partial">partial</span> <span class="id">SESS-005</span>; also PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS planned), OpenSSH config <span class="id">SSH-011</span>'''
+tgt = '''Импортирует SSH-, RDP- и VNC-сессии и папки MobaXterm, пароли никогда не читает <span class="st st-partial">частично</span> <span class="id">SESS-005</span>; также PuTTY <span class="id">SESS-006</span>, SecureCRT <span class="id">SESS-008</span> (Royal&nbsp;TS в планах), конфигурация OpenSSH <span class="id">SSH-011</span>'''
 
 [segments.67303207dcad]
 pages = ["mobaxterm-alternative"]
@@ -3627,11 +3627,11 @@ fact = true
 src = "In MyXterm: File → Import MobaXterm Sessions… (or Import on the Hosts page) and pick a <code>.mxtsessions</code> export or your <code>MobaXterm.ini</code>."
 tgt = "В MyXterm: File → Import MobaXterm Sessions… (или Import на странице Hosts) и выберите экспорт <code>.mxtsessions</code> или свой <code>MobaXterm.ini</code>."
 
-[segments.a80415ce13de]
+[segments.b5599df7e2c2]
 pages = ["mobaxterm-alternative"]
 fact = true
-src = "MyXterm imports your SSH sessions and their folders; other session types are skipped and counted in the summary. Re-importing the same file doesn't duplicate them. It never reads saved passwords: store credentials again in MyXterm, where they go into the OS keychain."
-tgt = "MyXterm импортирует ваши SSH-сессии и их папки; сессии других типов пропускаются и учитываются в итоговой сводке. Повторный импорт того же файла не создаёт дубликатов. Сохранённые пароли он никогда не читает: заново сохраните учётные данные в MyXterm, где они попадут в хранилище ключей ОС."
+src = "MyXterm imports your SSH, RDP and VNC sessions and their folders; other session types are skipped and counted in the summary. Re-importing the same file doesn't duplicate them. It never reads saved passwords: store credentials again in MyXterm, where they go into the OS keychain."
+tgt = "MyXterm импортирует ваши SSH-, RDP- и VNC-сессии и их папки; сессии других типов пропускаются и учитываются в итоговой сводке. Повторный импорт того же файла не создаёт дубликатов. Сохранённые пароли он никогда не читает: заново сохраните учётные данные в MyXterm, где они попадут в хранилище ключей ОС."
 
 [segments.e32adea436d2]
 pages = ["mobaxterm-alternative"]
@@ -4550,11 +4550,11 @@ fact = true
 src = "Can it import my MobaXterm sessions?"
 tgt = "Можно ли импортировать мои сессии MobaXterm?"
 
-[segments.1efbc9d30573]
+[segments.5aea874c8012]
 pages = ["faq"]
 fact = true
-src = "Yes. File, Import MobaXterm Sessions reads a .mxtsessions export or MobaXterm.ini and imports SSH sessions with their folders. Other session types are skipped and counted. It never reads saved passwords. PuTTY, SecureCRT and OpenSSH config imports exist too; Royal TS is planned. MyXterm is not affiliated with Mobatek or MobaXterm."
-tgt = "Да. Команда File → Import MobaXterm Sessions читает экспорт .mxtsessions или MobaXterm.ini и импортирует SSH-сессии вместе с папками. Сессии других типов пропускаются и подсчитываются. Сохранённые пароли никогда не читаются. Есть также импорт из PuTTY, SecureCRT и конфигурации OpenSSH; импорт из Royal TS запланирован. MyXterm не связан с Mobatek или MobaXterm."
+src = "Yes. File, Import MobaXterm Sessions reads a .mxtsessions export or MobaXterm.ini and imports SSH, RDP and VNC sessions with their folders. Other session types are skipped and counted. It never reads saved passwords. PuTTY, SecureCRT and OpenSSH config imports exist too; Royal TS is planned. MyXterm is not affiliated with Mobatek or MobaXterm."
+tgt = "Да. Команда File → Import MobaXterm Sessions читает экспорт .mxtsessions или MobaXterm.ini и импортирует SSH-, RDP- и VNC-сессии вместе с папками. Сессии других типов пропускаются и подсчитываются. Сохранённые пароли никогда не читаются. Есть также импорт из PuTTY, SecureCRT и конфигурации OpenSSH; импорт из Royal TS запланирован. MyXterm не связан с Mobatek или MobaXterm."
 
 [segments.e6e06a86e494]
 pages = ["faq"]
@@ -4654,6 +4654,11 @@ pages = ["roadmap", "docs/features"]
 fact = true
 src = '''<a href="#today">What works today</a>'''
 tgt = '''<a href="#today">Что работает уже сейчас</a>'''
+
+[segments.7575089ee630]
+pages = ["roadmap"]
+src = '''<a href="#done-0-1-2">Done (in 0.1.2)</a>'''
+tgt = '''<a href="#done-0-1-2">Готово (в 0.1.2)</a>'''
 
 [segments.4656f58917f8]
 pages = ["roadmap"]
@@ -5042,6 +5047,66 @@ fact = true
 src = '''<a href="/docs/features">Full feature status, feature by feature</a>'''
 tgt = '''<a href="/docs/features">Полное состояние, по каждой функции</a>'''
 
+[segments.2712c9aa1157]
+pages = ["roadmap"]
+fact = true
+src = "Done (in 0.1.2)"
+tgt = "Готово (в 0.1.2)"
+
+[segments.c23e08576950]
+pages = ["roadmap"]
+fact = true
+src = '''Fixes for what users reported after 0.1.0 and 0.1.1, published on 12 December 2026 (<a href="/docs/changelog#v0.1.2">release notes</a>).'''
+tgt = '''Исправления по сообщениям пользователей после 0.1.0 и 0.1.1, опубликованы 12&nbsp;декабря 2026&nbsp;г. (<a href="/docs/changelog#v0.1.2">примечания к релизу</a>).'''
+
+[segments.a69b5de21ed7]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Mouse in terminal programs:</strong> Midnight Commander, htop, vim and tmux get clicks, drags and the wheel; hold Shift to select text as before (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); checked by hand on Windows 11, Linux and macOS'''
+tgt = '''<strong>Мышь в программах терминала:</strong> Midnight Commander, htop, vim и tmux получают клики, перетаскивание и колесо; с зажатым Shift текст выделяется, как раньше (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); проверено вручную в Windows 11, Linux и macOS'''
+
+[segments.c16829a07a84]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Jump hosts from <code>~/.ssh/config</code>:</strong> <code>ProxyCommand</code>, wildcard blocks and <code>Match</code> are resolved the way <code>ssh</code> resolves them, and a host whose route is unclear is left out with a notice (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)'''
+tgt = '''<strong>Jump-хосты из <code>~/.ssh/config</code>:</strong> <code>ProxyCommand</code>, блоки с подстановочными знаками и <code>Match</code> разбираются так же, как их разбирает <code>ssh</code>, а хост с неясным маршрутом пропускается с уведомлением (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)'''
+
+[segments.d4fc09d080fd]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Files panel:</strong> follows the terminal folder on Linux servers whose shell doesn't report it (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)'''
+tgt = '''<strong>Панель Files:</strong> следует за папкой терминала на серверах Linux, оболочка которых её не сообщает (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)'''
+
+[segments.32b29187b4f6]
+pages = ["roadmap"]
+fact = true
+src = "<strong>MobaXterm import:</strong> RDP and VNC sessions too, and the right user name for sessions with a stored credential"
+tgt = "<strong>Импорт из MobaXterm:</strong> теперь и сессии RDP и VNC, и правильное имя пользователя для сессий с сохранёнными учётными данными"
+
+[segments.2e40f7dcd54d]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Window:</strong> remembers its size and place, and fits small or scaled screens (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>); tool pages scroll and have a scrollbar (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>); the Tunnels page is readable in dark themes (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)'''
+tgt = '''<strong>Окно:</strong> запоминает свой размер и положение и помещается на маленьких или масштабированных экранах (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>); служебные страницы прокручиваются и имеют полосу прокрутки (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>); страница Tunnels читается в тёмных темах (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)'''
+
+[segments.1750eae76105]
+pages = ["roadmap"]
+fact = true
+src = "<strong>RDP:</strong> connects to Windows servers with Remote Desktop licensing, checked by hand from Windows 11; modifier keys no longer stay held on the remote"
+tgt = "<strong>RDP:</strong> подключается к серверам Windows с лицензированием удалённых рабочих столов, проверено вручную из Windows 11; клавиши-модификаторы больше не остаются зажатыми на удалённом компьютере"
+
+[segments.db5ce6508a5a]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Serial on Windows:</strong> typing no longer stalls while the port waits for data (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>); covered by automated tests, not yet tried with a real COM port'''
+tgt = '''<strong>Последовательный порт в Windows:</strong> ввод больше не зависает, пока порт ждёт данных (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>); покрыто автоматическими тестами, на настоящем COM-порту пока не проверялось'''
+
+[segments.70ce0b5a83f8]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Microsoft Store package:</strong> follows the Store's virtualization policy and needs Windows 11"
+tgt = "<strong>Пакет Microsoft Store:</strong> соответствует политике виртуализации Store и требует Windows 11"
+
 [segments.714c0024f55b]
 pages = ["roadmap"]
 fact = true
@@ -5270,11 +5335,11 @@ fact = true
 src = "After 0.1.0"
 tgt = "После 0.1.0"
 
-[segments.0fbcf0511105]
+[segments.5a5bd0fbd80d]
 pages = ["roadmap"]
 fact = true
-src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 9 December 2026."
-tgt = "О чём пользователи просили в GitHub Issues и в комментариях к публикациям о запуске; состояние на 9 декабря 2026 года."
+src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 12 December 2026."
+tgt = "О чём пользователи просили в GitHub Issues и в комментариях к публикациям о запуске; состояние на 12 декабря 2026 года."
 
 [segments.0bce59b244dd]
 pages = ["roadmap"]
@@ -5282,17 +5347,17 @@ fact = true
 src = '''A scrollbar in the terminal and Shift+PgUp / Shift+PgDn scrollback (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): fixed in 0.1.1'''
 tgt = '''Полоса прокрутки в терминале и прокрутка истории по Shift+PgUp / Shift+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): исправлено в 0.1.1'''
 
-[segments.e1afbf980b92]
+[segments.3229d20d722a]
 pages = ["roadmap"]
 fact = true
-src = '''Settings and the other tool pages scroll when they are taller than the window (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, in review, for 0.1.2'''
-tgt = '''Настройки и другие служебные страницы прокручиваются, если не помещаются в окно (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): исправлено в <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, на проверке, войдёт в 0.1.2'''
+src = '''Settings and the other tool pages scroll when they are taller than the window (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): fixed in 0.1.2'''
+tgt = '''Настройки и другие служебные страницы прокручиваются, если не помещаются в окно (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): исправлено в 0.1.2'''
 
-[segments.7e3470549d22]
+[segments.31b8974a9b5f]
 pages = ["roadmap"]
 fact = true
-src = '''RDP to servers with Remote Desktop licensing, and RDP and VNC sessions in the MobaXterm import: fixed in <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, in review, for 0.1.2'''
-tgt = '''RDP к серверам с лицензированием удалённых рабочих столов, сессии RDP и VNC при импорте из MobaXterm: исправлено в <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, на проверке, войдёт в 0.1.2'''
+src = "RDP to servers with Remote Desktop licensing, and RDP and VNC sessions in the MobaXterm import: fixed in 0.1.2"
+tgt = "RDP к серверам с лицензированием удалённых рабочих столов, сессии RDP и VNC при импорте из MobaXterm: исправлено в 0.1.2"
 
 [segments.fbc3e6efdc19]
 pages = ["roadmap"]
@@ -5473,6 +5538,18 @@ pages = ["roadmap"]
 fact = true
 src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, no blank history on a new Windows tab, and a scrollbar thumb that follows a held drag (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
 tgt = '''0.1.1: полоса прокрутки и Shift+PgUp / Shift+PgDn для листания буфера прокрутки терминала, без пустой истории в новой вкладке Windows и ползунок, который следует за удерживаемым перетаскиванием (<a href="/news/myxterm-0-1-1-terminal-scrollbar">новость</a>, <a href="/docs/changelog#v0.1.1">примечания к релизу</a>)'''
+
+[segments.00b02c310568]
+pages = ["roadmap"]
+fact = true
+src = "12 December 2026 (done)"
+tgt = "12&nbsp;декабря 2026&nbsp;г. (выполнено)"
+
+[segments.c8669663db4f]
+pages = ["roadmap"]
+fact = true
+src = '''0.1.2: the mouse in mc, htop, vim and tmux, jump hosts from <code>~/.ssh/config</code>, follow terminal folder without OSC 7, the MobaXterm import of RDP and VNC sessions, the window's size and place, and RDP to servers with Remote Desktop licensing (<a href="/docs/changelog#v0.1.2">release notes</a>)'''
+tgt = '''0.1.2: мышь в mc, htop, vim и tmux, jump-хосты из <code>~/.ssh/config</code>, Follow terminal folder без OSC 7, импорт сессий RDP и VNC из MobaXterm, размер и положение окна и RDP к серверам с лицензированием удалённых рабочих столов (<a href="/docs/changelog#v0.1.2">примечания к релизу</a>)'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
@@ -6405,17 +6482,17 @@ pages = ["alternatives"]
 src = "What MyXterm imports today"
 tgt = "Что MyXterm импортирует сегодня"
 
-[segments.788549c7b2b4]
+[segments.59599e2f457d]
 pages = ["alternatives"]
 fact = true
-src = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> or <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (<code>.reg</code> export or <code>~/.putty/sessions</code>) and <strong>SecureCRT</strong> (XML export or the <code>Config</code> folder): SSH sessions with their folders. Other session types are skipped and counted in the summary."
-tgt = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> или <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (экспорт <code>.reg</code> или <code>~/.putty/sessions</code>) и <strong>SecureCRT</strong> (XML-экспорт или папка <code>Config</code>): SSH-сессии вместе с папками. Сессии других типов пропускаются и учитываются в итоговой сводке."
+src = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> or <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (<code>.reg</code> export or <code>~/.putty/sessions</code>) and <strong>SecureCRT</strong> (XML export or the <code>Config</code> folder): SSH sessions with their folders, and from MobaXterm also RDP and VNC sessions. Other session types are skipped and counted in the summary."
+tgt = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> или <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (экспорт <code>.reg</code> или <code>~/.putty/sessions</code>) и <strong>SecureCRT</strong> (XML-экспорт или папка <code>Config</code>): SSH-сессии вместе с папками, а из MobaXterm ещё и сессии RDP и VNC. Сессии других типов пропускаются и учитываются в итоговой сводке."
 
-[segments.dd11314f0d99]
+[segments.4144d682c9d9]
 pages = ["alternatives"]
 fact = true
-src = "<strong><code>~/.ssh/config</code></strong>: Host, HostName, User, Port, ProxyJump, IdentityFile and Include."
-tgt = "<strong><code>~/.ssh/config</code></strong>: Host, HostName, User, Port, ProxyJump, IdentityFile и Include."
+src = "<strong><code>~/.ssh/config</code></strong>: Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile and Include, resolved per host as <code>ssh</code> does; a host whose route can't be read with certainty is left out and named."
+tgt = "<strong><code>~/.ssh/config</code></strong>: Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile и Include, разбираются отдельно для каждого хоста так, как это делает <code>ssh</code>; хост, маршрут которого нельзя определить с уверенностью, пропускается и называется в уведомлении."
 
 [segments.a5d8be340cc6]
 pages = ["alternatives"]
@@ -6435,11 +6512,11 @@ fact = true
 src = "Which tools can MyXterm import sessions from?"
 tgt = "Из каких инструментов MyXterm импортирует сессии?"
 
-[segments.2ece89ec527a]
+[segments.4396955cd8af]
 pages = ["alternatives"]
 fact = true
-src = "Today: MobaXterm, PuTTY and SecureCRT (SSH sessions with their folders) and ~/.ssh/config. Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan and CSV/JSON importers are planned. Passwords are never imported."
-tgt = "Сегодня: из MobaXterm, PuTTY и SecureCRT (SSH-сессии вместе с папками) и из ~/.ssh/config. Импорт из Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan и CSV/JSON запланирован. Пароли никогда не импортируются."
+src = "Today: MobaXterm, PuTTY and SecureCRT (SSH sessions with their folders, plus RDP and VNC from MobaXterm) and ~/.ssh/config. Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan and CSV/JSON importers are planned. Passwords are never imported."
+tgt = "Сегодня: из MobaXterm, PuTTY и SecureCRT (SSH-сессии вместе с папками, а из MobaXterm ещё RDP и VNC) и из ~/.ssh/config. Импорт из Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan и CSV/JSON запланирован. Пароли никогда не импортируются."
 
 [segments.b7c4db51f309]
 pages = ["alternatives", "mremoteng-alternative"]
@@ -11276,11 +11353,11 @@ fact = true
 src = '''In MyXterm, choose <q>Import from MobaXterm…</q> (Session menu, command palette, or Import on the Hosts page) and pick the <code>.mxtsessions</code> file or <code>MobaXterm.ini</code> <span class="st st-partial">partial</span> <span class="id">SESS-005</span>.'''
 tgt = '''В MyXterm выберите <q>Import from MobaXterm…</q> (меню Session, палитра команд или кнопка Import на странице Hosts) и укажите файл <code>.mxtsessions</code> или <code>MobaXterm.ini</code> <span class="st st-partial">частично</span> <span class="id">SESS-005</span>.'''
 
-[segments.9ab58dbbca33]
+[segments.a70540f35b52]
 pages = ["mobaxterm-license-key"]
 fact = true
-src = "Read the summary: SSH sessions come across with their folders, host, port, user, jump hosts and comments. Other session types are skipped and counted, and importing the same file again creates no duplicates."
-tgt = "Прочитайте сводку: SSH-сессии переносятся вместе с папками, хостом, портом, пользователем, jump-хостами и комментариями. Сессии других типов пропускаются и подсчитываются, а повторный импорт того же файла не создаёт дубликатов."
+src = "Read the summary: SSH sessions come across with their folders, host, port, user, jump hosts and comments, and RDP and VNC sessions with their folders, host, port, user (RDP) and comments. Other session types are skipped and counted, and importing the same file again creates no duplicates."
+tgt = "Прочитайте сводку: SSH-сессии переносятся вместе с папками, хостом, портом, пользователем, jump-хостами и комментариями, а сессии RDP и VNC — с папками, хостом, портом, пользователем (RDP) и комментариями. Сессии других типов пропускаются и подсчитываются, а повторный импорт того же файла не создаёт дубликатов."
 
 [segments.08c1882a56a1]
 pages = ["mobaxterm-license-key"]
@@ -11317,11 +11394,11 @@ fact = true
 src = "Can MyXterm import MobaXterm sessions?"
 tgt = "Может ли MyXterm импортировать сессии MobaXterm?"
 
-[segments.b66d3de4db6d]
+[segments.7042489c66e8]
 pages = ["mobaxterm-license-key"]
 fact = true
-src = "Yes. It imports SSH sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read."
-tgt = "Да. Он импортирует SSH-сессии вместе с папками из экспорта .mxtsessions или MobaXterm.ini. Сессии других типов пропускаются и подсчитываются, а сохранённые пароли никогда не читаются."
+src = "Yes. It imports SSH, RDP and VNC sessions with their folders from a .mxtsessions export or MobaXterm.ini. Other session types are skipped and counted, and saved passwords are never read."
+tgt = "Да. Он импортирует SSH-, RDP- и VNC-сессии вместе с папками из экспорта .mxtsessions или MobaXterm.ini. Сессии других типов пропускаются и подсчитываются, а сохранённые пароли никогда не читаются."
 
 [segments.6b65ec156b9f]
 pages = ["mobaxterm-license-key"]
@@ -13170,11 +13247,143 @@ fact = true
 src = "Microsoft Store package"
 tgt = "Пакет для Microsoft Store"
 
-[segments.142ba9a8750b]
+[segments.73680e9f3906]
 pages = ["docs/getting-started"]
 fact = true
-src = "The release workflow also builds an MSIX package for the Microsoft Store, and the name MyXterm is reserved there. MyXterm is not in the Store yet: the package was submitted on 4 December 2026 and is waiting for certification. Inside that package the built-in updater is off and portable mode can't switch on."
-tgt = "Workflow релиза также собирает пакет MSIX для Microsoft Store, и имя MyXterm там зарезервировано. В Store MyXterm пока нет: пакет отправлен 4&nbsp;декабря 2026&nbsp;года и ждёт сертификации. Внутри этого пакета встроенный механизм обновления выключен, а портативный режим включить нельзя."
+src = "The release workflow also builds an MSIX package for the Microsoft Store, and the name MyXterm is reserved there. MyXterm is not in the Store yet. Store certification refused the first package because it turned Windows' file and registry virtualization off for the whole app. From 0.1.2 the package keeps it on and excludes only MyXterm's two data folders, so the Store version needs Windows 11; on Windows 10 use the .msi, zip or winget package. Inside the Store package the built-in updater is off and portable mode can't switch on."
+tgt = "Рабочий процесс релиза также собирает пакет MSIX для Microsoft Store, и имя MyXterm там зарезервировано. В Store MyXterm пока нет. Сертификация Store отклонила первый пакет, потому что он отключал виртуализацию файлов и реестра Windows для всего приложения. Начиная с 0.1.2 пакет оставляет её включённой и исключает только две папки данных MyXterm, поэтому версии для Store нужна Windows 11; в Windows 10 используйте пакет .msi, zip или winget. Внутри пакета Store встроенное обновление отключено, а переносимый режим включить нельзя."
+
+[segments.6f0f1329c2a0]
+pages = ["docs/getting-started"]
+fact = true
+src = "New in 0.1.2"
+tgt = "Что нового в 0.1.2"
+
+[segments.b4ad728a31ab]
+pages = ["docs/getting-started"]
+fact = true
+src = '''What changed in 0.1.2 and how to use it. Part of it is covered by automated tests only; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say what was checked by hand.'''
+tgt = '''Что изменилось в 0.1.2 и как этим пользоваться. Часть покрыта только автоматическими тестами; в <a href="/docs/changelog#v0.1.2-limitations">примечаниях к релизу</a> сказано, что проверялось вручную.'''
+
+[segments.a38cbbe87d5e]
+pages = ["docs/getting-started"]
+fact = true
+src = "The mouse in mc, htop, vim and tmux"
+tgt = "Мышь в mc, htop, vim и tmux"
+
+[segments.f9f7552890ea]
+pages = ["docs/getting-started"]
+fact = true
+src = '''Programs that ask for the mouse, such as Midnight Commander, htop, vim with <code>mouse=a</code> and tmux, get clicks, drags, right and middle clicks and the wheel <span class="st st-partial">partial</span> <span class="id">TERM-102</span>. While such a program runs, hold <kbd>Shift</kbd> to select text or to scroll back through the output as usual. The scrollbar always stays with MyXterm. Moving the pointer and turning the wheel reach only the pane you are working in, in the window in front.'''
+tgt = '''Программы, которые запрашивают мышь, такие как Midnight Commander, htop, vim с <code>mouse=a</code> и tmux, получают клики, перетаскивание, правые и средние клики и колесо <span class="st st-partial">частично</span> <span class="id">TERM-102</span>. Пока такая программа работает, удерживайте <kbd>Shift</kbd>, чтобы выделить текст или, как обычно, прокрутить вывод назад. Полоса прокрутки всегда остаётся за MyXterm. Движение указателя и вращение колеса доходят только до панели, в которой вы работаете, в окне на переднем плане.'''
+
+[segments.c6171a1cd62a]
+pages = ["docs/getting-started"]
+fact = true
+src = "A click that goes to a program also focuses its pane, so your next key goes to the same host."
+tgt = "Клик, который уходит в программу, также переводит фокус на её панель, поэтому следующая клавиша попадёт на тот же хост."
+
+[segments.1b4e138dc79e]
+pages = ["docs/getting-started"]
+fact = true
+src = "In a PROD pane, the click that moves focus into it only focuses it, so it can't press a button of the program by accident; click again to use the mouse there. Mouse paste stays off in PROD tabs."
+tgt = "В панели PROD клик, который переводит в неё фокус, только фокусирует её, поэтому случайно нажать кнопку программы нельзя; чтобы использовать там мышь, щёлкните ещё раз. Вставка мышью во вкладках PROD остаётся выключенной."
+
+[segments.04b7a2673bd8]
+pages = ["docs/getting-started"]
+fact = true
+src = "While input is locked or a file transfer runs, the mouse selects text as usual."
+tgt = "Пока ввод заблокирован или идёт передача файла, мышь, как обычно, выделяет текст."
+
+[segments.40d46cf57216]
+pages = ["docs/getting-started"]
+fact = true
+src = "In programs that don't use the mouse, such as less and man, the wheel still sends arrow keys, unless the program turns that off."
+tgt = "В программах, которые не используют мышь, таких как less и man, колесо по-прежнему отправляет клавиши со стрелками, если программа не отключила это."
+
+[segments.a2c28fd5c966]
+pages = ["docs/getting-started"]
+fact = true
+src = "Hosts from ~/.ssh/config"
+tgt = "Хосты из ~/.ssh/config"
+
+[segments.9b94771e316c]
+pages = ["docs/getting-started"]
+fact = true
+src = '''Hosts from <code>~/.ssh/config</code> are resolved the way <code>ssh</code> resolves them <span class="st st-partial">partial</span> <span class="id">SSH-011</span>: lines above the first <code>Host</code>, every matching <code>Host</code> block (wildcards and <code>!</code> included), <code>Match all</code>, <code>Match host</code> and <code>Match originalhost</code> blocks and <code>Include</code> files, in order, and the first value wins. <code>ProxyJump</code> becomes the session's jump host chain, and <code>ProxyCommand</code> its proxy command, started without a shell. If a host has several <code>IdentityFile</code> lines, only the first is used.'''
+tgt = '''Хосты из <code>~/.ssh/config</code> разбираются так же, как их разбирает <code>ssh</code> <span class="st st-partial">частично</span> <span class="id">SSH-011</span>: строки выше первого <code>Host</code>, каждый подходящий блок <code>Host</code> (включая подстановочные знаки и <code>!</code>), блоки <code>Match all</code>, <code>Match host</code> и <code>Match originalhost</code> и файлы <code>Include</code>, по порядку, причём побеждает первое значение. <code>ProxyJump</code> становится цепочкой jump-хостов сессии, а <code>ProxyCommand</code> — её командой прокси, запускаемой без оболочки. Если у хоста несколько строк <code>IdentityFile</code>, используется только первая.'''
+
+[segments.db3c805a01cc]
+pages = ["docs/getting-started"]
+fact = true
+src = "When MyXterm can't be sure how <code>ssh</code> would reach a host, it leaves the host out and names it in a notice at start, rather than importing it without its jump host. That happens with:"
+tgt = "Если MyXterm не может быть уверен, как <code>ssh</code> дошёл бы до хоста, он не импортирует этот хост и называет его в уведомлении при запуске, а не импортирует без его jump-хоста. Так бывает в таких случаях:"
+
+[segments.55509333e6ef]
+pages = ["docs/getting-started"]
+fact = true
+src = "a <code>ProxyCommand</code> that needs a shell, for example a pipe, <code>$</code>, <code>~</code> or a <code>%</code> token other than <code>%h</code>, <code>%p</code>, <code>%r</code> and <code>%%</code>;"
+tgt = "<code>ProxyCommand</code>, которой нужна оболочка, например с конвейером, <code>$</code>, <code>~</code> или маркером <code>%</code>, отличным от <code>%h</code>, <code>%p</code>, <code>%r</code> и <code>%%</code>;"
+
+[segments.aa00fa371b4e]
+pages = ["docs/getting-started"]
+fact = true
+src = "a <code>Match exec</code>, <code>Match final</code> or other <code>Match</code> that MyXterm can't evaluate, when it sets a jump host or the address;"
+tgt = "<code>Match exec</code>, <code>Match final</code> или другой <code>Match</code>, который MyXterm не может вычислить, если он задаёт jump-хост или адрес;"
+
+[segments.ba76c71ba71b]
+pages = ["docs/getting-started"]
+fact = true
+src = "<code>CanonicalizeHostname</code> together with jump hosts set in other blocks;"
+tgt = "<code>CanonicalizeHostname</code> вместе с jump-хостами, заданными в других блоках;"
+
+[segments.bba8bb858e4f]
+pages = ["docs/getting-started"]
+fact = true
+src = "a <code>Port</code> that isn't a number, or a <code>HostName</code> with a token MyXterm doesn't expand."
+tgt = "<code>Port</code>, который не является числом, или <code>HostName</code> с маркером, который MyXterm не раскрывает."
+
+[segments.a6130dc6c71b]
+pages = ["docs/getting-started"]
+fact = true
+src = "For such a host, write the route as a plain <code>ProxyJump</code> line, or create the session by hand with its jump host. These rules are covered by automated tests; they have not been checked by hand against a real bastion yet."
+tgt = "Для такого хоста запишите маршрут простой строкой <code>ProxyJump</code> или создайте сессию вручную вместе с её jump-хостом. Эти правила покрыты автоматическими тестами; вручную на настоящем бастионе их пока не проверяли."
+
+[segments.e1da0920ad21]
+pages = ["docs/getting-started"]
+fact = true
+src = "Files panel: follow the terminal folder"
+tgt = "Панель Files: следование за папкой терминала"
+
+[segments.5ecec76a6aa0]
+pages = ["docs/getting-started"]
+fact = true
+src = '''Turn on <strong>Follow terminal folder</strong> in the Files panel, or use <strong>Go to terminal folder</strong> once <span class="st st-partial">partial</span> <span class="id">SFTP-003</span>. When the server's shell reports its folder with OSC 7, the panel uses that. On Linux servers whose shell doesn't (stock bash, for example), the panel asks the server each time you press Enter in the terminal: one fixed, read-only command on its own channel of the same connection, so nothing is typed into your terminal. After <code>sudo -i</code>, inside tmux or screen, or on servers that aren't Linux, the tooltip says it can't tell; after <code>ssh</code> to another machine, it says the terminal is on a different host. Checked by hand against a Linux server, also from Windows 11; not yet on Check Point.'''
+tgt = '''Включите <strong>Follow terminal folder</strong> в панели Files или один раз воспользуйтесь <strong>Go to terminal folder</strong> <span class="st st-partial">частично</span> <span class="id">SFTP-003</span>. Если оболочка сервера сообщает свою папку через OSC 7, панель использует её. На серверах Linux, оболочка которых этого не делает (например, стандартный bash), панель спрашивает сервер при каждом нажатии Enter в терминале: одной фиксированной командой только для чтения по отдельному каналу того же подключения, так что в ваш терминал ничего не вводится. После <code>sudo -i</code>, внутри tmux или screen и на серверах не под Linux подсказка сообщает, что определить папку нельзя; после <code>ssh</code> на другую машину она сообщает, что терминал находится на другом хосте. Проверено вручную на сервере Linux, в том числе из Windows 11; на Check Point пока нет.'''
+
+[segments.b4563ab89c9e]
+pages = ["docs/getting-started"]
+fact = true
+src = "Window size and place"
+tgt = "Размер и положение окна"
+
+[segments.70ae677a5c3d]
+pages = ["docs/getting-started"]
+fact = true
+src = "MyXterm reopens where you left it: same size, position and display, maximized or full screen if it was. It saves the window about a second after you stop moving or resizing it, and when you quit, in <code>window.toml</code> next to your other MyXterm files; a portable copy keeps it in its own folder. A display that is no longer connected, or a position where the title bar would be off screen, opens the window centred on the main display, and a window larger than its display is shrunk to fit. On small or scaled screens the first window is at most 90 % of the space below the title bar. Demo mode and <code>MYXTERM_WINDOW</code> neither read nor write the saved window."
+tgt = "MyXterm открывается там, где вы его оставили: с тем же размером, положением и дисплеем, развёрнутым или в полноэкранном режиме, если он был таким. Он сохраняет окно примерно через секунду после того, как вы перестали его двигать или менять его размер, и при выходе, в <code>window.toml</code> рядом с другими файлами MyXterm; переносимая копия хранит его в своей папке. Если дисплея больше нет или заголовок окна оказался бы за пределами экрана, окно открывается по центру главного дисплея, а окно больше своего дисплея уменьшается до его размера. На маленьких или масштабированных экранах первое окно занимает не больше 90&nbsp;% места под заголовком. Демо-режим и <code>MYXTERM_WINDOW</code> не читают и не записывают сохранённое окно."
+
+[segments.676b0618460c]
+pages = ["docs/getting-started"]
+fact = true
+src = "Import from MobaXterm: RDP, VNC and stored credentials"
+tgt = "Импорт из MobaXterm: RDP, VNC и сохранённые учётные данные"
+
+[segments.4dc91f4a7d73]
+pages = ["docs/getting-started"]
+fact = true
+src = '''<strong>Session › Import from MobaXterm…</strong> brings RDP and VNC sessions as well as SSH ones: host, port, user name (RDP), folder and comment <span class="st st-partial">partial</span> <span class="id">SESS-005</span>. Sessions that MobaXterm reaches through an SSH gateway or an RD Gateway are skipped with the reason, because without the gateway they would reach the host by another network path. Admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied. A session that uses a stored MobaXterm credential, written <code>[name]</code> in the file, gets <code>name</code> as its user name, and the summary says how many sessions to check. Passwords are never imported.'''
+tgt = '''<strong>Session › Import from MobaXterm…</strong> переносит и сессии RDP и VNC, и SSH: хост, порт, имя пользователя (RDP), папку и комментарий <span class="st st-partial">частично</span> <span class="id">SESS-005</span>. Сессии, которые MobaXterm открывает через шлюз SSH или RD Gateway, пропускаются с указанием причины, потому что без шлюза они дошли бы до хоста другим сетевым путём. Режим консоли администратора, удалённая команда, VNC только для просмотра и настройки прокси перечисляются как не применённые. Сессия с сохранёнными учётными данными MobaXterm, записанными в файле как <code>[name]</code>, получает <code>name</code> в качестве имени пользователя, а сводка сообщает, сколько сессий нужно проверить. Пароли никогда не импортируются.'''
 
 [segments.535e52e4a261]
 pages = ["docs/getting-started"]
@@ -13373,6 +13582,18 @@ fact = true
 src = "Output highlighting: errors, warnings, state changes and addresses."
 tgt = "Подсветка вывода: ошибки, предупреждения, смены состояния и адреса."
 
+[segments.6a7a706b1664]
+pages = ["docs/features"]
+fact = true
+src = "The mouse in programs that ask for it, such as Midnight Commander, htop, vim and tmux; hold Shift to select text or scroll back as usual."
+tgt = "Мышь в программах, которые её запрашивают, таких как Midnight Commander, htop, vim и tmux; удерживайте Shift, чтобы выделить текст или прокрутить назад, как обычно."
+
+[segments.d733c4dbccc6]
+pages = ["docs/features"]
+fact = true
+src = "The window reopens with its last size, position and display, maximized or full screen if it was."
+tgt = "Окно открывается с прежними размером, положением и дисплеем, развёрнутым или в полноэкранном режиме, если оно было таким."
+
 [segments.245b859a632a]
 pages = ["docs/features"]
 fact = true
@@ -13385,11 +13606,11 @@ fact = true
 src = "Host-key card with fingerprint; a changed key is a hard stop."
 tgt = "Карточка ключа хоста с отпечатком; изменившийся ключ&nbsp;— жёсткая остановка."
 
-[segments.9927090103aa]
+[segments.c1463b3af3e0]
 pages = ["docs/features"]
 fact = true
-src = "ProxyJump chains, <code>~/.ssh/config</code> import."
-tgt = "Цепочки ProxyJump, импорт <code>~/.ssh/config</code>."
+src = "ProxyJump chains; <code>~/.ssh/config</code> import that resolves each host as <code>ssh</code> does, <code>ProxyCommand</code> included, and leaves out a host whose route it can't be sure of."
+tgt = "Цепочки ProxyJump; импорт <code>~/.ssh/config</code>, который разбирает каждый хост так же, как <code>ssh</code>, включая <code>ProxyCommand</code>, и не импортирует хост, в маршруте которого не уверен."
 
 [segments.fef3f5ae530b]
 pages = ["docs/features"]
@@ -13427,6 +13648,12 @@ fact = true
 src = "The Files dock opens by itself on SSH tabs, bound to the tab's own connection, never inferred from prompt text."
 tgt = "Панель Files сама открывается на вкладках SSH, привязана к подключению своей вкладки и никогда не угадывает хост по тексту приглашения."
 
+[segments.5e4b066ea530]
+pages = ["docs/features"]
+fact = true
+src = "Follow the terminal folder: from OSC 7, or on Linux servers by asking the server on a channel of its own, without typing into the terminal."
+tgt = "Следование за папкой терминала: по OSC 7 или, на серверах Linux, запросом к серверу по отдельному каналу, без ввода в терминал."
+
 [segments.132405bc2eae]
 pages = ["docs/features"]
 fact = true
@@ -13463,11 +13690,11 @@ fact = true
 src = "Grid and list views. Quick connect and paste-to-connect."
 tgt = "Вид сеткой и списком. Быстрое подключение и подключение вставкой."
 
-[segments.4080ec9dc392]
+[segments.8992fb186a05]
 pages = ["docs/features"]
 fact = true
-src = "Import from MobaXterm, PuTTY, SecureCRT and OpenSSH config (Royal TS planned)."
-tgt = "Импорт из MobaXterm, PuTTY, SecureCRT и конфигурации OpenSSH (Royal TS в планах)."
+src = "Import from MobaXterm (SSH, RDP and VNC sessions), PuTTY, SecureCRT and OpenSSH config (Royal TS planned)."
+tgt = "Импорт из MobaXterm (сессии SSH, RDP и VNC), PuTTY, SecureCRT и конфигурации OpenSSH (Royal TS в планах)."
 
 [segments.d909fa046974]
 pages = ["docs/features"]
@@ -17255,11 +17482,11 @@ fact = true
 src = "<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions</span>"
 tgt = "<data/> <span><strong><data/>&nbsp;— текущий стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Релизы тестируются на macOS (Apple silicon), Windows 11 и Ubuntu Linux; установка пакетов для Linux также проверяется на 10&nbsp;дистрибутивах</span>"
 
-[segments.dcf87268c295]
+[segments.9c0baba7d00d]
 pages = ["docs/changelog"]
 fact = true
-src = '''What changed in each published version of MyXterm, newest first: what was added, what was fixed and the known issues, with the release date, the news post and the GitHub release. 0.1.1 is the current stable release; 0.1.0 was the first, and the versions before it were its release candidates, published as pre-releases. Version 1.0 is a later milestone on the <a href="/roadmap">roadmap</a>. The complete entries are in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; downloads are on the <a href="/download">download page</a>.'''
-tgt = '''Что изменилось в каждой опубликованной версии MyXterm, от новых к старым: что добавлено, что исправлено и какие проблемы известны, с датой релиза, публикацией в новостях и релизом на GitHub. 0.1.1&nbsp;— текущий стабильный релиз; 0.1.0 был первым, а версии до него были его релиз-кандидатами и публиковались как пре-релизы (pre-release). Версия 1.0&nbsp;— более поздняя веха в <a href="/roadmap">дорожной карте</a>. Полные записи&nbsp;— в <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; файлы для загрузки&nbsp;— на <a href="/download">странице загрузки</a>.'''
+src = '''What changed in each published version of MyXterm, newest first: what was added, what was fixed and the known issues, with the release date, the news post and the GitHub release. <data/> is the current stable release; 0.1.0 was the first, and the versions before it were its release candidates, published as pre-releases. Version 1.0 is a later milestone on the <a href="/roadmap">roadmap</a>. The complete entries are in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; downloads are on the <a href="/download">download page</a>.'''
+tgt = '''Что изменилось в каждой опубликованной версии MyXterm, от новых к старым: что добавлено, что исправлено и какие проблемы известны, с датой релиза, публикацией в новостях и релизом на GitHub. <data/>&nbsp;— текущий стабильный релиз; 0.1.0 был первым, а версии до него были его релиз-кандидатами и публиковались как пре-релизы (pre-release). Версия 1.0&nbsp;— более поздняя веха в <a href="/roadmap">дорожной карте</a>. Полные записи&nbsp;— в <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>; файлы для загрузки&nbsp;— на <a href="/download">странице загрузки</a>.'''
 
 [segments.f89ea27036ac]
 pages = ["docs/changelog"]
@@ -17272,6 +17499,12 @@ pages = ["docs/changelog"]
 fact = true
 src = '''<a href="#unreleased">Unreleased (preview builds)</a>'''
 tgt = '''<a href="#unreleased">Ещё не выпущено (предварительные сборки)</a>'''
+
+[segments.d1b86bd97fe5]
+pages = ["docs/changelog"]
+fact = true
+src = '''<a href="#v0.1.2">0.1.2, <time/></a>'''
+tgt = '''<a href="#v0.1.2">0.1.2, <time/></a>'''
 
 [segments.dd5b0e4d5c68]
 pages = ["docs/changelog"]
@@ -17327,11 +17560,197 @@ fact = true
 src = "Unreleased"
 tgt = "Ещё не выпущено"
 
-[segments.81af6380ae61]
+[segments.89ede3df6137]
 pages = ["docs/changelog"]
 fact = true
-src = '''Changes merged after 0.1.1 are listed under Unreleased in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Until the next release they are only in the unsigned preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
-tgt = '''Изменения, влитые после 0.1.1, перечислены в разделе Unreleased в <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. До следующего релиза они есть только в неподписанных предварительных сборках на <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+src = '''Changes merged after 0.1.2 are listed under Unreleased in <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. Until the next release they are only in the unsigned preview builds on <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+tgt = '''Изменения, влитые после 0.1.2, перечислены в разделе Unreleased в <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md#unreleased">CHANGELOG.md</a>. До следующего релиза они есть только в неподписанных предварительных сборках на <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a>.'''
+
+[segments.54a46c644c4e]
+pages = ["docs/changelog"]
+fact = true
+src = "0.1.2"
+tgt = "0.1.2"
+
+[segments.42c7406e3c58]
+pages = ["docs/changelog"]
+fact = true
+src = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">GitHub release v0.1.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Full entries</a>'''
+tgt = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">Релиз v0.1.2 на GitHub</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Полные записи</a>'''
+
+[segments.fe829d1b5fa3]
+pages = ["docs/changelog"]
+fact = true
+src = "Fixes for what users reported after 0.1.0 and 0.1.1: the mouse in terminal programs, jump hosts from <code>~/.ssh/config</code>, the Files panel following the terminal folder, the MobaXterm import, scrolling tool pages, the window's size and place, the Tunnels page in dark themes, typing on a Windows COM port, and RDP to servers with Remote Desktop licensing. The Microsoft Store version now needs Windows 11."
+tgt = "Исправления по сообщениям пользователей после 0.1.0 и 0.1.1: мышь в программах терминала, jump-хосты из <code>~/.ssh/config</code>, следование панели Files за папкой терминала, импорт из MobaXterm, прокрутка страниц инструментов, размер и положение окна, страница Tunnels в тёмных темах, ввод в COM-порт в Windows и RDP к серверам с лицензированием удалённых рабочих столов. Версии для Microsoft Store теперь нужна Windows 11."
+
+[segments.a3c71b90162b]
+pages = ["docs/changelog"]
+fact = true
+src = "Known limitations"
+tgt = "Известные ограничения"
+
+[segments.e1c07f74bb91]
+pages = ["docs/changelog"]
+fact = true
+src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply.'''
+tgt = '''Известные ограничения <a href="#v0.1.0-limitations">0.1.0</a> по-прежнему действуют.'''
+
+[segments.162d05422692]
+pages = ["docs/changelog"]
+fact = true
+src = "Checked by hand: the mouse in mc, htop, vim and tmux on Windows 11 over SSH, in mc and tmux on Linux and in tmux on macOS; RDP to a Windows Server with Remote Desktop licensing (from Windows 11: 0.1.1 fails, 0.1.2 reached the desktop three times in a row); follow terminal folder against a Linux server, also from Windows 11; the MobaXterm import with a test export on Windows 11 and the <code>~/.ssh/config</code> import with a test config on Linux; scrolling the tool pages on Windows 11 and Linux; the Tunnels colours on macOS and Windows 11; the complete session log after closing with the X button on all three systems."
+tgt = "Проверено вручную: мышь в mc, htop, vim и tmux в Windows 11 по SSH, в mc и tmux в Linux и в tmux в macOS; RDP к Windows Server с лицензированием удалённых рабочих столов (из Windows 11: 0.1.1 завершается ошибкой, 0.1.2 трижды подряд дошёл до рабочего стола); Follow terminal folder на сервере Linux, в том числе из Windows 11; импорт из MobaXterm с тестовым экспортом в Windows 11 и импорт <code>~/.ssh/config</code> с тестовой конфигурацией в Linux; прокрутка служебных страниц в Windows 11 и Linux; цвета Tunnels в macOS и Windows 11; полный журнал сессии после закрытия кнопкой X во всех трёх системах."
+
+[segments.742be664127b]
+pages = ["docs/changelog"]
+fact = true
+src = "The window's size and place were checked by hand on macOS with one display (also Zoom and full screen) and, maximized, on Linux; Windows and several displays are covered by automated tests only."
+tgt = "Размер и положение окна проверены вручную в macOS с одним дисплеем (также Zoom и полноэкранный режим) и для развёрнутого окна в Linux; Windows и несколько дисплеев покрыты только автоматическими тестами."
+
+[segments.6c186c142a94]
+pages = ["docs/changelog"]
+fact = true
+src = "Covered by automated tests only, not checked by hand: serial on Windows with a real COM port; Shift+wheel; the RDP modifier keys; the socket folder fix; the first-window fit on small screens; Shift+drag selection over mc, htop, vim and tmux; the tool-page scrollbar on Windows and macOS. No imported <code>~/.ssh/config</code> host was connected through a real jump host. Follow terminal folder was not checked on Check Point, and the Tunnels colours not fully on Linux. The Store package has not been checked by installing it from the Store."
+tgt = "Покрыто только автоматическими тестами, вручную не проверялось: последовательный порт в Windows с настоящим COM-портом; Shift+колесо; клавиши-модификаторы в RDP; исправление папки сокетов; вписывание первого окна в маленькие экраны; выделение через Shift+перетаскивание в mc, htop, vim и tmux; полоса прокрутки служебных страниц в Windows и macOS. Ни один импортированный хост из <code>~/.ssh/config</code> не подключался через настоящий jump-хост. Follow terminal folder не проверялся на Check Point, а цвета Tunnels в Linux проверены не полностью. Пакет Store не проверялся установкой из Store."
+
+[segments.6b02e0d363a4]
+pages = ["docs/changelog"]
+fact = true
+src = "Added"
+tgt = "Добавлено"
+
+[segments.2e21065240f5]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>Mouse in terminal programs:</strong> Midnight Commander, htop, vim with <code>mouse=a</code> and tmux get clicks, drags, right and middle clicks and the wheel when they ask for the mouse (xterm modes 1000, 1002 and 1003, SGR 1006 and UTF-8 1005 formats). Hold <kbd>Shift</kbd> to select text or scroll back as before. A click that goes to a program also focuses its pane; in a PROD pane, the click that moves focus into it only focuses it. Modes 9 and 1015 are not supported (BUG-101, <a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>).'''
+tgt = '''<strong>Мышь в программах терминала:</strong> Midnight Commander, htop, vim с <code>mouse=a</code> и tmux получают клики, перетаскивание, правые и средние клики и колесо, когда запрашивают мышь (режимы xterm 1000, 1002 и 1003, форматы SGR 1006 и UTF-8 1005). Удерживайте <kbd>Shift</kbd>, чтобы выделить текст или прокрутить назад, как раньше. Клик, который уходит в программу, также переводит фокус на её панель; в панели PROD клик, который переводит в неё фокус, только фокусирует её. Режимы 9 и 1015 не поддерживаются (BUG-101, <a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>).'''
+
+[segments.384da75b4b96]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>The window remembers its size and place:</strong> same size, position and display, maximized, zoomed or full screen if it was, saved about a second after you stop moving it and when you quit or close it with its X button. A display that is gone, or a title bar that would be off screen, opens the window centred on the main display (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+tgt = '''<strong>Окно запоминает свой размер и положение:</strong> тот же размер, положение и дисплей, развёрнутое, увеличенное через Zoom или в полноэкранном режиме, если оно было таким; сохраняется примерно через секунду после того, как вы перестали его двигать, и при выходе или закрытии кнопкой X. Если дисплея больше нет или заголовок окна оказался бы за пределами экрана, окно открывается по центру главного дисплея (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+
+[segments.0cac8f8d6bdc]
+pages = ["docs/changelog"]
+fact = true
+src = "<strong>RDP and VNC sessions in the MobaXterm import</strong>, with host, port, user name (RDP), folder and comment. Sessions reached through an SSH gateway or an RD Gateway are skipped with the reason; admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied. Passwords are still never imported (BUG-097)."
+tgt = "<strong>Сессии RDP и VNC в импорте из MobaXterm</strong>: с хостом, портом, именем пользователя (RDP), папкой и комментарием. Сессии, открываемые через шлюз SSH или RD Gateway, пропускаются с указанием причины; режим консоли администратора, удалённая команда, VNC только для просмотра и настройки прокси перечисляются как не применённые. Пароли по-прежнему никогда не импортируются (BUG-097)."
+
+[segments.2a6141e43be0]
+pages = ["docs/changelog"]
+fact = true
+src = "Changed"
+tgt = "Изменено"
+
+[segments.a47f1ac5daa7]
+pages = ["docs/changelog"]
+fact = true
+src = '''<strong>Microsoft Store package:</strong> keeps Windows' file and registry virtualization on and excludes only <code>%APPDATA%\MyXterm</code> and <code>%LOCALAPPDATA%\MyXterm</code>, as the Store's policy asks, so sessions and settings stay in the same folders as with the .msi and zip. That needs Windows 11; on Windows 10 use the .msi, zip or winget package (APP-102, <a href="https://github.com/adramelech/MyXterm/pull/209">#209</a>).'''
+tgt = '''<strong>Пакет Microsoft Store:</strong> оставляет включённой виртуализацию файлов и реестра Windows и исключает только <code>%APPDATA%\MyXterm</code> и <code>%LOCALAPPDATA%\MyXterm</code>, как требует политика Store, поэтому сессии и настройки лежат в тех же папках, что и с .msi и zip. Для этого нужна Windows 11; в Windows 10 используйте пакет .msi, zip или winget (APP-102, <a href="https://github.com/adramelech/MyXterm/pull/209">#209</a>).'''
+
+[segments.1246fc93bca0]
+pages = ["docs/changelog"]
+fact = true
+src = "Fixed"
+tgt = "Исправлено"
+
+[segments.dc19b16e0d1b]
+pages = ["docs/changelog"]
+fact = true
+src = '''Hosts from <code>~/.ssh/config</code> went around their jump host when it was set with <code>ProxyCommand</code>, in a wildcard block such as <code>Host *.lab</code>, above the first <code>Host</code> line or in a <code>Match</code> block. Each host is now resolved the way <code>ssh</code> resolves it, and <code>ProxyCommand</code> becomes the session's proxy command, run without a shell. A host whose route MyXterm can't be sure of is not imported, and a notice at start names it (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>).'''
+tgt = '''Хосты из <code>~/.ssh/config</code> обходили свой jump-хост, если он был задан через <code>ProxyCommand</code>, в блоке с подстановочными знаками вроде <code>Host *.lab</code>, выше первой строки <code>Host</code> или в блоке <code>Match</code>. Теперь каждый хост разбирается так же, как его разбирает <code>ssh</code>, а <code>ProxyCommand</code> становится командой прокси сессии, запускаемой без оболочки. Хост, в маршруте которого MyXterm не может быть уверен, не импортируется, а уведомление при запуске называет его (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>).'''
+
+[segments.6d8dec314655]
+pages = ["docs/changelog"]
+fact = true
+src = '''The Files panel didn't follow the terminal folder when the server's shell doesn't report it with OSC 7. On Linux servers it now asks the server, with one fixed read-only command on its own channel, each time you press Enter while Follow is on; nothing is typed into your terminal (BUG-099, <a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>).'''
+tgt = '''Панель Files не следовала за папкой терминала, если оболочка сервера не сообщает её через OSC 7. На серверах Linux она теперь спрашивает сервер одной фиксированной командой только для чтения по отдельному каналу при каждом нажатии Enter, пока включено следование; в ваш терминал ничего не вводится (BUG-099, <a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>).'''
+
+[segments.3b7ed62e17bd]
+pages = ["docs/changelog"]
+fact = true
+src = "Sessions imported from MobaXterm that use a stored MobaXterm credential got the user name <code>[name]</code>; the credential's name is now the user name, and the import summary says how many sessions to check (BUG-100)."
+tgt = "Сессии, импортированные из MobaXterm с сохранёнными учётными данными MobaXterm, получали имя пользователя <code>[name]</code>; теперь именем пользователя становится имя учётных данных, а сводка импорта сообщает, сколько сессий нужно проверить (BUG-100)."
+
+[segments.5294aa71c7d2]
+pages = ["docs/changelog"]
+fact = true
+src = '''When a server refuses every sign-in method, the error now also names the methods it offered at first (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>).'''
+tgt = '''Когда сервер отклоняет все методы входа, ошибка теперь называет и методы, которые он предлагал вначале (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>).'''
+
+[segments.2d177f66d579]
+pages = ["docs/changelog"]
+fact = true
+src = '''Settings, Updates, About and the other tool pages scroll with the wheel anywhere over them when they are taller than the window, and show a thin scrollbar you can drag (BUG-098, BUG-110, BUG-123, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+tgt = '''Настройки, Updates, About и другие служебные страницы прокручиваются колесом в любом месте над ними, если не помещаются в окно, и показывают тонкую полосу прокрутки, которую можно перетаскивать (BUG-098, BUG-110, BUG-123, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+
+[segments.f4d8b21e3ae8]
+pages = ["docs/changelog"]
+fact = true
+src = '''About and the copied version info named the Metal renderer on every OS; Windows now says Direct3D 11 and Linux wgpu (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>).'''
+tgt = '''About и скопированные сведения о версии называли рендерер Metal в любой ОС; теперь в Windows указано Direct3D 11, а в Linux — wgpu (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>).'''
+
+[segments.6b0ef013748f]
+pages = ["docs/changelog"]
+fact = true
+src = '''On a small or scaled screen, such as 1366x768 at 125 %, the first window's title bar sat above the top edge, so the window could not be moved or closed with the mouse. The first window is now at most 90 % of the room below the title bar (BUG-105, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>).'''
+tgt = '''На маленьком или масштабированном экране, например 1366x768 при 125 %, заголовок первого окна оказывался выше верхнего края, и окно нельзя было ни сдвинуть, ни закрыть мышью. Теперь первое окно занимает не больше 90 % места под заголовком (BUG-105, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>).'''
+
+[segments.7659486ed00c]
+pages = ["docs/changelog"]
+fact = true
+src = '''In the Dark and High contrast themes, the Tunnels form's type buttons and the "Start when MyXterm opens" caption were black; text without a colour of its own now takes the theme's text colour everywhere (BUG-104, <a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>).'''
+tgt = '''В темах Dark и High contrast кнопки типов в форме Tunnels и подпись «Start when MyXterm opens» были чёрными; теперь текст без собственного цвета везде берёт цвет текста темы (BUG-104, <a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>).'''
+
+[segments.a479077747ef]
+pages = ["docs/changelog"]
+fact = true
+src = '''RDP to a Windows Server with Remote Desktop licensing failed with "invalid securityHeaderFlags"; the RDP tab now answers the server's auto-detection requests during licensing (BUG-096, <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>).'''
+tgt = '''RDP к Windows Server с лицензированием удалённых рабочих столов завершался ошибкой «invalid securityHeaderFlags»; теперь вкладка RDP отвечает на запросы автоопределения от сервера во время лицензирования (BUG-096, <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>).'''
+
+[segments.e052e161581b]
+pages = ["docs/changelog"]
+fact = true
+src = '''With the system OpenSSH, an SSH tab could exit with "too long for Unix domain socket"; the socket folder now leaves room for OpenSSH's temporary name (BUG-095, <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>).'''
+tgt = '''С системным OpenSSH вкладка SSH могла завершаться с ошибкой «too long for Unix domain socket»; теперь папка сокета оставляет место для временного имени OpenSSH (BUG-095, <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>).'''
+
+[segments.a8892d631c76]
+pages = ["docs/changelog"]
+fact = true
+src = '''Serial on Windows: each key typed on a COM port waited up to half a second for the port's pending read, so a board's prompt looked frozen. COM ports are now opened for overlapped I/O, so reading and writing run at the same time, and an idle port makes no wake-ups. A serial port name on Windows must now be a device name such as <code>COM3</code> (BUG-106, <a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>).'''
+tgt = '''Последовательный порт в Windows: каждая клавиша, набранная в COM-порт, ждала до полсекунды, пока завершится ожидающее чтение порта, поэтому приглашение платы казалось зависшим. Теперь COM-порты открываются для перекрывающегося ввода-вывода (overlapped I/O), так что чтение и запись идут одновременно, а простаивающий порт не вызывает пробуждений. Имя последовательного порта в Windows теперь должно быть именем устройства, например <code>COM3</code> (BUG-106, <a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>).'''
+
+[segments.8cc167737f93]
+pages = ["docs/changelog"]
+fact = true
+src = "Closing the last window with its X button skipped what Quit does: session logs could miss their last lines and closing footer, an update waiting for the next quit was not installed, and RDP clipboard files stayed until the next start. Both ways of ending the app now do the same work (BUG-111)."
+tgt = "Закрытие последнего окна кнопкой X пропускало то, что делает Quit: в журналах сессий могло не хватать последних строк и завершающей строки, обновление, ожидавшее следующего выхода, не устанавливалось, а файлы буфера обмена RDP оставались до следующего запуска. Теперь оба способа завершить приложение делают одну и ту же работу (BUG-111)."
+
+[segments.accf6958244a]
+pages = ["docs/changelog"]
+fact = true
+src = '''Shift+wheel did nothing in a terminal on Windows, Linux and with Mac mice; it scrolls the scrollback again, also over mc or tmux (BUG-116). A wheel movement reported as "not a number" can no longer break a pane's wheel (BUG-117).'''
+tgt = "Shift+колесо ничего не делало в терминале в Windows, Linux и с мышами Mac; теперь оно снова прокручивает историю, в том числе над mc или tmux (BUG-116). Движение колеса, переданное как «не число», больше не может сломать колесо в панели (BUG-117)."
+
+[segments.dde632bf7ef9]
+pages = ["docs/changelog"]
+fact = true
+src = "RDP tab: Shift, Ctrl, Alt or Win could stay held on the remote computer after a capital typed with Caps Lock or text from auto-type, dictation or automation tools; each such modifier is now released right after its key, and every click and wheel turn first gives the remote exactly the modifiers you hold (BUG-121)."
+tgt = "Вкладка RDP: Shift, Ctrl, Alt или Win могли остаться зажатыми на удалённом компьютере после заглавной буквы, набранной с Caps Lock, или текста из автоввода, диктовки или средств автоматизации; теперь каждый такой модификатор отпускается сразу после своей клавиши, а каждый клик и поворот колеса сначала передают удалённому компьютеру ровно те модификаторы, которые вы держите (BUG-121)."
+
+[segments.8f6fb4eb7f42]
+pages = ["docs/changelog"]
+fact = true
+src = "Security"
+tgt = "Безопасность"
+
+[segments.ab4900297a6a]
+pages = ["docs/changelog"]
+fact = true
+src = "p521 0.14.1 and ecdsa 0.17.1 (RUSTSEC-2026-0662): the earlier P-521 signing code could leak a private key when it signed a prehash of 66 bytes or more. MyXterm signs only SHA-512 hashes (64 bytes) with an <code>ecdsa-sha2-nistp521</code> key, so we don't believe it hit the bad path."
+tgt = "p521 0.14.1 и ecdsa 0.17.1 (RUSTSEC-2026-0662): прежний код подписи P-521 мог раскрыть закрытый ключ при подписи прехеша длиной 66 байт и более. MyXterm подписывает только хеши SHA-512 (64 байта) ключом <code>ecdsa-sha2-nistp521</code>, поэтому мы считаем, что он не попадал на этот уязвимый путь."
 
 [segments.11ee23b8fc2f]
 pages = ["docs/changelog"]
@@ -17351,23 +17770,11 @@ fact = true
 src = "A small update to 0.1.0: the terminal gets a scrollbar and keyboard scrollback, a new tab on Windows no longer starts with a blank history, the scrollbar thumb follows a held drag, and the Intel Mac package now comes from the release workflow itself. Nothing else changed for users."
 tgt = "Небольшое обновление 0.1.0: у терминала появилась полоса прокрутки и прокрутка буфера с клавиатуры, новая вкладка в Windows больше не начинается с пустой истории, ползунок полосы следует за удерживаемым перетаскиванием, а пакет для Mac с Intel теперь собирает сам рабочий процесс релиза. Больше для пользователей ничего не изменилось."
 
-[segments.a3c71b90162b]
-pages = ["docs/changelog"]
-fact = true
-src = "Known limitations"
-tgt = "Известные ограничения"
-
 [segments.313b7b502986]
 pages = ["docs/changelog"]
 fact = true
 src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply. The Intel Mac package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) has only been started in CI on an Intel Mac, not tested by hand on one. The scrollbar, Shift+PgUp / Shift+PgDn, the thumb drag and the new-tab fix are covered by automated tests only (the new-tab fix including a real Windows console in CI); they have not been checked by hand on any OS.'''
 tgt = '''Известные ограничения <a href="#v0.1.0-limitations">0.1.0</a> по-прежнему действуют. Пакет для Mac с Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code>) запускался только в CI на Mac с Intel, вручную на Mac с Intel не тестировался. Полосу прокрутки, Shift+PgUp / Shift+PgDn, перетаскивание ползунка и исправление новой вкладки покрывают только автоматические тесты (исправление, в том числе на настоящей консоли Windows в CI); вручную ни в одной ОС они не проверялись.'''
-
-[segments.6b02e0d363a4]
-pages = ["docs/changelog"]
-fact = true
-src = "Added"
-tgt = "Добавлено"
 
 [segments.73146d59a66d]
 pages = ["docs/changelog"]
@@ -17386,12 +17793,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "<strong>Intel Macs:</strong> the release workflow builds the Intel package (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> and <code>.zip</code>) next to the Apple silicon one, signed and notarized, and update checks never download the other architecture's package (APP-112). The v0.1.0 release already has these files, added after its tag from the same sources."
 tgt = "<strong>Mac с Intel:</strong> рабочий процесс релиза собирает пакет для Intel (<code>myxterm-macos-x86_64-v0.1.1.dmg</code> и <code>.zip</code>) рядом с пакетом для Apple silicon, подписанный и нотаризованный, а проверка обновлений никогда не скачивает пакет другой архитектуры (APP-112). В релизе v0.1.0 эти файлы уже есть: их добавили после тега из тех же исходников."
-
-[segments.1246fc93bca0]
-pages = ["docs/changelog"]
-fact = true
-src = "Fixed"
-tgt = "Исправлено"
 
 [segments.1a380a8b9a36]
 pages = ["docs/changelog"]
@@ -17518,12 +17919,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "<strong>Install with Scoop on Windows:</strong> <code>scoop install myxterm/myxterm</code> from the project's own bucket (UPD-002)."
 tgt = "<strong>Установка через Scoop в Windows:</strong> <code>scoop install myxterm/myxterm</code> из собственного репозитория (bucket) проекта (UPD-002)."
-
-[segments.8f6fb4eb7f42]
-pages = ["docs/changelog"]
-fact = true
-src = "Security"
-tgt = "Безопасность"
 
 [segments.332780c3cf9b]
 pages = ["docs/changelog"]
@@ -17656,12 +18051,6 @@ pages = ["docs/changelog"]
 fact = true
 src = "Update check: a release candidate finds newer release candidates by default, the highest signed version wins, and on Linux a <code>.tar.gz</code> copy is no longer taken for the <code>.deb</code> install."
 tgt = "Проверка обновлений: релиз-кандидат по умолчанию находит более новые релиз-кандидаты, выбирается самая высокая подписанная версия, а в Linux копия из <code>.tar.gz</code> больше не принимается за установку из <code>.deb</code>."
-
-[segments.2a6141e43be0]
-pages = ["docs/changelog"]
-fact = true
-src = "Changed"
-tgt = "Изменено"
 
 [segments.cd7bd2ebbb58]
 pages = ["docs/changelog"]
@@ -19702,11 +20091,11 @@ fact = true
 src = '''A session tree with folders, favourites and environment tags; bulk edit and folder defaults are not done yet <span class="st st-partial">partial</span> <span class="id">SESS-002</span>.'''
 tgt = '''Дерево сессий с папками, избранным и метками окружения; массовое редактирование и настройки по умолчанию для папок ещё не готовы <span class="st st-partial">частично</span> <span class="id">SESS-002</span>.'''
 
-[segments.184f44949dcc]
+[segments.85f09d97c02e]
 pages = ["docs/guides/manage-many-ssh-sessions"]
 fact = true
-src = '''Import of <code>~/.ssh/config</code> (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">partial</span> <span class="id">SSH-011</span>, and of MobaXterm, PuTTY and SecureCRT sessions <span class="st st-partial">partial</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
-tgt = '''Импорт <code>~/.ssh/config</code> (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">частично</span> <span class="id">SSH-011</span> и сессий MobaXterm, PuTTY и SecureCRT <span class="st st-partial">частично</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
+src = '''Import of <code>~/.ssh/config</code> (Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile, Include), resolved per host the way <code>ssh</code> does; a host whose route can't be read with certainty is left out and named, never imported without its jump host <span class="st st-partial">partial</span> <span class="id">SSH-011</span>, and of MobaXterm, PuTTY and SecureCRT sessions <span class="st st-partial">partial</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
+tgt = '''Импорт <code>~/.ssh/config</code> (Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile, Include), разбираемого для каждого хоста так, как это делает <code>ssh</code>; хост, маршрут которого нельзя определить с уверенностью, пропускается и называется в уведомлении, а не импортируется без своего jump-хоста <span class="st st-partial">частично</span> <span class="id">SSH-011</span>, и сессий MobaXterm, PuTTY и SecureCRT <span class="st st-partial">частично</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>.'''
 
 [segments.1c42f4ed4ba5]
 pages = ["docs/guides/manage-many-ssh-sessions"]
@@ -25983,11 +26372,11 @@ fact = true
 src = "<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022</span>"
 tgt = "<data/> <span><strong><data/> — текущий стабильный релиз. Сборки для macOS подписаны и нотаризованы; сборки для Windows и Linux пока не подписаны.</strong></span> <span>Версии до 0.1.0 проверены вручную в Windows 11 и Windows Server 2022</span>"
 
-[segments.44c205c686ec]
+[segments.87e20ceb4400]
 pages = ["articles/free-ssh-client-windows"]
 fact = true
-src = "Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop; 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first."
-tgt = "Честно о Windows: MyXterm разрабатывается на macOS. Для Windows он собирается и тестируется в CI, а каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную в Windows 11 и Windows Server 2022, в том числе SSH, SFTP и удалённый рабочий стол; версия 0.1.1 лишь добавляет полосу прокрутки терминала, и там её покрывают автоматические тесты, вручную она не проверялась. Поскольку файлы не подписаны, SmartScreen предупреждает при первом запуске. В Microsoft Store MyXterm пока нет. Сначала попробуйте его на тестовых хостах."
+src = '''Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop; 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say which. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first.'''
+tgt = '''Честно о Windows: MyXterm разрабатывается на macOS. Для Windows он собирается и тестируется в CI, а каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную в Windows 11 и Windows Server 2022, в том числе SSH, SFTP и удалённый рабочий стол; версия 0.1.1 лишь добавляет полосу прокрутки терминала, и там её покрывают автоматические тесты, вручную она не проверялась. Многие исправления 0.1.2 проверены вручную в Windows 11; какие именно, сказано в <a href="/docs/changelog#v0.1.2-limitations">примечаниях к релизу</a>. Поскольку файлы не подписаны, SmartScreen предупреждает при первом запуске. В Microsoft Store MyXterm пока нет. Сначала попробуйте его на тестовых хостах.'''
 
 [segments.20be8de4b1c9]
 pages = ["articles/free-ssh-client-windows"]
@@ -26890,11 +27279,11 @@ fact = true
 src = '''<strong>No macros, plugins, text editor, remote monitoring or embedded servers.</strong> All <span class="st st-planned">planned</span> <span class="id">AUTO-001</span> <span class="id">PLUG-001</span> <span class="id">EDIT-001</span> <span class="id">MON-001</span> <span class="id">SRV-001</span>.'''
 tgt = '''<strong>Нет макросов, плагинов, текстового редактора, удалённого мониторинга и встроенных серверов.</strong> Всё это <span class="st st-planned">в планах</span> <span class="id">AUTO-001</span> <span class="id">PLUG-001</span> <span class="id">EDIT-001</span> <span class="id">MON-001</span> <span class="id">SRV-001</span>.'''
 
-[segments.5b7f44283d27]
+[segments.4e720b950209]
 pages = ["articles/mobaxterm-for-mac"]
 fact = true
-src = "<strong>The import brings SSH sessions only.</strong> Passwords and other session types stay behind."
-tgt = "<strong>Импорт переносит только SSH-сессии.</strong> Пароли и сессии других типов остаются на месте."
+src = "<strong>The import brings SSH, RDP and VNC sessions only.</strong> Passwords, gateway RDP and VNC sessions and other session types stay behind."
+tgt = "<strong>Импорт переносит только сессии SSH, RDP и VNC.</strong> Пароли, сессии RDP и VNC за шлюзом и сессии других типов остаются на месте."
 
 [segments.6d6daef6cf27]
 pages = ["articles/mobaxterm-for-mac"]
@@ -26955,11 +27344,11 @@ fact = true
 src = "Can I bring my MobaXterm sessions to a Mac?"
 tgt = "Можно ли перенести сессии MobaXterm на Mac?"
 
-[segments.e89c114c078f]
+[segments.5c863435704b]
 pages = ["articles/mobaxterm-for-mac"]
 fact = true
-src = "Yes, the SSH ones. Export them in MobaXterm on Windows and import the file in MyXterm on the Mac. Folders come along; passwords are never read, and RDP, VNC and other session types are skipped and counted."
-tgt = "Да, SSH-сессии. Экспортируйте их в MobaXterm в Windows и импортируйте файл в MyXterm на Mac. Папки переносятся; пароли никогда не читаются, а RDP, VNC и сессии других типов пропускаются и подсчитываются."
+src = "Yes, the SSH, RDP and VNC ones. Export them in MobaXterm on Windows and import the file in MyXterm on the Mac. Folders come along; passwords are never read, and serial, Telnet and other session types are skipped and counted."
+tgt = "Да, SSH, RDP и VNC. Экспортируйте их в MobaXterm в Windows и импортируйте файл в MyXterm на Mac. Папки переносятся; пароли никогда не читаются, а сессии serial, Telnet и других типов пропускаются и подсчитываются."
 
 [segments.4b46898df36e]
 pages = ["articles/mobaxterm-for-mac", "articles/termius-without-account-or-subscription"]
@@ -27054,11 +27443,11 @@ pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 src = "How to move your MobaXterm sessions to a Mac or Linux"
 tgt = "Как экспортировать сессии MobaXterm и перенести их на Mac или Linux"
 
-[segments.445d5a3d47cb]
+[segments.28d7b81cc55f]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = '''<strong>Short answer.</strong> To export MobaXterm sessions, right-click a sessions folder in MobaXterm on Windows and choose "Export sessions from this folder", or take a copy of <code>MobaXterm.ini</code>. Copy that file to the Mac or Linux machine and open it in MyXterm with Session › Import from MobaXterm…. Your SSH sessions arrive with their folders, ports, user names and jump hosts. Passwords are never read, and RDP, VNC, Telnet, serial and other session types are skipped and counted in a summary you confirm first.'''
-tgt = "<strong>Коротко.</strong> Чтобы экспортировать сессии MobaXterm, в MobaXterm в Windows щёлкните правой кнопкой мыши по папке сессий и выберите «Export sessions from this folder» или просто скопируйте <code>MobaXterm.ini</code>. Перенесите этот файл на Mac или компьютер с Linux и откройте его в MyXterm командой Session › Import from MobaXterm…. SSH-сессии переносятся вместе с папками, портами, именами пользователей и jump-хостами. Пароли никогда не читаются, а сессии RDP, VNC, Telnet, serial и других типов пропускаются и подсчитываются в сводке, которую вы сначала подтверждаете."
+src = '''<strong>Short answer.</strong> To export MobaXterm sessions, right-click a sessions folder in MobaXterm on Windows and choose "Export sessions from this folder", or take a copy of <code>MobaXterm.ini</code>. Copy that file to the Mac or Linux machine and open it in MyXterm with Session › Import from MobaXterm…. Your SSH, RDP and VNC sessions arrive with their folders, ports and user names, SSH ones with their jump hosts. Passwords are never read, and Telnet, serial and other session types are skipped and counted in a summary you confirm first.'''
+tgt = "<strong>Коротко.</strong> Чтобы экспортировать сессии MobaXterm, в MobaXterm в Windows щёлкните правой кнопкой мыши по папке сессий и выберите «Export sessions from this folder» или просто скопируйте <code>MobaXterm.ini</code>. Перенесите этот файл на Mac или компьютер с Linux и откройте его в MyXterm командой Session › Import from MobaXterm…. Ваши сессии SSH, RDP и VNC переносятся вместе с папками, портами и именами пользователей, а сессии SSH — ещё и с jump-хостами. Пароли никогда не читаются, а сессии Telnet, serial и других типов пропускаются и подсчитываются в сводке, которую вы сначала подтверждаете."
 
 [segments.ae4131d93156]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27189,11 +27578,11 @@ fact = true
 src = "Pick the <code>.mxtsessions</code> file or <code>MobaXterm.ini</code>."
 tgt = "Выберите файл <code>.mxtsessions</code> или <code>MobaXterm.ini</code>."
 
-[segments.f48f95826865]
+[segments.4ca4faa45873]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "Read the summary. It lists how many new SSH sessions will be saved and in which folders, how many are already saved, what is skipped and why, and which settings are not applied. Nothing is saved until you press <strong>Import</strong>; Cancel is the default button."
-tgt = "Прочитайте сводку. В ней указано, сколько новых SSH-сессий будет сохранено и в каких папках, сколько уже сохранено, что пропущено и почему и какие настройки не применены. Ничего не сохраняется, пока вы не нажмёте <strong>Import</strong>; кнопка по умолчанию&nbsp;— Cancel."
+src = "Read the summary. It lists how many new sessions will be saved and in which folders, how many are already saved, what is skipped and why, and which settings are not applied. Nothing is saved until you press <strong>Import</strong>; Cancel is the default button."
+tgt = "Прочитайте сводку. В ней указано, сколько новых сессий будет сохранено и в каких папках, сколько уже сохранено, что пропущено и почему и какие настройки не применены. Ничего не сохраняется, пока вы не нажмёте <strong>Import</strong>; кнопка по умолчанию&nbsp;— Cancel."
 
 [segments.fe7b1d9fb919]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27266,11 +27655,11 @@ fact = true
 src = "User name"
 tgt = "Имя пользователя"
 
-[segments.0db5844b6e04]
+[segments.db6475487b18]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "User name; a session set to MobaXterm's default login arrives with no user name"
-tgt = "Имя пользователя; сессия, настроенная на вход MobaXterm по умолчанию, переносится без имени пользователя"
+src = "User name; a session set to MobaXterm's default login arrives with no user name, and a stored MobaXterm credential, written <code>[name]</code>, arrives as the user name <code>name</code>, counted in the summary so you can check it"
+tgt = "Имя пользователя; сессия, настроенная на вход MobaXterm по умолчанию, приходит без имени пользователя, а сохранённые учётные данные MobaXterm, записанные как <code>[name]</code>, приходят как имя пользователя <code>name</code> и учитываются в сводке, чтобы вы могли их проверить"
 
 [segments.c03a6a94f0ce]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27295,6 +27684,12 @@ pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
 src = "Session notes"
 tgt = "Заметки к сессии"
+
+[segments.85416e717283]
+pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
+fact = true
+src = '''RDP and VNC sessions (from MyXterm 0.1.2) arrive with host, port, user name (RDP only), folder and comment <span class="st st-partial">partial</span> <span class="id">SESS-005</span>. Admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied.'''
+tgt = '''Сессии RDP и VNC (начиная с MyXterm 0.1.2) приходят с хостом, портом, именем пользователя (только RDP), папкой и комментарием <span class="st st-partial">частично</span> <span class="id">SESS-005</span>. Режим консоли администратора, удалённая команда, VNC только для просмотра и настройки прокси перечисляются как не применённые.'''
 
 [segments.b5e25c630baa]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27325,11 +27720,17 @@ fact = true
 src = '''<strong>Command at login, gateway private keys and proxy settings.</strong> Not applied, and counted in the summary under "Not applied".'''
 tgt = "<strong>Команда при входе, закрытые ключи шлюзов и настройки прокси.</strong> Не применяются и подсчитываются в сводке в разделе «Not applied»."
 
-[segments.4c10ed26d5f6]
+[segments.51a48548b1c1]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "<strong>Other session types.</strong> Telnet, RDP, VNC, SFTP, FTP, serial, Mosh, shell, WSL, browser and the rest are skipped and counted by type. MyXterm has Telnet, RDP, VNC, serial and mosh sessions, but you create those again by hand."
-tgt = "<strong>Сессии других типов.</strong> Telnet, RDP, VNC, SFTP, FTP, serial, Mosh, shell, WSL, browser и остальные пропускаются и подсчитываются по типам. В MyXterm есть сессии Telnet, RDP, VNC, serial и mosh, но их вы создаёте заново вручную."
+src = "<strong>RDP and VNC sessions behind a gateway.</strong> A session that MobaXterm reaches through an SSH gateway or an RD Gateway is skipped with the reason, because without the gateway it would reach the host by another network path."
+tgt = "<strong>Сессии RDP и VNC за шлюзом.</strong> Сессия, которую MobaXterm открывает через шлюз SSH или RD Gateway, пропускается с указанием причины, потому что без шлюза она дошла бы до хоста другим сетевым путём."
+
+[segments.48b717925839]
+pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
+fact = true
+src = "<strong>Other session types.</strong> Telnet, SFTP, FTP, serial, Mosh, shell, WSL, browser and the rest are skipped and counted by type. MyXterm has Telnet, serial and mosh sessions, but you create those again by hand."
+tgt = "<strong>Сессии других типов.</strong> Telnet, SFTP, FTP, serial, Mosh, shell, WSL, browser и остальные пропускаются и подсчитываются по типам. В MyXterm есть сессии Telnet, serial и mosh, но их вы создаёте заново вручную."
 
 [segments.6d328b281e2b]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27372,11 +27773,11 @@ fact = true
 src = "Copy your private keys into <code>~/.ssh</code> with permissions <code>600</code>, or load them into your SSH agent."
 tgt = "Скопируйте закрытые ключи в <code>~/.ssh</code> с правами <code>600</code> или загрузите их в SSH-агент."
 
-[segments.54bfa9e58c2d]
+[segments.ce2e144c461a]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "Recreate the RDP, VNC, Telnet and serial sessions you still need."
-tgt = "Заново создайте сессии RDP, VNC, Telnet и serial, которые вам ещё нужны."
+src = "Recreate the Telnet and serial sessions you still need, and any RDP or VNC session that was skipped because of its gateway."
+tgt = "Создайте заново нужные вам сессии Telnet и serial, а также любую сессию RDP или VNC, пропущенную из-за шлюза."
 
 [segments.28e10dd3324a]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27426,11 +27827,11 @@ fact = true
 src = "Does the import include RDP, VNC and serial sessions?"
 tgt = "Переносит ли импорт сессии RDP, VNC и serial?"
 
-[segments.6463dbfb7d6d]
+[segments.81a03f62bd16]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "No. Only SSH sessions are imported today. Other session types are skipped and counted by type in the summary, so you know what to create again by hand."
-tgt = "Нет. Сейчас импортируются только SSH-сессии. Сессии других типов пропускаются и подсчитываются по типам в сводке, чтобы вы знали, что создавать заново вручную."
+src = "RDP and VNC, yes, from MyXterm 0.1.2, unless MobaXterm reaches them through a gateway. Serial, Telnet and other session types are skipped and counted by type in the summary, so you know what to create again by hand."
+tgt = "RDP и VNC&nbsp;— да, начиная с MyXterm 0.1.2, если только MobaXterm не открывает их через шлюз. Serial, Telnet и сессии других типов пропускаются и подсчитываются по типам в сводке, чтобы вы знали, что создавать заново вручную."
 
 [segments.9b14ab2d8817]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -27444,11 +27845,11 @@ fact = true
 src = "No. MyXterm reads .mxtsessions exports and MobaXterm.ini. A .mobaconf file is MobaXterm's own configuration export for another MobaXterm installation."
 tgt = "Нет. MyXterm читает экспорт .mxtsessions и MobaXterm.ini. Файл .mobaconf&nbsp;— собственный экспорт настроек MobaXterm для другой установки MobaXterm."
 
-[segments.17a964719530]
+[segments.16296b71dd6c]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
 fact = true
-src = "Mobatek's pages read on 4 December 2026; they can change. MyXterm behaviour is from the code and feature list on the main branch on the same day."
-tgt = "Страницы Mobatek прочитаны 4&nbsp;декабря 2026&nbsp;г.; они могут измениться. Поведение MyXterm описано по коду и списку функций в ветке main на тот же день."
+src = "Mobatek's pages read on 4 December 2026; they can change. MyXterm behaviour is from the code and feature list on the main branch on the same day, updated for the RDP, VNC and stored-credential import of 0.1.2."
+tgt = "Страницы Mobatek прочитаны 4&nbsp;декабря 2026&nbsp;г.; они могут измениться. Поведение MyXterm описано по коду и списку функций в ветке main на тот же день, с обновлением для импорта RDP, VNC и сохранённых учётных данных в 0.1.2."
 
 [segments.9272dd40857c]
 pages = ["articles/move-mobaxterm-sessions-to-mac-linux"]
@@ -32262,11 +32663,11 @@ pages = ["articles/myxterm-on-windows"]
 src = '''Closing a PROD tab. <span class="view-hint">View full window</span>'''
 tgt = '''Закрытие вкладки PROD. <span class="view-hint">Открыть окно целиком</span>'''
 
-[segments.394982df03ee]
+[segments.3d8cdf33b214]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy. 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand."
-tgt = "Эти скриншоты сняты в Windows 11 6 декабря 2026 г., SSH шёл на тот же ПК (127.0.0.1). Каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную в Windows 11 и Windows Server 2022, в том числе SSH, SFTP и удалённый рабочий стол. Для релиз-кандидата 5 проверка охватывала <code>.msi</code>, вкладки PowerShell и cmd, разделение на панели, SSH с ключом, проверку ключа хоста, скачивание и загрузку по SFTP, локальный проброс порта и SOCKS-прокси. Версия 0.1.1 лишь добавляет полосу прокрутки терминала, и там её покрывают автоматические тесты, вручную она не проверялась."
+src = '''These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy. 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say which.'''
+tgt = '''Эти скриншоты сняты в Windows 11 6 декабря 2026 г., SSH шёл на тот же ПК (127.0.0.1). Каждую версию с 0.1.0-rc.1 по 0.1.0 перед публикацией проверяли вручную в Windows 11 и Windows Server 2022, в том числе SSH, SFTP и удалённый рабочий стол. Для релиз-кандидата 5 проверка охватывала <code>.msi</code>, вкладки PowerShell и cmd, разделение на панели, SSH с ключом, проверку ключа хоста, скачивание и загрузку по SFTP, локальный проброс порта и SOCKS-прокси. Версия 0.1.1 лишь добавляет полосу прокрутки терминала, и там её покрывают автоматические тесты, вручную она не проверялась. Многие исправления 0.1.2 проверены вручную в Windows 11; какие именно, сказано в <a href="/docs/changelog#v0.1.2-limitations">примечаниях к релизу</a>.'''
 
 [segments.26b1342d9392]
 pages = ["articles/myxterm-on-windows"]
@@ -33411,11 +33812,11 @@ fact = true
 src = "<strong>You can see the route.</strong> The pane's identity strip shows the target followed by <q>via</q> and the jump hosts, and the close confirmation names them too."
 tgt = "<strong>Маршрут на виду.</strong> Полоса идентификации панели показывает цель, затем <q>via</q> и jump-хосты, и подтверждение закрытия тоже их называет."
 
-[segments.c4dbc8c60b27]
+[segments.3b6da7f26d8d]
 pages = ["articles/ssh-jump-host-proxyjump"]
 fact = true
-src = "<strong>Imports keep the chain.</strong> <code>ProxyJump</code> lines from <code>~/.ssh/config</code> and MobaXterm's SSH gateways become jump host chains. SecureCRT's firewall and jump settings are listed in the import report, not applied."
-tgt = "<strong>Импорт сохраняет цепочку.</strong> Строки <code>ProxyJump</code> из <code>~/.ssh/config</code> и SSH-шлюзы MobaXterm превращаются в цепочки jump-хостов. Настройки firewall и jump из SecureCRT перечисляются в отчёте об импорте, но не применяются."
+src = "<strong>Imports keep the chain.</strong> <code>ProxyJump</code> lines from <code>~/.ssh/config</code> and MobaXterm's SSH gateways become jump host chains, and a <code>ProxyCommand</code> such as <code>ssh bastion -W %h:%p</code> becomes the session's proxy command, run without a shell. Each host from <code>~/.ssh/config</code> is resolved as <code>ssh</code> resolves it, wildcard <code>Host</code> blocks and <code>Match</code> blocks included; a host whose route MyXterm can't be sure of is left out and named, never imported without its jump host. SecureCRT's firewall and jump settings are listed in the import report, not applied."
+tgt = "<strong>Импорт сохраняет цепочку.</strong> Строки <code>ProxyJump</code> из <code>~/.ssh/config</code> и шлюзы SSH из MobaXterm становятся цепочками jump-хостов, а <code>ProxyCommand</code>, например <code>ssh bastion -W %h:%p</code>, становится командой прокси сессии, запускаемой без оболочки. Каждый хост из <code>~/.ssh/config</code> разбирается так же, как его разбирает <code>ssh</code>, включая блоки <code>Host</code> с подстановочными знаками и блоки <code>Match</code>; хост, в маршруте которого MyXterm не может быть уверен, пропускается и называется в уведомлении, а не импортируется без своего jump-хоста. Настройки межсетевого экрана и jump-хостов SecureCRT перечисляются в отчёте об импорте, но не применяются."
 
 [segments.ed9352f16df7]
 pages = ["articles/ssh-jump-host-proxyjump"]

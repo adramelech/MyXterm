@@ -58,6 +58,7 @@ import html
 import html.parser
 import json
 import pathlib
+import pickle
 import re
 import sys
 import tomllib
@@ -702,9 +703,28 @@ def sitemap_name(code):
     return f"sitemap-{folder_of(code)}.xml"
 
 
+_PARSED = {}  # sha256 of a catalog's text -> its parsed TOML, pickled; see parse_catalog
+
+
+def parse_catalog(text):
+    """tomllib.loads(text), remembered by content.
+
+    A news build renders every post in every language and reads all catalogs for each post; parsing the
+    same 2 MiB files hundreds of times was most of the build time. The key is the text itself, so an edited
+    catalog is parsed again, and each call returns a fresh copy, so callers may change what they get."""
+    key = hashlib.sha256(text.encode("utf-8")).digest()
+    blob = _PARSED.get(key)
+    if blob is None:
+        blob = pickle.dumps(tomllib.loads(text), protocol=pickle.HIGHEST_PROTOCOL)
+        if len(_PARSED) >= 32:
+            _PARSED.clear()
+        _PARSED[key] = blob
+    return pickle.loads(blob)
+
+
 def load_language(path):
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        data = parse_catalog(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as e:
         raise I18nError(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}: {e}") from None
     config = data.get("language", {})
