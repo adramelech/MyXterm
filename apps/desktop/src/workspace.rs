@@ -1369,19 +1369,9 @@ impl Workspace {
                 entry.desktop.embed,
                 self.vnc_client,
                 myxterm_vnc::engine_path().is_some(),
-                entry.desktop.tunnel_via.is_none(),
             ) {
                 VncOpen::Tab => self.open_vnc_tab(entry, window, cx),
                 VncOpen::SystemClient => self.open_in_system_client(entry, false, window, cx),
-                VncOpen::TunnelNotYet => {
-                    // Each time, so the user sees why the tab they chose isn't used (VNC-UI-R4 M7).
-                    self.info = Some(
-                        "VNC sessions through an SSH tunnel open in the system VNC app: the MyXterm tab can't use \
-                         tunnels yet."
-                            .into(),
-                    );
-                    self.open_in_system_client(entry, false, window, cx);
-                }
             }
             return;
         }
@@ -1436,7 +1426,9 @@ impl Workspace {
             cx.notify();
             return;
         }
-        let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, window, cx));
+        // The tunnel session, looked up now and again at every edit (its environment counts: review VNC-TUNNEL-R1 M8).
+        let via = self.vnc_via(entry).cloned();
+        let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx));
         let sub = cx.subscribe_in(
             &view,
             window,
@@ -1545,7 +1537,6 @@ impl Workspace {
                 entry.desktop.embed,
                 self.vnc_client,
                 myxterm_vnc::engine_path().is_some(),
-                entry.desktop.tunnel_via.is_none(),
             ) != VncOpen::Tab;
         }
         entry.kind == Kind::Rdp
@@ -3556,6 +3547,15 @@ impl Workspace {
                     .collect()
             })
             .unwrap_or_default()
+    }
+
+    /// The saved session a VNC entry tunnels through, if any and if it still exists.
+    fn vnc_via(&self, entry: &Entry) -> Option<&Entry> {
+        entry
+            .desktop
+            .tunnel_via
+            .as_deref()
+            .and_then(|id| self.entry_by_id(id))
     }
 
     fn entry_by_id(&self, id: &str) -> Option<&Entry> {
@@ -6324,6 +6324,9 @@ impl Workspace {
                 id: e.id.clone(),
                 name: e.name.clone(),
                 via: myxterm_vnc::records::via_addr(&e.host, e.port.unwrap_or(22)),
+                proxied: e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty(),
+                jump: e.jump.as_deref().is_some_and(|j| !j.trim().is_empty()),
+                prod: myxterm_sessions::is_prod_tag(e.environment.as_deref()),
             })
             .collect();
         let log_settings = self.log_settings.clone();
@@ -8222,7 +8225,7 @@ impl Workspace {
                         .get(&v.entity_id())
                         .and_then(|id| self.entry_by_id(id));
                     if let Some(e) = entry {
-                        vnc_desktops.push((v.clone(), e.clone()));
+                        vnc_desktops.push((v.clone(), e.clone(), self.vnc_via(e).cloned()));
                     }
                 }
                 _ => {}
@@ -8251,8 +8254,8 @@ impl Workspace {
             view.update(cx, |v, cx| v.set_environment(env, cx));
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
-        for (view, entry) in vnc_desktops {
-            view.update(cx, |v, cx| v.set_entry(&entry, cx));
+        for (view, entry, via) in vnc_desktops {
+            view.update(cx, |v, cx| v.set_entry(&entry, via.as_ref(), cx));
         }
     }
 
@@ -8459,24 +8462,22 @@ fn rdp_opens_in_tab(
 enum VncOpen {
     Tab,
     SystemClient,
-    /// The tab was chosen but the session uses an SSH tunnel, which the tab can't use yet (step 6).
-    TunnelNotYet,
 }
 
 /// The tab only when Settings > VNC client is Built-in and the session doesn't choose the system app: a session's
-/// own choice is never a way around the setting (review VNC-VIEW-R1 M5). The tab needs the VNC engine; a tunnelled
-/// session goes to the system app (with a note when the tab was chosen).
+/// own choice is never a way around the setting (review VNC-VIEW-R1 M5). The tab needs the VNC engine. A tunnelled
+/// session opens in the tab too (it runs `ssh -W` itself); with the tab off it opens in the system app through a
+/// local forward, as before.
 fn vnc_opens_in_tab(
     session: Option<bool>,
     setting: crate::app_settings::VncClient,
     engine: bool,
-    direct: bool,
 ) -> VncOpen {
     let tab = setting == crate::app_settings::VncClient::Builtin && session != Some(false);
-    match (tab && engine, direct) {
-        (false, _) => VncOpen::SystemClient,
-        (true, true) => VncOpen::Tab,
-        (true, false) => VncOpen::TunnelNotYet,
+    if tab && engine {
+        VncOpen::Tab
+    } else {
+        VncOpen::SystemClient
     }
 }
 
@@ -8690,37 +8691,29 @@ mod tests {
         use super::{VncOpen, vnc_opens_in_tab};
         use crate::app_settings::VncClient::{Builtin, System};
         assert_eq!(
-            vnc_opens_in_tab(None, System, true, true),
+            vnc_opens_in_tab(None, System, true),
             VncOpen::SystemClient,
             "the default"
         );
-        assert_eq!(vnc_opens_in_tab(None, Builtin, true, true), VncOpen::Tab);
+        assert_eq!(vnc_opens_in_tab(None, Builtin, true), VncOpen::Tab);
+        assert_eq!(vnc_opens_in_tab(Some(true), Builtin, true), VncOpen::Tab);
         assert_eq!(
-            vnc_opens_in_tab(Some(true), Builtin, true, true),
-            VncOpen::Tab
-        );
-        assert_eq!(
-            vnc_opens_in_tab(Some(true), System, true, true),
+            vnc_opens_in_tab(Some(true), System, true),
             VncOpen::SystemClient,
             "the session can't get around the setting"
         );
         assert_eq!(
-            vnc_opens_in_tab(Some(false), Builtin, true, true),
+            vnc_opens_in_tab(Some(false), Builtin, true),
             VncOpen::SystemClient
         );
         assert_eq!(
-            vnc_opens_in_tab(Some(true), Builtin, false, true),
+            vnc_opens_in_tab(Some(true), Builtin, false),
             VncOpen::SystemClient,
             "no engine"
         );
-        assert_eq!(
-            vnc_opens_in_tab(Some(true), Builtin, true, false),
-            VncOpen::TunnelNotYet
-        );
-        assert_eq!(
-            vnc_opens_in_tab(None, System, true, false),
-            VncOpen::SystemClient
-        );
+        // Step 6: a tunnelled session has no path of its own here any more; the tab runs its tunnel.
+        let src = include_str!("workspace.rs");
+        assert!(!src.contains(&["Tunnel", "NotYet"].concat()));
     }
 
     /// Discussion #86: a custom label is drawn in its own colour with the quiet list marker; a production-like one

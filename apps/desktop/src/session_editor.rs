@@ -44,6 +44,13 @@ pub struct TunnelHost {
     pub name: String,
     /// Its host and port (22 when unset) as a VNC identity names a tunnel (`myxterm_vnc::records::via_addr`).
     pub via: String,
+    /// It goes through a proxy: tunnels refuse it (review VNC-TUNNEL-R1 M9).
+    pub proxied: bool,
+    /// It goes through a jump host: the VNC tab refuses it on Windows and in a portable install (review
+    /// VNC-TUNNEL-R2 S4).
+    pub jump: bool,
+    /// It is PROD: a VNC tab through it is PROD too (review VNC-TUNNEL-R1 M8).
+    pub prod: bool,
 }
 
 /// A VNC identity as the record and the pin key it (review VNC-TUNNEL-R1 B2): the tunnel's SSH `host:port` (`None`
@@ -1722,13 +1729,53 @@ impl SessionEditor {
         }
     }
 
-    /// VNC: the security group shows where the tab can open the session (not "System app", not tunnelled).
-    /// Only there: the system VNC app decides its own encryption (review VNC-VIEW-R1 round 2, E1).
+    /// VNC: the security group shows where the tab can open the session (not "System app"), tunnelled or not
+    /// (review VNC-TUNNEL-R1 §6). Only there: the system VNC app decides its own encryption (review VNC-VIEW-R1
+    /// round 2, E1).
     fn vnc_security_shown(&self) -> bool {
-        self.kind == Kind::Vnc
-            && self.vnc_tab_possible
-            && self.embed != Some(false)
-            && self.tunnel_via.is_none()
+        self.kind == Kind::Vnc && self.vnc_tab_possible && self.embed != Some(false)
+    }
+
+    /// A tunnel in the VNC tab: what the via picker says about a session (review VNC-TUNNEL-R1 §6, VNC-TUNNEL-R2
+    /// S4), or nothing.
+    fn via_mark(&self, h: &TunnelHost) -> Option<&'static str> {
+        if self.kind != Kind::Vnc {
+            return None;
+        }
+        if h.proxied {
+            Some("uses a proxy")
+        } else if h.jump
+            && self.vnc_security_shown()
+            && (cfg!(windows) || myxterm_paths::is_portable())
+        {
+            Some(if cfg!(windows) {
+                "uses a jump host: not in the VNC tab on Windows yet"
+            } else {
+                "uses a jump host: not in the VNC tab of a portable install yet"
+            })
+        } else if h.prod && !self.editor_prod() {
+            // The tab and the system-app launcher both open it as PROD (review VNC-TUNNEL-R1 M8).
+            Some("opens as PROD: its tunnel session is PROD")
+        } else {
+            None
+        }
+    }
+
+    /// The note under the host field for a tunnel in the VNC tab (review VNC-TUNNEL-R1 §6.3).
+    fn vnc_host_note(&self, cx: &App) -> Option<String> {
+        use myxterm_vnc::policy::Path;
+        if !self.vnc_security_shown() || self.tunnel_via.is_none() {
+            return None;
+        }
+        match self.vnc_path(cx) {
+            Path::Direct | Path::TunnelLoopback => None,
+            Path::TunnelSameHost => Some("Reached by name from the SSH server.".into()),
+            Path::TunnelOnward => Some(format!(
+                "From \u{201c}{}\u{201d} to this host the connection is not encrypted unless the server offers TLS.",
+                self.via_session()
+                    .map_or("the SSH server", |h| h.name.as_str())
+            )),
+        }
     }
 
     fn editor_prod(&self) -> bool {
@@ -3713,6 +3760,12 @@ impl SessionEditor {
         );
 
         let chip = |id: Option<String>, label: String, on: bool, cx: &mut Context<Self>| {
+            // A session with a proxy can't carry the tab's tunnel: shown, never picked (review VNC-TUNNEL-R1 M9).
+            let refused = id.as_deref().is_some_and(|id| {
+                self.tunnel_hosts
+                    .iter()
+                    .any(|h| h.id == id && self.via_mark(h) == Some("uses a proxy"))
+            });
             (
                 Self::chip(
                     SharedString::from(format!("via-{}", id.as_deref().unwrap_or("-"))),
@@ -3722,11 +3775,18 @@ impl SessionEditor {
                 ),
                 on,
                 pick(move |this, _, _| {
+                    if refused {
+                        return;
+                    }
                     this.tunnel_via = id.clone();
                     this.error = None;
                     this.confirm = None;
                 }),
             )
+        };
+        let via_label = |h: &TunnelHost| match self.via_mark(h) {
+            Some(m) => format!("via {} ({m})", h.name),
+            None => format!("via {}", h.name),
         };
         let mut items = vec![chip(None, "Direct".into(), self.tunnel_via.is_none(), cx)];
         let mut search = None;
@@ -3736,12 +3796,7 @@ impl SessionEditor {
             .and_then(|id| self.tunnel_hosts.iter().find(|h| h.id == id))
         {
             Some(h) => {
-                items.push(chip(
-                    Some(h.id.clone()),
-                    format!("via {}", h.name),
-                    true,
-                    cx,
-                ));
+                items.push(chip(Some(h.id.clone()), via_label(h), true, cx));
             }
             None => {
                 // Search instead of one chip per host: scales to thousands of sessions, never preselects. The field
@@ -3756,12 +3811,7 @@ impl SessionEditor {
                         .collect();
                     ranked.sort_by_key(|(s, _)| std::cmp::Reverse(*s));
                     for (_, h) in ranked.into_iter().take(5) {
-                        items.push(chip(
-                            Some(h.id.clone()),
-                            format!("via {}", h.name),
-                            false,
-                            cx,
-                        ));
+                        items.push(chip(Some(h.id.clone()), via_label(h), false, cx));
                     }
                 }
             }
@@ -3786,9 +3836,13 @@ impl SessionEditor {
             "This session's tunnel host no longer exists. Pick another or Direct."
         } else if self.tunnel_hosts.is_empty() {
             "Save an SSH session first to tunnel through it."
+        } else if self.vnc_security_shown() {
+            // The VNC tab runs `ssh -W` itself (review VNC-TUNNEL-R1 §6.4).
+            "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
         } else {
             "Through SSH: a local forward to this host's port, then the client connects to 127.0.0.1. Keys or agent only."
         };
+        let host_note = self.vnc_host_note(cx);
 
         let mut checks = div().flex().flex_wrap().gap_x_6();
         if rdp {
@@ -3880,6 +3934,14 @@ impl SessionEditor {
             .flex_col()
             .gap_2()
             .child(fields)
+            .when_some(host_note, |d, n| {
+                d.child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child(n),
+                )
+            })
             .child(
                 div()
                     .flex()
@@ -3953,13 +4015,6 @@ impl SessionEditor {
                 },
                 cx,
             ));
-        } else if self.kind == Kind::Vnc && self.tunnel_via.is_some() {
-            col = col.child(
-                div()
-                    .text_size(px(size::UI_SECONDARY))
-                    .text_color(c(color::TEXT_TERTIARY))
-                    .child("Through an SSH tunnel this session opens in the system VNC app: the MyXterm tab can't use tunnels yet."),
-            );
         }
         let k = self.vnc_known(cx);
         if k.unreadable {
@@ -5621,6 +5676,9 @@ mod env_custom_ui_tests {
             id: id.into(),
             name: format!("ssh {id}"),
             via: myxterm_vnc::records::via_addr(host, port),
+            proxied: false,
+            jump: false,
+            prod: false,
         }
     }
 
@@ -5668,6 +5726,54 @@ mod env_custom_ui_tests {
             let loopback = cx.update(|_, cx| ed.read(cx).vnc_path(cx));
             assert_eq!(loopback, myxterm_vnc::policy::Path::TunnelLoopback);
         }
+    }
+
+    /// Review VNC-TUNNEL-R1 §6 and M8/M9: through a tunnel in the VNC tab the security group shows, the note under
+    /// the host says which part is not encrypted, and the picker marks a session with a proxy (never picked) or a
+    /// PROD one.
+    #[gpui::test]
+    fn a_tunnel_in_the_vnc_tab_shows_security_and_says_what_is_encrypted(cx: &mut TestAppContext) {
+        let (ed, cx) = vnc_editor(cx, None);
+        let plain = tunnel_host("a", "198.51.100.7", 22);
+        let mut proxied = tunnel_host("px", "198.51.100.8", 22);
+        proxied.proxied = true;
+        let mut prod = tunnel_host("pr", "198.51.100.9", 22);
+        prod.prod = true;
+        ed.update(cx, |e, cx| {
+            e.vnc_tab_possible = true;
+            e.set_tunnel_hosts(vec![plain.clone(), proxied.clone(), prod.clone()], cx);
+            e.tunnel_via = Some("a".into());
+        });
+        assert!(
+            ed.read_with(cx, |e, _| e.vnc_security_shown()),
+            "Require TLS shows"
+        );
+        let note = |cx: &mut VisualTestContext| cx.update(|_, cx| ed.read(cx).vnc_host_note(cx));
+        set_host(&ed, "127.0.0.1", cx);
+        assert_eq!(note(cx), None);
+        set_host(&ed, "198.51.100.7", cx);
+        assert_eq!(
+            note(cx).as_deref(),
+            Some("Reached by name from the SSH server.")
+        );
+        set_host(&ed, "192.0.2.20", cx);
+        assert_eq!(
+            note(cx).as_deref(),
+            Some(
+                "From \u{201c}ssh a\u{201d} to this host the connection is not encrypted unless the server offers \
+                 TLS."
+            )
+        );
+        ed.read_with(cx, |e, _| {
+            assert_eq!(e.via_mark(&plain), None);
+            assert_eq!(e.via_mark(&proxied), Some("uses a proxy"));
+            assert_eq!(
+                e.via_mark(&prod),
+                Some("opens as PROD: its tunnel session is PROD")
+            );
+        });
+        ed.update(cx, |e, _| e.tunnel_via = None);
+        assert_eq!(note(cx), None, "direct");
     }
 
     /// Review VNC-TUNNEL-R1 B2: the editor's identity carries the via session's host and port (22 by default); a
