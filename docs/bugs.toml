@@ -4798,3 +4798,35 @@ title = "X11: a maximized window comes back maximized and returns to its size be
 expected = "Reports normal 1220x860, normal 1355x1000 (the maximized size before the state), maximized 1355x1000: the record is maximized with 1220x860 to return to (the old record() alone gave 1355x1000). Opened again from that record (normal at 1220x860, then maximized), and with the state before the size, the record is the same; restored, it is normal 1220x860. A record maximized at the frame's size with nothing else known returns to the default size; elsewhere than X11 nothing changes. A saved maximized record whose bounds fill the display opens maximized with the default size to return to; a normal window that fills the display keeps its size; a real restore size is kept."
 status = "passing"
 test = "myxterm-desktop: window_geometry::tests::on_x11_a_maximized_window_returns_to_its_size_before_maximizing, window_geometry::tests::a_maximized_record_whose_restore_bounds_fill_the_display_returns_to_the_default_size"
+
+[[bug]]
+id = "BUG-127"
+title = "macOS: a window zoomed, quit and opened again un-zoomed to the zoomed size instead of its size before zooming"
+source = "Hand QA B30 (build 0.0.0-dev+fd8acf8, macOS): 900x600, red close + relaunch kept 900x600 (good); Window > Zoom, Cmd+Q, relaunch: opened zoomed (good), Zoom off gave 3420x1390 instead of 900x600; native full screen persisted fine"
+report_date = "2026-12-12"
+affected_version = "release/batch-2026-12-11 with BUG-109/BUG-125, and 0.1.1 and earlier"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+regression = "REG-183"
+# Root cause (code reading of GPUI's macOS backend; QA's result matches it): gpui_macos window.rs `window_bounds()`
+# returns Fullscreen(restore bounds) in native full screen and otherwise Windowed(current frame); it never returns
+# Maximized. A zoomed window is only visible through `is_maximized()` (frame size == the screen's visibleFrame).
+# apps/desktop/src/window_geometry.rs `changed` mapped the report as given, so a zoom was recorded as a normal
+# window at the zoomed frame (3420x1390), and window.toml held Normal + 3420x1390. The next run opened a normal
+# window at that size, which looks zoomed; AppKit's `zoom:` on a window already at its standard frame has no other
+# user frame to return to, so Zoom off kept 3420x1390. Full screen was fine because GPUI reports its restore bounds.
+# Fix: `changed` reports a windowed frame for which `is_maximized()` is true as Maximized, and on macOS the tracker
+# keeps the bounds to return to as on X11 (BUG-125): the last normal bounds the window rested at, skipping the sizes
+# AppKit's zoom animation reports on the way (`restore_bounds`, 150 ms; of a quick series only the first and
+# newest are kept, so a long animation cannot push the rested bounds out). The record is Maximized + 900x600; GPUI
+# opens WindowBounds::Maximized(900x600) at 900x600 and then zooms, so AppKit's user frame is 900x600. A record
+# written before the fix (normal, exactly the visible frame's size) opens zoomed with the default size to return
+# to (`place`, macOS only). Not checked by hand.
+
+[[regression]]
+id = "REG-183"
+title = "macOS: a zoomed window comes back zoomed and un-zooms to its size before zooming"
+expected = "Normal 900x600 held, then zoom animation steps, then zoomed 3420x1390 (reported windowed, is_maximized true, handed on as maximized): the record is maximized with 900x600 to return to (the old record() gave normal 3420x1390). Placed from that record: maximized at 900x600 (GPUI opens it there, then zooms). Opened again, with or without a short normal report and the steps before the zoom, the record is the same; un-zoomed, normal 900x600. Full screen keeps the restore bounds macOS reports. A normal record exactly the visible frame's size (written before the fix) opens zoomed with the default size to return to; a larger one from a display that got smaller is only shrunk."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::on_macos_a_zoomed_window_returns_to_its_size_before_zooming"
