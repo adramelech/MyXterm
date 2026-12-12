@@ -52,15 +52,16 @@ pub fn allowed_for(
 }
 
 /// What to write to the record once an attempt reached the desktop (`tls`: with a verified certificate;
-/// `plain_ok_ticked`: the first-unencrypted card's "don't show this again" was ticked). Never for PROD; never
-/// weaker than what is there.
+/// `plain_ok_ticked`: the first-unencrypted card's "don't show this again" was ticked; `no_record`: this attempt
+/// came from "Connect without TLS…", which never writes a record). Never for PROD; never weaker than what is there.
 pub fn record_to_write(
     prod: bool,
     current: Option<Word>,
     tls: bool,
     plain_ok_ticked: bool,
+    no_record: bool,
 ) -> Option<Word> {
-    if prod || current == Some(Word::Tls) {
+    if prod || no_record || current == Some(Word::Tls) {
         return None;
     }
     if tls {
@@ -75,15 +76,13 @@ pub fn ask_before_unencrypted(tunnelled: bool, unencrypted: bool, record: Option
 }
 
 /// A failure that means the server stopped waiting while a card waited for the user (VNC-UI-R4 M5): the card stays
-/// and the answer starts a new attempt.
-pub fn server_stopped_waiting(kind: FailKind) -> bool {
-    matches!(
-        kind,
-        FailKind::ClosedBeforeConnected
-            | FailKind::UnexpectedData
-            | FailKind::Timeout
-            | FailKind::Network
-    )
+/// and the answer starts a new attempt. Not MyXterm's own 5-minute wait for the answer (that ends with its card).
+pub fn server_stopped_waiting(kind: FailKind, numbers: &[u32; 10]) -> bool {
+    match kind {
+        FailKind::Timeout => !matches!(numbers[0], timeout_at::GO_WAIT | timeout_at::PASSWORD_WAIT),
+        FailKind::ClosedBeforeConnected | FailKind::UnexpectedData | FailKind::Network => true,
+        _ => false,
+    }
 }
 
 /// What an answer on a card was for. A new attempt is answered by itself only when it asks exactly the same.
@@ -138,6 +137,10 @@ pub struct Context {
     pub offered: Option<Offered>,
     /// [`crate::sequence::Sequence::retry_without_tls`] has a request.
     pub can_retry_without_tls: bool,
+    /// The server's minor RFB version from `Security` (0 before).
+    pub minor: u8,
+    /// The failure carries server text (shown under Details).
+    pub has_detail: bool,
 }
 
 /// Our names for the security types a server offers.
@@ -205,19 +208,24 @@ fn policy_card(ctx: &Context, what: String) -> Card {
         body: if why.is_empty() {
             what
         } else {
-            format!("{why} {what} MyXterm stopped before sending anything.")
+            format!("{why} {what} MyXterm stopped before sending a password or any input.")
         },
         buttons,
     }
 }
 
-fn downgrade_card(minor: u32, offered: &str) -> Card {
+fn downgrade_card(prod: bool, minor: u32, offered: &str) -> Card {
+    let clear = if prod {
+        ""
+    } else {
+        " If the server was really reconfigured: Edit session > Forget TLS record\u{2026}"
+    };
     Card {
         kind: CardKind::Downgrade,
         title: "This server used TLS before".into(),
         body: format!(
-            "It now offers no TLS (RFB 3.{minor}, offers: {offered}). MyXterm stopped before sending anything. If \
-             the server was really reconfigured: session menu > Forget TLS record…"
+            "It now offers no TLS (RFB 3.{minor}, offers: {offered}). MyXterm stopped before sending a password or \
+             any input.{clear}"
         ),
         buttons: vec![Button::Disconnect],
     }
@@ -288,7 +296,7 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 )
             };
             if ctx.narrowed.had_tls() {
-                downgrade_card(minor, &offered)
+                downgrade_card(ctx.prod, minor, &offered)
             } else if ctx.narrowed.any() {
                 policy_card(
                     ctx,
@@ -312,7 +320,7 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 "The server's VeNCrypt offers no X.509 certificate.".to_string()
             };
             if ctx.narrowed.had_tls() {
-                downgrade_card(8, "VeNCrypt without X.509")
+                downgrade_card(ctx.prod, u32::from(ctx.minor), "VeNCrypt without X.509")
             } else {
                 let mut c = policy_card(ctx, what);
                 if ctx.can_retry_without_tls && !ctx.narrowed.any() && !ctx.prod {
@@ -323,7 +331,11 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
         }
         FailKind::Refused => ended(
             "The server refused the connection",
-            "The server gave a reason (see Details).",
+            if ctx.has_detail {
+                "The server gave a reason (see Details)."
+            } else {
+                "The server gave no reason."
+            },
             &retry,
         ),
         FailKind::AuthFailed => {
@@ -363,9 +375,7 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 && w.saturating_mul(h) <= MAX_PIXELS;
             ended(
                 "Desktop too large",
-                format!(
-                    "The desktop is {w}×{h}, larger than this session allows (Largest desktop)."
-                ),
+                format!("The desktop is {w}×{h}, larger than MyXterm allows by default."),
                 if fits {
                     &[ReconnectLarger, Close]
                 } else {
@@ -502,9 +512,12 @@ mod tests {
             (true, None, true, false, None),
             (true, None, false, true, None),
         ];
+        // "Connect without TLS…" never writes, not even plain-ok.
+        assert_eq!(record_to_write(false, None, false, true, true), None);
+        assert_eq!(record_to_write(false, None, true, false, true), None);
         for (prod, cur, tls, tick, want) in cases {
             assert_eq!(
-                record_to_write(prod, cur, tls, tick),
+                record_to_write(prod, cur, tls, tick, false),
                 want,
                 "{prod} {cur:?} {tls} {tick}"
             );
@@ -521,6 +534,8 @@ mod tests {
             narrowed: n,
             offered: Some(Offered::from_types(&[1, 2])),
             can_retry_without_tls: false,
+            minor: 8,
+            has_detail: false,
         }
     }
 
@@ -562,7 +577,11 @@ mod tests {
                 let c = card_for(kind, &nums, &ctx(n.prod, n));
                 assert_eq!(c.kind, CardKind::Downgrade, "{kind:?} {n:?}");
                 assert_eq!(c.buttons, [Button::Disconnect]);
-                assert!(c.body.contains("Forget TLS record"));
+                assert_eq!(
+                    c.body.contains("Forget TLS record"),
+                    !n.prod,
+                    "never offered for PROD"
+                );
             }
         }
         let c = card_for(
@@ -703,10 +722,19 @@ mod tests {
 
     #[test]
     fn which_failures_keep_a_waiting_card() {
-        assert!(server_stopped_waiting(FailKind::ClosedBeforeConnected));
-        assert!(server_stopped_waiting(FailKind::Timeout));
-        assert!(!server_stopped_waiting(FailKind::AuthFailed));
-        assert!(!server_stopped_waiting(FailKind::NoAllowedType));
+        let n = [0u32; 10];
+        assert!(server_stopped_waiting(FailKind::ClosedBeforeConnected, &n));
+        assert!(server_stopped_waiting(FailKind::Timeout, &n));
+        let mut own = [0u32; 10];
+        own[0] = timeout_at::PASSWORD_WAIT;
+        assert!(
+            !server_stopped_waiting(FailKind::Timeout, &own),
+            "MyXterm's own wait"
+        );
+        own[0] = timeout_at::GO_WAIT;
+        assert!(!server_stopped_waiting(FailKind::Timeout, &own));
+        assert!(!server_stopped_waiting(FailKind::AuthFailed, &n));
+        assert!(!server_stopped_waiting(FailKind::NoAllowedType, &n));
         let q = Question {
             chosen: 2,
             auth: Some(crate::proto::Auth::VncAuth),
