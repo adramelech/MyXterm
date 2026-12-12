@@ -118,6 +118,8 @@ assets = [
     ["target/release/myxterm", "usr/bin/", "755"],
     # The RDP helper (PROTO-003): the app looks for it beside its own executable (crates/rdp/src/client.rs).
     ["target/release/myxterm-rdp-engine", "usr/bin/", "755"],
+    # The VNC helper (PROTO-004), found the same way (crates/vnc/src/lib.rs).
+    ["target/release/myxterm-vnc-engine", "usr/bin/", "755"],
     ["../../packaging/linux/org.myxterm.MyXterm.desktop", "usr/share/applications/", "644"],
     ["../../packaging/linux/org.myxterm.MyXterm.metainfo.xml", "usr/share/metainfo/", "644"],
     # The app icon the desktop file names (docs/design/APP_ICON.md).
@@ -141,6 +143,7 @@ release = "1"
 assets = [
     { source = "target/release/myxterm", dest = "/usr/bin/myxterm", mode = "755" },
     { source = "target/release/myxterm-rdp-engine", dest = "/usr/bin/myxterm-rdp-engine", mode = "755" },
+    { source = "target/release/myxterm-vnc-engine", dest = "/usr/bin/myxterm-vnc-engine", mode = "755" },
     { source = "packaging/linux/org.myxterm.MyXterm.desktop", dest = "/usr/share/applications/org.myxterm.MyXterm.desktop", mode = "644" },
     { source = "packaging/linux/org.myxterm.MyXterm.metainfo.xml", dest = "/usr/share/metainfo/org.myxterm.MyXterm.metainfo.xml", mode = "644" },
     { source = "packaging/icon/png/tile-16.png", dest = "/usr/share/icons/hicolor/16x16/apps/org.myxterm.MyXterm.png", mode = "644" },

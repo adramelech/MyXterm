@@ -1,5 +1,5 @@
 # cargo-about configuration: the third-party notices that ship in every package (THIRD_PARTY_LICENSES.md).
-# Generated in CI by scripts/release/third_party_notices.py for both workspaces (the app and engines/rdp-engine);
+# Generated in CI by scripts/release/third_party_notices.py for both workspaces (the app and the VNC helper in the main one, and engines/rdp-engine);
 # the release build fails when generation fails. cargo-about is pinned in .github/workflows/release-build.yml.
 #
 # `accepted` must be the same list as `[licenses] allow` in deny.toml: the script compares them and fails on a

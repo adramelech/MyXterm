@@ -52,7 +52,7 @@ check_program() { # <expected version> <command...>
   "$@" --self-check || fail "--self-check failed"
 }
 check_installed_files() {
-  for f in /usr/bin/myxterm /usr/bin/myxterm-rdp-engine; do
+  for f in /usr/bin/myxterm /usr/bin/myxterm-rdp-engine /usr/bin/myxterm-vnc-engine; do
     test -x "$f" || fail "$f is missing"
     if ldd "$f" | grep "not found"; then fail "$f has unresolved libraries"; fi
   done
@@ -64,7 +64,7 @@ check_installed_files() {
 check_removed() {
   hash -r   # forget the remembered /usr/bin/myxterm
   if command -v myxterm > /dev/null 2>&1; then fail "myxterm is still on PATH after removal"; fi
-  for f in /usr/bin/myxterm /usr/bin/myxterm-rdp-engine /usr/share/applications/org.myxterm.MyXterm.desktop /usr/share/doc/myxterm/THIRD_PARTY_LICENSES.md; do
+  for f in /usr/bin/myxterm /usr/bin/myxterm-rdp-engine /usr/bin/myxterm-vnc-engine /usr/share/applications/org.myxterm.MyXterm.desktop /usr/share/doc/myxterm/THIRD_PARTY_LICENSES.md; do
     if [ -e "$f" ]; then fail "$f is left after removal"; fi
   done
   settings_kept "after removal"

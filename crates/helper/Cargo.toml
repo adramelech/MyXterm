@@ -1,0 +1,21 @@
+[package]
+name = "myxterm-helper"
+version = "0.1.0"
+publish = false
+description = "MyXterm remote-desktop helper processes, helper side: lifetime rules shared by the RDP and VNC engines (stdin command thread and exit sequence, dying with the app, no core dumps, panic hook, frame strips)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Linked only by the helper executables, never by the app (CI checks the app's tree). No tokio: each engine keeps
+# its own command channel and hands this crate closures. Also compiled under the RDP helper's own lockfile.
+[dependencies]
+myxterm-remote-display = { path = "../remote-display" }
+zeroize = "1.7"
+
+# Unix: RLIMIT_CORE = 0; Linux also PR_SET_DUMPABLE = 0 and PR_SET_PDEATHSIG, all through nix's safe wrappers.
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.31", default-features = false, features = ["process", "signal", "resource"] }
+
+[target.'cfg(unix)'.dev-dependencies]
+nix = { version = "0.31", default-features = false, features = ["process", "signal", "resource"] }
