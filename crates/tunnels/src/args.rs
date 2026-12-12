@@ -143,6 +143,10 @@ pub(crate) fn build(
         opt("ControlMaster=yes".into());
         opt("ControlPersist=no".into());
     }
+    // Portable layout: MyXterm's own known_hosts, never the host computer's (review VNC-TUNNEL-R1 M5).
+    if let Some(k) = crate::stdio::known_hosts_option()? {
+        opt(k);
+    }
     if let Some(p) = port {
         args.extend(["-p".to_string(), p.to_string()]);
     }

@@ -4265,10 +4265,12 @@ name = "myxterm-tunnels"
 version = "0.1.0"
 dependencies = [
  "myxterm-paths",
+ "myxterm-remote-display",
  "myxterm-sessions",
  "nix 0.31.4",
  "serde",
  "toml 0.9.12+spec-1.1.0",
+ "win32job",
 ]
 
 [[package]]
