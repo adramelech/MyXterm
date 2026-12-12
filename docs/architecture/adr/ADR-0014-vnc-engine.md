@@ -113,6 +113,9 @@ marked otherwise; every test that depends on one cites it.
    (policy ∩ record) and sends it in the connect request; the core enforces it; the parent re-checks the choice at
    `Security`, before `Go`. Cleared only by a named action with a no-default confirmation; never for PROD. First
    contact is unprotected (stated in the docs).
+   *Amended 2026-12-12 (VNC-UI-R4 M2):* the record is `vnc_security.txt`, one line `<via> <host>:<port> plain-ok|tls`
+   (`-` for a direct route), monotone and failing closed; Require TLS is derived from it and shown locked in the
+   editor, never written to sessions.toml at connect.
 8. **Identity** = (the tunnel SSH session's host:port value read at connect time, or none; target host; port),
    with host strings canonicalised exactly as tlstrust's pin key does. It is used for the pin key, the downgrade
    record, the remembered-credential scope, the strip and the PROD close confirmation. Editing the tunnel's host
