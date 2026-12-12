@@ -877,6 +877,9 @@ pub struct RdpView {
     wheel: Wheel,
     buttons: u8,
     remote: (u16, u16),
+    /// What [`Self::send`] was asked to send (tests: there is no helper).
+    #[cfg(test)]
+    sent_for_test: Vec<String>,
     generation: u64,
     tiles: Vec<Tile>,
     retired: Vec<Arc<RenderImage>>,
@@ -1093,6 +1096,8 @@ impl RdpView {
             ended_system_first: false,
             wheel: Wheel::default(),
             buttons: 0,
+            #[cfg(test)]
+            sent_for_test: Vec::new(),
             remote: (0, 0),
             generation: 0,
             tiles: Vec::new(),
@@ -1195,6 +1200,9 @@ impl RdpView {
         if cmds.is_empty() {
             return;
         }
+        #[cfg(test)]
+        self.sent_for_test
+            .extend(cmds.iter().map(|c| format!("{c:?}")));
         if self.client.is_none() {
             return;
         }
@@ -2183,6 +2191,19 @@ impl RdpView {
         }
     }
 
+    /// Tests: the desktop as if connected at `w` x `h` (no helper: [`Self::send`] only records).
+    #[cfg(test)]
+    pub(crate) fn connected_for_test(&mut self, w: u16, h: u16) {
+        self.phase = Phase::Connected;
+        self.remote = (w, h);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn add_tile_for_test(&mut self, fb: &myxterm_rdp::Framebuffer, rect: Rect) {
+        let image = tile_image(fb, rect).expect("tile");
+        self.tiles.push(Tile { rect, image });
+    }
+
     #[cfg(test)]
     pub(crate) fn card_focus_for_test(&self, window: &Window, cx: &App) -> Option<CardStop> {
         self.focused_card_stop(window, cx)
@@ -2836,29 +2857,17 @@ impl RdpView {
             if fb.generation() != *generation || tiles.is_empty() {
                 *generation = fb.generation();
                 retired.extend(tiles.drain(..).map(|t| t.image));
-                let mut y = 0;
-                while y < h {
-                    let th = TILE.min(h - y);
-                    let mut x = 0;
-                    while x < w {
-                        let tw = TILE.min(w - x);
-                        let rect = Rect { x, y, w: tw, h: th };
-                        if let Some(image) = tile_image(fb, rect) {
-                            tiles.push(Tile { rect, image });
-                        }
-                        x += tw;
+                for rect in tiles_for(w, h) {
+                    if let Some(image) = tile_image(fb, rect) {
+                        tiles.push(Tile { rect, image });
                     }
-                    y += th;
                 }
                 return;
             }
-            if damage.is_empty() {
-                return;
-            }
-            for t in tiles.iter_mut() {
-                if (damage.is_full() || damage.rects().iter().any(|r| r.intersects(&t.rect)))
-                    && let Some(image) = tile_image(fb, t.rect)
-                {
+            let rects: Vec<Rect> = tiles.iter().map(|t| t.rect).collect();
+            for i in stale(&rects, &damage) {
+                let t = &mut tiles[i];
+                if let Some(image) = tile_image(fb, t.rect) {
                     retired.push(std::mem::replace(&mut t.image, image));
                 }
             }
@@ -3017,6 +3026,33 @@ impl RdpView {
             self.send(&out);
         }
     }
+}
+
+/// The tiles of a `w` x `h` desktop: [`TILE`]-sized squares in rows, the last row and column cut to the edge.
+fn tiles_for(w: u16, h: u16) -> Vec<Rect> {
+    let mut out = Vec::new();
+    let mut y = 0;
+    while y < h {
+        let th = TILE.min(h - y);
+        let mut x = 0;
+        while x < w {
+            let tw = TILE.min(w - x);
+            out.push(Rect { x, y, w: tw, h: th });
+            x += tw;
+        }
+        y += th;
+    }
+    out
+}
+
+/// The indices of the tiles `damage` touches (all of them when it is full).
+fn stale(tiles: &[Rect], damage: &myxterm_rdp::Damage) -> Vec<usize> {
+    if damage.is_empty() {
+        return Vec::new();
+    }
+    (0..tiles.len())
+        .filter(|&i| damage.is_full() || damage.rects().iter().any(|r| r.intersects(&tiles[i])))
+        .collect()
 }
 
 /// One tile as an image. The helper's alpha byte is forced opaque (remote pixels are never transparent).
@@ -5095,5 +5131,373 @@ mod card_ui_tests {
         assert!(render.contains(".capture_key_down(cx.listener(Self::card_key_capture))"));
         assert!(render.contains("this.tab_action(false, window, cx)"));
         assert!(render.contains("this.tab_action(true, window, cx)"));
+    }
+}
+
+/// What the view split moves into shared code (ADR-0014 point 3, VNC-UI-R4 B3): tiles, capture and release, pinned
+/// here before the move so the move can't change them.
+#[cfg(test)]
+mod pane_tests {
+    use super::*;
+
+    fn ks(key: &str, m: gpui::Modifiers) -> Keystroke {
+        Keystroke {
+            modifiers: m,
+            key: key.into(),
+            key_char: None,
+        }
+    }
+
+    #[test]
+    fn tiles_cover_the_desktop_exactly_in_rows_of_256() {
+        assert!(tiles_for(0, 100).is_empty());
+        assert_eq!(
+            tiles_for(100, 50),
+            vec![Rect {
+                x: 0,
+                y: 0,
+                w: 100,
+                h: 50
+            }]
+        );
+        let t = tiles_for(600, 300);
+        assert_eq!(t.len(), 6);
+        assert_eq!(
+            t[0],
+            Rect {
+                x: 0,
+                y: 0,
+                w: 256,
+                h: 256
+            }
+        );
+        assert_eq!(
+            t[2],
+            Rect {
+                x: 512,
+                y: 0,
+                w: 88,
+                h: 256
+            }
+        );
+        assert_eq!(
+            t[3],
+            Rect {
+                x: 0,
+                y: 256,
+                w: 256,
+                h: 44
+            }
+        );
+        assert_eq!(
+            t[5],
+            Rect {
+                x: 512,
+                y: 256,
+                w: 88,
+                h: 44
+            }
+        );
+        let area: u32 = t.iter().map(|r| u32::from(r.w) * u32::from(r.h)).sum();
+        assert_eq!(area, 600 * 300);
+        assert_eq!(
+            tiles_for(512, 256).len(),
+            2,
+            "an exact multiple has no sliver"
+        );
+    }
+
+    #[test]
+    fn only_the_damaged_tiles_are_stale() {
+        let t = tiles_for(600, 300);
+        let mut d = myxterm_rdp::Damage::default();
+        assert!(stale(&t, &d).is_empty());
+        d.add(Rect {
+            x: 250,
+            y: 10,
+            w: 10,
+            h: 10,
+        });
+        assert_eq!(
+            stale(&t, &d),
+            vec![0, 1],
+            "a rect across a tile edge marks both"
+        );
+        d.add(Rect {
+            x: 599,
+            y: 299,
+            w: 1,
+            h: 1,
+        });
+        assert_eq!(stale(&t, &d), vec![0, 1, 5]);
+        d.mark_full();
+        assert_eq!(stale(&t, &d), (0..6).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn a_tile_image_is_opaque_and_keeps_the_helpers_byte_order() {
+        let mut fb = myxterm_rdp::Framebuffer::default();
+        fb.resize(4, 2).unwrap();
+        let px: Vec<u8> = [[1u8, 2, 3, 0], [4, 5, 6, 7]].concat();
+        fb.write_rect(
+            Rect {
+                x: 1,
+                y: 1,
+                w: 2,
+                h: 1,
+            },
+            &px,
+        )
+        .unwrap();
+        let img = tile_image(
+            &fb,
+            Rect {
+                x: 1,
+                y: 1,
+                w: 2,
+                h: 1,
+            },
+        )
+        .expect("image");
+        let bytes = img.as_bytes(0).expect("frame").to_vec();
+        assert_eq!(bytes, [1, 2, 3, 255, 4, 5, 6, 255]);
+    }
+
+    #[test]
+    fn the_release_chord_and_the_os_chords() {
+        let none = gpui::Modifiers::none();
+        let cmd = gpui::Modifiers::command();
+        let ctrl_shift = gpui::Modifiers {
+            control: true,
+            shift: true,
+            ..Default::default()
+        };
+        if cfg!(target_os = "macos") {
+            assert!(is_release_chord(&ks(";", cmd)));
+            assert!(!is_release_chord(&ks(
+                ";",
+                gpui::Modifiers { alt: true, ..cmd }
+            )));
+            assert!(!is_release_chord(&ks("space", ctrl_shift)));
+            for k in ["q", "tab", "h", "m", "`"] {
+                assert!(os_reserved(&ks(k, cmd)), "{k}");
+            }
+            assert!(!os_reserved(&ks("c", cmd)));
+            assert!(!os_reserved(&ks("q", none)));
+        } else {
+            assert!(is_release_chord(&ks("space", ctrl_shift)));
+            assert!(!is_release_chord(&ks(
+                "space",
+                gpui::Modifiers {
+                    alt: true,
+                    ..ctrl_shift
+                }
+            )));
+            assert!(!is_release_chord(&ks(";", cmd)));
+            assert!(!os_reserved(&ks(
+                "q",
+                gpui::Modifiers {
+                    platform: true,
+                    ..none
+                }
+            )));
+        }
+        assert!(!is_release_chord(&ks("space", none)));
+    }
+
+    #[test]
+    fn plain_tab_is_tab_or_shift_tab_only() {
+        assert!(plain_tab(&gpui::Modifiers::none()));
+        assert!(plain_tab(&gpui::Modifiers::shift()));
+        assert!(!plain_tab(&gpui::Modifiers::control()));
+        assert!(!plain_tab(&gpui::Modifiers::alt()));
+        assert!(!plain_tab(&gpui::Modifiers {
+            platform: true,
+            ..Default::default()
+        }));
+    }
+}
+
+/// The connected pane driven through real events (no helper: what it would send is recorded).
+#[cfg(test)]
+mod pane_ui_tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    struct Host {
+        rdp: Entity<RdpView>,
+        other: FocusHandle,
+    }
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .key_context("Workspace")
+                .child(div().track_focus(&self.other).h(px(10.0)))
+                .child(self.rdp.clone())
+        }
+    }
+
+    /// A connected 1280x720 desktop in a 1280x720 window, focused, not captured.
+    fn connected(
+        cx: &mut TestAppContext,
+    ) -> (Entity<RdpView>, FocusHandle, &mut VisualTestContext) {
+        cx.update(|cx| {
+            cx.bind_keys(crate::key_bindings());
+            cx.bind_keys(crate::text_input::key_bindings());
+        });
+        let entry = myxterm_sessions::Entry {
+            id: "s-lab".into(),
+            name: "lab".into(),
+            kind: myxterm_sessions::Kind::Rdp,
+            host: "192.0.2.10".into(),
+            ..Default::default()
+        };
+        let (host, cx) = cx.add_window_view(|window, cx| Host {
+            rdp: cx.new(|cx| RdpView::new(&entry, true, window, cx)),
+            other: cx.focus_handle(),
+        });
+        cx.simulate_resize(gpui::size(px(1280.0), px(720.0)));
+        let (rdp, other) = host.read_with(cx, |h, _| (h.rdp.clone(), h.other.clone()));
+        cx.update(|window, cx| {
+            window.activate_window();
+            rdp.update(cx, |v, _| v.connected_for_test(1280, 720));
+            window.focus(&rdp.focus_handle(cx), cx);
+        });
+        cx.run_until_parked();
+        (rdp, other, cx)
+    }
+
+    fn sent(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) -> Vec<String> {
+        cx.update(|_, cx| rdp.update(cx, |v, _| std::mem::take(&mut v.sent_for_test)))
+    }
+
+    fn captured(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) -> bool {
+        cx.update(|_, cx| rdp.read(cx).captured)
+    }
+
+    fn click_desktop(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) {
+        let b = cx.update(|_, cx| rdp.read(cx).bounds.get());
+        let at = b.center();
+        cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
+        cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn the_first_click_captures_and_is_delivered(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        assert!(!captured(&rdp, cx));
+        click_desktop(&rdp, cx);
+        assert!(captured(&rdp, cx), "the click took the keyboard");
+        let s = sent(&rdp, cx);
+        assert!(s.iter().any(|c| c.starts_with("MouseMove")), "{s:?}");
+        assert!(
+            s.iter().any(|c| c.contains("MouseButton")
+                && c.contains("button: 0")
+                && c.contains("down: true")),
+            "the capturing click is delivered: {s:?}"
+        );
+        assert!(
+            s.iter()
+                .any(|c| c.contains("MouseButton") && c.contains("down: false")),
+            "{s:?}"
+        );
+    }
+
+    #[gpui::test]
+    fn captured_keys_go_to_the_remote_and_the_release_chord_does_not(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        sent(&rdp, cx);
+        cx.simulate_keystrokes("enter");
+        let s = sent(&rdp, cx);
+        assert!(
+            s.iter()
+                .any(|c| c.contains("scancode: 28") && c.contains("down: true")),
+            "{s:?}"
+        );
+        let chord = if cfg!(target_os = "macos") {
+            "cmd-;"
+        } else {
+            "ctrl-shift-space"
+        };
+        cx.simulate_keystrokes(chord);
+        assert!(!captured(&rdp, cx), "the chord releases");
+        let s = sent(&rdp, cx);
+        assert!(
+            s.iter()
+                .all(|c| c.contains("down: false") || c.contains("ReleaseAll")),
+            "only releases go out for the chord: {s:?}"
+        );
+        // Released: Enter captures again and is not sent.
+        cx.simulate_keystrokes("enter");
+        assert!(captured(&rdp, cx));
+        assert!(sent(&rdp, cx).is_empty());
+    }
+
+    #[gpui::test]
+    fn focus_leaving_the_pane_releases(cx: &mut TestAppContext) {
+        let (rdp, other, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        sent(&rdp, cx);
+        cx.update(|window, cx| window.focus(&other, cx));
+        cx.run_until_parked();
+        assert!(!captured(&rdp, cx));
+        assert!(sent(&rdp, cx).iter().any(|c| c.contains("ReleaseAll")));
+    }
+
+    #[gpui::test]
+    fn the_interceptor_takes_nothing_unless_captured_connected_and_not_composing(
+        cx: &mut TestAppContext,
+    ) {
+        let (rdp, _, cx) = connected(cx);
+        let enter = Keystroke {
+            modifiers: gpui::Modifiers::none(),
+            key: "enter".into(),
+            key_char: None,
+        };
+        let take = |cx: &mut VisualTestContext| {
+            let k = enter.clone();
+            cx.update(|window, cx| rdp.update(cx, |v, cx| v.intercept(&k, window, cx)))
+        };
+        assert!(!take(cx), "not captured");
+        click_desktop(&rdp, cx);
+        assert!(take(cx), "captured and connected");
+        cx.update(|_, cx| rdp.update(cx, |v, _| v.marked = Some("x".into())));
+        assert!(!take(cx), "a composition owns the keys");
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                v.marked = None;
+                v.phase = Phase::Connecting(Stage::Connecting);
+            })
+        });
+        assert!(!take(cx), "not connected");
+    }
+
+    #[gpui::test]
+    fn hiding_the_tab_drops_the_tiles_and_releases(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        let mut fb = myxterm_rdp::Framebuffer::default();
+        fb.resize(256, 256).unwrap();
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                v.add_tile_for_test(
+                    &fb,
+                    Rect {
+                        x: 0,
+                        y: 0,
+                        w: 256,
+                        h: 256,
+                    },
+                )
+            })
+        });
+        cx.update(|window, cx| rdp.update(cx, |v, cx| v.set_visible(false, window, cx)));
+        cx.run_until_parked();
+        assert!(!captured(&rdp, cx));
+        assert!(cx.update(|_, cx| rdp.read(cx).tiles.is_empty()));
+        assert!(sent(&rdp, cx).iter().any(|c| c.contains("ReleaseAll")));
     }
 }
