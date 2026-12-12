@@ -159,6 +159,7 @@ jobs:
       - name: minisign (Ubuntu archive)
         if: steps.keys.outputs.ready == 'true'
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources  # packages.microsoft.com is not needed and its 403s break apt
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends minisign
           minisign -v

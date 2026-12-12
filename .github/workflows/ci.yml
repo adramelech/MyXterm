@@ -40,6 +40,7 @@ jobs:
         # Wayland and Vulkan are dlopen'ed at run time; libwayland-dev is kept for wayland-sys's pkg-config probe.
         # Subset of Zed's script/linux at the pinned revision (Zed's list also covers its own editor features).
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources  # packages.microsoft.com is not needed and its 403s break apt
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             pkg-config mold \
@@ -72,6 +73,7 @@ jobs:
         # there (`.dev` service, always cleaned up).
         timeout-minutes: 10
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources  # packages.microsoft.com is not needed and its 403s break apt
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends gnome-keyring dbus
           export XDG_DATA_HOME="$RUNNER_TEMP/xdg-data" XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-run"
@@ -214,7 +216,7 @@ jobs:
         with:
           workspaces: engines/rdp-engine -> ../../target
       - name: Install mold
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mold
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources && sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends mold
       - name: Build the engine and its tests
         run: cargo test --manifest-path engines/rdp-engine/Cargo.toml --target-dir target --locked --no-run
       - name: Install and start xrdp
@@ -266,6 +268,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install mold and OpenSSH server
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources  # packages.microsoft.com is not needed and its 403s break apt
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends mold openssh-server openssh-sftp-server
       - name: Build the scale test (fast profile)

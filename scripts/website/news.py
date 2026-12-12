@@ -141,6 +141,13 @@ def asset_path(value, field, where):
     return rel
 
 
+def unquote(value):
+    """A header value written in YAML quotes ("…" or '…', needed when it contains ': ') is the text inside them."""
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
 def parse_draft(path, code=None):
     text = path.read_text(encoding="utf-8")
     where = path.relative_to(ROOT)
@@ -154,7 +161,7 @@ def parse_draft(path, code=None):
         if ":" not in line:
             raise NewsError(f"{where}:{n}: header line without 'key: value'")
         key, value = line.split(":", 1)
-        key, value = key.strip(), value.strip()
+        key, value = key.strip(), unquote(value.strip())
         if key not in REQUIRED + OPTIONAL:
             raise NewsError(f"{where}:{n}: unknown header field {key!r}")
         if key in meta:

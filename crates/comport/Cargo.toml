@@ -1,0 +1,25 @@
+[package]
+name = "myxterm-comport"
+version = "0.1.0"
+publish = false
+description = "MyXterm: Windows COM ports with overlapped I/O, so reading and writing a serial console run at the same time; its only unsafe is these OS calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# The same windows-sys version and features `serialport` already uses on Windows: no new crate in the build, no new
+# Windows API surface compiled in. The reviewed unsafe surface is src/win.rs (the same arrangement as
+# myxterm-kbd-probe and myxterm-package-identity: the rest of the app stays `#![forbid(unsafe_code)]`).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52.0", features = [
+    "Win32_Devices_Communication",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Threading",
+] }
+
+# Tests only: a named pipe stands in for the device (it isn't a COM port; see the tests in src/win.rs).
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { version = "0.52.0", features = ["Win32_System_Pipes"] }

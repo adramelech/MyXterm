@@ -145,6 +145,20 @@ async fn connect_any(
     addrs: Vec<SocketAddr>,
     per_addr: Duration,
 ) -> Result<TcpStream, Option<std::io::Error>> {
+    connect_any_with(addrs, per_addr, TcpStream::connect).await
+}
+
+/// [`connect_any`] with the per-address connect step passed in, so tests can model an address that never answers
+/// without depending on how the local network treats a real unreachable address (a VPN or TUN proxy may accept it).
+async fn connect_any_with<C, F>(
+    addrs: Vec<SocketAddr>,
+    per_addr: Duration,
+    connect: C,
+) -> Result<TcpStream, Option<std::io::Error>>
+where
+    C: Fn(SocketAddr) -> F,
+    F: std::future::Future<Output = std::io::Result<TcpStream>> + Send + 'static,
+{
     let order = interleave_families(addrs);
     let mut pending = tokio::task::JoinSet::new();
     let mut next = 0;
@@ -153,8 +167,9 @@ async fn connect_any(
         if next < order.len() {
             let addr = order[next];
             next += 1;
+            let attempt = connect(addr);
             pending.spawn(async move {
-                match timeout(per_addr, TcpStream::connect(addr)).await {
+                match timeout(per_addr, attempt).await {
                     Ok(r) => r,
                     Err(_) => Err(std::io::ErrorKind::TimedOut.into()),
                 }
@@ -987,11 +1002,19 @@ mod tests {
     async fn a_dead_first_address_costs_a_stagger_not_the_whole_timeout() {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let live = listener.local_addr().unwrap();
-        // TEST-NET-1 (RFC 5737): never answers. Whether it hangs or fails fast here, the live address must win
+        // The dead address is modelled, not dialled: a real unreachable address (TEST-NET-1) can be accepted by a
+        // local VPN or TUN proxy, which made this test fail on such machines (issue #196). The live address must win
         // long before the 10 s per-address timeout.
         let dead: SocketAddr = "192.0.2.1:21".parse().unwrap();
+        let connect = move |addr: SocketAddr| async move {
+            if addr == dead {
+                std::future::pending::<std::io::Result<TcpStream>>().await
+            } else {
+                TcpStream::connect(addr).await
+            }
+        };
         let t = std::time::Instant::now();
-        let stream = connect_any(vec![dead, live], Duration::from_secs(10))
+        let stream = connect_any_with(vec![dead, live], Duration::from_secs(10), connect)
             .await
             .expect("the live address connects");
         assert_eq!(stream.peer_addr().unwrap(), live);

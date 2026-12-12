@@ -698,16 +698,20 @@ impl Workspace {
                     .child(format!("No setting matches “{}”.", query.trim())),
             );
         }
-        div()
-            .id("settings-page")
-            .size_full()
-            .overflow_y_scroll()
-            .bg(c(color::TERMINAL))
-            .flex()
-            .justify_center()
-            .text_size(px(size::UI_TEXT))
-            .child(page)
-            .into_any_element()
+        // BUG-110: the scroll position lives in `settings_scroll`, which also draws the page's scrollbar.
+        self.settings_scroll.wrap(
+            div()
+                .id("settings-page")
+                .size_full()
+                .overflow_y_scroll()
+                .bg(c(color::TERMINAL))
+                .flex()
+                .justify_center()
+                // BUG-098: the page keeps its own height; stretched to the window's, it left nothing to scroll.
+                .items_start()
+                .text_size(px(size::UI_TEXT))
+                .child(page),
+        )
     }
 
     fn setting_row(
