@@ -213,6 +213,11 @@ pub struct SystemKeyboard;
 
 impl KeyboardProbe for SystemKeyboard {
     fn input_source(&self) -> Option<InputSource> {
+        // Tests never ask the OS: macOS aborts the process when two test threads call Text Input Sources at once
+        // (a focused field in two parallel GPUI tests), and the answer would depend on the machine anyway.
+        if cfg!(test) {
+            return None;
+        }
         myxterm_kbd_probe::current()
     }
 }
@@ -447,6 +452,11 @@ impl SecureInput {
     /// Number of characters typed (a minimum-length rule). Never the characters themselves.
     pub fn char_count(&self) -> usize {
         self.buf.chars()
+    }
+
+    /// Number of bytes typed (UTF-8), for a byte limit such as VNC's 8. Never the bytes themselves.
+    pub fn byte_count(&self) -> usize {
+        self.buf.len
     }
 
     /// [`check_again`] with `again` as the second entry: not empty, and the same value; and neither field has an

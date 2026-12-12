@@ -633,6 +633,8 @@ pub struct SessionEditor {
     /// VNC: what was recorded for (host, port) when the editor opened or after Forget.
     vnc_tls_known: Option<(String, u16, crate::vnc_view::TlsKnown)>,
     tls_forget_armed: bool,
+    /// See [`Self::set_vnc_tab_possible`].
+    vnc_tab_possible: bool,
     /// The result of "Forget TLS record…" (text, error).
     tls_note: Option<(String, bool)>,
     tunnel_via: Option<String>,
@@ -1143,6 +1145,7 @@ impl SessionEditor {
                 (host, port, k)
             }),
             tls_forget_armed: false,
+            vnc_tab_possible: false,
             tls_note: None,
             tunnel_via: base.desktop.tunnel_via.clone(),
             tunnel_hosts: Vec::new(),
@@ -1222,6 +1225,12 @@ impl SessionEditor {
     /// Saved SSH sessions that can carry an RDP/VNC tunnel (id, name).
     pub fn set_tunnel_hosts(&mut self, hosts: Vec<(String, String)>) {
         self.tunnel_hosts = hosts;
+    }
+
+    /// Settings > Remote desktop > VNC client is Built-in and the engine is installed: only then can a VNC session's
+    /// "MyXterm tab" choice open a tab (review VNC-VIEW-R1 M5); otherwise the editor says so under Open in.
+    pub fn set_vnc_tab_possible(&mut self, possible: bool) {
+        self.vnc_tab_possible = possible;
     }
 
     /// Settings → Logging, shown as the "App setting" values and used by the preview.
@@ -3811,6 +3820,14 @@ impl SessionEditor {
 
     /// VNC in a tab: Require TLS (ticked and locked when PROD or a record decides it) and "Forget TLS record…".
     fn vnc_security(&self, mut col: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
+        if self.embed == Some(true) && !self.vnc_tab_possible {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::WARN))
+                    .child("Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in tab (experimental)."),
+            );
+        }
         if self.vnc_security_shown() {
             let lock = self.require_tls_lock(cx);
             col = col.child(self.checkbox(

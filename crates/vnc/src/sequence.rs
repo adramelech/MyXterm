@@ -414,6 +414,11 @@ impl Sequence {
         self.minor
     }
 
+    /// The security the connection will have: after `Go` (None, VNC auth) or `TlsSubtype` (VeNCrypt).
+    pub fn auth(&self) -> Option<Auth> {
+        self.auth
+    }
+
     /// The chosen security type, once `Security` came.
     pub fn chosen(&self) -> Option<u8> {
         self.chosen
