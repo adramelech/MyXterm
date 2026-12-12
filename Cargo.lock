@@ -4301,6 +4301,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-vnc"
+version = "0.1.0"
+dependencies = [
+ "myxterm-remote-display",
+ "myxterm-tlstrust",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-zmodem"
 version = "0.1.0"
 dependencies = [
