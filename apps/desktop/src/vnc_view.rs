@@ -280,7 +280,7 @@ enum Attempt {
     New { arm: bool },
     /// A card answered after the server stopped waiting: this attempt's request again, its answers given once.
     Again,
-    /// "Trust for this host and port": the request `Sequence::retry_trusting` built.
+    /// "Trust once" or "Always trust for this host and port": the request `Sequence::retry_trusting` built.
     Trusting(Request),
     /// "Connect without TLS…": the request `Sequence::retry_without_tls` built. It never writes a record.
     WithoutTls(Request),
@@ -1411,11 +1411,28 @@ impl VncView {
         cx.notify();
     }
 
-    /// "Trust for this host and port": pin it (first use only) and connect again with exactly that certificate.
-    fn trust(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// "Always trust for this host and port" (`save`): pin it (first use only) and connect again with exactly that
+    /// certificate. "Trust once": the same attempt, nothing written; the next connection asks again.
+    fn trust(&mut self, save: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Phase::Trust(info) = &self.phase else {
             return;
         };
+        if !save {
+            match self.retry.take() {
+                Some(r) => self.start(Attempt::Trusting(r), window, cx),
+                None => self.end(
+                    ended_card(
+                        "Not connected",
+                        "This attempt can't be retried with the certificate. Reconnect to see it again.",
+                        &[Button::Reconnect, Button::Close],
+                    ),
+                    None,
+                    cx,
+                ),
+            }
+            cx.notify();
+            return;
+        }
         let sha = info.sha256;
         let saved = self
             .pins_file
@@ -2343,9 +2360,16 @@ impl VncView {
             ),
             self.card_button(
                 1,
-                "Trust for this host and port",
+                "Trust once",
                 ButtonKind::Secondary,
-                |this, window, cx| this.trust(window, cx),
+                |this, window, cx| this.trust(false, window, cx),
+                cx,
+            ),
+            self.card_button(
+                2,
+                "Always trust for this host and port",
+                ButtonKind::Secondary,
+                |this, window, cx| this.trust(true, window, cx),
                 cx,
             ),
         ];
@@ -2364,8 +2388,8 @@ impl VncView {
             .child(crate::rdp_view::RdpView::cert_lines(info))
             .child(chrome::note(
                 format!(
-                    "If you trust it, MyXterm connects again and only accepts this certificate.{} Compare the \
-                     fingerprint with the one its administrator sees.",
+                    "If you trust it, MyXterm connects again and only accepts this certificate: once, or from now on \
+                     for this host and port.{} Compare the fingerprint with the one its administrator sees.",
                     if plain_password {
                         " The server receives the password itself."
                     } else {
@@ -3537,6 +3561,33 @@ mod tests {
         assert!(!lab.pins().exists(), "nothing was trusted");
         assert_eq!(ended_title(&vnc, cx), "Disconnected");
         assert_eq!(lab.dialled(), 1, "no new attempt");
+    }
+
+    /// "Trust once" connects again pinned to exactly that certificate, TLS only, and writes no pin.
+    #[gpui::test]
+    fn trust_once_retries_pinned_and_saves_nothing(cx: &mut TestAppContext) {
+        let lab = Lab::new("trust-once");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_VNC),
+                Event::CertUntrusted(cert([3; 32])),
+            ],
+        );
+        assert!(matches!(phase(&vnc, cx), Phase::Trust(_)));
+        cx.simulate_keystrokes("tab");
+        assert!(focused(&vnc, cx, 1), "Tab reaches Trust once");
+        press_enter(cx);
+        assert_eq!(lab.dialled(), 2, "a new attempt");
+        assert_eq!(lab.request(1).pin, Some([3; 32]));
+        assert_eq!(lab.request(1).allowed & !allowed::TLS, 0, "TLS only");
+        assert!(!lab.pins().exists(), "nothing was saved");
     }
 
     /// Review VNC-VIEW-R1 B1: the unencrypted card's Enter is Cancel; `Go` is never sent.
