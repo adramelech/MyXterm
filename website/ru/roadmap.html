@@ -71,10 +71,10 @@
       <p class="i18n-note" role="note">Интерфейс приложения и трекер задач на GitHub&nbsp;— на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
       <h1>Дорожная карта</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом для macOS, Linux и Windows. Последний стабильный релиз, <data class="rel" value="v0.1.1">v0.1.1</data>, уже вышел; его <a href="/ru/docs/changelog#v0.1.0-limitations">известные ограничения</a> перечислены в примечаниях к релизу. На этой странице сказано, что работает в текущих сборках, что сейчас на ревью, о чём просили первые пользователи и что будет дальше. Сроки в плане приблизительные и могут сдвинуться, а все функции бесплатны.</p>
+      <p data-i18n="fact" class="lede">MyXterm&nbsp;— бесплатный SSH-клиент и менеджер подключений с открытым исходным кодом для macOS, Linux и Windows. Последний стабильный релиз, <data class="rel" value="v0.1.2">v0.1.2</data>, уже вышел; его <a href="/ru/docs/changelog#v0.1.0-limitations">известные ограничения</a> перечислены в примечаниях к релизу. На этой странице сказано, что работает в текущих сборках, что сейчас на ревью, о чём просили первые пользователи и что будет дальше. Сроки в плане приблизительные и могут сдвинуться, а все функции бесплатны.</p>
       <p data-i18n="fact">Состояние на <time datetime="2026-12-07">07.12.2026</time>. Статус рядом с каждым пунктом взят из <a href="/ru/docs/features">списка функций</a>; <q>частично</q> значит: работает, но ещё не всё, что описано в спецификации.</p>
 
-      <nav class="faq-index" aria-label="На этой странице"><h2>На этой странице</h2><ul><li><a href="#today">Что работает уже сейчас</a></li><li><a href="#done-0-1-1">Готово (в 0.1.1)</a></li><li><a href="#done">Готово (в 0.1.0)</a></li><li><a href="#review">Сейчас на ревью</a></li><li><a href="#feedback">По отзывам пользователей</a></li><li><a href="#rc">Найдено при тестировании релиз-кандидата</a></li><li><a href="#when">Что дальше и когда</a></li><li><a href="#next">Дальше</a></li><li><a href="#later">Позже (без дат)</a></li><li><a href="#wont">Чего мы делать не будем</a></li></ul></nav>
+      <nav class="faq-index" aria-label="На этой странице"><h2>На этой странице</h2><ul><li><a href="#today">Что работает уже сейчас</a></li><li><a href="#done-0-1-2">Готово (в 0.1.2)</a></li><li><a href="#done-0-1-1">Готово (в 0.1.1)</a></li><li><a href="#done">Готово (в 0.1.0)</a></li><li><a href="#review">Сейчас на ревью</a></li><li><a href="#feedback">По отзывам пользователей</a></li><li><a href="#rc">Найдено при тестировании релиз-кандидата</a></li><li><a href="#when">Что дальше и когда</a></li><li><a href="#next">Дальше</a></li><li><a href="#later">Позже (без дат)</a></li><li><a href="#wont">Чего мы делать не будем</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -167,6 +167,21 @@
         <p><a href="/ru/docs/features">Полное состояние, по каждой функции</a></p>
       </section>
 
+      <section data-i18n="fact" aria-labelledby="done-0-1-2">
+        <h2 id="done-0-1-2">Готово (в 0.1.2)</h2>
+        <p>Исправления по сообщениям пользователей после 0.1.0 и 0.1.1, опубликованы 12&nbsp;декабря 2026&nbsp;г. (<a href="/ru/docs/changelog#v0.1.2">примечания к релизу</a>).</p>
+        <ul>
+          <li><strong>Мышь в программах терминала:</strong> Midnight Commander, htop, vim и tmux получают клики, перетаскивание и колесо; с зажатым Shift текст выделяется, как раньше (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); проверено вручную в Windows 11, Linux и macOS</li>
+          <li><strong>Jump-хосты из <code>~/.ssh/config</code>:</strong> <code>ProxyCommand</code>, блоки с подстановочными знаками и <code>Match</code> разбираются так же, как их разбирает <code>ssh</code>, а хост с неясным маршрутом пропускается с уведомлением (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)</li>
+          <li><strong>Панель Files:</strong> следует за папкой терминала на серверах Linux, оболочка которых её не сообщает (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)</li>
+          <li><strong>Импорт из MobaXterm:</strong> теперь и сессии RDP и VNC, и правильное имя пользователя для сессий с сохранёнными учётными данными</li>
+          <li><strong>Окно:</strong> запоминает свой размер и положение и помещается на маленьких или масштабированных экранах (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>); служебные страницы прокручиваются и имеют полосу прокрутки (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>); страница Tunnels читается в тёмных темах (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)</li>
+          <li><strong>RDP:</strong> подключается к серверам Windows с лицензированием удалённых рабочих столов, проверено вручную из Windows 11; клавиши-модификаторы больше не остаются зажатыми на удалённом компьютере</li>
+          <li><strong>Последовательный порт в Windows:</strong> ввод больше не зависает, пока порт ждёт данных (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>); покрыто автоматическими тестами, на настоящем COM-порту пока не проверялось</li>
+          <li><strong>Пакет Microsoft Store:</strong> соответствует политике виртуализации Store и требует Windows 11</li>
+        </ul>
+      </section>
+
       <section data-i18n="fact" aria-labelledby="done-0-1-1">
         <h2 id="done-0-1-1">Готово (в 0.1.1)</h2>
         <p>Небольшое обновление 0.1.0, опубликованное 7&nbsp;декабря 2026&nbsp;г. (<a href="/ru/news/myxterm-0-1-1-terminal-scrollbar">новость</a>, <a href="/ru/docs/changelog#v0.1.1">примечания к релизу</a>).</p>
@@ -223,11 +238,11 @@
         </ul>
         <p>Интеграция с Git (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) запланирована вместе с системой плагинов. До тех пор Git работает в любой вкладке терминала.</p>
         <h3 id="feedback-0-1">После 0.1.0</h3>
-        <p>О чём пользователи просили в GitHub Issues и в комментариях к публикациям о запуске; состояние на 9 декабря 2026 года.</p>
+        <p>О чём пользователи просили в GitHub Issues и в комментариях к публикациям о запуске; состояние на 12 декабря 2026 года.</p>
         <ul>
           <li>Полоса прокрутки в терминале и прокрутка истории по Shift+PgUp / Shift+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): исправлено в 0.1.1</li>
-          <li>Настройки и другие служебные страницы прокручиваются, если не помещаются в окно (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): исправлено в <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, на проверке, войдёт в 0.1.2</li>
-          <li>RDP к серверам с лицензированием удалённых рабочих столов, сессии RDP и VNC при импорте из MobaXterm: исправлено в <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, на проверке, войдёт в 0.1.2</li>
+          <li>Настройки и другие служебные страницы прокручиваются, если не помещаются в окно (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): исправлено в 0.1.2</li>
+          <li>RDP к серверам с лицензированием удалённых рабочих столов, сессии RDP и VNC при импорте из MobaXterm: исправлено в 0.1.2</li>
           <li>Переназначение горячих клавиш в настройках; Ctrl+PgUp / Ctrl+PgDn доходят до программ вроде vim, а не переключают вкладки (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): запланировано</li>
           <li>Панель истории команд с фильтром: двойной щелчок вставляет команду (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): запланировано</li>
           <li>Общая папка или файл с сессиями, откуда вся команда берёт подключения: запланировано</li>
@@ -267,6 +282,7 @@
               <tr><th scope="row">4&nbsp;декабря 2026&nbsp;г. (выполнено)</th><td>RC2, RC3, RC4 и RC5 опубликованы (<a href="/ru/news/release-candidate-2">RC2</a>, <a href="/ru/news/release-candidate-3">RC3</a>, <a href="/ru/news/release-candidate-4">RC4</a>, <a href="/ru/news/release-candidate-5">RC5</a>)</td></tr>
               <tr><th scope="row">Декабрь 2026 (готово)</th><td>0.1.0, первый стабильный релиз: релиз-кандидаты обновляются до него сами, а Homebrew <code>adramelech/tap/myxterm</code> и Scoop <code>myxterm/myxterm</code> его устанавливают (<a href="/ru/docs/changelog#v0.1.0">примечания к релизу</a>)</td></tr>
               <tr><th scope="row">7&nbsp;декабря 2026&nbsp;г. (выполнено)</th><td>0.1.1: полоса прокрутки и Shift+PgUp / Shift+PgDn для листания буфера прокрутки терминала, без пустой истории в новой вкладке Windows и ползунок, который следует за удерживаемым перетаскиванием (<a href="/ru/news/myxterm-0-1-1-terminal-scrollbar">новость</a>, <a href="/ru/docs/changelog#v0.1.1">примечания к релизу</a>)</td></tr>
+              <tr><th scope="row">12&nbsp;декабря 2026&nbsp;г. (выполнено)</th><td>0.1.2: мышь в mc, htop, vim и tmux, jump-хосты из <code>~/.ssh/config</code>, Follow terminal folder без OSC 7, импорт сессий RDP и VNC из MobaXterm, размер и положение окна и RDP к серверам с лицензированием удалённых рабочих столов (<a href="/ru/docs/changelog#v0.1.2">примечания к релизу</a>)</td></tr>
               <tr><th scope="row">Декабрь 2026&nbsp;г.</th><td>Страница в Microsoft Store: 0.1.0-rc.5 отправлен 4&nbsp;декабря и ждёт сертификации (проверка у Microsoft обычно занимает от одного до трёх рабочих дней); в Store MyXterm пока нет (<a href="/ru/news/store-submission-and-windows-11">новость</a>)</td></tr>
               <tr><th scope="row">Декабрь 2026&nbsp;г.</th><td>Проверка подписанных уведомлений об обновлениях внутри приложения: в каждый релиз-кандидат встроены ключи для подписи обновлений (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), поэтому он сможет узнать о более новом</td></tr>
               <tr><th scope="row">Декабрь 2026 (готово)</th><td>Отдельный пакет для Mac с Intel (x86_64), добавленный к релизу v0.1.0; пока его только запускали в CI, вручную не пробовали</td></tr>
@@ -401,7 +417,7 @@
       <p>© 2026 Pavel Stegnii и участники проекта MyXterm · Лицензия <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Разработчик Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated" data-content="0e7062582059">Обновлено <time datetime="2026-12-12">12.12.2026</time></p>
+      <p class="updated footer-updated" data-content="9a8e8ee3449c">Обновлено <time datetime="2026-12-12">12.12.2026</time></p>
     </div>
   </footer>
 </body>

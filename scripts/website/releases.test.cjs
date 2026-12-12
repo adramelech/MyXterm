@@ -241,3 +241,27 @@ test("a patch release replaces the previous stable one on every button, whatever
     assert.equal(p.slots["mac-intel"].asset.name, "myxterm-macos-x86_64-v0.1.1.dmg");
   }
 });
+
+test("a second patch release replaces both earlier stable ones on every button (0.1.2)", () => {
+  const files = (tag, ver) => [
+    `myxterm-windows-x86_64-${tag}.zip`, `myxterm-windows-x86_64-${tag}.msi`, `myxterm-macos-arm64-${tag}.zip`,
+    `myxterm-macos-arm64-${tag}.dmg`, `myxterm-macos-x86_64-${tag}.zip`, `myxterm-macos-x86_64-${tag}.dmg`,
+    `myxterm_${ver}_amd64.deb`, `myxterm-${ver}-1.x86_64.rpm`, `MyXterm-${ver}-x86_64.AppImage`,
+    `myxterm-linux-x86_64-${tag}.tar.gz`, "SHA256SUMS"];
+  const list = [
+    rel("v0.1.1", "2026-12-07T12:00:00Z", false, files("v0.1.1", "0.1.1")),
+    rel("v0.1.2", "2026-12-12T12:00:00Z", false, files("v0.1.2", "0.1.2")),
+    rel("v0.1.0", "2026-12-06T00:00:00Z", false, files("v0.1.0", "0.1.0")),
+  ];
+  for (const order of [list, [...list].reverse()]) {
+    const p = r.plan(order);
+    assert.equal(p.stable.tag_name, "v0.1.2");
+    for (const [slot, s] of Object.entries(p.slots)) {
+      if (s.kind === "none") continue;
+      assert.equal(s.release.tag_name, "v0.1.2", slot);
+    }
+    assert.equal(p.slots["win-msi"].asset.name, "myxterm-windows-x86_64-v0.1.2.msi");
+    assert.equal(p.slots["deb"].asset.name, "myxterm_0.1.2_amd64.deb");
+    assert.equal(p.slots["mac-intel"].asset.name, "myxterm-macos-x86_64-v0.1.2.dmg");
+  }
+});
