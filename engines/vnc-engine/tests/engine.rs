@@ -440,7 +440,10 @@ fn a_3_3_lockout_below_the_policy_is_a_refusal_and_a_close_is_the_policy_failure
         (FailPhase::Negotiate, FailKind::Refused, 1, 3)
     );
     assert_eq!(detail, "Too many security failures");
-    assert!(srv.join().unwrap().is_empty(), "nothing after the version line");
+    assert!(
+        srv.join().unwrap().is_empty(),
+        "nothing after the version line"
+    );
 
     let (port, srv) = server(|mut s| {
         s.write_all(b"RFB 003.003\n").unwrap();
