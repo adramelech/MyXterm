@@ -305,7 +305,7 @@ pub(crate) const SETTINGS: [SettingDef; 32] = [
         id: "vnc_client",
         section: "Remote desktop",
         label: "VNC client",
-        help: "System app (default): VNC sessions open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Built-in: they open in a MyXterm tab with the identity strip; available where MyXterm's VNC engine is installed. The built-in tab is new: it has no clipboard, no file transfer and no SSH tunnel yet, and a session that uses an SSH tunnel always opens in the system app. A session's own \u{201c}Open in\u{201d} choice wins.",
+        help: "System app (default): VNC sessions open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Built-in: they open in a MyXterm tab with the identity strip; available where MyXterm's VNC engine is installed. The built-in tab is new: it has no clipboard, no file transfer and no SSH tunnel yet, and a session that uses an SSH tunnel always opens in the system app.",
         synonyms: &[
             "vnc",
             "remote desktop",
@@ -891,13 +891,19 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
-            // Built-in is offered only where the engine is installed (VNC-UI-R4 M7).
-            "vnc_client" => self
-                .segments(
+            // Built-in is offered only where the engine is installed (VNC-UI-R4 M7); without it the segment says
+            // why (review VNC-VIEW-R1 wording).
+            "vnc_client" => {
+                let engine = myxterm_vnc::engine_path().is_some();
+                self.segments(
                     "set-vnc-client",
-                    &["System app", "Built-in"],
+                    if engine {
+                        &["System app", "Built-in tab (experimental)"]
+                    } else {
+                        &["System app", "Built-in tab: not included in this build"]
+                    },
                     usize::from(self.vnc_client == crate::app_settings::VncClient::Builtin),
-                    locked.is_none() && myxterm_vnc::engine_path().is_some(),
+                    locked.is_none() && engine,
                     cx,
                     |ws, i| {
                         ws.vnc_client = if i == 1 {
@@ -907,7 +913,8 @@ impl Workspace {
                         };
                     },
                 )
-                .into_any_element(),
+                .into_any_element()
+            }
             "rdp_clipboard" => self
                 .switch(
                     "set-rdp-clipboard",

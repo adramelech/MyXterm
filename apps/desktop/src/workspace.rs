@@ -8073,7 +8073,7 @@ impl Workspace {
     }
 
     /// Re-derives the PROD state and environment of every open terminal pane (with its Files dock and Commander)
-    /// and every RDP tab from their saved sessions as they are now.
+    /// and every RDP tab from their saved sessions as they are now; a VNC tab gets its whole edited session.
     fn rebind_open(&mut self, cx: &mut Context<Self>) {
         let mut panes = Vec::new();
         let mut desktops = Vec::new();
@@ -8119,7 +8119,7 @@ impl Workspace {
                         .get(&v.entity_id())
                         .and_then(|id| self.entry_by_id(id));
                     if let Some(e) = entry {
-                        vnc_desktops.push((v.clone(), e.environment.clone()));
+                        vnc_desktops.push((v.clone(), e.clone()));
                     }
                 }
                 _ => {}
@@ -8147,8 +8147,9 @@ impl Workspace {
         for (view, env) in desktops {
             view.update(cx, |v, cx| v.set_environment(env, cx));
         }
-        for (view, env) in vnc_desktops {
-            view.update(cx, |v, cx| v.set_environment(env, cx));
+        // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
+        for (view, entry) in vnc_desktops {
+            view.update(cx, |v, cx| v.set_entry(&entry, cx));
         }
     }
 
@@ -8339,7 +8340,8 @@ enum VncOpen {
     TunnelNotYet,
 }
 
-/// The session's own "Open in" choice wins; else Settings > VNC client. The tab needs the VNC engine; a tunnelled
+/// The tab only when Settings > VNC client is Built-in and the session doesn't choose the system app: a session's
+/// own choice is never a way around the setting (review VNC-VIEW-R1 M5). The tab needs the VNC engine; a tunnelled
 /// session goes to the system app (with a note when the tab was chosen).
 fn vnc_opens_in_tab(
     session: Option<bool>,
@@ -8347,10 +8349,7 @@ fn vnc_opens_in_tab(
     engine: bool,
     direct: bool,
 ) -> VncOpen {
-    let tab = match session {
-        Some(t) => t,
-        None => setting == crate::app_settings::VncClient::Builtin,
-    };
+    let tab = setting == crate::app_settings::VncClient::Builtin && session != Some(false);
     match (tab && engine, direct) {
         (false, _) => VncOpen::SystemClient,
         (true, true) => VncOpen::Tab,
@@ -8561,7 +8560,8 @@ mod tests {
         assert!(desktop_leaves_app(true, Some(true), Builtin, true, false));
     }
 
-    /// VNC-UI-R4 M7: the session's "Open in" wins, else Settings; the tab needs the engine and a direct route.
+    /// VNC-UI-R4 M7, review VNC-VIEW-R1 M5: the tab only with Settings on Built-in and no session choosing the
+    /// system app (a session's choice never gets around the setting); it needs the engine and a direct route.
     #[test]
     fn where_a_vnc_session_opens() {
         use super::{VncOpen, vnc_opens_in_tab};
@@ -8573,8 +8573,13 @@ mod tests {
         );
         assert_eq!(vnc_opens_in_tab(None, Builtin, true, true), VncOpen::Tab);
         assert_eq!(
-            vnc_opens_in_tab(Some(true), System, true, true),
+            vnc_opens_in_tab(Some(true), Builtin, true, true),
             VncOpen::Tab
+        );
+        assert_eq!(
+            vnc_opens_in_tab(Some(true), System, true, true),
+            VncOpen::SystemClient,
+            "the session can't get around the setting"
         );
         assert_eq!(
             vnc_opens_in_tab(Some(false), Builtin, true, true),
