@@ -79,6 +79,8 @@ struct Shared {
     notify: Box<dyn Fn() + Send + Sync>,
     /// `pump_in` returned: ssh's stdin is closed.
     in_done: (Mutex<bool>, Condvar),
+    /// ssh's stderr ended and its tail is complete (review VNC-TUNNEL-GATE B4).
+    err_done: (Mutex<bool>, Condvar),
     /// The stdout thread finished (decided or ignored).
     out_done: (Mutex<bool>, Condvar),
 }
@@ -135,6 +137,17 @@ impl RelayTunnel {
         limits: Limits,
         notify: Box<dyn Fn() + Send + Sync>,
     ) -> std::io::Result<RelayTunnel> {
+        Self::start_with(child, relay, limits, notify, Duration::ZERO)
+    }
+
+    /// [`RelayTunnel::start`]; tests delay the stderr reader by `err_delay`.
+    fn start_with(
+        child: StdioChild,
+        relay: Relay,
+        limits: Limits,
+        notify: Box<dyn Fn() + Send + Sync>,
+        err_delay: Duration,
+    ) -> std::io::Result<RelayTunnel> {
         let StdioChild {
             stdin,
             stdout,
@@ -149,6 +162,7 @@ impl RelayTunnel {
             outcome: Mutex::new(None),
             notify,
             in_done: (Mutex::new(false), Condvar::new()),
+            err_done: (Mutex::new(false), Condvar::new()),
             out_done: (Mutex::new(false), Condvar::new()),
         });
         let spawned = (|| -> std::io::Result<()> {
@@ -156,7 +170,13 @@ impl RelayTunnel {
                 let s = shared.clone();
                 std::thread::Builder::new()
                     .name("vnc-ssh-err".into())
-                    .spawn(move || read_tail(stderr, &s.tail))?;
+                    .spawn(move || {
+                        if !err_delay.is_zero() {
+                            std::thread::sleep(err_delay);
+                        }
+                        read_tail(stderr, &s.tail);
+                        set(&s.err_done);
+                    })?;
             }
             {
                 let s = shared.clone();
@@ -287,18 +307,23 @@ fn decide(s: &Shared, end: OutEnd, limits: Limits) {
         return;
     }
     let status = s.guard.wait_exit(limits.eof_exit);
+    // Review VNC-TUNNEL-GATE B2: the helper ended first (it learns of a tunnel end only through `WireEnd`, which only
+    // this sends), so its own report, or "engine stopped", stands; ssh followed it.
+    if s.relay.helper_gone() {
+        return;
+    }
     let code = match status {
         Some(st) => st.code(),
         // No exit after its stream ended: killed, decided as status 0; the status after our kill is not read.
         None => {
-            if !s.claim() {
+            if s.relay.helper_gone() || !s.claim() {
                 return;
             }
             s.guard.terminate(Duration::ZERO);
             return report_status_zero(s);
         }
     };
-    if !s.claim() {
+    if s.relay.helper_gone() || !s.claim() {
         return;
     }
     if code == Some(0) {
@@ -319,25 +344,31 @@ fn decide(s: &Shared, end: OutEnd, limits: Limits) {
     }
 }
 
+/// Status 0 (or our kill after the stream ended): decided by the first byte alone (review VNC-TUNNEL-R2 S1).
 fn report_status_zero(s: &Shared) {
-    if s.relay.first_byte() && s.relay.end() {
-        s.report(Outcome::Clean);
-    } else {
+    if !s.relay.first_byte() {
         s.relay.stop();
-        s.report(Outcome::NoServerByte);
+        return s.report(Outcome::NoServerByte);
     }
+    // No writer left means the helper is going: still never "no VNC server" (review VNC-TUNNEL-GATE B2).
+    let _ = s.relay.end();
+    s.report(Outcome::Clean);
 }
+
+/// How long the classifier waits for ssh's stderr to end after the exit (a jump child may still hold it).
+const ERR_WAIT: Duration = Duration::from_millis(500);
 
 impl Shared {
     fn tail_lines(&self) -> Vec<String> {
-        // stderr may still be draining right after the exit.
-        std::thread::sleep(Duration::from_millis(20));
+        // stderr may still be draining right after the exit (review VNC-TUNNEL-GATE B4).
+        wait(&self.err_done, ERR_WAIT);
         self.tail.lock().unwrap_or_else(|p| p.into_inner()).lines()
     }
 }
 
-/// S2: no server byte within `limits.first_byte` from the spawn: NoAnswer, then TERM, `term_grace`, KILL. Checks a
-/// few times a second only until the first byte (or the end); idle tunnels run no timer.
+/// S2: no server byte within `limits.first_byte` from the spawn: the relay stops and NoAnswer is reported; the tab's
+/// [`RelayTunnel::stop`] then ends ssh (TERM, KILL). Checks a few times a second only until the first byte (or the
+/// end); idle tunnels run no timer.
 fn first_byte_timer(s: &Shared, limits: Limits) {
     let deadline = Instant::now() + limits.first_byte;
     loop {
@@ -356,9 +387,10 @@ fn first_byte_timer(s: &Shared, limits: Limits) {
     if !s.claim() {
         return;
     }
+    // Reports only: the tab's `stop` (or the drop) ends ssh, once, so the handle it waits on before a new ssh covers
+    // the whole kill (review VNC-TUNNEL-GATE, follow-up 5).
     s.relay.stop();
     s.report(Outcome::NoAnswer);
-    s.guard.terminate(limits.term_grace);
 }
 
 /// The driver against fake ssh programs (small shell scripts: no network, no real ssh) and a fake helper that takes
@@ -423,6 +455,11 @@ mod tests {
     );
 
     fn start(program: &std::path::Path, limits: Limits) -> Started {
+        start_delayed(program, limits, Duration::ZERO)
+    }
+
+    /// [`start`] with the stderr reader delayed by `err_delay`.
+    fn start_delayed(program: &std::path::Path, limits: Limits, err_delay: Duration) -> Started {
         let child = spawn_stdio(program, &["-W".into(), "192.0.2.20:5900".into()]).unwrap();
         let relay = Relay::new(SPEC);
         let got = Arc::new(Mutex::new(Vec::new()));
@@ -444,7 +481,8 @@ mod tests {
                 }
             });
         }
-        let t = RelayTunnel::start(child, relay.clone(), limits, Box::new(|| {})).unwrap();
+        let t = RelayTunnel::start_with(child, relay.clone(), limits, Box::new(|| {}), err_delay)
+            .unwrap();
         (t, relay, got, stop)
     }
 
@@ -569,11 +607,10 @@ mod tests {
         let (t, ..) = start(&fake(&d, "trap '' TERM; sleep 30"), limits);
         let pid = t.shared.guard.id().unwrap();
         assert_eq!(outcome(&t, Duration::from_secs(5)), Some(Outcome::NoAnswer));
-        let deadline = Instant::now() + Duration::from_secs(3);
-        while t.shared.guard.id().is_some() {
-            assert!(Instant::now() < deadline, "ssh {pid} still there");
-            std::thread::sleep(Duration::from_millis(20));
-        }
+        let shared = t.shared.clone();
+        // The tab stops the tunnel on the card; its handle ends when ssh is gone, KILL included.
+        t.stop().unwrap().join().unwrap();
+        assert!(shared.guard.id().is_none(), "ssh {pid} still there");
     }
 
     /// S1: once the tab is ending, the tunnel's end is not reported.
@@ -606,5 +643,135 @@ mod tests {
         h.join().unwrap();
         stop.store(true, Ordering::Release);
         assert_eq!(std::fs::read(&file).unwrap(), b"key-up");
+    }
+
+    fn wait_first_byte(t: &RelayTunnel) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !t.first_byte() {
+            assert!(Instant::now() < deadline, "no first byte");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    /// Review VNC-TUNNEL-GATE B2: the helper ended first (its card or "engine stopped" stands), then ssh followed when
+    /// its stdin closed: no tunnel outcome, whatever ssh's status.
+    #[test]
+    fn ssh_following_the_helper_reports_nothing() {
+        for (name, status) in [("helper-first-0", 0), ("helper-first-255", 255)] {
+            let d = dir(name);
+            let (t, relay, _got, stop) = start(
+                &fake(&d, &format!("printf R; cat > /dev/null; exit {status}")),
+                FAST,
+            );
+            wait_first_byte(&t);
+            relay.wire().writer_gone();
+            relay.wire().helper_gone();
+            assert_eq!(outcome(&t, Duration::from_secs(1)), None, "status {status}");
+            stop.store(true, Ordering::Release);
+        }
+    }
+
+    /// Review VNC-TUNNEL-GATE B2: status 0 after a server byte is Clean even when the helper's writer is already gone
+    /// (no `WireEnd` can be sent then); never "the tunnel reached no VNC server".
+    #[test]
+    fn status_0_after_a_byte_is_clean_even_without_a_writer() {
+        let d = dir("no-writer");
+        let (t, relay, _got, stop) = start(&fake(&d, "printf R; sleep 0.3; exit 0"), FAST);
+        wait_first_byte(&t);
+        relay.wire().writer_gone();
+        assert_eq!(outcome(&t, Duration::from_secs(5)), Some(Outcome::Clean));
+        stop.store(true, Ordering::Release);
+    }
+
+    /// Review VNC-TUNNEL-GATE B4: a slow stderr reader (300 ms late) still gets the host-key lines in before they are
+    /// classified.
+    #[test]
+    fn a_late_stderr_reader_still_classifies_the_host_key() {
+        let d = dir("late-stderr");
+        let (t, ..) = start_delayed(
+            &fake(
+                &d,
+                "printf 'No ED25519 host key is known for 198.51.100.7 and you have requested strict checking.\\nHost key verification failed.\\n' >&2; exit 255",
+            ),
+            FAST,
+            // Longer than the old fixed 20 ms wait plus the exit poll, shorter than ERR_WAIT.
+            Duration::from_millis(300),
+        );
+        match outcome(&t, Duration::from_secs(5)) {
+            Some(Outcome::Failed { failure, lines, .. }) => {
+                assert_eq!(failure, SshFailure::HostKeyUnknown, "{lines:?}");
+            }
+            o => panic!("{o:?}"),
+        }
+    }
+
+    /// Review VNC-TUNNEL-GATE, test 8: 8 MiB each way through the tunnel under credit pressure, with ssh echoing
+    /// (`cat`) and a fake helper that sends within its window, acks what it gets and hashes both directions. Both
+    /// pumps, the writer side and the acks run at once.
+    #[test]
+    fn eight_mib_each_way_arrive_intact_under_credit_pressure() {
+        use std::hash::Hasher;
+        const TOTAL: usize = 8 << 20;
+        let d = dir("roundtrip");
+        let child = spawn_stdio(&fake(&d, "exec cat"), &[]).unwrap();
+        let relay = Relay::new(SPEC);
+        let t = RelayTunnel::start(child, relay.clone(), FAST, Box::new(|| {})).unwrap();
+        // Bytes with every value, the line endings and the old EOF marks among them.
+        let byte = |i: usize| -> u8 {
+            match i % 7 {
+                0 => 0x0D,
+                1 => 0x0A,
+                2 => 0x1A,
+                3 => 0x00,
+                4 => 0xFF,
+                _ => (i.wrapping_mul(2_654_435_761) >> 13) as u8,
+            }
+        };
+        let (mut sent_hash, mut got_hash) = (
+            std::collections::hash_map::DefaultHasher::new(),
+            std::collections::hash_map::DefaultHasher::new(),
+        );
+        let (mut sent, mut got, mut outstanding) = (0usize, 0usize, 0u32);
+        let deadline = Instant::now() + Duration::from_secs(60);
+        let mut chunk = Vec::with_capacity(SPEC.max as usize);
+        while got < TOTAL {
+            assert!(Instant::now() < deadline, "sent {sent}, got {got}");
+            let mut busy = false;
+            while let Some(f) = relay.wire().take() {
+                busy = true;
+                if f[4] == SPEC.ack_cmd {
+                    outstanding -= u32::from_le_bytes(f[5..9].try_into().unwrap());
+                } else if f[4] == SPEC.data_cmd {
+                    let data = &f[5..];
+                    got_hash.write(data);
+                    got += data.len();
+                    let n = data.len() as u32;
+                    relay
+                        .wire()
+                        .event(SPEC.ack_event, &n.to_le_bytes())
+                        .unwrap();
+                } else {
+                    panic!("unexpected frame {:#x}", f[4]);
+                }
+            }
+            while sent < TOTAL && outstanding + SPEC.max <= SPEC.window_out {
+                busy = true;
+                let n = (TOTAL - sent).min(SPEC.max as usize);
+                chunk.clear();
+                chunk.extend((sent..sent + n).map(byte));
+                sent_hash.write(&chunk);
+                relay.wire().event(SPEC.data_event, &chunk).unwrap();
+                sent += n;
+                outstanding += n as u32;
+            }
+            if !busy {
+                std::thread::sleep(Duration::from_micros(200));
+            }
+        }
+        assert_eq!(sent, TOTAL);
+        assert_eq!(got, TOTAL);
+        assert_eq!(got_hash.finish(), sent_hash.finish(), "the echo differs");
+        assert_eq!(t.outcome(), None, "no tunnel end while it runs");
+        t.stop().unwrap().join().unwrap();
     }
 }

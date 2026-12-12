@@ -29,6 +29,10 @@ pub const STDIO_OPTIONS: &[&str] = &[
     "BatchMode=yes",
     "StrictHostKeyChecking=yes",
     "UpdateHostKeys=no",
+    // The user's config can't switch host-key checking off for a loopback via or take keys from DNS (review
+    // VNC-TUNNEL-GATE B5).
+    "NoHostAuthenticationForLocalhost=no",
+    "VerifyHostKeyDNS=no",
     "ClearAllForwardings=yes",
     "ForwardAgent=no",
     "ForwardX11=no",
@@ -255,6 +259,10 @@ impl TunnelGuard {
                 let mut g = lock(&self.child);
                 let c = g.as_mut()?;
                 if let Ok(Some(s)) = c.try_wait() {
+                    // Right at the reap, under the same lock: a ProxyJump child left in the group goes now. While
+                    // it lives the id stays its group's and can't be reused; with none left the signal finds no
+                    // group. `terminate` sends nothing to this id later.
+                    signal_group(c, true);
                     *lock(&self.status) = Some(s);
                     return Some(s);
                 }
@@ -271,7 +279,9 @@ impl TunnelGuard {
         let Some(mut child) = lock(&self.child).take() else {
             return;
         };
-        if matches!(child.try_wait(), Ok(Some(_))) {
+        if lock(&self.status).is_some() {
+            // Reaped by `wait_exit`, which signalled the group then: the id may be reused now.
+        } else if matches!(child.try_wait(), Ok(Some(_))) {
             // ssh is gone; its group may still hold a ProxyJump child.
             signal_group(&mut child, true);
         } else {
@@ -301,8 +311,8 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|p| p.into_inner())
 }
 
-/// Signals ssh's process group (ssh and a ProxyJump child). Called before the leader is reaped, so the group id
-/// can't have been reused.
+/// Signals ssh's process group (ssh and a ProxyJump child). Called before the leader is reaped or right after the
+/// reap (never later), so the group id can't have been reused.
 #[cfg(unix)]
 fn signal_group(child: &mut Child, kill: bool) {
     use nix::sys::signal::{Signal, killpg};
@@ -558,8 +568,17 @@ mod tests {
             assert!(!a.iter().any(|x| x == never), "{never}");
         }
         assert!(!a.iter().any(|x| x.contains("ExitOnForwardFailure")));
-        // The 19 options as the review lists them.
-        assert_eq!(STDIO_OPTIONS.len(), 19);
+        // The 19 options the review lists, and the two host-key ones of review VNC-TUNNEL-GATE B5 right after
+        // UpdateHostKeys.
+        assert_eq!(STDIO_OPTIONS.len(), 21);
+        assert_eq!(
+            STDIO_OPTIONS[2..5],
+            [
+                "UpdateHostKeys=no",
+                "NoHostAuthenticationForLocalhost=no",
+                "VerifyHostKeyDNS=no"
+            ]
+        );
     }
 
     #[test]
