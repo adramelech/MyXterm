@@ -14,14 +14,14 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="canonical" href="https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="canonical" href="https://ru.myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
   <!-- i18n:alternates:begin -->
   <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
   <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/openssh-post-quantum-key-exchange-warning">
   <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/openssh-post-quantum-key-exchange-warning">
   <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/openssh-post-quantum-key-exchange-warning">
   <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/openssh-post-quantum-key-exchange-warning">
-  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
+  <link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
   <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/openssh-post-quantum-key-exchange-warning">
   <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning">
   <!-- i18n:alternates:end -->
@@ -31,7 +31,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="SSH: «not using a post-quantum key exchange» | MyXterm">
   <meta property="og:description" content="Что значит предупреждение OpenSSH «not using a post-quantum key exchange algorithm», как исправить его на сервере и отключить для одного хоста.">
-  <meta property="og:url" content="https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
+  <meta property="og:url" content="https://ru.myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Предупреждение о постквантовом обмене ключами", "item": "https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "«** WARNING: connection is not using a post-quantum key exchange algorithm»: что это значит и что делать", "description": "Что значит предупреждение OpenSSH «not using a post-quantum key exchange algorithm», как исправить его на сервере и отключить для одного хоста.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ru.myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://ru.myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Предупреждение о постквантовом обмене ключами", "item": "https://ru.myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "«** WARNING: connection is not using a post-quantum key exchange algorithm»: что это значит и что делать", "description": "Что значит предупреждение OpenSSH «not using a post-quantum key exchange algorithm», как исправить его на сервере и отключить для одного хоста.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://ru.myxterm.org/ru/"}, "mainEntityOfPage": "https://ru.myxterm.org/ru/articles/openssh-post-quantum-key-exchange-warning", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Небезопасно ли моё SSH-подключение, если я вижу предупреждение о постквантовом обмене ключами?", "acceptedAnswer": {"@type": "Answer", "text": "Против сегодняшних злоумышленников — нет. Сессия зашифрована с классическим обменом ключами, который современные компьютеры взломать не могут. Предупреждение о том, что кто-то запишет трафик сейчас и расшифрует его позже на квантовом компьютере, поэтому оно важнее всего для данных, которые должны оставаться секретными много лет."}}, {"@type": "Question", "name": "Как отключить предупреждение о постквантовом обмене ключами для одного хоста?", "acceptedAnswer": {"@type": "Answer", "text": "В ~/.ssh/config добавьте WarnWeakCrypto no-pq-kex в блок Host или Match host для этого сервера или передайте -o WarnWeakCrypto=no-pq-kex в командной строке. Обновление сервера до OpenSSH 9.0 или новее устраняет причину, а не сообщение."}}, {"@type": "Question", "name": "Почему я не вижу этого предупреждения в macOS?", "acceptedAnswer": {"@type": "Answer", "text": "macOS задаёт KexAlgorithms в /etc/ssh/crypto.conf так, чтобы предпочитать ecdh-sha2-nistp256, а OpenSSH предупреждает, только если KexAlgorithms не задан в конфигурации. В macOS 26.6 штатный ssh согласовал этот классический метод без предупреждения даже с сервером, который поддерживает mlkem768x25519-sha256."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>

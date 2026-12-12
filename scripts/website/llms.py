@@ -29,7 +29,7 @@ import release  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "website"
-BASE = "https://myxterm.org/"
+BASE = i18n.BASE
 LLMS = SITE / "llms.txt"
 FULL = SITE / "llms-full.txt"
 
@@ -190,6 +190,8 @@ def skipped(n):
 def absolute(href):
     if href.startswith("#") or re.match(r"^[a-z]+:", href):
         return href
+    if href.startswith("/") and not href.startswith("//"):
+        return i18n.absolute_url(href)  # a link to a Russian page goes to its canonical host
     return urllib.parse.urljoin(BASE, href.lstrip("/"))
 
 
@@ -424,7 +426,7 @@ def language_line():
     langs = i18n.indexable_languages(SITE)
     if not langs:
         return "Language: these files and the pages they describe are in English."
-    links = ", ".join(f"{name} ({BASE}{i18n.folder_of(code)}/)" for code, name in langs)
+    links = ", ".join(f"{name} ({i18n.page_url(code, '')})" for code, name in langs)
     return f"Language: these files are in English and cover the English pages only. Translated pages: {links}."
 
 

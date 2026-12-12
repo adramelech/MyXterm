@@ -14,14 +14,14 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="canonical" href="https://myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
+  <link rel="canonical" href="https://ru.myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
   <!-- i18n:alternates:begin -->
   <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-putty-sessions-to-mac-linux">
   <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-putty-sessions-to-mac-linux">
   <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-putty-sessions-to-mac-linux">
   <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-putty-sessions-to-mac-linux">
   <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-putty-sessions-to-mac-linux">
-  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
   <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-putty-sessions-to-mac-linux">
   <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-putty-sessions-to-mac-linux">
   <!-- i18n:alternates:end -->
@@ -31,7 +31,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Перенести сессии PuTTY на Mac или Linux | MyXterm">
   <meta property="og:description" content="Экспорт сессий PuTTY из реестра Windows, перенос в ~/.ssh/config, преобразование ключей .ppk в формат OpenSSH или импорт файла .reg в MyXterm.">
-  <meta property="og:url" content="https://myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
+  <meta property="og:url" content="https://ru.myxterm.org/ru/articles/move-putty-sessions-to-mac-linux">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Перенос сессий PuTTY", "item": "https://myxterm.org/ru/articles/move-putty-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как перенести сессии PuTTY на Mac или Linux", "description": "Экспорт сессий PuTTY из реестра Windows, перенос в ~/.ssh/config, преобразование ключей .ppk в формат OpenSSH или импорт файла .reg в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/move-putty-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ru.myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://ru.myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Перенос сессий PuTTY", "item": "https://ru.myxterm.org/ru/articles/move-putty-sessions-to-mac-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как перенести сессии PuTTY на Mac или Linux", "description": "Экспорт сессий PuTTY из реестра Windows, перенос в ~/.ssh/config, преобразование ключей .ppk в формат OpenSSH или импорт файла .reg в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://ru.myxterm.org/ru/"}, "mainEntityOfPage": "https://ru.myxterm.org/ru/articles/move-putty-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Где PuTTY хранит сохранённые сессии?", "acceptedAnswer": {"@type": "Answer", "text": "В Windows — в реестре, в разделе HKEY_CURRENT_USER\\Software\\SimonTatham\\PuTTY\\Sessions. В Linux и других Unix-системах — в папке ~/.putty/sessions, по одному файлу на сессию."}}, {"@type": "Question", "name": "Как экспортировать сессии PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Выполните reg export HKCU\\Software\\SimonTatham\\PuTTY\\Sessions putty-sessions.reg в командной строке Windows или экспортируйте этот раздел в «Редакторе реестра». Получится текстовый файл с одним блоком на сессию."}}, {"@type": "Question", "name": "Можно ли пользоваться сессиями PuTTY на Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Напрямую нет: команда PuTTY не выпускает версию для Mac, а в macOS нет реестра. Перепишите каждую сессию как блок Host в ~/.ssh/config для встроенной команды ssh или импортируйте экспортированный файл в клиент, который умеет его читать, например в MyXterm."}}, {"@type": "Question", "name": "Как преобразовать ключ .ppk в формат OpenSSH?", "acceptedAnswer": {"@type": "Answer", "text": "В PuTTYgen в Windows загрузите ключ и выберите Conversions → Export OpenSSH key. В Linux или на Mac выполните puttygen mykey.ppk -O private-openssh -o my-openssh-key."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>

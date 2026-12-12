@@ -37,6 +37,10 @@ How it works
 - A language with `indexable = false` (the default until a native reviewer approves its catalog) is built with
   <meta name="robots" content="noindex">, is left out of hreflang, the sitemap and the English pages' language
   switcher, and is reachable only by its URL and from its own pages.
+- Absolute URLs (canonical, hreflang, og:url, JSON-LD) of a page are on https://myxterm.org/, except for the
+  languages of LANG_BASES, whose pages are canonical on their own host (Russian: https://ru.myxterm.org/ru/...,
+  the GitHub Pages mirror). Both hosts serve the same files; `check` fails if an hreflang URL is not on the base of
+  its language.
 - `check` fails on: a catalog that `extract` would change, markup or placeholder errors, banned phrases, protected
   terms dropped, titles over 60 or descriptions over 155 characters, a fact segment stale on a served page, any
   segment stale for more than 14 days, an indexable language without a reviewer, generated files that differ from
@@ -68,6 +72,12 @@ SITE = ROOT / "website"
 CATALOGS = SITE / "i18n"
 REDIRECTS = SITE / "_redirects"
 BASE = "https://myxterm.org/"
+# Languages whose pages are canonical on another host. The same files are served by both hosts (myxterm.org on
+# Cloudflare Pages, the mirror on GitHub Pages, see scripts/website/mirror.py), but every absolute URL that names a
+# page of such a language (canonical, hreflang, og:url, JSON-LD, the language's news feed, sitemap, llms.txt) uses
+# this base. Russian pages live on the mirror because Cloudflare is slow in Russia (owner decision 2026-12-12).
+# Root-relative links inside pages are not affected. This table is the only place that says so.
+LANG_BASES = {"ru": "https://ru.myxterm.org/"}
 ISSUES = "https://github.com/adramelech/MyXterm/issues"
 
 # Template pages that may be translated: id -> (URL path under BASE, or None for 404; file under website/).
@@ -668,6 +678,31 @@ def folder_of(code):
     return code.lower()
 
 
+def base_of(code):
+    """The scheme and host (with a trailing slash) of a language's pages; x-default and English are on BASE."""
+    return LANG_BASES.get(code, BASE)
+
+
+def absolute_url(path):
+    """The absolute URL of a site path such as `/ru/faq`, `ru/faq` or `/download`: a path under the folder of a
+    language in LANG_BASES is on that language's host, every other path on BASE."""
+    rel = path.lstrip("/")
+    for code, base in LANG_BASES.items():
+        if re.match(re.escape(folder_of(code)) + r"(?:[/?#]|$)", rel):
+            return base + rel
+    return BASE + rel
+
+
+def page_url(code, path):
+    """The absolute URL of a page (path as in TEMPLATES) in a language."""
+    return absolute_url((f"{folder_of(code)}/" if code != "en" else "") + path)
+
+
+def sitemap_name(code):
+    """The sitemap file (under website/) of a language in LANG_BASES; BASE's own URLs are in sitemap.xml."""
+    return f"sitemap-{folder_of(code)}.xml"
+
+
 _PARSED = {}  # sha256 of a catalog's text -> its parsed TOML, pickled; see parse_catalog
 
 
@@ -1164,7 +1199,7 @@ class PageRender:
         code = code or self.lang.code
         if path is None:
             return None
-        return BASE + (f"{folder_of(code)}/" if code != "en" else "") + path
+        return page_url(code, path)
 
 
 def cluster(page_id, langs, rendered):
@@ -1172,13 +1207,13 @@ def cluster(page_id, langs, rendered):
     path = TEMPLATES[page_id][0]
     if path is None:
         return []
-    members = [("en", BASE + path)]
+    members = [("en", page_url("en", path))]
     for lang in sorted(langs, key=lambda l: l.code):
         if lang.indexable and page_id in rendered.get(lang.code, set()):
-            members.append((lang.code, BASE + f"{lang.folder}/" + path))
+            members.append((lang.code, page_url(lang.code, path)))
     if len(members) == 1:
         return []
-    return members + [("x-default", BASE + path)]
+    return members + [("x-default", page_url("en", path))]
 
 
 def alternates_html(members, indent="  "):
@@ -1429,7 +1464,7 @@ def localize_json(data, pr):
     def url(value):
         if value.startswith(BASE):
             new, _ = pr.ctx.href("/" + value[len(BASE):])
-            return BASE + new.lstrip("/") if new.startswith("/") else value
+            return absolute_url(new) if new.startswith("/") else value
         return value
 
     def go(obj, t=None):
@@ -1635,7 +1670,7 @@ def verify_output(plan, site=None):
             problems.append(f"{rel}: <html lang={h.lang!r}>, expected {code!r}")
         url_path = TEMPLATES[pid][0]
         if url_path is not None:
-            want = BASE + (f"{folder_of(code)}/" if code != "en" else "") + url_path
+            want = page_url(code, url_path)
             if h.canonical != want:
                 problems.append(f"{rel}: canonical {h.canonical!r}, expected {want!r}")
         if h.alternates:
@@ -1645,8 +1680,8 @@ def verify_output(plan, site=None):
             for c, u in h.alternates:
                 if c != "x-default" and (not LANG_CODE.match(c) or c == "ua"):
                     problems.append(f"{rel}: invalid hreflang {c!r}")
-                if not u.startswith(BASE):
-                    problems.append(f"{rel}: hreflang URL {u} is not absolute https://myxterm.org/")
+                if not (u or "").startswith(base_of(c)):
+                    problems.append(f"{rel}: hreflang URL {u} for {c} is not absolute {base_of(c)}")
             if dict(h.alternates).get(code) != h.canonical:
                 problems.append(f"{rel}: hreflang for itself differs from its canonical")
             clusters[(pid, code)] = tuple(sorted(h.alternates))

@@ -14,14 +14,14 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="canonical" href="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <link rel="canonical" href="https://ru.myxterm.org/ru/articles/ssh-jump-host-proxyjump">
   <!-- i18n:alternates:begin -->
   <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
   <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-jump-host-proxyjump">
   <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-jump-host-proxyjump">
   <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-jump-host-proxyjump">
   <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-jump-host-proxyjump">
-  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/articles/ssh-jump-host-proxyjump">
   <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-jump-host-proxyjump">
   <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-jump-host-proxyjump">
   <!-- i18n:alternates:end -->
@@ -31,7 +31,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Jump-хост SSH и ProxyJump: как это работает | MyXterm">
   <meta property="og:description" content="Jump-хосты SSH: ssh -J, ProxyJump в ~/.ssh/config, scp и rsync через бастион, частые ошибки и почему не стоит пробрасывать агент.">
-  <meta property="og:url" content="https://myxterm.org/ru/articles/ssh-jump-host-proxyjump">
+  <meta property="og:url" content="https://ru.myxterm.org/ru/articles/ssh-jump-host-proxyjump">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Jump-хосты SSH", "item": "https://myxterm.org/ru/articles/ssh-jump-host-proxyjump"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Jump-хосты SSH и ProxyJump: -J, ~/.ssh/config и частые ошибки", "description": "Jump-хосты SSH: ssh -J, ProxyJump в ~/.ssh/config, scp и rsync через бастион, частые ошибки и почему не стоит пробрасывать агент.", "datePublished": "2026-12-07", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/ssh-jump-host-proxyjump", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ru.myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://ru.myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Jump-хосты SSH", "item": "https://ru.myxterm.org/ru/articles/ssh-jump-host-proxyjump"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Jump-хосты SSH и ProxyJump: -J, ~/.ssh/config и частые ошибки", "description": "Jump-хосты SSH: ssh -J, ProxyJump в ~/.ssh/config, scp и rsync через бастион, частые ошибки и почему не стоит пробрасывать агент.", "datePublished": "2026-12-07", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://ru.myxterm.org/ru/"}, "mainEntityOfPage": "https://ru.myxterm.org/ru/articles/ssh-jump-host-proxyjump", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Чем ProxyJump отличается от ProxyCommand?", "acceptedAnswer": {"@type": "Answer", "text": "Оба пускают ваше SSH-подключение через другой хост. ProxyJump, появившийся в OpenSSH 7.3, принимает список jump-хостов и сам делает перенаправление. ProxyCommand запускает любую указанную команду, например ssh -W %h:%p bastion, поэтому работает и со старыми версиями, и с прокси, которые не являются SSH."}}, {"@type": "Question", "name": "Нужно ли класть приватный ключ на jump-хост?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. С ProxyJump ваш компьютер сам входит и на jump-хост, и на цель, так что ключ остаётся у вас. Только публичный ключ должен быть в authorized_keys на каждой машине, куда вы входите."}}, {"@type": "Question", "name": "Может ли jump-хост читать мою сессию?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Сессия с целью зашифрована от вашего компьютера до цели, а jump-хост лишь передаёт байты. Зато он видит, что вы подключились, когда и к какому адресу."}}, {"@type": "Question", "name": "Как копировать файлы через jump-хост?", "acceptedAnswer": {"@type": "Answer", "text": "scp и sftp понимают -J так же, как ssh, а rsync может использовать ssh -J как удалённую оболочку. Если в ~/.ssh/config есть строка ProxyJump, любая программа, запускающая ssh, пойдёт через jump-хост без дополнительных опций."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>

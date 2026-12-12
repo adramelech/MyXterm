@@ -6,7 +6,7 @@ Status (as of 2026-12-12): stable release · v0.1.2 is the current stable releas
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
-Language: these files are in English and cover the English pages only. Translated pages: Deutsch (https://myxterm.org/de/), Español (https://myxterm.org/es/), Français (https://myxterm.org/fr/), Português (Brasil) (https://myxterm.org/pt-br/), Русский (https://myxterm.org/ru/), Українська (https://myxterm.org/uk/).
+Language: these files are in English and cover the English pages only. Translated pages: Deutsch (https://myxterm.org/de/), Español (https://myxterm.org/es/), Français (https://myxterm.org/fr/), Português (Brasil) (https://myxterm.org/pt-br/), Русский (https://ru.myxterm.org/ru/), Українська (https://myxterm.org/uk/).
 
 ## Free forever (facts)
 

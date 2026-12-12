@@ -64,7 +64,7 @@ FEED = SITE / "news.xml"
 ARTICLES_FEED = SITE / "articles.xml"  # Atom feed of the English articles (website/articles/*.html)
 SITEMAP = SITE / "sitemap.xml"
 LLMS = pathlib.Path(__file__).resolve().parent / "llms.py"
-BASE = "https://myxterm.org/"
+BASE = i18n.BASE  # English and most languages; i18n.LANG_BASES lists the languages served elsewhere
 REPO = "https://github.com/adramelech/MyXterm"
 AUTHOR = "Pavel Stegnii"
 AUTHOR_URL = "https://github.com/adramelech"
@@ -124,7 +124,7 @@ class Post:
 
     @property
     def url(self):
-        return f"{BASE}{self.prefix.lstrip('/') + '/' if self.code else ''}news/{self.slug}"
+        return i18n.absolute_url(f"{self.prefix}/news/{self.slug}")
 
     @property
     def href(self):
@@ -265,7 +265,7 @@ class Renderer:
         out = self._url(href)
         if self.localize and href.startswith("/") and not href.startswith("//"):
             local = self.localize(href)
-            return BASE + local[1:] if self.absolute else local
+            return i18n.absolute_url(local) if self.absolute else local
         return out
 
     def _url(self, href):
@@ -278,7 +278,7 @@ class Renderer:
                     raise NewsError(f"{self.where}: link to {href}, which is not published yet")
             elif not re.match(r"^/[A-Za-z0-9._~/#-]*$", href):
                 raise NewsError(f"{self.where}: odd internal link {href!r}")
-            return BASE + href[1:] if self.absolute else href
+            return i18n.absolute_url(href) if self.absolute else href
         if href.startswith(("https://", "mailto:", "#")):
             return href
         raise NewsError(f"{self.where}: link {href!r} must be https://, mailto:, #anchor or /root-relative")
@@ -468,7 +468,7 @@ def render_post(post, published, all_slugs, chrome, lang=None, versions=None, lo
     langs = {l.code: l for l in i18n.languages(SITE / "i18n")}
     alternates = []
     if len(items) > 1:
-        members = [(c, BASE + h.lstrip("/")) for c, _, h in items if c == "en" or langs[c].indexable]
+        members = [(c, i18n.absolute_url(h)) for c, _, h in items if c == "en" or langs[c].indexable]
         if len(members) > 1 and (code == "en" or lang.indexable):
             alternates = members + [("x-default", members[0][1])]
     alt_html = "".join(f'  <link rel="alternate" hreflang="{c}" href="{u}">\n' for c, u in alternates)
@@ -505,7 +505,7 @@ def render_post(post, published, all_slugs, chrome, lang=None, versions=None, lo
         "publisher": {"@type": "Organization", "name": "MyXterm", "url": BASE},
     }
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": S["news_label"], "item": BASE + news_href.lstrip("/")},
+        {"@type": "ListItem", "position": 1, "name": S["news_label"], "item": i18n.absolute_url(news_href)},
         {"@type": "ListItem", "position": 2, "name": post.title, "item": post.url}]}
     script = '  <script src="/assets/lightbox.js" defer></script>\n' if "zoom" in figure + body else ""
     t, s = esc(post.title), esc(post.summary)
@@ -635,8 +635,8 @@ def compose_feed(news_entries, devlog_entries, lang=None):
   <title>{esc(S["feed_title"])}</title>
   <subtitle>{esc(S["feed_subtitle"])}</subtitle>
   <id>{feed_id}</id>
-  <link rel="self" type="application/atom+xml" href="{BASE}{prefix}news.xml"/>
-  <link rel="alternate" type="text/html" href="{BASE}{prefix}news"/>
+  <link rel="self" type="application/atom+xml" href="{i18n.absolute_url(prefix + "news.xml")}"/>
+  <link rel="alternate" type="text/html" href="{i18n.absolute_url(prefix + "news")}"/>
   <updated>{_feed_updated(news_entries + devlog_entries)}</updated>
   <author><name>{AUTHOR}</name></author>
 {block("news", news_entries)}
@@ -792,13 +792,14 @@ def footer_date(page_html, where):
     return m.group(1)
 
 
-def new_sitemap(published, news_page, translated=None, translated_posts=None, planned=None):
-    """translated: {English path: [localized path]} of indexable translations (lastmod: the English page's date);
+def sitemap_urls(published, news_page, translated=None, translated_posts=None, planned=None):
+    """[(absolute URL, lastmod)] of every indexable page, in sitemap order, whatever host it is on.
+    translated: {English path: [localized path]} of indexable translations (lastmod: the English page's date);
     translated_posts: translated posts of indexable languages, listed after the English posts;
     planned: {path: text} of pages this build writes (their new "Last updated" date counts, not the one on disk)."""
     translated = translated or {}
     planned = planned or {}
-    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    urls = []
     for path, file in SITEMAP_PAGES:
         src = SITE / file
         if file == "news.html":
@@ -809,13 +810,23 @@ def new_sitemap(published, news_page, translated=None, translated_posts=None, pl
             text = src.read_text(encoding="utf-8")
         else:
             raise NewsError(f"sitemap: website/{file} is listed in SITEMAP_PAGES but does not exist")
-        lines.append(f"  <url><loc>{BASE}{path}</loc><lastmod>{footer_date(text, file)}</lastmod></url>")
-        lines += [f"  <url><loc>{BASE}{t}</loc><lastmod>{footer_date(text, file)}</lastmod></url>"
-                  for t in translated.get(path, [])]
+        date = footer_date(text, file)
+        urls.append((i18n.absolute_url(path), date))
+        urls += [(i18n.absolute_url(t), date) for t in translated.get(path, [])]
         if file == "news.html":
-            lines += [f"  <url><loc>{p.url}</loc><lastmod>{p.date.isoformat()}</lastmod></url>" for p in published]
-            lines += [f"  <url><loc>{p.url}</loc><lastmod>{p.date.isoformat()}</lastmod></url>"
-                      for p in translated_posts or []]
+            urls += [(p.url, p.date.isoformat()) for p in published]
+            urls += [(p.url, p.date.isoformat()) for p in translated_posts or []]
+    return urls
+
+
+def new_sitemap(published, news_page, translated=None, translated_posts=None, planned=None, base=BASE):
+    """The sitemap of one host: the URLs of sitemap_urls() under `base`. A sitemap may only list URLs of its own
+    host, so the pages of a language in i18n.LANG_BASES (Russian: ru.myxterm.org) are left out of website/sitemap.xml
+    and listed in website/sitemap-<lang>.xml, which the mirror serves as its /sitemap.xml (mirror.py)."""
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    lines += [f"  <url><loc>{url}</loc><lastmod>{date}</lastmod></url>"
+              for url, date in sitemap_urls(published, news_page, translated, translated_posts, planned)
+              if url.startswith(base)]
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
 
@@ -884,8 +895,10 @@ def plan(today):
     files[NEWS] = translations.files.get(NEWS, news_page)  # with its language blocks filled in by i18n.py
     files[FEED] = new_feed(published, all_slugs)
     files[ARTICLES_FEED] = articles_feed()
-    files[SITEMAP] = new_sitemap(published, news_page, i18n.sitemap_entries(SITE, translations), sitemap_posts,
-                                 translations.files)
+    sitemap_args = (published, news_page, i18n.sitemap_entries(SITE, translations), sitemap_posts, translations.files)
+    files[SITEMAP] = new_sitemap(*sitemap_args)
+    for code, base in i18n.LANG_BASES.items():
+        files[SITE / i18n.sitemap_name(code)] = new_sitemap(*sitemap_args, base=base)
     return posts, published, files
 
 

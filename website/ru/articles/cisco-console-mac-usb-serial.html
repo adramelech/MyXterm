@@ -14,14 +14,14 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="canonical" href="https://myxterm.org/ru/articles/cisco-console-mac-usb-serial">
+  <link rel="canonical" href="https://ru.myxterm.org/ru/articles/cisco-console-mac-usb-serial">
   <!-- i18n:alternates:begin -->
   <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/cisco-console-mac-usb-serial">
   <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/cisco-console-mac-usb-serial">
   <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/cisco-console-mac-usb-serial">
   <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/cisco-console-mac-usb-serial">
   <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/cisco-console-mac-usb-serial">
-  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/cisco-console-mac-usb-serial">
+  <link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/articles/cisco-console-mac-usb-serial">
   <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/cisco-console-mac-usb-serial">
   <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/cisco-console-mac-usb-serial">
   <!-- i18n:alternates:end -->
@@ -31,7 +31,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Консоль Cisco с Mac: консольный USB-кабель | MyXterm">
   <meta property="og:description" content="Консоль Cisco с Mac: каким USB-serial-кабелям нужен драйвер, как найти /dev/cu.*, 9600 8N1, BREAK и журнал в screen, и то же самое в MyXterm.">
-  <meta property="og:url" content="https://myxterm.org/ru/articles/cisco-console-mac-usb-serial">
+  <meta property="og:url" content="https://ru.myxterm.org/ru/articles/cisco-console-mac-usb-serial">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Консоль Cisco с Mac", "item": "https://myxterm.org/ru/articles/cisco-console-mac-usb-serial"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Консоль Cisco с Mac: консольный USB-кабель, настройки и бесплатный терминал", "description": "Консоль Cisco с Mac: каким USB-serial-кабелям нужен драйвер, как найти /dev/cu.*, 9600 8N1, BREAK и журнал в screen, и то же самое в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ru.myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://ru.myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Консоль Cisco с Mac", "item": "https://ru.myxterm.org/ru/articles/cisco-console-mac-usb-serial"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Консоль Cisco с Mac: консольный USB-кабель, настройки и бесплатный терминал", "description": "Консоль Cisco с Mac: каким USB-serial-кабелям нужен драйвер, как найти /dev/cu.*, 9600 8N1, BREAK и журнал в screen, и то же самое в MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://ru.myxterm.org/ru/"}, "mainEntityOfPage": "https://ru.myxterm.org/ru/articles/cisco-console-mac-usb-serial", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Какие настройки консоли у коммутатора или маршрутизатора Cisco?", "acceptedAnswer": {"@type": "Answer", "text": "9600 бод, 8 бит данных, без контроля чётности, 1 стоповый бит и без управления потоком, сокращённо 9600 8N1. Если вывод нечитаемый, скорее всего, на устройстве задана другая скорость: следующей попробуйте 115200."}}, {"@type": "Question", "name": "Нужен ли драйвер для консольного USB-кабеля на Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Зависит от чипа в кабеле. В macOS есть драйвер Apple для чипов FTDI, а по словам Cisco, её собственным USB-консольным портам драйвер на Mac не нужен. Кабелям Prolific PL2303 нужно бесплатное приложение PL2303 Serial от Prolific из Mac App Store, а чипам Silicon Labs — драйвер Silicon Labs."}}, {"@type": "Question", "name": "Есть ли PuTTY для Mac для serial-консоли?", "acceptedAnswer": {"@type": "Answer", "text": "Команда PuTTY не выпускает версию для Mac и сомневается, что когда-нибудь выпустит. На Mac ту же работу делает встроенная команда screen: введите в Терминале screen, имя порта и скорость."}}, {"@type": "Question", "name": "Как отправить BREAK с Mac?", "acceptedAnswer": {"@type": "Answer", "text": "В screen нажмите Ctrl-A, а затем B. В MyXterm у вкладки serial есть кнопка Send BREAK и сочетание клавиш. В других терминальных программах своя клавиша; Cisco публикует их таблицу."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
