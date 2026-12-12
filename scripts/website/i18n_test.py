@@ -543,7 +543,8 @@ class RealSite(unittest.TestCase):
         English on a translated page."""
         english = {"Theme: system", "Theme: light", "Theme: dark"}
         folders = {l.folder: l for l in i18n.languages()}
-        pages = sorted(i18n.SITE.rglob("*.html"))
+        # yandex_*.html are Yandex Webmaster ownership files, not pages.
+        pages = sorted(p for p in i18n.SITE.rglob("*.html") if not p.name.startswith("yandex_"))
         self.assertGreater(len(pages), 100)
         for path in pages:
             text = path.read_text(encoding="utf-8")
