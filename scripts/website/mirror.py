@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Prepare the built site (website/) for the GitHub Pages mirror.
 
-Usage: mirror.py <built-site-dir> <output-dir> <mirror-domain>
+Usage: mirror.py <built-site-dir> <output-dir> <mirror-domain> [<home-language>]
 
 GitHub Pages serves files as they are: it has no `_headers` or `_redirects` (those are Cloudflare Pages features).
 This copies the built site to the output directory without the Cloudflare-only files and the site's own README,
 writes the CNAME file for the mirror domain, and turns every plain redirect rule (`/from /to 301`, no `*` or `:`
 placeholders) into a small HTML page at the old path that forwards to the new one. Pages keep their canonical and
 hreflang links to the main site. Standard library only.
+
+With <home-language> (for example `ru`), the mirror's front page is that language's home page: `/` serves a copy of
+`/<lang>/index.html`, the English home moves to `/en/`, and links to the English home (`href="/"` in English pages,
+the English entry of the language menus elsewhere) point at `/en/`. Only the mirror changes; the main site is built
+and served as before.
 """
 
 from __future__ import annotations
 
 import html
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -57,11 +63,41 @@ def stub_html(dst: str) -> str:
     )
 
 
-def build(site: Path, out: Path, domain: str) -> list[str]:
+HTML_LANG = re.compile(r"<html[^>]*\blang=\"([^\"]+)\"", re.IGNORECASE)
+# A link to the English home page in the language menus: `<a ... href="/" hreflang="en" ...>`.
+EN_HOME_LINK = re.compile(r'href="/"(?=[^>]*\bhreflang="en")')
+
+
+def page_lang(text: str) -> str:
+    m = HTML_LANG.search(text)
+    return m.group(1).lower() if m else ""
+
+
+def set_home_language(out: Path, lang: str) -> None:
+    """Make `/<lang>/` the front page of the mirror and move the English home to `/en/`."""
+    home = out / lang / "index.html"
+    if not home.is_file():
+        raise SystemExit(f"{home} not found: no home page for language {lang!r}")
+    for path in out.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        if page_lang(text) == "en":
+            new = text.replace('href="/"', 'href="/en/"')
+        else:
+            new = EN_HOME_LINK.sub('href="/en/"', text)
+        if new != text:
+            path.write_text(new, encoding="utf-8")
+    (out / "en").mkdir(exist_ok=True)
+    shutil.copyfile(out / "index.html", out / "en" / "index.html")
+    shutil.copyfile(home, out / "index.html")
+
+
+def build(site: Path, out: Path, domain: str, home_lang: str = "") -> list[str]:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(site, out, ignore=lambda d, names: [n for n in names if Path(d) == site and n in DROP])
     (out / "CNAME").write_text(domain + "\n", encoding="utf-8")
+    if home_lang and home_lang != "en":
+        set_home_language(out, home_lang)
     written = []
     redirects = site / "_redirects"
     if redirects.is_file():
@@ -76,14 +112,15 @@ def build(site: Path, out: Path, domain: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 4:
+    if len(argv) not in (4, 5):
         print(__doc__.strip().splitlines()[2], file=sys.stderr)
         return 2
     site, out, domain = Path(argv[1]), Path(argv[2]), argv[3]
+    home_lang = argv[4] if len(argv) == 5 else ""
     if not (site / "index.html").is_file():
         print(f"{site}/index.html not found: build the site first", file=sys.stderr)
         return 1
-    written = build(site, out, domain)
+    written = build(site, out, domain, home_lang)
     print(f"mirror: {out} for {domain}, {len(written)} redirect page(s)")
     return 0
 
