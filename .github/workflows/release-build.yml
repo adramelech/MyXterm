@@ -124,7 +124,7 @@ jobs:
             echo "build=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # THIRD_PARTY_LICENSES.md for this commit: every crate linked into myxterm and myxterm-rdp-engine with its licence
+  # THIRD_PARTY_LICENSES.md for this commit: every crate linked into myxterm, myxterm-vnc-engine and myxterm-rdp-engine with its licence
   # text (cargo-about over both Cargo.lock files), the font, the libraries bundled on Linux. Generated once, so
   # every package of a run carries the same file. A failure here stops the run before anything is built.
   notices:
@@ -287,9 +287,10 @@ jobs:
           # clean Windows (0xC0000135, found on the lab Windows Server 2022 on 2026-11-30); the runners have the
           # redistributable, so only the import check below sees it. Control Flow Guard (/guard:cf) is checked there too.
           export RUSTFLAGS="$RUSTFLAGS -C target-feature=+crt-static -C control-flow-guard=yes"
-          cargo build --release -p myxterm-desktop --locked
+          cargo build --release -p myxterm-desktop -p myxterm-vnc-engine --locked
           # The RDP helper (PROTO-003, its own workspace). zip, tar.gz, deb, rpm and AppImage carry it beside the app
           # binary (checked below); the MSI does not yet, so "RDP in a tab" falls back to "engine not installed" there.
+          # The VNC helper (PROTO-004) is a member of this workspace: the command above builds it with the app.
           cargo build --release --manifest-path engines/rdp-engine/Cargo.toml --target-dir target --locked
       # Linux binaries are compiled inside AlmaLinux 9 (glibc 2.34), so they run on RHEL / Rocky / Alma 9, Debian 12,
       # Ubuntu 22.04 and newer. Built on the runner's Ubuntu 24.04 they needed glibc 2.39, and the .rpm didn't install on
@@ -314,7 +315,7 @@ jobs:
                 fontconfig-devel freetype-devel
               git config --global --add safe.directory /src
               export PATH=/root/.cargo/bin:$PATH
-              cargo build --release -p myxterm-desktop --locked
+              cargo build --release -p myxterm-desktop -p myxterm-vnc-engine --locked
               cargo build --release --manifest-path engines/rdp-engine/Cargo.toml --target-dir target --locked
               # The portable archive and the AppImage carry the X11 keyboard libraries a stock Ubuntu desktop lacks
               # (libxkbcommon-x11-0, libxcb-xkb1) AND the libxkbcommon they were built with: libxkbcommon-x11 is
@@ -338,7 +339,7 @@ jobs:
       - name: Linux binaries need at most glibc 2.34
         if: runner.os == 'Linux'
         run: |
-          for b in target/release/myxterm target/release/myxterm-rdp-engine; do
+          for b in target/release/myxterm target/release/myxterm-rdp-engine target/release/myxterm-vnc-engine; do
             need=$(objdump -T "$b" | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -Vu | tail -n1)
             echo "$b needs glibc $need"
             if [ "$(printf '%s\n' "$need" 2.34 | sort -V | tail -n1)" != 2.34 ]; then
@@ -348,7 +349,7 @@ jobs:
       - name: Build MyXterm.app (release profile)
         if: runner.os == 'macOS'
         run: |
-          cargo build --release -p myxterm-desktop --locked
+          cargo build --release -p myxterm-desktop -p myxterm-vnc-engine --locked
           cargo xtask bundle-macos
       # Each macOS package holds its own architecture only (ADR-0013): an Intel Mac must never get an Apple silicon
       # binary and the other way round. Both programs, and the size of each, in the log and the run summary.
@@ -359,7 +360,7 @@ jobs:
         run: |
           echo "runner: $(uname -m)"
           [[ "$(uname -m)" == "$WANT_ARCH" ]] || { echo "::error::the $WANT_ARCH package is built on a $(uname -m) runner"; exit 1; }
-          for b in target/release/MyXterm.app/Contents/MacOS/MyXterm target/release/MyXterm.app/Contents/MacOS/myxterm-rdp-engine; do
+          for b in target/release/MyXterm.app/Contents/MacOS/MyXterm target/release/MyXterm.app/Contents/MacOS/myxterm-rdp-engine target/release/MyXterm.app/Contents/MacOS/myxterm-vnc-engine; do
             lipo -info "$b"
             [[ "$(lipo -archs "$b")" == "$WANT_ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $WANT_ARCH"; exit 1; }
             echo "$(basename "$b") ($WANT_ARCH): $(stat -f %z "$b") bytes"
@@ -376,7 +377,7 @@ jobs:
       - name: Control Flow Guard is on (Windows)
         if: runner.os == 'Windows'
         run: |
-          python - target/release/myxterm.exe target/release/myxterm-rdp-engine.exe <<'PY'
+          python - target/release/myxterm.exe target/release/myxterm-rdp-engine.exe target/release/myxterm-vnc-engine.exe <<'PY'
           import struct, sys
           for path in sys.argv[1:]:
               head = open(path, "rb").read(4096)
@@ -391,7 +392,7 @@ jobs:
       - name: Signing hook self-test (Windows, throw-away certificate, copies only)
         if: runner.os == 'Windows'
         shell: powershell
-        run: ./scripts/release/windows-sign.ps1 -SelfTest -Files target/release/myxterm.exe,target/release/myxterm-rdp-engine.exe
+        run: ./scripts/release/windows-sign.ps1 -SelfTest -Files target/release/myxterm.exe,target/release/myxterm-rdp-engine.exe,target/release/myxterm-vnc-engine.exe
       - name: Launch smoke check and archive
         run: |
           mkdir "$PKG_DIR"
@@ -412,7 +413,7 @@ jobs:
             Windows)
               target/release/myxterm.exe --version
               # The runner has the VC++ redistributable, so the launch above can't catch a dynamic CRT; check the imports.
-              for exe in target/release/myxterm.exe target/release/myxterm-rdp-engine.exe; do
+              for exe in target/release/myxterm.exe target/release/myxterm-rdp-engine.exe target/release/myxterm-vnc-engine.exe; do
                 if [ -f "$exe" ] && grep -a -i -q 'vcruntime140\.dll' "$exe"; then
                   echo "::error::$exe imports VCRUNTIME140.dll: it would not start on a clean Windows"; exit 1
                 fi
@@ -420,6 +421,8 @@ jobs:
               cp target/release/myxterm.exe LICENSE NOTICE THIRD_PARTY_LICENSES.md packaging/portable/MyXterm.portable "$PKG_DIR/"
               # RDP helper (PROTO-003): shipped beside myxterm.exe once the build produces it.
               if [ -f target/release/myxterm-rdp-engine.exe ]; then cp target/release/myxterm-rdp-engine.exe "$PKG_DIR/"; fi
+              # VNC helper (PROTO-004): built with the app, so it must exist.
+              cp target/release/myxterm-vnc-engine.exe "$PKG_DIR/"
               if [[ "$note_file" == UNSIGNED.txt ]]; then note="$note SmartScreen: More info > Run anyway."; fi
               echo "$note" > "$PKG_DIR/$note_file"
               scripts/release/check-notices.sh "$PKG_DIR/THIRD_PARTY_LICENSES.md" "$NOTICES"
@@ -429,6 +432,8 @@ jobs:
               target/release/myxterm --version
               cp target/release/myxterm LICENSE NOTICE THIRD_PARTY_LICENSES.md packaging/portable/MyXterm.portable "$PKG_DIR/"
               if [ -f target/release/myxterm-rdp-engine ]; then cp target/release/myxterm-rdp-engine "$PKG_DIR/"; fi
+              # VNC helper (PROTO-004): built with the app, so it must exist.
+              cp target/release/myxterm-vnc-engine "$PKG_DIR/"
               # lib/: libxkbcommon, libxkbcommon-x11 and libxcb-xkb from one build (BUG-018). The program looks there
               # first (RUNPATH $ORIGIN/lib) and the bundled libxkbcommon-x11 finds the other two beside it.
               cp -r target/bundle-libs "$PKG_DIR/lib"
@@ -503,6 +508,7 @@ jobs:
           # under pipefail, the check would report a missing icon that is there.
           if ! dpkg-deb -c "$deb" | grep -c 'hicolor/256x256/apps/org.myxterm.MyXterm.png' > /dev/null; then echo "::error::the .deb has no app icon"; exit 1; fi
           if ! dpkg-deb -c "$deb" | grep -c '\./usr/bin/myxterm-rdp-engine$' > /dev/null; then echo "::error::the .deb must carry the RDP helper"; exit 1; fi
+          if ! dpkg-deb -c "$deb" | grep -c '\./usr/bin/myxterm-vnc-engine$' > /dev/null; then echo "::error::the .deb must carry the VNC helper"; exit 1; fi
           echo "PKG_DEB=$deb" >> "$GITHUB_ENV"
       - name: .rpm (unsigned)
         if: runner.os == 'Linux'
@@ -514,6 +520,7 @@ jobs:
           if rpm -qlp "$rpm" | grep -c 'MyXterm.portable' > /dev/null; then echo "::error::the .rpm must not carry the portable marker"; exit 1; fi
           if ! rpm -qlp "$rpm" | grep -c 'hicolor/256x256/apps/org.myxterm.MyXterm.png' > /dev/null; then echo "::error::the .rpm has no app icon"; exit 1; fi
           if ! rpm -qlp "$rpm" | grep -cx '/usr/bin/myxterm-rdp-engine' > /dev/null; then echo "::error::the .rpm must carry the RDP helper"; exit 1; fi
+          if ! rpm -qlp "$rpm" | grep -cx '/usr/bin/myxterm-vnc-engine' > /dev/null; then echo "::error::the .rpm must carry the VNC helper"; exit 1; fi
           echo "--- rpm -qp --requires"; rpm -qp --requires "$rpm"
           echo "PKG_RPM=$rpm" >> "$GITHUB_ENV"
       - name: AppImage (unsigned)
@@ -532,6 +539,7 @@ jobs:
           appdir="$RUNNER_TEMP/MyXterm.AppDir"
           install -Dm755 target/release/myxterm "$appdir/usr/bin/myxterm"
           install -Dm755 target/release/myxterm-rdp-engine "$appdir/usr/bin/myxterm-rdp-engine"
+          install -Dm755 target/release/myxterm-vnc-engine "$appdir/usr/bin/myxterm-vnc-engine"
           # Same three libraries as the portable archive (one matching set, BUG-018), found through RUNPATH.
           mkdir -p "$appdir/usr/lib"
           cp -r target/bundle-libs/. "$appdir/usr/lib/"
@@ -566,6 +574,7 @@ jobs:
           (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/$appimage" --appimage-extract > /dev/null)
           if find "$RUNNER_TEMP/squashfs-root" -iname 'MyXterm.portable' | grep -c . > /dev/null; then echo "::error::the AppImage must not carry the portable marker"; exit 1; fi
           test -x "$RUNNER_TEMP/squashfs-root/usr/bin/myxterm-rdp-engine" || { echo "::error::the AppImage must carry the RDP helper"; exit 1; }
+          test -x "$RUNNER_TEMP/squashfs-root/usr/bin/myxterm-vnc-engine" || { echo "::error::the AppImage must carry the VNC helper"; exit 1; }
           "$RUNNER_TEMP/squashfs-root/AppRun" --paths | tee /dev/stderr | grep -cx 'mode: installed' > /dev/null
           echo "PKG_APPIMAGE=$appimage" >> "$GITHUB_ENV"
       # The file each Linux package really carries, taken back out of the package, is the generated one, byte for byte.
@@ -608,7 +617,7 @@ jobs:
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
               libxkbcommon0 libxcb1 libx11-xcb1 libfontconfig1 libfreetype6 libwayland-client0 libvulkan1 > /dev/null
             if dpkg -s libxkbcommon-x11-0 >/dev/null 2>&1; then echo "::error::the check needs a desktop without libxkbcommon-x11-0"; exit 1; fi
-            for b in /c/tar/*/myxterm /c/tar/*/myxterm-rdp-engine /c/appimage/usr/bin/myxterm /c/appimage/usr/bin/myxterm-rdp-engine; do
+            for b in /c/tar/*/myxterm /c/tar/*/myxterm-rdp-engine /c/tar/*/myxterm-vnc-engine /c/appimage/usr/bin/myxterm /c/appimage/usr/bin/myxterm-rdp-engine /c/appimage/usr/bin/myxterm-vnc-engine; do
               if ldd "$b" | grep "not found"; then echo "::error::$b has unresolved libraries on a stock desktop"; exit 1; fi
               echo "$b: all libraries found"
             done
@@ -826,7 +835,7 @@ jobs:
   # The only job that can see the Developer ID certificate and the notarization key: they live in the environment
   # `macos-signing`, which only `main` and `v*` tags may use, and only a push or manual run there asks for it. It runs
   # no cargo, checks out only scripts/release and packaging/macos, and never starts the app it signs (job build did,
-  # unsigned): it unpacks the unsigned zip of job build, signs the RDP helper and the app, notarizes and staples, then
+  # unsigned): it unpacks the unsigned zip of job build, signs the RDP and VNC helpers and the app, notarizes and staples, then
   # makes the final .zip and .dmg (with SIGNED.txt) and signs, notarizes and staples the .dmg. Without the secrets
   # (pull requests, other branches, forks) it makes the same two files around the ad-hoc signed app (UNSIGNED.txt), so
   # every run goes through this job and the file names never change. One run per architecture (ADR-0013), each on the
@@ -885,7 +894,7 @@ jobs:
             ls -la "$work/$dir"; echo "::error::the unsigned zip holds more than MyXterm.app and UNSIGNED.txt"; exit 1
           fi
           codesign --verify --deep --strict --verbose=2 "$app"
-          for b in "$app/Contents/MacOS/MyXterm" "$app/Contents/MacOS/myxterm-rdp-engine"; do
+          for b in "$app/Contents/MacOS/MyXterm" "$app/Contents/MacOS/myxterm-rdp-engine" "$app/Contents/MacOS/myxterm-vnc-engine"; do
             [[ "$(lipo -archs "$b")" == "$ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $ARCH"; exit 1; }
           done
           scripts/release/check-notices.sh "$app/Contents/Resources/THIRD_PARTY_LICENSES.md" "$RUNNER_TEMP/notices/THIRD_PARTY_LICENSES.md"
@@ -961,7 +970,7 @@ jobs:
         run: |
           scripts/release/macos-dmg.sh check "$RUNNER_TEMP/out/$PKG_DMG" "$NOTICES"
           codesign --verify --deep --strict --verbose=2 "$APP"
-          for b in "$APP/Contents/MacOS/MyXterm" "$APP/Contents/MacOS/myxterm-rdp-engine"; do
+          for b in "$APP/Contents/MacOS/MyXterm" "$APP/Contents/MacOS/myxterm-rdp-engine" "$APP/Contents/MacOS/myxterm-vnc-engine"; do
             lipo -info "$b"
             [[ "$(lipo -archs "$b")" == "$ARCH" ]] || { echo "::error::$b is '$(lipo -archs "$b")', expected only $ARCH"; exit 1; }
           done
@@ -985,9 +994,9 @@ jobs:
   # The only job that can see a Windows code-signing certificate: WINDOWS_CERT_PFX_BASE64 / WINDOWS_CERT_PASSWORD live
   # in the environment `windows-signing` (main and v* tags only; no certificate exists today). No cargo, a sparse
   # checkout of scripts/release and packaging/windows, and nothing that was built is ever started here. With a
-  # certificate it signs myxterm.exe and the RDP helper from the unsigned zip of job build, writes SIGNED.txt, re-zips,
+  # certificate it signs myxterm.exe and the RDP and VNC helpers from the unsigned zip of job build, writes SIGNED.txt, re-zips,
   # rebuilds the .msi around the signed programs with the same WiX source and MSI version (scripts/release/windows-msi.sh),
-  # signs it, and checks that the new .msi carries exactly the files of the tested one with only the two programs
+  # signs it, and checks that the new .msi carries exactly the files of the tested one with only the programs
   # changed (administrative extraction, no install). Without one it ships the build's tested zip and .msi unchanged
   # under their final names, after the same repack and rebuild as a rehearsal on scratch copies. Job msix packs the
   # zip this job uploads.
@@ -1059,7 +1068,7 @@ jobs:
           if ($ver -notmatch '^\d+\.\d+\.\d+$') { throw "unexpected MSI ProductVersion '$ver'" }
           "MSI_VER=$ver" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           Write-Output "MSI version $ver"
-      - name: Sign myxterm.exe and the RDP helper (Authenticode)
+      - name: Sign myxterm.exe and the RDP and VNC helpers (Authenticode)
         if: env.SIGN_WINDOWS == 'true'
         shell: powershell
         env:
@@ -1069,6 +1078,7 @@ jobs:
         run: |
           $files = @("work/$env:PKG_DIR/myxterm.exe")
           if (Test-Path "work/$env:PKG_DIR/myxterm-rdp-engine.exe") { $files += "work/$env:PKG_DIR/myxterm-rdp-engine.exe" }
+          if (Test-Path "work/$env:PKG_DIR/myxterm-vnc-engine.exe") { $files += "work/$env:PKG_DIR/myxterm-vnc-engine.exe" }
           ./scripts/release/windows-sign.ps1 -Files ($files -join ',')
       - name: Windows signing skipped (no certificate secrets)
         if: env.SIGN_WINDOWS != 'true'
@@ -1119,7 +1129,7 @@ jobs:
           $tested.Keys | Sort-Object | ForEach-Object { Write-Output "in the tested .msi: $_" }
           if ($tested.Count -lt 4) { throw "only $($tested.Count) files extracted from the tested .msi" }
           if (@(Compare-Object @($tested.Keys) @($rebuilt.Keys)).Count -ne 0) { throw 'the rebuilt .msi does not carry the same files as the tested one' }
-          $programs = @('myxterm.exe', 'myxterm-rdp-engine.exe')
+          $programs = @('myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe')
           foreach ($k in $tested.Keys) {
             $leaf = Split-Path $k -Leaf
             if ($programs -contains $leaf) {
@@ -1159,7 +1169,7 @@ jobs:
           if-no-files-found: error
 
   # ---------- Windows: Microsoft Store package (.msix), ADR-0012, docs/release/MICROSOFT_STORE.md ----------
-  # Packs the exact myxterm.exe and myxterm-rdp-engine.exe of the final Windows zip (job sign-windows: Authenticode-signed
+  # Packs the exact myxterm.exe, myxterm-rdp-engine.exe and myxterm-vnc-engine.exe of the final Windows zip (job sign-windows: Authenticode-signed
   # once a certificate exists; no second build) into an UNSIGNED
   # .msix for Store upload (the Store signs it), then installs a test-signed COPY on this runner and checks it
   # (scripts/release/msix-test.ps1). The test certificate is made in the job and never leaves it; the signed copy is

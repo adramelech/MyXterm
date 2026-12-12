@@ -18,9 +18,11 @@ ls -l "$wixbin/candle.exe" "$wixbin/light.exe" > /dev/null
 test -f "$bin/myxterm.exe" || { echo "::error::no myxterm.exe in $bin"; exit 1; }
 rdp=no
 if [ -f "$bin/myxterm-rdp-engine.exe" ]; then rdp=yes; fi
-echo "MSI $ver from $bin (RDP helper: $rdp)"
+vnc=no
+if [ -f "$bin/myxterm-vnc-engine.exe" ]; then vnc=yes; fi
+echo "MSI $ver from $bin (RDP helper: $rdp, VNC helper: $vnc)"
 obj=$(mktemp -d "$(cygpath -u "${RUNNER_TEMP:-/tmp}")/wix.XXXXXX")
-"$wixbin/candle.exe" -nologo -wx -arch x64 -dVersion="$ver" -dRdpEngine="$rdp" -dBinDir="$(cygpath -w "$bin")" \
+"$wixbin/candle.exe" -nologo -wx -arch x64 -dVersion="$ver" -dRdpEngine="$rdp" -dVncEngine="$vnc" -dBinDir="$(cygpath -w "$bin")" \
   -dRepoDir="$(cygpath -w "$repo")" -out "$(cygpath -w "$obj/myxterm.wixobj")" "$(cygpath -w "$repo/packaging/windows/myxterm.wxs")"
 "$wixbin/light.exe" -nologo -wx -sice:ICE61 -spdb -out "$(cygpath -w "$out")" "$(cygpath -w "$obj/myxterm.wixobj")"
 rm -rf "$obj"

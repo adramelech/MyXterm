@@ -5,7 +5,8 @@
   third_party_notices.py policy        about.toml `accepted` == deny.toml `[licenses] allow`
 
 `generate` runs cargo-about (pinned by the release workflow; config about.toml, template packaging/notices/crates.hbs)
-for the app's workspace and for engines/rdp-engine, adds the components that are not Rust crates
+for the app (package myxterm-desktop), for the VNC helper (package myxterm-vnc-engine, same workspace and lockfile but
+not a dependency of the app, so cargo-about does not see it from the app) and for engines/rdp-engine, adds the components that are not Rust crates
 (packaging/notices/components.md) with their licence texts, and checks the result (check-notices.sh). Any failure
 is a non-zero exit: the release build stops, it never ships a partial file.
 
@@ -21,9 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER_MARK = "PLACEHOLDER: the full file is generated"
 
-# (heading, manifest): the two shipped binaries. Each is its own Cargo workspace with its own Cargo.lock.
+# (heading, manifest): the three shipped programs. cargo-about reads one package's graph per run. The app and the VNC
+# helper share the main workspace and its Cargo.lock; the RDP helper is its own Cargo workspace with its own Cargo.lock.
 GRAPHS = [
     ("Crates in myxterm (the application)", "apps/desktop/Cargo.toml"),
+    ("Crates in myxterm-vnc-engine (the VNC helper beside it)", "engines/vnc-engine/Cargo.toml"),
     ("Crates in myxterm-rdp-engine (the RDP helper beside it)", "engines/rdp-engine/Cargo.toml"),
 ]
 
@@ -89,7 +92,7 @@ def generate(out: Path, xkb_license: Path) -> None:
         f"(`scripts/release/third_party_notices.py`, {tool}, from the two `Cargo.lock` files of that commit) and ships in",
         "every package. It covers all platforms at once, so it also names crates that only one platform's build uses.",
         "",
-        "Contents: components that are not Rust crates · crates in `myxterm` · crates in `myxterm-rdp-engine` · licence",
+        "Contents: components that are not Rust crates · crates in `myxterm` · crates in `myxterm-vnc-engine` · crates in `myxterm-rdp-engine` · licence",
         "texts of the font and the bundled libraries.",
         "",
         (ROOT / "packaging/notices/components.md").read_text(encoding="utf-8").strip(),

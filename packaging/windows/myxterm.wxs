@@ -2,7 +2,7 @@
 <!--
   MyXterm Windows installer (WiX Toolset 3.x, preinstalled on the GitHub windows-latest runner; free, MS-RL).
   Built by .github/workflows/release-build.yml:
-    candle -arch x64 -dVersion=<MSI version> -dBinDir=<dir with myxterm.exe> -dRepoDir=<repo root> [-dRdpEngine=yes]
+    candle -arch x64 -dVersion=<MSI version> -dBinDir=<dir with myxterm.exe> -dRepoDir=<repo root> [-dRdpEngine=yes] [-dVncEngine=yes]
     light  -sice:ICE61 -out myxterm-windows-x86_64-<tag>.msi
   Per-machine install into "Program Files\MyXterm" (owner decision: per-machine scope) with a Start menu shortcut;
   no UI wizard, no custom actions. Identity values mirror docs/PROJECT_INFO.md.
@@ -27,6 +27,9 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <?ifndef RdpEngine ?>
     <?define RdpEngine = "no" ?>
+  <?endif ?>
+  <?ifndef VncEngine ?>
+    <?define VncEngine = "no" ?>
   <?endif ?>
 
   <!-- UpgradeCode identifies "MyXterm" for Windows Installer forever: never change it, or upgrades install side by side. -->
@@ -74,6 +77,12 @@
       <?if $(var.RdpEngine) = "yes" ?>
         <Component Id="RdpEngineExe" Guid="*" Win64="yes">
           <File Id="RdpEngineExeFile" Source="$(var.BinDir)\myxterm-rdp-engine.exe" KeyPath="yes" />
+        </Component>
+      <?endif ?>
+      <!-- VNC helper (PROTO-004): same way (the workflow passes -dVncEngine=yes when myxterm-vnc-engine.exe exists). -->
+      <?if $(var.VncEngine) = "yes" ?>
+        <Component Id="VncEngineExe" Guid="*" Win64="yes">
+          <File Id="VncEngineExeFile" Source="$(var.BinDir)\myxterm-vnc-engine.exe" KeyPath="yes" />
         </Component>
       <?endif ?>
       <Component Id="License" Guid="*" Win64="yes">

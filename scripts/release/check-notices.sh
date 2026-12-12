@@ -15,7 +15,7 @@ for bad in "doesn't ship other third-party code" "PLACEHOLDER: the full file is 
   if grep -qF -- "$bad" "$f"; then fail "contains \"$bad\""; fi
 done
 for must in "alacritty_terminal" "- russh " "MYXTERM_PATCH.md" "gpui" "ironrdp" "SIL OPEN FONT LICENSE" "libxkbcommon" "libxcb" \
-            "Apache License" "Crates in myxterm-rdp-engine" "Permission is hereby granted, free of charge"; do
+            "Apache License" "Crates in myxterm-vnc-engine" "Crates in myxterm-rdp-engine" "Permission is hereby granted, free of charge"; do
   grep -qF -- "$must" "$f" || fail "\"$must\" is missing"
 done
 if [ $# -ge 2 ]; then
