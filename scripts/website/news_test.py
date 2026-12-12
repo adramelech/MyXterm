@@ -192,14 +192,24 @@ class NewsBuild(unittest.TestCase):
                  "rdp-clipboard-and-linux-packages", "rdp-in-a-tab"]
         langs = sorted(l.folder for l in news.news_languages() if l.indexable)
         self.assertIn("ru", langs)
+        # Russian pages are canonical on the mirror: listed in sitemap-ru.xml, not in the main sitemap.
         self.assertEqual([l for l in locs if "/news/" in l],
                          [f"https://myxterm.org/news/{p}" for p in posts]
-                         + [f"https://myxterm.org/{f}/news/{p}" for f in langs for p in posts])
+                         + [f"https://myxterm.org/{f}/news/{p}" for f in langs if f != "ru" for p in posts])
+        ru_locs = [u.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text
+                   for u in ET.parse(self.site / "sitemap-ru.xml").getroot()]
+        self.assertEqual([l for l in ru_locs if "/news/" in l], [f"https://ru.myxterm.org/ru/news/{p}" for p in posts])
+        self.assertTrue(all(l.startswith("https://ru.myxterm.org/ru/") for l in ru_locs), ru_locs)
+        self.assertFalse([l for l in locs if "/ru/" in l or "ru.myxterm.org" in l])
         ru = (self.site / "ru/news/production-safety.html").read_text(encoding="utf-8")
         self.assertIn('<html lang="ru">', ru)
-        self.assertIn('<link rel="canonical" href="https://myxterm.org/ru/news/production-safety">', ru)
+        self.assertIn('<link rel="canonical" href="https://ru.myxterm.org/ru/news/production-safety">', ru)
+        self.assertIn('<meta property="og:url" content="https://ru.myxterm.org/ru/news/production-safety">', ru)
+        self.assertIn('"url": "https://ru.myxterm.org/ru/news/production-safety"', ru)
+        self.assertIn('"item": "https://ru.myxterm.org/ru/news"', ru)
+        self.assertNotIn("https://myxterm.org/ru/", ru)
         alts = ['<link rel="alternate" hreflang="en" href="https://myxterm.org/news/production-safety">',
-                '<link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/production-safety">',
+                '<link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/news/production-safety">',
                 '<link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/production-safety">']
         en = (self.site / "news/production-safety.html").read_text(encoding="utf-8")
         for a in alts:
@@ -216,6 +226,11 @@ class NewsBuild(unittest.TestCase):
         feed = ET.parse(self.site / "ru/news.xml").getroot()
         self.assertEqual(len(feed.findall("a:entry", ns)), 22)
         self.assertIn("/ru/news/production-safety", ET.tostring(feed, encoding="unicode"))
+        links = {l.get("rel"): l.get("href") for l in feed.findall("a:link", ns)}
+        self.assertEqual(links, {"self": "https://ru.myxterm.org/ru/news.xml", "alternate": "https://ru.myxterm.org/ru/news"})
+        self.assertEqual(feed.find("a:entry/a:link", ns).get("href"), "https://ru.myxterm.org/ru/news/windows-what-works")
+        self.assertTrue(feed.find("a:entry/a:id", ns).text.startswith("tag:myxterm.org,"), "entry ids never change")
+        self.assertNotIn("https://myxterm.org/ru/", (self.site / "ru/news.xml").read_text(encoding="utf-8"))
         check_html(self, self.site / "ru/news/production-safety.html")
         self.assertEqual(len(locs), len(set(locs)))
         llms = (self.site / "llms.txt").read_text(encoding="utf-8")
@@ -309,6 +324,16 @@ class Drafts(unittest.TestCase):
         self.assertIn("<pre><code>&lt;raw&gt;</code></pre>", out)
         with self.assertRaises(news.NewsError):
             news.Renderer("t", {"a"}, {"a", "b"}).render("[x](/news/b)")
+
+    def test_russian_links_in_feeds_go_to_the_mirror(self):
+        ru = news.Renderer("t", {"a"}, {"a"}, absolute=True, localize=news.localizer("ru", {"download"}))
+        out = ru.render("[d](/download), [p](/news/a) and [x](/privacy).")
+        self.assertIn('href="https://ru.myxterm.org/ru/download"', out)
+        self.assertIn('href="https://ru.myxterm.org/ru/news/a"', out)
+        self.assertIn('href="https://myxterm.org/privacy"', out)  # not translated: the English page on the main host
+        de = news.Renderer("t", {"a"}, {"a"}, absolute=True, localize=news.localizer("de", {"download"}))
+        self.assertIn('href="https://myxterm.org/de/download"', de.render("[d](/download)"))
+        self.assertIn('href="https://myxterm.org/news/a"', news.Renderer("t", {"a"}, {"a"}, absolute=True).render("[p](/news/a)"))
 
     def test_inline_image(self):
         out = news.Renderer("t", set(), set()).render("Text.\n\n![The Hosts <page>](/assets/og-card.png)\n")

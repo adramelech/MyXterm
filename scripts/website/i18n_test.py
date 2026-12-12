@@ -327,13 +327,18 @@ class Indexing(SiteCopy):
             ru = i18n.heads(self.page(plan, f"ru/{i18n.TEMPLATES[pid][1]}"))
             others = sorted((l for l in plan.langs if l.indexable and pid in plan.rendered[l.code]), key=lambda l: l.code)
             self.assertIn("ru", [l.code for l in others])
+            # Russian pages are canonical on the mirror host; every other language stays on myxterm.org.
+            host = {"ru": "https://ru.myxterm.org/"}
             want = ([("en", f"https://myxterm.org/{path}")]
-                    + [(l.code, f"https://myxterm.org/{l.folder}/{path}") for l in others]
+                    + [(l.code, f"{host.get(l.code, 'https://myxterm.org/')}{l.folder}/{path}") for l in others]
                     + [("x-default", f"https://myxterm.org/{path}")])
             self.assertEqual(en, want, pid)
             self.assertEqual(ru.alternates, want, pid)
             self.assertIsNone(ru.robots, pid)
-            self.assertEqual(ru.canonical, f"https://myxterm.org/ru/{path}")
+            self.assertEqual(ru.canonical, f"https://ru.myxterm.org/ru/{path}")
+            ru_text = self.page(plan, f"ru/{i18n.TEMPLATES[pid][1]}")
+            self.assertIn(f'<meta property="og:url" content="https://ru.myxterm.org/ru/{path}">', ru_text, pid)
+            self.assertNotIn("https://myxterm.org/ru/", ru_text, pid)
             self.assertEqual(ru.lang, "ru")
         english_home = self.page(plan, "index.html")
         self.assertIn('<a class="lang-link" href="/ru/" hreflang="ru" lang="ru">Русский</a>', english_home)
@@ -375,24 +380,77 @@ class Indexing(SiteCopy):
         # new_sitemap reads files under news.SITE: point it at the copy
         saved = news.SITE
         news.SITE = self.site
+        args = (posts, (self.site / "news.html").read_text(encoding="utf-8"), i18n.sitemap_entries(self.site, plan))
         try:
-            sitemap = news.new_sitemap(posts, (self.site / "news.html").read_text(encoding="utf-8"),
-                                       i18n.sitemap_entries(self.site, plan))
+            sitemap = news.new_sitemap(*args)
+            sitemap_ru = news.new_sitemap(*args, base="https://ru.myxterm.org/")
         finally:
             news.SITE = saved
         locs = [u.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text for u in ET.fromstring(sitemap)]
+        locs_ru = [u.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text for u in ET.fromstring(sitemap_ru)]
         listed = {p for p, _ in news.SITEMAP_PAGES}
         english = {news.BASE + p for p in listed}
-        translated = set()
+        translated, russian = set(), set()
         for lang in plan.langs:
             if not lang.indexable:
                 continue
-            urls = {news.BASE + f"{lang.folder}/" + i18n.TEMPLATES[p][0] for p in plan.rendered[lang.code]
+            base = "https://ru.myxterm.org/" if lang.code == "ru" else news.BASE
+            urls = {base + f"{lang.folder}/" + i18n.TEMPLATES[p][0] for p in plan.rendered[lang.code]
                     if i18n.TEMPLATES[p][0] in listed}
             self.assertEqual(len(urls), len(english), f"every page of the sitemap exists in {lang.code}")
-            translated |= urls
+            (russian if lang.code == "ru" else translated).update(urls)
+        self.assertTrue(russian)
         self.assertEqual(set(locs), english | translated)
+        self.assertEqual(set(locs_ru), russian, "the mirror's sitemap lists only the Russian pages, on its own host")
         self.assertEqual(len(locs), len(set(locs)))
+        self.assertEqual(len(locs_ru), len(set(locs_ru)))
+
+
+    def test_check_rejects_russian_urls_on_the_main_host(self):
+        self.indexable()
+        plan = i18n.make_plan(self.site)
+        self.assertEqual(i18n.verify_output(plan, self.site), [])
+        ru_faq, en_faq = self.site / "ru" / "faq.html", self.site / "faq.html"
+        plan.files[ru_faq] = plan.files[ru_faq].replace("https://ru.myxterm.org/ru/", "https://myxterm.org/ru/")
+        problems = i18n.verify_output(plan, self.site)
+        self.assertTrue(any("ru/faq.html: canonical" in p for p in problems), problems)
+        self.assertTrue(any("ru/faq.html: hreflang URL https://myxterm.org/ru/faq for ru is not absolute "
+                            "https://ru.myxterm.org/" in p for p in problems), problems)
+        plan = i18n.make_plan(self.site)
+        plan.files[en_faq] = plan.files[en_faq].replace('hreflang="de" href="https://myxterm.org/de/faq"',
+                                                        'hreflang="de" href="https://ru.myxterm.org/de/faq"')
+        problems = i18n.verify_output(plan, self.site)
+        self.assertTrue(any("faq.html: hreflang URL https://ru.myxterm.org/de/faq for de is not absolute "
+                            "https://myxterm.org/" in p for p in problems), problems)
+
+
+class LanguageHosts(unittest.TestCase):
+    """i18n.LANG_BASES: Russian pages are canonical on ru.myxterm.org, everything else on myxterm.org."""
+
+    def test_russian_is_on_the_mirror(self):
+        self.assertEqual(i18n.LANG_BASES, {"ru": "https://ru.myxterm.org/"})
+        self.assertEqual(i18n.base_of("ru"), "https://ru.myxterm.org/")
+        for code in ("en", "x-default", "de", "es", "fr", "pt-BR", "uk"):
+            self.assertEqual(i18n.base_of(code), "https://myxterm.org/", code)
+
+    def test_absolute_url(self):
+        cases = {
+            "/ru/faq": "https://ru.myxterm.org/ru/faq", "ru/": "https://ru.myxterm.org/ru/",
+            "/ru": "https://ru.myxterm.org/ru", "/ru/news.xml": "https://ru.myxterm.org/ru/news.xml",
+            "/ru#top": "https://ru.myxterm.org/ru#top",
+            "/": "https://myxterm.org/", "": "https://myxterm.org/", "/download": "https://myxterm.org/download",
+            "/de/faq": "https://myxterm.org/de/faq", "/pt-br/": "https://myxterm.org/pt-br/",
+            "/rust-terminal": "https://myxterm.org/rust-terminal", "/assets/og-card.png": "https://myxterm.org/assets/og-card.png",
+        }
+        for path, want in cases.items():
+            self.assertEqual(i18n.absolute_url(path), want, path)
+
+    def test_page_url_and_sitemap_name(self):
+        self.assertEqual(i18n.page_url("ru", "docs/faq"), "https://ru.myxterm.org/ru/docs/faq")
+        self.assertEqual(i18n.page_url("ru", ""), "https://ru.myxterm.org/ru/")
+        self.assertEqual(i18n.page_url("pt-BR", "download"), "https://myxterm.org/pt-br/download")
+        self.assertEqual(i18n.page_url("en", ""), "https://myxterm.org/")
+        self.assertEqual(i18n.sitemap_name("ru"), "sitemap-ru.xml")
 
 
 class RegionCode(SiteCopy):

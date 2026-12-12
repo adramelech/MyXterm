@@ -2,8 +2,9 @@
 #
 # The main site is built and served by Cloudflare Pages (`python3 scripts/website/news.py build`, output `website/`).
 # This job runs the same build and publishes the same files on GitHub Pages, so the mirror is served by GitHub's
-# CDN instead of Cloudflare. The pages keep their canonical and hreflang links to https://myxterm.org, so search
-# engines treat the mirror as a copy of the main site. Cloudflare-only files (`_headers`, `_redirects`) are dropped;
+# CDN instead of Cloudflare. Russian pages are canonical here (https://ru.myxterm.org/ru/..., i18n.LANG_BASES) and the
+# mirror's /sitemap.xml lists only them; every other page keeps its canonical and hreflang links to
+# https://myxterm.org. Cloudflare-only files (`_headers`, `_redirects`) are dropped;
 # each plain redirect in `_redirects` becomes a small HTML page that forwards to the same target. Wildcard rules
 # (`/en/*`) have no static equivalent and are left out.
 #

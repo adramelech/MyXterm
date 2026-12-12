@@ -14,14 +14,14 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="canonical" href="https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="canonical" href="https://ru.myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
   <!-- i18n:alternates:begin -->
   <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/x11-forwarding-macos-26-xquartz">
   <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/x11-forwarding-macos-26-xquartz">
   <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/x11-forwarding-macos-26-xquartz">
   <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/x11-forwarding-macos-26-xquartz">
   <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/x11-forwarding-macos-26-xquartz">
-  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
+  <link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
   <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/x11-forwarding-macos-26-xquartz">
   <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/x11-forwarding-macos-26-xquartz">
   <!-- i18n:alternates:end -->
@@ -31,7 +31,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Проброс X11 в macOS 26 Tahoe: проблемы XQuartz | MyXterm">
   <meta property="og:description" content="Проброс X11 в macOS 26 Tahoe: какие обновления исправили ошибки XQuartz, ssh -X или -Y, ошибки DISPLAY и xauth и пошаговая настройка.">
-  <meta property="og:url" content="https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
+  <meta property="og:url" content="https://ru.myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Проброс X11 в macOS 26", "item": "https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Проброс X11 в macOS 26 Tahoe: проблемы XQuartz и как увидеть удалённые окна", "description": "Проброс X11 в macOS 26 Tahoe: какие обновления исправили ошибки XQuartz, ssh -X или -Y, ошибки DISPLAY и xauth и пошаговая настройка.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ru.myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://ru.myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Проброс X11 в macOS 26", "item": "https://ru.myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Проброс X11 в macOS 26 Tahoe: проблемы XQuartz и как увидеть удалённые окна", "description": "Проброс X11 в macOS 26 Tahoe: какие обновления исправили ошибки XQuartz, ssh -X или -Y, ошибки DISPLAY и xauth и пошаговая настройка.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://ru.myxterm.org/ru/"}, "mainEntityOfPage": "https://ru.myxterm.org/ru/articles/x11-forwarding-macos-26-xquartz", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Нужен ли XQuartz в macOS 26?", "acceptedAnswer": {"@type": "Answer", "text": "Да. В macOS нет собственного X-сервера, поэтому программам, проброшенным через ssh -X или ssh -Y, нужен XQuartz, чтобы рисовать свои окна. XQuartz 2.8.6 вышел 14 июля 2026 г. После первой установки выйдите из системы и войдите снова, чтобы была задана переменная DISPLAY."}}, {"@type": "Question", "name": "Почему окна X11 чёрные в macOS Tahoe?", "acceptedAnswer": {"@type": "Answer", "text": "В macOS с 26.0 по 26.4 была ошибка, из-за которой окна X11 после изменения размера становились чёрными или показывали устаревшее содержимое. Apple исправила её в macOS 26.5. Отдельная ошибка OpenGL из расширения Apple-DRI исправлена в macOS 26.6. Сначала обновите macOS; настройка SSH здесь не поможет."}}, {"@type": "Question", "name": "Что использовать: ssh -X или ssh -Y?", "acceptedAnswer": {"@type": "Answer", "text": "Начинайте с ssh -X — это недоверенный проброс: удалённые программы ограничены, а доступ заканчивается через 20 минут, если не изменить ForwardX11Timeout. Используйте ssh -Y, доверенный проброс, только для программ, которые не работают с этими ограничениями, и только с серверами, которым вы доверяете."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>

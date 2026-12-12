@@ -14,14 +14,14 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="canonical" href="https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="canonical" href="https://ru.myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
   <!-- i18n:alternates:begin -->
   <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux">
   <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-mobaxterm-sessions-to-mac-linux">
   <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-mobaxterm-sessions-to-mac-linux">
   <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-mobaxterm-sessions-to-mac-linux">
   <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-mobaxterm-sessions-to-mac-linux">
-  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
+  <link rel="alternate" hreflang="ru" href="https://ru.myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
   <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-mobaxterm-sessions-to-mac-linux">
   <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux">
   <!-- i18n:alternates:end -->
@@ -31,7 +31,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Экспорт сессий MobaXterm и перенос на Mac и Linux | MyXterm">
   <meta property="og:description" content="Где MobaXterm хранит файл сессий, как его экспортировать и импортировать в MyXterm на macOS или Linux: что переносится, а что нет.">
-  <meta property="og:url" content="https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
+  <meta property="og:url" content="https://ru.myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux">
   <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,8 +43,8 @@
   <link rel="alternate" type="application/atom+xml" title="Статьи MyXterm" href="/articles.xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Сессии MobaXterm: перенос на Mac или Linux", "item": "https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как экспортировать сессии MobaXterm и перенести их на Mac или Linux", "description": "Где MobaXterm хранит файл сессий, как его экспортировать и импортировать в MyXterm на macOS или Linux: что переносится, а что нет.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://ru.myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://ru.myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Сессии MobaXterm: перенос на Mac или Linux", "item": "https://ru.myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Как экспортировать сессии MobaXterm и перенести их на Mac или Linux", "description": "Где MobaXterm хранит файл сессий, как его экспортировать и импортировать в MyXterm на macOS или Linux: что переносится, а что нет.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://ru.myxterm.org/ru/"}, "mainEntityOfPage": "https://ru.myxterm.org/ru/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Где MobaXterm хранит сессии?", "acceptedAnswer": {"@type": "Answer", "text": "В файле MobaXterm.ini, согласно документации Mobatek: в папке MobaXterm внутри «Документов» для версии с установщиком, рядом с программой для портативной версии или в %AppData%\\MobaXterm в некоторых версиях."}}, {"@type": "Question", "name": "Как экспортировать сессии MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Щёлкните правой кнопкой мыши по папке сессий в боковой панели MobaXterm и выберите «Export sessions from this folder». Чтобы перенести всё, экспортируйте верхнюю папку или скопируйте MobaXterm.ini, пока MobaXterm закрыт."}}, {"@type": "Question", "name": "Может ли MyXterm импортировать пароли MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. MyXterm никогда не читает и не расшифровывает сохранённые пароли MobaXterm. Каждый пароль вы вводите заново, а запомненный пароль хранится в хранилище ключей операционной системы. Импорт паролей по желанию запланирован, но не сделан."}}, {"@type": "Question", "name": "Переносит ли импорт сессии RDP, VNC и serial?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Сейчас импортируются только SSH-сессии. Сессии других типов пропускаются и подсчитываются по типам в сводке, чтобы вы знали, что создавать заново вручную."}}, {"@type": "Question", "name": "Может ли MyXterm открыть файл .mobaconf?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. MyXterm читает экспорт .mxtsessions и MobaXterm.ini. Файл .mobaconf — собственный экспорт настроек MobaXterm для другой установки MobaXterm."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
