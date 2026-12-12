@@ -329,6 +329,8 @@ pub enum VncEvent {
     OpenInSystemClient(Box<Entry>),
     /// Open the session editor.
     EditSession(String),
+    /// Open this saved SSH session in a terminal tab (the tunnel's via, to check and save its host key).
+    OpenSshSession(String),
     /// Close this tab (through the workspace's close, which asks for a live session).
     Close,
 }
@@ -1015,6 +1017,7 @@ impl VncView {
             can_retry_without_tls: seq.is_some_and(|s| s.retry_without_tls().is_some()),
             minor: seq.map_or(self.facts.minor, |s| s.minor()),
             has_detail,
+            tunnel: None,
         }
     }
 
@@ -1511,6 +1514,11 @@ impl VncView {
             Button::SystemClient => {
                 cx.emit(VncEvent::OpenInSystemClient(Box::new(self.entry.clone())))
             }
+            Button::OpenSshSession => {
+                if let Some(id) = self.entry.desktop.tunnel_via.clone() {
+                    cx.emit(VncEvent::OpenSshSession(id));
+                }
+            }
             Button::ConnectWithoutTls if self.prod => self.reconnect(false, window, cx),
             Button::ConnectWithoutTls => match self.retry.take() {
                 Some(r) => self.start(Attempt::WithoutTls(r), window, cx),
@@ -1978,6 +1986,7 @@ fn button_face(b: Button) -> (&'static str, ButtonKind) {
         ),
         Button::EditSession => ("Edit session\u{2026}", ButtonKind::Secondary),
         Button::SystemClient => ("Open in system VNC app", ButtonKind::Ghost),
+        Button::OpenSshSession => ("Open SSH session", ButtonKind::Secondary),
         Button::ConnectWithoutTls => ("Connect without TLS\u{2026}", ButtonKind::Ghost),
     }
 }

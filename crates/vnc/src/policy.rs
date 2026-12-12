@@ -159,6 +159,8 @@ pub enum Button {
     ConnectWithoutTls,
     /// Open in the system VNC app ("MyXterm cannot check that app's encryption").
     SystemClient,
+    /// Open the tunnel's SSH session in a terminal tab (to check and save its host key).
+    OpenSshSession,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -181,7 +183,7 @@ pub struct Card {
 }
 
 /// What the view knows besides the failure.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Context {
     pub prod: bool,
     pub narrowed: Narrowed,
@@ -193,6 +195,9 @@ pub struct Context {
     pub minor: u8,
     /// The failure carries server text (shown under Details).
     pub has_detail: bool,
+    /// A tunnel whose last part is not encrypted ([`Path::TunnelSameHost`], [`Path::TunnelOnward`]): the PROD
+    /// refusal names it.
+    pub tunnel: Option<TunnelNames>,
 }
 
 /// Our names for the security types a server offers.
@@ -254,14 +259,21 @@ fn policy_card(ctx: &Context, what: String) -> Card {
         buttons.insert(0, Button::EditSession);
         buttons.push(Button::SystemClient);
     }
+    let body = match &ctx.tunnel {
+        Some(t) if ctx.narrowed.prod => {
+            let mut lower = what.clone();
+            if let Some(first) = lower.get(..1) {
+                lower.replace_range(..1, &first.to_lowercase());
+            }
+            prod_tunnel_body(t, &lower)
+        }
+        _ if why.is_empty() => what,
+        _ => format!("{why} {what} MyXterm stopped before sending a password or any input."),
+    };
     Card {
         kind: CardKind::Policy,
         title: title.into(),
-        body: if why.is_empty() {
-            what
-        } else {
-            format!("{why} {what} MyXterm stopped before sending a password or any input.")
-        },
+        body,
         buttons,
     }
 }
@@ -553,6 +565,234 @@ pub fn prod_unencrypted_card() -> Card {
     }
 }
 
+/// The names a tunnel card uses: the via session's name, its `host:port`, the VNC `host:port`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TunnelNames {
+    pub via: String,
+    pub ssh: String,
+    pub target: String,
+    /// The via session connects through a jump chain (Unix, non-portable only; elsewhere it is refused).
+    pub jump: bool,
+}
+
+/// Why the SSH server could not be reached (the tunnel ended before sign-in).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SshReach {
+    NotFound,
+    Refused,
+    TimedOut,
+    NoRoute,
+    /// ssh said nothing (Windows: a refused SSH port).
+    NoReason,
+}
+
+/// How a tunnel that had carried the desktop was lost.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TunnelLost {
+    StoppedAnswering,
+    ClosedByServer,
+    Lost,
+}
+
+/// Where a jump chain is refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JumpRefused {
+    Windows,
+    Portable,
+}
+
+/// How a tab tunnel ended or why it could not start (reviews VNC-TUNNEL-R1 M11, VNC-TUNNEL-R2 S1-S4). App-side:
+/// no new [`FailKind`] (that set is the helper's).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TunnelEnd {
+    HostKeyUnknown,
+    HostKeyChanged,
+    AuthFailed,
+    /// ssh's stream to the target ended before any byte (`stdio forwarding failed`, or status 0 without a byte).
+    ForwardClosed,
+    SshUnreachable(SshReach),
+    /// The app's first-byte timer.
+    NoAnswer,
+    /// ssh failed after the first server byte.
+    Died(TunnelLost),
+    SshMissing,
+    SshRefusedOptions,
+    ViaMissing,
+    ViaNotSsh,
+    ViaProxied,
+    ViaJump(JumpRefused),
+    /// Anything else; `n` is ssh's exit status.
+    Other(Option<i32>),
+}
+
+/// The label of ssh's lines under Details.
+pub const SSH_DETAILS_LABEL: &str = "From ssh (may include text from the SSH server)";
+/// Characters of ssh's lines shown under Details.
+pub const SSH_DETAILS_CAP: usize = 300;
+
+/// ssh's last lines for Details only (never the strip, the tab title, a notice or a log): escaped like server text
+/// (control, bidi and zero-width characters) and capped at [`SSH_DETAILS_CAP`] characters.
+pub fn ssh_details(lines: &[String]) -> String {
+    let joined = lines
+        .iter()
+        .map(|l| myxterm_tlstrust::escape(l.as_bytes()))
+        .collect::<Vec<_>>()
+        .join("\n");
+    if joined.chars().count() > SSH_DETAILS_CAP {
+        joined.chars().take(SSH_DETAILS_CAP).collect::<String>() + "\u{2026}"
+    } else {
+        joined
+    }
+}
+
+/// The card for a tunnel end. First button is the default.
+pub fn tunnel_card(end: TunnelEnd, n: &TunnelNames) -> Card {
+    use Button::*;
+    let (via, ssh, target) = (&n.via, &n.ssh, &n.target);
+    let cant = |body: String| ended("Tunnel can't be used", body, &[EditSession, Close]);
+    match end {
+        TunnelEnd::HostKeyUnknown => ended(
+            "SSH host key not trusted yet",
+            format!(
+                "MyXterm has no saved host key for \u{201c}{via}\u{201d} ({ssh}){}, and a tunnel never accepts a \
+                 new key by itself. Open that SSH session once, check the fingerprint and choose Trust and save, \
+                 then reconnect here. Nothing was sent to the VNC server.",
+                if n.jump {
+                    " or for one of its jump hosts"
+                } else {
+                    ""
+                }
+            ),
+            &[OpenSshSession, Reconnect, Close],
+        ),
+        TunnelEnd::HostKeyChanged => ended(
+            "SSH host key changed",
+            format!(
+                "\u{201c}{via}\u{201d} ({ssh}) presented a different host key than the one saved. This can mean an \
+                 attack. MyXterm stopped; nothing was sent to the VNC server. Check with the server's owner before \
+                 changing the saved key (Keys > Known hosts)."
+            ),
+            &[Close],
+        ),
+        TunnelEnd::AuthFailed => ended(
+            "SSH sign-in failed",
+            format!(
+                "\u{201c}{via}\u{201d} accepted none of your SSH keys. A tunnel signs in with keys from the SSH \
+                 agent or the session's key file only; it never asks for a password or passphrase. Load the key \
+                 into the agent, then reconnect."
+            ),
+            &[Reconnect, Close],
+        ),
+        TunnelEnd::ForwardClosed => ended(
+            "The tunnel reached no VNC server",
+            format!(
+                "The SSH connection through \u{201c}{via}\u{201d} worked, but the connection on to {target} ended \
+                 before anything arrived. Nothing accepts connections there (is the VNC server running? are host \
+                 and port right?), the SSH server can't reach it, or the SSH server does not allow forwarding to it \
+                 (AllowTcpForwarding, PermitOpen). The name is looked up on the SSH server."
+            ),
+            &[Reconnect, EditSession, Close],
+        ),
+        TunnelEnd::SshUnreachable(r) => ended(
+            "SSH tunnel could not connect",
+            match r {
+                SshReach::NoReason => format!(
+                    "The SSH connection to \u{201c}{via}\u{201d} ({ssh}) failed and ssh gave no reason. Most often \
+                     the SSH server is not running or can't be reached."
+                ),
+                r => format!(
+                    "The SSH server \u{201c}{via}\u{201d} ({ssh}) {}.",
+                    match r {
+                        SshReach::NotFound => "could not be found",
+                        SshReach::Refused => "refused the connection",
+                        SshReach::TimedOut => "did not answer",
+                        SshReach::NoRoute | SshReach::NoReason => "can't be reached",
+                    }
+                ),
+            },
+            &[Reconnect, Close],
+        ),
+        TunnelEnd::NoAnswer => ended(
+            "Nothing answered through the tunnel",
+            format!(
+                "For 30 s nothing arrived from {target} through \u{201c}{via}\u{201d}. The SSH server may be unable \
+                 to reach that address (a firewall that drops instead of refusing), the SSH sign-in may not have \
+                 finished, or that port is not a VNC server."
+            ),
+            &[Reconnect, EditSession, Close],
+        ),
+        TunnelEnd::Died(how) => ended(
+            "SSH tunnel closed",
+            format!(
+                "The SSH connection through \u{201c}{via}\u{201d} {}. The remote desktop was disconnected.",
+                match how {
+                    TunnelLost::StoppedAnswering => "stopped answering",
+                    TunnelLost::ClosedByServer => "was closed by the SSH server",
+                    TunnelLost::Lost => "was lost",
+                }
+            ),
+            &[Reconnect, Close],
+        ),
+        TunnelEnd::SshMissing => ended(
+            "SSH client not found",
+            "Tunnels use the system's OpenSSH client, which is not installed. (Windows: Settings > System > \
+             Optional features > OpenSSH Client.)",
+            &[Close],
+        ),
+        TunnelEnd::SshRefusedOptions => ended(
+            "SSH client too old",
+            "This computer's ssh did not accept MyXterm's settings. Details show its message.",
+            &[Close],
+        ),
+        TunnelEnd::ViaMissing => {
+            cant("The SSH session for this tunnel no longer exists. Edit the session.".into())
+        }
+        TunnelEnd::ViaNotSsh => cant(format!(
+            "\u{201c}{via}\u{201d} is not an SSH session. Edit the session."
+        )),
+        TunnelEnd::ViaProxied => cant(format!(
+            "\u{201c}{via}\u{201d} goes through a proxy, and tunnels can't use proxies yet. Edit the session."
+        )),
+        TunnelEnd::ViaJump(w) => cant(format!(
+            "\u{201c}{via}\u{201d} connects through a jump host, and the VNC tab {} can't use jump hosts yet. \
+             Choose an SSH session without one.",
+            match w {
+                JumpRefused::Windows => "on Windows",
+                JumpRefused::Portable => "in a portable install",
+            }
+        )),
+        TunnelEnd::Other(status) => ended(
+            "SSH tunnel failed",
+            match status {
+                Some(s) => format!("ssh ended with status {s}. Details show its last message."),
+                None => "ssh ended without a status. Details show its last message.".into(),
+            },
+            &[Reconnect, Close],
+        ),
+    }
+}
+
+/// The PROD refusal for a connection without TLS, worded for the path (review VNC-TUNNEL-R1 B1): on a tunnel whose
+/// last part is not encrypted it says which part and how to avoid it.
+pub fn prod_unencrypted_card_for(tunnel: Option<&TunnelNames>) -> Card {
+    match tunnel {
+        None => prod_unencrypted_card(),
+        Some(t) => Card {
+            body: prod_tunnel_body(t, "the server offers no TLS."),
+            ..prod_unencrypted_card()
+        },
+    }
+}
+
+fn prod_tunnel_body(t: &TunnelNames, what: &str) -> String {
+    format!(
+        "PROD never connects without encryption. Through this tunnel the part from \u{201c}{}\u{201d} to {} is not \
+         encrypted, and {what} If the VNC server runs on the SSH server itself, set the host to 127.0.0.1. MyXterm \
+         stopped before sending a password or any input.",
+        t.via, t.target
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -757,6 +997,7 @@ mod tests {
             can_retry_without_tls: false,
             minor: 8,
             has_detail: false,
+            tunnel: None,
         }
     }
 
@@ -1045,5 +1286,168 @@ mod tests {
             type_names(&Offered::from_types(&[2, 19, 77])),
             "VNC password, VeNCrypt, type 77"
         );
+    }
+
+    fn names(jump: bool) -> TunnelNames {
+        TunnelNames {
+            via: "gateway".into(),
+            ssh: "198.51.100.7:22".into(),
+            target: "192.0.2.20:5900".into(),
+            jump,
+        }
+    }
+
+    /// Reviews VNC-TUNNEL-R1 M11 and VNC-TUNNEL-R2 S1-S4: every tunnel end has its card, its first button and no
+    /// system VNC app.
+    #[test]
+    fn every_tunnel_end_has_its_card() {
+        use Button::*;
+        let n = names(false);
+        let cases: Vec<(TunnelEnd, &str, Vec<Button>)> = vec![
+            (
+                TunnelEnd::HostKeyUnknown,
+                "SSH host key not trusted yet",
+                vec![OpenSshSession, Reconnect, Close],
+            ),
+            (
+                TunnelEnd::HostKeyChanged,
+                "SSH host key changed",
+                vec![Close],
+            ),
+            (
+                TunnelEnd::AuthFailed,
+                "SSH sign-in failed",
+                vec![Reconnect, Close],
+            ),
+            (
+                TunnelEnd::ForwardClosed,
+                "The tunnel reached no VNC server",
+                vec![Reconnect, EditSession, Close],
+            ),
+            (
+                TunnelEnd::SshUnreachable(SshReach::Refused),
+                "SSH tunnel could not connect",
+                vec![Reconnect, Close],
+            ),
+            (
+                TunnelEnd::NoAnswer,
+                "Nothing answered through the tunnel",
+                vec![Reconnect, EditSession, Close],
+            ),
+            (
+                TunnelEnd::Died(TunnelLost::ClosedByServer),
+                "SSH tunnel closed",
+                vec![Reconnect, Close],
+            ),
+            (TunnelEnd::SshMissing, "SSH client not found", vec![Close]),
+            (
+                TunnelEnd::SshRefusedOptions,
+                "SSH client too old",
+                vec![Close],
+            ),
+            (
+                TunnelEnd::ViaMissing,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaNotSsh,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaProxied,
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::ViaJump(JumpRefused::Windows),
+                "Tunnel can't be used",
+                vec![EditSession, Close],
+            ),
+            (
+                TunnelEnd::Other(Some(1)),
+                "SSH tunnel failed",
+                vec![Reconnect, Close],
+            ),
+        ];
+        for (end, title, buttons) in cases {
+            let c = tunnel_card(end, &n);
+            assert_eq!(c.kind, CardKind::Ended);
+            assert_eq!(c.title, title, "{end:?}");
+            assert_eq!(c.buttons, buttons, "{end:?}");
+            assert!(!c.buttons.contains(&SystemClient));
+        }
+        let body = |e| tunnel_card(e, &n).body;
+        assert!(
+            body(TunnelEnd::ForwardClosed)
+                .contains("on to 192.0.2.20:5900 ended before anything arrived")
+        );
+        assert!(
+            body(TunnelEnd::NoAnswer)
+                .starts_with("For 30 s nothing arrived from 192.0.2.20:5900 through")
+        );
+        assert_eq!(
+            body(TunnelEnd::SshUnreachable(SshReach::NoReason)),
+            "The SSH connection to \u{201c}gateway\u{201d} (198.51.100.7:22) failed and ssh gave no reason. Most \
+             often the SSH server is not running or can't be reached."
+        );
+        assert_eq!(
+            body(TunnelEnd::SshUnreachable(SshReach::TimedOut)),
+            "The SSH server \u{201c}gateway\u{201d} (198.51.100.7:22) did not answer."
+        );
+        assert!(
+            body(TunnelEnd::ViaJump(JumpRefused::Portable))
+                .contains("in a portable install can't use jump hosts")
+        );
+        assert!(!body(TunnelEnd::HostKeyUnknown).contains("jump"));
+        assert!(
+            tunnel_card(TunnelEnd::HostKeyUnknown, &names(true))
+                .body
+                .contains(
+                    "(198.51.100.7:22) or for one of its jump hosts, and a tunnel never accepts"
+                )
+        );
+    }
+
+    /// Review VNC-TUNNEL-R1 M10: ssh's lines are server text: escaped and capped, for Details only.
+    #[test]
+    fn ssh_lines_are_escaped_and_capped_for_details() {
+        let d = ssh_details(&["evil \u{202e}txt\u{1b}[2J".into(), "x".repeat(400)]);
+        assert!(d.starts_with("evil \\u{202e}txt\\u{1b}[2J\n"), "{d}");
+        assert_eq!(d.chars().count(), SSH_DETAILS_CAP + 1);
+        assert!(d.ends_with('\u{2026}'));
+    }
+
+    /// Review VNC-TUNNEL-R1 §5: PROD on a tunnel whose last part is not encrypted says which part and how to avoid
+    /// it.
+    #[test]
+    fn the_prod_refusal_names_the_unencrypted_part_of_a_tunnel() {
+        let mut c = ctx(
+            true,
+            Narrowed {
+                prod: true,
+                ..Narrowed::default()
+            },
+        );
+        c.tunnel = Some(names(false));
+        let card = card_for(FailKind::NoAllowedType, &no_allowed(8, &[2]), &c);
+        assert_eq!(card.title, "Not connected: PROD needs encryption");
+        assert!(
+            card.body.starts_with(
+                "PROD never connects without encryption. Through this tunnel the part from \u{201c}gateway\u{201d} \
+                 to 192.0.2.20:5900 is not encrypted, and the server offers no TLS (RFB 3.8"
+            ),
+            "{}",
+            card.body
+        );
+        assert!(card.body.ends_with(
+            "If the VNC server runs on the SSH server itself, set the host to 127.0.0.1. MyXterm stopped before \
+             sending a password or any input."
+        ));
+        assert_eq!(card.buttons, [Button::Close]);
+        let p = prod_unencrypted_card_for(Some(&names(false)));
+        assert!(p.body.contains("Through this tunnel the part from"));
+        assert_eq!(prod_unencrypted_card_for(None), prod_unencrypted_card());
     }
 }

@@ -1447,6 +1447,11 @@ impl Workspace {
                 crate::vnc_view::VncEvent::EditSession(id) => {
                     ws.open_editor(Some(id.clone()), Vec::new(), window, cx)
                 }
+                crate::vnc_view::VncEvent::OpenSshSession(id) => {
+                    if let Some(e) = ws.entry_by_id(id).cloned() {
+                        ws.open_entry(&e, false, window, cx);
+                    }
+                }
                 crate::vnc_view::VncEvent::Close => {
                     let id = v.entity_id();
                     if let Some(i) = ws
