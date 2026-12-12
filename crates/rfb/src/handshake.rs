@@ -385,8 +385,13 @@ pub enum Error {
     /// UltraVNC repeater).
     UnsupportedVersion { major: u16, minor: u16 },
     /// The server's version can't carry anything the policy allows (for example TLS required, server 3.3 or 3.7).
-    /// Refused before our version line: nothing was sent.
+    /// Nothing but our fixed version line (3.3 only, to read a refusal); no security type was accepted and nothing
+    /// secret was sent. Also the result when a 3.3 server closes or stalls before its type word.
     VersionCannotMeetPolicy { version: Version },
+    /// RFB 3.3 below the policy, and the server refused (type 0) rather than offering anything: a lockout after
+    /// failed attempts, for example. Reason in [`Handshake::reason`]. Still no TLS: the app must not treat it as a
+    /// plain refusal that a weaker policy could pass.
+    RefusedBelowPolicy { version: Version },
     /// The server refused before choosing (count 0, or 3.3 type 0), for example a lockout after failed passwords.
     /// Reason in [`Handshake::reason`]. No automatic retry; a remembered credential is not to blame.
     ServerRefused,
@@ -514,13 +519,18 @@ impl std::fmt::Debug for Outbound {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Why {
     Refused,
-    AuthFailed { too_many: bool },
+    /// 3.3 below the policy refused (type 0).
+    RefusedBelowPolicy,
+    AuthFailed {
+        too_many: bool,
+    },
 }
 
 impl Why {
-    fn error(self) -> Error {
+    fn error(self, version: Version) -> Error {
         match self {
             Why::Refused => Error::ServerRefused,
+            Why::RefusedBelowPolicy => Error::RefusedBelowPolicy { version },
             Why::AuthFailed { too_many } => Error::AuthFailed { too_many },
         }
     }
@@ -530,6 +540,8 @@ impl Why {
 enum State {
     Version,
     Type33,
+    /// 3.3 below the policy: only the type word is read, to tell a refusal from a server that can't meet it.
+    BelowPolicy33,
     /// 3.3 dictated VNC authentication: its challenge follows at once.
     Challenge33,
     SecCount,
@@ -649,6 +661,9 @@ impl Handshake {
         match self.state {
             State::Version => Stage::Version,
             State::Type33
+            | State::BelowPolicy33
+            | State::ReasonLen(Why::RefusedBelowPolicy)
+            | State::Reason(Why::RefusedBelowPolicy)
             | State::SecCount
             | State::SecTypes
             | State::ReasonLen(Why::Refused)
@@ -680,7 +695,9 @@ impl Handshake {
     /// only under Details.
     pub fn reason(&self) -> &[u8] {
         match self.state {
-            State::Failed(Error::ServerRefused) | State::Failed(Error::AuthFailed { .. }) => {
+            State::Failed(Error::ServerRefused)
+            | State::Failed(Error::RefusedBelowPolicy { .. })
+            | State::Failed(Error::AuthFailed { .. }) => {
                 self.buf.get(..self.text_len).unwrap_or(&[])
             }
             _ => &[],
@@ -696,6 +713,19 @@ impl Handshake {
         }
     }
 
+    /// What a stream end, read error or timeout means now: while a 3.3 server below the policy owes its type word
+    /// (or its refusal reason), it is the policy failure, never a network one, so a close can't hide a downgrade.
+    pub fn below_policy(&self) -> Option<Error> {
+        match self.state {
+            State::BelowPolicy33
+            | State::ReasonLen(Why::RefusedBelowPolicy)
+            | State::Reason(Why::RefusedBelowPolicy) => Some(Error::VersionCannotMeetPolicy {
+                version: self.version,
+            }),
+            _ => None,
+        }
+    }
+
     fn check(&self) -> Result<(), Error> {
         match self.state {
             State::Failed(e) => Err(e),
@@ -707,7 +737,9 @@ impl Handshake {
         self.challenge.zeroize();
         // Keep a reason (or nothing) in the buffer; wipe the rest.
         let keep = match e {
-            Error::ServerRefused | Error::AuthFailed { .. } => self.text_len,
+            Error::ServerRefused | Error::RefusedBelowPolicy { .. } | Error::AuthFailed { .. } => {
+                self.text_len
+            }
             _ => 0,
         };
         if let Some(rest) = self.buf.get_mut(keep..) {
@@ -899,20 +931,33 @@ impl Handshake {
                 State::Version => {
                     let (major, minor) = parse_version(msg)?;
                     let version = negotiate(major, minor)?;
-                    // Refuse before our version line when this version can't meet the policy (M5).
-                    if version
+                    // Refuse when this version can't meet the policy (M5): before our version line, except for 3.3,
+                    // where the version line alone lets us read whether the server is refusing (a lockout answers
+                    // 3.3 whatever it speaks otherwise). Nothing else is ever sent from there (review F2).
+                    let below = version
                         .can_carry()
                         .intersect(self.policy.allowed)
-                        .is_empty()
-                    {
+                        .is_empty();
+                    if below && version != Version::V3_3 {
                         return Err(Error::VersionCannotMeetPolicy { version });
                     }
                     self.version = version;
                     out.push(&[version.line()])?;
-                    if version == Version::V3_3 {
+                    if below {
+                        self.expect(State::BelowPolicy33, 4);
+                    } else if version == Version::V3_3 {
                         self.expect(State::Type33, 4);
                     } else {
                         self.expect(State::SecCount, 1);
+                    }
+                }
+                State::BelowPolicy33 => {
+                    if be32(msg, 0) == 0 {
+                        self.expect(State::ReasonLen(Why::RefusedBelowPolicy), 4);
+                    } else {
+                        return Err(Error::VersionCannotMeetPolicy {
+                            version: self.version,
+                        });
                     }
                 }
                 State::Type33 => {
@@ -984,13 +1029,13 @@ impl Handshake {
                     if n > MAX_TEXT {
                         // Too long to keep: end with no reason rather than read it.
                         self.text_len = 0;
-                        return Err(why.error());
+                        return Err(why.error(self.version));
                     }
                     self.expect(State::Reason(why), n);
                 }
                 State::Reason(why) => {
                     self.text_len = self.need;
-                    return Err(why.error());
+                    return Err(why.error(self.version));
                 }
                 State::VencVersion => {
                     let (major, minor) = (
@@ -1065,7 +1110,7 @@ impl Handshake {
                             self.expect(State::ReasonLen(why), 4);
                         } else {
                             self.text_len = 0;
-                            return Err(why.error());
+                            return Err(why.error(self.version));
                         }
                     }
                 }

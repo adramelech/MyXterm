@@ -3566,6 +3566,42 @@ mod tests {
         assert_eq!(lab.dialled(), 1, "no new attempt");
     }
 
+    /// Review F2: a refusal below the policy (a TigerVNC lockout answering RFB 3.3) gets its own card; Reconnect is
+    /// still TLS-only and nothing is written or removed.
+    #[gpui::test]
+    fn a_lockout_below_the_policy_keeps_the_session_tls_only(cx: &mut TestAppContext) {
+        let lab = Lab::new("lockout");
+        Records::open(&lab.records())
+            .and_then(|mut r| r.record(None, "192.0.2.20", VNC_PORT, Word::Tls))
+            .unwrap();
+        let before = std::fs::read(lab.records()).unwrap();
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.request(0).allowed, allowed::TLS);
+        let h = lab.helper(0);
+        let mut n = [0u32; 10];
+        n[0] = 1;
+        n[1] = 3;
+        let f = failed_frame(
+            FailPhase::Negotiate,
+            FailKind::Refused,
+            n,
+            b"Too many security failures",
+        );
+        feed(&h, &vnc, cx, [Event::decode(f[4], &f[5..]).unwrap()]);
+        assert_eq!(ended_title(&vnc, cx), "The server refused the connection");
+        assert!(focused(&vnc, cx, 0), "Reconnect is focused");
+        press_enter(cx);
+        assert_eq!(lab.dialled(), 2);
+        assert_eq!(lab.request(1).allowed, allowed::TLS, "still TLS only");
+        assert_eq!(
+            std::fs::read(lab.records()).unwrap(),
+            before,
+            "record untouched"
+        );
+        assert!(!lab.pins().exists());
+    }
+
     /// "Trust once" connects again pinned to exactly that certificate, TLS only, and writes no pin.
     #[gpui::test]
     fn trust_once_retries_pinned_and_saves_nothing(cx: &mut TestAppContext) {

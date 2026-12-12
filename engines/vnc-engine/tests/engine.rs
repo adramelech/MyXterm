@@ -418,6 +418,41 @@ fn a_wrong_password_and_a_lockout_are_auth_failures_with_the_servers_reason() {
     srv.join().unwrap();
 }
 
+/// Review F2: with only TLS allowed, a 3.3 lockout is read as the server's refusal (numbers[0] = 1, its reason under
+/// Details) and only our version line is sent; a 3.3 server that closes before its type word is the policy failure,
+/// not "connection closed".
+#[test]
+fn a_3_3_lockout_below_the_policy_is_a_refusal_and_a_close_is_the_policy_failure() {
+    let (port, srv) = server(|mut s| {
+        s.write_all(b"RFB 003.003\n").unwrap();
+        assert_eq!(read_n(&mut s, 12), b"RFB 003.003\n");
+        let reason = b"Too many security failures";
+        let mut v = vec![0, 0, 0, 0];
+        v.extend_from_slice(&(reason.len() as u32).to_be_bytes());
+        v.extend_from_slice(reason);
+        s.write_all(&v).unwrap();
+        drain(&mut s, 500)
+    });
+    let mut app = App::start(request(port, allowed::TLS, None));
+    let (phase, kind, numbers, detail) = app.failure();
+    assert_eq!(
+        (phase, kind, numbers[0], numbers[1]),
+        (FailPhase::Negotiate, FailKind::Refused, 1, 3)
+    );
+    assert_eq!(detail, "Too many security failures");
+    assert!(srv.join().unwrap().is_empty(), "nothing after the version line");
+
+    let (port, srv) = server(|mut s| {
+        s.write_all(b"RFB 003.003\n").unwrap();
+        read_n(&mut s, 12);
+        // Closes before the type word.
+    });
+    let mut app = App::start(request(port, allowed::TLS, None));
+    let (_, kind, numbers, _) = app.failure();
+    assert_eq!((kind, numbers[0]), (FailKind::VersionCannotMeetPolicy, 3));
+    srv.join().unwrap();
+}
+
 #[test]
 fn a_server_byte_while_the_app_decides_is_a_failure() {
     let (port, srv) = server(|mut s| {

@@ -321,17 +321,127 @@ fn version_table() {
 
 #[test]
 fn a_version_that_cannot_meet_the_policy_is_refused_before_our_version_line() {
-    for line in [V33, V37, b"RFB 003.005\n"] {
+    // 3.7: refused before our version line, zero bytes in total.
+    let t = run(policy(AllowedSet::TLS_ONLY), &[V37], None);
+    assert!(matches!(
+        t.end,
+        End::Failed(Error::VersionCannotMeetPolicy { .. })
+    ));
+    assert!(t.sent.is_empty(), "zero bytes in total");
+    // 3.3 (and 3.5, read as 3.3): our version line only, to read whether the server refuses (review F2).
+    for line in [
+        V33,
+        b"RFB 003.005
+",
+    ] {
         let t = run(policy(AllowedSet::TLS_ONLY), &[line], None);
-        assert!(
-            matches!(t.end, End::Failed(Error::VersionCannotMeetPolicy { .. })),
-            "{line:?}"
-        );
-        assert!(t.sent.is_empty(), "zero bytes in total");
+        assert_eq!(t.end, End::Incomplete(Stage::Security), "{line:?}");
+        assert_eq!(t.sent, V33, "{line:?}: the version line and nothing else");
     }
     // 3.8 can carry TLS: the reply goes out.
     let t = run(policy(AllowedSet::TLS_ONLY), &[V38], None);
     assert_eq!(t.sent, V38);
+}
+
+/// Review F2: a server that locks a client out answers RFB 3.3 and type 0 whatever it speaks otherwise. Below the
+/// policy the reason is read (a refusal, not a downgrade); anything else is the policy failure; only our version line
+/// is ever sent.
+#[test]
+fn a_3_3_refusal_below_the_policy_is_read_and_nothing_else_is_sent() {
+    let tls = policy(AllowedSet::TLS_ONLY);
+    let refused = cat(&[V33, &u32be(0), &reason(b"Too many security failures")]);
+    let t = run(tls, &[&refused], None);
+    assert_eq!(
+        t.end,
+        End::Failed(Error::RefusedBelowPolicy {
+            version: Version::V3_3
+        })
+    );
+    assert_eq!(t.sent, V33);
+    let mut hs = Handshake::new(tls);
+    let mut out = Outbound::new();
+    let mut fed = 0;
+    let mut last = Ok(Step::NeedMore);
+    while fed < refused.len() && matches!(last, Ok(Step::NeedMore)) {
+        fed += hs.receive(&refused[fed..]).unwrap();
+        last = hs.step(&mut out);
+    }
+    assert_eq!(
+        last,
+        Err(Error::RefusedBelowPolicy {
+            version: Version::V3_3
+        })
+    );
+    assert_eq!(hs.reason(), b"Too many security failures");
+    assert_eq!(hs.below_policy(), None, "ended: no longer waiting");
+
+    // Any other type word: the policy failure; a following challenge is never read and nothing more is sent.
+    for t33 in [1u32, 2, 5, u32::MAX] {
+        let stream = cat(&[V33, &u32be(t33), &[7u8; 16]]);
+        let t = run(tls, &[&stream], None);
+        assert_eq!(
+            t.end,
+            End::Failed(Error::VersionCannotMeetPolicy {
+                version: Version::V3_3
+            }),
+            "type {t33}"
+        );
+        assert_eq!(t.sent, V33, "type {t33}");
+    }
+    // An empty reason and one too long to keep: still the refusal, with no reason.
+    for len in [0u32, MAX_TEXT as u32 + 1, u32::MAX] {
+        let mut stream = cat(&[V33, &u32be(0)]);
+        stream.extend_from_slice(&u32be(len));
+        let t = run(tls, &[&stream], None);
+        assert_eq!(
+            t.end,
+            End::Failed(Error::RefusedBelowPolicy {
+                version: Version::V3_3
+            }),
+            "reason length {len}"
+        );
+        assert_eq!(t.sent, V33);
+    }
+    // Everything allowed: a 3.3 refusal is the plain refusal, as before.
+    assert_eq!(
+        run(all(), &[&refused], None).end,
+        End::Failed(Error::ServerRefused)
+    );
+}
+
+/// Review F2: a stream end, read error or timeout while a 3.3 server below the policy owes its type word or reason
+/// is the policy failure, so a close can't turn the downgrade into "connection closed".
+#[test]
+fn a_close_while_the_3_3_answer_is_owed_is_the_policy_failure() {
+    let tls = policy(AllowedSet::TLS_ONLY);
+    for script in [
+        V33.to_vec(),
+        cat(&[V33, &[0, 0]]),
+        cat(&[V33, &u32be(0)]),
+        cat(&[V33, &u32be(0), &u32be(10), b"Too"]),
+    ] {
+        let mut hs = Handshake::new(tls);
+        let mut out = Outbound::new();
+        let mut fed = 0;
+        while fed < script.len() {
+            fed += hs.receive(&script[fed..]).unwrap();
+            assert_eq!(hs.step(&mut out), Ok(Step::NeedMore));
+        }
+        assert_eq!(
+            hs.below_policy(),
+            Some(Error::VersionCannotMeetPolicy {
+                version: Version::V3_3
+            }),
+            "{script:?}"
+        );
+        assert_eq!(out.as_slice(), V33);
+    }
+    // Elsewhere nothing changes: a close is a close.
+    let mut hs = Handshake::new(all());
+    let mut out = Outbound::new();
+    hs.receive(V38).unwrap();
+    assert_eq!(hs.step(&mut out), Ok(Step::NeedMore));
+    assert_eq!(hs.below_policy(), None);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -514,6 +514,12 @@ pub fn handshake_fail(e: Error, stage: CoreStage) -> Fail {
             &[u32::from(minor(version))],
         ),
         Error::ServerRefused => Fail::new(FailPhase::Negotiate, K::Refused, &[]),
+        // Review F2: a refusal on a version below the policy (numbers[0] = 1, numbers[1] = minor).
+        Error::RefusedBelowPolicy { version } => Fail::new(
+            FailPhase::Negotiate,
+            K::Refused,
+            &[1, u32::from(minor(version))],
+        ),
         Error::NoAllowedType { version, offered } => {
             let mut n = [0u32; 9];
             n[..8].copy_from_slice(&bits(offered.iter().map(u16::from)));

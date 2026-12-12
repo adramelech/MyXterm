@@ -434,12 +434,15 @@ async fn read_hs(
     reported: &Reported,
 ) -> Result<usize, End> {
     let phase = glue::phase(hs.stage());
+    // Review F2: while a 3.3 server below the policy owes its answer, a close, read error or timeout is the policy
+    // failure, never a network one: a close must not hide a downgrade.
+    let below = || hs.below_policy().map(|e| hs_end(hs, e));
     loop {
         tokio::select! {
             r = conn.read(buf) => return match r {
-                Ok(0) => Err(closed(hs, reported)),
+                Ok(0) => Err(below().unwrap_or_else(|| closed(hs, reported))),
                 Ok(n) => Ok(n),
-                Err(e) => Err(Fail::new(phase, FailKind::Network, &[net_code(&e)]).into()),
+                Err(e) => Err(below().unwrap_or_else(|| Fail::new(phase, FailKind::Network, &[net_code(&e)]).into())),
             },
             c = rx.recv() => match c {
                 None | Some(Command::Disconnect) => return Err(End::Quiet),
@@ -450,7 +453,9 @@ async fn read_hs(
                 Some(_) => {}
             },
             _ = tokio::time::sleep_until(deadline) => {
-                return Err(Fail::new(phase, FailKind::Timeout, &[glue::timeout_code(hs.stage())]).into());
+                return Err(below().unwrap_or_else(|| {
+                    Fail::new(phase, FailKind::Timeout, &[glue::timeout_code(hs.stage())]).into()
+                }));
             }
         }
     }

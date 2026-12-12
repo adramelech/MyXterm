@@ -279,7 +279,37 @@ fn downgrade_card(prod: bool, minor: u32, offered: &str) -> Card {
             "It now offers no TLS (RFB 3.{minor}, offers: {offered}). MyXterm stopped before sending a password or \
              any input.{clear}"
         ),
-        buttons: vec![Button::Disconnect],
+        // Disconnect first and focused; Reconnect is narrowed the same way and sends nothing more (review F2).
+        buttons: vec![Button::Disconnect, Button::Reconnect],
+    }
+}
+
+/// Review F2: a server below the policy (RFB 3.3, no TLS) refused rather than offering anything, as TigerVNC does
+/// for a while after failed or cancelled attempts. Not a downgrade, and nothing here weakens the session.
+fn refused_below_policy_card(ctx: &Context, minor: u32) -> Card {
+    let still = if ctx.narrowed.had_tls() {
+        "This server used TLS before, so MyXterm still connects to it only with TLS."
+    } else if ctx.narrowed.prod {
+        "PROD never connects without encryption, so MyXterm still connects only with TLS."
+    } else if ctx.narrowed.require_tls {
+        "This session requires TLS, so MyXterm still connects only with TLS."
+    } else {
+        "MyXterm still connects to it only with TLS."
+    };
+    let reason = if ctx.has_detail {
+        " The server's reason is under Details."
+    } else {
+        ""
+    };
+    Card {
+        kind: CardKind::Policy,
+        title: "The server refused the connection".into(),
+        body: format!(
+            "It answered with RFB 3.{minor}, which has no TLS, and refused before offering any sign-in. Some servers \
+             (TigerVNC) do this for a while after several failed or cancelled attempts: wait a minute, then \
+             Reconnect. {still} No password or input was sent.{reason}"
+        ),
+        buttons: vec![Button::Reconnect, Button::Close],
     }
 }
 
@@ -381,6 +411,7 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
                 c
             }
         }
+        FailKind::Refused if numbers[0] == 1 => refused_below_policy_card(ctx, numbers[1]),
         FailKind::Refused => ended(
             "The server refused the connection",
             if ctx.has_detail {
@@ -740,7 +771,7 @@ mod tests {
     }
 
     #[test]
-    fn a_server_that_had_tls_gets_the_downgrade_stop_with_disconnect_only() {
+    fn a_server_that_had_tls_gets_the_downgrade_stop_with_disconnect_first() {
         for n in [
             Narrowed {
                 tls_seen: true,
@@ -766,7 +797,7 @@ mod tests {
             ] {
                 let c = card_for(kind, &nums, &ctx(n.prod, n));
                 assert_eq!(c.kind, CardKind::Downgrade, "{kind:?} {n:?}");
-                assert_eq!(c.buttons, [Button::Disconnect]);
+                assert_eq!(c.buttons, [Button::Disconnect, Button::Reconnect]);
                 assert_eq!(
                     c.body.contains("Forget TLS record"),
                     !n.prod,
@@ -790,6 +821,71 @@ mod tests {
             "{}",
             c.body
         );
+    }
+
+    /// Review F2: a refusal below the policy (RFB 3.3, a lockout) is its own card for every narrowing: it says the
+    /// answer had no TLS, keeps the session TLS-only, and offers nothing that weakens it.
+    #[test]
+    fn a_refusal_below_the_policy_keeps_tls_and_offers_no_way_around() {
+        let cases = [
+            (
+                Narrowed {
+                    tls_seen: true,
+                    ..Default::default()
+                },
+                "This server used TLS before",
+            ),
+            (
+                Narrowed {
+                    pinned: true,
+                    ..Default::default()
+                },
+                "This server used TLS before",
+            ),
+            (
+                Narrowed {
+                    require_tls: true,
+                    ..Default::default()
+                },
+                "This session requires TLS",
+            ),
+            (
+                Narrowed {
+                    prod: true,
+                    ..Default::default()
+                },
+                "PROD never connects without encryption",
+            ),
+        ];
+        for (n, still) in cases {
+            for detail in [false, true] {
+                let mut c = ctx(n.prod, n);
+                c.has_detail = detail;
+                let card = card_for(FailKind::Refused, &[1, 3, 0, 0, 0, 0, 0, 0, 0, 0], &c);
+                assert_eq!(card.title, "The server refused the connection");
+                assert_eq!(card.kind, CardKind::Policy, "{n:?}");
+                assert_eq!(card.buttons, [Button::Reconnect, Button::Close], "{n:?}");
+                assert!(
+                    card.body.contains("RFB 3.3, which has no TLS"),
+                    "{}",
+                    card.body
+                );
+                assert!(card.body.contains(still), "{}", card.body);
+                assert!(card.body.contains("No password or input was sent."));
+                assert!(!card.body.contains("Forget"), "{}", card.body);
+                assert_eq!(
+                    card.body.contains("The server's reason is under Details."),
+                    detail
+                );
+            }
+        }
+        // A plain refusal (everything allowed) keeps its own card.
+        let plain = card_for(
+            FailKind::Refused,
+            &[0; 10],
+            &ctx(false, Narrowed::default()),
+        );
+        assert_eq!(plain.kind, CardKind::Ended);
     }
 
     #[test]
