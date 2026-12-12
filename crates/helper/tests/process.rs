@@ -164,11 +164,11 @@ fn the_helper_dies_with_its_parent() {
         let n = out.read(&mut buf).unwrap();
         assert!(n > 0, "middle ended early: {text}");
         text.push_str(&String::from_utf8_lossy(&buf[..n]));
-        if let Some(l) = text
-            .lines()
-            .find(|l| l.starts_with("pid ") && text.contains('\n'))
+        // The test harness may print "test <name> ... " on the same line before the middle's own output.
+        if let Some(i) = text.find("pid ")
+            && let Some(end) = text[i + 4..].find('\n')
         {
-            break l[4..].trim().parse::<u32>().unwrap();
+            break text[i + 4..i + 4 + end].trim().parse::<u32>().unwrap();
         }
     };
     std::thread::sleep(Duration::from_millis(300));
