@@ -27,6 +27,27 @@ pub trait Pipe {
     fn send_or_drop(&self, frame: Frame) -> bool;
     fn disconnect(&self);
     fn poll(&self, out: &mut Vec<myxterm_remote_display::supervisor::Update<Event>>);
+    /// The helper's picture, for drawing.
+    fn framebuffer(&self, f: &mut dyn FnMut(&mut myxterm_remote_display::Framebuffer));
+}
+
+/// A boxed pipe (the view holds `Session<Box<dyn Pipe>>`, so its tests can drive it with a fake).
+impl<P: Pipe + ?Sized> Pipe for Box<P> {
+    fn try_send(&self, frame: Frame) -> TrySend {
+        (**self).try_send(frame)
+    }
+    fn send_or_drop(&self, frame: Frame) -> bool {
+        (**self).send_or_drop(frame)
+    }
+    fn disconnect(&self) {
+        (**self).disconnect()
+    }
+    fn poll(&self, out: &mut Vec<myxterm_remote_display::supervisor::Update<Event>>) {
+        (**self).poll(out)
+    }
+    fn framebuffer(&self, f: &mut dyn FnMut(&mut myxterm_remote_display::Framebuffer)) {
+        (**self).framebuffer(f)
+    }
 }
 
 impl Pipe for crate::Client {
@@ -41,6 +62,9 @@ impl Pipe for crate::Client {
     }
     fn poll(&self, out: &mut Vec<myxterm_remote_display::supervisor::Update<Event>>) {
         crate::Client::poll(self, out)
+    }
+    fn framebuffer(&self, f: &mut dyn FnMut(&mut myxterm_remote_display::Framebuffer)) {
+        crate::Client::with_framebuffer(self, f)
     }
 }
 
@@ -233,14 +257,21 @@ impl<P: Pipe> Session<P> {
     }
 }
 
-impl Session<crate::Client> {
-    /// The picture, for drawing. Only this: the helper client itself stays inside, so nothing reaches the helper
-    /// around [`Sequence`].
+impl<P: Pipe> Session<P> {
+    /// The picture, for drawing. Only this: the pipe itself stays inside, so nothing reaches the helper around
+    /// [`Sequence`].
     pub fn with_framebuffer<R>(
         &self,
         f: impl FnOnce(&mut myxterm_remote_display::Framebuffer) -> R,
-    ) -> R {
-        self.pipe.with_framebuffer(f)
+    ) -> Option<R> {
+        let mut f = Some(f);
+        let mut out = None;
+        self.pipe.framebuffer(&mut |fb| {
+            if let Some(f) = f.take() {
+                out = Some(f(fb));
+            }
+        });
+        out
     }
 }
 
@@ -279,6 +310,7 @@ mod tests {
         fn poll(&self, out: &mut Vec<Update>) {
             out.append(&mut self.events.borrow_mut());
         }
+        fn framebuffer(&self, _: &mut dyn FnMut(&mut myxterm_remote_display::Framebuffer)) {}
     }
 
     fn tags(f: &Fake) -> Vec<(u8, Vec<u8>)> {

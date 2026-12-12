@@ -225,12 +225,17 @@ impl Records {
         let tmp = self
             .path
             .with_extension(format!("tmp.{}.{n}", std::process::id()));
-        {
+        let written = (|| {
             let mut f = std::fs::File::create(&tmp)?;
             f.write_all(text.as_bytes())?;
             f.sync_all()?;
+            std::fs::rename(&tmp, &self.path)
+        })();
+        if written.is_err() {
+            // No temp file left behind on a full disk or a failed rename.
+            let _ = std::fs::remove_file(&tmp);
         }
-        std::fs::rename(&tmp, &self.path)
+        written
     }
 }
 
