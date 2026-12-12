@@ -2286,8 +2286,11 @@ impl VncView {
                     self.verified
                         .map(|v| short_fingerprint(&v))
                         .unwrap_or_default(),
-                    if self.facts.pinned {
+                    if self.facts.pinned && self.narrowed.pinned {
                         "pinned"
+                    } else if self.facts.pinned {
+                        // "Trust once": this attempt only accepts it; nothing was saved.
+                        "trusted for this connection"
                     } else {
                         "trusted by this computer"
                     }
