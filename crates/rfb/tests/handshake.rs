@@ -21,6 +21,7 @@ fn policy(allowed: AllowedSet) -> Policy {
         allowed,
         max_width: 3840,
         max_height: 2160,
+        max_pixels: 3840 * 2160,
     }
 }
 
@@ -1175,6 +1176,22 @@ fn server_init_limits() {
         let t = run(all(), &[&hello, &OK, &server_init(w, h, b"")], None);
         assert_eq!(t.end, End::Failed(Error::DesktopEmpty));
     }
+    // A pixel budget with wide sides: two 2560x1440 monitors fit, a taller desktop of the same width does not.
+    let wide = Policy {
+        max_width: 8192,
+        max_height: 8192,
+        ..all()
+    };
+    let t = run(wide, &[&hello, &OK, &server_init(5120, 1440, b"")], None);
+    assert!(matches!(t.end, End::Done { .. }));
+    let t = run(wide, &[&hello, &OK, &server_init(5120, 2160, b"")], None);
+    assert_eq!(
+        t.end,
+        End::Failed(Error::DesktopTooLarge {
+            width: 5120,
+            height: 2160
+        })
+    );
     let name = vec![b'n'; MAX_TEXT];
     let t = run(all(), &[&hello, &OK, &server_init(640, 480, &name)], None);
     assert_eq!(
