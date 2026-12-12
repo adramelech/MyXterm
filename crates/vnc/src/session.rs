@@ -279,7 +279,7 @@ impl<P: Pipe> Session<P> {
 mod tests {
     use super::*;
     use crate::proto::tests::request;
-    use crate::proto::{Auth, Offered, VERSION, allowed, connected_frame, tag};
+    use crate::proto::{Auth, Offered, allowed, connected_frame, tag};
     use crate::sequence::Route;
     use std::cell::{Cell, RefCell};
     use zeroize::Zeroizing;
@@ -334,15 +334,12 @@ mod tests {
             ),
         );
         let c = connected_frame(800, 600, Auth::None, b"d");
-        *f.events.borrow_mut() = vec![
-            Update::Event(Event::HelloAck { version: VERSION }),
-            Update::Event(Event::Security {
-                minor: 8,
-                offered: Offered::from_types(&[1]),
-                chosen: 1,
-                nonce: 3,
-            }),
-        ];
+        *f.events.borrow_mut() = vec![Update::Event(Event::Security {
+            minor: 8,
+            offered: Offered::from_types(&[1]),
+            chosen: 1,
+            nonce: 3,
+        })];
         let mut out = Vec::new();
         s.poll(&mut out);
         s.go().unwrap();
@@ -452,15 +449,12 @@ mod tests {
         let pw = || Secret::new(Zeroizing::new("pw".to_string())).unwrap();
         assert!(s.go().is_err(), "nothing to proceed with yet");
         assert!(s.credentials(None, pw()).is_err(), "not asked");
-        *f.events.borrow_mut() = vec![
-            Update::Event(Event::HelloAck { version: VERSION }),
-            Update::Event(Event::Security {
-                minor: 8,
-                offered: Offered::from_types(&[2]),
-                chosen: 2,
-                nonce: 3,
-            }),
-        ];
+        *f.events.borrow_mut() = vec![Update::Event(Event::Security {
+            minor: 8,
+            offered: Offered::from_types(&[2]),
+            chosen: 2,
+            nonce: 3,
+        })];
         let mut out = Vec::new();
         s.poll(&mut out);
         s.go().unwrap();

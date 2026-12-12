@@ -37,7 +37,6 @@ impl Route {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum State {
-    AwaitHello,
     /// Stages until the helper reports the server's offer.
     AwaitSecurity,
     /// The app decides; only a failure may come.
@@ -80,7 +79,7 @@ impl Sequence {
         Sequence {
             request,
             route,
-            state: State::AwaitHello,
+            state: State::AwaitSecurity,
             stage: None,
             minor: 0,
             chosen: None,
@@ -119,14 +118,8 @@ impl Sequence {
     fn check(&mut self, e: &Event) -> Result<(), Violation> {
         use State::*;
         match (self.state, e) {
-            (AwaitHello, Event::HelloAck { version }) => {
-                if *version != crate::proto::VERSION {
-                    return Err(Violation("pipe version"));
-                }
-                self.state = AwaitSecurity;
-                Ok(())
-            }
-            (AwaitHello, _) => Err(Violation("no hello")),
+            // The supervisor's reader takes the helper's hello and checks its version before any event reaches
+            // the app (as for RDP); one that gets here is a second hello.
             (_, Event::HelloAck { .. }) => Err(Violation("a second hello")),
             (_, Event::Failed { phase, kind, .. }) => {
                 if !self.phase_fits(*phase) {
@@ -539,7 +532,6 @@ mod tests {
         ok(
             &mut s,
             &[
-                Event::HelloAck { version: VERSION },
                 Event::Stage(Stage::Connecting),
                 Event::Stage(Stage::Negotiating),
             ],
@@ -681,13 +673,7 @@ mod tests {
             for chosen in [1, 2] {
                 for prod in [false, true] {
                     let mut s = Sequence::new(request(), Route { prod, path });
-                    ok(
-                        &mut s,
-                        &[
-                            Event::HelloAck { version: VERSION },
-                            security(8, &[1, 2, 19], chosen),
-                        ],
-                    );
+                    ok(&mut s, &[security(8, &[1, 2, 19], chosen)]);
                     let allowed = !prod || path == Path::TunnelLoopback;
                     assert_eq!(
                         s.go().is_ok(),
@@ -697,10 +683,7 @@ mod tests {
                 }
             }
             let mut s = Sequence::new(request(), Route { prod: true, path });
-            ok(
-                &mut s,
-                &[Event::HelloAck { version: VERSION }, security(8, &[19], 19)],
-            );
+            ok(&mut s, &[security(8, &[19], 19)]);
             assert!(s.go().is_ok(), "TLS on {path:?}");
         }
     }
@@ -1045,10 +1028,13 @@ mod tests {
             s.accept(&failed(FailPhase::Tls)).is_err(),
             "no TLS for VNC auth"
         );
+        // The reader has taken the hello: a refused dial is the first event, and a hello here is a second one.
+        let mut s = Sequence::new(request(), DIRECT);
+        ok(&mut s, &[failed(FailPhase::Connect)]);
         let mut s = Sequence::new(request(), DIRECT);
         assert!(
-            s.accept(&failed(FailPhase::Engine)).is_err(),
-            "nothing before the hello"
+            s.accept(&Event::HelloAck { version: VERSION }).is_err(),
+            "the reader takes the only hello"
         );
     }
 
@@ -1058,7 +1044,6 @@ mod tests {
     fn random_event_sequences_never_connect_without_the_handshake() {
         let pool = || -> Vec<Event> {
             vec![
-                Event::HelloAck { version: VERSION },
                 Event::Stage(Stage::Negotiating),
                 Event::Stage(Stage::Tls),
                 security(8, &[1, 2, 19], 19),
@@ -1123,7 +1108,6 @@ mod tests {
 
     fn vencrypt_failed(request: Request, route: Route, offered: &[u8]) -> Sequence {
         let mut s = Sequence::new(request, route);
-        s.accept(&Event::HelloAck { version: VERSION }).unwrap();
         s.accept(&security(8, offered, 19)).unwrap();
         s.go().unwrap();
         let mut numbers = [0u32; 10];
@@ -1185,7 +1169,6 @@ mod tests {
         );
         // Any other failure: no retry.
         let mut s = Sequence::new(request(), DIRECT);
-        s.accept(&Event::HelloAck { version: VERSION }).unwrap();
         s.accept(&security(8, &[1, 19], 19)).unwrap();
         assert!(s.retry_without_tls().is_none());
     }

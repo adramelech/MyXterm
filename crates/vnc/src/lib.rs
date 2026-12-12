@@ -148,6 +148,58 @@ mod tests {
         );
     }
 
+    /// The engine's hello never reaches the Sequence: the reader checks and takes it, so the first event the app
+    /// sees is the engine's own (found connecting to a real server: the Sequence used to wait for a hello the
+    /// reader had already taken, and every connection ended with "no hello").
+    #[test]
+    fn the_reader_takes_the_hello_and_the_sequence_starts_after_it() {
+        use crate::proto::{Offered, Request, Transport, allowed};
+        use crate::sequence::{Route, Sequence};
+        let s = Mutex::new(Shared::<Event>::default());
+        let mut bytes = Event::HelloAck {
+            version: proto::VERSION,
+        }
+        .encode()
+        .to_vec();
+        bytes.extend_from_slice(&Event::Stage(proto::Stage::Connecting).encode());
+        bytes.extend_from_slice(
+            &Event::Security {
+                minor: 8,
+                offered: Offered::from_types(&[1]),
+                chosen: 1,
+                nonce: 7,
+            }
+            .encode(),
+        );
+        reader::<Vnc>(&bytes[..], &s, &|| {}).unwrap();
+        let request = Request {
+            transport: Transport::Tcp,
+            host: "192.0.2.1".into(),
+            port: 5900,
+            tls_name: "192.0.2.1".into(),
+            allowed: allowed::ALL,
+            max_width: 4096,
+            max_height: 4096,
+            max_pixels: proto::DEFAULT_MAX_PIXELS,
+            pin: None,
+        };
+        let mut seq = Sequence::new(
+            request,
+            Route {
+                prod: false,
+                path: crate::policy::Path::Direct,
+            },
+        );
+        for u in s.lock().unwrap().events.drain(..) {
+            let Update::Event(e) = u else {
+                panic!("exited")
+            };
+            seq.accept(&e)
+                .expect("every event the reader passes on is accepted");
+        }
+        assert!(seq.go().is_ok(), "the offer arrived and None may proceed");
+    }
+
     #[test]
     fn an_rdp_helper_is_not_taken_for_a_vnc_one() {
         // RDP's HelloAck (tag 0x81, version u16) has no magic: the reader refuses it.

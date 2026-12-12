@@ -3011,9 +3011,7 @@ mod tests {
     use super::*;
     use gpui::{Entity, TestAppContext, VisualTestContext};
     use myxterm_remote_display::supervisor::{Frame, TrySend};
-    use myxterm_vnc::proto::{
-        Command, FailPhase, Offered, VERSION, allowed, connected_frame, failed_frame,
-    };
+    use myxterm_vnc::proto::{Command, FailPhase, Offered, allowed, connected_frame, failed_frame};
     use std::cell::RefCell;
 
     #[test]
@@ -3182,10 +3180,6 @@ mod tests {
         }
     }
 
-    fn hello() -> Event {
-        Event::HelloAck { version: VERSION }
-    }
-
     fn offer(chosen: u8, offered: &[u8]) -> Event {
         Event::Security {
             minor: 8,
@@ -3341,7 +3335,7 @@ mod tests {
             cx.run_until_parked();
         }
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::VENCRYPT, &[19])]);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
         feed(
             &h,
             &vnc,
@@ -3527,7 +3521,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::VENCRYPT, &[19])]);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
         feed(
             &h,
             &vnc,
@@ -3552,7 +3546,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::VNC_AUTH, &[2])]);
+        feed(&h, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
         assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));
         assert!(focused(&vnc, cx, 0), "Cancel is focused");
         press_enter(cx);
@@ -3573,7 +3567,7 @@ mod tests {
         assert!(matches!(phase(&vnc, cx), Phase::Connecting(_)));
         assert!(cx.update(|window, cx| vnc.focus_handle(cx).is_focused(window)));
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::VENCRYPT, &[19])]);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
         feed(
             &h,
             &vnc,
@@ -3620,7 +3614,7 @@ mod tests {
         assert_eq!(lab.request(0).pin, Some([1; 32]));
         assert_eq!(lab.request(0).allowed, allowed::TLS, "a pin narrows to TLS");
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::VENCRYPT, &[19])]);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
         feed(
             &h,
             &vnc,
@@ -3646,7 +3640,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::VNC_AUTH, &[2])]);
+        feed(&h, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
         // A second Go (a double press before the card redraws): the Sequence has nothing to proceed with.
         cx.update(|_, cx| {
             vnc.update(cx, |v, cx| {
@@ -3671,7 +3665,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         let h0 = lab.helper(0);
-        feed(&h0, &vnc, cx, [hello(), offer(security::VNC_AUTH, &[2])]);
+        feed(&h0, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
         cx.update(|_, cx| vnc.update(cx, |v, cx| v.submit_unencrypted(cx)));
         feed(&h0, &vnc, cx, [asks(CredentialKind::Password)]);
         assert!(matches!(phase(&vnc, cx), Phase::Password(_)));
@@ -3690,7 +3684,7 @@ mod tests {
         assert_eq!(lab.dialled(), 2);
         assert_eq!(lab.request(1), lab.request(0), "the same request again");
         let h1 = lab.helper(1);
-        feed(&h1, &vnc, cx, [hello(), offer(security::VNC_AUTH, &[2])]);
+        feed(&h1, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
         assert!(
             matches!(phase(&vnc, cx), Phase::Connecting(_)),
             "no second card"
@@ -3710,7 +3704,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         let h0 = lab.helper(0);
-        feed(&h0, &vnc, cx, [hello(), offer(security::VENCRYPT, &[19])]);
+        feed(&h0, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
         feed(
             &h0,
             &vnc,
@@ -3726,7 +3720,7 @@ mod tests {
         exits(&h0, &vnc, cx);
         press_enter(cx);
         let h1 = lab.helper(1);
-        feed(&h1, &vnc, cx, [hello(), offer(security::VENCRYPT, &[19])]);
+        feed(&h1, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
         feed(
             &h1,
             &vnc,
@@ -3755,7 +3749,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::NONE, &[1])]);
+        feed(&h, &vnc, cx, [offer(security::NONE, &[1])]);
         cx.update(|_, cx| vnc.update(cx, |v, cx| v.submit_unencrypted(cx)));
         feed(&h, &vnc, cx, [up(Auth::None)]);
         assert!(matches!(phase(&vnc, cx), Phase::Connected));
@@ -3788,7 +3782,7 @@ mod tests {
         let (vnc, cx) = view(cx, &lab, entry(false));
         show(&vnc, cx, true);
         let no_x509 = |vnc: &Entity<VncView>, cx: &mut VisualTestContext, h: &Helper| {
-            feed(h, vnc, cx, [hello(), offer(security::VENCRYPT, &[19, 2])]);
+            feed(h, vnc, cx, [offer(security::VENCRYPT, &[19, 2])]);
             feed(
                 h,
                 vnc,
@@ -3809,12 +3803,7 @@ mod tests {
         cx.run_until_parked();
         assert_eq!(lab.request(1).allowed, allowed::VNC_AUTH);
         let h1 = lab.helper(1);
-        feed(
-            &h1,
-            &vnc,
-            cx,
-            [hello(), offer(security::VNC_AUTH, &[19, 2])],
-        );
+        feed(&h1, &vnc, cx, [offer(security::VNC_AUTH, &[19, 2])]);
         assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));
         assert!(!cx.update(|_, cx| vnc.read(cx).tick_shown()), "no tick");
         // Even a ticked box (it is not shown) writes nothing.
@@ -3853,7 +3842,7 @@ mod tests {
         show(&vnc, cx, true);
         show(&vnc, cx, false);
         let h = lab.helper(0);
-        feed(&h, &vnc, cx, [hello(), offer(security::NONE, &[1])]);
+        feed(&h, &vnc, cx, [offer(security::NONE, &[1])]);
         feed(&h, &vnc, cx, [up(Auth::None)]);
         assert!(matches!(phase(&vnc, cx), Phase::Connected));
         assert_eq!(
