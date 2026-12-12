@@ -3996,6 +3996,13 @@ name = "myxterm-alloc-cap"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-comport"
+version = "0.1.0"
+dependencies = [
+ "windows-sys 0.52.0",
+]
+
+[[package]]
 name = "myxterm-desktop"
 version = "0.1.0"
 dependencies = [
@@ -4159,6 +4166,7 @@ dependencies = [
 name = "myxterm-serial"
 version = "0.1.0"
 dependencies = [
+ "myxterm-comport",
  "nix 0.26.4",
  "serialport",
 ]

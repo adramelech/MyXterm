@@ -5,9 +5,132 @@
   <id>tag:myxterm.org,2026:news-ru</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ru/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news"/>
-  <updated>2026-12-07T00:00:00Z</updated>
+  <updated>2026-12-11T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MobaXterm для Mac? MyXterm 0.1.0 в macOS</title>
+    <id>tag:myxterm.org,2026-12-11:ru/news/macos-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/macos-what-works"/>
+    <published>2026-12-11T00:00:00Z</published>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>MobaXterm есть только для Windows. MyXterm 0.1.0 — бесплатный SSH-клиент с SFTP для Mac: нотаризованный .dmg или Homebrew, ~/.ssh/config, связка ключей.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;Страница Hosts на Mac с сохранёнными сессиями с метками PROD, STG и LAB, тёмная тема.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MobaXterm — программа для Windows, на Mac она не работает. MyXterm — бесплатный аналог с открытым кодом: SSH-клиент с SFTP-браузером, который разрабатывают на Mac. 0.1.0 работает на Mac с чипом Apple silicon, а с отдельным пакетом — и на Mac с Intel. Здесь — что работает, как установить и что ещё не проверено. Подробности, от Gatekeeper до имён serial-устройств, — в новом руководстве &lt;a href=&quot;https://myxterm.org/ru/articles/myxterm-on-macos&quot;&gt;MyXterm в macOS&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;установка&quot;&gt;Установка&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Homebrew:&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt;, а для обновления — &lt;code&gt;brew upgrade --cask myxterm&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Образ диска:&lt;/strong&gt; &lt;code&gt;.dmg&lt;/code&gt; со &lt;a href=&quot;https://myxterm.org/ru/download-macos&quot;&gt;страницы загрузки&lt;/a&gt;; перетащите MyXterm в «Программы». Там же лежит &lt;code&gt;.zip&lt;/code&gt; с тем же приложением.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Приложение подписано Developer ID и нотаризовано Apple, поэтому macOS лишь один раз спрашивает, открыть ли приложение, загруженное из интернета. Файл по-прежнему можно проверить командой &lt;code&gt;shasum -a 256&lt;/code&gt; по &lt;code&gt;SHA256SUMS&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;что-работает&quot;&gt;Что работает&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH&lt;/strong&gt; по умолчанию через ваш системный OpenSSH, поэтому &lt;code&gt;~/.ssh/config&lt;/code&gt;, агент и ключи работают так же, как в Терминале. Хосты из &lt;code&gt;~/.ssh/config&lt;/code&gt; показаны в боковой панели. Для отдельной сессии можно выбрать встроенный движок.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Files и Commander:&lt;/strong&gt; SFTP рядом с терминалом через то же соединение и копирование в двух панелях между вашим Mac и сервером.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Пароли&lt;/strong&gt; в вашей связке ключей «Вход», без синхронизации с iCloud и никогда не в файле. Пока клавиатура занята полем пароля, включён Secure Keyboard Entry.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сочетания клавиш&lt;/strong&gt; с ⌘, нативная строка меню и Option as Meta, когда он вам нужен.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Удалённый рабочий стол&lt;/strong&gt; во вкладке (пока экспериментальной), так что рабочий стол сервера Windows оказывается рядом с вашими сессиями SSH. VNC открывается в «Общем экране» (Screen Sharing); встроенная вкладка VNC есть в &lt;a href=&quot;https://myxterm.org/ru/roadmap&quot;&gt;дорожной карте&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Serial-консоли&lt;/strong&gt; на устройствах &lt;code&gt;/dev/cu.*&lt;/code&gt; и X11-перенаправление через XQuartz.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Эти скриншоты сняты в macOS 6 декабря, с подключением к лабораторным машинам проекта:&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сессия SSH, разделённая на две панели, с открытой панелью Files на /etc сервера&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Карточка нового ключа хоста с отпечатком SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: папка «Программы» этого Mac и /var/log сервера рядом&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сессия SSH с меткой PROD на полосе идентификации, во вкладке и в строке состояния&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Рабочий стол Windows 11 через удалённый рабочий стол во вкладке MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;известные-ограничения&quot;&gt;Известные ограничения&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Пакет для Intel пока только запускали в CI, вручную его не проверяли, и ничего не проверяли в версиях macOS до 26.&lt;/li&gt;
+&lt;li&gt;X11-перенаправление поддерживается частично, а вкладка удалённого рабочего стола пока не подключается к GNOME Remote Desktop.&lt;/li&gt;
+&lt;li&gt;Масштаб терминала не запоминается после перезапуска.&lt;/li&gt;
+&lt;li&gt;Serial проверяли на виртуальной паре портов, а не с настоящим USB-адаптером.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;расскажите-нам&quot;&gt;Расскажите нам&lt;/h2&gt;
+&lt;p&gt;Что-то странное на вашем Mac? Начните &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;обсуждение на GitHub&lt;/a&gt; или откройте &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;задачу (issue)&lt;/a&gt;. Большинство исправлений выходит в течение нескольких часов или дней.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MobaXterm для Linux? MyXterm 0.1.0 в Linux</title>
+    <id>tag:myxterm.org,2026-12-09:ru/news/linux-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/linux-what-works"/>
+    <published>2026-12-09T00:00:00Z</published>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <summary>MobaXterm есть только для Windows. MyXterm 0.1.0 — бесплатный SSH-клиент с SFTP для Linux: .deb, .rpm, AppImage, Wayland и X11, хранилище ключей, serial.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hosts-dark.png&quot; alt=&quot;Страница Hosts в Linux с сохранёнными сессиями с метками PROD, STG и LAB, тёмная тема.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MobaXterm — программа для Windows, в Linux она не работает. MyXterm — бесплатный аналог с открытым кодом: SSH-клиент с SFTP-браузером, и 0.1.0 работает на x64-компьютерах с Linux под Wayland или X11 с драйвером Vulkan. Здесь — что работает, как установить и что ещё не проверено. Подробности, от правил окон до группы &lt;code&gt;dialout&lt;/code&gt;, — в новом руководстве &lt;a href=&quot;https://myxterm.org/ru/articles/myxterm-on-linux&quot;&gt;MyXterm в Linux&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;установка&quot;&gt;Установка&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Debian, Ubuntu, Mint, Pop!_OS:&lt;/strong&gt; &lt;code&gt;sudo apt install ./myxterm_&amp;lt;ver&amp;gt;_amd64.deb&lt;/code&gt;. Не убирайте &lt;code&gt;./&lt;/code&gt;, чтобы apt взял локальный файл.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fedora, RHEL и совместимые, openSUSE:&lt;/strong&gt; &lt;code&gt;sudo dnf install ./myxterm-&amp;lt;ver&amp;gt;-1.x86_64.rpm&lt;/code&gt; или &lt;code&gt;sudo zypper install&lt;/code&gt; с тем же файлом.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Любой другой дистрибутив:&lt;/strong&gt; AppImage (ему нужен FUSE или &lt;code&gt;--appimage-extract-and-run&lt;/code&gt;) либо переносимый &lt;code&gt;.tar.gz&lt;/code&gt;, который хранит данные в папке рядом с программой.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Пакеты пока не подписаны GPG; проверьте их командой &lt;code&gt;sha256sum -c SHA256SUMS --ignore-missing&lt;/code&gt;. Все файлы лежат на &lt;a href=&quot;https://myxterm.org/ru/download-linux&quot;&gt;странице загрузки&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Каждую ночь CI устанавливает, запускает, обновляет и удаляет пакеты в чистых контейнерах: &lt;code&gt;.deb&lt;/code&gt; в Ubuntu 22.04, 24.04 и 26.04 и Debian 12, &lt;code&gt;.rpm&lt;/code&gt; в Rocky Linux 9, AlmaLinux 9 и Fedora, AppImage в Ubuntu 24.04. Вручную MyXterm запускали на рабочем столе GNOME в Ubuntu 26.04 под Wayland и X11.&lt;/p&gt;
+&lt;h2 id=&quot;что-работает&quot;&gt;Что работает&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH&lt;/strong&gt; по умолчанию через ваш системный OpenSSH, поэтому &lt;code&gt;~/.ssh/config&lt;/code&gt;, агент и ключи работают так же, как в терминале. Хосты из &lt;code&gt;~/.ssh/config&lt;/code&gt; показаны в боковой панели. Для отдельной сессии можно выбрать встроенный движок.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Files и Commander:&lt;/strong&gt; SFTP через то же соединение и копирование в двух панелях между вашим компьютером и сервером.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Пароли&lt;/strong&gt; в Secret Service: GNOME Keyring, KWallet или KeePassXC. Без него MyXterm сообщает об этом и не использует файл как запасной вариант.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Serial-консоли:&lt;/strong&gt; один раз добавьте себя в группу &lt;code&gt;dialout&lt;/code&gt; (в Arch — &lt;code&gt;uucp&lt;/code&gt;) и войдите в систему заново.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Удалённый рабочий стол&lt;/strong&gt; во вкладке (пока экспериментальной), с xrdp и серверами Windows; Remmina или FreeRDP, если вы предпочитаете их. VNC открывается в vncviewer или Remmina; встроенная вкладка VNC есть в &lt;a href=&quot;https://myxterm.org/ru/roadmap&quot;&gt;дорожной карте&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сочетания клавиш&lt;/strong&gt; с Ctrl+Shift, как в GNOME Terminal.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Эти скриншоты сняты на рабочем столе Linux 6 декабря, SSH шёл на тот же компьютер:&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Вкладка, разделённая на две панели терминала&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Карточка нового ключа хоста с отпечатком SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Терминал SSH с панелью Files (SFTP) рядом&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: этот компьютер и сервер рядом, копирование с проверкой&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Сессия SSH с меткой PROD на полосе идентификации, во вкладке и в строке состояния&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;известные-ограничения&quot;&gt;Известные ограничения&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Только x64, GPG-подписей и репозитория apt или dnf пока нет.&lt;/li&gt;
+&lt;li&gt;Wayland проверен меньше, чем X11, а рабочие столы, кроме GNOME, вручную не проверены.&lt;/li&gt;
+&lt;li&gt;Вкладка удалённого рабочего стола пока не подключается к GNOME Remote Desktop; X11-перенаправление поддерживается частично.&lt;/li&gt;
+&lt;li&gt;Serial с настоящим адаптером и методы ввода вроде IBus и fcitx5 в Linux не проверялись.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;расскажите-нам&quot;&gt;Расскажите нам&lt;/h2&gt;
+&lt;p&gt;Используете другой дистрибутив или рабочий стол? Расскажите, как всё прошло. Начните &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;обсуждение на GitHub&lt;/a&gt; или откройте &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;задачу (issue)&lt;/a&gt;; большинство исправлений выходит в течение нескольких часов или дней.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Бесплатный SSH-клиент для Windows: 0.1.0</title>
+    <id>tag:myxterm.org,2026-12-08:ru/news/windows-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ru/news/windows-what-works"/>
+    <published>2026-12-08T00:00:00Z</published>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0 — бесплатный SSH-клиент с SFTP для Windows 10 и 11: MSI, zip или Scoop, вкладки PowerShell и WSL, RDP и что ещё не проверено.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-hosts-dark.png&quot; alt=&quot;Страница Hosts в Windows 11 с сохранёнными сессиями с метками PROD, STG и LAB, тёмная тема.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MyXterm 0.1.0 — бесплатный SSH-клиент с открытым кодом и SFTP-браузером для Windows 10 и 11 на ПК с x64. Это краткая версия: что работает, как установить и что мы ещё не проверяли. Всё подробно, от вкладок WSL до COM-портов, — в новом руководстве &lt;a href=&quot;https://myxterm.org/ru/articles/myxterm-on-windows&quot;&gt;MyXterm в Windows&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;установка&quot;&gt;Установка&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Установщик:&lt;/strong&gt; &lt;code&gt;.msi&lt;/code&gt; ставится для всех пользователей в &lt;code&gt;C:\Program Files\MyXterm&lt;/code&gt; и обновляется поверх установленной версии. Для тихой установки: &lt;code&gt;msiexec /i &amp;lt;file&amp;gt;.msi /qn&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Переносимая версия:&lt;/strong&gt; &lt;code&gt;.zip&lt;/code&gt; не требует ни установщика, ни прав администратора. Сессии, настройки и доверенные хосты хранятся в папке &lt;code&gt;data&lt;/code&gt; рядом с &lt;code&gt;myxterm.exe&lt;/code&gt;, поэтому программа работает и с флешки.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Scoop:&lt;/strong&gt; &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt;, затем &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store:&lt;/strong&gt; отправлено 4 декабря и всё ещё проходит сертификацию.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Файлы для Windows пока не подписаны, поэтому SmartScreen показывает «Система Windows защитила ваш компьютер» (Windows protected your PC). Сверьте файл с &lt;code&gt;SHA256SUMS&lt;/code&gt;, затем нажмите &lt;strong&gt;Подробнее&lt;/strong&gt; (More info) и &lt;strong&gt;Выполнить в любом случае&lt;/strong&gt; (Run anyway). Все файлы лежат на &lt;a href=&quot;https://myxterm.org/ru/download-windows&quot;&gt;странице загрузки&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;что-работает&quot;&gt;Что работает&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Локальные вкладки:&lt;/strong&gt; по умолчанию PowerShell 7 или Windows PowerShell; cmd, Git Bash, MSYS2, Cygwin и каждый дистрибутив WSL — в списке оболочек.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH:&lt;/strong&gt; по умолчанию встроенный движок, потому что клиент OpenSSH из Windows не умеет делить одно соединение между панелями; системный OpenSSH можно выбрать для отдельной сессии. Ключи хостов проверяются при первом подключении и хранятся в том же файле &lt;code&gt;known_hosts&lt;/code&gt;, что и у OpenSSH.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Files и Commander:&lt;/strong&gt; SFTP рядом с терминалом через то же соединение и копирование в двух панелях между ПК и сервером.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Удалённый рабочий стол&lt;/strong&gt; во вкладке (пока экспериментальной) или, если вы предпочитаете, в «Подключении к удалённому рабочему столу». VNC открывается в вашем клиенте VNC; встроенная вкладка VNC есть в &lt;a href=&quot;https://myxterm.org/ru/roadmap&quot;&gt;дорожной карте&lt;/a&gt;. Serial-консоли на COM-портах.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Пароли&lt;/strong&gt; в Диспетчере учётных данных Windows, а не в файле.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сочетания клавиш&lt;/strong&gt; с Ctrl+Shift, как в Windows Terminal. Символы AltGr, такие как @ и {, в терминалах работают.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Каждую версию начиная с 0.1.0-rc.1 перед публикацией проверяли вручную в Windows 11 и Windows Server 2022, в том числе SSH, SFTP и удалённый рабочий стол. Для релиз-кандидата 5 проверка охватывала установщик, вкладки PowerShell и cmd, разделение на панели, SSH с ключом, SFTP, проброс порта и SOCKS-прокси. Эти скриншоты сняты в Windows 11 6 декабря, SSH шёл на тот же ПК:&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-terminal-split-dark.png&quot; width=&quot;1120&quot; height=&quot;578&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Две панели PowerShell в одной вкладке, каждая помечена LOCAL&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Карточка нового ключа хоста с отпечатком SHA256 и кнопками Trust and save, Trust once и Cancel&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-files-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Терминал SSH с панелью Files (SFTP) рядом&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-commander-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: этот ПК и сервер рядом, копирование с проверкой&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;При закрытии вкладки PROD сначала спрашивают подтверждение&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;известные-ограничения&quot;&gt;Известные ограничения&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Подписи кода пока нет, и нет сборки для ARM64.&lt;/li&gt;
+&lt;li&gt;Вручную в Windows пока не проверено: serial с настоящим адаптером, X11-перенаправление, масштаб экрана 125 % и 150 % и обновление изнутри приложения.&lt;/li&gt;
+&lt;li&gt;Сочетания с Shift и клавишей пунктуации рассчитаны на раскладку US: в немецкой раскладке Ctrl+Shift+, не открывает настройки.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;расскажите-нам&quot;&gt;Расскажите нам&lt;/h2&gt;
+&lt;p&gt;Нашли проблему или у вас на ПК что-то работает иначе? Начните &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;обсуждение на GitHub&lt;/a&gt; или откройте &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;задачу (issue)&lt;/a&gt;. Большинство исправлений выходит в течение нескольких часов или дней.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Безопасность продакшена: всегда видно, на каком вы хосте</title>
     <id>tag:myxterm.org,2026-12-07:ru/news/production-safety</id>

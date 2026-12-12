@@ -1,8 +1,24 @@
 # Let the Files panel follow your terminal folder (OSC 7)
 
 The Files panel can follow the folder your remote shell is in ("Follow terminal folder", off by default) and offers a
-one-click "Go to terminal folder". For that the shell on the server has to tell the terminal where it is, with the
-standard OSC 7 sequence. MyXterm never changes remote shells by itself: add one of the snippets below to your shell's
+one-click "Go to terminal folder". It learns the folder in one of two ways.
+
+**Linux servers, nothing to set up (since 0.1.2).** While Follow is on, each time you press Enter in the terminal
+MyXterm waits 0.4 s and then asks the server where the terminal is. It runs one fixed, read-only command on its own
+channel of the same SSH connection; that command reads `/proc` and finds the folder of the program in the
+foreground of your terminal. Nothing is typed into your terminal, and the shell's history doesn't change. It works
+in bash, sh, Check Point Expert mode and other shells with no OSC 7. It can't tell when:
+
+- the server isn't Linux (no `/proc`), or the account can't run commands (SFTP-only accounts, network devices);
+- the foreground program belongs to another user (after `sudo -i` or `su`): the panel stays where it was;
+- two terminals share one connection;
+- you're inside `tmux` or `screen`.
+
+When the foreground program is `ssh`, `telnet`, `docker` or a similar client, the panel says the terminal is on a
+different host and stays where it is.
+
+**OSC 7 from the shell, on any server.** If the shell sends the standard OSC 7 sequence, MyXterm uses that and
+never asks the server. MyXterm never changes remote shells by itself: add one of the snippets below to your shell's
 start-up file **on the server** if you want this.
 
 The report names the host (`$HOSTNAME` / `hostname`). The Files panel only follows it when that host is the one the

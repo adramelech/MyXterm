@@ -117,6 +117,25 @@ The domain is registered at IONOS and uses IONOS name servers. A Cloudflare Page
 Keep the IONOS registration on auto-renew (it expires 2027-11-27); moving DNS to Cloudflare does not move the
 registration.
 
+## Mirror on GitHub Pages (`ru.myxterm.org`)
+
+Some networks (Russia since 2025) slow down traffic to Cloudflare. The mirror serves the same pages from GitHub's
+CDN instead. The workflow `.github/workflows/website-mirror.yml` runs the Cloudflare build command, then
+`scripts/website/mirror.py`: it drops `_headers`, `_redirects` and this README, writes `CNAME`, and turns each plain
+redirect rule into a forwarding page (wildcard rules such as `/en/*` have no static equivalent). Pages keep their
+canonical and hreflang links to `https://myxterm.org`, so search engines index the main site, not the copy. The
+mirror opens in Russian: its `/` is the Russian home page and the English home is at `/en/` (`mirror.py`'s last
+argument, `ru`); the main site is not affected. It runs on
+every push to main that touches the site and daily at 07:00 UTC, so scheduled news appears on both on the same day.
+
+Setup (done 2026-12-12): repository Settings, Pages, Source "GitHub Actions"; custom domain `ru.myxterm.org`, Enforce
+HTTPS; Cloudflare DNS `ru` CNAME `adramelech.github.io`, **DNS only** (a proxied record would send the traffic back
+through Cloudflare and break GitHub's certificate); the domain is verified for the `adramelech` account (TXT
+`_github-pages-challenge-adramelech`) so no other account can claim it. Not on the mirror: the
+`Content-Security-Policy` and other `_headers` (GitHub Pages can't set response headers) and Cloudflare Web Analytics.
+Check after a change: `curl -sI https://ru.myxterm.org/` is 200 from GitHub (`server: GitHub.com`), a moved path such
+as `/release-notes` forwards, a missing path shows the 404 page.
+
 ## Download buttons and release asset names
 
 `/download` and the three per-system pages (`/download-windows`, `/download-macos`, `/download-linux`, each with only
@@ -397,7 +416,7 @@ python3 scripts/website/i18n.py status --stale     # per page: share shown in En
 python3 scripts/website/i18n.py check              # what CI runs: markup, facts, 14-day rule, hreflang, generated files
 python3 scripts/website/news.py lint               # English drafts and their translations (source hash, links, code)
 python3 scripts/website/news.py build              # writes website/<lang>/, the language blocks of the English pages, _redirects
-python3 -m unittest scripts/website/i18n_test.py scripts/website/news_test.py
+python3 scripts/website/run_tests.py scripts/website/*_test.py   # all Python tests, in parallel (-j N)
 ```
 
 - **Facts.** Elements with `data-i18n="fact"` (release and platform status, security and privacy claims, comparison

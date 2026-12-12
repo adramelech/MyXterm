@@ -61,6 +61,8 @@ enum Item {
 }
 
 pub struct RunOnView {
+    /// The page's scroll position and scrollbar (BUG-110).
+    pub(crate) scroll: crate::page_scroll::PageScroll,
     flow: Flow,
     selected: Vec<String>,
     sessions: SessionSource,
@@ -123,6 +125,7 @@ impl RunOnView {
             cx.notify();
         });
         RunOnView {
+            scroll: crate::page_scroll::PageScroll::new(),
             flow: Flow::new(),
             selected,
             sessions,
@@ -1562,7 +1565,7 @@ impl Render for RunOnView {
             .child(Self::caption(
                 "Preview, then one canary host, then the rest after you look. PROD hosts come last and each needs a tick. Nothing runs until you press the run button.",
             ));
-        div()
+        let page = div()
             .id("run-on")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key))
@@ -1574,6 +1577,7 @@ impl Render for RunOnView {
             .text_color(c(color::TEXT))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .child(
                 div()
                     .w_full()
@@ -1586,7 +1590,9 @@ impl Render for RunOnView {
                     .child(header)
                     .child(body)
                     .child(self.footer(cx)),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }
 

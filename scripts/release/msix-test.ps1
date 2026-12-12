@@ -8,15 +8,18 @@
 #      manifest's Publisher (so the package identity is exactly the Store one); trust it in LocalMachine\TrustedPeople.
 #      The certificate never leaves the runner: no file of it is written except a public .cer, and it is removed at
 #      the end. The signed copy is never uploaded.
-#   2. Add-AppxPackage; check the package (version, publisher, full trust, unvirtualized file system, files, no
-#      portable marker);
+#   2. Add-AppxPackage; check the package (version, publisher, full trust, flexible virtualization excluding only the
+#      two MyXterm data folders, files, no portable marker);
 #   3. through the app execution alias: --version, --paths (installed, package named), --self-check --keep
-#      --registry-probe (helpers from inside WindowsApps, data folders, Credential Manager, a child's registry write);
+#      --registry-probe (helpers from inside WindowsApps, data folders, Credential Manager, a child's registry write
+#      and a child's new file in %APPDATA%);
 #      by the full path too: --paths (identity of a process started by path, as OpenSSH starts a ProxyCommand);
 #   4. where the test files landed: the real %APPDATA%\MyXterm / %LOCALAPPDATA%\MyXterm, not the package's private
-#      LocalCache (MSIX file-system virtualization is off); whether the child's HKCU key is in the real registry;
+#      LocalCache (the two folders are excluded from MSIX virtualization); the child's HKCU key and %APPDATA% file are
+#      in the real registry and folder (a shell in a tab must not write into the package's private copy);
 #   5. the package's myxterm.exe runs from outside the package too (a system-OpenSSH ProxyCommand does that);
-#   6. Remove-AppxPackage: package and alias gone; the user's data and Credential Manager entries stay.
+#   6. Remove-AppxPackage: package and alias gone; the user's data, the child's key and file, and Credential Manager
+#      entries stay.
 # Usage: msix-test.ps1 -Msix <unsigned .msix> -ExpectVersion <what myxterm --version prints>
 param(
   [Parameter(Mandatory = $true)][string]$Msix,
@@ -39,7 +42,8 @@ if (-not $Work) {
 $appData = Join-Path $env:APPDATA 'MyXterm'
 $localData = Join-Path $env:LOCALAPPDATA 'MyXterm'
 $regKey = 'HKCU:\Software\MyXtermSelfCheck'
-foreach ($p in @($appData, $localData, $regKey)) {
+$childFile = Join-Path $env:APPDATA 'MyXtermSelfCheckChild.txt'
+foreach ($p in @($appData, $localData, $regKey, $childFile)) {
   if (Test-Path $p) { Fail "$p already exists: this machine has MyXterm data, refusing to run (the test deletes it)" }
 }
 
@@ -61,8 +65,17 @@ $publisher = $manifest.Package.Identity.Publisher
 $version = $manifest.Package.Identity.Version
 Write-Output "package $name $version, publisher $publisher"
 if (Get-AppxPackage -Name $name) { Fail "$name is already installed: refusing to run" }
-$regVirtualization = $manifest.Package.Properties.RegistryWriteVirtualization
-Write-Output "manifest RegistryWriteVirtualization: $(if ($regVirtualization) { $regVirtualization } else { '(not set: on)' })"
+# Store policy 10.6.3 (ADR-0012 §4): no package-wide switch-off, only the two MyXterm folders excluded.
+$props = $manifest.Package.Properties
+if ($props.FileSystemWriteVirtualization -is [string] -or $props.RegistryWriteVirtualization -is [string]) {
+  Fail 'the manifest turns write virtualization off for the whole package (desktop6); Store policy 10.6.3 refuses that'
+}
+$excluded = @($props.FileSystemWriteVirtualization.ExcludedDirectories.ExcludedDirectory)
+$want = @('$(KnownFolder:RoamingAppData)\MyXterm', '$(KnownFolder:LocalAppData)\MyXterm')
+if ((Compare-Object $excluded $want) -or $props.RegistryWriteVirtualization) {
+  Fail "virtualization exclusions are not exactly the two MyXterm folders: $($excluded -join ', ')"
+}
+Write-Output "virtualization excludes only: $($excluded -join ', ')"
 
 $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
 $sdk = Get-ChildItem $kits -Directory -Filter '10.*' | Sort-Object { [version]$_.Name } -Descending |
@@ -142,7 +155,7 @@ try {
   Write-Output $check
   if ($code -ne 0) { Fail "--self-check failed (exit $code)" }
 
-  Step 'where the files landed (MSIX file-system virtualization is off)'
+  Step 'where the files landed (the two MyXterm folders are excluded from MSIX virtualization)'
   $private = Join-Path $env:LOCALAPPDATA ("Packages\" + $pkg.PackageFamilyName)
   $realConfig = Join-Path $appData 'self-check.txt'
   $realCache = Join-Path $localData 'self-check.txt'
@@ -157,16 +170,15 @@ try {
   if ($cred -notmatch [regex]::Escape($credTarget)) { Fail "$credTarget is not visible outside the package" }
   Write-Output "Credential Manager entry $credTarget is visible outside the package"
 
-  Step 'where the child process registry write landed (review MSIX_STORE R1 S-gate 1)'
+  Step 'where the child process writes landed (review MSIX_STORE R1 S-gate 1): a shell in a tab must reach the real system'
   $regOutside = Test-Path $regKey
   Write-Output "$regKey visible outside the package: $regOutside"
-  if ($regVirtualization -eq 'disabled') {
-    if (-not $regOutside) { Fail 'a child of the packaged app wrote HKCU, but the real registry does not have it' }
-  } elseif ($regOutside) {
-    Write-Output 'registry write virtualization is on in the manifest, yet the write reached the real registry'
-  } else {
-    Write-Output '::warning::with registry write virtualization on, a child of the packaged app (like a shell in a tab) writes HKCU into the package-private hive'
-  }
+  if (-not $regOutside) { Fail 'a child of the packaged app wrote HKCU, but the real registry does not have it' }
+  $virtChild = Join-Path $private 'LocalCache\Roaming\MyXtermSelfCheckChild.txt'
+  Write-Output ("{0,-6} {1}" -f (Test-Path $childFile), $childFile)
+  Write-Output ("{0,-6} {1}" -f (Test-Path $virtChild), $virtChild)
+  if (-not (Test-Path $childFile)) { Fail 'a child of the packaged app created a file in %APPDATA%, but the real folder does not have it' }
+  if (Test-Path $virtChild) { Fail 'a child process''s file was redirected into the package-private LocalCache' }
 
   Step 'myxterm.exe runs by its full path from outside the package (as a system-OpenSSH ProxyCommand would)'
   $real = Join-Path $dir 'myxterm.exe'
@@ -220,7 +232,8 @@ try {
   if (Test-Path $alias) { Fail "the alias $alias is left behind" }
   if (-not (Test-Path $sessions) -or (Get-FileHash $sessions).Hash -ne $before) { Fail 'uninstall touched the user data' }
   if (-not (Test-Path $realConfig)) { Fail 'uninstall removed data the app wrote to %APPDATA%\MyXterm' }
-  if ($regVirtualization -eq 'disabled' -and -not (Test-Path $regKey)) { Fail 'uninstall removed the HKCU key a child process wrote' }
+  if (-not (Test-Path $regKey)) { Fail 'uninstall removed the HKCU key a child process wrote' }
+  if (-not (Test-Path $childFile)) { Fail 'uninstall removed the %APPDATA% file a child process wrote' }
   $cred = cmdkey /list:$credTarget | Out-String
   if ($cred -notmatch [regex]::Escape($credTarget)) { Fail 'uninstall removed the app''s Credential Manager entry' }
   $cred = cmdkey /list:MyXterm-msix-test | Out-String
@@ -234,6 +247,6 @@ try {
   }
   cmdkey /delete:MyXterm-msix-test | Out-Null
   cmdkey /delete:$credTarget | Out-Null
-  Remove-Item -Recurse -Force $appData, $localData, $regKey -ErrorAction SilentlyContinue
+  Remove-Item -Recurse -Force $appData, $localData, $regKey, $childFile -ErrorAction SilentlyContinue
   Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
 }

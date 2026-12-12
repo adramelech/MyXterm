@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>Cliente SSH grátis no Windows: MyXterm 0.1.0 · Notícias do MyXterm</title>
+  <meta name="description" content="MyXterm 0.1.0, um cliente SSH grátis com SFTP para Windows 10 e 11: MSI, zip ou Scoop, abas de PowerShell e WSL, RDP e o que ainda não foi testado.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="application/atom+xml" title="Notícias do MyXterm" href="/pt-br/news.xml">
+  <link rel="canonical" href="https://myxterm.org/pt-br/news/windows-what-works">
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/news/windows-what-works">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/news/windows-what-works">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/news/windows-what-works">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/news/windows-what-works">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/news/windows-what-works">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/news/windows-what-works">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/news/windows-what-works">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/news/windows-what-works">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Cliente SSH grátis no Windows: MyXterm 0.1.0">
+  <meta property="og:description" content="MyXterm 0.1.0, um cliente SSH grátis com SFTP para Windows 10 e 11: MSI, zip ou Scoop, abas de PowerShell e WSL, RDP e o que ainda não foi testado.">
+  <meta property="og:url" content="https://myxterm.org/pt-br/news/windows-what-works">
+  <meta property="og:image" content="https://myxterm.org/assets/os/windows-hosts-dark.png">
+  <meta property="og:image:width" content="1120">
+  <meta property="og:image:height" content="730">
+  <meta property="og:image:alt" content="A página Hosts no Windows 11 com sessões salvas marcadas como PROD, STG e LAB, tema escuro.">
+  <meta property="article:published_time" content="2026-12-08">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cliente SSH grátis no Windows: MyXterm 0.1.0">
+  <meta name="twitter:description" content="MyXterm 0.1.0, um cliente SSH grátis com SFTP para Windows 10 e 11: MSI, zip ou Scoop, abas de PowerShell e WSL, RDP e o que ainda não foi testado.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/os/windows-hosts-dark.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Cliente SSH grátis no Windows: MyXterm 0.1.0", "description": "MyXterm 0.1.0, um cliente SSH grátis com SFTP para Windows 10 e 11: MSI, zip ou Scoop, abas de PowerShell e WSL, RDP e o que ainda não foi testado.", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "url": "https://myxterm.org/pt-br/news/windows-what-works", "mainEntityOfPage": "https://myxterm.org/pt-br/news/windows-what-works", "inLanguage": "pt-BR", "image": "https://myxterm.org/assets/os/windows-hosts-dark.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Notícias", "item": "https://myxterm.org/pt-br/news"}, {"@type": "ListItem", "position": 2, "name": "Cliente SSH grátis no Windows: MyXterm 0.1.0", "item": "https://myxterm.org/pt-br/news/windows-what-works"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/pt-br/">MyXterm</a>
+      <nav class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="/pt-br/docs/">Documentação</a></li>
+          <li><a href="/pt-br/articles/">Artigos</a></li>
+          <li><a href="/pt-br/alternatives">Comparação</a></li>
+          <li><a href="/pt-br/faq">Perguntas</a></li>
+          <li><a href="/pt-br/roadmap">Roadmap</a></li>
+          <li><a href="/pt-br/news" aria-current="page">Novidades</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="Idioma: Português (Brasil) PT-BR"><span class="lang-name" lang="pt-BR">Português (Brasil)</span><span class="lang-code" aria-hidden="true">PT-BR</span></summary><nav aria-label="Idioma"><a class="lang-link" href="/news/windows-what-works" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/news/windows-what-works" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/windows-what-works" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/windows-what-works" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/ru/news/windows-what-works" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/windows-what-works" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/pt-br/download">Baixar</a>
+      <details class="mobile-menu"><summary>Menu</summary><nav aria-label="Menu principal (celular)"><a href="/pt-br/docs/">Documentação</a><a href="/pt-br/articles/">Artigos</a><a href="/pt-br/alternatives">Comparação</a><a href="/pt-br/faq">Perguntas</a><a href="/pt-br/roadmap">Roadmap</a><a href="/pt-br/news">Novidades</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="Tema: sistema" title="Tema: sistema" data-label-light="Tema: claro" data-label-dark="Tema: escuro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">A interface do aplicativo e o rastreador de issues no GitHub estão em inglês. As issues são lidas em inglês (em russo também são aceitas).</p>
+      <p class="breadcrumbs"><a href="/pt-br/news">Notícias</a> / Cliente SSH grátis no Windows: MyXterm 0.1.0</p>
+      <article class="doc post">
+<h1>Cliente SSH grátis no Windows: MyXterm 0.1.0</h1>
+<p class="doc-meta">Publicado em <time datetime="2026-12-08">8 de dezembro de 2026</time> · <a href="/pt-br/news.xml">feed Atom</a></p>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png" aria-label="Ver a imagem inteira: A página Hosts no Windows 11 com sessões salvas marcadas como PROD, STG e LAB, tema escuro."><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" decoding="async" alt="A página Hosts no Windows 11 com sessões salvas marcadas como PROD, STG e LAB, tema escuro."></a><figcaption>Windows 11, 6 de dezembro de 2026. Hosts de demonstração em endereços de documentação.</figcaption></figure>
+<p>O MyXterm 0.1.0 é um cliente SSH grátis e de código aberto, com navegador SFTP, para Windows 10 e 11 em PCs x64. Este post é a versão curta: o que funciona, como instalar e o que ainda não testamos. Tudo em detalhe, das abas WSL às portas COM, está no novo guia <a href="/pt-br/articles/myxterm-on-windows">MyXterm no Windows</a>.</p>
+<h2 id="instalação">Instalação</h2>
+<ul>
+<li><strong>Instalador:</strong> o <code>.msi</code> instala para todos os usuários em <code>C:\Program Files\MyXterm</code> e atualiza no mesmo lugar. Para uma instalação silenciosa: <code>msiexec /i &lt;file&gt;.msi /qn</code>.</li>
+<li><strong>Portátil:</strong> o <code>.zip</code> não precisa de instalador nem de direitos de administrador. Sessões, configurações e hosts confiáveis ficam em uma pasta <code>data</code> ao lado do <code>myxterm.exe</code>, então ele roda até de um pen drive.</li>
+<li><strong>Scoop:</strong> <code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket</code>, depois <code>scoop install myxterm/myxterm</code>.</li>
+<li><strong>Microsoft Store:</strong> enviado em 4 de dezembro e ainda em certificação.</li>
+</ul>
+<p>Os arquivos para Windows ainda não têm assinatura de código, então o SmartScreen mostra "O Windows protegeu seu computador". Confira o arquivo com o <code>SHA256SUMS</code>, depois clique em <strong>Mais informações</strong> e em <strong>Executar assim mesmo</strong>. Todos os arquivos estão na <a href="/pt-br/download-windows">página de download</a>.</p>
+<h2 id="o-que-funciona">O que funciona</h2>
+<ul>
+<li><strong>Abas locais:</strong> PowerShell 7 ou Windows PowerShell por padrão; cmd, Git Bash, MSYS2, Cygwin e toda distribuição WSL no seletor de shell.</li>
+<li><strong>SSH:</strong> o motor integrado por padrão, porque o cliente OpenSSH do Windows não consegue compartilhar uma conexão entre painéis; o OpenSSH do sistema pode ser escolhido por sessão. As chaves de host são verificadas na primeira conexão e guardadas no mesmo arquivo <code>known_hosts</code> do OpenSSH.</li>
+<li><strong>Files e Commander:</strong> SFTP ao lado do terminal, na mesma conexão, e uma cópia em dois painéis entre o PC e o servidor.</li>
+<li><strong>Remote Desktop</strong> em uma aba (ainda experimental), ou na Conexão de Área de Trabalho Remota, se você preferir. O VNC abre no seu visualizador VNC; uma aba VNC integrada está no <a href="/pt-br/roadmap">roadmap</a>. Consoles seriais em portas COM.</li>
+<li><strong>Senhas</strong> no Gerenciador de Credenciais do Windows, nunca em um arquivo.</li>
+<li><strong>Atalhos</strong> com Ctrl+Shift, como no Windows Terminal. Caracteres do AltGr, como @ e {, funcionam nos terminais.</li>
+</ul>
+<p>Cada versão desde a 0.1.0-rc.1 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop. No release candidate 5 isso cobriu o instalador, abas de PowerShell e cmd, divisões, SSH com chave, SFTP, um encaminhamento de porta e um proxy SOCKS. Estas capturas de tela são do Windows 11 em 6 de dezembro, com SSH para o próprio PC:</p>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-terminal-split-dark.png"><img src="/assets/os/windows-terminal-split-dark.png" width="1120" height="578" loading="lazy" decoding="async" alt="Dois painéis do PowerShell em uma aba, cada um marcado LOCAL"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hostkey-dark.png"><img src="/assets/os/windows-hostkey-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Cartão de nova chave de host com a impressão digital SHA256 e os botões Trust and save, Trust once e Cancel"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-files-dark.png"><img src="/assets/os/windows-files-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Um terminal SSH com o painel Files (SFTP) ao lado"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-commander-dark.png"><img src="/assets/os/windows-commander-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Commander: este PC e o servidor lado a lado, com uma cópia verificada"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-prod-strip-dark.png"><img src="/assets/os/windows-prod-strip-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="Fechar uma aba PROD pede confirmação antes"></a></figure>
+<h2 id="limitações-conhecidas">Limitações conhecidas</h2>
+<ul>
+<li>Ainda sem assinatura de código e sem build para ARM64.</li>
+<li>Ainda não testado à mão no Windows: serial com um adaptador real, encaminhamento X11, escala de tela de 125 % e 150 %, e a atualização de dentro do app.</li>
+<li>Atalhos com Shift e uma tecla de pontuação seguem o layout americano: no layout alemão, Ctrl+Shift+, não abre o Settings.</li>
+</ul>
+<h2 id="conte-para-nós">Conte para nós</h2>
+<p>Encontrou um problema, ou algo que funciona diferente no seu PC? Abra uma <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> ou uma <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. A maioria das correções sai em horas ou dias.</p>
+<nav class="post-nav" aria-label="Mais notícias"><a href="/pt-br/news/production-safety" rel="prev">Anterior: Segurança em produção: saber em qual host você está</a> <a href="/pt-br/news/linux-what-works" rel="next">Próximo: MobaXterm para Linux? MyXterm 0.1.0 no Linux</a> <a href="/pt-br/news">Todas as notícias</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>Grátis e de código aberto para sempre. Sem contas. Sem telemetria.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="Site">
+          <h2 class="footer-h">Site</h2>
+          <ul>
+            <li><a href="/pt-br/download">Download</a></li>
+            <li><a href="/pt-br/docs/">Documentação</a></li>
+            <li><a href="/pt-br/alternatives">Comparação</a></li>
+            <li><a href="/pt-br/free">Grátis para sempre</a></li>
+            <li><a href="/pt-br/mobaxterm-alternative">Alternativa ao MobaXterm</a></li>
+            <li><a href="/pt-br/docs/guides/">Guias</a></li>
+            <li><a href="/pt-br/termius-securecrt-alternative">Alternativa ao Termius e ao SecureCRT</a></li>
+            <li><a href="/pt-br/faq">Perguntas</a></li>
+            <li><a href="/pt-br/news">Novidades</a></li>
+            <li><a href="/pt-br/docs/changelog">Notas de versão</a></li>
+            <li><a href="/pt-br/roadmap">Roadmap</a></li>
+            <li><a href="/pt-br/docs/security">Segurança</a></li>
+            <li><a href="/pt-br/privacy">Privacidade</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">Repositório</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">Discussões</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">Política de segurança</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="Idioma">
+          <h2 class="footer-h">Idioma</h2>
+          <ul><li><a href="/news/windows-what-works" hreflang="en" lang="en">English</a></li><li><a href="/de/news/windows-what-works" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/windows-what-works" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/windows-what-works" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt-br/news/windows-what-works" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="/ru/news/windows-what-works" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/windows-what-works" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">Esta tradução ainda não foi revisada por um falante nativo. Ajude a melhorá-la no GitHub: <a href="/pt-br/docs/contributing#translations">como ajudar com a tradução</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
+      <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-08">08/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

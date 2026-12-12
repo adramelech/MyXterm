@@ -373,6 +373,8 @@ pub(crate) enum ConnEvent {
     State,
     /// The server said its own host name (for OSC 7 matching).
     RemoteHost(String),
+    /// Where the terminal on this connection is, read from the server's `/proc` (shells without OSC 7).
+    TermFolder(myxterm_files::TermFolder),
     Listing {
         generation: u64,
         path: String,
@@ -587,6 +589,7 @@ impl FileConn {
                 self.remote_host = Some(name.clone());
                 cx.emit(ConnEvent::RemoteHost(name));
             }
+            Event::TermFolder(t) => cx.emit(ConnEvent::TermFolder(t)),
             Event::Unavailable { reason } => {
                 self.transfers.connection_lost(&reason);
                 self.in_place.clear();
@@ -687,6 +690,13 @@ impl FileConn {
                 true
             }
             None => false,
+        }
+    }
+
+    /// Asks the server where the terminal on this connection is (answered with [`ConnEvent::TermFolder`]).
+    pub(crate) fn probe_terminal_folder(&mut self) {
+        if let Some(f) = self.files() {
+            f.probe_terminal_folder();
         }
     }
 

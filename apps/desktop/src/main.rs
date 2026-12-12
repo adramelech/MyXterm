@@ -25,6 +25,7 @@ mod host_index_reference;
 mod keys;
 mod keys_view;
 mod nettools_view;
+mod page_scroll;
 mod palette;
 mod password_change;
 mod paste_guard;
@@ -54,6 +55,7 @@ mod tunnels_view;
 mod updates;
 mod vault_io;
 mod vnc_view;
+mod window_geometry;
 mod workspace;
 
 use gpui::{
@@ -366,12 +368,59 @@ fn window_menu() -> Vec<MenuItem> {
     ]
 }
 
-/// Initial window size in logical px. `MYXTERM_WINDOW=WIDTHxHEIGHT` overrides it (used to check narrow-window layouts);
-/// anything unparsable or below the minimum window size falls back to the default.
-fn initial_window_size() -> (f32, f32) {
-    parse_window_size(std::env::var("MYXTERM_WINDOW").ok().as_deref()).unwrap_or((1180.0, 760.0))
+/// Where the main window opens: `MYXTERM_WINDOW` (layout checks, centred), else where it was when the app last ran
+/// (issue #212), checked against the displays connected now, else centred at a size that fits the primary display
+/// with its title bar on screen (issue #221). See `window_geometry`.
+fn initial_window(cx: &App) -> (WindowBounds, Option<gpui::DisplayId>) {
+    use window_geometry as wg;
+    let requested = parse_window_size(std::env::var("MYXTERM_WINDOW").ok().as_deref());
+    let displays = cx.displays();
+    let primary_id = cx.primary_display().map(|d| d.id());
+    let screens: Vec<wg::Screen> = displays
+        .iter()
+        .map(|d| {
+            let v = d.visible_bounds();
+            wg::Screen {
+                id: d.uuid().ok().map(|u| u.to_string()),
+                visible: wg::Rect {
+                    x: v.origin.x.as_f32(),
+                    y: v.origin.y.as_f32(),
+                    w: v.size.width.as_f32(),
+                    h: v.size.height.as_f32(),
+                },
+            }
+        })
+        .collect();
+    let primary = displays.iter().position(|d| Some(d.id()) == primary_id);
+    let saved = if requested.is_some() {
+        None
+    } else {
+        wg::load()
+    };
+    let p = wg::place(
+        saved.as_ref(),
+        requested,
+        &screens,
+        primary,
+        wg::Chrome::platform(),
+    );
+    let b = Bounds::new(
+        point(px(p.bounds.x), px(p.bounds.y)),
+        size(px(p.bounds.w), px(p.bounds.h)),
+    );
+    // X11: maximized / full screen is asked for once the window is mapped (see `window_geometry::open_mode`).
+    let (mode, later) = wg::open_mode(p.mode, cx.compositor_name() == "X11");
+    wg::defer(later);
+    let bounds = match mode {
+        wg::Mode::Normal => WindowBounds::Windowed(b),
+        wg::Mode::Maximized => WindowBounds::Maximized(b),
+        wg::Mode::Fullscreen => WindowBounds::Fullscreen(b),
+    };
+    (bounds, p.screen.map(|i| displays[i].id()))
 }
 
+/// `MYXTERM_WINDOW=WIDTHxHEIGHT` in logical px (used to check narrow-window layouts); anything unparsable or below the
+/// minimum window size is ignored.
 fn parse_window_size(v: Option<&str>) -> Option<(f32, f32)> {
     let (w, h) = v?.trim().split_once(['x', 'X'])?;
     let (w, h) = (w.trim().parse::<f32>().ok()?, h.trim().parse::<f32>().ok()?);
@@ -530,10 +579,10 @@ fn main() {
                 }
             })
             .detach();
-            let (w, h) = initial_window_size();
-            let bounds = Bounds::centered(None, size(px(w), px(h)), cx);
+            let (bounds, display_id) = initial_window(cx);
             let options = WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
+                window_bounds: Some(bounds),
+                display_id,
                 titlebar: Some(TitlebarOptions {
                     title: Some("MyXterm".into()),
                     // macOS: content under a transparent title bar, traffic lights in the command bar row. Windows
@@ -545,7 +594,10 @@ fn main() {
                 // Linux: ask for server-side decorations; compositors without them (GNOME Wayland) fall back to
                 // client-side, and the top row then draws the window controls itself.
                 window_decorations: (!platform::IS_MAC).then_some(gpui::WindowDecorations::Server),
-                window_min_size: Some(size(px(480.0), px(300.0))),
+                window_min_size: Some(size(
+                    px(window_geometry::MIN_SIZE.0),
+                    px(window_geometry::MIN_SIZE.1),
+                )),
                 // Linux: Wayland app_id and X11 WM_CLASS. Must equal the installed desktop file's name
                 // (packaging/linux/org.myxterm.MyXterm.desktop) so docks and task switchers group the window under it.
                 app_id: Some(about::APP_ID.into()),

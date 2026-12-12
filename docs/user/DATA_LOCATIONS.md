@@ -8,7 +8,7 @@ MyXterm never writes a password to a file. Everything else lives in one folder p
 
 | What | macOS | Windows | Linux |
 |---|---|---|---|
-| Settings, saved sessions, tunnels, credential list, workspaces (`settings.toml`, `sessions.toml`, `tunnels.toml`, `credentials.toml`, `workspaces.toml`, and `last-session.toml` only while "Restore last session on start" is on) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
+| Settings, saved sessions, tunnels, credential list, workspaces, window size and position (`settings.toml`, `sessions.toml`, `tunnels.toml`, `credentials.toml`, `workspaces.toml`, `window.toml`, and `last-session.toml` only while "Restore last session on start" is on) | `~/Library/Application Support/MyXterm` | `%APPDATA%\MyXterm` | `$XDG_CONFIG_HOME/myxterm` (`~/.config/myxterm`) |
 | Session logs (default folder) | `…/MyXterm/logs` | `%APPDATA%\MyXterm\logs` | `~/.config/myxterm/logs` |
 | Temporary files (RDP launch files; files copied in an RDP tab, in `rdp-clipboard`) | `~/Library/Caches/MyXterm` | `%LOCALAPPDATA%\MyXterm` | `$XDG_CACHE_HOME/myxterm` (`~/.cache/myxterm`) |
 | Known SSH hosts | `~/.ssh/known_hosts` | `%USERPROFILE%\.ssh\known_hosts` | `~/.ssh/known_hosts` |
@@ -29,13 +29,15 @@ The Store version uses exactly the Windows folders in the table above: the real 
 - Switching between the Store version and the .msi keeps your sessions and settings; both see the same files.
 - **Uninstalling the Store version keeps your data**, like the .msi. Remove it by hand as described above if you want to.
 - Store apps normally write into a private copy (`%LOCALAPPDATA%\Packages\<package>\LocalCache\Roaming\…`) that
-  Windows deletes on uninstall. MyXterm's package turns that redirection off for files (ADR-0012), so nothing of
-  MyXterm's is kept there. The release workflow checks this on every build: a test file written by the installed
+  Windows deletes on uninstall. MyXterm's package excludes exactly its two folders, `%APPDATA%\MyXterm` and
+  `%LOCALAPPDATA%\MyXterm`, from that redirection (ADR-0012), so nothing of MyXterm's is kept there. This uses a
+  Windows 11 feature, so the Store version needs Windows 11; on Windows 10 use the .msi, zip or winget package. The release workflow checks this on every build: a test file written by the installed
   package appears in the real folders, not in `LocalCache`, and stays after uninstall.
 - Saved passwords: Windows Credential Manager, as for every Windows build (`org.myxterm.MyXterm/…` entries).
   Uninstalling keeps them too.
 - What you do in a MyXterm terminal (files in your profile, `HKCU` registry settings, tools you install) goes to the
-  real places, as in any other terminal: the package turns Windows' private redirection off for the registry too.
+  real places, as in any other terminal. The release workflow checks this too: a file in `%APPDATA%` and an `HKCU` key
+  written by a program the installed package starts are in the real folder and registry, and stay after uninstall.
 - Portable mode does not exist in the Store version: a `MyXterm.portable` file is ignored.
 - `myxterm --paths` in a terminal prints the folders and `package: <the Store package name>`.
 
@@ -49,7 +51,7 @@ MyXterm\
   myxterm.exe            (myxterm on Linux)
   MyXterm.portable       the switch; its contents don't matter
   data\
-    config\              settings.toml, sessions.toml, tunnels.toml, credentials.toml, workspaces.toml
+    config\              settings.toml, sessions.toml, tunnels.toml, credentials.toml, workspaces.toml, window.toml
     logs\                session logs (default folder)
     cache\               temporary RDP launch files
     ssh\known_hosts      hosts trusted by MyXterm's own SSH engine
