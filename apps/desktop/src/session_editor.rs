@@ -1744,14 +1744,24 @@ impl SessionEditor {
         }
         if h.proxied {
             Some("uses a proxy")
-        } else if h.jump
-            && self.vnc_security_shown()
-            && (cfg!(windows) || myxterm_paths::is_portable())
+        } else if let Some(w) = self
+            .vnc_security_shown()
+            .then(|| {
+                myxterm_vnc::policy::jump_refused(
+                    cfg!(windows),
+                    myxterm_paths::is_portable(),
+                    h.jump,
+                )
+            })
+            .flatten()
         {
-            Some(if cfg!(windows) {
-                "uses a jump host: not in the VNC tab on Windows yet"
-            } else {
-                "uses a jump host: not in the VNC tab of a portable install yet"
+            Some(match w {
+                myxterm_vnc::policy::JumpRefused::Windows => {
+                    "uses a jump host: not in the VNC tab on Windows yet"
+                }
+                myxterm_vnc::policy::JumpRefused::Portable => {
+                    "uses a jump host: not in the VNC tab of a portable install yet"
+                }
             })
         } else if h.prod && !self.editor_prod() {
             // The tab and the system-app launcher both open it as PROD (review VNC-TUNNEL-R1 M8).

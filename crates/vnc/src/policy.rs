@@ -611,6 +611,18 @@ pub enum JumpRefused {
     Portable,
 }
 
+/// Whether the VNC tab refuses a tunnel session with a jump chain (review VNC-TUNNEL-R2 S4): on Windows (the `-J`
+/// child is not in a job we can name yet and writes the user's known_hosts) and in the portable layout (the hop would
+/// use the user's known_hosts, not MyXterm's). Windows is named first when both hold.
+pub fn jump_refused(windows: bool, portable: bool, has_jump: bool) -> Option<JumpRefused> {
+    match (has_jump, windows, portable) {
+        (false, _, _) => None,
+        (true, true, _) => Some(JumpRefused::Windows),
+        (true, false, true) => Some(JumpRefused::Portable),
+        (true, false, false) => None,
+    }
+}
+
 /// How a tab tunnel ended or why it could not start (reviews VNC-TUNNEL-R1 M11, VNC-TUNNEL-R2 S1-S4). App-side:
 /// no new [`FailKind`] (that set is the helper's).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1423,6 +1435,18 @@ mod tests {
                     "(198.51.100.7:22) or for one of its jump hosts, and a tunnel never accepts"
                 )
         );
+    }
+
+    /// Review VNC-TUNNEL-R2 S4: a jump chain is refused on Windows and in the portable layout, allowed elsewhere.
+    #[test]
+    fn a_jump_chain_is_refused_on_windows_and_portable_only() {
+        assert_eq!(jump_refused(false, false, true), None, "Unix, installed");
+        assert_eq!(jump_refused(true, false, true), Some(JumpRefused::Windows));
+        assert_eq!(jump_refused(false, true, true), Some(JumpRefused::Portable));
+        assert_eq!(jump_refused(true, true, true), Some(JumpRefused::Windows));
+        for (w, p) in [(false, false), (true, false), (false, true), (true, true)] {
+            assert_eq!(jump_refused(w, p, false), None, "no jump host");
+        }
     }
 
     /// Review VNC-TUNNEL-R1 M10: ssh's lines are server text: escaped and capped, for Details only.
