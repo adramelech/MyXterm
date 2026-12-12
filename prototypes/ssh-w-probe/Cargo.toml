@@ -1,0 +1,11 @@
+[package]
+name = "ssh-w-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+description = "THROWAWAY probe: system OpenSSH `ssh -W` behaviour on Linux, macOS and Windows runners. Not product code."
+
+[workspace]
+
+[dependencies]

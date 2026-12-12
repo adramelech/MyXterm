@@ -1,0 +1,56 @@
+# PROTO-004 throw-away probe: how the system OpenSSH client behaves as an `ssh -W` stdio tunnel spawned by
+# std::process (binary pipes, exit statuses and stderr per failure, banner at LogLevel=ERROR, stdin close and
+# kill with ProxyJump, option acceptance). Each OS runs a local sshd on 127.0.0.1 and uploads a markdown report.
+# Expected ssh failures never fail the job; only infrastructure errors do (probe exit 2).
+name: ssh-w-probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/vnc-ssh-w-probe]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ssh-w-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  probe:
+    name: probe (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04, macos-latest, windows-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Toolchain (from rust-toolchain.toml)
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Build the probe
+        shell: bash
+        run: cargo build --release --manifest-path prototypes/ssh-w-probe/Cargo.toml --locked
+      - name: Probe (Linux, macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: prototypes/ssh-w-probe/ci/run-unix.sh prototypes/ssh-w-probe/target/release/ssh-w-probe "${{ matrix.os }}" "$RUNNER_TEMP/probe-out"
+      - name: Probe (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: prototypes/ssh-w-probe/ci/run-windows.ps1 -Probe prototypes/ssh-w-probe/target/release/ssh-w-probe.exe -Label "${{ matrix.os }}" -Out "$env:RUNNER_TEMP\probe-out"
+      - name: Report to the job summary
+        if: always()
+        shell: bash
+        run: cat "$RUNNER_TEMP"/probe-out/report-*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "no report" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ssh-w-probe-${{ matrix.os }}
+          path: ${{ runner.temp }}/probe-out
+          if-no-files-found: warn
