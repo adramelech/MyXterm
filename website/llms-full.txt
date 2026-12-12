@@ -205,9 +205,9 @@ Counted from `features.toml` each time the site is built. “Partial” means it
 | Tier | Total | Planned | In progress | Partial | Implemented | Verified |
 |---|---|---|---|---|---|---|
 | P0 (v1.0) | 95 | 31 | 1 | 63 | 0 | 0 |
-| P1 | 75 | 60 | 0 | 12 | 3 | 0 |
+| P1 | 77 | 62 | 0 | 12 | 3 | 0 |
 | P2 | 58 | 56 | 0 | 2 | 0 | 0 |
-| All | 228 | 147 | 1 | 77 | 3 | 0 |
+| All | 230 | 149 | 1 | 77 | 3 | 0 |
 
 Regression requirements and defects (`bugs.toml`) are counted in [docs/PROJECT_STATUS.md](https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md).
 
