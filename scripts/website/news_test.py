@@ -277,10 +277,11 @@ class NewsBuild(unittest.TestCase):
             page = self.site / f"{path}.html"
             check_html(self, page)
             self.assertIn(f'<link rel="canonical" href="{news.BASE}{path}">', page.read_text(encoding="utf-8"))
-        # Every top-level page that is meant to be found is in the sitemap (releases: empty without JS; 404: not a page).
+        # Every top-level page that is meant to be found is in the sitemap (releases: empty without JS; 404: not a page;
+        # yandex_*.html: Yandex Webmaster's ownership files, not pages).
         listed = {file for _, file in news.SITEMAP_PAGES}
         for f in self.site.glob("*.html"):
-            if f.name not in ("404.html", "releases.html"):
+            if f.name not in ("404.html", "releases.html") and not f.name.startswith("yandex_"):
                 self.assertIn(f.name, listed, f"{f.name} is missing from SITEMAP_PAGES")
 
     def test_link_to_a_later_post_fails(self):
