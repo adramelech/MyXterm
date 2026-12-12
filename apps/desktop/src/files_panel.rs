@@ -21,7 +21,7 @@ use crate::workspace::{keycap, plate};
 use gpui::{
     AnyView, App, ClipboardItem, Context, Entity, ExternalPaths, FocusHandle, FontWeight,
     KeyDownEvent, Modifiers, MouseButton, MouseDownEvent, PathPromptOptions, SharedString,
-    Subscription, Window, canvas, div, prelude::*, px, relative,
+    Subscription, Task, Window, canvas, div, prelude::*, px, relative,
 };
 use myxterm_files::{ConflictChoice, Mode, Op, join_remote, parent_remote};
 use myxterm_terminal::{WorkingDir, same_host};
@@ -432,8 +432,16 @@ pub struct FilesPanel {
     target_host: String,
     /// Follow the terminal's folder (OSC 7) while the terminal is on the bound host. Off by default.
     follow: bool,
-    /// The pane's last OSC 7 report.
+    /// The pane's last OSC 7 report, or what the server's `/proc` said (see [`Self::probe_soon`]).
     term_cwd: Option<WorkingDir>,
+    /// The shell sends OSC 7: its reports are used and the server is never asked.
+    osc7_seen: bool,
+    /// The server answered "can't tell" (not Linux, no `/proc`, `sudo -i` …): shown while following.
+    probe_unknown: bool,
+    /// "Go to terminal folder" was pressed before the server answered: go there when it does.
+    goto_pending: bool,
+    /// The debounced probe after Enter (dropping it cancels it).
+    probe_task: Option<Task<()>>,
     /// Inline rename (F2): the entry being renamed and the field.
     rename: Option<(String, Field)>,
     /// Delete confirmation for the selected entry.
@@ -662,6 +670,10 @@ enum TermFolder<'a> {
     Elsewhere(&'a str),
 }
 
+/// How long after Enter the server is asked where the terminal is (the command, `cd` included, runs first; a burst of
+/// Enter presses makes one question).
+const PROBE_DELAY: std::time::Duration = std::time::Duration::from_millis(400);
+
 /// What OSC 7 reports are matched against once the server said its own name: that name, plus the address the user
 /// connected to if it is an IP literal (a typed alias is dropped: it may be a short name a nested host also has).
 fn bound_after_hostname(target_host: &str, hostname: String) -> Vec<String> {
@@ -775,6 +787,10 @@ impl FilesPanel {
             target_host: target.host.clone(),
             follow: false,
             term_cwd: None,
+            osc7_seen: false,
+            probe_unknown: false,
+            goto_pending: false,
+            probe_task: None,
             rename: None,
             confirm_delete: None,
             chmod: None,
@@ -873,6 +889,7 @@ impl FilesPanel {
                     self.go_to_terminal_folder(cx);
                 }
             }
+            ConnEvent::TermFolder(t) => self.on_term_folder(t, cx),
             ConnEvent::Counted {
                 generation,
                 items,
@@ -1160,6 +1177,10 @@ impl FilesPanel {
     /// The pane's shell reported a folder (OSC 7). Followed only when "Follow terminal folder" is on and the report
     /// names the bound host; otherwise it is only remembered (and a different host is shown, never followed).
     pub fn set_terminal_cwd(&mut self, wd: WorkingDir, cx: &mut Context<Self>) {
+        // From now on the shell's own reports are the source: no more asking the server.
+        self.osc7_seen = true;
+        self.probe_unknown = false;
+        self.probe_task = None;
         if self.term_cwd.as_ref() == Some(&wd) {
             return;
         }
@@ -1184,6 +1205,73 @@ impl FilesPanel {
         self.follow = !self.follow;
         if self.follow {
             self.go_to_terminal_folder(cx);
+            self.probe_now(cx);
+        } else {
+            self.probe_task = None;
+            self.probe_unknown = false;
+        }
+    }
+
+    /// The user pressed Enter in this pane. A shell without OSC 7 (most servers, network appliances) never says where
+    /// it is, so while following, the server is asked once the command had a moment to run.
+    pub fn terminal_submitted(&mut self, cx: &mut Context<Self>) {
+        if self.follow && !self.osc7_seen {
+            self.probe_soon(cx);
+        }
+    }
+
+    /// Asks the server after [`PROBE_DELAY`]; a newer Enter restarts the wait (one question per burst of commands).
+    fn probe_soon(&mut self, cx: &mut Context<Self>) {
+        self.probe_task = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(PROBE_DELAY).await;
+            let _ = this.update(cx, |p, cx| p.probe_now(cx));
+        }));
+    }
+
+    /// Asks the server where the terminal is (its `/proc`, through the terminal's own connection; nothing is typed
+    /// into the terminal). Only when the shell sends no OSC 7.
+    fn probe_now(&mut self, cx: &mut Context<Self>) {
+        self.probe_task = None;
+        if self.osc7_seen || self.conn != Conn::Ready {
+            return;
+        }
+        self.fc.update(cx, |c, _| c.probe_terminal_folder());
+    }
+
+    fn on_term_folder(&mut self, t: myxterm_files::TermFolder, cx: &mut Context<Self>) {
+        if self.osc7_seen {
+            return;
+        }
+        let goto = std::mem::take(&mut self.goto_pending);
+        match t {
+            myxterm_files::TermFolder::Here(path) => {
+                self.probe_unknown = false;
+                // The answer comes from the bound host's own /proc over the bound connection: it is on this host.
+                let host = self.bound_hosts.first().cloned().unwrap_or_default();
+                self.term_cwd = Some(WorkingDir { host, path });
+                if self.follow || goto {
+                    self.go_to_terminal_folder(cx);
+                }
+            }
+            myxterm_files::TermFolder::Elsewhere(program) => {
+                self.probe_unknown = false;
+                self.term_cwd = Some(WorkingDir {
+                    host: format!("via {program}"),
+                    path: "/".into(),
+                });
+            }
+            myxterm_files::TermFolder::Unknown => self.probe_unknown = true,
+        }
+        cx.notify();
+    }
+
+    /// "Go to terminal folder": the last known folder, or (no OSC 7) ask the server first and go when it answers.
+    fn go_to_terminal_click(&mut self, cx: &mut Context<Self>) {
+        if self.osc7_seen {
+            self.go_to_terminal_folder(cx);
+        } else {
+            self.goto_pending = true;
+            self.probe_now(cx);
         }
     }
 
@@ -1905,10 +1993,12 @@ impl FilesPanel {
             .child(
                 tool_button("files-follow", "link", true, self.follow)
                     .tooltip(tip(
-                        if self.follow {
+                        if self.follow && self.probe_unknown {
+                            "Following the terminal folder, but this server doesn't show where the terminal is (Linux /proc or OSC 7 needed: see docs/user/OSC7.md). Click to stop"
+                        } else if self.follow {
                             "Following the terminal folder (click to stop)"
                         } else {
-                            "Follow terminal folder (needs OSC 7 from the shell; only on this host)"
+                            "Follow terminal folder (only on this host)"
                         },
                         &[],
                     ))
@@ -1918,11 +2008,13 @@ impl FilesPanel {
                     })),
             )
             .child({
+                // Without OSC 7 the button asks the server, so it works before any folder is known.
                 let here = ready
-                    && matches!(
-                        term_folder(self.term_cwd.as_ref(), &self.bound_hosts),
-                        TermFolder::Here(_)
-                    );
+                    && match term_folder(self.term_cwd.as_ref(), &self.bound_hosts) {
+                        TermFolder::Here(_) => true,
+                        TermFolder::Unknown => !self.osc7_seen,
+                        TermFolder::Elsewhere(_) => false,
+                    };
                 tool_button("files-goto-term", "terminal", here, false)
                     .tooltip(tip(
                         match term_folder(self.term_cwd.as_ref(), &self.bound_hosts) {
@@ -1930,16 +2022,17 @@ impl FilesPanel {
                             TermFolder::Elsewhere(_) => {
                                 "The terminal is on a different host".to_string()
                             }
-                            TermFolder::Unknown => {
-                                "Go to terminal folder (the shell hasn't reported one: see docs/user/OSC7.md)"
+                            TermFolder::Unknown if self.probe_unknown => {
+                                "Go to terminal folder (this server doesn't show where the terminal is: see docs/user/OSC7.md)"
                                     .to_string()
                             }
+                            TermFolder::Unknown => "Go to terminal folder".to_string(),
                         },
                         &[],
                     ))
                     .when(here, |d| {
                         d.on_click(cx.listener(|p, _, _, cx| {
-                            p.go_to_terminal_folder(cx);
+                            p.go_to_terminal_click(cx);
                             cx.notify();
                         }))
                     })

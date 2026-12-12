@@ -46,6 +46,27 @@ def render_tgt(t, seg, tgt, rendered=None):
     return i18n.PageRender(t, ctx).translated_run(seg, tgt)
 
 
+class CatalogCache(unittest.TestCase):
+    """parse_catalog remembers a parse by the file's text and hands out independent copies."""
+
+    def test_same_text_gives_equal_but_separate_data(self):
+        text = '[language]\ncode = "ru"\n[segments.k1]\nsrc = "Hello"\ntgt = "Привет"\npages = ["index"]\n'
+        a = i18n.parse_catalog(text)
+        b = i18n.parse_catalog(text)
+        self.assertEqual(a, b)
+        a["segments"]["k1"]["pages"].append("download")
+        a["segments"]["k1"]["tgt"] = "changed"
+        self.assertEqual(i18n.parse_catalog(text)["segments"]["k1"], {"src": "Hello", "tgt": "Привет", "pages": ["index"]})
+
+    def test_changed_text_is_parsed_again(self):
+        self.assertEqual(i18n.parse_catalog('x = 1\n'), {"x": 1})
+        self.assertEqual(i18n.parse_catalog('x = 2\n'), {"x": 2})
+
+    def test_invalid_toml_still_raises(self):
+        with self.assertRaises(tomllib.TOMLDecodeError):
+            i18n.parse_catalog('x = \n')
+
+
 class Keys(unittest.TestCase):
     def test_key_is_stable(self):
         # A change to normalization would silently mark every translation stale: keep this literal.

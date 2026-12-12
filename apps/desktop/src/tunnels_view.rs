@@ -38,6 +38,8 @@ struct Form {
 }
 
 pub struct TunnelsView {
+    /// The page's scroll position and scrollbar (BUG-110).
+    pub(crate) scroll: crate::page_scroll::PageScroll,
     store: Result<TunnelStore, String>,
     runner: Tunnels,
     states: HashMap<String, State>,
@@ -120,6 +122,7 @@ impl TunnelsView {
             }
         });
         let mut view = TunnelsView {
+            scroll: crate::page_scroll::PageScroll::new(),
             store: open_store(),
             runner,
             states: HashMap::new(),
@@ -188,7 +191,12 @@ impl TunnelsView {
         cx.new(|cx| TextInput::new(placeholder, value, cx).mono().max_len(256))
     }
 
-    fn open_form(&mut self, editing: Option<Tunnel>, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn open_form(
+        &mut self,
+        editing: Option<Tunnel>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let t = editing.clone().unwrap_or_default();
         let (destination, session) = match &t.via {
             Via::Ssh(v) => (v.destination.clone(), None),
@@ -356,6 +364,7 @@ impl TunnelsView {
             .when(on, |d| d.bg(c(color::SELECTED)))
             .hover(|s| s.bg(c(color::HOVER)))
             .text_size(px(size::UI_SECONDARY))
+            .text_color(c(color::TEXT))
             .child(label.into())
     }
 
@@ -567,6 +576,7 @@ impl TunnelsView {
                 .flex()
                 .items_center()
                 .gap_2()
+                .text_color(c(color::TEXT))
                 .cursor_pointer()
                 .on_click(cx.listener(|this, _, _, cx| {
                     if let Some(f) = this.form.as_mut() {
@@ -831,15 +841,17 @@ impl Render for TunnelsView {
                 body = body.child(list);
             }
         }
-        div()
+        let page = div()
             .id("tunnels")
             .track_focus(&self.focus)
             .size_full()
             .overflow_y_scroll()
             .bg(c(color::TERMINAL))
             .text_size(px(size::UI_TEXT))
+            .text_color(c(color::TEXT))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .child(
                 div()
                     .w_full()
@@ -885,6 +897,8 @@ impl Render for TunnelsView {
                             }),
                     )
                     .child(body),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }

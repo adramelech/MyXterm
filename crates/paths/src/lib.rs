@@ -48,8 +48,8 @@
 //! Windows' installer can write. Any other folder named `WindowsApps` (the per-user alias folder, `D:\Tools\WindowsApps`)
 //! is not the Store. The Store copy gets always the installed layout above, whatever is next to the executable. The
 //! package's folder is read-only and Microsoft-signed, so a marker can't be there by accident, and portable mode makes
-//! no sense for a Store install; a marker is ignored even if one appears. The package turns off MSIX's file-system
-//! write virtualization (`desktop6:FileSystemWriteVirtualization`), so `%APPDATA%\MyXterm` is the real per-user folder,
+//! no sense for a Store install; a marker is ignored even if one appears. The package excludes `%APPDATA%\MyXterm` and
+//! `%LOCALAPPDATA%\MyXterm` from MSIX's write virtualization (flexible virtualization, ADR-0012), so they are the real folders,
 //! shared with the MSI and zip builds and kept when the app is uninstalled (docs/user/DATA_LOCATIONS.md).
 //!
 //! If the portable `data/` folder can't be created or written (read-only medium, no permission), the layout stays

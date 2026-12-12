@@ -114,6 +114,9 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 
 ## News
 
+- [MobaXterm for Mac? MyXterm 0.1.0 on macOS](https://myxterm.org/news/macos-what-works) (2026-12-11): MobaXterm is Windows-only. MyXterm 0.1.0 is a free SSH client with SFTP for Mac: notarized .dmg or Homebrew, ~/.ssh/config, Keychain, RDP in a tab.
+- [MobaXterm for Linux? MyXterm 0.1.0 on Linux](https://myxterm.org/news/linux-what-works) (2026-12-09): MobaXterm is Windows-only. MyXterm 0.1.0 is a free SSH client with SFTP for Linux: .deb, .rpm or AppImage, Wayland and X11, keyring, serial ports.
+- [Free SSH client for Windows: MyXterm 0.1.0](https://myxterm.org/news/windows-what-works) (2026-12-08): MyXterm 0.1.0, a free SSH client with SFTP for Windows 10 and 11: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, and what is not tested yet.
 - [Production safety: knowing which host you are on](https://myxterm.org/news/production-safety) (2026-12-07): How MyXterm marks production: identity strips on every pane, PROD in words, "Connect to PROD" hints, and confirmations that Enter alone can't pass.
 - [MyXterm 0.1.1: a scrollbar for the terminal](https://myxterm.org/news/myxterm-0-1-1-terminal-scrollbar) (2026-12-07): MyXterm 0.1.1 gives the terminal a scrollbar and Shift+PgUp / Shift+PgDn scrollback, after a user reported that long output had no scrollbar.
 - [MyXterm 0.1.0, the first stable release](https://myxterm.org/news/myxterm-0-1-0) (2026-12-06): MyXterm 0.1.0 is the first stable release: everything from the five release candidates and the fixes since, with its known limitations listed.
