@@ -54,7 +54,7 @@ const TICK: usize = 7;
 const BELL: Duration = Duration::from_millis(1500);
 
 /// The per-host record of which identities used TLS, next to the pins. None in demo mode (nothing is written).
-fn records_path() -> Option<std::path::PathBuf> {
+pub(crate) fn records_path() -> Option<std::path::PathBuf> {
     if std::env::var_os("MYXTERM_DEMO").is_some() {
         return None;
     }
@@ -66,6 +66,62 @@ fn pins_path() -> Option<std::path::PathBuf> {
         return None;
     }
     myxterm_sessions::data_dir().map(|d| d.join("cert_pins.txt"))
+}
+
+/// What MyXterm remembers about a direct VNC identity's TLS, for the session editor (VNC-UI-R4 B2, M2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct TlsKnown {
+    /// The record says `tls`.
+    pub tls: bool,
+    /// The record says `plain-ok`.
+    pub plain_ok: bool,
+    /// A certificate is pinned.
+    pub pinned: bool,
+    /// The record or pin file can't be read (the tab connects to nothing; the editor says so).
+    pub unreadable: bool,
+}
+
+impl TlsKnown {
+    /// Something "Forget TLS record…" would remove.
+    pub fn any(&self) -> bool {
+        self.tls || self.plain_ok || self.pinned
+    }
+}
+
+pub(crate) fn tls_known(host: &str, port: u16) -> TlsKnown {
+    let mut k = TlsKnown::default();
+    if let Some(p) = records_path() {
+        match Records::open(&p).map(|r| r.lookup(None, host, port)) {
+            Ok(Ok(w)) => {
+                k.tls = w == Some(Word::Tls);
+                k.plain_ok = w == Some(Word::PlainOk);
+            }
+            _ => k.unreadable = true,
+        }
+    }
+    if let Some(p) = pins_path() {
+        match crate::rdp_view::pin_in_scope(&p, myxterm_vnc::PIN_SCOPE, host, port) {
+            Ok(pin) => k.pinned = pin.is_some(),
+            Err(_) => k.unreadable = true,
+        }
+    }
+    k
+}
+
+/// "Forget TLS record…": removes the identity's record word (and its damaged lines) and its VNC pin. Never for
+/// PROD (the editor doesn't offer it).
+pub(crate) fn forget_tls(host: &str, port: u16) -> Result<(), String> {
+    if let Some(p) = records_path() {
+        Records::open(&p)
+            .and_then(|mut r| r.forget(None, host, port))
+            .map_err(|e| format!("the TLS record couldn't be changed: {e}"))?;
+    }
+    if let Some(p) = pins_path() {
+        myxterm_tlstrust::pins::PinStore::open(&p)
+            .and_then(|mut s| s.remove(myxterm_vnc::PIN_SCOPE, host, port))
+            .map_err(|e| format!("the trusted certificate couldn't be removed: {e}"))?;
+    }
+    Ok(())
 }
 
 /// How much of the identity strip fits (VNC-UI-R4 M8): at `Full` everything; `Compact` drops the "VNC · built-in"
