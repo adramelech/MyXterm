@@ -78,7 +78,7 @@
       <h1>Primeiros passos: compilar a partir do código-fonte</h1>
       
       <p data-i18n="fact" class="doc-meta">Fonte: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/BUILD_GUIDE.md">docs/BUILD_GUIDE.md</a>, o README e o <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, gerado no commit <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v0.1.1">v0.1.1</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os builds para Windows e Linux compilam na CI; um build para Windows foi iniciado manualmente em um Windows Server 2022 limpo e passou na autoverificação; os pacotes Linux têm a instalação testada na CI em 10 distribuições, mas ainda não foram testados manualmente em um desktop. Leia as <a href="/pt-br/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> deste release.</p>
+      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v0.1.2">v0.1.2</data> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os builds para Windows e Linux compilam na CI; um build para Windows foi iniciado manualmente em um Windows Server 2022 limpo e passou na autoverificação; os pacotes Linux têm a instalação testada na CI em 10 distribuições, mas ainda não foram testados manualmente em um desktop. Leia as <a href="/pt-br/docs/changelog#v0.1.0-limitations">limitações conhecidas</a> deste release.</p>
 
       <p data-i18n="fact" class="lede">O MyXterm compila a partir do código-fonte com Rust 1.100 e Cargo no macOS, Linux e Windows: clone o repositório e execute <code>cargo run --release -p myxterm-desktop</code>.</p>
 
@@ -165,7 +165,39 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p data-i18n="fact">O <code>.zip</code> para Windows e o <code>.tar.gz</code> para Linux vêm com um arquivo <code>MyXterm.portable</code>, então guardam configurações, sessões salvas, logs e hosts SSH confiáveis numa pasta <code>data</code> ao lado do programa e não gravam nada no perfil do computador. As senhas salvas ficam no chaveiro do computador em que foram salvas. <code>myxterm --paths</code> mostra onde ficam os dados. Os instaladores nunca ativam esse modo. Verificado na CI; ainda não em um pen drive real.</p>
 
       <h3 id="store">Pacote para a Microsoft Store</h3>
-      <p data-i18n="fact">O workflow de release também gera um pacote MSIX para a Microsoft Store, e o nome MyXterm está reservado lá. O MyXterm ainda não está na Store: o pacote foi enviado em 4 de dezembro de 2026 e aguarda a certificação. Dentro desse pacote, o atualizador integrado fica desativado e o modo portátil não pode ser ativado.</p>
+      <p data-i18n="fact">O workflow de release também gera um pacote MSIX para a Microsoft Store, e o nome MyXterm está reservado lá. O MyXterm ainda não está na Store. A certificação da Store recusou o primeiro pacote porque ele desligava a virtualização de arquivos e do registro do Windows para o aplicativo inteiro. A partir da 0.1.2, o pacote a mantém ligada e exclui apenas as duas pastas de dados do MyXterm, então a versão da Store exige o Windows 11; no Windows 10, use o .msi, o zip ou o pacote do winget. Dentro do pacote da Store, o atualizador integrado fica desligado e o modo portátil não pode ser ativado.</p>
+
+      <h2 id="new-0-1-2">Novidades da 0.1.2</h2>
+      <p data-i18n="fact">O que mudou na 0.1.2 e como usar. Uma parte é coberta apenas por testes automatizados; as <a href="/pt-br/docs/changelog#v0.1.2-limitations">notas de versão</a> dizem o que foi conferido à mão.</p>
+
+      <h3 id="mouse">O mouse no mc, htop, vim e tmux</h3>
+      <p data-i18n="fact">Programas que pedem o mouse, como Midnight Commander, htop, vim com <code>mouse=a</code> e tmux, recebem cliques, arrastos, cliques com os botões direito e do meio e a roda <span class="st st-partial">parcial</span> <span class="id">TERM-102</span>. Enquanto um programa assim está em execução, segure <kbd>Shift</kbd> para selecionar texto ou para rolar a saída para trás como de costume. A barra de rolagem sempre fica com o MyXterm. Mover o ponteiro e girar a roda chegam apenas ao painel em que você está trabalhando, na janela da frente.</p>
+      <ul data-i18n="fact">
+        <li>Um clique que vai para um programa também dá foco ao painel dele, então sua próxima tecla vai para o mesmo host.</li>
+        <li>Em um painel PROD, o clique que leva o foco até ele apenas dá foco, para que não aperte um botão do programa por acidente; clique de novo para usar o mouse ali. A colagem com o mouse continua desligada nas abas PROD.</li>
+        <li>Enquanto a entrada está bloqueada ou uma transferência de arquivos está em andamento, o mouse seleciona texto como de costume.</li>
+        <li>Em programas que não usam o mouse, como less e man, a roda continua enviando as teclas de seta, a menos que o programa desligue isso.</li>
+      </ul>
+
+      <h3 id="ssh-config">Hosts do ~/.ssh/config</h3>
+      <p data-i18n="fact">Os hosts do <code>~/.ssh/config</code> são resolvidos como o <code>ssh</code> os resolve <span class="st st-partial">parcial</span> <span class="id">SSH-011</span>: as linhas acima do primeiro <code>Host</code>, todos os blocos <code>Host</code> que correspondem (curingas e <code>!</code> inclusos), os blocos <code>Match all</code>, <code>Match host</code> e <code>Match originalhost</code> e os arquivos <code>Include</code>, em ordem, e vale o primeiro valor. O <code>ProxyJump</code> vira a cadeia de jump hosts da sessão, e o <code>ProxyCommand</code>, o comando de proxy dela, iniciado sem shell. Se um host tem várias linhas <code>IdentityFile</code>, só a primeira é usada.</p>
+      <p data-i18n="fact">Quando o MyXterm não consegue ter certeza de como o <code>ssh</code> chegaria a um host, ele deixa o host de fora e o nomeia em um aviso na inicialização, em vez de importá-lo sem o jump host. Isso acontece com:</p>
+      <ul data-i18n="fact">
+        <li>um <code>ProxyCommand</code> que precisa de um shell, por exemplo um pipe, <code>$</code>, <code>~</code> ou um token <code>%</code> diferente de <code>%h</code>, <code>%p</code>, <code>%r</code> e <code>%%</code>;</li>
+        <li>um <code>Match exec</code>, <code>Match final</code> ou outro <code>Match</code> que o MyXterm não consegue avaliar, quando ele define um jump host ou o endereço;</li>
+        <li><code>CanonicalizeHostname</code> junto com jump hosts definidos em outros blocos;</li>
+        <li>uma <code>Port</code> que não é um número, ou um <code>HostName</code> com um token que o MyXterm não expande.</li>
+      </ul>
+      <p data-i18n="fact">Para um host assim, escreva a rota como uma linha <code>ProxyJump</code> simples, ou crie a sessão à mão com o jump host dela. Essas regras são cobertas por testes automatizados; ainda não foram conferidas à mão contra um bastion real.</p>
+
+      <h3 id="follow-folder">Painel Files: seguir a pasta do terminal</h3>
+      <p data-i18n="fact">Ative <strong>Follow terminal folder</strong> no painel Files, ou use <strong>Go to terminal folder</strong> uma vez <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span>. Quando o shell do servidor informa a pasta dele com OSC 7, o painel usa isso. Em servidores Linux cujo shell não informa (o bash padrão, por exemplo), o painel pergunta ao servidor cada vez que você pressiona Enter no terminal: um comando fixo, somente leitura, em um canal próprio da mesma conexão, então nada é digitado no seu terminal. Depois de <code>sudo -i</code>, dentro do tmux ou do screen, ou em servidores que não são Linux, a dica diz que não consegue saber; depois de um <code>ssh</code> para outra máquina, ela diz que o terminal está em outro host. Conferido à mão contra um servidor Linux, também a partir do Windows 11; ainda não no Check Point.</p>
+
+      <h3 id="window">Tamanho e posição da janela</h3>
+      <p data-i18n="fact">O MyXterm reabre onde você o deixou: mesmo tamanho, posição e tela, maximizado ou em tela cheia se estava. Ele salva a janela cerca de um segundo depois que você para de movê-la ou redimensioná-la, e ao sair, no <code>window.toml</code>, junto dos seus outros arquivos do MyXterm; uma cópia portátil o guarda na própria pasta. Uma tela que não está mais conectada, ou uma posição em que a barra de título ficaria fora da tela, abre a janela centralizada na tela principal, e uma janela maior que a tela é reduzida para caber. Em telas pequenas ou com escala, a primeira janela ocupa no máximo 90 % do espaço abaixo da barra de título. O modo demo e o <code>MYXTERM_WINDOW</code> não leem nem gravam a janela salva.</p>
+
+      <h3 id="mobaxterm-import">Importar do MobaXterm: RDP, VNC e credenciais guardadas</h3>
+      <p data-i18n="fact"><strong>Session › Import from MobaXterm…</strong> traz sessões RDP e VNC, além das SSH: host, porta, nome de usuário (RDP), pasta e comentário <span class="st st-partial">parcial</span> <span class="id">SESS-005</span>. As sessões que o MobaXterm alcança por um gateway SSH ou um RD Gateway são ignoradas com o motivo, porque sem o gateway elas chegariam ao host por outro caminho de rede. O modo de console de administração, um comando remoto, o VNC somente visualização e as configurações de proxy são listados como não aplicados. Uma sessão que usa uma credencial guardada do MobaXterm, escrita <code>[name]</code> no arquivo, recebe <code>name</code> como nome de usuário, e o resumo diz quantas sessões conferir. Senhas nunca são importadas.</p>
 
       <h2 id="profiles">Perfis</h2>
       <ul data-i18n="fact">
@@ -229,7 +261,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p>© 2026 Pavel Stegnii e colaboradores do MyXterm · Licenciado sob <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Desenvolvido por Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">O MyXterm é um projeto independente e não tem vínculo com a Mobatek nem com o MobaXterm. MobaXterm é uma marca registrada da Mobatek. Este site usa o Google Analytics, que define cookies, para contar visitas (<a href="/pt-br/privacy#analytics">privacidade e desativação</a>); as páginas de download e de releases também consultam a API pública do GitHub para obter a lista de releases.</p>
       <p>Apple e macOS são marcas registradas da Apple Inc. Windows é uma marca registrada da Microsoft Corporation. Linux é uma marca registrada de Linus Torvalds. Ícones da Apple e do Linux do <a href="https://simpleicons.org/">Simple Icons</a> (CC0); o ícone do Windows é uma janela genérica desenhada para este site.</p>
-      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-05">05/12/2026</time></p>
+      <p class="updated footer-updated">Última atualização: <time datetime="2026-12-11">11/12/2026</time></p>
     </div>
   </footer>
 </body>

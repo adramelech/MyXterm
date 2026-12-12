@@ -5,9 +5,53 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-11T00:00:00Z</updated>
+  <updated>2026-12-12T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.2: миша в mc і vim, jump-хости збережено</title>
+    <id>tag:myxterm.org,2026-12-12:uk/news/myxterm-0-1-2-mouse-and-jump-hosts</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/myxterm-0-1-2-mouse-and-jump-hosts"/>
+    <published>2026-12-12T00:00:00Z</published>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <summary>У MyXterm 0.1.2 миша працює в mc, htop, vim і tmux, jump-хости з ~/.ssh/config більше не губляться, а ще виправлено те, про що писали після 0.1.0.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.2&quot;&gt;MyXterm v0.1.2&lt;/a&gt; опубліковано на GitHub. Він виправляє те, про що користувачі повідомили після &lt;a href=&quot;https://myxterm.org/uk/news/myxterm-0-1-1-terminal-scrollbar&quot;&gt;0.1.1&lt;/a&gt;. Дякуємо всім, хто писав, і користувачеві, який надіслав виправлення для &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt; разом із тестами.&lt;/p&gt;
+&lt;h2 id=&quot;додано&quot;&gt;Додано&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Миша в програмах у терміналі.&lt;/strong&gt; Midnight Commander, htop, vim з &lt;code&gt;mouse=a&lt;/code&gt; і tmux тепер отримують клацання, перетягування та колесо, коли просять мишу (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/220&quot;&gt;#220&lt;/a&gt;). Утримуйте &lt;strong&gt;Shift&lt;/strong&gt;, щоб виділяти текст або гортати назад, як і раніше. Перевірено вручну в Windows 11, Linux і macOS.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Вікно пам’ятає свій розмір і місце&lt;/strong&gt; та повертається розгорнутим або на весь екран, якщо так було (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Сесії RDP і VNC в імпорті з MobaXterm&lt;/strong&gt; із хостом, портом, ім’ям користувача (RDP), текою й коментарем. Сесії за SSH-шлюзом або RD Gateway пропускаються із зазначенням причини. Паролі, як і раніше, ніколи не імпортуються.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;виправлено&quot;&gt;Виправлено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Хости з &lt;code&gt;~/.ssh/config&lt;/code&gt; оминали свій jump-хост, коли його було задано через &lt;code&gt;ProxyCommand&lt;/code&gt;, у блоці з шаблоном на кшталт &lt;code&gt;Host *.lab&lt;/code&gt; або в блоці &lt;code&gt;Match&lt;/code&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/205&quot;&gt;#205&lt;/a&gt;). Тепер кожен хост розв’язується так, як це робить &lt;code&gt;ssh&lt;/code&gt;. Хост, маршрут якого MyXterm не може визначити з певністю, не імпортується, а сповіщення називає його.&lt;/li&gt;
+&lt;li&gt;Панель Files не стежила за текою термінала, коли оболонка не повідомляє її через OSC 7, як у стандартному bash (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/207&quot;&gt;#207&lt;/a&gt;). На Linux-серверах вона тепер питає сервер на власному каналі, коли ви натискаєте Enter; у ваш термінал нічого не вводиться.&lt;/li&gt;
+&lt;li&gt;Сесії MobaXterm зі збереженими обліковими даними імпортувалися з ім’ям користувача &lt;code&gt;[admin]&lt;/code&gt;; тепер це &lt;code&gt;admin&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Відхилений вхід тепер називає способи, які пропонував сервер (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/208&quot;&gt;#208&lt;/a&gt;); збій, про який там повідомили, ще вивчається.&lt;/li&gt;
+&lt;li&gt;Settings та інші сторінки інструментів прокручуються, якщо вони вищі за вікно (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/203&quot;&gt;#203&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;На малих або масштабованих екранах заголовок першого вікна опинявся над краєм екрана (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;). Тепер вікно вміщується.&lt;/li&gt;
+&lt;li&gt;Частину тексту на сторінці Tunnels у темах Dark і High contrast було чорним (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/219&quot;&gt;#219&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Вкладка SSH із системним OpenSSH могла завершитися з помилкою «too long for Unix domain socket» (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;RDP до Windows Server із ліцензуванням віддалених робочих столів завершувався помилкою «invalid securityHeaderFlags» (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/199&quot;&gt;#199&lt;/a&gt;). Перевірено вручну на такому сервері.&lt;/li&gt;
+&lt;li&gt;Пакет для Microsoft Store тепер дотримується політики віртуалізації Store (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/209&quot;&gt;#209&lt;/a&gt;), тому потребує Windows 11. У Windows 10 використовуйте пакет .msi, zip або winget.&lt;/li&gt;
+&lt;li&gt;Введення в COM-порт у Windows зависало, поки порт чекав на дані (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/217&quot;&gt;#217&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Закриття вікна кнопкою X тепер завершує журнали сесій, як Quit.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;У &lt;a href=&quot;https://myxterm.org/uk/docs/changelog#v0.1.2&quot;&gt;примітках до релізу&lt;/a&gt; є всі записи, зокрема оновлення безпеки коду підпису P-521.&lt;/p&gt;
+&lt;h2 id=&quot;що-ще-не-перевірено&quot;&gt;Що ще не перевірено&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Послідовний порт у Windows, виправлення сокета і вміщення на малих екранах: лише автоматичні тести.&lt;/li&gt;
+&lt;li&gt;Виділення через Shift+перетягування в mc, htop, vim і tmux: лише автоматичні тести.&lt;/li&gt;
+&lt;li&gt;Розмір і місце вікна: перевірено вручну в macOS, а розгорнуте вікно — у Linux; у Windows ні.&lt;/li&gt;
+&lt;li&gt;Обидва імпорти: перевірено вручну на тестових файлах, але не через справжній jump-хост.&lt;/li&gt;
+&lt;li&gt;Follow terminal folder: на Check Point ще ні.&lt;/li&gt;
+&lt;li&gt;Кольори Tunnels: у Linux перевірено не повністю.&lt;/li&gt;
+&lt;li&gt;Пакет для Store: ще не встановлювали зі Store.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;оновлення&quot;&gt;Оновлення&lt;/h2&gt;
+&lt;p&gt;Завантажте 0.1.2 зі &lt;a href=&quot;https://myxterm.org/uk/download&quot;&gt;сторінки завантаження&lt;/a&gt;. Звіряйте кожен файл із &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/uk/articles/is-myxterm-safe-to-install&quot;&gt;як&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Щось досі не так або чогось бракує? Почніть обговорення в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; або &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;створіть завдання&lt;/a&gt;. Зазвичай ми відповідаємо за кілька годин, щонайбільше за кілька днів.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MobaXterm для Mac? MyXterm 0.1.0</title>
     <id>tag:myxterm.org,2026-12-11:uk/news/macos-what-works</id>
