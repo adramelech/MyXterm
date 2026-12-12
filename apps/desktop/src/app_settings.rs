@@ -136,7 +136,7 @@ pub struct Settings {
     /// choice wins over this. The older `rdp_in_tab` switch (default off) is no longer read.
     #[serde(default)]
     pub rdp_client: RdpClient,
-    /// "VNC client" (PROTO-004): the system's VNC app (default) or MyXterm's own VNC tab. A session's own "Open in"
+    /// "VNC client" (PROTO-004): MyXterm's own VNC tab (default) or the system's VNC app. A session's own "Open in"
     /// choice wins over this.
     #[serde(default, skip_serializing_if = "is_builtin_vnc")]
     pub vnc_client: VncClient,

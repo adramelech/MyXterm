@@ -3855,9 +3855,13 @@ impl SessionEditor {
                 self.vnc_security(open, cx)
             }
         };
+        let vnc_engine = myxterm_vnc::engine_path().is_some();
         let client = match (crate::remote_desktop::Os::current(), rdp) {
             (crate::remote_desktop::Os::Mac, true) => {
                 "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
+            }
+            (crate::remote_desktop::Os::Mac, false) if vnc_engine => {
+                "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > VNC client says the system app: Screen Sharing, which asks for the password itself."
             }
             (crate::remote_desktop::Os::Mac, false) => {
                 "Opens in Screen Sharing unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. Screen Sharing asks for the password; MyXterm never stores or passes one."
@@ -3865,11 +3869,17 @@ impl SessionEditor {
             (crate::remote_desktop::Os::Windows, true) => {
                 "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
             }
+            (crate::remote_desktop::Os::Windows, false) if vnc_engine => {
+                "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > VNC client says the system app: TigerVNC, RealVNC, TightVNC or UltraVNC if installed, which asks for the password itself."
+            }
             (crate::remote_desktop::Os::Windows, false) => {
                 "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
             }
             (crate::remote_desktop::Os::Linux, true) => {
                 "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > RDP client says the system app: Remmina or FreeRDP, which asks for the password itself. With neither installed, the tab opens."
+            }
+            (crate::remote_desktop::Os::Linux, false) if vnc_engine => {
+                "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > VNC client says the system app: vncviewer (TigerVNC) or Remmina if installed, which asks for the password itself."
             }
             (crate::remote_desktop::Os::Linux, false) => {
                 "Opens in vncviewer (TigerVNC) or Remmina if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
@@ -3908,7 +3918,8 @@ impl SessionEditor {
             )
             // VAULT_R1 §5: no embedded VNC yet, and the system viewer takes a password only through its URL or
             // command line (visible to other processes), so no "Remember this password" is offered for VNC.
-            .when(!rdp, |d| {
+            // The remember-password note is about the system viewer: hidden when the tab opens the session.
+            .when(!rdp && !self.vnc_opens_in_tab(), |d| {
                 d.child(
                     div()
                         .text_size(px(size::UI_SECONDARY))
@@ -3918,8 +3929,24 @@ impl SessionEditor {
             })
     }
 
+    /// Whether this VNC session, as edited, opens in the MyXterm tab (Settings and the engine allow it, Open in
+    /// doesn't say the system app, and no tunnel sends it there).
+    fn vnc_opens_in_tab(&self) -> bool {
+        self.embed != Some(false) && self.vnc_tab_possible && self.tunnel_via.is_none()
+    }
+
     /// VNC in a tab: Require TLS (ticked and locked when PROD or a record decides it) and "Forget TLS record…".
     fn vnc_security(&self, mut col: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
+        // A PROD session sent to the system app is a stated decision: MyXterm can't check its encryption there
+        // (VNC-DEFAULT B1).
+        if self.editor_prod() && (self.embed == Some(false) || !self.vnc_tab_possible) {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::WARN))
+                    .child(PROD_SYSTEM_VNC_NOTE),
+            );
+        }
         if self.embed == Some(true) && !self.vnc_tab_possible {
             col = col.child(
                 div()
@@ -4617,6 +4644,10 @@ impl Render for SessionEditor {
 const TELNET_SAVED_HINT: &str = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked \u{201c}May be sent unencrypted\u{201d} in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions.";
 
 /// Why VNC sessions have no "Remember this password" (the session editor's note).
+/// Under "Open in" for a PROD VNC session that opens in the system app (VNC-DEFAULT B1).
+const PROD_SYSTEM_VNC_NOTE: &str =
+    "PROD: MyXterm cannot check or require encryption in the system VNC app.";
+
 fn vnc_remember_note() -> &'static str {
     match myxterm_vault::remember::offer(myxterm_vault::remember::Channel::NoSafePath, true, false)
     {

@@ -85,6 +85,14 @@ marked otherwise; every test that depends on one cites it.
      (VNC-ARCH-R2 M11), so the tunnel default never strands users. Until then a session whose Route is an SSH
      session opens in the system client, never by a direct dial. The `ssh -W` prototype (Windows handle
      inheritance, Win32-OpenSSH) moves to the front of the plan.
+   - *Amended 2026-12-12 (review VNC-DEFAULT):* Built-in became the default VNC client before step 6, because the
+     reasons for the gate no longer hold: the editor does not pre-select a tunnel Route (the pre-selection above is
+     not built), so the default strands nobody; a tunnelled session never dials directly and opens in the system
+     app with a note each time; every PROD effect is a tightening (a PROD session to a server without TLS now
+     stops with "PROD needs encryption", whose card offers Edit session and states the way out, never a button
+     around it; the editor warns when a PROD session is sent to the system app); and no released version wrote
+     `vnc_client`, so nobody's stored choice changes. Before a release is tagged: a hand pass on Windows and Linux
+     with the engine from a real package.
 6. **The client's policy picks the security type, never the server's order, at two levels** (M5).
    - Outer list, within what the policy allows: VeNCrypt (19) > (1b: Apple DH) > VNC auth (2) > None (1).
      Inside VeNCrypt: X509Plain > X509Vnc > X509None, only subtypes both offered and allowed.
@@ -235,7 +243,7 @@ marked otherwise; every test that depends on one cites it.
 3. Shared helper lifetime crates (`crates/helper`, `crates/alloc-cap`, RDP switched to them), then `crates/vnc`
    (after a second review of its message set), then `engines/vnc-engine` (point 15). 4. keysyms and pointer.
 5. View split, `vnc_view.rs` and the session editor. 6. Tunnels. 7. CI interop (TigerVNC, x11vnc, QEMU on
-   `ubuntu-24.04`), fuzz in CI, UI gate; then the experimental gate can be lifted.
+   `ubuntu-24.04`), fuzz in CI, UI gate. (The experimental gate was lifted before step 6; see point 5.)
 
 ## Reviews
 - Design review VNC_TAB_R1 (2026-11-28): plan review; its blocker and majors are folded into points 5-13.

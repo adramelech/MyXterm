@@ -234,6 +234,10 @@ fn ended(title: &str, body: impl Into<String>, buttons: &[Button]) -> Card {
     }
 }
 
+/// The way out stated on every PROD "needs encryption" card: what to change, not a button around the stop.
+pub const PROD_WAY_OUT: &str = "To use this server: turn on TLS (VeNCrypt with a certificate) on it, or choose \
+                                another way to open it in Edit session.";
+
 /// The policy refusal for a choice-less server, worded by the strongest reason.
 fn policy_card(ctx: &Context, what: String) -> Card {
     let (title, why) = if ctx.narrowed.prod {
@@ -249,19 +253,25 @@ fn policy_card(ctx: &Context, what: String) -> Card {
     } else {
         ("Not connected", "")
     };
-    let mut buttons = vec![Button::Close];
-    if !ctx.prod {
-        buttons.insert(0, Button::EditSession);
-        buttons.push(Button::SystemClient);
+    // PROD: never a one-click way around the stop, but not a dead end either (VNC-DEFAULT B1).
+    let buttons = if ctx.prod {
+        vec![Button::Close, Button::EditSession]
+    } else {
+        vec![Button::EditSession, Button::Close, Button::SystemClient]
+    };
+    let mut body = if why.is_empty() {
+        what
+    } else {
+        format!("{why} {what} MyXterm stopped before sending a password or any input.")
+    };
+    if ctx.narrowed.prod {
+        body.push(' ');
+        body.push_str(PROD_WAY_OUT);
     }
     Card {
         kind: CardKind::Policy,
         title: title.into(),
-        body: if why.is_empty() {
-            what
-        } else {
-            format!("{why} {what} MyXterm stopped before sending a password or any input.")
-        },
+        body,
         buttons,
     }
 }
@@ -546,10 +556,11 @@ pub fn prod_unencrypted_card() -> Card {
     Card {
         kind: CardKind::Policy,
         title: "Not connected: PROD needs encryption".into(),
-        body: "PROD never connects without encryption, and this server offers no TLS. MyXterm stopped before \
-               sending anything."
-            .into(),
-        buttons: vec![Button::Close],
+        body: format!(
+            "PROD never connects without encryption, and this server offers no TLS. MyXterm stopped before sending \
+             anything. {PROD_WAY_OUT}"
+        ),
+        buttons: vec![Button::Close, Button::EditSession],
     }
 }
 
@@ -900,11 +911,12 @@ mod tests {
             &ctx(true, prod),
         );
         assert_eq!(c.kind, CardKind::Policy);
-        assert_eq!(c.buttons, [Button::Close]);
+        assert_eq!(c.buttons, [Button::Close, Button::EditSession]);
         assert!(
             c.body
                 .starts_with("PROD never connects without encryption.")
         );
+        assert!(c.body.ends_with(PROD_WAY_OUT), "{}", c.body);
         let req = Narrowed {
             require_tls: true,
             ..Default::default()
@@ -919,7 +931,11 @@ mod tests {
             [Button::EditSession, Button::Close, Button::SystemClient]
         );
         assert!(c.body.contains("Require TLS is on"));
-        assert_eq!(prod_unencrypted_card().buttons, [Button::Close]);
+        assert_eq!(
+            prod_unencrypted_card().buttons,
+            [Button::Close, Button::EditSession]
+        );
+        assert!(prod_unencrypted_card().body.ends_with(PROD_WAY_OUT));
     }
 
     #[test]
