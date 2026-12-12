@@ -42,8 +42,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myxterm.org/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://myxterm.org/articles/"}, {"@type": "ListItem", "position": 3, "name": "Move MobaXterm sessions to a Mac or Linux", "item": "https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to move your MobaXterm sessions to a Mac or Linux", "description": "Where MobaXterm keeps its sessions file, how to export it, and how to import it into MyXterm on macOS or Linux: what carries over and what does not.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does MobaXterm store its sessions?", "acceptedAnswer": {"@type": "Answer", "text": "In a file called MobaXterm.ini, according to Mobatek's documentation: in the MobaXterm folder inside Documents for the installed edition, next to the program for the portable edition, or in %AppData%\\MobaXterm with some versions."}}, {"@type": "Question", "name": "How do I export MobaXterm sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Right-click a sessions folder in the MobaXterm sidebar and choose \"Export sessions from this folder\". To move everything, export the top folder or copy MobaXterm.ini while MobaXterm is closed."}}, {"@type": "Question", "name": "Can MyXterm import MobaXterm passwords?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm never reads or decrypts MobaXterm's saved passwords. You enter each password again, and a remembered password is stored in the operating system's keychain. An opt-in password import is planned, not built."}}, {"@type": "Question", "name": "Does the import include RDP, VNC and serial sessions?", "acceptedAnswer": {"@type": "Answer", "text": "No. Only SSH sessions are imported today. Other session types are skipped and counted by type in the summary, so you know what to create again by hand."}}, {"@type": "Question", "name": "Can MyXterm open a .mobaconf file?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm reads .mxtsessions exports and MobaXterm.ini. A .mobaconf file is MobaXterm's own configuration export for another MobaXterm installation."}}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to move your MobaXterm sessions to a Mac or Linux", "description": "Where MobaXterm keeps its sessions file, how to export it, and how to import it into MyXterm on macOS or Linux: what carries over and what does not.", "datePublished": "2026-12-04", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}, "mainEntityOfPage": "https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does MobaXterm store its sessions?", "acceptedAnswer": {"@type": "Answer", "text": "In a file called MobaXterm.ini, according to Mobatek's documentation: in the MobaXterm folder inside Documents for the installed edition, next to the program for the portable edition, or in %AppData%\\MobaXterm with some versions."}}, {"@type": "Question", "name": "How do I export MobaXterm sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Right-click a sessions folder in the MobaXterm sidebar and choose \"Export sessions from this folder\". To move everything, export the top folder or copy MobaXterm.ini while MobaXterm is closed."}}, {"@type": "Question", "name": "Can MyXterm import MobaXterm passwords?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm never reads or decrypts MobaXterm's saved passwords. You enter each password again, and a remembered password is stored in the operating system's keychain. An opt-in password import is planned, not built."}}, {"@type": "Question", "name": "Does the import include RDP, VNC and serial sessions?", "acceptedAnswer": {"@type": "Answer", "text": "RDP and VNC, yes, from MyXterm 0.1.2, unless MobaXterm reaches them through a gateway. Serial, Telnet and other session types are skipped and counted by type in the summary, so you know what to create again by hand."}}, {"@type": "Question", "name": "Can MyXterm open a .mobaconf file?", "acceptedAnswer": {"@type": "Answer", "text": "No. MyXterm reads .mxtsessions exports and MobaXterm.ini. A .mobaconf file is MobaXterm's own configuration export for another MobaXterm installation."}}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -74,7 +74,7 @@
       <h1>How to move your MobaXterm sessions to a Mac or Linux</h1>
       <p class="guide-meta">By Pavel Stegnii · Published <time datetime="2026-12-04">2026-12-04</time> · <a href="/articles/">All articles</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>Short answer.</strong> To export MobaXterm sessions, right-click a sessions folder in MobaXterm on Windows and choose "Export sessions from this folder", or take a copy of <code>MobaXterm.ini</code>. Copy that file to the Mac or Linux machine and open it in MyXterm with Session › Import from MobaXterm…. Your SSH sessions arrive with their folders, ports, user names and jump hosts. Passwords are never read, and RDP, VNC, Telnet, serial and other session types are skipped and counted in a summary you confirm first.</p>
+        <p data-i18n="fact"><strong>Short answer.</strong> To export MobaXterm sessions, right-click a sessions folder in MobaXterm on Windows and choose "Export sessions from this folder", or take a copy of <code>MobaXterm.ini</code>. Copy that file to the Mac or Linux machine and open it in MyXterm with Session › Import from MobaXterm…. Your SSH, RDP and VNC sessions arrive with their folders, ports and user names, SSH ones with their jump hosts. Passwords are never read, and Telnet, serial and other session types are skipped and counted in a summary you confirm first.</p>
       </div>
 
       <p data-i18n="fact">MobaXterm is a Windows application, so its sessions can't follow you to macOS or Linux inside MobaXterm itself. This guide uses MyXterm, our free, open-source SSH client, as the destination; the first two sections are useful for any tool that reads MobaXterm files. MobaXterm is a trademark of Mobatek. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.</p>
@@ -101,10 +101,10 @@
 
       <h2 id="import">Import MobaXterm sessions into MyXterm</h2>
       <ol data-i18n="fact">
-        <li>Install MyXterm on the Mac or Linux machine from the <a href="/download">download page</a>. Its latest stable release is <data class="rel" value="v0.1.1">v0.1.1</data>; the macOS builds are signed and notarized, the Linux packages are not code-signed.</li>
+        <li>Install MyXterm on the Mac or Linux machine from the <a href="/download">download page</a>. Its latest stable release is <data class="rel" value="v0.1.2">v0.1.2</data>; the macOS builds are signed and notarized, the Linux packages are not code-signed.</li>
         <li>Choose <strong>Session › Import from MobaXterm…</strong>, or press <strong>Import</strong> on the Hosts page and pick MobaXterm. The same command is in the command box (<kbd>⌘K</kbd> on macOS, <kbd>Ctrl+Shift+K</kbd> on Linux).</li>
         <li>Pick the <code>.mxtsessions</code> file or <code>MobaXterm.ini</code>.</li>
-        <li>Read the summary. It lists how many new SSH sessions will be saved and in which folders, how many are already saved, what is skipped and why, and which settings are not applied. Nothing is saved until you press <strong>Import</strong>; Cancel is the default button.</li>
+        <li>Read the summary. It lists how many new sessions will be saved and in which folders, how many are already saved, what is skipped and why, and which settings are not applied. Nothing is saved until you press <strong>Import</strong>; Cancel is the default button.</li>
       </ol>
       <p data-i18n="fact">Importing the same file again does not create duplicates: sessions already saved are left as they are <span class="st st-partial">partial</span> <span class="id">SESS-005</span>. The importer only reads the file. It never writes to it and never connects anywhere.</p>
 
@@ -117,12 +117,13 @@
             <tr><th scope="row">Session name</th><td>Session name</td></tr>
             <tr><th scope="row">Folder and subfolders</th><td>The same folder path in the sidebar</td></tr>
             <tr><th scope="row">Remote host and port</th><td>Host and port</td></tr>
-            <tr><th scope="row">User name</th><td>User name; a session set to MobaXterm's default login arrives with no user name</td></tr>
+            <tr><th scope="row">User name</th><td>User name; a session set to MobaXterm's default login arrives with no user name, and a stored MobaXterm credential, written <code>[name]</code>, arrives as the user name <code>name</code>, counted in the summary so you can check it</td></tr>
             <tr><th scope="row">SSH gateways (jump hosts), with their users and ports</th><td>A jump-host chain in the same order</td></tr>
             <tr><th scope="row">Comments</th><td>Session notes</td></tr>
           </tbody>
         </table>
       </div>
+      <p data-i18n="fact">RDP and VNC sessions (from MyXterm 0.1.2) arrive with host, port, user name (RDP only), folder and comment <span class="st st-partial">partial</span> <span class="id">SESS-005</span>. Admin-console mode, a remote command, VNC view-only and proxy settings are listed as not applied.</p>
       <p data-i18n="fact">Names in other alphabets survive: the file is read as UTF-8 when it is valid UTF-8 and as Windows-1252 otherwise.</p>
 
       <h2 id="not">What does not carry over</h2>
@@ -130,7 +131,8 @@
         <li><strong>Passwords: never.</strong> MyXterm reads only the session sections of the file and ignores every other section, whatever it holds. Nothing is decrypted. You type each password once in MyXterm, and if you tick "Remember this password" it goes into the macOS Keychain or the Linux Secret Service, not into a MyXterm file <span class="st st-partial">partial</span> <span class="id">VAULT-101</span>. An opt-in import of MobaXterm passwords with your master password is <span class="st st-planned">planned</span> <span class="id">VAULT-103</span>, not built.</li>
         <li><strong>Private key paths.</strong> A Windows path would be wrong on the new machine. The summary counts these sessions; copy your keys yourself and choose the key again in each session. MyXterm reads OpenSSH, PEM and PuTTY <code>.ppk</code> keys <span class="st st-partial">partial</span> <span class="id">SSH-004</span>.</li>
         <li><strong>Command at login, gateway private keys and proxy settings.</strong> Not applied, and counted in the summary under "Not applied".</li>
-        <li><strong>Other session types.</strong> Telnet, RDP, VNC, SFTP, FTP, serial, Mosh, shell, WSL, browser and the rest are skipped and counted by type. MyXterm has Telnet, RDP, VNC, serial and mosh sessions, but you create those again by hand.</li>
+        <li><strong>RDP and VNC sessions behind a gateway.</strong> A session that MobaXterm reaches through an SSH gateway or an RD Gateway is skipped with the reason, because without the gateway it would reach the host by another network path.</li>
+        <li><strong>Other session types.</strong> Telnet, SFTP, FTP, serial, Mosh, shell, WSL, browser and the rest are skipped and counted by type. MyXterm has Telnet, serial and mosh sessions, but you create those again by hand.</li>
         <li><strong>Everything outside the session list.</strong> Terminal colours and fonts, macros, saved tunnels and MobaXterm's own settings are not read.</li>
         <li><strong>Sessions the importer can't trust.</strong> A session with an empty or malformed host, a host or user name starting with <code>-</code>, an invalid port, or a gateway it can't read is skipped with the reason, instead of being imported without its gateway.</li>
       </ul>
@@ -141,7 +143,7 @@
         <li>Connect to one imported session and check the host key card before you accept it: the new machine has never seen these hosts.</li>
         <li>Set the environment of production hosts to PROD, so their panes carry the PROD plate and get the extra confirmations.</li>
         <li>Copy your private keys into <code>~/.ssh</code> with permissions <code>600</code>, or load them into your SSH agent.</li>
-        <li>Recreate the RDP, VNC, Telnet and serial sessions you still need.</li>
+        <li>Recreate the Telnet and serial sessions you still need, and any RDP or VNC session that was skipped because of its gateway.</li>
       </ul>
       <p data-i18n="fact">For what MyXterm does and does not do once your sessions are in, see <a href="/articles/mobaxterm-for-mac">Is there a MobaXterm for Mac?</a> and the full <a href="/mobaxterm-alternative">MobaXterm alternative</a> comparison.</p>
       <p class="actions"><a class="btn btn-primary" href="/download">Download MyXterm</a> <a class="btn" href="/mobaxterm-alternative">MobaXterm alternative: compare</a></p>
@@ -161,7 +163,7 @@
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-4">
         <h3 id="faq-mv-4">Does the import include RDP, VNC and serial sessions?</h3>
-        <p>No. Only SSH sessions are imported today. Other session types are skipped and counted by type in the summary, so you know what to create again by hand.</p>
+        <p>RDP and VNC, yes, from MyXterm 0.1.2, unless MobaXterm reaches them through a gateway. Serial, Telnet and other session types are skipped and counted by type in the summary, so you know what to create again by hand.</p>
       </section>
       <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-5">
         <h3 id="faq-mv-5">Can MyXterm open a .mobaconf file?</h3>
@@ -169,7 +171,7 @@
       </section>
 
       <h2 id="sources">Sources</h2>
-      <p data-i18n="fact" class="small muted">Mobatek's pages read on 4 December 2026; they can change. MyXterm behaviour is from the code and feature list on the main branch on the same day.</p>
+      <p data-i18n="fact" class="small muted">Mobatek's pages read on 4 December 2026; they can change. MyXterm behaviour is from the code and feature list on the main branch on the same day, updated for the RDP, VNC and stored-credential import of 0.1.2.</p>
       <ol data-i18n="fact" class="small">
         <li id="s-moba-doc">MobaXterm documentation, sections 1.2 and 6.7: <a href="https://mobaxterm.mobatek.net/documentation.html">mobaxterm.mobatek.net/documentation.html</a></li>
         <li id="s-moba-blog">Mobatek blog, exporting and importing the configuration (29 December 2023): <a href="https://blog.mobatek.net/post/mobaxterm-restore-settings/">blog.mobatek.net/post/mobaxterm-restore-settings</a></li>
@@ -178,7 +180,7 @@
         <li id="s-mx-feat">MyXterm feature list with statuses: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">docs/features.toml</a></li>
         <li id="s-mx-log">MyXterm changelog, "Imports ask first": <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a></li>
       </ol>
-      <p class="updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated">Last updated <time datetime="2026-12-11">2026-12-11</time></p>
       </article>
     </div>
   </main>
@@ -227,7 +229,7 @@
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>PuTTY, KiTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm, electerm, Ásbrú Connection Manager, 1Password, Bitwarden and KeePassXC are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated">Last updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p class="updated footer-updated">Last updated <time datetime="2026-12-11">2026-12-11</time></p>
     </div>
   </footer>
 </body>

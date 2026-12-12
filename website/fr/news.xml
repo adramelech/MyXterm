@@ -5,9 +5,53 @@
   <id>tag:myxterm.org,2026:news-fr</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/fr/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news"/>
-  <updated>2026-12-11T00:00:00Z</updated>
+  <updated>2026-12-12T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.2 : la souris dans mc et vim, hôtes de rebond conservés</title>
+    <id>tag:myxterm.org,2026-12-12:fr/news/myxterm-0-1-2-mouse-and-jump-hosts</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news/myxterm-0-1-2-mouse-and-jump-hosts"/>
+    <published>2026-12-12T00:00:00Z</published>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <summary>MyXterm 0.1.2 apporte la souris à mc, htop, vim et tmux, garde les hôtes de rebond de ~/.ssh/config et corrige ce que des utilisateurs ont signalé.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.2&quot;&gt;MyXterm v0.1.2&lt;/a&gt; est publié sur GitHub. Il corrige ce que des utilisateurs ont signalé après la &lt;a href=&quot;https://myxterm.org/fr/news/myxterm-0-1-1-terminal-scrollbar&quot;&gt;0.1.1&lt;/a&gt;. Merci à tous ceux qui ont écrit, et à l’utilisateur qui a envoyé un correctif avec ses tests pour le &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;ajouté&quot;&gt;Ajouté&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;La souris dans les programmes du terminal.&lt;/strong&gt; Midnight Commander, htop, vim avec &lt;code&gt;mouse=a&lt;/code&gt; et tmux reçoivent maintenant les clics, les glissements et la molette quand ils demandent la souris (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/220&quot;&gt;#220&lt;/a&gt;). Maintenez &lt;strong&gt;Shift&lt;/strong&gt; pour sélectionner du texte ou remonter dans l’historique comme avant. Vérifié à la main sous Windows 11, Linux et macOS.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;La fenêtre se souvient de sa taille et de sa position&lt;/strong&gt;, et revient agrandie ou en plein écran si elle l’était (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Les sessions RDP et VNC dans l’import MobaXterm&lt;/strong&gt;, avec hôte, port, nom d’utilisateur (RDP), dossier et commentaire. Les sessions derrière une passerelle SSH ou une RD Gateway sont ignorées, avec la raison. Les mots de passe ne sont toujours jamais importés.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;corrigé&quot;&gt;Corrigé&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Les hôtes de &lt;code&gt;~/.ssh/config&lt;/code&gt; contournaient leur hôte de rebond quand il était défini avec &lt;code&gt;ProxyCommand&lt;/code&gt;, dans un bloc à joker comme &lt;code&gt;Host *.lab&lt;/code&gt; ou dans un bloc &lt;code&gt;Match&lt;/code&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/205&quot;&gt;#205&lt;/a&gt;). Chaque hôte est maintenant résolu comme le fait &lt;code&gt;ssh&lt;/code&gt;. Un hôte au trajet incertain n’est pas importé, et un avis le nomme.&lt;/li&gt;
+&lt;li&gt;Le panneau Fichiers ne suivait pas le dossier du terminal quand le shell ne le signale pas avec OSC 7, comme avec bash standard (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/207&quot;&gt;#207&lt;/a&gt;). Sur les serveurs Linux, il interroge maintenant le serveur sur son propre canal à chaque Entrée ; rien n’est tapé dans votre terminal.&lt;/li&gt;
+&lt;li&gt;Les sessions MobaXterm avec identifiant enregistré recevaient le nom d’utilisateur &lt;code&gt;[admin]&lt;/code&gt; ; c’est maintenant &lt;code&gt;admin&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Un refus de connexion nomme désormais les méthodes proposées (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/208&quot;&gt;#208&lt;/a&gt;) ; l’échec signalé là est encore à l’étude.&lt;/li&gt;
+&lt;li&gt;Settings et les autres pages d’outils défilent quand elles sont plus hautes que la fenêtre (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/203&quot;&gt;#203&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Sur les écrans petits ou mis à l’échelle, la barre de titre de la première fenêtre se trouvait au-dessus de l’écran (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;). La fenêtre tient maintenant dans l’écran.&lt;/li&gt;
+&lt;li&gt;Une partie du texte de la page Tunnels était noire dans les thèmes Dark et High contrast (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/219&quot;&gt;#219&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Un onglet SSH utilisant l’OpenSSH du système pouvait se terminer avec « too long for Unix domain socket » (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Le RDP vers un Windows Server avec licences Bureau à distance échouait avec « invalid securityHeaderFlags » (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/199&quot;&gt;#199&lt;/a&gt;). Vérifié à la main sur un tel serveur.&lt;/li&gt;
+&lt;li&gt;Le paquet du Microsoft Store suit désormais la politique de virtualisation du Store (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/209&quot;&gt;#209&lt;/a&gt;) et exige donc Windows 11. Sous Windows 10, utilisez le paquet .msi, zip ou winget.&lt;/li&gt;
+&lt;li&gt;La saisie sur un port COM sous Windows se bloquait tant que le port attendait des données (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/217&quot;&gt;#217&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Fermer la fenêtre avec son bouton X termine maintenant les journaux de session, comme Quit.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Les &lt;a href=&quot;https://myxterm.org/fr/docs/changelog#v0.1.2&quot;&gt;notes de version&lt;/a&gt; contiennent toutes les entrées, dont une mise à jour de sécurité du code de signature P-521.&lt;/p&gt;
+&lt;h2 id=&quot;pas-encore-testé&quot;&gt;Pas encore testé&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Le port série sous Windows, le correctif des sockets et l’ajustement aux petits écrans : tests automatiques seulement.&lt;/li&gt;
+&lt;li&gt;La sélection avec Shift+glisser dans mc, htop, vim et tmux : tests automatiques seulement.&lt;/li&gt;
+&lt;li&gt;La taille et la position de la fenêtre : vérifiées à la main sous macOS, et fenêtre agrandie sous Linux ; pas sous Windows.&lt;/li&gt;
+&lt;li&gt;Les deux imports : vérifiés à la main avec des fichiers de test, pas à travers un vrai hôte de rebond.&lt;/li&gt;
+&lt;li&gt;Follow terminal folder : pas encore sur Check Point.&lt;/li&gt;
+&lt;li&gt;Les couleurs de Tunnels : pas entièrement vérifiées sous Linux.&lt;/li&gt;
+&lt;li&gt;Le paquet du Store : pas encore installé depuis le Store.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;mise-à-jour&quot;&gt;Mise à jour&lt;/h2&gt;
+&lt;p&gt;Récupérez la 0.1.2 sur la &lt;a href=&quot;https://myxterm.org/fr/download&quot;&gt;page de téléchargement&lt;/a&gt;. Vérifiez chaque téléchargement avec &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/fr/articles/is-myxterm-safe-to-install&quot;&gt;comment&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Un problème ou un manque ? Ouvrez une discussion dans &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;signalez un problème&lt;/a&gt;. Nous répondons en général en quelques heures ou jours.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>MobaXterm pour Mac ? MyXterm 0.1.0</title>
     <id>tag:myxterm.org,2026-12-11:fr/news/macos-what-works</id>

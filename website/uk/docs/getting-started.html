@@ -78,7 +78,7 @@
       <h1>Початок роботи: збирання з вихідного коду</h1>
       
       <p data-i18n="fact" class="doc-meta">Джерело: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/BUILD_GUIDE.md">docs/BUILD_GUIDE.md</a>, README і <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>, згенеровано на коміті <code>d3c5c87</code>.</p>
-      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v0.1.1">v0.1.1</data>&nbsp;— поточний стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані. Збірки для Windows і Linux компілюються в CI; збірку для Windows вручну запустили на чистому Windows Server 2022, і вона пройшла самоперевірку; встановлення пакетів для Linux перевірено в CI на 10 дистрибутивах, але вручну на робочому столі їх ще не тестували. Ознайомтеся з <a href="/uk/docs/changelog#v0.1.0-limitations">відомими обмеженнями</a> цього релізу.</p>
+      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v0.1.2">v0.1.2</data>&nbsp;— поточний стабільний реліз. Збірки для macOS підписані й нотаризовані; збірки для Windows і Linux ще не підписані. Збірки для Windows і Linux компілюються в CI; збірку для Windows вручну запустили на чистому Windows Server 2022, і вона пройшла самоперевірку; встановлення пакетів для Linux перевірено в CI на 10 дистрибутивах, але вручну на робочому столі їх ще не тестували. Ознайомтеся з <a href="/uk/docs/changelog#v0.1.0-limitations">відомими обмеженнями</a> цього релізу.</p>
 
       <p data-i18n="fact" class="lede">MyXterm збирається з вихідного коду за допомогою Rust 1.100 і Cargo на macOS, Linux і Windows: клонуйте репозиторій і виконайте <code>cargo run --release -p myxterm-desktop</code>.</p>
 
@@ -165,7 +165,39 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p data-i18n="fact">Архіви <code>.zip</code> для Windows і <code>.tar.gz</code> для Linux містять файл <code>MyXterm.portable</code>, тому зберігають налаштування, збережені сесії, логи й довірені SSH-хости в папці <code>data</code> поруч із програмою і нічого не записують у профіль комп’ютера. Збережені паролі лишаються в сховищі ключів ОС того комп’ютера, де їх зберегли. <code>myxterm --paths</code> показує, де лежать дані. Інсталятори ніколи не вмикають цей режим. Перевірено в CI; на справжній USB-флешці ще ні.</p>
 
       <h3 id="store">Пакет для Microsoft Store</h3>
-      <p data-i18n="fact">Робочий процес релізу також збирає MSIX-пакет для Microsoft Store, і назву MyXterm там зарезервовано. У Store MyXterm поки немає: пакет подано 4&nbsp;грудня 2026&nbsp;року, і він чекає на сертифікацію. У цьому пакеті вбудоване оновлення вимкнене, а портативний режим увімкнути не можна.</p>
+      <p data-i18n="fact">Робочий процес релізу також збирає пакет MSIX для Microsoft Store, і назву MyXterm там зарезервовано. У Store MyXterm поки немає. Сертифікація Store відхилила перший пакет, бо він вимикав віртуалізацію файлів і реєстру Windows для всього застосунку. Починаючи з 0.1.2 пакет залишає її ввімкненою й виключає лише дві теки даних MyXterm, тому версії зі Store потрібна Windows 11; у Windows 10 використовуйте пакет .msi, zip або winget. Усередині пакета Store вбудований засіб оновлення вимкнено, а портативний режим увімкнути не можна.</p>
+
+      <h2 id="new-0-1-2">Нове в 0.1.2</h2>
+      <p data-i18n="fact">Що змінилося в 0.1.2 і як цим користуватися. Частину з цього покрито лише автоматичними тестами; у <a href="/uk/docs/changelog#v0.1.2-limitations">примітках до релізу</a> сказано, що перевірено вручну.</p>
+
+      <h3 id="mouse">Миша в mc, htop, vim і tmux</h3>
+      <p data-i18n="fact">Програми, які просять мишу, як-от Midnight Commander, htop, vim з <code>mouse=a</code> і tmux, отримують клацання, перетягування, праві й середні клацання та колесо <span class="st st-partial">частково</span> <span class="id">TERM-102</span>. Поки така програма працює, утримуйте <kbd>Shift</kbd>, щоб виділяти текст або гортати вивід назад, як зазвичай. Смуга прокручування завжди лишається за MyXterm. Рух вказівника й поворот колеса доходять лише до панелі, у якій ви працюєте, у вікні на передньому плані.</p>
+      <ul data-i18n="fact">
+        <li>Клацання, яке передається програмі, також фокусує її панель, тож наступна клавіша піде на той самий хост.</li>
+        <li>У панелі PROD клацання, яке переносить у неї фокус, лише фокусує її, тож воно не може випадково натиснути кнопку програми; клацніть ще раз, щоб користуватися там мишею. Вставляння мишею у вкладках PROD лишається вимкненим.</li>
+        <li>Поки ввід заблоковано або триває передавання файлів, миша виділяє текст як зазвичай.</li>
+        <li>У програмах, які не використовують мишу, як-от less і man, колесо, як і раніше, надсилає клавіші зі стрілками, якщо програма цього не вимкне.</li>
+      </ul>
+
+      <h3 id="ssh-config">Хости з ~/.ssh/config</h3>
+      <p data-i18n="fact">Хости з <code>~/.ssh/config</code> розв’язуються так, як їх розв’язує <code>ssh</code> <span class="st st-partial">частково</span> <span class="id">SSH-011</span>: рядки над першим <code>Host</code>, кожен відповідний блок <code>Host</code> (разом із шаблонами та <code>!</code>), блоки <code>Match all</code>, <code>Match host</code> і <code>Match originalhost</code> та файли <code>Include</code> — по порядку, і перемагає перше значення. <code>ProxyJump</code> стає ланцюжком jump-хостів сесії, а <code>ProxyCommand</code> — її proxy-командою, що запускається без оболонки. Якщо для хоста є кілька рядків <code>IdentityFile</code>, використовується лише перший.</p>
+      <p data-i18n="fact">Коли MyXterm не може бути певним, як <code>ssh</code> дістався б хоста, він пропускає такий хост і називає його в сповіщенні під час запуску, замість того щоб імпортувати без jump-хоста. Так буває, коли в конфігурації є:</p>
+      <ul data-i18n="fact">
+        <li><code>ProxyCommand</code>, якому потрібна оболонка, наприклад конвеєр, <code>$</code>, <code>~</code> або токен <code>%</code>, відмінний від <code>%h</code>, <code>%p</code>, <code>%r</code> і <code>%%</code>;</li>
+        <li><code>Match exec</code>, <code>Match final</code> або інший <code>Match</code>, який MyXterm не може обчислити, якщо він задає jump-хост або адресу;</li>
+        <li><code>CanonicalizeHostname</code> разом із jump-хостами, заданими в інших блоках;</li>
+        <li><code>Port</code>, що не є числом, або <code>HostName</code> із токеном, який MyXterm не розгортає.</li>
+      </ul>
+      <p data-i18n="fact">Для такого хоста запишіть маршрут простим рядком <code>ProxyJump</code> або створіть сесію вручну з її jump-хостом. Ці правила покрито автоматичними тестами; уручну на справжньому bastion їх поки не перевірено.</p>
+
+      <h3 id="follow-folder">Панель Files: стежити за текою термінала</h3>
+      <p data-i18n="fact">Увімкніть <strong>Follow terminal folder</strong> у панелі Files або один раз скористайтеся <strong>Go to terminal folder</strong> <span class="st st-partial">частково</span> <span class="id">SFTP-003</span>. Якщо оболонка сервера повідомляє свою теку через OSC 7, панель використовує це. На Linux-серверах, чия оболонка цього не робить (наприклад, стандартний bash), панель питає сервер щоразу, коли ви натискаєте Enter у терміналі: це одна фіксована команда лише для читання на власному каналі того самого підключення, тож у ваш термінал нічого не вводиться. Після <code>sudo -i</code>, всередині tmux чи screen або на серверах без Linux підказка каже, що не може визначити теку; після <code>ssh</code> на іншу машину вона каже, що термінал на іншому хості. Перевірено вручну на Linux-сервері, зокрема з Windows 11; ще не на Check Point.</p>
+
+      <h3 id="window">Розмір і місце вікна</h3>
+      <p data-i18n="fact">MyXterm відкривається там, де ви його залишили: той самий розмір, позиція й дисплей, розгорнутий або на весь екран, якщо так було. Він зберігає вікно приблизно за секунду після того, як ви перестали його пересувати чи змінювати розмір, і під час виходу, у <code>window.toml</code> поруч з іншими файлами MyXterm; портативна копія тримає його у власній теці. Якщо дисплей уже не підключено або позиція така, що заголовок вікна опинився б за межами екрана, вікно відкривається по центру головного дисплея, а вікно, більше за свій дисплей, зменшується, щоб вміститися. На малих чи масштабованих екранах перше вікно займає щонайбільше 90 % місця під заголовком вікна. Демо-режим і <code>MYXTERM_WINDOW</code> не читають і не записують збережене вікно.</p>
+
+      <h3 id="mobaxterm-import">Імпорт із MobaXterm: RDP, VNC і збережені облікові дані</h3>
+      <p data-i18n="fact"><strong>Session › Import from MobaXterm…</strong> переносить сесії RDP і VNC, а також SSH: хост, порт, ім’я користувача (RDP), теку й коментар <span class="st st-partial">частково</span> <span class="id">SESS-005</span>. Сесії, до яких MobaXterm дістається через SSH-шлюз або RD Gateway, пропускаються із зазначенням причини, бо без шлюзу вони досягали б хоста іншим мережевим шляхом. Режим admin console, віддалена команда, VNC лише для перегляду та налаштування проксі перелічуються як незастосовані. Сесія зі збереженими обліковими даними MobaXterm, записаними у файлі як <code>[name]</code>, отримує <code>name</code> як ім’я користувача, а підсумок каже, скільки сесій варто перевірити. Паролі ніколи не імпортуються.</p>
 
       <h2 id="profiles">Профілі</h2>
       <ul data-i18n="fact">
@@ -229,7 +261,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-05">05.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-11">11.12.2026</time></p>
     </div>
   </footer>
 </body>
