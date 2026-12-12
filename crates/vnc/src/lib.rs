@@ -42,6 +42,7 @@ impl Protocol for Vnc {
     const PREFIX: &'static str = "vnc";
     const VERSION: u16 = proto::VERSION;
     const RECT_TAG: u8 = proto::tag::RECT;
+    const WIRE: Option<myxterm_remote_display::relay::WireSpec> = Some(proto::WIRE);
 
     fn hello() -> Frame {
         Command::Hello.encode()
@@ -198,6 +199,49 @@ mod tests {
                 .expect("every event the reader passes on is accepted");
         }
         assert!(seq.go().is_ok(), "the offer arrived and None may proceed");
+    }
+
+    /// Review VNC-TUNNEL-R1 M1: the helper's wire frames go to the relay, never to the UI; a direct session never
+    /// takes one, and one that breaks the window ends the session.
+    #[test]
+    fn wire_frames_go_to_the_relay_and_never_to_the_ui() {
+        use myxterm_remote_display::relay::Relay;
+        use myxterm_remote_display::supervisor::reader_wired;
+        let hello = Event::HelloAck {
+            version: proto::VERSION,
+        }
+        .encode()
+        .to_vec();
+        let mut bytes = hello.clone();
+        bytes.extend_from_slice(&Event::Wire(b"abc".to_vec()).encode());
+        bytes.extend_from_slice(&Event::Bell.encode());
+        let s = Mutex::new(Shared::<Event>::default());
+        assert!(
+            reader::<Vnc>(&bytes[..], &s, &|| {}).is_err(),
+            "a direct session takes no wire frame"
+        );
+        let s = Mutex::new(Shared::<Event>::default());
+        let relay = Relay::new(proto::WIRE);
+        reader_wired::<Vnc>(&bytes[..], &s, &|| {}, Some(relay.wire())).unwrap();
+        let events: Vec<Update<Event>> = s.lock().unwrap().events.drain(..).collect();
+        assert_eq!(events, vec![Update::Event(Event::Bell)]);
+        relay.wire().helper_gone();
+        let mut out = Vec::new();
+        relay.pump_in(&mut out).unwrap();
+        assert_eq!(out, b"abc");
+        // Past the 64 KiB window without an ack: the session ends.
+        let mut bytes = hello.clone();
+        for _ in 0..5 {
+            bytes.extend_from_slice(&Event::Wire(vec![0; proto::MAX_WIRE as usize]).encode());
+        }
+        let s = Mutex::new(Shared::<Event>::default());
+        let relay = Relay::new(proto::WIRE);
+        assert!(reader_wired::<Vnc>(&bytes[..], &s, &|| {}, Some(relay.wire())).is_err());
+        // An ack for bytes never sent.
+        let mut bytes = hello;
+        bytes.extend_from_slice(&Event::WireAck { bytes: 1 }.encode());
+        let relay = Relay::new(proto::WIRE);
+        assert!(reader_wired::<Vnc>(&bytes[..], &s, &|| {}, Some(relay.wire())).is_err());
     }
 
     #[test]

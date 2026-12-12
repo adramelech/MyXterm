@@ -730,10 +730,7 @@ impl Launcher {
                 return self.notice(format!("Can't open \"{name}\": {m}. Edit the session."), cx);
             }
         };
-        let prod = e
-            .environment
-            .as_deref()
-            .is_some_and(myxterm_sessions::is_prod_env);
+        let prod = launch_is_prod(e, via, t.protocol);
         if prod && self.armed.as_deref() != Some(e.id.as_str()) {
             self.armed = Some(e.id.clone());
             return self.notice(
@@ -1073,6 +1070,17 @@ fn watch(
     let _ = tx.unbounded_send(Msg::Exit { tunnel, exit });
 }
 
+/// Whether opening `e` is a PROD launch (two presses). VNC: the session or its tunnel session is PROD (review
+/// VNC-TUNNEL-R1 M8, the same rule as the VNC tab); RDP keeps its own session's environment only.
+fn launch_is_prod(e: &Entry, via: Option<&Entry>, protocol: Protocol) -> bool {
+    let prod = |e: &Entry| myxterm_sessions::is_prod_tag(e.environment.as_deref());
+    prod(e)
+        || (protocol == Protocol::Vnc
+            && e.desktop.tunnel_via.is_some()
+            && via
+                .is_some_and(|v| Some(v.id.as_str()) == e.desktop.tunnel_via.as_deref() && prod(v)))
+}
+
 /// The SSH carrier for an RDP/VNC tunnel through saved session `via`. A session with a proxy is refused: the tunnel
 /// runner can't use proxies yet, and connecting to its host directly would bypass the proxy (SSH_PROXIES_R1 B4).
 fn tunnel_carrier(via: &myxterm_sessions::Entry) -> Result<SshVia, String> {
@@ -1088,6 +1096,37 @@ fn tunnel_carrier(via: &myxterm_sessions::Entry) -> Result<SshVia, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Review VNC-TUNNEL-R1 M8: a VNC session through a PROD SSH session launches as PROD; RDP is unchanged.
+    #[test]
+    fn a_prod_tunnel_session_makes_a_vnc_launch_prod() {
+        let via = Entry {
+            id: "s-ssh".into(),
+            kind: Kind::Ssh,
+            environment: Some("prod".into()),
+            ..Entry::default()
+        };
+        let mut vnc = Entry {
+            id: "s-vnc".into(),
+            kind: Kind::Vnc,
+            ..Entry::default()
+        };
+        assert!(!launch_is_prod(&vnc, Some(&via), Protocol::Vnc), "direct");
+        vnc.desktop.tunnel_via = Some("s-ssh".into());
+        assert!(launch_is_prod(&vnc, Some(&via), Protocol::Vnc));
+        assert!(
+            !launch_is_prod(&vnc, None, Protocol::Vnc),
+            "gone: refused later"
+        );
+        let mut rdp = vnc.clone();
+        rdp.kind = Kind::Rdp;
+        assert!(
+            !launch_is_prod(&rdp, Some(&via), Protocol::Rdp),
+            "RDP keeps its rule"
+        );
+        vnc.environment = Some("prod".into());
+        assert!(launch_is_prod(&vnc, None, Protocol::Vnc));
+    }
 
     /// Discussion #89: only the "no client on this computer" error hands an RDP session to the built-in tab.
     #[test]

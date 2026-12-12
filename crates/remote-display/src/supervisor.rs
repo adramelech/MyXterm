@@ -21,12 +21,13 @@
 
 use crate::framebuffer::{Framebuffer, Rect};
 use crate::pipe::{self, DecodeError};
+use crate::relay::{Relay, Wire, WireSpec};
 use std::collections::VecDeque;
 use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command as Process, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
+use std::sync::mpsc::{Receiver, SyncSender, TryRecvError, TrySendError, sync_channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
@@ -66,6 +67,8 @@ pub trait Protocol: 'static {
     const VERSION: u16;
     /// The tag of a rect frame (decoded by the reader straight into the framebuffer).
     const RECT_TAG: u8;
+    /// The wire messages of a relayed session ([`crate::relay`]); `None`: the protocol has none.
+    const WIRE: Option<WireSpec> = None;
 
     fn hello() -> Frame;
     fn connect(request: Self::Request) -> Frame;
@@ -249,6 +252,28 @@ impl<P: Protocol> Client<P> {
         request: P::Request,
         notify: Box<dyn Fn() + Send + Sync>,
     ) -> std::io::Result<Client<P>> {
+        Self::start(engine, request, notify, None)
+    }
+
+    /// As [`Client::spawn`] for a session whose server bytes the app relays ([`crate::relay`]): the helper's wire
+    /// frames go to the returned [`Relay`], never to the UI. Fails for a protocol without wire messages.
+    pub fn spawn_relayed(
+        engine: &Path,
+        request: P::Request,
+        notify: Box<dyn Fn() + Send + Sync>,
+    ) -> std::io::Result<(Client<P>, Relay)> {
+        let spec = P::WIRE.ok_or_else(|| std::io::Error::other("no wire messages"))?;
+        let relay = Relay(Arc::new(Wire::new(spec)));
+        let client = Self::start(engine, request, notify, Some(relay.0.clone()))?;
+        Ok((client, relay))
+    }
+
+    fn start(
+        engine: &Path,
+        request: P::Request,
+        notify: Box<dyn Fn() + Send + Sync>,
+        wire: Option<Arc<Wire>>,
+    ) -> std::io::Result<Client<P>> {
         let mut child = Process::new(engine)
             .arg("--engine")
             .stdin(Stdio::piped())
@@ -294,11 +319,15 @@ impl<P: Protocol> Client<P> {
         tx.send(P::connect(request))
             .map_err(|_| std::io::Error::other("input queue closed"))?;
         let hangup = Arc::new(Hangup::default());
+        if let Some(w) = &wire {
+            w.set_nudge(Some(tx.clone()));
+        }
         {
             let hangup = hangup.clone();
+            let wire = wire.clone();
             std::thread::Builder::new()
                 .name(format!("{}-input", P::PREFIX))
-                .spawn(move || writer(stdin, rx, &hangup, P::disconnect))?;
+                .spawn(move || writer_wired(stdin, rx, &hangup, P::disconnect, wire.as_deref()))?;
         }
 
         let shared = Arc::new(Mutex::new(Shared::default()));
@@ -317,8 +346,15 @@ impl<P: Protocol> Client<P> {
                             notify();
                         }
                     };
-                    let result =
-                        reader::<P>(BufReader::with_capacity(256 << 10, stdout), &shared, &wake);
+                    let result = reader_wired::<P>(
+                        BufReader::with_capacity(256 << 10, stdout),
+                        &shared,
+                        &wake,
+                        wire.as_deref(),
+                    );
+                    if let Some(w) = &wire {
+                        w.helper_gone();
+                    }
                     // Reap the process so it is not left a zombie; report how it ended. A helper that closed its
                     // output but keeps running is killed after the grace period; one that broke the protocol is
                     // killed at once.
@@ -535,17 +571,59 @@ pub fn reap(child: &Mutex<Option<Child>>, grace: Duration) -> Option<std::proces
 /// one frame that was already being written when the user disconnected is completed (a frame is never cut in half).
 #[doc(hidden)]
 pub fn writer(
-    mut pipe: impl Write,
+    pipe: impl Write,
     rx: Receiver<Zeroizing<Vec<u8>>>,
     hangup: &Hangup,
     disconnect: fn() -> Frame,
 ) {
-    while let Ok(frame) = rx.recv() {
+    writer_wired(pipe, rx, hangup, disconnect, None)
+}
+
+/// [`writer`] with a relay's wire frames: control frames always go first; a wire frame is written only when no
+/// control frame is waiting, one at a time; after a disconnect none is written (review VNC-TUNNEL-R1 M1).
+#[doc(hidden)]
+pub fn writer_wired(
+    mut pipe: impl Write,
+    rx: Receiver<Zeroizing<Vec<u8>>>,
+    hangup: &Hangup,
+    disconnect: fn() -> Frame,
+    wire: Option<&Wire>,
+) {
+    loop {
+        let frame = match rx.try_recv() {
+            Ok(f) => f,
+            Err(TryRecvError::Disconnected) => break,
+            Err(TryRecvError::Empty) => {
+                if let Some(f) = wire.and_then(Wire::take) {
+                    if hangup.closing.load(Ordering::Acquire) {
+                        drop(f);
+                        while rx.try_recv().is_ok() {}
+                        let _ = pipe.write_all(&disconnect());
+                        break;
+                    }
+                    if pipe.write_all(&f).is_err() {
+                        break;
+                    }
+                    continue;
+                }
+                match rx.recv() {
+                    Ok(f) => f,
+                    Err(_) => break,
+                }
+            }
+        };
         if hangup.closing.load(Ordering::Acquire) {
             drop(frame);
             while rx.try_recv().is_ok() {}
             let _ = pipe.write_all(&disconnect());
             break;
+        }
+        // An empty frame only wakes the writer for a wire frame.
+        if frame.is_empty() {
+            if let Some(w) = wire {
+                w.nudge_taken();
+            }
+            continue;
         }
         if pipe.write_all(&frame).is_err() {
             break;
@@ -553,15 +631,30 @@ pub fn writer(
     }
     // Queue closed (client dropped), disconnect, or a broken pipe: stdin closes here and the helper exits.
     drop(pipe);
+    if let Some(w) = wire {
+        w.writer_gone();
+    }
     hangup.said.store(true, Ordering::Release);
 }
 
 /// Decodes the helper's output until EOF. Rects go straight into the framebuffer after validation.
 #[doc(hidden)]
 pub fn reader<P: Protocol>(
+    r: impl Read,
+    shared: &Mutex<Shared<P::Event>>,
+    wake: &dyn Fn(),
+) -> std::io::Result<()> {
+    reader_wired::<P>(r, shared, wake, None)
+}
+
+/// [`reader`] for a relayed session: the helper's wire frames go to `wire`, never to the UI. Without `wire` (a
+/// direct session) a wire frame ends the session, as does one that breaks the credit or size rules.
+#[doc(hidden)]
+pub fn reader_wired<P: Protocol>(
     mut r: impl Read,
     shared: &Mutex<Shared<P::Event>>,
     wake: &dyn Fn(),
+    wire: Option<&Wire>,
 ) -> std::io::Result<()> {
     let mut scratch: Vec<u8> = Vec::new();
     let mut hello = false;
@@ -596,6 +689,19 @@ pub fn reader<P: Protocol>(
             scratch.resize(len, 0);
         }
         r.read_exact(&mut scratch[..len])?;
+        if let Some(spec) = P::WIRE
+            && spec.is_event(tag)
+        {
+            let Some(w) = wire else {
+                return Err(DecodeError("a wire message without a tunnel").into());
+            };
+            if !hello {
+                return Err(DecodeError("no hello").into());
+            }
+            w.event(tag, &scratch[..len])
+                .map_err(|v| std::io::Error::other(v.0))?;
+            continue;
+        }
         let ev = P::sanitize(P::decode(tag, &scratch[..len])?);
         match P::control(&ev) {
             Control::HelloAck { version } => {

@@ -13,7 +13,14 @@ toml = "0.9"
 # Saved-session carriers (`Via::Session`) and the shared per-user data directory.
 myxterm-sessions = { path = "../sessions" }
 myxterm-paths = { path = "../paths" }
+# The relay between a tab tunnel's `ssh -W` and its protocol helper (std only).
+myxterm-remote-display = { path = "../remote-display" }
 
 [target.'cfg(unix)'.dependencies]
 # Safe killpg(2) for stopping ssh together with its ProxyJump children. Same version the vault crate uses.
 nix = { version = "0.31", default-features = false, features = ["signal"] }
+
+[target.'cfg(windows)'.dependencies]
+# A tab tunnel's ssh and its ProxyJump child run in a kill-on-close job object (review VNC-TUNNEL-R2 S5). The same
+# pinned version the remote-display supervisor uses.
+win32job = "=2.1.0"

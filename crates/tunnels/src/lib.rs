@@ -8,6 +8,7 @@
 
 mod args;
 mod runner;
+pub mod stdio;
 mod store;
 
 pub use args::{command_line, control_dir, control_path, ssh_args};
