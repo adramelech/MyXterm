@@ -329,7 +329,7 @@ mod tests {
                 request(),
                 Route {
                     prod: false,
-                    tunnelled: false,
+                    path: crate::policy::Path::Direct,
                 },
             ),
         );
@@ -445,7 +445,7 @@ mod tests {
                 },
                 Route {
                     prod: false,
-                    tunnelled: false,
+                    path: crate::policy::Path::Direct,
                 },
             ),
         );

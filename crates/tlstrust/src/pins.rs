@@ -326,6 +326,44 @@ mod tests {
         assert!(s.get("rdp", "other.example", 3389).is_none());
     }
 
+    /// A scope may carry a tunnel's SSH host and port (VNC: `vnc@<host>:<port>`, review VNC-TUNNEL-R1 B2): `@`,
+    /// `:`, `.`, brackets and digits are one word, the line reads back under exactly that scope, and it never
+    /// answers for the plain scope or another tunnel.
+    #[test]
+    fn a_scope_can_carry_a_tunnel_host_and_port() {
+        let p = tmp("via-scope");
+        let mut s = PinStore::open(&p).unwrap();
+        for scope in [
+            "vnc@jump.example:22",
+            "vnc@[2001:db8::7]:2222",
+            "vnc@192.0.2.7:22",
+        ] {
+            assert!(
+                s.insert_new(scope, "127.0.0.1", 5900, CertPin([9; 32]))
+                    .unwrap(),
+                "{scope}"
+            );
+        }
+        let s = PinStore::open(&p).unwrap();
+        for scope in [
+            "vnc@jump.example:22",
+            "vnc@[2001:db8::7]:2222",
+            "vnc@192.0.2.7:22",
+        ] {
+            assert_eq!(
+                s.lookup(scope, "127.0.0.1", 5900),
+                Lookup::Pinned(CertPin([9; 32])),
+                "{scope}"
+            );
+        }
+        assert_eq!(s.lookup("vnc", "127.0.0.1", 5900), Lookup::Unpinned);
+        assert_eq!(
+            s.lookup("vnc@jump.example:2222", "127.0.0.1", 5900),
+            Lookup::Unpinned
+        );
+        assert!(s.get("vnc@other.example:22", "127.0.0.1", 5900).is_none());
+    }
+
     #[test]
     fn first_use_trust_never_replaces_an_existing_pin() {
         let p = tmp("no-overwrite");

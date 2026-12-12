@@ -5,9 +5,10 @@
 //!
 //! The app's own decisions are made here too, so they are unit-tested: whether the choice is unencrypted
 //! ([`Sequence::unencrypted`], the red plate on a direct route), the PROD rule (never `Go` for a choice without TLS
-//! on a direct route), the answer to a password request, the epochs of `Visible`, and the one way to build the
+//! unless the path is a loopback literal through a tunnel), the answer to a password request, the epochs of `Visible`, and the one way to build the
 //! retry after the user trusted a certificate ([`Sequence::retry_trusting`]).
 
+use crate::policy::{Path, prod_needs_tls};
 use crate::proto::{
     Auth, Command, CredentialKind, Event, FailKind, FailPhase, Offered, Request, Secret, Stage,
     allowed, security,
@@ -17,13 +18,21 @@ use crate::proto::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Violation(pub &'static str);
 
-/// What the app knows about the route (ADR point 5).
+/// What the app knows about the route (ADR point 5, review VNC-TUNNEL-R1 B1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Route {
     /// The session is marked PROD.
     pub prod: bool,
-    /// The connection runs through an SSH tunnel (step 6), so a choice without TLS is still encrypted on the way.
-    pub tunnelled: bool,
+    /// How the connection reaches the server. Only [`Path::TunnelLoopback`] keeps a choice without TLS encrypted
+    /// the whole way (the SSH tunnel ends on the VNC server's own machine).
+    pub path: Path,
+}
+
+impl Route {
+    /// PROD on this path never connects without TLS.
+    fn tls_only(&self) -> bool {
+        prod_needs_tls(self.prod, self.path)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -323,13 +332,13 @@ impl Sequence {
         matches!(self.chosen, Some(security::NONE | security::VNC_AUTH))
     }
 
-    /// The `Go` for the reported choice. Refused for PROD when the choice has no TLS and no tunnel protects it
-    /// (ADR point 5), independent of the allowed set the app sent.
+    /// The `Go` for the reported choice. Refused for PROD when the choice has no TLS, unless the path is a loopback
+    /// literal through a tunnel (ADR point 5), independent of the allowed set the app sent.
     pub fn go(&mut self) -> Result<Command, Violation> {
         if self.state != State::AwaitGo {
             return Err(Violation("nothing to proceed with"));
         }
-        if self.route.prod && !self.route.tunnelled && self.unencrypted() {
+        if self.route.tls_only() && self.unencrypted() {
             return Err(Violation("PROD never connects without encryption"));
         }
         self.auth = match self.chosen {
@@ -426,13 +435,13 @@ impl Sequence {
 
     /// After VeNCrypt offered no X.509 subtype and the user chose "Connect without TLS…" (ADR point 6): the next
     /// attempt, which allows only what the server offered outside VeNCrypt and this request allowed. `None` for
-    /// PROD on a direct route, with a pin, when the request was TLS-only (a record, Require TLS) or when the server
+    /// PROD (unless the path is a loopback literal through a tunnel), with a pin, when the request was TLS-only (a record, Require TLS) or when the server
     /// offered nothing else usable. The only way to build that request; the new attempt shows the first-unencrypted
     /// card as any other.
     pub fn retry_without_tls(&self) -> Option<Request> {
         if self.failed != Some(FailKind::VeNCryptNoX509)
             || self.request.pin.is_some()
-            || (self.route.prod && !self.route.tunnelled)
+            || self.route.tls_only()
         {
             return None;
         }
@@ -481,7 +490,7 @@ mod tests {
 
     const DIRECT: Route = Route {
         prod: false,
-        tunnelled: false,
+        path: Path::Direct,
     };
 
     fn secret(s: &str) -> Secret {
@@ -657,52 +666,43 @@ mod tests {
         assert!(!refused(request(), security(3, &[2], 2)));
     }
 
+    const PATHS: [Path; 4] = [
+        Path::Direct,
+        Path::TunnelLoopback,
+        Path::TunnelSameHost,
+        Path::TunnelOnward,
+    ];
+
+    /// Review VNC-TUNNEL-R1 B1: PROD sends `Go` for None or VNC auth only to a loopback literal through a tunnel;
+    /// on a direct route, to the SSH server by name or onward from it, never. TLS goes everywhere.
     #[test]
-    fn prod_never_sends_go_without_encryption_on_a_direct_route() {
-        for chosen in [1, 2] {
-            let mut s = Sequence::new(
-                request(),
-                Route {
-                    prod: true,
-                    tunnelled: false,
-                },
-            );
+    fn prod_never_sends_go_without_encryption_past_the_ssh_server() {
+        for path in PATHS {
+            for chosen in [1, 2] {
+                for prod in [false, true] {
+                    let mut s = Sequence::new(request(), Route { prod, path });
+                    ok(
+                        &mut s,
+                        &[
+                            Event::HelloAck { version: VERSION },
+                            security(8, &[1, 2, 19], chosen),
+                        ],
+                    );
+                    let allowed = !prod || path == Path::TunnelLoopback;
+                    assert_eq!(
+                        s.go().is_ok(),
+                        allowed,
+                        "prod {prod}, {path:?}, chosen {chosen}"
+                    );
+                }
+            }
+            let mut s = Sequence::new(request(), Route { prod: true, path });
             ok(
                 &mut s,
-                &[
-                    Event::HelloAck { version: VERSION },
-                    security(8, &[1, 2, 19], chosen),
-                ],
+                &[Event::HelloAck { version: VERSION }, security(8, &[19], 19)],
             );
-            assert!(s.go().is_err(), "chosen {chosen}");
-            let mut s = Sequence::new(
-                request(),
-                Route {
-                    prod: true,
-                    tunnelled: true,
-                },
-            );
-            ok(
-                &mut s,
-                &[
-                    Event::HelloAck { version: VERSION },
-                    security(8, &[1, 2, 19], chosen),
-                ],
-            );
-            assert!(s.go().is_ok(), "chosen {chosen} through a tunnel");
+            assert!(s.go().is_ok(), "TLS on {path:?}");
         }
-        let mut s = Sequence::new(
-            request(),
-            Route {
-                prod: true,
-                tunnelled: false,
-            },
-        );
-        ok(
-            &mut s,
-            &[Event::HelloAck { version: VERSION }, security(8, &[19], 19)],
-        );
-        assert!(s.go().is_ok());
     }
 
     #[test]
@@ -1150,25 +1150,24 @@ mod tests {
             "only VNC auth: None was not offered"
         );
         assert_eq!(r.pin, None);
-        // PROD on a direct route, a pin, or a TLS-only request: no retry.
-        let prod = Route {
-            prod: true,
-            tunnelled: false,
-        };
-        assert!(
-            vencrypt_failed(request(), prod, &[1, 19])
-                .retry_without_tls()
-                .is_none()
-        );
-        let tunnelled = Route {
-            prod: true,
-            tunnelled: true,
-        };
-        assert!(
-            vencrypt_failed(request(), tunnelled, &[1, 19])
-                .retry_without_tls()
-                .is_some()
-        );
+        // PROD on any path but a loopback literal through a tunnel, a pin, or a TLS-only request: no retry.
+        for path in PATHS {
+            let prod = Route { prod: true, path };
+            assert_eq!(
+                vencrypt_failed(request(), prod, &[1, 19])
+                    .retry_without_tls()
+                    .is_some(),
+                path == Path::TunnelLoopback,
+                "PROD on {path:?}"
+            );
+            let other = Route { prod: false, path };
+            assert!(
+                vencrypt_failed(request(), other, &[1, 19])
+                    .retry_without_tls()
+                    .is_some(),
+                "not PROD on {path:?}"
+            );
+        }
         let tls_only = Request {
             allowed: allowed::TLS,
             ..request()

@@ -13,6 +13,10 @@
 //!
 //! `tls` is never replaced by `plain-ok`; nothing is written for PROD ([`crate::policy::record_to_write`]).
 //!
+//! Through an SSH tunnel (review VNC-TUNNEL-R1 B1/B2) there is no first-unencrypted card, so `plain-ok` is never
+//! written for a tunnelled identity; `tls` is, keyed by the via. The certificate pin carries the via the same way
+//! ([`pin_scope`]): two tunnels to `127.0.0.1:5900` never share a record or a certificate.
+//!
 //! **Fails closed**, unlike RDP's record: a file that exists but can't be read is an error, and so is a damaged
 //! line that could be this identity's (a lost `tls` must not re-allow unencrypted connections). The caller shows the
 //! error and dials nothing. Writes are atomic (temp file + rename) and keep damaged lines as they were.
@@ -67,16 +71,51 @@ impl std::fmt::Display for Damaged {
     }
 }
 
+/// A tunnel's SSH session `host:port` as every identity key spells it: `<canonical host>:<port>`. `None` for a via
+/// that is not `host:port` with a host that can be one word.
+fn canonical_via(via: &str) -> Option<String> {
+    let (h, p) = via.rsplit_once(':')?;
+    Some(format!("{}:{}", canonical_host(h)?, p.parse::<u16>().ok()?))
+}
+
 /// `<via> <host>:<port>`, or `None` for names that can't be one word.
 fn key(via: Option<&str>, host: &str, port: u16) -> Option<String> {
     let via = match via {
         None => "-".to_string(),
-        Some(v) => {
-            let (h, p) = v.rsplit_once(':')?;
-            format!("{}:{}", canonical_host(h)?, p.parse::<u16>().ok()?)
-        }
+        Some(v) => canonical_via(v)?,
     };
     Some(format!("{via} {}:{port}", canonical_host(host)?))
+}
+
+/// The via of a VNC identity: the tunnel's SSH session as `host:port` (an IPv6 host in brackets, so the port is
+/// always after the last colon). The one spelling the record, the pin scope and the editor share.
+pub fn via_addr(host: &str, port: u16) -> String {
+    let host = host.trim();
+    if host.contains(':') && !host.starts_with('[') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    }
+}
+
+/// The host of a via `host:port`, without the brackets of an IPv6 literal (what
+/// [`crate::policy::path_for`] compares with the target).
+pub fn via_host(via: &str) -> &str {
+    let host = via.rsplit_once(':').map_or(via, |(h, _)| h);
+    host.strip_prefix('[')
+        .and_then(|h| h.strip_suffix(']'))
+        .unwrap_or(host)
+}
+
+/// The certificate pin scope of a VNC identity (review VNC-TUNNEL-R1 B2): exactly [`crate::PIN_SCOPE`] on a direct
+/// route, `vnc@<canonical via host>:<port>` through a tunnel. A direct scope has no `@` and a tunnelled one always
+/// has, so they never collide, and two tunnels to the same target never share a certificate. `None` for a via that
+/// can't be part of a key: the caller connects to nothing rather than fall back to another scope.
+pub fn pin_scope(via: Option<&str>) -> Option<String> {
+    match via {
+        None => Some(crate::PIN_SCOPE.to_string()),
+        Some(v) => Some(format!("{}@{}", crate::PIN_SCOPE, canonical_via(v)?)),
+    }
 }
 
 /// The key of a line's first two words, when they have that shape.
@@ -362,6 +401,126 @@ mod tests {
         let f = std::fs::File::create(&p).unwrap();
         f.set_len(MAX_FILE + 1).unwrap();
         assert!(Records::open(&p).is_err());
+    }
+
+    #[test]
+    fn the_pin_scope_carries_the_via() {
+        assert_eq!(pin_scope(None).as_deref(), Some("vnc"));
+        assert_eq!(
+            pin_scope(Some("Jump.Example.TEST:22")).as_deref(),
+            Some("vnc@jump.example.test:22")
+        );
+        assert_eq!(
+            pin_scope(Some("[2001:DB8::7]:2222")).as_deref(),
+            Some("vnc@[2001:db8::7]:2222")
+        );
+        // A via that can't be part of a key has no scope (never the direct one).
+        for bad in [
+            "nojumpport",
+            "jump:",
+            "jump:99999",
+            ":22",
+            "a b:22",
+            "jump:x",
+        ] {
+            assert_eq!(pin_scope(Some(bad)), None, "{bad}");
+        }
+        assert_eq!(via_addr(" Jump.example ", 22), "Jump.example:22");
+        assert_eq!(via_addr("2001:db8::7", 2222), "[2001:db8::7]:2222");
+        assert_eq!(via_addr("[2001:db8::7]", 22), "[2001:db8::7]:22");
+        assert_eq!(via_host("jump.example:22"), "jump.example");
+        assert_eq!(via_host("[2001:db8::7]:22"), "2001:db8::7");
+        // The record and the pin spell the via alike.
+        let p = dir("spelling");
+        let mut r = Records::open(&p).unwrap();
+        r.record(
+            Some(&via_addr("2001:DB8::7", 22)),
+            "127.0.0.1",
+            5900,
+            Word::Tls,
+        )
+        .unwrap();
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(
+            text.contains("[2001:db8::7]:22 127.0.0.1:5900 tls\n"),
+            "{text}"
+        );
+        assert_eq!(
+            pin_scope(Some(&via_addr("2001:DB8::7", 22))).as_deref(),
+            Some("vnc@[2001:db8::7]:22")
+        );
+    }
+
+    /// Review VNC-TUNNEL-R1 B2: one target through two tunnels is two identities. Each has its own pin and record,
+    /// neither is the direct identity, editing the via host makes a new identity, and forgetting one leaves the
+    /// other.
+    #[test]
+    fn two_vias_to_one_target_keep_their_own_pins_and_records() {
+        use myxterm_tlstrust::CertPin;
+        use myxterm_tlstrust::pins::{Lookup, PinStore};
+        let recs = dir("vias");
+        let pins = recs.with_file_name("cert_pins.txt");
+        let (a, b) = (via_addr("kvm-a.lab", 22), via_addr("kvm-b.lab", 22));
+        let scope = |via: Option<&str>| pin_scope(via).unwrap();
+        let mut store = PinStore::open(&pins).unwrap();
+        assert!(
+            store
+                .insert_new(&scope(Some(&a)), "127.0.0.1", 5900, CertPin([1; 32]))
+                .unwrap()
+        );
+        assert!(
+            store
+                .insert_new(&scope(Some(&b)), "127.0.0.1", 5900, CertPin([2; 32]))
+                .unwrap(),
+            "a second host's certificate is a first use, not a changed certificate"
+        );
+        let mut r = Records::open(&recs).unwrap();
+        r.record(Some(&a), "127.0.0.1", 5900, Word::Tls).unwrap();
+
+        let store = PinStore::open(&pins).unwrap();
+        let pin = |via: Option<&str>| store.lookup(&scope(via), "127.0.0.1", 5900);
+        assert_eq!(pin(Some(&a)), Lookup::Pinned(CertPin([1; 32])));
+        assert_eq!(pin(Some(&b)), Lookup::Pinned(CertPin([2; 32])));
+        assert_eq!(
+            pin(None),
+            Lookup::Unpinned,
+            "the direct identity is another one"
+        );
+        let r = Records::open(&recs).unwrap();
+        assert_eq!(r.lookup(Some(&a), "127.0.0.1", 5900), Ok(Some(Word::Tls)));
+        assert_eq!(r.lookup(Some(&b), "127.0.0.1", 5900), Ok(None));
+        assert_eq!(r.lookup(None, "127.0.0.1", 5900), Ok(None));
+
+        // The via session's host was edited (or its port): a new identity, nothing carried over.
+        for edited in [via_addr("kvm-a2.lab", 22), via_addr("kvm-a.lab", 2222)] {
+            assert_eq!(pin(Some(&edited)), Lookup::Unpinned, "{edited}");
+            assert_eq!(
+                r.lookup(Some(&edited), "127.0.0.1", 5900),
+                Ok(None),
+                "{edited}"
+            );
+        }
+        // Case is not a new identity.
+        assert_eq!(pin(Some("KVM-A.lab:22")), Lookup::Pinned(CertPin([1; 32])));
+
+        // Forgetting one leaves the other.
+        let mut store = PinStore::open(&pins).unwrap();
+        store.remove(&scope(Some(&a)), "127.0.0.1", 5900).unwrap();
+        let mut r = Records::open(&recs).unwrap();
+        r.record(Some(&b), "127.0.0.1", 5900, Word::Tls).unwrap();
+        assert!(r.forget(Some(&a), "127.0.0.1", 5900).unwrap());
+        let store = PinStore::open(&pins).unwrap();
+        assert_eq!(
+            store.lookup(&scope(Some(&a)), "127.0.0.1", 5900),
+            Lookup::Unpinned
+        );
+        assert_eq!(
+            store.lookup(&scope(Some(&b)), "127.0.0.1", 5900),
+            Lookup::Pinned(CertPin([2; 32]))
+        );
+        let r = Records::open(&recs).unwrap();
+        assert_eq!(r.lookup(Some(&a), "127.0.0.1", 5900), Ok(None));
+        assert_eq!(r.lookup(Some(&b), "127.0.0.1", 5900), Ok(Some(Word::Tls)));
     }
 
     #[test]

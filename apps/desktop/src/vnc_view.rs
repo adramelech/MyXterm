@@ -36,7 +36,7 @@ use myxterm_vnc::proto::{
     Auth, CredentialKind, DEFAULT_MAX_PIXELS, Event, FailKind, MAX_PIXELS, MAX_SIDE, Request,
     Secret, Stage, Transport, security,
 };
-use myxterm_vnc::records::{Records, Word};
+use myxterm_vnc::records::{Records, Word, pin_scope, via_host};
 use myxterm_vnc::sequence::{Route, Sequence};
 use myxterm_vnc::session::{Pipe, Session};
 use std::cell::Cell;
@@ -73,7 +73,7 @@ fn pins_path() -> Option<PathBuf> {
     myxterm_sessions::data_dir().map(|d| d.join("cert_pins.txt"))
 }
 
-/// What MyXterm remembers about a direct VNC identity's TLS, for the session editor (VNC-UI-R4 B2, M2).
+/// What MyXterm remembers about a VNC identity's TLS, for the session editor (VNC-UI-R4 B2, M2).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TlsKnown {
     /// The record says `tls`.
@@ -93,10 +93,33 @@ impl TlsKnown {
     }
 }
 
-pub(crate) fn tls_known(host: &str, port: u16) -> TlsKnown {
+/// What is recorded for the identity `(via, host, port)`; `via` is the tunnel's SSH `host:port`
+/// ([`myxterm_vnc::records::via_addr`]), `None` for a direct route (review VNC-TUNNEL-R1 B2).
+pub(crate) fn tls_known(via: Option<&str>, host: &str, port: u16) -> TlsKnown {
+    tls_known_in(
+        records_path().as_deref(),
+        pins_path().as_deref(),
+        via,
+        host,
+        port,
+    )
+}
+
+fn tls_known_in(
+    records: Option<&std::path::Path>,
+    pins: Option<&std::path::Path>,
+    via: Option<&str>,
+    host: &str,
+    port: u16,
+) -> TlsKnown {
     let mut k = TlsKnown::default();
-    if let Some(p) = records_path() {
-        match Records::open(&p).map(|r| r.lookup(None, host, port)) {
+    let Some(scope) = pin_scope(via) else {
+        // A via that can't be keyed: nothing can be told about it, so nothing is assumed.
+        k.unreadable = true;
+        return k;
+    };
+    if let Some(p) = records {
+        match Records::open(p).map(|r| r.lookup(via, host, port)) {
             Ok(Ok(w)) => {
                 k.tls = w == Some(Word::Tls);
                 k.plain_ok = w == Some(Word::PlainOk);
@@ -104,8 +127,8 @@ pub(crate) fn tls_known(host: &str, port: u16) -> TlsKnown {
             _ => k.unreadable = true,
         }
     }
-    if let Some(p) = pins_path() {
-        match crate::rdp_view::pin_in_scope(&p, myxterm_vnc::PIN_SCOPE, host, port) {
+    if let Some(p) = pins {
+        match crate::rdp_view::pin_in_scope(p, &scope, host, port) {
             Ok(pin) => k.pinned = pin.is_some(),
             Err(_) => k.unreadable = true,
         }
@@ -113,17 +136,34 @@ pub(crate) fn tls_known(host: &str, port: u16) -> TlsKnown {
     k
 }
 
-/// "Forget TLS record…": removes the identity's record word (and its damaged lines) and its VNC pin. Never for
-/// PROD (the editor doesn't offer it).
-pub(crate) fn forget_tls(host: &str, port: u16) -> Result<(), String> {
-    if let Some(p) = records_path() {
-        Records::open(&p)
-            .and_then(|mut r| r.forget(None, host, port))
+/// "Forget TLS record…": removes the identity's record word (and its damaged lines) and its VNC pin, for exactly
+/// this via; another tunnel to the same target keeps its own. Never for PROD (the editor doesn't offer it).
+pub(crate) fn forget_tls(via: Option<&str>, host: &str, port: u16) -> Result<(), String> {
+    forget_tls_in(
+        records_path().as_deref(),
+        pins_path().as_deref(),
+        via,
+        host,
+        port,
+    )
+}
+
+fn forget_tls_in(
+    records: Option<&std::path::Path>,
+    pins: Option<&std::path::Path>,
+    via: Option<&str>,
+    host: &str,
+    port: u16,
+) -> Result<(), String> {
+    let scope = pin_scope(via).ok_or("the SSH tunnel's host can't be part of a record")?;
+    if let Some(p) = records {
+        Records::open(p)
+            .and_then(|mut r| r.forget(via, host, port))
             .map_err(|e| format!("the TLS record couldn't be changed: {e}"))?;
     }
-    if let Some(p) = pins_path() {
-        myxterm_tlstrust::pins::PinStore::open(&p)
-            .and_then(|mut s| s.remove(myxterm_vnc::PIN_SCOPE, host, port))
+    if let Some(p) = pins {
+        myxterm_tlstrust::pins::PinStore::open(p)
+            .and_then(|mut s| s.remove(&scope, host, port))
             .map_err(|e| format!("the trusted certificate couldn't be removed: {e}"))?;
     }
     Ok(())
@@ -299,6 +339,11 @@ pub struct VncView {
     /// The identity of the current attempt; a new attempt takes it from `entry` again.
     host: String,
     port: u16,
+    /// The tunnel's SSH session as `host:port` (review VNC-TUNNEL-R1 B2), part of the identity for the pin, the
+    /// record and the cards; `None` on a direct route. Read at a new attempt and kept for retries like `host`.
+    via: Option<String>,
+    /// How this attempt reaches the server (review VNC-TUNNEL-R1 B1), from `via` and `host`.
+    path: policy::Path,
     prod: bool,
     focus: FocusHandle,
     phase: Phase,
@@ -478,6 +523,8 @@ impl VncView {
             entry: entry.clone(),
             host,
             port,
+            via: None,
+            path: policy::Path::Direct,
             prod,
             focus,
             phase: Phase::Start,
@@ -602,7 +649,7 @@ impl VncView {
                     Some(s) => s.sequence().unencrypted(),
                     None => waiting && self.facts.unencrypted,
                 };
-                if (self.is_live() || waiting) && plain {
+                if (self.is_live() || waiting) && plain && policy::prod_needs_tls(prod, self.path) {
                     let card = if matches!(self.phase, Phase::Connected) {
                         Card {
                             body: "This session is now marked PROD, and PROD never connects without encryption. \
@@ -711,13 +758,21 @@ impl VncView {
         }
     }
 
+    /// The pin scope of this identity (direct or through the via). A via that can't be keyed connects to nothing.
+    fn scope(&self) -> Result<String, String> {
+        pin_scope(self.via.as_deref()).ok_or_else(|| {
+            "The SSH tunnel's host can't be part of a trusted-certificate record, so nothing was sent. Edit the \
+             SSH session."
+                .to_string()
+        })
+    }
+
     /// Reads this identity's pin. An unreadable file connects to nothing.
     fn read_pin(&self) -> Result<Option<[u8; 32]>, String> {
+        let scope = self.scope()?;
         match &self.pins_file {
             None => Ok(None),
-            Some(p) => {
-                crate::rdp_view::pin_in_scope(p, myxterm_vnc::PIN_SCOPE, &self.host, self.port)
-            }
+            Some(p) => crate::rdp_view::pin_in_scope(p, &scope, &self.host, self.port),
         }
     }
 
@@ -729,7 +784,7 @@ impl VncView {
         Records::open(p)
             .map_err(|e| e.to_string())
             .and_then(|r| {
-                r.lookup(None, &self.host, self.port)
+                r.lookup(self.via.as_deref(), &self.host, self.port)
                     .map_err(|d| d.to_string())
             })
             .map_err(|e| {
@@ -804,6 +859,10 @@ impl VncView {
         if matches!(how, Attempt::New { .. }) {
             self.host = self.entry.host.trim().to_string();
             self.port = self.entry.port.unwrap_or(VNC_PORT);
+            // The tab dials directly until the relay lands (step 6): a tunnelled session is refused just below, so
+            // there is no via yet. With the relay, the via session's `records::via_addr` goes here.
+            self.via = None;
+            self.path = policy::path_for(self.via.as_deref().map(via_host), &self.host);
         }
         // The tab dials directly only. A session edited to use an SSH tunnel while the tab was open dials nothing
         // here, never the host directly (review VNC-VIEW-R1 round 2, N1); tunnels in the tab come with step 6.
@@ -858,7 +917,7 @@ impl VncView {
         }
         let (allowed, narrowed) = policy::allowed_for(
             self.prod,
-            false,
+            self.path,
             self.entry.desktop.require_tls,
             record,
             pin.is_some(),
@@ -928,10 +987,9 @@ impl VncView {
         self.session = None;
         self.record = record;
         self.narrowed = narrowed;
-        // Step 5 dials directly; tunnels come with step 6.
         let route = Route {
             prod: self.prod,
-            tunnelled: false,
+            path: self.path,
         };
         let sequence = Sequence::new(request.clone(), route);
         match self.spawn(&request) {
@@ -1129,12 +1187,12 @@ impl VncView {
     fn security(&mut self, cx: &mut Context<Self>) {
         let Some(s) = &self.session else { return };
         let unencrypted = s.sequence().unencrypted();
-        if unencrypted && self.prod {
-            // PROD never connects without TLS on a direct route (the Sequence refuses `Go` as well).
+        if unencrypted && policy::prod_needs_tls(self.prod, self.path) {
+            // PROD never connects without TLS past the SSH server (the Sequence refuses `Go` as well).
             self.end(policy::prod_unencrypted_card(), None, cx);
             return;
         }
-        if policy::ask_before_unencrypted(false, unencrypted, self.record) {
+        if policy::ask_before_unencrypted(self.path, unencrypted, self.record) {
             let q = self.question();
             self.asking = q;
             match self.answer_go.take() {
@@ -1164,10 +1222,10 @@ impl VncView {
                 self.note_facts();
                 let _ = self.drain.unbounded_send(());
             }
-            // The Sequence refuses: PROD without TLS on a direct route, or nothing to proceed with. Nothing more is
-            // sent either way.
+            // The Sequence refuses: PROD without TLS past the SSH server, or nothing to proceed with. Nothing more
+            // is sent either way.
             Err(_) => {
-                let card = if self.prod || self.narrowed.prod {
+                let card = if policy::prod_needs_tls(self.prod, self.path) || self.narrowed.prod {
                     policy::prod_unencrypted_card()
                 } else {
                     Card {
@@ -1207,14 +1265,15 @@ impl VncView {
         let verified = tls && self.verified.is_some();
         if let Some(word) = policy::record_to_write(
             self.prod,
+            self.path,
             self.record,
             verified,
             self.plain_ok,
             self.no_record,
         ) && let Some(p) = &self.records_file
         {
-            let saved =
-                Records::open(p).and_then(|mut r| r.record(None, &self.host, self.port, word));
+            let saved = Records::open(p)
+                .and_then(|mut r| r.record(self.via.as_deref(), &self.host, self.port, word));
             if let Err(e) = saved {
                 self.notice = Some((
                     format!(
@@ -1362,11 +1421,10 @@ impl VncView {
             .pins_file
             .clone()
             .ok_or_else(|| "no data folder".to_string())
-            .and_then(|p| {
+            .and_then(|p| Ok((p, self.scope()?)))
+            .and_then(|(p, scope)| {
                 myxterm_tlstrust::pins::PinStore::open(&p)
-                    .and_then(|mut s| {
-                        s.insert_new(myxterm_vnc::PIN_SCOPE, &self.host, self.port, CertPin(sha))
-                    })
+                    .and_then(|mut s| s.insert_new(&scope, &self.host, self.port, CertPin(sha)))
                     .map_err(|e| e.to_string())
             });
         match saved {
@@ -3925,5 +3983,80 @@ mod tests {
         });
         let v = cx.update(|_, cx| (vnc.read(cx).captured, vnc.read(cx).tiles.len()));
         assert_eq!(v, (false, 0), "hidden: released and no tiles kept");
+    }
+
+    /// Review VNC-TUNNEL-R1 B2: what the editor reads and forgets is per via. Two tunnels to the same target are two
+    /// identities, the direct one is a third, and forgetting one leaves the others.
+    #[test]
+    fn tls_known_and_forget_are_per_via() {
+        use myxterm_vnc::records::via_addr;
+        let lab = Lab::new("per-via");
+        let (recs, pins) = (lab.records(), lab.pins());
+        let (a, b) = (via_addr("kvm-a.lab", 22), via_addr("kvm-b.lab", 2222));
+        let known =
+            |via: Option<&str>| tls_known_in(Some(&recs), Some(&pins), via, "127.0.0.1", 5900);
+        for (via, sha) in [(&a, 1u8), (&b, 2)] {
+            myxterm_tlstrust::pins::PinStore::open(&pins)
+                .and_then(|mut s| {
+                    s.insert_new(
+                        &pin_scope(Some(via)).unwrap(),
+                        "127.0.0.1",
+                        5900,
+                        CertPin([sha; 32]),
+                    )
+                })
+                .unwrap();
+            Records::open(&recs)
+                .and_then(|mut r| r.record(Some(via), "127.0.0.1", 5900, Word::Tls))
+                .unwrap();
+        }
+        for via in [&a, &b] {
+            let k = known(Some(via));
+            assert!(k.tls && k.pinned && !k.unreadable, "{via}");
+        }
+        assert!(!known(None).any(), "the direct identity is another one");
+        assert!(
+            !known(Some(&via_addr("kvm-a2.lab", 22))).any(),
+            "an edited via host is a new identity"
+        );
+        assert!(
+            known(Some("bad via")).unreadable,
+            "a via that can't be keyed"
+        );
+
+        forget_tls_in(Some(&recs), Some(&pins), Some(&a), "127.0.0.1", 5900).unwrap();
+        assert!(!known(Some(&a)).any());
+        let k = known(Some(&b));
+        assert!(k.tls && k.pinned, "the other tunnel keeps its own");
+        assert!(
+            forget_tls_in(Some(&recs), Some(&pins), Some("bad via"), "127.0.0.1", 5900).is_err()
+        );
+    }
+
+    /// Review VNC-TUNNEL-R1 B2: a certificate trusted and a record written through a tunnel never narrow a direct
+    /// tab to the same host and port, and the direct tab's trust is written under the direct scope only.
+    #[gpui::test]
+    fn a_tunnel_identity_never_applies_to_the_direct_tab(cx: &mut TestAppContext) {
+        let lab = Lab::new("via-not-direct");
+        let via = myxterm_vnc::records::via_addr("jump.lab", 22);
+        myxterm_tlstrust::pins::PinStore::open(&lab.pins())
+            .and_then(|mut s| {
+                s.insert_new(
+                    &pin_scope(Some(&via)).unwrap(),
+                    "192.0.2.20",
+                    VNC_PORT,
+                    CertPin([3; 32]),
+                )
+            })
+            .unwrap();
+        Records::open(&lab.records())
+            .and_then(|mut r| r.record(Some(&via), "192.0.2.20", VNC_PORT, Word::Tls))
+            .unwrap();
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.request(0).pin, None);
+        assert_eq!(lab.request(0).allowed, allowed::ALL);
+        assert_eq!(cx.update(|_, cx| vnc.read(cx).path), policy::Path::Direct);
+        assert_eq!(cx.update(|_, cx| vnc.read(cx).via.clone()), None);
     }
 }

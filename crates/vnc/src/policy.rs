@@ -8,10 +8,57 @@ use crate::proto::{
 };
 use crate::records::Word;
 
+/// How the connection reaches the VNC server (ADR point 5, review VNC-TUNNEL-R1 B1). Only a loopback literal
+/// through a tunnel keeps the whole way encrypted without TLS: there the VNC server is on the SSH server itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Path {
+    /// The app dials the target itself.
+    Direct,
+    /// Target is 127.0.0.0/8, ::1 or `localhost`: the VNC server is on the SSH server itself.
+    TunnelLoopback,
+    /// Target string equals the via session's host string (canonical): same machine by name, resolved over there.
+    TunnelSameHost,
+    /// Anything else: SSH to the via host, then plain TCP on the far network.
+    TunnelOnward,
+}
+
+/// The target host is provably the SSH server itself: an IP literal that is loopback (127.0.0.0/8, `::1`) or
+/// `localhost` in any case. Nothing else (not `127.1`, `0.0.0.0`, `::ffff:127.0.0.1`, `localhost.`,
+/// `localhost.localdomain`, brackets or a zone id): what is not provably loopback gets the stricter rule. Checked on
+/// the string the tunnel is opened to, trimmed only, so name resolution on the far side can't matter.
+pub fn loopback_literal(host: &str) -> bool {
+    let host = host.trim();
+    host.eq_ignore_ascii_case("localhost")
+        || host
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback())
+}
+
+/// The path to `target_host`: direct without a via, otherwise by what the target names (`via_host` is the tunnel's
+/// SSH session host, without a port).
+pub fn path_for(via_host: Option<&str>, target_host: &str) -> Path {
+    let Some(via) = via_host else {
+        return Path::Direct;
+    };
+    if loopback_literal(target_host) {
+        return Path::TunnelLoopback;
+    }
+    let canonical = |h: &str| myxterm_tlstrust::pins::canonical_host(h.trim());
+    match (canonical(via), canonical(target_host)) {
+        (Some(v), Some(t)) if v == t => Path::TunnelSameHost,
+        _ => Path::TunnelOnward,
+    }
+}
+
+/// PROD connects only with TLS, unless the path is a loopback literal through a tunnel (ADR point 5).
+pub fn prod_needs_tls(prod: bool, path: Path) -> bool {
+    prod && path != Path::TunnelLoopback
+}
+
 /// Why the allowed set is narrower than everything MyXterm speaks. All false: every choice is allowed.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Narrowed {
-    /// PROD on a direct route: never without TLS (ADR 5).
+    /// PROD on any path but a loopback literal through a tunnel: never without TLS (ADR 5).
     pub prod: bool,
     /// The session's Require TLS tick.
     pub require_tls: bool,
@@ -33,16 +80,17 @@ impl Narrowed {
 }
 
 /// The [`allowed`] bits for one attempt and the reasons they are narrowed. The only place the request's set is
-/// computed: PROD on a direct route, Require TLS, a `tls` record and a pin each make it TLS-only.
+/// computed: PROD (unless the path is a loopback literal through a tunnel), Require TLS, a `tls` record and a pin
+/// each make it TLS-only.
 pub fn allowed_for(
     prod: bool,
-    tunnelled: bool,
+    path: Path,
     require_tls: bool,
     record: Option<Word>,
     pinned: bool,
 ) -> (u32, Narrowed) {
     let n = Narrowed {
-        prod: prod && !tunnelled,
+        prod: prod_needs_tls(prod, path),
         require_tls,
         tls_seen: record == Some(Word::Tls),
         pinned,
@@ -53,9 +101,11 @@ pub fn allowed_for(
 
 /// What to write to the record once an attempt reached the desktop (`tls`: with a verified certificate;
 /// `plain_ok_ticked`: the first-unencrypted card's "don't show this again" was ticked; `no_record`: this attempt
-/// came from "Connect without TLS…", which never writes a record). Never for PROD; never weaker than what is there.
+/// came from "Connect without TLS…", which never writes a record). Never for PROD; never weaker than what is there;
+/// `plain-ok` only on a direct route (a tunnel has no first-unencrypted card, so nothing was ticked).
 pub fn record_to_write(
     prod: bool,
+    path: Path,
     current: Option<Word>,
     tls: bool,
     plain_ok_ticked: bool,
@@ -67,12 +117,14 @@ pub fn record_to_write(
     if tls {
         return Some(Word::Tls);
     }
-    (plain_ok_ticked && current.is_none()).then_some(Word::PlainOk)
+    (path == Path::Direct && plain_ok_ticked && current.is_none()).then_some(Word::PlainOk)
 }
 
-/// Whether the first-unencrypted card shows before `Go` (a direct route, a choice without TLS, no `plain-ok`).
-pub fn ask_before_unencrypted(tunnelled: bool, unencrypted: bool, record: Option<Word>) -> bool {
-    !tunnelled && unencrypted && record != Some(Word::PlainOk)
+/// Whether the first-unencrypted card shows before `Go` (a direct route, a choice without TLS, no `plain-ok`). A
+/// tunnel never shows it: the route was chosen in the editor, and the plate and the password card say what is
+/// encrypted.
+pub fn ask_before_unencrypted(path: Path, unencrypted: bool, record: Option<Word>) -> bool {
+    path == Path::Direct && unencrypted && record != Some(Word::PlainOk)
 }
 
 /// A failure that means the server stopped waiting while a card waited for the user (VNC-UI-R4 M5): the card stays
@@ -457,7 +509,8 @@ pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
     }
 }
 
-/// The card when `Sequence::go` refuses (PROD and a choice without TLS on a direct route).
+/// The card when `Sequence::go` refuses (PROD and a choice without TLS on a path that isn't a loopback literal
+/// through a tunnel).
 pub fn prod_unencrypted_card() -> Card {
     Card {
         kind: CardKind::Policy,
@@ -473,34 +526,149 @@ pub fn prod_unencrypted_card() -> Card {
 mod tests {
     use super::*;
 
+    const PATHS: [Path; 4] = [
+        Path::Direct,
+        Path::TunnelLoopback,
+        Path::TunnelSameHost,
+        Path::TunnelOnward,
+    ];
+
     #[test]
     fn the_allowed_set_names_every_reason() {
+        let d = Path::Direct;
         assert_eq!(
-            allowed_for(false, false, false, None, false),
+            allowed_for(false, d, false, None, false),
             (allowed::ALL, Narrowed::default())
         );
-        let (bits, n) = allowed_for(true, false, false, None, false);
+        let (bits, n) = allowed_for(true, d, false, None, false);
         assert_eq!(bits, allowed::TLS);
         assert!(n.prod && !n.had_tls());
-        let (bits, n) = allowed_for(true, true, false, None, false);
-        assert_eq!(bits, allowed::ALL, "PROD through a tunnel");
+        let (bits, n) = allowed_for(true, Path::TunnelLoopback, false, None, false);
+        assert_eq!(
+            bits,
+            allowed::ALL,
+            "PROD to a loopback literal through a tunnel"
+        );
         assert!(!n.any());
-        assert_eq!(allowed_for(false, false, true, None, false).0, allowed::TLS);
-        let (bits, n) = allowed_for(false, false, false, Some(Word::Tls), false);
+        for path in [Path::TunnelSameHost, Path::TunnelOnward] {
+            let (bits, n) = allowed_for(true, path, false, None, false);
+            assert_eq!(bits, allowed::TLS, "PROD past the SSH server: {path:?}");
+            assert!(n.prod);
+        }
+        assert_eq!(allowed_for(false, d, true, None, false).0, allowed::TLS);
+        let (bits, n) = allowed_for(false, d, false, Some(Word::Tls), false);
         assert_eq!(bits, allowed::TLS);
         assert!(n.tls_seen && n.had_tls());
         assert_eq!(
-            allowed_for(false, false, false, Some(Word::PlainOk), false).0,
+            allowed_for(false, d, false, Some(Word::PlainOk), false).0,
             allowed::ALL
         );
-        let (bits, n) = allowed_for(false, false, false, None, true);
+        let (bits, n) = allowed_for(false, d, false, None, true);
         assert_eq!(bits, allowed::TLS);
         assert!(n.pinned && n.had_tls());
     }
 
+    /// Review VNC-TUNNEL-R1 B1: every combination of PROD, path, Require TLS, record and pin. The set is TLS-only
+    /// exactly when one reason holds, and PROD is a reason on every path but a loopback literal through a tunnel.
+    #[test]
+    fn the_allowed_set_over_prod_path_require_tls_record_and_pin() {
+        for prod in [false, true] {
+            for path in PATHS {
+                for require_tls in [false, true] {
+                    for record in [None, Some(Word::PlainOk), Some(Word::Tls)] {
+                        for pinned in [false, true] {
+                            let (bits, n) = allowed_for(prod, path, require_tls, record, pinned);
+                            let prod_reason = prod && path != Path::TunnelLoopback;
+                            let want = Narrowed {
+                                prod: prod_reason,
+                                require_tls,
+                                tls_seen: record == Some(Word::Tls),
+                                pinned,
+                            };
+                            let case = format!("{prod} {path:?} {require_tls} {record:?} {pinned}");
+                            assert_eq!(n, want, "{case}");
+                            let tls_only =
+                                prod_reason || require_tls || record == Some(Word::Tls) || pinned;
+                            assert_eq!(
+                                bits,
+                                if tls_only { allowed::TLS } else { allowed::ALL },
+                                "{case}"
+                            );
+                            assert_eq!(prod_needs_tls(prod, path), prod_reason, "{case}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Review VNC-TUNNEL-R1 B1: only provable loopback literals; everything else is the stricter side.
+    #[test]
+    fn the_loopback_table() {
+        for host in [
+            "127.0.0.1",
+            "127.0.0.2",
+            "127.255.255.254",
+            "::1",
+            "0:0:0:0:0:0:0:1",
+            "localhost",
+            "LOCALHOST",
+            "LocalHost",
+            " 127.0.0.1 ",
+            "\tlocalhost\n",
+        ] {
+            assert!(loopback_literal(host), "{host:?}");
+        }
+        for host in [
+            "",
+            "127.1",
+            "127.0.1",
+            "0.0.0.0",
+            "::",
+            "::ffff:127.0.0.1",
+            "[::1]",
+            "::1%lo",
+            "fe80::1%eth0",
+            "localhost.",
+            "localhost.localdomain",
+            "localhost6",
+            "ip6-localhost",
+            "127.0.0.1.nip.io",
+            "128.0.0.1",
+            "10.0.0.1",
+            "lab.example.test",
+        ] {
+            assert!(!loopback_literal(host), "{host:?}");
+        }
+    }
+
+    #[test]
+    fn the_path_follows_the_via_and_the_target() {
+        assert_eq!(path_for(None, "127.0.0.1"), Path::Direct);
+        assert_eq!(path_for(None, "db1.corp"), Path::Direct);
+        assert_eq!(path_for(Some("kvm.lab"), "127.0.0.1"), Path::TunnelLoopback);
+        assert_eq!(path_for(Some("kvm.lab"), "::1"), Path::TunnelLoopback);
+        assert_eq!(path_for(Some("kvm.lab"), "localhost"), Path::TunnelLoopback);
+        assert_eq!(path_for(Some("KVM.lab"), "kvm.LAB"), Path::TunnelSameHost);
+        assert_eq!(path_for(Some("kvm.lab"), " kvm.lab "), Path::TunnelSameHost);
+        assert_eq!(
+            path_for(Some("192.0.2.7"), "192.0.2.7"),
+            Path::TunnelSameHost
+        );
+        assert_eq!(path_for(Some("bastion"), "db1.corp"), Path::TunnelOnward);
+        assert_eq!(path_for(Some("bastion"), "127.1"), Path::TunnelOnward);
+        assert_eq!(
+            path_for(Some(""), ""),
+            Path::TunnelOnward,
+            "nothing to compare"
+        );
+        // The via is a loopback name too: only the target decides.
+        assert_eq!(path_for(Some("localhost"), "db1.corp"), Path::TunnelOnward);
+    }
+
     #[test]
     fn the_record_table() {
-        // (prod, current, tls, ticked) -> write
+        // (prod, current, tls, ticked) -> write, on a direct route
         let cases = [
             (false, None, true, false, Some(Word::Tls)),
             (false, None, false, true, Some(Word::PlainOk)),
@@ -512,20 +680,42 @@ mod tests {
             (true, None, true, false, None),
             (true, None, false, true, None),
         ];
+        let d = Path::Direct;
         // "Connect without TLS…" never writes, not even plain-ok.
-        assert_eq!(record_to_write(false, None, false, true, true), None);
-        assert_eq!(record_to_write(false, None, true, false, true), None);
+        assert_eq!(record_to_write(false, d, None, false, true, true), None);
+        assert_eq!(record_to_write(false, d, None, true, false, true), None);
         for (prod, cur, tls, tick, want) in cases {
             assert_eq!(
-                record_to_write(prod, cur, tls, tick, false),
+                record_to_write(prod, d, cur, tls, tick, false),
                 want,
                 "{prod} {cur:?} {tls} {tick}"
             );
         }
-        assert!(ask_before_unencrypted(false, true, None));
-        assert!(!ask_before_unencrypted(false, true, Some(Word::PlainOk)));
-        assert!(!ask_before_unencrypted(true, true, None), "a tunnel");
-        assert!(!ask_before_unencrypted(false, false, None), "TLS");
+        // Through a tunnel: `tls` as on a direct route, `plain-ok` never.
+        for path in [
+            Path::TunnelLoopback,
+            Path::TunnelSameHost,
+            Path::TunnelOnward,
+        ] {
+            for (prod, cur, tls, tick, want) in cases {
+                let want = want.filter(|w| *w == Word::Tls);
+                assert_eq!(
+                    record_to_write(prod, path, cur, tls, tick, false),
+                    want,
+                    "{path:?} {prod} {cur:?} {tls} {tick}"
+                );
+            }
+        }
+        assert!(ask_before_unencrypted(d, true, None));
+        assert!(!ask_before_unencrypted(d, true, Some(Word::PlainOk)));
+        assert!(!ask_before_unencrypted(d, false, None), "TLS");
+        for path in [
+            Path::TunnelLoopback,
+            Path::TunnelSameHost,
+            Path::TunnelOnward,
+        ] {
+            assert!(!ask_before_unencrypted(path, true, None), "{path:?}");
+        }
     }
 
     fn ctx(prod: bool, n: Narrowed) -> Context {

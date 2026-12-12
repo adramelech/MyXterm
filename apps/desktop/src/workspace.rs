@@ -6257,14 +6257,18 @@ impl Workspace {
             });
         let folders = self.store.as_ref().map(|s| s.folders()).unwrap_or_default();
         // Saved SSH sessions that can carry an RDP/VNC tunnel (SESS-111).
-        let ssh_hosts: Vec<(String, String)> = self
+        let ssh_hosts: Vec<crate::session_editor::TunnelHost> = self
             .store
             .as_ref()
             .map(|s| s.entries())
             .unwrap_or_default()
             .iter()
             .filter(|e| e.kind == Kind::Ssh)
-            .map(|e| (e.id.clone(), e.name.clone()))
+            .map(|e| crate::session_editor::TunnelHost {
+                id: e.id.clone(),
+                name: e.name.clone(),
+                via: myxterm_vnc::records::via_addr(&e.host, e.port.unwrap_or(22)),
+            })
             .collect();
         let log_settings = self.log_settings.clone();
         let vnc_tab_possible = self.vnc_client == crate::app_settings::VncClient::Builtin
@@ -6272,7 +6276,7 @@ impl Workspace {
         let editor = cx.new(|cx| {
             let creds = crate::credentials_view::labels();
             let mut ed = SessionEditor::new(entry.as_ref(), folder, folders, creds, window, cx);
-            ed.set_tunnel_hosts(ssh_hosts);
+            ed.set_tunnel_hosts(ssh_hosts, cx);
             ed.set_app_log(log_settings);
             ed.set_vnc_tab_possible(vnc_tab_possible);
             if entry.as_ref().is_some_and(|e| e.id.is_empty()) {
