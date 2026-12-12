@@ -30,6 +30,7 @@ fuzz_target!(|data: &[u8]| {
         allowed,
         max_width: 4096,
         max_height: 4096,
+        max_pixels: 4096 * 4096,
     };
     let answer = mode & 0x20 != 0;
     let read = usize::from(size % 31) + 1;

@@ -160,6 +160,34 @@ marked otherwise; every test that depends on one cites it.
     tunnel not yet built ("Edit session"), failure/ended (lockout, not a VNC server, desktop over the cap, refresh
     deadline, tunnel died). Every card has a defined initial focus and tab order.
 
+15. **The helper process** (step-3 gate VNC-ENGINE-R3, 2026-12-12).
+    - *Lifetime code is shared, not copied*: `crates/helper` (`myxterm-helper`, safe Rust, no tokio, never in the
+      app's tree) holds the stdin command thread and its exit sequence (Disconnect flag before queueing, a full
+      queue retried for 2 s then the session given up, EOF → channel closed, 500 ms, abandon, 2 s, exit), the exit
+      codes, core dumps off before stdin is read (Unix `RLIMIT_CORE = 0`, Linux `PR_SET_DUMPABLE = 0`), Linux
+      `PR_SET_PDEATHSIG`, a panic hook that prints only the location and ends the process, the frame-strip writer and
+      the nonce helper. The memory ceiling is `crates/alloc-cap` (`myxterm-alloc-cap`, the helpers' only `unsafe`),
+      whose limit is a constructor argument, so it holds from the first allocation. The RDP engine uses both.
+    - *Certificates as RDP*: an untrusted or changed certificate ends the attempt (`CertUntrusted`, `CertChanged`
+      are terminal; tlstrust is unchanged and never fails open). After "Trust" the app starts a new helper whose
+      allowed set is the old one ∩ TLS-only, with the pin; only `crates/vnc` builds that request. A successful TLS
+      handshake reports the certificate's SHA-256 (for Details and the `tls-seen` record of point 7). Two
+      connections on first use; whether servers that exit after one client (x11vnc without `-forever`) or count
+      aborted handshakes need a same-connection decision is checked in step-7 interop and would get its own review.
+    - *One tokio current-thread runtime and one `select!` loop* over the socket (`tokio-rustls` after StartTLS), the
+      command queue and timers, with cancel-safe arms only. The socket is read during the Go and password waits
+      (a byte is the core's `UnexpectedData`; a close is reported at once). Every socket write has a deadline.
+      Strips are written to stdout from the loop: a slow app slows the server down.
+    - *Pull pacing*: at most one request outstanding while visible, none while hidden; empty updates back off; a
+      re-show sends one full request, marks the pane refreshing under an epoch and ends with `Refreshed`; resizes
+      are rate-limited in the helper (the core has no clock). Bell and dropped clipboard text are coalesced in the
+      helper and in the app's reader.
+    - *Input*: dropped before `Connected`, while hidden and while refreshing; pointer clamped to the current canvas
+      and moves coalesced; held keys (at most 64) and pointer buttons are released on hide, Disconnect, stdin EOF and
+      failure. Residual: after an abort or a kill nothing is released. `TCP_NODELAY` and `SO_KEEPALIVE` are set.
+    - *Canvas*: kept in the helper (CopyRect needs it); its size is capped by area as well as by side; a resize
+      inside an update resets the damage collected so far.
+
 ## Consequences
 - More code of our own (the handshake, five decoders, VeNCrypt and their tests: re-estimated after the handshake
   PR) in exchange for caller-side policy, in-place decoding, VeNCrypt and fuzzable parsing.
@@ -175,11 +203,15 @@ marked otherwise; every test that depends on one cites it.
 2. `crates/rfb` core: handshake and policy state machine first (with the `Go` gate, consumed-byte hand-off,
    `start_tls(pending)`, poison-on-error, stages), then VNC auth vectors, VeNCrypt, decoders, each with
    split-invariance and hostile-input tests and a fuzz target.
-3. Shared helper lifetime module, then `engines/vnc-engine` and `crates/vnc`. 4. keysyms and pointer.
+3. Shared helper lifetime crates (`crates/helper`, `crates/alloc-cap`, RDP switched to them), then `crates/vnc`
+   (after a second review of its message set), then `engines/vnc-engine` (point 15). 4. keysyms and pointer.
 5. View split, `vnc_view.rs` and the session editor. 6. Tunnels. 7. CI interop (TigerVNC, x11vnc, QEMU on
    `ubuntu-24.04`), fuzz in CI, UI gate; then the experimental gate can be lifted.
 
 ## Reviews
 - Design review VNC_TAB_R1 (2026-11-28): plan review; its blocker and majors are folded into points 5-13.
 - Design review VNC-ARCH-R2 (2026-12-11): architecture gate before protocol code; B1-B2 (handshake API) and M1-M11
-  adopted in points 2-14 and the delivery order. Review notes are kept outside the repository.
+  adopted in points 2-14 and the delivery order.
+- Design review VNC-ENGINE-R3 (2026-12-12): gate before the helper process; B1 (certificate decision on the same
+  connection did not exist in tlstrust) and B2 (a blocking network thread cannot send input while it waits) and
+  majors M1-M9 adopted in point 15 and the delivery order. Review notes are kept outside the repository.

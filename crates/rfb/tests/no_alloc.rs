@@ -44,6 +44,7 @@ const POLICY: Policy = Policy {
     allowed: AllowedSet::ALL,
     max_width: 3840,
     max_height: 2160,
+    max_pixels: 3840 * 2160,
 };
 
 /// Runs server turns (built before counting starts) and returns the allocations made while handling them.

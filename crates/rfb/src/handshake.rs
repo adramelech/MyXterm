@@ -328,12 +328,14 @@ pub struct ServerInit {
     pub pixel_format: PixelFormat,
 }
 
-/// The connection's policy: what may be chosen and the largest desktop accepted.
+/// The connection's policy: what may be chosen and the largest desktop accepted (each side, and in pixels: two
+/// monitors side by side are wide but not large).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Policy {
     pub allowed: AllowedSet,
     pub max_width: u16,
     pub max_height: u16,
+    pub max_pixels: u32,
 }
 
 /// Where the handshake is, for the engine's per-stage deadline and the Connecting card.
@@ -1076,7 +1078,11 @@ impl Handshake {
                     if width == 0 || height == 0 {
                         return Err(Error::DesktopEmpty);
                     }
-                    if width > self.policy.max_width || height > self.policy.max_height {
+                    let pixels = u32::from(width).checked_mul(u32::from(height));
+                    if width > self.policy.max_width
+                        || height > self.policy.max_height
+                        || pixels.is_none_or(|p| p > self.policy.max_pixels)
+                    {
                         return Err(Error::DesktopTooLarge { width, height });
                     }
                     if name_len > MAX_TEXT {
