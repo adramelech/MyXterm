@@ -26,7 +26,8 @@ class Status(unittest.TestCase):
         try:
             shutil.copytree(ROOT / "website", tmp / "website", ignore=shutil.ignore_patterns("i18n", "[a-z][a-z]", "pt-br"))
             toml = (ROOT / "docs/features.toml").read_text(encoding="utf-8")
-            toml = re.sub(r'(id = "PROTO-004"(?:\n(?!\[\[).*)*?\nstatus = )"planned"', r'\1"partial"', toml)
+            toml = re.sub(r'(id = "PROTO-004"(?:\n(?!\[\[).*)*?\nstatus = )"(?:planned|in_progress)"', r'\1"partial"', toml)
+            assert '"partial"' in toml.split('id = "PROTO-004"', 1)[1].split("[[", 1)[0], "PROTO-004 was rewritten"
             (tmp / "features.toml").write_text(toml, encoding="utf-8")
             status.FEATURES = tmp / "features.toml"
             problems = status.run(False, tmp / "website")

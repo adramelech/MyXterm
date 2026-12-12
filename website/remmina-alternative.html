@@ -86,7 +86,7 @@
             <tr><th scope="row">Runs on</th><td data-label="Remmina">Linux: the install guide lists Flatpak, Snap and packages for many distributions, plus a FreeBSD build from source; Windows and macOS are not listed <a class="src" href="#s-remmina-install">[2]</a></td><td data-label="MyXterm">macOS, Windows, Linux (desktop only)</td></tr>
             <tr><th scope="row">Release state</th><td data-label="Remmina">v1.4.44, released 12 November 2026 <a class="src" href="#s-remmina-rel">[3]</a></td><td data-label="MyXterm">Stable release <data class="rel" value="v0.1.2">v0.1.2</data>; signed on macOS only</td></tr>
             <tr><th scope="row">Protocols</th><td data-label="Remmina">RDP, VNC, SPICE, X2Go, SSH, WWW (HTTP) and EXEC <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">SSH <span class="st st-partial">partial</span> <span class="id">SSH-001</span>, SFTP <span class="st st-partial">partial</span> <span class="id">SFTP-001</span>, serial <span class="st st-partial">partial</span> <span class="id">SER-001</span>, Telnet <span class="st st-partial">partial</span> <span class="id">PROTO-001</span>, mosh <span class="st st-partial">partial</span> <span class="id">PROTO-002</span>; SPICE and X2Go <span class="st st-planned">planned</span> <span class="id">PROTO-108</span></td></tr>
-            <tr><th scope="row">Remote desktop</th><td data-label="Remmina">RDP, VNC and SPICE inside the app <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">RDP in a built-in tab by default <span class="st st-partial">partial</span> <span class="id">PROTO-003</span>; VNC, and RDP when you choose, in the system client <span class="st st-partial">partial</span> <span class="id">SESS-111</span>; embedded VNC <span class="st st-planned">planned</span> <span class="id">PROTO-004</span>; on Linux the system client is Remmina or FreeRDP</td></tr>
+            <tr><th scope="row">Remote desktop</th><td data-label="Remmina">RDP, VNC and SPICE inside the app <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">RDP in a built-in tab by default <span class="st st-partial">partial</span> <span class="id">PROTO-003</span>; VNC, and RDP when you choose, in the system client <span class="st st-partial">partial</span> <span class="id">SESS-111</span>; embedded VNC <span class="st st-in_progress">in progress</span> <span class="id">PROTO-004</span>; on Linux the system client is Remmina or FreeRDP</td></tr>
             <tr><th scope="row">Terminal work</th><td data-label="Remmina">SSH is one protocol plugin among several</td><td data-label="MyXterm">Tabs and split panes, a session tree for thousands of hosts <span class="st st-partial">partial</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>, jump-host chains <span class="st st-partial">partial</span> <span class="id">SSH-009</span>, typing into several panes at once <span class="st st-partial">partial</span> <span class="id">AUTO-003</span></td></tr>
           </tbody>
         </table>
@@ -94,7 +94,7 @@
 
       <h2 id="stay">Who should stay with Remmina</h2>
       <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=planned"><strong>Your day is remote desktops.</strong> Remmina embeds RDP, VNC and SPICE and is released and packaged for many distributions; MyXterm's own RDP tab is still partial, and it has no VNC or SPICE viewer of its own.</li>
+        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>Your day is remote desktops.</strong> Remmina embeds RDP, VNC and SPICE and is released and packaged for many distributions; MyXterm's own RDP tab is still partial, its own VNC viewer is in progress and not yet in a release, and it has no SPICE viewer of its own.</li>
         <li data-status-of="PROTO-108=planned"><strong>You use SPICE or X2Go.</strong> MyXterm has neither yet.</li>
         <li><strong>You want a tool from your distribution's repository.</strong> MyXterm's Linux packages come from GitHub Releases and are not signed.</li>
         <li><strong>You only need an occasional SSH shell.</strong> Remmina plus your terminal is enough; a connection manager adds little.</li>
@@ -112,7 +112,7 @@
 
       <h2 id="behind">Where MyXterm is behind today</h2>
       <ul data-i18n="fact">
-        <li data-status-of="PROTO-003=partial PROTO-004=planned"><strong>Remote desktop:</strong> RDP opens in a built-in tab by default, which is still partial; embedded VNC is planned, so a VNC desktop opens in the system client.</li>
+        <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>Remote desktop:</strong> RDP opens in a built-in tab by default, which is still partial; embedded VNC is in progress and not yet in a release, so a VNC desktop opens in the system client.</li>
         <li data-status-of="PROTO-108=planned PROTO-008=planned"><strong>SPICE, X2Go and web sessions:</strong> SPICE and X2Go are planned through external clients; web sessions are not built.</li>
         <li><strong>Packaging:</strong> not in any distribution's repository and no Flatpak yet; unsigned .deb, .rpm, AppImage and .tar.gz preview packages.</li>
         <li><strong>Maturity:</strong> Linux is checked mostly in CI; no third-party security audit.</li>
