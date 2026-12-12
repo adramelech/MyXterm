@@ -946,3 +946,197 @@ fn a_server_close_after_connected_is_reported_as_closed() {
         )
     });
 }
+
+// ---- Relayed (the app relays the server's bytes, as for an `ssh -W` tunnel) ----
+
+/// A reader that hands out at most `max` bytes per read, varying (split invariance through the relay).
+struct Dribble<R> {
+    inner: R,
+    max: usize,
+    turn: usize,
+}
+
+impl<R: Read> Read for Dribble<R> {
+    fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
+        self.turn += 1;
+        let n = b.len().min(1 + self.turn % self.max);
+        self.inner.read(&mut b[..n])
+    }
+}
+
+fn relayed_request(allowed: u32, pin: Option<[u8; 32]>) -> Request {
+    Request {
+        transport: Transport::Relay,
+        host: String::new(),
+        port: 0,
+        ..request(1, allowed, pin)
+    }
+}
+
+/// The helper relayed to the fake server on `port` by two pump threads, as the app does with ssh's stdio; reads
+/// from the server come in pieces of at most `split` bytes. Returns the app and the relay.
+fn relayed(port: u16, req: Request, split: usize) -> (App, myxterm_remote_display::relay::Relay) {
+    let (tx, wake) = channel();
+    let (client, relay) = Client::spawn_relayed(
+        Path::new(ENGINE),
+        req,
+        Box::new(move || {
+            let _ = tx.send(());
+        }),
+    )
+    .expect("spawn engine");
+    let s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    {
+        let (relay, s) = (relay.clone(), s.try_clone().unwrap());
+        std::thread::spawn(move || {
+            relay.pump_out(Dribble {
+                inner: s,
+                max: split,
+                turn: 0,
+            })
+        });
+    }
+    {
+        let relay = relay.clone();
+        std::thread::spawn(move || {
+            let _ = relay.pump_in(&s);
+            let _ = s.shutdown(std::net::Shutdown::Write);
+        });
+    }
+    (
+        App {
+            client,
+            wake,
+            seen: Vec::new(),
+            at: 0,
+        },
+        relay,
+    )
+}
+
+/// Review VNC-TUNNEL-R1 M1: the same bytes as a direct connection, whatever the split, and the helper's wire frames
+/// never reach the app's event queue.
+#[test]
+fn a_relayed_session_sends_exactly_the_direct_bytes_whatever_the_split() {
+    for split in [1, 7, 16 << 10] {
+        let (port, srv) = server(|mut s| {
+            none_38(&mut s, 64, 32);
+            assert_eq!(
+                read_n(&mut s, 10),
+                messages::update_request(false, 0, 0, 64, 32)
+            );
+            s.write_all(&raw_update(1, 2, 2, 1, [10, 20, 30, 0]))
+                .unwrap();
+            assert_eq!(
+                read_n(&mut s, 10),
+                messages::update_request(true, 0, 0, 64, 32)
+            );
+        });
+        let (mut app, relay) = relayed(port, relayed_request(allowed::ALL, None), split);
+        assert_eq!(app.go(), (8, 1));
+        app.event("Connected", |e| matches!(e, Event::Connected { .. }));
+        app.picture("the first picture", |fb| {
+            pixel(fb, 2, 2) == [10, 20, 30, 255]
+        });
+        srv.join().unwrap();
+        assert!(relay.first_byte());
+        assert!(
+            !app.seen
+                .iter()
+                .any(|u| matches!(u, Update::Event(Event::Wire(_) | Event::WireAck { .. }))),
+            "split {split}: {:?}",
+            app.seen
+        );
+    }
+}
+
+/// TLS runs over the relay as over a socket: the certificate is checked against the session's name.
+#[test]
+fn tls_runs_through_the_relay() {
+    let cert = self_signed();
+    let fp = myxterm_tlstrust::sha256_fingerprint(&cert.der);
+    let (port, srv) = server(move |mut s| {
+        vencrypt(&mut s, 261, &[]);
+        let mut conn = tls_server(&cert);
+        let mut t = rustls::Stream::new(&mut conn, &mut s);
+        let challenge = [9u8; 16];
+        t.write_all(&challenge).unwrap();
+        assert_eq!(
+            read_n(&mut t, 16),
+            myxterm_rfb::vncauth::response(b"pw", &challenge)
+        );
+        t.write_all(&[0, 0, 0, 0]).unwrap();
+        assert_eq!(read_n(&mut t, 1), [1]);
+        t.write_all(&server_init(1024, 768, b"tls desk")).unwrap();
+        assert_eq!(read_n(&mut t, 52), after_init());
+    });
+    let (mut app, _relay) = relayed(port, relayed_request(allowed::X509_VNC, Some(fp)), 5);
+    assert_eq!(app.go(), (8, 19));
+    match app.event("TlsVerified", |e| matches!(e, Event::TlsVerified { .. })) {
+        Event::TlsVerified { sha256 } => assert_eq!(*sha256, fp),
+        _ => unreachable!(),
+    }
+    let n = app.password_nonce(CredentialKind::Password);
+    app.send(Command::Credentials {
+        nonce: n,
+        user: None,
+        password: secret("pw"),
+    });
+    match app.event("Connected", |e| matches!(e, Event::Connected { .. })) {
+        Event::Connected { tls, auth, .. } => assert_eq!((*tls, *auth), (true, Auth::X509Vnc)),
+        _ => unreachable!(),
+    }
+    srv.join().unwrap();
+}
+
+/// Review VNC-TUNNEL-R1 M1: a relayed wire that ends during the handshake is "closed before connected", never a
+/// network failure.
+#[test]
+fn a_relay_that_ends_in_the_handshake_is_closed_before_connected() {
+    let (port, srv) = server(|mut s| {
+        s.write_all(b"RFB 003.008\n").unwrap();
+        assert_eq!(read_n(&mut s, 12), b"RFB 003.008\n");
+    });
+    let (mut app, relay) = relayed(port, relayed_request(allowed::ALL, None), 64);
+    srv.join().unwrap();
+    // ssh's stdout ended after a byte and the app found it clean.
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !relay.end() {
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let (_, kind, _, _) = app.failure();
+    assert_eq!(kind, FailKind::ClosedBeforeConnected);
+}
+
+/// Review VNC-TUNNEL-R1 M6: at a disconnect the app keeps relaying until the helper's output ends, then closes
+/// ssh's stdin: a key held at the disconnect reaches the server as its key-up before the end of the stream.
+#[test]
+fn a_key_held_at_disconnect_reaches_the_server_as_a_key_up_before_the_end() {
+    let (to_test, from_srv) = channel::<()>();
+    let (port, srv) = server(move |mut s| {
+        none_38(&mut s, 64, 32);
+        read_n(&mut s, 10);
+        s.write_all(&raw_update(0, 0, 1, 1, [7, 7, 7, 0])).unwrap();
+        read_n(&mut s, 10);
+        to_test.send(()).unwrap();
+        assert_eq!(read_n(&mut s, 8), messages::key_event(true, 0x61));
+        let mut rest = Vec::new();
+        s.read_to_end(&mut rest).unwrap();
+        assert_eq!(rest, messages::key_event(false, 0x61), "key-up, then EOF");
+    });
+    let (mut app, relay) = relayed(port, relayed_request(allowed::ALL, None), 4096);
+    connect_none(&mut app);
+    app.picture("the first picture", |fb| pixel(fb, 0, 0) == [7, 7, 7, 255]);
+    from_srv.recv().unwrap();
+    app.send(Command::Key {
+        keysym: 0x61,
+        down: true,
+    });
+    std::thread::sleep(Duration::from_millis(200));
+    // The app's disconnect order: the helper first, then ssh's stdin once its output ended (at most 2 s).
+    app.client.disconnect();
+    assert!(relay.wait_helper_gone(Duration::from_secs(5)));
+    relay.close_in();
+    srv.join().unwrap();
+}

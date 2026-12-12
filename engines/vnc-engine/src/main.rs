@@ -12,13 +12,18 @@
 //!   request and `Refreshed` on re-show. Damage is collected per update and written as strips at its end.
 //! - Input is dropped before `Connected`, while hidden and while refreshing; held keys and buttons are released on
 //!   hide, `Disconnect`, the end of stdin and failures.
+//! - A tunnelled session is relayed by the app (`relay`): no dial, no socket, no address; the connection is the
+//!   app's wire frames with a credit window each way, and TLS runs over it as over a socket.
 
 #![forbid(unsafe_code)]
 
 mod glue;
+mod relay;
 
+use std::cell::RefCell;
 use std::io::{self, BufWriter, Write};
 use std::pin::Pin;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::task::{Context, Poll};
 use std::time::Duration;
@@ -31,7 +36,7 @@ use myxterm_rfb::{
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
 use myxterm_vnc::proto::{
     self, Auth, CloseReason, Command, CredentialKind, Event, FailKind, FailPhase, Offered, Request,
-    Stage, VERSION, allowed, engine_error, net_error, tag, timeout_at, tls_error,
+    Stage, Transport, VERSION, allowed, engine_error, net_error, tag, timeout_at, tls_error,
 };
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::TcpStream;
@@ -60,8 +65,10 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(10);
 /// TCP keepalive: probes after this idle time, then every [`KEEPALIVE_INTERVAL`] (kernel timers: idle costs 0 %).
 const KEEPALIVE_TIME: Duration = Duration::from_secs(15);
 const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(5);
-/// The largest command frame (a Connect with two names of at most 4 KiB each; credentials are at most 2 KiB).
-const MAX_COMMAND: usize = 16 << 10;
+/// The largest command frame (a Connect with two names of at most 4 KiB each; credentials are at most 2 KiB; a
+/// wire frame at most 16 KiB).
+const MAX_COMMAND: usize = 20 << 10;
+const _: () = assert!(MAX_COMMAND > proto::MAX_WIRE as usize);
 /// Commands waiting for the loop.
 const COMMAND_QUEUE: usize = 512;
 /// Server bytes read at once.
@@ -73,13 +80,21 @@ fn main() {
     myxterm_helper::start("myxterm-vnc-engine");
     let (tx, rx) = mpsc::channel::<Command>(COMMAND_QUEUE);
     let gone = Arc::new(tokio::sync::Notify::new());
+    let ring = relay::Ring::new();
     {
         let gone = gone.clone();
+        let ring = ring.clone();
+        let mut offer = offer_to(tx);
         myxterm_helper::spawn_commands(
             MAX_COMMAND,
             Command::decode,
             |c| matches!(c, Command::Disconnect),
-            offer_to(tx),
+            // Wire frames go into the ring, never into the queue; a broken wire rule ends the helper.
+            move |c| match ring.route(c) {
+                Ok(Some(c)) => offer(c),
+                Ok(None) => myxterm_helper::Offer::Sent,
+                Err(_) => myxterm_helper::Offer::Closed,
+            },
             move || gone.notify_one(),
         );
     }
@@ -90,12 +105,16 @@ fn main() {
         Ok(rt) => rt,
         Err(_) => std::process::exit(myxterm_helper::exit_code::SETUP),
     };
+    let sink: relay::Sink = Rc::new(RefCell::new(BufWriter::with_capacity(
+        256 << 10,
+        io::stdout(),
+    )));
     let mut out = Out {
-        w: BufWriter::with_capacity(256 << 10, io::stdout()),
+        w: relay::Shared(sink),
     };
     rt.block_on(async {
         tokio::select! {
-            _ = run(rx, &mut out) => {}
+            _ = run(rx, &mut out, ring) => {}
             _ = gone.notified() => {}
         }
     });
@@ -115,7 +134,7 @@ fn offer_to(tx: mpsc::Sender<Command>) -> impl FnMut(Command) -> myxterm_helper:
 
 /// Events and strips to the app (blocking writes: a slow app slows the server down, which is the backpressure).
 struct Out {
-    w: BufWriter<io::Stdout>,
+    w: relay::Shared,
 }
 
 impl Out {
@@ -165,7 +184,7 @@ fn engine(phase: FailPhase, code: u32) -> End {
     Fail::new(phase, FailKind::Engine, &[code]).into()
 }
 
-async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out) {
+async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out, ring: Arc<relay::Ring>) {
     match rx.recv().await {
         Some(Command::Hello) => {
             out.event(&Event::HelloAck { version: VERSION });
@@ -185,7 +204,7 @@ async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out) {
         return;
     }
     let mut pace = Pace::new();
-    let live = match connect(&req, &mut rx, out, &mut pace).await {
+    let live = match connect(&req, &mut rx, out, &mut pace, ring).await {
         Ok(live) => live,
         Err(End::Fail(f, detail)) => return out.fail(f, &detail),
         Err(End::Quiet) => return out.flush(),
@@ -196,10 +215,54 @@ async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out) {
     }
 }
 
-/// The server connection: plain TCP until VeNCrypt's TLS switch.
+/// The way to the server under TLS: a socket, or the app's relay.
+enum Raw {
+    Tcp(TcpStream),
+    Relay(relay::RelayIo),
+}
+
+impl AsyncRead for Raw {
+    fn poll_read(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &mut ReadBuf<'_>,
+    ) -> Poll<io::Result<()>> {
+        match self.get_mut() {
+            Raw::Tcp(s) => Pin::new(s).poll_read(cx, buf),
+            Raw::Relay(s) => Pin::new(s).poll_read(cx, buf),
+        }
+    }
+}
+
+impl AsyncWrite for Raw {
+    fn poll_write(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &[u8],
+    ) -> Poll<io::Result<usize>> {
+        match self.get_mut() {
+            Raw::Tcp(s) => Pin::new(s).poll_write(cx, buf),
+            Raw::Relay(s) => Pin::new(s).poll_write(cx, buf),
+        }
+    }
+    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+        match self.get_mut() {
+            Raw::Tcp(s) => Pin::new(s).poll_flush(cx),
+            Raw::Relay(s) => Pin::new(s).poll_flush(cx),
+        }
+    }
+    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+        match self.get_mut() {
+            Raw::Tcp(s) => Pin::new(s).poll_shutdown(cx),
+            Raw::Relay(s) => Pin::new(s).poll_shutdown(cx),
+        }
+    }
+}
+
+/// The server connection: plain (a socket or the relay) until VeNCrypt's TLS switch.
 enum Conn {
-    Plain(TcpStream),
-    Tls(Box<tokio_rustls::client::TlsStream<TcpStream>>),
+    Plain(Raw),
+    Tls(Box<tokio_rustls::client::TlsStream<Raw>>),
     /// Only between taking the plain stream and the TLS one taking its place.
     Gone,
 }
@@ -531,13 +594,13 @@ async fn wait_app(
 /// attempt: not one application byte goes through TLS.
 async fn tls(conn: Conn, req: &Request, out: &mut Out) -> Result<Conn, End> {
     let tls_fail = |code: u32| End::from(Fail::new(FailPhase::Tls, FailKind::Tls, &[code]));
-    let Conn::Plain(tcp) = conn else {
+    let Conn::Plain(raw) = conn else {
         return Err(engine(FailPhase::Tls, engine_error::OTHER));
     };
     let trust = TlsTrust::new(&req.tls_name, &Trust::Platform, req.pin.map(CertPin))
         .map_err(|_| tls_fail(tls_error::NAME))?;
     let connector = tokio_rustls::TlsConnector::from(trust.config.clone());
-    match tokio::time::timeout(STAGE_TIMEOUT, connector.connect(trust.name.clone(), tcp)).await {
+    match tokio::time::timeout(STAGE_TIMEOUT, connector.connect(trust.name.clone(), raw)).await {
         Err(_) => Err(Fail::new(FailPhase::Tls, FailKind::Timeout, &[timeout_at::TLS]).into()),
         Ok(Err(e)) => {
             trust.handshake_failed();
@@ -595,18 +658,39 @@ fn auth_of(subtype: Choice) -> Option<Auth> {
     }
 }
 
-/// Dials and runs the handshake up to ServerInit; reports `Connected` once the canvas is allocated.
+/// Dials (or, relayed, waits for the first server byte) and runs the handshake up to ServerInit; reports
+/// `Connected` once the canvas is allocated.
 async fn connect(
     req: &Request,
     rx: &mut mpsc::Receiver<Command>,
     out: &mut Out,
     pace: &mut Pace,
+    ring: Arc<relay::Ring>,
 ) -> Result<Connected, End> {
     let mut reported = Reported(None);
     reported.stage(Stage::Connecting, out);
-    let tcp = guarded(dial(req), rx, pace).await?;
+    let raw = match req.transport {
+        Transport::Tcp => Raw::Tcp(guarded(dial(req), rx, pace).await?),
+        // No dial, no keepalive, no address. The version deadline starts at the first byte: until then the app's
+        // own first-byte timer covers ssh signing in. A wire that ends first is "closed before connected".
+        Transport::Relay => {
+            guarded(
+                async {
+                    ring.first_byte().await;
+                    Ok(())
+                },
+                rx,
+                pace,
+            )
+            .await?;
+            Raw::Relay(relay::RelayIo {
+                ring,
+                sink: out.w.0.clone(),
+            })
+        }
+    };
     reported.stage(Stage::Negotiating, out);
-    let mut conn = Conn::Plain(tcp);
+    let mut conn = Conn::Plain(raw);
     let mut hs = Handshake::new(policy(req));
     let mut ob = Outbound::new();
     let mut buf: Box<[u8]> = vec![0u8; READ_BUF].into_boxed_slice();
