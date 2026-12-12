@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Prepare the built site (website/) for the GitHub Pages mirror.
+
+Usage: mirror.py <built-site-dir> <output-dir> <mirror-domain>
+
+GitHub Pages serves files as they are: it has no `_headers` or `_redirects` (those are Cloudflare Pages features).
+This copies the built site to the output directory without the Cloudflare-only files and the site's own README,
+writes the CNAME file for the mirror domain, and turns every plain redirect rule (`/from /to 301`, no `*` or `:`
+placeholders) into a small HTML page at the old path that forwards to the new one. Pages keep their canonical and
+hreflang links to the main site. Standard library only.
+"""
+
+from __future__ import annotations
+
+import html
+import shutil
+import sys
+from pathlib import Path
+
+DROP = {"_headers", "_redirects", "README.md"}
+
+
+def redirect_rules(text: str) -> list[tuple[str, str]]:
+    """The plain `from to [status]` rules of a Cloudflare `_redirects` file; wildcard rules are left out."""
+    rules = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        src, dst = parts[0], parts[1]
+        if "*" in src or ":" in src or ":splat" in dst or "*" in dst:
+            continue
+        if not src.startswith("/") or src == "/":
+            continue
+        rules.append((src, dst))
+    return rules
+
+
+def stub_path(out: Path, src: str) -> Path:
+    """Where the forwarding page for `src` goes: `/a/b` and `/a/b/` both become `a/b/index.html`, so GitHub Pages
+    serves it for both spellings."""
+    rel = src.strip("/")
+    return out / rel / "index.html"
+
+
+def stub_html(dst: str) -> str:
+    url = html.escape(dst, quote=True)
+    return (
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+        f"<meta http-equiv=\"refresh\" content=\"0; url={url}\">\n"
+        f"<link rel=\"canonical\" href=\"{url}\">\n<meta name=\"robots\" content=\"noindex\">\n"
+        "<title>Moved</title>\n</head>\n<body>\n"
+        f"<p>This page has moved: <a href=\"{url}\">{url}</a></p>\n</body>\n</html>\n"
+    )
+
+
+def build(site: Path, out: Path, domain: str) -> list[str]:
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(site, out, ignore=lambda d, names: [n for n in names if Path(d) == site and n in DROP])
+    (out / "CNAME").write_text(domain + "\n", encoding="utf-8")
+    written = []
+    redirects = site / "_redirects"
+    if redirects.is_file():
+        for src, dst in redirect_rules(redirects.read_text(encoding="utf-8")):
+            path = stub_path(out, src)
+            if path.exists() or path.parent.with_suffix(".html").exists():
+                continue  # a real page wins over a redirect
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(stub_html(dst), encoding="utf-8")
+            written.append(src)
+    return written
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 4:
+        print(__doc__.strip().splitlines()[2], file=sys.stderr)
+        return 2
+    site, out, domain = Path(argv[1]), Path(argv[2]), argv[3]
+    if not (site / "index.html").is_file():
+        print(f"{site}/index.html not found: build the site first", file=sys.stderr)
+        return 1
+    written = build(site, out, domain)
+    print(f"mirror: {out} for {domain}, {len(written)} redirect page(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -34,6 +34,6 @@ jobs:
       - name: Feature status chips follow docs/features.toml
         run: python3 scripts/website/status.py
       - name: Python tests (i18n, news, status, generated values)
-        run: python3 -m unittest scripts/website/i18n_test.py scripts/website/news_test.py scripts/website/status_test.py scripts/website/generated_test.py
+        run: python3 -m unittest scripts/website/i18n_test.py scripts/website/news_test.py scripts/website/status_test.py scripts/website/mirror_test.py scripts/website/generated_test.py
       - name: Release and OS-detection script tests
         run: node --test scripts/website/releases.test.cjs scripts/website/os.test.cjs
