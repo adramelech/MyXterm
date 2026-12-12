@@ -137,13 +137,15 @@ fn the_helper_dies_with_its_parent() {
         }
         Some("middle") => {
             // Starts the helper with a stdin this process does not hold, prints its pid, then waits to be killed.
-            let h = child("the_helper_dies_with_its_parent", "helper")
+            let mut h = child("the_helper_dies_with_its_parent", "helper")
                 .stdin(Stdio::inherit())
                 .stdout(Stdio::null())
                 .spawn()
                 .unwrap();
             println!("pid {}", h.id());
             std::thread::sleep(Duration::from_secs(30));
+            // Not reached when the test passes: the outer test kills this process first.
+            let _ = h.wait();
             return;
         }
         _ => {}
