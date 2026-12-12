@@ -4117,6 +4117,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-rfb"
+version = "0.1.0"
+dependencies = [
+ "des",
+ "flate2",
+ "miniz_oxide 0.9.1",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-runon"
 version = "0.1.0"
 dependencies = [

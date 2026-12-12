@@ -1,0 +1,217 @@
+# ADR-0014: VNC in a tab: own RFB client, helper per tab, route and TLS policy
+
+Status: **Accepted** · 2026-12-11 · feature PROTO-004 · builds on ADR-0009 (RDP in a tab) · reviews VNC_TAB_R1
+(2026-11-28) and VNC-ARCH-R2 (2026-12-11)
+
+## Context
+VNC sessions open today in the operating system's viewer (macOS Screen Sharing, or whatever handles `vnc://`). The
+owner wants them in a MyXterm tab, like RDP (PROTO-003), with the same safety rules. The servers this project's users
+meet first are QEMU/libvirt consoles on lab KVM hosts (usually on the host's loopback, security None or a DES
+password) and Linux desktops (TigerVNC, x11vnc, wayvnc). macOS Screen Sharing needs Apple's own Diffie-Hellman
+security type (30) to sign in as an account.
+
+Rust VNC client crates were surveyed on 2026-11-28. The closest one picks the security type itself (it takes None
+whenever offered and falls back silently), has no VeNCrypt or TLS, hand-writes DES, has no Hextile or RRE, and
+allocates a `Vec` per rectangle. Patching it would touch most of the crate.
+
+Wire details below were checked against the community RFB specification (`rfbproto.rst`, read 2026-12-11) unless
+marked otherwise; every test that depends on one cites it.
+
+## Decision
+
+1. **Scope of phase 1.** Lab VMs (QEMU/libvirt) and Linux desktops (TigerVNC, x11vnc, wayvnc).
+   - Security types: None (1), VNC authentication (2), VeNCrypt 0.2 (19) with the X.509 subtypes X509None (260),
+     X509Vnc (261), X509Plain (262).
+   - Encodings: Raw, CopyRect, RRE, Hextile, ZRLE. Pseudo-encodings: Cursor, DesktopSize, LastRect,
+     ExtendedDesktopSize, QEMU Extended Key Event. Bell.
+   - **Apple Screen Sharing (Apple DH, type 30) is phase 1b**, after phase 1, with its own caps (prime and key
+     ≤ 512 bytes, 2 ≤ g < p−1, 1 < y < p−1) and never for PROD (it sends the macOS account password to whoever is
+     on the path). Phase 2: Tight + JPEG, clipboard, RSA-AES, ContinuousUpdates/Fence.
+   - Phase 1 clipboard: ServerCutText is drained (≤ 1 MiB) and dropped; ClientCutText is never sent.
+2. **Own client in three crates, the protocol in a helper process per tab.**
+   - `crates/rfb` (`myxterm-rfb`): the sans-IO RFB core. Bytes in, actions out; no socket, no clock, no thread.
+     Handshake and security-policy state machine, VNC authentication (RustCrypto `des`), VeNCrypt negotiation,
+     decoders writing into a caller-owned framebuffer, client message encoders. `#![forbid(unsafe_code)]` and
+     `#![deny(clippy::arithmetic_side_effects)]` (checked arithmetic in the source, because `overflow-checks` is a
+     per-workspace profile key that silently disappears in another root, VNC-ARCH-R2 M10); the profile override
+     stays as a second line. Inflate through `miniz_oxide` directly (safe Rust), chosen explicitly rather than by
+     feature unification of `flate2`; `zlib-rs` only if the ZRLE benchmark misses its budget.
+   - `crates/vnc` (`myxterm-vnc`): the app side, mirroring `myxterm-rdp`: the VNC pipe message set, `Sequence`,
+     keysym table, card text. It never parses server bytes. **The app must not link `myxterm-rfb`** (CI:
+     `cargo tree -p myxterm-desktop` has no `myxterm-rfb`).
+   - `engines/vnc-engine` (`myxterm-vnc-engine`): one helper process per VNC tab: tokio TCP, the TLS upgrade through
+     `myxterm-tlstrust` (scope `"vnc"`), the pipe loop. It is the only process that runs `myxterm-rfb` on server
+     bytes. A process boundary is the only isolation that also covers abort, stack overflow and spins
+     (RDP_EMBED_R1 B1). Built in the **main workspace and lockfile** (the crypto and TLS crate versions it needs are
+     the same in both lockfiles today), with `-p myxterm-vnc-engine` so the app's feature set is not unified into
+     it, and a `cargo tree -e features` check pinning what it links.
+   - Crypto only from crates already in the graph: `des` (VNC auth), rustls via tlstrust (VeNCrypt X.509); phase 1b
+     `aes`, `md-5` and a bignum crate (to be checked against the lockfile then). No new crypto code is written.
+3. **Shared remote-display crate first.** The protocol-neutral app-side parts of `crates/rdp` move to
+   `crates/remote-display` (`myxterm-remote-display`) before any VNC code, as its own PR: pipe framing primitives,
+   the helper supervisor (generic over a `Protocol` trait), the bounded `Framebuffer` with `Damage`, and `Fit`.
+   Dependencies stay `zeroize` and the Windows job crate (it is also compiled under the RDP helper's own lockfile).
+   Each protocol keeps its message set, `Sequence`, cards, keyboard tables and security records. Follow-ups, each
+   before the step that needs it:
+   - before the VNC engine (step 3): the **helper-side** lifetime code (unbuffered stdin, the command thread that
+     never blocks on a full queue, exit on EOF, PDEATHSIG, the allocation ceiling) moves out of the RDP engine into
+     a shared helper module (the capped allocator in its own tiny crate, so `remote-display` stays
+     `forbid(unsafe_code)`), plus a panic hook that aborts (VNC-ARCH-R2 M3);
+   - with the VNC pipe (step 3): server text decoded as an escaped, capped `ServerText` newtype with no public
+     constructor (sanitizing can't fail open), `escape` moved from tlstrust into `remote-display`, and a
+     latest-wins slot in the reader for the cursor plus coalesced Bell (M4);
+   - before the VNC view (step 5): the view split (`rdp_view.rs` → a protocol-neutral pane), after view-level tests
+     for the RDP pane exist (VNC_TAB_R1 M6).
+4. **Pipe protocol.** Same framing as RDP, its own message set and version. VNC's `Hello`/`HelloAck` have a different
+   payload shape (version u16 + magic u32), so either helper fails to decode the other's hello; RDP's wire is not
+   touched (byte fixtures in both crates). The parent checks the order of everything the helper says (`Sequence`):
+   Start → Security (offered list, capped and numeric, and the choice) → **the app answers `Go`** → Tls (VeNCrypt
+   X.509 only, certificate decision here) → NeedPassword (once, only if the chosen auth needs one, with the helper's
+   nonce) → Connected (its route and auth must equal what this connection's policy allowed) → size, rects, cursor,
+   and "refreshing" after a re-show. Anything else kills the helper and shows an error card.
+5. **Two per-session settings, not one** (VNC-ARCH-R2 M1): **Route** (*Direct* or *Through SSH session X*) and
+   **Require TLS** (tick: VeNCrypt X.509 required). The strip label, the allowed set and the PROD rule derive from
+   both.
+   - **Default for a new non-PROD session:** Route *Through SSH session* when a saved SSH session has exactly the
+     same canonical host (no DNS lookup), pre-selected and shown by name; when several match, none is pre-selected
+     and the user picks; never across environments. Otherwise Route *Direct*, Require TLS off. The choice is made in
+     the editor, never at connect time; quick connects have no tunnel.
+   - **Unencrypted** (direct, no TLS) shows a non-hideable red `UNENCRYPTED` in the identity strip, in text, from
+     the moment the parent accepts `Security`, plus a first-connect card per identity (with a "don't show again for
+     this host" tick, off by default).
+   - **PROD never runs unencrypted.** PROD requires TLS, or a tunnel that is end to end, which for PROD means only a
+     loopback literal target (`127.0.0.0/8`, `::1`, `localhost`) as seen from the SSH server.
+   - **The VNC tab stays behind the experimental gate, off by default, until tab-side tunnels (step 6) exist**
+     (VNC-ARCH-R2 M11), so the tunnel default never strands users. Until then a session whose Route is an SSH
+     session opens in the system client, never by a direct dial. The `ssh -W` prototype (Windows handle
+     inheritance, Win32-OpenSSH) moves to the front of the plan.
+6. **The client's policy picks the security type, never the server's order, at two levels** (M5).
+   - Outer list, within what the policy allows: VeNCrypt (19) > (1b: Apple DH) > VNC auth (2) > None (1).
+     Inside VeNCrypt: X509Plain > X509Vnc > X509None, only subtypes both offered and allowed.
+   - **Versions** (spec: 3.3, 3.7, 3.8; "3.5 … should be interpreted as 3.3"): major 3 with minor 3-6 → 3.3; minor
+     7 → 3.7; minor 8 and above (Apple's `003.889` included) → 3.8. Our reply is always one of the three exact
+     strings, never an echo. Below 3.3, major ≠ 3 (RealVNC 4.x/5.x) and `000.000` (repeater) are named refusals;
+     anything that is not exactly `RFB ddd.ddd\n` is "not a VNC server". **When the version can't carry anything the
+     policy allows (3.3 with TLS required, or 3.3 with neither None nor VNC auth allowed), refuse before sending our
+     version line.**
+   - **VeNCrypt only with RFB 3.8.** Version 0.2 only (a higher server version is answered with 0.2, 0.1 refused);
+     version ack 0 = OK, subtype ack 1 = OK (spec); subtype count 0 is an error. Choosing 19 commits before the
+     subtypes are known: if they hold no allowed X.509 subtype, the result is `VeNCryptNoX509`, zero bytes sent
+     after it, and the card offers (only when the policy allows no-TLS and 2 or 1 was in the outer list) a
+     non-default "Connect without TLS" that starts a new attempt whose allowed set excludes 19. Never automatic,
+     never recorded as TLS-seen.
+   - Refused outright with a typed error: VeNCrypt `Plain` (256), anonymous TLS (257-259, type 18), client
+     certificates. A count-zero list with a reason (for example a lockout after failed passwords) is its own error
+     kind: no automatic retry, and a remembered credential is not blamed.
+   - The pixel format is set once with SetPixelFormat (32 bpp, depth 24, little-endian, true colour, shifts
+     16/8/0); the server's native format (colour map included) does not matter. A FramebufferUpdate before our first
+     FramebufferUpdateRequest was written is a protocol error.
+7. **Downgrade memory** (VNC_TAB_R1 M3). Recorded only after a completed X.509 handshake whose certificate was
+   accepted (OS trust or pin) **and** whose SecurityResult was OK; a failed record write is reported, not
+   swallowed. A pin or a `tls-seen` record for the identity means TLS is required from then on, and the session's
+   **Require TLS** tick is set so the state is visible (the Route is not touched). The app computes the allowed set
+   (policy ∩ record) and sends it in the connect request; the core enforces it; the parent re-checks the choice at
+   `Security`, before `Go`. Cleared only by a named action with a no-default confirmation; never for PROD. First
+   contact is unprotected (stated in the docs).
+8. **Identity** = (the tunnel SSH session's host:port value read at connect time, or none; target host; port),
+   with host strings canonicalised exactly as tlstrust's pin key does. It is used for the pin key, the downgrade
+   record, the remembered-credential scope, the strip and the PROD close confirmation. Editing the tunnel's host
+   is a new identity: nothing carries over.
+9. **Credentials.** Two-phase as RDP: NeedPassword only after `Go` and, with TLS, after the certificate verdict.
+   Each answer carries the helper's nonce and the app's generation; zeroizing buffers; never argv or environment;
+   the core computes the DES response and wipes at once, storing nothing, and writes into a fixed-capacity
+   zeroizing outbound buffer. VNC auth uses the first 8 **bytes** of the UTF-8 password (spec: truncated, padded
+   with zeroes; bit order reversed per byte); the card says so when the password is longer. X509Plain credentials
+   are refused, never cut, above the cap. Remember: only for VNC auth or X509Plain, off by default, stored after a
+   successful SecurityResult, never auto-used on a direct connection without TLS unless the credential carries the
+   vault's "may be sent unencrypted" flag, never offered for PROD without TLS. A SecurityResult without TLS is
+   unauthenticated: the Remember text says a password used on such a route is exposed to anyone on the path.
+10. **Untrusted server data and limits.** The VNC_TAB_R1 M4 table is adopted as written (framebuffer default cap
+    3840x2160, hard 8192x4320 pixels; per-update decoded area ≤ 4 × framebuffer and a cap on rects per update,
+    zero-area ones included, for LastRect streams; rect maths checked; RRE/Hextile/ZRLE limits; cursor ≤ 256x256;
+    strings ≤ 4 KiB read, 300 shown; cut text drained up to 1 MiB; one deadline per handshake stage, not counting
+    time spent on cards; a helper memory ceiling). A size change inside an update is validated against the cap and
+    rate-limited, the remaining rects are checked against the new size. Each row is a test. **Nothing from the
+    server** reaches the strip, tab title, window title, notifications, recent lists, accessibility labels or logs;
+    the desktop name appears only under Details. Sizes are the only server values in the strip.
+11. **Behaviour that touches other people's screens.** `shared = 1` always (cannot be turned off for PROD; the UI
+    can't know whether others are watching). Remote resize (SetDesktopSize) is a per-session option, off by default,
+    never in observe mode; the default is scale-to-fit (VNC_TAB_R1 M5). No pointer or key event before the pane is
+    focused (and, for PROD, armed). Pressed keys are tracked as physical key → keysym sent and released with the same
+    keysym on focus loss, capture release, hide, card and disconnect (M8). **Ctrl+Alt+Del is in a "Send keys" menu,
+    not a strip button**: it reboots a Linux console; PROD confirms with the host name; disabled in observe mode and
+    while unfocused (VNC-ARCH-R2 M7).
+12. **Idle, hidden and dead connections.** VNC is pull-based: a visible tab keeps one incremental update request
+    outstanding; a hidden tab sends none; showing it again sends one full request with a deadline, and until its
+    first rect the pane is marked "refreshing" and sends no input; expiry is an Ended card. The helper's socket has
+    `SO_KEEPALIVE` with short intervals (kernel timers, so idle stays 0 %); a tunnel's ssh gets
+    `ServerAliveInterval` (VNC-ARCH-R2 M8).
+13. **Tunnels** (step 6, both protocols, VNC_TAB_R1 B1/M1). The app spawns `ssh -W host:port` through the saved SSH
+    session (keys and agent only, `BatchMode`) and hands its stdio to the helper; there is no loopback listener, the
+    helper never gets `SSH_AUTH_SOCK` and never knows the real address, and nothing ever falls back to a direct dial.
+14. **Identity strip and cards** (VNC-ARCH-R2 §5): the security plate shows the negotiated route and security from
+    `Security` on (`UNENCRYPTED`, `SSH tunnel`, `SSH to <via>, then UNENCRYPTED`, `TLS · X.509 (checking)`, `TLS ·
+    X.509`), text and icon, never colour alone; in a narrow pane the buttons, then the size, then the auth plate go
+    first, never PROD, host or the security plate. "No password" is a warning only on a direct route. Observe mode
+    is a text plate. The local cursor overlay is clipped to the remote image and hidden while a card shows. Cards are
+    drawn in place of the image: connecting, first unencrypted connect, password (states the transport), certificate
+    first use (says what is sent; for X509Plain that the server receives the password itself), certificate changed,
+    downgrade stop (Disconnect only), policy refusal (incl. VeNCrypt without X.509, Apple-only, RealVNC versions),
+    tunnel not yet built ("Edit session"), failure/ended (lockout, not a VNC server, desktop over the cap, refresh
+    deadline, tunnel died). Every card has a defined initial focus and tab order.
+
+15. **The helper process** (step-3 gate VNC-ENGINE-R3, 2026-12-12).
+    - *Lifetime code is shared, not copied*: `crates/helper` (`myxterm-helper`, safe Rust, no tokio, never in the
+      app's tree) holds the stdin command thread and its exit sequence (Disconnect flag before queueing, a full
+      queue retried for 2 s then the session given up, EOF → channel closed, 500 ms, abandon, 2 s, exit), the exit
+      codes, core dumps off before stdin is read (Unix `RLIMIT_CORE = 0`, Linux `PR_SET_DUMPABLE = 0`), Linux
+      `PR_SET_PDEATHSIG`, a panic hook that prints only the location and ends the process, the frame-strip writer and
+      the nonce helper. The memory ceiling is `crates/alloc-cap` (`myxterm-alloc-cap`, the helpers' only `unsafe`),
+      whose limit is a constructor argument, so it holds from the first allocation. The RDP engine uses both.
+    - *Certificates as RDP*: an untrusted or changed certificate ends the attempt (`CertUntrusted`, `CertChanged`
+      are terminal; tlstrust is unchanged and never fails open). After "Trust" the app starts a new helper whose
+      allowed set is the old one ∩ TLS-only, with the pin; only `crates/vnc` builds that request. A successful TLS
+      handshake reports the certificate's SHA-256 (for Details and the `tls-seen` record of point 7). Two
+      connections on first use; whether servers that exit after one client (x11vnc without `-forever`) or count
+      aborted handshakes need a same-connection decision is checked in step-7 interop and would get its own review.
+    - *One tokio current-thread runtime and one `select!` loop* over the socket (`tokio-rustls` after StartTLS), the
+      command queue and timers, with cancel-safe arms only. The socket is read during the Go and password waits
+      (a byte is the core's `UnexpectedData`; a close is reported at once). Every socket write has a deadline.
+      Strips are written to stdout from the loop: a slow app slows the server down.
+    - *Pull pacing*: at most one request outstanding while visible, none while hidden; empty updates back off; a
+      re-show sends one full request, marks the pane refreshing under an epoch and ends with `Refreshed`; resizes
+      are rate-limited in the helper (the core has no clock). Bell and dropped clipboard text are coalesced in the
+      helper and in the app's reader.
+    - *Input*: dropped before `Connected`, while hidden and while refreshing; pointer clamped to the current canvas
+      and moves coalesced; held keys (at most 64) and pointer buttons are released on hide, Disconnect, stdin EOF and
+      failure. Residual: after an abort or a kill nothing is released. `TCP_NODELAY` and `SO_KEEPALIVE` are set.
+    - *Canvas*: kept in the helper (CopyRect needs it); its size is capped by area as well as by side; a resize
+      inside an update resets the damage collected so far.
+
+## Consequences
+- More code of our own (the handshake, five decoders, VeNCrypt and their tests: re-estimated after the handshake
+  PR) in exchange for caller-side policy, in-place decoding, VeNCrypt and fuzzable parsing.
+- A second helper binary to package and sign next to `myxterm-rdp-engine` (zip, tar.gz and .app today; deb, rpm,
+  AppImage and MSI are open for both).
+- Residuals: on the TLS path the certificate verdict comes from the helper, which has parsed the server's version
+  and security list before it; rustls keeps plaintext (X509Plain credentials) in its own buffers until encrypted.
+- macOS users of Screen Sharing need phase 1b; until then type 2 (if the Mac offers it) or the system client.
+- Users see the VNC tab only once tunnels in a tab exist (step 6); until then VNC opens in the system client as today.
+
+## Delivery order
+1. Extract `crates/remote-display` (RDP behaviour and tests unchanged). 1b. `ssh -W` prototype on all three OSes.
+2. `crates/rfb` core: handshake and policy state machine first (with the `Go` gate, consumed-byte hand-off,
+   `start_tls(pending)`, poison-on-error, stages), then VNC auth vectors, VeNCrypt, decoders, each with
+   split-invariance and hostile-input tests and a fuzz target.
+3. Shared helper lifetime crates (`crates/helper`, `crates/alloc-cap`, RDP switched to them), then `crates/vnc`
+   (after a second review of its message set), then `engines/vnc-engine` (point 15). 4. keysyms and pointer.
+5. View split, `vnc_view.rs` and the session editor. 6. Tunnels. 7. CI interop (TigerVNC, x11vnc, QEMU on
+   `ubuntu-24.04`), fuzz in CI, UI gate; then the experimental gate can be lifted.
+
+## Reviews
+- Design review VNC_TAB_R1 (2026-11-28): plan review; its blocker and majors are folded into points 5-13.
+- Design review VNC-ARCH-R2 (2026-12-11): architecture gate before protocol code; B1-B2 (handshake API) and M1-M11
+  adopted in points 2-14 and the delivery order.
+- Design review VNC-ENGINE-R3 (2026-12-12): gate before the helper process; B1 (certificate decision on the same
+  connection did not exist in tlstrust) and B2 (a blocking network thread cannot send input while it waits) and
+  majors M1-M9 adopted in point 15 and the delivery order. Review notes are kept outside the repository.
