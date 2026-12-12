@@ -41,6 +41,7 @@ myxterm-highlight = { path = "../../crates/highlight" }
 # RDP in a tab (PROTO-003): the helper-process client and the shared certificate pins. IronRDP itself is in the
 # separate myxterm-rdp-engine executable, never linked here (RDP_EMBED_R1 B1).
 myxterm-rdp = { path = "../../crates/rdp" }
+myxterm-remote-display = { path = "../../crates/remote-display" }
 myxterm-tlstrust = { path = "../../crates/tlstrust" }
 # The keyboard input source for the password-field hint (the OS calls and their unsafe live in that crate).
 myxterm-kbd-probe = { path = "../../crates/kbd-probe" }

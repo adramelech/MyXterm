@@ -4009,6 +4009,7 @@ dependencies = [
  "myxterm-package-identity",
  "myxterm-paths",
  "myxterm-rdp",
+ "myxterm-remote-display",
  "myxterm-runon",
  "myxterm-serial",
  "myxterm-sessionlog",

@@ -28,11 +28,11 @@ use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use gpui::{
-    App, Bounds, ClickEvent, Context, Corners, ElementInputHandler, EntityInputHandler,
-    EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, KeyUpEvent, KeyboardButton,
-    Keystroke, ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    Pixels, RenderImage, Role, ScrollDelta, ScrollEvent, Subscription, Task, Toggled,
-    UTF16Selection, Window, canvas, div, point, prelude::*, px, size as gsize,
+    App, Bounds, ClickEvent, Context, ElementInputHandler, EntityInputHandler, EventEmitter,
+    FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
+    ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
+    RenderImage, Role, ScrollDelta, ScrollEvent, Subscription, Task, Toggled, UTF16Selection,
+    Window, canvas, div, prelude::*, px, size as gsize,
 };
 use myxterm_rdp::client::{Flush, Outbox};
 use myxterm_rdp::host_security::{HostSecurity, TlsGate};
@@ -52,10 +52,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
 
-/// Releases a captured keyboard (shown in the strip). Not Ctrl+Alt+key (AltGr, UI_SPEC §6).
-pub const RELEASE_CHORD: &str = crate::platform::key("⌘;", "Ctrl+Shift+Space");
+pub use crate::remote_view::capture::RELEASE_CHORD;
+use crate::remote_view::capture::{
+    clipboard_chord, is_release_chord, mods, os_reserved, plain_tab,
+};
+use crate::remote_view::chrome::{self, strip_button};
+#[cfg(test)]
+use crate::remote_view::tiles::tile_image;
+use crate::remote_view::tiles::{self, Tile};
 
-const TILE: u16 = 256;
 const RESIZE_DEBOUNCE: Duration = Duration::from_millis(300);
 /// Desktop size before the pane has been measured.
 const DEFAULT_SIZE: (u16, u16) = (1280, 800);
@@ -175,33 +180,10 @@ fn text_hash(s: &str) -> u64 {
     h.finish()
 }
 
-/// macOS: ⌘C, ⌘X and ⌘V mean copy, cut and paste in the remote session too, so they go as Ctrl+key (as Microsoft's
-/// Mac client does), not as Win+key (Win+V is Windows' clipboard history). Other ⌘ chords are unchanged.
-fn clipboard_chord(key: &str, m: Mods, mac: bool) -> Mods {
-    if mac && m.platform && !m.control && !m.alt && matches!(key, "c" | "x" | "v") {
-        Mods {
-            control: true,
-            platform: false,
-            ..m
-        }
-    } else {
-        m
-    }
-}
-
 /// Paste in the remote: Ctrl+V (after [`clipboard_chord`]) or Shift+Insert.
 fn is_paste(key: &str, m: Mods) -> bool {
     (key == "v" && m.control && !m.alt && !m.platform)
         || (key == "insert" && m.shift && !m.control && !m.alt && !m.platform)
-}
-
-fn is_release_chord(k: &Keystroke) -> bool {
-    let m = &k.modifiers;
-    if cfg!(target_os = "macos") {
-        k.key == ";" && m.platform && !m.control && !m.alt
-    } else {
-        k.key == "space" && m.control && m.shift && !m.alt && !m.platform
-    }
 }
 
 /// On the sign-in card when an NLA server asked for a password and none was typed (BUG-054).
@@ -253,33 +235,12 @@ pub(crate) fn card_stops(s: CardShape) -> Vec<CardStop> {
     v
 }
 
-/// Tab or Shift+Tab with no other modifier (Ctrl+Tab and Cmd+Tab belong to the app and the OS).
-fn plain_tab(m: &gpui::Modifiers) -> bool {
-    !m.control && !m.alt && !m.platform
-}
-
 /// Where Tab (`back` false) or Shift+Tab goes on the sign-in card from `from` (the focused stop, if any): the next or
 /// previous stop, wrapping inside the card. From outside the stops (the pane itself) Tab starts at the first stop and
 /// Shift+Tab at the last.
 pub(crate) fn card_tab(stops: &[CardStop], from: Option<CardStop>, back: bool) -> Option<CardStop> {
     let at = from.and_then(|f| stops.iter().position(|s| *s == f));
     crate::session_editor::step(stops.len(), at, !back).map(|i| stops[i])
-}
-
-/// Chords the OS or the app keeps even while the keyboard is captured.
-fn os_reserved(k: &Keystroke) -> bool {
-    cfg!(target_os = "macos")
-        && k.modifiers.platform
-        && matches!(k.key.as_str(), "q" | "tab" | "h" | "m" | "`")
-}
-
-fn mods(m: &gpui::Modifiers) -> Mods {
-    Mods {
-        control: m.control,
-        alt: m.alt,
-        shift: m.shift,
-        platform: m.platform,
-    }
 }
 
 fn button_index(b: MouseButton) -> Option<u8> {
@@ -745,11 +706,6 @@ enum Phase {
         /// A plain-language line shown above `text` (then collapsed under "Details"), e.g. wrong credentials.
         summary: Option<String>,
     },
-}
-
-struct Tile {
-    rect: Rect,
-    image: Arc<RenderImage>,
 }
 
 /// Focus handles of the sign-in card's checkboxes and buttons.
@@ -2848,30 +2804,7 @@ impl RdpView {
         let tiles = &mut self.tiles;
         let retired = &mut self.retired;
         let generation = &mut self.generation;
-        cl.with_framebuffer(|fb| {
-            let (w, h) = (fb.width(), fb.height());
-            if w == 0 || h == 0 {
-                return;
-            }
-            let damage = fb.take_damage();
-            if fb.generation() != *generation || tiles.is_empty() {
-                *generation = fb.generation();
-                retired.extend(tiles.drain(..).map(|t| t.image));
-                for rect in tiles_for(w, h) {
-                    if let Some(image) = tile_image(fb, rect) {
-                        tiles.push(Tile { rect, image });
-                    }
-                }
-                return;
-            }
-            let rects: Vec<Rect> = tiles.iter().map(|t| t.rect).collect();
-            for i in stale(&rects, &damage) {
-                let t = &mut tiles[i];
-                if let Some(image) = tile_image(fb, t.rect) {
-                    retired.push(std::mem::replace(&mut t.image, image));
-                }
-            }
-        });
+        cl.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, generation));
     }
 
     fn remote_point(&self, pos: gpui::Point<Pixels>) -> Option<(u16, u16)> {
@@ -3026,44 +2959,6 @@ impl RdpView {
             self.send(&out);
         }
     }
-}
-
-/// The tiles of a `w` x `h` desktop: [`TILE`]-sized squares in rows, the last row and column cut to the edge.
-fn tiles_for(w: u16, h: u16) -> Vec<Rect> {
-    let mut out = Vec::new();
-    let mut y = 0;
-    while y < h {
-        let th = TILE.min(h - y);
-        let mut x = 0;
-        while x < w {
-            let tw = TILE.min(w - x);
-            out.push(Rect { x, y, w: tw, h: th });
-            x += tw;
-        }
-        y += th;
-    }
-    out
-}
-
-/// The indices of the tiles `damage` touches (all of them when it is full).
-fn stale(tiles: &[Rect], damage: &myxterm_rdp::Damage) -> Vec<usize> {
-    if damage.is_empty() {
-        return Vec::new();
-    }
-    (0..tiles.len())
-        .filter(|&i| damage.is_full() || damage.rects().iter().any(|r| r.intersects(&tiles[i])))
-        .collect()
-}
-
-/// One tile as an image. The helper's alpha byte is forced opaque (remote pixels are never transparent).
-fn tile_image(fb: &myxterm_rdp::Framebuffer, r: Rect) -> Option<Arc<RenderImage>> {
-    let mut buf = vec![0u8; usize::from(r.w) * usize::from(r.h) * 4];
-    fb.copy_rect(r, &mut buf).ok()?;
-    for px in buf.as_chunks_mut::<4>().0 {
-        px[3] = 0xFF;
-    }
-    let img = image::RgbaImage::from_raw(u32::from(r.w), u32::from(r.h), buf)?;
-    Some(Arc::new(RenderImage::new([image::Frame::new(img)])))
 }
 
 fn stage_text(s: Stage) -> &'static str {
@@ -3296,88 +3191,24 @@ impl RdpView {
     /// The pane's message line, under the strip and outside the remote's pixels (never a dialog, never moves
     /// focus). Announced as an alert (error) or a status.
     fn notice_row(&self, text: String, error: bool, cx: &mut Context<Self>) -> gpui::AnyElement {
-        div()
-            .id("rdp-notice")
-            .role(if error { Role::Alert } else { Role::Status })
-            .aria_label(text.clone())
-            .flex_none()
-            .min_h(px(24.0))
-            .px_2()
-            .py_1()
-            .flex()
-            .items_center()
-            .gap_2()
-            .bg(c(color::APP))
-            .border_b_1()
-            .border_color(c(color::BORDER))
-            .text_size(px(size::UI_SECONDARY))
-            .child(crate::assets::icon(
-                if error { "warning" } else { "check" },
-                12.0,
-                if error { color::ERROR } else { color::OK },
-            ))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .text_color(c(if error { color::ERROR } else { color::TEXT }))
-                    .child(text),
-            )
-            .child(
-                strip_button("rdp-notice-dismiss", "Dismiss").on_click(cx.listener(
-                    |this, _, _, cx| {
-                        this.notice = None;
-                        cx.notify();
-                    },
-                )),
-            )
-            .into_any_element()
+        chrome::notice_row(
+            "rdp-notice",
+            "rdp-notice-dismiss",
+            text,
+            error,
+            cx.listener(|this, _, _, cx| {
+                this.notice = None;
+                cx.notify();
+            }),
+        )
     }
 
     fn card_frame(&self, title: String, body: gpui::Div) -> gpui::Div {
-        div()
-            .w(px(460.0))
-            .max_w_full()
-            .p_4()
-            .flex()
-            .flex_col()
-            .gap_3()
-            .rounded(px(size::R_LG))
-            .bg(c(color::SURFACE))
-            .border_1()
-            .border_color(c(if self.prod {
-                color::PROD
-            } else {
-                color::BORDER
-            }))
-            .shadow(theme::elevation(2))
-            .text_size(px(size::UI_TEXT))
-            .text_color(c(color::TEXT))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .when(self.prod, |d| {
-                        d.child(crate::workspace::plate("PROD".into(), color::PROD, true))
-                    })
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_size(px(14.0))
-                            .child(title),
-                    ),
-            )
-            .child(body)
+        chrome::card_frame(self.prod, title, body)
     }
 
     fn note(text: impl Into<gpui::SharedString>, col: u32) -> gpui::Div {
-        div()
-            .text_size(px(size::UI_SECONDARY))
-            .text_color(c(col))
-            .child(text.into())
+        chrome::note(text, col)
     }
 
     fn sign_in_card(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -3894,26 +3725,6 @@ impl RdpView {
     }
 }
 
-fn strip_button(
-    id: &'static str,
-    label: impl Into<gpui::SharedString>,
-) -> gpui::Stateful<gpui::Div> {
-    div()
-        .id(id)
-        .h(px(18.0))
-        .px_2()
-        .flex()
-        .items_center()
-        .rounded(px(size::R_SM))
-        .cursor_pointer()
-        .border_1()
-        .border_color(c(color::BORDER))
-        .hover(|s| s.bg(c(color::HOVER)))
-        .text_size(px(11.0))
-        .text_color(c(color::TEXT))
-        .child(label.into())
-}
-
 impl Render for RdpView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         for img in self.retired.drain(..) {
@@ -3957,27 +3768,7 @@ impl Render for RdpView {
                     ElementInputHandler::new(bounds, input_entity),
                     cx,
                 );
-                if remote.0 == 0 || remote.1 == 0 {
-                    return;
-                }
-                let fit = Fit::new(
-                    f32::from(bounds.size.width),
-                    f32::from(bounds.size.height),
-                    remote.0,
-                    remote.1,
-                );
-                let scale = fit.w / f32::from(remote.0);
-                for (r, img) in tiles {
-                    let origin = point(
-                        bounds.origin.x + px(fit.x + f32::from(r.x) * scale),
-                        bounds.origin.y + px(fit.y + f32::from(r.y) * scale),
-                    );
-                    let tb = Bounds {
-                        origin,
-                        size: gsize(px(f32::from(r.w) * scale), px(f32::from(r.h) * scale)),
-                    };
-                    let _ = window.paint_image(tb, tb, Corners::default(), img, 0, false);
-                }
+                tiles::paint(bounds, remote, tiles, window);
             },
         )
         .absolute()
@@ -5139,6 +4930,7 @@ mod card_ui_tests {
 #[cfg(test)]
 mod pane_tests {
     use super::*;
+    use crate::remote_view::tiles::{stale, tiles_for};
 
     fn ks(key: &str, m: gpui::Modifiers) -> Keystroke {
         Keystroke {

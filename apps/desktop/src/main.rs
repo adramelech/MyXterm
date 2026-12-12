@@ -33,6 +33,7 @@ mod rdp_files;
 mod rdp_view;
 mod reconnect;
 mod remote_desktop;
+mod remote_view;
 mod run_on;
 mod run_on_view;
 mod secure_input;

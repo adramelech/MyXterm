@@ -19,6 +19,7 @@
 
 pub mod fit;
 pub mod framebuffer;
+pub mod input;
 pub mod pipe;
 pub mod supervisor;
 
