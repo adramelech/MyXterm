@@ -1,8 +1,11 @@
-//! The handshake allocates nothing once its state and the outbound buffer exist (VNC-ARCH-R2 §7): every read, step,
-//! answer and failure path runs on the fixed buffers made by `Handshake::new` and `Outbound::new`.
+//! The handshake and the update decoder allocate nothing once their state exists (VNC-ARCH-R2 §7): every read, step,
+//! answer, rectangle and failure path runs on the buffers made by `Handshake::new`, `Outbound::new` and
+//! `Decoder::new`.
 
 #![allow(clippy::arithmetic_side_effects)]
 
+use myxterm_rfb::messages::{ENCODINGS, encoding};
+use myxterm_rfb::update::{Canvas, Decoder, Event, Limits};
 use myxterm_rfb::{AllowedSet, Choice, Handshake, Outbound, Policy, Secret, Step};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -206,4 +209,92 @@ fn the_counter_works() {
     let v = std::hint::black_box(vec![1u8; 64]);
     assert!(allocs() > before);
     drop(v);
+}
+
+fn header(x: u16, y: u16, w: u16, h: u16, enc: i32) -> Vec<u8> {
+    [
+        &x.to_be_bytes()[..],
+        &y.to_be_bytes(),
+        &w.to_be_bytes(),
+        &h.to_be_bytes(),
+        &enc.to_be_bytes(),
+    ]
+    .concat()
+}
+
+#[test]
+fn no_allocation_while_decoding_updates() {
+    // Built before counting: one update with every encoding, a bell, discarded clipboard text, a resize.
+    let mut raw = header(0, 0, 32, 32, encoding::RAW);
+    raw.extend((0..32 * 32 * 4).map(|i| i as u8));
+    let mut copy = header(32, 0, 32, 32, encoding::COPY_RECT);
+    copy.extend_from_slice(&[0, 0, 0, 0]);
+    let mut rre = header(0, 32, 32, 32, encoding::RRE);
+    rre.extend_from_slice(&[0, 0, 0, 1, 1, 2, 3, 0, 4, 5, 6, 0, 0, 1, 0, 1, 0, 9, 0, 9]);
+    let mut hex = header(32, 32, 32, 32, encoding::HEXTILE);
+    hex.extend_from_slice(&[2 | 4 | 8, 1, 1, 1, 0, 2, 2, 2, 0, 1, 0x11, 0x33]);
+    hex.extend_from_slice(&[1]);
+    hex.extend((0..16 * 16 * 4).map(|i| i as u8));
+    hex.extend_from_slice(&[2, 7, 7, 7, 0, 0]);
+    let mut z = flate2::Compress::new(flate2::Compression::default(), true);
+    // Plain RLE: one colour, a run of 1 + 16 * 255 + 15 = 4096 pixels.
+    let plain: Vec<u8> = [&[
+        128u8, 1, 2, 3, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+        255, 15,
+    ][..]]
+    .concat();
+    let mut packed = Vec::with_capacity(1024);
+    z.compress_vec(&plain, &mut packed, flate2::FlushCompress::Sync)
+        .unwrap();
+    let mut zrle = header(64, 0, 64, 64, encoding::ZRLE);
+    zrle.extend_from_slice(&(packed.len() as u32).to_be_bytes());
+    zrle.extend_from_slice(&packed);
+    let mut stream = vec![0, 0, 0, 5];
+    for r in [&raw, &copy, &rre, &hex, &zrle] {
+        stream.extend_from_slice(r);
+    }
+    stream.push(2);
+    stream.extend_from_slice(&[3, 0, 0, 0, 0, 0, 0, 3, b'a', b'b', b'c']);
+    stream.extend_from_slice(&[0, 0, 0, 1]);
+    stream.extend_from_slice(&header(0, 0, 100, 50, encoding::DESKTOP_SIZE));
+
+    let mut dec = Decoder::new(
+        128,
+        64,
+        Limits {
+            max_width: 4096,
+            max_height: 4096,
+        },
+        &ENCODINGS,
+    )
+    .unwrap();
+    dec.requested_update();
+    let mut pixels = vec![0u8; 128 * 64 * 4];
+    let mut events = Vec::with_capacity(64);
+    let before = allocs();
+    for chunk in stream.chunks(7) {
+        let mut data = chunk;
+        loop {
+            let mut canvas = Canvas::new(128, 64, &mut pixels).unwrap();
+            let fed = dec.feed(data, &mut canvas).unwrap();
+            data = &data[fed.consumed..];
+            match fed.event {
+                Some(e) => events.push(e),
+                None => break,
+            }
+            if matches!(events.last(), Some(Event::Resize { .. })) {
+                break;
+            }
+        }
+    }
+    let n = allocs() - before;
+    assert_eq!(n, 0, "decoding allocated {n} times");
+    assert_eq!(events.len(), 9, "{events:?}");
+    assert_eq!(
+        events.last(),
+        Some(&Event::Resize {
+            width: 100,
+            height: 50
+        })
+    );
 }

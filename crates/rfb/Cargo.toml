@@ -12,3 +12,9 @@ license.workspace = true
 # lockfile; `zeroize` wipes the key schedule on drop.
 des = { version = "0.9", features = ["zeroize"] }
 zeroize = "1.7"
+# ZRLE is zlib: the inflater directly (no flate2 wrapper), one stream per connection, state allocated once.
+miniz_oxide = "0.9"
+
+[dev-dependencies]
+# Test-side zlib compressor for ZRLE streams (already in the lockfile; the decoder itself uses miniz_oxide).
+flate2 = "1"

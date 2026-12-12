@@ -8,6 +8,9 @@
 //! - [`handshake`]: version, security-type choice by the client's policy (never the server's order), VNC
 //!   authentication, VeNCrypt X.509 negotiation up to the TLS switch, SecurityResult, ClientInit and ServerInit.
 //! - [`vncauth`]: the DES challenge response.
+//! - [`messages`]: client messages (SetPixelFormat, SetEncodings, update requests, keys, pointer).
+//! - [`update`]: server messages after the handshake, decoded into a caller-owned canvas (Raw, CopyRect, RRE,
+//!   Hextile, ZRLE, DesktopSize, LastRect).
 //!
 //! Arithmetic on server-controlled numbers is checked in the source (`clippy::arithmetic_side_effects` is denied),
 //! not left to an `overflow-checks` profile key that a different workspace root would silently drop (VNC-ARCH-R2 M10).
@@ -16,6 +19,8 @@
 #![deny(clippy::arithmetic_side_effects)]
 
 pub mod handshake;
+pub mod messages;
+pub mod update;
 pub mod vncauth;
 
 pub use handshake::{
