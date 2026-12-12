@@ -749,6 +749,22 @@ impl VncView {
             self.host = self.entry.host.trim().to_string();
             self.port = self.entry.port.unwrap_or(VNC_PORT);
         }
+        // The tab dials directly only. A session edited to use an SSH tunnel while the tab was open dials nothing
+        // here, never the host directly (review VNC-VIEW-R1 round 2, N1); tunnels in the tab come with step 6.
+        if self.entry.desktop.tunnel_via.is_some() {
+            self.end(
+                ended_card(
+                    "This session now uses an SSH tunnel",
+                    "The MyXterm tab can't use SSH tunnels yet, so it connects to nothing. The system VNC app can \
+                     open it through the tunnel.",
+                    &[Button::SystemClient, Button::Close],
+                ),
+                None,
+                cx,
+            );
+            cx.notify();
+            return;
+        }
         if let Err(m) = crate::remote_desktop::target(&self.entry) {
             self.end(
                 ended_card(
@@ -841,10 +857,12 @@ impl VncView {
         self.stopped_waiting = None;
         self.restarted = again;
         if !again {
-            // A restart keeps the card's answers (and its tick) for the same questions; anything else starts over.
+            // A restart keeps the card's answers (and its tick) for the same questions; anything else starts over,
+            // the typed password included (round 2, N2).
             self.plain_ok = false;
             self.answer_go = None;
             self.answer_password = None;
+            self.password.update(cx, |p, cx| p.clear(cx));
         }
         self.answered_go = None;
         self.no_record = no_record;
@@ -1003,7 +1021,12 @@ impl VncView {
             }
             Event::Connected {
                 width, height, tls, ..
-            } => self.connected(width, height, tls),
+            } => {
+                self.connected(width, height, tls);
+                // Nothing typed for a card outlives the connection (round 2, N2); the pane takes the focus (N3).
+                self.password.update(cx, |p, cx| p.clear(cx));
+                self.focus_card = true;
+            }
             Event::Resize { width, height } => self.remote = (width, height),
             Event::Bell => {
                 let now = Instant::now();
@@ -1080,6 +1103,8 @@ impl VncView {
             Ok(()) => {
                 self.answered_go = self.asking;
                 self.phase = Phase::Connecting(Stage::Negotiating);
+                // Connecting focuses the pane, not a vanished button (round 2, N3).
+                self.focus_card = true;
                 self.note_facts();
                 let _ = self.drain.unbounded_send(());
             }
@@ -1255,6 +1280,7 @@ impl VncView {
                 self.card_error = None;
                 self.card_note = None;
                 self.phase = Phase::Connecting(Stage::Authenticating);
+                self.focus_card = true;
                 let _ = self.drain.unbounded_send(());
             }
             Err(v) => self.end(
@@ -1756,7 +1782,7 @@ impl VncView {
                     self.password.read(cx).focus_handle(cx)
                 })
             }
-            Phase::Connecting(_) => None,
+            Phase::Connecting(_) | Phase::Connected => None,
             _ => (self.stop_count.get() > 0).then(|| self.stops[0].clone()),
         };
         match first {
@@ -3765,6 +3791,23 @@ mod tests {
         let r = lab.request(1);
         assert_eq!((r.host.as_str(), r.port), ("192.0.2.21", 5901));
         assert_eq!(r.allowed, allowed::TLS);
+    }
+
+    #[gpui::test]
+    fn a_session_edited_to_use_a_tunnel_dials_nothing(cx: &mut TestAppContext) {
+        let lab = Lab::new("tunnel-edit");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.dialled(), 1);
+        let mut e = entry(false);
+        e.desktop.tunnel_via = Some("jump".into());
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.set_entry(&e, cx)));
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.disconnect(cx)));
+        cx.run_until_parked();
+        press_enter(cx);
+        cx.run_until_parked();
+        assert_eq!(lab.dialled(), 1, "no direct dial for a tunnelled session");
+        assert_eq!(ended_title(&vnc, cx), "This session now uses an SSH tunnel");
     }
 
     #[gpui::test]
