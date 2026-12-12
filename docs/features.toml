@@ -1681,11 +1681,12 @@ source = "M10 T10.5"
 id = "SRV-001"
 name = "Built-in servers (TFTP, HTTP; others only if justified), off by default"
 area = "servers"
-tier = "P2"
+tier = "P1"
 status = "planned"
 test_status = "none"
 mobaxterm = "both"
-source = "M11 T11.4"
+source = "M11 T11.4; https://github.com/totoshko88/RustConn (comparison 2026-12-12)"
+notes = "Raised P2 → P1 on 2026-12-12: TFTP first, read-only by default (firmware and config pushes to network gear), bound to a chosen interface, stops when the app quits; HTTP later."
 
 [[feature]]
 id = "MON-001"
@@ -2395,6 +2396,17 @@ source = "https://blog.mobatek.net/post/ssh-tunnels-and-port-forwarding/"
 notes = "MobaXterm 'Connect through SSH gateway' works for SSH, Telnet, RDP, VNC (docs §4.10, blog SSH tunnels; multi-hop 20.3)."
 
 [[feature]]
+id = "TUN-102"
+name = "Open a web UI through SSH: one action on an SSH session starts a loopback SOCKS proxy (or local forward) and opens the system browser through it, for iLO/IPMI/switch web UIs behind a bastion"
+area = "tunnels"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "https://github.com/totoshko88/RustConn (comparison 2026-12-12)"
+notes = "System browser, not an embedded one (PROTO-008 stays separate). The proxy binds loopback only (REG-034) and stops with the session. The browser starts with structured arguments and its own temporary profile, so the user's normal browsing never goes through the tunnel. The tunnel chip names the SSH host; PROD shows the PROD plate. Built on TUN-001."
+
+[[feature]]
 id = "SER-101"
 name = "Serial over named pipe / Unix socket / pty (VM consoles: Hyper-V, VMware, QEMU, virtual COM)"
 area = "serial"
@@ -2575,7 +2587,8 @@ area = "automation"
 tier = "P1"
 status = "planned"
 test_status = "none"
-source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5"
+source = "docs/research/COMPETITIVE_ANALYSIS.md; T1.5; https://github.com/totoshko88/RustConn (comparison 2026-12-12)"
+notes = "Moved up within P1 on 2026-12-12 after the RustConn comparison: network engineers need it to switch."
 
 [[feature]]
 id = "AUTO-102"
@@ -2824,6 +2837,17 @@ source = "Royal TS VPN open/close tasks (royalapps.com/ts/win/features); RDM int
 notes = "Never shell-interpolated; never runs on restore for PROD; policy-lockable (POL-001)."
 
 [[feature]]
+id = "SSH-113"
+name = "Port knocking and fwknop (single packet authorization) before connect: per-session knock sequence (TCP/UDP ports, delays) or an fwknop step, shown in the diagnostics timeline"
+area = "ssh"
+tier = "P1"
+status = "planned"
+test_status = "none"
+mobaxterm = "none"
+source = "https://github.com/totoshko88/RustConn (comparison 2026-12-12)"
+notes = "Security engineers put SSH behind a closed port; without a knock step they cannot switch. Knocks are sent by the app with structured values (no shell); fwknop runs the user's fwknop client with structured arguments, its key comes from the keychain or a vault reference and is never logged. Also usable for RDP, VNC and telnet sessions. Runs on reconnect; a failed knock is its own error in the SSH-002 diagnostics. Related: SESS-114 pre-connect tasks."
+
+[[feature]]
 id = "SSH-111"
 name = "Key generation (Ed25519/ECDSA/RSA, passphrase into keychain, OpenSSH + PPK export) and deploy public key to a host (ssh-copy-id equivalent, append-only, fingerprint shown)"
 area = "ssh"
@@ -2920,7 +2944,7 @@ status = "planned"
 test_status = "none"
 mobaxterm = "both"
 source = "GAP_ANALYSIS_2026-11-28 §5; Royal TSX key sequence tasks after connect (royalapps.com/ts/mac/features-all); Ásbrú expect automation; Tabby login scripts"
-notes = "Secrets only as VAULT-101 refs released into a prompt on the bound host; abort on an unexpected prompt or timeout; never recorded from SecureInput; PROD shows the steps before the first run."
+notes = "Secrets only as VAULT-101 refs released into a prompt on the bound host; abort on an unexpected prompt or timeout; never recorded from SecureInput; PROD shows the steps before the first run. Moved up within P1 on 2026-12-12 after the RustConn comparison: network engineers need it to switch."
 
 [[feature]]
 id = "SESS-116"
@@ -2964,7 +2988,7 @@ status = "planned"
 test_status = "none"
 mobaxterm = "none"
 source = "Royal TSX restore deleted objects with retention (royalapps.com/ts/mac/features-all)"
-notes = "Complements APP-104 whole-store snapshots; keeps the UUID so favorites/workspace links come back; restores credential references only (keychain secrets are not retained); linked-folder deletions are left to the files/git."
+notes = "Complements APP-104 whole-store snapshots; keeps the UUID so favorites/workspace links come back; restores credential references only (keychain secrets are not retained); linked-folder deletions are left to the files/git. Moved up within P1 on 2026-12-12 after the RustConn comparison: cheap, and it protects against data loss."
 
 [[feature]]
 id = "SESS-120"

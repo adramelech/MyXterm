@@ -135,6 +135,10 @@ critical or high bug.
 edit, CSV import/export, backups (SESS-007, APP-104); full MobaXterm import incl. passwords with consent (VAULT-103);
 screen-reader support (TERM-013); reproducible performance numbers (BENCH-001).
 
+**Next (P1, raised 2026-12-12 after comparing with RustConn):** open a device's web UI through SSH in the system browser
+(TUN-102); port knocking and fwknop before connect (SSH-113); a read-only TFTP server for network gear (SRV-001, was P2);
+output triggers and login scripts for older devices (AUTO-101, AUTO-107); a trash for deleted sessions (SESS-119).
+
 **Extensions (plan, 2026-12-05; no plugin code runs inside MyXterm before 1.0):** first, extension points that are
 settings, not code: keyword highlighting rules (TERM-015, HL-001), login scripts (AUTO-107, SSH-101), external tools
 with structured arguments (SESS-115), dynamic inventory folders from NetBox, Ansible or a command (SESS-110), themes and
