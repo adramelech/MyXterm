@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 exclude = ["prototypes", "engines", "crates/vault-format/fuzz", "third_party"]
-members = ["xtask", "benchmarks/mxbench", "benchmarks/tree-index", "benchmarks/host-index", "benchmarks/vault-kdf", "crates/paths", "crates/terminal", "crates/pty-tap", "crates/kbd-probe", "crates/package-identity", "crates/title-bar", "crates/sessions", "crates/files", "crates/vault", "crates/vault-format", "crates/vault-format/floor-check", "crates/ssh", "crates/runon", "crates/sshterm", "crates/tunnels", "crates/nettools", "crates/serial", "crates/telnet", "crates/ftp", "crates/highlight", "crates/sessionlog", "crates/update", "crates/tlstrust", "crates/remote-display", "crates/helper", "crates/alloc-cap", "crates/rfb", "crates/rdp", "crates/vnc", "crates/zmodem", "apps/desktop"]
+members = ["xtask", "benchmarks/mxbench", "benchmarks/tree-index", "benchmarks/host-index", "benchmarks/vault-kdf", "crates/paths", "crates/terminal", "crates/pty-tap", "crates/kbd-probe", "crates/package-identity", "crates/title-bar", "crates/sessions", "crates/files", "crates/vault", "crates/vault-format", "crates/vault-format/floor-check", "crates/ssh", "crates/runon", "crates/sshterm", "crates/tunnels", "crates/nettools", "crates/serial", "crates/telnet", "crates/ftp", "crates/highlight", "crates/sessionlog", "crates/update", "crates/tlstrust", "crates/remote-display", "crates/helper", "crates/alloc-cap", "crates/rfb", "crates/rdp", "crates/vnc", "engines/vnc-engine", "crates/zmodem", "apps/desktop"]
 
 [workspace.package]
 edition = "2024"

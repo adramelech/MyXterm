@@ -4333,6 +4333,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-vnc-engine"
+version = "0.1.0"
+dependencies = [
+ "myxterm-alloc-cap",
+ "myxterm-helper",
+ "myxterm-remote-display",
+ "myxterm-rfb",
+ "myxterm-tlstrust",
+ "myxterm-vnc",
+ "rcgen",
+ "rustls",
+ "socket2",
+ "tokio",
+ "tokio-rustls",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-zmodem"
 version = "0.1.0"
 dependencies = [

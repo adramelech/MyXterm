@@ -148,12 +148,17 @@ jobs:
             echo "myxterm-desktop pulls in myxterm-vault-format/insecure-test-hooks"; exit 1
           fi
       - name: Helper-only crates stay out of the app
-        # The engines' lifetime code and memory ceiling are linked only by the helper processes (ADR-0014 point 15).
+        # The engines' lifetime code, memory ceiling and the RFB parser are linked only by the helper processes
+        # (ADR-0014 points 2 and 15): the app never parses VNC server bytes. Every target, so a cfg-gated
+        # dependency can't slip in on another OS.
         run: |
-          tree=$(cargo tree -p myxterm-desktop -e normal,build --locked --prefix none)
-          for c in myxterm-helper myxterm-alloc-cap; do
+          tree=$(cargo tree -p myxterm-desktop -e normal,build --target all --locked --prefix none)
+          for c in myxterm-helper myxterm-alloc-cap myxterm-rfb myxterm-vnc-engine; do
             if grep -q "^$c v" <<<"$tree"; then echo "myxterm-desktop links $c"; exit 1; fi
           done
+          # The app-side VNC crate never links the parser either.
+          vnc=$(cargo tree -p myxterm-vnc -e normal,build --target all --locked --prefix none)
+          if grep -q "^myxterm-rfb v" <<<"$vnc"; then echo "myxterm-vnc links myxterm-rfb"; exit 1; fi
       - name: Vault KDF timings (informational, never a gate)
         continue-on-error: true
         run: cargo run --profile fast -p vault-kdf --locked -- --quick
