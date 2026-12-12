@@ -230,9 +230,12 @@ impl Wire {
             return;
         }
         let g = self.nudge.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(tx) = g.as_ref() {
-            // A full queue: the writer is awake and checks the wire after it (it never blocks with work queued).
-            let _ = tx.try_send(Zeroizing::new(Vec::new()));
+        if let Some(tx) = g.as_ref()
+            && tx.try_send(Zeroizing::new(Vec::new())).is_err()
+        {
+            // Full: the writer is awake and checks the wire before it sleeps. No nudge is queued, so the next
+            // wake-up must try again (a flag left set would let the writer sleep with a wire frame waiting).
+            self.nudged.store(false, Ordering::Release);
         }
     }
 
@@ -656,5 +659,85 @@ mod tests {
         let mut out = Vec::new();
         r.pump_in(&mut out).unwrap();
         assert!(out.is_empty());
+    }
+
+    /// Review VNC-TUNNEL-GATE B1: a wire frame that becomes ready while the writer's queue is full still gets written,
+    /// and so does the next one, with no control input to wake the writer: the wake-up flag never sticks.
+    #[test]
+    fn a_wake_up_on_a_full_queue_never_leaves_the_writer_asleep() {
+        use crate::supervisor::{Hangup, writer_wired};
+        use std::sync::Arc;
+
+        /// The helper's stdin: the first write waits at the gate, everything is collected.
+        struct Gated {
+            gate: Arc<(Mutex<bool>, Condvar)>,
+            entered: Arc<AtomicBool>,
+            out: Arc<Mutex<Vec<u8>>>,
+        }
+        impl Write for Gated {
+            fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+                self.entered.store(true, Ordering::Release);
+                let mut open = self.gate.0.lock().unwrap();
+                while !*open {
+                    open = self.gate.1.wait(open).unwrap();
+                }
+                self.out.lock().unwrap().extend_from_slice(b);
+                Ok(b.len())
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        let has = |out: &Mutex<Vec<u8>>, what: &[u8]| {
+            out.lock().unwrap().windows(what.len()).any(|w| w == what)
+        };
+        let within = |what: &str, f: &dyn Fn() -> bool| {
+            let deadline = Instant::now() + Duration::from_secs(1);
+            while !f() {
+                assert!(Instant::now() < deadline, "{what}");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        };
+
+        let relay = Relay::new(SPEC);
+        let (tx, rx) = std::sync::mpsc::sync_channel::<Frame>(2);
+        relay.0.set_nudge(Some(tx.clone()));
+        let gate = Arc::new((Mutex::new(false), Condvar::new()));
+        let entered = Arc::new(AtomicBool::new(false));
+        let out = Arc::new(Mutex::new(Vec::new()));
+        let pipe = Gated {
+            gate: gate.clone(),
+            entered: entered.clone(),
+            out: out.clone(),
+        };
+        let r = relay.clone();
+        let writer = std::thread::spawn(move || {
+            let hangup = Hangup::default();
+            writer_wired(
+                pipe,
+                rx,
+                &hangup,
+                || Zeroizing::new(vec![0xEE]),
+                Some(r.wire()),
+            );
+        });
+        // The writer takes one control frame and waits at the gate; two more fill its queue.
+        tx.send(Zeroizing::new(b"ctl-a".to_vec())).unwrap();
+        within("the writer took the first frame", &|| {
+            entered.load(Ordering::Acquire)
+        });
+        tx.send(Zeroizing::new(b"ctl-b".to_vec())).unwrap();
+        tx.send(Zeroizing::new(b"ctl-c".to_vec())).unwrap();
+        // A wire frame is ready now: its wake-up finds the queue full.
+        assert_eq!(relay.pump_out(&b"first"[..]), OutEnd::Eof);
+        *gate.0.lock().unwrap() = true;
+        gate.1.notify_all();
+        within("the first wire frame", &|| has(&out, b"first"));
+        // Idle now, no control input: the next wire frame must still wake the writer.
+        assert_eq!(relay.pump_out(&b"second"[..]), OutEnd::Eof);
+        within("the second wire frame", &|| has(&out, b"second"));
+        relay.0.set_nudge(None);
+        drop(tx);
+        writer.join().unwrap();
     }
 }
