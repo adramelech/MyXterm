@@ -305,7 +305,7 @@ pub(crate) const SETTINGS: [SettingDef; 32] = [
         id: "vnc_client",
         section: "Remote desktop",
         label: "VNC client",
-        help: "System app (default): VNC sessions open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Built-in: they open in a MyXterm tab with the identity strip; available where MyXterm's VNC engine is installed. The built-in tab is new: it has no clipboard, no file transfer and no SSH tunnel yet, and a session that uses an SSH tunnel always opens in the system app. With Built-in, a session's own Open in choice can still send it to the system app.",
+        help: "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. A session that uses an SSH tunnel opens in the system app for now.",
         synonyms: &[
             "vnc",
             "remote desktop",
@@ -898,19 +898,19 @@ impl Workspace {
             // Built-in is offered only where the engine is installed (VNC-UI-R4 M7); without it the segment says
             // why (review VNC-VIEW-R1 wording).
             "vnc_client" => {
-                let engine = myxterm_vnc::engine_path().is_some();
+                let row = vnc_client_row(
+                    self.vnc_client,
+                    myxterm_vnc::engine_path().is_some(),
+                    locked.is_none(),
+                );
                 self.segments(
                     "set-vnc-client",
-                    if engine {
-                        &["System app", "Built-in tab (experimental)"]
-                    } else {
-                        &["System app", "Built-in tab: not included in this build"]
-                    },
-                    usize::from(self.vnc_client == crate::app_settings::VncClient::Builtin),
-                    locked.is_none() && engine,
+                    row.labels,
+                    row.selected,
+                    row.enabled,
                     cx,
                     |ws, i| {
-                        ws.vnc_client = if i == 1 {
+                        ws.vnc_client = if i == 0 {
                             crate::app_settings::VncClient::Builtin
                         } else {
                             crate::app_settings::VncClient::System
@@ -1478,9 +1478,55 @@ const SETTING_RESET_IDS: [&str; 32] = [
     "reset-updates",
 ];
 
+/// What the "VNC client" row shows. Without the engine the row is disabled and shows System app (what will open),
+/// while the stored value stays the default: the row is not "modified", Reset changes nothing and nothing is written
+/// (VNC-DEFAULT B5).
+struct VncClientRow {
+    labels: &'static [&'static str],
+    selected: usize,
+    enabled: bool,
+}
+
+fn vnc_client_row(
+    value: crate::app_settings::VncClient,
+    engine: bool,
+    unlocked: bool,
+) -> VncClientRow {
+    VncClientRow {
+        labels: if engine {
+            &["Built-in", "System app"]
+        } else {
+            &["Built-in: not included in this build", "System app"]
+        },
+        selected: usize::from(value == crate::app_settings::VncClient::System || !engine),
+        enabled: unlocked && engine,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_vnc_client_row_without_the_engine_is_disabled_on_the_system_app_and_stays_default() {
+        use crate::app_settings::{Settings, VncClient};
+        let d = Settings::default();
+        assert_eq!(d.vnc_client, VncClient::Builtin);
+        let row = vnc_client_row(d.vnc_client, false, true);
+        assert_eq!(row.selected, 1, "shows System app, which is what opens");
+        assert!(!row.enabled);
+        assert_eq!(row.labels[0], "Built-in: not included in this build");
+        // The value behind the row is untouched: not modified, Reset is a no-op, nothing is written.
+        assert_eq!(d.vnc_client, Settings::default().vnc_client);
+        let written = toml::to_string(&d).expect("write");
+        assert!(!written.contains("vnc_client"), "{written}");
+        // With the engine: Built-in selected and enabled; locked by policy: disabled.
+        let row = vnc_client_row(VncClient::Builtin, true, true);
+        assert_eq!((row.selected, row.enabled), (0, true));
+        assert_eq!(row.labels, ["Built-in", "System app"]);
+        assert_eq!(vnc_client_row(VncClient::System, true, true).selected, 1);
+        assert!(!vnc_client_row(VncClient::Builtin, true, false).enabled);
+    }
 
     #[test]
     fn every_setting_is_findable_by_its_label_and_each_synonym() {

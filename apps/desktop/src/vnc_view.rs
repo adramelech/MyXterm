@@ -652,9 +652,11 @@ impl VncView {
                 if (self.is_live() || waiting) && plain && policy::prod_needs_tls(prod, self.path) {
                     let card = if matches!(self.phase, Phase::Connected) {
                         Card {
-                            body: "This session is now marked PROD, and PROD never connects without encryption. \
-                                   This connection has no TLS, so MyXterm ended it."
-                                .into(),
+                            body: format!(
+                                "This session is now marked PROD, and PROD never connects without encryption. \
+                                 This connection has no TLS, so MyXterm ended it. {}",
+                                policy::PROD_WAY_OUT
+                            ),
                             ..policy::prod_unencrypted_card()
                         }
                     } else {
@@ -2568,7 +2570,7 @@ impl VncView {
                         .flex_none()
                         .text_size(px(12.0))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child("VNC \u{00b7} built-in (experimental)"),
+                        .child("VNC \u{00b7} built-in"),
                 )
             })
             .child(crate::workspace::plate(sec_text.into(), sec_col, sec_warn))
@@ -3849,8 +3851,9 @@ mod tests {
             Phase::Ended { card, .. } => {
                 let policy = policy::prod_unencrypted_card();
                 assert_eq!((card.kind, &card.title), (policy.kind, &policy.title));
-                assert_eq!(card.buttons, [Button::Close]);
+                assert_eq!(card.buttons, [Button::Close, Button::EditSession]);
                 assert!(card.body.contains("now marked PROD"), "{}", card.body);
+                assert!(card.body.ends_with(policy::PROD_WAY_OUT), "{}", card.body);
             }
             p => panic!("{p:?}"),
         }
