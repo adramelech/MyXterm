@@ -176,6 +176,22 @@ marked otherwise; every test that depends on one cites it.
       A generated `-F` file that the `-J` child also reads is the follow-up for both tunnel runners.
     - *Kill*: ssh runs in its own process group (Unix) or a job object with kill-on-close (Windows); a test per OS
       proves no grandchild survives.
+    - *As built* (2026-12-12): the app checks the via session after the PROD arm (missing, not SSH, proxied, or a
+      jump chain where it is refused: a card, nothing spawned), then spawns ssh, then the helper with
+      `Connect{Relay}`; one ssh per attempt, and Reconnect starts a new one only after the old one is gone. The tab
+      is PROD when the VNC session or its tunnel session is PROD. Disconnect: the helper's goodbye (key releases) is
+      relayed until its output ends or 2 s, then ssh's stdin closes, 500 ms, TERM, 2 s, KILL, all off the UI thread.
+      Closing the tab or quitting stops ssh at once (no shared 500 ms budget at quit yet), so key releases can be lost
+      there. A helper that breaks the wire rules (past the window, an ack for nothing, wire frames without a relay)
+      ends through its normal exit (`Closed`), not a separate "bad frame" status; the tab ends either way.
+    - *Jump hops, corrected wording* (VNC-TUNNEL-R2 S4): the tab's own ssh never writes known_hosts. A jump hop is run
+      by ssh itself and follows the user's ssh configuration: host keys from `~/.ssh/known_hosts` (which ssh may
+      extend for hosts it already trusts), default keys, the user's config. Residual: with a jump chain, a hop can
+      choose which tunnel card appears (its stderr is classified with the rest); the "host key not trusted" card
+      then says "or for one of its jump hosts".
+    - *Not built in step 6*: the `ssh -G` check of a hostile user config; the shared 500 ms budget at app quit.
+      The system-client launcher now also opens a VNC session as PROD when its tunnel session is PROD; RDP keeps
+      its own rule.
 14. **Identity strip and cards** (VNC-ARCH-R2 §5): the security plate shows the negotiated route and security from
     `Security` on (`UNENCRYPTED`, `SSH tunnel`, `SSH to <via>, then UNENCRYPTED`, `TLS · X.509 (checking)`, `TLS ·
     X.509`), text and icon, never colour alone; in a narrow pane the buttons, then the size, then the auth plate go
