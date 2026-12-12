@@ -239,7 +239,7 @@ class NewsBuild(unittest.TestCase):
     def test_unpublished_posts_appear_nowhere(self):
         self.build("2026-12-08")
         later = [p for p in news.load_posts() if p.date > datetime.date(2026, 12, 8)]
-        self.assertEqual(len(later), 20)
+        self.assertEqual(len(later), 22)
         for f in self.site.rglob("*"):
             if not f.is_file() or f.suffix.lower() in (".png", ".ico"):
                 continue
