@@ -3926,7 +3926,7 @@ impl SessionEditor {
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::WARN))
                     .child(if myxterm_vnc::engine_path().is_some() {
-                        "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in tab (experimental)."
+                        "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in."
                     } else {
                         "Opens in the system VNC app: the built-in VNC tab is not included in this build."
                     }),

@@ -2568,7 +2568,7 @@ impl VncView {
                         .flex_none()
                         .text_size(px(12.0))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child("VNC \u{00b7} built-in (experimental)"),
+                        .child("VNC \u{00b7} built-in"),
                 )
             })
             .child(crate::workspace::plate(sec_text.into(), sec_col, sec_warn))

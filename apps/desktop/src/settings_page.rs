@@ -305,7 +305,7 @@ pub(crate) const SETTINGS: [SettingDef; 32] = [
         id: "vnc_client",
         section: "Remote desktop",
         label: "VNC client",
-        help: "System app (default): VNC sessions open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Built-in: they open in a MyXterm tab with the identity strip; available where MyXterm's VNC engine is installed. The built-in tab is new: it has no clipboard, no file transfer and no SSH tunnel yet, and a session that uses an SSH tunnel always opens in the system app. With Built-in, a session's own Open in choice can still send it to the system app.",
+        help: "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. A session that uses an SSH tunnel opens in the system app for now. The built-in tab has no clipboard or file transfer yet.",
         synonyms: &[
             "vnc",
             "remote desktop",
@@ -902,15 +902,17 @@ impl Workspace {
                 self.segments(
                     "set-vnc-client",
                     if engine {
-                        &["System app", "Built-in tab (experimental)"]
+                        &["Built-in", "System app"]
                     } else {
-                        &["System app", "Built-in tab: not included in this build"]
+                        &["Built-in: not included in this build", "System app"]
                     },
-                    usize::from(self.vnc_client == crate::app_settings::VncClient::Builtin),
+                    usize::from(
+                        self.vnc_client == crate::app_settings::VncClient::System || !engine,
+                    ),
                     locked.is_none() && engine,
                     cx,
                     |ws, i| {
-                        ws.vnc_client = if i == 1 {
+                        ws.vnc_client = if i == 0 {
                             crate::app_settings::VncClient::Builtin
                         } else {
                             crate::app_settings::VncClient::System
