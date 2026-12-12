@@ -1561,6 +1561,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-alloc-cap"
+version = "0.1.0"
+
+[[package]]
+name = "myxterm-helper"
+version = "0.1.0"
+dependencies = [
+ "myxterm-remote-display",
+ "nix",
+ "zeroize",
+]
+
+[[package]]
 name = "myxterm-rdp"
 version = "0.1.0"
 dependencies = [
@@ -1586,9 +1599,10 @@ dependencies = [
  "ironrdp-session",
  "ironrdp-svc",
  "ironrdp-tokio",
+ "myxterm-alloc-cap",
+ "myxterm-helper",
  "myxterm-rdp",
  "myxterm-tlstrust",
- "nix",
  "rcgen",
  "rustls",
  "sspi",

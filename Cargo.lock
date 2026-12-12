@@ -3992,6 +3992,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-alloc-cap"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-desktop"
 version = "0.1.0"
 dependencies = [
@@ -4058,6 +4062,15 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tokio-rustls",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-helper"
+version = "0.1.0"
+dependencies = [
+ "myxterm-remote-display",
+ "nix 0.31.4",
  "zeroize",
 ]
 
