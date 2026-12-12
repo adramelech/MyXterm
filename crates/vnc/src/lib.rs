@@ -14,6 +14,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod input;
 pub mod proto;
 pub mod sequence;
 pub mod session;
