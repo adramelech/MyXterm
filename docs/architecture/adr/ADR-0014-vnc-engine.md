@@ -93,7 +93,10 @@ marked otherwise; every test that depends on one cites it.
      strings, never an echo. Below 3.3, major ≠ 3 (RealVNC 4.x/5.x) and `000.000` (repeater) are named refusals;
      anything that is not exactly `RFB ddd.ddd\n` is "not a VNC server". **When the version can't carry anything the
      policy allows (3.3 with TLS required, or 3.3 with neither None nor VNC auth allowed), refuse before sending our
-     version line.**
+     version line**, with one exception (review VNC-TUNNEL-R2, F2): for 3.3 the version line is sent and the 4-byte
+     type word read, because a server locking a client out after failed attempts (TigerVNC) answers 3.3 and type 0
+     whatever it speaks otherwise. Type 0 and its bounded reason are a refusal below the policy; any other word, a
+     close, a read error or a timeout there is still the policy failure. Nothing else is ever sent.
    - **VeNCrypt only with RFB 3.8.** Version 0.2 only (a higher server version is answered with 0.2, 0.1 refused);
      version ack 0 = OK, subtype ack 1 = OK (spec); subtype count 0 is an error. Choosing 19 commits before the
      subtypes are known: if they hold no allowed X.509 subtype, the result is `VeNCryptNoX509`, zero bytes sent
@@ -149,15 +152,38 @@ marked otherwise; every test that depends on one cites it.
 13. **Tunnels** (step 6, both protocols, VNC_TAB_R1 B1/M1). The app spawns `ssh -W host:port` through the saved SSH
     session (keys and agent only, `BatchMode`) and hands its stdio to the helper; there is no loopback listener, the
     helper never gets `SSH_AUTH_SOCK` and never knows the real address, and nothing ever falls back to a direct dial.
+    The app relays ssh's stdio to the helper as counted frames with a credit window both ways; the request carries
+    no address (`Transport::Relay`). Identity and PROD follow the path (point 8; a pin or record taken through a
+    tunnel is keyed by the via, `vnc@<via host>:<port>`, and never applies to a direct tab).
+    - *What `ssh -W` does* (probe on ubuntu-24.04 and 22.04, macOS and two Windows runners, 2026-12-12): binary
+      stdio is clean both ways on every OS; normal close exits 0 with empty stderr. Status 0 does **not** prove a
+      clean forward: on Windows a refused or unreachable target exits 0 (after ~2 s and ~21 s), and on Unix SIGTERM
+      exits 0. On Linux and macOS an unreachable target never exits. "Forwarding prohibited" and "target refused"
+      print the same line (`stdio forwarding failed`). The `-J` child gets none of our `-o` options and not `-i`; it
+      reads the user's config, known_hosts and default keys, and on Windows it can add host keys to the user's
+      known_hosts. Killing only the parent leaves the `-J` child behind on Windows. Not run: an OpenSSH 8.1 client
+      (Windows 10). Windows throughput ~10 MiB/s, enough for VNC.
+    - *So the app decides tunnel endings* from two facts, whether a server byte has arrived and whether the tab is
+      already ending, never from ssh's status alone: status 0 with no server byte is "the tunnel reached no VNC
+      server", not the helper's "closed before connected"; the status after our own kill is never read. A 30 s
+      first-byte timer is mandatory (TERM, then KILL). ssh's stderr is classified by whole fixed lines and shown only
+      under Details; status 255 with empty stderr is "SSH server unreachable".
+    - *Jump chains*: refused in the tab on Windows and in the portable layout (the `-J` child would use the user's
+      known_hosts, not MyXterm's); elsewhere allowed with the stated limit that hops follow the user's ssh config.
+      A generated `-F` file that the `-J` child also reads is the follow-up for both tunnel runners.
+    - *Kill*: ssh runs in its own process group (Unix) or a job object with kill-on-close (Windows); a test per OS
+      proves no grandchild survives.
 14. **Identity strip and cards** (VNC-ARCH-R2 §5): the security plate shows the negotiated route and security from
     `Security` on (`UNENCRYPTED`, `SSH tunnel`, `SSH to <via>, then UNENCRYPTED`, `TLS · X.509 (checking)`, `TLS ·
     X.509`), text and icon, never colour alone; in a narrow pane the buttons, then the size, then the auth plate go
     first, never PROD, host or the security plate. "No password" is a warning only on a direct route. Observe mode
     is a text plate. The local cursor overlay is clipped to the remote image and hidden while a card shows. Cards are
     drawn in place of the image: connecting, first unencrypted connect, password (states the transport), certificate
-    first use (says what is sent; for X509Plain that the server receives the password itself), certificate changed,
-    downgrade stop (Disconnect only), policy refusal (incl. VeNCrypt without X.509, Apple-only, RealVNC versions),
-    tunnel not yet built ("Edit session"), failure/ended (lockout, not a VNC server, desktop over the cap, refresh
+    first use (says what is sent; for X509Plain that the server receives the password itself; Cancel, Trust once,
+    Always trust for this host and port), certificate changed, downgrade stop (Disconnect first, then a TLS-only
+    Reconnect), a refusal below the policy (an RFB 3.3 server that only refuses, as a lockout does; the session
+    stays TLS-only, point 6), policy refusal (incl. VeNCrypt without X.509, Apple-only, RealVNC versions), tunnel
+    not yet built ("Edit session"), failure/ended (lockout, not a VNC server, desktop over the cap, refresh
     deadline, tunnel died). Every card has a defined initial focus and tab order.
 
 15. **The helper process** (step-3 gate VNC-ENGINE-R3, 2026-12-12).
@@ -214,4 +240,8 @@ marked otherwise; every test that depends on one cites it.
   adopted in points 2-14 and the delivery order.
 - Design review VNC-ENGINE-R3 (2026-12-12): gate before the helper process; B1 (certificate decision on the same
   connection did not exist in tlstrust) and B2 (a blocking network thread cannot send input while it waits) and
-  majors M1-M9 adopted in point 15 and the delivery order. Review notes are kept outside the repository.
+  majors M1-M9 adopted in point 15 and the delivery order.
+- Design reviews VNC-TUNNEL-R1 and R2 (2026-12-12): the relay, path-aware identity and PROD rule, the ssh argv and
+  lifetime rules; round 2 after the `ssh -W` probe changed the ending rules, the timer, jump chains and the kill
+  rule (point 13), and decided that a lockout below the policy is read as a refusal (point 14). Review notes are
+  kept outside the repository.
