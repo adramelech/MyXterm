@@ -147,6 +147,13 @@ jobs:
           if cargo tree -p myxterm-desktop -e features --locked | grep -c insecure-test-hooks > /dev/null; then
             echo "myxterm-desktop pulls in myxterm-vault-format/insecure-test-hooks"; exit 1
           fi
+      - name: Helper-only crates stay out of the app
+        # The engines' lifetime code and memory ceiling are linked only by the helper processes (ADR-0014 point 15).
+        run: |
+          tree=$(cargo tree -p myxterm-desktop -e normal,build --locked --prefix none)
+          for c in myxterm-helper myxterm-alloc-cap; do
+            if grep -q "^$c v" <<<"$tree"; then echo "myxterm-desktop links $c"; exit 1; fi
+          done
       - name: Vault KDF timings (informational, never a gate)
         continue-on-error: true
         run: cargo run --profile fast -p vault-kdf --locked -- --quick
