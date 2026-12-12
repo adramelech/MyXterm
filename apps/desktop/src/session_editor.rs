@@ -635,6 +635,8 @@ pub struct SessionEditor {
     tls_forget_armed: bool,
     /// See [`Self::set_vnc_tab_possible`].
     vnc_tab_possible: bool,
+    /// The saved session is PROD (Forget is never offered for it, whatever the unsaved chip says).
+    saved_prod: bool,
     /// The result of "Forget TLS record…" (text, error).
     tls_note: Option<(String, bool)>,
     tunnel_via: Option<String>,
@@ -1146,6 +1148,10 @@ impl SessionEditor {
             }),
             tls_forget_armed: false,
             vnc_tab_possible: false,
+            saved_prod: base
+                .environment
+                .as_deref()
+                .is_some_and(myxterm_sessions::is_prod_env),
             tls_note: None,
             tunnel_via: base.desktop.tunnel_via.clone(),
             tunnel_hosts: Vec::new(),
@@ -1690,8 +1696,12 @@ impl SessionEditor {
     }
 
     /// VNC: the security group shows where the tab can open the session (not "System app", not tunnelled).
+    /// Only there: the system VNC app decides its own encryption (review VNC-VIEW-R1 round 2, E1).
     fn vnc_security_shown(&self) -> bool {
-        self.kind == Kind::Vnc && self.embed != Some(false) && self.tunnel_via.is_none()
+        self.kind == Kind::Vnc
+            && self.vnc_tab_possible
+            && self.embed != Some(false)
+            && self.tunnel_via.is_none()
     }
 
     fn editor_prod(&self) -> bool {
@@ -1730,11 +1740,13 @@ impl SessionEditor {
     /// Why Require TLS is on whatever the tick says (VNC-UI-R4 B2): PROD on a direct route, or the identity used
     /// TLS or has a trusted certificate. Shown ticked and locked; the session's own tick is kept as it was.
     fn require_tls_lock(&self, cx: &App) -> Option<&'static str> {
-        if self.editor_prod() && self.tunnel_via.is_none() {
+        if (self.editor_prod() || self.saved_prod) && self.tunnel_via.is_none() {
             return Some("always on for PROD on a direct connection");
         }
         let k = self.vnc_known(cx);
-        if k.tls {
+        if k.unreadable {
+            Some("on: MyXterm can't read its TLS record or trusted certificates (see below)")
+        } else if k.tls {
             Some(
                 "on: this host and port used TLS before (Forget TLS record\u{2026} to change that)",
             )
@@ -1748,7 +1760,10 @@ impl SessionEditor {
     }
 
     fn tls_forget_shown(&self, cx: &App) -> bool {
-        self.kind == Kind::Vnc && !self.editor_prod() && self.vnc_known(cx).any()
+        self.kind == Kind::Vnc
+            && !self.editor_prod()
+            && !self.saved_prod
+            && self.vnc_known(cx).any()
     }
 
     /// "Forget TLS record…": the first press arms it (no default), the second removes the record and the pin.
@@ -1763,7 +1778,7 @@ impl SessionEditor {
         let Some((host, port)) = self.vnc_identity(cx) else {
             return;
         };
-        if self.editor_prod() {
+        if self.editor_prod() || self.saved_prod {
             return;
         }
         self.tls_note = Some(match crate::vnc_view::forget_tls(&host, port) {
@@ -3825,7 +3840,18 @@ impl SessionEditor {
                 div()
                     .text_size(px(size::UI_SECONDARY))
                     .text_color(c(color::WARN))
-                    .child("Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in tab (experimental)."),
+                    .child(if myxterm_vnc::engine_path().is_some() {
+                        "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in tab (experimental)."
+                    } else {
+                        "Opens in the system VNC app: the built-in VNC tab is not included in this build."
+                    }),
+            );
+        } else if self.embed != Some(false) && !self.vnc_tab_possible && self.tunnel_via.is_none() {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child("Require TLS applies in the MyXterm tab only; the system VNC app decides its own encryption."),
             );
         }
         if self.vnc_security_shown() {
@@ -5456,6 +5482,39 @@ mod env_custom_ui_tests {
         cx.update(|_, cx| ed.read(cx).build(cx))
             .expect("the form is valid")
             .environment
+    }
+
+    /// Review VNC-VIEW-R1 round 2, E1: Require TLS is offered only where the MyXterm tab can open the session.
+    #[gpui::test]
+    fn require_tls_shows_only_where_the_tab_opens_the_session(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("vnc", "192.0.2.9", None, None);
+        e.kind = Kind::Vnc;
+        e.environment = Some("prod".into());
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.run_until_parked();
+        let shows = |ed: &Entity<SessionEditor>, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| {
+                let s = ed.read(cx).shape(cx);
+                tab_order(&s).contains(&Stop::Check(Check::RequireTls))
+            })
+        };
+        assert!(
+            !shows(&ed, cx),
+            "the system app (default setting) decides its own encryption"
+        );
+        ed.update(cx, |e, cx| {
+            e.set_vnc_tab_possible(true);
+            cx.notify();
+        });
+        assert!(shows(&ed, cx));
+        ed.update(cx, |e, _| e.embed = Some(false));
+        assert!(!shows(&ed, cx), "Open in: System app");
+        assert!(
+            !cx.update(|_, cx| ed.read(cx).tls_forget_shown(cx)),
+            "never for a saved PROD session"
+        );
     }
 
     /// End picks "Custom…" (the last chip), Tab goes to its name field, the typed name is the environment, Tab
