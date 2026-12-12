@@ -475,7 +475,7 @@ mod tests {
         // What macOS gave for a self-signed lab certificate.
         let mac = Error::InvalidCertificate(C::Other(OtherError(std::sync::Arc::new(
             std::io::Error::other(
-                "\u{201c}myxterm-qa-vnc\u{201d} certificate is not trusted: -67843",
+                "\u{201c}vnc.example.test\u{201d} certificate is not trusted: -67843",
             ),
         ))));
         let r = super::reason(&mac);
