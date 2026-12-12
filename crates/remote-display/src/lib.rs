@@ -9,6 +9,7 @@
 //! - [`supervisor`]: spawns and supervises one helper (allow-listed environment, stderr to null, job object on
 //!   Windows, exit on stdin EOF), bounded input and event queues, "disconnect wins", reaping. Generic over a
 //!   protocol's message set ([`supervisor::Protocol`]).
+//! - [`relay`]: server bytes relayed through the app for a tunnelled session (credit accounting both ways).
 //! - [`framebuffer`]: the app's bounded copy of the remote desktop with damage tracking.
 //! - [`fit`]: where the desktop is drawn in the pane and how pane points map to remote pixels.
 //!
@@ -21,6 +22,7 @@ pub mod fit;
 pub mod framebuffer;
 pub mod input;
 pub mod pipe;
+pub mod relay;
 pub mod supervisor;
 
 pub use fit::Fit;

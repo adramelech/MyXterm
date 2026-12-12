@@ -7,14 +7,16 @@
 //!   a Latin-1 desktop name does not end the session;
 //! - failures carry a kind and fixed numbers; the app picks every card and every offer from those, never from text;
 //! - credentials are decoded straight into zeroizing storage and encoded with their exact capacity, so no copy of a
-//!   password is left in a grown buffer.
+//!   password is left in a grown buffer;
+//! - version 2 adds the relayed transport (ADR-0014 point 13): for a tunnelled session the app relays the server's
+//!   bytes as `Wire` frames with a credit window each way ([`WIRE`]), and the request carries no address.
 
 use myxterm_remote_display::pipe::{DecodeError, MAX_STRING, Reader, Writer};
 use myxterm_tlstrust::CertInfo;
 use zeroize::Zeroizing;
 
 /// Pipe version both sides must agree on.
-pub const VERSION: u16 = 1;
+pub const VERSION: u16 = 2;
 /// "VNC1": tells a VNC hello from an RDP one (RDP's hello has no magic).
 pub const MAGIC: u32 = 0x564E_4331;
 /// Largest desktop side the helper accepts (the app's framebuffer cap).
@@ -27,6 +29,27 @@ pub const DEFAULT_MAX_PIXELS: u32 = 3840 * 2160;
 pub const MAX_CREDENTIAL: usize = 1024;
 /// Server text shown in MyXterm's cards: at most this many characters after escaping (then "…").
 pub const SERVER_TEXT_CAP: usize = 300;
+/// Most server or client bytes in one wire frame.
+pub const MAX_WIRE: u32 = 16 << 10;
+/// Server → helper credit window (the app sends at most this much un-acked).
+pub const WIRE_WINDOW_IN: u32 = 1 << 20;
+/// Helper → server credit window (the helper sends at most this much un-acked).
+pub const WIRE_WINDOW_OUT: u32 = 64 << 10;
+
+// Each window holds at least four of the largest frames (acks come at a quarter).
+const _: () = assert!(WIRE_WINDOW_IN >= 4 * MAX_WIRE && WIRE_WINDOW_OUT >= 4 * MAX_WIRE);
+
+/// The wire messages for the shared relay (review VNC-TUNNEL-R1 M1).
+pub const WIRE: myxterm_remote_display::relay::WireSpec = myxterm_remote_display::relay::WireSpec {
+    data_cmd: tag::WIRE,
+    ack_cmd: tag::WIRE_ACK,
+    end_cmd: tag::WIRE_END,
+    data_event: tag::WIRE_EVENT,
+    ack_event: tag::WIRE_ACK_EVENT,
+    max: MAX_WIRE,
+    window_in: WIRE_WINDOW_IN,
+    window_out: WIRE_WINDOW_OUT,
+};
 
 /// Which security choices a connection may make (the app computes it: policy ∩ downgrade record; ADR points 6-7).
 /// Bit `n` = [`Auth`] with code `n`. Unknown bits are refused by both sides: a new security type (phase 1b's Apple
@@ -54,6 +77,9 @@ pub mod tag {
     pub const VISIBLE: u8 = 0x20;
     pub const REFRESH: u8 = 0x21;
     pub const DISCONNECT: u8 = 0x30;
+    pub const WIRE: u8 = 0x40;
+    pub const WIRE_ACK: u8 = 0x41;
+    pub const WIRE_END: u8 = 0x42;
 
     pub const HELLO_ACK: u8 = 0x81;
     pub const STAGE: u8 = 0x82;
@@ -72,6 +98,8 @@ pub mod tag {
     pub const REFRESHED: u8 = 0x8F;
     pub const CLOSED: u8 = 0x90;
     pub const FAILED: u8 = 0x91;
+    pub const WIRE_EVENT: u8 = 0xA0;
+    pub const WIRE_ACK_EVENT: u8 = 0xA1;
 }
 
 /// RFB security type numbers the app reasons about.
@@ -87,18 +115,21 @@ pub mod security {
     pub const X509_PLAIN: u32 = 262;
 }
 
-/// How the helper reaches the server. Only TCP in this version; step 6 adds a stdio transport (an `ssh -W` child)
-/// without changing the message's shape.
+/// How the helper reaches the server.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Transport {
+    /// The helper dials `host:port` itself.
     Tcp,
+    /// The app relays the server's bytes as wire frames (an `ssh -W` child of the app): the helper never dials and
+    /// never learns the address; `host` is empty and `port` 0.
+    Relay,
 }
 
 /// The connect request: everything the helper needs, nothing it does not (no session name, no credentials).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
     pub transport: Transport,
-    /// Where to dial.
+    /// Where to dial ([`Transport::Tcp`]); empty for [`Transport::Relay`].
     pub host: String,
     pub port: u16,
     /// The name the certificate must carry (the session's host, also when a tunnel dials elsewhere).
@@ -115,14 +146,27 @@ pub struct Request {
 impl Request {
     /// The rules both sides enforce before anything is dialled.
     pub fn check(&self) -> Result<(), &'static str> {
-        if self.host.is_empty() || self.tls_name.is_empty() {
+        match self.transport {
+            Transport::Tcp => {
+                if self.host.is_empty() {
+                    return Err("no host");
+                }
+                if self.port == 0 {
+                    return Err("no port");
+                }
+            }
+            // A relayed request carries no address: the helper must not be able to dial anything.
+            Transport::Relay => {
+                if !self.host.is_empty() || self.port != 0 {
+                    return Err("an address on a relayed request");
+                }
+            }
+        }
+        if self.tls_name.is_empty() {
             return Err("no host");
         }
         if self.host.len() > MAX_STRING || self.tls_name.len() > MAX_STRING {
             return Err("host too long");
-        }
-        if self.port == 0 {
-            return Err("no port");
         }
         if self.allowed == 0 || self.allowed & !allowed::ALL != 0 {
             return Err("bad allowed set");
@@ -209,6 +253,14 @@ pub enum Command {
     /// A full screen update, asked for by the user.
     Refresh,
     Disconnect,
+    /// [`Transport::Relay`]: 1..=[`MAX_WIRE`] server bytes.
+    Wire(Vec<u8>),
+    /// [`Transport::Relay`]: this many of the helper's bytes were written towards the server.
+    WireAck {
+        bytes: u32,
+    },
+    /// [`Transport::Relay`]: the server side ended and the app found it clean (after at least one server byte).
+    WireEnd,
 }
 
 /// Where the handshake is (the Connecting card).
@@ -530,6 +582,13 @@ pub enum Event {
         numbers: [u32; 10],
         detail: ServerText,
     },
+    /// [`Transport::Relay`]: 1..=[`MAX_WIRE`] bytes for the server. Taken by the app's reader for the relay; never
+    /// reaches the UI or the `Sequence`.
+    Wire(Vec<u8>),
+    /// [`Transport::Relay`]: this many server bytes were consumed (reader only, as [`Event::Wire`]).
+    WireAck {
+        bytes: u32,
+    },
 }
 
 fn stage_code(s: Stage) -> u8 {
@@ -719,6 +778,7 @@ impl Command {
                 let mut w = Writer::new(CONNECT);
                 w.u8(match r.transport {
                     Transport::Tcp => 0,
+                    Transport::Relay => 1,
                 })
                 .str(&r.host)
                 .u16(r.port)
@@ -769,6 +829,17 @@ impl Command {
             }
             Command::Refresh => Writer::new(REFRESH).finish(),
             Command::Disconnect => Writer::new(DISCONNECT).finish(),
+            Command::Wire(b) => {
+                let mut w = Writer::new(WIRE);
+                w.bytes(b);
+                w.finish()
+            }
+            Command::WireAck { bytes } => {
+                let mut w = Writer::new(WIRE_ACK);
+                w.u32(*bytes);
+                w.finish()
+            }
+            Command::WireEnd => Writer::new(WIRE_END).finish(),
         }
     }
 
@@ -788,6 +859,7 @@ impl Command {
             tag::CONNECT => {
                 let transport = match r.u8()? {
                     0 => Transport::Tcp,
+                    1 => Transport::Relay,
                     _ => return Err(DecodeError("transport")),
                 };
                 let host = r.str()?;
@@ -844,11 +916,22 @@ impl Command {
             },
             tag::REFRESH => Command::Refresh,
             tag::DISCONNECT => Command::Disconnect,
+            tag::WIRE => Command::Wire(r.take(wire_bytes(p)?.len())?.to_vec()),
+            tag::WIRE_ACK => Command::WireAck { bytes: r.u32()? },
+            tag::WIRE_END => Command::WireEnd,
             _ => return Err(DecodeError("unknown command")),
         };
         r.end()?;
         Ok(c)
     }
+}
+
+/// A wire frame's payload: 1..=[`MAX_WIRE`] bytes, taken whole (the caller's reader then has nothing left).
+pub fn wire_bytes(p: &[u8]) -> Result<&[u8], DecodeError> {
+    if p.is_empty() || p.len() > MAX_WIRE as usize {
+        return Err(DecodeError("wire frame size"));
+    }
+    Ok(p)
 }
 
 /// The helper's way to write the two events that carry server text: the raw bytes go on the pipe, the app escapes
@@ -973,6 +1056,16 @@ impl Event {
                 numbers,
                 detail,
             } => failed_frame(*phase, *kind, *numbers, detail.0.as_bytes()),
+            Event::Wire(b) => {
+                let mut w = Writer::new(WIRE_EVENT);
+                w.bytes(b);
+                w.finish()
+            }
+            Event::WireAck { bytes } => {
+                let mut w = Writer::new(WIRE_ACK_EVENT);
+                w.u32(*bytes);
+                w.finish()
+            }
         }
     }
 
@@ -1058,6 +1151,8 @@ impl Event {
                     detail,
                 }
             }
+            tag::WIRE_EVENT => Event::Wire(r.take(wire_bytes(p)?.len())?.to_vec()),
+            tag::WIRE_ACK_EVENT => Event::WireAck { bytes: r.u32()? },
             _ => return Err(DecodeError("unknown event")),
         };
         r.end()?;
@@ -1224,17 +1319,63 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn wire_messages_round_trip_with_their_fixed_tags_and_sizes() {
+        let max = vec![0xAB; MAX_WIRE as usize];
+        for c in [
+            Command::Wire(vec![1, 2, 3]),
+            Command::Wire(max.clone()),
+            Command::WireAck { bytes: 7 },
+            Command::WireEnd,
+        ] {
+            let f = c.encode();
+            let (t, p) = split(&f);
+            assert_eq!(Command::decode(t, p).unwrap(), c);
+        }
+        for e in [
+            Event::Wire(vec![9]),
+            Event::Wire(max.clone()),
+            Event::WireAck { bytes: 1 << 20 },
+        ] {
+            let f = e.encode();
+            let (t, p) = split(&f);
+            assert_eq!(Event::decode(t, p).unwrap(), e);
+        }
+        assert_eq!(&Command::Wire(vec![5]).encode()[..], &[2, 0, 0, 0, 0x40, 5]);
+        assert_eq!(
+            &Command::WireAck { bytes: 1 }.encode()[..],
+            &[5, 0, 0, 0, 0x41, 1, 0, 0, 0]
+        );
+        assert_eq!(&Command::WireEnd.encode()[..], &[1, 0, 0, 0, 0x42]);
+        assert_eq!(&Event::Wire(vec![5]).encode()[..], &[2, 0, 0, 0, 0xA0, 5]);
+        assert_eq!(
+            &Event::WireAck { bytes: 1 }.encode()[..],
+            &[5, 0, 0, 0, 0xA1, 1, 0, 0, 0]
+        );
+        // Empty and oversized wire frames, short and long acks, an end with a payload.
+        let mut over = max.clone();
+        over.push(0);
+        assert!(Command::decode(tag::WIRE, &[]).is_err());
+        assert!(Command::decode(tag::WIRE, &over).is_err());
+        assert!(Event::decode(tag::WIRE_EVENT, &[]).is_err());
+        assert!(Event::decode(tag::WIRE_EVENT, &over).is_err());
+        assert!(Command::decode(tag::WIRE_ACK, &[1, 0, 0]).is_err());
+        assert!(Event::decode(tag::WIRE_ACK_EVENT, &[1, 0, 0, 0, 0]).is_err());
+        assert!(Command::decode(tag::WIRE_END, &[0]).is_err());
+        assert_eq!(WIRE.max, MAX_WIRE);
+    }
+
+    #[test]
     fn byte_fixtures() {
-        // Hello: version 1 and "VNC1". RDP's hello is `version u16` alone: neither side decodes the other's.
+        // Hello: version 2 and "VNC1". RDP's hello is `version u16` alone: neither side decodes the other's.
         assert_eq!(
             &Command::Hello.encode()[..],
-            &[7, 0, 0, 0, 0x01, 1, 0, 0x31, 0x43, 0x4E, 0x56]
+            &[7, 0, 0, 0, 0x01, 2, 0, 0x31, 0x43, 0x4E, 0x56]
         );
         assert!(Command::decode(0x01, &[9, 0]).is_err(), "an RDP hello");
         assert!(Event::decode(0x81, &[9, 0]).is_err(), "an RDP hello ack");
         assert!(
-            Command::decode(0x01, &[2, 0, 0x31, 0x43, 0x4E, 0x56]).is_err(),
-            "another pipe version"
+            Command::decode(0x01, &[1, 0, 0x31, 0x43, 0x4E, 0x56]).is_err(),
+            "another pipe version (1: no relay)"
         );
         assert_eq!(
             &Command::Go { nonce: 1 }.encode()[..],
@@ -1322,6 +1463,39 @@ pub(crate) mod tests {
             },
         ];
         for r in bad {
+            assert!(r.check().is_err(), "{r:?}");
+            let f = Command::Connect(Box::new(r.clone())).encode();
+            let (t, p) = split(&f);
+            assert!(Command::decode(t, p).is_err(), "the helper refuses {r:?}");
+        }
+        // A relayed request carries no address; a direct one needs one.
+        let relay = Request {
+            transport: Transport::Relay,
+            host: String::new(),
+            port: 0,
+            ..request()
+        };
+        assert_eq!(relay.check(), Ok(()));
+        let f = Command::Connect(Box::new(relay.clone())).encode();
+        let (t, p) = split(&f);
+        assert_eq!(
+            Command::decode(t, p).unwrap(),
+            Command::Connect(Box::new(relay.clone()))
+        );
+        for r in [
+            Request {
+                host: "192.0.2.1".into(),
+                ..relay.clone()
+            },
+            Request {
+                port: 5900,
+                ..relay.clone()
+            },
+            Request {
+                tls_name: String::new(),
+                ..relay.clone()
+            },
+        ] {
             assert!(r.check().is_err(), "{r:?}");
             let f = Command::Connect(Box::new(r.clone())).encode();
             let (t, p) = split(&f);

@@ -890,10 +890,14 @@ impl Sess {
                 self.release();
                 return Some(End::Quiet);
             }
+            // Wire frames go to the relay's ring in the stdin thread, never here.
             Command::Hello
             | Command::Connect(_)
             | Command::Go { .. }
-            | Command::Credentials { .. } => {}
+            | Command::Credentials { .. }
+            | Command::Wire(_)
+            | Command::WireAck { .. }
+            | Command::WireEnd => {}
         }
         None
     }

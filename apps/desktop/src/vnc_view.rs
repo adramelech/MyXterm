@@ -1180,6 +1180,8 @@ impl VncView {
                 detail,
                 ..
             } => self.failed(kind, &numbers, detail.as_str(), cx),
+            // The reader hands wire frames to the relay; the Sequence refuses them before they could get here.
+            Event::Wire(_) | Event::WireAck { .. } => {}
         }
     }
 

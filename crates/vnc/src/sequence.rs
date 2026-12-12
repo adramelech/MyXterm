@@ -1122,6 +1122,43 @@ mod tests {
         s
     }
 
+    /// Review VNC-TUNNEL-R1 M1: a retry of a tunnelled attempt is relayed again, never a direct dial.
+    #[test]
+    fn both_retries_keep_a_relayed_request_relayed() {
+        use crate::proto::Transport;
+        let relay = Request {
+            transport: Transport::Relay,
+            host: String::new(),
+            port: 0,
+            ..request()
+        };
+        let route = Route {
+            prod: false,
+            path: Path::TunnelSameHost,
+        };
+        let s = vencrypt_failed(relay.clone(), route, &[2, 19]);
+        let r = s.retry_without_tls().expect("a retry");
+        assert_eq!(r.transport, Transport::Relay);
+        assert_eq!((r.host.as_str(), r.port), ("", 0));
+        assert_eq!(r.check(), Ok(()));
+        let mut s = start(relay);
+        ok(&mut s, &[security(8, &[2, 19], 19)]);
+        s.go().unwrap();
+        ok(
+            &mut s,
+            &[
+                Event::TlsSubtype {
+                    subtype: security::X509_VNC,
+                },
+                Event::CertUntrusted(cert([3; 32])),
+            ],
+        );
+        let r = s.retry_trusting().expect("a retry");
+        assert_eq!(r.transport, Transport::Relay);
+        assert_eq!((r.host.as_str(), r.port), ("", 0));
+        assert_eq!(r.check(), Ok(()));
+    }
+
     #[test]
     fn connect_without_tls_keeps_only_what_the_server_offered_and_the_request_allowed() {
         let s = vencrypt_failed(request(), DIRECT, &[2, 19]);
