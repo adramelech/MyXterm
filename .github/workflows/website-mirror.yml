@@ -1,0 +1,57 @@
+# Mirror of myxterm.org on GitHub Pages at ru.myxterm.org, for readers whose network slows down Cloudflare.
+#
+# The main site is built and served by Cloudflare Pages (`python3 scripts/website/news.py build`, output `website/`).
+# This job runs the same build and publishes the same files on GitHub Pages, so the mirror is served by GitHub's
+# CDN instead of Cloudflare. The pages keep their canonical and hreflang links to https://myxterm.org, so search
+# engines treat the mirror as a copy of the main site. Cloudflare-only files (`_headers`, `_redirects`) are dropped;
+# each plain redirect in `_redirects` becomes a small HTML page that forwards to the same target. Wildcard rules
+# (`/en/*`) have no static equivalent and are left out.
+#
+# Triggers match the Cloudflare build: every push to main that touches the site, and daily at 07:00 UTC so scheduled
+# news posts appear on the same day. DNS: `ru.myxterm.org` CNAME `adramelech.github.io` (DNS only, not proxied).
+# Setup notes: website/README.md, "Mirror on GitHub Pages". No third-party actions besides GitHub's own Pages
+# actions, pinned by SHA; no secrets.
+name: website-mirror
+
+on:
+  push:
+    branches: [main]
+    paths: ["website/**", "scripts/website/**", ".github/workflows/website-mirror.yml"]
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-mirror
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the site (same command as Cloudflare Pages)
+        run: python3 scripts/website/news.py build
+      - name: Adapt for GitHub Pages
+        run: python3 scripts/website/mirror.py website _mirror ru.myxterm.org ru
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _mirror
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
