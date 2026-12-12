@@ -118,9 +118,9 @@ jobs:
           path: crates/vault-format/fuzz/artifacts/
           retention-days: 14
 
-  # What remote output reaches first: the terminal's OSC filter and feed path, and the ZMODEM header and file-name
-  # parsers. Every target of each fuzz crate runs for 60 s (scripts/ci/fuzz-smoke.sh: stable toolchain, libFuzzer
-  # coverage flags, no sanitizer, as vault-fuzz). A crash, a failed check or an out-of-memory report fails the job.
+  # What remote output reaches first: the terminal's OSC filter and feed path, the ZMODEM header and file-name
+  # parsers, and the RFB (VNC) handshake. Every target of each fuzz crate runs for 60 s (scripts/ci/fuzz-smoke.sh:
+  # stable toolchain, libFuzzer coverage flags, no sanitizer, as vault-fuzz). A crash, a failed check or an out-of-memory report fails the job.
   parser-fuzz:
     name: fuzz (${{ matrix.name }})
     runs-on: ubuntu-24.04
@@ -131,6 +131,7 @@ jobs:
         include:
           - { name: terminal, dir: crates/terminal/fuzz }
           - { name: zmodem, dir: crates/zmodem/fuzz }
+          - { name: rfb, dir: crates/rfb/fuzz }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Toolchain (from rust-toolchain.toml)

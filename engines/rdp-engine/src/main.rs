@@ -30,7 +30,6 @@
 
 #![deny(unsafe_code)]
 
-mod alloc_cap;
 mod clipboard;
 mod gfx;
 #[cfg(test)]
@@ -39,8 +38,17 @@ mod redirect;
 #[cfg(test)]
 mod redirect_tests;
 
+/// The process's memory ceiling (RDP_TLS_GFX_R1 B-1): an allocation past it is refused and the helper aborts (core
+/// dumps are off: `myxterm_helper::harden`). Numbers: proposed, not measured against a 4K GNOME session (an honest 4K
+/// desktop needs roughly the 33 MiB image, one or two 33 MiB surfaces, the 16 MiB small cache and about 120 MiB of
+/// Progressive tile state).
+const HARD_LIMIT: usize = 768 << 20;
+/// Above this high-water mark the session ends cleanly with a message, which is what normally happens first.
+const SOFT_LIMIT: usize = 512 << 20;
+
 #[global_allocator]
-static ALLOC: alloc_cap::Capped = alloc_cap::Capped;
+static ALLOC: myxterm_alloc_cap::Capped = myxterm_alloc_cap::Capped::new(HARD_LIMIT);
+const _: () = assert!(SOFT_LIMIT < HARD_LIMIT);
 
 use ironrdp_async::{FramedWrite, NetworkClient};
 use ironrdp_connector::connection_activation::ConnectionActivationFactory;
@@ -71,7 +79,6 @@ use std::cell::Cell;
 use std::io::{BufWriter, Write};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
-use zeroize::Zeroizing;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 /// The whole sign-in (TLS + CredSSP + capability exchange).
@@ -81,21 +88,10 @@ const PASSWORD_TIMEOUT: Duration = Duration::from_secs(120);
 /// Input commands waiting for the session loop.
 const COMMAND_QUEUE: usize = 1024;
 
-/// The app's `Disconnect` has been read from stdin (this process serves one session). It may still be behind up to
-/// [`COMMAND_QUEUE`] commands in the queue (a paste the server is slow to take): the session loop drops those
-/// instead of acting on them, so nothing is typed between the user's Disconnect and the goodbye (BUG-070).
-static DISCONNECTING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// Called by the stdin thread for every command, before it is queued.
-fn note_disconnect(c: &Command) {
-    if matches!(c, Command::Disconnect) {
-        DISCONNECTING.store(true, std::sync::atomic::Ordering::Release);
-    }
-}
-
-/// Whether a queued command is dropped unacted: everything that waits in front of a `Disconnect` already read.
+/// Whether a queued command is dropped unacted: everything that waits in front of a `Disconnect` already read from
+/// stdin (BUG-070). The stdin thread sets the flag before it queues the Disconnect (`myxterm_helper::disconnecting`).
 fn superseded(c: &Command, disconnecting: bool) -> bool {
-    disconnecting && !matches!(c, Command::Disconnect)
+    myxterm_helper::superseded(matches!(c, Command::Disconnect), disconnecting)
 }
 /// More graphics resets than this within [`RESET_WINDOW`] end the session (RDP_TLS_GFX_R1 B-4).
 const MAX_RESETS: usize = 8;
@@ -124,37 +120,26 @@ impl Out {
         let _ = self.flush();
     }
 
-    /// Sends the `r` part of `image` in strips that fit one message.
+    /// Sends the `r` part of `image` (clamped to it) in strips that fit one message.
     fn rect(&mut self, image: &DecodedImage, r: &InclusiveRectangle) -> std::io::Result<()> {
-        let (iw, ih) = (image.width(), image.height());
-        if iw == 0 || ih == 0 || r.left >= iw || r.top >= ih {
+        if r.right < r.left || r.bottom < r.top {
             return Ok(());
         }
-        let right = r.right.min(iw - 1);
-        let bottom = r.bottom.min(ih - 1);
-        if right < r.left || bottom < r.top {
-            return Ok(());
-        }
-        let w = right - r.left + 1;
-        let h = bottom - r.top + 1;
-        let stride = image.stride();
-        let strip = proto::strip_rows(w).max(1);
-        let mut y = r.top;
-        while y < r.top + h {
-            let rows = strip.min(r.top + h - y);
-            let start = usize::from(y) * stride + usize::from(r.left) * 4;
-            proto::write_rect(
-                &mut self.w,
-                r.left,
-                y,
-                w,
-                rows,
-                &image.data()[start..],
-                stride,
-            )?;
-            y += rows;
-        }
-        Ok(())
+        let region = myxterm_helper::Region {
+            x: r.left,
+            y: r.top,
+            width: u32::from(r.right - r.left) + 1,
+            height: u32::from(r.bottom - r.top) + 1,
+        };
+        myxterm_helper::write_region(
+            &mut self.w,
+            proto::tag::RECT,
+            image.data(),
+            image.stride(),
+            image.width(),
+            image.height(),
+            region,
+        )
     }
 
     fn full(&mut self, image: &DecodedImage) -> std::io::Result<()> {
@@ -185,56 +170,28 @@ impl NetworkClient for NoNetwork {
 }
 
 fn main() {
-    alloc_cap::BUDGET.set_limit(alloc_cap::HARD_LIMIT);
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args != ["--engine"] {
-        eprintln!("myxterm-rdp-engine is started by MyXterm, not by hand.");
-        std::process::exit(2);
-    }
-    // Linux: die with the app even if it is killed (the kernel sends SIGKILL when the parent thread exits). If the
-    // app is already gone (we were re-parented to init), stop now.
-    #[cfg(target_os = "linux")]
-    {
-        let _ = nix::sys::prctl::set_pdeathsig(nix::sys::signal::Signal::SIGKILL);
-        if nix::unistd::getppid() == nix::unistd::Pid::from_raw(1) {
-            std::process::exit(0);
-        }
-    }
+    myxterm_helper::start("myxterm-rdp-engine");
     let (tx, rx) = mpsc::channel::<Command>(COMMAND_QUEUE);
     let gone = std::sync::Arc::new(tokio::sync::Notify::new());
-    // stdin: commands, read unbuffered (no library buffer keeps a copy of a password). EOF means the app closed the
-    // pipe or died: the session ends at every stage, and a stuck runtime can't keep the process alive.
+    // stdin: commands, by myxterm_helper's contract (unbuffered and zeroizing, never blocked on a full queue, the exit
+    // sequence on EOF): the session ends at every stage when the app goes away, and a stuck runtime can't keep the
+    // process alive.
     {
         let gone = gone.clone();
-        std::thread::Builder::new()
-            .name("commands".into())
-            .spawn(move || {
-                let mut stdin = unbuffered_stdin();
-                let mut scratch = Zeroizing::new(Vec::new());
-                // Until EOF, garbage, or a queue that stays full: this thread never blocks on the queue, so it
-                // always gets back to reading stdin and sees EOF.
-                while let Ok(Some(c)) = proto::read_command(&mut stdin, &mut scratch) {
-                    note_disconnect(&c);
-                    if !forward(&tx, c) {
-                        break;
-                    }
-                }
-                // The session loop sees the closed channel and says goodbye to the server; a connect in progress is
-                // abandoned a moment later; nothing at all survives the backstop.
-                drop(tx);
-                std::thread::sleep(Duration::from_millis(500));
-                gone.notify_one();
-                std::thread::sleep(Duration::from_secs(2));
-                std::process::exit(0);
-            })
-            .unwrap_or_else(|_| std::process::exit(3));
+        myxterm_helper::spawn_commands(
+            proto::MAX_MESSAGE,
+            Command::decode,
+            |c| matches!(c, Command::Disconnect),
+            offer_to(tx),
+            move || gone.notify_one(),
+        );
     }
     let rt = match tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
     {
         Ok(rt) => rt,
-        Err(_) => std::process::exit(3),
+        Err(_) => std::process::exit(myxterm_helper::exit_code::SETUP),
     };
     let mut out = Out {
         w: BufWriter::with_capacity(256 << 10, std::io::stdout()),
@@ -247,25 +204,7 @@ fn main() {
     });
     let _ = out.flush();
     // Don't wait for the command thread (blocked on stdin): exit now.
-    std::process::exit(0);
-}
-
-/// stdin without the standard library's buffer (whose copy of a password frame would never be wiped).
-fn unbuffered_stdin() -> std::fs::File {
-    #[cfg(unix)]
-    let owned = {
-        use std::os::fd::AsFd;
-        std::io::stdin().as_fd().try_clone_to_owned()
-    };
-    #[cfg(windows)]
-    let owned = {
-        use std::os::windows::io::AsHandle;
-        std::io::stdin().as_handle().try_clone_to_owned()
-    };
-    match owned {
-        Ok(o) => std::fs::File::from(o),
-        Err(_) => std::process::exit(3),
-    }
+    std::process::exit(myxterm_helper::exit_code::OK);
 }
 
 async fn run(mut rx: mpsc::Receiver<Command>, out: &mut Out) {
@@ -1252,37 +1191,27 @@ fn new_nonce() -> Result<u64, Fail> {
 
 /// A nonce from `fill`; a failing random source ends the connection (never a predictable nonce such as 0).
 fn nonce_from(fill: impl FnOnce(&mut [u8]) -> Result<(), ()>) -> Result<u64, Fail> {
-    let mut b = [0u8; 8];
-    fill(&mut b).map_err(|()| {
+    myxterm_helper::nonce_from(fill).ok_or_else(|| {
         engine_fail("the system's secure random number generator failed; nothing was sent")
-    })?;
-    Ok(u64::from_le_bytes(b))
+    })
 }
 
-/// How long the stdin thread waits for room in a full command queue before it gives up on the session.
-const QUEUE_STALL: Duration = Duration::from_secs(2);
-
-/// Hands one command to the session without ever blocking indefinitely: `false` when the session is gone or the
-/// queue stayed full for [`QUEUE_STALL`] (then the session ends, as if the app had gone away).
-fn forward(tx: &mpsc::Sender<Command>, c: Command) -> bool {
-    forward_within(tx, c, QUEUE_STALL)
-}
-
-fn forward_within(tx: &mpsc::Sender<Command>, mut c: Command, stall: Duration) -> bool {
-    let deadline = std::time::Instant::now() + stall;
-    loop {
-        match tx.try_send(c) {
-            Ok(()) => return true,
-            Err(mpsc::error::TrySendError::Closed(_)) => return false,
-            Err(mpsc::error::TrySendError::Full(back)) => {
-                if std::time::Instant::now() >= deadline {
-                    return false;
-                }
-                c = back;
-                std::thread::sleep(Duration::from_millis(10));
-            }
-        }
+/// The stdin thread's way into the session's queue: never blocks (myxterm_helper retries a full queue, then gives
+/// the session up).
+fn offer_to(tx: mpsc::Sender<Command>) -> impl FnMut(Command) -> myxterm_helper::Offer<Command> {
+    move |c| match tx.try_send(c) {
+        Ok(()) => myxterm_helper::Offer::Sent,
+        Err(mpsc::error::TrySendError::Full(c)) => myxterm_helper::Offer::Full(c),
+        Err(mpsc::error::TrySendError::Closed(_)) => myxterm_helper::Offer::Closed,
     }
+}
+
+/// [`offer_to`] as the stdin thread uses it, with a chosen stall time: `false` when the session is gone or the queue
+/// stayed full.
+#[cfg(test)]
+fn forward_within(tx: &mpsc::Sender<Command>, c: Command, stall: Duration) -> bool {
+    let retry = myxterm_helper::TIMING.retry;
+    myxterm_helper::offer_within(&mut offer_to(tx.clone()), c, stall, retry).is_ok()
 }
 
 enum Drain {
@@ -1495,7 +1424,7 @@ async fn session_loop(mut s: Session, rx: &mut mpsc::Receiver<Command>, out: &mu
                     let _ = shutdown(&mut s).await;
                     return;
                 };
-                if superseded(&cmd, DISCONNECTING.load(std::sync::atomic::Ordering::Acquire)) {
+                if superseded(&cmd, myxterm_helper::disconnecting()) {
                     continue;
                 }
                 let r = match cmd {
@@ -2071,14 +2000,11 @@ fn check_after_process(s: &mut Session, now: Instant) -> Result<(), Fail> {
             ))
         })?;
     }
-    if alloc_cap::BUDGET.peak() > alloc_cap::SOFT_LIMIT {
+    if ALLOC.budget().peak() > SOFT_LIMIT {
         return Err((
             FailKind::MemoryLimit,
             FailPhase::Engine,
-            format!(
-                "the RDP engine used more than {} MiB",
-                alloc_cap::SOFT_LIMIT >> 20
-            ),
+            format!("the RDP engine used more than {} MiB", SOFT_LIMIT >> 20),
         ));
     }
     Ok(())
@@ -2347,20 +2273,20 @@ mod tests {
         for i in 0..COMMAND_QUEUE as u32 - 1 {
             assert!(forward_within(&tx, paste(i), Duration::ZERO));
         }
-        let was = DISCONNECTING.load(std::sync::atomic::Ordering::Acquire);
-        note_disconnect(&paste(0));
-        assert_eq!(
-            DISCONNECTING.load(std::sync::atomic::Ordering::Acquire),
-            was,
-            "only a Disconnect sets it"
-        );
-        note_disconnect(&Command::Disconnect);
-        assert!(DISCONNECTING.load(std::sync::atomic::Ordering::Acquire));
+        // (The stdin thread sets the flag before it queues the Disconnect: myxterm-helper's tests.)
         assert!(forward_within(&tx, Command::Disconnect, Duration::ZERO));
         let left = acted(&mut rx, true);
         assert!(matches!(left[..], [Command::Disconnect]), "{left:?}");
-        // Nothing else in this test binary runs a session: put the flag back.
-        DISCONNECTING.store(was, std::sync::atomic::Ordering::Release);
+    }
+
+    #[test]
+    fn the_memory_ceiling_holds_from_the_first_allocation() {
+        // Set by the allocator's constructor, not by a call in main that could come too late or be forgotten.
+        assert_eq!(ALLOC.budget().limit(), HARD_LIMIT);
+        // Other test threads allocate and free concurrently: only the high-water mark is certain.
+        let v = vec![1u8; 8 << 20];
+        assert!(ALLOC.budget().peak() >= 8 << 20);
+        assert_eq!(v[v.len() - 1], 1);
     }
 
     #[test]

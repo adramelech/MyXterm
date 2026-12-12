@@ -21,7 +21,15 @@ pub fn macos(root: &Path, profile: &str) -> Result<String, String> {
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_else(|| "unknown".into());
     let status = Command::new("cargo")
-        .args(["build", "--profile", profile, "-p", "myxterm-desktop"])
+        .args([
+            "build",
+            "--profile",
+            profile,
+            "-p",
+            "myxterm-desktop",
+            "-p",
+            "myxterm-vnc-engine",
+        ])
         .env("MYXTERM_COMMIT", &commit)
         .current_dir(root)
         .status()
@@ -47,6 +55,12 @@ pub fn macos(root: &Path, profile: &str) -> Result<String, String> {
         macos.join("myxterm-rdp-engine"),
     )
     .map_err(|e| format!("copy RDP engine: {e}"))?;
+    // The VNC helper, same place (PROTO-004; a member of the main workspace, built with the app above).
+    std::fs::copy(
+        out.join("myxterm-vnc-engine"),
+        macos.join("myxterm-vnc-engine"),
+    )
+    .map_err(|e| format!("copy VNC engine: {e}"))?;
     // The app icon (docs/design/APP_ICON.md): macOS 26 draws the layered icon from Assets.car (CFBundleIconName);
     // older systems read AppIcon.icns (CFBundleIconFile). With only the .icns, macOS 26 puts it on a grey plate at
     // 16 and 32 px, so both are required.
@@ -62,7 +76,13 @@ pub fn macos(root: &Path, profile: &str) -> Result<String, String> {
         info_plist(&version, &commit),
     )
     .map_err(|e| e.to_string())?;
-    adhoc_sign(&app, &macos.join("myxterm-rdp-engine"))?;
+    adhoc_sign(
+        &app,
+        &[
+            macos.join("myxterm-rdp-engine"),
+            macos.join("myxterm-vnc-engine"),
+        ],
+    )?;
     Ok(format!(
         "built {} ({version}, {commit}, {profile}); ad-hoc signed, not notarized",
         app.display()
@@ -73,7 +93,7 @@ pub fn macos(root: &Path, profile: &str) -> Result<String, String> {
 /// the executable exists, the resources are not sealed, and macOS calls a downloaded (quarantined) copy "damaged"
 /// with no Open Anyway (seen 2026-11-30 on a second Mac). Ad-hoc signed, Gatekeeper shows its normal "can't be
 /// verified" prompt and Privacy & Security offers Open Anyway. Nested code first, then the bundle (no `--deep`).
-fn adhoc_sign(app: &Path, helper: &Path) -> Result<(), String> {
+fn adhoc_sign(app: &Path, helpers: &[std::path::PathBuf]) -> Result<(), String> {
     let run = |args: &[&std::ffi::OsStr]| -> Result<(), String> {
         let status = Command::new("codesign")
             .args(args)
@@ -86,12 +106,14 @@ fn adhoc_sign(app: &Path, helper: &Path) -> Result<(), String> {
         }
     };
     use std::ffi::OsStr;
-    run(&[
-        OsStr::new("--force"),
-        OsStr::new("--sign"),
-        OsStr::new("-"),
-        helper.as_os_str(),
-    ])?;
+    for helper in helpers {
+        run(&[
+            OsStr::new("--force"),
+            OsStr::new("--sign"),
+            OsStr::new("-"),
+            helper.as_os_str(),
+        ])?;
+    }
     run(&[
         OsStr::new("--force"),
         OsStr::new("--sign"),

@@ -34,6 +34,7 @@ mod rdp_files;
 mod rdp_view;
 mod reconnect;
 mod remote_desktop;
+mod remote_view;
 mod run_on;
 mod run_on_view;
 mod secure_input;
@@ -53,6 +54,7 @@ mod theme;
 mod tunnels_view;
 mod updates;
 mod vault_io;
+mod vnc_view;
 mod window_geometry;
 mod workspace;
 

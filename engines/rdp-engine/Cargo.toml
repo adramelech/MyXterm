@@ -19,6 +19,10 @@ path = "src/main.rs"
 [dependencies]
 myxterm-rdp = { path = "../../crates/rdp" }
 myxterm-tlstrust = { path = "../../crates/tlstrust" }
+# Lifetime rules shared with the VNC helper (stdin thread, exit sequence, no core dumps, panic hook, strips).
+myxterm-helper = { path = "../../crates/helper" }
+# The memory ceiling (the helper's only unsafe code).
+myxterm-alloc-cap = { path = "../../crates/alloc-cap" }
 # IronRDP, pinned exactly (0.x crates break on every minor; RDP_EMBED_R1 P-1/P-14). All MIT OR Apache-2.0.
 ironrdp-connector = "=0.12.0"
 ironrdp-session = "=0.13.0"
@@ -45,10 +49,6 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 x509-parser = { version = "0.18", default-features = false }
 zeroize = "1.7"
-
-# Linux: PR_SET_PDEATHSIG through nix's safe wrapper (no `unsafe` here), so the helper dies with the app (Q2).
-[target.'cfg(target_os = "linux")'.dependencies]
-nix = { version = "0.31", default-features = false, features = ["process", "signal"] }
 
 [features]
 # AVC420/AVC444 (H.264). A stub: enabling it fails the build with the reason (OpenH264 licensing is the owner's

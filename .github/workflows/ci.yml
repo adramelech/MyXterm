@@ -149,17 +149,29 @@ jobs:
           if cargo tree -p myxterm-desktop -e features --locked | grep -c insecure-test-hooks > /dev/null; then
             echo "myxterm-desktop pulls in myxterm-vault-format/insecure-test-hooks"; exit 1
           fi
+      - name: Helper-only crates stay out of the app
+        # The engines' lifetime code, memory ceiling and the RFB parser are linked only by the helper processes
+        # (ADR-0014 points 2 and 15): the app never parses VNC server bytes. Every target, so a cfg-gated
+        # dependency can't slip in on another OS.
+        run: |
+          tree=$(cargo tree -p myxterm-desktop -e normal,build --target all --locked --prefix none)
+          for c in myxterm-helper myxterm-alloc-cap myxterm-rfb myxterm-vnc-engine; do
+            if grep -q "^$c v" <<<"$tree"; then echo "myxterm-desktop links $c"; exit 1; fi
+          done
+          # The app-side VNC crate never links the parser either.
+          vnc=$(cargo tree -p myxterm-vnc -e normal,build --target all --locked --prefix none)
+          if grep -q "^myxterm-rfb v" <<<"$vnc"; then echo "myxterm-vnc links myxterm-rfb"; exit 1; fi
       - name: Vault KDF timings (informational, never a gate)
         continue-on-error: true
         run: cargo run --profile fast -p vault-kdf --locked -- --quick
       - name: Build the desktop app (fast profile)
         run: |
-          cargo build --profile fast -p myxterm-desktop --locked
+          cargo build --profile fast -p myxterm-desktop -p myxterm-vnc-engine --locked
           cargo build --profile fast --manifest-path engines/rdp-engine/Cargo.toml --target-dir target --locked
       - name: Launch smoke check
         run: |
           target/fast/myxterm --version
-          ls -l target/fast/myxterm target/fast/myxterm-rdp-engine
+          ls -l target/fast/myxterm target/fast/myxterm-rdp-engine target/fast/myxterm-vnc-engine
       # SSH-018 end to end against real components on this runner: Xvfb on :99 with cookie access control, a second
       # OpenSSH sshd on 127.0.0.1:2222 (X11Forwarding yes, xauth), throwaway keys. Both engines run a real remote X
       # client (xdpyinfo) through the forwarding: the built-in engine (crates/ssh tests/x11_e2e.rs) and the exact argv
@@ -182,7 +194,7 @@ jobs:
         run: |
           dir="myxterm-linux-x86_64-${MYXTERM_COMMIT}"
           mkdir "$dir"
-          cp target/fast/myxterm target/fast/myxterm-rdp-engine LICENSE NOTICE THIRD_PARTY_LICENSES.md "$dir/"
+          cp target/fast/myxterm target/fast/myxterm-rdp-engine target/fast/myxterm-vnc-engine LICENSE NOTICE THIRD_PARTY_LICENSES.md "$dir/"
           cat > "$dir/UNSIGNED.txt" <<EOF
           MyXterm CI preview build ${MYXTERM_COMMIT} (Linux x86_64, glibc; fast profile, not a release build).
           Unsigned, untested beyond a launch smoke check, kept for 7 days. Do not use against production hosts.

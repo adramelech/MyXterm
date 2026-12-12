@@ -20,7 +20,7 @@ entitlements="$here/../../packaging/macos/entitlements.plist"
 tmp=${RUNNER_TEMP:-${TMPDIR:-/tmp}}
 keychain="$tmp/myxterm-signing.keychain-db"
 p8="$tmp/myxterm-asc-key.p8"
-helper_rel="Contents/MacOS/myxterm-rdp-engine"
+helpers_rel=("Contents/MacOS/myxterm-rdp-engine" "Contents/MacOS/myxterm-vnc-engine")
 
 note() { echo "::notice::$*"; }
 fail() { echo "::error::$*"; exit 1; }
@@ -30,12 +30,15 @@ sign_app() { # <identity> <app>
   local id=$1 app=$2 ts=(--timestamp) kc=()
   if [[ "$id" == "-" ]]; then ts=(--timestamp=none); else kc=(--keychain "$keychain"); fi
   plutil -lint "$entitlements" > /dev/null
-  # Any dylib a later build bundles (none today), deepest first, then the helper engine, then the bundle.
+  # Any dylib a later build bundles (none today), deepest first, then the helper engines (RDP and VNC), then the bundle.
   local lib
   while IFS= read -r lib; do
     codesign --force --options runtime "${ts[@]}" ${kc[@]+"${kc[@]}"} --sign "$id" "$lib"
   done < <(find "$app/Contents" -type f -name '*.dylib' | awk -F/ '{ print NF "\t" $0 }' | sort -rn -k1,1 | cut -f2-)
-  codesign --force --options runtime "${ts[@]}" ${kc[@]+"${kc[@]}"} --sign "$id" "$app/$helper_rel"
+  local helper_rel
+  for helper_rel in "${helpers_rel[@]}"; do
+    codesign --force --options runtime "${ts[@]}" ${kc[@]+"${kc[@]}"} --sign "$id" "$app/$helper_rel"
+  done
   codesign --force --options runtime "${ts[@]}" ${kc[@]+"${kc[@]}"} --entitlements "$entitlements" --sign "$id" "$app"
   codesign --verify --deep --strict --verbose=2 "$app"
   local info
@@ -43,8 +46,10 @@ sign_app() { # <identity> <app>
   grep -E '^(Identifier|Authority|TeamIdentifier|flags|CodeDirectory|Timestamp|Signature)' <<< "$info" || true
   grep -Eq 'flags=0x[0-9a-f]+\(.*runtime.*\)' <<< "$info" || fail "the hardened runtime flag is missing on $app"
   # Captured first: `codesign … | grep -q` can fail under pipefail when grep exits before codesign has written all.
-  info=$(codesign -dvvv "$app/$helper_rel" 2>&1)
-  grep -Eq 'flags=0x[0-9a-f]+\(.*runtime.*\)' <<< "$info" || fail "the hardened runtime flag is missing on the RDP helper"
+  for helper_rel in "${helpers_rel[@]}"; do
+    info=$(codesign -dvvv "$app/$helper_rel" 2>&1)
+    grep -Eq 'flags=0x[0-9a-f]+\(.*runtime.*\)' <<< "$info" || fail "the hardened runtime flag is missing on $helper_rel"
+  done
   info=$(codesign -d --entitlements - --xml "$app" 2> /dev/null)
   grep -q 'com.apple.security.automation.apple-events' <<< "$info" || fail "the entitlements are missing on $app"
 }

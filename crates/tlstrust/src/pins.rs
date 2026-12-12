@@ -55,12 +55,22 @@ pub struct PinStore {
     damaged: Vec<Damage>,
 }
 
+/// Usable as one word of a pin or record line: not empty, no whitespace or control characters.
+fn plain_word(s: &str) -> bool {
+    !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+/// The host as pin keys (and other per-host records that must agree with them) spell it: ASCII lower case. `None`
+/// for a host that can't be one word of a line.
+pub fn canonical_host(host: &str) -> Option<String> {
+    plain_word(host).then(|| host.to_ascii_lowercase())
+}
+
 fn key(scope: &str, host: &str, port: u16) -> Option<String> {
-    let ok = |s: &str| !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || c.is_control());
-    if !ok(scope) || !ok(host) {
+    if !plain_word(scope) {
         return None;
     }
-    Some(format!("{scope} {}:{port}", host.to_ascii_lowercase()))
+    Some(format!("{scope} {}:{port}", canonical_host(host)?))
 }
 
 /// `scope host:port` of a line's first two words, when they have that shape.
@@ -314,6 +324,44 @@ mod tests {
         assert!(s.get("rdp", "host.example", 3390).is_none());
         assert!(s.get("ftps", "host.example", 3389).is_none());
         assert!(s.get("rdp", "other.example", 3389).is_none());
+    }
+
+    /// A scope may carry a tunnel's SSH host and port (VNC: `vnc@<host>:<port>`, review VNC-TUNNEL-R1 B2): `@`,
+    /// `:`, `.`, brackets and digits are one word, the line reads back under exactly that scope, and it never
+    /// answers for the plain scope or another tunnel.
+    #[test]
+    fn a_scope_can_carry_a_tunnel_host_and_port() {
+        let p = tmp("via-scope");
+        let mut s = PinStore::open(&p).unwrap();
+        for scope in [
+            "vnc@jump.example:22",
+            "vnc@[2001:db8::7]:2222",
+            "vnc@192.0.2.7:22",
+        ] {
+            assert!(
+                s.insert_new(scope, "127.0.0.1", 5900, CertPin([9; 32]))
+                    .unwrap(),
+                "{scope}"
+            );
+        }
+        let s = PinStore::open(&p).unwrap();
+        for scope in [
+            "vnc@jump.example:22",
+            "vnc@[2001:db8::7]:2222",
+            "vnc@192.0.2.7:22",
+        ] {
+            assert_eq!(
+                s.lookup(scope, "127.0.0.1", 5900),
+                Lookup::Pinned(CertPin([9; 32])),
+                "{scope}"
+            );
+        }
+        assert_eq!(s.lookup("vnc", "127.0.0.1", 5900), Lookup::Unpinned);
+        assert_eq!(
+            s.lookup("vnc@jump.example:2222", "127.0.0.1", 5900),
+            Lookup::Unpinned
+        );
+        assert!(s.get("vnc@other.example:22", "127.0.0.1", 5900).is_none());
     }
 
     #[test]
