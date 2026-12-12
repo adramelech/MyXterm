@@ -239,6 +239,10 @@ fn ended(title: &str, body: impl Into<String>, buttons: &[Button]) -> Card {
     }
 }
 
+/// The way out stated on every PROD "needs encryption" card: what to change, not a button around the stop.
+pub const PROD_WAY_OUT: &str = "To use this server: turn on TLS (VeNCrypt with a certificate) on it, or choose \
+                                another way to open it in Edit session.";
+
 /// The policy refusal for a choice-less server, worded by the strongest reason.
 fn policy_card(ctx: &Context, what: String) -> Card {
     let (title, why) = if ctx.narrowed.prod {
@@ -254,12 +258,13 @@ fn policy_card(ctx: &Context, what: String) -> Card {
     } else {
         ("Not connected", "")
     };
-    let mut buttons = vec![Button::Close];
-    if !ctx.prod {
-        buttons.insert(0, Button::EditSession);
-        buttons.push(Button::SystemClient);
-    }
-    let body = match &ctx.tunnel {
+    // PROD: never a one-click way around the stop, but not a dead end either (VNC-DEFAULT B1).
+    let buttons = if ctx.prod {
+        vec![Button::Close, Button::EditSession]
+    } else {
+        vec![Button::EditSession, Button::Close, Button::SystemClient]
+    };
+    let mut body = match &ctx.tunnel {
         Some(t) if ctx.narrowed.prod => {
             let mut lower = what.clone();
             if let Some(first) = lower.get(..1) {
@@ -270,6 +275,10 @@ fn policy_card(ctx: &Context, what: String) -> Card {
         _ if why.is_empty() => what,
         _ => format!("{why} {what} MyXterm stopped before sending a password or any input."),
     };
+    if ctx.narrowed.prod && ctx.tunnel.is_none() {
+        body.push(' ');
+        body.push_str(PROD_WAY_OUT);
+    }
     Card {
         kind: CardKind::Policy,
         title: title.into(),
@@ -558,10 +567,11 @@ pub fn prod_unencrypted_card() -> Card {
     Card {
         kind: CardKind::Policy,
         title: "Not connected: PROD needs encryption".into(),
-        body: "PROD never connects without encryption, and this server offers no TLS. MyXterm stopped before \
-               sending anything."
-            .into(),
-        buttons: vec![Button::Close],
+        body: format!(
+            "PROD never connects without encryption, and this server offers no TLS. MyXterm stopped before sending \
+             anything. {PROD_WAY_OUT}"
+        ),
+        buttons: vec![Button::Close, Button::EditSession],
     }
 }
 
@@ -788,7 +798,7 @@ fn prod_tunnel_body(t: &TunnelNames, what: &str) -> String {
     format!(
         "PROD never connects without encryption. Through this tunnel the part from \u{201c}{}\u{201d} to {} is not \
          encrypted, and {what} If the VNC server runs on the SSH server itself, set the host to 127.0.0.1. MyXterm \
-         stopped before sending a password or any input.",
+         stopped before sending a password or any input. {PROD_WAY_OUT}",
         t.via, t.target
     )
 }
@@ -1141,11 +1151,12 @@ mod tests {
             &ctx(true, prod),
         );
         assert_eq!(c.kind, CardKind::Policy);
-        assert_eq!(c.buttons, [Button::Close]);
+        assert_eq!(c.buttons, [Button::Close, Button::EditSession]);
         assert!(
             c.body
                 .starts_with("PROD never connects without encryption.")
         );
+        assert!(c.body.ends_with(PROD_WAY_OUT), "{}", c.body);
         let req = Narrowed {
             require_tls: true,
             ..Default::default()
@@ -1160,7 +1171,11 @@ mod tests {
             [Button::EditSession, Button::Close, Button::SystemClient]
         );
         assert!(c.body.contains("Require TLS is on"));
-        assert_eq!(prod_unencrypted_card().buttons, [Button::Close]);
+        assert_eq!(
+            prod_unencrypted_card().buttons,
+            [Button::Close, Button::EditSession]
+        );
+        assert!(prod_unencrypted_card().body.ends_with(PROD_WAY_OUT));
     }
 
     #[test]
@@ -1441,13 +1456,15 @@ mod tests {
             "{}",
             card.body
         );
-        assert!(card.body.ends_with(
+        assert!(card.body.ends_with(&format!(
             "If the VNC server runs on the SSH server itself, set the host to 127.0.0.1. MyXterm stopped before \
-             sending a password or any input."
-        ));
-        assert_eq!(card.buttons, [Button::Close]);
+             sending a password or any input. {PROD_WAY_OUT}"
+        )));
+        assert_eq!(card.buttons, [Button::Close, Button::EditSession]);
         let p = prod_unencrypted_card_for(Some(&names(false)));
         assert!(p.body.contains("Through this tunnel the part from"));
+        assert!(p.body.ends_with(PROD_WAY_OUT));
+        assert_eq!(p.buttons, [Button::Close, Button::EditSession]);
         assert_eq!(prod_unencrypted_card_for(None), prod_unencrypted_card());
     }
 }
