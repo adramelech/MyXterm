@@ -55,12 +55,22 @@ pub struct PinStore {
     damaged: Vec<Damage>,
 }
 
+/// Usable as one word of a pin or record line: not empty, no whitespace or control characters.
+fn plain_word(s: &str) -> bool {
+    !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+/// The host as pin keys (and other per-host records that must agree with them) spell it: ASCII lower case. `None`
+/// for a host that can't be one word of a line.
+pub fn canonical_host(host: &str) -> Option<String> {
+    plain_word(host).then(|| host.to_ascii_lowercase())
+}
+
 fn key(scope: &str, host: &str, port: u16) -> Option<String> {
-    let ok = |s: &str| !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || c.is_control());
-    if !ok(scope) || !ok(host) {
+    if !plain_word(scope) {
         return None;
     }
-    Some(format!("{scope} {}:{port}", host.to_ascii_lowercase()))
+    Some(format!("{scope} {}:{port}", canonical_host(host)?))
 }
 
 /// `scope host:port` of a line's first two words, when they have that shape.

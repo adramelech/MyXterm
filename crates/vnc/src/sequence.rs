@@ -9,7 +9,8 @@
 //! retry after the user trusted a certificate ([`Sequence::retry_trusting`]).
 
 use crate::proto::{
-    Auth, Command, CredentialKind, Event, FailPhase, Request, Secret, Stage, allowed, security,
+    Auth, Command, CredentialKind, Event, FailKind, FailPhase, Offered, Request, Secret, Stage,
+    allowed, security,
 };
 
 /// Why an event or an action was refused.
@@ -46,6 +47,10 @@ pub struct Sequence {
     /// The server's minor version and the choice, from `Security`.
     minor: u8,
     chosen: Option<u8>,
+    /// The outer list from `Security` (a VeNCrypt failure's numbers carry the subtypes, not this).
+    offered: Option<Offered>,
+    /// The failure that ended the session, if one did.
+    failed: Option<FailKind>,
     nonce: u64,
     /// The security the connection will have, known after `Go` (VNC auth / None) or `TlsSubtype` (VeNCrypt).
     auth: Option<Auth>,
@@ -70,6 +75,8 @@ impl Sequence {
             stage: None,
             minor: 0,
             chosen: None,
+            offered: None,
+            failed: None,
             nonce: 0,
             auth: None,
             verified: None,
@@ -112,10 +119,11 @@ impl Sequence {
             }
             (AwaitHello, _) => Err(Violation("no hello")),
             (_, Event::HelloAck { .. }) => Err(Violation("a second hello")),
-            (_, Event::Failed { phase, .. }) => {
+            (_, Event::Failed { phase, kind, .. }) => {
                 if !self.phase_fits(*phase) {
                     return Err(Violation("failure phase does not fit"));
                 }
+                self.failed = Some(*kind);
                 self.state = Ended;
                 Ok(())
             }
@@ -151,6 +159,7 @@ impl Sequence {
                 }
                 self.minor = *minor;
                 self.chosen = Some(*chosen);
+                self.offered = Some(*offered);
                 self.nonce = *nonce;
                 self.state = AwaitGo;
                 Ok(())
@@ -388,6 +397,57 @@ impl Sequence {
 
     pub fn size(&self) -> (u16, u16) {
         self.size
+    }
+
+    /// The server's outer list of security types, once `Security` came.
+    pub fn offered(&self) -> Option<Offered> {
+        self.offered
+    }
+
+    /// The failure that ended the session.
+    pub fn failed(&self) -> Option<FailKind> {
+        self.failed
+    }
+
+    /// The server's minor RFB version (3, 7 or 8), once `Security` came; 0 before.
+    pub fn minor(&self) -> u8 {
+        self.minor
+    }
+
+    /// The chosen security type, once `Security` came.
+    pub fn chosen(&self) -> Option<u8> {
+        self.chosen
+    }
+
+    /// After VeNCrypt offered no X.509 subtype and the user chose "Connect without TLS…" (ADR point 6): the next
+    /// attempt, which allows only what the server offered outside VeNCrypt and this request allowed. `None` for
+    /// PROD on a direct route, with a pin, when the request was TLS-only (a record, Require TLS) or when the server
+    /// offered nothing else usable. The only way to build that request; the new attempt shows the first-unencrypted
+    /// card as any other.
+    pub fn retry_without_tls(&self) -> Option<Request> {
+        if self.failed != Some(FailKind::VeNCryptNoX509)
+            || self.request.pin.is_some()
+            || (self.route.prod && !self.route.tunnelled)
+        {
+            return None;
+        }
+        let offered = self.offered?;
+        let mut bits = 0;
+        if offered.contains(security::NONE) {
+            bits |= allowed::NONE;
+        }
+        if offered.contains(security::VNC_AUTH) {
+            bits |= allowed::VNC_AUTH;
+        }
+        let allowed = self.request.allowed & bits;
+        if allowed == 0 {
+            return None;
+        }
+        Some(Request {
+            allowed,
+            pin: None,
+            ..self.request.clone()
+        })
     }
 
     /// After the system did not trust the certificate and the user chose to trust it: the next attempt, which only
@@ -1054,5 +1114,75 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn vencrypt_failed(request: Request, route: Route, offered: &[u8]) -> Sequence {
+        let mut s = Sequence::new(request, route);
+        s.accept(&Event::HelloAck { version: VERSION }).unwrap();
+        s.accept(&security(8, offered, 19)).unwrap();
+        s.go().unwrap();
+        let mut numbers = [0u32; 10];
+        numbers[0] = 1 << 7; // subtype 263 (some non-X.509 subtype) offered
+        let f = crate::proto::failed_frame(
+            FailPhase::Negotiate,
+            FailKind::VeNCryptNoX509,
+            numbers,
+            b"",
+        );
+        s.accept(&Event::decode(f[4], &f[5..]).unwrap()).unwrap();
+        s
+    }
+
+    #[test]
+    fn connect_without_tls_keeps_only_what_the_server_offered_and_the_request_allowed() {
+        let s = vencrypt_failed(request(), DIRECT, &[2, 19]);
+        assert_eq!(s.offered(), Some(Offered::from_types(&[2, 19])));
+        assert_eq!(s.failed(), Some(FailKind::VeNCryptNoX509));
+        let r = s.retry_without_tls().expect("a retry");
+        assert_eq!(
+            r.allowed,
+            allowed::VNC_AUTH,
+            "only VNC auth: None was not offered"
+        );
+        assert_eq!(r.pin, None);
+        // PROD on a direct route, a pin, or a TLS-only request: no retry.
+        let prod = Route {
+            prod: true,
+            tunnelled: false,
+        };
+        assert!(
+            vencrypt_failed(request(), prod, &[1, 19])
+                .retry_without_tls()
+                .is_none()
+        );
+        let tunnelled = Route {
+            prod: true,
+            tunnelled: true,
+        };
+        assert!(
+            vencrypt_failed(request(), tunnelled, &[1, 19])
+                .retry_without_tls()
+                .is_some()
+        );
+        let tls_only = Request {
+            allowed: allowed::TLS,
+            ..request()
+        };
+        assert!(
+            vencrypt_failed(tls_only, DIRECT, &[1, 2, 19])
+                .retry_without_tls()
+                .is_none()
+        );
+        // Nothing else offered.
+        assert!(
+            vencrypt_failed(request(), DIRECT, &[19])
+                .retry_without_tls()
+                .is_none()
+        );
+        // Any other failure: no retry.
+        let mut s = Sequence::new(request(), DIRECT);
+        s.accept(&Event::HelloAck { version: VERSION }).unwrap();
+        s.accept(&security(8, &[1, 19], 19)).unwrap();
+        assert!(s.retry_without_tls().is_none());
     }
 }

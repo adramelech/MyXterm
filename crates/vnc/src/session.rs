@@ -169,8 +169,32 @@ impl<P: Pipe> Session<P> {
         }
     }
 
+    /// Ends the session at once. Nothing more is reported afterwards, not even the helper's `Exited`: the view
+    /// sets its own ended state here (design review VNC-UI-R4 M3).
     pub fn disconnect(&mut self) {
         self.stop();
+    }
+
+    /// What `input::Keyboard` and `input::Mouse` return, in order. False when anything was not sent (a key-down
+    /// refused while input is off or the backlog is full, or a command that is not input): the view then resets
+    /// its keyboard state with `Keyboard::release_all`, or a modifier it believes held never reached the server.
+    pub fn input(&mut self, cmds: &[Command]) -> bool {
+        let mut all = true;
+        for c in cmds {
+            match c {
+                Command::Key { keysym, down } => all &= self.key(*keysym, *down),
+                Command::Pointer { buttons, x, y } => {
+                    if self.sequence.input_allowed() {
+                        self.pointer(*buttons, *x, *y);
+                    } else {
+                        all = false;
+                    }
+                }
+                Command::ReleaseAll => self.release_all(),
+                _ => all = false,
+            }
+        }
+        all
     }
 
     /// Hands the backlog to the helper's queue in order; call again when the UI is woken.
@@ -206,6 +230,17 @@ impl<P: Pipe> Session<P> {
         }
         self.backlog.push_back(f);
         self.flush();
+    }
+}
+
+impl Session<crate::Client> {
+    /// The picture, for drawing. Only this: the helper client itself stays inside, so nothing reaches the helper
+    /// around [`Sequence`].
+    pub fn with_framebuffer<R>(
+        &self,
+        f: impl FnOnce(&mut myxterm_remote_display::Framebuffer) -> R,
+    ) -> R {
+        self.pipe.with_framebuffer(f)
     }
 }
 
@@ -409,5 +444,41 @@ mod tests {
         assert_eq!(&t[1].1[..8], &11u64.to_le_bytes());
         // Input before Connected is dropped.
         assert!(!s.key(0x61, true));
+    }
+
+    /// VNC-UI-R4 M3: a modifier pressed while input is off is refused and `input` says so, so the view resets its
+    /// keyboard instead of sending the next chord without the modifier the server never saw.
+    #[test]
+    fn a_refused_modifier_down_is_reported_and_input_routes_every_command() {
+        let f = Fake::default();
+        let mut s = connected_session(&f);
+        s.visible(false);
+        s.visible(true); // refreshing: input off until Refreshed
+        let before = tags(&f).len();
+        let ctrl = crate::input::keysym::CONTROL_L;
+        assert!(!s.input(&[Command::Key {
+            keysym: ctrl,
+            down: true
+        }]));
+        assert!(!s.input(&[Command::Pointer {
+            buttons: 1,
+            x: 1,
+            y: 1
+        }]));
+        assert_eq!(tags(&f).len(), before, "nothing went out");
+        // A key-up and ReleaseAll always go.
+        assert!(s.input(&[
+            Command::Key {
+                keysym: ctrl,
+                down: false
+            },
+            Command::ReleaseAll
+        ]));
+        assert_eq!(
+            tags(&f)[before..].iter().map(|t| t.0).collect::<Vec<_>>(),
+            [tag::KEY, tag::RELEASE_ALL]
+        );
+        // Anything that is not input is refused.
+        assert!(!s.input(&[Command::Refresh]));
     }
 }
