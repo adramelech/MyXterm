@@ -1,17 +1,17 @@
 ---
 title: MyXterm 0.1.2: миша в mc і vim, jump-хости збережено
 slug: myxterm-0-1-2-mouse-and-jump-hosts
-publish: 2026-12-15
+publish: 2026-12-12
 kind: announcement
 summary: У MyXterm 0.1.2 миша працює в mc, htop, vim і tmux, jump-хости з ~/.ssh/config більше не губляться, а ще виправлено те, про що писали після 0.1.0.
-source: 22d9d8d9547b
+source: 665698d1261f
 ---
 
 [MyXterm v0.1.2](https://github.com/adramelech/MyXterm/releases/tag/v0.1.2) опубліковано на GitHub. Він виправляє те, про що користувачі повідомили після [0.1.1](/news/myxterm-0-1-1-terminal-scrollbar). Дякуємо всім, хто писав, і користувачеві, який надіслав виправлення для [#196](https://github.com/adramelech/MyXterm/issues/196) разом із тестами.
 
 ## Додано
 
-- **Миша в програмах у терміналі.** Midnight Commander, htop, vim з `mouse=a` і tmux тепер отримують клацання, перетягування та колесо, коли просять мишу ([#220](https://github.com/adramelech/MyXterm/issues/220)). Утримуйте **Shift**, щоб виділяти текст або гортати назад, як і раніше.
+- **Миша в програмах у терміналі.** Midnight Commander, htop, vim з `mouse=a` і tmux тепер отримують клацання, перетягування та колесо, коли просять мишу ([#220](https://github.com/adramelech/MyXterm/issues/220)). Утримуйте **Shift**, щоб виділяти текст або гортати назад, як і раніше. Перевірено вручну в Windows 11, Linux і macOS.
 - **Вікно пам’ятає свій розмір і місце** та повертається розгорнутим або на весь екран, якщо так було ([#212](https://github.com/adramelech/MyXterm/issues/212)).
 - **Сесії RDP і VNC в імпорті з MobaXterm** із хостом, портом, ім’ям користувача (RDP), текою й коментарем. Сесії за SSH-шлюзом або RD Gateway пропускаються із зазначенням причини. Паролі, як і раніше, ніколи не імпортуються.
 
@@ -25,23 +25,22 @@ source: 22d9d8d9547b
 - На малих або масштабованих екранах заголовок першого вікна опинявся над краєм екрана ([#221](https://github.com/adramelech/MyXterm/issues/221)). Тепер вікно вміщується.
 - Частину тексту на сторінці Tunnels у темах Dark і High contrast було чорним ([#219](https://github.com/adramelech/MyXterm/issues/219)).
 - Вкладка SSH із системним OpenSSH могла завершитися з помилкою «too long for Unix domain socket» ([#196](https://github.com/adramelech/MyXterm/issues/196)).
-- RDP до Windows Server із ліцензуванням віддалених робочих столів завершувався помилкою «invalid securityHeaderFlags» ([#199](https://github.com/adramelech/MyXterm/pull/199)).
+- RDP до Windows Server із ліцензуванням віддалених робочих столів завершувався помилкою «invalid securityHeaderFlags» ([#199](https://github.com/adramelech/MyXterm/pull/199)). Перевірено вручну на такому сервері.
 - Пакет для Microsoft Store тепер дотримується політики віртуалізації Store ([#209](https://github.com/adramelech/MyXterm/pull/209)), тому потребує Windows 11. У Windows 10 використовуйте пакет .msi, zip або winget.
-
-<!-- TODO-217: keep only if fix/serial-windows-overlapped is merged before the tag; then replace this comment with a Fixed line from its CHANGELOG entry, otherwise delete it. -->
+- Введення в COM-порт у Windows зависало, поки порт чекав на дані ([#217](https://github.com/adramelech/MyXterm/issues/217)).
+- Закриття вікна кнопкою X тепер завершує журнали сесій, як Quit.
 
 У [примітках до релізу](/docs/changelog#v0.1.2) є всі записи, зокрема оновлення безпеки коду підпису P-521.
 
 ## Що ще не перевірено
 
-- Миша в програмах у терміналі, імпорт із MobaXterm, правила `~/.ssh/config`, виправлення сокета, вміщення на малих екранах і прокручування Settings у Windows: лише автоматичні тести.
-- Розмір і місце вікна: перевірено вручну лише в macOS з одним дисплеєм.
-- Follow terminal folder: перевірено вручну на Linux-сервері, але не на Check Point і не з Windows.
-- Кольори Tunnels: перевірено вручну в macOS, не в Linux.
-- RDP із ліцензуванням віддалених робочих столів: на такому сервері ще не пробували; обхідний шлях — «Open in system client».
+- Послідовний порт у Windows, виправлення сокета і вміщення на малих екранах: лише автоматичні тести.
+- Виділення через Shift+перетягування в mc, htop, vim і tmux: лише автоматичні тести.
+- Розмір і місце вікна: перевірено вручну в macOS, а розгорнуте вікно — у Linux; у Windows ні.
+- Обидва імпорти: перевірено вручну на тестових файлах, але не через справжній jump-хост.
+- Follow terminal folder: на Check Point ще ні.
+- Кольори Tunnels: у Linux перевірено не повністю.
 - Пакет для Store: ще не встановлювали зі Store.
-
-<!-- QA: fill from Dot B27 results -->
 
 ## Оновлення
 

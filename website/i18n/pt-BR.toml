@@ -301,11 +301,11 @@ pages = ["index"]
 src = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">View on GitHub</a> · <a href="/download#build">Build from source</a>'''
 tgt = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">Ver no GitHub</a> · <a href="/download#build">Compilar a partir do código-fonte</a>'''
 
-[segments.4952f10a5a85]
+[segments.adfbd22ce5a8]
 pages = ["index"]
 fact = true
-src = '''<data/> <data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; 0.1.1 is covered by automated tests only. <a href="/docs/changelog#v0.1.0-limitations">Known limitations</a>'''
-tgt = '''<data/> <data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os releases até a 0.1.0 foram testados manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux; a 0.1.1 só é coberta por testes automatizados. <a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a>'''
+src = '''<data/> <data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux; 0.1.1 is covered by automated tests only, and 0.1.2's fixes were partly checked by hand on all three. <a href="/docs/changelog#v0.1.0-limitations">Known limitations</a>'''
+tgt = '''<data/> <data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código. Os releases até a 0.1.0 foram testados manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux; a 0.1.1 só é coberta por testes automatizados, e as correções da 0.1.2 foram conferidas à mão em parte nos três. <a href="/docs/changelog#v0.1.0-limitations">Limitações conhecidas</a>'''
 
 [segments.ca4124417678]
 pages = ["index"]
@@ -921,11 +921,11 @@ fact = true
 src = "Platforms"
 tgt = "Plataformas"
 
-[segments.48d66f9268ed]
+[segments.b2561f058775]
 pages = ["index"]
 fact = true
-src = "macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux, 0.1.1 by automated tests only; packages are built and tested in CI"
-tgt = "macOS (Apple silicon e Intel, um build separado para cada um), Windows 10/11 x64, Linux x64. Releases até a 0.1.0 testados manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux, a 0.1.1 só por testes automatizados; os pacotes são gerados e testados no CI"
+src = "macOS (Apple silicon and Intel, a separate build for each), Windows 10/11 x64, Linux x64. Releases up to 0.1.0 were tested by hand on macOS (Apple silicon), Windows 11 / Windows Server 2022 and Linux, 0.1.1 by automated tests only, 0.1.2's fixes partly by hand; packages are built and tested in CI"
+tgt = "macOS (Apple silicon e Intel, um build separado para cada um), Windows 10/11 x64, Linux x64. Releases até a 0.1.0 testados manualmente no macOS (Apple silicon), no Windows 11 / Windows Server 2022 e no Linux, a 0.1.1 só por testes automatizados, as correções da 0.1.2 em parte à mão; os pacotes são gerados e testados no CI"
 
 [segments.920e413c7d41]
 pages = ["index", "download", "docs/getting-started", "docs/features"]
@@ -1177,11 +1177,11 @@ fact = true
 src = '''<svg/>Windows <span class="yours">your system</span>'''
 tgt = '''<svg/>Windows <span class="yours">seu sistema</span>'''
 
-[segments.e4078b21e8d0]
+[segments.da994c2492a6]
 pages = ["download"]
 fact = true
-src = "Windows 10/11, x64. Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022; 0.1.1 by automated tests only."
-tgt = "Windows 10/11, x64. Versões até a 0.1.0 testadas à mão no Windows 11 e no Windows Server 2022; a 0.1.1 só por testes automatizados."
+src = "Windows 10/11, x64. Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022; 0.1.1 by automated tests only; 0.1.2's fixes partly by hand on Windows 11 (see the release notes)."
+tgt = "Windows 10/11, x64. Versões até a 0.1.0 testadas à mão no Windows 11 e no Windows Server 2022; a 0.1.1 só por testes automatizados; as correções da 0.1.2 em parte à mão no Windows 11 (veja as notas de versão)."
 
 [segments.f77ab6144c46]
 pages = ["download", "download-windows"]
@@ -1249,11 +1249,11 @@ fact = true
 src = '''<svg/>Linux <span class="yours">your system</span>'''
 tgt = '''<svg/>Linux <span class="yours">seu sistema</span>'''
 
-[segments.74e4e565aa20]
+[segments.35b615c9f33d]
 pages = ["download"]
 fact = true
-src = "x64; Wayland or X11 and a Vulkan driver. Releases up to 0.1.0 tested by hand on an Ubuntu desktop; 0.1.1 by automated tests only."
-tgt = "x64; Wayland ou X11 e um driver Vulkan. Versões até a 0.1.0 testadas à mão em um desktop Ubuntu; a 0.1.1 só por testes automatizados."
+src = "x64; Wayland or X11 and a Vulkan driver. Releases up to 0.1.0 tested by hand on an Ubuntu desktop; 0.1.1 by automated tests only; 0.1.2's fixes partly by hand on Linux (see the release notes)."
+tgt = "x64; Wayland ou X11 e um driver Vulkan. Versões até a 0.1.0 testadas à mão em um desktop Ubuntu; a 0.1.1 só por testes automatizados; as correções da 0.1.2 em parte à mão no Linux (veja as notas de versão)."
 
 [segments.93c5a3032b68]
 pages = ["download", "download-linux"]
@@ -1996,11 +1996,11 @@ fact = true
 src = "Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi."
 tgt = "As mudanças no código Rust são compiladas e testadas no CI no Windows (formatação, lints, testes unitários, uma verificação de inicialização), e o CI instala, inicia e desinstala o .msi."
 
-[segments.39750abd731f]
+[segments.14867da76856]
 pages = ["download-windows"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn fixes a blank history on a new tab and lets the scrollbar thumb follow a held drag; on Windows these are covered by automated tests (the new-tab fix including a real Windows console in CI), not tested by hand."
-tgt = "Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada: SSH, SFTP, Remote Desktop e mais. A 0.1.0 passou nessas rodadas de teste. A 0.1.1 acrescenta a barra de rolagem do terminal, Shift+PgUp / Shift+PgDn, a correção de um histórico em branco em abas novas e um controle deslizante que segue um arraste mantido; no Windows elas são cobertas por testes automatizados (a correção da aba nova, inclusive com um console real do Windows no CI), não testadas à mão."
+src = '''Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn fixes a blank history on a new tab and lets the scrollbar thumb follow a held drag; on Windows these are covered by automated tests (the new-tab fix including a real Windows console in CI), not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11: the mouse in terminal programs over SSH, follow terminal folder, the MobaXterm import, scrolling the tool pages, the Tunnels colours, the session log after closing with the X button and RDP to a server with Remote Desktop licensing. The rest have automated tests only (see the <a href="/docs/changelog#v0.1.2-limitations">release notes</a>).'''
+tgt = '''Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada: SSH, SFTP, Remote Desktop e mais. A 0.1.0 passou nessas rodadas de teste. A 0.1.1 acrescenta a barra de rolagem do terminal, Shift+PgUp / Shift+PgDn, a correção de um histórico em branco em abas novas e um controle deslizante que segue um arraste mantido; no Windows elas são cobertas por testes automatizados (a correção da aba nova, inclusive com um console real do Windows no CI), não testadas à mão. Muitas correções da 0.1.2 foram conferidas à mão no Windows 11: o mouse em programas de terminal via SSH, o Follow terminal folder, a importação do MobaXterm, a rolagem das páginas de ferramentas, as cores do Tunnels, o log de sessão depois de fechar pelo botão X e o RDP para um servidor com licenciamento da Área de Trabalho Remota. O resto só tem testes automatizados (veja as <a href="/docs/changelog#v0.1.2-limitations">notas de versão</a>).'''
 
 [segments.a68f2908296e]
 pages = ["download-windows"]
@@ -2965,11 +2965,11 @@ fact = true
 src = "Every push to <code>main</code> and every pull request is built and tested in CI on Ubuntu 24.04. The release workflow builds the four packages, validates the desktop file and AppStream metadata, inspects the .deb and .rpm, and runs the AppImage with <code>--version</code>."
 tgt = "Todo push para <code>main</code> e todo pull request é compilado e testado no CI no Ubuntu 24.04. O workflow de release gera os quatro pacotes, valida o arquivo desktop e os metadados AppStream, inspeciona o .deb e o .rpm e executa o AppImage com <code>--version</code>."
 
-[segments.79bc3e9b8844]
+[segments.9ad771af68a1]
 pages = ["download-linux"]
 fact = true
-src = "Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn drops a blank history on a fresh tab and lets the scrollbar thumb follow a held drag; on Linux these are covered by automated tests, not tested by hand. Other distributions, desktops and GPU drivers are not checked by hand."
-tgt = "Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão em uma máquina virtual com desktop Linux (Ubuntu) antes de ser publicada, e a 0.1.0 passou nessas rodadas de teste. A 0.1.1 acrescenta a barra de rolagem do terminal e Shift+PgUp / Shift+PgDn, descarta um histórico em branco em uma aba recém-aberta e faz o controle deslizante seguir um arraste mantido; no Linux elas são cobertas por testes automatizados, não testadas à mão. Outras distribuições, desktops e drivers de GPU não são verificados à mão."
+src = '''Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on a Linux desktop virtual machine (Ubuntu) before it was published, and 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn drops a blank history on a fresh tab and lets the scrollbar thumb follow a held drag; on Linux these are covered by automated tests, not tested by hand. Several of 0.1.2's fixes were checked by hand on Linux: the mouse in mc and tmux, scrolling the tool pages and their scrollbar, a maximized window after a restart, the session log after closing with the X button and the <code>~/.ssh/config</code> import; the rest have automated tests only (see the <a href="/docs/changelog#v0.1.2-limitations">release notes</a>). Other distributions, desktops and GPU drivers are not checked by hand.'''
+tgt = '''Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão em uma máquina virtual com desktop Linux (Ubuntu) antes de ser publicada, e a 0.1.0 passou nessas rodadas de teste. A 0.1.1 acrescenta a barra de rolagem do terminal e Shift+PgUp / Shift+PgDn, descarta um histórico em branco em uma aba recém-aberta e faz o controle deslizante seguir um arraste mantido; no Linux elas são cobertas por testes automatizados, não testadas à mão. Várias correções da 0.1.2 foram conferidas à mão no Linux: o mouse no mc e no tmux, a rolagem das páginas de ferramentas e sua barra, uma janela maximizada depois de reiniciar, o log de sessão depois de fechar pelo botão X e a importação do <code>~/.ssh/config</code>; o resto só tem testes automatizados (veja as <a href="/docs/changelog#v0.1.2-limitations">notas de versão</a>). Outras distribuições, desktops e drivers de GPU não são verificados à mão.'''
 
 [segments.b7173d048724]
 pages = ["download-linux"]
@@ -4656,6 +4656,11 @@ fact = true
 src = '''<a href="#today">What works today</a>'''
 tgt = '''<a href="#today">O que já funciona</a>'''
 
+[segments.7575089ee630]
+pages = ["roadmap"]
+src = '''<a href="#done-0-1-2">Done (in 0.1.2)</a>'''
+tgt = '''<a href="#done-0-1-2">Concluído (na 0.1.2)</a>'''
+
 [segments.4656f58917f8]
 pages = ["roadmap"]
 src = '''<a href="#done-0-1-1">Done (in 0.1.1)</a>'''
@@ -5043,6 +5048,66 @@ fact = true
 src = '''<a href="/docs/features">Full feature status, feature by feature</a>'''
 tgt = '''<a href="/docs/features">Status completo, recurso por recurso</a>'''
 
+[segments.2712c9aa1157]
+pages = ["roadmap"]
+fact = true
+src = "Done (in 0.1.2)"
+tgt = "Concluído (na 0.1.2)"
+
+[segments.c23e08576950]
+pages = ["roadmap"]
+fact = true
+src = '''Fixes for what users reported after 0.1.0 and 0.1.1, published on 12 December 2026 (<a href="/docs/changelog#v0.1.2">release notes</a>).'''
+tgt = '''Correções para o que os usuários relataram depois da 0.1.0 e da 0.1.1, publicadas em 12 de dezembro de 2026 (<a href="/docs/changelog#v0.1.2">notas de versão</a>).'''
+
+[segments.a69b5de21ed7]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Mouse in terminal programs:</strong> Midnight Commander, htop, vim and tmux get clicks, drags and the wheel; hold Shift to select text as before (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); checked by hand on Windows 11, Linux and macOS'''
+tgt = '''<strong>Mouse em programas de terminal:</strong> Midnight Commander, htop, vim e tmux recebem cliques, arrastos e a roda; segure Shift para selecionar texto como antes (<a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>); conferido à mão no Windows 11, no Linux e no macOS'''
+
+[segments.c16829a07a84]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Jump hosts from <code>~/.ssh/config</code>:</strong> <code>ProxyCommand</code>, wildcard blocks and <code>Match</code> are resolved the way <code>ssh</code> resolves them, and a host whose route is unclear is left out with a notice (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)'''
+tgt = '''<strong>Jump hosts do <code>~/.ssh/config</code>:</strong> <code>ProxyCommand</code>, blocos com curingas e <code>Match</code> são resolvidos como o <code>ssh</code> os resolve, e um host com rota incerta fica de fora com um aviso (<a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>)'''
+
+[segments.d4fc09d080fd]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Files panel:</strong> follows the terminal folder on Linux servers whose shell doesn't report it (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)'''
+tgt = '''<strong>Painel Files:</strong> segue a pasta do terminal em servidores Linux cujo shell não a informa (<a href="https://github.com/adramelech/MyXterm/issues/207">#207</a>)'''
+
+[segments.32b29187b4f6]
+pages = ["roadmap"]
+fact = true
+src = "<strong>MobaXterm import:</strong> RDP and VNC sessions too, and the right user name for sessions with a stored credential"
+tgt = "<strong>Importação do MobaXterm:</strong> também sessões RDP e VNC, e o nome de usuário certo para sessões com credencial guardada"
+
+[segments.2e40f7dcd54d]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Window:</strong> remembers its size and place, and fits small or scaled screens (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>); tool pages scroll and have a scrollbar (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>); the Tunnels page is readable in dark themes (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)'''
+tgt = '''<strong>Janela:</strong> lembra o tamanho e a posição, e cabe em telas pequenas ou com escala (<a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>, <a href="https://github.com/adramelech/MyXterm/issues/221">#221</a>); as páginas de ferramentas rolam e têm barra de rolagem (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>); a página Tunnels fica legível nos temas escuros (<a href="https://github.com/adramelech/MyXterm/issues/219">#219</a>)'''
+
+[segments.1750eae76105]
+pages = ["roadmap"]
+fact = true
+src = "<strong>RDP:</strong> connects to Windows servers with Remote Desktop licensing, checked by hand from Windows 11; modifier keys no longer stay held on the remote"
+tgt = "<strong>RDP:</strong> conecta a servidores Windows com licenciamento da Área de Trabalho Remota, conferido à mão a partir do Windows 11; as teclas modificadoras não ficam mais presas no computador remoto"
+
+[segments.db5ce6508a5a]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Serial on Windows:</strong> typing no longer stalls while the port waits for data (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>); covered by automated tests, not yet tried with a real COM port'''
+tgt = '''<strong>Serial no Windows:</strong> digitar não trava mais enquanto a porta espera dados (<a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>); coberto por testes automatizados, ainda não testado com uma porta COM real'''
+
+[segments.70ce0b5a83f8]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Microsoft Store package:</strong> follows the Store's virtualization policy and needs Windows 11"
+tgt = "<strong>Pacote da Microsoft Store:</strong> segue a política de virtualização da Store e exige o Windows 11"
+
 [segments.714c0024f55b]
 pages = ["roadmap"]
 fact = true
@@ -5271,11 +5336,11 @@ fact = true
 src = "After 0.1.0"
 tgt = "Depois da 0.1.0"
 
-[segments.0fbcf0511105]
+[segments.5a5bd0fbd80d]
 pages = ["roadmap"]
 fact = true
-src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 9 December 2026."
-tgt = "O que os usuários pediram nas issues do GitHub e nos comentários das publicações de lançamento, com a situação em 9 de dezembro de 2026."
+src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 12 December 2026."
+tgt = "O que os usuários pediram nas issues do GitHub e nos comentários das publicações de lançamento, com a situação em 12 de dezembro de 2026."
 
 [segments.0bce59b244dd]
 pages = ["roadmap"]
@@ -5283,17 +5348,17 @@ fact = true
 src = '''A scrollbar in the terminal and Shift+PgUp / Shift+PgDn scrollback (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): fixed in 0.1.1'''
 tgt = '''Uma barra de rolagem no terminal e rolagem do histórico com Shift+PgUp / Shift+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): corrigido na 0.1.1'''
 
-[segments.e1afbf980b92]
+[segments.3229d20d722a]
 pages = ["roadmap"]
 fact = true
-src = '''Settings and the other tool pages scroll when they are taller than the window (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, in review, for 0.1.2'''
-tgt = '''As configurações e as outras páginas de ferramentas rolam quando são mais altas que a janela (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): corrigido em <a href="https://github.com/adramelech/MyXterm/pull/200">#200</a>, em revisão, para a 0.1.2'''
+src = '''Settings and the other tool pages scroll when they are taller than the window (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): fixed in 0.1.2'''
+tgt = '''As configurações e as outras páginas de ferramentas rolam quando são mais altas que a janela (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): corrigido na 0.1.2'''
 
-[segments.7e3470549d22]
+[segments.31b8974a9b5f]
 pages = ["roadmap"]
 fact = true
-src = '''RDP to servers with Remote Desktop licensing, and RDP and VNC sessions in the MobaXterm import: fixed in <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, in review, for 0.1.2'''
-tgt = '''RDP para servidores com licenciamento da Área de Trabalho Remota, e sessões RDP e VNC na importação do MobaXterm: corrigido em <a href="https://github.com/adramelech/MyXterm/pull/199">#199</a>, em revisão, para a 0.1.2'''
+src = "RDP to servers with Remote Desktop licensing, and RDP and VNC sessions in the MobaXterm import: fixed in 0.1.2"
+tgt = "RDP para servidores com licenciamento da Área de Trabalho Remota, e sessões RDP e VNC na importação do MobaXterm: corrigido na 0.1.2"
 
 [segments.fbc3e6efdc19]
 pages = ["roadmap"]
@@ -5474,6 +5539,18 @@ pages = ["roadmap"]
 fact = true
 src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, no blank history on a new Windows tab, and a scrollbar thumb that follows a held drag (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
 tgt = '''0.1.1: uma barra de rolagem e Shift+PgUp / Shift+PgDn para percorrer o histórico de rolagem do terminal, sem histórico em branco em uma aba nova do Windows e um controle deslizante que segue um arraste mantido (<a href="/news/myxterm-0-1-1-terminal-scrollbar">notícia</a>, <a href="/docs/changelog#v0.1.1">notas de versão</a>)'''
+
+[segments.00b02c310568]
+pages = ["roadmap"]
+fact = true
+src = "12 December 2026 (done)"
+tgt = "12 de dezembro de 2026 (concluído)"
+
+[segments.c8669663db4f]
+pages = ["roadmap"]
+fact = true
+src = '''0.1.2: the mouse in mc, htop, vim and tmux, jump hosts from <code>~/.ssh/config</code>, follow terminal folder without OSC 7, the MobaXterm import of RDP and VNC sessions, the window's size and place, and RDP to servers with Remote Desktop licensing (<a href="/docs/changelog#v0.1.2">release notes</a>)'''
+tgt = '''0.1.2: o mouse no mc, htop, vim e tmux, jump hosts do <code>~/.ssh/config</code>, o Follow terminal folder sem OSC 7, a importação de sessões RDP e VNC do MobaXterm, o tamanho e a posição da janela e o RDP para servidores com licenciamento da Área de Trabalho Remota (<a href="/docs/changelog#v0.1.2">notas de versão</a>)'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
@@ -13183,11 +13260,11 @@ fact = true
 src = "New in 0.1.2"
 tgt = "Novidades da 0.1.2"
 
-[segments.acc68c5992c2]
+[segments.b4ad728a31ab]
 pages = ["docs/getting-started"]
 fact = true
-src = '''What changed in 0.1.2 and how to use it. Most of it is covered by automated tests only; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say what was checked by hand.'''
-tgt = '''O que mudou na 0.1.2 e como usar. A maior parte é coberta apenas por testes automatizados; as <a href="/docs/changelog#v0.1.2-limitations">notas de versão</a> dizem o que foi conferido à mão.'''
+src = '''What changed in 0.1.2 and how to use it. Part of it is covered by automated tests only; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say what was checked by hand.'''
+tgt = '''O que mudou na 0.1.2 e como usar. Uma parte é coberta apenas por testes automatizados; as <a href="/docs/changelog#v0.1.2-limitations">notas de versão</a> dizem o que foi conferido à mão.'''
 
 [segments.a38cbbe87d5e]
 pages = ["docs/getting-started"]
@@ -13279,11 +13356,11 @@ fact = true
 src = "Files panel: follow the terminal folder"
 tgt = "Painel Files: seguir a pasta do terminal"
 
-[segments.f2a41f27b2de]
+[segments.5ecec76a6aa0]
 pages = ["docs/getting-started"]
 fact = true
-src = '''Turn on <strong>Follow terminal folder</strong> in the Files panel, or use <strong>Go to terminal folder</strong> once <span class="st st-partial">partial</span> <span class="id">SFTP-003</span>. When the server's shell reports its folder with OSC 7, the panel uses that. On Linux servers whose shell doesn't (stock bash, for example), the panel asks the server each time you press Enter in the terminal: one fixed, read-only command on its own channel of the same connection, so nothing is typed into your terminal. After <code>sudo -i</code>, inside tmux or screen, or on servers that aren't Linux, the tooltip says it can't tell; after <code>ssh</code> to another machine, it says the terminal is on a different host. Checked by hand against a Linux server; not yet on Check Point or from Windows.'''
-tgt = '''Ative <strong>Follow terminal folder</strong> no painel Files, ou use <strong>Go to terminal folder</strong> uma vez <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span>. Quando o shell do servidor informa a pasta dele com OSC 7, o painel usa isso. Em servidores Linux cujo shell não informa (o bash padrão, por exemplo), o painel pergunta ao servidor cada vez que você pressiona Enter no terminal: um comando fixo, somente leitura, em um canal próprio da mesma conexão, então nada é digitado no seu terminal. Depois de <code>sudo -i</code>, dentro do tmux ou do screen, ou em servidores que não são Linux, a dica diz que não consegue saber; depois de um <code>ssh</code> para outra máquina, ela diz que o terminal está em outro host. Conferido à mão contra um servidor Linux; ainda não no Check Point nem a partir do Windows.'''
+src = '''Turn on <strong>Follow terminal folder</strong> in the Files panel, or use <strong>Go to terminal folder</strong> once <span class="st st-partial">partial</span> <span class="id">SFTP-003</span>. When the server's shell reports its folder with OSC 7, the panel uses that. On Linux servers whose shell doesn't (stock bash, for example), the panel asks the server each time you press Enter in the terminal: one fixed, read-only command on its own channel of the same connection, so nothing is typed into your terminal. After <code>sudo -i</code>, inside tmux or screen, or on servers that aren't Linux, the tooltip says it can't tell; after <code>ssh</code> to another machine, it says the terminal is on a different host. Checked by hand against a Linux server, also from Windows 11; not yet on Check Point.'''
+tgt = '''Ative <strong>Follow terminal folder</strong> no painel Files, ou use <strong>Go to terminal folder</strong> uma vez <span class="st st-partial">parcial</span> <span class="id">SFTP-003</span>. Quando o shell do servidor informa a pasta dele com OSC 7, o painel usa isso. Em servidores Linux cujo shell não informa (o bash padrão, por exemplo), o painel pergunta ao servidor cada vez que você pressiona Enter no terminal: um comando fixo, somente leitura, em um canal próprio da mesma conexão, então nada é digitado no seu terminal. Depois de <code>sudo -i</code>, dentro do tmux ou do screen, ou em servidores que não são Linux, a dica diz que não consegue saber; depois de um <code>ssh</code> para outra máquina, ela diz que o terminal está em outro host. Conferido à mão contra um servidor Linux, também a partir do Windows 11; ainda não no Check Point.'''
 
 [segments.b4563ab89c9e]
 pages = ["docs/getting-started"]
@@ -17502,11 +17579,11 @@ fact = true
 src = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">GitHub release v0.1.2</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Full entries</a>'''
 tgt = '''<time/> · <a href="https://github.com/adramelech/MyXterm/releases/tag/v0.1.2">Release v0.1.2 no GitHub</a> · <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">Entradas completas</a>'''
 
-[segments.e1f7d5d338fd]
+[segments.fe829d1b5fa3]
 pages = ["docs/changelog"]
 fact = true
-src = "Fixes for what users reported after 0.1.0 and 0.1.1: the mouse in terminal programs, jump hosts from <code>~/.ssh/config</code>, the Files panel following the terminal folder, the MobaXterm import, scrolling tool pages, the window's size and place, and the Tunnels page in dark themes. The Microsoft Store version now needs Windows 11."
-tgt = "Correções para o que os usuários relataram depois da 0.1.0 e da 0.1.1: o mouse em programas de terminal, jump hosts do <code>~/.ssh/config</code>, o painel Files seguindo a pasta do terminal, a importação do MobaXterm, a rolagem das páginas de ferramentas, o tamanho e a posição da janela e a página Tunnels nos temas escuros. A versão da Microsoft Store agora exige o Windows 11."
+src = "Fixes for what users reported after 0.1.0 and 0.1.1: the mouse in terminal programs, jump hosts from <code>~/.ssh/config</code>, the Files panel following the terminal folder, the MobaXterm import, scrolling tool pages, the window's size and place, the Tunnels page in dark themes, typing on a Windows COM port, and RDP to servers with Remote Desktop licensing. The Microsoft Store version now needs Windows 11."
+tgt = "Correções para o que os usuários relataram depois da 0.1.0 e da 0.1.1: o mouse em programas de terminal, jump hosts do <code>~/.ssh/config</code>, o painel Files seguindo a pasta do terminal, a importação do MobaXterm, a rolagem das páginas de ferramentas, o tamanho e a posição da janela, a página Tunnels nos temas escuros, a digitação numa porta COM no Windows e o RDP para servidores com licenciamento da Área de Trabalho Remota. A versão da Microsoft Store agora exige o Windows 11."
 
 [segments.a3c71b90162b]
 pages = ["docs/changelog"]
@@ -17520,23 +17597,23 @@ fact = true
 src = '''The known limitations of <a href="#v0.1.0-limitations">0.1.0</a> still apply.'''
 tgt = '''As limitações conhecidas da <a href="#v0.1.0-limitations">0.1.0</a> continuam valendo.'''
 
-[segments.3406b00bf8d3]
+[segments.162d05422692]
 pages = ["docs/changelog"]
 fact = true
-src = "Covered by automated tests only, not checked by hand: the mouse in mc, htop, vim and tmux; the MobaXterm import changes; the <code>~/.ssh/config</code> rules; the socket folder fix; the Settings scroll on Windows; the first-window fit on small screens."
-tgt = "Coberto apenas por testes automatizados, sem conferência à mão: o mouse no mc, htop, vim e tmux; as mudanças na importação do MobaXterm; as regras do <code>~/.ssh/config</code>; a correção da pasta do socket; a rolagem do Settings no Windows; o ajuste da primeira janela em telas pequenas."
+src = "Checked by hand: the mouse in mc, htop, vim and tmux on Windows 11 over SSH, in mc and tmux on Linux and in tmux on macOS; RDP to a Windows Server with Remote Desktop licensing (from Windows 11: 0.1.1 fails, 0.1.2 reached the desktop three times in a row); follow terminal folder against a Linux server, also from Windows 11; the MobaXterm import with a test export on Windows 11 and the <code>~/.ssh/config</code> import with a test config on Linux; scrolling the tool pages on Windows 11 and Linux; the Tunnels colours on macOS and Windows 11; the complete session log after closing with the X button on all three systems."
+tgt = "Conferido à mão: o mouse no mc, htop, vim e tmux no Windows 11 via SSH, no mc e tmux no Linux e no tmux no macOS; o RDP para um Windows Server com licenciamento da Área de Trabalho Remota (a partir do Windows 11: a 0.1.1 falha, a 0.1.2 chegou à área de trabalho três vezes seguidas); o Follow terminal folder contra um servidor Linux, também a partir do Windows 11; a importação do MobaXterm com uma exportação de teste no Windows 11 e a importação do <code>~/.ssh/config</code> com uma configuração de teste no Linux; a rolagem das páginas de ferramentas no Windows 11 e no Linux; as cores do Tunnels no macOS e no Windows 11; o log de sessão completo depois de fechar pelo botão X nos três sistemas."
 
-[segments.06e3c6eadbed]
+[segments.742be664127b]
 pages = ["docs/changelog"]
 fact = true
-src = "The window's size and place were checked by hand on macOS with one display; full screen, several displays, Windows and Linux are covered by automated tests only. Follow terminal folder was checked by hand against a Linux server, not on Check Point or from Windows. The Tunnels colours were checked by hand on macOS, not on Linux."
-tgt = "O tamanho e a posição da janela foram conferidos à mão no macOS com uma tela; tela cheia, várias telas, Windows e Linux são cobertos apenas por testes automatizados. O Follow terminal folder foi conferido à mão contra um servidor Linux, não no Check Point nem a partir do Windows. As cores do Tunnels foram conferidas à mão no macOS, não no Linux."
+src = "The window's size and place were checked by hand on macOS with one display (also Zoom and full screen) and, maximized, on Linux; Windows and several displays are covered by automated tests only."
+tgt = "O tamanho e a posição da janela foram conferidos à mão no macOS com uma tela (também Zoom e tela cheia) e, maximizada, no Linux; o Windows e várias telas são cobertos só por testes automatizados."
 
-[segments.f0a69b2cb426]
+[segments.6c186c142a94]
 pages = ["docs/changelog"]
 fact = true
-src = "RDP with Remote Desktop licensing has not been tried against an RDS-licensed server; until it is, <strong>Open in system client</strong> is the workaround. The Store package has not been checked by installing it from the Store."
-tgt = "O RDP com licenciamento de Área de Trabalho Remota não foi testado contra um servidor com licenças RDS; até que seja, <strong>Open in system client</strong> é o contorno. O pacote da Store não foi conferido instalando-o pela Store."
+src = "Covered by automated tests only, not checked by hand: serial on Windows with a real COM port; Shift+wheel; the RDP modifier keys; the socket folder fix; the first-window fit on small screens; Shift+drag selection over mc, htop, vim and tmux; the tool-page scrollbar on Windows and macOS. No imported <code>~/.ssh/config</code> host was connected through a real jump host. Follow terminal folder was not checked on Check Point, and the Tunnels colours not fully on Linux. The Store package has not been checked by installing it from the Store."
+tgt = "Coberto só por testes automatizados, não conferido à mão: serial no Windows com uma porta COM real; Shift+roda; as teclas modificadoras no RDP; a correção da pasta de sockets; o ajuste da primeira janela em telas pequenas; a seleção com Shift+arrastar sobre mc, htop, vim e tmux; a barra de rolagem das páginas de ferramentas no Windows e no macOS. Nenhum host importado do <code>~/.ssh/config</code> foi conectado através de um jump host real. O Follow terminal folder não foi conferido no Check Point, nem as cores do Tunnels por completo no Linux. O pacote da Store não foi conferido instalando-o pela Store."
 
 [segments.6b02e0d363a4]
 pages = ["docs/changelog"]
@@ -17550,11 +17627,11 @@ fact = true
 src = '''<strong>Mouse in terminal programs:</strong> Midnight Commander, htop, vim with <code>mouse=a</code> and tmux get clicks, drags, right and middle clicks and the wheel when they ask for the mouse (xterm modes 1000, 1002 and 1003, SGR 1006 and UTF-8 1005 formats). Hold <kbd>Shift</kbd> to select text or scroll back as before. A click that goes to a program also focuses its pane; in a PROD pane, the click that moves focus into it only focuses it. Modes 9 and 1015 are not supported (BUG-101, <a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>).'''
 tgt = '''<strong>Mouse em programas de terminal:</strong> Midnight Commander, htop, vim com <code>mouse=a</code> e tmux recebem cliques, arrastos, cliques com os botões direito e do meio e a roda quando pedem o mouse (modos xterm 1000, 1002 e 1003, formatos SGR 1006 e UTF-8 1005). Segure <kbd>Shift</kbd> para selecionar texto ou rolar para trás como antes. Um clique que vai para um programa também dá foco ao painel dele; em um painel PROD, o clique que leva o foco até ele apenas dá foco. Os modos 9 e 1015 não são suportados (BUG-101, <a href="https://github.com/adramelech/MyXterm/issues/220">#220</a>).'''
 
-[segments.c0dd6b361af8]
+[segments.384da75b4b96]
 pages = ["docs/changelog"]
 fact = true
-src = '''<strong>The window remembers its size and place:</strong> same size, position and display, maximized or full screen if it was, saved about a second after you stop moving it and when you quit. A display that is gone, or a title bar that would be off screen, opens the window centred on the main display (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
-tgt = '''<strong>A janela lembra o tamanho e a posição:</strong> mesmo tamanho, posição e tela, maximizada ou em tela cheia se estava, salvos cerca de um segundo depois que você para de movê-la e ao sair. Uma tela que sumiu, ou uma barra de título que ficaria fora da tela, abre a janela centralizada na tela principal (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+src = '''<strong>The window remembers its size and place:</strong> same size, position and display, maximized, zoomed or full screen if it was, saved about a second after you stop moving it and when you quit or close it with its X button. A display that is gone, or a title bar that would be off screen, opens the window centred on the main display (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+tgt = '''<strong>A janela lembra o tamanho e a posição:</strong> mesmo tamanho, posição e tela, maximizada, com Zoom ou em tela cheia se estava, salvos cerca de um segundo depois que você para de movê-la e ao sair ou fechá-la pelo botão X. Uma tela que sumiu, ou uma barra de título que ficaria fora da tela, abre a janela centralizada na tela principal (BUG-102, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
 
 [segments.0cac8f8d6bdc]
 pages = ["docs/changelog"]
@@ -17604,11 +17681,11 @@ fact = true
 src = '''When a server refuses every sign-in method, the error now also names the methods it offered at first (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>).'''
 tgt = '''Quando um servidor recusa todos os métodos de login, o erro agora também nomeia os métodos que ele ofereceu no início (<a href="https://github.com/adramelech/MyXterm/issues/208">#208</a>).'''
 
-[segments.89d28d535ae9]
+[segments.2d177f66d579]
 pages = ["docs/changelog"]
 fact = true
-src = '''Settings, Updates, About and the other tool pages scroll when they are taller than the window (BUG-098, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
-tgt = '''Settings, Updates, About e as outras páginas de ferramentas rolam quando são mais altas que a janela (BUG-098, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+src = '''Settings, Updates, About and the other tool pages scroll with the wheel anywhere over them when they are taller than the window, and show a thin scrollbar you can drag (BUG-098, BUG-110, BUG-123, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
+tgt = '''As configurações, Updates, About e as outras páginas de ferramentas rolam com a roda em qualquer ponto sobre elas quando são mais altas que a janela, e mostram uma barra de rolagem fina que dá para arrastar (BUG-098, BUG-110, BUG-123, <a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>, <a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>, <a href="https://github.com/adramelech/MyXterm/issues/212">#212</a>).'''
 
 [segments.f4d8b21e3ae8]
 pages = ["docs/changelog"]
@@ -17639,6 +17716,30 @@ pages = ["docs/changelog"]
 fact = true
 src = '''With the system OpenSSH, an SSH tab could exit with "too long for Unix domain socket"; the socket folder now leaves room for OpenSSH's temporary name (BUG-095, <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>).'''
 tgt = '''Com o OpenSSH do sistema, uma aba SSH podia terminar com "too long for Unix domain socket"; agora a pasta do socket deixa espaço para o nome temporário do OpenSSH (BUG-095, <a href="https://github.com/adramelech/MyXterm/issues/196">#196</a>).'''
+
+[segments.a8892d631c76]
+pages = ["docs/changelog"]
+fact = true
+src = '''Serial on Windows: each key typed on a COM port waited up to half a second for the port's pending read, so a board's prompt looked frozen. COM ports are now opened for overlapped I/O, so reading and writing run at the same time, and an idle port makes no wake-ups. A serial port name on Windows must now be a device name such as <code>COM3</code> (BUG-106, <a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>).'''
+tgt = '''Serial no Windows: cada tecla digitada numa porta COM esperava até meio segundo pela leitura pendente da porta, então o prompt de uma placa parecia congelado. As portas COM agora são abertas para E/S sobreposta (overlapped I/O), de modo que leitura e escrita correm ao mesmo tempo, e uma porta ociosa não causa despertares. No Windows, o nome de uma porta serial agora precisa ser um nome de dispositivo como <code>COM3</code> (BUG-106, <a href="https://github.com/adramelech/MyXterm/issues/217">#217</a>).'''
+
+[segments.8cc167737f93]
+pages = ["docs/changelog"]
+fact = true
+src = "Closing the last window with its X button skipped what Quit does: session logs could miss their last lines and closing footer, an update waiting for the next quit was not installed, and RDP clipboard files stayed until the next start. Both ways of ending the app now do the same work (BUG-111)."
+tgt = "Fechar a última janela pelo botão X pulava o que o Quit faz: logs de sessão podiam perder as últimas linhas e o rodapé de encerramento, uma atualização que esperava a próxima saída não era instalada e os arquivos da área de transferência do RDP ficavam até a próxima inicialização. As duas formas de encerrar o app agora fazem o mesmo trabalho (BUG-111)."
+
+[segments.accf6958244a]
+pages = ["docs/changelog"]
+fact = true
+src = '''Shift+wheel did nothing in a terminal on Windows, Linux and with Mac mice; it scrolls the scrollback again, also over mc or tmux (BUG-116). A wheel movement reported as "not a number" can no longer break a pane's wheel (BUG-117).'''
+tgt = '''Shift+roda não fazia nada num terminal no Windows, no Linux e com mouses de Mac; ela volta a rolar o histórico, também sobre o mc ou o tmux (BUG-116). Um movimento da roda informado como "não é um número" não pode mais quebrar a roda de um painel (BUG-117).'''
+
+[segments.dde632bf7ef9]
+pages = ["docs/changelog"]
+fact = true
+src = "RDP tab: Shift, Ctrl, Alt or Win could stay held on the remote computer after a capital typed with Caps Lock or text from auto-type, dictation or automation tools; each such modifier is now released right after its key, and every click and wheel turn first gives the remote exactly the modifiers you hold (BUG-121)."
+tgt = "Aba RDP: Shift, Ctrl, Alt ou Win podiam ficar pressionadas no computador remoto depois de uma maiúscula digitada com Caps Lock ou de texto vindo de digitação automática, ditado ou ferramentas de automação; cada modificador assim agora é solto logo depois da sua tecla, e cada clique e giro da roda primeiro passa ao computador remoto exatamente os modificadores que você segura (BUG-121)."
 
 [segments.8f6fb4eb7f42]
 pages = ["docs/changelog"]
@@ -26272,11 +26373,11 @@ fact = true
 src = "<data/> <span><strong><data/> is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></span> <span>Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022</span>"
 tgt = "<data/> <span><strong><data/> é o release estável atual. Os builds para macOS são assinados e notarizados; os builds para Windows e Linux ainda não têm assinatura de código.</strong></span> <span>Versões até a 0.1.0 testadas à mão no Windows 11 e no Windows Server 2022</span>"
 
-[segments.44c205c686ec]
+[segments.87e20ceb4400]
 pages = ["articles/free-ssh-client-windows"]
 fact = true
-src = "Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop; 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first."
-tgt = "Sendo honestos sobre o Windows: o MyXterm é desenvolvido no macOS. No Windows, ele é compilado e testado no CI, e cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop; a 0.1.1 só acrescenta a barra de rolagem do terminal e lá é coberta por testes automatizados, sem teste à mão. Como os arquivos não têm assinatura de código, o SmartScreen mostra um aviso na primeira execução. O MyXterm ainda não está na Microsoft Store. Experimente primeiro em hosts de teste."
+src = '''Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop; 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say which. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first.'''
+tgt = '''Sendo honestos sobre o Windows: o MyXterm é desenvolvido no macOS. No Windows, ele é compilado e testado no CI, e cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop; a 0.1.1 só acrescenta a barra de rolagem do terminal e lá é coberta por testes automatizados, sem teste à mão. Muitas correções da 0.1.2 foram conferidas à mão no Windows 11; as <a href="/docs/changelog#v0.1.2-limitations">notas de versão</a> dizem quais. Como os arquivos não têm assinatura de código, o SmartScreen mostra um aviso na primeira execução. O MyXterm ainda não está na Microsoft Store. Experimente primeiro em hosts de teste.'''
 
 [segments.20be8de4b1c9]
 pages = ["articles/free-ssh-client-windows"]
@@ -32563,11 +32664,11 @@ pages = ["articles/myxterm-on-windows"]
 src = '''Closing a PROD tab. <span class="view-hint">View full window</span>'''
 tgt = '''Fechando uma aba PROD. <span class="view-hint">Ver a janela completa</span>'''
 
-[segments.394982df03ee]
+[segments.3d8cdf33b214]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy. 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand."
-tgt = "Estas capturas de tela foram feitas no Windows 11 em 6 de dezembro de 2026, com SSH para o próprio PC (127.0.0.1). Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop. No release candidate 5 isso cobriu o <code>.msi</code>, abas de PowerShell e cmd, divisões, SSH com chave, a verificação da chave de host, downloads e uploads por SFTP, um encaminhamento de porta local e um proxy SOCKS. A 0.1.1 só acrescenta a barra de rolagem do terminal e lá é coberta por testes automatizados, sem teste à mão."
+src = '''These screenshots were taken on Windows 11 on 6 December 2026, with SSH to the same PC (127.0.0.1). Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop. For release candidate 5 that covered the <code>.msi</code>, PowerShell and cmd tabs, splits, SSH with a key, the host-key check, SFTP downloads and uploads, a local port forward and a SOCKS proxy. 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11; the <a href="/docs/changelog#v0.1.2-limitations">release notes</a> say which.'''
+tgt = '''Estas capturas de tela foram feitas no Windows 11 em 6 de dezembro de 2026, com SSH para o próprio PC (127.0.0.1). Cada versão desde a 0.1.0-rc.1 até a 0.1.0 foi testada à mão no Windows 11 e no Windows Server 2022 antes de ser publicada, incluindo SSH, SFTP e Remote Desktop. No release candidate 5 isso cobriu o <code>.msi</code>, abas de PowerShell e cmd, divisões, SSH com chave, a verificação da chave de host, downloads e uploads por SFTP, um encaminhamento de porta local e um proxy SOCKS. A 0.1.1 só acrescenta a barra de rolagem do terminal e lá é coberta por testes automatizados, sem teste à mão. Muitas correções da 0.1.2 foram conferidas à mão no Windows 11; as <a href="/docs/changelog#v0.1.2-limitations">notas de versão</a> dizem quais.'''
 
 [segments.26b1342d9392]
 pages = ["articles/myxterm-on-windows"]

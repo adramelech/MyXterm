@@ -18,7 +18,7 @@ Standard library only.
 """
 import re
 
-RELEASE = "v0.1.1"
+RELEASE = "v0.1.2"
 
 _REL = re.compile(r'<data class="rel" value="[^"]*">[^<]*</data>')
 _PLATE = re.compile(r'<data class="(plate [^"]*\brel-plate)" value="[^"]*">[^<]*</data>')

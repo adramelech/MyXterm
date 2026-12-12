@@ -1,17 +1,17 @@
 ---
 title: MyXterm 0.1.2 : la souris dans mc et vim, hôtes de rebond conservés
 slug: myxterm-0-1-2-mouse-and-jump-hosts
-publish: 2026-12-15
+publish: 2026-12-12
 kind: announcement
 summary: MyXterm 0.1.2 apporte la souris à mc, htop, vim et tmux, garde les hôtes de rebond de ~/.ssh/config et corrige ce que des utilisateurs ont signalé.
-source: 22d9d8d9547b
+source: 665698d1261f
 ---
 
 [MyXterm v0.1.2](https://github.com/adramelech/MyXterm/releases/tag/v0.1.2) est publié sur GitHub. Il corrige ce que des utilisateurs ont signalé après la [0.1.1](/news/myxterm-0-1-1-terminal-scrollbar). Merci à tous ceux qui ont écrit, et à l’utilisateur qui a envoyé un correctif avec ses tests pour le [#196](https://github.com/adramelech/MyXterm/issues/196).
 
 ## Ajouté
 
-- **La souris dans les programmes du terminal.** Midnight Commander, htop, vim avec `mouse=a` et tmux reçoivent maintenant les clics, les glissements et la molette quand ils demandent la souris ([#220](https://github.com/adramelech/MyXterm/issues/220)). Maintenez **Shift** pour sélectionner du texte ou remonter dans l’historique comme avant.
+- **La souris dans les programmes du terminal.** Midnight Commander, htop, vim avec `mouse=a` et tmux reçoivent maintenant les clics, les glissements et la molette quand ils demandent la souris ([#220](https://github.com/adramelech/MyXterm/issues/220)). Maintenez **Shift** pour sélectionner du texte ou remonter dans l’historique comme avant. Vérifié à la main sous Windows 11, Linux et macOS.
 - **La fenêtre se souvient de sa taille et de sa position**, et revient agrandie ou en plein écran si elle l’était ([#212](https://github.com/adramelech/MyXterm/issues/212)).
 - **Les sessions RDP et VNC dans l’import MobaXterm**, avec hôte, port, nom d’utilisateur (RDP), dossier et commentaire. Les sessions derrière une passerelle SSH ou une RD Gateway sont ignorées, avec la raison. Les mots de passe ne sont toujours jamais importés.
 
@@ -25,23 +25,22 @@ source: 22d9d8d9547b
 - Sur les écrans petits ou mis à l’échelle, la barre de titre de la première fenêtre se trouvait au-dessus de l’écran ([#221](https://github.com/adramelech/MyXterm/issues/221)). La fenêtre tient maintenant dans l’écran.
 - Une partie du texte de la page Tunnels était noire dans les thèmes Dark et High contrast ([#219](https://github.com/adramelech/MyXterm/issues/219)).
 - Un onglet SSH utilisant l’OpenSSH du système pouvait se terminer avec « too long for Unix domain socket » ([#196](https://github.com/adramelech/MyXterm/issues/196)).
-- Le RDP vers un Windows Server avec licences Bureau à distance échouait avec « invalid securityHeaderFlags » ([#199](https://github.com/adramelech/MyXterm/pull/199)).
+- Le RDP vers un Windows Server avec licences Bureau à distance échouait avec « invalid securityHeaderFlags » ([#199](https://github.com/adramelech/MyXterm/pull/199)). Vérifié à la main sur un tel serveur.
 - Le paquet du Microsoft Store suit désormais la politique de virtualisation du Store ([#209](https://github.com/adramelech/MyXterm/pull/209)) et exige donc Windows 11. Sous Windows 10, utilisez le paquet .msi, zip ou winget.
-
-<!-- TODO-217: keep only if fix/serial-windows-overlapped is merged before the tag; then replace this comment with a Fixed line from its CHANGELOG entry, otherwise delete it. -->
+- La saisie sur un port COM sous Windows se bloquait tant que le port attendait des données ([#217](https://github.com/adramelech/MyXterm/issues/217)).
+- Fermer la fenêtre avec son bouton X termine maintenant les journaux de session, comme Quit.
 
 Les [notes de version](/docs/changelog#v0.1.2) contiennent toutes les entrées, dont une mise à jour de sécurité du code de signature P-521.
 
 ## Pas encore testé
 
-- La souris dans les programmes du terminal, l’import MobaXterm, les règles de `~/.ssh/config`, le correctif des sockets, l’ajustement aux petits écrans et le défilement de Settings sous Windows : tests automatiques seulement.
-- La taille et la position de la fenêtre : vérifiées à la main sous macOS, un seul écran.
-- Follow terminal folder : vérifié à la main sur un serveur Linux, pas sur Check Point ni depuis Windows.
-- Les couleurs de Tunnels : vérifiées à la main sous macOS, pas sous Linux.
-- Le RDP avec licences Bureau à distance : pas encore essayé sur un tel serveur ; « Open in system client » est la solution de contournement.
+- Le port série sous Windows, le correctif des sockets et l’ajustement aux petits écrans : tests automatiques seulement.
+- La sélection avec Shift+glisser dans mc, htop, vim et tmux : tests automatiques seulement.
+- La taille et la position de la fenêtre : vérifiées à la main sous macOS, et fenêtre agrandie sous Linux ; pas sous Windows.
+- Les deux imports : vérifiés à la main avec des fichiers de test, pas à travers un vrai hôte de rebond.
+- Follow terminal folder : pas encore sur Check Point.
+- Les couleurs de Tunnels : pas entièrement vérifiées sous Linux.
 - Le paquet du Store : pas encore installé depuis le Store.
-
-<!-- QA: fill from Dot B27 results -->
 
 ## Mise à jour
 

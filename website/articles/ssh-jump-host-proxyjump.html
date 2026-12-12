@@ -137,7 +137,7 @@ rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site
       <p>Keep the bastion's own SSH logs: with ProxyJump they show who connected and which internal address they went on to.</p>
 
       <h2 id="myxterm">Jump hosts in MyXterm</h2>
-      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data class="rel" value="v0.1.1">v0.1.1</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></p>
+      <p data-i18n="fact">MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. <strong><data class="rel" value="v0.1.2">v0.1.2</data> is the first stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.</strong></p>
       <p data-i18n="fact">Jump hosts are a setting of each saved SSH session <span class="st st-partial">partial</span> <span class="id">SSH-009</span> <a class="src" href="#s-mx">[6]</a>:</p>
       <ul data-i18n="fact">
         <li><strong>One field.</strong> The session editor's Network page has a <q>Jump hosts</q> field that takes a ProxyJump chain in order, such as <code>admin@bastion.example.com,netops@192.0.2.10:2222</code>. Each hop is checked when you save.</li>
