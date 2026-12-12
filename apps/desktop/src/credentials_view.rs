@@ -357,6 +357,8 @@ fn kdbx_placeholder() -> &'static str {
 }
 
 pub struct CredentialsView {
+    /// The page's scroll position and scrollbar (BUG-110).
+    pub(crate) scroll: crate::page_scroll::PageScroll,
     store: Result<Store, String>,
     /// credential id → number of saved sessions that reference it.
     usage: HashMap<String, usize>,
@@ -439,6 +441,7 @@ impl CredentialsView {
                 })
             });
         CredentialsView {
+            scroll: crate::page_scroll::PageScroll::new(),
             store: open_store(),
             usage,
             form: None,
@@ -2096,15 +2099,17 @@ impl Render for CredentialsView {
             }
         }
 
-        div()
+        let page = div()
             .id("credentials")
             .track_focus(&self.focus)
             .size_full()
             .overflow_y_scroll()
             .bg(c(color::TERMINAL))
             .text_size(px(size::UI_TEXT))
+            .text_color(c(color::TEXT))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .child(
                 div()
                     .w_full()
@@ -2116,7 +2121,9 @@ impl Render for CredentialsView {
                     .gap_4()
                     .child(header)
                     .child(body),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }
 

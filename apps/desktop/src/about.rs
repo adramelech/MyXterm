@@ -79,10 +79,20 @@ pub fn portable_tooltip() -> String {
     t
 }
 
+/// The GPU backend GPUI draws with on this OS, for version info. It was "Metal" everywhere, so Windows and Linux
+/// bug reports named the wrong renderer.
+const RENDERER: &str = if cfg!(target_os = "macos") {
+    "Metal, runtime shaders"
+} else if cfg!(target_os = "windows") {
+    "Direct3D 11"
+} else {
+    "wgpu"
+};
+
 /// Exactly what "Copy version info" puts on the clipboard: no hostnames, usernames or locale.
 pub fn version_info() -> String {
     format!(
-        "{NAME} {} ({}, {})\nOS: {} {}\nArch: {}\nRenderer: GPUI (Metal, runtime shaders)\nEngine: alacritty_terminal 0.26 (interim, ADR-0002)",
+        "{NAME} {} ({}, {})\nOS: {} {}\nArch: {}\nRenderer: GPUI ({RENDERER})\nEngine: alacritty_terminal 0.26 (interim, ADR-0002)",
         version(),
         commit(),
         install_kind(),
@@ -104,11 +114,15 @@ fn macos_version() -> String {
 
 pub struct AboutView {
     copied: bool,
+    pub(crate) scroll: crate::page_scroll::PageScroll,
 }
 
 impl AboutView {
     pub fn new() -> AboutView {
-        AboutView { copied: false }
+        AboutView {
+            copied: false,
+            scroll: crate::page_scroll::PageScroll::new(),
+        }
     }
 }
 
@@ -145,13 +159,14 @@ fn link(id: &'static str, text: &'static str, url: &'static str) -> impl IntoEle
 impl Render for AboutView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::workspace::{ButtonKind, Workspace};
-        div()
+        let page = div()
             .id("about-page")
             .size_full()
             .overflow_y_scroll()
             .bg(c(color::TERMINAL))
             .flex()
             .justify_center()
+            .items_start() // BUG-098: the page keeps its own height, so it scrolls
             .text_size(px(size::UI_TEXT))
             .text_color(c(color::TEXT))
             .child(
@@ -345,7 +360,9 @@ impl Render for AboutView {
                             .text_color(c(color::TEXT_TERTIARY))
                             .child("Security issues: SECURITY.md (private advisories). Third-party licences: THIRD_PARTY_LICENSES.md (JetBrains Mono, OFL-1.1; russh, Apache-2.0, modified copy in third_party/russh)."),
                     ),
-            )
+            );
+        // BUG-110: the scroll position and the scrollbar.
+        self.scroll.wrap(page)
     }
 }
 

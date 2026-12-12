@@ -10,7 +10,9 @@
 //! - Windows only: Credential Manager stores, returns and deletes a test entry (`org.myxterm.MyXterm/myxterm-self-check`);
 //! - Windows only, with `--registry-probe`: a child process (`reg.exe`, the way a shell in a tab would) writes
 //!   `HKCU\Software\MyXtermSelfCheck` (value `probe`), so the job can check from outside the package whether a child's
-//!   registry write reached the real registry (MSIX registry write virtualization).
+//!   registry write reached the real registry (MSIX registry write virtualization), and `cmd.exe` writes the file
+//!   [`CHILD_FILE`] straight into `%APPDATA%`, outside the app's own excluded folder, so the job can check that a
+//!   shell's new files there reach the real folder and survive an uninstall (MSIX file-system write virtualization).
 //!
 //! It **writes**: the two test files, the test credential and (with `--registry-probe`) the test key. It never
 //! overwrites: if any of them already exists (an earlier `--keep` run) that check fails and the thing is left alone.
@@ -27,6 +29,8 @@ pub const FILE: &str = "self-check.txt";
 pub const CREDENTIAL_ID: &str = "myxterm-self-check";
 /// The registry key a child process writes with `--registry-probe` (under HKCU).
 pub const REGISTRY_KEY: &str = r"HKCU\Software\MyXtermSelfCheck";
+/// The file a child process creates in `%APPDATA%` with `--registry-probe` (outside `%APPDATA%\MyXterm`).
+pub const CHILD_FILE: &str = "MyXtermSelfCheckChild.txt";
 
 /// The options `--self-check` takes.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -141,6 +145,7 @@ pub fn main(args: &[String]) -> i32 {
     r.check("Credential Manager", keychain(keep));
     if registry_probe {
         r.check("child process registry write", registry(keep));
+        r.check("child process file in %APPDATA%", child_file(keep));
     }
 
     if r.failed == 0 {
@@ -354,6 +359,55 @@ fn registry(keep: bool) -> Result<String, String> {
         ))
     } else {
         Err(format!("{REGISTRY_KEY}: written, but not read back"))
+    }
+}
+
+/// Windows: `cmd.exe` started by this process creates [`CHILD_FILE`] in `%APPDATA%` (never over an existing file) and
+/// this process reads it back; the CI job then looks for it from outside the package and after the uninstall.
+fn child_file(keep: bool) -> Result<String, String> {
+    if !cfg!(windows) {
+        return Ok("skipped (Windows only)".into());
+    }
+    let app_data = std::env::var_os("APPDATA").ok_or("no APPDATA")?;
+    let path = Path::new(&app_data).join(CHILD_FILE);
+    if path.exists() {
+        return Err(format!(
+            "{} already exists (an earlier --keep run?): left as it is, delete it and run again",
+            path.display()
+        ));
+    }
+    let cmd = crate::platform::system32()
+        .map(|d| d.join("cmd.exe"))
+        .ok_or("no SystemRoot")?;
+    let pid = std::process::id().to_string();
+    // `cmd /d /c echo <pid>> "<path>"`: the path is ours (APPDATA + a constant name), the pid is digits. Passed raw:
+    // cmd.exe doesn't follow the C runtime's quoting that `arg` would apply.
+    let mut c = Command::new(&cmd);
+    c.args(["/d", "/c"]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.raw_arg(format!("echo {pid}> \"{}\"", path.display()));
+    }
+    let out = c
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("can't start {}: {e}", cmd.display()))?;
+    if !out.status.success() {
+        return Err(format!("cmd.exe: exit {:?}", out.status.code()));
+    }
+    let seen = std::fs::read_to_string(&path).is_ok_and(|t| t.trim() == pid);
+    if !keep {
+        let _ = std::fs::remove_file(&path);
+    }
+    if seen {
+        Ok(format!(
+            "{} written by a child process and read back{}",
+            path.display(),
+            if keep { " (kept)" } else { ", deleted" }
+        ))
+    } else {
+        Err(format!("{}: written, but not read back", path.display()))
     }
 }
 

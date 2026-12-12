@@ -126,6 +126,9 @@ pub enum Event {
     /// What `hostname` prints on the bound host (validated host-name characters only), for matching the terminal's
     /// OSC 7 reports (SFTP-003). Not sent when the server can't run commands.
     RemoteHost { name: String },
+    /// The answer to [`Files::probe_terminal_folder`]: where the terminal's foreground program is, read from the
+    /// server's `/proc` through the same connection (for shells that send no OSC 7).
+    TermFolder(TermFolder),
     /// A listing for request `generation` (stale generations are ignored by the UI: REG-004).
     Listing {
         generation: u64,
@@ -528,8 +531,22 @@ enum Request {
     Transfer(TransferRequest),
     /// The user answered a parked conflict, or cancelled a transfer (forwarded to the transfer loop).
     Answer(Answer),
+    /// Where is the terminal's foreground program? (answered with [`Event::TermFolder`]).
+    TermFolder,
     #[cfg(test)]
     KillTransport,
+}
+
+/// Where the terminal on this connection is, as the server's `/proc` tells it ([`Files::probe_terminal_folder`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TermFolder {
+    /// The folder of the terminal's foreground program on the bound host (absolute, no control characters).
+    Here(String),
+    /// The foreground program is a client for another machine or container (`ssh`, `telnet`, `docker` …): its name.
+    Elsewhere(String),
+    /// Can't tell: not Linux, no `/proc`, a shell that can't run commands, another user's process (`sudo -i`), or
+    /// more than one terminal on this connection.
+    Unknown,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -971,6 +988,13 @@ impl Files {
             })
             .ok();
         Files { tx, control }
+    }
+
+    /// Asks where the terminal on this connection is (answered with [`Event::TermFolder`]). For shells that send no
+    /// OSC 7: reads the foreground program's folder from `/proc` on the server with a constant command on its own
+    /// channel. Nothing is typed into the terminal. At most one probe is queued; extra calls are dropped.
+    pub fn probe_terminal_folder(&self) {
+        let _ = self.tx.send(Request::TermFolder);
     }
 
     pub fn list(&self, path: impl Into<String>, generation: u64) {
@@ -1596,7 +1620,7 @@ async fn worker(
         notify,
         control,
         &mut link,
-        remote_hostname(&transport),
+        Commands::WithHostname(&transport),
     )
     .await;
     fs.close().await;
@@ -1644,7 +1668,7 @@ async fn scp_worker(
         notify,
         control,
         &mut link,
-        std::future::ready(None),
+        Commands::Run(transport),
     )
     .await;
     drop(keep_open);
@@ -1676,15 +1700,15 @@ async fn ftp_worker(
         notify,
         control,
         &mut link,
-        std::future::ready(None),
+        Commands::None,
     )
     .await;
     fs.close().await;
 }
 
 /// Step 3: serves requests on back end `fs` until the UI drops the handle or the connection ends. Transfers run in their
-/// own FIFO loop on the same task, so browsing never waits behind a large download. `host` names the bound host
-/// (sent once as [`Event::RemoteHost`] when it resolves to a name).
+/// own FIFO loop on the same task, so browsing never waits behind a large download. `commands` says what may run on the
+/// server: `hostname` once (sent as [`Event::RemoteHost`] when it resolves to a name) and terminal-folder probes.
 async fn serve<F: RemoteFs>(
     fs: &F,
     options: Options,
@@ -1692,9 +1716,21 @@ async fn serve<F: RemoteFs>(
     notify: &(dyn Fn(Event) + Send + Sync),
     control: &Control,
     link: &mut Link,
-    host: impl std::future::Future<Output = Option<String>>,
+    commands: Commands<'_>,
 ) {
+    let host = async {
+        match commands {
+            Commands::WithHostname(t) => remote_hostname(t).await,
+            _ => None,
+        }
+    };
+    let commands = match commands {
+        Commands::None => None,
+        Commands::Run(t) | Commands::WithHostname(t) => Some(t),
+    };
     let (queue_tx, queue_rx) = mpsc::channel::<TransferRequest>(MAX_QUEUED_TRANSFERS);
+    // Terminal-folder probes: one running and one waiting at most (a burst of Enter presses needs one answer).
+    let (probe_tx, mut probe_rx) = mpsc::channel::<()>(1);
     // Answers and cancels for parked transfers; bounded by the queue cap too (one answer per parked transfer is useful,
     // extras are dropped).
     let (answer_tx, answer_rx) = mpsc::channel::<Answer>(MAX_QUEUED_TRANSFERS);
@@ -1766,6 +1802,13 @@ async fn serve<F: RemoteFs>(
                 Request::Answer(a) => {
                     let _ = answer_tx.try_send(a);
                 }
+                Request::TermFolder => {
+                    if commands.is_some() {
+                        let _ = probe_tx.try_send(());
+                    } else {
+                        notify(Event::TermFolder(TermFolder::Unknown));
+                    }
+                }
                 #[cfg(test)]
                 Request::KillTransport => match link {
                     Link::Child(child) => {
@@ -1784,6 +1827,7 @@ async fn serve<F: RemoteFs>(
         drop(stop_host);
         drop(queue_tx);
         drop(answer_tx);
+        drop(probe_tx);
     };
     let ctx = Ctx {
         fs,
@@ -1804,7 +1848,25 @@ async fn serve<F: RemoteFs>(
             _ = host_stopped => {}
         }
     };
-    tokio::join!(requests, transfers, host);
+    let probes = async {
+        if let Some(transport) = commands {
+            while probe_rx.recv().await.is_some() {
+                notify(Event::TermFolder(terminal_folder(transport).await));
+            }
+        }
+    };
+    tokio::join!(requests, transfers, host, probes);
+}
+
+/// What [`serve`] may run on the server besides file operations (helper commands on their own channels).
+#[derive(Clone, Copy)]
+enum Commands<'a> {
+    /// Nothing (FTP).
+    None,
+    /// Terminal-folder probes (SCP mode: the device may refuse them, which just answers "can't tell").
+    Run(&'a Transport),
+    /// Probes, and `hostname` once at the start (SFTP).
+    WithHostname(&'a Transport),
 }
 
 /// Runs `hostname` on the bound host through the terminal's connection (a constant command: nothing is quoted or
@@ -1825,6 +1887,7 @@ async fn remote_hostname(transport: &Transport) -> Option<String> {
 enum Helper {
     Hostname,
     Hash,
+    TermFolder,
 }
 
 /// Runs a helper on the bound host through the terminal's connection: writes `stdin`, then EOF, and reads at most
@@ -1843,6 +1906,7 @@ async fn run_helper(
                 Helper::Hostname => c.arg("hostname"),
                 // The script has no quote, backslash or `!`: single quotes are literal in every login shell.
                 Helper::Hash => c.arg(format!("sh -c '{HASH_SCRIPT}'")),
+                Helper::TermFolder => c.arg(format!("sh -c '{TERM_FOLDER_SCRIPT}'")),
             };
             c
         }
@@ -1851,6 +1915,7 @@ async fn run_helper(
             let argv = match helper {
                 Helper::Hostname => vec!["hostname".to_string()],
                 Helper::Hash => vec!["sh".into(), "-c".into(), HASH_SCRIPT.into()],
+                Helper::TermFolder => vec!["sh".into(), "-c".into(), TERM_FOLDER_SCRIPT.into()],
             };
             return ch.exec(argv, stdin.to_vec(), max).await;
         }
@@ -1861,6 +1926,7 @@ async fn run_helper(
                 .arg(match helper {
                     Helper::Hostname => "hostname",
                     Helper::Hash => HASH_SCRIPT,
+                    Helper::TermFolder => TERM_FOLDER_SCRIPT,
                 })
                 .kill_on_drop(true);
             c
@@ -1887,6 +1953,103 @@ async fn run_helper(
             .and_then(|s| s.code())
             .and_then(|c| u32::try_from(c).ok()),
     })
+}
+
+/// Finds the terminal's folder on a Linux server without the shell's help (for shells that send no OSC 7). It runs on
+/// its own channel of the terminal's connection, so the connection's sshd process is an ancestor (one or two levels up,
+/// past the login shell running `sh -c`). That process's child with a controlling terminal is the terminal's shell;
+/// the terminal's foreground process group leader (`tpgid`) is what the user is in now (`expert` → bash, a nested
+/// `ssh` …). Prints its name and folder. Exit 3: more than one terminal on this connection (can't tell which).
+/// A constant: nothing is quoted or interpolated, one line, and no `'`, `\` or `!` (every login shell passes it
+/// through unchanged, as [`HASH_SCRIPT`]).
+const TERM_FOLDER_SCRIPT: &str = concat!(
+    "p=$PPID; i=0; ",
+    "while [ $i -lt 3 ]; do read -r c < /proc/$p/comm || exit 2; ",
+    "case $c in sshd*|dropbear*) break;; esac; ",
+    "read -r l < /proc/$p/stat || exit 2; set -- ${l##*\") \"}; p=$2; i=$((i+1)); done; ",
+    "[ $i -lt 3 ] || exit 2; t=; f=; ",
+    "for s in /proc/[0-9]*/stat; do read -r l 2>/dev/null < $s || continue; set -- ${l##*\") \"}; ",
+    "[ \"$2\" = \"$p\" ] || continue; [ \"$5\" = 0 ] && continue; ",
+    "[ -z \"$t\" ] || [ \"$t\" = \"$5\" ] || exit 3; t=$5; f=$6; done; ",
+    "[ -n \"$f\" ] && [ \"$f\" -gt 0 ] || exit 2; ",
+    "read -r c < /proc/$f/comm || exit 2; d=$(readlink /proc/$f/cwd) || exit 4; ",
+    "printf %s \"$c\"; echo; printf %s \"$d\""
+);
+
+/// Programs whose terminal is somewhere else: another host, a container or a serial device. Their own folder is not
+/// where the user is.
+const REMOTE_CLIENTS: &[&str] = &[
+    "ssh",
+    "telnet",
+    "mosh-client",
+    "rlogin",
+    "rsh",
+    "sshpass",
+    "autossh",
+    "docker",
+    "podman",
+    "kubectl",
+    "oc",
+    "lxc-attach",
+    "lxc",
+    "nsenter",
+    "chroot",
+    "machinectl",
+    "virsh",
+    "minicom",
+    "picocom",
+    "cu",
+];
+/// Terminal multiplexers: the shell the user sees runs inside them, and their own folder says nothing about it.
+const MULTIPLEXERS: &[&str] = &["tmux", "tmux: client", "screen", "zellij", "byobu"];
+
+/// Runs [`TERM_FOLDER_SCRIPT`] on the bound host (5 s at most) and reads its answer.
+async fn terminal_folder(transport: &Transport) -> TermFolder {
+    match tokio::time::timeout(
+        Duration::from_secs(5),
+        run_helper(transport, Helper::TermFolder, b"", 4096 + 64),
+    )
+    .await
+    {
+        Ok(Ok(out)) if out.exit_status == Some(0) => parse_term_folder(&out.stdout),
+        _ => TermFolder::Unknown,
+    }
+}
+
+/// `name\nfolder` → where the terminal is. Remote data: anything odd is [`TermFolder::Unknown`].
+fn parse_term_folder(out: &[u8]) -> TermFolder {
+    let Ok(text) = std::str::from_utf8(out) else {
+        return TermFolder::Unknown;
+    };
+    let Some((name, path)) = text.split_once('\n') else {
+        return TermFolder::Unknown;
+    };
+    if name.is_empty() || name.len() > 64 || name.chars().any(|c| c.is_control()) {
+        return TermFolder::Unknown;
+    }
+    if MULTIPLEXERS.contains(&name) {
+        return TermFolder::Unknown;
+    }
+    if REMOTE_CLIENTS.contains(&name) {
+        return TermFolder::Elsewhere(name.to_string());
+    }
+    let ok = path.starts_with('/')
+        && path.len() <= 4096
+        && !path.ends_with(" (deleted)")
+        && !path
+            .chars()
+            .any(|c| c.is_control() || is_invisible_format(c))
+        && path.split('/').all(|seg| seg != "." && seg != "..");
+    if ok {
+        TermFolder::Here(path.to_string())
+    } else {
+        TermFolder::Unknown
+    }
+}
+
+/// Bidi overrides and other invisible format characters (a folder name must not reorder what the panel shows).
+fn is_invisible_format(c: char) -> bool {
+    matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}')
 }
 
 fn parse_hostname(out: &[u8]) -> Option<String> {
@@ -4339,6 +4502,47 @@ mod tests {
         for bad in ['\'', '\\', '!', '\n'] {
             assert!(!HASH_SCRIPT.contains(bad), "{bad:?} would need quoting");
         }
+    }
+
+    #[test]
+    fn term_folder_script_needs_no_quoting() {
+        for bad in ['\'', '\\', '!', '\n'] {
+            assert!(
+                !TERM_FOLDER_SCRIPT.contains(bad),
+                "{bad:?} would need quoting"
+            );
+        }
+    }
+
+    #[test]
+    fn term_folder_answer_is_validated() {
+        use TermFolder::*;
+        let p = |b: &[u8]| parse_term_folder(b);
+        assert_eq!(p(b"bash\n/var/log"), Here("/var/log".into()));
+        assert_eq!(p(b"vim\n/opt/My Files"), Here("/opt/My Files".into()));
+        assert_eq!(p(b"bash\n/"), Here("/".into()));
+        // A remote client or container: the terminal is somewhere else.
+        assert_eq!(p(b"ssh\n/home/admin"), Elsewhere("ssh".into()));
+        assert_eq!(p(b"telnet\n/"), Elsewhere("telnet".into()));
+        // A multiplexer's own folder says nothing about the shell inside it.
+        assert_eq!(p(b"tmux: client\n/root"), Unknown);
+        // Remote data: anything odd is ignored.
+        for bad in [
+            &b""[..],
+            b"bash",
+            b"bash\nrelative/path",
+            b"bash\n/tmp/gone (deleted)",
+            b"bash\n/a/../etc",
+            b"bash\n/a\nb",
+            b"bash\n/a\x1b[31m",
+            "bash\n/a\u{202e}b".as_bytes(),
+            b"\n/tmp",
+            b"bash\n/\xff",
+        ] {
+            assert_eq!(p(bad), Unknown, "{bad:?}");
+        }
+        let long = format!("bash\n/{}", "a".repeat(5000));
+        assert_eq!(p(long.as_bytes()), Unknown);
     }
 
     #[test]

@@ -601,6 +601,9 @@ impl TerminalView {
                 .child(
                     div()
                         .id("zmodem-card")
+                        // Over the grid: its clicks never reach the terminal or the program underneath.
+                        .occlude()
+                        .debug_selector(|| "zmodem-card".into())
                         .max_w(px(720.0))
                         .min_w_0()
                         .p_3()

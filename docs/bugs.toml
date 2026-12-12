@@ -274,7 +274,8 @@ status = "not_implemented"
 id = "REG-041"
 title = "Mouse reporting override"
 expected = "When a remote app enables mouse tracking or the alternate screen, a modifier (e.g. Shift) still allows local selection and scrollback; tmux mouse mode works without extra settings."
-status = "not_implemented"
+status = "implemented"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::shift_keeps_selection_and_scrollback_local, terminal_view::mouse_report_tests::prod_keeps_mouse_paste_off (Shift override with 1002/1006 on; tmux itself not run in a test or by hand yet)"
 
 [[regression]]
 id = "REG-042"
@@ -3172,7 +3173,6 @@ status = "fixed"
 # HWND from GPUI via raw-window-handle; after a Windows mode change it is set again on the next frame, after GPUI's own
 # call. No-op on macOS and Linux. Not verified on a real Windows machine yet (CI compiles it).
 
-
 [[regression]]
 id = "REG-113"
 title = "Nothing published on the channel is an answer, not a \"not found\" error"
@@ -3331,7 +3331,6 @@ regression = "REG-119"
 # from main made after rc.5 was offered rc.5: an update backwards. Fix: version::is_update refuses offers to a 0.0.0
 # version (version::is_unversioned); the check reports up to date and names the newest release instead.
 
-
 [[regression]]
 id = "REG-120"
 title = "Keys typed for the terminal never answer a sign-in card (host key, send stored password)"
@@ -3359,7 +3358,6 @@ regression = "REG-120"
 # count); Tab into a trust card lands on its safe button first. Held-back keys reach nothing (not the card, not the
 # shell, never replayed) and the card says typing was paused. Behavioural tests on GPUI's test platform (ui_tests).
 
-
 [[regression]]
 id = "REG-121"
 title = "Windows: AltGr characters are typed in terminals, never sent as Ctrl/Alt control bytes"
@@ -3386,8 +3384,6 @@ regression = "REG-121"
 # (platform::CTRL_ALT_IS_ALTGR) and leaves it to the OS text input, the same path as plain typing; GPUI already skips
 # key bindings for such a key while a terminal or text field has focus. The find bar no longer reads AltGr+U as Ctrl+U.
 # Not yet verified on real Windows: QA re-tests with the on-screen keyboard.
-
-
 
 [[regression]]
 id = "REG-126"
@@ -3453,8 +3449,6 @@ regression = "REG-127"
 # cold::Exclusion::SystemClient and are never queued; the restore bar says "N opening in another app stay manual" and
 # the card says why. An explicit open (double-click, the card's Connect) is unchanged.
 # Confirmed by reading the code and by the unit tests; not reproduced by hand in the running app.
-
-
 
 [[regression]]
 id = "REG-128"
@@ -3522,7 +3516,6 @@ regression = "REG-131"
 # with the keyboard, and Enter on a focused control clicks it instead of also saving. SecureInput is unchanged (its
 # value is still wiped; focus moves never read it).
 # Not verified by hand on screen yet, on Windows or macOS; no scroll-into-view (both forms fit in the tool page).
-
 
 [[regression]]
 id = "REG-122"
@@ -3610,9 +3603,6 @@ regression = "REG-124"
 # that is still in the OS pipe buffer in front of the Disconnect frame can be acted on until the helper reads the
 # frame; bounded by the pipe buffer and by the 250 ms / 2 s kills.
 
-
-
-
 [[regression]]
 id = "REG-129"
 title = "Opening Files automatically never changes a terminal's size after its shell started"
@@ -3675,8 +3665,6 @@ regression = "REG-130"
 # picks up a place freed outside a pane event (two comparisons per frame). Not measured with a profiler; the model test
 # counts looks and timers (ten idle minutes with four cards: one look, no timer).
 
-
-
 [[regression]]
 id = "REG-125"
 title = "macOS: portable mode never needs a file inside the app bundle"
@@ -3702,7 +3690,6 @@ regression = "REG-125"
 # marker is ignored and reported; a bundle directly in /Applications, ~/Applications or ~/Downloads never switches
 # (shared folders; the .dmg and the cask install there); a translocated copy stays installed and says why.
 # Not verified by hand: the signed app in portable mode on a real Mac.
-
 
 [[regression]]
 id = "REG-132"
@@ -3736,7 +3723,6 @@ regression = "REG-132"
 # can't answer a card and arrive at the remote shell after sign-in, like type-ahead in any terminal. Open all /
 # several selected: unchanged, one activation in add_cold_tabs; the connect queue never focuses (BUG-073).
 # Not checked by hand in the app yet; not checked on Windows or Linux.
-
 
 [[bug]]
 id = "BUG-079"
@@ -3860,7 +3846,6 @@ expected = "On the sign-in card, Tab goes user name, password, Remember, Connect
 status = "passing"
 test = "myxterm-desktop: rdp_view::card_ui_tests::tab_and_shift_tab_cycle_the_sign_in_card, rdp_view::card_ui_tests::the_platforms_tab_moves_from_a_clicked_user_name_to_the_password, rdp_view::card_ui_tests::tab_from_the_pane_enters_the_card, rdp_view::tests::tab_walks_the_sign_in_card_in_screen_order"
 
-
 [[bug]]
 id = "BUG-083"
 title = "Built-in SSH: the first characters typed while a tab connected were lost (\"ho qa157\")"
@@ -3949,7 +3934,6 @@ expected = "Folder of four sessions to 127.0.0.1 port 1 plus a PROD one; lab-1 a
 status = "passing"
 test = "myxterm-desktop: workspace::workspaces_view::open_all_ui_tests::open_all_reconnects_ended_tabs_in_place, cold::tests::open_all_reconnects_ended_tabs_and_counts_prod"
 
-
 [[bug]]
 id = "BUG-086"
 title = "After \"Change split layout\" a pane drew its old screen in its new size until more output arrived"
@@ -3984,7 +3968,6 @@ title = "Every pane draws its new size in the frame that resizes it"
 expected = "Four panes; switch the layout columns, rows, grid, columns, rows, drawing one frame each: in every frame every pane draws a screen of exactly its new grid size."
 status = "passing"
 test = "myxterm-desktop: pane_split::hit_tests::every_pane_draws_its_new_size_in_the_frame_that_resizes_it"
-
 
 [[bug]]
 id = "BUG-088"
@@ -4024,7 +4007,6 @@ expected = "Type qa-test-three and qa-test-thrXX into Secret and Again as macOS 
 status = "passing"
 test = "myxterm-desktop: secure_input::tests::a_replacement_at_the_end_replaces_and_any_other_range_is_refused, secure_input::tests::composing_shows_the_keyboard_hint_and_refuses, password_change::ui_tests::replacements_and_compositions_never_give_a_wrong_secret, password_change::ui_tests::the_sheet_refuses_while_an_input_method_composes, keys_view::tests::the_passphrase_pair_uses_the_shared_rule, secure_input::tests::no_key_down_types_a_character, secure_input::tests::committed_text_is_what_the_field_holds, secure_input::tests::type_it_again_refuses_an_empty_first_entry_and_any_difference, password_change::ui_tests::the_fields_hold_the_committed_text_and_refuse_a_mismatch, password_change::ui_tests::the_sheet_refuses_a_mismatch_by_enter_and_by_save, credentials_view::tests::save_refuses_a_mismatch_before_any_store_job"
 
-
 [[bug]]
 id = "BUG-089"
 title = "Credentials tab said \"used by 0 sessions\" for a credential a saved Telnet session uses"
@@ -4050,7 +4032,6 @@ expected = "Credentials tab open; a Telnet session with credential c-telnet is a
 status = "passing"
 test = "myxterm-desktop: workspace::hosts_ui_tests::the_credentials_tab_counts_follow_the_sessions_file, workspace::tests::credential_usage_counts_every_kind_and_the_proxy"
 
-
 [[bug]]
 id = "BUG-090"
 title = "Credential rows clipped their two lines; the unencrypted and Telnet warnings ran past the right edge"
@@ -4072,6 +4053,7 @@ title = "Credential rows grow with their text; the unencrypted and Telnet warnin
 expected = "The credential row has a minimum, not a fixed, height; the checkbox explanation and the Telnet warning take the rest of their row (flex_1, min_w_0) so they wrap."
 status = "passing"
 test = "myxterm-desktop: credentials_view::tests::rows_grow_and_long_warnings_wrap"
+
 [[bug]]
 id = "BUG-087"
 title = "PROD pane: the \"Mouse paste is off\" note's text was cut with the Files dock open (\"Mouse paste is off in PR… use Ctrl+Shift+V\")"
@@ -4243,3 +4225,608 @@ title = "The control-socket directory leaves room for OpenSSH's temporary socket
 expected = "A 50-byte directory is skipped for a shorter fallback (none: sharing off); 45 bytes fits, 46 does not; lengths count bytes, not characters; a socket named like OpenSSH's temporary one binds in the chosen directory."
 status = "passing"
 test = "myxterm-desktop: connect::tests::control_dir_reserves_openssh_temporary_suffix, connect::tests::control_dir_checks_temporary_socket_byte_boundaries, connect::tests::control_socket_temporary_name_binds_in_selected_directory"
+
+[[bug]]
+id = "BUG-100"
+title = "MobaXterm import kept a stored-credential reference '[name]' as the literal SSH user name"
+source = "user report (Windows 0.1.1 portable, Check Point log server)"
+report_date = "2026-12-10"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-155"
+# Root cause: MobaXterm writes "[name]" in a session's user field when the session uses its stored credential "name"
+# (user and password live in [Credentials], which the importer never reads). optional_user() kept "[admin]" as the
+# user, so the server got the user "[admin]" and refused every password; the tab showed "[admin]@host". The reporter
+# then edited Username and a remembered credential was involved, which made it look like an auth-method problem.
+# Fix: "[name]" imports as user "name" (the usual case) and the import summary counts these sessions and asks to check
+# Username; the password is never imported. Not checked by hand with a real MobaXterm export.
+
+[[regression]]
+id = "REG-155"
+title = "A MobaXterm '[credential]' user field imports as the credential's name and is reported"
+expected = "'[admin]' and '[ ops ]' import as users admin and ops, '[]' as no user, 'a[b]' unchanged; the summary counts the two sessions."
+status = "passing"
+test = "myxterm-sessions: mobaxterm::tests::a_stored_credential_reference_becomes_its_name_and_is_reported"
+
+[[bug]]
+id = "BUG-101"
+title = "The mouse did nothing in Midnight Commander, htop, vim or tmux: the terminal never sent mouse reports"
+source = "GitHub issue #220 (mc over SSH to Ubuntu 26.04, TERM=xterm-256color)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-156"
+# Root cause: not the terminal type. The engine (alacritty_terminal 0.26) recorded the mouse modes programs set
+# (1000/1002/1003, 1005/1006, 1007), but the terminal view never read them: every click, drag and wheel turn stayed
+# local (selection, scrollback; the wheel became cursor keys on the alternate screen), so mc and htop never saw the
+# mouse. Fix: a report encoder in myxterm-terminal (mouse.rs: default, UTF-8 and SGR encodings, Shift/Meta/Control
+# bits, fixed stack buffer) and the view routes presses, releases, drags (1002), any-motion (1003, once per cell) and
+# the wheel (64/65) to the program while it asked for the mouse, the view is at the live bottom and no card of the
+# pane waits. Shift keeps selection, scrollback and the mouse-paste buttons local (REG-041); the scrollbar stays
+# local; PROD keeps mouse paste off. The wheel's cursor keys on the alternate screen now follow 1007. Modes 9 (X10)
+# and 1015 (urxvt) are not parsed by the engine and get no reports. Not yet checked by hand in a real mc, htop, vim
+# or tmux session.
+# Design review (F1-F6) changes: a reported press (right and middle too) focuses its pane, and the tab's focused pane
+# follows, so the next key goes to the same host; a held press ends with its release when the pane loses focus (other
+# pane, tab switch, card), when the window goes to the background, and ends silently when the program stops tracking;
+# motion and the wheel are reported only from the focused pane of the active window; with the input lock set or a
+# transfer owning the wire the mouse stays local (selection without Shift); the link plate's area is never reported
+# and the pane's cards, the sign-in card and the ZMODEM card occlude the grid. Decision (F4): the click that moves
+# focus into a PROD pane (from another pane or another window) only focuses it, and its drag and release are
+# swallowed; in other panes that click is reported too, as in xterm. A release whose press was reported goes out
+# even if a card came up or the view scrolled back meanwhile, clamped to the encoding's last cell.
+
+[[regression]]
+id = "REG-156"
+title = "Programs that ask for the mouse get xterm mouse reports from the focused pane; Shift keeps the mouse local"
+expected = "With 1000/1002/1003 and 1006 (mc, htop, tmux) a click, a drag across cells, the release and the wheel arrive as SGR reports (1-based, release as m, wheel 64/65); the default encoding sends CSI M with release as button 3 and drops cells past 223; 1003 reports a move with no button once per cell; right and middle buttons go to the program; a release outside the pane is reported at the grid edge; no local selection starts; Shift+drag selects and Shift+wheel scrolls back locally; scrolled back, the mouse stays local; on the alternate screen without tracking the wheel sends cursor keys only while 1007 is on; encoding allocates nothing. A reported right press focuses its pane (and the tab's focused pane) and the next key goes there; the focusing click into a PROD pane only focuses (drag and release swallowed), into another pane it is reported; a held press ends with its release on blur and window deactivation, silently when tracking stops; an unfocused pane or a background window reports no motion or wheel; input lock and transfers keep the mouse local; the find bar, the paste card and the link plate are never reported through."
+status = "passing"
+test = "myxterm-terminal: mouse::tests (12 tests incl. the_engine_sets_the_modes_programs_ask_for), tests/mouse_alloc.rs encoding_a_report_allocates_nothing; myxterm-desktop: terminal_view::mouse_report_tests::{mc_gets_sgr_clicks_drags_and_the_wheel, right_and_middle_go_to_the_program, shift_keeps_selection_and_scrollback_local, default_encoding_and_any_motion, alternate_scroll_sends_cursor_keys_while_1007_is_on, without_tracking_the_mouse_selects_as_before, prod_keeps_mouse_paste_off, a_reported_right_click_focuses_its_pane_and_keys_follow, the_click_that_focuses_a_prod_pane_only_focuses, a_held_press_ends_with_its_release_on_blur, the_window_going_to_the_background_ends_a_press, a_drag_ends_when_the_program_stops_tracking, an_unfocused_pane_reports_no_motion_or_wheel, the_input_lock_and_a_transfer_keep_the_mouse_local, overlays_over_the_grid_are_never_reported}, terminal_view::tests::mouse_reports_need_tracking_a_live_view_and_no_card, workspace::mouse_focus_ui_tests::a_reported_right_press_focuses_its_split_pane"
+
+[[bug]]
+id = "BUG-099"
+title = "Follow terminal folder did nothing on servers whose shell sends no OSC 7 (Check Point Expert mode, stock bash)"
+source = "User report to the owner, 2026-12-10 (Windows 0.1.1 portable, Check Point management server)"
+report_date = "2026-12-10"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-154"
+# Root cause: the Files panel only learned the terminal's folder from OSC 7, which stock bash and most appliances
+# never send; turning Follow on then changed nothing and said nothing (only a tooltip mentioned OSC 7). Fix: with
+# no OSC 7 from the pane, Enter in the terminal (debounced 0.4 s), turning Follow on, or "Go to terminal folder" asks
+# the server: one constant read-only script on its own channel of the same connection finds the connection's sshd,
+# its child with a controlling tty, that tty's foreground process group leader, and prints its name and readlink of
+# /proc/<pid>/cwd. Nothing is typed into the terminal. ssh/telnet/docker-like clients mean "different host"; tmux,
+# screen, another user's process or two terminals on one connection mean "can't tell" (tooltip says so). OSC 7, when
+# the shell sends it, still wins. Checked by hand against a Linux lab host over a shared connection (cd, a foreground
+# program, two terminals); not yet checked on Check Point Gaia or Windows.
+
+[[regression]]
+id = "REG-154"
+title = "The server's answer about the terminal's folder is validated, and the probe script needs no quoting"
+expected = "name + absolute path is used; ssh/telnet mean another host; tmux means unknown; relative, '..', deleted, control or bidi characters, invalid UTF-8, over 4096 bytes are ignored; the script has no quote, backslash, '!' or newline."
+status = "passing"
+test = "myxterm-files: tests::term_folder_answer_is_validated, tests::term_folder_script_needs_no_quoting"
+
+[[bug]]
+id = "BUG-103"
+title = "Hosts from ~/.ssh/config whose jump host is set by ProxyCommand or a wildcard Host block were connected directly"
+source = "GitHub issue #205"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-159"
+# Root cause: the ~/.ssh/config import (crates/sessions/src/ssh_config.rs) read only ProxyJump, reported ProxyCommand
+# as "not applied" but imported the host anyway, and skipped wildcard Host blocks entirely, so a ProxyJump set by
+# `Host *.lab` never reached the hosts it covers. Such sessions connected straight to the target, bypassing the
+# bastion (wrong network path; security priority). Fix: values are resolved per host name as OpenSSH does (all matching
+# blocks in order, wildcards and !negation, first value wins, Include read in place); ProxyCommand is imported as an
+# argv list (no shell: quotes split words, %h %p %r %% only); a ProxyCommand that needs a shell (pipes, $, ~, other %
+# tokens) makes the host not imported rather than imported without it. Not checked by hand against a real bastion.
+# Fable review 2026-12-11 (blocked the first version): also directives before the first Host apply to every host;
+# `ProxyJump none` stops only later ProxyJump values, not a later ProxyCommand; Match all/final/host/originalhost are
+# evaluated, and an unevaluable Match (exec, user, final, canonical, …) that could still set the route or address leaves the host out;
+# an Include inside a Host block belongs to that block; patterns match case-sensitively; trailing # comments are
+# dropped; a Port that does not parse, an unexpanded HostName token, or CanonicalizeHostname with wildcard jump hosts
+# leaves the host out. Hosts left out are named in a banner at start, never silently. Each case was checked by Fable
+# against `ssh -G` (OpenSSH 10.3p1). Not done: IdentityFile values are not accumulated (first one is kept).
+
+[[regression]]
+id = "REG-159"
+title = "~/.ssh/config: ProxyCommand becomes the session's proxy argv, wildcard blocks apply, a shell-only ProxyCommand is never dropped"
+expected = "ssh some.bastion -W %h:%p -l %r imports as that argv; Host *.lab ProxyJump applies to db.lab; ProxyJump none first wins over a later ProxyJump but not a later ProxyCommand; !negation excludes; global directives apply; Match all/host/originalhost apply and Match exec/final leave the host out; an Include in a Host block belongs to it; trailing comments, bad Port, %l HostName and CanonicalizeHostname as OpenSSH; a piped or %n ProxyCommand makes the host not imported."
+status = "passing"
+test = "myxterm-sessions: ssh_config::tests::a_proxy_command_is_imported_as_argv_and_never_dropped, ssh_config::tests::wildcard_blocks_apply_to_concrete_hosts_like_openssh, ssh_config::tests::proxy_argv_refuses_what_needs_a_shell, ssh_config::tests::directives_before_the_first_host_apply_to_every_host, ssh_config::tests::proxy_jump_none_does_not_cancel_a_later_proxy_command, ssh_config::tests::match_blocks_are_applied_or_the_host_is_left_out, ssh_config::tests::an_include_inside_a_host_block_belongs_to_that_block, ssh_config::tests::comments_ports_and_tokens_as_openssh_reads_them, ssh_config::tests::canonicalization_with_wildcard_jumps_is_not_guessed"
+
+[[bug]]
+id = "BUG-102"
+title = "The main window forgot its size, position and maximized state: every start opened a centred 1180x760 window"
+source = "GitHub issue #212 item 1 (user report)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-157"
+# Root cause: main() opened the window with Bounds::centered(initial_window_size()) and nothing ever saved the window's
+# bounds. Fix: `window_geometry` keeps the normal (restore) bounds, the state (normal / maximized / full screen) and the
+# display id in window.toml in the data folder (myxterm-paths, so portable and Store builds use their own folders).
+# Written ~1 s after the window is still (each move/resize restarts the wait), off the UI thread, and at quit if a
+# change is waiting. A window that is not visible (minimized, or covered: macOS reports both) is not recorded; it is
+# recorded when it shows again. At start the record is checked against the connected displays: a display that is gone
+# or a title bar out of reach opens centred on the primary display (saved size, shrunk to fit), a window larger than
+# its display is shrunk and moved inside, a damaged or missing file is the default window. Demo mode and
+# MYXTERM_WINDOW neither read nor write it. Checked by hand on macOS only (portable dev build, one display): restore,
+# saving after a move and a resize, off-screen / unknown display / damaged / missing / oversized records, maximized
+# (opens zoomed). Not checked by hand: full screen, un-maximize back to the saved bounds, several displays, Windows,
+# Linux.
+
+[[regression]]
+id = "REG-157"
+title = "The window comes back where it was, inside the displays connected now; a damaged record is the default window"
+expected = "window.toml round-trips; missing keys, an unknown state (e.g. minimized), NaN/inf, a size below the minimum or above 10000 and absurd coordinates all mean the default window; a saved window on a connected display opens at its bounds; a display that is gone, or a title bar above, below or beside every display, opens centred on the primary with the saved size; the same monitor under a new id is found by position; a window larger than its display is shrunk and moved inside; maximized and full screen come back with their restore bounds, also on the primary when their display is gone; recording keeps the last normal bounds while maximized or full screen and ignores minimized or tiny reports."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::the_file_round_trips_and_damage_means_the_default, window_geometry::tests::no_saved_window_opens_centred_at_the_default_size, window_geometry::tests::a_saved_window_comes_back_where_it_was, window_geometry::tests::a_window_on_a_display_that_is_gone_opens_centred_on_the_primary, window_geometry::tests::an_unreachable_window_opens_centred_on_the_primary, window_geometry::tests::a_window_larger_than_its_display_is_shrunk_to_fit, window_geometry::tests::maximized_and_full_screen_come_back_with_their_restore_bounds, window_geometry::tests::recording_keeps_the_restore_bounds_and_never_a_minimized_window"
+
+[[bug]]
+id = "BUG-104"
+title = "Tunnels page: the type chips and the autostart caption were drawn in black, invisible in Dark and High contrast"
+source = "GitHub issue #219 (user report, Linux, 0.1.1)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-158"
+# Root cause: not a hard-coded colour but text that set no colour of its own. GPUI's default text colour is black and
+# neither the window root nor the Tunnels page set one, so the New/Edit tunnel form's type chips ("Local -> remote",
+# "Remote -> local", "SOCKS proxy"), the "Change" / "Use ... directly" / "Use a saved session instead" chips and the
+# "Start when MyXterm opens" caption were black: unreadable on the Dark and High contrast planes, fine only in Light.
+# Reproduced on macOS with a dev build (black chip labels and caption in Dark and High contrast). The same gap (a page
+# root without a text colour, with chips or captions that set none) is on the Credentials page (the kind and source
+# chips of its form), SSH keys and Commander; no tool page had a hard-coded rgb/hsla colour. Fix: the window root
+# gives every text the theme's TEXT colour; the Tunnels, Credentials, SSH keys and Commander roots set it too; the
+# tunnel chips and caption set it themselves.
+
+[[regression]]
+id = "REG-158"
+title = "Text that sets no colour of its own follows the theme; tool pages draw no hard-coded colour"
+expected = "The window root sets the theme's TEXT colour; the Tunnels, Credentials, SSH keys, Network tools, Run on hosts, About and Commander roots set it too; the tunnel chips set it on their label; no tool page, the Settings, Updates, Workspaces, environment labels, import and session editor views, or the workspace itself contains rgb(, rgba(, hsla(, ::black() or ::white(). Checked by hand on macOS: the Tunnels page (empty, with two tunnels, and the New tunnel form) in Dark, High contrast, Light and Follow system (macOS in dark mode)."
+status = "passing"
+test = "myxterm-desktop: workspace::tests::text_without_its_own_colour_follows_the_theme"
+
+[[bug]]
+id = "BUG-105"
+title = "On a small or scaled screen the first window was as large as the screen and its Windows title bar sat above the top edge: it could not be moved, resized, minimized or closed with the mouse"
+source = "GitHub issue #221 (user report, Windows 10, 0.1.1)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+regression = "REG-160"
+# Root cause (from the code; not reproduced on Windows): the window opened at 1180x760 logical px via
+# Bounds::centered, which shrinks the size to the display's work area but treats the bounds as the whole window. On
+# Windows GPUI's bounds are the client area (Linux with server-side decorations likely the same; not checked): the OS title bar and frame lie
+# outside them. On 1366x768 at 125 % (about 1093x582 logical px of work area) the client area filled the work area
+# from its top edge, so the title bar was above the screen. Fix: the first window is at most 90 % of the room left
+# after a title bar of 32 px and an 8 px frame (Chrome::OS_TITLE_BAR; none on macOS, whose bounds include the title
+# bar), never below the minimum size unless the screen is smaller, and is centred in that room; MYXTERM_WINDOW and
+# saved windows are fitted to the same room. Windows' work area excludes the taskbar; on Linux GPUI reports the whole
+# display. Not checked by hand on Windows or Linux.
+
+[[regression]]
+id = "REG-160"
+title = "The first window fits small and scaled displays with its title bar and frame on screen"
+expected = "1366x768 at 125 % (1092.8x582.4 work area): 90 % of the room below a 32 px title bar and inside an 8 px frame, smaller than 1180x760, title bar and frame inside the work area; the same on 1280x720 and on a display left of the primary; 4K at 150 %: 1180x760; a display smaller than the minimum gets the room there; room between 90 % and the minimum gets the minimum; MYXTERM_WINDOW sizes are kept where they fit and shrunk to the room where they don't; a saved full-display window comes back below the title bar."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::the_first_window_fits_small_and_scaled_displays_with_its_title_bar_on_screen"
+
+[[bug]]
+id = "BUG-096"
+title = "RDP to Windows Server with RDS licensing failed during the licensing exchange ('invalid securityHeaderFlags')"
+source = "Pikabu comment, 2026-12-09 (user screenshot: decode during SERVER_NEW_LICENSE/LicenseExchangeState::UpgradeLicense)"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+# Matches upstream IronRDP issue #1629; not reproduced here (no RDS-licensed server in the lab).
+verification = "unverified"
+severity = "high"
+status = "fixed"
+regression = "REG-151"
+# Root cause (upstream Devolutions/IronRDP#1629): Windows Server with RDS licensing sends Auto-Detect Requests on the MCS
+# message channel in the middle of the licensing exchange (and again before the Demand Active). ironrdp-connector 0.12.0
+# answers them only in its connect-time auto-detection phase; in licensing it decodes them as licensing PDUs, finds no
+# SEC_LICENSE_PKT and ends the connection. Fix: upstream commit 905c28b (PR #2128, merged 2026-10-29, not in any release
+# yet) applied to a vendored ironrdp-connector 0.12.0 via [patch.crates-io] in engines/rdp-engine. Remove the vendor copy
+# when a release after 0.12.0 ships it.
+
+[[regression]]
+id = "REG-151"
+title = "Auto-Detect Requests during licensing, capabilities exchange and finalization are answered, not decoded as the phase's PDU"
+expected = "The connector answers or ignores a message-channel PDU in every phase from connect-time auto-detection to finalization and keeps waiting for the phase's own PDU."
+status = "not_implemented"
+test = "not written here yet: covered upstream by ironrdp-testsuite-core tests/connector/autodetect.rs (commit 905c28b); needs an RDS-licensed server or a recorded handshake"
+
+[[bug]]
+id = "BUG-097"
+title = "MobaXterm import skipped RDP and VNC sessions"
+source = "Pikabu comment, 2026-12-09"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+# Confirmed in code: crates/sessions/src/mobaxterm.rs imported type 0 only.
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-152"
+# RDP (type 4) and VNC (type 5) lines are imported as Kind::Rdp / Kind::Vnc: host, port, RDP user, comment, folder.
+# Sessions through an SSH gateway or an RD Gateway are skipped with a reason (they would otherwise reach the host by
+# another path); admin console, remote command, VNC view-only and proxy are reported as not applied.
+
+[[regression]]
+id = "REG-152"
+title = "MobaXterm RDP and VNC lines import; gateway sessions are skipped"
+expected = "RDP and VNC sessions arrive with host, port, user (RDP), folder and comment; SSH-gateway and RD-Gateway sessions are skipped with a reason; hostile hosts are rejected."
+status = "passing"
+test = "myxterm-sessions: mobaxterm::tests::rdp_and_vnc_sessions_are_imported, mobaxterm::tests::rdp_and_vnc_through_a_gateway_are_skipped"
+
+[[bug]]
+id = "BUG-098"
+title = "Settings and other tool pages don't scroll when taller than the window"
+source = "Pikabu comment, 2026-12-09; GitHub issues #175, #203, #212"
+report_date = "2026-12-09"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-161"
+# Root cause: the scroll container was a centred flex row whose page stretched to the row's height, so the content was
+# never taller than the container and there was nothing to scroll. Fix (PR #200): the page keeps its own height on
+# Settings, Updates, About, Credentials, Keys, Tunnels, Net tools and Run on. Not checked by hand on Windows.
+
+[[regression]]
+id = "REG-161"
+title = "Settings scroll in a window shorter than the page"
+expected = "In a 1024x700 window the wheel moves the Settings page (the maximum offset was 0 before the fix)."
+status = "passing"
+test = "myxterm-desktop: workspace::settings_scroll_ui_tests::the_settings_page_scrolls"
+
+[[bug]]
+id = "BUG-109"
+title = "The window's size, place and maximized state were not remembered after closing it with the title-bar X"
+source = "Hand QA B27 (build 0.0.0-dev+cf18a9a, portable): Windows 11 and Linux (Xfce over xrdp); GitHub issue #212"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 before this fix (BUG-102's fix, not yet released)"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-165"
+# Root cause, three parts. (1) apps/desktop/src/window_geometry.rs, Tracker::changed: the delayed save set
+# `t.task = None` from inside its own task. Dropping a running GPUI task cancels it at its next await, which was the
+# background write: window.toml was never written by the delayed save. (2) Only the at-quit flush wrote the file, and
+# it runs from `on_app_quit` of the Workspace; when the window closes with its own button (title-bar X, red button,
+# drawn Linux close) the window and the Workspace are gone before the app quits, so the flush never ran. macOS's hand
+# check passed because it quit with Cmd+Q. (3) X11: GPUI asks for the maximized (or full-screen) state before it maps
+# the window, and window managers such as xfwm4 ignore the request for a window they don't manage yet, so a saved
+# maximized window opened normal. Fix: the delayed save keeps its task handle; the close button's path writes
+# window.toml (and the last session) when the close goes ahead; on X11 the window opens normal at its restore bounds
+# and the state is asked for once the window is shown (`window_geometry::open_mode`). Not checked by hand: Windows,
+# Linux (X11 and Wayland), macOS after the change, several displays.
+
+[[regression]]
+id = "REG-165"
+title = "window.toml is written after a resize and when the close button closes the window; a portable copy reads it back"
+expected = "Resized to 900x600 and left alone, window.toml holds 900x600 a moment later (it was never written before the fix); resized and closed at once with the close button, it holds the new size; a portable layout keeps window.toml in data/config beside the program, and a 900x600 or maximized record written there comes back at that size and state on a 1920x1040 work area with the Windows title-bar room (#221); on X11 a maximized or full-screen record opens normal and asks for the state once shown."
+status = "passing"
+test = "myxterm-desktop: workspace::window_geometry_ui_tests::the_window_size_is_written_once_the_window_is_still, workspace::window_geometry_ui_tests::the_window_size_is_written_when_its_close_button_closes_it, window_geometry::tests::a_portable_copy_writes_window_toml_beside_the_program_and_reads_it_back, window_geometry::tests::on_x11_maximized_and_full_screen_wait_until_the_window_shows"
+
+[[bug]]
+id = "BUG-110"
+title = "The Updates page did not scroll in a small window, and no tool page had a scrollbar to see or drag"
+source = "Hand QA B27 (build 0.0.0-dev+cf18a9a, portable, ~800x500 window): Windows 11 and Linux; follow-up to BUG-098, GitHub issues #175 and #203"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 before this fix, and 0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-166"
+# Root cause: after BUG-098, Settings kept its scroll position in a ScrollHandle (track_scroll) and scrolled for QA, but
+# Updates (apps/desktop/src/update_view.rs, updates_page: `overflow_y_scroll` with no handle) relied on GPUI's
+# per-element state, and QA saw it stay at the top on Windows and Linux. In the automated test window both pages
+# scroll, so why the per-element position did not hold there was not reproduced. Separately, GPUI's
+# `overflow_y_scroll` draws no scrollbar at all, so no page (Settings included) had a thumb to see or drag. UI_SPEC
+# says nothing about page scrollbars; the terminal's overlay bar (issue #175) is the app's pattern. Fix: every tool
+# page (Settings, Updates, Workspaces, About, Tunnels, Credentials, SSH keys, Network tools, Run on hosts) goes
+# through `page_scroll::PageScroll`: the position lives in the page's own ScrollHandle (what makes Settings work) and
+# an overlay thumb is drawn over the right edge whenever the page is taller than its area, without a timer (shown
+# while scrollable rather than auto-hidden: a page has no columns to protect and idle stays at zero); it widens when
+# pointed at, follows a drag, and a press on the track moves one screen. Not checked by hand on any OS.
+
+[[regression]]
+id = "REG-166"
+title = "Every tool page scrolls to its end with the wheel, shows a scrollbar thumb and moves when the thumb is dragged"
+expected = "In 800x500 and 1024x700 windows, each of Settings, Updates, About, Tunnels, Credentials, SSH keys, Network tools, Run on hosts and Workspaces that is taller than its area moves with the wheel, reaches its very end and comes back to the top, has a thumb at the right edge, moves down when the thumb is dragged down and when the track below the thumb is pressed; a page that fits has no thumb; Settings, Updates and About are taller than an 800x500 window."
+status = "passing"
+test = "myxterm-desktop: workspace::settings_scroll_ui_tests::every_tool_page_scrolls_to_its_end_with_the_wheel_and_the_scrollbar, workspace::settings_scroll_ui_tests::the_settings_page_scrolls, page_scroll::tests::the_thumb_follows_the_page_and_back"
+
+[[bug]]
+id = "BUG-111"
+title = "Closing the last window with its own close button skipped the work done at quit: session logs lost their end, a staged update was not installed"
+source = "Found while fixing BUG-109 (QA B27): the same quit-ordering gap, confirmed by an automated test"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 before this fix, and 0.1.1 and earlier"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-167"
+# Root cause: the end-of-run work lived in the workspace's `cx.on_app_quit` handler (apps/desktop/src/workspace.rs,
+# Workspace::new): flush every session log to its end with the footer (F-SEC-3), install a staged update, clear the
+# RDP clipboard staging folder, withdraw this run's crash note; a second handler wrote the last tabs and the window's
+# place. Quit from the menu, the keys, the drawn close button or "Restart now" calls `cx.quit()` while the workspace
+# is alive, so they ran. Closing the last window with the OS title-bar button (red button on macOS, X on Windows and
+# Linux) goes another way in GPUI: the window is removed and its root view (the workspace, and with it its
+# `on_app_quit` subscriptions) is released first, then `on_window_closed` sees no window and calls `cx.quit()`, whose
+# quit observers no longer include the workspace's. So none of it ran: a log's last lines and footer could be lost
+# (the writer thread was cut off at process exit), a staged update stayed staged, RDP staging files waited for the
+# next start's sweep, and a caught-panic note was reported as a crash next time. BUG-109 patched only the window's
+# place and the last tabs into the should-close handler. Fix: one `Workspace::shutdown`, guarded by a `shut_down`
+# flag so it runs at most once, called from `on_app_quit` and from the should-close handler once the live-session
+# guard (`request_quit`) lets the close go ahead and this is the last window (closing one of several windows ends
+# nothing app-wide). The update step is the same as at Quit: install, never restart (only "Restart now" sets that),
+# and only after the guard, so never over live sessions. Not checked by hand on any OS.
+
+[[regression]]
+id = "REG-167"
+title = "The work done at quit runs once whether the app ends by Quit or by closing its last window, and not when one of two windows closes"
+expected = "With a session log open (20,000 lines and a last line without a newline): the last window closed with its own button, then removed with the workspace released, then the app quit: the end-of-run work ran once and the log ends with its last line and footer (before the fix: it never ran); Quit does the same, and asking again runs nothing twice; with a second window open, closing the workspace window leaves the log running and runs nothing until the quit."
+status = "passing"
+test = "myxterm-desktop: workspace::quit_tests::closing_the_last_window_with_its_button_ends_the_run_like_quit, workspace::quit_tests::quit_ends_the_run_once, workspace::quit_tests::closing_one_of_two_windows_ends_nothing_app_wide"
+
+[[bug]]
+id = "BUG-106"
+title = "Serial on Windows: typing stalled in command prompts while the port waited for data"
+source = "GitHub issue #217 (user report, Windows, 0.1.1: USB converter and motherboard COM port, 115200 and 1.5 Mbaud, Linux board)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "unverified"
+severity = "high"
+status = "fixed"
+regression = "REG-162"
+# Root cause (from the code; not reproduced on a COM port): serialport opens COM ports without FILE_FLAG_OVERLAPPED,
+# and the reader, writer and control handles were duplicates of that one synchronous file object. Windows serializes
+# all I/O on a synchronous file object, so each WriteFile (and SetCommBreak) waited for the reader's pending ReadFile,
+# which returned only on data or its 500 ms tick; the board echoes a key only after receiving it, so typing stalled.
+# The reader's set_timeout also set COMMTIMEOUTS for the whole device, cutting the 5 s write timeout to 500 ms.
+# Fix: new crate myxterm-comport (the only unsafe: crates/comport/src/win.rs) opens the port with FILE_FLAG_OVERLAPPED;
+# reader and writer issue overlapped requests with their own events, the reader waits on its read and a close event
+# with no timer (close cancels the read at once), COMMTIMEOUTS are set once at open (read: first byte or 24 h; write:
+# 5 s), BREAK no longer queues behind a read. Line settings as before (DTR off, RTS on only with RTS/CTS).
+# Review (PR #234): every request goes through a guard that cancels and drains it on any exit; port names are limited
+# to device names (no UNC/file paths). Follow-ups: SER-103 (release the port on disconnect), SER-104 (DTR/RTS, RTS/CTS
+# handshake). Not verified on hardware: tests use a named pipe, which is not a COM port.
+
+[[regression]]
+id = "REG-162"
+title = "Serial on Windows: a write goes out while a read is pending"
+expected = "With the reader blocked waiting for data, a write completes at once (not after the read), close ends the pending read within a second, and the write timeout stays the writer's 5 s."
+status = "passing"
+test = "myxterm-comport: win::tests::a_write_does_not_wait_for_a_pending_read, win::tests::close_ends_a_pending_read_at_once, win::tests::close_ends_a_pending_write_at_once, win::tests::a_write_that_never_completes_times_out, win::tests::close_racing_data_never_hangs (Windows CI, named pipe in place of the device); tests::reads_wait_for_the_first_byte_and_writes_keep_their_own_timeout"
+platforms = ["windows"]
+
+[[bug]]
+id = "BUG-115"
+title = "QA B27: the wheel did not put tmux (mouse on) into copy mode, and did not move mc's panel over SSH"
+source = "QA batch B27 (W-8, W-11 on Windows 11 over SSH; L-5 on Linux Xfce, local tab), build 0.0.0-dev+cf18a9a, both through an RDP session"
+report_date = "2026-12-11"
+affected_version = "0.0.0-dev+cf18a9a (PR #232)"
+verification = "unverified"
+severity = "medium"
+status = "open"
+regression = "REG-171"
+# Not reproduced. Clicks, double clicks, menus and divider drags worked in the same sessions, and the wheel worked in
+# htop and vim (and in mc in the Linux local tab). What was checked: tmux 3.4's attach and `mouse on` bytes (also with
+# 3.6's colour-scheme request) and mc 4.8.33's startup bytes, fed through the live stream, leave 1000/1002 + SGR on;
+# the view then sends `CSI < 64 ; x ; y M` / 65 per line, no modifier bits, at the right cell (REG-171). tmux's default
+# root table binds only the plain WheelUpPane; mc 4.8.33 (run here in a pty with the same reports) moves only the
+# active panel and ignores a wheel over the inactive one and any wheel report with a modifier bit, while vim scrolls
+# with one: so the W-8 mc result matches a wheel over the inactive panel or a held modifier, not a missing report.
+# The view's one wheel-only condition is "the pane has focus and GPUI says the window is active" (review F3); clicks
+# don't need it. That it is what QA hit is not shown. Two wheel defects found on the way are fixed (BUG-116, BUG-117).
+# Next: hand test with `printf '\e[?1049h\e[?1002h\e[?1006h'; cat -v` in the same tab, which shows exactly what the
+# wheel sends (nothing, a modifier bit, or a wrong cell), and tmux -V on the lab host.
+# Follow-up, stuck RDP modifier (QA drives these desktops through MyXterm's own RDP tab): real, and fixed (BUG-121),
+# but most likely not this bug. The RDP client did leave Shift held on the remote after a shifted character with no
+# Shift key event (synthesized typing, Caps Lock), and Ctrl/Alt/Win after a synthesized chord; a remote Shift would
+# keep the inner MyXterm's wheel local (REG-041), a remote Ctrl/Alt would add a modifier bit that tmux and mc ignore.
+# But the stuck state ended at the next key sent as a key with its own (empty) modifiers, Enter included, and every
+# QA repro runs a command (Enter) after the last shifted character and before the wheel: tmux's split was followed by
+# the command that printed 300 lines, mc by `mc` + Enter. It also fits badly with the evidence: clicks would have been
+# Shift-clicks (kept local) or unbound modified clicks, yet pane focus clicks worked, and mc's wheel worked in the same
+# Linux session where tmux's failed. So this explains B27 only if a step not in the repro came between Enter and the
+# wheel. Still open; the cat -v hand test above is the next step.
+
+[[regression]]
+id = "REG-171"
+title = "tmux and mc's own mode bytes leave the mouse on, and the wheel reaches them as plain SGR 64/65 reports"
+expected = "After tmux 3.4's attach and mouse-on bytes (with and without 3.6's ?2031h / ?996n) and 300 lines: Drag tracking, SGR, alternate screen, live view; a click then the wheel give CSI<0;5;3M CSI<0;5;3m and three CSI<64;5;3M; three 0.4-line steps down give one CSI<65;11;6M. After mc 4.8.33's startup bytes (?1001s included): Drag + SGR; the wheel gives 65, 65, 64 at the cell under the pointer."
+status = "passing"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::tmux_with_mouse_on_gets_the_wheel, terminal_view::mouse_report_tests::mc_startup_bytes_get_the_wheel"
+
+[[bug]]
+id = "BUG-116"
+title = "Shift+wheel did nothing in a terminal on Windows, Linux (X11) and with macOS mice, also over mc or tmux"
+source = "Found while tracing QA B27 (W-14 left Shift+wheel unverified)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-172"
+# Root cause: GPUI turns Shift+wheel into a horizontal turn (gpui_windows events.rs handle_mouse_wheel_msg,
+# gpui_linux x11 make_scroll_wheel_event; macOS does the same for mice), and the terminal read only the vertical part:
+# the turn was 0 lines and nothing happened, though Shift+wheel is the documented way to the local scrollback over a
+# program that has the mouse (REG-041). The tests sent a vertical delta with Shift, so they passed. Fix: with Shift
+# held and no vertical part, the horizontal part is the turn. Not checked by hand.
+
+[[regression]]
+id = "REG-172"
+title = "Shift+wheel that arrives as a horizontal turn scrolls the local scrollback"
+expected = "With 1002+1006 on and 200 lines of scrollback, a Shift turn of (3, 0) lines scrolls back 3 lines and sends nothing; the same turn without Shift scrolls nothing and sends nothing."
+status = "passing"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::shift_wheel_turned_horizontal_still_scrolls_the_scrollback"
+
+[[bug]]
+id = "BUG-117"
+title = "A wheel delta that is not a number would stop the wheel in that pane for good"
+source = "Found while tracing QA B27"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+regression = "REG-173"
+# Root cause: the view adds every wheel delta to an accumulator; a NaN or infinite delta (GPUI's X11 smooth-scroll
+# multiplier divides by the axis increment without a zero check) made it NaN for good, after which every turn sent
+# zero reports and scrolled nothing. Fix: a turn that is not a finite number of lines is dropped. Not seen in the field.
+
+[[regression]]
+id = "REG-173"
+title = "NaN and infinite wheel deltas are dropped and the next turn works"
+expected = "NaN, +inf and -inf turns send nothing; the next 1-line turn sends CSI<64;2;2M."
+status = "passing"
+test = "myxterm-desktop: terminal_view::mouse_report_tests::a_wheel_delta_that_is_not_a_number_is_dropped"
+
+[[bug]]
+id = "BUG-121"
+title = "RDP tab: a synthesized shifted character, a Caps Lock capital or a synthesized chord left Shift, Ctrl, Alt or Win held on the remote"
+source = "Found while tracing QA B27 (the QA desktops are driven through MyXterm's own RDP tab)"
+report_date = "2026-12-11"
+affected_version = "0.1.1 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-177"
+# Root cause: the RDP keyboard (crates/rdp/src/input.rs) pressed the modifiers a key or character needed and left
+# them for the next modifier change to release. Typing with real modifier keys sends those changes; a capital typed
+# with Caps Lock, text from automation, auto-type, dictation or the character viewer, and a synthesized chord
+# (Ctrl+B from automation) send none, so Shift (or Ctrl, Alt, Win) stayed down on the remote until the next key sent
+# as a key. Mouse and wheel events never touched the modifiers, so a click or wheel turn in between carried it:
+# Shift-clicks, Ctrl-wheel zoom, a Shift wheel kept local by a terminal on the remote. Fix: after every key and
+# character the client releases each modifier it pressed that the user doesn't hold (a held one the character needed
+# up is not tapped again: a lone Alt tap opens the remote's menu bar); before every mouse press, release, move and
+# wheel turn the remote is brought to the event's own modifiers, so Shift+click and Ctrl+drag work; capturing the
+# keyboard starts from the modifiers held then; focus loss still releases everything. Input translation only: the
+# client's key events; the engine and the protocol are unchanged. Not checked by hand over a live RDP session.
+
+[[regression]]
+id = "REG-177"
+title = "No modifier stays held on the remote after a synthesized chord or shifted character; pointer events carry exactly the local modifiers"
+expected = "A synthesized Ctrl+B is LCtrl down, B, LCtrl up; text % is LShift down, 5, LShift up; AB has one Shift around both; a pointer event afterwards sends nothing. With Shift held (modifier event) A% send no Shift keys, a then releases Shift and the next Shift pointer event presses it again; with Ctrl held, Ctrl+C is the key alone and a Ctrl pointer event sends nothing. A pointer event with no modifiers after Ctrl+Shift releases both; focus loss releases what a pointer event pressed. Every mouse and wheel handler in the RDP pane syncs modifiers before it sends, only while it has the keyboard, and a capture starts from the window's modifiers."
+status = "passing"
+test = "myxterm-rdp: input::tests::synthesized_chords_and_shifted_text_leave_no_modifier_held, input::tests::physically_held_modifiers_stay_held, input::tests::a_pointer_event_carries_exactly_the_local_modifiers; myxterm-desktop: rdp_view::tests::pointer_events_sync_the_remote_modifiers_first"
+
+[[bug]]
+id = "BUG-123"
+title = "The mouse wheel did not move some tool pages over parts of them (Updates body, Credentials empty state, Run on hosts header)"
+source = "Hand QA B28 (build 0.0.0-dev+b64fdf7, Windows 11, ~795x526 window, driven through an RDP session): follow-up to BUG-110"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 with BUG-110, and earlier"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+regression = "REG-179"
+# Not reproduced. In the test window the wheel moves every tool page at every point of a 6x9 grid (header, empty
+# state, body text, cards, inner lists; down from the top and up from the end) at 795x526, 800x500 and 1024x700, with
+# 30 saved sessions so Run on hosts has its host lists, and Credentials shows its empty state. Ruled out by reading:
+# nothing in these pages handles the wheel, stops it or covers the page (`occlude`) in the states drawn; GPUI's own
+# scroll listener never stops the event, so an inner list scrolls together with the page, not instead of it; the
+# Windows wheel message is turned into a ScrollEvent at the right client point. What GPUI does need is that the
+# wheel event reaches the page's own listener with the page's hitbox under the pointer: an element that stops the
+# event or an occluding block inside the page leaves the page where it was (shown by a test page with both). One real
+# defect of BUG-110's bar was found on the way (apps/desktop/src/page_scroll.rs, the MouseMove handler): a thumb drag
+# whose release never reached the page (released over something that stops it, outside the window, or lost through
+# a remote desktop) stayed a drag, so every later pointer move put the page back under the pointer and undid each
+# wheel turn; QA dragged the thumb on every page. Fixes, both in page_scroll.rs: a drag ends at the first move without
+# the left button held; and the page now takes the wheel itself when nothing else moved it: a capture-phase
+# listener on a page-wide hitbox (drawn above the page's content, below sheets, menus and toasts) notes the offset,
+# and once the event is done, if the page's own listener did not move it, moves it by the same step (clamped). When
+# GPUI moved the page this does nothing, so a page never moves twice. Which of these QA hit is not shown; not checked
+# by hand on any OS.
+
+[[regression]]
+id = "REG-179"
+title = "The wheel moves a tool page wherever the pointer is over it, once, never under a sheet, and a lost thumb release doesn't undo it"
+expected = "Each tool page taller than its area moves with the wheel at every point of a 6x9 grid over it (down from the top, up from the end) at 795x526, 800x500 and 1024x700 with 30 saved sessions; on a test page the wheel over a block whose handler stops the event and over an occluding block moves the page by the same step as over the header, once, and back up, never above the top; a sheet over the page keeps the wheel; after a thumb drag whose release never arrives, the next move without the button ends the drag, the wheel moves the page and moving the pointer leaves it there."
+status = "passing"
+test = "myxterm-desktop: workspace::settings_scroll_ui_tests::the_wheel_anywhere_over_a_tool_page_scrolls_it, page_scroll::tests::the_wheel_moves_the_page_whatever_is_under_the_pointer, page_scroll::tests::a_sheet_over_the_page_keeps_the_wheel, page_scroll::tests::a_drag_without_its_release_ends_and_the_wheel_still_works"
+
+[[bug]]
+id = "BUG-125"
+title = "Linux X11: a window maximized, closed and opened again restored to nearly full screen instead of its size before maximizing"
+source = "Hand QA B28 (build 0.0.0-dev+b64fdf7, Linux Xfce over xrdp): ~1220x860, maximize, close with the title-bar X, launch again: maximized (good), Restore gave ~1355x1000 (1/1); Windows passed the same steps"
+report_date = "2026-12-11"
+affected_version = "release/batch-2026-12-11 with BUG-109, and 0.1.1 and earlier"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+regression = "REG-181"
+# Root cause (code reading of GPUI's X11 backend; QA's result matches it): gpui_linux x11/window.rs reports bounds
+# from ConfigureNotify (`set_bounds`, which fires the bounds observers at once) and the maximized state from the
+# `_NET_WM_STATE` property (`set_wm_properties`, a separate PropertyNotify), and `window_bounds()` returns
+# Windowed(current bounds) until both maximized flags are set, then Maximized(current bounds), the maximized frame,
+# never the restore size. xfwm4 configures the window to the maximized size before it sets the state, so for one
+# report the window is "normal at 1355x1000". apps/desktop/src/window_geometry.rs `record` took that as the new
+# normal bounds, and the Maximized report that followed kept them as the bounds to return to (it keeps the last
+# normal ones because X11 gives no restore size). window.toml then held Maximized + 1355x1000; on X11 the next run
+# opens the window normal at the saved bounds and maximizes it after it shows (BUG-109), so the window manager's own
+# restore size was 1355x1000 too. Windows reports the restore size with the maximized state (GetWindowPlacement),
+# so it never had this. Fix: on X11 the tracker keeps the last normal bounds it saw (eight) and a maximized or
+# full-screen window returns to the newest of them whose size isn't the maximized frame (`restore_bounds`); with
+# none, the default size centred. A record written before the fix (maximized, bounds to return to filling the
+# display) opens maximized and returns to the default size (`place`). Other platforms unchanged. Not checked by hand.
+
+[[regression]]
+id = "REG-181"
+title = "X11: a maximized window comes back maximized and returns to its size before maximizing, whatever order the size and state arrive in"
+expected = "Reports normal 1220x860, normal 1355x1000 (the maximized size before the state), maximized 1355x1000: the record is maximized with 1220x860 to return to (the old record() alone gave 1355x1000). Opened again from that record (normal at 1220x860, then maximized), and with the state before the size, the record is the same; restored, it is normal 1220x860. A record maximized at the frame's size with nothing else known returns to the default size; elsewhere than X11 nothing changes. A saved maximized record whose bounds fill the display opens maximized with the default size to return to; a normal window that fills the display keeps its size; a real restore size is kept."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::on_x11_a_maximized_window_returns_to_its_size_before_maximizing, window_geometry::tests::a_maximized_record_whose_restore_bounds_fill_the_display_returns_to_the_default_size"
+
+[[bug]]
+id = "BUG-127"
+title = "macOS: a window zoomed, quit and opened again un-zoomed to the zoomed size instead of its size before zooming"
+source = "Hand QA B30 (build 0.0.0-dev+fd8acf8, macOS): 900x600, red close + relaunch kept 900x600 (good); Window > Zoom, Cmd+Q, relaunch: opened zoomed (good), Zoom off gave 3420x1390 instead of 900x600; native full screen persisted fine"
+report_date = "2026-12-12"
+affected_version = "release/batch-2026-12-11 with BUG-109/BUG-125, and 0.1.1 and earlier"
+verification = "unverified"
+severity = "medium"
+status = "fixed"
+regression = "REG-183"
+# Root cause (code reading of GPUI's macOS backend; QA's result matches it): gpui_macos window.rs `window_bounds()`
+# returns Fullscreen(restore bounds) in native full screen and otherwise Windowed(current frame); it never returns
+# Maximized. A zoomed window is only visible through `is_maximized()` (frame size == the screen's visibleFrame).
+# apps/desktop/src/window_geometry.rs `changed` mapped the report as given, so a zoom was recorded as a normal
+# window at the zoomed frame (3420x1390), and window.toml held Normal + 3420x1390. The next run opened a normal
+# window at that size, which looks zoomed; AppKit's `zoom:` on a window already at its standard frame has no other
+# user frame to return to, so Zoom off kept 3420x1390. Full screen was fine because GPUI reports its restore bounds.
+# Fix: `changed` reports a windowed frame for which `is_maximized()` is true as Maximized, and on macOS the tracker
+# keeps the bounds to return to as on X11 (BUG-125): the last normal bounds the window rested at, skipping the sizes
+# AppKit's zoom animation reports on the way (`restore_bounds`, 150 ms; of a quick series only the first and
+# newest are kept, so a long animation cannot push the rested bounds out). The record is Maximized + 900x600; GPUI
+# opens WindowBounds::Maximized(900x600) at 900x600 and then zooms, so AppKit's user frame is 900x600. A record
+# written before the fix (normal, exactly the visible frame's size) opens zoomed with the default size to return
+# to (`place`, macOS only). Not checked by hand.
+
+[[regression]]
+id = "REG-183"
+title = "macOS: a zoomed window comes back zoomed and un-zooms to its size before zooming"
+expected = "Normal 900x600 held, then zoom animation steps, then zoomed 3420x1390 (reported windowed, is_maximized true, handed on as maximized): the record is maximized with 900x600 to return to (the old record() gave normal 3420x1390). Placed from that record: maximized at 900x600 (GPUI opens it there, then zooms). Opened again, with or without a short normal report and the steps before the zoom, the record is the same; un-zoomed, normal 900x600. Full screen keeps the restore bounds macOS reports. A normal record exactly the visible frame's size (written before the fix) opens zoomed with the default size to return to; a larger one from a display that got smaller is only shrunk."
+status = "passing"
+test = "myxterm-desktop: window_geometry::tests::on_macos_a_zoomed_window_returns_to_its_size_before_zooming"

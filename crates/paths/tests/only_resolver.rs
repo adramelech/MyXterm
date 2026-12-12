@@ -26,6 +26,11 @@ const FORBIDDEN: &[&str] = &[
 /// (file, pattern, why it is not a MyXterm data location).
 const ALLOWED: &[(&str, &str, &str)] = &[
     (
+        "apps/desktop/src/self_check.rs",
+        "\"APPDATA\"",
+        "--self-check --registry-probe: a child process writes a test file straight into %APPDATA% on purpose, outside MyXterm's folders, to check MSIX virtualization (ADR-0012); never MyXterm data",
+    ),
+    (
         "crates/vault/src/external.rs",
         "\"XDG_",
         "names of variables passed through to password-manager CLIs; MyXterm writes nothing there",

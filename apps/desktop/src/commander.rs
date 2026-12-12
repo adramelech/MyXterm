@@ -610,7 +610,7 @@ impl CommanderView {
         // Background events never move focus or change the active panel (FTP_COMMANDER_R1 acceptance 7).
         match e.clone() {
             ConnEvent::State => self.sync_state(cx),
-            ConnEvent::RemoteHost(_) => {}
+            ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) => {}
             ConnEvent::Listing {
                 generation,
                 path,
@@ -2690,6 +2690,7 @@ impl Render for CommanderView {
             .bg(c(color::TERMINAL))
             .font_family(theme::UI_FONT)
             .text_size(px(size::UI_TEXT))
+            .text_color(c(color::TEXT))
             .child(
                 div().absolute().top_0().left_0().size_full().child(
                     canvas(

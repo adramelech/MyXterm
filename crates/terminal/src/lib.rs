@@ -15,6 +15,7 @@ mod feed;
 mod filter;
 pub mod links;
 pub mod marks;
+pub mod mouse;
 mod notice;
 mod osc7;
 pub mod osc_filter;
@@ -718,6 +719,12 @@ impl Session {
         self.tee.is_some()
     }
 
+    /// Whether ordinary input is dropped right now: the input lock is set, or a protocol (an in-band file transfer)
+    /// owns the wire. The mouse stays the terminal's own then (TERM-102): a report would only be dropped.
+    pub fn input_dropped(&self) -> bool {
+        tee::locked(&self.input_lock) || self.gate.owned()
+    }
+
     /// The session's input lock: while set, nothing reaches the child or stream (typed input, pastes and the
     /// terminal's own replies alike).
     pub fn input_lock(&self) -> InputLock {
@@ -1189,6 +1196,13 @@ impl Session {
     /// Whether the alternate screen (vim, less, htop) is showing. Cheaper than a snapshot.
     pub fn alt_screen(&self) -> bool {
         self.term.lock().mode().contains(TermMode::ALT_SCREEN)
+    }
+
+    /// The mouse modes the program set (1000/1002/1003, 1005/1006, 1007) with the cursor-key mode, the screen and
+    /// the view's scrollback offset: everything a mouse event needs, under one lock (TERM-102).
+    pub fn mouse_mode(&self) -> mouse::MouseMode {
+        let t = self.term.lock();
+        mouse::MouseMode::from_term(*t.mode(), t.grid().display_offset())
     }
 }
 
