@@ -34,6 +34,22 @@ pub enum RdpClient {
     System,
 }
 
+fn is_system_vnc(c: &VncClient) -> bool {
+    *c == VncClient::System
+}
+
+/// Which program opens VNC sessions left on "As in Settings" (PROTO-004). The system app stays the default while the
+/// built-in tab is new; Settings offers Built-in only where the VNC engine is installed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum VncClient {
+    /// The system's VNC app (Screen Sharing, TigerVNC, Remmina...).
+    #[default]
+    System,
+    /// A MyXterm tab (the bundled VNC engine). Without the engine the system app opens instead.
+    Builtin,
+}
+
 /// "Option as Meta" (S14.02): which Option (Alt) key sends ESC + key in a terminal instead of its composed character
 /// (Option+B: ESC b, not ∫). Off by default: Option then types the layout's characters (@, €, [ on many layouts).
 /// Left and Right are macOS only (the app can tell the sides apart there); elsewhere the setting is Off or Both.
@@ -120,6 +136,10 @@ pub struct Settings {
     /// choice wins over this. The older `rdp_in_tab` switch (default off) is no longer read.
     #[serde(default)]
     pub rdp_client: RdpClient,
+    /// "VNC client" (PROTO-004): the system's VNC app (default) or MyXterm's own VNC tab. A session's own "Open in"
+    /// choice wins over this.
+    #[serde(default, skip_serializing_if = "is_system_vnc")]
+    pub vnc_client: VncClient,
     /// "Copy on select" (TERM-124, PuTTY style): text selected with the mouse in a terminal goes to the clipboard
     /// when the button is released. Off by default.
     #[serde(default)]
@@ -342,6 +362,7 @@ impl Default for Settings {
             collapsed_folders: None,
             lock_arrangement: false,
             rdp_client: RdpClient::Builtin,
+            vnc_client: VncClient::System,
             copy_on_select: false,
             mouse_paste: MousePaste::Off,
             rdp_clipboard: true,
@@ -675,6 +696,20 @@ mod tests {
 
     /// Discussion #89: RDP opens in the built-in client by default; a file from before the setting (with or without
     /// the old experimental switch) reads as built-in, and the choice round-trips.
+    #[test]
+    fn vnc_client_defaults_to_the_system_app_and_round_trips() {
+        assert_eq!(Settings::default().vnc_client, VncClient::System);
+        let back = toml::to_string(&Settings::default()).expect("write");
+        assert!(
+            !back.contains("vnc_client"),
+            "the default is not written: {back}"
+        );
+        let s: Settings = toml::from_str("vnc_client = \"builtin\"").expect("builtin");
+        assert_eq!(s.vnc_client, VncClient::Builtin);
+        let back = toml::to_string(&s).expect("write");
+        assert!(back.contains("vnc_client = \"builtin\""), "{back}");
+    }
+
     #[test]
     fn rdp_client_defaults_to_built_in_and_round_trips() {
         assert_eq!(Settings::default().rdp_client, RdpClient::Builtin);

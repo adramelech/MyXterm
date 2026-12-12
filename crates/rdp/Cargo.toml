@@ -8,12 +8,8 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+myxterm-remote-display = { path = "../remote-display" }
 myxterm-tlstrust = { path = "../tlstrust" }
 zeroize = "1.7"
-
-# Windows: the helper runs in a job object with KILL_ON_JOB_CLOSE, so it dies with the app even if the app is killed
-# (RDP_EMBED_R1 Q2). Safe wrapper over the Win32 job API (MIT OR Apache-2.0), on the windows crate already in the graph.
-[target.'cfg(windows)'.dependencies]
-win32job = "=2.1.0"
 
 [dev-dependencies]

@@ -1,0 +1,18 @@
+[package]
+name = "myxterm-remote-display"
+version = "0.1.0"
+publish = false
+description = "MyXterm remote desktops in a tab, protocol-neutral app side: helper-process supervisor, pipe framing, bounded framebuffer with damage, pane fit. Shared by RDP (PROTO-003) and VNC (PROTO-004)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Kept this small on purpose (VNC_TAB_R1 M6): this crate is also compiled under the RDP helper's own lockfile
+# (engines/rdp-engine), so no tokio, no TLS, nothing that could pull a second version of a shared dependency.
+[dependencies]
+zeroize = "1.7"
+
+# Windows: the helper runs in a job object with KILL_ON_JOB_CLOSE, so it dies with the app even if the app is killed
+# (RDP_EMBED_R1 Q2). Safe wrapper over the Win32 job API (MIT OR Apache-2.0), on the windows crate already in the graph.
+[target.'cfg(windows)'.dependencies]
+win32job = "=2.1.0"

@@ -1,0 +1,1049 @@
+//! The app's security decisions for one VNC attempt, as pure functions (ADR-0014 points 5-7 and 14, design review
+//! VNC-UI-R4 B1, M2, M5): which choices the request allows and why, what to record afterwards, and which card a
+//! failure shows. The view only draws what these return.
+
+use crate::proto::{
+    FailKind, MAX_PIXELS, MAX_SIDE, Offered, allowed, engine_error, net_error, security,
+    timeout_at, tls_error,
+};
+use crate::records::Word;
+
+/// How the connection reaches the VNC server (ADR point 5, review VNC-TUNNEL-R1 B1). Only a loopback literal
+/// through a tunnel keeps the whole way encrypted without TLS: there the VNC server is on the SSH server itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Path {
+    /// The app dials the target itself.
+    Direct,
+    /// Target is 127.0.0.0/8, ::1 or `localhost`: the VNC server is on the SSH server itself.
+    TunnelLoopback,
+    /// Target string equals the via session's host string (canonical): same machine by name, resolved over there.
+    TunnelSameHost,
+    /// Anything else: SSH to the via host, then plain TCP on the far network.
+    TunnelOnward,
+}
+
+/// The target host is provably the SSH server itself: an IP literal that is loopback (127.0.0.0/8, `::1`) or
+/// `localhost` in any case. Nothing else (not `127.1`, `0.0.0.0`, `::ffff:127.0.0.1`, `localhost.`,
+/// `localhost.localdomain`, brackets or a zone id): what is not provably loopback gets the stricter rule. Checked on
+/// the string the tunnel is opened to, trimmed only, so name resolution on the far side can't matter.
+pub fn loopback_literal(host: &str) -> bool {
+    let host = host.trim();
+    host.eq_ignore_ascii_case("localhost")
+        || host
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback())
+}
+
+/// The path to `target_host`: direct without a via, otherwise by what the target names (`via_host` is the tunnel's
+/// SSH session host, without a port).
+pub fn path_for(via_host: Option<&str>, target_host: &str) -> Path {
+    let Some(via) = via_host else {
+        return Path::Direct;
+    };
+    if loopback_literal(target_host) {
+        return Path::TunnelLoopback;
+    }
+    let canonical = |h: &str| myxterm_tlstrust::pins::canonical_host(h.trim());
+    match (canonical(via), canonical(target_host)) {
+        (Some(v), Some(t)) if v == t => Path::TunnelSameHost,
+        _ => Path::TunnelOnward,
+    }
+}
+
+/// PROD connects only with TLS, unless the path is a loopback literal through a tunnel (ADR point 5).
+pub fn prod_needs_tls(prod: bool, path: Path) -> bool {
+    prod && path != Path::TunnelLoopback
+}
+
+/// Why the allowed set is narrower than everything MyXterm speaks. All false: every choice is allowed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Narrowed {
+    /// PROD on any path but a loopback literal through a tunnel: never without TLS (ADR 5).
+    pub prod: bool,
+    /// The session's Require TLS tick.
+    pub require_tls: bool,
+    /// The record says this identity used TLS before (ADR 7).
+    pub tls_seen: bool,
+    /// A certificate is pinned for this identity.
+    pub pinned: bool,
+}
+
+impl Narrowed {
+    pub fn any(&self) -> bool {
+        self.prod || self.require_tls || self.tls_seen || self.pinned
+    }
+
+    /// A downgrade, not just a policy: the identity had TLS before.
+    pub fn had_tls(&self) -> bool {
+        self.tls_seen || self.pinned
+    }
+}
+
+/// The [`allowed`] bits for one attempt and the reasons they are narrowed. The only place the request's set is
+/// computed: PROD (unless the path is a loopback literal through a tunnel), Require TLS, a `tls` record and a pin
+/// each make it TLS-only.
+pub fn allowed_for(
+    prod: bool,
+    path: Path,
+    require_tls: bool,
+    record: Option<Word>,
+    pinned: bool,
+) -> (u32, Narrowed) {
+    let n = Narrowed {
+        prod: prod_needs_tls(prod, path),
+        require_tls,
+        tls_seen: record == Some(Word::Tls),
+        pinned,
+    };
+    let bits = if n.any() { allowed::TLS } else { allowed::ALL };
+    (bits, n)
+}
+
+/// What to write to the record once an attempt reached the desktop (`tls`: with a verified certificate;
+/// `plain_ok_ticked`: the first-unencrypted card's "don't show this again" was ticked; `no_record`: this attempt
+/// came from "Connect without TLS…", which never writes a record). Never for PROD; never weaker than what is there;
+/// `plain-ok` only on a direct route (a tunnel has no first-unencrypted card, so nothing was ticked).
+pub fn record_to_write(
+    prod: bool,
+    path: Path,
+    current: Option<Word>,
+    tls: bool,
+    plain_ok_ticked: bool,
+    no_record: bool,
+) -> Option<Word> {
+    if prod || no_record || current == Some(Word::Tls) {
+        return None;
+    }
+    if tls {
+        return Some(Word::Tls);
+    }
+    (path == Path::Direct && plain_ok_ticked && current.is_none()).then_some(Word::PlainOk)
+}
+
+/// Whether the first-unencrypted card shows before `Go` (a direct route, a choice without TLS, no `plain-ok`). A
+/// tunnel never shows it: the route was chosen in the editor, and the plate and the password card say what is
+/// encrypted.
+pub fn ask_before_unencrypted(path: Path, unencrypted: bool, record: Option<Word>) -> bool {
+    path == Path::Direct && unencrypted && record != Some(Word::PlainOk)
+}
+
+/// A failure that means the server stopped waiting while a card waited for the user (VNC-UI-R4 M5): the card stays
+/// and the answer starts a new attempt. Not MyXterm's own 5-minute wait for the answer (that ends with its card).
+pub fn server_stopped_waiting(kind: FailKind, numbers: &[u32; 10]) -> bool {
+    match kind {
+        FailKind::Timeout => !matches!(numbers[0], timeout_at::GO_WAIT | timeout_at::PASSWORD_WAIT),
+        FailKind::ClosedBeforeConnected | FailKind::UnexpectedData | FailKind::Network => true,
+        _ => false,
+    }
+}
+
+/// What an answer on a card was for. A new attempt is answered by itself only when it asks exactly the same.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Question {
+    pub chosen: u8,
+    pub auth: Option<crate::proto::Auth>,
+    pub tls: bool,
+    pub sha256: Option<[u8; 32]>,
+}
+
+/// The buttons a card can carry, in the order shown; the first is focused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Button {
+    Disconnect,
+    Close,
+    Reconnect,
+    /// Reconnect once with the largest desktop MyXterm allows.
+    ReconnectLarger,
+    EditSession,
+    /// "Connect without TLS…": a new attempt without TLS, which shows the first-unencrypted card.
+    ConnectWithoutTls,
+    /// Open in the system VNC app ("MyXterm cannot check that app's encryption").
+    SystemClient,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CardKind {
+    /// The identity had TLS and now offers none: Disconnect only.
+    Downgrade,
+    /// The session's policy refuses what the server offers.
+    Policy,
+    /// Anything else that ended the attempt or the session.
+    Ended,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Card {
+    pub kind: CardKind,
+    pub title: String,
+    /// MyXterm's own sentences. Server text (a reason, the desktop name) only goes under Details, never here.
+    pub body: String,
+    pub buttons: Vec<Button>,
+}
+
+/// What the view knows besides the failure.
+#[derive(Clone, Copy, Debug)]
+pub struct Context {
+    pub prod: bool,
+    pub narrowed: Narrowed,
+    /// The outer list from this attempt's `Security`, when it came.
+    pub offered: Option<Offered>,
+    /// [`crate::sequence::Sequence::retry_without_tls`] has a request.
+    pub can_retry_without_tls: bool,
+    /// The server's minor RFB version from `Security` (0 before).
+    pub minor: u8,
+    /// The failure carries server text (shown under Details).
+    pub has_detail: bool,
+}
+
+/// Our names for the security types a server offers.
+pub fn type_names(o: &Offered) -> String {
+    let names: Vec<String> = (0..=255u8)
+        .filter(|&t| o.contains(t))
+        .map(|t| match t {
+            security::NONE => "None".into(),
+            security::VNC_AUTH => "VNC password".into(),
+            security::VENCRYPT => "VeNCrypt".into(),
+            security::APPLE_DH => "Apple (macOS Screen Sharing)".into(),
+            5 => "RA2".into(),
+            16 => "Tight".into(),
+            18 => "TLS (anonymous)".into(),
+            t => format!("type {t}"),
+        })
+        .collect();
+    if names.is_empty() {
+        "nothing".into()
+    } else {
+        names.join(", ")
+    }
+}
+
+fn offered_bits(n: &[u32; 10]) -> Offered {
+    let mut b = [0u8; 32];
+    for (i, w) in n[..8].iter().enumerate() {
+        b[i * 4..i * 4 + 4].copy_from_slice(&w.to_le_bytes());
+    }
+    Offered(b)
+}
+
+fn ended(title: &str, body: impl Into<String>, buttons: &[Button]) -> Card {
+    Card {
+        kind: CardKind::Ended,
+        title: title.into(),
+        body: body.into(),
+        buttons: buttons.to_vec(),
+    }
+}
+
+/// The policy refusal for a choice-less server, worded by the strongest reason.
+fn policy_card(ctx: &Context, what: String) -> Card {
+    let (title, why) = if ctx.narrowed.prod {
+        (
+            "Not connected: PROD needs encryption",
+            "PROD never connects without encryption.",
+        )
+    } else if ctx.narrowed.require_tls {
+        (
+            "Not connected: TLS required",
+            "This session requires TLS (Require TLS is on).",
+        )
+    } else {
+        ("Not connected", "")
+    };
+    let mut buttons = vec![Button::Close];
+    if !ctx.prod {
+        buttons.insert(0, Button::EditSession);
+        buttons.push(Button::SystemClient);
+    }
+    Card {
+        kind: CardKind::Policy,
+        title: title.into(),
+        body: if why.is_empty() {
+            what
+        } else {
+            format!("{why} {what} MyXterm stopped before sending a password or any input.")
+        },
+        buttons,
+    }
+}
+
+fn downgrade_card(prod: bool, minor: u32, offered: &str) -> Card {
+    let clear = if prod {
+        ""
+    } else {
+        " If the server was really reconfigured: Edit session > Forget TLS record\u{2026}"
+    };
+    Card {
+        kind: CardKind::Downgrade,
+        title: "This server used TLS before".into(),
+        body: format!(
+            "It now offers no TLS (RFB 3.{minor}, offers: {offered}). MyXterm stopped before sending a password or \
+             any input.{clear}"
+        ),
+        // Disconnect first and focused; Reconnect is narrowed the same way and sends nothing more (review F2).
+        buttons: vec![Button::Disconnect, Button::Reconnect],
+    }
+}
+
+/// Review F2: a server below the policy (RFB 3.3, no TLS) refused rather than offering anything, as TigerVNC does
+/// for a while after failed or cancelled attempts. Not a downgrade, and nothing here weakens the session.
+fn refused_below_policy_card(ctx: &Context, minor: u32) -> Card {
+    let still = if ctx.narrowed.had_tls() {
+        "This server used TLS before, so MyXterm still connects to it only with TLS."
+    } else if ctx.narrowed.prod {
+        "PROD never connects without encryption, so MyXterm still connects only with TLS."
+    } else if ctx.narrowed.require_tls {
+        "This session requires TLS, so MyXterm still connects only with TLS."
+    } else {
+        "MyXterm still connects to it only with TLS."
+    };
+    let reason = if ctx.has_detail {
+        " The server's reason is under Details."
+    } else {
+        ""
+    };
+    Card {
+        kind: CardKind::Policy,
+        title: "The server refused the connection".into(),
+        body: format!(
+            "It answered with RFB 3.{minor}, which has no TLS, and refused before offering any sign-in. Some servers \
+             (TigerVNC) do this for a while after several failed or cancelled attempts: wait a minute, then \
+             Reconnect. {still} No password or input was sent.{reason}"
+        ),
+        buttons: vec![Button::Reconnect, Button::Close],
+    }
+}
+
+/// The card for a failure. Exhaustive over [`FailKind`]: a new kind does not compile until it has a card.
+pub fn card_for(kind: FailKind, numbers: &[u32; 10], ctx: &Context) -> Card {
+    use Button::*;
+    let retry = [Reconnect, Close];
+    match kind {
+        FailKind::Network => ended(
+            "Could not connect",
+            match numbers[0] {
+                net_error::RESOLVE => "The host name could not be found.",
+                net_error::REFUSED => {
+                    "Nothing accepts connections on that port: is the VNC server running?"
+                }
+                net_error::UNREACHABLE => "The network can't reach the host.",
+                net_error::RESET => "The connection was reset.",
+                net_error::TIMED_OUT => "The host did not answer.",
+                _ => "A network error ended the connection.",
+            },
+            &retry,
+        ),
+        FailKind::Timeout => ended(
+            "Timed out",
+            match numbers[0] {
+                timeout_at::GO_WAIT | timeout_at::PASSWORD_WAIT => {
+                    "No answer for 5 minutes. Nothing was sent."
+                }
+                timeout_at::CONNECT => "The host did not answer.",
+                timeout_at::WRITE => "The server stopped reading what MyXterm sends.",
+                _ => "The server did not answer in time.",
+            },
+            &retry,
+        ),
+        FailKind::NotRfb => ended(
+            "Not a VNC server",
+            if numbers[0] == 1 {
+                "This port answers like an SSH server, not a VNC server. Check the port."
+            } else {
+                "This port does not answer like a VNC server. Check the port."
+            },
+            &[Close, EditSession],
+        ),
+        FailKind::UnsupportedVersion => {
+            let (major, minor) = (numbers[0], numbers[1]);
+            let body = if major == 0 && minor == 0 {
+                "This is a VNC repeater, which MyXterm does not support.".to_string()
+            } else if major > 3 {
+                format!(
+                    "This server speaks its own protocol version ({major}.{minor}, as RealVNC 4 and later do), which \
+                     MyXterm does not support."
+                )
+            } else {
+                format!("This server speaks RFB {major}.{minor}, which MyXterm does not support.")
+            };
+            ended("Version not supported", body, &[Close, SystemClient])
+        }
+        FailKind::VersionCannotMeetPolicy | FailKind::NoAllowedType => {
+            let (minor, offered) = if kind == FailKind::NoAllowedType {
+                (numbers[8], type_names(&offered_bits(numbers)))
+            } else {
+                (
+                    numbers[0],
+                    ctx.offered
+                        .map_or("nothing MyXterm may use".into(), |o| type_names(&o)),
+                )
+            };
+            if ctx.narrowed.had_tls() {
+                downgrade_card(ctx.prod, minor, &offered)
+            } else if ctx.narrowed.any() {
+                policy_card(
+                    ctx,
+                    format!("The server offers no TLS (RFB 3.{minor}, offers: {offered})."),
+                )
+            } else {
+                ended(
+                    "Security not supported",
+                    format!(
+                        "The server offers only security MyXterm does not support yet (RFB 3.{minor}, offers: \
+                         {offered})."
+                    ),
+                    &[Close, SystemClient],
+                )
+            }
+        }
+        FailKind::VeNCryptNoX509 => {
+            let what = if numbers[8] == 1 {
+                "The server's VeNCrypt list is empty.".to_string()
+            } else {
+                "The server's VeNCrypt offers no X.509 certificate.".to_string()
+            };
+            if ctx.narrowed.had_tls() {
+                downgrade_card(ctx.prod, u32::from(ctx.minor), "VeNCrypt without X.509")
+            } else {
+                let mut c = policy_card(ctx, what);
+                if ctx.can_retry_without_tls && !ctx.narrowed.any() && !ctx.prod {
+                    c.buttons.push(ConnectWithoutTls);
+                }
+                c
+            }
+        }
+        FailKind::Refused if numbers[0] == 1 => refused_below_policy_card(ctx, numbers[1]),
+        FailKind::Refused => ended(
+            "The server refused the connection",
+            if ctx.has_detail {
+                "The server gave a reason (see Details)."
+            } else {
+                "The server gave no reason."
+            },
+            &retry,
+        ),
+        FailKind::AuthFailed => {
+            if numbers[0] == 1 {
+                ended(
+                    "Sign-in locked",
+                    "The server refuses sign-ins for now (too many failed attempts). Wait before trying again.",
+                    &[Close, Reconnect],
+                )
+            } else {
+                ended(
+                    "Wrong password",
+                    "The server did not accept the password.",
+                    &retry,
+                )
+            }
+        }
+        FailKind::BytesBeforeTls => ended(
+            "TLS did not start",
+            "The server sent unencrypted data where TLS should start. MyXterm stopped; nothing was sent.",
+            &[Close, Reconnect],
+        ),
+        FailKind::Tls => ended(
+            "TLS failed",
+            match numbers[0] {
+                tls_error::NAME => "The host name can't be used to check a certificate.",
+                tls_error::PROTOCOL_VERSION => "The server's TLS version is too old.",
+                tls_error::HANDSHAKE => "The TLS handshake failed.",
+                _ => "TLS failed.",
+            },
+            &retry,
+        ),
+        FailKind::DesktopTooLarge => {
+            let (w, h) = (numbers[0], numbers[1]);
+            let fits = w <= u32::from(MAX_SIDE)
+                && h <= u32::from(MAX_SIDE)
+                && w.saturating_mul(h) <= MAX_PIXELS;
+            ended(
+                "Desktop too large",
+                format!("The desktop is {w}×{h}, larger than MyXterm allows by default."),
+                if fits {
+                    &[ReconnectLarger, Close]
+                } else {
+                    &[Close]
+                },
+            )
+        }
+        FailKind::DesktopEmpty => ended(
+            "No desktop",
+            "The server reported a desktop of 0 pixels.",
+            &retry,
+        ),
+        FailKind::Protocol => ended(
+            "Protocol error",
+            format!(
+                "The server sent something MyXterm can't read (error {}).",
+                numbers[0]
+            ),
+            &retry,
+        ),
+        FailKind::RefreshTimeout => ended(
+            "No picture",
+            "The server sent nothing for 10 s after this tab was shown again. The connection is probably dead.",
+            &retry,
+        ),
+        FailKind::Stalled => ended(
+            "Connection stalled",
+            "The server stopped reading what MyXterm sends.",
+            &retry,
+        ),
+        FailKind::MemoryLimit => ended(
+            "Memory limit",
+            format!(
+                "The VNC engine reached its memory limit ({} MiB) and stopped.",
+                numbers[0]
+            ),
+            &retry,
+        ),
+        FailKind::CredentialShape => ended(
+            "Sign-in not possible",
+            "The server asked for a sign-in MyXterm could not answer.",
+            &[Close],
+        ),
+        FailKind::Engine => ended(
+            "VNC engine error",
+            match numbers[0] {
+                engine_error::BAD_REQUEST => {
+                    "The VNC engine refused the connection request.".to_string()
+                }
+                engine_error::RANDOM => "The VNC engine could not get random numbers.".to_string(),
+                engine_error::NONCE => {
+                    "The VNC engine got an answer that was not for its question.".to_string()
+                }
+                n => format!("The VNC engine stopped (error {n})."),
+            },
+            &retry,
+        ),
+        FailKind::UnexpectedData => ended(
+            "Server spoke out of turn",
+            "The server sent data while MyXterm waited for you. MyXterm stopped; nothing was sent.",
+            &retry,
+        ),
+        FailKind::ClosedBeforeConnected => ended(
+            "Connection closed",
+            match numbers[0] {
+                0 => "The server closed the connection at once.",
+                1 => "The server closed the connection while agreeing on security.",
+                2 => "The server closed the connection during TLS.",
+                3 => "The server closed the connection during sign-in.",
+                _ => "The server closed the connection before showing the desktop.",
+            },
+            &retry,
+        ),
+        FailKind::TooManyResizes => ended(
+            "Desktop size changes",
+            "The server changed the desktop size too often.",
+            &retry,
+        ),
+    }
+}
+
+/// The card when `Sequence::go` refuses (PROD and a choice without TLS on a path that isn't a loopback literal
+/// through a tunnel).
+pub fn prod_unencrypted_card() -> Card {
+    Card {
+        kind: CardKind::Policy,
+        title: "Not connected: PROD needs encryption".into(),
+        body: "PROD never connects without encryption, and this server offers no TLS. MyXterm stopped before \
+               sending anything."
+            .into(),
+        buttons: vec![Button::Close],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PATHS: [Path; 4] = [
+        Path::Direct,
+        Path::TunnelLoopback,
+        Path::TunnelSameHost,
+        Path::TunnelOnward,
+    ];
+
+    #[test]
+    fn the_allowed_set_names_every_reason() {
+        let d = Path::Direct;
+        assert_eq!(
+            allowed_for(false, d, false, None, false),
+            (allowed::ALL, Narrowed::default())
+        );
+        let (bits, n) = allowed_for(true, d, false, None, false);
+        assert_eq!(bits, allowed::TLS);
+        assert!(n.prod && !n.had_tls());
+        let (bits, n) = allowed_for(true, Path::TunnelLoopback, false, None, false);
+        assert_eq!(
+            bits,
+            allowed::ALL,
+            "PROD to a loopback literal through a tunnel"
+        );
+        assert!(!n.any());
+        for path in [Path::TunnelSameHost, Path::TunnelOnward] {
+            let (bits, n) = allowed_for(true, path, false, None, false);
+            assert_eq!(bits, allowed::TLS, "PROD past the SSH server: {path:?}");
+            assert!(n.prod);
+        }
+        assert_eq!(allowed_for(false, d, true, None, false).0, allowed::TLS);
+        let (bits, n) = allowed_for(false, d, false, Some(Word::Tls), false);
+        assert_eq!(bits, allowed::TLS);
+        assert!(n.tls_seen && n.had_tls());
+        assert_eq!(
+            allowed_for(false, d, false, Some(Word::PlainOk), false).0,
+            allowed::ALL
+        );
+        let (bits, n) = allowed_for(false, d, false, None, true);
+        assert_eq!(bits, allowed::TLS);
+        assert!(n.pinned && n.had_tls());
+    }
+
+    /// Review VNC-TUNNEL-R1 B1: every combination of PROD, path, Require TLS, record and pin. The set is TLS-only
+    /// exactly when one reason holds, and PROD is a reason on every path but a loopback literal through a tunnel.
+    #[test]
+    fn the_allowed_set_over_prod_path_require_tls_record_and_pin() {
+        for prod in [false, true] {
+            for path in PATHS {
+                for require_tls in [false, true] {
+                    for record in [None, Some(Word::PlainOk), Some(Word::Tls)] {
+                        for pinned in [false, true] {
+                            let (bits, n) = allowed_for(prod, path, require_tls, record, pinned);
+                            let prod_reason = prod && path != Path::TunnelLoopback;
+                            let want = Narrowed {
+                                prod: prod_reason,
+                                require_tls,
+                                tls_seen: record == Some(Word::Tls),
+                                pinned,
+                            };
+                            let case = format!("{prod} {path:?} {require_tls} {record:?} {pinned}");
+                            assert_eq!(n, want, "{case}");
+                            let tls_only =
+                                prod_reason || require_tls || record == Some(Word::Tls) || pinned;
+                            assert_eq!(
+                                bits,
+                                if tls_only { allowed::TLS } else { allowed::ALL },
+                                "{case}"
+                            );
+                            assert_eq!(prod_needs_tls(prod, path), prod_reason, "{case}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Review VNC-TUNNEL-R1 B1: only provable loopback literals; everything else is the stricter side.
+    #[test]
+    fn the_loopback_table() {
+        for host in [
+            "127.0.0.1",
+            "127.0.0.2",
+            "127.255.255.254",
+            "::1",
+            "0:0:0:0:0:0:0:1",
+            "localhost",
+            "LOCALHOST",
+            "LocalHost",
+            " 127.0.0.1 ",
+            "\tlocalhost\n",
+        ] {
+            assert!(loopback_literal(host), "{host:?}");
+        }
+        for host in [
+            "",
+            "127.1",
+            "127.0.1",
+            "0.0.0.0",
+            "::",
+            "::ffff:127.0.0.1",
+            "[::1]",
+            "::1%lo",
+            "fe80::1%eth0",
+            "localhost.",
+            "localhost.localdomain",
+            "localhost6",
+            "ip6-localhost",
+            "127.0.0.1.nip.io",
+            "128.0.0.1",
+            "10.0.0.1",
+            "lab.example.test",
+        ] {
+            assert!(!loopback_literal(host), "{host:?}");
+        }
+    }
+
+    #[test]
+    fn the_path_follows_the_via_and_the_target() {
+        assert_eq!(path_for(None, "127.0.0.1"), Path::Direct);
+        assert_eq!(path_for(None, "db1.corp"), Path::Direct);
+        assert_eq!(path_for(Some("kvm.lab"), "127.0.0.1"), Path::TunnelLoopback);
+        assert_eq!(path_for(Some("kvm.lab"), "::1"), Path::TunnelLoopback);
+        assert_eq!(path_for(Some("kvm.lab"), "localhost"), Path::TunnelLoopback);
+        assert_eq!(path_for(Some("KVM.lab"), "kvm.LAB"), Path::TunnelSameHost);
+        assert_eq!(path_for(Some("kvm.lab"), " kvm.lab "), Path::TunnelSameHost);
+        assert_eq!(
+            path_for(Some("192.0.2.7"), "192.0.2.7"),
+            Path::TunnelSameHost
+        );
+        assert_eq!(path_for(Some("bastion"), "db1.corp"), Path::TunnelOnward);
+        assert_eq!(path_for(Some("bastion"), "127.1"), Path::TunnelOnward);
+        assert_eq!(
+            path_for(Some(""), ""),
+            Path::TunnelOnward,
+            "nothing to compare"
+        );
+        // The via is a loopback name too: only the target decides.
+        assert_eq!(path_for(Some("localhost"), "db1.corp"), Path::TunnelOnward);
+    }
+
+    #[test]
+    fn the_record_table() {
+        // (prod, current, tls, ticked) -> write, on a direct route
+        let cases = [
+            (false, None, true, false, Some(Word::Tls)),
+            (false, None, false, true, Some(Word::PlainOk)),
+            (false, None, false, false, None),
+            (false, Some(Word::PlainOk), true, false, Some(Word::Tls)),
+            (false, Some(Word::PlainOk), false, true, None),
+            (false, Some(Word::Tls), true, false, None),
+            (false, Some(Word::Tls), false, true, None),
+            (true, None, true, false, None),
+            (true, None, false, true, None),
+        ];
+        let d = Path::Direct;
+        // "Connect without TLS…" never writes, not even plain-ok.
+        assert_eq!(record_to_write(false, d, None, false, true, true), None);
+        assert_eq!(record_to_write(false, d, None, true, false, true), None);
+        for (prod, cur, tls, tick, want) in cases {
+            assert_eq!(
+                record_to_write(prod, d, cur, tls, tick, false),
+                want,
+                "{prod} {cur:?} {tls} {tick}"
+            );
+        }
+        // Through a tunnel: `tls` as on a direct route, `plain-ok` never.
+        for path in [
+            Path::TunnelLoopback,
+            Path::TunnelSameHost,
+            Path::TunnelOnward,
+        ] {
+            for (prod, cur, tls, tick, want) in cases {
+                let want = want.filter(|w| *w == Word::Tls);
+                assert_eq!(
+                    record_to_write(prod, path, cur, tls, tick, false),
+                    want,
+                    "{path:?} {prod} {cur:?} {tls} {tick}"
+                );
+            }
+        }
+        assert!(ask_before_unencrypted(d, true, None));
+        assert!(!ask_before_unencrypted(d, true, Some(Word::PlainOk)));
+        assert!(!ask_before_unencrypted(d, false, None), "TLS");
+        for path in [
+            Path::TunnelLoopback,
+            Path::TunnelSameHost,
+            Path::TunnelOnward,
+        ] {
+            assert!(!ask_before_unencrypted(path, true, None), "{path:?}");
+        }
+    }
+
+    fn ctx(prod: bool, n: Narrowed) -> Context {
+        Context {
+            prod,
+            narrowed: n,
+            offered: Some(Offered::from_types(&[1, 2])),
+            can_retry_without_tls: false,
+            minor: 8,
+            has_detail: false,
+        }
+    }
+
+    fn no_allowed(minor: u32, types: &[u8]) -> [u32; 10] {
+        let o = Offered::from_types(types);
+        let mut n = [0u32; 10];
+        for i in 0..8 {
+            n[i] = u32::from_le_bytes(o.0[i * 4..i * 4 + 4].try_into().unwrap());
+        }
+        n[8] = minor;
+        n
+    }
+
+    #[test]
+    fn a_server_that_had_tls_gets_the_downgrade_stop_with_disconnect_first() {
+        for n in [
+            Narrowed {
+                tls_seen: true,
+                ..Default::default()
+            },
+            Narrowed {
+                pinned: true,
+                ..Default::default()
+            },
+            Narrowed {
+                pinned: true,
+                prod: true,
+                ..Default::default()
+            },
+        ] {
+            for (kind, nums) in [
+                (FailKind::NoAllowedType, no_allowed(8, &[1, 2])),
+                (
+                    FailKind::VersionCannotMeetPolicy,
+                    [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                ),
+                (FailKind::VeNCryptNoX509, [0; 10]),
+            ] {
+                let c = card_for(kind, &nums, &ctx(n.prod, n));
+                assert_eq!(c.kind, CardKind::Downgrade, "{kind:?} {n:?}");
+                assert_eq!(c.buttons, [Button::Disconnect, Button::Reconnect]);
+                assert_eq!(
+                    c.body.contains("Forget TLS record"),
+                    !n.prod,
+                    "never offered for PROD"
+                );
+            }
+        }
+        let c = card_for(
+            FailKind::NoAllowedType,
+            &no_allowed(8, &[1, 2]),
+            &ctx(
+                false,
+                Narrowed {
+                    tls_seen: true,
+                    ..Default::default()
+                },
+            ),
+        );
+        assert!(
+            c.body.contains("RFB 3.8, offers: None, VNC password"),
+            "{}",
+            c.body
+        );
+    }
+
+    /// Review F2: a refusal below the policy (RFB 3.3, a lockout) is its own card for every narrowing: it says the
+    /// answer had no TLS, keeps the session TLS-only, and offers nothing that weakens it.
+    #[test]
+    fn a_refusal_below_the_policy_keeps_tls_and_offers_no_way_around() {
+        let cases = [
+            (
+                Narrowed {
+                    tls_seen: true,
+                    ..Default::default()
+                },
+                "This server used TLS before",
+            ),
+            (
+                Narrowed {
+                    pinned: true,
+                    ..Default::default()
+                },
+                "This server used TLS before",
+            ),
+            (
+                Narrowed {
+                    require_tls: true,
+                    ..Default::default()
+                },
+                "This session requires TLS",
+            ),
+            (
+                Narrowed {
+                    prod: true,
+                    ..Default::default()
+                },
+                "PROD never connects without encryption",
+            ),
+        ];
+        for (n, still) in cases {
+            for detail in [false, true] {
+                let mut c = ctx(n.prod, n);
+                c.has_detail = detail;
+                let card = card_for(FailKind::Refused, &[1, 3, 0, 0, 0, 0, 0, 0, 0, 0], &c);
+                assert_eq!(card.title, "The server refused the connection");
+                assert_eq!(card.kind, CardKind::Policy, "{n:?}");
+                assert_eq!(card.buttons, [Button::Reconnect, Button::Close], "{n:?}");
+                assert!(
+                    card.body.contains("RFB 3.3, which has no TLS"),
+                    "{}",
+                    card.body
+                );
+                assert!(card.body.contains(still), "{}", card.body);
+                assert!(card.body.contains("No password or input was sent."));
+                assert!(!card.body.contains("Forget"), "{}", card.body);
+                assert_eq!(
+                    card.body.contains("The server's reason is under Details."),
+                    detail
+                );
+            }
+        }
+        // A plain refusal (everything allowed) keeps its own card.
+        let plain = card_for(
+            FailKind::Refused,
+            &[0; 10],
+            &ctx(false, Narrowed::default()),
+        );
+        assert_eq!(plain.kind, CardKind::Ended);
+    }
+
+    #[test]
+    fn policy_refusals_never_offer_a_way_around_for_prod() {
+        let prod = Narrowed {
+            prod: true,
+            ..Default::default()
+        };
+        let c = card_for(
+            FailKind::NoAllowedType,
+            &no_allowed(8, &[1]),
+            &ctx(true, prod),
+        );
+        assert_eq!(c.kind, CardKind::Policy);
+        assert_eq!(c.buttons, [Button::Close]);
+        assert!(
+            c.body
+                .starts_with("PROD never connects without encryption.")
+        );
+        let req = Narrowed {
+            require_tls: true,
+            ..Default::default()
+        };
+        let c = card_for(
+            FailKind::NoAllowedType,
+            &no_allowed(8, &[1]),
+            &ctx(false, req),
+        );
+        assert_eq!(
+            c.buttons,
+            [Button::EditSession, Button::Close, Button::SystemClient]
+        );
+        assert!(c.body.contains("Require TLS is on"));
+        assert_eq!(prod_unencrypted_card().buttons, [Button::Close]);
+    }
+
+    #[test]
+    fn connect_without_tls_is_offered_only_when_nothing_narrowed_the_set() {
+        let mut c0 = ctx(false, Narrowed::default());
+        c0.can_retry_without_tls = true;
+        let c = card_for(FailKind::VeNCryptNoX509, &[0; 10], &c0);
+        assert_eq!(c.kind, CardKind::Policy);
+        assert_eq!(
+            c.buttons.first(),
+            Some(&Button::EditSession),
+            "not the default"
+        );
+        assert_eq!(c.buttons.last(), Some(&Button::ConnectWithoutTls));
+        let mut c1 = ctx(
+            false,
+            Narrowed {
+                require_tls: true,
+                ..Default::default()
+            },
+        );
+        c1.can_retry_without_tls = true;
+        assert!(
+            !card_for(FailKind::VeNCryptNoX509, &[0; 10], &c1)
+                .buttons
+                .contains(&Button::ConnectWithoutTls)
+        );
+        let c2 = ctx(false, Narrowed::default());
+        assert!(
+            !card_for(FailKind::VeNCryptNoX509, &[0; 10], &c2)
+                .buttons
+                .contains(&Button::ConnectWithoutTls)
+        );
+    }
+
+    #[test]
+    fn an_unsupported_only_server_is_not_a_policy_refusal() {
+        let c = card_for(
+            FailKind::NoAllowedType,
+            &no_allowed(8, &[30]),
+            &ctx(false, Narrowed::default()),
+        );
+        assert_eq!(c.kind, CardKind::Ended);
+        assert!(c.body.contains("Apple (macOS Screen Sharing)"));
+        assert_eq!(c.buttons, [Button::Close, Button::SystemClient]);
+    }
+
+    #[test]
+    fn ended_cards_lead_with_our_words_and_the_right_default() {
+        let c0 = ctx(false, Narrowed::default());
+        let lock = card_for(FailKind::AuthFailed, &[1, 0, 0, 0, 0, 0, 0, 0, 0, 0], &c0);
+        assert_eq!(
+            lock.buttons[0],
+            Button::Close,
+            "no Reconnect as default after a lockout"
+        );
+        assert_eq!(
+            card_for(FailKind::AuthFailed, &[0; 10], &c0).buttons[0],
+            Button::Reconnect
+        );
+        let mut big = [0u32; 10];
+        big[0] = 5120;
+        big[1] = 2880;
+        assert_eq!(
+            card_for(FailKind::DesktopTooLarge, &big, &c0).buttons[0],
+            Button::ReconnectLarger
+        );
+        big[0] = 9000;
+        assert_eq!(
+            card_for(FailKind::DesktopTooLarge, &big, &c0).buttons,
+            [Button::Close]
+        );
+        let mut t = [0u32; 10];
+        t[0] = timeout_at::PASSWORD_WAIT;
+        assert!(
+            card_for(FailKind::Timeout, &t, &c0)
+                .body
+                .contains("Nothing was sent")
+        );
+        assert!(
+            card_for(FailKind::RefreshTimeout, &[0; 10], &c0)
+                .body
+                .contains("10 s")
+        );
+    }
+
+    #[test]
+    fn which_failures_keep_a_waiting_card() {
+        let n = [0u32; 10];
+        assert!(server_stopped_waiting(FailKind::ClosedBeforeConnected, &n));
+        assert!(server_stopped_waiting(FailKind::Timeout, &n));
+        let mut own = [0u32; 10];
+        own[0] = timeout_at::PASSWORD_WAIT;
+        assert!(
+            !server_stopped_waiting(FailKind::Timeout, &own),
+            "MyXterm's own wait"
+        );
+        own[0] = timeout_at::GO_WAIT;
+        assert!(!server_stopped_waiting(FailKind::Timeout, &own));
+        assert!(!server_stopped_waiting(FailKind::AuthFailed, &n));
+        assert!(!server_stopped_waiting(FailKind::NoAllowedType, &n));
+        let q = Question {
+            chosen: 2,
+            auth: Some(crate::proto::Auth::VncAuth),
+            tls: false,
+            sha256: None,
+        };
+        assert_eq!(q, q);
+        assert_ne!(
+            q,
+            Question {
+                chosen: 1,
+                auth: Some(crate::proto::Auth::None),
+                ..q
+            }
+        );
+    }
+
+    #[test]
+    fn type_names_are_ours() {
+        assert_eq!(type_names(&Offered::from_types(&[])), "nothing");
+        assert_eq!(
+            type_names(&Offered::from_types(&[2, 19, 77])),
+            "VNC password, VeNCrypt, type 77"
+        );
+    }
+}

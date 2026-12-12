@@ -128,7 +128,7 @@ try {
   foreach ($c in @('runFullTrust', 'unvirtualizedResources')) { if ($caps -notcontains $c) { Fail "capability $c missing" } }
   $dir = $pkg.InstallLocation
   Get-ChildItem $dir | Format-Table Name, Length | Out-String | Write-Output
-  foreach ($f in @('myxterm.exe', 'myxterm-rdp-engine.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'resources.pri')) {
+  foreach ($f in @('myxterm.exe', 'myxterm-rdp-engine.exe', 'myxterm-vnc-engine.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.md', 'resources.pri')) {
     if (-not (Test-Path (Join-Path $dir $f))) { Fail "missing $f in $dir" }
   }
   if (Test-Path (Join-Path $dir 'MyXterm.portable')) { Fail 'the package carries the portable marker' }

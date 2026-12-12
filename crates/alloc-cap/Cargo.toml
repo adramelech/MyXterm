@@ -1,0 +1,11 @@
+[package]
+name = "myxterm-alloc-cap"
+version = "0.1.0"
+publish = false
+description = "MyXterm remote-desktop helpers: a counting global allocator with a hard memory ceiling (the helpers' only unsafe code)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# No dependencies: this crate is also compiled under the RDP helper's own lockfile (engines/rdp-engine).
+[dependencies]

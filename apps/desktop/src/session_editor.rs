@@ -37,6 +37,19 @@ pub enum EditorEvent {
 /// a `String`; BUG-074), shared with the quick "Change saved password…" sheet.
 type PasswordChange = crate::password_change::PasswordFields;
 
+/// A saved SSH session that can carry an RDP/VNC tunnel.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TunnelHost {
+    pub id: String,
+    pub name: String,
+    /// Its host and port (22 when unset) as a VNC identity names a tunnel (`myxterm_vnc::records::via_addr`).
+    pub via: String,
+}
+
+/// A VNC identity as the record and the pin key it (review VNC-TUNNEL-R1 B2): the tunnel's SSH `host:port` (`None`
+/// on a direct route), the target host and port.
+type VncIdentity = (Option<String>, String, u16);
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Page {
     Advanced,
@@ -150,6 +163,7 @@ enum Check {
     Tofu,
     RequireNla,
     LegacyGraphics,
+    RequireTls,
     Compress,
     X11,
     Agent,
@@ -165,6 +179,7 @@ impl Check {
             Check::Tofu => "o-tofu",
             Check::RequireNla => "o-require-nla",
             Check::LegacyGraphics => "o-legacy-graphics",
+            Check::RequireTls => "o-require-tls",
             Check::Compress => "o-compress",
             Check::X11 => "o-x11",
             Check::Agent => "o-agent",
@@ -183,6 +198,7 @@ enum Button {
     PwForget,
     PwSave,
     PwCancel,
+    TlsForget,
     EngineHint,
     PickKey,
     PickLogFolder,
@@ -249,6 +265,10 @@ struct Shape {
     copy_cmd: bool,
     /// "Custom…" is the environment: its name field shows after the chips.
     env_custom: bool,
+    /// VNC: the tab can open the session, so Require TLS shows.
+    vnc_tls: bool,
+    /// VNC: something is recorded for this host and port and the session isn't PROD: "Forget TLS record…" shows.
+    tls_forget: bool,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -281,6 +301,14 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     C::RequireNla.into(),
                     C::LegacyGraphics.into(),
                 ]);
+            } else {
+                o.push(G::OpenIn.into());
+                if s.vnc_tls {
+                    o.push(C::RequireTls.into());
+                }
+                if s.tls_forget {
+                    o.push(B::TlsForget.into());
+                }
             }
         }
         Kind::Local => o.extend([Stop::from(F::Workdir), G::Shell.into()]),
@@ -613,9 +641,21 @@ pub struct SessionEditor {
     require_nla: bool,
     /// RDP in a tab: no graphics pipeline (bitmap updates only).
     legacy_graphics: bool,
+    /// VNC in a tab: TLS only (sessions.toml `require_tls`).
+    require_tls: bool,
+    /// VNC: what was recorded for (via, host, port) when the editor opened, when the tunnel hosts arrived or after
+    /// Forget.
+    vnc_tls_known: Option<(VncIdentity, crate::vnc_view::TlsKnown)>,
+    tls_forget_armed: bool,
+    /// See [`Self::set_vnc_tab_possible`].
+    vnc_tab_possible: bool,
+    /// The saved session is PROD (Forget is never offered for it, whatever the unsaved chip says).
+    saved_prod: bool,
+    /// The result of "Forget TLS record…" (text, error).
+    tls_note: Option<(String, bool)>,
     tunnel_via: Option<String>,
-    /// Saved SSH sessions (id, name) offered as tunnel carriers.
-    tunnel_hosts: Vec<(String, String)>,
+    /// Saved SSH sessions offered as tunnel carriers.
+    tunnel_hosts: Vec<TunnelHost>,
     /// Search over saved SSH sessions for the RDP/VNC tunnel (no chip wall, no preselection: UI review R2).
     via_query: Entity<TextInput>,
     /// Local shell: detected shells (`None` while detecting), and the chosen shell path or WSL distribution.
@@ -1113,6 +1153,24 @@ impl SessionEditor {
             embed: base.desktop.embed,
             require_nla: base.desktop.nla == myxterm_sessions::RdpNla::Require,
             legacy_graphics: base.desktop.legacy_graphics,
+            require_tls: base.desktop.require_tls,
+            // A tunnelled identity needs the via session's host: read once the tunnel hosts arrive.
+            vnc_tls_known: (base.kind == Kind::Vnc
+                && !base.host.trim().is_empty()
+                && base.desktop.tunnel_via.is_none())
+            .then(|| {
+                let port = base.port.unwrap_or(myxterm_sessions::VNC_PORT);
+                let host = base.host.trim().to_string();
+                let k = crate::vnc_view::tls_known(None, &host, port);
+                ((None, host, port), k)
+            }),
+            tls_forget_armed: false,
+            vnc_tab_possible: false,
+            saved_prod: base
+                .environment
+                .as_deref()
+                .is_some_and(myxterm_sessions::is_prod_env),
+            tls_note: None,
             tunnel_via: base.desktop.tunnel_via.clone(),
             tunnel_hosts: Vec::new(),
             via_query,
@@ -1188,9 +1246,22 @@ impl SessionEditor {
         editor
     }
 
-    /// Saved SSH sessions that can carry an RDP/VNC tunnel (id, name).
-    pub fn set_tunnel_hosts(&mut self, hosts: Vec<(String, String)>) {
+    /// Saved SSH sessions that can carry an RDP/VNC tunnel. A VNC session through one of them reads what is
+    /// recorded for its identity now (the via is that session's host and port).
+    pub fn set_tunnel_hosts(&mut self, hosts: Vec<TunnelHost>, cx: &App) {
         self.tunnel_hosts = hosts;
+        if self.kind == Kind::Vnc && self.tunnel_via.is_some() {
+            self.vnc_tls_known = self.vnc_identity(cx).map(|id| {
+                let k = crate::vnc_view::tls_known(id.0.as_deref(), &id.1, id.2);
+                (id, k)
+            });
+        }
+    }
+
+    /// Settings > Remote desktop > VNC client is Built-in and the engine is installed: only then can a VNC session's
+    /// "MyXterm tab" choice open a tab (review VNC-VIEW-R1 M5); otherwise the editor says so under Open in.
+    pub fn set_vnc_tab_possible(&mut self, possible: bool) {
+        self.vnc_tab_possible = possible;
     }
 
     /// Settings → Logging, shown as the "App setting" values and used by the preview.
@@ -1412,13 +1483,15 @@ impl SessionEditor {
                     tunnel_via: self.tunnel_via.clone(),
                     fullscreen: rdp && self.fullscreen,
                     cert_tofu: rdp && self.cert_tofu,
-                    embed: if rdp { self.embed } else { None },
+                    embed: self.embed,
                     nla: if rdp && self.require_nla {
                         myxterm_sessions::RdpNla::Require
                     } else {
                         myxterm_sessions::RdpNla::Prefer
                     },
                     legacy_graphics: rdp && self.legacy_graphics,
+                    // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
+                    require_tls: !rdp && self.require_tls,
                 };
                 let t = crate::remote_desktop::target(&e)?;
                 e.name = none_if_empty(self.text(&self.name, cx))
@@ -1629,7 +1702,7 @@ impl SessionEditor {
             via_search: !self
                 .tunnel_via
                 .as_deref()
-                .is_some_and(|id| self.tunnel_hosts.iter().any(|(i, _)| i == id)),
+                .is_some_and(|id| self.tunnel_hosts.iter().any(|h| h.id == *id)),
             pw_listed,
             pw_fields: pw_shown && self.pw_change.is_some(),
             engine_hint: cfg!(windows)
@@ -1644,7 +1717,157 @@ impl SessionEditor {
             raw_log,
             copy_cmd: self.error.is_none() && self.confirm.is_none() && self.preview(cx).is_some(),
             env_custom: self.env_custom,
+            vnc_tls: self.vnc_security_shown(),
+            tls_forget: self.tls_forget_shown(cx),
         }
+    }
+
+    /// VNC: the security group shows where the tab can open the session (not "System app", not tunnelled).
+    /// Only there: the system VNC app decides its own encryption (review VNC-VIEW-R1 round 2, E1).
+    fn vnc_security_shown(&self) -> bool {
+        self.kind == Kind::Vnc
+            && self.vnc_tab_possible
+            && self.embed != Some(false)
+            && self.tunnel_via.is_none()
+    }
+
+    fn editor_prod(&self) -> bool {
+        self.env
+            .as_deref()
+            .is_some_and(myxterm_sessions::is_prod_env)
+    }
+
+    /// The chosen tunnel session, when it still exists.
+    fn via_session(&self) -> Option<&TunnelHost> {
+        let id = self.tunnel_via.as_deref()?;
+        self.tunnel_hosts.iter().find(|h| h.id == id)
+    }
+
+    /// The via of the identity the fields name: `Some(None)` on a direct route, `Some(Some(host:port))` through
+    /// the chosen SSH session; `None` when that session no longer exists or its host can't be part of a key
+    /// (nothing is looked up or forgotten then).
+    fn vnc_via(&self) -> Option<Option<String>> {
+        if self.tunnel_via.is_none() {
+            return Some(None);
+        }
+        let via = &self.via_session()?.via;
+        myxterm_vnc::records::pin_scope(Some(via))?;
+        Some(Some(via.clone()))
+    }
+
+    /// The via, host and port the VNC fields name now, as the record and the pin key them.
+    fn vnc_identity(&self, cx: &App) -> Option<VncIdentity> {
+        let host = self.text(&self.host, cx).trim().to_string();
+        if host.is_empty() {
+            return None;
+        }
+        let port = self
+            .text(&self.vnc_port, cx)
+            .trim()
+            .parse::<u16>()
+            .unwrap_or(myxterm_sessions::VNC_PORT);
+        Some((self.vnc_via()?, host, port))
+    }
+
+    /// What is recorded for the identity the fields name (read when the editor opened, when the tunnel hosts
+    /// arrived or after Forget; another via, host or port counts as nothing recorded).
+    fn vnc_known(&self, cx: &App) -> crate::vnc_view::TlsKnown {
+        use myxterm_vnc::records::pin_scope;
+        match (&self.vnc_tls_known, self.vnc_identity(cx)) {
+            (Some(((v, h, p), k)), Some((via, host, port)))
+                if pin_scope(v.as_deref()) == pin_scope(via.as_deref())
+                    && h.eq_ignore_ascii_case(&host)
+                    && *p == port =>
+            {
+                *k
+            }
+            _ => Default::default(),
+        }
+    }
+
+    /// How the session reaches the VNC server (review VNC-TUNNEL-R1 B1). A tunnel whose session no longer exists
+    /// is compared with no host: only a loopback target counts as on the SSH server.
+    fn vnc_path(&self, cx: &App) -> myxterm_vnc::policy::Path {
+        let target = self.text(&self.host, cx);
+        let via_host = self.tunnel_via.as_ref().map(|_| {
+            self.via_session()
+                .map_or("", |h| myxterm_vnc::records::via_host(&h.via))
+        });
+        myxterm_vnc::policy::path_for(via_host, &target)
+    }
+
+    /// Why Require TLS is on whatever the tick says (VNC-UI-R4 B2, review VNC-TUNNEL-R1 B1): PROD, unless the
+    /// tunnel ends on the VNC server's own machine, or the identity used TLS or has a trusted certificate. Shown
+    /// ticked and locked; the session's own tick is kept as it was.
+    fn require_tls_lock(&self, cx: &App) -> Option<&'static str> {
+        use myxterm_vnc::policy::{Path, prod_needs_tls};
+        let path = self.vnc_path(cx);
+        if prod_needs_tls(self.editor_prod() || self.saved_prod, path) {
+            return Some(if path == Path::Direct {
+                "always on for PROD on a direct connection"
+            } else {
+                "always on for PROD unless the host is 127.0.0.1, ::1 or localhost on the SSH server"
+            });
+        }
+        let k = self.vnc_known(cx);
+        if k.unreadable {
+            Some("on: MyXterm can't read its TLS record or trusted certificates (see below)")
+        } else if k.tls {
+            Some(
+                "on: this host and port used TLS before (Forget TLS record\u{2026} to change that)",
+            )
+        } else if k.pinned {
+            Some(
+                "on: a certificate is trusted for this host and port (Forget TLS record\u{2026} to change that)",
+            )
+        } else {
+            None
+        }
+    }
+
+    fn tls_forget_shown(&self, cx: &App) -> bool {
+        self.kind == Kind::Vnc
+            && !self.editor_prod()
+            && !self.saved_prod
+            && self.vnc_known(cx).any()
+    }
+
+    /// "Forget TLS record…": the first press arms it (no default), the second removes the record and the pin.
+    fn forget_tls(&mut self, cx: &mut Context<Self>) {
+        if !self.tls_forget_armed {
+            self.tls_forget_armed = true;
+            self.tls_note = None;
+            cx.notify();
+            return;
+        }
+        self.tls_forget_armed = false;
+        let Some((via, host, port)) = self.vnc_identity(cx) else {
+            return;
+        };
+        if self.editor_prod() || self.saved_prod {
+            return;
+        }
+        self.tls_note = Some(
+            match crate::vnc_view::forget_tls(via.as_deref(), &host, port) {
+                Ok(()) => (
+                    match &via {
+                        None => format!(
+                            "Forgotten: {host}:{port} will be treated as never seen (a connection without TLS asks \
+                         first)."
+                        ),
+                        Some(v) => format!(
+                            "Forgotten: {host}:{port} through {v} will be treated as never seen (other tunnels to \
+                         it keep theirs)."
+                        ),
+                    },
+                    false,
+                ),
+                Err(e) => (format!("Couldn't forget: {e}"), true),
+            },
+        );
+        let k = crate::vnc_view::tls_known(via.as_deref(), &host, port);
+        self.vnc_tls_known = Some(((via, host, port), k));
+        cx.notify();
     }
 
     fn entity(&self, f: Field) -> Option<&Entity<TextInput>> {
@@ -3510,10 +3733,15 @@ impl SessionEditor {
         match self
             .tunnel_via
             .as_deref()
-            .and_then(|id| self.tunnel_hosts.iter().find(|(i, _)| i == id))
+            .and_then(|id| self.tunnel_hosts.iter().find(|h| h.id == id))
         {
-            Some((id, name)) => {
-                items.push(chip(Some(id.clone()), format!("via {name}"), true, cx));
+            Some(h) => {
+                items.push(chip(
+                    Some(h.id.clone()),
+                    format!("via {}", h.name),
+                    true,
+                    cx,
+                ));
             }
             None => {
                 // Search instead of one chip per host: scales to thousands of sessions, never preselects. The field
@@ -3521,14 +3749,19 @@ impl SessionEditor {
                 let q = self.via_query.read(cx).text();
                 search = Some(div().w(px(260.0)).child(self.input(Field::ViaQuery)));
                 if !q.trim().is_empty() {
-                    let mut ranked: Vec<(i32, &(String, String))> = self
+                    let mut ranked: Vec<(i32, &TunnelHost)> = self
                         .tunnel_hosts
                         .iter()
-                        .filter_map(|h| crate::palette::fuzzy_score(&q, &h.1).map(|s| (s, h)))
+                        .filter_map(|h| crate::palette::fuzzy_score(&q, &h.name).map(|s| (s, h)))
                         .collect();
                     ranked.sort_by_key(|(s, _)| std::cmp::Reverse(*s));
-                    for (_, (id, name)) in ranked.into_iter().take(5) {
-                        items.push(chip(Some(id.clone()), format!("via {name}"), false, cx));
+                    for (_, h) in ranked.into_iter().take(5) {
+                        items.push(chip(
+                            Some(h.id.clone()),
+                            format!("via {}", h.name),
+                            false,
+                            cx,
+                        ));
                     }
                 }
             }
@@ -3548,7 +3781,7 @@ impl SessionEditor {
         let missing = self
             .tunnel_via
             .as_ref()
-            .is_some_and(|id| !self.tunnel_hosts.iter().any(|(i, _)| i == id));
+            .is_some_and(|id| !self.tunnel_hosts.iter().any(|h| h.id == *id));
         let via_hint = if missing {
             "This session's tunnel host no longer exists. Pick another or Direct."
         } else if self.tunnel_hosts.is_empty() {
@@ -3577,8 +3810,8 @@ impl SessionEditor {
                     cx,
                 ));
         }
-        // PROTO-003: where this RDP session opens. "As in Settings" follows Settings > RDP client.
-        let open_in = rdp.then(|| {
+        // PROTO-003/004: where this session opens. "As in Settings" follows Settings > RDP client or VNC client.
+        let open_in = {
             let chip = |key: &'static str,
                         label: &'static str,
                         value: Option<bool>,
@@ -3595,13 +3828,14 @@ impl SessionEditor {
                 chip("embed-tab", "MyXterm tab (built-in)", Some(true), cx),
                 chip("embed-system", "System app", Some(false), cx),
             ];
-            div()
+            let open = div()
                 .flex()
                 .flex_col()
                 .gap(px(4.0))
                 .child(Self::label("Open in"))
-                .child(self.choices(Group::OpenIn, div().flex().flex_wrap().gap_1(), items, cx))
-                .child(self.checkbox(
+                .child(self.choices(Group::OpenIn, div().flex().flex_wrap().gap_1(), items, cx));
+            if rdp {
+                open.child(self.checkbox(
                     Check::RequireNla,
                     self.require_nla,
                     myxterm_rdp::REQUIRE_NLA_SETTING,
@@ -3617,25 +3851,28 @@ impl SessionEditor {
                     |t| t.legacy_graphics = !t.legacy_graphics,
                     cx,
                 ))
-        });
+            } else {
+                self.vnc_security(open, cx)
+            }
+        };
         let client = match (crate::remote_desktop::Os::current(), rdp) {
             (crate::remote_desktop::Os::Mac, true) => {
                 "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > RDP client says the system app: Microsoft's Windows App (or FreeRDP from Homebrew), which asks for the password itself. With no such app installed, the tab opens."
             }
             (crate::remote_desktop::Os::Mac, false) => {
-                "Opens in Screen Sharing. It asks for the password; MyXterm never stores or passes one."
+                "Opens in Screen Sharing unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. Screen Sharing asks for the password; MyXterm never stores or passes one."
             }
             (crate::remote_desktop::Os::Windows, true) => {
                 "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
             }
             (crate::remote_desktop::Os::Windows, false) => {
-                "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed. The viewer asks for the password."
+                "Opens in TigerVNC, RealVNC, TightVNC or UltraVNC if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
             }
             (crate::remote_desktop::Os::Linux, true) => {
                 "Opens in a MyXterm tab unless \u{201c}Open in\u{201d} or Settings > RDP client says the system app: Remmina or FreeRDP, which asks for the password itself. With neither installed, the tab opens."
             }
             (crate::remote_desktop::Os::Linux, false) => {
-                "Opens in vncviewer (TigerVNC) or Remmina if installed. The viewer asks for the password."
+                "Opens in vncviewer (TigerVNC) or Remmina if installed, unless \u{201c}Open in\u{201d} or Settings > VNC client says the MyXterm tab. The viewer asks for the password."
             }
         };
         div()
@@ -3662,7 +3899,7 @@ impl SessionEditor {
                     ),
             )
             .when(rdp, |d| d.child(checks))
-            .children(open_in)
+            .child(open_in)
             .child(
                 div()
                     .text_size(px(size::UI_SECONDARY))
@@ -3679,6 +3916,102 @@ impl SessionEditor {
                         .child(vnc_remember_note()),
                 )
             })
+    }
+
+    /// VNC in a tab: Require TLS (ticked and locked when PROD or a record decides it) and "Forget TLS record…".
+    fn vnc_security(&self, mut col: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
+        if self.embed == Some(true) && !self.vnc_tab_possible {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::WARN))
+                    .child(if myxterm_vnc::engine_path().is_some() {
+                        "Opens in the system VNC app until Settings > Remote desktop > VNC client is set to Built-in tab (experimental)."
+                    } else {
+                        "Opens in the system VNC app: the built-in VNC tab is not included in this build."
+                    }),
+            );
+        } else if self.embed != Some(false) && !self.vnc_tab_possible && self.tunnel_via.is_none() {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child("Require TLS applies in the MyXterm tab only; the system VNC app decides its own encryption."),
+            );
+        }
+        if self.vnc_security_shown() {
+            let lock = self.require_tls_lock(cx);
+            col = col.child(self.checkbox(
+                Check::RequireTls,
+                self.require_tls || lock.is_some(),
+                "Require TLS (VeNCrypt with a certificate)",
+                lock.or(Some("servers without TLS are refused; off, MyXterm asks once per host and port before a connection without encryption")),
+                move |t| {
+                    if lock.is_none() {
+                        t.require_tls = !t.require_tls;
+                    }
+                },
+                cx,
+            ));
+        } else if self.kind == Kind::Vnc && self.tunnel_via.is_some() {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_TERTIARY))
+                    .child("Through an SSH tunnel this session opens in the system VNC app: the MyXterm tab can't use tunnels yet."),
+            );
+        }
+        let k = self.vnc_known(cx);
+        if k.unreadable {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::WARN))
+                    .child("MyXterm can't read its VNC TLS record or trusted certificates, so the tab won't connect until the file is repaired or removed."),
+            );
+        }
+        if self.tls_forget_shown(cx) {
+            col = col.child(
+                self.stop(
+                    Button::TlsForget.into(),
+                    Workspace::button(
+                        "tls-forget",
+                        "close",
+                        if self.tls_forget_armed {
+                            "Forget it? Click again"
+                        } else {
+                            "Forget TLS record\u{2026}"
+                        },
+                        false,
+                    ),
+                    cx,
+                )
+                .h(px(26.0))
+                .when(self.tls_forget_armed, |d| d.text_color(c(color::ERROR)))
+                .on_click(cx.listener(|this, _, _, cx| this.forget_tls(cx))),
+            );
+            if self.tls_forget_armed {
+                col = col.child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::WARN))
+                        .child("MyXterm will forget that this host and port used TLS and its trusted certificate: a server that now offers no TLS is no longer stopped as a downgrade. Only do this if the server was really reconfigured."),
+                );
+            }
+        }
+        if let Some((t, err)) = &self.tls_note {
+            col = col.child(
+                div()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(if *err {
+                        color::ERROR
+                    } else {
+                        color::TEXT_SECONDARY
+                    }))
+                    .child(t.clone()),
+            );
+        }
+        col
     }
 
     /// Local shell picker (TERM-111): the platform default, every detected shell, and WSL distributions on Windows.
@@ -4478,6 +4811,8 @@ mod tests {
             raw_log: false,
             copy_cmd: false,
             env_custom: false,
+            vnc_tls: kind == Kind::Vnc,
+            tls_forget: false,
         }
     }
 
@@ -4602,6 +4937,8 @@ mod tests {
                     f(F::VncPort),
                     f(F::ViaQuery),
                     g(G::Via),
+                    g(G::OpenIn),
+                    c(C::RequireTls),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
@@ -4771,6 +5108,9 @@ mod tests {
                             raw_log: bit(9),
                             copy_cmd: bit(10),
                             env_custom: bit(11),
+                            // Only VNC reads these; the bits of controls VNC doesn't have are reused.
+                            vnc_tls: bit(0),
+                            tls_forget: bit(2),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -4860,6 +5200,7 @@ mod tests {
                 C::Tofu,
                 C::RequireNla,
                 C::LegacyGraphics,
+                C::RequireTls,
                 C::Compress,
                 C::X11,
                 C::Agent,
@@ -4877,6 +5218,7 @@ mod tests {
                 B::PwForget,
                 B::PwSave,
                 B::PwCancel,
+                B::TlsForget,
                 B::EngineHint,
                 B::PickKey,
                 B::PickLogFolder,
@@ -4893,6 +5235,32 @@ mod tests {
             assert!(seen.contains(s), "{s:?} is never reachable with Tab");
         }
         assert_eq!(seen.len(), all.len());
+    }
+
+    /// VNC-UI-R4 B2/M2: Require TLS only where the tab can open the session; Forget right after it when shown.
+    #[test]
+    fn the_vnc_security_controls_take_their_drawn_place() {
+        let mut s = new_shape(Kind::Vnc);
+        s.tls_forget = true;
+        let o = tab_order(&s);
+        let at = |x: Stop| o.iter().position(|y| *y == x).expect("present");
+        assert_eq!(
+            at(Stop::Group(Group::OpenIn)) + 1,
+            at(Stop::Check(Check::RequireTls))
+        );
+        assert_eq!(
+            at(Stop::Check(Check::RequireTls)) + 1,
+            at(Stop::Button(Button::TlsForget))
+        );
+        s.vnc_tls = false;
+        s.tls_forget = false;
+        let o = tab_order(&s);
+        assert!(!o.contains(&Stop::Check(Check::RequireTls)));
+        assert!(!o.contains(&Stop::Button(Button::TlsForget)));
+        assert!(
+            o.contains(&Stop::Group(Group::OpenIn)),
+            "Open in is always there for VNC"
+        );
     }
 
     /// Tab and Shift+Tab wrap inside the sheet; from the sheet itself they start at either end.
@@ -5199,6 +5567,169 @@ mod env_custom_ui_tests {
         cx.update(|_, cx| ed.read(cx).build(cx))
             .expect("the form is valid")
             .environment
+    }
+
+    /// Review VNC-VIEW-R1 round 2, E1: Require TLS is offered only where the MyXterm tab can open the session.
+    #[gpui::test]
+    fn require_tls_shows_only_where_the_tab_opens_the_session(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("vnc", "192.0.2.9", None, None);
+        e.kind = Kind::Vnc;
+        e.environment = Some("prod".into());
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.run_until_parked();
+        let shows = |ed: &Entity<SessionEditor>, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| {
+                let s = ed.read(cx).shape(cx);
+                tab_order(&s).contains(&Stop::Check(Check::RequireTls))
+            })
+        };
+        assert!(
+            !shows(&ed, cx),
+            "the system app (default setting) decides its own encryption"
+        );
+        ed.update(cx, |e, cx| {
+            e.set_vnc_tab_possible(true);
+            cx.notify();
+        });
+        assert!(shows(&ed, cx));
+        ed.update(cx, |e, _| e.embed = Some(false));
+        assert!(!shows(&ed, cx), "Open in: System app");
+        assert!(
+            !cx.update(|_, cx| ed.read(cx).tls_forget_shown(cx)),
+            "never for a saved PROD session"
+        );
+    }
+
+    fn vnc_editor<'a>(
+        cx: &'a mut TestAppContext,
+        env: Option<&str>,
+    ) -> (Entity<SessionEditor>, &'a mut VisualTestContext) {
+        let mut e = myxterm_sessions::entry("vnc", "192.0.2.9", None, None);
+        e.kind = Kind::Vnc;
+        e.environment = env.map(Into::into);
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        cx.run_until_parked();
+        (ed, cx)
+    }
+
+    fn tunnel_host(id: &str, host: &str, port: u16) -> TunnelHost {
+        TunnelHost {
+            id: id.into(),
+            name: format!("ssh {id}"),
+            via: myxterm_vnc::records::via_addr(host, port),
+        }
+    }
+
+    fn set_host(ed: &Entity<SessionEditor>, host: &str, cx: &mut VisualTestContext) {
+        let field = ed.read_with(cx, |e, _| e.host.clone());
+        cx.update(|_, cx| field.update(cx, |t, cx| t.set_text(host, cx)));
+    }
+
+    /// Review VNC-TUNNEL-R1 B1: the editor locks Require TLS for PROD by the same path the tab uses. Through a
+    /// tunnel only a loopback literal target leaves it free; the SSH server's own name and any other host lock it.
+    #[gpui::test]
+    fn require_tls_locks_for_prod_by_the_tunnel_path(cx: &mut TestAppContext) {
+        const DIRECT: &str = "always on for PROD on a direct connection";
+        const TUNNEL: &str =
+            "always on for PROD unless the host is 127.0.0.1, ::1 or localhost on the SSH server";
+        for prod in [false, true] {
+            let (ed, cx) = vnc_editor(cx, prod.then_some("prod"));
+            ed.update(cx, |e, cx| {
+                e.set_tunnel_hosts(vec![tunnel_host("kvm", "kvm.lab", 22)], cx);
+                // Nothing recorded for any of these identities: only PROD can lock the tick.
+                e.vnc_tls_known = None;
+            });
+            // (via id, target) -> the PROD lock
+            let cases: [(Option<&str>, &str, Option<&str>); 9] = [
+                (None, "192.0.2.9", Some(DIRECT)),
+                (None, "127.0.0.1", Some(DIRECT)),
+                (Some("kvm"), "127.0.0.1", None),
+                (Some("kvm"), "::1", None),
+                (Some("kvm"), "LOCALHOST", None),
+                (Some("kvm"), "KVM.lab", Some(TUNNEL)),
+                (Some("kvm"), "db1.corp", Some(TUNNEL)),
+                (Some("kvm"), "127.1", Some(TUNNEL)),
+                // The tunnel session no longer exists: only the target can say loopback.
+                (Some("gone"), "db1.corp", Some(TUNNEL)),
+            ];
+            for (via, target, lock) in cases {
+                ed.update(cx, |e, _| e.tunnel_via = via.map(Into::into));
+                set_host(&ed, target, cx);
+                let got = cx.update(|_, cx| ed.read(cx).require_tls_lock(cx));
+                let want = if prod { lock } else { None };
+                assert_eq!(got, want, "prod {prod}, via {via:?}, {target}");
+            }
+            ed.update(cx, |e, _| e.tunnel_via = Some("gone".into()));
+            set_host(&ed, "127.0.0.1", cx);
+            let loopback = cx.update(|_, cx| ed.read(cx).vnc_path(cx));
+            assert_eq!(loopback, myxterm_vnc::policy::Path::TunnelLoopback);
+        }
+    }
+
+    /// Review VNC-TUNNEL-R1 B2: the editor's identity carries the via session's host and port (22 by default); a
+    /// direct session has none; editing the via host, or picking another via, is a new identity with nothing
+    /// recorded.
+    #[gpui::test]
+    fn the_editor_identity_carries_the_via(cx: &mut TestAppContext) {
+        let (ed, cx) = vnc_editor(cx, None);
+        set_host(&ed, "127.0.0.1", cx);
+        let id = cx.update(|_, cx| ed.read(cx).vnc_identity(cx));
+        assert_eq!(id, Some((None, "127.0.0.1".into(), 5900)), "direct");
+        ed.update(cx, |e, cx| {
+            e.tunnel_via = Some("a".into());
+            e.set_tunnel_hosts(
+                vec![
+                    tunnel_host("a", "kvm-a.lab", 22),
+                    tunnel_host("b", "kvm-b.lab", 2222),
+                    tunnel_host("bad", "two words", 22),
+                ],
+                cx,
+            );
+        });
+        let id = cx.update(|_, cx| ed.read(cx).vnc_identity(cx));
+        assert_eq!(
+            id,
+            Some((Some("kvm-a.lab:22".into()), "127.0.0.1".into(), 5900))
+        );
+        // What was read for via a counts for via a only.
+        let seen = crate::vnc_view::TlsKnown {
+            tls: true,
+            ..Default::default()
+        };
+        ed.update(cx, |e, _| e.vnc_tls_known = id.clone().map(|id| (id, seen)));
+        assert!(cx.update(|_, cx| ed.read(cx).vnc_known(cx)).tls);
+        ed.update(cx, |e, _| e.tunnel_via = Some("b".into()));
+        assert!(
+            !cx.update(|_, cx| ed.read(cx).vnc_known(cx)).any(),
+            "another via"
+        );
+        ed.update(cx, |e, _| e.tunnel_via = None);
+        assert!(
+            !cx.update(|_, cx| ed.read(cx).vnc_known(cx)).any(),
+            "direct"
+        );
+        // The via session's host was edited: a new identity.
+        ed.update(cx, |e, cx| {
+            e.tunnel_via = Some("a".into());
+            e.set_tunnel_hosts(vec![tunnel_host("a", "kvm-a2.lab", 22)], cx);
+            e.vnc_tls_known = id.clone().map(|id| (id, seen));
+        });
+        assert!(
+            !cx.update(|_, cx| ed.read(cx).vnc_known(cx)).any(),
+            "edited via host"
+        );
+        // A via that can't be keyed, or one that no longer exists: no identity, nothing looked up or forgotten.
+        ed.update(cx, |e, _| e.tunnel_via = Some("gone".into()));
+        assert_eq!(cx.update(|_, cx| ed.read(cx).vnc_identity(cx)), None);
+        ed.update(cx, |e, cx| {
+            e.set_tunnel_hosts(vec![tunnel_host("bad", "two words", 22)], cx);
+            e.tunnel_via = Some("bad".into());
+        });
+        assert_eq!(cx.update(|_, cx| ed.read(cx).vnc_identity(cx)), None);
     }
 
     /// End picks "Custom…" (the last chip), Tab goes to its name field, the typed name is the environment, Tab

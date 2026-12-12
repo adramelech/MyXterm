@@ -1,0 +1,13 @@
+[package]
+name = "myxterm-vnc"
+version = "0.1.0"
+publish = false
+description = "MyXterm VNC sessions, app side (PROTO-004): the VNC helper's pipe message set, the order check (Sequence) and the session wrapper. Never parses server bytes and never links the RFB core: that is the myxterm-vnc-engine helper"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-remote-display = { path = "../remote-display" }
+myxterm-tlstrust = { path = "../tlstrust" }
+zeroize = "1.7"

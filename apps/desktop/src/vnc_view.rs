@@ -1,0 +1,4141 @@
+//! A VNC session in a MyXterm tab (PROTO-004, ADR-0014 step 5, design review VNC-UI-R4). The RFB bytes are parsed
+//! by the separate `myxterm-vnc-engine` process; this view only shows what `myxterm_vnc::Session` let through and
+//! asks the user what `myxterm_vnc::policy` says to ask. The pane's drawing, capture and strip pieces are shared with
+//! the RDP tab (`remote_view`).
+//!
+//! The order of a connection, as the user sees it: (PROD only: a start card that needs two presses) → connecting →
+//! (no TLS on a direct route: the first-unencrypted card, unless this host and port were accepted before) →
+//! (a certificate the system does not trust: the trust card; a changed pinned certificate: a hard stop) →
+//! (a password card) → the desktop. PROD never connects without TLS and opens view-only. A failure is a card in
+//! MyXterm's words, with what the server said under Details.
+
+use crate::remote_view::capture::{is_release_chord, mods, os_reserved, plain_tab};
+use crate::remote_view::chrome::{self, strip_button};
+#[cfg(test)]
+use crate::remote_view::tiles::tile_image;
+use crate::remote_view::tiles::{self, Tile};
+use crate::secure_input::SecureInput;
+use crate::text_input::TextInput;
+use crate::theme::{self, c, color, size};
+use crate::workspace::{ButtonKind, Workspace};
+use gpui::{
+    App, Bounds, ClickEvent, Context, ElementInputHandler, EntityInputHandler, EventEmitter,
+    FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
+    ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
+    RenderImage, Role, ScrollDelta, ScrollEvent, Subscription, Task, Toggled, UTF16Selection,
+    Window, canvas, div, prelude::*, px, size as gsize,
+};
+use myxterm_remote_display::fit::Fit;
+use myxterm_remote_display::framebuffer::Rect;
+use myxterm_remote_display::supervisor::Update;
+use myxterm_sessions::{Entry, VNC_PORT};
+use myxterm_tlstrust::{CertInfo, CertPin};
+use myxterm_vnc::input::{Keyboard, Mouse, button as mouse_button, is_text_key};
+use myxterm_vnc::policy::{self, Button, Card, CardKind, Narrowed, Question};
+use myxterm_vnc::proto::{
+    Auth, CredentialKind, DEFAULT_MAX_PIXELS, Event, FailKind, MAX_PIXELS, MAX_SIDE, Request,
+    Secret, Stage, Transport, security,
+};
+use myxterm_vnc::records::{Records, Word, pin_scope, via_host};
+use myxterm_vnc::sequence::{Route, Sequence};
+use myxterm_vnc::session::{Pipe, Session};
+use std::cell::Cell;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+pub use crate::remote_view::capture::RELEASE_CHORD;
+
+/// How long the first press of a PROD confirmation stays armed.
+const ARM: Duration = Duration::from_secs(5);
+/// The slot in `VncView::stops` of the first-unencrypted card's tick (the buttons use the slots from 0).
+const TICK: usize = 7;
+/// The slot of a card's Details toggle (the last Tab stop when the card has a detail).
+const DETAILS: usize = 8;
+/// The bell plate shows this long, at most once per this interval (no animation: reduced motion is respected).
+const BELL: Duration = Duration::from_millis(1500);
+/// The line on a card whose restarted attempt asked a different question (review VNC-VIEW-R1 M2).
+const ASKS_ELSE: &str = "The server now asks for something else.";
+
+/// The per-host record of which identities used TLS, next to the pins. None in demo mode (nothing is written).
+pub(crate) fn records_path() -> Option<PathBuf> {
+    if std::env::var_os("MYXTERM_DEMO").is_some() {
+        return None;
+    }
+    myxterm_sessions::data_dir().map(|d| d.join("vnc_security.txt"))
+}
+
+fn pins_path() -> Option<PathBuf> {
+    if std::env::var_os("MYXTERM_DEMO").is_some() {
+        return None;
+    }
+    myxterm_sessions::data_dir().map(|d| d.join("cert_pins.txt"))
+}
+
+/// What MyXterm remembers about a VNC identity's TLS, for the session editor (VNC-UI-R4 B2, M2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct TlsKnown {
+    /// The record says `tls`.
+    pub tls: bool,
+    /// The record says `plain-ok`.
+    pub plain_ok: bool,
+    /// A certificate is pinned.
+    pub pinned: bool,
+    /// The record or pin file can't be read (the tab connects to nothing; the editor says so).
+    pub unreadable: bool,
+}
+
+impl TlsKnown {
+    /// Something "Forget TLS record…" would remove.
+    pub fn any(&self) -> bool {
+        self.tls || self.plain_ok || self.pinned
+    }
+}
+
+/// What is recorded for the identity `(via, host, port)`; `via` is the tunnel's SSH `host:port`
+/// ([`myxterm_vnc::records::via_addr`]), `None` for a direct route (review VNC-TUNNEL-R1 B2).
+pub(crate) fn tls_known(via: Option<&str>, host: &str, port: u16) -> TlsKnown {
+    tls_known_in(
+        records_path().as_deref(),
+        pins_path().as_deref(),
+        via,
+        host,
+        port,
+    )
+}
+
+fn tls_known_in(
+    records: Option<&std::path::Path>,
+    pins: Option<&std::path::Path>,
+    via: Option<&str>,
+    host: &str,
+    port: u16,
+) -> TlsKnown {
+    let mut k = TlsKnown::default();
+    let Some(scope) = pin_scope(via) else {
+        // A via that can't be keyed: nothing can be told about it, so nothing is assumed.
+        k.unreadable = true;
+        return k;
+    };
+    if let Some(p) = records {
+        match Records::open(p).map(|r| r.lookup(via, host, port)) {
+            Ok(Ok(w)) => {
+                k.tls = w == Some(Word::Tls);
+                k.plain_ok = w == Some(Word::PlainOk);
+            }
+            _ => k.unreadable = true,
+        }
+    }
+    if let Some(p) = pins {
+        match crate::rdp_view::pin_in_scope(p, &scope, host, port) {
+            Ok(pin) => k.pinned = pin.is_some(),
+            Err(_) => k.unreadable = true,
+        }
+    }
+    k
+}
+
+/// "Forget TLS record…": removes the identity's record word (and its damaged lines) and its VNC pin, for exactly
+/// this via; another tunnel to the same target keeps its own. Never for PROD (the editor doesn't offer it).
+pub(crate) fn forget_tls(via: Option<&str>, host: &str, port: u16) -> Result<(), String> {
+    forget_tls_in(
+        records_path().as_deref(),
+        pins_path().as_deref(),
+        via,
+        host,
+        port,
+    )
+}
+
+fn forget_tls_in(
+    records: Option<&std::path::Path>,
+    pins: Option<&std::path::Path>,
+    via: Option<&str>,
+    host: &str,
+    port: u16,
+) -> Result<(), String> {
+    let scope = pin_scope(via).ok_or("the SSH tunnel's host can't be part of a record")?;
+    if let Some(p) = records {
+        Records::open(p)
+            .and_then(|mut r| r.forget(via, host, port))
+            .map_err(|e| format!("the TLS record couldn't be changed: {e}"))?;
+    }
+    if let Some(p) = pins {
+        myxterm_tlstrust::pins::PinStore::open(p)
+            .and_then(|mut s| s.remove(&scope, host, port))
+            .map_err(|e| format!("the trusted certificate couldn't be removed: {e}"))?;
+    }
+    Ok(())
+}
+
+/// How much of the identity strip fits (VNC-UI-R4 M8): at `Full` everything; `Compact` drops the "VNC · built-in"
+/// label and shortens the capture hint; at `Overflow` the buttons fold into "⋯" and the hint and the auth plate
+/// go. The host elides in the middle when it still doesn't fit (never under 12 characters); plates never shrink.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum StripLevel {
+    Full,
+    Compact,
+    Overflow,
+}
+
+/// The level for a strip `width` wide whose optional parts (the environment plate, an armed "Press again to
+/// control") take `extra` more (review VNC-VIEW-R1 M6).
+pub(crate) fn strip_level(width: f32, extra: f32) -> StripLevel {
+    let width = width - extra;
+    if width >= 820.0 {
+        StripLevel::Full
+    } else if width >= 560.0 {
+        StripLevel::Compact
+    } else {
+        StripLevel::Overflow
+    }
+}
+
+/// About how wide the environment plate and the armed Control label are, for [`strip_level`].
+const ENV_PLATE_W: f32 = 60.0;
+const ARMED_LABEL_W: f32 = 110.0;
+/// The host never elides below this many characters.
+const HOST_MIN_CHARS: f32 = 12.0;
+
+/// What the stage of a connection is called on the connecting card and in the strip.
+fn stage_text(s: Stage) -> &'static str {
+    match s {
+        Stage::Connecting => "Connecting\u{2026}",
+        Stage::Negotiating => "Agreeing on security\u{2026}",
+        Stage::Tls => "Starting TLS\u{2026}",
+        Stage::Authenticating => "Signing in\u{2026}",
+        Stage::Initializing => "Opening the desktop\u{2026}",
+    }
+}
+
+/// The helper's exit as a card body (the title already names the engine): "It stopped unexpectedly (<status>)."
+fn engine_stopped_text(why: Option<&str>) -> String {
+    let status = why
+        .map(|w| {
+            let w = w
+                .strip_prefix("the VNC engine stopped:")
+                .or_else(|| w.strip_prefix("the VNC engine exited unexpectedly"))
+                .unwrap_or(w)
+                .trim();
+            w.strip_prefix('(')
+                .and_then(|x| x.strip_suffix(')'))
+                .unwrap_or(w)
+                .trim()
+                .to_string()
+        })
+        .filter(|s| !s.is_empty());
+    match status {
+        Some(s) => format!("It stopped unexpectedly ({s})."),
+        None => "It stopped unexpectedly.".into(),
+    }
+}
+
+/// The buttons a card shows on this tab: never a way around the policy for PROD (review VNC-VIEW-R1 M1), also for
+/// a card that was built before the tab became PROD.
+fn card_buttons(prod: bool, card: &Card) -> Vec<Button> {
+    let shown: Vec<Button> = card
+        .buttons
+        .iter()
+        .copied()
+        .filter(|b| !(prod && matches!(b, Button::SystemClient | Button::ConnectWithoutTls)))
+        .collect();
+    if shown.is_empty() {
+        vec![Button::Close]
+    } else {
+        shown
+    }
+}
+
+/// The first 4 bytes of a fingerprint in hex, for the password card's transport line.
+fn short_fingerprint(sha: &[u8; 32]) -> String {
+    sha[..4].iter().map(|b| format!("{b:02X}")).collect()
+}
+
+#[derive(Clone, Debug)]
+enum Phase {
+    /// Not dialled yet. A non-PROD tab dials when it is first shown; PROD waits for the start card.
+    Start,
+    Connecting(Stage),
+    /// No TLS on a direct route and no `plain-ok` record: nothing is sent until the user answers.
+    Unencrypted,
+    Password(CredentialKind),
+    Trust(Box<CertInfo>),
+    Changed {
+        pinned: [u8; 32],
+        presented: Box<CertInfo>,
+    },
+    Connected,
+    Ended {
+        card: Card,
+        /// Text from the server (a failure reason), shown only under Details.
+        detail: Option<String>,
+    },
+}
+
+/// How an attempt starts.
+enum Attempt {
+    /// Connect, Reconnect, the first show: the request from the policy. `arm`: the start card's press, which on
+    /// PROD only arms the first time.
+    New { arm: bool },
+    /// A card answered after the server stopped waiting: this attempt's request again, its answers given once.
+    Again,
+    /// "Trust once" or "Always trust for this host and port": the request `Sequence::retry_trusting` built.
+    Trusting(Request),
+    /// "Connect without TLS…": the request `Sequence::retry_without_tls` built. It never writes a record.
+    WithoutTls(Request),
+}
+
+/// What the shown card says about the server. Kept in the view, so a card the helper ended under keeps its facts
+/// (review VNC-VIEW-R1 M2).
+#[derive(Clone, Copy, Debug, Default)]
+struct Facts {
+    minor: u8,
+    chosen: Option<u8>,
+    unencrypted: bool,
+    auth: Option<Auth>,
+    /// The attempt's request pinned a certificate.
+    pinned: bool,
+}
+
+/// Tests: makes a fake helper for a request (`None`: as if the engine were not installed).
+#[cfg(test)]
+pub(crate) type FakeDial = Rc<dyn Fn(&Request) -> Option<Box<dyn Pipe>>>;
+
+/// Starts the helper for a request: the VNC engine next to the app, or (tests) a fake pipe.
+enum Dial {
+    Engine,
+    #[cfg(test)]
+    Fake(FakeDial),
+}
+
+/// Which strip menu is open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Menu {
+    Keys,
+    More,
+}
+
+/// What a PROD confirmation's first press armed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Armed {
+    Connect,
+    Control,
+    CtrlAltDel,
+}
+
+pub enum VncEvent {
+    /// Open the session in the system VNC app.
+    OpenInSystemClient(Box<Entry>),
+    /// Open the session editor.
+    EditSession(String),
+    /// Close this tab (through the workspace's close, which asks for a live session).
+    Close,
+}
+
+pub struct VncView {
+    /// The saved session as it is now (the editor's changes arrive through [`Self::set_entry`]).
+    entry: Entry,
+    /// The identity of the current attempt; a new attempt takes it from `entry` again.
+    host: String,
+    port: u16,
+    /// The tunnel's SSH session as `host:port` (review VNC-TUNNEL-R1 B2), part of the identity for the pin, the
+    /// record and the cards; `None` on a direct route. Read at a new attempt and kept for retries like `host`.
+    via: Option<String>,
+    /// How this attempt reaches the server (review VNC-TUNNEL-R1 B1), from `via` and `host`.
+    path: policy::Path,
+    prod: bool,
+    focus: FocusHandle,
+    phase: Phase,
+    session: Option<Session<Box<dyn Pipe>>>,
+    dial: Dial,
+    records_file: Option<PathBuf>,
+    pins_file: Option<PathBuf>,
+    /// Why this attempt's allowed set is narrowed, for the cards.
+    narrowed: Narrowed,
+    /// The record for this identity when the attempt started.
+    record: Option<Word>,
+    /// The first-unencrypted card's "don't show this again" tick.
+    plain_ok: bool,
+    /// This attempt came from "Connect without TLS…": no record is written and the card has no tick (review
+    /// VNC-VIEW-R1 M3). Cleared by a new attempt.
+    no_record: bool,
+    /// The certificate this connection verified (TLS only).
+    verified: Option<[u8; 32]>,
+    /// The next attempt with the larger desktop limit ("Reconnect once with the larger limit").
+    larger_once: bool,
+    /// The request "Trust" or "Connect without TLS…" starts, prepared when the card came.
+    retry: Option<Request>,
+    /// The current attempt's request (a restart after the server stopped waiting sends it again).
+    request: Option<Request>,
+    /// The card's answer restarts the connection at the next frame (it needs the window).
+    pending_restart: bool,
+    /// A card outlived the server's wait (VNC-UI-R4 M5): the question it asked. The answer starts a new attempt,
+    /// which is answered by itself once if it asks exactly the same.
+    stopped_waiting: Option<Question>,
+    /// The answers the restarted attempt gives by itself, each once (review VNC-VIEW-R1 M2).
+    answer_go: Option<Question>,
+    answer_password: Option<Question>,
+    /// The first-unencrypted question this attempt answered (carried into a restart from the password card).
+    answered_go: Option<Question>,
+    /// This attempt is a restart after the server stopped waiting: another stop ends with the normal card.
+    restarted: bool,
+    /// The question the shown card asks.
+    asking: Option<Question>,
+    facts: Facts,
+    user: gpui::Entity<TextInput>,
+    password: gpui::Entity<SecureInput>,
+    card_error: Option<String>,
+    /// A neutral line on the card ([`ASKS_ELSE`]).
+    card_note: Option<&'static str>,
+    /// Focus the card's default stop at the next frame.
+    focus_card: bool,
+    /// The card buttons' focus handles, in order (Tab cycles them), then the tick and the Details toggle.
+    stops: Vec<FocusHandle>,
+    /// How many of `stops` the shown card's buttons use.
+    stop_count: Cell<usize>,
+    details_open: bool,
+    keyboard: Keyboard,
+    mouse: Mouse,
+    captured: bool,
+    /// PROD opens view-only; turning it off there is a confirmed step. Every tab can turn it on.
+    view_only: bool,
+    armed: Option<(Armed, Instant)>,
+    menu: Option<Menu>,
+    /// The menu items' focus handles; the first is focused when a menu opens.
+    menu_stops: Vec<FocusHandle>,
+    focus_menu: bool,
+    /// Where "Send keys" and "⋯" were drawn, for their menus.
+    keys_anchor: Rc<Cell<Bounds<Pixels>>>,
+    more_anchor: Rc<Cell<Bounds<Pixels>>>,
+    visible: bool,
+    shown_once: bool,
+    remote: (u16, u16),
+    tiles: Vec<Tile>,
+    retired: Vec<Arc<RenderImage>>,
+    generation: u64,
+    bounds: Rc<Cell<Bounds<Pixels>>>,
+    /// An input-method composition in progress.
+    marked: Option<String>,
+    notice: Option<(String, bool)>,
+    cut_text_noted: bool,
+    bell: Option<Instant>,
+    wake: futures::channel::mpsc::UnboundedSender<()>,
+    drain: futures::channel::mpsc::UnboundedSender<()>,
+    _wake_task: Task<()>,
+    _drain_task: Task<()>,
+    _subs: Vec<Subscription>,
+    #[cfg(test)]
+    pub(crate) sent_for_test: Vec<String>,
+}
+
+impl EventEmitter<VncEvent> for VncView {}
+
+impl Focusable for VncView {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
+}
+
+impl VncView {
+    pub fn new(entry: &Entry, window: &mut Window, cx: &mut Context<Self>) -> VncView {
+        Self::with(entry, Dial::Engine, records_path(), pins_path(), window, cx)
+    }
+
+    /// Tests: a view whose helpers are fake pipes from `dial` (`None`: no engine), with its records and pins in
+    /// the given files.
+    #[cfg(test)]
+    pub(crate) fn new_for_test(
+        entry: &Entry,
+        dial: FakeDial,
+        records: PathBuf,
+        pins: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> VncView {
+        Self::with(
+            entry,
+            Dial::Fake(dial),
+            Some(records),
+            Some(pins),
+            window,
+            cx,
+        )
+    }
+
+    fn with(
+        entry: &Entry,
+        dial: Dial,
+        records_file: Option<PathBuf>,
+        pins_file: Option<PathBuf>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> VncView {
+        let host = entry.host.trim().to_string();
+        let port = entry.port.unwrap_or(VNC_PORT);
+        let prod = entry
+            .environment
+            .as_deref()
+            .is_some_and(myxterm_sessions::is_prod_env);
+        let user =
+            cx.new(|cx| TextInput::new("User name", entry.user.as_deref().unwrap_or_default(), cx));
+        let password = cx.new(|cx| SecureInput::new("Password", cx));
+        let focus = cx.focus_handle();
+        let (tx, mut rx) = futures::channel::mpsc::unbounded::<()>();
+        let wake_task = cx.spawn(async move |this, cx| {
+            use futures::StreamExt;
+            while rx.next().await.is_some() {
+                if this.update(cx, |v, cx| v.pump(cx)).is_err() {
+                    break;
+                }
+            }
+        });
+        let (drain_tx, mut drain_rx) = futures::channel::mpsc::unbounded::<()>();
+        let drain_task = cx.spawn(async move |this, cx| {
+            use futures::StreamExt;
+            while drain_rx.next().await.is_some() {
+                loop {
+                    cx.background_executor()
+                        .timer(Duration::from_millis(4))
+                        .await;
+                    match this.update(cx, |v, _| v.flush()) {
+                        Ok(true) => {}
+                        Ok(false) => break,
+                        Err(_) => return,
+                    }
+                }
+                while drain_rx.try_recv().is_ok() {}
+            }
+        });
+        let weak = cx.weak_entity();
+        let intercept = cx.intercept_keystrokes(move |ev, window, cx| {
+            let took = weak
+                .update(cx, |v, cx| v.intercept(&ev.keystroke, window, cx))
+                .unwrap_or(false);
+            if took {
+                cx.stop_propagation();
+            }
+        });
+        let blur = cx.on_blur(&focus, window, |this, _, cx| this.release_keyboard(cx));
+        // The 8-byte note follows what is typed.
+        let typed = cx.observe(&password, |_, _, cx| cx.notify());
+        VncView {
+            entry: entry.clone(),
+            host,
+            port,
+            via: None,
+            path: policy::Path::Direct,
+            prod,
+            focus,
+            phase: Phase::Start,
+            session: None,
+            dial,
+            records_file,
+            pins_file,
+            narrowed: Narrowed::default(),
+            record: None,
+            plain_ok: false,
+            no_record: false,
+            verified: None,
+            larger_once: false,
+            retry: None,
+            request: None,
+            pending_restart: false,
+            stopped_waiting: None,
+            answer_go: None,
+            answer_password: None,
+            answered_go: None,
+            restarted: false,
+            asking: None,
+            facts: Facts::default(),
+            user,
+            password,
+            card_error: None,
+            card_note: None,
+            focus_card: true,
+            stops: (0..9).map(|_| cx.focus_handle()).collect(),
+            stop_count: Cell::new(0),
+            details_open: false,
+            keyboard: Keyboard::new(),
+            mouse: Mouse::new(),
+            captured: false,
+            view_only: prod,
+            armed: None,
+            menu: None,
+            menu_stops: (0..4).map(|_| cx.focus_handle()).collect(),
+            focus_menu: false,
+            keys_anchor: Rc::new(Cell::new(Bounds::default())),
+            more_anchor: Rc::new(Cell::new(Bounds::default())),
+            visible: false,
+            shown_once: false,
+            remote: (0, 0),
+            tiles: Vec::new(),
+            retired: Vec::new(),
+            generation: 0,
+            bounds: Rc::new(Cell::new(Bounds::default())),
+            marked: None,
+            notice: None,
+            cut_text_noted: false,
+            bell: None,
+            wake: tx,
+            drain: drain_tx,
+            _wake_task: wake_task,
+            _drain_task: drain_task,
+            _subs: vec![intercept, blur, typed],
+            #[cfg(test)]
+            sent_for_test: Vec::new(),
+        }
+    }
+
+    pub fn title(&self) -> String {
+        self.entry.name.clone()
+    }
+
+    pub fn environment(&self) -> Option<String> {
+        self.entry.environment.clone()
+    }
+
+    pub fn is_prod(&self) -> bool {
+        self.prod
+    }
+
+    fn address(&self) -> String {
+        if self.host.contains(':') {
+            format!("[{}]:{}", self.host, self.port)
+        } else {
+            format!("{}:{}", self.host, self.port)
+        }
+    }
+
+    /// What the close confirmation names.
+    pub fn close_label(&self) -> String {
+        format!("{} (VNC)", self.address())
+    }
+
+    /// Whether a helper runs for this tab (every state that holds one: closing asks first).
+    pub fn is_live(&self) -> bool {
+        self.session.is_some() && !matches!(self.phase, Phase::Start | Phase::Ended { .. })
+    }
+
+    /// The saved session was edited (review VNC-VIEW-R1 minor 8). The next attempt (Reconnect) uses its host, port
+    /// and Require TLS; a live connection keeps the identity it dialled. The environment applies at once.
+    pub fn set_entry(&mut self, entry: &Entry, cx: &mut Context<Self>) {
+        let environment = entry.environment.clone();
+        self.entry = Entry {
+            environment: self.entry.environment.clone(),
+            ..entry.clone()
+        };
+        self.set_environment(environment, cx);
+        cx.notify();
+    }
+
+    /// The session's environment changed in the editor. Becoming PROD on a live connection without TLS, or under a
+    /// card that would connect without it, ends it with the policy card (VNC-UI-R4 M1); PROD also turns view-only
+    /// on.
+    pub fn set_environment(&mut self, environment: Option<String>, cx: &mut Context<Self>) {
+        let prod = myxterm_sessions::is_prod_tag(environment.as_deref());
+        if self.prod == prod && self.entry.environment == environment {
+            return;
+        }
+        self.entry.environment = environment;
+        if self.prod != prod {
+            self.armed = None;
+            self.prod = prod;
+            if prod {
+                self.view_only = true;
+                self.release_keyboard(cx);
+                let waiting = self.stopped_waiting.is_some();
+                let plain = match &self.session {
+                    Some(s) => s.sequence().unencrypted(),
+                    None => waiting && self.facts.unencrypted,
+                };
+                if (self.is_live() || waiting) && plain && policy::prod_needs_tls(prod, self.path) {
+                    let card = if matches!(self.phase, Phase::Connected) {
+                        Card {
+                            body: "This session is now marked PROD, and PROD never connects without encryption. \
+                                   This connection has no TLS, so MyXterm ended it."
+                                .into(),
+                            ..policy::prod_unencrypted_card()
+                        }
+                    } else {
+                        policy::prod_unencrypted_card()
+                    };
+                    self.end(card, None, cx);
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    /// The tab was shown or hidden. Hidden tabs draw nothing and tell the server to stop sending; the first show of
+    /// a non-PROD tab dials.
+    pub fn set_visible(&mut self, v: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.visible == v {
+            return;
+        }
+        self.visible = v;
+        if v && !self.shown_once {
+            self.shown_once = true;
+            if !self.prod && matches!(self.phase, Phase::Start) {
+                self.connect(window, cx);
+            }
+        }
+        if !v {
+            self.release_keyboard(cx);
+            self.menu = None;
+            for t in self.tiles.drain(..) {
+                let _ = window.drop_image(t.image);
+            }
+            for img in self.retired.drain(..) {
+                let _ = window.drop_image(img);
+            }
+        }
+        if let Some(s) = &mut self.session
+            && s.sequence().connected()
+        {
+            s.visible(v);
+            if v {
+                s.with_framebuffer(|fb| fb.damage_all());
+            }
+            let _ = self.drain.unbounded_send(());
+        }
+        cx.notify();
+    }
+
+    /// Waiting for the picture after the tab was shown again (input is off until it comes).
+    fn refreshing(&self) -> bool {
+        matches!(self.phase, Phase::Connected)
+            && self.visible
+            && self.session.as_ref().is_some_and(|s| {
+                let q = s.sequence();
+                q.connected() && !q.input_allowed()
+            })
+    }
+
+    /// Ends the attempt with `card`. The typed password is wiped and no answer is carried any further.
+    fn end(&mut self, card: Card, detail: Option<String>, cx: &mut Context<Self>) {
+        if let Some(s) = &mut self.session {
+            s.disconnect();
+        }
+        self.session = None;
+        self.captured = false;
+        self.marked = None;
+        self.keyboard.release_all();
+        self.mouse.release_all();
+        self.menu = None;
+        self.armed = None;
+        self.details_open = false;
+        self.stopped_waiting = None;
+        self.answer_go = None;
+        self.answer_password = None;
+        self.answered_go = None;
+        self.restarted = false;
+        self.pending_restart = false;
+        self.card_note = None;
+        self.password.update(cx, |p, cx| p.clear(cx));
+        self.phase = Phase::Ended { card, detail };
+        self.focus_card = true;
+    }
+
+    /// Dials (Reconnect on a non-PROD tab, the first show).
+    fn connect(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.start(Attempt::New { arm: false }, window, cx);
+    }
+
+    /// Reconnect (and once with the larger limit): PROD goes back to its start card, which needs two presses
+    /// (review VNC-VIEW-R1 M1); others dial.
+    fn reconnect(&mut self, larger: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if larger {
+            self.larger_once = true;
+        }
+        if self.prod {
+            self.phase = Phase::Start;
+            self.armed = None;
+            self.focus_card = true;
+            cx.notify();
+        } else {
+            self.connect(window, cx);
+        }
+    }
+
+    /// The pin scope of this identity (direct or through the via). A via that can't be keyed connects to nothing.
+    fn scope(&self) -> Result<String, String> {
+        pin_scope(self.via.as_deref()).ok_or_else(|| {
+            "The SSH tunnel's host can't be part of a trusted-certificate record, so nothing was sent. Edit the \
+             SSH session."
+                .to_string()
+        })
+    }
+
+    /// Reads this identity's pin. An unreadable file connects to nothing.
+    fn read_pin(&self) -> Result<Option<[u8; 32]>, String> {
+        let scope = self.scope()?;
+        match &self.pins_file {
+            None => Ok(None),
+            Some(p) => crate::rdp_view::pin_in_scope(p, &scope, &self.host, self.port),
+        }
+    }
+
+    /// Reads this identity's record (VNC-UI-R4 M2). An unreadable file connects to nothing.
+    fn read_record(&self) -> Result<Option<Word>, String> {
+        let Some(p) = &self.records_file else {
+            return Ok(None);
+        };
+        Records::open(p)
+            .map_err(|e| e.to_string())
+            .and_then(|r| {
+                r.lookup(self.via.as_deref(), &self.host, self.port)
+                    .map_err(|d| d.to_string())
+            })
+            .map_err(|e| {
+                format!(
+                    "MyXterm can't read which VNC hosts used TLS before ({}): {e}. Without it MyXterm can't tell \
+                     whether {} may connect without TLS, so nothing was sent. Repair the file, or remove it to \
+                     start over: MyXterm then forgets which hosts used TLS, so every VNC host may connect without \
+                     TLS again until it uses TLS once more.",
+                    p.display(),
+                    self.address()
+                )
+            })
+    }
+
+    /// Starts the helper for `request`.
+    fn spawn(&self, request: &Request) -> Result<Box<dyn Pipe>, Card> {
+        let missing = || {
+            ended_card(
+                "VNC engine missing",
+                format!(
+                    "MyXterm's VNC engine ({}) isn't installed next to the app.",
+                    myxterm_vnc::ENGINE_NAME
+                ),
+                &[Button::SystemClient, Button::Close],
+            )
+        };
+        match &self.dial {
+            Dial::Engine => {
+                let engine = myxterm_vnc::engine_path().ok_or_else(missing)?;
+                let wake = self.wake.clone();
+                myxterm_vnc::Client::spawn(
+                    &engine,
+                    request.clone(),
+                    Box::new(move || {
+                        let _ = wake.unbounded_send(());
+                    }),
+                )
+                .map(|cl| Box::new(cl) as Box<dyn Pipe>)
+                .map_err(|e| {
+                    ended_card(
+                        "VNC engine error",
+                        format!("Couldn't start the VNC engine: {e}"),
+                        &[Button::Reconnect, Button::Close],
+                    )
+                })
+            }
+            #[cfg(test)]
+            Dial::Fake(f) => f(request).ok_or_else(missing),
+        }
+    }
+
+    /// The card when a retry's request has nothing left once the record and pin read now are applied (another tab
+    /// may have recorded TLS or trusted a certificate since the card came; review VNC-VIEW-R1 M3).
+    fn nothing_left_card(&self) -> Card {
+        Card {
+            kind: CardKind::Policy,
+            title: "Not connected: TLS required".into(),
+            body: format!(
+                "Since this card came, {} was marked as using TLS (it connected with TLS, a certificate was trusted \
+                 for it, or Require TLS was turned on), and this attempt had no TLS. MyXterm stopped before \
+                 sending a password or any input.",
+                self.address()
+            ),
+            buttons: vec![Button::Reconnect, Button::Close],
+        }
+    }
+
+    /// Starts an attempt. The order (VNC-UI-R4 M1): the pin, the record, the PROD arm, the engine; an unreadable
+    /// pin or record file stops before anything else.
+    fn start(&mut self, how: Attempt, window: &mut Window, cx: &mut Context<Self>) {
+        // A new attempt takes the edited session's identity; a retry keeps the one it retries.
+        if matches!(how, Attempt::New { .. }) {
+            self.host = self.entry.host.trim().to_string();
+            self.port = self.entry.port.unwrap_or(VNC_PORT);
+            // The tab dials directly until the relay lands (step 6): a tunnelled session is refused just below, so
+            // there is no via yet. With the relay, the via session's `records::via_addr` goes here.
+            self.via = None;
+            self.path = policy::path_for(self.via.as_deref().map(via_host), &self.host);
+        }
+        // The tab dials directly only. A session edited to use an SSH tunnel while the tab was open dials nothing
+        // here, never the host directly (review VNC-VIEW-R1 round 2, N1); tunnels in the tab come with step 6.
+        if self.entry.desktop.tunnel_via.is_some() {
+            self.end(
+                ended_card(
+                    "This session now uses an SSH tunnel",
+                    "The MyXterm tab can't use SSH tunnels yet, so it connects to nothing. The system VNC app can \
+                     open it through the tunnel.",
+                    &[Button::SystemClient, Button::Close],
+                ),
+                None,
+                cx,
+            );
+            cx.notify();
+            return;
+        }
+        if let Err(m) = crate::remote_desktop::target(&self.entry) {
+            self.end(
+                ended_card(
+                    "Can't connect",
+                    format!("{m}. Edit the session."),
+                    &[Button::EditSession, Button::Close],
+                ),
+                None,
+                cx,
+            );
+            cx.notify();
+            return;
+        }
+        let pin = match self.read_pin() {
+            Ok(pin) => pin,
+            Err(m) => {
+                self.end(ended_card("Not connected", m, &[Button::Close]), None, cx);
+                cx.notify();
+                return;
+            }
+        };
+        let record = match self.read_record() {
+            Ok(w) => w,
+            Err(m) => {
+                self.end(ended_card("Not connected", m, &[Button::Close]), None, cx);
+                cx.notify();
+                return;
+            }
+        };
+        if matches!(how, Attempt::New { arm: true })
+            && self.prod
+            && !self.confirm(Armed::Connect, cx)
+        {
+            return;
+        }
+        let (allowed, narrowed) = policy::allowed_for(
+            self.prod,
+            self.path,
+            self.entry.desktop.require_tls,
+            record,
+            pin.is_some(),
+        );
+        let again = matches!(how, Attempt::Again);
+        let (retried, no_record) = match how {
+            Attempt::New { .. } => (None, false),
+            Attempt::Again => (self.request.clone(), self.no_record),
+            Attempt::Trusting(r) => (Some(r), false),
+            Attempt::WithoutTls(r) => (Some(r), true),
+        };
+        let request = match retried {
+            // A retry never allows more than the record and pin read now (review VNC-VIEW-R1 M3).
+            Some(mut r) => {
+                r.allowed &= allowed;
+                if pin.is_some() {
+                    r.pin = pin;
+                }
+                if r.allowed == 0 {
+                    let card = self.nothing_left_card();
+                    self.end(card, None, cx);
+                    cx.notify();
+                    return;
+                }
+                r
+            }
+            None => Request {
+                transport: Transport::Tcp,
+                host: self.host.clone(),
+                port: self.port,
+                tls_name: self.host.clone(),
+                allowed,
+                max_width: MAX_SIDE,
+                max_height: MAX_SIDE,
+                max_pixels: if std::mem::take(&mut self.larger_once) {
+                    MAX_PIXELS
+                } else {
+                    DEFAULT_MAX_PIXELS
+                },
+                pin,
+            },
+        };
+        self.armed = None;
+        self.card_error = None;
+        self.card_note = None;
+        self.notice = None;
+        self.details_open = false;
+        self.verified = None;
+        self.asking = None;
+        self.retry = None;
+        self.facts = Facts::default();
+        self.stopped_waiting = None;
+        self.restarted = again;
+        if !again {
+            // A restart keeps the card's answers (and its tick) for the same questions; anything else starts over,
+            // the typed password included (round 2, N2).
+            self.plain_ok = false;
+            self.answer_go = None;
+            self.answer_password = None;
+            self.password.update(cx, |p, cx| p.clear(cx));
+        }
+        self.answered_go = None;
+        self.no_record = no_record;
+        if let Some(s) = &mut self.session {
+            s.disconnect();
+        }
+        self.session = None;
+        self.record = record;
+        self.narrowed = narrowed;
+        let route = Route {
+            prod: self.prod,
+            path: self.path,
+        };
+        let sequence = Sequence::new(request.clone(), route);
+        match self.spawn(&request) {
+            Ok(pipe) => {
+                self.session = Some(Session::new(pipe, sequence));
+                self.request = Some(request);
+                self.phase = Phase::Connecting(Stage::Connecting);
+                self.remote = (0, 0);
+                self.focus_card = true;
+                window.focus(&self.focus, cx);
+            }
+            Err(card) => self.end(card, None, cx),
+        }
+        cx.notify();
+    }
+
+    fn context(&self, has_detail: bool) -> policy::Context {
+        let seq = self.session.as_ref().map(|s| s.sequence());
+        policy::Context {
+            prod: self.prod,
+            narrowed: self.narrowed,
+            offered: seq.and_then(|s| s.offered()),
+            can_retry_without_tls: seq.is_some_and(|s| s.retry_without_tls().is_some()),
+            minor: seq.map_or(self.facts.minor, |s| s.minor()),
+            has_detail,
+        }
+    }
+
+    /// What the shown card asks: the choice, the security it will have and the certificate.
+    fn question(&self) -> Option<Question> {
+        let s = self.session.as_ref()?.sequence();
+        Some(Question {
+            chosen: s.chosen()?,
+            auth: s.auth(),
+            tls: self.verified.is_some(),
+            sha256: self.verified,
+        })
+    }
+
+    /// Copies what the live sequence knows into [`Facts`], for the cards.
+    fn note_facts(&mut self) {
+        if let Some(s) = &self.session {
+            let q = s.sequence();
+            self.facts = Facts {
+                minor: q.minor(),
+                chosen: q.chosen(),
+                unencrypted: q.unencrypted(),
+                auth: q.auth(),
+                pinned: q.request().pin.is_some(),
+            };
+        }
+    }
+
+    /// The restarted attempt asked something else than the answer it carries: the answer is dropped, the password
+    /// wiped and the card says why it asks again.
+    fn asks_else(&mut self, cx: &mut Context<Self>) {
+        self.answer_go = None;
+        self.answer_password = None;
+        self.password.update(cx, |p, cx| p.clear(cx));
+        self.card_note = Some(ASKS_ELSE);
+    }
+
+    /// Everything the helper sent since the last wake-up.
+    fn pump(&mut self, cx: &mut Context<Self>) {
+        let mut ups = Vec::new();
+        match &mut self.session {
+            Some(s) => s.poll(&mut ups),
+            None => return,
+        }
+        for u in ups {
+            if self.session.is_none() {
+                break;
+            }
+            match u {
+                Update::Event(e) => self.event(e, cx),
+                Update::Exited(why) => self.exited(why, cx),
+            }
+        }
+        self.flush();
+        cx.notify();
+    }
+
+    fn exited(&mut self, why: Option<String>, cx: &mut Context<Self>) {
+        match &self.phase {
+            // These cards stay: the helper ended under them, the answer starts a new attempt.
+            Phase::Trust(_) | Phase::Changed { .. } | Phase::Ended { .. } => {
+                if let Some(s) = &mut self.session {
+                    s.disconnect();
+                }
+                self.session = None;
+            }
+            Phase::Unencrypted | Phase::Password(_) if self.stopped_waiting.is_some() => {
+                self.session = None;
+            }
+            _ => self.end(
+                ended_card(
+                    "VNC engine stopped",
+                    engine_stopped_text(why.as_deref()),
+                    &[Button::Reconnect, Button::Close],
+                ),
+                None,
+                cx,
+            ),
+        }
+    }
+
+    fn event(&mut self, e: Event, cx: &mut Context<Self>) {
+        self.note_facts();
+        match e {
+            Event::HelloAck { .. } | Event::TlsSubtype { .. } | Event::FrameEnd => {}
+            Event::Stage(s) => {
+                if matches!(self.phase, Phase::Connecting(_)) {
+                    self.phase = Phase::Connecting(s);
+                }
+            }
+            Event::Security { .. } => self.security(cx),
+            Event::TlsVerified { sha256 } => self.verified = Some(sha256),
+            Event::CertUntrusted(info) => {
+                self.retry = self
+                    .session
+                    .as_ref()
+                    .and_then(|s| s.sequence().retry_trusting());
+                self.phase = Phase::Trust(info);
+                self.focus_card = true;
+            }
+            Event::CertChanged { pinned, presented } => {
+                self.phase = Phase::Changed { pinned, presented };
+                self.focus_card = true;
+            }
+            Event::NeedPassword { kind, .. } => {
+                let q = self.question();
+                self.asking = q;
+                self.phase = Phase::Password(kind);
+                match self.answer_password.take() {
+                    Some(a) if Some(a) == q => {
+                        self.submit_password(cx);
+                        return;
+                    }
+                    Some(_) => self.asks_else(cx),
+                    None => {}
+                }
+                self.focus_card = true;
+            }
+            Event::Connected {
+                width, height, tls, ..
+            } => {
+                self.connected(width, height, tls);
+                // Nothing typed for a card outlives the connection (round 2, N2); the pane takes the focus (N3).
+                self.password.update(cx, |p, cx| p.clear(cx));
+                self.focus_card = true;
+            }
+            Event::Resize { width, height } => self.remote = (width, height),
+            Event::Bell => {
+                let now = Instant::now();
+                if self.bell.is_none_or(|b| now.duration_since(b) >= BELL) {
+                    self.bell = Some(now);
+                    cx.spawn(async move |this, cx| {
+                        cx.background_executor().timer(BELL).await;
+                        let _ = this.update(cx, |_, cx| cx.notify());
+                    })
+                    .detach();
+                }
+            }
+            Event::CutTextDropped { .. } => {
+                if !self.cut_text_noted {
+                    self.cut_text_noted = true;
+                    self.notice = Some((
+                        "The remote copied text; the VNC tab doesn't take the remote clipboard yet.".into(),
+                        false,
+                    ));
+                }
+            }
+            // Input waits for the picture: `refreshing()` and `input_on()` read the sequence.
+            Event::Refreshed { .. } => {}
+            Event::Closed { .. } => self.end(
+                ended_card(
+                    "Disconnected",
+                    "The server closed the connection (the computer was shut down, the user logged out, or the \
+                     VNC server stopped).",
+                    &[Button::Reconnect, Button::Close],
+                ),
+                None,
+                cx,
+            ),
+            Event::Failed {
+                kind,
+                numbers,
+                detail,
+                ..
+            } => self.failed(kind, &numbers, detail.as_str(), cx),
+        }
+    }
+
+    /// The security choice arrived: go on, ask first, or refuse.
+    fn security(&mut self, cx: &mut Context<Self>) {
+        let Some(s) = &self.session else { return };
+        let unencrypted = s.sequence().unencrypted();
+        if unencrypted && policy::prod_needs_tls(self.prod, self.path) {
+            // PROD never connects without TLS past the SSH server (the Sequence refuses `Go` as well).
+            self.end(policy::prod_unencrypted_card(), None, cx);
+            return;
+        }
+        if policy::ask_before_unencrypted(self.path, unencrypted, self.record) {
+            let q = self.question();
+            self.asking = q;
+            match self.answer_go.take() {
+                Some(a) if Some(a) == q => {
+                    self.go(cx);
+                    return;
+                }
+                Some(_) => self.asks_else(cx),
+                None => {}
+            }
+            self.phase = Phase::Unencrypted;
+            self.focus_card = true;
+            return;
+        }
+        self.answer_go = None;
+        self.go(cx);
+    }
+
+    fn go(&mut self, cx: &mut Context<Self>) {
+        let Some(s) = &mut self.session else { return };
+        match s.go() {
+            Ok(()) => {
+                self.answered_go = self.asking;
+                self.phase = Phase::Connecting(Stage::Negotiating);
+                // Connecting focuses the pane, not a vanished button (round 2, N3).
+                self.focus_card = true;
+                self.note_facts();
+                let _ = self.drain.unbounded_send(());
+            }
+            // The Sequence refuses: PROD without TLS past the SSH server, or nothing to proceed with. Nothing more
+            // is sent either way.
+            Err(_) => {
+                let card = if policy::prod_needs_tls(self.prod, self.path) || self.narrowed.prod {
+                    policy::prod_unencrypted_card()
+                } else {
+                    Card {
+                        kind: CardKind::Policy,
+                        title: "Not connected".into(),
+                        body: "MyXterm's checks refused to go on with this connection. MyXterm stopped before \
+                               sending a password or any input."
+                            .into(),
+                        buttons: vec![Button::Reconnect, Button::Close],
+                    }
+                };
+                self.end(card, None, cx);
+            }
+        }
+    }
+
+    fn connected(&mut self, width: u16, height: u16, tls: bool) {
+        self.phase = Phase::Connected;
+        self.remote = (width, height);
+        self.asking = None;
+        self.stopped_waiting = None;
+        self.answer_go = None;
+        self.answer_password = None;
+        self.answered_go = None;
+        self.restarted = false;
+        self.card_note = None;
+        if self.prod {
+            self.view_only = true;
+        }
+        // A tab hidden while it connected says so now (the Sequence starts shown; review VNC-VIEW-R1 M4).
+        if !self.visible
+            && let Some(s) = &mut self.session
+        {
+            s.visible(false);
+            let _ = self.drain.unbounded_send(());
+        }
+        let verified = tls && self.verified.is_some();
+        if let Some(word) = policy::record_to_write(
+            self.prod,
+            self.path,
+            self.record,
+            verified,
+            self.plain_ok,
+            self.no_record,
+        ) && let Some(p) = &self.records_file
+        {
+            let saved = Records::open(p)
+                .and_then(|mut r| r.record(self.via.as_deref(), &self.host, self.port, word));
+            if let Err(e) = saved {
+                self.notice = Some((
+                    format!(
+                        "Connected, but MyXterm couldn't note that {} uses {}: {e}",
+                        self.address(),
+                        if word == Word::Tls { "TLS" } else { "no TLS" }
+                    ),
+                    true,
+                ));
+            }
+        }
+    }
+
+    fn failed(
+        &mut self,
+        kind: FailKind,
+        numbers: &[u32; 10],
+        detail: &str,
+        cx: &mut Context<Self>,
+    ) {
+        // A card waiting for the user outlives the server's wait once (VNC-UI-R4 M5); a second stop in a row, or
+        // MyXterm's own 5-minute wait, ends with the normal card.
+        if matches!(self.phase, Phase::Unencrypted | Phase::Password(_))
+            && policy::server_stopped_waiting(kind, numbers)
+            && !self.restarted
+            && self.asking.is_some()
+        {
+            self.stopped_waiting = self.asking;
+            return;
+        }
+        // The trust card stays: its answer is a new attempt.
+        if matches!(self.phase, Phase::Trust(_) | Phase::Changed { .. }) {
+            return;
+        }
+        if kind == FailKind::VeNCryptNoX509 {
+            self.retry = self
+                .session
+                .as_ref()
+                .and_then(|s| s.sequence().retry_without_tls());
+        }
+        let detail = (!detail.is_empty()).then(|| detail.to_string());
+        let card = policy::card_for(kind, numbers, &self.context(detail.is_some()));
+        self.end(card, detail, cx);
+    }
+
+    fn submit_unencrypted(&mut self, cx: &mut Context<Self>) {
+        if !matches!(self.phase, Phase::Unencrypted) {
+            return;
+        }
+        if self.stopped_waiting.is_some() || self.session.is_none() {
+            self.restart_after_wait(cx);
+            return;
+        }
+        self.go(cx);
+        cx.notify();
+    }
+
+    /// The server stopped waiting while the card was up: the answer starts a new attempt with the same request,
+    /// which gives this answer (and the first-unencrypted one this attempt gave) by itself once.
+    fn restart_after_wait(&mut self, cx: &mut Context<Self>) {
+        let q = self.stopped_waiting.or(self.asking);
+        match self.phase {
+            Phase::Unencrypted => {
+                self.answer_go = q;
+                self.answer_password = None;
+            }
+            Phase::Password(_) => {
+                self.answer_go = self.answered_go;
+                self.answer_password = q;
+            }
+            _ => {}
+        }
+        self.pending_restart = true;
+        cx.notify();
+    }
+
+    fn submit_password(&mut self, cx: &mut Context<Self>) {
+        let Phase::Password(kind) = self.phase else {
+            return;
+        };
+        if let Some(why) = self.password.read(cx).input_problem() {
+            self.card_error = Some(crate::secure_input::problem_text(why).into());
+            cx.notify();
+            return;
+        }
+        // An empty password is an answer too (some servers take one).
+        if self.stopped_waiting.is_some() || self.session.is_none() {
+            // The field keeps the password for the new attempt's same question.
+            self.restart_after_wait(cx);
+            return;
+        }
+        let user = if kind == CredentialKind::UserPassword {
+            let u = self.user.read(cx).text();
+            if u.trim().is_empty() {
+                self.card_error = Some("Type the user name.".into());
+                cx.notify();
+                return;
+            }
+            match Secret::new(zeroize::Zeroizing::new(u.trim().to_string())) {
+                Some(s) => Some(s),
+                None => {
+                    self.card_error = Some("The user name is too long.".into());
+                    cx.notify();
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+        let secret = self.password.update(cx, |p, cx| p.take_zeroizing(cx));
+        let Some(secret) = Secret::new(secret) else {
+            self.card_error = Some("The password is too long.".into());
+            cx.notify();
+            return;
+        };
+        let Some(s) = &mut self.session else { return };
+        match s.credentials(user, secret) {
+            Ok(()) => {
+                self.card_error = None;
+                self.card_note = None;
+                self.phase = Phase::Connecting(Stage::Authenticating);
+                self.focus_card = true;
+                let _ = self.drain.unbounded_send(());
+            }
+            Err(v) => self.end(
+                ended_card(
+                    "VNC engine error",
+                    format!("The password could not be sent ({}).", v.0),
+                    &[Button::Reconnect, Button::Close],
+                ),
+                None,
+                cx,
+            ),
+        }
+        cx.notify();
+    }
+
+    /// "Always trust for this host and port" (`save`): pin it (first use only) and connect again with exactly that
+    /// certificate. "Trust once": the same attempt, nothing written; the next connection asks again.
+    fn trust(&mut self, save: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Phase::Trust(info) = &self.phase else {
+            return;
+        };
+        if !save {
+            match self.retry.take() {
+                Some(r) => self.start(Attempt::Trusting(r), window, cx),
+                None => self.end(
+                    ended_card(
+                        "Not connected",
+                        "This attempt can't be retried with the certificate. Reconnect to see it again.",
+                        &[Button::Reconnect, Button::Close],
+                    ),
+                    None,
+                    cx,
+                ),
+            }
+            cx.notify();
+            return;
+        }
+        let sha = info.sha256;
+        let saved = self
+            .pins_file
+            .clone()
+            .ok_or_else(|| "no data folder".to_string())
+            .and_then(|p| Ok((p, self.scope()?)))
+            .and_then(|(p, scope)| {
+                myxterm_tlstrust::pins::PinStore::open(&p)
+                    .and_then(|mut s| s.insert_new(&scope, &self.host, self.port, CertPin(sha)))
+                    .map_err(|e| e.to_string())
+            });
+        match saved {
+            // The pin narrows the next attempts to TLS (the record follows once it connects).
+            Ok(true) => match self.retry.take() {
+                Some(r) => self.start(Attempt::Trusting(r), window, cx),
+                None => self.end(
+                    ended_card(
+                        "Certificate trusted",
+                        "The certificate is trusted for this host and port. Reconnect to use it.",
+                        &[Button::Reconnect, Button::Close],
+                    ),
+                    None,
+                    cx,
+                ),
+            },
+            Ok(false) => self.end(
+                ended_card(
+                    "Not connected",
+                    format!(
+                        "A certificate is already trusted for {}. MyXterm doesn't replace it from here.",
+                        self.address()
+                    ),
+                    &[Button::Close],
+                ),
+                None,
+                cx,
+            ),
+            Err(e) => self.end(
+                ended_card(
+                    "Not connected",
+                    format!("Couldn't save the trusted certificate: {e}"),
+                    &[Button::Close],
+                ),
+                None,
+                cx,
+            ),
+        }
+        cx.notify();
+    }
+
+    /// The user ended the session (strip, a card's Cancel or Disconnect, Escape on a card).
+    fn disconnect(&mut self, cx: &mut Context<Self>) {
+        self.end(
+            ended_card(
+                "Disconnected",
+                "You ended the session.",
+                &[Button::Reconnect, Button::Close],
+            ),
+            None,
+            cx,
+        );
+        cx.notify();
+    }
+
+    fn press(&mut self, b: Button, window: &mut Window, cx: &mut Context<Self>) {
+        match b {
+            Button::Disconnect => self.disconnect(cx),
+            Button::Close => cx.emit(VncEvent::Close),
+            Button::Reconnect => self.reconnect(false, window, cx),
+            Button::ReconnectLarger => self.reconnect(true, window, cx),
+            Button::EditSession => cx.emit(VncEvent::EditSession(self.entry.id.clone())),
+            // Never for PROD (not shown there either).
+            Button::SystemClient if self.prod => {}
+            Button::SystemClient => {
+                cx.emit(VncEvent::OpenInSystemClient(Box::new(self.entry.clone())))
+            }
+            Button::ConnectWithoutTls if self.prod => self.reconnect(false, window, cx),
+            Button::ConnectWithoutTls => match self.retry.take() {
+                Some(r) => self.start(Attempt::WithoutTls(r), window, cx),
+                None => self.connect(window, cx),
+            },
+        }
+    }
+
+    /// A PROD confirmation: true on the second press within [`ARM`].
+    fn confirm(&mut self, what: Armed, cx: &mut Context<Self>) -> bool {
+        let now = Instant::now();
+        if self
+            .armed
+            .is_some_and(|(a, at)| a == what && now.duration_since(at) < ARM)
+        {
+            self.armed = None;
+            return true;
+        }
+        self.armed = Some((what, now));
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(ARM).await;
+            let _ = this.update(cx, |v, cx| {
+                if v.armed.is_some_and(|(_, at)| at.elapsed() >= ARM) {
+                    v.armed = None;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+        cx.notify();
+        false
+    }
+
+    fn is_armed(&self, what: Armed) -> bool {
+        self.armed
+            .is_some_and(|(a, at)| a == what && at.elapsed() < ARM)
+    }
+
+    /// The start card's Connect: on PROD the first press arms (after the pin and the record were read).
+    fn start_pressed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.start(Attempt::New { arm: true }, window, cx);
+    }
+
+    fn toggle_view_only(&mut self, cx: &mut Context<Self>) {
+        if self.view_only {
+            if self.prod && !self.confirm(Armed::Control, cx) {
+                return;
+            }
+            self.view_only = false;
+        } else {
+            self.release_keyboard(cx);
+            self.view_only = true;
+        }
+        self.menu = None;
+        cx.notify();
+    }
+
+    fn ctrl_alt_del(&mut self, cx: &mut Context<Self>) {
+        if !self.input_on() {
+            return;
+        }
+        if self.prod && !self.confirm(Armed::CtrlAltDel, cx) {
+            return;
+        }
+        self.menu = None;
+        let out = self.keyboard.ctrl_alt_del();
+        self.send(&out);
+        cx.notify();
+    }
+
+    fn refresh(&mut self, cx: &mut Context<Self>) {
+        if let Some(s) = &mut self.session {
+            s.refresh();
+            let _ = self.drain.unbounded_send(());
+        }
+        self.menu = None;
+        cx.notify();
+    }
+
+    /// Whether input goes to the remote (VNC-UI-R4 M8): connected, shown, the picture up to date
+    /// (`input_allowed`), not view-only.
+    fn input_on(&self) -> bool {
+        matches!(self.phase, Phase::Connected)
+            && !self.view_only
+            && self.visible
+            && self
+                .session
+                .as_ref()
+                .is_some_and(|s| s.sequence().input_allowed())
+    }
+
+    /// Sends input commands. A refused command resets the keyboard (VNC-UI-R4 M3): a modifier the view believes
+    /// held may never have reached the server.
+    fn send(&mut self, cmds: &[myxterm_vnc::proto::Command]) {
+        if cmds.is_empty() {
+            return;
+        }
+        #[cfg(test)]
+        self.sent_for_test
+            .extend(cmds.iter().map(|c| format!("{c:?}")));
+        let Some(s) = &mut self.session else { return };
+        if !s.input(cmds) {
+            let reset = self.keyboard.release_all();
+            s.input(&reset);
+            if s.take_refused() > 0 {
+                self.notice = Some((
+                    "Input faster than the connection accepts: some keys were not sent.".into(),
+                    true,
+                ));
+            }
+        }
+        if s.backlog() > 0 {
+            let _ = self.drain.unbounded_send(());
+        }
+    }
+
+    /// Sends what waits; true while something still waits.
+    fn flush(&mut self) -> bool {
+        match &mut self.session {
+            Some(s) => {
+                s.flush();
+                s.backlog() > 0
+            }
+            None => false,
+        }
+    }
+
+    fn intercept(&mut self, k: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !self.captured || !self.input_on() || !self.focus.is_focused(window) {
+            return false;
+        }
+        if self.marked.is_some() {
+            return false;
+        }
+        self.keyboard.note_down(&k.key);
+        if is_release_chord(k) {
+            self.release_keyboard(cx);
+            return true;
+        }
+        if os_reserved(k) {
+            return false;
+        }
+        // Text goes through the OS text-input system (see `replace_text_in_range`).
+        if is_text_key(&k.key, k.key_char.as_deref(), mods(&k.modifiers)) {
+            return false;
+        }
+        let out = self
+            .keyboard
+            .key_down(&k.key, k.key_char.as_deref(), mods(&k.modifiers));
+        self.send(&out);
+        true
+    }
+
+    fn capture(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.focus, cx);
+        if self.input_on() && !self.captured {
+            self.captured = true;
+            self.keyboard.begin_capture();
+            cx.notify();
+        }
+    }
+
+    fn release_keyboard(&mut self, cx: &mut Context<Self>) {
+        self.armed = None;
+        self.marked = None;
+        let out = self.keyboard.release_all();
+        self.mouse.release_all();
+        if matches!(self.phase, Phase::Connected) {
+            self.send(&out);
+            self.send(&[myxterm_vnc::proto::Command::ReleaseAll]);
+        }
+        if self.captured {
+            self.captured = false;
+            cx.notify();
+        }
+    }
+
+    fn remote_point(&self, pos: gpui::Point<Pixels>) -> Option<(u16, u16)> {
+        if !matches!(self.phase, Phase::Connected) || self.remote.0 == 0 {
+            return None;
+        }
+        let b = self.bounds.get();
+        let fit = Fit::new(
+            f32::from(b.size.width),
+            f32::from(b.size.height),
+            self.remote.0,
+            self.remote.1,
+        );
+        Some(fit.to_remote(f32::from(pos.x - b.origin.x), f32::from(pos.y - b.origin.y)))
+    }
+
+    fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.menu = None;
+        if matches!(self.phase, Phase::Connected) || !self.focus.contains_focused(window, cx) {
+            window.focus(&self.focus, cx);
+        }
+        let Some((x, y)) = self.remote_point(ev.position) else {
+            return;
+        };
+        if !self.input_on() {
+            return;
+        }
+        if !self.captured {
+            // The first click takes the keyboard; it is also delivered.
+            self.capture(window, cx);
+        }
+        if let Some(b) = vnc_button(ev.button) {
+            let c = self.mouse.button(b, true, x, y);
+            self.send(&[c]);
+        }
+        cx.stop_propagation();
+    }
+
+    fn mouse_up(&mut self, ev: &MouseUpEvent, _: &mut Window, cx: &mut Context<Self>) {
+        if !self.captured {
+            return;
+        }
+        let (Some(b), Some((x, y))) = (vnc_button(ev.button), self.remote_point(ev.position))
+        else {
+            return;
+        };
+        let c = self.mouse.button(b, false, x, y);
+        self.send(&[c]);
+        cx.stop_propagation();
+    }
+
+    fn mouse_move(&mut self, ev: &MouseMoveEvent, _: &mut Window, _: &mut Context<Self>) {
+        // No hover moves before capture (VNC-UI-R4 M1): passing over a tab never moves the remote pointer.
+        if !self.captured || !self.input_on() {
+            return;
+        }
+        let Some((x, y)) = self.remote_point(ev.position) else {
+            return;
+        };
+        let c = self.mouse.moved(x, y);
+        self.send(&[c]);
+    }
+
+    fn scroll(&mut self, ev: &ScrollEvent, _: &mut Window, cx: &mut Context<Self>) {
+        if !self.captured || !self.input_on() || self.remote_point(ev.position).is_none() {
+            return;
+        }
+        let out = match ev.delta {
+            ScrollDelta::Pixels(p) => self.mouse.scroll(f32::from(p.x), f32::from(p.y), false),
+            ScrollDelta::Lines(p) => self.mouse.scroll(p.x, p.y, true),
+        };
+        self.send(&out);
+        cx.stop_propagation();
+    }
+
+    /// Escape on a card that holds the server (or a hard stop) means Cancel / Disconnect (VNC-UI-R4).
+    fn escape_cancels(&self) -> bool {
+        match &self.phase {
+            Phase::Connecting(_)
+            | Phase::Unencrypted
+            | Phase::Password(_)
+            | Phase::Trust(_)
+            | Phase::Changed { .. } => true,
+            Phase::Ended { card, .. } => card.kind == CardKind::Downgrade,
+            Phase::Start | Phase::Connected => false,
+        }
+    }
+
+    fn key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let key = ev.keystroke.key.as_str();
+        match &self.phase {
+            Phase::Connected if !self.captured && key == "enter" && self.input_on() => {
+                self.capture(window, cx);
+                cx.stop_propagation();
+            }
+            Phase::Password(_) if key == "enter" && !self.on_card_button(window) => {
+                self.submit_password(cx);
+                cx.stop_propagation();
+            }
+            _ if key == "escape" && self.menu.is_some() => {
+                self.menu = None;
+                cx.notify();
+                cx.stop_propagation();
+            }
+            _ if key == "escape" && self.escape_cancels() => {
+                self.disconnect(cx);
+                cx.stop_propagation();
+            }
+            _ => {}
+        }
+    }
+
+    fn key_up(&mut self, ev: &KeyUpEvent, window: &mut Window, _: &mut Context<Self>) {
+        if !self.captured
+            || self.marked.is_some()
+            || !self.input_on()
+            || !self.focus.is_focused(window)
+        {
+            return;
+        }
+        let out = self
+            .keyboard
+            .key_up(&ev.keystroke.key, mods(&ev.keystroke.modifiers));
+        self.send(&out);
+    }
+
+    fn modifiers_changed(
+        &mut self,
+        ev: &ModifiersChangedEvent,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) {
+        if self.captured && self.input_on() {
+            let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
+            self.send(&out);
+        }
+    }
+
+    fn takes_text(&self) -> bool {
+        self.captured && self.input_on()
+    }
+
+    fn card_shown(&self) -> bool {
+        !matches!(self.phase, Phase::Connected)
+    }
+
+    fn on_card_button(&self, window: &Window) -> bool {
+        self.stops[..self.stop_count.get()]
+            .iter()
+            .any(|s| s.is_focused(window))
+    }
+
+    /// Whether the first-unencrypted card shows its "don't show this again" tick.
+    fn tick_shown(&self) -> bool {
+        !self.no_record && !self.prod
+    }
+
+    /// The card's Tab stops in visual order: the password card's fields or the first-unencrypted card's tick, then
+    /// the buttons, then a Details toggle.
+    fn card_stops(&self, cx: &App) -> Vec<FocusHandle> {
+        let mut out = Vec::new();
+        match self.phase {
+            Phase::Password(kind) => {
+                if kind == CredentialKind::UserPassword {
+                    out.push(self.user.read(cx).focus_handle(cx));
+                }
+                out.push(self.password.read(cx).focus_handle(cx));
+            }
+            Phase::Unencrypted if self.tick_shown() => out.push(self.stops[TICK].clone()),
+            _ => {}
+        }
+        out.extend(self.stops[..self.stop_count.get()].iter().cloned());
+        if matches!(
+            &self.phase,
+            Phase::Ended {
+                detail: Some(_),
+                ..
+            }
+        ) {
+            out.push(self.stops[DETAILS].clone());
+        }
+        out
+    }
+
+    /// Tab and Shift+Tab stay on the shown card.
+    fn tab_card(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let stops = self.card_stops(cx);
+        if stops.is_empty() {
+            return;
+        }
+        let at = stops.iter().position(|s| s.contains_focused(window, cx));
+        let next = match (at, back) {
+            (None, false) => 0,
+            (None, true) => stops.len() - 1,
+            (Some(i), false) => (i + 1) % stops.len(),
+            (Some(i), true) => (i + stops.len() - 1) % stops.len(),
+        };
+        window.focus(&stops[next], cx);
+    }
+
+    fn tab_action(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.card_shown() && !matches!(self.phase, Phase::Connecting(_)) {
+            self.tab_card(back, window, cx);
+        } else {
+            cx.propagate();
+        }
+    }
+
+    fn card_key_capture(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let k = &ev.keystroke;
+        if matches!(self.phase, Phase::Password(_)) && k.key == "tab" && plain_tab(&k.modifiers) {
+            self.tab_card(k.modifiers.shift, window, cx);
+            cx.stop_propagation();
+        }
+    }
+
+    /// The card's default focus (VNC-UI-R4, review VNC-VIEW-R1 B1): the password field (the user name only when it
+    /// is empty); the pane while connecting (Escape cancels); else the first button, which is Cancel on the
+    /// first-unencrypted and the trust card, so Enter never connects without TLS and never trusts.
+    fn focus_first_stop(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let first = match self.phase {
+            Phase::Password(kind) => {
+                let user_empty = self.user.read(cx).text().trim().is_empty();
+                Some(if kind == CredentialKind::UserPassword && user_empty {
+                    self.user.read(cx).focus_handle(cx)
+                } else {
+                    self.password.read(cx).focus_handle(cx)
+                })
+            }
+            Phase::Connecting(_) | Phase::Connected => None,
+            _ => (self.stop_count.get() > 0).then(|| self.stops[0].clone()),
+        };
+        match first {
+            Some(s) => window.focus(&s, cx),
+            None => window.focus(&self.focus, cx),
+        }
+    }
+
+    fn upload(&mut self) {
+        let Some(s) = &self.session else { return };
+        let tiles = &mut self.tiles;
+        let retired = &mut self.retired;
+        let generation = &mut self.generation;
+        s.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, generation));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn ended_for_test(&mut self, card: Card, cx: &mut Context<Self>) {
+        self.end(card, Some("text from the server".into()), cx);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn add_tile_for_test(
+        &mut self,
+        fb: &myxterm_remote_display::Framebuffer,
+        rect: Rect,
+    ) {
+        let image = tile_image(fb, rect).expect("tile");
+        self.tiles.push(Tile { rect, image });
+    }
+}
+
+fn vnc_button(b: MouseButton) -> Option<u8> {
+    match b {
+        MouseButton::Left => Some(mouse_button::LEFT),
+        MouseButton::Middle => Some(mouse_button::MIDDLE),
+        MouseButton::Right => Some(mouse_button::RIGHT),
+        _ => None,
+    }
+}
+
+fn ended_card(title: &str, body: impl Into<String>, buttons: &[Button]) -> Card {
+    Card {
+        kind: CardKind::Ended,
+        title: title.into(),
+        body: body.into(),
+        buttons: buttons.to_vec(),
+    }
+}
+
+/// A card button's label and look. Disconnect on a downgrade stop is the only, and so the primary, way on.
+fn button_face(b: Button) -> (&'static str, ButtonKind) {
+    match b {
+        Button::Disconnect => ("Disconnect", ButtonKind::Secondary),
+        Button::Close => ("Close", ButtonKind::Secondary),
+        Button::Reconnect => ("Reconnect", ButtonKind::Secondary),
+        Button::ReconnectLarger => (
+            "Reconnect once with the larger limit",
+            ButtonKind::Secondary,
+        ),
+        Button::EditSession => ("Edit session\u{2026}", ButtonKind::Secondary),
+        Button::SystemClient => ("Open in system VNC app", ButtonKind::Ghost),
+        Button::ConnectWithoutTls => ("Connect without TLS\u{2026}", ButtonKind::Ghost),
+    }
+}
+
+fn checkbox(
+    id: &'static str,
+    focus: &FocusHandle,
+    on: bool,
+    text: String,
+    toggle: impl Fn(&mut VncView, &mut Context<VncView>) + 'static,
+    cx: &mut Context<VncView>,
+) -> gpui::AnyElement {
+    crate::workspace::focusable(div().id(id))
+        .track_focus(focus)
+        .role(Role::CheckBox)
+        .aria_label(text.clone())
+        .aria_toggled(if on { Toggled::True } else { Toggled::False })
+        .flex()
+        .items_center()
+        .gap_2()
+        .min_h(px(24.0))
+        .px_1()
+        .rounded(px(size::R_SM))
+        .cursor_pointer()
+        .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
+            if let ClickEvent::Keyboard(k) = ev
+                && k.button == KeyboardButton::Enter
+            {
+                return;
+            }
+            toggle(this, cx);
+            cx.notify();
+        }))
+        .child(
+            div()
+                .size(px(16.0))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(size::R_SM))
+                .when(!on, |d| {
+                    d.bg(c(color::APP))
+                        .border_1()
+                        .border_color(c(color::CONTROL_BORDER))
+                })
+                .when(on, |d| {
+                    d.bg(c(color::ACCENT_FILL)).child(crate::assets::icon(
+                        "check",
+                        12.0,
+                        color::ON_ACCENT,
+                    ))
+                }),
+        )
+        .child(
+            div()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::TEXT))
+                .child(text),
+        )
+        .into_any_element()
+}
+
+impl VncView {
+    /// One card button in Tab order slot `i`.
+    fn card_button(
+        &self,
+        i: usize,
+        label: &'static str,
+        kind: ButtonKind,
+        on: impl Fn(&mut VncView, &mut Window, &mut Context<VncView>) + 'static,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        Workspace::button_kind(("vnc-card-button", i), "", label, kind)
+            .track_focus(&self.stops[i])
+            .on_click(cx.listener(move |this, _, window, cx| on(this, window, cx)))
+            .into_any_element()
+    }
+
+    fn buttons_row(&self, buttons: Vec<gpui::AnyElement>) -> gpui::Div {
+        self.stop_count.set(buttons.len());
+        div().flex().flex_wrap().gap_2().children(buttons)
+    }
+
+    fn policy_card(&self, card: &Card, detail: Option<&str>, cx: &mut Context<Self>) -> gpui::Div {
+        let col = match card.kind {
+            CardKind::Downgrade | CardKind::Policy => color::WARN,
+            CardKind::Ended => color::TEXT_SECONDARY,
+        };
+        let mut body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(chrome::note(card.body.clone(), col));
+        if let Some(d) = detail {
+            let open = self.details_open;
+            body = body
+                .child(
+                    crate::workspace::focusable(div().id("vnc-details"))
+                        .track_focus(&self.stops[DETAILS])
+                        .role(Role::Button)
+                        .aria_label(if open { "Hide details" } else { "Details" })
+                        .aria_expanded(open)
+                        .rounded(px(size::R_SM))
+                        .cursor_pointer()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.details_open = !this.details_open;
+                            cx.notify();
+                        }))
+                        .child(if open {
+                            "\u{25be} Details"
+                        } else {
+                            "\u{25b8} Details"
+                        }),
+                )
+                .when(open, |b| {
+                    b.child(chrome::note("Text from the server:", color::TEXT_TERTIARY))
+                        .child(
+                            chrome::note(d.to_string(), color::TEXT_TERTIARY)
+                                .font_family(theme::MONO_FONT),
+                        )
+                });
+        }
+        let buttons = card_buttons(self.prod, card)
+            .into_iter()
+            .enumerate()
+            .map(|(i, b)| {
+                let (label, kind) = button_face(b);
+                self.card_button(
+                    i,
+                    label,
+                    kind,
+                    move |this, window, cx| this.press(b, window, cx),
+                    cx,
+                )
+            })
+            .collect();
+        chrome::card_frame(
+            self.prod,
+            card.title.clone(),
+            body.child(self.buttons_row(buttons)),
+        )
+    }
+
+    fn start_card(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let armed = self.is_armed(Armed::Connect);
+        let (title, text) = if self.prod {
+            (
+                format!("Connect to PROD {}?", self.address()),
+                "PROD: MyXterm connects only with TLS, and the desktop opens view-only.",
+            )
+        } else {
+            (format!("Connect to {}?", self.address()), "")
+        };
+        let label = if armed {
+            "Press again to connect"
+        } else {
+            "Connect"
+        };
+        let kind = if self.prod {
+            ButtonKind::Danger
+        } else {
+            ButtonKind::Primary
+        };
+        let buttons = vec![
+            self.card_button(
+                0,
+                label,
+                kind,
+                |this, window, cx| this.start_pressed(window, cx),
+                cx,
+            ),
+            self.card_button(
+                1,
+                "Close",
+                ButtonKind::Secondary,
+                |_, _, cx| cx.emit(VncEvent::Close),
+                cx,
+            ),
+        ];
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .when(!text.is_empty(), |d| {
+                d.child(chrome::note(text, color::TEXT_SECONDARY))
+            })
+            .when(armed, |d| {
+                d.child(chrome::note(
+                    "Press Connect again within 5 seconds to connect to this PROD host.",
+                    color::WARN,
+                ))
+            })
+            .child(self.buttons_row(buttons));
+        chrome::card_frame(self.prod, title, body)
+    }
+
+    fn connecting_card(&self, s: Stage, cx: &mut Context<Self>) -> gpui::Div {
+        let buttons = vec![self.card_button(
+            0,
+            "Cancel",
+            ButtonKind::Secondary,
+            |this, _, cx| this.disconnect(cx),
+            cx,
+        )];
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(chrome::note(
+                format!("{} {}", self.address(), stage_text(s)),
+                color::TEXT_SECONDARY,
+            ))
+            .child(self.buttons_row(buttons));
+        chrome::card_frame(self.prod, "Connecting".into(), body)
+    }
+
+    fn waiting_line(&self) -> Option<gpui::Div> {
+        self.stopped_waiting.map(|_| {
+            chrome::note(
+                "The server stopped waiting for your answer. Answering starts a new connection.",
+                color::TEXT_TERTIARY,
+            )
+        })
+    }
+
+    fn note_line(&self) -> Option<gpui::Div> {
+        self.card_note.map(|n| chrome::note(n, color::WARN))
+    }
+
+    fn unencrypted_card(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let f = self.facts;
+        let choice = match f.chosen {
+            Some(security::NONE) => "no password",
+            Some(security::VNC_AUTH) => "VNC password",
+            _ => "no TLS",
+        };
+        let buttons = vec![
+            self.card_button(
+                0,
+                "Cancel",
+                ButtonKind::Secondary,
+                |this, _, cx| this.disconnect(cx),
+                cx,
+            ),
+            self.card_button(
+                1,
+                "Connect unencrypted",
+                ButtonKind::Ghost,
+                |this, _, cx| this.submit_unencrypted(cx),
+                cx,
+            ),
+        ];
+        let tick_focus = self.stops[TICK].clone();
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(chrome::note(
+                format!(
+                    "{} offers no TLS. The screen and everything you type, passwords typed into the remote desktop \
+                     included, cross the network readable.",
+                    self.address()
+                ),
+                color::ERROR,
+            ))
+            .when(f.chosen == Some(security::VNC_AUTH), |d| {
+                d.child(chrome::note(
+                    "The VNC password itself is not sent, only a weak (DES) proof of it that can be attacked \
+                     offline.",
+                    color::TEXT_SECONDARY,
+                ))
+            })
+            .child(chrome::note(
+                format!("RFB 3.{} \u{00b7} {choice} \u{00b7} nothing was sent yet.", f.minor),
+                color::TEXT_TERTIARY,
+            ))
+            .when(self.tick_shown(), |d| {
+                d.child(checkbox(
+                    "vnc-plain-ok",
+                    &tick_focus,
+                    self.plain_ok,
+                    format!("Don't show this again for {}", self.address()),
+                    |this, _| this.plain_ok = !this.plain_ok,
+                    cx,
+                ))
+            })
+            .children(self.note_line())
+            .children(self.waiting_line())
+            .child(self.buttons_row(buttons));
+        chrome::card_frame(self.prod, "This connection is not encrypted".into(), body)
+    }
+
+    /// The password card's line on how the answer travels (VNC-UI-R4 wording).
+    fn transport_line(&self) -> Option<gpui::Div> {
+        let (text, col) = match self.facts.auth? {
+            Auth::VncAuth => (
+                "Not encrypted. Only a weak (DES) proof of the password is sent; the session after it is readable \
+                 on the network."
+                    .to_string(),
+                color::ERROR,
+            ),
+            Auth::X509Vnc => (
+                format!(
+                    "Inside TLS (certificate {}\u{2026}, {}).",
+                    self.verified
+                        .map(|v| short_fingerprint(&v))
+                        .unwrap_or_default(),
+                    if self.facts.pinned && self.narrowed.pinned {
+                        "pinned"
+                    } else if self.facts.pinned {
+                        // "Trust once": this attempt only accepts it; nothing was saved.
+                        "trusted for this connection"
+                    } else {
+                        "trusted by this computer"
+                    }
+                ),
+                color::TEXT_SECONDARY,
+            ),
+            Auth::X509Plain => (
+                "User name and password go to the server inside TLS. The server receives the password itself."
+                    .to_string(),
+                color::TEXT_SECONDARY,
+            ),
+            Auth::None | Auth::X509None => return None,
+        };
+        Some(chrome::note(text, col))
+    }
+
+    fn password_card(&self, kind: CredentialKind, cx: &mut Context<Self>) -> gpui::Div {
+        // VNC passwords (also inside TLS, X509Vnc) count 8 bytes: said once the field holds more.
+        let long = matches!(self.facts.auth, Some(Auth::VncAuth | Auth::X509Vnc))
+            && self.password.read(cx).byte_count() > 8;
+        let buttons = vec![
+            self.card_button(
+                0,
+                "Sign in",
+                ButtonKind::Primary,
+                |this, _, cx| this.submit_password(cx),
+                cx,
+            ),
+            self.card_button(
+                1,
+                "Cancel",
+                ButtonKind::Secondary,
+                |this, _, cx| this.disconnect(cx),
+                cx,
+            ),
+        ];
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .when(kind == CredentialKind::UserPassword, |d| {
+                d.child(self.user.clone())
+            })
+            .child(self.password.clone())
+            .when(long, |d| {
+                d.child(chrome::note(
+                    "VNC passwords use only the first 8 bytes; the rest is ignored.",
+                    color::TEXT_TERTIARY,
+                ))
+            })
+            .children(self.transport_line())
+            .children(self.note_line())
+            .when_some(self.card_error.clone(), |d, e| {
+                d.child(chrome::note(e, color::ERROR))
+            })
+            .children(self.waiting_line())
+            .child(self.buttons_row(buttons));
+        chrome::card_frame(self.prod, format!("Sign in to {}", self.address()), body)
+    }
+
+    fn trust_card(&self, info: &CertInfo, cx: &mut Context<Self>) -> gpui::Div {
+        // Cancel first and focused (review VNC-VIEW-R1 B1): Enter never trusts.
+        let buttons = vec![
+            self.card_button(
+                0,
+                "Cancel",
+                ButtonKind::Secondary,
+                |this, _, cx| this.disconnect(cx),
+                cx,
+            ),
+            self.card_button(
+                1,
+                "Trust once",
+                ButtonKind::Secondary,
+                |this, window, cx| this.trust(false, window, cx),
+                cx,
+            ),
+            self.card_button(
+                2,
+                "Always trust for this host and port",
+                ButtonKind::Secondary,
+                |this, window, cx| this.trust(true, window, cx),
+                cx,
+            ),
+        ];
+        let plain_password = self.facts.auth == Some(Auth::X509Plain);
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(chrome::note(
+                format!(
+                    "This computer doesn't trust the certificate {} presented. Nothing was sent.",
+                    self.address()
+                ),
+                color::TEXT_SECONDARY,
+            ))
+            .child(crate::rdp_view::RdpView::cert_lines(info))
+            .child(chrome::note(
+                format!(
+                    "If you trust it, MyXterm connects again and only accepts this certificate: once, or from now on \
+                     for this host and port.{} Compare the fingerprint with the one its administrator sees.",
+                    if plain_password {
+                        " The server receives the password itself."
+                    } else {
+                        ""
+                    }
+                ),
+                color::WARN,
+            ))
+            .child(self.buttons_row(buttons));
+        chrome::card_frame(self.prod, "Untrusted certificate".into(), body)
+    }
+
+    fn changed_card(
+        &self,
+        pinned: &[u8; 32],
+        presented: &CertInfo,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let buttons = vec![self.card_button(
+            0,
+            "Disconnect",
+            ButtonKind::Secondary,
+            |this, _, cx| this.disconnect(cx),
+            cx,
+        )];
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(chrome::note(
+                format!(
+                    "{} presented a different certificate from the one you trusted. Someone may be \
+                     intercepting the connection. Nothing was sent.",
+                    self.address()
+                ),
+                color::ERROR,
+            ))
+            .child(
+                chrome::note(
+                    format!("Trusted: {}", myxterm_tlstrust::fingerprint_hex(pinned)),
+                    color::TEXT_TERTIARY,
+                )
+                .font_family(theme::MONO_FONT),
+            )
+            .child(crate::rdp_view::RdpView::cert_lines(presented))
+            // As the downgrade stop: the way to clear a pin is the session's, never offered for PROD.
+            .when(!self.prod, |d| {
+                d.child(chrome::note(
+                    "If the server's certificate was really replaced: Edit session > Forget TLS record\u{2026}",
+                    color::TEXT_SECONDARY,
+                ))
+            })
+            .child(self.buttons_row(buttons));
+        chrome::card_frame(self.prod, "Certificate changed".into(), body)
+    }
+
+    /// The security plate (VNC-UI-R4 M8): what the connection has once connected, else the policy in neutral text
+    /// (review VNC-VIEW-R1 M6: before the first attempt too).
+    fn security_plate(&self) -> (&'static str, u32, bool) {
+        let plain = self
+            .session
+            .as_ref()
+            .is_some_and(|s| s.sequence().unencrypted());
+        match (&self.phase, plain) {
+            (Phase::Connected, true) => ("Not encrypted", color::ERROR, true),
+            (Phase::Connected, false) if self.narrowed.pinned => {
+                ("TLS \u{00b7} trusted certificate", color::OK, false)
+            }
+            (Phase::Connected, false) => ("TLS", color::OK, false),
+            _ if self.prod || self.entry.desktop.require_tls || self.narrowed.any() => {
+                ("TLS required", color::TEXT_TERTIARY, false)
+            }
+            _ => ("TLS if offered", color::TEXT_TERTIARY, false),
+        }
+    }
+
+    /// How the connected session signs in, in neutral text (warning colour only for no password without TLS).
+    fn auth_plate(&self) -> Option<(&'static str, u32)> {
+        if !matches!(self.phase, Phase::Connected) {
+            return None;
+        }
+        Some(match self.session.as_ref()?.sequence().auth()? {
+            Auth::None => ("No password", color::WARN),
+            Auth::X509None => ("No password", color::TEXT_TERTIARY),
+            Auth::VncAuth | Auth::X509Vnc => ("VNC password", color::TEXT_TERTIARY),
+            Auth::X509Plain => ("User + password", color::TEXT_TERTIARY),
+        })
+    }
+
+    /// What the strip's optional parts take besides the rest, for [`strip_level`].
+    fn strip_extra(&self) -> f32 {
+        let env = crate::terminal_view::strip_spec_remote(self.entry.environment.as_deref())
+            .0
+            .map_or(0.0, |_| ENV_PLATE_W);
+        let armed = if self.is_armed(Armed::Control) {
+            ARMED_LABEL_W
+        } else {
+            0.0
+        };
+        env + armed
+    }
+
+    fn view_only_label(&self) -> &'static str {
+        if !self.view_only {
+            "View only"
+        } else if self.is_armed(Armed::Control) {
+            "Press again to control"
+        } else {
+            "Control"
+        }
+    }
+
+    fn strip(&self, focused: bool, level: StripLevel, cx: &mut Context<Self>) -> impl IntoElement {
+        let spec = crate::terminal_view::strip_spec_remote(self.entry.environment.as_deref());
+        let connected = matches!(self.phase, Phase::Connected);
+        let (sec_text, sec_col, sec_warn) = self.security_plate();
+        let view_only_plate = connected && self.view_only;
+        let hint = if level == StripLevel::Overflow || view_only_plate {
+            None
+        } else if !connected {
+            match &self.phase {
+                Phase::Connecting(s) => Some(stage_text(*s).to_string()),
+                _ => None,
+            }
+        } else if self.refreshing() {
+            Some("Refreshing\u{2026}".into())
+        } else if self.captured {
+            Some(match level {
+                StripLevel::Full => format!("keyboard captured \u{00b7} {RELEASE_CHORD} releases"),
+                _ => format!("{RELEASE_CHORD} releases"),
+            })
+        } else {
+            Some(match level {
+                StripLevel::Full => "click or press Enter to control".into(),
+                _ => "click to control".into(),
+            })
+        };
+        let bell = self.bell.is_some_and(|b| b.elapsed() < BELL);
+        let keys_on = self.input_on();
+        let mono_char = 0.62 * size::UI_SECONDARY;
+        let mut row = div()
+            .h(px(size::IDENTITY_STRIP))
+            .px_2()
+            .flex()
+            .items_center()
+            .gap_2()
+            .overflow_hidden()
+            .bg(c(if focused { color::RAISED } else { color::APP }))
+            .text_size(px(size::UI_SECONDARY))
+            .text_color(c(color::TEXT_SECONDARY))
+            .when_some(spec.0.clone(), |d, env| {
+                d.child(crate::workspace::env_plate(&env, true))
+            })
+            // The host gives way last: elided in the middle, never under 12 characters (review VNC-VIEW-R1 M6).
+            .child(
+                div()
+                    .flex_shrink(1.0)
+                    .min_w(px(HOST_MIN_CHARS * mono_char + mono_char))
+                    .overflow_hidden()
+                    .whitespace_nowrap()
+                    .text_ellipsis_middle()
+                    .font_family(theme::MONO_FONT)
+                    .text_color(c(if focused {
+                        color::TEXT
+                    } else {
+                        color::TEXT_TERTIARY
+                    }))
+                    .child(self.address()),
+            )
+            .when(level == StripLevel::Full, |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .text_size(px(12.0))
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child("VNC \u{00b7} built-in (experimental)"),
+                )
+            })
+            .child(crate::workspace::plate(sec_text.into(), sec_col, sec_warn))
+            .when_some(
+                self.auth_plate().filter(|_| level != StripLevel::Overflow),
+                |d, (text, col)| d.child(crate::workspace::plate(text.into(), col, false)),
+            )
+            .when(view_only_plate, |d| {
+                d.child(crate::workspace::plate(
+                    "VIEW ONLY \u{00b7} input off".into(),
+                    color::TEXT_TERTIARY,
+                    false,
+                ))
+            })
+            .when(bell, |d| {
+                d.child(crate::workspace::plate(
+                    "Bell".into(),
+                    color::TEXT_TERTIARY,
+                    false,
+                ))
+            })
+            .child(div().flex_1())
+            .when_some(hint, |d, t| {
+                d.child(
+                    div()
+                        .flex_shrink(1.0)
+                        .min_w_0()
+                        .truncate()
+                        .text_color(c(if self.captured {
+                            color::ACCENT
+                        } else {
+                            color::TEXT_TERTIARY
+                        }))
+                        .child(t),
+                )
+            });
+        if connected {
+            if level == StripLevel::Overflow {
+                row = row.child(anchored(
+                    self.more_anchor.clone(),
+                    strip_button("vnc-more", "\u{22ef}")
+                        .flex_none()
+                        .debug_selector(|| "vnc-more".into())
+                        .aria_label("More")
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.open_menu(Menu::More, cx);
+                        })),
+                ));
+            } else {
+                // View only for every tab, at every width (VNC-UI-R4 M8); turning it off on PROD takes two presses.
+                row = row
+                    .child(
+                        strip_button("vnc-view-only", self.view_only_label())
+                            .flex_none()
+                            .debug_selector(|| "vnc-view-only".into())
+                            .on_click(cx.listener(|this, _, _, cx| this.toggle_view_only(cx))),
+                    )
+                    .child(anchored(
+                        self.keys_anchor.clone(),
+                        strip_button("vnc-keys", "Send keys \u{25be}")
+                            .flex_none()
+                            .debug_selector(|| "vnc-keys".into())
+                            .when(!keys_on, |d| d.opacity(0.5))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                if this.input_on() {
+                                    this.open_menu(Menu::Keys, cx);
+                                }
+                            })),
+                    ))
+                    .child(
+                        strip_button("vnc-refresh", "Refresh")
+                            .flex_none()
+                            .on_click(cx.listener(|this, _, _, cx| this.refresh(cx))),
+                    )
+                    .child(
+                        strip_button("vnc-disconnect", "Disconnect")
+                            .flex_none()
+                            .on_click(cx.listener(|this, _, _, cx| this.disconnect(cx))),
+                    );
+            }
+        }
+        div().flex().flex_col().flex_none().child(row).when_some(
+            self.notice.clone(),
+            |d, (text, error)| {
+                d.child(chrome::notice_row(
+                    "vnc-notice",
+                    "vnc-notice-dismiss",
+                    text,
+                    error,
+                    cx.listener(|this, _, _, cx| {
+                        this.notice = None;
+                        cx.notify();
+                    }),
+                ))
+            },
+        )
+    }
+
+    /// Opens (or closes) a strip menu; its first item takes the focus.
+    fn open_menu(&mut self, which: Menu, cx: &mut Context<Self>) {
+        if self.menu == Some(which) {
+            self.menu = None;
+        } else {
+            self.menu = Some(which);
+            self.focus_menu = true;
+        }
+        cx.notify();
+    }
+
+    /// A menu item ran: a closed menu gives the focus back to the pane (not captured).
+    fn after_menu_item(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.menu.is_none() {
+            window.focus(&self.focus, cx);
+        }
+        cx.notify();
+    }
+
+    fn menu(&self, which: Menu, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+        let item = |i: usize, id: &'static str, label: String| {
+            crate::workspace::focusable(div().id(id))
+                .track_focus(&self.menu_stops[i])
+                .role(Role::MenuItem)
+                .aria_label(label.clone())
+                .px_3()
+                .py_1()
+                .rounded(px(size::R_SM))
+                .cursor_pointer()
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::TEXT))
+                .hover(|s| s.bg(c(color::HOVER)))
+                .child(label)
+        };
+        let cad = if self.is_armed(Armed::CtrlAltDel) {
+            format!(
+                "Send Ctrl+Alt+Del to {}? It can reboot a Linux console.",
+                self.address()
+            )
+        } else {
+            "Ctrl+Alt+Del".to_string()
+        };
+        // Under the button that opened it: Send keys from its left edge, "⋯" to its right edge.
+        let root = self.bounds.get();
+        let anchor = match which {
+            Menu::Keys => self.keys_anchor.get(),
+            Menu::More => self.more_anchor.get(),
+        };
+        let mut d = div()
+            .id("vnc-menu")
+            .absolute()
+            .top(px(size::IDENTITY_STRIP))
+            .role(Role::Menu)
+            .aria_label(match which {
+                Menu::Keys => "Send keys",
+                Menu::More => "More",
+            })
+            .p_1()
+            .flex()
+            .flex_col()
+            .rounded(px(size::R_MD))
+            .bg(c(color::RAISED))
+            .border_1()
+            .border_color(c(color::BORDER))
+            .shadow(theme::elevation(2))
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                if ev.keystroke.key == "escape" {
+                    this.menu = None;
+                    window.focus(&this.focus, cx);
+                    cx.notify();
+                    cx.stop_propagation();
+                }
+            }));
+        d = if anchor.size.width > px(0.0) {
+            match which {
+                Menu::Keys => d.left(anchor.origin.x - root.origin.x),
+                Menu::More => d.right(
+                    (root.origin.x + root.size.width) - (anchor.origin.x + anchor.size.width),
+                ),
+            }
+        } else {
+            d.right(px(8.0))
+        };
+        d = d.child(
+            item(0, "vnc-menu-cad", cad)
+                .when(!self.input_on(), |d| d.opacity(0.5))
+                .when(!self.prod, |d| {
+                    d.tooltip(crate::files_panel::tip(
+                        "It can reboot a Linux console.",
+                        &[],
+                    ))
+                })
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.ctrl_alt_del(cx);
+                    this.after_menu_item(window, cx);
+                })),
+        );
+        if which == Menu::More {
+            d = d
+                .child(
+                    item(1, "vnc-menu-view-only", self.view_only_label().into()).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.toggle_view_only(cx);
+                            this.after_menu_item(window, cx);
+                        }),
+                    ),
+                )
+                .child(
+                    item(2, "vnc-menu-refresh", "Refresh".into()).on_click(cx.listener(
+                        |this, _, window, cx| {
+                            this.refresh(cx);
+                            this.after_menu_item(window, cx);
+                        },
+                    )),
+                )
+                .child(
+                    item(3, "vnc-menu-disconnect", "Disconnect".into())
+                        .on_click(cx.listener(|this, _, _, cx| this.disconnect(cx))),
+                );
+        }
+        d
+    }
+}
+
+/// `button` with its drawn bounds noted in `cell` (where its menu opens).
+fn anchored(cell: Rc<Cell<Bounds<Pixels>>>, button: gpui::Stateful<gpui::Div>) -> gpui::Div {
+    div().relative().flex_none().child(button).child(
+        canvas(move |b, _, _| cell.set(b), |_, _, _, _| {})
+            .absolute()
+            .size_full(),
+    )
+}
+
+impl Render for VncView {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        for img in self.retired.drain(..) {
+            let _ = window.drop_image(img);
+        }
+        if std::mem::take(&mut self.pending_restart) {
+            self.start(Attempt::Again, window, cx);
+        }
+        let connected = matches!(self.phase, Phase::Connected);
+        if connected && self.visible {
+            self.upload();
+        }
+        let focused = self.focus.contains_focused(window, cx);
+        let tiles: Vec<(Rect, Arc<RenderImage>)> = if connected {
+            self.tiles
+                .iter()
+                .map(|t| (t.rect, t.image.clone()))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let remote = self.remote;
+        let bounds_cell = self.bounds.clone();
+        // The strip's level from the last frame's width; a new width that changes it draws once more (review
+        // VNC-VIEW-R1 M6).
+        let extra = self.strip_extra();
+        let level = strip_level(f32::from(self.bounds.get().size.width), extra);
+        let me = cx.entity_id();
+        let input_entity = cx.entity();
+        let input_focus = self.focus.clone();
+        let surface = canvas(
+            move |bounds, _, cx| {
+                bounds_cell.set(bounds);
+                if strip_level(f32::from(bounds.size.width), extra) != level {
+                    cx.notify(me);
+                }
+            },
+            move |bounds, _, window, cx| {
+                window.handle_input(
+                    &input_focus,
+                    ElementInputHandler::new(bounds, input_entity),
+                    cx,
+                );
+                tiles::paint(bounds, remote, tiles, window);
+            },
+        )
+        .absolute()
+        .size_full();
+        let phase = self.phase.clone();
+        let overlay = match &phase {
+            Phase::Connected => {
+                self.stop_count.set(0);
+                None
+            }
+            Phase::Start => Some(self.start_card(cx)),
+            Phase::Connecting(s) => Some(self.connecting_card(*s, cx)),
+            Phase::Unencrypted => Some(self.unencrypted_card(cx)),
+            Phase::Password(k) => Some(self.password_card(*k, cx)),
+            Phase::Trust(info) => Some(self.trust_card(info, cx)),
+            Phase::Changed { pinned, presented } => Some(self.changed_card(pinned, presented, cx)),
+            Phase::Ended { card, detail } => Some(self.policy_card(card, detail.as_deref(), cx)),
+        };
+        // A hidden tab keeps the request until it is shown.
+        if overlay.is_some() && self.visible && std::mem::take(&mut self.focus_card) {
+            self.focus_first_stop(window, cx);
+        }
+        let menu = self.menu.filter(|_| connected).map(|m| self.menu(m, cx));
+        if menu.is_some() && std::mem::take(&mut self.focus_menu) {
+            window.focus(&self.menu_stops[0], cx);
+        }
+        let (sec_text, _, _) = self.security_plate();
+        div()
+            .size_full()
+            .relative()
+            .flex()
+            .flex_col()
+            .child(self.strip(focused, level, cx))
+            .child(
+                div()
+                    .id("vnc-desktop")
+                    .flex_1()
+                    .min_h_0()
+                    .relative()
+                    .overflow_hidden()
+                    .bg(c(if connected { 0x000000 } else { color::TERMINAL }))
+                    .track_focus(&self.focus)
+                    .key_context("RemoteDesktop")
+                    .aria_label(format!("Remote desktop, {}, {sec_text}", self.address()))
+                    .capture_key_down(cx.listener(Self::card_key_capture))
+                    .on_key_down(cx.listener(Self::key_down))
+                    .on_key_up(cx.listener(Self::key_up))
+                    .on_action(
+                        cx.listener(|this, _: &crate::FocusNextControl, window, cx| {
+                            this.tab_action(false, window, cx)
+                        }),
+                    )
+                    .on_action(
+                        cx.listener(|this, _: &crate::FocusPrevControl, window, cx| {
+                            this.tab_action(true, window, cx)
+                        }),
+                    )
+                    .on_modifiers_changed(cx.listener(Self::modifiers_changed))
+                    .on_any_mouse_down(cx.listener(Self::mouse_down))
+                    .capture_any_mouse_up(cx.listener(Self::mouse_up))
+                    .on_mouse_move(cx.listener(Self::mouse_move))
+                    .on_scroll(cx.listener(Self::scroll))
+                    .child(surface)
+                    .when_some(overlay, |d, card| {
+                        d.child(
+                            div()
+                                .absolute()
+                                .inset_0()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .p_4()
+                                .child(card),
+                        )
+                    }),
+            )
+            .children(menu)
+    }
+}
+
+fn utf16_len(s: &str) -> usize {
+    s.encode_utf16().count()
+}
+
+/// OS text input while the keyboard is captured: committed text goes to the remote as keysyms; pre-edit text is
+/// held until the input method commits it.
+impl EntityInputHandler for VncView {
+    fn text_for_range(
+        &mut self,
+        range: std::ops::Range<usize>,
+        adjusted_range: &mut Option<std::ops::Range<usize>>,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<String> {
+        let units: Vec<u16> = self
+            .marked
+            .as_deref()
+            .unwrap_or("")
+            .encode_utf16()
+            .collect();
+        let end = range.end.min(units.len());
+        let start = range.start.min(end);
+        adjusted_range.replace(start..end);
+        Some(String::from_utf16_lossy(&units[start..end]))
+    }
+
+    fn selected_text_range(
+        &mut self,
+        _: bool,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<UTF16Selection> {
+        let end = self.marked.as_deref().map_or(0, utf16_len);
+        Some(UTF16Selection {
+            range: end..end,
+            reversed: false,
+        })
+    }
+
+    fn marked_text_range(
+        &self,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<std::ops::Range<usize>> {
+        self.marked.as_deref().map(|m| 0..utf16_len(m))
+    }
+
+    fn unmark_text(&mut self, _: &mut Window, _: &mut Context<Self>) {
+        if self.marked.take().is_some() {
+            self.keyboard.composition_changed();
+        }
+    }
+
+    fn replace_text_in_range(
+        &mut self,
+        _: Option<std::ops::Range<usize>>,
+        text: &str,
+        window: &mut Window,
+        _: &mut Context<Self>,
+    ) {
+        if self.marked.take().is_some() {
+            self.keyboard.composition_changed();
+        }
+        if !self.takes_text() || !self.focus.is_focused(window) {
+            return;
+        }
+        let out = self.keyboard.text(text);
+        self.send(&out);
+    }
+
+    fn replace_and_mark_text_in_range(
+        &mut self,
+        _: Option<std::ops::Range<usize>>,
+        new_text: &str,
+        _: Option<std::ops::Range<usize>>,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) {
+        if !self.takes_text() {
+            return;
+        }
+        self.keyboard.composition_changed();
+        self.marked = (!new_text.is_empty()).then(|| new_text.to_string());
+    }
+
+    fn bounds_for_range(
+        &mut self,
+        _: std::ops::Range<usize>,
+        element_bounds: Bounds<Pixels>,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<Bounds<Pixels>> {
+        Some(Bounds::new(element_bounds.origin, gsize(px(1.0), px(20.0))))
+    }
+
+    fn character_index_for_point(
+        &mut self,
+        _: gpui::Point<Pixels>,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> Option<usize> {
+        None
+    }
+
+    fn accepts_text_input(&self, _: &mut Window, _: &mut Context<Self>) -> bool {
+        self.takes_text()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+    use myxterm_remote_display::supervisor::{Frame, TrySend};
+    use myxterm_vnc::proto::{Command, FailPhase, Offered, allowed, connected_frame, failed_frame};
+    use std::cell::RefCell;
+
+    #[test]
+    fn the_strip_folds_by_width_and_by_what_it_carries() {
+        assert_eq!(strip_level(1280.0, 0.0), StripLevel::Full);
+        assert_eq!(strip_level(820.0, 0.0), StripLevel::Full);
+        assert_eq!(strip_level(700.0, 0.0), StripLevel::Compact);
+        assert_eq!(strip_level(559.0, 0.0), StripLevel::Overflow);
+        assert_eq!(strip_level(0.0, 0.0), StripLevel::Overflow);
+        // The PROD plate and an armed "Press again to control" fold it sooner (review VNC-VIEW-R1 M6).
+        assert_eq!(
+            strip_level(820.0, ENV_PLATE_W + ARMED_LABEL_W),
+            StripLevel::Compact
+        );
+        assert_eq!(strip_level(600.0, ENV_PLATE_W), StripLevel::Overflow);
+    }
+
+    #[test]
+    fn the_engine_exit_reads_as_our_sentence() {
+        assert_eq!(engine_stopped_text(None), "It stopped unexpectedly.");
+        assert_eq!(
+            engine_stopped_text(Some("the VNC engine exited unexpectedly (exit status: 3)")),
+            "It stopped unexpectedly (exit status: 3)."
+        );
+        assert_eq!(
+            engine_stopped_text(Some("the VNC engine stopped: event out of order")),
+            "It stopped unexpectedly (event out of order)."
+        );
+        assert_eq!(
+            engine_stopped_text(Some("the VNC engine exited unexpectedly")),
+            "It stopped unexpectedly."
+        );
+    }
+
+    /// Review VNC-VIEW-R1 M1: no card on a PROD tab offers the system app or a connection without TLS, also one
+    /// built before the tab became PROD.
+    #[test]
+    fn prod_cards_never_offer_a_way_around_the_policy() {
+        let card = |b: &[Button]| ended_card("t", "b", b);
+        use Button::*;
+        let all = card(&[EditSession, Close, SystemClient, ConnectWithoutTls]);
+        assert_eq!(card_buttons(true, &all), [EditSession, Close]);
+        assert_eq!(card_buttons(false, &all), all.buttons);
+        assert_eq!(card_buttons(true, &card(&[SystemClient, Close])), [Close]);
+        assert_eq!(card_buttons(true, &card(&[SystemClient])), [Close]);
+    }
+
+    /// A helper the test speaks for: what it reports, what it was sent, whether it was stopped.
+    #[derive(Default)]
+    struct Helper {
+        events: RefCell<Vec<Update<Event>>>,
+        sent: RefCell<Vec<Command>>,
+        stopped: Cell<bool>,
+        fb: RefCell<myxterm_remote_display::Framebuffer>,
+    }
+
+    impl Helper {
+        fn sent(&self, f: impl Fn(&Command) -> bool) -> usize {
+            self.sent.borrow().iter().filter(|c| f(c)).count()
+        }
+    }
+
+    struct FakePipe(Rc<Helper>);
+
+    impl Pipe for FakePipe {
+        fn try_send(&self, f: Frame) -> TrySend {
+            let c = Command::decode(f[4], &f[5..]).expect("a command");
+            self.0.sent.borrow_mut().push(c);
+            TrySend::Sent
+        }
+        fn send_or_drop(&self, f: Frame) -> bool {
+            matches!(self.try_send(f), TrySend::Sent)
+        }
+        fn disconnect(&self) {
+            self.0.stopped.set(true);
+        }
+        fn poll(&self, out: &mut Vec<Update<Event>>) {
+            out.append(&mut self.0.events.borrow_mut());
+        }
+        fn framebuffer(&self, f: &mut dyn FnMut(&mut myxterm_remote_display::Framebuffer)) {
+            f(&mut self.0.fb.borrow_mut())
+        }
+    }
+
+    /// The test's data folder (records, pins) and every helper the view started.
+    struct Lab {
+        dir: PathBuf,
+        helpers: Rc<RefCell<Vec<Rc<Helper>>>>,
+        requests: Rc<RefCell<Vec<Request>>>,
+        /// The engine is installed.
+        engine: Rc<Cell<bool>>,
+        /// How often the view asked for the engine.
+        asked: Rc<Cell<usize>>,
+    }
+
+    impl Lab {
+        fn new(name: &str) -> Lab {
+            let dir = std::env::temp_dir()
+                .join(format!("myxterm-vnc-view-{}-{name}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            Lab {
+                dir,
+                helpers: Rc::default(),
+                requests: Rc::default(),
+                engine: Rc::new(Cell::new(true)),
+                asked: Rc::default(),
+            }
+        }
+        fn records(&self) -> PathBuf {
+            self.dir.join("vnc_security.txt")
+        }
+        fn pins(&self) -> PathBuf {
+            self.dir.join("cert_pins.txt")
+        }
+        fn helper(&self, i: usize) -> Rc<Helper> {
+            self.helpers.borrow()[i].clone()
+        }
+        fn dialled(&self) -> usize {
+            self.helpers.borrow().len()
+        }
+        fn request(&self, i: usize) -> Request {
+            self.requests.borrow()[i].clone()
+        }
+        fn record(&self, word: Word) {
+            Records::open(&self.records())
+                .and_then(|mut r| r.record(None, "192.0.2.20", VNC_PORT, word))
+                .unwrap();
+        }
+        fn recorded(&self) -> Option<Word> {
+            Records::open(&self.records())
+                .unwrap()
+                .lookup(None, "192.0.2.20", VNC_PORT)
+                .unwrap()
+        }
+        fn dial(&self) -> FakeDial {
+            let (helpers, requests) = (self.helpers.clone(), self.requests.clone());
+            let (engine, asked) = (self.engine.clone(), self.asked.clone());
+            Rc::new(move |r: &Request| {
+                asked.set(asked.get() + 1);
+                if !engine.get() {
+                    return None;
+                }
+                let h = Rc::new(Helper::default());
+                helpers.borrow_mut().push(h.clone());
+                requests.borrow_mut().push(r.clone());
+                Some(Box::new(FakePipe(h)) as Box<dyn Pipe>)
+            })
+        }
+    }
+
+    impl Drop for Lab {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    fn entry(prod: bool) -> Entry {
+        Entry {
+            id: "s-vnc".into(),
+            name: "vnc lab".into(),
+            kind: myxterm_sessions::Kind::Vnc,
+            host: "192.0.2.20".into(),
+            environment: prod.then(|| "prod".into()),
+            ..Default::default()
+        }
+    }
+
+    fn offer(chosen: u8, offered: &[u8]) -> Event {
+        Event::Security {
+            minor: 8,
+            offered: Offered::from_types(offered),
+            chosen,
+            nonce: 7,
+        }
+    }
+
+    fn subtype(subtype: u32) -> Event {
+        Event::TlsSubtype { subtype }
+    }
+
+    fn verified() -> Event {
+        Event::TlsVerified { sha256: [5; 32] }
+    }
+
+    fn asks(kind: CredentialKind) -> Event {
+        Event::NeedPassword { nonce: 9, kind }
+    }
+
+    fn up(auth: Auth) -> Event {
+        let f = connected_frame(1280, 720, auth, b"desk");
+        Event::decode(f[4], &f[5..]).unwrap()
+    }
+
+    fn fail(phase: FailPhase, kind: FailKind, n0: u32) -> Event {
+        let mut n = [0u32; 10];
+        n[0] = n0;
+        let f = failed_frame(phase, kind, n, b"");
+        Event::decode(f[4], &f[5..]).unwrap()
+    }
+
+    /// The server closed while a card waited (the helper then exits).
+    fn closed_under_card() -> Event {
+        fail(FailPhase::Auth, FailKind::ClosedBeforeConnected, 3)
+    }
+
+    fn cert(sha: [u8; 32]) -> Box<CertInfo> {
+        Box::new(CertInfo {
+            subject: "CN=lab".into(),
+            issuer: "CN=lab".into(),
+            sans: Vec::new(),
+            not_before: None,
+            not_after: None,
+            sha256: sha,
+            error: "self-signed".into(),
+        })
+    }
+
+    struct Host {
+        vnc: Entity<VncView>,
+    }
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .key_context("Workspace")
+                .child(self.vnc.clone())
+        }
+    }
+
+    fn view<'a>(
+        cx: &'a mut TestAppContext,
+        lab: &Lab,
+        entry: Entry,
+    ) -> (Entity<VncView>, &'a mut VisualTestContext) {
+        cx.update(|cx| {
+            cx.bind_keys(crate::key_bindings());
+            cx.bind_keys(crate::text_input::key_bindings());
+        });
+        let (dial, records, pins) = (lab.dial(), lab.records(), lab.pins());
+        let (host, cx) = cx.add_window_view(move |window, cx| Host {
+            vnc: cx.new(|cx| VncView::new_for_test(&entry, dial, records, pins, window, cx)),
+        });
+        cx.simulate_resize(gpui::size(px(1280.0), px(720.0)));
+        let vnc = host.read_with(cx, |h, _| h.vnc.clone());
+        cx.update(|window, cx| {
+            window.activate_window();
+            window.focus(&vnc.focus_handle(cx), cx);
+        });
+        cx.run_until_parked();
+        (vnc, cx)
+    }
+
+    fn show(vnc: &Entity<VncView>, cx: &mut VisualTestContext, shown: bool) {
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.set_visible(shown, window, cx)));
+        cx.run_until_parked();
+    }
+
+    /// The helper reports `events` (checked by the Sequence as from a real one) and the view takes them.
+    fn feed(
+        h: &Helper,
+        vnc: &Entity<VncView>,
+        cx: &mut VisualTestContext,
+        events: impl IntoIterator<Item = Event>,
+    ) {
+        h.events
+            .borrow_mut()
+            .extend(events.into_iter().map(Update::Event));
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.pump(cx)));
+        cx.run_until_parked();
+    }
+
+    fn exits(h: &Helper, vnc: &Entity<VncView>, cx: &mut VisualTestContext) {
+        h.events.borrow_mut().push(Update::Exited(None));
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.pump(cx)));
+        cx.run_until_parked();
+    }
+
+    fn phase(vnc: &Entity<VncView>, cx: &mut VisualTestContext) -> Phase {
+        cx.update(|_, cx| vnc.read(cx).phase.clone())
+    }
+
+    fn ended_title(vnc: &Entity<VncView>, cx: &mut VisualTestContext) -> String {
+        match phase(vnc, cx) {
+            Phase::Ended { card, .. } => card.title,
+            p => panic!("not ended: {p:?}"),
+        }
+    }
+
+    fn focused(vnc: &Entity<VncView>, cx: &mut VisualTestContext, i: usize) -> bool {
+        let h = cx.update(|_, cx| vnc.read(cx).stops[i].clone());
+        cx.update(|window, _| h.is_focused(window))
+    }
+
+    fn password_focused(vnc: &Entity<VncView>, cx: &mut VisualTestContext) -> bool {
+        cx.update(|window, cx| {
+            vnc.read(cx)
+                .password
+                .read(cx)
+                .focus_handle(cx)
+                .is_focused(window)
+        })
+    }
+
+    fn password_empty(vnc: &Entity<VncView>, cx: &mut VisualTestContext) -> bool {
+        cx.update(|_, cx| vnc.read(cx).password.read(cx).is_empty())
+    }
+
+    /// A tab connected over TLS without a password (PROD: started as if confirmed).
+    fn connected<'a>(
+        cx: &'a mut TestAppContext,
+        lab: &Lab,
+        prod: bool,
+    ) -> (Entity<VncView>, &'a mut VisualTestContext) {
+        let (vnc, cx) = view(cx, lab, entry(prod));
+        show(&vnc, cx, true);
+        if prod {
+            cx.update(|window, cx| {
+                vnc.update(cx, |v, cx| v.start(Attempt::New { arm: false }, window, cx))
+            });
+            cx.run_until_parked();
+        }
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [subtype(security::X509_NONE), verified(), up(Auth::X509None)],
+        );
+        assert!(matches!(phase(&vnc, cx), Phase::Connected));
+        (vnc, cx)
+    }
+
+    fn sent(vnc: &Entity<VncView>, cx: &mut VisualTestContext) -> Vec<String> {
+        cx.update(|_, cx| vnc.update(cx, |v, _| std::mem::take(&mut v.sent_for_test)))
+    }
+
+    fn click(vnc: &Entity<VncView>, cx: &mut VisualTestContext) {
+        let at = cx.update(|_, cx| vnc.read(cx).bounds.get()).center();
+        cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
+        cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    /// Enter pressed and released (GPUI clicks a focused button on key up).
+    fn press_enter(cx: &mut VisualTestContext) {
+        cx.simulate_keystrokes("enter");
+        cx.simulate_event(KeyUpEvent {
+            keystroke: Keystroke::parse("enter").expect("key"),
+        });
+        cx.run_until_parked();
+    }
+
+    fn click_on(selector: &'static str, cx: &mut VisualTestContext) {
+        let b = cx.debug_bounds(selector).expect(selector);
+        cx.simulate_click(b.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn the_first_click_captures_and_is_delivered_and_hover_is_not(cx: &mut TestAppContext) {
+        let lab = Lab::new("first-click");
+        let (vnc, cx) = connected(cx, &lab, false);
+        let b = cx.update(|_, cx| vnc.read(cx).bounds.get());
+        cx.simulate_mouse_move(b.center(), None, gpui::Modifiers::none());
+        assert!(sent(&vnc, cx).is_empty(), "no pointer moves before capture");
+        click(&vnc, cx);
+        assert!(cx.update(|_, cx| vnc.read(cx).captured));
+        let s = sent(&vnc, cx);
+        assert!(
+            s.iter()
+                .any(|c| c.contains("Pointer") && c.contains("buttons: 1")),
+            "{s:?}"
+        );
+        assert!(
+            s.iter()
+                .any(|c| c.contains("Pointer") && c.contains("buttons: 0")),
+            "{s:?}"
+        );
+        let h = lab.helper(0);
+        assert!(h.sent(|c| matches!(c, Command::Pointer { buttons: 1, .. })) > 0);
+    }
+
+    /// The two presses go through the strip's own button (review VNC-VIEW-R1 M7); View only is there for every tab.
+    #[gpui::test]
+    fn prod_opens_view_only_and_control_takes_two_presses_of_the_button(cx: &mut TestAppContext) {
+        let lab = Lab::new("prod-control");
+        let (vnc, cx) = connected(cx, &lab, true);
+        click(&vnc, cx);
+        assert!(
+            !cx.update(|_, cx| vnc.read(cx).captured),
+            "view-only: a click does not capture"
+        );
+        assert!(
+            sent(&vnc, cx).is_empty(),
+            "nothing reaches a view-only PROD desktop"
+        );
+        click_on("vnc-view-only", cx);
+        assert!(
+            cx.update(|_, cx| vnc.read(cx).view_only),
+            "one press only arms"
+        );
+        assert_eq!(
+            cx.update(|_, cx| vnc.read(cx).view_only_label()),
+            "Press again to control"
+        );
+        click_on("vnc-view-only", cx);
+        assert!(!cx.update(|_, cx| vnc.read(cx).view_only));
+        click(&vnc, cx);
+        assert!(cx.update(|_, cx| vnc.read(cx).captured));
+    }
+
+    #[gpui::test]
+    fn view_only_is_one_press_away_on_any_tab(cx: &mut TestAppContext) {
+        let lab = Lab::new("view-only");
+        let (vnc, cx) = connected(cx, &lab, false);
+        click_on("vnc-view-only", cx);
+        assert!(cx.update(|_, cx| vnc.read(cx).view_only));
+        click(&vnc, cx);
+        assert!(!cx.update(|_, cx| vnc.read(cx).captured));
+        click_on("vnc-view-only", cx);
+        assert!(
+            !cx.update(|_, cx| vnc.read(cx).view_only),
+            "one press off outside PROD"
+        );
+    }
+
+    /// The two presses go through the start card's Connect button, from the keyboard.
+    #[gpui::test]
+    fn a_prod_tab_waits_for_two_presses_of_connect_before_dialling(cx: &mut TestAppContext) {
+        let lab = Lab::new("prod-start");
+        let (vnc, cx) = view(cx, &lab, entry(true));
+        show(&vnc, cx, true);
+        assert!(
+            matches!(phase(&vnc, cx), Phase::Start),
+            "PROD never dials on show"
+        );
+        assert!(focused(&vnc, cx, 0), "Connect is the start card's default");
+        press_enter(cx);
+        assert!(matches!(phase(&vnc, cx), Phase::Start), "one press arms");
+        assert_eq!(lab.dialled(), 0);
+        press_enter(cx);
+        assert!(matches!(phase(&vnc, cx), Phase::Connecting(_)));
+        assert_eq!(lab.dialled(), 1);
+        assert_eq!(lab.request(0).allowed, allowed::TLS, "PROD: TLS only");
+    }
+
+    /// VNC-UI-R4 M1 / review VNC-VIEW-R1 minor 6: the pin, then the record, then the PROD arm, then the engine.
+    #[gpui::test]
+    fn connect_reads_the_pin_then_the_record_then_arms_then_starts_the_engine(
+        cx: &mut TestAppContext,
+    ) {
+        let lab = Lab::new("order");
+        let (vnc, cx) = view(cx, &lab, entry(true));
+        show(&vnc, cx, true);
+        let press = |cx: &mut VisualTestContext| {
+            cx.update(|window, cx| vnc.update(cx, |v, cx| v.start_pressed(window, cx)));
+            cx.run_until_parked();
+        };
+        let armed =
+            |cx: &mut VisualTestContext| cx.update(|_, cx| vnc.read(cx).is_armed(Armed::Connect));
+        // Both files unreadable (folders in their place): the pin speaks first, nothing is armed.
+        std::fs::create_dir(lab.pins()).unwrap();
+        std::fs::create_dir(lab.records()).unwrap();
+        press(cx);
+        let body = match phase(&vnc, cx) {
+            Phase::Ended { card, .. } => card.body,
+            p => panic!("{p:?}"),
+        };
+        assert!(body.contains("trusted certificates"), "{body}");
+        assert!(!armed(cx));
+        std::fs::remove_dir(lab.pins()).unwrap();
+        press(cx);
+        let body = match phase(&vnc, cx) {
+            Phase::Ended { card, .. } => card.body,
+            p => panic!("{p:?}"),
+        };
+        assert!(body.contains("which VNC hosts used TLS"), "{body}");
+        assert!(body.contains("every VNC host may connect without TLS again"));
+        assert!(!armed(cx));
+        assert_eq!(lab.asked.get(), 0, "no engine asked yet");
+        // Readable files, no engine: the first press only arms; the engine is asked at the second.
+        std::fs::remove_dir(lab.records()).unwrap();
+        lab.engine.set(false);
+        press(cx);
+        assert!(armed(cx));
+        assert_eq!(lab.asked.get(), 0);
+        press(cx);
+        assert_eq!(lab.asked.get(), 1);
+        assert_eq!(ended_title(&vnc, cx), "VNC engine missing");
+        assert_eq!(
+            cx.update(|_, cx| vnc.read(cx).stop_count.get()),
+            1,
+            "Close only on PROD"
+        );
+        lab.engine.set(true);
+        press(cx);
+        press(cx);
+        assert_eq!(lab.dialled(), 1);
+    }
+
+    /// Review VNC-VIEW-R1 B1: Cancel is the trust card's default; Enter pins nothing and dials nothing.
+    #[gpui::test]
+    fn enter_on_the_trust_card_cancels_and_trusts_nothing(cx: &mut TestAppContext) {
+        let lab = Lab::new("trust-enter");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_VNC),
+                Event::CertUntrusted(cert([3; 32])),
+            ],
+        );
+        assert!(matches!(phase(&vnc, cx), Phase::Trust(_)));
+        assert!(focused(&vnc, cx, 0), "Cancel is focused");
+        press_enter(cx);
+        assert!(!lab.pins().exists(), "nothing was trusted");
+        assert_eq!(ended_title(&vnc, cx), "Disconnected");
+        assert_eq!(lab.dialled(), 1, "no new attempt");
+    }
+
+    /// Review F2: a refusal below the policy (a TigerVNC lockout answering RFB 3.3) gets its own card; Reconnect is
+    /// still TLS-only and nothing is written or removed.
+    #[gpui::test]
+    fn a_lockout_below_the_policy_keeps_the_session_tls_only(cx: &mut TestAppContext) {
+        let lab = Lab::new("lockout");
+        Records::open(&lab.records())
+            .and_then(|mut r| r.record(None, "192.0.2.20", VNC_PORT, Word::Tls))
+            .unwrap();
+        let before = std::fs::read(lab.records()).unwrap();
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.request(0).allowed, allowed::TLS);
+        let h = lab.helper(0);
+        let mut n = [0u32; 10];
+        n[0] = 1;
+        n[1] = 3;
+        let f = failed_frame(
+            FailPhase::Negotiate,
+            FailKind::Refused,
+            n,
+            b"Too many security failures",
+        );
+        feed(&h, &vnc, cx, [Event::decode(f[4], &f[5..]).unwrap()]);
+        assert_eq!(ended_title(&vnc, cx), "The server refused the connection");
+        assert!(focused(&vnc, cx, 0), "Reconnect is focused");
+        press_enter(cx);
+        assert_eq!(lab.dialled(), 2);
+        assert_eq!(lab.request(1).allowed, allowed::TLS, "still TLS only");
+        assert_eq!(
+            std::fs::read(lab.records()).unwrap(),
+            before,
+            "record untouched"
+        );
+        assert!(!lab.pins().exists());
+    }
+
+    /// "Trust once" connects again pinned to exactly that certificate, TLS only, and writes no pin.
+    #[gpui::test]
+    fn trust_once_retries_pinned_and_saves_nothing(cx: &mut TestAppContext) {
+        let lab = Lab::new("trust-once");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_VNC),
+                Event::CertUntrusted(cert([3; 32])),
+            ],
+        );
+        assert!(matches!(phase(&vnc, cx), Phase::Trust(_)));
+        cx.simulate_keystrokes("tab");
+        assert!(focused(&vnc, cx, 1), "Tab reaches Trust once");
+        press_enter(cx);
+        assert_eq!(lab.dialled(), 2, "a new attempt");
+        assert_eq!(lab.request(1).pin, Some([3; 32]));
+        assert_eq!(lab.request(1).allowed & !allowed::TLS, 0, "TLS only");
+        assert!(!lab.pins().exists(), "nothing was saved");
+    }
+
+    /// Review VNC-VIEW-R1 B1: the unencrypted card's Enter is Cancel; `Go` is never sent.
+    #[gpui::test]
+    fn enter_on_the_unencrypted_card_cancels_and_sends_nothing(cx: &mut TestAppContext) {
+        let lab = Lab::new("plain-enter");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
+        assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));
+        assert!(focused(&vnc, cx, 0), "Cancel is focused");
+        press_enter(cx);
+        assert_eq!(ended_title(&vnc, cx), "Disconnected");
+        assert_eq!(h.sent(|c| matches!(c, Command::Go { .. })), 0);
+        assert!(h.stopped.get());
+    }
+
+    /// Default focus per card (VNC-UI-R4) and Escape = Cancel (review VNC-VIEW-R1 minors 1, 2, 4).
+    #[gpui::test]
+    fn each_card_has_its_default_focus_and_escape_cancels(cx: &mut TestAppContext) {
+        let lab = Lab::new("focus");
+        let mut e = entry(false);
+        e.user = Some("me".into());
+        let (vnc, cx) = view(cx, &lab, e);
+        show(&vnc, cx, true);
+        // Connecting: the pane, so a bounced second Enter cancels nothing; Escape cancels.
+        assert!(matches!(phase(&vnc, cx), Phase::Connecting(_)));
+        assert!(cx.update(|window, cx| vnc.focus_handle(cx).is_focused(window)));
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_PLAIN),
+                verified(),
+                asks(CredentialKind::UserPassword),
+            ],
+        );
+        // Password with the user name filled in: the password field.
+        assert!(matches!(phase(&vnc, cx), Phase::Password(_)));
+        assert!(password_focused(&vnc, cx));
+        cx.simulate_keystrokes("escape");
+        assert_eq!(ended_title(&vnc, cx), "Disconnected");
+        assert!(h.stopped.get());
+        // Ended: Reconnect (and a non-PROD Reconnect dials).
+        assert!(focused(&vnc, cx, 0));
+        press_enter(cx);
+        assert_eq!(lab.dialled(), 2);
+        cx.simulate_keystrokes("escape");
+        assert_eq!(
+            ended_title(&vnc, cx),
+            "Disconnected",
+            "Escape while connecting"
+        );
+    }
+
+    #[gpui::test]
+    fn a_changed_certificate_focuses_disconnect_and_escape_leaves(cx: &mut TestAppContext) {
+        let lab = Lab::new("changed");
+        myxterm_tlstrust::pins::PinStore::open(&lab.pins())
+            .and_then(|mut s| {
+                s.insert_new(
+                    myxterm_vnc::PIN_SCOPE,
+                    "192.0.2.20",
+                    VNC_PORT,
+                    CertPin([1; 32]),
+                )
+            })
+            .unwrap();
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.request(0).pin, Some([1; 32]));
+        assert_eq!(lab.request(0).allowed, allowed::TLS, "a pin narrows to TLS");
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_VNC),
+                Event::CertChanged {
+                    pinned: [1; 32],
+                    presented: cert([2; 32]),
+                },
+            ],
+        );
+        assert!(matches!(phase(&vnc, cx), Phase::Changed { .. }));
+        assert!(focused(&vnc, cx, 0));
+        cx.simulate_keystrokes("escape");
+        assert_eq!(ended_title(&vnc, cx), "Disconnected");
+    }
+
+    /// Review VNC-VIEW-R1 M7: a `Go` the Sequence refuses ends with the policy card and nothing more is sent.
+    #[gpui::test]
+    fn a_refused_go_ends_with_the_policy_card(cx: &mut TestAppContext) {
+        let lab = Lab::new("go-refused");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
+        // A second Go (a double press before the card redraws): the Sequence has nothing to proceed with.
+        cx.update(|_, cx| {
+            vnc.update(cx, |v, cx| {
+                v.go(cx);
+                v.go(cx);
+            })
+        });
+        match phase(&vnc, cx) {
+            Phase::Ended { card, .. } => assert_eq!(card.kind, CardKind::Policy),
+            p => panic!("{p:?}"),
+        }
+        assert_eq!(h.sent(|c| matches!(c, Command::Go { .. })), 1);
+        assert!(h.stopped.get());
+    }
+
+    /// VNC-UI-R4 M5, review VNC-VIEW-R1 M2/M7: the server closes while the password card waits; the card stays,
+    /// and submitting starts the same request again, which answers the unencrypted card and the password by
+    /// itself once.
+    #[gpui::test]
+    fn the_password_card_outlives_the_server_and_its_answer_dials_again(cx: &mut TestAppContext) {
+        let lab = Lab::new("outlive");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h0 = lab.helper(0);
+        feed(&h0, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.submit_unencrypted(cx)));
+        feed(&h0, &vnc, cx, [asks(CredentialKind::Password)]);
+        assert!(matches!(phase(&vnc, cx), Phase::Password(_)));
+        assert!(password_focused(&vnc, cx));
+        cx.simulate_input("secret-longer");
+        assert!(!password_empty(&vnc, cx));
+        feed(&h0, &vnc, cx, [closed_under_card()]);
+        exits(&h0, &vnc, cx);
+        assert!(
+            matches!(phase(&vnc, cx), Phase::Password(_)),
+            "the card stays"
+        );
+        assert!(cx.update(|_, cx| vnc.read(cx).stopped_waiting.is_some()));
+        assert!(!password_empty(&vnc, cx), "kept for the same question");
+        press_enter(cx);
+        assert_eq!(lab.dialled(), 2);
+        assert_eq!(lab.request(1), lab.request(0), "the same request again");
+        let h1 = lab.helper(1);
+        feed(&h1, &vnc, cx, [offer(security::VNC_AUTH, &[2])]);
+        assert!(
+            matches!(phase(&vnc, cx), Phase::Connecting(_)),
+            "no second card"
+        );
+        assert_eq!(h1.sent(|c| matches!(c, Command::Go { .. })), 1);
+        feed(&h1, &vnc, cx, [asks(CredentialKind::Password)]);
+        assert_eq!(h1.sent(|c| matches!(c, Command::Credentials { .. })), 1);
+        feed(&h1, &vnc, cx, [up(Auth::VncAuth)]);
+        assert!(matches!(phase(&vnc, cx), Phase::Connected));
+    }
+
+    /// Review VNC-VIEW-R1 M2: the restarted attempt asks for X509Plain where the card answered X509Vnc: the password
+    /// is wiped, never sent, and the card says why; a second stop in a row ends with the normal card.
+    #[gpui::test]
+    fn a_restart_that_asks_something_else_wipes_the_password(cx: &mut TestAppContext) {
+        let lab = Lab::new("asks-else");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h0 = lab.helper(0);
+        feed(&h0, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h0,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_VNC),
+                verified(),
+                asks(CredentialKind::Password),
+            ],
+        );
+        cx.simulate_input("secret");
+        feed(&h0, &vnc, cx, [closed_under_card()]);
+        exits(&h0, &vnc, cx);
+        press_enter(cx);
+        let h1 = lab.helper(1);
+        feed(&h1, &vnc, cx, [offer(security::VENCRYPT, &[19])]);
+        feed(
+            &h1,
+            &vnc,
+            cx,
+            [
+                subtype(security::X509_PLAIN),
+                verified(),
+                asks(CredentialKind::UserPassword),
+            ],
+        );
+        assert!(matches!(
+            phase(&vnc, cx),
+            Phase::Password(CredentialKind::UserPassword)
+        ));
+        assert!(password_empty(&vnc, cx));
+        assert_eq!(cx.update(|_, cx| vnc.read(cx).card_note), Some(ASKS_ELSE));
+        assert_eq!(h1.sent(|c| matches!(c, Command::Credentials { .. })), 0);
+        feed(&h1, &vnc, cx, [closed_under_card()]);
+        assert_eq!(ended_title(&vnc, cx), "Connection closed");
+    }
+
+    /// VNC-UI-R4 M1, review VNC-VIEW-R1 M7: a live tab without TLS that becomes PROD ends with the policy card.
+    #[gpui::test]
+    fn becoming_prod_ends_a_live_unencrypted_tab(cx: &mut TestAppContext) {
+        let lab = Lab::new("becomes-prod");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::NONE, &[1])]);
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.submit_unencrypted(cx)));
+        feed(&h, &vnc, cx, [up(Auth::None)]);
+        assert!(matches!(phase(&vnc, cx), Phase::Connected));
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.set_environment(Some("prod".into()), cx)));
+        cx.run_until_parked();
+        match phase(&vnc, cx) {
+            Phase::Ended { card, .. } => {
+                let policy = policy::prod_unencrypted_card();
+                assert_eq!((card.kind, &card.title), (policy.kind, &policy.title));
+                assert_eq!(card.buttons, [Button::Close]);
+                assert!(card.body.contains("now marked PROD"), "{}", card.body);
+            }
+            p => panic!("{p:?}"),
+        }
+        assert!(h.stopped.get());
+        assert!(cx.update(|_, cx| vnc.read(cx).view_only));
+        // Reconnect on PROD goes back to the start card (review VNC-VIEW-R1 M1).
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.press(Button::Reconnect, window, cx)));
+        assert!(matches!(phase(&vnc, cx), Phase::Start));
+        assert_eq!(lab.dialled(), 1);
+    }
+
+    /// Review VNC-VIEW-R1 M3: "Connect without TLS…" never writes a record (no tick either), and a retry allows no
+    /// more than the record read when it starts.
+    #[gpui::test]
+    fn connect_without_tls_writes_no_record_and_a_retry_takes_the_record_read_now(
+        cx: &mut TestAppContext,
+    ) {
+        let lab = Lab::new("without-tls");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        let no_x509 = |vnc: &Entity<VncView>, cx: &mut VisualTestContext, h: &Helper| {
+            feed(h, vnc, cx, [offer(security::VENCRYPT, &[19, 2])]);
+            feed(
+                h,
+                vnc,
+                cx,
+                [fail(FailPhase::Negotiate, FailKind::VeNCryptNoX509, 0)],
+            );
+            match phase(vnc, cx) {
+                Phase::Ended { card, .. } => {
+                    assert!(card.buttons.contains(&Button::ConnectWithoutTls))
+                }
+                p => panic!("{p:?}"),
+            }
+        };
+        no_x509(&vnc, cx, &lab.helper(0));
+        cx.update(|window, cx| {
+            vnc.update(cx, |v, cx| v.press(Button::ConnectWithoutTls, window, cx))
+        });
+        cx.run_until_parked();
+        assert_eq!(lab.request(1).allowed, allowed::VNC_AUTH);
+        let h1 = lab.helper(1);
+        feed(&h1, &vnc, cx, [offer(security::VNC_AUTH, &[19, 2])]);
+        assert!(matches!(phase(&vnc, cx), Phase::Unencrypted));
+        assert!(!cx.update(|_, cx| vnc.read(cx).tick_shown()), "no tick");
+        // Even a ticked box (it is not shown) writes nothing.
+        cx.update(|_, cx| {
+            vnc.update(cx, |v, cx| {
+                v.plain_ok = true;
+                v.submit_unencrypted(cx);
+            })
+        });
+        feed(&h1, &vnc, cx, [asks(CredentialKind::Password)]);
+        press_enter(cx);
+        feed(&h1, &vnc, cx, [up(Auth::VncAuth)]);
+        assert!(matches!(phase(&vnc, cx), Phase::Connected));
+        assert_eq!(lab.recorded(), None, "no plain-ok from this path");
+        // Again, but another tab recorded TLS for the host before the press: nothing is left to allow.
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.disconnect(cx)));
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.press(Button::Reconnect, window, cx)));
+        cx.run_until_parked();
+        no_x509(&vnc, cx, &lab.helper(2));
+        lab.record(Word::Tls);
+        cx.update(|window, cx| {
+            vnc.update(cx, |v, cx| v.press(Button::ConnectWithoutTls, window, cx))
+        });
+        cx.run_until_parked();
+        assert_eq!(ended_title(&vnc, cx), "Not connected: TLS required");
+        assert_eq!(lab.dialled(), 3);
+    }
+
+    /// Review VNC-VIEW-R1 M4: a tab hidden while it connects tells the server at `Connected`; shown again it waits
+    /// for the picture, then takes input.
+    #[gpui::test]
+    fn a_tab_hidden_while_connecting_says_so_and_refreshes_when_shown(cx: &mut TestAppContext) {
+        let lab = Lab::new("hidden");
+        lab.record(Word::PlainOk);
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        show(&vnc, cx, false);
+        let h = lab.helper(0);
+        feed(&h, &vnc, cx, [offer(security::NONE, &[1])]);
+        feed(&h, &vnc, cx, [up(Auth::None)]);
+        assert!(matches!(phase(&vnc, cx), Phase::Connected));
+        assert_eq!(
+            h.sent(|c| matches!(c, Command::Visible { shown: false, .. })),
+            1
+        );
+        assert!(!cx.update(|_, cx| vnc.read(cx).refreshing()));
+        show(&vnc, cx, true);
+        assert_eq!(
+            h.sent(|c| matches!(
+                c,
+                Command::Visible {
+                    shown: true,
+                    epoch: 1
+                }
+            )),
+            1
+        );
+        assert!(cx.update(|_, cx| vnc.read(cx).refreshing()));
+        assert!(!cx.update(|_, cx| vnc.read(cx).input_on()));
+        feed(&h, &vnc, cx, [Event::Refreshed { epoch: 1 }]);
+        assert!(!cx.update(|_, cx| vnc.read(cx).refreshing()));
+        assert!(cx.update(|_, cx| vnc.read(cx).input_on()));
+    }
+
+    /// Review VNC-VIEW-R1 minor 8: an edited session reaches the open tab; Reconnect dials the new host, port and
+    /// Require TLS, while the live attempt keeps the identity it dialled.
+    #[gpui::test]
+    fn reconnect_dials_the_edited_session(cx: &mut TestAppContext) {
+        let lab = Lab::new("edited");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.request(0).allowed, allowed::ALL);
+        let mut e = entry(false);
+        e.name = "vnc lab 2".into();
+        e.host = "192.0.2.21".into();
+        e.port = Some(5901);
+        e.desktop.require_tls = true;
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.set_entry(&e, cx)));
+        assert_eq!(cx.update(|_, cx| vnc.read(cx).title()), "vnc lab 2");
+        assert_eq!(
+            cx.update(|_, cx| vnc.read(cx).address()),
+            "192.0.2.20:5900",
+            "the live attempt keeps its identity"
+        );
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.disconnect(cx)));
+        cx.run_until_parked();
+        press_enter(cx);
+        let r = lab.request(1);
+        assert_eq!((r.host.as_str(), r.port), ("192.0.2.21", 5901));
+        assert_eq!(r.allowed, allowed::TLS);
+    }
+
+    #[gpui::test]
+    fn a_session_edited_to_use_a_tunnel_dials_nothing(cx: &mut TestAppContext) {
+        let lab = Lab::new("tunnel-edit");
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.dialled(), 1);
+        let mut e = entry(false);
+        e.desktop.tunnel_via = Some("jump".into());
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.set_entry(&e, cx)));
+        cx.update(|_, cx| vnc.update(cx, |v, cx| v.disconnect(cx)));
+        cx.run_until_parked();
+        press_enter(cx);
+        cx.run_until_parked();
+        assert_eq!(lab.dialled(), 1, "no direct dial for a tunnelled session");
+        assert_eq!(ended_title(&vnc, cx), "This session now uses an SSH tunnel");
+    }
+
+    #[gpui::test]
+    fn a_card_focuses_its_first_button_and_tab_stays_on_it_details_included(
+        cx: &mut TestAppContext,
+    ) {
+        let lab = Lab::new("tab-order");
+        let (vnc, cx) = connected(cx, &lab, false);
+        cx.update(|_, cx| {
+            vnc.update(cx, |v, cx| {
+                v.ended_for_test(
+                    ended_card("Disconnected", "x", &[Button::Reconnect, Button::Close]),
+                    cx,
+                );
+                cx.notify();
+            })
+        });
+        cx.run_until_parked();
+        assert!(focused(&vnc, cx, 0), "Reconnect is the default");
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.tab_card(false, window, cx)));
+        assert!(focused(&vnc, cx, 1));
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.tab_card(false, window, cx)));
+        assert!(focused(&vnc, cx, DETAILS), "Details is the last stop");
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.tab_card(false, window, cx)));
+        assert!(focused(&vnc, cx, 0), "Tab wraps on the card");
+        cx.update(|window, cx| vnc.update(cx, |v, cx| v.tab_card(true, window, cx)));
+        assert!(focused(&vnc, cx, DETAILS));
+    }
+
+    #[gpui::test]
+    fn the_release_chord_and_hiding_release_the_keyboard(cx: &mut TestAppContext) {
+        let lab = Lab::new("release");
+        let (vnc, cx) = connected(cx, &lab, false);
+        click(&vnc, cx);
+        sent(&vnc, cx);
+        cx.simulate_keystrokes(if cfg!(target_os = "macos") {
+            "cmd-;"
+        } else {
+            "ctrl-shift-space"
+        });
+        assert!(!cx.update(|_, cx| vnc.read(cx).captured));
+        assert!(sent(&vnc, cx).iter().any(|c| c.contains("ReleaseAll")));
+        click(&vnc, cx);
+        let mut fb = myxterm_remote_display::Framebuffer::default();
+        fb.resize(256, 256).expect("size");
+        cx.update(|window, cx| {
+            vnc.update(cx, |v, cx| {
+                v.add_tile_for_test(
+                    &fb,
+                    Rect {
+                        x: 0,
+                        y: 0,
+                        w: 256,
+                        h: 256,
+                    },
+                );
+                v.set_visible(false, window, cx);
+            })
+        });
+        let v = cx.update(|_, cx| (vnc.read(cx).captured, vnc.read(cx).tiles.len()));
+        assert_eq!(v, (false, 0), "hidden: released and no tiles kept");
+    }
+
+    /// Review VNC-TUNNEL-R1 B2: what the editor reads and forgets is per via. Two tunnels to the same target are two
+    /// identities, the direct one is a third, and forgetting one leaves the others.
+    #[test]
+    fn tls_known_and_forget_are_per_via() {
+        use myxterm_vnc::records::via_addr;
+        let lab = Lab::new("per-via");
+        let (recs, pins) = (lab.records(), lab.pins());
+        let (a, b) = (via_addr("kvm-a.lab", 22), via_addr("kvm-b.lab", 2222));
+        let known =
+            |via: Option<&str>| tls_known_in(Some(&recs), Some(&pins), via, "127.0.0.1", 5900);
+        for (via, sha) in [(&a, 1u8), (&b, 2)] {
+            myxterm_tlstrust::pins::PinStore::open(&pins)
+                .and_then(|mut s| {
+                    s.insert_new(
+                        &pin_scope(Some(via)).unwrap(),
+                        "127.0.0.1",
+                        5900,
+                        CertPin([sha; 32]),
+                    )
+                })
+                .unwrap();
+            Records::open(&recs)
+                .and_then(|mut r| r.record(Some(via), "127.0.0.1", 5900, Word::Tls))
+                .unwrap();
+        }
+        for via in [&a, &b] {
+            let k = known(Some(via));
+            assert!(k.tls && k.pinned && !k.unreadable, "{via}");
+        }
+        assert!(!known(None).any(), "the direct identity is another one");
+        assert!(
+            !known(Some(&via_addr("kvm-a2.lab", 22))).any(),
+            "an edited via host is a new identity"
+        );
+        assert!(
+            known(Some("bad via")).unreadable,
+            "a via that can't be keyed"
+        );
+
+        forget_tls_in(Some(&recs), Some(&pins), Some(&a), "127.0.0.1", 5900).unwrap();
+        assert!(!known(Some(&a)).any());
+        let k = known(Some(&b));
+        assert!(k.tls && k.pinned, "the other tunnel keeps its own");
+        assert!(
+            forget_tls_in(Some(&recs), Some(&pins), Some("bad via"), "127.0.0.1", 5900).is_err()
+        );
+    }
+
+    /// Review VNC-TUNNEL-R1 B2: a certificate trusted and a record written through a tunnel never narrow a direct
+    /// tab to the same host and port, and the direct tab's trust is written under the direct scope only.
+    #[gpui::test]
+    fn a_tunnel_identity_never_applies_to_the_direct_tab(cx: &mut TestAppContext) {
+        let lab = Lab::new("via-not-direct");
+        let via = myxterm_vnc::records::via_addr("jump.lab", 22);
+        myxterm_tlstrust::pins::PinStore::open(&lab.pins())
+            .and_then(|mut s| {
+                s.insert_new(
+                    &pin_scope(Some(&via)).unwrap(),
+                    "192.0.2.20",
+                    VNC_PORT,
+                    CertPin([3; 32]),
+                )
+            })
+            .unwrap();
+        Records::open(&lab.records())
+            .and_then(|mut r| r.record(Some(&via), "192.0.2.20", VNC_PORT, Word::Tls))
+            .unwrap();
+        let (vnc, cx) = view(cx, &lab, entry(false));
+        show(&vnc, cx, true);
+        assert_eq!(lab.request(0).pin, None);
+        assert_eq!(lab.request(0).allowed, allowed::ALL);
+        assert_eq!(cx.update(|_, cx| vnc.read(cx).path), policy::Path::Direct);
+        assert_eq!(cx.update(|_, cx| vnc.read(cx).via.clone()), None);
+    }
+}

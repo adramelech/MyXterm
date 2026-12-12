@@ -18,17 +18,15 @@ use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
 pub const VERSION: u16 = 9;
-/// Largest message in either direction (type byte included). A rect bigger than this arrives in strips.
-pub const MAX_MESSAGE: usize = 4 << 20;
-pub const MAX_STRING: usize = 4096;
+// Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
+pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
+pub use myxterm_remote_display::pipe::{
+    DecodeError, MAX_MESSAGE, MAX_STRING, Reader, Writer, read_header, strip_rows,
+};
 /// Clipboard text in either direction, in UTF-8 bytes (RDP_CLIPBOARD.md §4). Larger text is not transferred.
 pub const MAX_CLIPBOARD_TEXT: usize = 1 << 20;
 /// Longest password the app sends (bytes). Longer ones are refused with a message, never cut.
 pub const MAX_PASSWORD: usize = MAX_STRING;
-/// Largest desktop accepted from a server or requested by the app (RDP_EMBED_R1 Q3.11, proposed numbers).
-pub const MAX_WIDTH: u16 = 8192;
-pub const MAX_HEIGHT: u16 = 8192;
-pub const MAX_PIXELS: usize = 8192 * 4320;
 /// Smallest desktop (MS-RDPEDISP allows 200 px; the connection sequence takes less, but a pane smaller than this is
 /// shown scaled).
 pub const MIN_SIZE: u16 = 200;
@@ -556,87 +554,24 @@ pub mod tag {
     pub const SERVE_REFUSED: u8 = 0x99;
 }
 
-#[derive(Debug)]
-pub struct DecodeError(pub &'static str);
-
-impl std::fmt::Display for DecodeError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "malformed message: {}", self.0)
-    }
+/// RDP's own field codecs on top of the shared [`Writer`]: chunks, clipboard text, certificates.
+trait WriterExt {
+    fn chunk(&mut self, d: &[u8]) -> &mut Self;
+    fn clip_text(&mut self, s: &str) -> &mut Self;
+    fn cert(&mut self, c: &CertInfo) -> &mut Self;
 }
 
-impl std::error::Error for DecodeError {}
-
-impl From<DecodeError> for io::Error {
-    fn from(e: DecodeError) -> io::Error {
-        io::Error::new(io::ErrorKind::InvalidData, e)
-    }
-}
-
-/// Little-endian writer into a zeroizing buffer (a Password command carries a secret).
-pub struct Writer {
-    buf: Zeroizing<Vec<u8>>,
-}
-
-impl Writer {
-    fn new(tag: u8) -> Writer {
-        let mut buf = Zeroizing::new(Vec::with_capacity(64));
-        buf.extend_from_slice(&[0, 0, 0, 0, tag]);
-        Writer { buf }
-    }
-    fn u8(&mut self, v: u8) -> &mut Self {
-        self.buf.push(v);
-        self
-    }
-    fn u16(&mut self, v: u16) -> &mut Self {
-        self.buf.extend_from_slice(&v.to_le_bytes());
-        self
-    }
-    fn i16(&mut self, v: i16) -> &mut Self {
-        self.buf.extend_from_slice(&v.to_le_bytes());
-        self
-    }
-    fn u32(&mut self, v: u32) -> &mut Self {
-        self.buf.extend_from_slice(&v.to_le_bytes());
-        self
-    }
-    fn u64(&mut self, v: u64) -> &mut Self {
-        self.buf.extend_from_slice(&v.to_le_bytes());
-        self
-    }
-    fn i64(&mut self, v: i64) -> &mut Self {
-        self.buf.extend_from_slice(&v.to_le_bytes());
-        self
-    }
-    fn bytes(&mut self, v: &[u8]) -> &mut Self {
-        self.buf.extend_from_slice(v);
-        self
-    }
-    /// Longer strings are cut at a char boundary below [`MAX_STRING`].
-    fn str(&mut self, s: &str) -> &mut Self {
-        let mut end = s.len().min(MAX_STRING);
-        while !s.is_char_boundary(end) {
-            end -= 1;
-        }
-        self.u16(end as u16);
-        self.buf.extend_from_slice(&s.as_bytes()[..end]);
-        self
-    }
-    fn bool(&mut self, v: bool) -> &mut Self {
-        self.u8(v as u8)
-    }
+impl WriterExt for Writer {
     /// A chunk: u32 length and the bytes (callers keep it within [`MAX_CHUNK`]).
     fn chunk(&mut self, d: &[u8]) -> &mut Self {
         self.u32(u32::try_from(d.len()).unwrap_or(u32::MAX));
-        self.buf.extend_from_slice(d);
-        self
+        self.bytes(d)
     }
     /// Clipboard text: u32 length and the whole text, never cut (RDP_CLIPBOARD_R1 B6). Callers only build messages
     /// with text that [`clipboard_text_fits`]; anything longer fails to decode on the other side.
     fn clip_text(&mut self, s: &str) -> &mut Self {
         self.u32(u32::try_from(s.len()).unwrap_or(u32::MAX));
-        self.buf.extend_from_slice(s.as_bytes());
-        self
+        self.bytes(s.as_bytes())
     }
     fn cert(&mut self, c: &CertInfo) -> &mut Self {
         self.str(&c.subject).str(&c.issuer);
@@ -652,71 +587,17 @@ impl Writer {
             .bytes(&c.sha256)
             .str(&c.error)
     }
-    /// The framed bytes (length filled in).
-    pub fn finish(mut self) -> Zeroizing<Vec<u8>> {
-        let len = (self.buf.len() - 4) as u32;
-        self.buf[..4].copy_from_slice(&len.to_le_bytes());
-        self.buf
-    }
 }
 
-/// Little-endian reader over one message payload.
-pub struct Reader<'a> {
-    b: &'a [u8],
+/// RDP's own field codecs on top of the shared [`Reader`].
+trait ReaderExt {
+    fn chunk(&mut self) -> Result<Vec<u8>, DecodeError>;
+    fn file_name(&mut self) -> Result<String, DecodeError>;
+    fn clip_text(&mut self) -> Result<String, DecodeError>;
+    fn cert(&mut self) -> Result<CertInfo, DecodeError>;
 }
 
-impl<'a> Reader<'a> {
-    pub fn new(b: &'a [u8]) -> Reader<'a> {
-        Reader { b }
-    }
-    fn take(&mut self, n: usize) -> Result<&'a [u8], DecodeError> {
-        if self.b.len() < n {
-            return Err(DecodeError("truncated"));
-        }
-        let (h, t) = self.b.split_at(n);
-        self.b = t;
-        Ok(h)
-    }
-    fn u8(&mut self) -> Result<u8, DecodeError> {
-        Ok(self.take(1)?[0])
-    }
-    fn u16(&mut self) -> Result<u16, DecodeError> {
-        Ok(u16::from_le_bytes(
-            self.take(2)?.try_into().unwrap_or([0; 2]),
-        ))
-    }
-    fn i16(&mut self) -> Result<i16, DecodeError> {
-        Ok(i16::from_le_bytes(
-            self.take(2)?.try_into().unwrap_or([0; 2]),
-        ))
-    }
-    fn u32(&mut self) -> Result<u32, DecodeError> {
-        Ok(u32::from_le_bytes(
-            self.take(4)?.try_into().unwrap_or([0; 4]),
-        ))
-    }
-    fn u64(&mut self) -> Result<u64, DecodeError> {
-        Ok(u64::from_le_bytes(
-            self.take(8)?.try_into().unwrap_or([0; 8]),
-        ))
-    }
-    fn i64(&mut self) -> Result<i64, DecodeError> {
-        Ok(i64::from_le_bytes(
-            self.take(8)?.try_into().unwrap_or([0; 8]),
-        ))
-    }
-    fn bool(&mut self) -> Result<bool, DecodeError> {
-        match self.u8()? {
-            0 => Ok(false),
-            1 => Ok(true),
-            _ => Err(DecodeError("bad bool")),
-        }
-    }
-    fn fp(&mut self) -> Result<[u8; 32], DecodeError> {
-        let mut out = [0u8; 32];
-        out.copy_from_slice(self.take(32)?);
-        Ok(out)
-    }
+impl ReaderExt for Reader<'_> {
     fn chunk(&mut self) -> Result<Vec<u8>, DecodeError> {
         let n = self.u32()? as usize;
         if n > MAX_CHUNK {
@@ -724,7 +605,7 @@ impl<'a> Reader<'a> {
         }
         Ok(self.take(n)?.to_vec())
     }
-    /// A file name: a [`Self::str`] of at most [`MAX_FILE_NAME`] bytes.
+    /// A file name: a [`Reader::str`] of at most [`MAX_FILE_NAME`] bytes.
     fn file_name(&mut self) -> Result<String, DecodeError> {
         let s = self.str()?;
         if s.is_empty() || s.len() > MAX_FILE_NAME {
@@ -736,14 +617,6 @@ impl<'a> Reader<'a> {
         let n = self.u32()? as usize;
         if n > MAX_CLIPBOARD_TEXT {
             return Err(DecodeError("clipboard text too long"));
-        }
-        let s = std::str::from_utf8(self.take(n)?).map_err(|_| DecodeError("not UTF-8"))?;
-        Ok(s.to_string())
-    }
-    fn str(&mut self) -> Result<String, DecodeError> {
-        let n = usize::from(self.u16()?);
-        if n > MAX_STRING {
-            return Err(DecodeError("string too long"));
         }
         let s = std::str::from_utf8(self.take(n)?).map_err(|_| DecodeError("not UTF-8"))?;
         Ok(s.to_string())
@@ -774,13 +647,6 @@ impl<'a> Reader<'a> {
             sha256,
             error,
         })
-    }
-    fn end(&self) -> Result<(), DecodeError> {
-        if self.b.is_empty() {
-            Ok(())
-        } else {
-            Err(DecodeError("trailing bytes"))
-        }
     }
 }
 
@@ -1289,39 +1155,13 @@ impl Event {
     }
 }
 
-/// Reads one frame header: `(tag, payload length)`. `Ok(None)` at a clean end of stream.
-pub fn read_header(r: &mut impl Read) -> io::Result<Option<(u8, usize)>> {
-    let mut len = [0u8; 4];
-    match r.read_exact(&mut len) {
-        Ok(()) => {}
-        Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
-        Err(e) => return Err(e),
-    }
-    let len = u32::from_le_bytes(len) as usize;
-    if len == 0 || len > MAX_MESSAGE {
-        return Err(DecodeError("bad length").into());
-    }
-    let mut tag = [0u8; 1];
-    r.read_exact(&mut tag)?;
-    Ok(Some((tag[0], len - 1)))
-}
-
-/// Reads a whole command (the helper side). `Ok(None)` at end of stream.
+/// Reads a whole command (the helper side). `Ok(None)` at end of stream. The scratch buffer is wiped before and
+/// after use, so a Password frame's bytes never stay in it.
 pub fn read_command(
     r: &mut impl Read,
     scratch: &mut Zeroizing<Vec<u8>>,
 ) -> io::Result<Option<Command>> {
-    use zeroize::Zeroize;
-    let Some((tag, len)) = read_header(r)? else {
-        return Ok(None);
-    };
-    // Wiped before and after use (not just cleared): a Password frame's bytes never stay in this reused buffer.
-    scratch.zeroize();
-    scratch.resize(len, 0);
-    let read = r.read_exact(&mut scratch[..]);
-    let decoded = read.map(|()| Command::decode(tag, &scratch[..]));
-    scratch.zeroize();
-    Ok(Some(decoded??))
+    myxterm_remote_display::pipe::read_frame(r, scratch, Command::decode)
 }
 
 /// Writes one rect: header, then `h` rows of `w * 4` bytes from `rows` (stride `stride` bytes). The caller has
@@ -1335,33 +1175,7 @@ pub fn write_rect(
     rows: &[u8],
     stride: usize,
 ) -> io::Result<()> {
-    let row = usize::from(w) * 4;
-    let len = 1 + 8 + row * usize::from(h);
-    if len > MAX_MESSAGE {
-        return Err(io::Error::other("rect too large for one message"));
-    }
-    let mut head = [0u8; 13];
-    head[..4].copy_from_slice(&(len as u32).to_le_bytes());
-    head[4] = tag::RECT;
-    head[5..7].copy_from_slice(&x.to_le_bytes());
-    head[7..9].copy_from_slice(&y.to_le_bytes());
-    head[9..11].copy_from_slice(&w.to_le_bytes());
-    head[11..13].copy_from_slice(&h.to_le_bytes());
-    out.write_all(&head)?;
-    for r in 0..usize::from(h) {
-        let start = r * stride;
-        let slice = rows
-            .get(start..start + row)
-            .ok_or_else(|| io::Error::other("rect rows out of range"))?;
-        out.write_all(slice)?;
-    }
-    Ok(())
-}
-
-/// How many rows of a `w`-pixel-wide rect fit in one message.
-pub fn strip_rows(w: u16) -> u16 {
-    let row = usize::from(w.max(1)) * 4;
-    (((MAX_MESSAGE - 16) / row).min(usize::from(u16::MAX))) as u16
+    myxterm_remote_display::pipe::write_rect(out, tag::RECT, x, y, w, h, rows, stride)
 }
 
 #[cfg(test)]

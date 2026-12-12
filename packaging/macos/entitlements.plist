@@ -14,7 +14,7 @@
   Not included on purpose (add only with a reason and a test): camera, microphone, location, contacts, calendars,
   photos. A command-line tool that needs one of them will be refused when started from a MyXterm tab.
 
-  The RDP helper (Contents/MacOS/myxterm-rdp-engine) is signed with the hardened runtime and no entitlements.
+  The RDP and VNC helpers (Contents/MacOS/myxterm-rdp-engine, myxterm-vnc-engine) are signed with the hardened runtime and no entitlements.
 -->
 <plist version="1.0">
 <dict>

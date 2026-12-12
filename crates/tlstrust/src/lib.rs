@@ -135,6 +135,62 @@ pub fn escape(bytes: &[u8]) -> String {
     out
 }
 
+/// Why the system refused a certificate, in words for the card's "Why" line (not the verifier's debug text).
+/// Platform messages that map to nothing known are kept, escaped, after a plain lead.
+pub fn reason(e: &rustls::Error) -> String {
+    use rustls::CertificateError as C;
+    const UNTRUSTED: &str =
+        "Not signed by an authority this computer trusts (self-signed, or a private CA).";
+    const EXPIRED: &str = "Expired.";
+    let cert = match e {
+        rustls::Error::InvalidCertificate(c) => c,
+        other => return platform_reason(&other.to_string()),
+    };
+    #[allow(deprecated)]
+    match cert {
+        C::UnknownIssuer => UNTRUSTED.into(),
+        C::Expired | C::ExpiredContext { .. } => EXPIRED.into(),
+        C::NotValidYet | C::NotValidYetContext { .. } => {
+            "Not valid yet (or this computer's clock is wrong).".into()
+        }
+        C::NotValidForName | C::NotValidForNameContext { .. } => {
+            "Not issued for this host name.".into()
+        }
+        C::Revoked => "Revoked by its issuer.".into(),
+        C::BadSignature
+        | C::UnsupportedSignatureAlgorithm
+        | C::UnsupportedSignatureAlgorithmContext { .. }
+        | C::UnsupportedSignatureAlgorithmForPublicKeyContext { .. } => {
+            "Its signature can't be checked.".into()
+        }
+        C::BadEncoding => "Not a valid certificate.".into(),
+        C::Other(o) => platform_reason(&o.to_string()),
+        other => platform_reason(&format!("{other:?}")),
+    }
+}
+
+/// The platform verifier's own message (macOS: `"<name>" certificate is not trusted: -67843`). Known macOS trust
+/// codes get the same words as rustls' errors; the rest keep the message, escaped (it can quote the certificate's
+/// name, which the server chose).
+fn platform_reason(msg: &str) -> String {
+    let code = msg
+        .rsplit_once(": ")
+        .and_then(|(_, c)| c.trim().parse::<i32>().ok());
+    match code {
+        // errSecNotTrusted (errSecCreateChainFailed already arrives as UnknownIssuer)
+        Some(-67843) => {
+            "Not signed by an authority this computer trusts (self-signed, or a private CA).".into()
+        }
+        // errSecCertificateExpired
+        Some(-67818) => "Expired.".into(),
+        // errSecCertificateNotValidYet
+        Some(-67819) => "Not valid yet (or this computer's clock is wrong).".into(),
+        // errSecHostNameMismatch
+        Some(-67602) => "Not issued for this host name.".into(),
+        _ => format!("The system refused it: {}", escape(msg.as_bytes())),
+    }
+}
+
 /// Describes `der` for the card. Never fails: unparseable parts are left empty.
 pub fn describe(der: &[u8], error: String) -> CertInfo {
     let mut info = CertInfo {
@@ -261,7 +317,7 @@ impl ServerCertVerifier for Verifier {
                 Ok(v)
             }
             Err(e) => {
-                self.record(CertFailure::Untrusted(describe(end_entity, e.to_string())));
+                self.record(CertFailure::Untrusted(describe(end_entity, reason(&e))));
                 Err(e)
             }
         }
@@ -405,6 +461,33 @@ pub fn describe_handshake_io_error(e: &std::io::Error) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_why_line_is_words_not_debug_text() {
+        use rustls::{CertificateError as C, Error, OtherError};
+        assert_eq!(
+            super::reason(&Error::InvalidCertificate(C::UnknownIssuer)),
+            "Not signed by an authority this computer trusts (self-signed, or a private CA)."
+        );
+        assert_eq!(
+            super::reason(&Error::InvalidCertificate(C::Expired)),
+            "Expired."
+        );
+        // What macOS gave for a self-signed lab certificate.
+        let mac = Error::InvalidCertificate(C::Other(OtherError(std::sync::Arc::new(
+            std::io::Error::other(
+                "\u{201c}vnc.example.test\u{201d} certificate is not trusted: -67843",
+            ),
+        ))));
+        let r = super::reason(&mac);
+        assert!(r.starts_with("Not signed by an authority"), "{r}");
+        assert!(!r.contains("OtherError"), "{r}");
+        // Unknown messages are kept, escaped, with no debug wrapper.
+        let odd = Error::General("weird\u{202e}thing".into());
+        let r = super::reason(&odd);
+        assert!(r.starts_with("The system refused it: "), "{r}");
+        assert!(!r.contains('\u{202e}'), "{r}");
+    }
+
     use super::*;
 
     #[test]
