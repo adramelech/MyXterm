@@ -319,6 +319,16 @@ pub(crate) fn pin_in(
     host: &str,
     port: u16,
 ) -> Result<Option<[u8; 32]>, String> {
+    pin_in_scope(path, myxterm_rdp::PIN_SCOPE, host, port)
+}
+
+/// [`pin_in`] for a protocol's own pin scope (the VNC tab's pins are not RDP's).
+pub(crate) fn pin_in_scope(
+    path: &std::path::Path,
+    scope: &str,
+    host: &str,
+    port: u16,
+) -> Result<Option<[u8; 32]>, String> {
     use myxterm_tlstrust::pins::{Lookup, PinStore};
     let file = path.display();
     let store = PinStore::open(path).map_err(|e| {
@@ -328,7 +338,7 @@ pub(crate) fn pin_in(
              (every server will ask to be trusted again), then press Connect."
         )
     })?;
-    match store.lookup(myxterm_rdp::PIN_SCOPE, host, port) {
+    match store.lookup(scope, host, port) {
         Lookup::Pinned(p) => Ok(Some(p.0)),
         Lookup::Unpinned => Ok(None),
         Lookup::Damaged { line } => Err(format!(
@@ -3393,7 +3403,7 @@ impl RdpView {
             }))
     }
 
-    fn cert_lines(info: &CertInfo) -> gpui::Div {
+    pub(crate) fn cert_lines(info: &CertInfo) -> gpui::Div {
         let row = |k: &'static str, v: String| {
             div()
                 .flex()

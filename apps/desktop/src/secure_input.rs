@@ -900,6 +900,11 @@ mod tests {
                 &["password: gpui::Entity<SecureInput>"][..],
             ),
             (
+                "vnc_view.rs",
+                include_str!("vnc_view.rs"),
+                &["password: gpui::Entity<SecureInput>"][..],
+            ),
+            (
                 "auth_card.rs",
                 include_str!("auth_card.rs"),
                 &["Secret(Entity<SecureInput>)"][..],

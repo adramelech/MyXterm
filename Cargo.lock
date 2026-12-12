@@ -4023,6 +4023,7 @@ dependencies = [
  "myxterm-tunnels",
  "myxterm-update",
  "myxterm-vault",
+ "myxterm-vnc",
  "myxterm-zmodem",
  "proptest",
  "raw-window-handle",

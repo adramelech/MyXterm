@@ -226,6 +226,8 @@ enum Tab {
     Commander(Entity<CommanderView>),
     /// A remote desktop in a tab (PROTO-003, experimental): one helper process per tab.
     Rdp(Entity<crate::rdp_view::RdpView>),
+    /// VNC in a tab (PROTO-004): one helper process per tab, like RDP.
+    Vnc(Entity<crate::vnc_view::VncView>),
     /// The Updates page (UPD-001/002), rendered by the workspace (it owns the updater).
     Updates,
     /// A saved tab that has not connected yet (WS-001 cold tabs): identity and layout only, no process, no socket.
@@ -264,6 +266,7 @@ impl Tab {
             Tab::RunOn(v) => v.entity_id().as_u64(),
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
+            Tab::Vnc(v) => v.entity_id().as_u64(),
         }
     }
 
@@ -283,6 +286,7 @@ impl Tab {
             Tab::Cold(_) => "Not connected".into(),
             Tab::Commander(v) => v.read(cx).title(),
             Tab::Rdp(v) => v.read(cx).title(),
+            Tab::Vnc(v) => v.read(cx).title(),
             Tab::Home => "Hosts".into(),
         }
     }
@@ -298,6 +302,7 @@ impl Tab {
             Tab::Settings | Tab::Updates | Tab::Workspaces | Tab::Cold(_) => None,
             Tab::Commander(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
+            Tab::Vnc(v) => Some(v.clone().into()),
             Tab::Terminal(_) | Tab::Home => None,
         }
     }
@@ -317,6 +322,7 @@ impl Tab {
             Tab::Cold(t) => t.icon,
             Tab::Commander(_) => "columns",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
+            Tab::Vnc(_) => kind_icon(Kind::Vnc),
             Tab::Terminal(t) if t.panes.len() > 1 => "grid",
             // The focused pane's kind, in the same glyph family as the sidebar (SESSION_TREE_R1 §3.3).
             Tab::Terminal(t) => match t.pane().view.read(cx).identity() {
@@ -405,11 +411,15 @@ pub struct Workspace {
     desktops: Option<Entity<crate::remote_desktop::Launcher>>,
     /// "RDP client" in Settings (PROTO-003): the built-in tab (default) or the system app; a session can override it.
     rdp_client: crate::app_settings::RdpClient,
+    /// "VNC client" in Settings (PROTO-004): the system app (default) or the built-in tab; a session can override it.
+    vnc_client: crate::app_settings::VncClient,
     rdp_clipboard: bool,
     /// "Option as Meta" in Settings (S14.02); the terminals read the app-wide copy in `terminal_view`.
     pub(crate) option_as_meta: crate::app_settings::OptionAsMeta,
     /// Saved session id of each RDP tab (by view entity).
     rdp_ids: std::collections::HashMap<gpui::EntityId, String>,
+    /// The saved session each VNC tab shows.
+    vnc_ids: std::collections::HashMap<gpui::EntityId, String>,
     /// The pending close is a quit (⌘Q / Ctrl+Shift+Q with live sessions).
     pending_quit: bool,
     /// The close sheet went away by itself (every tab it was about closed): the next frame gives the keyboard back
@@ -778,6 +788,7 @@ impl Workspace {
             tunnels: None,
             desktops: None,
             rdp_client: settings.rdp_client,
+            vnc_client: settings.vnc_client,
             rdp_clipboard: {
                 crate::rdp_view::set_clipboard_allowed(settings.rdp_clipboard);
                 settings.rdp_clipboard
@@ -787,6 +798,7 @@ impl Workspace {
                 settings.option_as_meta
             },
             rdp_ids: std::collections::HashMap::new(),
+            vnc_ids: std::collections::HashMap::new(),
             palette: None,
             home_list: None,
             home_order: Default::default(),
@@ -1307,6 +1319,27 @@ impl Workspace {
     /// outcome (or the PROD confirmation request) as a banner notice. A system client that turns out not to exist
     /// hands an RDP session back to a tab (`on_no_system_client`).
     fn open_remote_desktop(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
+        if entry.kind == Kind::Vnc {
+            match vnc_opens_in_tab(
+                entry.desktop.embed,
+                self.vnc_client,
+                myxterm_vnc::engine_path().is_some(),
+                entry.desktop.tunnel_via.is_none(),
+            ) {
+                VncOpen::Tab => self.open_vnc_tab(entry, window, cx),
+                VncOpen::SystemClient => self.open_in_system_client(entry, false, window, cx),
+                VncOpen::TunnelNotYet => {
+                    // Each time, so the user sees why the tab they chose isn't used (VNC-UI-R4 M7).
+                    self.info = Some(
+                        "VNC sessions through an SSH tunnel open in the system VNC app: the MyXterm tab can't use \
+                         tunnels yet."
+                            .into(),
+                    );
+                    self.open_in_system_client(entry, false, window, cx);
+                }
+            }
+            return;
+        }
         let how = self.rdp_in_tab(entry);
         if how != RdpOpen::SystemClient {
             if how == RdpOpen::TabNoSystemClient {
@@ -1339,6 +1372,52 @@ impl Workspace {
                 cx.notify();
             }
         }
+    }
+
+    /// Opens `entry` in the built-in VNC tab, at the end of the tab bar, and shows it (a live tab of the same
+    /// session is shown instead).
+    fn open_vnc_tab(&mut self, entry: &Entry, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(i) = self.tabs.iter().position(|t| {
+            matches!(t, Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()) == Some(&entry.id) && v.read(cx).is_live())
+        }) {
+            self.activate(i, window, cx);
+            return;
+        }
+        if let Err(m) = crate::remote_desktop::target(entry) {
+            self.banner = Some(format!(
+                "Can't open \"{}\": {m}. Edit the session.",
+                entry.name
+            ));
+            cx.notify();
+            return;
+        }
+        let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, window, cx));
+        let sub = cx.subscribe_in(
+            &view,
+            window,
+            |ws, v, ev: &crate::vnc_view::VncEvent, window, cx| match ev {
+                crate::vnc_view::VncEvent::OpenInSystemClient(e) => {
+                    ws.open_in_system_client(e, false, window, cx)
+                }
+                crate::vnc_view::VncEvent::EditSession(id) => {
+                    ws.open_editor(Some(id.clone()), Vec::new(), window, cx)
+                }
+                crate::vnc_view::VncEvent::Close => {
+                    let id = v.entity_id();
+                    if let Some(i) = ws
+                        .tabs
+                        .iter()
+                        .position(|t| matches!(t, Tab::Vnc(o) if o.entity_id() == id))
+                    {
+                        ws.request_close(vec![i], window, cx);
+                    }
+                }
+            },
+        );
+        self._subs.push(sub);
+        self.vnc_ids.insert(view.entity_id(), entry.id.clone());
+        self.tabs.push(Tab::Vnc(view));
+        self.activate(self.tabs.len() - 1, window, cx);
     }
 
     /// The built-in RDP view of `entry`, wired to the workspace; the caller places it in a tab. Creating it moves
@@ -1411,7 +1490,15 @@ impl Workspace {
     /// counts as leaving the app even where none turns out to be installed. The background queue never opens such
     /// a session (see [`crate::cold::Exclusion::SystemClient`]).
     pub(crate) fn desktop_leaves_app(&self, entry: &Entry) -> bool {
-        matches!(entry.kind, Kind::Rdp | Kind::Vnc)
+        if entry.kind == Kind::Vnc {
+            return vnc_opens_in_tab(
+                entry.desktop.embed,
+                self.vnc_client,
+                myxterm_vnc::engine_path().is_some(),
+                entry.desktop.tunnel_via.is_none(),
+            ) != VncOpen::Tab;
+        }
+        entry.kind == Kind::Rdp
             && desktop_leaves_app(
                 entry.kind == Kind::Rdp,
                 entry.desktop.embed,
@@ -2054,6 +2141,17 @@ impl Workspace {
                                 env: r.environment(),
                             })
                         }
+                        Some(Tab::Vnc(v)) if v.read(cx).is_live() => {
+                            let r = v.read(cx);
+                            Some(crate::close_sheet::LivePane {
+                                remote: Some(crate::close_sheet::Remote {
+                                    name: r.title(),
+                                    address: r.close_label(),
+                                    jump: None,
+                                }),
+                                env: r.environment(),
+                            })
+                        }
                         _ => None,
                     }))
                     .collect(),
@@ -2386,6 +2484,7 @@ impl Workspace {
             Some(Tab::RunOn(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
+            Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Cold(t)) => window.focus(&t.default_focus(), cx),
             Some(Tab::Workspaces) => window.focus(&self.wsp.page_focus, cx),
             _ => window.focus(&self.focus, cx),
@@ -2428,6 +2527,7 @@ impl Workspace {
             },
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
+            Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Updates => window.focus(&self.focus, cx),
             Tab::Workspaces => window.focus(&self.wsp.page_focus, cx),
             Tab::Cold(t) => window.focus(&t.default_focus(), cx),
@@ -2444,6 +2544,19 @@ impl Workspace {
             })
             .collect();
         for (j, v) in rdp {
+            v.update(cx, |v, cx| v.set_visible(j == i, window, cx));
+        }
+        // VNC the same way; a non-PROD VNC tab dials when it is first shown (VNC-UI-R4 M1).
+        let vnc: Vec<(usize, Entity<crate::vnc_view::VncView>)> = self
+            .tabs
+            .iter()
+            .enumerate()
+            .filter_map(|(j, t)| match t {
+                Tab::Vnc(v) => Some((j, v.clone())),
+                _ => None,
+            })
+            .collect();
+        for (j, v) in vnc {
             v.update(cx, |v, cx| v.set_visible(j == i, window, cx));
         }
         // R1 N4: a cold tab of local shells only starts when it is looked at (no network, no credentials).
@@ -2741,6 +2854,10 @@ impl Workspace {
                 (live.len(), prod)
             }
             Some(Tab::Rdp(v)) => {
+                let v = v.read(cx);
+                (usize::from(v.is_live()), v.is_live() && v.is_prod())
+            }
+            Some(Tab::Vnc(v)) => {
                 let v = v.read(cx);
                 (usize::from(v.is_live()), v.is_live() && v.is_prod())
             }
@@ -3231,6 +3348,7 @@ impl Workspace {
         self.tabs.iter().any(|t| match t {
             Tab::Terminal(tt) => tt.panes.iter().any(|p| p.session.as_deref() == Some(id)),
             Tab::Rdp(v) => self.rdp_session_is(v, id),
+            Tab::Vnc(v) => self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id),
             Tab::Cold(t) => t.has_session(id),
             _ => false,
         })
@@ -3260,6 +3378,9 @@ impl Workspace {
                     ended.get_or_insert(tt.uid);
                 }
                 Tab::Rdp(v) if self.rdp_session_is(v, id) => return AlreadyOpen::Live,
+                Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
+                    return AlreadyOpen::Live;
+                }
                 Tab::Cold(c) if cold.is_none() && c.has_session(id) => cold = Some(c.uid),
                 _ => {}
             }
@@ -3410,6 +3531,7 @@ impl Workspace {
             ),
             Tab::Commander(v) => v.read(cx).environment(),
             Tab::Rdp(v) => v.read(cx).environment(),
+            Tab::Vnc(v) => v.read(cx).environment(),
             Tab::Cold(t) => self.cold_env(t),
             _ => None,
         }
@@ -4161,7 +4283,8 @@ impl Workspace {
                 | Tab::Updates
                 | Tab::Workspaces
                 | Tab::Commander(_)
-                | Tab::Rdp(_),
+                | Tab::Rdp(_)
+                | Tab::Vnc(_),
             ) => {}
             Some(Tab::Cold(t)) => {
                 if let Some(env) = self.cold_env(t) {
@@ -6475,6 +6598,7 @@ impl Workspace {
             collapsed_folders: self.tree.collapsed_for_settings(),
             lock_arrangement: self.tree.locked,
             rdp_client: self.rdp_client,
+            vnc_client: self.vnc_client,
             rdp_clipboard: self.rdp_clipboard,
             restore_last_session: self.restore_last,
             option_as_meta: self.option_as_meta,
@@ -7953,6 +8077,7 @@ impl Workspace {
     fn rebind_open(&mut self, cx: &mut Context<Self>) {
         let mut panes = Vec::new();
         let mut desktops = Vec::new();
+        let mut vnc_desktops = Vec::new();
         for tab in &self.tabs {
             match tab {
                 Tab::Terminal(t) => {
@@ -7988,6 +8113,15 @@ impl Workspace {
                         desktops.push((v.clone(), e.environment.clone()));
                     }
                 }
+                Tab::Vnc(v) => {
+                    let entry = self
+                        .vnc_ids
+                        .get(&v.entity_id())
+                        .and_then(|id| self.entry_by_id(id));
+                    if let Some(e) = entry {
+                        vnc_desktops.push((v.clone(), e.environment.clone()));
+                    }
+                }
                 _ => {}
             }
         }
@@ -8011,6 +8145,9 @@ impl Workspace {
             }
         }
         for (view, env) in desktops {
+            view.update(cx, |v, cx| v.set_environment(env, cx));
+        }
+        for (view, env) in vnc_desktops {
             view.update(cx, |v, cx| v.set_environment(env, cx));
         }
     }
@@ -8193,8 +8330,36 @@ fn rdp_opens_in_tab(
     }
 }
 
-/// Whether a remote desktop opens outside MyXterm: VNC always does; RDP when its tab can't carry it (`tab_ok`: a
-/// tunnelled session) or when the session or Settings choose the system client. Never probes for a client.
+/// Where a VNC session opens (PROTO-004, VNC-UI-R4 M7).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum VncOpen {
+    Tab,
+    SystemClient,
+    /// The tab was chosen but the session uses an SSH tunnel, which the tab can't use yet (step 6).
+    TunnelNotYet,
+}
+
+/// The session's own "Open in" choice wins; else Settings > VNC client. The tab needs the VNC engine; a tunnelled
+/// session goes to the system app (with a note when the tab was chosen).
+fn vnc_opens_in_tab(
+    session: Option<bool>,
+    setting: crate::app_settings::VncClient,
+    engine: bool,
+    direct: bool,
+) -> VncOpen {
+    let tab = match session {
+        Some(t) => t,
+        None => setting == crate::app_settings::VncClient::Builtin,
+    };
+    match (tab && engine, direct) {
+        (false, _) => VncOpen::SystemClient,
+        (true, true) => VncOpen::Tab,
+        (true, false) => VncOpen::TunnelNotYet,
+    }
+}
+
+/// Whether an RDP session opens outside MyXterm: when its tab can't carry it (`tab_ok`: a tunnelled session) or
+/// when the session or Settings choose the system client. Never probes for a client.
 fn desktop_leaves_app(
     rdp: bool,
     session: Option<bool>,
@@ -8331,6 +8496,7 @@ mod tests {
             "v.set_saved_password(saved);",
             "f.set_environment(env, cx)",
             "Tab::Rdp(v)",
+            "Tab::Vnc(v)",
             "v.set_environment(env, cx)",
         ] {
             assert!(rebind.contains(part), "{part}");
@@ -8382,7 +8548,7 @@ mod tests {
     fn remote_desktops_that_leave_the_app_are_known_without_probing() {
         use super::desktop_leaves_app;
         use crate::app_settings::RdpClient::{Builtin, System};
-        // VNC always opens in the system client.
+        // Not RDP: leaves (VNC is decided by `vnc_opens_in_tab`, below).
         assert!(desktop_leaves_app(false, None, Builtin, true, true));
         // RDP in a tab: the session says so, or Settings with the engine installed.
         assert!(!desktop_leaves_app(true, Some(true), System, true, true));
@@ -8393,6 +8559,40 @@ mod tests {
         assert!(desktop_leaves_app(true, None, Builtin, false, true));
         // A tunnelled session can't be dialled from a tab: the system client opens it.
         assert!(desktop_leaves_app(true, Some(true), Builtin, true, false));
+    }
+
+    /// VNC-UI-R4 M7: the session's "Open in" wins, else Settings; the tab needs the engine and a direct route.
+    #[test]
+    fn where_a_vnc_session_opens() {
+        use super::{VncOpen, vnc_opens_in_tab};
+        use crate::app_settings::VncClient::{Builtin, System};
+        assert_eq!(
+            vnc_opens_in_tab(None, System, true, true),
+            VncOpen::SystemClient,
+            "the default"
+        );
+        assert_eq!(vnc_opens_in_tab(None, Builtin, true, true), VncOpen::Tab);
+        assert_eq!(
+            vnc_opens_in_tab(Some(true), System, true, true),
+            VncOpen::Tab
+        );
+        assert_eq!(
+            vnc_opens_in_tab(Some(false), Builtin, true, true),
+            VncOpen::SystemClient
+        );
+        assert_eq!(
+            vnc_opens_in_tab(Some(true), Builtin, false, true),
+            VncOpen::SystemClient,
+            "no engine"
+        );
+        assert_eq!(
+            vnc_opens_in_tab(Some(true), Builtin, true, false),
+            VncOpen::TunnelNotYet
+        );
+        assert_eq!(
+            vnc_opens_in_tab(None, System, true, false),
+            VncOpen::SystemClient
+        );
     }
 
     /// Discussion #86: a custom label is drawn in its own colour with the quiet list marker; a production-like one

@@ -53,6 +53,7 @@ mod theme;
 mod tunnels_view;
 mod updates;
 mod vault_io;
+mod vnc_view;
 mod workspace;
 
 use gpui::{

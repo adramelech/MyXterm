@@ -613,6 +613,8 @@ pub struct SessionEditor {
     require_nla: bool,
     /// RDP in a tab: no graphics pipeline (bitmap updates only).
     legacy_graphics: bool,
+    /// VNC in a tab: TLS only (sessions.toml `require_tls`).
+    require_tls: bool,
     tunnel_via: Option<String>,
     /// Saved SSH sessions (id, name) offered as tunnel carriers.
     tunnel_hosts: Vec<(String, String)>,
@@ -1113,6 +1115,7 @@ impl SessionEditor {
             embed: base.desktop.embed,
             require_nla: base.desktop.nla == myxterm_sessions::RdpNla::Require,
             legacy_graphics: base.desktop.legacy_graphics,
+            require_tls: base.desktop.require_tls,
             tunnel_via: base.desktop.tunnel_via.clone(),
             tunnel_hosts: Vec::new(),
             via_query,
@@ -1419,6 +1422,8 @@ impl SessionEditor {
                         myxterm_sessions::RdpNla::Prefer
                     },
                     legacy_graphics: rdp && self.legacy_graphics,
+                    // Kept as it was: the editor's VNC security group comes with the next change.
+                    require_tls: !rdp && self.require_tls,
                 };
                 let t = crate::remote_desktop::target(&e)?;
                 e.name = none_if_empty(self.text(&self.name, cx))

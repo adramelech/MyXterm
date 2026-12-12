@@ -446,6 +446,10 @@ pub struct DesktopOptions {
     /// RDP in a tab: don't use the graphics pipeline (MS-RDPEGFX), bitmap updates only.
     #[serde(default, skip_serializing_if = "is_false")]
     pub legacy_graphics: bool,
+    /// VNC in a tab (PROTO-004): only connect with VeNCrypt X.509 TLS. Written only when ticked, so a file only
+    /// becomes unreadable for an older build when the user really set it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub require_tls: bool,
 }
 
 /// What the file may hold: [`DesktopOptions`] plus keys only read for older files.
@@ -464,6 +468,8 @@ struct DesktopOptionsFile {
     nla: Option<RdpNla>,
     #[serde(default)]
     legacy_graphics: bool,
+    #[serde(default)]
+    require_tls: bool,
     /// Before RDP_TLS_GFX: "allow TLS without NLA". It maps to `prefer`, which is the default now; an explicit `nla`
     /// beside it wins (both present: the stricter one, since `tls_without_nla` can only loosen).
     #[serde(default)]
@@ -484,6 +490,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             embed: f.embed,
             nla,
             legacy_graphics: f.legacy_graphics,
+            require_tls: f.require_tls,
         }
     }
 }
@@ -2357,6 +2364,31 @@ mod tests {
         assert_eq!(d.embed, Some(false));
         assert_eq!(d.nla, RdpNla::Require);
         assert!(d.legacy_graphics);
+    }
+
+    /// PROTO-004: `require_tls` is written only when ticked and reads back.
+    #[test]
+    fn vnc_require_tls_round_trips_and_is_absent_by_default() {
+        let p = tmp("vnc-require-tls");
+        let mut s = Store::load(&p).expect("load");
+        let mut vnc = entry("vm", "vm01.lab.example", None, None);
+        vnc.kind = Kind::Vnc;
+        let plain = s.add(vnc.clone()).expect("add");
+        assert!(
+            !std::fs::read_to_string(&p)
+                .expect("read")
+                .contains("require_tls")
+        );
+        vnc.desktop.require_tls = true;
+        let id = s.add(vnc).expect("add");
+        assert!(
+            std::fs::read_to_string(&p)
+                .expect("read")
+                .contains("require_tls = true")
+        );
+        let r = Store::load(&p).expect("reload");
+        assert!(r.get(&id).expect("vnc").desktop.require_tls);
+        assert!(!r.get(&plain).expect("vnc").desktop.require_tls);
     }
 
     /// RDP_TLS_GFX_R1 A-5: the old key still loads (as the default it meant) and is gone after the next write; with

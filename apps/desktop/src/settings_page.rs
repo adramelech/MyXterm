@@ -24,7 +24,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 31] = [
+pub(crate) const SETTINGS: [SettingDef; 32] = [
     SettingDef {
         id: "theme",
         section: "Appearance",
@@ -302,6 +302,22 @@ pub(crate) const SETTINGS: [SettingDef; 31] = [
         needs: Needs::Reconnect,
     },
     SettingDef {
+        id: "vnc_client",
+        section: "Remote desktop",
+        label: "VNC client",
+        help: "System app (default): VNC sessions open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Built-in: they open in a MyXterm tab with the identity strip; available where MyXterm's VNC engine is installed. The built-in tab is new: it has no clipboard, no file transfer and no SSH tunnel yet, and a session that uses an SSH tunnel always opens in the system app. A session's own \u{201c}Open in\u{201d} choice wins.",
+        synonyms: &[
+            "vnc",
+            "remote desktop",
+            "screen sharing",
+            "tigervnc",
+            "built-in",
+            "embedded",
+            "tab",
+        ],
+        needs: Needs::Reconnect,
+    },
+    SettingDef {
         id: "rdp_clipboard",
         section: "Remote desktop",
         label: "Clipboard in RDP tabs",
@@ -519,6 +535,7 @@ impl Workspace {
             "log_lock_input" => self.log_settings.lock_input != d.logging.lock_input,
             "lock_arrangement" => self.tree.locked != d.lock_arrangement,
             "rdp_client" => self.rdp_client != d.rdp_client,
+            "vnc_client" => self.vnc_client != d.vnc_client,
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
@@ -536,6 +553,7 @@ impl Workspace {
             "command_bar_labels" => self.bar_labels = d.command_bar_labels,
             "files_auto_open" => self.files_auto = d.files_auto_open,
             "rdp_client" => self.rdp_client = d.rdp_client,
+            "vnc_client" => self.vnc_client = d.vnc_client,
             "copy_on_select" => {
                 self.copy_on_select = d.copy_on_select;
                 crate::terminal_view::set_copy_on_select(self.copy_on_select);
@@ -869,6 +887,23 @@ impl Workspace {
                             crate::app_settings::RdpClient::System
                         } else {
                             crate::app_settings::RdpClient::Builtin
+                        };
+                    },
+                )
+                .into_any_element(),
+            // Built-in is offered only where the engine is installed (VNC-UI-R4 M7).
+            "vnc_client" => self
+                .segments(
+                    "set-vnc-client",
+                    &["System app", "Built-in"],
+                    usize::from(self.vnc_client == crate::app_settings::VncClient::Builtin),
+                    locked.is_none() && myxterm_vnc::engine_path().is_some(),
+                    cx,
+                    |ws, i| {
+                        ws.vnc_client = if i == 1 {
+                            crate::app_settings::VncClient::Builtin
+                        } else {
+                            crate::app_settings::VncClient::System
                         };
                     },
                 )
@@ -1397,7 +1432,7 @@ impl Workspace {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 31] = [
+const SETTING_RESET_IDS: [&str; 32] = [
     "reset-theme",
     "reset-pin",
     "reset-labels",
@@ -1422,6 +1457,7 @@ const SETTING_RESET_IDS: [&str; 31] = [
     "reset-recent",
     "reset-tree-lock",
     "reset-rdp-tab",
+    "reset-vnc-client",
     "reset-rdp-clipboard",
     "reset-restore-last",
     "reset-connect-restored",

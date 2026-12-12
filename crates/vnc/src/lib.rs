@@ -86,6 +86,9 @@ impl Protocol for Vnc {
 /// One VNC session's helper.
 pub type Client = supervisor::Client<Vnc>;
 
+/// The pin file scope for VNC certificates (RDP has its own: a pin never crosses protocols).
+pub const PIN_SCOPE: &str = "vnc";
+
 /// The helper's file name next to the app's executable.
 pub const ENGINE_NAME: &str = if cfg!(windows) {
     "myxterm-vnc-engine.exe"
