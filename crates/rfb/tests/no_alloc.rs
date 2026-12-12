@@ -265,6 +265,7 @@ fn no_allocation_while_decoding_updates() {
         Limits {
             max_width: 4096,
             max_height: 4096,
+            max_pixels: 4096 * 4096,
         },
         &ENCODINGS,
     )

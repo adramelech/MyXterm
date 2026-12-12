@@ -14,6 +14,7 @@ use myxterm_rfb::update::{Canvas, DecodeError, Decoder, Event, Limits, MAX_CUT_T
 const LIMITS: Limits = Limits {
     max_width: 4096,
     max_height: 4096,
+    max_pixels: 4096 * 2048,
 };
 
 /// A test image: B, G, R per pixel.
@@ -742,6 +743,14 @@ fn desktop_size_and_last_rect() {
             DecodeError::DesktopTooLarge {
                 width: 4097,
                 height: 5,
+            },
+        ),
+        (
+            4096,
+            2049,
+            DecodeError::DesktopTooLarge {
+                width: 4096,
+                height: 2049,
             },
         ),
         (

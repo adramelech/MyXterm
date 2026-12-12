@@ -11,6 +11,7 @@ use myxterm_rfb::update::{Canvas, DecodeError, Decoder, Event, Limits};
 const LIMITS: Limits = Limits {
     max_width: 256,
     max_height: 256,
+    max_pixels: 256 * 128,
 };
 
 fn decode(

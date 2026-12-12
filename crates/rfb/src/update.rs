@@ -209,11 +209,12 @@ pub enum DecodeError {
     Internal,
 }
 
-/// Size limits for DesktopSize.
+/// Size limits for DesktopSize: each side, and in pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Limits {
     pub max_width: u16,
     pub max_height: u16,
+    pub max_pixels: u32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -670,7 +671,11 @@ impl Decoder {
                 if r.width == 0 || r.height == 0 {
                     return Err(DecodeError::DesktopEmpty);
                 }
-                if r.width > self.limits.max_width || r.height > self.limits.max_height {
+                let pixels = u32::from(r.width).checked_mul(u32::from(r.height));
+                if r.width > self.limits.max_width
+                    || r.height > self.limits.max_height
+                    || pixels.is_none_or(|p| p > self.limits.max_pixels)
+                {
                     return Err(DecodeError::DesktopTooLarge {
                         width: r.width,
                         height: r.height,
