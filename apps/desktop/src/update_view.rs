@@ -868,17 +868,19 @@ impl Workspace {
                 ]),
             ));
 
-        div()
-            .id("updates-page")
-            .size_full()
-            .overflow_y_scroll()
-            .bg(c(color::TERMINAL))
-            .flex()
-            .justify_center()
-            .items_start() // BUG-098: the page keeps its own height, so it scrolls
-            .text_size(px(size::UI_TEXT))
-            .child(page)
-            .into_any_element()
+        // BUG-110: the scroll position lives in `updates_scroll` (as on Settings), which also draws the scrollbar.
+        self.updates_scroll.wrap(
+            div()
+                .id("updates-page")
+                .size_full()
+                .overflow_y_scroll()
+                .bg(c(color::TERMINAL))
+                .flex()
+                .justify_center()
+                .items_start() // BUG-098: the page keeps its own height, so it scrolls
+                .text_size(px(size::UI_TEXT))
+                .child(page),
+        )
     }
 
     #[cfg(feature = "update-checker")]

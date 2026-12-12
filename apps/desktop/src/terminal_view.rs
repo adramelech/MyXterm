@@ -2397,7 +2397,21 @@ impl TerminalView {
 
     fn scroll_wheel(&mut self, ev: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
         let line_h = self.cell.1;
-        self.scroll_acc += f32::from(ev.delta.pixel_delta(line_h).y) / f32::from(line_h);
+        let d = ev.delta.pixel_delta(line_h);
+        // Windows, X11 and macOS turn Shift+wheel into a horizontal turn: with Shift held and no vertical part, the
+        // horizontal part is the turn (Shift+wheel is the local scrollback, REG-041).
+        let dy = if ev.modifiers.shift && d.y == px(0.0) {
+            d.x
+        } else {
+            d.y
+        };
+        let step = f32::from(dy) / f32::from(line_h);
+        // A delta that is not a finite number (an X11 smooth-scroll axis with a zero increment) would poison the
+        // accumulator: every later turn would send nothing.
+        if !step.is_finite() {
+            return;
+        }
+        self.scroll_acc += step;
         let lines = self.scroll_acc.trunc();
         if lines == 0.0 {
             return;
@@ -7233,5 +7247,138 @@ mod mouse_report_tests {
         );
         press_release_wheel(cx, p);
         assert_eq!(sent(&wire), "", "link plate");
+    }
+
+    /// A program's own output through the live stream (the reader thread runs), then the terminal's replies to its
+    /// queries are dropped, so only what the mouse sends is on the wire afterwards. The feed stays open: closing it
+    /// ends the session.
+    fn run_program<'a>(
+        cx: &'a mut TestAppContext,
+        chunks: &[&[u8]],
+    ) -> (
+        Entity<TerminalView>,
+        Wire,
+        std::io::PipeWriter,
+        &'a mut VisualTestContext,
+    ) {
+        let (term, wire, mut feed, cx) = pane_fed(cx, b"$ ");
+        cx.executor().allow_parking();
+        for chunk in chunks {
+            std::io::Write::write_all(&mut feed, chunk).expect("feed");
+        }
+        settle(cx);
+        sent(&wire);
+        (term, wire, feed, cx)
+    }
+
+    /// tmux 3.4 attaching: smcup, its queries, every mouse mode off, focus events.
+    const TMUX_ATTACH: &[u8] = b"\x1b[?1049h\x1b[22;0;0t\x1b[H\x1b[2J\x1b[?1h\x1b=\x1b[?12l\x1b[?25h\
+\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1005l\x1b[?2004h\x1b[>c\x1b[>q\x1b[?2026$p\x1b[c\x1b[18t\
+\x1b[14t\x1b]10;?\x1b\\\x1b]11;?\x1b\\\x1b[?1004h";
+    /// `set -g mouse on` (tty_update_mode), inside a synchronized update.
+    const TMUX_MOUSE_ON: &[u8] =
+        b"\x1b[?2026h\x1b[?1006l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006h\x1b[?1000h\x1b[?1002h\x1b[?2026l";
+
+    /// QA B27 W-11 / L-5: tmux with `mouse on` and a pane with 300 lines of output. tmux's own bytes (3.4, and with
+    /// 3.6's colour-scheme request) leave 1000 + 1002 and SGR on; a click and then the wheel over the pane reach
+    /// tmux as `ESC [ < 64 ; x ; y M` (up: tmux's WheelUpPane enters copy mode) and 65 (down), one per line, with
+    /// no modifier bits (tmux binds only the plain WheelUpPane by default).
+    #[gpui::test]
+    fn tmux_with_mouse_on_gets_the_wheel(cx: &mut TestAppContext) {
+        for scheme in [&b""[..], &b"\x1b[?2031h\x1b[?996n"[..]] {
+            let mut out = b"\x1b[1;23r\x1b[23;1H".to_vec();
+            out.extend_from_slice(&lines(300));
+            out.extend_from_slice(b"\x1b[r");
+            let (term, wire, _feed, cx) =
+                run_program(cx, &[TMUX_ATTACH, scheme, TMUX_MOUSE_ON, &out]);
+            let m = term.read_with(cx, |t, _| t.session.mouse_mode());
+            assert_eq!(
+                (m.tracking, m.encoding, m.alt_screen, m.display_offset),
+                (mouse::Tracking::Drag, mouse::Encoding::Sgr, true, 0)
+            );
+            let p = at(&term, cx, 4.0, 2.0);
+            cx.simulate_mouse_move(p, None, Modifiers::none());
+            cx.simulate_mouse_down(p, MouseButton::Left, Modifiers::none());
+            cx.simulate_mouse_up(p, MouseButton::Left, Modifiers::none());
+            wheel(cx, p, 3.0, Modifiers::none());
+            settle(cx);
+            assert_eq!(
+                sent(&wire),
+                "\x1b[<0;5;3M\x1b[<0;5;3m\x1b[<64;5;3M\x1b[<64;5;3M\x1b[<64;5;3M"
+            );
+            // The wheel alone over another cell, in small steps (a precise wheel): one report per whole line.
+            let q = at(&term, cx, 10.0, 5.0);
+            cx.simulate_mouse_move(q, None, Modifiers::none());
+            for _ in 0..3 {
+                wheel(cx, q, -0.4, Modifiers::none());
+            }
+            settle(cx);
+            assert_eq!(sent(&wire), "\x1b[<65;11;6M");
+        }
+    }
+
+    /// QA B27 W-8 / L-5: mc 4.8.33's own startup bytes (smcup toggled, `CSI ? 1001 s`, 1002, 1006, bracketed paste)
+    /// leave button tracking and SGR on; the wheel over a panel reaches mc as 64/65 reports. (mc moves only the
+    /// active panel, and ignores a wheel report that carries a modifier bit.)
+    #[gpui::test]
+    fn mc_startup_bytes_get_the_wheel(cx: &mut TestAppContext) {
+        let mc: &[u8] = b"\x1b[?1049h\x1b[?1049l\x1b[?1001s\x1b[?1002h\x1b[?1006h\x1b[?2004h\x1b[?1049h\x1b[?1h\
+\x1b=\x1b[H\x1b[2Jpanels";
+        let (term, wire, _feed, cx) = run_program(cx, &[mc]);
+        let m = term.read_with(cx, |t, _| t.session.mouse_mode());
+        assert_eq!(
+            (m.tracking, m.encoding, m.alt_screen),
+            (mouse::Tracking::Drag, mouse::Encoding::Sgr, true)
+        );
+        let p = at(&term, cx, 9.0, 7.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        wheel(cx, p, -2.0, Modifiers::none());
+        wheel(cx, p, 1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<65;10;8M\x1b[<65;10;8M\x1b[<64;10;8M");
+    }
+
+    /// Windows, X11 and macOS mice turn Shift+wheel into a horizontal turn (GPUI hands over x, not y). Shift+wheel
+    /// is the user's way to the local scrollback over mc or tmux (REG-041), so that turn still scrolls it, and
+    /// nothing reaches the program. Without Shift a horizontal turn scrolls nothing.
+    #[gpui::test]
+    fn shift_wheel_turned_horizontal_still_scrolls_the_scrollback(cx: &mut TestAppContext) {
+        let mut out = lines(200);
+        out.extend_from_slice(b"\x1b[?1002h\x1b[?1006h");
+        let (term, wire, cx) = pane(cx, &out);
+        let p = at(&term, cx, 5.0, 3.0);
+        cx.simulate_mouse_move(p, None, shift());
+        let sideways = |cx: &mut VisualTestContext, modifiers| {
+            cx.simulate_event(ScrollEvent {
+                position: p,
+                delta: ScrollDelta::Lines(point(3.0, 0.0)),
+                modifiers,
+                ..Default::default()
+            });
+            settle(cx);
+        };
+        sideways(cx, shift());
+        assert_eq!(term.read_with(cx, |t, _| t.session.scroll_position().0), 3);
+        assert_eq!(sent(&wire), "", "nothing reached the program");
+        sideways(cx, Modifiers::none());
+        assert_eq!(term.read_with(cx, |t, _| t.session.scroll_position().0), 3);
+        assert_eq!(sent(&wire), "");
+    }
+
+    /// A platform delta that is not a finite number (an X11 smooth-scroll axis with a zero increment divides by
+    /// zero) is dropped: it must not poison the wheel accumulator, after which every turn would send nothing.
+    #[gpui::test]
+    fn a_wheel_delta_that_is_not_a_number_is_dropped(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx, TRACK);
+        let p = at(&term, cx, 1.0, 1.0);
+        cx.simulate_mouse_move(p, None, Modifiers::none());
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            wheel(cx, p, bad, Modifiers::none());
+        }
+        settle(cx);
+        assert_eq!(sent(&wire), "");
+        wheel(cx, p, 1.0, Modifiers::none());
+        settle(cx);
+        assert_eq!(sent(&wire), "\x1b[<64;2;2M");
     }
 }

@@ -264,14 +264,31 @@ pub fn place(
         Some(i) => on(i),
         None => (0..screens.len()).find_map(on),
     };
-    match target {
+    let mut p = match target {
         Some((i, a)) => Placement {
             screen: Some(i),
             bounds: fit(r, a),
             mode: s.mode,
         },
         None => on_primary((s.width, s.height), s.mode),
+    };
+    // BUG-125: a maximized or full-screen record whose bounds to return to fill the whole display is one written on
+    // X11 before this fix (the maximized frame saved as the normal bounds; often at 0,0, so not reachable and placed
+    // on the primary); Restore would give a window as big as the maximized one. It returns to the default size.
+    if let Some(a) = p.screen.and_then(area) {
+        if s.mode != Mode::Normal && same_size(p.bounds, a) {
+            p.bounds = centred(default_size(a), a);
+        }
+        // BUG-127: macOS (no chrome: the bounds are the whole window). A normal record exactly the size of the
+        // display's visible frame is a zoomed window saved before this fix (GPUI reported it as windowed at the
+        // zoomed frame); opened at that size, AppKit had no other size for Zoom to return to. It opens zoomed and
+        // returns to the default size. A larger window from a display that got smaller is shrunk as before.
+        if chrome == Chrome::NONE && s.mode == Mode::Normal && same_size(r, a) {
+            p.mode = Mode::Maximized;
+            p.bounds = centred(default_size(a), a);
+        }
     }
+    p
 }
 
 /// What the platform reports for the window now.
@@ -311,24 +328,139 @@ pub fn record(prev: Option<&Saved>, now: Reported, display: Option<String>) -> O
     }
 }
 
+/// How many normal bounds the tracker remembers on X11 and macOS ([`restore_bounds`]).
+const NORMALS: usize = 8;
+/// Normal bounds held at least this long count as a place the window rested, not a step of an animation (macOS
+/// animates Zoom through a series of sizes, each reported).
+const SETTLED: Duration = Duration::from_millis(150);
+
+/// Whether the platform reports the bounds a maximized window returns to (BUG-125, BUG-127).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Platform {
+    /// Windows (GetWindowPlacement) and Wayland: a maximized window reports the bounds it returns to.
+    Reports,
+    /// X11: a maximized window reports its maximized frame, and the size may come before the state.
+    X11,
+    /// macOS: a zoomed window reports itself windowed at its zoomed frame (GPUI's `window_bounds` never says
+    /// Maximized there); full screen reports its restore bounds.
+    MacOs,
+}
+
+impl Platform {
+    pub fn current(compositor: &str) -> Platform {
+        if compositor == "X11" {
+            Platform::X11
+        } else if cfg!(target_os = "macos") {
+            Platform::MacOs
+        } else {
+            Platform::Reports
+        }
+    }
+}
+
+/// Two sizes within a couple of px of each other (a frame and a window that fills it).
+fn same_size(a: Rect, b: Rect) -> bool {
+    (a.w - b.w).abs() <= 2.0 && (a.h - b.h).abs() <= 2.0
+}
+
+/// X11 (BUG-125, QA B28): the bounds a window maximized (or full screen) into `frame` returns to, from the normal
+/// bounds seen so far, oldest first. GPUI reports a ConfigureNotify as soon as it comes and the maximized state only
+/// when the `_NET_WM_STATE` property changes; xfwm4 sends the new size first, so the moment before the window counts
+/// as maximized it reports itself normal at the maximized size. That report is not a place to return to: the newest
+/// normal bounds of another size are. macOS (BUG-127): the same, and Zoom animates through a series of sizes, each
+/// reported; they are not a place to return to either. So: the bounds the window last rested at (held [`SETTLED`]
+/// until the next report or `at`) if they are of another size; else the first of another size reported since then
+/// (where a quick series began); else the newest of another size.
+pub fn restore_bounds(normals: &[Normal], frame: Rect, at: std::time::Instant) -> Option<Rect> {
+    let other = |r: &Rect| valid_rect(*r) && !same_size(*r, frame);
+    let held = |i: usize| match normals.get(i + 1) {
+        Some(_) => normals[i].held,
+        None => at.saturating_duration_since(normals[i].at) >= SETTLED,
+    };
+    let rest = (0..normals.len()).rev().find(|&i| held(i));
+    if let Some(i) = rest
+        && other(&normals[i].r)
+    {
+        return Some(normals[i].r);
+    }
+    let since = rest.map_or(0, |i| i + 1);
+    normals[since..]
+        .iter()
+        .map(|n| n.r)
+        .find(other)
+        .or_else(|| normals.iter().rev().map(|n| n.r).find(other))
+}
+
+/// Normal bounds the tracker saw ([`restore_bounds`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Normal {
+    pub r: Rect,
+    /// When they were reported.
+    pub at: std::time::Instant,
+    /// Held [`SETTLED`] or longer until the next report (false while they are the newest).
+    pub held: bool,
+}
+
+/// Adds the bounds reported at `at`. Of a quick series (none held) only the first and the newest are kept, so a
+/// long animation can't push the bounds the window rested at out of the [`NORMALS`] kept.
+fn push_normal(normals: &mut Vec<Normal>, r: Rect, at: std::time::Instant) {
+    if let Some(last) = normals.last_mut() {
+        last.held = at.saturating_duration_since(last.at) >= SETTLED;
+    }
+    let n = normals.len();
+    if n >= 2 && !normals[n - 1].held && !normals[n - 2].held {
+        normals.pop();
+    }
+    if normals.len() == NORMALS {
+        normals.remove(0);
+    }
+    normals.push(Normal { r, at, held: false });
+}
+
 /// Where `window.toml` lives; `None` = nothing is read or written in this run.
 fn path() -> Option<PathBuf> {
     if std::env::var_os("MYXTERM_DEMO").is_some() || std::env::var_os("MYXTERM_WINDOW").is_some() {
         return None;
     }
-    myxterm_paths::config_dir().map(|d| d.join(FILE))
+    path_in(myxterm_paths::layout())
+}
+
+/// `window.toml` in `layout`'s config folder (a portable copy: `<exe dir>/data/config/window.toml`).
+fn path_in(layout: &myxterm_paths::Layout) -> Option<PathBuf> {
+    layout.config_dir().map(|d| d.join(FILE))
 }
 
 static LOADED: std::sync::OnceLock<Option<Saved>> = std::sync::OnceLock::new();
 
 /// Reads `window.toml` once, before the window opens. Missing, unreadable or damaged: `None` (the default window).
 pub fn load() -> Option<Saved> {
-    LOADED
-        .get_or_init(|| {
-            let bytes = myxterm_paths::store::read(&path()?).ok()??;
-            parse(std::str::from_utf8(&bytes).ok()?)
-        })
-        .clone()
+    LOADED.get_or_init(|| read_file(&path()?)).clone()
+}
+
+fn read_file(path: &std::path::Path) -> Option<Saved> {
+    let bytes = myxterm_paths::store::read(path).ok()??;
+    parse(std::str::from_utf8(&bytes).ok()?)
+}
+
+/// How the window is asked to open for a saved `mode`, and the state to ask for once it is on screen. X11 window
+/// managers ignore a maximize or full-screen request for a window they don't manage yet, and GPUI sends that request
+/// before it maps the window: there the window opens normal at its restore bounds and the state follows once it
+/// shows (QA B27: a maximized window came back unmaximized on Xfce).
+pub fn open_mode(mode: Mode, x11: bool) -> (Mode, Option<Mode>) {
+    match mode {
+        Mode::Normal => (Mode::Normal, None),
+        m if x11 => (Mode::Normal, Some(m)),
+        m => (m, None),
+    }
+}
+
+/// The state [`open_mode`] left for later, handed from `main` to the window's [`Tracker`].
+static DEFERRED: std::sync::Mutex<Option<Mode>> = std::sync::Mutex::new(None);
+
+pub fn defer(mode: Option<Mode>) {
+    if let Ok(mut d) = DEFERRED.lock() {
+        *d = mode;
+    }
 }
 
 fn write(path: &std::path::Path, s: &Saved) -> std::io::Result<()> {
@@ -345,6 +477,10 @@ pub struct Tracker {
     written: Option<Saved>,
     /// The pending write (replaced by every change, so it fires once the window is still).
     task: Option<gpui::Task<()>>,
+    /// Maximized / full screen to ask for once the window shows ([`open_mode`]).
+    deferred: Option<Mode>,
+    /// X11 and macOS: the normal bounds reported lately and when, oldest first ([`restore_bounds`]).
+    normals: Vec<Normal>,
 }
 
 impl Tracker {
@@ -356,6 +492,61 @@ impl Tracker {
             current: loaded.clone(),
             written: loaded,
             task: None,
+            deferred: DEFERRED.lock().ok().and_then(|mut d| d.take()),
+            normals: Vec::new(),
+        }
+    }
+
+    /// The record for `now`, reported at `at`. On X11 (maximized or full screen) and macOS (zoomed) the window keeps
+    /// the newest normal bounds it rested at that aren't its maximized frame ([`restore_bounds`]); when there are
+    /// none, the default size centred in the frame. Elsewhere the platform's report is the record.
+    fn next(
+        &mut self,
+        now: Reported,
+        display: Option<String>,
+        platform: Platform,
+        at: std::time::Instant,
+    ) -> Option<Saved> {
+        let tracked = match now {
+            Reported::Windowed(_) | Reported::Maximized(_) => platform != Platform::Reports,
+            Reported::Fullscreen(_) => platform == Platform::X11,
+        };
+        if !tracked {
+            return record(self.current.as_ref(), now, display);
+        }
+        match now {
+            Reported::Windowed(r) => {
+                if valid_rect(r) {
+                    push_normal(&mut self.normals, r, at);
+                }
+                record(self.current.as_ref(), now, display)
+            }
+            Reported::Maximized(frame) | Reported::Fullscreen(frame) => {
+                let restore = restore_bounds(&self.normals, frame, at)
+                    .or_else(|| {
+                        let saved = self.current.as_ref().filter(|s| s.valid())?.rect();
+                        (!same_size(saved, frame)).then_some(saved)
+                    })
+                    .unwrap_or_else(|| centred(default_size(frame), frame));
+                let prev = Saved {
+                    x: restore.x,
+                    y: restore.y,
+                    width: restore.w,
+                    height: restore.h,
+                    mode: Mode::Normal,
+                    display: self.current.as_ref().and_then(|s| s.display.clone()),
+                };
+                record(Some(&prev), now, display)
+            }
+        }
+    }
+
+    /// The window is on screen: asks once for the state [`open_mode`] left for this moment.
+    pub fn shown(&mut self, window: &mut gpui::Window) {
+        match self.deferred.take() {
+            Some(Mode::Maximized) if !window.is_maximized() => window.zoom_window(),
+            Some(Mode::Fullscreen) if !window.is_fullscreen() => window.toggle_fullscreen(),
+            _ => {}
         }
     }
 
@@ -379,6 +570,11 @@ impl Tracker {
             h: b.size.height.as_f32(),
         };
         let now = match window.window_bounds() {
+            // BUG-127: GPUI's macOS `window_bounds` reports a zoomed window as windowed at its zoomed frame (it never
+            // says Maximized there), while `is_maximized` sees the zoom. Recorded as what it is, maximized.
+            gpui::WindowBounds::Windowed(b) if window.is_maximized() => {
+                Reported::Maximized(rect(b))
+            }
             gpui::WindowBounds::Windowed(b) => Reported::Windowed(rect(b)),
             gpui::WindowBounds::Maximized(b) => Reported::Maximized(rect(b)),
             gpui::WindowBounds::Fullscreen(b) => Reported::Fullscreen(rect(b)),
@@ -387,7 +583,8 @@ impl Tracker {
             .display(cx)
             .and_then(|d| d.uuid().ok())
             .map(|u| u.to_string());
-        let Some(next) = record(self.current.as_ref(), now, display) else {
+        let platform = Platform::current(cx.compositor_name());
+        let Some(next) = self.next(now, display, platform, std::time::Instant::now()) else {
             return;
         };
         self.current = Some(next);
@@ -397,14 +594,10 @@ impl Tracker {
         }
         self.task = Some(cx.spawn(async move |view, cx| {
             cx.background_executor().timer(WRITE_DELAY).await;
-            let job = view
-                .update(cx, |v, _| {
-                    let t = this(v);
-                    t.task = None;
-                    t.pending()
-                })
-                .ok()
-                .flatten();
+            // BUG-109: this task must not drop its own handle (`task = None`) here. Dropping a running task cancels
+            // it at its next await, the write below: window.toml was never written by this delayed save. The
+            // finished task stays in `task` until the next change replaces it.
+            let job = view.update(cx, |v, _| this(v).pending()).ok().flatten();
             let Some((path, s)) = job else { return };
             let result = {
                 let s = s.clone();
@@ -428,7 +621,7 @@ impl Tracker {
         (self.written.as_ref() != Some(&s)).then_some((path, s))
     }
 
-    /// At quit: writes a change that is still waiting (a small file; the app is closing).
+    /// At quit, and when the window closes: writes a change that is still waiting (a small file; the app is closing).
     pub fn flush(&mut self) {
         self.task = None;
         if let Some((path, s)) = self.pending() {
@@ -633,6 +826,215 @@ mod tests {
         }
     }
 
+    /// A tracker that reads and writes no file.
+    fn tracker(current: Option<Saved>) -> Tracker {
+        Tracker {
+            path: None,
+            current: current.clone(),
+            written: current,
+            task: None,
+            deferred: None,
+            normals: Vec::new(),
+        }
+    }
+
+    fn rect(x: f32, y: f32, w: f32, h: f32) -> Rect {
+        Rect { x, y, w, h }
+    }
+
+    /// REG-181 (BUG-125, QA B28 on Xfce): a ~1220x860 window maximized, closed and opened again comes back maximized
+    /// and returns to ~1220x860, not to a window as big as the maximized one. xfwm4 sends the maximized size
+    /// (ConfigureNotify) before the maximized state (`_NET_WM_STATE`), so GPUI reports the window normal at the
+    /// maximized size for a moment; before the fix that report became the bounds to return to.
+    #[test]
+    fn on_x11_a_maximized_window_returns_to_its_size_before_maximizing() {
+        let normal = rect(70.0, 40.0, 1220.0, 860.0);
+        let frame = rect(0.0, 0.0, 1355.0, 1000.0);
+        let maximized = |r: Rect| saved(r.x, r.y, r.w, r.h, Mode::Maximized, None);
+
+        // First run: opened at 1220x860, then maximized with the title bar's button.
+        let mut t = tracker(None);
+        let report = |t: &mut Tracker, now: Reported| {
+            let next = t.next(now, None, Platform::X11, std::time::Instant::now());
+            if let Some(n) = next.clone() {
+                t.current = Some(n);
+            }
+            next
+        };
+        report(&mut t, Reported::Windowed(normal));
+        let transient = report(&mut t, Reported::Windowed(frame)).unwrap();
+        // What happened before the fix: the moment before the state came, the maximized frame counted as normal,
+        // and the maximized record kept it.
+        assert_eq!(
+            record(Some(&transient), Reported::Maximized(frame), None),
+            Some(maximized(frame))
+        );
+        let first = report(&mut t, Reported::Maximized(frame)).unwrap();
+        assert_eq!(
+            first,
+            maximized(normal),
+            "the bounds to return to are the size before maximizing"
+        );
+
+        // Second run: window.toml holds `first`. On X11 the window opens normal at those bounds, then is maximized.
+        assert_eq!(
+            open_mode(first.mode, true),
+            (Mode::Normal, Some(Mode::Maximized))
+        );
+        let mut t = tracker(Some(first.clone()));
+        report(&mut t, Reported::Windowed(normal));
+        report(&mut t, Reported::Windowed(frame));
+        assert_eq!(
+            report(&mut t, Reported::Maximized(frame)),
+            Some(first.clone())
+        );
+        // The state first, then the size: the same record once both have come.
+        let mut t = tracker(Some(first.clone()));
+        report(&mut t, Reported::Windowed(normal));
+        report(&mut t, Reported::Maximized(normal));
+        assert_eq!(
+            report(&mut t, Reported::Maximized(frame)),
+            Some(first.clone())
+        );
+        // Restored: normal at its size again.
+        assert_eq!(
+            report(&mut t, Reported::Windowed(normal)),
+            Some(saved(70.0, 40.0, 1220.0, 860.0, Mode::Normal, None))
+        );
+        // Opened maximized with nothing else known (a record written before the fix): the default size, centred.
+        let mut t = tracker(Some(maximized(frame)));
+        report(&mut t, Reported::Windowed(frame));
+        let r = report(&mut t, Reported::Maximized(frame)).unwrap().rect();
+        assert_eq!((r.w, r.h), default_size(frame));
+        assert!(r.w < frame.w && r.h < frame.h);
+        // Windows and Wayland: unchanged, the platform's restore bounds or the last normal ones.
+        let mut t = tracker(None);
+        assert_eq!(
+            t.next(
+                Reported::Windowed(normal),
+                None,
+                Platform::Reports,
+                std::time::Instant::now()
+            )
+            .map(|s| s.rect()),
+            Some(normal)
+        );
+    }
+
+    /// REG-183 (BUG-127, macOS hand test): a 900x600 window zoomed (Window > Zoom), quit and opened again comes back
+    /// zoomed and returns to 900x600. GPUI's macOS `window_bounds` reports a zoomed window as windowed at its zoomed
+    /// frame; before the fix that frame was saved as a normal window, which then opened at the zoomed size with no
+    /// other size for Zoom to return to. Zoom animates: the sizes on the way are not a place to return to.
+    #[test]
+    fn on_macos_a_zoomed_window_returns_to_its_size_before_zooming() {
+        use std::time::{Duration, Instant};
+        let normal = rect(400.0, 300.0, 900.0, 600.0);
+        let frame = rect(0.0, 25.0, 3420.0, 1390.0);
+        let step = |i: f32| {
+            rect(
+                400.0 - 40.0 * i,
+                300.0 - 25.0 * i,
+                900.0 + 250.0 * i,
+                600.0 + 79.0 * i,
+            )
+        };
+        let t0 = Instant::now();
+        let at = |ms: u64| t0 + Duration::from_millis(ms);
+        let report = |t: &mut Tracker, now: Reported, ms: u64| {
+            let next = t.next(now, None, Platform::MacOs, at(ms));
+            if let Some(n) = next.clone() {
+                t.current = Some(n);
+            }
+            next
+        };
+
+        // Before the fix: the zoomed frame, reported windowed, was recorded as a normal window that size.
+        assert_eq!(
+            record(None, Reported::Windowed(frame), None),
+            Some(saved(0.0, 25.0, 3420.0, 1390.0, Mode::Normal, None))
+        );
+
+        // Resized to 900x600 and left there, then Window > Zoom: animated steps, then the zoomed frame (reported
+        // windowed by GPUI, `is_maximized` true, so `changed` hands it on as maximized).
+        let mut t = tracker(None);
+        // Many steps (more than the bounds kept), as a 120 Hz display reports them.
+        report(&mut t, Reported::Windowed(normal), 0);
+        for i in 1..=40 {
+            report(
+                &mut t,
+                Reported::Windowed(step(i as f32 / 5.0)),
+                5_000 + 5 * i,
+            );
+        }
+        let zoomed = report(&mut t, Reported::Maximized(frame), 5_220).unwrap();
+        assert_eq!(
+            zoomed,
+            saved(400.0, 300.0, 900.0, 600.0, Mode::Maximized, None)
+        );
+
+        // Opened again: zoomed at 900x600 (AppKit zooms from there, so Zoom returns there), then zoomed again.
+        let screens = [screen("a", 0.0, 25.0, 3420.0, 1390.0)];
+        let p = place(Some(&zoomed), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!((p.mode, p.bounds), (Mode::Maximized, normal));
+        assert_eq!(open_mode(p.mode, false), (Mode::Maximized, None));
+        // Seen normal at 900x600 for a moment, then the zoom steps, or zoomed straight away: the same record.
+        let mut t = tracker(Some(zoomed.clone()));
+        report(&mut t, Reported::Windowed(normal), 0);
+        for i in 1..=8 {
+            report(&mut t, Reported::Windowed(step(i as f32)), 20 + 16 * i);
+        }
+        assert_eq!(
+            report(&mut t, Reported::Maximized(frame), 170),
+            Some(zoomed.clone())
+        );
+        let mut t = tracker(Some(zoomed.clone()));
+        assert_eq!(
+            report(&mut t, Reported::Maximized(frame), 0),
+            Some(zoomed.clone())
+        );
+        // Zoom off: back to 900x600, normal.
+        report(&mut t, Reported::Windowed(step(4.0)), 100);
+        assert_eq!(
+            report(&mut t, Reported::Windowed(normal), 200),
+            Some(saved(400.0, 300.0, 900.0, 600.0, Mode::Normal, None))
+        );
+
+        // Full screen reports its restore bounds on macOS: kept as before.
+        let mut t = tracker(Some(saved(400.0, 300.0, 900.0, 600.0, Mode::Normal, None)));
+        let fs = report(&mut t, Reported::Fullscreen(normal), 0).unwrap();
+        assert_eq!((fs.mode, fs.rect()), (Mode::Fullscreen, normal));
+
+        // A record written before the fix (normal, the visible frame's size) opens zoomed with the default size to
+        // return to; a window larger than a display that got smaller is still only shrunk.
+        let old = saved(0.0, 25.0, 3420.0, 1390.0, Mode::Normal, Some("a"));
+        let p = place(Some(&old), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!(p.mode, Mode::Maximized);
+        assert_eq!(p.bounds, centred(default_size(frame), frame));
+        let bigger = saved(0.0, 25.0, 4000.0, 1600.0, Mode::Normal, Some("a"));
+        let p = place(Some(&bigger), None, &screens, Some(0), Chrome::NONE);
+        assert_eq!((p.mode, p.bounds), (Mode::Normal, frame));
+    }
+
+    /// REG-181: a maximized record written on X11 before the fix (its bounds to return to fill the display) opens
+    /// maximized and returns to the default size; a normal window that fills the display keeps its size.
+    #[test]
+    fn a_maximized_record_whose_restore_bounds_fill_the_display_returns_to_the_default_size() {
+        let screens = [screen("a", 0.0, 0.0, 1366.0, 1040.0)];
+        let chrome = Chrome::OS_TITLE_BAR;
+        let area = inner(screens[0].visible, chrome);
+        let big = saved(0.0, 0.0, 1355.0, 1000.0, Mode::Maximized, Some("a"));
+        let p = place(Some(&big), None, &screens, Some(0), chrome);
+        assert_eq!(p.mode, Mode::Maximized);
+        assert_eq!(p.bounds, centred(default_size(area), area));
+        let normal = saved(0.0, 0.0, 1355.0, 1000.0, Mode::Normal, Some("a"));
+        let p = place(Some(&normal), None, &screens, Some(0), chrome);
+        assert_eq!(p.bounds, fit(normal.rect(), area));
+        // A real restore size is kept as it was.
+        let ok = saved(70.0, 60.0, 1220.0, 860.0, Mode::Maximized, Some("a"));
+        let p = place(Some(&ok), None, &screens, Some(0), chrome);
+        assert_eq!(p.bounds, ok.rect());
+    }
+
     #[test]
     fn recording_keeps_the_restore_bounds_and_never_a_minimized_window() {
         let normal = Rect {
@@ -788,5 +1190,72 @@ mod tests {
             "{:?}",
             p.bounds
         );
+    }
+
+    /// REG-165 (BUG-109, QA B27): a portable copy keeps `window.toml` in `data/config` beside the program, and what
+    /// it writes there comes back at the next start: a 900x600 window where it was (not clamped away by the #221
+    /// room for the title bar), and a maximized one maximized.
+    #[test]
+    fn a_portable_copy_writes_window_toml_beside_the_program_and_reads_it_back() {
+        use myxterm_paths::{Layout, MARKER, Os, Probe};
+        let root = std::env::temp_dir().join(format!("myxterm-wg-portable-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let bin = root.join("MyXterm");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::write(bin.join(MARKER), b"").unwrap();
+        let exe = bin.join(if cfg!(windows) {
+            "myxterm.exe"
+        } else {
+            "myxterm"
+        });
+        std::fs::write(&exe, b"").unwrap();
+        let none = |_: &str| None;
+        let layout = Layout::resolve(&Probe {
+            os: Os::current(),
+            exe: Some(exe),
+            var: &none,
+            package: None,
+        });
+        assert!(layout.is_portable(), "{layout:?}");
+        let path = path_in(&layout).expect("a config folder");
+        assert_eq!(path, bin.join("data").join("config").join(FILE));
+        // Nothing saved yet: the default window.
+        assert_eq!(read_file(&path), None);
+
+        // Windows 11 at 100 %: a 1920x1080 display, the taskbar takes 40 px; the window was moved and resized.
+        let screens = [screen("mon", 0.0, 0.0, 1920.0, 1040.0)];
+        let chrome = Chrome::OS_TITLE_BAR;
+        for s in [
+            saved(300.0, 200.0, 900.0, 600.0, Mode::Normal, Some("mon")),
+            // Dragged to the top edge: the client area starts just under the title bar.
+            saved(40.0, 31.0, 900.0, 600.0, Mode::Normal, None),
+            saved(300.0, 200.0, 900.0, 600.0, Mode::Maximized, Some("mon")),
+        ] {
+            write(&path, &s).unwrap();
+            let back = read_file(&path).expect("window.toml read back");
+            assert_eq!(back, s);
+            let p = place(Some(&back), None, &screens, Some(0), chrome);
+            assert_eq!(p.mode, s.mode, "{s:?}");
+            assert_eq!((p.bounds.w, p.bounds.h), (900.0, 600.0), "{s:?}");
+            assert!(
+                (p.bounds.x - s.x).abs() <= 8.0 && (p.bounds.y - s.y).abs() <= 8.0,
+                "{p:?}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// REG-165 (BUG-109): X11 window managers ignore a maximize request for a window they don't manage yet, so on X11
+    /// the window opens normal at its restore bounds and the state is asked for once it shows; elsewhere GPUI opens
+    /// it in that state directly.
+    #[test]
+    fn on_x11_maximized_and_full_screen_wait_until_the_window_shows() {
+        for x11 in [false, true] {
+            assert_eq!(open_mode(Mode::Normal, x11), (Mode::Normal, None));
+        }
+        for m in [Mode::Maximized, Mode::Fullscreen] {
+            assert_eq!(open_mode(m, false), (m, None));
+            assert_eq!(open_mode(m, true), (Mode::Normal, Some(m)));
+        }
     }
 }
