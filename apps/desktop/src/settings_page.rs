@@ -329,7 +329,7 @@ pub(crate) const SETTINGS: [SettingDef; 33] = [
         id: "vnc_clipboard",
         section: "Remote desktop",
         label: "Clipboard in VNC tabs",
-        help: "Copy and paste text between this computer and a VNC tab. Your text goes to the remote only when you paste in that tab (or choose \u{201c}Send clipboard text\u{201d}), never by itself. Text the remote copies reaches your clipboard only right after you used the tab; otherwise \u{201c}Copy remote text\u{201d} appears. On a connection that isn\u{2019}t encrypted, pasted text can be read on the network, and remote text reaches your clipboard only right after you press copy there. PROD hosts: multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Western European text only for now. Files: not in VNC tabs.",
+        help: "Copy and paste text between this computer and a VNC tab. Your text goes to the remote only when you paste in that tab (or choose \u{201c}Send clipboard text\u{201d}), never by itself. Text the remote copies reaches your clipboard only right after you used the tab; otherwise \u{201c}Copy remote text\u{201d} appears. On a connection that isn\u{2019}t encrypted, pasted text can be read on the network, and remote text reaches your clipboard only right after you press copy there. PROD hosts: multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Older VNC servers carry Western European text only. Files: not in VNC tabs.",
         synonyms: &["clipboard", "copy", "paste", "vnc", "remote desktop"],
         needs: Needs::Reconnect,
     },

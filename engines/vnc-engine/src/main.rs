@@ -14,10 +14,13 @@
 //!   hide, `Disconnect`, the end of stdin and failures.
 //! - A tunnelled session is relayed by the app (`relay`): no dial, no socket, no address; the connection is the
 //!   app's wire frames with a credit window each way, and TLS runs over it as over a socket.
-//! - Clipboard text (ADR-0014 point 16), only when the request's mode is Text: server text goes into one buffer made
-//!   at connect, is cleaned into UTF-8 and sent as the turn's latest `CutText`; the app's text is written as
-//!   ClientCutText before the commands after it. Off: server text is drained and counted (`CutTextDropped`).
-//!   Neither is ever logged, and both buffers are wiped after use.
+//! - Clipboard text (ADR-0014 point 16), only when the request's mode is Text: the extended clipboard is asked for
+//!   (UTF-8, `docs/protocols/rfb-extended-clipboard.md`) and our caps answer the server's first caps; server text
+//!   (classic or a provide) goes into one buffer made at connect, is cleaned into UTF-8 and sent as the turn's latest
+//!   clipboard news, as is a change without text. The app's text is written before the commands after it, as
+//!   ClientCutText, a provide, or a notify whose text is kept 10 s for one request. A request for the server's text
+//!   goes only after it said it holds some. Off: server text is drained and counted (`CutTextDropped`). Nothing of
+//!   it is ever logged, and the buffers are wiped after use.
 
 #![forbid(unsafe_code)]
 
@@ -32,13 +35,13 @@ use std::sync::Arc;
 use std::task::{Context, Poll};
 use std::time::Duration;
 
-use myxterm_rfb::messages::{self, ENCODINGS};
+use myxterm_rfb::messages::{self, ENCODINGS, ENCODINGS_WITH_CLIPBOARD, ext_clipboard};
 use myxterm_rfb::update::{self, Canvas, CutBuffer, Decoder, Limits};
 use myxterm_rfb::{
     AllowedSet, Choice, Handshake, Outbound, Outer, PasswordKind, PixelFormat, Policy, Secret, Step,
 };
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
-use myxterm_vnc::clipboard::{self, RemoteText};
+use myxterm_vnc::clipboard::{self, LocalText, RemoteClip, RemoteText, Route, ServerCaps, Wire};
 use myxterm_vnc::proto::{
     self, Auth, ClipboardMode, CloseReason, Command, CredentialKind, Event, FailKind, FailPhase,
     Offered, Request, Stage, Transport, VERSION, allowed, engine_error, net_error, tag, timeout_at,
@@ -77,7 +80,12 @@ const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(5);
 const MAX_COMMAND: usize = 20 << 10;
 const _: () = assert!(MAX_COMMAND > proto::MAX_WIRE as usize);
 // Clipboard text for the server crosses the pipe as one command (ADR-0014 point 16): its cap is below this one.
-const _: () = assert!(MAX_COMMAND >= clipboard::MAX_SEND);
+// (the wire byte and the text: `MAX_COMMAND >= 1 + MAX_SEND`)
+const _: () = assert!(MAX_COMMAND > clipboard::MAX_SEND);
+// Every text the app may send fits one stored block of a provide (CR LF line ends, the size and the NUL:
+// `4 + 2 * MAX_SEND + 1 <= 65535`).
+const _: () = assert!(2 * clipboard::MAX_SEND <= ext_clipboard::MAX_PROVIDE_TEXT);
+const _: () = assert!(4 + 2 * clipboard::MAX_SEND < 65535);
 // The core's text cap is the app's: server text the helper keeps is what the app's decoder takes.
 const _: () = assert!(update::MAX_CUT_TEXT as usize == clipboard::MAX_RECEIVE);
 /// Commands waiting for the loop.
@@ -86,9 +94,13 @@ const COMMAND_QUEUE: usize = 512;
 const READ_BUF: usize = 64 << 10;
 /// Client messages are written once this many are waiting (and at the end of every loop turn).
 const WRITE_BUF: usize = 8 << 10;
-/// The session's write buffer: room for a turn's input and one ClientCutText (header and text), so pasted text never
-/// makes it grow (a grown buffer would leave a copy behind). A turn takes no command after a clipboard text.
-const WBUF_CAP: usize = 2 * WRITE_BUF + 8 + clipboard::MAX_SEND;
+/// The session's write buffer: room for a turn's input and one clipboard text, so pasted text never makes it grow (a
+/// grown buffer would leave a copy behind). The largest text is a provide: header 8, flags 4, zlib header 2, stored
+/// block header 5, size 4, the text with CR LF (at most twice its bytes), the NUL and the checksum 4; a ClientCutText
+/// (8 and at most [`clipboard::MAX_SEND`]) is smaller. A turn takes no command after a clipboard text.
+const WBUF_CAP: usize = 2 * WRITE_BUF + 12 + 11 + 4 + 2 * clipboard::MAX_SEND + 1;
+/// How long text announced with a notify waits for the server's request.
+const OFFER: Duration = Duration::from_secs(10);
 
 fn main() {
     myxterm_helper::start("myxterm-vnc-engine");
@@ -495,6 +507,14 @@ fn closed(hs: &Handshake, reported: &Reported) -> End {
     .into()
 }
 
+/// What the session asks for: the extended clipboard only with the clipboard on.
+fn encodings(req: &Request) -> &'static [i32] {
+    match req.clipboard {
+        ClipboardMode::Text => &ENCODINGS_WITH_CLIPBOARD,
+        ClipboardMode::Off => &ENCODINGS,
+    }
+}
+
 async fn sleep_until(at: Option<Instant>) {
     match at {
         Some(at) => tokio::time::sleep_until(at).await,
@@ -856,7 +876,7 @@ async fn connect(
                     max_height: req.max_height,
                     max_pixels: req.max_pixels,
                 };
-                let decoder = Decoder::new(init.width, init.height, limits, &ENCODINGS)
+                let decoder = Decoder::new(init.width, init.height, limits, encodings(req))
                     .ok_or_else(|| engine(FailPhase::Init, engine_error::OTHER))?;
                 let clip = (req.clipboard == ClipboardMode::Text).then(CutBuffer::new);
                 let _ = out.w.write_all(&proto::connected_frame(
@@ -889,8 +909,9 @@ struct Sess {
     wbuf_secret: bool,
     /// Server text goes here (the clipboard is on), else it is drained and counted in `cut`.
     clip: Option<CutBuffer>,
-    /// The newest server text of this turn, cleaned, for the app.
-    text: Option<RemoteText>,
+    /// The newest clipboard news of this turn, for the app.
+    news: Option<News>,
+    ext: Ext,
     held: Held,
     /// The newest plain move, sent at the end of a command batch.
     moved: Option<(u16, u16)>,
@@ -905,6 +926,51 @@ struct Sess {
 
 fn input_ok(pace: &Pace) -> bool {
     pace.visible() && !pace.refreshing()
+}
+
+/// The server's clipboard as the app hears of it (latest wins).
+enum News {
+    Text(RemoteText),
+    State(RemoteClip),
+}
+
+/// The extended clipboard's state in a session.
+#[derive(Default)]
+struct Ext {
+    /// The server's first caps, as they concern this tab. Until they come nothing extended is sent.
+    caps: Option<ServerCaps>,
+    /// The caps' report for the app, not yet written.
+    caps_new: bool,
+    /// Text announced with a notify, kept for one request until the deadline (wiped on drop).
+    offer: Option<(LocalText, std::time::Instant)>,
+    /// The offer lapsed unasked: the app is told.
+    lapsed: bool,
+    /// The server's last news was a notify with text (and it answers requests): the app may ask for it, once.
+    notified: bool,
+    asked: bool,
+}
+
+/// What the server's raw caps allow this tab ([`ServerCaps`]): nothing without the text format. The notify path ends
+/// with a provide, so it needs both actions.
+fn server_caps(flags: u32, text_max: u32) -> ServerCaps {
+    use ext_clipboard as x;
+    if flags & x::TEXT == 0 {
+        return ServerCaps::default();
+    }
+    let mut c = ServerCaps {
+        flags: 0,
+        direct_max: text_max.min(clipboard::MAX_DIRECT),
+    };
+    if flags & x::PROVIDE != 0 {
+        c.flags |= ServerCaps::PROVIDE;
+        if flags & x::NOTIFY != 0 {
+            c.flags |= ServerCaps::NOTIFY;
+        }
+    }
+    if flags & x::REQUEST != 0 {
+        c.flags |= ServerCaps::REQUEST;
+    }
+    c
 }
 
 impl Sess {
@@ -983,20 +1049,27 @@ impl Sess {
             Command::ReleaseAll => self.release(),
             // Only with the clipboard on (the app's Sequence refuses it otherwise), and dropped like input while
             // hidden or refreshing: the paste chord after it is dropped then too.
-            Command::CutText(t) => {
-                if self.clip.is_some()
-                    && input_ok(pace)
-                    && let Some(head) = messages::client_cut_text_header(t.bytes().len())
-                {
+            Command::CutText { wire, text } => {
+                if self.clip.is_some() && input_ok(pace) {
                     self.flush_move();
-                    self.push(&head);
-                    self.push(t.bytes());
-                    self.wbuf_secret = true;
+                    self.send_text(wire, text, now);
+                }
+            }
+            // A local act that sends nothing of the local clipboard: not gated on input. Only after the server said
+            // it holds text (and answers requests), once.
+            Command::ClipRequest => {
+                let e = &mut self.ext;
+                if e.caps.is_some_and(|c| c.has(ServerCaps::REQUEST)) && e.notified && !e.asked {
+                    e.asked = true;
+                    self.push(&messages::ext_clipboard_request());
                 }
             }
             Command::Visible { shown, epoch } => {
                 if !shown {
                     self.release();
+                    // The offer is for the tab the user pasted in, while it is shown. Withdrawn, so the remote's
+                    // paste does not wait for it, and reported, so the app sends the text again on the next paste.
+                    self.withdraw_offer();
                 }
                 if let Some(a) = pace.set_visible(shown, epoch, now) {
                     self.ask(a);
@@ -1023,8 +1096,133 @@ impl Sess {
         None
     }
 
+    /// The app's text, on the wire it chose; the helper checks again that the server takes it there, and drops it
+    /// otherwise (as input while hidden). The server's clipboard is ours from here: an older offer and news that it
+    /// held text are void.
+    fn send_text(&mut self, wire: Wire, text: LocalText, now: std::time::Instant) {
+        self.ext.offer = None;
+        self.ext.notified = false;
+        match wire {
+            Wire::Classic => {
+                if let (Some(head), Some(bytes)) = (
+                    messages::client_cut_text_header(text.chars()),
+                    text.latin1(),
+                ) {
+                    self.push(&head);
+                    // Within the capacity made at the start: no growth.
+                    self.wbuf.extend(bytes);
+                    self.wbuf_secret = true;
+                }
+            }
+            Wire::Extended => {
+                let Some(caps) = self.ext.caps else {
+                    return;
+                };
+                match clipboard::route(Some(caps), text.wire_size(), true) {
+                    Route::Provide => {
+                        if messages::ext_clipboard_provide(text.as_str().as_bytes(), &mut self.wbuf)
+                        {
+                            self.wbuf_secret = true;
+                        }
+                    }
+                    Route::Notify => {
+                        self.push(&messages::ext_clipboard_notify(true));
+                        self.ext.offer = Some((text, now + OFFER));
+                    }
+                    Route::Classic | Route::NotLatin1 => {}
+                }
+            }
+        }
+    }
+
+    /// The server's clipboard changed: an offer of ours is void (we lost ownership), a request open for older news
+    /// is answered by this or not at all.
+    fn server_news(&mut self, news: News) {
+        self.ext.offer = None;
+        self.ext.notified = false;
+        self.ext.asked = false;
+        self.news = Some(news);
+    }
+
+    /// The extended clipboard's messages from the server.
+    fn ext_event(&mut self, e: update::Event, now: std::time::Instant) {
+        match e {
+            update::Event::ClipCaps { flags, text_max } => {
+                // The decoder reports only the first: one reply, never another.
+                self.ext.caps = Some(server_caps(flags, text_max));
+                self.ext.caps_new = true;
+                self.push(&messages::ext_clipboard_caps());
+            }
+            update::Event::ClipNotify { text } => {
+                let ask = text && self.ext.caps.is_some_and(|c| c.has(ServerCaps::REQUEST));
+                self.server_news(News::State(if ask {
+                    RemoteClip::Available
+                } else {
+                    RemoteClip::NoText
+                }));
+                self.ext.notified = ask;
+            }
+            update::Event::ClipRequest { text } => {
+                // One request with text answers the offer while it lasts; any other is ignored. Not gated on
+                // input: the text was released to this server by the paste already. The timer withdraws a lapsed
+                // offer; a request read in the same turn after its deadline is not answered.
+                if glue::answers_request(text, self.offer_deadline(), now)
+                    && let Some((t, _)) = self.ext.offer.take()
+                {
+                    if messages::ext_clipboard_provide(t.as_str().as_bytes(), &mut self.wbuf) {
+                        self.wbuf_secret = true;
+                    } else {
+                        // No room this turn (not reached in normal turns): withdrawn as if lapsed.
+                        self.push(&messages::ext_clipboard_notify(false));
+                        self.ext.lapsed = true;
+                    }
+                }
+            }
+            update::Event::ClipProvide(p) => {
+                let news = match (p, &mut self.clip) {
+                    (update::Provided::Text { .. }, Some(b)) => {
+                        let t = RemoteText::from_utf8_wire(b.text());
+                        b.wipe();
+                        t.map_or(News::State(RemoteClip::NoText), News::Text)
+                    }
+                    (update::Provided::TooLarge, _) => News::State(RemoteClip::TooLarge),
+                    _ => News::State(RemoteClip::NoText),
+                };
+                self.server_news(news);
+            }
+            _ => {}
+        }
+    }
+
+    /// The offer's deadline, for the loop's timer.
+    fn offer_deadline(&self) -> Option<std::time::Instant> {
+        self.ext.offer.as_ref().map(|(_, at)| *at)
+    }
+
+    /// An offer that waited [`OFFER`] unasked is withdrawn.
+    fn offer_due(&mut self, now: std::time::Instant) {
+        if self.offer_deadline().is_some_and(|at| at <= now) {
+            self.withdraw_offer();
+        }
+    }
+
+    /// An open offer is dropped (wiped), withdrawn with a notify with no formats (so the remote's paste does not
+    /// wait for it) and reported to the app (`ClipOfferLapsed`).
+    fn withdraw_offer(&mut self) {
+        if self.ext.offer.take().is_some() {
+            self.push(&messages::ext_clipboard_notify(false));
+            self.ext.lapsed = true;
+        }
+    }
+
     /// Server bytes: decoded into the canvas; damage is written as strips at each update's end.
-    fn server(&mut self, mut data: &[u8], pace: &mut Pace, out: &mut Out) -> Result<(), End> {
+    fn server(
+        &mut self,
+        mut data: &[u8],
+        pace: &mut Pace,
+        out: &mut Out,
+        now: std::time::Instant,
+    ) -> Result<(), End> {
         loop {
             let (w, h) = self.size();
             let n = usize::from(w)
@@ -1114,11 +1312,10 @@ impl Sess {
                 update::Event::Bell => self.bell = true,
                 update::Event::CutText { len, kept } => match &mut self.clip {
                     Some(b) => {
-                        // Latest wins; empty after cleaning is no text. The buffer is wiped at once.
-                        if kept && let Some(t) = RemoteText::from_latin1(b.text()) {
-                            self.text = Some(t);
-                        }
+                        // Latest wins; empty after cleaning is a change without text. The buffer is wiped at once.
+                        let t = kept.then(|| RemoteText::from_latin1(b.text())).flatten();
                         b.wipe();
+                        self.server_news(t.map_or(News::State(RemoteClip::NoText), News::Text));
                     }
                     None => {
                         self.cut = (
@@ -1128,6 +1325,11 @@ impl Sess {
                         self.cut_new = true;
                     }
                 },
+                // Asked for only with the clipboard on: the decoder reports none of these otherwise.
+                e @ (update::Event::ClipCaps { .. }
+                | update::Event::ClipRequest { .. }
+                | update::Event::ClipNotify { .. }
+                | update::Event::ClipProvide(_)) => self.ext_event(e, now),
             }
         }
     }
@@ -1143,8 +1345,20 @@ impl Sess {
             p[4..].copy_from_slice(&self.cut.1.to_le_bytes());
             out.small(tag::CUT_TEXT_DROPPED, &p);
         }
-        if let Some(t) = self.text.take() {
-            out.event(&Event::CutText(t));
+        if let Some(c) = self
+            .ext
+            .caps
+            .filter(|_| std::mem::take(&mut self.ext.caps_new))
+        {
+            out.event(&Event::ClipboardCaps(c));
+        }
+        match self.news.take() {
+            Some(News::Text(t)) => out.event(&Event::CutText(t)),
+            Some(News::State(s)) => out.event(&Event::RemoteClipboard(s)),
+            None => {}
+        }
+        if std::mem::take(&mut self.ext.lapsed) {
+            out.small(tag::CLIP_OFFER_LAPSED, &[]);
         }
     }
 
@@ -1204,7 +1418,8 @@ async fn session(
         wbuf: Vec::with_capacity(WBUF_CAP),
         wbuf_secret: false,
         clip,
-        text: None,
+        news: None,
+        ext: Ext::default(),
         held: Held::new(),
         moved: None,
         decoder,
@@ -1216,7 +1431,13 @@ async fn session(
         cut_new: false,
     };
     s.push(&messages::set_pixel_format(&PixelFormat::BGRX32));
-    if let Some((enc, n)) = messages::set_encodings(&ENCODINGS) {
+    // As the decoder was made: the extended clipboard only with the clipboard on.
+    let list: &[i32] = if s.clip.is_some() {
+        &ENCODINGS_WITH_CLIPBOARD
+    } else {
+        &ENCODINGS
+    };
+    if let Some((enc, n)) = messages::set_encodings(list) {
         s.push(enc.get(..n).unwrap_or(&[]));
     }
     if let Some(a) = pace.connected(std::time::Instant::now()) {
@@ -1230,14 +1451,18 @@ async fn session(
             out.small(tag::REFRESHED, &e.to_le_bytes());
         }
         let rest = buf.get(pos..len).unwrap_or(&[]).to_vec();
-        if let Err(e) = s.server(&rest, pace, out) {
+        if let Err(e) = s.server(&rest, pace, out, std::time::Instant::now()) {
             return finish(&mut conn, &mut s, e).await;
         }
         s.notices(out);
         out.flush();
     }
     loop {
-        let wake = pace.wake().map(Instant::from_std);
+        let wake = match (pace.wake(), s.offer_deadline()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        }
+        .map(Instant::from_std);
         let turn: Result<(), End> = tokio::select! {
             c = rx.recv() => match c {
                 // The end of stdin (the app went away): release and end.
@@ -1248,7 +1473,7 @@ async fn session(
                     let mut taken = 0u32;
                     while let Some(c) = next {
                         // One clipboard text per turn at most, last in it: the write buffer never grows for it.
-                        let text = matches!(c, Command::CutText(_));
+                        let text = matches!(c, Command::CutText { .. });
                         if let Some(e) = s.command(c, pace) {
                             end = Some(e);
                             break;
@@ -1270,12 +1495,13 @@ async fn session(
                     if let Some(e) = pace.bytes() {
                         out.small(tag::REFRESHED, &e.to_le_bytes());
                     }
-                    s.server(buf.get(..n).unwrap_or(&[]), pace, out)
+                    s.server(buf.get(..n).unwrap_or(&[]), pace, out, std::time::Instant::now())
                 }
                 Err(e) => Err(Fail::new(FailPhase::Session, FailKind::Network, &[net_code(&e)]).into()),
             },
             _ = sleep_until(wake) => {
                 let now = std::time::Instant::now();
+                s.offer_due(now);
                 if pace.refresh_expired(now) {
                     Err(Fail::new(FailPhase::Session, FailKind::RefreshTimeout, &[]).into())
                 } else {

@@ -483,6 +483,8 @@ pub mod core_code {
     pub const WORK_BUDGET: u32 = 18;
     pub const AREA_BUDGET: u32 = 19;
     pub const UPDATE_BEFORE_REQUEST: u32 = 20;
+    /// An extended clipboard message that cannot be read; n1 says why (1 length, 2 caps, 3 truncated, 4 inflate).
+    pub const EXT_CLIPBOARD: u32 = 21;
     pub const INTERNAL: u32 = 99;
 }
 
@@ -625,14 +627,41 @@ pub fn decode_fail(e: DecodeError) -> Fail {
         DecodeError::WorkBudget => core_code::WORK_BUDGET,
         DecodeError::AreaBudget => core_code::AREA_BUDGET,
         DecodeError::UpdateBeforeRequest => core_code::UPDATE_BEFORE_REQUEST,
+        DecodeError::ExtClipboard(why) => {
+            use myxterm_rfb::update::ExtClipError as X;
+            let why = match why {
+                X::Length => 1,
+                X::Caps => 2,
+                X::Truncated => 3,
+                X::Inflate => 4,
+            };
+            return Fail::new(s, K::Protocol, &[core_code::EXT_CLIPBOARD, why]);
+        }
         DecodeError::CanvasMismatch | DecodeError::Internal => core_code::INTERNAL,
     };
     Fail::new(s, K::Protocol, &[code])
 }
 
+/// Whether a server's request is answered from an offer (text announced by notify, kept until `deadline`): only a
+/// request for text, and only before the deadline, even when the timer that withdraws the offer has not run yet.
+pub fn answers_request(text: bool, deadline: Option<Instant>, now: Instant) -> bool {
+    text && deadline.is_some_and(|at| at > now)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_request_is_answered_only_for_text_before_the_deadline() {
+        let now = Instant::now();
+        let later = now + Duration::from_secs(1);
+        assert!(answers_request(true, Some(later), now));
+        assert!(!answers_request(false, Some(later), now), "no text bit");
+        assert!(!answers_request(true, None, now), "no offer");
+        assert!(!answers_request(true, Some(now), now), "at the deadline");
+        assert!(!answers_request(true, Some(now), later), "after it");
+    }
 
     fn at(t0: Instant, ms: u64) -> Instant {
         t0 + Duration::from_millis(ms)

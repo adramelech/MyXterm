@@ -5,9 +5,12 @@
 use myxterm_remote_display::framebuffer::Framebuffer;
 use myxterm_remote_display::supervisor::Update;
 use myxterm_rfb::PixelFormat;
-use myxterm_rfb::messages::{self, ENCODINGS};
+use myxterm_rfb::messages::{
+    self, ENCODINGS, ENCODINGS_WITH_CLIPBOARD, ext_clipboard as x, ext_clipboard_caps,
+    ext_clipboard_notify, ext_clipboard_provide, ext_clipboard_provide_len, ext_clipboard_request,
+};
 use myxterm_vnc::Client;
-use myxterm_vnc::clipboard::{Outgoing, to_latin1};
+use myxterm_vnc::clipboard::{Outgoing, RemoteClip, ServerCaps, Wire, local_text};
 use myxterm_vnc::proto::{
     Auth, ClipboardMode, CloseReason, Command, CredentialKind, Event, FailKind, FailPhase,
     MAX_PIXELS, MAX_SIDE, Request, Secret, Transport, allowed, engine_error, timeout_at,
@@ -241,10 +244,15 @@ fn server_init(w: u16, h: u16, name: &[u8]) -> Vec<u8> {
     v
 }
 
-/// What the client sends right after ServerInit: SetPixelFormat, SetEncodings, then (shown) a full request.
+/// What the client sends right after ServerInit with the clipboard on (every test's default): SetPixelFormat,
+/// SetEncodings with the extended clipboard last, then (shown) a full request.
 fn after_init() -> Vec<u8> {
+    after_init_with(&ENCODINGS_WITH_CLIPBOARD)
+}
+
+fn after_init_with(list: &[i32]) -> Vec<u8> {
     let mut v = messages::set_pixel_format(&PixelFormat::BGRX32).to_vec();
-    let (e, n) = messages::set_encodings(&ENCODINGS).unwrap();
+    let (e, n) = messages::set_encodings(list).unwrap();
     v.extend_from_slice(&e[..n]);
     v
 }
@@ -264,6 +272,11 @@ fn raw_update(x: u16, y: u16, w: u16, h: u16, bgrx: [u8; 4]) -> Vec<u8> {
 
 /// The server side of a 3.8 handshake with security type None, up to (and including) SetEncodings.
 fn none_38(s: &mut TcpStream, w: u16, h: u16) {
+    none_38_then(s, w, h, &after_init());
+}
+
+/// [`none_38`], with what the client must send after ServerInit.
+fn none_38_then(s: &mut TcpStream, w: u16, h: u16, init: &[u8]) {
     s.write_all(b"RFB 003.008\n").unwrap();
     assert_eq!(read_n(s, 12), b"RFB 003.008\n");
     s.write_all(&[1, 1]).unwrap();
@@ -271,7 +284,7 @@ fn none_38(s: &mut TcpStream, w: u16, h: u16) {
     s.write_all(&[0, 0, 0, 0]).unwrap();
     assert_eq!(read_n(s, 1), [1], "ClientInit shared = 1");
     s.write_all(&server_init(w, h, b"desk")).unwrap();
-    assert_eq!(read_n(s, 52), after_init());
+    assert_eq!(read_n(s, init.len()), init);
 }
 
 /// The app's side of [`none_38`] up to `Connected`.
@@ -336,7 +349,7 @@ fn vnc_auth_33_answers_the_challenge_and_sends_nothing_before_go() {
         s.write_all(&[0, 0, 0, 0]).unwrap();
         assert_eq!(read_n(&mut s, 1), [1]);
         s.write_all(&server_init(800, 600, b"lab")).unwrap();
-        assert_eq!(read_n(&mut s, 52), after_init());
+        assert_eq!(read_n(&mut s, after_init().len()), after_init());
     });
     let mut app = App::start(request(port, allowed::VNC_AUTH, None));
     let nonce = match app.event("Security", |e| matches!(e, Event::Security { .. })) {
@@ -668,7 +681,7 @@ fn x509vnc_with_the_pinned_certificate_runs_the_challenge_inside_tls() {
         t.write_all(&[0, 0, 0, 0]).unwrap();
         assert_eq!(read_n(&mut t, 1), [1]);
         t.write_all(&server_init(1024, 768, b"tls desk")).unwrap();
-        assert_eq!(read_n(&mut t, 52), after_init());
+        assert_eq!(read_n(&mut t, after_init().len()), after_init());
         assert_eq!(
             read_n(&mut t, 10),
             messages::update_request(false, 0, 0, 1024, 768)
@@ -932,10 +945,7 @@ fn clipboard_text_both_ways_with_the_clipboard_on() {
         Event::CutText(t) => assert_eq!(t.as_str(), "caf\u{e9}\nline[2J"),
         _ => unreachable!(),
     }
-    let Outgoing::Send(t) = to_latin1("pasted\u{e9}\r\n\r") else {
-        panic!()
-    };
-    app.send(Command::CutText(t));
+    app.send(classic_text("pasted\u{e9}\r\n\r"));
     app.send(Command::Key {
         keysym: 0x76,
         down: true,
@@ -956,12 +966,13 @@ fn clipboard_text_both_ways_with_the_clipboard_on() {
 }
 
 /// Blocking test 3 through the helper: with the clipboard off, server text is drained and only counted, and text from
-/// the app is never written.
+/// the app is never written. The extended clipboard is not asked for (blocking test 19 of the extended clipboard):
+/// SetEncodings is the list without it.
 #[test]
 fn with_the_clipboard_off_server_text_is_counted_and_nothing_is_sent() {
     let (to_test, from_srv) = channel::<()>();
     let (port, srv) = server(move |mut s| {
-        none_38(&mut s, 64, 32);
+        none_38_then(&mut s, 64, 32, &after_init_with(&ENCODINGS));
         read_n(&mut s, 10);
         s.write_all(&raw_update(0, 0, 1, 1, [7, 7, 7, 0])).unwrap();
         read_n(&mut s, 10);
@@ -971,6 +982,11 @@ fn with_the_clipboard_off_server_text_is_counted_and_nothing_is_sent() {
         let want = messages::key_event(true, 0x76);
         assert_eq!(read_n(&mut s, want.len()), want);
     });
+    assert!(!ENCODINGS.contains(&messages::encoding::EXTENDED_CLIPBOARD));
+    assert_eq!(
+        ENCODINGS_WITH_CLIPBOARD.last(),
+        Some(&messages::encoding::EXTENDED_CLIPBOARD)
+    );
     let mut app = App::start(Request {
         clipboard: ClipboardMode::Off,
         ..request(port, allowed::ALL, None)
@@ -981,10 +997,7 @@ fn with_the_clipboard_off_server_text_is_counted_and_nothing_is_sent() {
     app.event("CutTextDropped", |e| {
         matches!(e, Event::CutTextDropped { count: 1, bytes: 6 })
     });
-    let Outgoing::Send(t) = to_latin1("pasted") else {
-        panic!()
-    };
-    app.send(Command::CutText(t));
+    app.send(classic_text("pasted"));
     app.send(Command::Key {
         keysym: 0x76,
         down: true,
@@ -995,6 +1008,487 @@ fn with_the_clipboard_off_server_text_is_counted_and_nothing_is_sent() {
             .iter()
             .any(|u| matches!(u, Update::Event(Event::CutText(_))))
     );
+}
+
+/// The app's text on the classic wire (as the view sends it on a server without the extended clipboard).
+fn classic_text(t: &str) -> Command {
+    let Outgoing::Send { text, .. } = local_text(t) else {
+        panic!("{t:?}")
+    };
+    Command::CutText {
+        wire: Wire::Classic,
+        text,
+    }
+}
+
+fn extended_text(t: &str) -> Command {
+    let Outgoing::Send { text, .. } = local_text(t) else {
+        panic!("{t:?}")
+    };
+    Command::CutText {
+        wire: Wire::Extended,
+        text,
+    }
+}
+
+// ---- The extended clipboard (docs/protocols/rfb-extended-clipboard.md; rfbproto.rst "Extended Clipboard
+// Pseudo-encoding") ----
+
+/// A server message of the extended clipboard: ServerCutText with the negative length of flags and payload.
+fn server_ext(flags: u32, payload: &[u8]) -> Vec<u8> {
+    let mut v = vec![3, 0, 0, 0];
+    let n = 4 + payload.len() as i32;
+    v.extend_from_slice(&(-n).to_be_bytes());
+    v.extend_from_slice(&flags.to_be_bytes());
+    v.extend_from_slice(payload);
+    v
+}
+
+/// Caps: the format bits in `flags`, one size per format bit.
+fn server_caps(flags: u32, sizes: &[u32]) -> Vec<u8> {
+    assert_eq!((flags & x::FORMATS).count_ones() as usize, sizes.len());
+    let p: Vec<u8> = sizes.iter().flat_map(|n| n.to_be_bytes()).collect();
+    server_ext(x::CAPS | flags, &p)
+}
+
+/// `data` as one zlib stream of stored blocks.
+fn zlib_stored(data: &[u8]) -> Vec<u8> {
+    let mut v = vec![0x78, 0x01];
+    let mut chunks = data.chunks(65535).peekable();
+    if chunks.peek().is_none() {
+        v.extend_from_slice(&[1, 0, 0, 0xff, 0xff]);
+    }
+    while let Some(c) = chunks.next() {
+        v.push(u8::from(chunks.peek().is_none()));
+        let n = c.len() as u16;
+        v.extend_from_slice(&n.to_le_bytes());
+        v.extend_from_slice(&(!n).to_le_bytes());
+        v.extend_from_slice(c);
+    }
+    let (mut a, mut b) = (1u32, 0u32);
+    for &x in data {
+        a = (a + u32::from(x)) % 65521;
+        b = (b + a) % 65521;
+    }
+    v.extend_from_slice(&((b << 16) | a).to_be_bytes());
+    v
+}
+
+/// A provide of the text format alone: the size (with the NUL, as servers send it), the text and the NUL.
+fn server_provide_text(text: &[u8]) -> Vec<u8> {
+    let mut inner = ((text.len() + 1) as u32).to_be_bytes().to_vec();
+    inner.extend_from_slice(text);
+    inner.push(0);
+    server_ext(x::PROVIDE | x::TEXT, &zlib_stored(&inner))
+}
+
+/// What the helper writes for the app's text by a provide.
+fn client_provide(text: &str) -> Vec<u8> {
+    let mut v = Vec::with_capacity(ext_clipboard_provide_len(text.as_bytes()).unwrap());
+    assert!(ext_clipboard_provide(text.as_bytes(), &mut v));
+    v
+}
+
+/// What the server reads after a key the app sent as a marker: nothing came before it.
+fn key_marker(s: &mut TcpStream, keysym: u32) {
+    let want = messages::key_event(true, keysym);
+    assert_eq!(
+        read_n(s, want.len()),
+        want,
+        "only the marker key {keysym:#x}"
+    );
+}
+
+fn marker(app: &App, keysym: u32) {
+    app.send(Command::Key { keysym, down: true });
+}
+
+/// A connected, shown session past its first picture, with the server's incremental request read (it is paced: the
+/// app waits for the server's word before its commands).
+fn first_picture(s: &mut TcpStream) {
+    none_38(s, 64, 32);
+    read_n(s, 10);
+    s.write_all(&raw_update(0, 0, 1, 1, [7, 7, 7, 0])).unwrap();
+    read_n(s, 10);
+}
+
+/// Blocking tests 17 and 22 (before caps): with no caps from the server, nothing of the extended clipboard is
+/// written: extended text and a request from the app are dropped, classic text goes out as ClientCutText.
+#[test]
+fn without_caps_nothing_extended_is_written() {
+    let (to_test, from_srv) = channel::<()>();
+    let (port, srv) = server(move |mut s| {
+        first_picture(&mut s);
+        to_test.send(()).unwrap();
+        key_marker(&mut s, 0x61);
+        let mut want = vec![6, 0, 0, 0, 0, 0, 0, 3];
+        want.extend_from_slice(b"caf");
+        want.extend_from_slice(&messages::key_event(true, 0x62));
+        assert_eq!(read_n(&mut s, want.len()), want);
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    connect_none(&mut app);
+    app.picture("the first picture", |fb| pixel(fb, 0, 0) == [7, 7, 7, 255]);
+    // After the paced incremental request, so the server reads only what follows.
+    from_srv.recv().unwrap();
+    app.send(extended_text("я"));
+    app.send(Command::ClipRequest);
+    marker(&app, 0x61);
+    app.send(classic_text("caf"));
+    marker(&app, 0x62);
+    srv.join().unwrap();
+    assert!(
+        !app.seen
+            .iter()
+            .any(|u| matches!(u, Update::Event(Event::ClipboardCaps(_)))),
+        "{:?}",
+        app.seen
+    );
+}
+
+/// Blocking test 18: the first caps get our caps back, byte for byte, and are reported; a second caps gets nothing
+/// and no report. Text within the server's size goes as a provide.
+#[test]
+fn caps_get_one_reply_and_a_second_gets_none() {
+    let (to_test, from_srv) = channel::<()>();
+    let (port, srv) = server(move |mut s| {
+        first_picture(&mut s);
+        let caps = server_caps(
+            x::TEXT | x::HTML | x::REQUEST | x::NOTIFY | x::PROVIDE | x::PEEK,
+            &[1000, 5000],
+        );
+        s.write_all(&caps).unwrap();
+        assert_eq!(read_n(&mut s, 16), ext_clipboard_caps(), "our caps");
+        s.write_all(&caps).unwrap();
+        to_test.send(()).unwrap();
+        // Nothing for the second; then the text by a provide (CR LF line ends), then the marker.
+        let mut want = client_provide("я\n");
+        want.extend_from_slice(&messages::key_event(true, 0x61));
+        assert_eq!(read_n(&mut s, want.len()), want);
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    connect_none(&mut app);
+    app.picture("the first picture", |fb| pixel(fb, 0, 0) == [7, 7, 7, 255]);
+    app.event("ClipboardCaps", |e| {
+        *e == Event::ClipboardCaps(ServerCaps {
+            flags: ServerCaps::ALL,
+            direct_max: 1000,
+        })
+    });
+    from_srv.recv().unwrap();
+    // Let the second caps arrive before the text, so a reply to it would come first.
+    std::thread::sleep(Duration::from_millis(300));
+    app.send(extended_text("я\r\n"));
+    marker(&app, 0x61);
+    srv.join().unwrap();
+    assert_eq!(
+        app.seen
+            .iter()
+            .filter(|u| matches!(u, Update::Event(Event::ClipboardCaps(_))))
+            .count(),
+        1
+    );
+}
+
+/// Blocking tests 20 and 21: text over the server's size goes by notify before the key after it; requests the helper
+/// cannot answer (no offer, no text bit, a second) write nothing; one request within 10 s gets the provide.
+#[test]
+fn the_notify_path_answers_one_request_with_text() {
+    let (to_test, from_srv) = channel::<()>();
+    let (port, srv) = server(move |mut s| {
+        first_picture(&mut s);
+        s.write_all(&server_caps(
+            x::TEXT | x::REQUEST | x::NOTIFY | x::PROVIDE,
+            &[0],
+        ))
+        .unwrap();
+        assert_eq!(read_n(&mut s, 16), ext_clipboard_caps());
+        // A request before any offer.
+        s.write_all(&server_ext(x::REQUEST | x::TEXT, &[])).unwrap();
+        to_test.send(()).unwrap();
+        key_marker(&mut s, 0x61);
+        // The paste: the notify, then its key.
+        let mut want = ext_clipboard_notify(true).to_vec();
+        want.extend_from_slice(&messages::key_event(true, 0x76));
+        assert_eq!(read_n(&mut s, want.len()), want);
+        // A request without the text bit, then one with it, then a second.
+        s.write_all(&server_ext(x::REQUEST | x::HTML, &[])).unwrap();
+        s.write_all(&server_ext(x::REQUEST | x::TEXT, &[])).unwrap();
+        assert_eq!(
+            read_n(&mut s, client_provide("Привет\n").len()),
+            client_provide("Привет\n")
+        );
+        s.write_all(&server_ext(x::REQUEST | x::TEXT, &[])).unwrap();
+        to_test.send(()).unwrap();
+        key_marker(&mut s, 0x62);
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    connect_none(&mut app);
+    app.picture("the first picture", |fb| pixel(fb, 0, 0) == [7, 7, 7, 255]);
+    app.event("ClipboardCaps", |e| matches!(e, Event::ClipboardCaps(_)));
+    from_srv.recv().unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    marker(&app, 0x61);
+    app.send(extended_text("Привет\n"));
+    app.send(Command::Key {
+        keysym: 0x76,
+        down: true,
+    });
+    from_srv.recv().unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    marker(&app, 0x62);
+    srv.join().unwrap();
+    assert!(
+        !app.seen
+            .iter()
+            .any(|u| matches!(u, Update::Event(Event::ClipOfferLapsed))),
+        "{:?}",
+        app.seen
+    );
+}
+
+/// Blocking test 21: an offer nobody asked for is withdrawn at 10 s (a notify with no formats) and reported; server
+/// news wipes an offer, and a hide withdraws and reports it at once, so a request after either gets nothing.
+#[test]
+fn an_offer_lapses_at_10_s_and_hide_or_server_news_wipe_it() {
+    let (to_srv, from_test) = channel::<()>();
+    let (to_test, from_srv) = channel::<()>();
+    let (port, srv) = server(move |mut s| {
+        first_picture(&mut s);
+        s.write_all(&server_caps(
+            x::TEXT | x::REQUEST | x::NOTIFY | x::PROVIDE,
+            &[0],
+        ))
+        .unwrap();
+        assert_eq!(read_n(&mut s, 16), ext_clipboard_caps());
+        to_test.send(()).unwrap();
+        // 1. Unasked: the retraction at 10 s.
+        assert_eq!(read_n(&mut s, 12), ext_clipboard_notify(true));
+        let at = Instant::now();
+        assert_eq!(read_n(&mut s, 12), ext_clipboard_notify(false));
+        let waited = at.elapsed();
+        assert!(
+            waited >= Duration::from_millis(9_500) && waited < Duration::from_secs(15),
+            "{waited:?}"
+        );
+        to_test.send(()).unwrap();
+        // 2. Server news after the offer.
+        assert_eq!(read_n(&mut s, 12), ext_clipboard_notify(true));
+        s.write_all(&server_cut_text(b"theirs")).unwrap();
+        to_test.send(()).unwrap();
+        from_test.recv().unwrap(); // the app saw the news
+        s.write_all(&server_ext(x::REQUEST | x::TEXT, &[])).unwrap();
+        to_test.send(()).unwrap();
+        // Pressed and released, so the hide below has no key to release.
+        let mut want = messages::key_event(true, 0x61).to_vec();
+        want.extend_from_slice(&messages::key_event(false, 0x61));
+        assert_eq!(read_n(&mut s, want.len()), want, "only the marker key");
+        // 3. A hide after the offer: withdrawn at once, then a request gets nothing.
+        assert_eq!(read_n(&mut s, 12), ext_clipboard_notify(true));
+        to_test.send(()).unwrap();
+        let at = Instant::now();
+        assert_eq!(
+            read_n(&mut s, 12),
+            ext_clipboard_notify(false),
+            "the hide withdraws the offer"
+        );
+        assert!(at.elapsed() < Duration::from_secs(5), "{:?}", at.elapsed());
+        from_test.recv().unwrap(); // hidden
+        s.write_all(&server_ext(x::REQUEST | x::TEXT, &[])).unwrap();
+        assert!(
+            drain(&mut s, 1_500).is_empty(),
+            "a request after the hide got an answer"
+        );
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    connect_none(&mut app);
+    app.picture("the first picture", |fb| pixel(fb, 0, 0) == [7, 7, 7, 255]);
+    from_srv.recv().unwrap();
+    app.event("ClipboardCaps", |e| matches!(e, Event::ClipboardCaps(_)));
+    app.send(extended_text("one"));
+    from_srv.recv().unwrap();
+    app.event("ClipOfferLapsed", |e| matches!(e, Event::ClipOfferLapsed));
+    app.send(extended_text("two"));
+    from_srv.recv().unwrap();
+    app.event("the server's text", |e| matches!(e, Event::CutText(_)));
+    to_srv.send(()).unwrap();
+    from_srv.recv().unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    marker(&app, 0x61);
+    app.send(Command::Key {
+        keysym: 0x61,
+        down: false,
+    });
+    app.send(extended_text("three"));
+    from_srv.recv().unwrap();
+    app.send(Command::Visible {
+        shown: false,
+        epoch: 0,
+    });
+    app.next("the hide's ClipOfferLapsed", |u| {
+        matches!(u, Update::Event(Event::ClipOfferLapsed))
+    });
+    to_srv.send(()).unwrap();
+    srv.join().unwrap();
+    assert_eq!(
+        app.seen
+            .iter()
+            .filter(|u| matches!(u, Update::Event(Event::ClipOfferLapsed)))
+            .count(),
+        2,
+        "the lapse and the hide"
+    );
+}
+
+/// Blocking test 22: the app's request is written only after a notify with text from a server that takes requests,
+/// once; the answer reaches the app as text.
+#[test]
+fn a_request_goes_only_after_the_server_said_it_holds_text() {
+    let (to_test, from_srv) = channel::<()>();
+    let (port, srv) = server(move |mut s| {
+        first_picture(&mut s);
+        s.write_all(&server_caps(
+            x::TEXT | x::REQUEST | x::NOTIFY | x::PROVIDE,
+            &[0],
+        ))
+        .unwrap();
+        assert_eq!(read_n(&mut s, 16), ext_clipboard_caps());
+        to_test.send(()).unwrap();
+        key_marker(&mut s, 0x61); // a request with no news wrote nothing
+        s.write_all(&server_ext(x::NOTIFY, &[])).unwrap();
+        to_test.send(()).unwrap();
+        key_marker(&mut s, 0x62); // nor after news without text
+        s.write_all(&server_ext(x::NOTIFY | x::TEXT, &[])).unwrap();
+        assert_eq!(read_n(&mut s, 12), ext_clipboard_request());
+        to_test.send(()).unwrap();
+        key_marker(&mut s, 0x63); // a second request wrote nothing
+        s.write_all(&server_provide_text("日本語 🙂\r\nok".as_bytes()))
+            .unwrap();
+    });
+    let mut app = App::start(request(port, allowed::ALL, None));
+    connect_none(&mut app);
+    app.picture("the first picture", |fb| pixel(fb, 0, 0) == [7, 7, 7, 255]);
+    from_srv.recv().unwrap();
+    app.send(Command::ClipRequest);
+    marker(&app, 0x61);
+    from_srv.recv().unwrap();
+    app.event("no text", |e| {
+        *e == Event::RemoteClipboard(RemoteClip::NoText)
+    });
+    app.send(Command::ClipRequest);
+    marker(&app, 0x62);
+    app.event("available", |e| {
+        *e == Event::RemoteClipboard(RemoteClip::Available)
+    });
+    app.send(Command::ClipRequest);
+    from_srv.recv().unwrap();
+    app.send(Command::ClipRequest);
+    marker(&app, 0x63);
+    match app.event("the text", |e| matches!(e, Event::CutText(_))) {
+        Event::CutText(t) => assert_eq!(t.as_str(), "日本語 🙂\nok"),
+        _ => unreachable!(),
+    }
+    srv.join().unwrap();
+}
+
+/// Blocking test 23: every server clipboard change without text this tab can take is `RemoteClipboard(NoText)`
+/// (a provide too large is `TooLarge`), each in its own turn; none of them is text.
+#[test]
+fn every_change_without_text_is_reported_as_no_text() {
+    let mut big = ((1u32 << 20) + 2).to_be_bytes().to_vec();
+    big.extend_from_slice(b"abc");
+    let mut zero = 0u32.to_be_bytes().to_vec();
+    zero.extend_from_slice(b"abc");
+    let html = {
+        let mut v = 8u32.to_be_bytes().to_vec();
+        v.extend_from_slice(b"<b>x</b>");
+        v
+    };
+    let rows: Vec<(&str, Vec<u8>, RemoteClip)> = vec![
+        ("classic, empty", server_cut_text(b""), RemoteClip::NoText),
+        (
+            "classic, cleaned to empty",
+            server_cut_text(b"\x1b\x07"),
+            RemoteClip::NoText,
+        ),
+        (
+            "notify without text",
+            server_ext(x::NOTIFY | x::HTML, &[]),
+            RemoteClip::NoText,
+        ),
+        (
+            "provide without text",
+            server_ext(x::PROVIDE | x::HTML, &zlib_stored(&html)),
+            RemoteClip::NoText,
+        ),
+        (
+            "provide, invalid UTF-8",
+            server_provide_text(b"ab\xff\xfe"),
+            RemoteClip::NoText,
+        ),
+        (
+            "provide, size 0",
+            server_ext(x::PROVIDE | x::TEXT, &zlib_stored(&zero)),
+            RemoteClip::NoText,
+        ),
+        (
+            "provide, cleaned to empty",
+            server_provide_text(b"\x1b\x07"),
+            RemoteClip::NoText,
+        ),
+        (
+            "provide, too large",
+            server_ext(x::PROVIDE | x::TEXT, &zlib_stored(&big)),
+            RemoteClip::TooLarge,
+        ),
+    ];
+    for (caps, notify_text) in [
+        (x::TEXT | x::REQUEST | x::NOTIFY | x::PROVIDE, None),
+        // Notify with text, from a server that does not take requests.
+        (
+            x::TEXT | x::NOTIFY | x::PROVIDE,
+            Some(server_ext(x::NOTIFY | x::TEXT, &[])),
+        ),
+    ] {
+        let rows: Vec<(&str, Vec<u8>, RemoteClip)> = match notify_text {
+            Some(m) => vec![("notify with text, no requests", m, RemoteClip::NoText)],
+            None => rows.clone(),
+        };
+        let script: Vec<Vec<u8>> = rows.iter().map(|r| r.1.clone()).collect();
+        let (to_srv, from_test) = channel::<()>();
+        let (port, srv) = server(move |mut s| {
+            first_picture(&mut s);
+            s.write_all(&server_caps(caps, &[0])).unwrap();
+            assert_eq!(read_n(&mut s, 16), ext_clipboard_caps());
+            for m in script {
+                // One at a time, so each change is a news item of its own.
+                s.write_all(&m).unwrap();
+                from_test.recv().unwrap();
+            }
+            // The session is still whole after every row.
+            s.write_all(&server_cut_text(b"end")).unwrap();
+            from_test.recv().unwrap();
+        });
+        let mut app = App::start(request(port, allowed::ALL, None));
+        connect_none(&mut app);
+        app.picture("the first picture", |fb| pixel(fb, 0, 0) == [7, 7, 7, 255]);
+        app.event("ClipboardCaps", |e| matches!(e, Event::ClipboardCaps(_)));
+        for (what, _, want) in &rows {
+            match app.event(what, |e| {
+                matches!(e, Event::RemoteClipboard(_) | Event::CutText(_))
+            }) {
+                Event::RemoteClipboard(got) => assert_eq!(got, want, "{what}"),
+                e => panic!("{what}: {e:?}"),
+            }
+            to_srv.send(()).unwrap();
+        }
+        match app.event("the last text", |e| matches!(e, Event::CutText(_))) {
+            Event::CutText(t) => assert_eq!(t.as_str(), "end"),
+            _ => unreachable!(),
+        }
+        to_srv.send(()).unwrap();
+        srv.join().unwrap();
+    }
 }
 
 #[test]
@@ -1172,7 +1666,7 @@ fn tls_runs_through_the_relay() {
         t.write_all(&[0, 0, 0, 0]).unwrap();
         assert_eq!(read_n(&mut t, 1), [1]);
         t.write_all(&server_init(1024, 768, b"tls desk")).unwrap();
-        assert_eq!(read_n(&mut t, 52), after_init());
+        assert_eq!(read_n(&mut t, after_init().len()), after_init());
     });
     let (mut app, _relay) = relayed(port, relayed_request(allowed::X509_VNC, Some(fp)), 5);
     assert_eq!(app.go(), (8, 19));

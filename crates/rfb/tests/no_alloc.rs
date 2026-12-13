@@ -363,3 +363,88 @@ fn no_allocation_while_keeping_clipboard_text() {
     );
     assert_eq!(lens, [5, MAX_CUT_TEXT as usize, 0, 0]);
 }
+
+/// The extended clipboard (rfbproto.rst "Extended Clipboard Pseudo-encoding"): caps, a notify and a provide of 1 MiB
+/// of text, fed in small reads, allocate nothing: the text is inflated straight into the caller's buffer, by the
+/// inflater the buffer made at `CutBuffer::new`, and resetting that inflater between provides allocates nothing either.
+#[test]
+fn no_allocation_while_keeping_extended_clipboard_text() {
+    use myxterm_rfb::messages::{ENCODINGS_WITH_CLIPBOARD, ext_clipboard as ext};
+    use myxterm_rfb::update::Provided;
+    let msg = |flags: u32, payload: &[u8]| {
+        let mut v = vec![3u8, 0, 0, 0];
+        v.extend_from_slice(&(-(4 + payload.len() as i32)).to_be_bytes());
+        v.extend_from_slice(&flags.to_be_bytes());
+        v.extend_from_slice(payload);
+        v
+    };
+    let zlib = |text: &[u8]| {
+        let mut data = (text.len() as u32).to_be_bytes().to_vec();
+        data.extend_from_slice(text);
+        let mut z = flate2::Compress::new(flate2::Compression::fast(), true);
+        let mut out = Vec::with_capacity(data.len() + 4096);
+        z.compress_vec(&data, &mut out, flate2::FlushCompress::Finish)
+            .unwrap();
+        out
+    };
+    let big: Vec<u8> = (0..MAX_CUT_TEXT).map(|i| b'a' + (i % 26) as u8).collect();
+    let mut stream = msg(
+        ext::CAPS | ext::REQUEST | ext::NOTIFY | ext::PROVIDE | ext::TEXT,
+        &[0, 0, 0, 0],
+    );
+    stream.extend(msg(ext::NOTIFY | ext::TEXT, &[]));
+    stream.extend(msg(ext::PROVIDE | ext::TEXT, &zlib(b"first")));
+    stream.extend(msg(ext::PROVIDE | ext::TEXT, &zlib(&big)));
+    stream.extend(msg(ext::PROVIDE | ext::HTML, b"never inflated"));
+    stream.push(2);
+    let mut dec = Decoder::new(
+        8,
+        8,
+        Limits {
+            max_width: 64,
+            max_height: 64,
+            max_pixels: 64 * 64,
+        },
+        &ENCODINGS_WITH_CLIPBOARD,
+    )
+    .unwrap();
+    let mut pixels = vec![0u8; 8 * 8 * 4];
+    let mut buf = CutBuffer::new();
+    let mut events = Vec::with_capacity(16);
+    let mut lens = Vec::with_capacity(16);
+    let before = allocs();
+    for chunk in stream.chunks(1021) {
+        let mut data = chunk;
+        loop {
+            let mut canvas = Canvas::new(8, 8, &mut pixels).unwrap();
+            let fed = dec.feed_cut(data, &mut canvas, Some(&mut buf)).unwrap();
+            data = &data[fed.consumed..];
+            match fed.event {
+                Some(e) => {
+                    lens.push(buf.text().len());
+                    events.push(e);
+                }
+                None => break,
+            }
+        }
+    }
+    buf.wipe();
+    let n = allocs() - before;
+    assert_eq!(n, 0, "keeping extended clipboard text allocated {n} times");
+    assert_eq!(
+        events,
+        [
+            Event::ClipCaps {
+                flags: ext::CAPS | ext::REQUEST | ext::NOTIFY | ext::PROVIDE | ext::TEXT,
+                text_max: 0
+            },
+            Event::ClipNotify { text: true },
+            Event::ClipProvide(Provided::Text { len: 5 }),
+            Event::ClipProvide(Provided::Text { len: MAX_CUT_TEXT }),
+            Event::ClipProvide(Provided::NoText),
+            Event::Bell
+        ]
+    );
+    assert_eq!(lens[2..4], [5, MAX_CUT_TEXT as usize]);
+    assert!(buf.text().is_empty());
+}

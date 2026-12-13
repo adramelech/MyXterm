@@ -7,10 +7,12 @@
 //! ([`Sequence::unencrypted`], the red plate on a direct route), the PROD rule (never `Go` for a choice without TLS
 //! unless the path is a loopback literal through a tunnel), the answer to a password request, the epochs of `Visible`, and the one way to build the
 //! retry after the user trusted a certificate ([`Sequence::retry_trusting`]). Clipboard text goes out only through
-//! [`Sequence::cut_text`], which refuses it outside a connected session or with the clipboard off; server text is
-//! accepted only with the clipboard on, and the "dropped" count only with it off.
+//! [`Sequence::cut_text`], which refuses it outside a connected session or with the clipboard off, and on the
+//! extended wire unless the server's caps allow it; a request for the server's text only through
+//! [`Sequence::clip_request`], once, after the server said it holds text. Server text, clipboard news and caps are
+//! accepted only with the clipboard on (caps at most once), and the "dropped" count only with it off.
 
-use crate::clipboard::{LocalText, Mode};
+use crate::clipboard::{LocalText, Mode, RemoteClip, ServerCaps, Wire};
 use crate::policy::{Path, prod_needs_tls};
 use crate::proto::{
     Auth, Command, CredentialKind, Event, FailKind, FailPhase, Offered, Request, Secret, Stage,
@@ -75,6 +77,11 @@ pub struct Sequence {
     epoch: u32,
     refreshed: bool,
     shown: bool,
+    /// The server's extended clipboard caps (at most one `ClipboardCaps`).
+    clip_caps: Option<ServerCaps>,
+    /// The last clipboard news said the server holds text this tab may ask for, and no request is open for it.
+    clip_available: bool,
+    clip_requested: bool,
 }
 
 impl Sequence {
@@ -99,6 +106,9 @@ impl Sequence {
             epoch: 0,
             refreshed: true,
             shown: true,
+            clip_caps: None,
+            clip_available: false,
+            clip_requested: false,
         }
     }
 
@@ -258,12 +268,40 @@ impl Sequence {
                 Ok(())
             }
             (Connected, Event::FrameEnd | Event::Bell) => Ok(()),
-            (Connected, Event::CutText(_)) if self.request.clipboard == Mode::Text => Ok(()),
             (Connected, Event::CutTextDropped { .. }) if self.request.clipboard == Mode::Off => {
                 Ok(())
             }
-            (_, Event::CutText(_) | Event::CutTextDropped { .. }) => Err(Violation(
-                "clipboard text that does not fit the clipboard mode or the state",
+            (Connected, Event::ClipboardCaps(c)) if self.request.clipboard == Mode::Text => {
+                if self.clip_caps.is_some() {
+                    return Err(Violation("clipboard caps twice"));
+                }
+                self.clip_caps = Some(*c);
+                Ok(())
+            }
+            (Connected, Event::CutText(_) | Event::RemoteClipboard(_))
+                if self.request.clipboard == Mode::Text =>
+            {
+                let available = matches!(e, Event::RemoteClipboard(RemoteClip::Available));
+                if available && !self.clip_caps.is_some_and(|c| c.has(ServerCaps::REQUEST)) {
+                    return Err(Violation(
+                        "remote text available without caps that answer a request",
+                    ));
+                }
+                // Any news replaces the last: a request open for older news is answered by it or by nothing.
+                self.clip_available = available;
+                self.clip_requested = false;
+                Ok(())
+            }
+            (Connected, Event::ClipOfferLapsed) if self.request.clipboard == Mode::Text => Ok(()),
+            (
+                _,
+                Event::CutText(_)
+                | Event::CutTextDropped { .. }
+                | Event::RemoteClipboard(_)
+                | Event::ClipboardCaps(_)
+                | Event::ClipOfferLapsed,
+            ) => Err(Violation(
+                "clipboard news that does not fit the clipboard mode or the state",
             )),
             (Connected, Event::Refreshed { epoch }) => {
                 if *epoch > self.epoch || (*epoch == self.epoch && self.refreshed) {
@@ -412,16 +450,56 @@ impl Sequence {
         self.request.clipboard
     }
 
+    /// The server's extended clipboard caps, once they came.
+    pub fn clip_caps(&self) -> Option<ServerCaps> {
+        self.clip_caps
+    }
+
     /// Clipboard text for the server. Refused before `Connected`, after the end and with the clipboard off, so a
-    /// view that asks at the wrong moment sends nothing.
-    pub fn cut_text(&self, text: LocalText) -> Result<Command, Violation> {
+    /// view that asks at the wrong moment sends nothing; on the extended wire also unless the server's caps take it
+    /// ([`crate::clipboard::route`]), and on the classic wire unless every character is Latin-1. The server's
+    /// clipboard is then this text: news it held text is void.
+    pub fn cut_text(&mut self, wire: Wire, text: LocalText) -> Result<Command, Violation> {
+        self.clipboard_on()?;
+        match wire {
+            Wire::Extended => {
+                let r = crate::clipboard::route(self.clip_caps, text.wire_size(), true);
+                if r.wire() != Some(Wire::Extended) {
+                    return Err(Violation(
+                        "extended clipboard text the server's caps don't take",
+                    ));
+                }
+            }
+            Wire::Classic => {
+                if !text.is_latin1() {
+                    return Err(Violation("classic clipboard text that is not Latin-1"));
+                }
+            }
+        }
+        self.clip_available = false;
+        Ok(Command::CutText { wire, text })
+    }
+
+    /// Ask the server for the text it said it holds: only while that is the last news, and once.
+    pub fn clip_request(&mut self) -> Result<Command, Violation> {
+        self.clipboard_on()?;
+        if !self.clip_available || self.clip_requested {
+            return Err(Violation(
+                "a clipboard request without remote text available, or a second one",
+            ));
+        }
+        self.clip_requested = true;
+        Ok(Command::ClipRequest)
+    }
+
+    fn clipboard_on(&self) -> Result<(), Violation> {
         if self.state != State::Connected {
-            return Err(Violation("clipboard text outside a connected session"));
+            return Err(Violation("clipboard outside a connected session"));
         }
         if self.request.clipboard != Mode::Text {
-            return Err(Violation("clipboard text with the clipboard off"));
+            return Err(Violation("clipboard with the clipboard off"));
         }
-        Ok(Command::CutText(text))
+        Ok(())
     }
 
     pub fn size(&self) -> (u16, u16) {
@@ -628,8 +706,8 @@ mod tests {
     }
 
     fn text(t: &str) -> LocalText {
-        match crate::clipboard::to_latin1(t) {
-            crate::clipboard::Outgoing::Send(l) => l,
+        match crate::clipboard::local_text(t) {
+            crate::clipboard::Outgoing::Send { text, .. } => text,
             o => panic!("{o:?}"),
         }
     }
@@ -643,14 +721,26 @@ mod tests {
     #[test]
     fn clipboard_text_only_while_connected_with_the_clipboard_on() {
         let mut s = start(request());
-        assert!(s.cut_text(text("a")).is_err(), "before Security");
+        assert!(
+            s.cut_text(Wire::Classic, text("a")).is_err(),
+            "before Security"
+        );
         ok(&mut s, &[security(8, &[1], 1)]);
-        assert!(s.cut_text(text("a")).is_err(), "while the app decides");
+        assert!(
+            s.cut_text(Wire::Classic, text("a")).is_err(),
+            "while the app decides"
+        );
         s.go().unwrap();
-        assert!(s.cut_text(text("a")).is_err(), "handshaking");
+        assert!(s.cut_text(Wire::Classic, text("a")).is_err(), "handshaking");
         ok(&mut s, &[connected(800, 600, Auth::None)]);
         assert_eq!(s.clipboard(), Mode::Text);
-        assert_eq!(s.cut_text(text("a")).unwrap(), Command::CutText(text("a")));
+        assert_eq!(
+            s.cut_text(Wire::Classic, text("a")).unwrap(),
+            Command::CutText {
+                wire: Wire::Classic,
+                text: text("a")
+            }
+        );
         // Server text is taken while connected; a dropped count is not (it only comes with the clipboard off).
         ok(&mut s, &[remote(b"copied")]);
         assert!(
@@ -669,7 +759,10 @@ mod tests {
                 },
             ],
         );
-        assert!(s.cut_text(text("a")).is_err(), "after the end");
+        assert!(
+            s.cut_text(Wire::Classic, text("a")).is_err(),
+            "after the end"
+        );
         // Mode Off: never sent, server text refused, the dropped count taken.
         let mut s = start(Request {
             clipboard: Mode::Off,
@@ -678,7 +771,10 @@ mod tests {
         ok(&mut s, &[security(8, &[1], 1)]);
         s.go().unwrap();
         ok(&mut s, &[connected(800, 600, Auth::None)]);
-        assert!(s.cut_text(text("a")).is_err(), "clipboard off");
+        assert!(
+            s.cut_text(Wire::Classic, text("a")).is_err(),
+            "clipboard off"
+        );
         ok(&mut s, &[Event::CutTextDropped { count: 1, bytes: 6 }]);
         assert!(
             s.accept(&remote(b"copied")).is_err(),
@@ -687,6 +783,128 @@ mod tests {
         // Server text before Connected is out of order.
         let mut s = start(request());
         assert!(s.accept(&remote(b"early")).is_err());
+    }
+
+    fn connected_text() -> Sequence {
+        let mut s = start(request());
+        ok(&mut s, &[security(8, &[1], 1)]);
+        s.go().unwrap();
+        ok(&mut s, &[connected(800, 600, Auth::None)]);
+        s
+    }
+
+    fn caps(flags: u8, direct_max: u32) -> Event {
+        Event::ClipboardCaps(ServerCaps { flags, direct_max })
+    }
+
+    const AVAILABLE: Event = Event::RemoteClipboard(RemoteClip::Available);
+
+    /// Blocking test 16: every rule for the extended clipboard, each with the case it refuses.
+    #[test]
+    fn extended_clipboard_rules() {
+        let all = ServerCaps::ALL;
+        // News, caps and a lapsed offer only while connected with the clipboard on.
+        for e in [
+            caps(all, 100),
+            AVAILABLE,
+            Event::RemoteClipboard(RemoteClip::NoText),
+            Event::RemoteClipboard(RemoteClip::TooLarge),
+            Event::ClipOfferLapsed,
+        ] {
+            let mut s = start(request());
+            assert!(s.accept(&e).is_err(), "{e:?} before Connected");
+            let mut s = start(Request {
+                clipboard: Mode::Off,
+                ..request()
+            });
+            ok(&mut s, &[security(8, &[1], 1)]);
+            s.go().unwrap();
+            ok(&mut s, &[connected(800, 600, Auth::None)]);
+            assert!(s.accept(&e).is_err(), "{e:?} with the clipboard off");
+        }
+        let mut s = connected_text();
+        ok(
+            &mut s,
+            &[
+                Event::RemoteClipboard(RemoteClip::NoText),
+                Event::RemoteClipboard(RemoteClip::TooLarge),
+                Event::ClipOfferLapsed,
+            ],
+        );
+        // Available only after caps with the request bit.
+        assert!(s.accept(&AVAILABLE).is_err(), "before caps");
+        let mut s = connected_text();
+        ok(
+            &mut s,
+            &[caps(ServerCaps::PROVIDE | ServerCaps::NOTIFY, 100)],
+        );
+        assert!(s.accept(&AVAILABLE).is_err(), "caps without request");
+        // Caps at most once.
+        let mut s = connected_text();
+        assert_eq!(s.clip_caps(), None);
+        ok(&mut s, &[caps(all, 100)]);
+        assert_eq!(
+            s.clip_caps(),
+            Some(ServerCaps {
+                flags: all,
+                direct_max: 100
+            })
+        );
+        assert!(s.accept(&caps(all, 100)).is_err(), "caps twice");
+        // A request only while the last news is Available, and one at a time.
+        let mut s = connected_text();
+        assert!(s.clip_request().is_err(), "no news");
+        ok(&mut s, &[caps(all, 100), AVAILABLE]);
+        assert_eq!(s.clip_request().unwrap(), Command::ClipRequest);
+        assert!(s.clip_request().is_err(), "one open already");
+        ok(&mut s, &[AVAILABLE]);
+        assert!(s.clip_request().is_ok(), "new news, a new request");
+        ok(
+            &mut s,
+            &[Event::CutText(
+                crate::clipboard::RemoteText::from_latin1(b"t").unwrap(),
+            )],
+        );
+        assert!(s.clip_request().is_err(), "the last news is text");
+        ok(&mut s, &[AVAILABLE]);
+        ok(&mut s, &[Event::RemoteClipboard(RemoteClip::NoText)]);
+        assert!(s.clip_request().is_err(), "the last news is a clear");
+        // Sending text voids the news: the server's clipboard is ours now.
+        ok(&mut s, &[AVAILABLE]);
+        s.cut_text(Wire::Extended, text("mine")).unwrap();
+        assert!(s.clip_request().is_err(), "after our own text");
+        // Extended text only after caps that take it (the shared table), classic only Latin-1.
+        let mut s = connected_text();
+        assert!(s.cut_text(Wire::Extended, text("я")).is_err(), "no caps");
+        assert!(s.cut_text(Wire::Classic, text("я")).is_err(), "not Latin-1");
+        assert!(s.cut_text(Wire::Classic, text("\u{e9}")).is_ok());
+        ok(&mut s, &[caps(ServerCaps::REQUEST, 1000)]);
+        assert!(
+            s.cut_text(Wire::Extended, text("я")).is_err(),
+            "caps without provide or notify"
+        );
+        let mut s = connected_text();
+        ok(&mut s, &[caps(ServerCaps::PROVIDE, 3)]);
+        assert!(
+            s.cut_text(Wire::Extended, text("я")).is_ok(),
+            "2 bytes and the NUL"
+        );
+        assert!(
+            s.cut_text(Wire::Extended, text("яя")).is_err(),
+            "over the server's size, and no notify"
+        );
+        let mut s = connected_text();
+        ok(&mut s, &[caps(ServerCaps::NOTIFY, 0)]);
+        assert!(s.cut_text(Wire::Extended, text("яя")).is_ok(), "by notify");
+        // Not after the end.
+        ok(
+            &mut s,
+            &[Event::Closed {
+                reason: CloseReason::Server,
+            }],
+        );
+        assert!(s.cut_text(Wire::Extended, text("я")).is_err());
+        assert!(s.clip_request().is_err());
     }
 
     #[test]

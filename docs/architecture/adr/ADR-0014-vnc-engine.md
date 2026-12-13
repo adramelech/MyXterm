@@ -28,7 +28,8 @@ marked otherwise; every test that depends on one cites it.
      ≤ 512 bytes, 2 ≤ g < p−1, 1 < y < p−1) and never for PROD (it sends the macOS account password to whoever is
      on the path). Phase 2: Tight + JPEG, clipboard, RSA-AES, ContinuousUpdates/Fence.
    - Phase 1 clipboard: ServerCutText is drained (≤ 1 MiB) and dropped; ClientCutText is never sent. Amended
-     2026-12-13: classic cut text in Latin-1 both ways, behind a setting (point 16).
+     2026-12-13: classic cut text in Latin-1 both ways, behind a setting, and UTF-8 by the Extended Clipboard
+     pseudo-encoding (point 16).
 2. **Own client in three crates, the protocol in a helper process per tab.**
    - `crates/rfb` (`myxterm-rfb`): the sans-IO RFB core. Bytes in, actions out; no socket, no clock, no thread.
      Handshake and security-policy state machine, VNC authentication (RustCrypto `des`), VeNCrypt negotiation,
@@ -242,7 +243,8 @@ marked otherwise; every test that depends on one cites it.
     - *Canvas*: kept in the helper (CopyRect needs it); its size is capped by area as well as by side; a resize
       inside an update resets the damage collected so far.
 16. **Clipboard text** (2026-12-13). Classic RFB cut text (rfbproto.rst "ServerCutText", "ClientCutText"), Latin-1
-    only; the Extended Clipboard pseudo-encoding (UTF-8, larger text) is a later step. Settings > Remote desktop >
+    only; the Extended Clipboard pseudo-encoding (UTF-8) was added the same day (amendment at the end of this
+    point). Settings > Remote desktop >
     "Clipboard in VNC tabs", default on, read when a connection starts; it travels in the connect request (pipe
     VERSION 3), and with it off the helper drains and counts server text as in phase 1 and sends none.
     - *Local to remote only on an explicit act*: the paste chord in the captured, focused tab or "Send clipboard
@@ -271,6 +273,33 @@ marked otherwise; every test that depends on one cites it.
     - *macOS*: with the clipboard on, ⌘C, ⌘X and ⌘V go as Ctrl, through the chord mapping RDP tabs use
       (`remote_view::capture::clipboard_chord`); the copy and paste rules shared with RDP live in
       `remote_view::clipboard`.
+    - *Amended 2026-12-13: UTF-8 by the Extended Clipboard pseudo-encoding* (rfbproto.rst "Extended Clipboard
+      Pseudo-encoding"; what we rely on and how we read the spec: `docs/protocols/rfb-extended-clipboard.md`). With
+      the clipboard on, SetEncodings lists the pseudo-encoding last; with it off it is absent and a negative length
+      stays fatal. Pipe VERSION 4: the app's text names its wire (classic or extended), the app may ask for the
+      remote's text (`ClipRequest`), and the helper reports the server's caps once, every clipboard change without
+      text (`RemoteClipboard`: no text, available, too large) and a lapsed offer.
+      - *Caps*: the server's first caps decide; later ones are parsed and ignored. Our caps go once, in reply: text
+        only, request, notify and provide, text size 0. No peek: a peek would make the local clipboard's state leave
+        by itself. Size 0 is the pull model: the server's text stays there until rule A3 below would write it or the
+        user clicks "Copy remote text". Nothing extended is sent before the server's caps.
+      - *Outgoing*: one table (`myxterm_vnc::clipboard::route`) used by the app to choose and by the helper to check:
+        a provide when the server takes text of this size, else a notify answered by one provide on the server's
+        request within 10 s (the text is kept that long, then wiped and the offer withdrawn with an empty notify),
+        else classic Latin-1, else nothing with the Latin-1 notice. The offer is also wiped on hide, newer text,
+        any clipboard news from the server and the end. A provide is one stored zlib block: no compressor in the
+        helper. The 16 KiB cap stays, counted in UTF-8 bytes.
+      - *Incoming*: provides are inflated into the buffer made at connect (no allocation while decoding), at most
+        the declared size, never past the text: other formats are never inflated; compressed data over 1 MiB or
+        text over 1 MiB is drained and reported too large without ending the session. Text is cut at the first
+        NUL, must be valid UTF-8 (otherwise no text), then cleaned as above.
+      - *Echo and clear*: every change of the server's clipboard, with or without text, ends the echo guard and the
+        hold. "The remote holds text" is asked for at once under rule A3, otherwise "Copy remote text" asks (a
+        local act, in view-only and PROD too); its answer is written within 10 s of the click, else a notice.
+        Unasked text the server sends by itself gets no privilege: rule A3 at arrival.
+      - *Residual*: on a server with only the classic clipboard, a copied image sends nothing, so the tab cannot
+        tell that the remote's clipboard changed and the echo guard stays until the remote copies text or a paste
+        sends other text.
 
 ## Consequences
 - More code of our own (the handshake, five decoders, VeNCrypt and their tests: re-estimated after the handshake

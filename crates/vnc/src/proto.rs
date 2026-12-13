@@ -11,15 +11,19 @@
 //! - version 2 adds the relayed transport (ADR-0014 point 13): for a tunnelled session the app relays the server's
 //!   bytes as `Wire` frames with a credit window each way ([`WIRE`]), and the request carries no address;
 //! - version 3 adds clipboard text (ADR-0014 point 16): the request's clipboard mode, `CutText` both ways, each
-//!   checked on decode by the other side ([`crate::clipboard`]).
+//!   checked on decode by the other side ([`crate::clipboard`]);
+//! - version 4 adds the extended clipboard (UTF-8): the wire of a `CutText` command, `ClipRequest`, the server's
+//!   caps as they concern this tab, clipboard news without text, and the end of an unanswered offer.
 
-pub use crate::clipboard::{LocalText, Mode as ClipboardMode, RemoteText};
+pub use crate::clipboard::{
+    LocalText, Mode as ClipboardMode, RemoteClip, RemoteText, ServerCaps, Wire,
+};
 use myxterm_remote_display::pipe::{DecodeError, MAX_STRING, Reader, Writer};
 use myxterm_tlstrust::CertInfo;
 use zeroize::Zeroizing;
 
 /// Pipe version both sides must agree on.
-pub const VERSION: u16 = 3;
+pub const VERSION: u16 = 4;
 /// "VNC1": tells a VNC hello from an RDP one (RDP's hello has no magic).
 pub const MAGIC: u32 = 0x564E_4331;
 /// Largest desktop side the helper accepts (the app's framebuffer cap).
@@ -78,6 +82,7 @@ pub mod tag {
     pub const POINTER: u8 = 0x11;
     pub const RELEASE_ALL: u8 = 0x12;
     pub const CUT_TEXT: u8 = 0x13;
+    pub const CLIP_REQUEST: u8 = 0x14;
     pub const VISIBLE: u8 = 0x20;
     pub const REFRESH: u8 = 0x21;
     pub const DISCONNECT: u8 = 0x30;
@@ -103,6 +108,9 @@ pub mod tag {
     pub const CLOSED: u8 = 0x90;
     pub const FAILED: u8 = 0x91;
     pub const SERVER_CUT_TEXT: u8 = 0x92;
+    pub const REMOTE_CLIPBOARD: u8 = 0x93;
+    pub const CLIPBOARD_CAPS: u8 = 0x94;
+    pub const CLIP_OFFER_LAPSED: u8 = 0x95;
     pub const WIRE_EVENT: u8 = 0xA0;
     pub const WIRE_ACK_EVENT: u8 = 0xA1;
 }
@@ -268,9 +276,15 @@ pub enum Command {
     },
     /// [`Transport::Relay`]: the server side ended and the app found it clean (after at least one server byte).
     WireEnd,
-    /// Clipboard text for the server (ClientCutText), only with [`ClipboardMode::Text`]; the helper writes it before
-    /// any command queued after it (a paste chord's keys).
-    CutText(LocalText),
+    /// Clipboard text for the server, only with [`ClipboardMode::Text`]; the helper writes it before any command
+    /// queued after it (a paste chord's keys). [`Wire::Classic`]: ClientCutText, every character Latin-1.
+    /// [`Wire::Extended`]: a provide or a notify, as [`crate::clipboard::route`] says for the server's caps.
+    CutText {
+        wire: Wire,
+        text: LocalText,
+    },
+    /// Ask the server for its clipboard text (after it said it holds some, [`RemoteClip::Available`]).
+    ClipRequest,
 }
 
 /// Where the handshake is (the Connecting card).
@@ -599,9 +613,15 @@ pub enum Event {
     WireAck {
         bytes: u32,
     },
-    /// Clipboard text from the server (ServerCutText), cleaned, with [`ClipboardMode::Text`] only. Latest wins in
-    /// the reader.
+    /// Clipboard text from the server (classic ServerCutText or an extended provide), cleaned, with
+    /// [`ClipboardMode::Text`] only. Latest wins in the reader, together with [`Event::RemoteClipboard`].
     CutText(RemoteText),
+    /// The server's clipboard changed without text this tab takes (see [`RemoteClip`]).
+    RemoteClipboard(RemoteClip),
+    /// What the server's first extended clipboard caps allow (at most once per connection).
+    ClipboardCaps(ServerCaps),
+    /// Text announced with a notify was not asked for within 10 s: the helper withdrew it and dropped it.
+    ClipOfferLapsed,
 }
 
 fn stage_code(s: Stage) -> u8 {
@@ -854,9 +874,11 @@ impl Command {
                 w.finish()
             }
             Command::WireEnd => Writer::new(WIRE_END).finish(),
-            Command::CutText(t) => exact(CUT_TEXT, t.bytes().len(), |v| {
-                v.extend_from_slice(t.bytes())
+            Command::CutText { wire, text } => exact(CUT_TEXT, 1 + text.as_str().len(), |v| {
+                v.push(wire.code());
+                v.extend_from_slice(text.as_str().as_bytes());
             }),
+            Command::ClipRequest => Writer::new(CLIP_REQUEST).finish(),
         }
     }
 
@@ -939,7 +961,15 @@ impl Command {
             tag::WIRE => Command::Wire(r.take(wire_bytes(p)?.len())?.to_vec()),
             tag::WIRE_ACK => Command::WireAck { bytes: r.u32()? },
             tag::WIRE_END => Command::WireEnd,
-            tag::CUT_TEXT => Command::CutText(LocalText::decode(r.take(p.len())?)?),
+            tag::CUT_TEXT => {
+                let wire = Wire::from_code(r.u8()?).ok_or(DecodeError("clipboard wire"))?;
+                let text = LocalText::decode(r.take(p.len().saturating_sub(1))?)?;
+                if wire == Wire::Classic && !text.is_latin1() {
+                    return Err(DecodeError("clipboard text not Latin-1"));
+                }
+                Command::CutText { wire, text }
+            }
+            tag::CLIP_REQUEST => Command::ClipRequest,
             _ => return Err(DecodeError("unknown command")),
         };
         r.end()?;
@@ -1090,6 +1120,17 @@ impl Event {
             Event::CutText(t) => exact(SERVER_CUT_TEXT, t.as_str().len(), |v| {
                 v.extend_from_slice(t.as_str().as_bytes())
             }),
+            Event::RemoteClipboard(state) => {
+                let mut w = Writer::new(REMOTE_CLIPBOARD);
+                w.u8(state.code());
+                w.finish()
+            }
+            Event::ClipboardCaps(c) => {
+                let mut w = Writer::new(CLIPBOARD_CAPS);
+                w.u8(c.flags).u32(c.direct_max);
+                w.finish()
+            }
+            Event::ClipOfferLapsed => Writer::new(CLIP_OFFER_LAPSED).finish(),
         }
     }
 
@@ -1178,6 +1219,18 @@ impl Event {
             tag::WIRE_EVENT => Event::Wire(r.take(wire_bytes(p)?.len())?.to_vec()),
             tag::WIRE_ACK_EVENT => Event::WireAck { bytes: r.u32()? },
             tag::SERVER_CUT_TEXT => Event::CutText(RemoteText::decode(r.take(p.len())?)?),
+            tag::REMOTE_CLIPBOARD => Event::RemoteClipboard(
+                RemoteClip::from_code(r.u8()?).ok_or(DecodeError("remote clipboard state"))?,
+            ),
+            tag::CLIPBOARD_CAPS => {
+                let flags = r.u8()?;
+                let direct_max = r.u32()?;
+                if flags & !ServerCaps::ALL != 0 || direct_max > crate::clipboard::MAX_DIRECT {
+                    return Err(DecodeError("clipboard caps"));
+                }
+                Event::ClipboardCaps(ServerCaps { flags, direct_max })
+            }
+            tag::CLIP_OFFER_LAPSED => Event::ClipOfferLapsed,
             _ => return Err(DecodeError("unknown event")),
         };
         r.end()?;
@@ -1254,6 +1307,7 @@ pub(crate) mod tests {
             },
             Command::Refresh,
             Command::Disconnect,
+            Command::ClipRequest,
         ]
     }
 
@@ -1319,6 +1373,12 @@ pub(crate) mod tests {
                 numbers: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 detail: ServerText::from_bytes(b"wrong password"),
             },
+            Event::RemoteClipboard(RemoteClip::Available),
+            Event::ClipboardCaps(ServerCaps {
+                flags: ServerCaps::NOTIFY | ServerCaps::REQUEST,
+                direct_max: 0,
+            }),
+            Event::ClipOfferLapsed,
         ]
     }
 
@@ -1395,20 +1455,36 @@ pub(crate) mod tests {
     }
 
     fn local(t: &str) -> LocalText {
-        match crate::clipboard::to_latin1(t) {
-            crate::clipboard::Outgoing::Send(l) => l,
+        match crate::clipboard::local_text(t) {
+            crate::clipboard::Outgoing::Send { text, .. } => text,
             o => panic!("{o:?}"),
         }
     }
 
-    /// Blocking test 4: the clipboard command and event round-trip with their fixed tags, built with their exact size;
-    /// the app's decoder refuses an oversized, non-UTF-8 or unclean payload from the helper, and the helper's
-    /// decoder the same from the app.
+    fn classic(t: &str) -> Command {
+        Command::CutText {
+            wire: Wire::Classic,
+            text: local(t),
+        }
+    }
+
+    fn extended(t: &str) -> Command {
+        Command::CutText {
+            wire: Wire::Extended,
+            text: local(t),
+        }
+    }
+
+    /// The clipboard command and event round-trip with their fixed tags, built with their exact size; the app's
+    /// decoder refuses an oversized, non-UTF-8 or unclean payload from the helper, and the helper's decoder the same
+    /// from the app.
     #[test]
     fn clipboard_text_round_trips_and_each_side_refuses_what_the_other_cannot_send() {
         for c in [
-            Command::CutText(local("caf\u{e9}\r\nline")),
-            Command::CutText(local(&"x".repeat(crate::clipboard::MAX_SEND))),
+            classic("caf\u{e9}\r\nline"),
+            classic(&"x".repeat(crate::clipboard::MAX_SEND)),
+            extended("Привет, 世界 \u{1F600}\r\n"),
+            extended(&"я".repeat(crate::clipboard::MAX_SEND / 2)),
         ] {
             let f = c.encode();
             assert_eq!(f.capacity(), f.len(), "exact size");
@@ -1417,17 +1493,21 @@ pub(crate) mod tests {
             assert_eq!(Command::decode(t, p).unwrap(), c);
         }
         assert_eq!(
-            &Command::CutText(local("a\u{e9}")).encode()[..],
-            &[3, 0, 0, 0, 0x13, b'a', 0xe9],
-            "Latin-1 bytes, as they go on the wire"
+            &classic("a\u{e9}").encode()[..],
+            &[5, 0, 0, 0, 0x13, 0, b'a', 0xc3, 0xa9],
+            "the wire, then the text as UTF-8"
         );
-        let remote = RemoteText::from_latin1(b"caf\xe9\r\nline").unwrap();
+        assert_eq!(
+            &extended("я").encode()[..],
+            &[4, 0, 0, 0, 0x13, 1, 0xd1, 0x8f]
+        );
+        let remote = RemoteText::from_utf8_wire("Привет\r\nline\0".as_bytes()).unwrap();
         let e = Event::CutText(remote.clone());
         let f = e.encode();
         assert_eq!(f.capacity(), f.len(), "exact size");
         assert_eq!(
             &f[4..],
-            &[&[0x92u8][..], "caf\u{e9}\nline".as_bytes()].concat()[..]
+            &[&[0x92u8][..], "Привет\nline".as_bytes()].concat()[..]
         );
         let (t, p) = split(&f);
         assert_eq!(Event::decode(t, p).unwrap(), e);
@@ -1435,8 +1515,7 @@ pub(crate) mod tests {
         let f = Event::CutText(big.clone()).encode();
         let (t, p) = split(&f);
         assert_eq!(Event::decode(t, p).unwrap(), Event::CutText(big));
-        // The app refuses from the helper: empty, oversized, not UTF-8, a character the filter removes or above
-        // U+00FF.
+        // The app refuses from the helper: empty, oversized, not UTF-8, a character the filter removes.
         let over = vec![b'a'; crate::clipboard::MAX_RECEIVE_UTF8 + 1];
         for bad in [
             &b""[..],
@@ -1446,7 +1525,7 @@ pub(crate) mod tests {
             b"a\x00b",
             b"a\rb",
             "\u{1b}[2J".as_bytes(),
-            "\u{100}".as_bytes(),
+            "\u{85}".as_bytes(),
         ] {
             assert!(
                 Event::decode(tag::SERVER_CUT_TEXT, bad).is_err(),
@@ -1454,13 +1533,31 @@ pub(crate) mod tests {
                 &bad[..bad.len().min(8)]
             );
         }
-        // The helper refuses from the app: empty, over the send cap, a NUL, a CR or a control character.
-        let over = vec![b'a'; crate::clipboard::MAX_SEND + 1];
-        for bad in [&b""[..], &over, b"a\x00", b"a\r\n", b"\x1b"] {
-            assert!(Command::decode(tag::CUT_TEXT, bad).is_err());
+        // The helper refuses from the app: no wire, an unknown wire, empty, over the send cap, a NUL, a CR, a control
+        // character, and on the classic wire a character above U+00FF.
+        let mut over = vec![0u8];
+        over.extend(vec![b'a'; crate::clipboard::MAX_SEND + 1]);
+        for bad in [
+            &b""[..],
+            &[2, b'a'],
+            &[0],
+            &[1],
+            &over,
+            b"\x00a\x00",
+            b"\x01a\r\n",
+            b"\x01\x1b",
+            &[0, 0xc4, 0x80],
+            &[0, 0xd1, 0x8f],
+        ] {
+            assert!(Command::decode(tag::CUT_TEXT, bad).is_err(), "{bad:?}");
         }
+        assert_eq!(
+            Command::decode(tag::CUT_TEXT, &[1, 0xc4, 0x80]).unwrap(),
+            extended("\u{100}"),
+            "U+0100 goes on the extended wire"
+        );
         // Never printed.
-        let shown = format!("{:?} {:?}", Command::CutText(local("hunter2")), e);
+        let shown = format!("{:?} {:?}", classic("hunter2"), e);
         assert!(
             !shown.contains("hunter2") && !shown.contains("line"),
             "{shown}"
@@ -1473,12 +1570,65 @@ pub(crate) mod tests {
         assert!(Command::decode(t, &p).is_err());
     }
 
+    /// Blocking test 15: the request, the server's clipboard news, its caps and the lapsed offer round-trip with
+    /// their tags and sizes; unknown states, flags and sizes over the clamp are refused.
+    #[test]
+    fn extended_clipboard_messages_round_trip_and_refuse_what_cannot_be() {
+        assert_eq!(&Command::ClipRequest.encode()[..], &[1, 0, 0, 0, 0x14]);
+        assert_eq!(Command::decode(0x14, &[]).unwrap(), Command::ClipRequest);
+        assert!(Command::decode(0x14, &[0]).is_err(), "no payload");
+        for (e, bytes) in [
+            (
+                Event::RemoteClipboard(RemoteClip::NoText),
+                vec![2, 0, 0, 0, 0x93, 0],
+            ),
+            (
+                Event::RemoteClipboard(RemoteClip::Available),
+                vec![2, 0, 0, 0, 0x93, 1],
+            ),
+            (
+                Event::RemoteClipboard(RemoteClip::TooLarge),
+                vec![2, 0, 0, 0, 0x93, 2],
+            ),
+            (
+                Event::ClipboardCaps(ServerCaps {
+                    flags: ServerCaps::ALL,
+                    direct_max: 65535,
+                }),
+                vec![6, 0, 0, 0, 0x94, 7, 0xff, 0xff, 0, 0],
+            ),
+            (
+                Event::ClipboardCaps(ServerCaps {
+                    flags: 0,
+                    direct_max: 0,
+                }),
+                vec![6, 0, 0, 0, 0x94, 0, 0, 0, 0, 0],
+            ),
+            (Event::ClipOfferLapsed, vec![1, 0, 0, 0, 0x95]),
+        ] {
+            assert_eq!(&e.encode()[..], &bytes[..], "{e:?}");
+            let (t, p) = split(&bytes);
+            assert_eq!(Event::decode(t, p).unwrap(), e);
+        }
+        assert!(Event::decode(0x93, &[3]).is_err(), "unknown state");
+        assert!(Event::decode(0x93, &[]).is_err());
+        assert!(
+            Event::decode(0x94, &[8, 0, 0, 0, 0]).is_err(),
+            "unknown flag"
+        );
+        assert!(
+            Event::decode(0x94, &[1, 0, 0, 1, 0]).is_err(),
+            "a size over the clamp"
+        );
+        assert!(Event::decode(0x95, &[0]).is_err());
+    }
+
     #[test]
     fn byte_fixtures() {
-        // Hello: version 3 and "VNC1". RDP's hello is `version u16` alone: neither side decodes the other's.
+        // Hello: version 4 and "VNC1". RDP's hello is `version u16` alone: neither side decodes the other's.
         assert_eq!(
             &Command::Hello.encode()[..],
-            &[7, 0, 0, 0, 0x01, 3, 0, 0x31, 0x43, 0x4E, 0x56]
+            &[7, 0, 0, 0, 0x01, 4, 0, 0x31, 0x43, 0x4E, 0x56]
         );
         assert!(Command::decode(0x01, &[9, 0]).is_err(), "an RDP hello");
         assert!(Event::decode(0x81, &[9, 0]).is_err(), "an RDP hello ack");
@@ -1489,6 +1639,10 @@ pub(crate) mod tests {
         assert!(
             Command::decode(0x01, &[2, 0, 0x31, 0x43, 0x4E, 0x56]).is_err(),
             "another pipe version (2: no clipboard)"
+        );
+        assert!(
+            Command::decode(0x01, &[3, 0, 0x31, 0x43, 0x4E, 0x56]).is_err(),
+            "another pipe version (3: Latin-1 clipboard only)"
         );
         assert_eq!(
             &Command::Go { nonce: 1 }.encode()[..],
