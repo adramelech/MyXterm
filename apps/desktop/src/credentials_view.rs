@@ -9,6 +9,12 @@
 //! VAULT-102: a credential's secret may instead live in 1Password, Bitwarden or KeePassXC. The form then takes a
 //! reference (kept in the keychain record with the scope) and offers Test, which fetches once off the UI thread and
 //! reports only the length; the value is wiped at once.
+//!
+//! PROTO-004: a password remembered on the VNC sign-in card is scoped to exactly one VNC server and route (the SSH
+//! tunnel it is reached through). Its row carries a `VNC` plate and says what it is used for; nothing here edits that
+//! scope or turns "may be sent unencrypted" on for it (only off). The row learns the kind from the keychain record
+//! once it was read in this run ([`crate::vault_io::cached`]): listing never reads the keychain, and the vault refuses
+//! every change the page doesn't offer anyway.
 
 use crate::assets::icon;
 use crate::secure_input::SecureInput;
@@ -19,7 +25,7 @@ use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, Task,
     Window, div, prelude::*, px,
 };
-use myxterm_vault::credentials::{Credential, CredentialStore, Kind};
+use myxterm_vault::credentials::{Credential, CredentialStore, Kind, ScopeKind};
 use myxterm_vault::external::{
     self, BitwardenField, Cancel, ExecIdentity, ExternalRef, FetchOptions, OwnedUnlockPrompt,
     ProviderKind, TrustProblem,
@@ -84,6 +90,54 @@ impl TestError {
             program: program.map(|i| i.executed.display().to_string()),
             cli_text: e.cli_text(),
         }
+    }
+}
+
+/// The "Used for" sentence of a VNC credential: the server, and the SSH tunnel it is reached through. `None` for
+/// anything that isn't a VNC identity.
+pub(crate) fn used_for_text(identity: &str) -> Option<String> {
+    let parts = myxterm_vault::parse_identity(identity)?;
+    let server = format!("{}:{}", parts.server.host, parts.server.port);
+    Some(match parts.via {
+        None => format!("Only for the VNC server {server}"),
+        Some(via) => format!(
+            "Only for the VNC server {server} through the SSH tunnel {}:{}",
+            via.host, via.port
+        ),
+    })
+}
+
+/// Under "Used for" in a VNC credential's form.
+const VNC_SCOPE_NOTE: &str = "Set by \"Remember this password\" on the VNC sign-in card and can't be changed here. To use this password for another server or tunnel, sign in there and tick Remember.";
+
+/// Why the page doesn't turn "may be sent unencrypted" on for a VNC credential.
+const VNC_UNENCRYPTED_ON_CARD: &str = "a VNC password may be sent unencrypted only after you allow it on the VNC sign-in card, next to the warning";
+
+/// The VNC identity of credential `id`, if its keychain record was read in this run and it is one. Never touches
+/// the OS store.
+fn cached_identity(id: &str) -> Option<String> {
+    crate::vault_io::cached(id).and_then(|c| c.identity().map(str::to_string))
+}
+
+/// The row's "may be sent unencrypted" button, if any: a keychain-stored login password can turn it on (after a
+/// second click) and off; a VNC password only off ("Stop allowing unencrypted"), never on.
+fn unencrypted_action(
+    kind: Kind,
+    external: bool,
+    vnc: bool,
+    on: bool,
+    asking: bool,
+) -> Option<&'static str> {
+    if external || kind != Kind::Password {
+        None
+    } else if vnc {
+        on.then_some("Stop allowing unencrypted")
+    } else if on {
+        Some("Encrypted only")
+    } else if asking {
+        Some("Allow unencrypted?")
+    } else {
+        Some("Allow unencrypted")
     }
 }
 
@@ -481,6 +535,10 @@ impl CredentialsView {
         };
         let current = row.unencrypted;
         let label = row.label.clone();
+        // A VNC password is never turned on here (the row offers no such action).
+        if !current && cached_identity(id).is_some() {
+            return;
+        }
         if !current && self.confirm_unencrypted.as_deref() != Some(id) {
             self.confirm_unencrypted = Some(id.to_string());
             cx.notify();
@@ -492,6 +550,10 @@ impl CredentialsView {
             format!("Updating \u{201c}{label}\u{201d} in the {}\u{2026}", store_name()),
             move |store| {
                 let mut c = store.details(&id).map_err(|e| e.to_string())?;
+                crate::vault_io::remember_details(&c);
+                if c.scope_kind == ScopeKind::Identity && !current {
+                    return Err(VNC_UNENCRYPTED_ON_CARD.to_string());
+                }
                 c.allow_unencrypted = !current;
                 store.update(&id, c).map_err(|e| e.to_string())?;
                 if let Ok(c) = store.details(&id) {
@@ -713,6 +775,8 @@ impl CredentialsView {
             label,
             username: Some(text(&form.username)).filter(|u| !u.is_empty()),
             kind: form.kind,
+            // The page creates host credentials only; a VNC one comes from the VNC sign-in card.
+            scope_kind: ScopeKind::Hosts,
             hosts: text(&form.hosts)
                 .split([',', ' '])
                 .map(str::trim)
@@ -1592,6 +1656,25 @@ impl CredentialsView {
                 })
                 .child(row("Login name", form.username.clone().into_any_element()))
                 .child(row("Allowed hosts", form.hosts.clone().into_any_element()));
+        } else if let FormMode::Rotate { id, .. } = &form.mode
+            && let Some(used_for) = cached_identity(id).as_deref().and_then(used_for_text)
+        {
+            // A VNC password: its scope is shown, never edited (no hosts field, no unencrypted tick).
+            d = d.child(row(
+                "Used for",
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(div().text_color(c(color::TEXT)).child(used_for))
+                    .child(
+                        div()
+                            .text_size(px(size::CAPTION))
+                            .text_color(c(color::TEXT_TERTIARY))
+                            .child(VNC_SCOPE_NOTE),
+                    )
+                    .into_any_element(),
+            ));
         }
         match form.source.filter(|_| adding) {
             None => {
@@ -1983,6 +2066,14 @@ impl Render for CredentialsView {
                     .overflow_hidden();
                 for (i, e) in store.list().iter().enumerate() {
                     let used = self.usage.get(&e.id).copied().unwrap_or(0);
+                    let vnc_used_for = cached_identity(&e.id).as_deref().and_then(used_for_text);
+                    let unenc_action = unencrypted_action(
+                        e.kind,
+                        e.provider.is_some(),
+                        vnc_used_for.is_some(),
+                        e.unencrypted,
+                        self.confirm_unencrypted.as_deref() == Some(e.id.as_str()),
+                    );
                     let (id1, id2, label) = (e.id.clone(), e.id.clone(), e.label.clone());
                     let confirming = self.confirm_delete.as_deref() == Some(e.id.as_str());
                     list = list.child(
@@ -2028,8 +2119,18 @@ impl Render for CredentialsView {
                                                     ""
                                                 }
                                             )),
-                                    ),
+                                    )
+                                    // A VNC password: what it is for, read-only.
+                                    .when_some(vnc_used_for.clone(), |d, used_for| {
+                                        d.child(
+                                            div()
+                                                .text_size(px(size::CAPTION))
+                                                .text_color(c(color::TEXT_SECONDARY))
+                                                .child(used_for),
+                                        )
+                                    }),
                             )
+                            .when(vnc_used_for.is_some(), |d| d.child(plate("VNC".into(), color::TEXT_SECONDARY, false)))
                             .when_some(e.provider, |d, p| {
                                 d.child(plate(p.name().to_uppercase(), color::TEXT_SECONDARY, false))
                             })
@@ -2039,22 +2140,11 @@ impl Render for CredentialsView {
                             .when(crate::ssh_tab::is_rejected(&e.id), |d| {
                                 d.child(plate("REJECTED".into(), color::ERROR, false))
                             })
-                            .when(e.provider.is_none() && e.kind == Kind::Password, |d| {
+                            .when_some(unenc_action, |d, text| {
                                 let id3 = e.id.clone();
                                 let asking = self.confirm_unencrypted.as_deref() == Some(e.id.as_str());
                                 d.child(
-                                    Workspace::button(
-                                        "cred-unenc",
-                                        "lock",
-                                        if e.unencrypted {
-                                            "Encrypted only"
-                                        } else if asking {
-                                            "Allow unencrypted?"
-                                        } else {
-                                            "Allow unencrypted"
-                                        },
-                                        false,
-                                    )
+                                    Workspace::button("cred-unenc", "lock", text, false)
                                     .id(("unenc", i))
                                     .h(px(28.0))
                                     .when(asking, |d| d.text_color(c(color::WARN)))
@@ -2322,5 +2412,93 @@ mod tests {
                 "{stop} has no stop handle"
             );
         }
+    }
+
+    /// PROTO-004 (vault design test 10): a VNC credential's row and its form say what it is for, never show a hosts
+    /// input, and never offer to turn "may be sent unencrypted" on (only off).
+    #[test]
+    fn a_vnc_credential_shows_its_scope_and_never_widens_it() {
+        assert_eq!(
+            used_for_text("vnc/desk.example:5900").as_deref(),
+            Some("Only for the VNC server desk.example:5900")
+        );
+        assert_eq!(
+            used_for_text("vnc@bastion.example:22/127.0.0.1:5901").as_deref(),
+            Some(
+                "Only for the VNC server 127.0.0.1:5901 through the SSH tunnel bastion.example:22"
+            )
+        );
+        assert_eq!(used_for_text("db1.example"), None);
+        assert_eq!(used_for_text("*"), None);
+        assert_eq!(
+            VNC_SCOPE_NOTE,
+            "Set by \"Remember this password\" on the VNC sign-in card and can't be changed here. To use this password for another server or tunnel, sign in there and tick Remember."
+        );
+        // The row's button: a VNC password only ever offers to stop.
+        for asking in [false, true] {
+            assert_eq!(
+                unencrypted_action(Kind::Password, false, true, false, asking),
+                None
+            );
+        }
+        assert_eq!(
+            unencrypted_action(Kind::Password, false, true, true, false),
+            Some("Stop allowing unencrypted")
+        );
+        // Host credentials keep their buttons.
+        assert_eq!(
+            unencrypted_action(Kind::Password, false, false, false, false),
+            Some("Allow unencrypted")
+        );
+        assert_eq!(
+            unencrypted_action(Kind::Password, false, false, false, true),
+            Some("Allow unencrypted?")
+        );
+        assert_eq!(
+            unencrypted_action(Kind::Password, false, false, true, false),
+            Some("Encrypted only")
+        );
+        assert_eq!(
+            unencrypted_action(Kind::KeyPassphrase, false, false, false, false),
+            None
+        );
+        assert_eq!(
+            unencrypted_action(Kind::Password, true, false, false, false),
+            None
+        );
+
+        let src = include_str!("credentials_view.rs");
+        let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
+        // One unencrypted button, labelled only by `unencrypted_action`.
+        assert_eq!(code.matches("\"cred-unenc\"").count(), 1);
+        assert!(code.contains("Workspace::button(\"cred-unenc\", \"lock\", text, false)"));
+        // The hosts field exists only in "New credential"; the VNC "Used for" row is read-only text.
+        let form = &code[code.find("fn form_view(").unwrap()..];
+        let form = &form[..form.find("\n    }\n").unwrap()];
+        assert_eq!(form.matches("form.hosts").count(), 1);
+        let adding = form.find("if adding {").unwrap();
+        let hosts = form.find("form.hosts").unwrap();
+        let used_for = form.find("\"Used for\"").unwrap();
+        assert!(adding < hosts && hosts < used_for);
+        let block = &form[used_for..];
+        let block = &block[..block.find("));\n        }").unwrap()];
+        for control in [
+            "TextInput",
+            "SecureInput",
+            "form.",
+            "on_click",
+            "unencrypted_checkbox",
+            "track_focus",
+        ] {
+            assert!(!block.contains(control), "{control} in the VNC form");
+        }
+        // Turning it on is refused before and inside the store job.
+        let toggle = &code[code.find("fn toggle_unencrypted(").unwrap()..];
+        let toggle = &toggle[..toggle.find("\n    }\n").unwrap()];
+        assert!(toggle.contains("if !current && cached_identity(id).is_some()"));
+        assert!(toggle.contains("c.scope_kind == ScopeKind::Identity && !current"));
+        // The page never creates an identity credential.
+        assert!(!code.contains("scope_kind: ScopeKind::Identity"));
+        assert!(!code.contains("remember_identity"));
     }
 }

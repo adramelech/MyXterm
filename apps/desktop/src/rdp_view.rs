@@ -36,7 +36,7 @@ use gpui::{
 };
 use myxterm_rdp::client::{Flush, Outbox};
 use myxterm_rdp::host_security::{HostSecurity, TlsGate};
-use myxterm_rdp::input::{Fit, Keyboard, Mods, Wheel, is_text_key};
+use myxterm_rdp::input::{Fit, Keyboard, Wheel, is_text_key};
 use myxterm_rdp::proto::{
     ClipboardMode, Command, ConnectRequest, Event, NlaPolicy, RemoteFile, SecretText, Stage,
     clipboard_text_fits,
@@ -57,6 +57,9 @@ use crate::remote_view::capture::{
     clipboard_chord, is_release_chord, mods, os_reserved, plain_tab,
 };
 use crate::remote_view::chrome::{self, strip_button};
+use crate::remote_view::clipboard::{
+    PROD_CONFIRM_WINDOW, RemoteCopy, is_copy, is_paste, remote_copy,
+};
 #[cfg(test)]
 use crate::remote_view::tiles::tile_image;
 use crate::remote_view::tiles::{self, Tile};
@@ -71,29 +74,6 @@ static CLIPBOARD_ALLOWED: AtomicBool = AtomicBool::new(true);
 /// Applies the clipboard setting to RDP tabs connected from now on.
 pub fn set_clipboard_allowed(on: bool) {
     CLIPBOARD_ALLOWED.store(on, Ordering::Relaxed);
-}
-
-/// Remote text reaches the local clipboard only this soon after the user's last input in that pane
-/// (RDP_CLIPBOARD_R1 Q1): a remote that copies on its own can't swap the clipboard behind the user's back.
-const REMOTE_COPY_WINDOW: Duration = Duration::from_secs(3);
-
-/// A second paste press confirming a multi-line paste into a PROD host must come this soon (RDP_CLIPBOARD_R1 B7).
-const PROD_CONFIRM_WINDOW: Duration = Duration::from_secs(5);
-
-/// What remote text may do on arrival.
-#[derive(Debug, PartialEq, Eq)]
-enum RemoteCopy {
-    /// Straight to the OS clipboard.
-    Write,
-    /// Kept in the pane; "Copy remote text" in the strip puts it on the clipboard.
-    Hold,
-}
-
-fn remote_copy(captured: bool, since_input: Option<Duration>) -> RemoteCopy {
-    match since_input {
-        Some(d) if captured && d <= REMOTE_COPY_WINDOW => RemoteCopy::Write,
-        _ => RemoteCopy::Hold,
-    }
 }
 
 /// File paths on the OS clipboard (files copied in Finder or Explorer), if any. Copies that came from a remote
@@ -118,11 +98,6 @@ fn clipboard_paths(cx: &mut gpui::App) -> Option<Vec<PathBuf>> {
 
 /// How soon after a copy gesture the remote's file list must arrive to come to the clipboard by itself.
 const COPY_GESTURE_WINDOW: Duration = Duration::from_secs(2);
-
-/// Copy or cut in the remote (after [`clipboard_chord`]): Ctrl+C, Ctrl+X, Ctrl+Insert.
-fn is_copy(key: &str, m: Mods) -> bool {
-    m.control && !m.alt && !m.platform && matches!(key, "c" | "x" | "insert")
-}
 
 /// A fingerprint of the OS clipboard (text and file paths), to tell whether it changed.
 fn clip_fingerprint(cx: &mut gpui::App) -> u64 {
@@ -178,12 +153,6 @@ fn text_hash(s: &str) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     s.hash(&mut h);
     h.finish()
-}
-
-/// Paste in the remote: Ctrl+V (after [`clipboard_chord`]) or Shift+Insert.
-fn is_paste(key: &str, m: Mods) -> bool {
-    (key == "v" && m.control && !m.alt && !m.platform)
-        || (key == "insert" && m.shift && !m.control && !m.alt && !m.platform)
 }
 
 /// On the sign-in card when an NLA server asked for a password and none was typed (BUG-054).
@@ -2326,7 +2295,7 @@ impl RdpView {
                 self.send_password(nonce, password, cx);
             }
             Source::Credential => {
-                let Some((id, _, _)) = self.credential.clone() else {
+                let Some((id, label, _)) = self.credential.clone() else {
                     return self.vault_failed("the saved credential is gone".into(), cx);
                 };
                 let host = self.host.clone();
@@ -2344,11 +2313,20 @@ impl RdpView {
                             exact_scope: false,
                         },
                     )
-                    .map_err(|e| e.to_string())
+                    .map_err(|e| match e {
+                        // A VNC password assigned to an RDP session by hand.
+                        myxterm_vault::Error::IdentityOnly { .. } => {
+                            myxterm_vault::identity_only_text(&label)
+                        }
+                        e => format!("The saved credential can't be used: {e}"),
+                    })
                     .and_then(|rel| {
                         String::from_utf8(rel.secret.expose().to_vec())
                             .map(Zeroizing::new)
-                            .map_err(|_| "the saved password isn't valid text".to_string())
+                            .map_err(|_| {
+                                "The saved credential can't be used: the saved password isn't valid text"
+                                    .to_string()
+                            })
                     })
                 });
                 self.vault_task = Some(cx.spawn(async move |this, cx| {
@@ -2366,10 +2344,7 @@ impl RdpView {
                                     cx,
                                 ),
                             Ok(password) => v.send_password(nonce, password, cx),
-                            Err(e) => v.vault_failed(
-                                format!("The saved credential can't be used: {e}"),
-                                cx,
-                            ),
+                            Err(e) => v.vault_failed(e, cx),
                         }
                     });
                 }));

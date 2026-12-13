@@ -140,6 +140,33 @@ impl<P: Pipe> Session<P> {
         Ok(())
     }
 
+    /// Clipboard text for the server, queued like a key (never dropped, in order: a paste chord's keys queued after
+    /// it reach the server after the text). Refused by [`Sequence::cut_text`] outside a connected session, with the
+    /// clipboard off, or on a wire the server cannot take.
+    pub fn cut_text(
+        &mut self,
+        wire: crate::clipboard::Wire,
+        text: crate::clipboard::LocalText,
+    ) -> Result<(), Violation> {
+        if self.stopped {
+            return Err(Violation("the session stopped"));
+        }
+        let c = self.sequence.cut_text(wire, text)?;
+        self.queue(c.encode());
+        Ok(())
+    }
+
+    /// Ask the server for the text it said it holds (refused by [`Sequence::clip_request`] unless that is the last
+    /// news and nothing was asked for it yet).
+    pub fn clip_request(&mut self) -> Result<(), Violation> {
+        if self.stopped {
+            return Err(Violation("the session stopped"));
+        }
+        let c = self.sequence.clip_request()?;
+        self.queue(c.encode());
+        Ok(())
+    }
+
     /// The tab was shown or hidden. Hiding also releases everything held.
     pub fn visible(&mut self, shown: bool) {
         if !shown {
@@ -470,6 +497,27 @@ mod tests {
         assert_eq!(&t[1].1[..8], &11u64.to_le_bytes());
         // Input before Connected is dropped.
         assert!(!s.key(0x61, true));
+    }
+
+    /// Clipboard text waits in the backlog like a key and is never overtaken by the keys queued after it.
+    #[test]
+    fn clipboard_text_goes_before_the_keys_queued_after_it() {
+        let f = Fake::default();
+        let mut s = connected_session(&f);
+        f.cap.set(0);
+        let crate::clipboard::Outgoing::Send { text: t, .. } =
+            crate::clipboard::local_text("pasted")
+        else {
+            panic!()
+        };
+        s.cut_text(crate::clipboard::Wire::Classic, t).unwrap();
+        assert!(s.key(0x76, true));
+        assert_eq!(s.backlog(), 2);
+        f.cap.set(usize::MAX);
+        s.flush();
+        let t: Vec<u8> = tags(&f).iter().map(|(t, _)| *t).collect();
+        assert_eq!(t, vec![tag::CUT_TEXT, tag::KEY]);
+        assert_eq!(tags(&f)[0].1, b"\0pasted");
     }
 
     /// VNC-UI-R4 M3: a modifier pressed while input is off is refused and `input` says so, so the view resets its

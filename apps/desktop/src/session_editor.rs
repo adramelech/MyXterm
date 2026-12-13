@@ -379,6 +379,10 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 if s.tls_forget {
                     o.push(B::TlsForget.into());
                 }
+                // The password the tab remembered: Forget.
+                if s.pw_listed {
+                    o.push(B::PwForget.into());
+                }
             }
         }
         Kind::Local => o.extend([Stop::from(F::Workdir), G::Shell.into()]),
@@ -1570,8 +1574,9 @@ impl SessionEditor {
                 e.port = parse_num::<u16>("port", &self.text(field, cx))?.filter(|p| *p != default);
                 e.jump = None;
                 e.identity_file = None;
-                // RDP in a tab can sign in with a named credential (its password goes to NLA only).
-                e.credential = if rdp { self.credential.clone() } else { None };
+                // RDP in a tab can sign in with a named credential (its password goes to NLA only); VNC keeps the
+                // password the tab remembered (or none after Forget).
+                e.credential = self.credential.clone();
                 e.ssh = Default::default();
                 e.desktop = myxterm_sessions::DesktopOptions {
                     tunnel_via: self.tunnel_via.clone(),
@@ -2383,6 +2388,13 @@ impl SessionEditor {
     fn set_kind(&mut self, kind: Kind, cx: &mut Context<Self>) {
         if self.kind == kind {
             return;
+        }
+        // A VNC password answers only its VNC server, and a host credential never answers VNC: neither carries over
+        // (the VNC "Forget" would otherwise delete another type's credential).
+        if !keeps_credential(self.kind, kind) {
+            self.credential = None;
+            self.pw_forget_armed = false;
+            self.pw_notice = None;
         }
         self.kind = kind;
         self.error = None;
@@ -4130,17 +4142,132 @@ impl SessionEditor {
                     .text_color(c(color::TEXT_TERTIARY))
                     .child(client),
             )
-            // VAULT_R1 §5: no embedded VNC yet, and the system viewer takes a password only through its URL or
-            // command line (visible to other processes), so no "Remember this password" is offered for VNC.
-            // The remember-password note is about the system viewer: hidden when the tab opens the session.
-            .when(!rdp && !self.vnc_opens_in_tab(), |d| {
+            // ADR-0014 point 9: the tab's sign-in card remembers a password; the system viewer takes one only through
+            // its URL or command line (visible to other processes), so nothing is remembered for it.
+            .when(!rdp, |d| {
                 d.child(
                     div()
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_TERTIARY))
-                        .child(vnc_remember_note()),
+                        .child(vnc_remember_note(
+                            self.vnc_opens_in_tab(),
+                            crate::credentials_view::store_name(),
+                        )),
                 )
+                .children(self.vnc_saved_password(cx))
             })
+    }
+
+    /// VNC: the password the tab remembered for this session, `Saved password: "{label}"`, and Forget.
+    fn vnc_saved_password(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        let id = self.credential.as_ref()?;
+        let label = self
+            .credentials
+            .iter()
+            .find(|(i, _)| i == id)
+            .map(|(_, l)| l.clone());
+        if label.is_none() && self.pw_notice.is_none() {
+            return None;
+        }
+        let mut col = div().flex().flex_col().gap(px(6.0));
+        if let Some(label) = label {
+            let row = div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_2()
+                .child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(format!("Saved password: \u{201c}{label}\u{201d}")),
+                )
+                .child(
+                    self.stop(
+                        Button::PwForget.into(),
+                        Workspace::button(
+                            "pw-forget",
+                            "close",
+                            if self.pw_forget_armed {
+                                "Remove it? Click again"
+                            } else {
+                                "Forget"
+                            },
+                            false,
+                        ),
+                        cx,
+                    )
+                    .h(px(26.0))
+                    .when(self.pw_forget_armed, |d| d.text_color(c(color::ERROR)))
+                    .on_click(
+                        cx.listener(|this, _, window, cx| this.forget_vnc_password(window, cx)),
+                    ),
+                );
+            col = col.child(row);
+            if self.pw_forget_armed {
+                col = col.child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::WARN))
+                        .child(format!(
+                            "No other session uses it: this removes it from the {}, and the tab asks for the password again.",
+                            crate::credentials_view::store_name()
+                        )),
+                );
+            }
+        }
+        if let Some(b) = &self.pw_busy {
+            col = col.child(
+                div()
+                    .id("pw-busy")
+                    .role(gpui::Role::Status)
+                    .aria_label(b.clone())
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(b.clone()),
+            );
+        } else if let Some((n, failed)) = &self.pw_notice {
+            col = col.child(
+                div()
+                    .id("pw-notice")
+                    .role(if *failed {
+                        gpui::Role::Alert
+                    } else {
+                        gpui::Role::Status
+                    })
+                    .aria_label(n.clone())
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(if *failed { color::WARN } else { color::OK }))
+                    .child(n.clone()),
+            );
+        }
+        Some(col.into_any_element())
+    }
+
+    /// VNC "Forget": with other saved sessions using the password, this session only stops using it (Save keeps
+    /// that); with none, the first press arms and the second removes it from the OS store ([`Self::forget_password`]).
+    fn forget_vnc_password(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.pw_busy.is_some() {
+            return;
+        }
+        let Some(id) = self.credential.clone() else {
+            return;
+        };
+        let mine = usize::from(self.base.credential.as_deref() == Some(id.as_str()));
+        let others = crate::vault_io::sessions_using(&id).saturating_sub(mine);
+        if others == 0 {
+            self.forget_password(window, cx);
+            return;
+        }
+        let label = self
+            .credentials
+            .iter()
+            .find(|(i, _)| *i == id)
+            .map_or_else(String::new, |(_, l)| l.clone());
+        self.credential = None;
+        self.pw_forget_armed = false;
+        self.pw_notice = Some((vnc_unassigned_text(&label, others), false));
+        cx.notify();
     }
 
     /// Whether this VNC session, as edited, opens in the MyXterm tab (Settings and the engine allow it, and Open in
@@ -4850,17 +4977,40 @@ impl Render for SessionEditor {
 /// Telnet / serial credential hint (VAULT_R1 §5).
 const TELNET_SAVED_HINT: &str = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked \u{201c}May be sent unencrypted\u{201d} in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions.";
 
-/// Why VNC sessions have no "Remember this password" (the session editor's note).
 /// Under "Open in" for a PROD VNC session that opens in the system app (VNC-DEFAULT B1).
 const PROD_SYSTEM_VNC_NOTE: &str =
     "PROD: MyXterm cannot check or require encryption in the system VNC app.";
 
-fn vnc_remember_note() -> &'static str {
+/// The session editor's VNC password note: the tab's sign-in card remembers a password (ADR-0014 point 9); the system
+/// viewer never gets one from MyXterm.
+fn vnc_remember_note(opens_in_tab: bool, store: &str) -> String {
+    if opens_in_tab {
+        return format!(
+            "The sign-in card offers \u{201c}Remember this password\u{201d}. It is kept in the {store} for this server and route only (host, port and SSH tunnel) and is never sent over an unencrypted connection unless you tick \u{201c}May be sent unencrypted\u{201d} on that card. PROD sessions always show the card."
+        );
+    }
     match myxterm_vault::remember::offer(myxterm_vault::remember::Channel::NoSafePath, true, false)
     {
-        myxterm_vault::remember::Offer::NotOffered(why) => why,
-        myxterm_vault::remember::Offer::Offered { .. } => "",
+        myxterm_vault::remember::Offer::NotOffered(why) => why.to_string(),
+        myxterm_vault::remember::Offer::Offered { .. } => String::new(),
     }
+}
+
+/// Whether the chosen credential stays when the session's type changes from `from` to `to`: not into or out of VNC.
+fn keeps_credential(from: Kind, to: Kind) -> bool {
+    (from == Kind::Vnc) == (to == Kind::Vnc)
+}
+
+/// VNC "Forget" when other saved sessions still use the password: this session only stops using it.
+fn vnc_unassigned_text(label: &str, others: usize) -> String {
+    let still = if others == 1 {
+        "1 other session still uses it".to_string()
+    } else {
+        format!("{others} other sessions still use it")
+    };
+    format!(
+        "This session no longer uses the saved password \u{201c}{label}\u{201d} ({still}). Save this session to keep that."
+    )
 }
 
 #[cfg(test)]
@@ -5053,6 +5203,38 @@ mod tests {
             tls_forget: false,
             term_other: false,
         }
+    }
+
+    /// VNC Remember blocking test 15: the note says what the tab does, or why the system app gets nothing; a saved
+    /// password's Forget is a Tab stop after the VNC security controls; Forget's shared-password sentence.
+    #[test]
+    fn the_vnc_password_note_and_forget_follow_where_the_session_opens() {
+        let tab = super::vnc_remember_note(true, "Keychain");
+        assert!(
+            tab.contains("Remember this password") && tab.contains("Keychain"),
+            "{tab}"
+        );
+        assert!(
+            tab.contains("May be sent unencrypted") && tab.contains("PROD"),
+            "{tab}"
+        );
+        let system = super::vnc_remember_note(false, "Keychain");
+        assert!(!system.is_empty() && system != tab);
+        assert!(!system.contains("Remember this password"), "{system}");
+        let mut s = new_shape(Kind::Vnc);
+        let order = tab_order(&s);
+        assert!(!order.contains(&Stop::Button(Button::PwForget)));
+        s.pw_listed = true;
+        let order = tab_order(&s);
+        let at = |stop: Stop| order.iter().position(|o| *o == stop).expect("a stop");
+        assert!(at(Stop::Button(Button::PwForget)) > at(Stop::Check(Check::RequireTls)));
+        assert!(super::vnc_unassigned_text("VNC lab", 1).contains("1 other session still uses it"));
+        assert!(super::vnc_unassigned_text("VNC lab", 3).contains("3 other sessions still use it"));
+        // A type change into or out of VNC drops the credential; other changes keep it.
+        assert!(!super::keeps_credential(Kind::Rdp, Kind::Vnc));
+        assert!(!super::keeps_credential(Kind::Vnc, Kind::Ssh));
+        assert!(super::keeps_credential(Kind::Ssh, Kind::Telnet));
+        assert!(super::keeps_credential(Kind::Rdp, Kind::Ssh));
     }
 
     const FOOTER: [Stop; 3] = [

@@ -1,9 +1,10 @@
 //! The app's security decisions for one VNC attempt, as pure functions (ADR-0014 points 5-7 and 14, design review
 //! VNC-UI-R4 B1, M2, M5): which choices the request allows and why, what to record afterwards, and which card a
-//! failure shows. The view only draws what these return.
+//! failure shows, and what the password card does with "Remember this password" and a saved password
+//! (ADR-0014 point 9). The view only draws what these return.
 
 use crate::proto::{
-    FailKind, MAX_PIXELS, MAX_SIDE, Offered, allowed, engine_error, net_error, security,
+    Auth, FailKind, MAX_PIXELS, MAX_SIDE, Offered, allowed, engine_error, net_error, security,
     timeout_at, tls_error,
 };
 use crate::records::Word;
@@ -161,6 +162,8 @@ pub enum Button {
     SystemClient,
     /// Open the tunnel's SSH session in a terminal tab (to check and save its host key).
     OpenSshSession,
+    /// After the server refused the saved password: remove it (no other session uses it) or stop using it here.
+    ForgetSavedPassword,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -813,6 +816,166 @@ fn prod_tunnel_body(t: &TunnelNames, what: &str) -> String {
          stopped before sending a password or any input. {PROD_WAY_OUT}",
         t.via, t.target
     )
+}
+
+/// How a TLS connection's certificate was accepted, at the password question (ADR-0014 point 9, amended
+/// 2026-12-13).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CertTrust {
+    /// The connection has no TLS, or no certificate verdict came.
+    NoTls,
+    /// This computer's trust store verified it.
+    System,
+    /// It is the certificate pinned for this identity ("Always trust for this host and port").
+    Pinned,
+    /// "Trust once": this attempt accepts it and nothing was saved.
+    Once,
+}
+
+/// What the password card does about "Remember this password", and whether a saved password may be released on
+/// this route. One table for both (ADR-0014 point 9, amended 2026-12-13).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Remember {
+    /// The tick shows, unticked. `encrypted`: the channel is encrypted and only the intended server can answer
+    /// (TLS with a trusted or pinned certificate, or an SSH tunnel that ends on the VNC server's machine): what the
+    /// vault's release is told. Without it the card also shows "May be sent unencrypted", and nothing is stored
+    /// unless both are ticked.
+    Offered { encrypted: bool },
+    /// "Trust once": not offered, and a saved password is never sent by itself. A certificate trusted for one
+    /// connection authenticates nobody, so `release` is what the route gives without TLS: `Some(true)` through an
+    /// SSH tunnel that ends on the VNC server's machine (for PROD only the loopback target), `None` for PROD
+    /// otherwise, else `Some(false)` (the vault then releases only a credential that may be sent unencrypted).
+    TrustOnce { release: Option<bool> },
+    /// TLS without a certificate verdict: not offered, nothing released.
+    Unverified,
+    /// A connection that isn't a saved session.
+    Unsaved,
+    /// PROD on a route without encryption: never offered, never released.
+    ProdUnencrypted,
+    /// The server asks for no password (None, X509None).
+    NoPassword,
+}
+
+impl Remember {
+    /// The `encrypted` value a saved password is released with on the user's own Sign in; `None`: never released.
+    pub fn release(self) -> Option<bool> {
+        match self {
+            Remember::Offered { encrypted } => Some(encrypted),
+            // TLS the user accepted for this connection: sent only on the user's own press, as the route allows.
+            Remember::TrustOnce { release } => release,
+            Remember::Unverified
+            | Remember::Unsaved
+            | Remember::ProdUnencrypted
+            | Remember::NoPassword => None,
+        }
+    }
+}
+
+/// The one function for the password card's Remember row and for releasing a saved password: from the route, the
+/// security the server chose, how its certificate was accepted, PROD and whether the session is saved. Offered for
+/// VNC auth, X509Vnc and X509Plain only. Without TLS only a tunnel that ends on the VNC server's own machine counts as
+/// encrypted (the loopback literal, and the same host when not PROD, as the PROD policy reads it).
+pub fn remember(path: Path, auth: Auth, cert: CertTrust, prod: bool, saved: bool) -> Remember {
+    // What the route gives without TLS: encrypted only by a tunnel that ends on the VNC server's machine.
+    let tunnel_encrypted = match path {
+        Path::Direct | Path::TunnelOnward => false,
+        Path::TunnelLoopback | Path::TunnelSameHost => !prod_needs_tls(prod, path),
+    };
+    let encrypted = match auth {
+        Auth::None | Auth::X509None => return Remember::NoPassword,
+        Auth::X509Vnc | Auth::X509Plain => match cert {
+            CertTrust::System | CertTrust::Pinned => true,
+            CertTrust::Once => {
+                let release = match (tunnel_encrypted, prod) {
+                    (true, _) => Some(true),
+                    (false, true) => None,
+                    (false, false) => Some(false),
+                };
+                return Remember::TrustOnce { release };
+            }
+            CertTrust::NoTls => return Remember::Unverified,
+        },
+        Auth::VncAuth => tunnel_encrypted,
+    };
+    if !saved {
+        return Remember::Unsaved;
+    }
+    if prod && !encrypted {
+        return Remember::ProdUnencrypted;
+    }
+    Remember::Offered { encrypted }
+}
+
+/// What the password question does with the session's saved password.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SavedUse {
+    /// No saved password, or this route never releases one: the plain card.
+    None,
+    /// Released (with this `encrypted`) and sent without a card, once in this attempt.
+    Auto { encrypted: bool },
+    /// The card with "Use the saved password" ticked: released only on Sign in (PROD, "Trust once").
+    Ask { encrypted: bool },
+    /// A server refused it in this run: the card with the refused line and "Update the saved password".
+    Refused,
+    /// It belongs to another address or tunnel: the card with that note, nothing released.
+    OtherIdentity,
+}
+
+/// Whether the saved password is sent by itself at this question: never for another identity (checked first, so an
+/// edited session gets that note and no Update), never once refused, never on PROD, never after "Trust once", and at
+/// most once per attempt (`answered`: this attempt already sent it, by itself or on a press). The vault still
+/// decides the release (an unencrypted route needs the credential's own flag).
+pub fn saved_use(
+    remember: Remember,
+    has_saved: bool,
+    refused: bool,
+    same_identity: bool,
+    prod: bool,
+    answered: bool,
+) -> SavedUse {
+    if !has_saved {
+        return SavedUse::None;
+    }
+    if !same_identity {
+        return SavedUse::OtherIdentity;
+    }
+    if refused {
+        return SavedUse::Refused;
+    }
+    let Some(encrypted) = remember.release() else {
+        return SavedUse::None;
+    };
+    if answered {
+        return SavedUse::None;
+    }
+    match remember {
+        Remember::Offered { .. } if prod => SavedUse::Ask { encrypted },
+        Remember::Offered { .. } => SavedUse::Auto { encrypted },
+        Remember::TrustOnce { .. } => SavedUse::Ask { encrypted },
+        // `release()` is `None` for these: handled above.
+        Remember::Unverified
+        | Remember::Unsaved
+        | Remember::ProdUnencrypted
+        | Remember::NoPassword => SavedUse::None,
+    }
+}
+
+/// A failure that marks the saved password refused: a failed SecurityResult answering the response this attempt
+/// sent with it. A lockout ("too many attempts"), a dropped connection or a timeout does not.
+pub fn refuses_saved(kind: FailKind, numbers: &[u32; 10], sent_saved: bool) -> bool {
+    sent_saved && kind == FailKind::AuthFailed && numbers[0] != 1
+}
+
+/// The ended card after the server refused the saved password: MyXterm never tries again by itself.
+pub fn saved_refused_card(address: &str) -> Card {
+    Card {
+        kind: CardKind::Ended,
+        title: format!("{address} refused the saved password"),
+        body: "MyXterm didn't try again: repeated wrong passwords can lock a VNC server. Reconnect to type the \
+               password, or forget the saved one."
+            .into(),
+        buttons: vec![Button::Reconnect, Button::ForgetSavedPassword, Button::Close],
+    }
 }
 
 #[cfg(test)]
@@ -1490,5 +1653,222 @@ mod tests {
         assert!(p.body.ends_with(PROD_WAY_OUT));
         assert_eq!(p.buttons, [Button::Close, Button::EditSession]);
         assert_eq!(prod_unencrypted_card_for(None), prod_unencrypted_card());
+    }
+
+    const AUTHS: [Auth; 5] = [
+        Auth::None,
+        Auth::VncAuth,
+        Auth::X509None,
+        Auth::X509Vnc,
+        Auth::X509Plain,
+    ];
+    const CERTS: [CertTrust; 4] = [
+        CertTrust::NoTls,
+        CertTrust::System,
+        CertTrust::Pinned,
+        CertTrust::Once,
+    ];
+
+    /// Remember password blocking test 1: the channel table, every (path, auth, certificate verdict, PROD, saved)
+    /// combination, written out row by row (no default arm).
+    #[test]
+    fn the_remember_table_covers_every_route() {
+        use Remember::*;
+        let mut seen = 0;
+        for path in PATHS {
+            for auth in AUTHS {
+                for cert in CERTS {
+                    for prod in [false, true] {
+                        for saved in [false, true] {
+                            // The table's rows, in its order.
+                            let expected = match (auth, cert, path) {
+                                (Auth::None | Auth::X509None, _, _) => NoPassword,
+                                (
+                                    Auth::X509Vnc | Auth::X509Plain,
+                                    CertTrust::Once,
+                                    Path::TunnelLoopback,
+                                ) => TrustOnce {
+                                    release: Some(true),
+                                },
+                                (
+                                    Auth::X509Vnc | Auth::X509Plain,
+                                    CertTrust::Once,
+                                    Path::TunnelSameHost,
+                                ) if !prod => TrustOnce {
+                                    release: Some(true),
+                                },
+                                (
+                                    Auth::X509Vnc | Auth::X509Plain,
+                                    CertTrust::Once,
+                                    Path::TunnelSameHost | Path::Direct | Path::TunnelOnward,
+                                ) if prod => TrustOnce { release: None },
+                                (
+                                    Auth::X509Vnc | Auth::X509Plain,
+                                    CertTrust::Once,
+                                    Path::TunnelSameHost | Path::Direct | Path::TunnelOnward,
+                                ) => TrustOnce {
+                                    release: Some(false),
+                                },
+                                (Auth::X509Vnc | Auth::X509Plain, CertTrust::NoTls, _) => {
+                                    Unverified
+                                }
+                                (
+                                    Auth::X509Vnc | Auth::X509Plain,
+                                    CertTrust::System | CertTrust::Pinned,
+                                    _,
+                                ) if !saved => Unsaved,
+                                (
+                                    Auth::X509Vnc | Auth::X509Plain,
+                                    CertTrust::System | CertTrust::Pinned,
+                                    _,
+                                ) => Offered { encrypted: true },
+                                (Auth::VncAuth, _, _) if !saved => Unsaved,
+                                (Auth::VncAuth, _, Path::TunnelLoopback) => {
+                                    Offered { encrypted: true }
+                                }
+                                (Auth::VncAuth, _, Path::TunnelSameHost) if !prod => {
+                                    Offered { encrypted: true }
+                                }
+                                (
+                                    Auth::VncAuth,
+                                    _,
+                                    Path::TunnelSameHost | Path::Direct | Path::TunnelOnward,
+                                ) if prod => ProdUnencrypted,
+                                (Auth::VncAuth, _, Path::Direct | Path::TunnelOnward) => {
+                                    Offered { encrypted: false }
+                                }
+                                (Auth::VncAuth, _, Path::TunnelSameHost) => unreachable!(),
+                            };
+                            let got = remember(path, auth, cert, prod, saved);
+                            assert_eq!(
+                                got, expected,
+                                "{path:?} {auth:?} {cert:?} prod={prod} saved={saved}"
+                            );
+                            // What a release is told: encrypted only on the Authenticated rows; "Trust once" as the
+                            // route without TLS.
+                            let release = match expected {
+                                Offered { encrypted } => Some(encrypted),
+                                TrustOnce { release } => release,
+                                Unverified | Unsaved | ProdUnencrypted | NoPassword => None,
+                            };
+                            assert_eq!(got.release(), release);
+                            if prod {
+                                assert_ne!(
+                                    got.release(),
+                                    Some(false),
+                                    "PROD is never released unencrypted"
+                                );
+                            }
+                            seen += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(seen, 4 * 5 * 4 * 2 * 2);
+    }
+
+    /// Remember password blocking tests 6, 8 and 9 (the decision): sent by itself once per attempt, never on PROD
+    /// or after "Trust once", never once refused or for another identity.
+    #[test]
+    fn the_saved_password_is_sent_by_itself_only_where_the_table_says() {
+        let tls = Remember::Offered { encrypted: true };
+        let plain = Remember::Offered { encrypted: false };
+        assert_eq!(
+            saved_use(tls, false, false, true, false, false),
+            SavedUse::None
+        );
+        assert_eq!(
+            saved_use(tls, true, false, true, false, false),
+            SavedUse::Auto { encrypted: true }
+        );
+        // The vault decides an unencrypted release (the credential's own flag).
+        assert_eq!(
+            saved_use(plain, true, false, true, false, false),
+            SavedUse::Auto { encrypted: false }
+        );
+        // A second question in the same attempt: the plain card.
+        assert_eq!(
+            saved_use(tls, true, false, true, false, true),
+            SavedUse::None
+        );
+        assert_eq!(
+            saved_use(tls, true, false, true, true, false),
+            SavedUse::Ask { encrypted: true },
+            "PROD: one press"
+        );
+        // "Trust once": on a press, as the route without TLS allows; nothing for PROD on an unencrypted route.
+        for (release, prod, expected) in [
+            (Some(true), false, SavedUse::Ask { encrypted: true }),
+            (Some(true), true, SavedUse::Ask { encrypted: true }),
+            (Some(false), false, SavedUse::Ask { encrypted: false }),
+            (None, true, SavedUse::None),
+        ] {
+            let once = Remember::TrustOnce { release };
+            assert_eq!(saved_use(once, true, false, true, prod, false), expected);
+            assert_eq!(
+                saved_use(once, true, false, true, prod, true),
+                SavedUse::None
+            );
+        }
+        assert_eq!(
+            saved_use(tls, true, true, true, false, false),
+            SavedUse::Refused
+        );
+        assert_eq!(
+            saved_use(tls, true, false, false, false, false),
+            SavedUse::OtherIdentity
+        );
+        // Another identity is said before a refusal: an edited session gets no Update.
+        assert_eq!(
+            saved_use(tls, true, true, false, false, false),
+            SavedUse::OtherIdentity
+        );
+        for r in [
+            Remember::Unverified,
+            Remember::Unsaved,
+            Remember::ProdUnencrypted,
+            Remember::NoPassword,
+        ] {
+            for prod in [false, true] {
+                assert_eq!(
+                    saved_use(r, true, false, true, prod, false),
+                    SavedUse::None,
+                    "{r:?}"
+                );
+            }
+        }
+    }
+
+    /// Remember password blocking test 10 (the decision): only a failed SecurityResult answering the saved
+    /// password marks it; a lockout, a drop or a timeout does not.
+    #[test]
+    fn only_a_refused_answer_marks_the_saved_password() {
+        let mut n = [0u32; 10];
+        assert!(refuses_saved(FailKind::AuthFailed, &n, true));
+        assert!(
+            !refuses_saved(FailKind::AuthFailed, &n, false),
+            "a typed password"
+        );
+        for kind in [
+            FailKind::ClosedBeforeConnected,
+            FailKind::Timeout,
+            FailKind::Network,
+            FailKind::Refused,
+        ] {
+            assert!(!refuses_saved(kind, &n, true), "{kind:?}");
+        }
+        n[0] = 1;
+        assert!(!refuses_saved(FailKind::AuthFailed, &n, true), "lockout");
+        let card = saved_refused_card("desk.example:5900");
+        assert_eq!(card.title, "desk.example:5900 refused the saved password");
+        assert_eq!(
+            card.buttons,
+            [
+                Button::Reconnect,
+                Button::ForgetSavedPassword,
+                Button::Close
+            ]
+        );
     }
 }

@@ -118,6 +118,17 @@ pub fn pin_scope(via: Option<&str>) -> Option<String> {
     }
 }
 
+/// The identity a remembered VNC password is scoped to (ADR-0014 point 9, amended 2026-12-13): [`pin_scope`], `/`,
+/// then the server as `host:port` (host canonical as the pin key spells it, an IPv6 literal in brackets), e.g.
+/// `vnc/desk.example:5901` or `vnc@bastion.example:22/127.0.0.1:5900`. A `/` can't occur in a host name, so no host
+/// credential matches it, and two tunnels to the same target differ. `None` when the via or the host can't be part of
+/// a key: such a session gets no Remember and no saved password. The vault checks its grammar again. Names a bastion
+/// and an internal address: never logged or shown.
+pub fn password_scope(via: Option<&str>, host: &str, port: u16) -> Option<String> {
+    let host = canonical_host(host.trim())?;
+    Some(format!("{}/{}", pin_scope(via)?, via_addr(&host, port)))
+}
+
 /// The key of a line's first two words, when they have that shape.
 fn line_key(via: &str, addr: &str) -> Option<String> {
     let (host, port) = addr.rsplit_once(':')?;
@@ -533,5 +544,46 @@ mod tests {
                 .is_err()
         );
         assert_eq!(r.lookup(None, "a b", 5900), Ok(None));
+    }
+
+    /// VNC Remember blocking test 2 (the string): the direct and the tunnelled form, two tunnels to the same
+    /// loopback console differ, a via that can't be a key gives none. (Its round trip through the vault's grammar is
+    /// tested where both crates meet, in the app.)
+    #[test]
+    fn the_password_scope_is_the_pin_scope_plus_the_server() {
+        assert_eq!(
+            password_scope(None, " Desk.Example ", 5901).as_deref(),
+            Some("vnc/desk.example:5901")
+        );
+        assert_eq!(
+            password_scope(Some("Bastion.Example:22"), "127.0.0.1", 5900).as_deref(),
+            Some("vnc@bastion.example:22/127.0.0.1:5900")
+        );
+        assert_ne!(
+            password_scope(Some("bastion-a.example:22"), "127.0.0.1", 5900),
+            password_scope(Some("bastion-b.example:22"), "127.0.0.1", 5900)
+        );
+        assert_ne!(
+            password_scope(Some("bastion.example:22"), "127.0.0.1", 5900),
+            password_scope(None, "127.0.0.1", 5900)
+        );
+        assert_eq!(
+            password_scope(Some(&via_addr("2001:DB8::7", 22)), "2001:db8::9", 5900).as_deref(),
+            Some("vnc@[2001:db8::7]:22/[2001:db8::9]:5900")
+        );
+        for bad_via in [
+            "bastion example:22",
+            "bastion.example",
+            "bastion.example:x",
+            "",
+        ] {
+            assert_eq!(
+                password_scope(Some(bad_via), "desk.example", 5900),
+                None,
+                "{bad_via:?}"
+            );
+        }
+        assert_eq!(password_scope(None, "desk example", 5900), None);
+        assert_eq!(password_scope(None, "", 5900), None);
     }
 }

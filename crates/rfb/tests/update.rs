@@ -687,7 +687,14 @@ fn every_encoding_in_one_update_then_more_messages() {
     assert_eq!(out.error, None);
     assert_eq!(out.canvas, expected(&img, &rects));
     let mut want = damage_then_end(&rects);
-    want.extend([Event::Bell, Event::CutText { len: 5 }, Event::UpdateEnd]);
+    want.extend([
+        Event::Bell,
+        Event::CutText {
+            len: 5,
+            kept: false,
+        },
+        Event::UpdateEnd,
+    ]);
     assert_eq!(out.events, want);
 }
 

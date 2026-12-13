@@ -357,6 +357,21 @@ pub fn rdp_client_available(os: Os, probe: &Probe) -> bool {
     plan(os, &t, probe, Path::new("probe.rdp")).is_ok()
 }
 
+/// Whether [`plan`] finds a system VNC app here. With none, a VNC session meant for the system app opens in a
+/// MyXterm tab when the engine is installed (Windows and a fresh Linux install have none). macOS always has
+/// Screen Sharing, so this is `true` there.
+pub fn vnc_client_available(os: Os, probe: &Probe) -> bool {
+    let t = Target {
+        protocol: Protocol::Vnc,
+        host: "localhost".into(),
+        port: 5900,
+        user: None,
+        fullscreen: false,
+        cert_tofu: false,
+    };
+    plan(os, &t, probe, Path::new("probe.rdp")).is_ok()
+}
+
 /// Picks the client and builds its argument vector. `rdp_path` is where the caller will write the `.rdp` file.
 pub fn plan(os: Os, t: &Target, probe: &Probe, rdp_path: &Path) -> Result<Launch, String> {
     let open = PathBuf::from("/usr/bin/open");
@@ -714,8 +729,8 @@ impl Launcher {
     /// Opens a saved RDP/VNC session. `via`: the saved session named by `desktop.tunnel_via`, resolved by the
     /// caller (`None` when it no longer exists).
     ///
-    /// `tab_fallback`: when no system RDP client exists, emit [`NoSystemClient`] instead of the error notice (the
-    /// caller then opens the built-in tab). Off when the request came from an RDP tab itself.
+    /// `tab_fallback`: when no system RDP or VNC client exists, emit [`NoSystemClient`] instead of the error notice
+    /// (the caller then opens the built-in tab). Off when the request came from a tab itself.
     pub fn open(
         &mut self,
         e: &Entry,
@@ -744,7 +759,7 @@ impl Launcher {
         }
         self.armed = None;
         if e.desktop.tunnel_via.is_none() {
-            let fallback = (tab_fallback && t.protocol == Protocol::Rdp).then(|| e.id.clone());
+            let fallback = tab_fallback.then(|| e.id.clone());
             return self.launch(t, name, None, fallback, cx);
         }
         match via {
@@ -1492,6 +1507,28 @@ mod tests {
         ));
         // macOS: `open` is always the last resort.
         assert!(rdp_client_available(Os::Mac, &probe(&nothing, &no_file)));
+    }
+
+    #[test]
+    fn vnc_client_available_per_os() {
+        let nothing = |_: &str| None;
+        let no_file = |_: &Path| false;
+        let viewer = |n: &str| (n == "vncviewer").then(|| PathBuf::from("/usr/bin/vncviewer"));
+        let remmina = |n: &str| (n == "remmina").then(|| PathBuf::from("/usr/bin/remmina"));
+        assert!(!vnc_client_available(Os::Linux, &probe(&nothing, &no_file)));
+        assert!(vnc_client_available(Os::Linux, &probe(&viewer, &no_file)));
+        assert!(vnc_client_available(Os::Linux, &probe(&remmina, &no_file)));
+        assert!(!vnc_client_available(
+            Os::Windows,
+            &probe(&nothing, &no_file)
+        ));
+        assert!(vnc_client_available(Os::Windows, &probe(&viewer, &no_file)));
+        assert!(vnc_client_available(
+            Os::Windows,
+            &probe(&nothing, &|_: &Path| true)
+        ));
+        // macOS: Screen Sharing ships with the system.
+        assert!(vnc_client_available(Os::Mac, &probe(&nothing, &no_file)));
     }
 
     #[test]

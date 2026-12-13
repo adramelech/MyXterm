@@ -1031,7 +1031,12 @@ impl TerminalView {
                 },
             )
             .map(|r| r.secret)
-            .map_err(|e| e.to_string())
+            .map_err(|e| match e {
+                myxterm_vault::Error::IdentityOnly { .. } => {
+                    myxterm_vault::identity_only_text(&p.label)
+                }
+                e => format!("Saved password not sent: {e}"),
+            })
         });
         let label = self
             .saved_password
@@ -1053,7 +1058,7 @@ impl TerminalView {
                             )
                         }
                         Ok(_) => ("Not sent: the session ended".into(), true),
-                        Err(e) => (format!("Saved password not sent: {e}"), true),
+                        Err(e) => (e, true),
                     }
                     .into(),
                 );

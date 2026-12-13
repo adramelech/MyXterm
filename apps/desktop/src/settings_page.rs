@@ -24,7 +24,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 35] = [
+pub(crate) const SETTINGS: [SettingDef; 36] = [
     SettingDef {
         id: "theme",
         section: "Appearance",
@@ -369,7 +369,7 @@ pub(crate) const SETTINGS: [SettingDef; 35] = [
         id: "vnc_client",
         section: "Remote desktop",
         label: "VNC client",
-        help: "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no clipboard or file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. Through an SSH tunnel the tab runs this computer\u{2019}s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel\u{2019}s SSH session must have been opened once so its host key is saved.",
+        help: "Built-in (default): VNC sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. The tab has no file transfer yet. System app: they open in the VNC app of this computer (Screen Sharing, TigerVNC, Remmina). Where MyXterm\u{2019}s VNC engine isn\u{2019}t installed, the system app opens. A session\u{2019}s own \u{201c}Open in\u{201d} choice wins. Through an SSH tunnel the tab runs this computer\u{2019}s OpenSSH client with your SSH keys or agent (no password prompt); the tunnel\u{2019}s SSH session must have been opened once so its host key is saved.",
         synonyms: &[
             "vnc",
             "remote desktop",
@@ -387,6 +387,14 @@ pub(crate) const SETTINGS: [SettingDef; 35] = [
         label: "Clipboard in RDP tabs",
         help: "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise \u{201c}Copy remote text\u{201d} appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as \u{201c}Save N remote files\u{2026}\u{201d} and download only when you choose a folder, never replacing a file; your files go over with \u{201c}Send files\u{2026}\u{201d}, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet.",
         synonyms: &["clipboard", "copy", "paste", "rdp", "remote desktop"],
+        needs: Needs::Reconnect,
+    },
+    SettingDef {
+        id: "vnc_clipboard",
+        section: "Remote desktop",
+        label: "Clipboard in VNC tabs",
+        help: "Copy and paste text between this computer and a VNC tab. Your text goes to the remote only when you paste in that tab (or choose \u{201c}Send clipboard text\u{201d}), never by itself. Text the remote copies reaches your clipboard only right after you used the tab; otherwise \u{201c}Copy remote text\u{201d} appears. On a connection that isn\u{2019}t encrypted, pasted text can be read on the network, and remote text reaches your clipboard only right after you press copy there. PROD hosts: multi-line text needs a second paste press. On macOS, \u{2318}C, \u{2318}X and \u{2318}V are sent as Ctrl. Older VNC servers carry Western European text only. Files: not in VNC tabs.",
+        synonyms: &["clipboard", "copy", "paste", "vnc", "remote desktop"],
         needs: Needs::Reconnect,
     },
     // WS-001 / SESS-102 (WORKSPACES_R1): PROD never connects by itself; that is not a setting.
@@ -602,6 +610,7 @@ impl Workspace {
             "rdp_client" => self.rdp_client != d.rdp_client,
             "vnc_client" => self.vnc_client != d.vnc_client,
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
+            "vnc_clipboard" => self.vnc_clipboard != d.vnc_clipboard,
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
@@ -633,6 +642,10 @@ impl Workspace {
             "rdp_clipboard" => {
                 self.rdp_clipboard = d.rdp_clipboard;
                 crate::rdp_view::set_clipboard_allowed(self.rdp_clipboard);
+            }
+            "vnc_clipboard" => {
+                self.vnc_clipboard = d.vnc_clipboard;
+                crate::vnc_view::set_clipboard_allowed(self.vnc_clipboard);
             }
             "restore_last_session" => self.set_restore_last(d.restore_last_session),
             "option_as_meta" => {
@@ -1000,6 +1013,20 @@ impl Workspace {
                     |ws, _, cx| {
                         ws.rdp_clipboard = !ws.rdp_clipboard;
                         crate::rdp_view::set_clipboard_allowed(ws.rdp_clipboard);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "vnc_clipboard" => self
+                .switch(
+                    "set-vnc-clipboard",
+                    self.vnc_clipboard,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.vnc_clipboard = !ws.vnc_clipboard;
+                        crate::vnc_view::set_clipboard_allowed(ws.vnc_clipboard);
                         ws.save_settings();
                         cx.notify();
                     },
@@ -1530,7 +1557,7 @@ impl Workspace {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 35] = [
+const SETTING_RESET_IDS: [&str; 36] = [
     "reset-theme",
     "reset-pin",
     "reset-labels",
@@ -1560,6 +1587,7 @@ const SETTING_RESET_IDS: [&str; 35] = [
     "reset-rdp-tab",
     "reset-vnc-client",
     "reset-rdp-clipboard",
+    "reset-vnc-clipboard",
     "reset-restore-last",
     "reset-connect-restored",
     "reset-open-cold",

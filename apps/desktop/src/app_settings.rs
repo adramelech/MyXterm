@@ -196,6 +196,9 @@ pub struct Settings {
     /// "Clipboard in RDP tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
     #[serde(default = "yes")]
     pub rdp_clipboard: bool,
+    /// "Clipboard in VNC tabs" (ADR-0014 point 16). Off: VNC connections carry no clipboard text either way.
+    #[serde(default = "yes")]
+    pub vnc_clipboard: bool,
     /// Workspaces (WS-001): reopen the tabs of the last run as cold tabs (nothing connects). Off by default; turning it
     /// off deletes `last-session.toml`.
     #[serde(default)]
@@ -430,6 +433,7 @@ impl Default for Settings {
             copy_on_select: false,
             mouse_paste: MousePaste::Off,
             rdp_clipboard: true,
+            vnc_clipboard: true,
             restore_last_session: false,
             option_as_meta: OptionAsMeta::Off,
             connect_restored: false,

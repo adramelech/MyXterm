@@ -59,6 +59,14 @@ pub fn release_to(
 fn opened_store() -> Result<crate::credentials_view::Store, myxterm_vault::Error> {
     let mut store =
         crate::credentials_view::open_store().map_err(myxterm_vault::Error::Unavailable)?;
+    apply_rejected(&mut store);
+    Ok(store)
+}
+
+/// Marks every credential a server rejected in this run on `store`, so it releases none of them.
+pub fn apply_rejected<S: myxterm_vault::SecretStore>(
+    store: &mut myxterm_vault::CredentialStore<S>,
+) {
     let marks: Vec<String> = rejected()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -68,7 +76,6 @@ fn opened_store() -> Result<crate::credentials_view::Store, myxterm_vault::Error
     for m in marks {
         store.mark_rejected(&m);
     }
-    Ok(store)
 }
 
 /// The app's vault: the credential index next to the sessions file, backed by the OS keychain.

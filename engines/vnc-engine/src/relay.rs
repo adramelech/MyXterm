@@ -254,6 +254,7 @@ mod tests {
             max_height: 100,
             max_pixels: 10_000,
             pin: None,
+            clipboard: myxterm_vnc::proto::ClipboardMode::Text,
         }))
     }
 

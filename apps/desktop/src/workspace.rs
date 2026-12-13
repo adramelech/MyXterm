@@ -416,6 +416,7 @@ pub struct Workspace {
     /// "VNC client" in Settings (PROTO-004): the system app (default) or the built-in tab; a session can override it.
     vnc_client: crate::app_settings::VncClient,
     rdp_clipboard: bool,
+    vnc_clipboard: bool,
     /// "Option as Meta" in Settings (S14.02); the terminals read the app-wide copy in `terminal_view`.
     pub(crate) option_as_meta: crate::app_settings::OptionAsMeta,
     /// Saved session id of each RDP tab (by view entity).
@@ -815,6 +816,10 @@ impl Workspace {
             rdp_clipboard: {
                 crate::rdp_view::set_clipboard_allowed(settings.rdp_clipboard);
                 settings.rdp_clipboard
+            },
+            vnc_clipboard: {
+                crate::vnc_view::set_clipboard_allowed(settings.vnc_clipboard);
+                settings.vnc_clipboard
             },
             option_as_meta: {
                 crate::terminal_view::set_option_as_meta(settings.option_as_meta);
@@ -1395,9 +1400,20 @@ impl Workspace {
                 entry.desktop.embed,
                 self.vnc_client,
                 myxterm_vnc::engine_path().is_some(),
+                || {
+                    crate::remote_desktop::vnc_client_available(
+                        crate::remote_desktop::Os::current(),
+                        &crate::remote_desktop::Probe::system(),
+                    )
+                },
             ) {
                 VncOpen::Tab => self.open_vnc_tab(entry, window, cx),
-                VncOpen::SystemClient => self.open_in_system_client(entry, false, window, cx),
+                VncOpen::TabNoSystemClient => {
+                    self.info = Some(NO_VNC_APP.into());
+                    self.open_vnc_tab(entry, window, cx);
+                }
+                // A client that turns out not to start comes back as a tab (`on_no_system_client`).
+                VncOpen::SystemClient => self.open_in_system_client(entry, true, window, cx),
             }
             return;
         }
@@ -1454,7 +1470,16 @@ impl Workspace {
         }
         // The tunnel session, looked up now and again at every edit (its environment counts: review VNC-TUNNEL-R1 M8).
         let via = self.vnc_via(entry).cloned();
-        let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx));
+        // Only a session in the sessions file can keep a remembered password (an imported one can't).
+        let saved = self
+            .store
+            .as_ref()
+            .is_some_and(|s| s.get(&entry.id).is_some());
+        if entry.credential.is_some() {
+            self.credential_usage();
+        }
+        let view =
+            cx.new(|cx| crate::vnc_view::VncView::new(entry, via.as_ref(), saved, window, cx));
         let sub = cx.subscribe_in(
             &view,
             window,
@@ -1480,12 +1505,104 @@ impl Workspace {
                         ws.request_close(vec![i], window, cx);
                     }
                 }
+                crate::vnc_view::VncEvent::AssignCredential {
+                    session,
+                    credential,
+                } => {
+                    let result = match ws.store.as_mut() {
+                        Some(store) => assign_credential(store, session, credential),
+                        None => Err("saved sessions are unavailable".into()),
+                    };
+                    // The tab already said where the password went (one notice per write).
+                    match result {
+                        Ok(()) => {
+                            ws.credential_usage();
+                        }
+                        Err(e) => {
+                            // Not left in the OS store unassigned: the new credential is removed again.
+                            let text = format!(
+                                "The password wasn't kept: the session couldn't be updated ({e}). Remember it again from the sign-in card."
+                            );
+                            let id = credential.clone();
+                            drop(crate::vault_io::spawn(move || {
+                                let _one_at_a_time = crate::vault_io::write_lock();
+                                let mut s = crate::credentials_view::open_store()?;
+                                let gone = s.delete(&id).map_err(|e| e.to_string());
+                                crate::vault_io::forget_details(&id);
+                                gone.map(|_| ())
+                            }));
+                            v.update(cx, |v, cx| v.forgot(text, true, true, cx));
+                        }
+                    }
+                    cx.notify();
+                }
+                crate::vnc_view::VncEvent::ForgetSavedPassword {
+                    session,
+                    credential,
+                    label,
+                } => ws.forget_vnc_password(v.clone(), session, credential, label, cx),
             },
         );
         self._subs.push(sub);
         self.vnc_ids.insert(view.entity_id(), entry.id.clone());
         self.tabs.push(Tab::Vnc(view));
         self.activate(self.tabs.len() - 1, window, cx);
+    }
+
+    /// "Forget saved password" on a VNC tab's card: the session stops using the credential; with no other saved
+    /// session using it, it is also removed from the OS store (on the vault thread). The view gets the sentence.
+    fn forget_vnc_password(
+        &mut self,
+        view: Entity<crate::vnc_view::VncView>,
+        session: &str,
+        credential: &str,
+        label: &str,
+        cx: &mut Context<Self>,
+    ) {
+        let unassigned = match self.store.as_mut() {
+            Some(store) => crate::vnc_view::unassign_credential(store, session, credential),
+            None => Err("saved sessions are unavailable".into()),
+        };
+        let store_name = crate::credentials_view::store_name();
+        let others = match unassigned {
+            Ok(n) => n,
+            Err(e) => {
+                let text = format!("The saved password wasn't forgotten: {e}");
+                view.update(cx, |v, cx| v.forgot(text, false, true, cx));
+                return;
+            }
+        };
+        self.credential_usage();
+        cx.notify();
+        if others > 0 {
+            let text = crate::vnc_view::forgot_text(label, others, store_name);
+            view.update(cx, |v, cx| v.forgot(text, true, false, cx));
+            return;
+        }
+        let id = credential.to_string();
+        let rx = crate::vault_io::spawn(move || {
+            let _one_at_a_time = crate::vault_io::write_lock();
+            let mut s = crate::credentials_view::open_store()?;
+            let gone = s.delete(&id).map_err(|e| e.to_string());
+            crate::vault_io::forget_details(&id);
+            gone.map(|_| ())
+        });
+        let label = label.to_string();
+        cx.spawn(async move |_, cx| {
+            let r = rx
+                .await
+                .unwrap_or_else(|_| Err(crate::vault_io::LOST.to_string()));
+            // The session no longer uses it either way; a record the store kept is said, not hidden.
+            let (text, warn) = match r {
+                Ok(()) => (crate::vnc_view::forgot_text(&label, 0, store_name), false),
+                Err(e) => (
+                    crate::vnc_view::not_removed_text(&label, store_name, &e),
+                    true,
+                ),
+            };
+            view.update(cx, |v, cx| v.forgot(text, true, warn, cx));
+        })
+        .detach();
     }
 
     /// The built-in RDP view of `entry`, wired to the workspace; the caller places it in a tab. Creating it moves
@@ -1563,7 +1680,8 @@ impl Workspace {
                 entry.desktop.embed,
                 self.vnc_client,
                 myxterm_vnc::engine_path().is_some(),
-            ) != VncOpen::Tab;
+                || true,
+            ) == VncOpen::SystemClient;
         }
         entry.kind == Kind::Rdp
             && desktop_leaves_app(
@@ -1629,6 +1747,23 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let entry = self.entry_by_id(&n.session).cloned();
+        if entry.as_ref().is_some_and(|e| e.kind == Kind::Vnc) {
+            match (entry, myxterm_vnc::engine_path().is_some()) {
+                (Some(e), true) => {
+                    self.info = Some(NO_VNC_APP.into());
+                    self.open_vnc_tab(&e, window, cx);
+                }
+                _ => {
+                    self.banner = Some(format!(
+                        "{} MyXterm's own VNC engine ({}) isn't installed next to the app either.",
+                        n.message,
+                        myxterm_vnc::ENGINE_NAME
+                    ));
+                }
+            }
+            cx.notify();
+            return;
+        }
         match no_client_fallback(
             entry.is_some(),
             myxterm_rdp::engine_path().is_some(),
@@ -6734,6 +6869,7 @@ impl Workspace {
             rdp_client: self.rdp_client,
             vnc_client: self.vnc_client,
             rdp_clipboard: self.rdp_clipboard,
+            vnc_clipboard: self.vnc_clipboard,
             restore_last_session: self.restore_last,
             option_as_meta: self.option_as_meta,
             connect_restored: self.connect_restored,
@@ -8500,21 +8636,33 @@ fn rdp_opens_in_tab(
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum VncOpen {
     Tab,
+    /// The system VNC app is chosen but none is installed: the built-in tab opens instead.
+    TabNoSystemClient,
     SystemClient,
 }
+
+/// Said when a VNC session the system app should open goes to the built-in tab because there is none.
+const NO_VNC_APP: &str =
+    "No VNC app is installed on this computer, so the session opens in a MyXterm tab.";
 
 /// The tab only when Settings > VNC client is Built-in and the session doesn't choose the system app: a session's
 /// own choice is never a way around the setting (review VNC-VIEW-R1 M5). The tab needs the VNC engine. A tunnelled
 /// session opens in the tab too (it runs `ssh -W` itself); with the tab off it opens in the system app through a
 /// local forward, as before.
+///
+/// Where the system app is chosen (by Settings or by the session) but none is installed (`system_client`, asked
+/// only then), the tab opens instead when the engine is there, PROD included: the tab is the stricter client.
 fn vnc_opens_in_tab(
     session: Option<bool>,
     setting: crate::app_settings::VncClient,
     engine: bool,
+    system_client: impl FnOnce() -> bool,
 ) -> VncOpen {
     let tab = setting == crate::app_settings::VncClient::Builtin && session != Some(false);
     if tab && engine {
         VncOpen::Tab
+    } else if engine && !system_client() {
+        VncOpen::TabNoSystemClient
     } else {
         VncOpen::SystemClient
     }
@@ -8730,25 +8878,47 @@ mod tests {
         use super::{VncOpen, vnc_opens_in_tab};
         use crate::app_settings::VncClient::{Builtin, System};
         assert_eq!(
-            vnc_opens_in_tab(None, System, true),
+            vnc_opens_in_tab(None, System, true, || true),
             VncOpen::SystemClient,
             "the default"
         );
-        assert_eq!(vnc_opens_in_tab(None, Builtin, true), VncOpen::Tab);
-        assert_eq!(vnc_opens_in_tab(Some(true), Builtin, true), VncOpen::Tab);
+        assert_eq!(vnc_opens_in_tab(None, Builtin, true, || true), VncOpen::Tab);
         assert_eq!(
-            vnc_opens_in_tab(Some(true), System, true),
+            vnc_opens_in_tab(Some(true), Builtin, true, || true),
+            VncOpen::Tab
+        );
+        assert_eq!(
+            vnc_opens_in_tab(Some(true), System, true, || true),
             VncOpen::SystemClient,
             "the session can't get around the setting"
         );
         assert_eq!(
-            vnc_opens_in_tab(Some(false), Builtin, true),
+            vnc_opens_in_tab(Some(false), Builtin, true, || true),
             VncOpen::SystemClient
         );
         assert_eq!(
-            vnc_opens_in_tab(Some(true), Builtin, false),
+            vnc_opens_in_tab(Some(true), Builtin, false, || true),
             VncOpen::SystemClient,
             "no engine"
+        );
+        // No system VNC app installed: the tab opens wherever the engine is, whatever chose the system app; the
+        // probe runs only when the system app was chosen.
+        assert_eq!(
+            vnc_opens_in_tab(None, System, true, || false),
+            VncOpen::TabNoSystemClient
+        );
+        assert_eq!(
+            vnc_opens_in_tab(Some(false), Builtin, true, || false),
+            VncOpen::TabNoSystemClient
+        );
+        assert_eq!(
+            vnc_opens_in_tab(None, System, false, || false),
+            VncOpen::SystemClient,
+            "no engine: the launcher's message says what to install"
+        );
+        assert_eq!(
+            vnc_opens_in_tab(None, Builtin, true, || panic!("not asked")),
+            VncOpen::Tab
         );
         // Step 6: a tunnelled session has no path of its own here any more; the tab runs its tunnel.
         let src = include_str!("workspace.rs");

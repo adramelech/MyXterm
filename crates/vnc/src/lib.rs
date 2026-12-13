@@ -6,7 +6,9 @@
 //!   decoded and credentials kept in zeroizing storage;
 //! - [`sequence`]: the order and policy check of everything the helper reports, and the app's own decisions (the
 //!   UNENCRYPTED plate, PROD, password answers, refresh epochs, the certificate retry);
-//! - [`session`]: the wrapper the view uses, so nothing that must arrive is dropped and every event is checked.
+//! - [`session`]: the wrapper the view uses, so nothing that must arrive is dropped and every event is checked;
+//! - [`clipboard`]: clipboard text both ways (classic cut text in Latin-1, the extended clipboard in UTF-8), cleaned
+//!   the same on both ends, the one rule for when the tab may send it and the one table for how.
 //!
 //! This crate never links the RFB core (`myxterm-rfb`): CI checks the app's dependency tree. The reader allocates
 //! the framebuffer for `Connected` and `Resize` (up to the app-wide cap) before `Sequence` checks the session's own
@@ -14,6 +16,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod clipboard;
 pub mod input;
 pub mod policy;
 pub mod proto;
@@ -76,9 +79,13 @@ impl Protocol for Vnc {
             },
             Event::FrameEnd => Control::FrameEnd,
             Event::Bell => Control::Latest { slot: slot::BELL },
-            Event::CutTextDropped { .. } => Control::Latest {
-                slot: slot::CUT_TEXT,
-            },
+            // Only the newest clipboard news matters (text, or a change without text): text then a clear ends as a
+            // clear. The text it replaces is wiped as it is dropped.
+            Event::CutTextDropped { .. } | Event::CutText(_) | Event::RemoteClipboard(_) => {
+                Control::Latest {
+                    slot: slot::CUT_TEXT,
+                }
+            }
             _ => Control::Other,
         }
     }
@@ -183,6 +190,7 @@ mod tests {
             max_height: 4096,
             max_pixels: proto::DEFAULT_MAX_PIXELS,
             pin: None,
+            clipboard: proto::ClipboardMode::Text,
         };
         let mut seq = Sequence::new(
             request,
@@ -242,6 +250,63 @@ mod tests {
         bytes.extend_from_slice(&Event::WireAck { bytes: 1 }.encode());
         let relay = Relay::new(proto::WIRE);
         assert!(reader_wired::<Vnc>(&bytes[..], &s, &|| {}, Some(relay.wire())).is_err());
+    }
+
+    /// Only the newest clipboard text waits for the UI (latest wins), however many arrive.
+    #[test]
+    fn the_reader_keeps_only_the_newest_clipboard_text() {
+        use crate::clipboard::RemoteText;
+        let s = Mutex::new(Shared::<Event>::default());
+        let mut bytes = Event::HelloAck {
+            version: proto::VERSION,
+        }
+        .encode()
+        .to_vec();
+        for i in 0..1000u32 {
+            let t = RemoteText::from_latin1(format!("text {i}").as_bytes()).unwrap();
+            bytes.extend_from_slice(&Event::CutText(t).encode());
+        }
+        bytes.extend_from_slice(&Event::Bell.encode());
+        reader::<Vnc>(&bytes[..], &s, &|| {}).unwrap();
+        let events: Vec<Update<Event>> = s.lock().unwrap().events.drain(..).collect();
+        assert_eq!(
+            events,
+            vec![
+                Update::Event(Event::CutText(
+                    RemoteText::from_latin1(b"text 999").unwrap()
+                )),
+                Update::Event(Event::Bell),
+            ]
+        );
+    }
+
+    /// Text and a change without text share the slot: text then a clear ends as the clear, and the reverse as the
+    /// text.
+    #[test]
+    fn clipboard_text_and_clipboard_news_share_the_latest_slot() {
+        use crate::clipboard::{RemoteClip, RemoteText};
+        for (first, last) in [
+            (
+                Event::CutText(RemoteText::from_latin1(b"old").unwrap()),
+                Event::RemoteClipboard(RemoteClip::NoText),
+            ),
+            (
+                Event::RemoteClipboard(RemoteClip::Available),
+                Event::CutText(RemoteText::from_utf8_wire("новый".as_bytes()).unwrap()),
+            ),
+        ] {
+            let s = Mutex::new(Shared::<Event>::default());
+            let mut bytes = Event::HelloAck {
+                version: proto::VERSION,
+            }
+            .encode()
+            .to_vec();
+            bytes.extend_from_slice(&first.encode());
+            bytes.extend_from_slice(&last.encode());
+            reader::<Vnc>(&bytes[..], &s, &|| {}).unwrap();
+            let events: Vec<Update<Event>> = s.lock().unwrap().events.drain(..).collect();
+            assert_eq!(events, vec![Update::Event(last)]);
+        }
     }
 
     #[test]

@@ -8,7 +8,8 @@
 //! - [`handshake`]: version, security-type choice by the client's policy (never the server's order), VNC
 //!   authentication, VeNCrypt X.509 negotiation up to the TLS switch, SecurityResult, ClientInit and ServerInit.
 //! - [`vncauth`]: the DES challenge response.
-//! - [`messages`]: client messages (SetPixelFormat, SetEncodings, update requests, keys, pointer).
+//! - [`messages`]: client messages (SetPixelFormat, SetEncodings, update requests, keys, pointer, the ClientCutText
+//!   header).
 //! - [`update`]: server messages after the handshake, decoded into a caller-owned canvas (Raw, CopyRect, RRE,
 //!   Hextile, ZRLE, DesktopSize, LastRect).
 //!
