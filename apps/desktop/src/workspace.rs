@@ -1117,14 +1117,15 @@ impl Workspace {
             crate::app_settings::push_recent(&mut self.recent, &entry.id);
             self.save_settings();
         }
-        if !force_new
-            && let Some(i) = self
-                .tabs
-                .iter()
-                .position(|t| matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| p.session.as_deref() == Some(entry.id.as_str()))))
-        {
-            // An open session is focused, never duplicated (UI_SPEC §3); Shift+double-click opens another.
+        if !force_new && let Some((i, pi)) = self.open_pane_of(&entry.id, cx) {
+            // An open session is focused, never duplicated (UI_SPEC §3); Shift+double-click opens another. A dropped
+            // one is also reconnected in place (issue #327): opening it is asking for it, as the Reconnect bar does,
+            // so a PROD pane arms on this open and reconnects on the next (or on R in the pane).
+            if let Some(Tab::Terminal(t)) = self.tabs.get_mut(i) {
+                t.focused = pi;
+            }
             self.activate(i, window, cx);
+            self.reconnect_if_dropped(i, pi, &entry.name, cx);
             return;
         }
         if !force_new
@@ -1181,6 +1182,46 @@ impl Workspace {
             }
         }
         self.open_entry_ready(entry, window, cx);
+    }
+
+    /// The tab and pane where session `id` is open: a live pane first, else the first one (dropped or exited).
+    fn open_pane_of(&self, id: &str, cx: &App) -> Option<(usize, usize)> {
+        let mut first = None;
+        for (ti, t) in self.tabs.iter().enumerate() {
+            let Tab::Terminal(tt) = t else { continue };
+            for (pi, p) in tt.panes.iter().enumerate() {
+                if p.session.as_deref() != Some(id) {
+                    continue;
+                }
+                let v = p.view.read(cx);
+                if !v.link().is_down() && !v.exited() {
+                    return Some((ti, pi));
+                }
+                first.get_or_insert((ti, pi));
+            }
+        }
+        first
+    }
+
+    /// Session `name` was opened again while its pane `pi` of tab `ti` is dropped: reconnect that pane, as its
+    /// Reconnect bar would (a PROD pane arms first and says so).
+    fn reconnect_if_dropped(&mut self, ti: usize, pi: usize, name: &str, cx: &mut Context<Self>) {
+        let Some(Tab::Terminal(t)) = self.tabs.get(ti) else {
+            return;
+        };
+        let Some(view) = t.panes.get(pi).map(|p| p.view.clone()) else {
+            return;
+        };
+        if !view.read(cx).link().is_down() {
+            return;
+        }
+        let p = view.update(cx, |v, cx| v.press(crate::reconnect::Ask::Reconnect, cx));
+        if matches!(p, crate::reconnect::Press::Armed(_)) {
+            self.banner = Some(format!(
+                "\"{name}\" is PROD: open it again, or press R in the pane, to reconnect."
+            ));
+        }
+        cx.notify();
     }
 
     /// Reads the keychain records a session's sign-in plan needs (on the vault thread), then opens it with `open`. A
@@ -10040,6 +10081,104 @@ mod middle_click_ui_tests {
         cx.simulate_click(at, Modifiers::none());
         cx.run_until_parked();
         assert_eq!(terminals(&ws, cx), 4, "a single click opens nothing");
+    }
+}
+
+/// Issue #327 (BUG-140): opening a session again while its tab is dropped ("Connection lost") reconnects that tab in
+/// place instead of only showing it; a live tab is only shown; a PROD session asks twice, as the Reconnect bar does.
+#[cfg(test)]
+mod reopen_dropped_ui_tests {
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{TestAppContext, VisualTestContext};
+
+    #[test]
+    fn opening_a_dropped_session_again_reconnects_it() {
+        in_profile("workspace::reopen_dropped_ui_tests::reopen_reconnects");
+    }
+
+    fn pane(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Entity<TerminalView> {
+        ws.read_with(cx, |ws, _| match &ws.tabs[ws.active] {
+            Tab::Terminal(t) => t.pane().view.clone(),
+            _ => panic!("a terminal tab in front"),
+        })
+    }
+
+    fn terminals(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> usize {
+        ws.read_with(cx, |ws, _| {
+            ws.tabs
+                .iter()
+                .filter(|t| matches!(t, Tab::Terminal(_)))
+                .count()
+        })
+    }
+
+    fn reopen(ws: &Entity<Workspace>, id: &str, cx: &mut VisualTestContext) {
+        ws.update_in(cx, |ws, window, cx| {
+            let e = ws.entry_by_id(id).cloned().expect("entry");
+            ws.activate(0, window, cx);
+            ws.open_entry(&e, false, window, cx);
+        });
+        cx.run_until_parked();
+    }
+
+    fn down(v: &Entity<TerminalView>, cx: &mut VisualTestContext) -> (bool, u32) {
+        v.read_with(cx, |v, _| (v.link().is_down(), v.link().attempts()))
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by opening_a_dropped_session_again_reconnects_it"]
+    fn reopen_reconnects(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let add =
+            |ws: &Entity<Workspace>, name: &str, env: Option<&str>, cx: &mut VisualTestContext| {
+                ws.update(cx, |ws, _| {
+                    let e = Entry {
+                        name: name.into(),
+                        host: "192.0.2.7".into(),
+                        kind: Kind::Telnet,
+                        environment: env.map(Into::into),
+                        ..Entry::default()
+                    };
+                    ws.store.as_mut().expect("store").add(e).expect("add")
+                })
+            };
+        let id = add(&ws, "sw1", None, cx);
+        reopen(&ws, &id, cx);
+        assert_eq!(terminals(&ws, cx), 1);
+        let v = pane(&ws, cx);
+        assert_eq!(down(&v, cx), (false, 0), "live after opening");
+
+        // Live: opening it again only shows it.
+        reopen(&ws, &id, cx);
+        assert_eq!(terminals(&ws, cx), 1);
+        assert_eq!(down(&v, cx), (false, 0), "a live tab is not reconnected");
+
+        // Dropped: opening it again shows the same tab and reconnects it there.
+        v.update(cx, |v, cx| v.drop_for_test(cx));
+        assert!(down(&v, cx).0, "dropped");
+        reopen(&ws, &id, cx);
+        assert_eq!(terminals(&ws, cx), 1, "no second tab");
+        assert_eq!(pane(&ws, cx), v, "the dropped tab is in front");
+        assert_eq!(down(&v, cx), (false, 1), "and reconnecting");
+
+        // PROD: the first open arms and says so; the second reconnects.
+        let prod = add(&ws, "core1", Some("PROD"), cx);
+        reopen(&ws, &prod, cx);
+        let p = pane(&ws, cx);
+        assert!(p.read_with(cx, |v, _| v.link().prod()), "a PROD pane");
+        p.update(cx, |v, cx| v.drop_for_test(cx));
+        reopen(&ws, &prod, cx);
+        assert_eq!(pane(&ws, cx), p);
+        assert_eq!(down(&p, cx), (true, 0), "PROD: not on the first open");
+        assert!(
+            ws.read_with(cx, |ws, _| ws.banner.clone())
+                .is_some_and(|b| b.contains("PROD")),
+            "the banner says why"
+        );
+        reopen(&ws, &prod, cx);
+        assert_eq!(down(&p, cx), (false, 1), "PROD: the second open reconnects");
+        assert_eq!(terminals(&ws, cx), 2);
     }
 }
 

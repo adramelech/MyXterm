@@ -1583,6 +1583,15 @@ impl TerminalView {
         self.selecting
     }
 
+    /// Tests: the connection drops as it does when the transport fails ("Connection lost"), without a real one.
+    #[cfg(test)]
+    pub(crate) fn drop_for_test(&mut self, cx: &mut Context<Self>) {
+        self.exited = true;
+        self.link.dropped(Some("connection lost".into()));
+        cx.emit(TerminalEvent::Exited);
+        cx.notify();
+    }
+
     pub fn exited(&self) -> bool {
         self.exited
     }

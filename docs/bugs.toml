@@ -5125,3 +5125,27 @@ title = "Hiding the Sessions sidebar is saved and the next start opens without i
 expected = "Fresh profile, 3 sessions: sidebar shown, sidebar_hidden false. ToggleSidebar: hidden, saved true; a second workspace opened on the same profile starts without the sidebar. ToggleSidebar again: shown, saved false. A settings file without the key keeps the sidebar shown; true round-trips."
 status = "passing"
 test = "myxterm-desktop: workspace::hosts_ui_tests::a_hidden_sidebar_stays_hidden, app_settings::tests::a_hidden_sidebar_round_trips"
+
+[[bug]]
+id = "BUG-140"
+title = "After 'Connection lost', opening the session again only showed the dead tab"
+source = "GitHub issue #327 (a user on Pikabu, 0.1.3, probably Windows): 'On an unstable link, when SSH drops, a Connection lost message appears, and that's it. No reconnect. Clicking the server again switches to the same dead tab. Until you close it and open it again, it won't connect.'"
+report_date = "2026-12-14"
+affected_version = "0.1.3 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-199"
+# Root cause: opening a saved session (sidebar double-click / Enter, Hosts page, quick switcher) focuses a tab that
+# already has it (UI_SPEC §3: never a duplicate) without looking at whether that tab's connection is still up. Fix:
+# Workspace::open_entry prefers a live pane of the session; when only a dropped one is left, it brings that pane to
+# the front and presses its Reconnect, as the Reconnect bar does (a PROD pane arms on the first open and reconnects on
+# the second, or on R). Shift+double-click still opens another tab. Automatic reconnect with backoff (SSH-012) is a
+# separate change.
+
+[[regression]]
+id = "REG-199"
+title = "Opening a session again while its tab is dropped reconnects that tab; a live tab is only shown; PROD asks twice"
+expected = "Telnet session opened: live, attempt 0. Opened again: same tab, not reconnected. Dropped ('connection lost'), opened again: one tab, the same pane in front, reconnecting (attempt 1). A PROD session dropped and opened again: not reconnected, the banner names PROD; opened once more: reconnecting."
+status = "passing"
+test = "myxterm-desktop: workspace::reopen_dropped_ui_tests::opening_a_dropped_session_again_reconnects_it"
