@@ -5557,6 +5557,66 @@ fact = true
 src = '''Git integration (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) is planned together with the plugin system. Until then, Git works in any terminal tab.'''
 tgt = '''Die Git-Integration (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) ist zusammen mit dem Plugin-System geplant. Bis dahin funktioniert Git in jedem Terminal-Tab.'''
 
+[segments.3c206d769502]
+pages = ["roadmap"]
+fact = true
+src = "After 0.1.3"
+tgt = "Nach 0.1.3"
+
+[segments.b7065385475a]
+pages = ["roadmap"]
+fact = true
+src = "What users asked for in GitHub issues and discussions after 0.1.3, with its state on 15 December 2026. Work starts on 18 December; the next release is planned for that weekend."
+tgt = "Was sich Nutzer nach 0.1.3 in GitHub Issues und Discussions gewünscht haben, mit Stand vom 15. Dezember 2026. Die Arbeit beginnt am 18. Dezember; das nächste Release ist für dieses Wochenende geplant."
+
+[segments.2d6635131f26]
+pages = ["roadmap"]
+fact = true
+src = '''Opt-in legacy SSH algorithms for older network devices such as old Cisco switches (SHA-1 key exchange, older ciphers), off by default and clearly shown when used (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>): planned for the next release'''
+tgt = '''Optionale ältere SSH-Algorithmen für ältere Netzwerkgeräte wie alte Cisco-Switches (SHA-1-Schlüsselaustausch, ältere Cipher), standardmäßig aus und deutlich sichtbar, wenn sie verwendet werden (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>): für das nächste Release geplant'''
+
+[segments.ff501837a387]
+pages = ["roadmap"]
+fact = true
+src = '''An interface size setting that scales the whole app (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>): planned for the next release'''
+tgt = '''Eine Einstellung für die Oberflächengröße, die die ganze App skaliert (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>): für das nächste Release geplant'''
+
+[segments.1bcee3ab227c]
+pages = ["roadmap"]
+fact = true
+src = '''An optional Windows Terminal-style right-click: copy the selection, or paste when nothing is selected (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>): planned for the next release'''
+tgt = '''Ein optionaler Rechtsklick wie im Windows Terminal: Auswahl kopieren oder einfügen, wenn nichts ausgewählt ist (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>): für das nächste Release geplant'''
+
+[segments.3dae67869004]
+pages = ["roadmap"]
+fact = true
+src = '''An "Open the Files panel automatically" choice per session, and a session to a device without SFTP (for example a switch) that stays open when the Files panel can't connect (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>): planned for the next release'''
+tgt = '''Eine Option „Files-Dock automatisch öffnen“ pro Sitzung, und eine Sitzung zu einem Gerät ohne SFTP (zum Beispiel einem Switch) bleibt offen, wenn sich das Files-Dock nicht verbinden kann (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>): für das nächste Release geplant'''
+
+[segments.2513418e5906]
+pages = ["roadmap"]
+fact = true
+src = '''A background tint per session from its environment label, PROD / STAGE / LAB or a custom one (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>, also asked in <a href="https://github.com/adramelech/MyXterm/discussions/345">#345</a>): planned for the next release'''
+tgt = '''Ein Hintergrundton pro Sitzung, abgeleitet aus ihrer Umgebungsmarkierung, PROD / STAGE / LAB oder eine eigene (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>, auch gewünscht in <a href="https://github.com/adramelech/MyXterm/discussions/345">#345</a>): für das nächste Release geplant'''
+
+[segments.24ffe58ac4a5]
+pages = ["roadmap"]
+fact = true
+src = '''Custom icons for saved sessions and folders (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>): planned for the next release'''
+tgt = '''Eigene Symbole für gespeicherte Sitzungen und Ordner (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>): für das nächste Release geplant'''
+
+[segments.0e9726afbda7]
+pages = ["roadmap"]
+fact = true
+src = '''Web sessions that open in a browser you choose per session, with the login kept in MyXterm's password store (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>): planned for the next release'''
+tgt = '''Websitzungen, die in einem pro Sitzung wählbaren Browser öffnen, wobei die Anmeldung im Passwortspeicher von MyXterm bleibt (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>): für das nächste Release geplant'''
+
+[segments.0c1e7611ff2f]
+pages = ["roadmap"]
+fact = true
+src = '''An activity marker on background tabs (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>): in progress'''
+tgt = '''Eine Aktivitätsanzeige auf Tabs im Hintergrund (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>): in Arbeit'''
+
 [segments.e90a4ca5fa83]
 pages = ["roadmap"]
 fact = true

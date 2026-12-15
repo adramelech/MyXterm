@@ -5558,6 +5558,66 @@ fact = true
 src = '''Git integration (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) is planned together with the plugin system. Until then, Git works in any terminal tab.'''
 tgt = '''Інтеграцію з Git (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) заплановано разом із системою плагінів. А поки що Git працює в будь-якій вкладці термінала.'''
 
+[segments.3c206d769502]
+pages = ["roadmap"]
+fact = true
+src = "After 0.1.3"
+tgt = "Після 0.1.3"
+
+[segments.b7065385475a]
+pages = ["roadmap"]
+fact = true
+src = "What users asked for in GitHub issues and discussions after 0.1.3, with its state on 15 December 2026. Work starts on 18 December; the next release is planned for that weekend."
+tgt = "Про що користувачі просили в issues та обговореннях на GitHub після 0.1.3, зі станом на 15 грудня 2026 року. Робота починається 18 грудня; наступний реліз заплановано на ті самі вихідні."
+
+[segments.2d6635131f26]
+pages = ["roadmap"]
+fact = true
+src = '''Opt-in legacy SSH algorithms for older network devices such as old Cisco switches (SHA-1 key exchange, older ciphers), off by default and clearly shown when used (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>): planned for the next release'''
+tgt = '''Необов’язкові застарілі алгоритми SSH для старих мережевих пристроїв, наприклад старих комутаторів Cisco (обмін ключами SHA-1, старі шифри): за замовчуванням вимкнені та добре помітні, коли використовуються (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>): заплановано в наступному релізі'''
+
+[segments.ff501837a387]
+pages = ["roadmap"]
+fact = true
+src = '''An interface size setting that scales the whole app (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>): planned for the next release'''
+tgt = '''Налаштування розміру інтерфейсу, що масштабує весь застосунок (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>): заплановано в наступному релізі'''
+
+[segments.1bcee3ab227c]
+pages = ["roadmap"]
+fact = true
+src = '''An optional Windows Terminal-style right-click: copy the selection, or paste when nothing is selected (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>): planned for the next release'''
+tgt = '''Необов’язковий правий клік, як у Windows Terminal: копіює виділене або вставляє, якщо нічого не виділено (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>): заплановано в наступному релізі'''
+
+[segments.3dae67869004]
+pages = ["roadmap"]
+fact = true
+src = '''An "Open the Files panel automatically" choice per session, and a session to a device without SFTP (for example a switch) that stays open when the Files panel can't connect (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>): planned for the next release'''
+tgt = '''Параметр «Відкривати панель Files автоматично» для кожної сесії, а сесія до пристрою без SFTP (наприклад, до комутатора) залишається відкритою, коли панель Files не може підключитися (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>): заплановано в наступному релізі'''
+
+[segments.2513418e5906]
+pages = ["roadmap"]
+fact = true
+src = '''A background tint per session from its environment label, PROD / STAGE / LAB or a custom one (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>, also asked in <a href="https://github.com/adramelech/MyXterm/discussions/345">#345</a>): planned for the next release'''
+tgt = '''Фоновий відтінок для кожної сесії за її міткою середовища: PROD / STAGE / LAB або власною (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>, про це також просили в <a href="https://github.com/adramelech/MyXterm/discussions/345">#345</a>): заплановано в наступному релізі'''
+
+[segments.24ffe58ac4a5]
+pages = ["roadmap"]
+fact = true
+src = '''Custom icons for saved sessions and folders (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>): planned for the next release'''
+tgt = '''Власні піктограми для збережених сесій і папок (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>): заплановано в наступному релізі'''
+
+[segments.0e9726afbda7]
+pages = ["roadmap"]
+fact = true
+src = '''Web sessions that open in a browser you choose per session, with the login kept in MyXterm's password store (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>): planned for the next release'''
+tgt = '''Вебсесії, що відкриваються у вибраному для кожної сесії браузері, а логін зберігається в сховищі паролів MyXterm (<a href="https://github.com/adramelech/MyXterm/issues/301">#301</a>): заплановано в наступному релізі'''
+
+[segments.0c1e7611ff2f]
+pages = ["roadmap"]
+fact = true
+src = '''An activity marker on background tabs (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>): in progress'''
+tgt = '''Індикатор активності на фонових вкладках (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>): у роботі'''
+
 [segments.e90a4ca5fa83]
 pages = ["roadmap"]
 fact = true
