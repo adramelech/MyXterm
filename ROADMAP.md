@@ -93,6 +93,14 @@ pending read (#217, BUG-106; not yet tried with a real COM port). **Fixed in 0.1
 except PROD (#227); dragging saved sessions into a custom order (#228); the Hosts view, a closed Files panel and a hidden sidebar remembered (#212); the Windows 10 1809 window, movable again (#287, #221). Planned: the interface font (#212); moving tabs by drag and drop and with the keyboard
 (#213); WinGet (#215, submitted as
 microsoft/winget-pkgs#500542).
+
+**Asked for after 0.1.3 (2026-12-14/15), planned for the next release:** opt-in legacy SSH algorithms for older network devices such as old Cisco
+switches (SHA-1 key exchange, older ciphers), off by default and clearly shown when used (#346); an interface size setting that scales the whole
+app (#347); an optional Windows Terminal-style right-click that copies the selection, or pastes when nothing is selected (#344); "Open the Files
+panel automatically" per session, and a session to a device without SFTP (for example a switch) that stays open when the Files panel can't
+connect (#348); a background tint per session from its environment label, PROD / STAGE / LAB or custom (#330, also asked in discussion #345);
+custom icons for saved sessions and folders (#343); web sessions that open in a browser chosen per session, with the login kept in MyXterm's
+password store (#301). In progress: an activity marker on background tabs (#322).
 **From user feedback (Pikabu post, 2026-12-08/09):** fixed in 0.1.2 (#199): RDP to Windows Server with RDS licensing
 failed during the licensing exchange ("invalid securityHeaderFlags", BUG-096; upstream IronRDP fix backported; checked by
 hand against an RDS-licensed server); MobaXterm import brings RDP and VNC sessions, not only SSH (BUG-097); Settings that
