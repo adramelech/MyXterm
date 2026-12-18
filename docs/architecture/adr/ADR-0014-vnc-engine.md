@@ -260,6 +260,13 @@ marked otherwise; every test that depends on one cites it.
    (after a second review of its message set), then `engines/vnc-engine` (point 15). 4. keysyms and pointer.
 5. View split, `vnc_view.rs` and the session editor. 6. Tunnels. 7. CI interop (TigerVNC, x11vnc, QEMU on
    `ubuntu-24.04`), fuzz in CI, UI gate. (The experimental gate was lifted before step 6; see point 5.)
+   Step 7 as built (2026-12-13): workflow `vnc-interop` drives the engine through the interop harness
+   (`crates/vnc/examples/vnc_snapshot.rs`: the tab's `Session`/`Sequence`, `ssh -W` runner and relay) against
+   TigerVNC Xvnc (None, VncAuth right and wrong password, X509Vnc untrusted then trusted, TLSVnc only refused,
+   Require TLS against None refused after the version line) and x11vnc (`-rfbauth`), plus typing into an xterm;
+   through `ssh -W` to a loopback sshd: None, VncAuth and X509Vnc, a target where nothing listens ("The tunnel
+   reached no VNC server" before the 30 s timer) and an unknown host key. The RFB fuzz target runs in
+   `security.yml`. Not yet: QEMU's VNC server, the UI gate.
 
 ## Reviews
 - Design review VNC_TAB_R1 (2026-11-28): plan review; its blocker and majors are folded into points 5-13.
