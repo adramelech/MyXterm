@@ -1,6 +1,9 @@
 //! Counting-allocator check for the F-COR-1 credit path (FLOW_CONTROL_R1 M7, constitution section 4): taking queued
-//! data from a channel reader, which returns window credit to russh (counter + session wake-up), allocates nothing on
-//! the consuming thread. The test's own `#[global_allocator]` lives in this test binary only.
+//! data from a channel reader returns window credit to russh (counter + session wake-up), and russh's session task
+//! then sends WINDOW_ADJUST. Neither side allocates: the counter sees every thread of the client (the test thread and
+//! the runtime's workers), not only the consuming one (issue #338). The in-process test server is a fixture and is
+//! left out. The server sends exactly one window and then holds the channel open, so no data and no EOF/close reach
+//! the client while counting: the receive path is not part of this check.
 
 mod support;
 
@@ -8,8 +11,6 @@ use myxterm_ssh::{
     AgentSource, CHANNEL_WINDOW, ChannelEvent, ConnectConfig, HopConfig, KnownHosts, connect,
 };
 use russh::MethodKind;
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
 use std::future::Future;
 use std::pin::pin;
 use std::sync::atomic::Ordering;
@@ -17,40 +18,12 @@ use std::task::{Context, Poll, Waker};
 use std::time::{Duration, Instant};
 use support::*;
 
-struct Counting;
-
-thread_local! {
-    static ALLOCS: Cell<usize> = const { Cell::new(0) };
-}
-
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator with the caller's layout.
-        unsafe { System.alloc(layout) }
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: `ptr` came from `System.alloc` with this layout.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new: usize) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator.
-        unsafe { System.realloc(ptr, layout, new) }
-    }
-}
-
 #[global_allocator]
-static GLOBAL: Counting = Counting;
-
-fn allocations(f: impl FnOnce()) -> usize {
-    let before = ALLOCS.with(Cell::get);
-    f();
-    ALLOCS.with(Cell::get) - before
-}
+static GLOBAL: myxterm_alloc_count::Counting = myxterm_alloc_count::Counting;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn taking_queued_data_and_crediting_allocates_nothing() {
+    let mut serial = myxterm_alloc_count::serial();
     let key = ed25519(150);
     let server = TestServer::start(
         50,
@@ -73,7 +46,7 @@ async fn taking_queued_data_and_crediting_allocates_nothing() {
     let conn = connect(c, ScriptBroker::new(vec![])).await.unwrap();
     let w = u64::from(CHANNEL_WINDOW);
     let mut flood = conn
-        .exec_command(&format!("pattern {} 32768", 4 * w))
+        .exec_command(&format!("pattern {w} 32768 hold"))
         .await
         .unwrap();
     // Paused until one full window (64 events of 32 KiB) is queued here.
@@ -83,24 +56,41 @@ async fn taking_queued_data_and_crediting_allocates_nothing() {
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
 
-    // Take 60 queued events (about 1.9 MiB: several quarter-window credits) by polling once each, synchronously.
+    let adjusts = server.adjusts.load(Ordering::SeqCst);
+
+    // Take 60 queued events (about 1.9 MiB: several quarter-window credits) by polling once each, synchronously, then
+    // wait (still counting) until russh has sent the WINDOW_ADJUST and a little longer. The test thread only sleeps
+    // meanwhile; russh's session task runs on the runtime's workers.
     let mut cx = Context::from_waker(Waker::noop());
     let mut taken = 0usize;
-    for _ in 0..60 {
-        let n = allocations(|| {
+    let mut unexpected = None;
+    let mut credited = false;
+    let n = myxterm_alloc_count::count(&mut serial, || {
+        for _ in 0..60 {
             let mut fut = pin!(flood.reader.recv());
             match fut.as_mut().poll(&mut cx) {
                 Poll::Ready(Some(ChannelEvent::Data(d))) => taken += d.len(),
-                other => panic!("queued data expected, got {other:?}"),
+                _ => {
+                    unexpected = Some(taken);
+                    return;
+                }
             }
-        });
-        assert_eq!(n, 0, "allocation on the take-and-credit path");
-    }
+        }
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_secs(5) {
+            if server.adjusts.load(Ordering::SeqCst) > adjusts {
+                credited = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    });
+    assert_eq!(
+        unexpected, None,
+        "queued data expected after {taken:?} bytes"
+    );
     assert_eq!(taken, 60 * 32 * 1024);
-    // The credits reached the server: it sends past the first window.
-    let t = Instant::now();
-    while server.sent.load(Ordering::SeqCst) <= w {
-        assert!(t.elapsed() < Duration::from_secs(5), "credit never arrived");
-        tokio::time::sleep(Duration::from_millis(10)).await;
-    }
+    assert!(credited, "the WINDOW_ADJUST never reached the server");
+    assert!(n.is_zero(), "allocation on the take-and-credit path: {n}");
 }

@@ -3995,6 +3995,10 @@ name = "myxterm-alloc-cap"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-alloc-count"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-comport"
 version = "0.1.0"
 dependencies = [
@@ -4145,6 +4149,7 @@ dependencies = [
  "des",
  "flate2",
  "miniz_oxide 0.9.1",
+ "myxterm-alloc-count",
  "zeroize",
 ]
 
@@ -4154,6 +4159,7 @@ version = "0.1.0"
 dependencies = [
  "bytes",
  "jiff",
+ "myxterm-alloc-count",
  "myxterm-ssh",
  "russh",
  "serde",
@@ -4178,6 +4184,7 @@ dependencies = [
  "alacritty_terminal",
  "jiff",
  "memchr",
+ "myxterm-alloc-count",
  "rustix",
  "tempfile",
  "unicode-width",
@@ -4204,6 +4211,7 @@ dependencies = [
  "hmac 0.13.0",
  "libc",
  "md5",
+ "myxterm-alloc-count",
  "myxterm-paths",
  "myxterm-ssh",
  "russh",
@@ -4221,6 +4229,7 @@ name = "myxterm-sshterm"
 version = "0.1.0"
 dependencies = [
  "bytes",
+ "myxterm-alloc-count",
  "myxterm-files",
  "myxterm-ssh",
  "myxterm-terminal",
@@ -4241,6 +4250,7 @@ version = "0.1.0"
 dependencies = [
  "alacritty_terminal",
  "memchr",
+ "myxterm-alloc-count",
  "myxterm-pty-tap",
  "rustix",
 ]
@@ -4369,6 +4379,7 @@ dependencies = [
  "alacritty_terminal",
  "getrandom 0.3.4",
  "memchr",
+ "myxterm-alloc-count",
  "myxterm-terminal",
  "sha2 0.10.9",
  "zmodem2",

@@ -1,48 +1,24 @@
 //! Counting-allocator check for the session-log producer on the PTY / stream read path (ENGINEERING_RULES §4): once its
-//! queue buffers have grown, `Tap::observe` allocates nothing on the observing thread. The test's own
-//! `#[global_allocator]` lives in this test binary only.
+//! queue buffers have grown, `Tap::observe` allocates nothing on the observing thread, and the log's writer thread
+//! that it feeds allocates nothing either (on Windows: per batch, not per byte, issue #340). The counting `#[global_allocator]` (crate `myxterm-alloc-count`) sees every thread (issue #338).
 
+use myxterm_alloc_count::Serial;
 use myxterm_sessionlog::{Config, Event, Format, Names, Timestamps};
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-struct Counting;
-
-thread_local! {
-    static ALLOCS: Cell<usize> = const { Cell::new(0) };
-}
-
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator with the caller's layout.
-        unsafe { System.alloc(layout) }
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: `ptr` came from `System.alloc` with this layout.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new: usize) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator.
-        unsafe { System.realloc(ptr, layout, new) }
-    }
-}
-
 #[global_allocator]
-static GLOBAL: Counting = Counting;
+static GLOBAL: myxterm_alloc_count::Counting = myxterm_alloc_count::Counting;
 
-fn allocations(f: impl FnOnce()) -> usize {
-    let before = ALLOCS.with(Cell::get);
-    f();
-    ALLOCS.with(Cell::get) - before
+/// Allocations on every thread while `f` runs (issue #338: not only on this one).
+fn allocations(s: &mut Serial, f: impl FnOnce()) -> usize {
+    myxterm_alloc_count::count(s, f).total()
 }
 
 #[test]
 fn observing_allocates_nothing_in_steady_state() {
+    let mut s = myxterm_alloc_count::serial();
     let dir = tempfile::tempdir().expect("tmp");
     let (tx, rx) = mpsc::channel();
     let tx = Mutex::new(tx);
@@ -79,7 +55,7 @@ fn observing_allocates_nothing_in_steady_state() {
         std::thread::sleep(Duration::from_millis(1));
     }
     std::thread::sleep(Duration::from_millis(50));
-    let n = allocations(|| {
+    let n = myxterm_alloc_count::count(&mut s, || {
         for _ in 0..500 {
             tap.observe(&chunk);
             tap.observe(b"$ ");
@@ -87,7 +63,15 @@ fn observing_allocates_nothing_in_steady_state() {
             std::thread::sleep(Duration::from_millis(1));
         }
     });
-    assert_eq!(n, 0, "allocations on the observing thread in steady state");
+    assert_eq!(n.this_thread, 0, "allocations on the observing thread: {n}");
+    // Windows: the writer checks the log's path after every batch, and std converts the path to UTF-16 in a new
+    // buffer each time (issue #340). That is per batch (at most one per observed chunk), never per byte; the bound
+    // keeps it from growing. Everywhere else the writer allocates nothing either.
+    if cfg!(windows) {
+        assert!(n.other_threads <= 4 * 1500, "writer thread: {n}");
+    } else {
+        assert_eq!(n.other_threads, 0, "allocations on the writer thread: {n}");
+    }
     assert!(!logger.is_failed());
     drop(logger);
 }
@@ -96,6 +80,7 @@ fn observing_allocates_nothing_in_steady_state() {
 /// readline wraps and redraws, double-width, combining and tab characters, long wrapped lines) allocates nothing.
 #[test]
 fn the_plain_converter_allocates_nothing_in_steady_state() {
+    let mut s = myxterm_alloc_count::serial();
     use myxterm_sessionlog::PlainText;
     use std::time::SystemTime;
     let mut stream = Vec::new();
@@ -112,7 +97,7 @@ fn the_plain_converter_allocates_nothing_in_steady_state() {
     for _ in 0..10 {
         p.feed(&stream, t, &mut |l, _| seen += l.len());
     }
-    let n = allocations(|| {
+    let n = allocations(&mut s, || {
         for _ in 0..500 {
             p.feed(&stream, t, &mut |l, _| seen += l.len());
         }

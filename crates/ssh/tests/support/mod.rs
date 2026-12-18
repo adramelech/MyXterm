@@ -119,8 +119,11 @@ impl TestServer {
         let adjusts: Arc<std::sync::atomic::AtomicU64> = Arc::default();
         let (sent2, adjusts2) = (sent.clone(), adjusts.clone());
         let thread = std::thread::spawn(move || {
+            // The server is a fixture, not code under test: counting allocators leave its threads out (#338).
+            myxterm_alloc_count::fixture_thread();
             let rt = tokio::runtime::Builder::new_multi_thread()
                 .worker_threads(2)
+                .on_thread_start(myxterm_alloc_count::fixture_thread)
                 .enable_all()
                 .build()
                 .unwrap();
@@ -486,8 +489,10 @@ impl server::Handler for Handler {
         if let Some(args) = cmd.strip_prefix("pattern ")
             && let Some(ch) = self.channels.remove(&channel)
         {
-            let mut it = args.split(' ').map(|a| a.parse::<u64>().unwrap());
-            let (total, packet) = (it.next().unwrap(), it.next().unwrap() as usize);
+            let mut it = args.split(' ');
+            let mut num = || it.next().unwrap().parse::<u64>().unwrap();
+            let (total, packet) = (num(), num() as usize);
+            let hold = args.ends_with(" hold");
             self.sessions.remove(&channel);
             session.channel_success(channel)?;
             tokio::spawn(send_pattern(
@@ -495,6 +500,7 @@ impl server::Handler for Handler {
                 session.handle(),
                 total,
                 packet,
+                hold,
                 self.sent.clone(),
             ));
             return Ok(());
@@ -612,18 +618,20 @@ impl server::Handler for Handler {
     }
 }
 
-/// `exec pattern <total> <packet>`: `total` pattern bytes in `packet`-byte data messages through the channel's writer
-/// (which waits for the client's window), then exit status 0, EOF, close. Reads and ignores what the client sends.
+/// `exec pattern <total> <packet> [hold]`: `total` pattern bytes in `packet`-byte data messages through the channel's
+/// writer (which waits for the client's window), then exit status 0, EOF, close. With `hold`, nothing follows the data
+/// and the channel stays open until the client closes it. Reads and ignores what the client sends.
 async fn send_pattern(
     ch: Channel<Msg>,
     handle: server::Handle,
     total: u64,
     packet: usize,
+    hold: bool,
     sent: Arc<std::sync::atomic::AtomicU64>,
 ) {
     let id = ch.id();
     let (mut rd, wr) = ch.split();
-    tokio::spawn(async move { while rd.wait().await.is_some() {} });
+    let reader = tokio::spawn(async move { while rd.wait().await.is_some() {} });
     let mut at = 0u64;
     // Build one buffer covering every packet start modulo the pattern period is not possible (it depends on i>>16), so
     // build a block per 64 KiB and slice packets out of it.
@@ -643,6 +651,11 @@ async fn send_pattern(
             off += n;
         }
         at += block_len;
+    }
+    if hold {
+        let _ = reader.await;
+        drop(wr);
+        return;
     }
     let _ = handle.exit_status_request(id, 0).await;
     let _ = handle.eof(id).await;

@@ -5,41 +5,16 @@
 
 use alacritty_terminal::event::VoidListener;
 use alacritty_terminal::term::{Config, Term};
+use myxterm_alloc_count::Serial;
 use myxterm_terminal::{Feeder, LinkTable, Size};
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
 use std::sync::Arc;
 
-struct Counting;
-
-thread_local! {
-    static ALLOCS: Cell<usize> = const { Cell::new(0) };
-}
-
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator with the caller's layout.
-        unsafe { System.alloc(layout) }
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: `ptr` came from `System.alloc` with this layout.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new: usize) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator.
-        unsafe { System.realloc(ptr, layout, new) }
-    }
-}
-
 #[global_allocator]
-static GLOBAL: Counting = Counting;
+static GLOBAL: myxterm_alloc_count::Counting = myxterm_alloc_count::Counting;
 
-fn allocations(f: impl FnOnce()) -> usize {
-    let before = ALLOCS.with(Cell::get);
-    f();
-    ALLOCS.with(Cell::get) - before
+/// Allocations on every thread while `f` runs (issue #338: not only on this one).
+fn allocations(s: &mut Serial, f: impl FnOnce()) -> usize {
+    myxterm_alloc_count::count(s, f).total()
 }
 
 fn term() -> Term<VoidListener> {
@@ -61,6 +36,7 @@ fn term() -> Term<VoidListener> {
 
 #[test]
 fn the_feeder_allocates_nothing_per_byte_in_steady_state() {
+    let mut s = myxterm_alloc_count::serial();
     let mut t = term();
     let mut f = Feeder::new(Arc::new(LinkTable::new()));
     let plain = b"drwxr-xr-x  5 user staff  160 Nov 27 10:00 projects\r\n".repeat(64);
@@ -81,7 +57,7 @@ fn the_feeder_allocates_nothing_per_byte_in_steady_state() {
         ("cjk", &cjk[..]),
         ("bare marks", &bare_marks[..]),
     ] {
-        let n = allocations(|| {
+        let n = allocations(&mut s, || {
             for _ in 0..200 {
                 f.feed(&mut t, bytes);
             }
@@ -95,12 +71,13 @@ fn the_feeder_allocates_nothing_per_byte_in_steady_state() {
     // A title OSC passes the filter untouched; alacritty's title handling allocates per sequence (3 here), which is
     // the engine's, not ours, and is per sequence, not per byte.
     let titles = b"\x1b]0;a window title of some length\x07".repeat(64);
-    let n = allocations(|| f.feed(&mut t, &titles));
+    let n = allocations(&mut s, || f.feed(&mut t, &titles));
     assert!(n <= 64 * 4, "{n}");
 }
 
 #[test]
 fn links_and_prompts_allocate_per_sequence_not_per_byte() {
+    let mut s = myxterm_alloc_count::serial();
     let mut t = term();
     let mut f = Feeder::new(Arc::new(LinkTable::new()));
     let plain = b"plain text line that is long enough to matter\r\n".repeat(64);
@@ -108,7 +85,7 @@ fn links_and_prompts_allocate_per_sequence_not_per_byte() {
         f.feed(&mut t, &plain);
     }
     let one = "\x1b]8;;https://example.com/some/long/path?q=1\x07a link with a long visible text\x1b]8;;\x07\r\n\x1b]133;A\x07$ \x1b]133;B\x07ls\r\n\x1b]133;C\x07out\r\n\x1b]133;D;1\x07";
-    let n = allocations(|| {
+    let n = allocations(&mut s, || {
         for _ in 0..100 {
             f.feed(&mut t, one.as_bytes());
         }
@@ -116,7 +93,7 @@ fn links_and_prompts_allocate_per_sequence_not_per_byte() {
     // Per iteration: the link (table entry, alacritty's Hyperlink and its cell extras) and three mark sentinels.
     // The bound is per sequence: making the visible text 10× longer must not change it (checked below).
     let longer = one.replace("a link with a long visible text", &"text ".repeat(60));
-    let m = allocations(|| {
+    let m = allocations(&mut s, || {
         for _ in 0..100 {
             f.feed(&mut t, longer.as_bytes());
         }

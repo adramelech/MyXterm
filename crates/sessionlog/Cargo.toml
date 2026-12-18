@@ -21,6 +21,7 @@ unicode-width = "0.2"
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 
 [dev-dependencies]
+myxterm-alloc-count = { path = "../alloc-count" }
 tempfile = "3"
 # The real VT engine, only to check that the plain format equals the screen text (test fixture).
 alacritty_terminal = "0.26"

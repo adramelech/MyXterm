@@ -1,0 +1,10 @@
+[package]
+name = "myxterm-alloc-count"
+version = "0.1.0"
+publish = false
+description = "MyXterm test support: a counting global allocator that sees every thread, for zero-allocation tests"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]

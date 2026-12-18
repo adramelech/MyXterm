@@ -47,6 +47,7 @@ test = false
 doc = false
 
 [dev-dependencies]
+myxterm-alloc-count = { path = "../alloc-count" }
 myxterm-ssh = { path = ".", features = ["test-fixture"] }
 tempfile = "3"
 tokio = { version = "1.47", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "test-util", "process"] }

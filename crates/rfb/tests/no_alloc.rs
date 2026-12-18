@@ -4,41 +4,13 @@
 
 #![allow(clippy::arithmetic_side_effects)]
 
+use myxterm_alloc_count::{Serial, serial, start};
 use myxterm_rfb::messages::{ENCODINGS, encoding};
 use myxterm_rfb::update::{Canvas, Decoder, Event, Limits};
 use myxterm_rfb::{AllowedSet, Choice, Handshake, Outbound, Policy, Secret, Step};
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
-
-struct Counting;
-
-thread_local! {
-    static ALLOCS: Cell<usize> = const { Cell::new(0) };
-}
-
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator with the caller's layout.
-        unsafe { System.alloc(layout) }
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: `ptr` came from `System.alloc` with this layout.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new: usize) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator.
-        unsafe { System.realloc(ptr, layout, new) }
-    }
-}
 
 #[global_allocator]
-static GLOBAL: Counting = Counting;
-
-fn allocs() -> usize {
-    ALLOCS.with(Cell::get)
-}
+static GLOBAL: myxterm_alloc_count::Counting = myxterm_alloc_count::Counting;
 
 const POLICY: Policy = Policy {
     allowed: AllowedSet::ALL,
@@ -49,13 +21,14 @@ const POLICY: Policy = Policy {
 
 /// Runs server turns (built before counting starts) and returns the allocations made while handling them.
 fn count(
+    s: &mut Serial,
     policy: Policy,
     turns: &[&[u8]],
     secret: &Secret<'_>,
 ) -> (usize, Result<Step, myxterm_rfb::Error>) {
     let mut hs = Handshake::new(policy);
     let mut out = Outbound::new();
-    let before = allocs();
+    let m = start(s);
     let mut last = Ok(Step::NeedMore);
     'turns: for turn in turns {
         let mut fed = 0;
@@ -80,7 +53,7 @@ fn count(
             }
         }
     }
-    let n = allocs() - before;
+    let n = m.stop().total();
     (n, last)
 }
 
@@ -184,6 +157,7 @@ fn turns() -> Vec<(Policy, Vec<Vec<u8>>, bool)> {
 
 #[test]
 fn no_allocation_while_handshaking() {
+    let mut s = serial();
     let cases = turns();
     let password = Secret::Password(b"password");
     let credentials = Secret::UserPassword {
@@ -193,7 +167,7 @@ fn no_allocation_while_handshaking() {
     for (i, (policy, script, user)) in cases.iter().enumerate() {
         let script: Vec<&[u8]> = script.iter().map(Vec::as_slice).collect();
         let secret = if *user { &credentials } else { &password };
-        let (n, last) = count(*policy, &script, secret);
+        let (n, last) = count(&mut s, *policy, &script, secret);
         assert_eq!(n, 0, "case {i} allocated {n} times (ended {last:?})");
         // The first six reach ServerInit; the rest are failure paths.
         assert_eq!(
@@ -206,9 +180,10 @@ fn no_allocation_while_handshaking() {
 
 #[test]
 fn the_counter_works() {
-    let before = allocs();
+    let mut s = serial();
+    let m = start(&mut s);
     let v = std::hint::black_box(vec![1u8; 64]);
-    assert!(allocs() > before);
+    assert!(m.stop().this_thread > 0);
     drop(v);
 }
 
@@ -225,6 +200,7 @@ fn header(x: u16, y: u16, w: u16, h: u16, enc: i32) -> Vec<u8> {
 
 #[test]
 fn no_allocation_while_decoding_updates() {
+    let mut s = serial();
     // Built before counting: one update with every encoding, a bell, discarded clipboard text, a resize.
     let mut raw = header(0, 0, 32, 32, encoding::RAW);
     raw.extend((0..32 * 32 * 4).map(|i| i as u8));
@@ -273,7 +249,7 @@ fn no_allocation_while_decoding_updates() {
     dec.requested_update();
     let mut pixels = vec![0u8; 128 * 64 * 4];
     let mut events = Vec::with_capacity(64);
-    let before = allocs();
+    let m = start(&mut s);
     for chunk in stream.chunks(7) {
         let mut data = chunk;
         loop {
@@ -289,8 +265,8 @@ fn no_allocation_while_decoding_updates() {
             }
         }
     }
-    let n = allocs() - before;
-    assert_eq!(n, 0, "decoding allocated {n} times");
+    let n = m.stop();
+    assert!(n.is_zero(), "decoding: {n}");
     assert_eq!(events.len(), 9, "{events:?}");
     assert_eq!(
         events.last(),

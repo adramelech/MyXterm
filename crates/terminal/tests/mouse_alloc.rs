@@ -1,39 +1,15 @@
 //! Counting-allocator check for the mouse report encoder (TERM-102): encoding a report, in every encoding, allocates
-//! nothing (the report lives in a fixed stack buffer). The test's own `#[global_allocator]` lives in this test binary
-//! only.
+//! nothing (the report lives in a fixed stack buffer). The counting `#[global_allocator]` (crate
+//! `myxterm-alloc-count`) sees every thread (issue #338).
 
 use myxterm_terminal::mouse::{Action, Button, Encoding, Mods, MouseEvent, Tracking, encode};
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
-
-struct Counting;
-
-thread_local! {
-    static ALLOCS: Cell<usize> = const { Cell::new(0) };
-}
-
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator with the caller's layout.
-        unsafe { System.alloc(layout) }
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: `ptr` came from `System.alloc` with this layout.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new: usize) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator.
-        unsafe { System.realloc(ptr, layout, new) }
-    }
-}
 
 #[global_allocator]
-static GLOBAL: Counting = Counting;
+static GLOBAL: myxterm_alloc_count::Counting = myxterm_alloc_count::Counting;
 
 #[test]
 fn encoding_a_report_allocates_nothing() {
+    let mut s = myxterm_alloc_count::serial();
     let buttons = [
         Some(Button::Left),
         Some(Button::Middle),
@@ -42,7 +18,7 @@ fn encoding_a_report_allocates_nothing() {
         Some(Button::WheelDown),
         None,
     ];
-    let before = ALLOCS.with(Cell::get);
+    let m = myxterm_alloc_count::start(&mut s);
     let mut total = 0usize;
     for enc in [Encoding::Default, Encoding::Utf8, Encoding::Sgr] {
         for action in [Action::Press, Action::Release, Action::Motion] {
@@ -74,7 +50,7 @@ fn encoding_a_report_allocates_nothing() {
             }
         }
     }
-    let n = ALLOCS.with(Cell::get) - before;
-    assert_eq!(n, 0, "allocations while encoding mouse reports");
+    let n = m.stop();
+    assert!(n.is_zero(), "allocations while encoding mouse reports: {n}");
     assert!(total > 0);
 }

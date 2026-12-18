@@ -5,34 +5,9 @@
 //! `cargo test --profile fast -p myxterm-zmodem --test hot_path -- --ignored --nocapture`.
 
 use myxterm_terminal::OutputFilter;
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
-
-struct Counting;
-
-thread_local! {
-    static ALLOCS: Cell<usize> = const { Cell::new(0) };
-}
-
-unsafe impl GlobalAlloc for Counting {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator with the caller's layout.
-        unsafe { System.alloc(layout) }
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        // SAFETY: `ptr` came from `System.alloc` with this layout.
-        unsafe { System.dealloc(ptr, layout) }
-    }
-    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new: usize) -> *mut u8 {
-        let _ = ALLOCS.try_with(|c| c.set(c.get() + 1));
-        // SAFETY: forwarded to the system allocator.
-        unsafe { System.realloc(ptr, layout, new) }
-    }
-}
 
 #[global_allocator]
-static GLOBAL: Counting = Counting;
+static GLOBAL: myxterm_alloc_count::Counting = myxterm_alloc_count::Counting;
 
 /// Pseudo-random bytes: about one ZDLE (0x18) per 256 bytes, the worst case for the ZDLE search.
 fn random(len: usize) -> Vec<u8> {
@@ -63,6 +38,7 @@ fn corpora() -> [(&'static str, Vec<u8>); 3] {
 
 #[test]
 fn the_idle_filter_allocates_nothing() {
+    let mut s = myxterm_alloc_count::serial();
     let (_pane, mut f) = myxterm_zmodem::pane(|| {});
     let mut chunks: Vec<Vec<u8>> = corpora()
         .into_iter()
@@ -75,19 +51,22 @@ fn the_idle_filter_allocates_nothing() {
     for c in chunks.iter_mut() {
         let _ = f.filter(c);
     }
-    let before = ALLOCS.with(Cell::get);
+    let m = myxterm_alloc_count::start(&mut s);
     for _ in 0..50 {
         for c in chunks.iter_mut() {
             let n = c.len();
             assert_eq!(f.filter(c), n, "idle: everything passes");
         }
     }
-    assert_eq!(ALLOCS.with(Cell::get) - before, 0);
+    let n = m.stop();
+    assert!(n.is_zero(), "{n}");
 }
 
 #[test]
 #[ignore]
 fn parser_throughput_with_and_without_the_filter() {
+    // Not measured, but this binary counts every thread: no other test runs meanwhile.
+    let _serial = myxterm_alloc_count::serial();
     use alacritty_terminal::event::VoidListener;
     use alacritty_terminal::term::test::TermSize;
     use alacritty_terminal::term::{Config, Term};

@@ -18,3 +18,6 @@ alacritty_terminal = "=0.26.0"
 myxterm-pty-tap = { path = "../pty-tap" }
 # The open-file limit (BUG-045): safe getrlimit/setrlimit and errno values. Already in the graph (alacritty's PTY).
 rustix = { version = "1.1", default-features = false, features = ["process", "std"] }
+
+[dev-dependencies]
+myxterm-alloc-count = { path = "../alloc-count" }
