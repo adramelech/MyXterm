@@ -33,8 +33,9 @@ mod secret_service;
 mod wincred;
 
 pub use credentials::{
-    Credential, CredentialStore, Destination, IndexEntry, Kind, PendingRelease, Release, Remember,
-    default_label, host_matches,
+    Credential, CredentialStore, Destination, Endpoint, IdentityDestination, IdentityParts,
+    IndexEntry, Kind, MAX_IDENTITY, PendingRelease, Release, Remember, RememberIdentity, ScopeKind,
+    default_label, host_matches, identity_only_text, parse_identity, valid_identity, vnc_identity,
 };
 pub use external::{
     BitwardenField, Cancel, CliProvider, CliText, ExecIdentity, ExternalRef, FetchContext,
@@ -163,6 +164,16 @@ pub enum Error {
         id: String,
         host: String,
     },
+    /// [`CredentialStore::release_identity`]: the credential isn't scoped to exactly this VNC server and route (or isn't
+    /// an identity credential at all). Never names the hosts.
+    NotThisIdentity {
+        id: String,
+    },
+    /// A credential scoped to one VNC server and route was asked for by a host path (SSH, FTP, RDP, Telnet). Never
+    /// names the hosts; the UI says [`identity_only_text`].
+    IdentityOnly {
+        id: String,
+    },
     /// No OS secret store is reachable (e.g. no Secret Service on this Linux session). The UI explains how to get
     /// one; MyXterm never falls back to a file.
     Unavailable(String),
@@ -230,6 +241,14 @@ impl std::fmt::Display for Error {
             Error::ScopeNotExact { id, host } => write!(
                 f,
                 "credential `{id}` matches `{host}` only through a wildcard; a jump host gets only a credential that lists it exactly"
+            ),
+            Error::NotThisIdentity { id } => write!(
+                f,
+                "credential \"{id}\" belongs to another VNC server or route"
+            ),
+            Error::IdentityOnly { id } => write!(
+                f,
+                "credential \"{id}\" belongs to a VNC server and isn't used here"
             ),
             Error::Unavailable(m) => write!(f, "{m}; {UNAVAILABLE_HINT}"),
             Error::Backend(m) => write!(f, "keychain error: {m}"),

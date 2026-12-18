@@ -14,6 +14,8 @@ zeroize = "1.9"
 getrandom = "0.3"
 # Atomic, durable, private writes of credentials.toml with a change check against a second instance (F-SEC-1).
 myxterm-paths = { path = "../paths" }
+# A Unicode host name is matched in its ASCII (punycode) form. Same major version as `url`'s, so no new crate.
+idna = "1.1"
 
 [target.'cfg(unix)'.dependencies]
 subtle = "2.6"

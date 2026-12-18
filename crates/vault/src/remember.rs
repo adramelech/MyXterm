@@ -8,6 +8,8 @@
 //! - The typed secret is held in one [`Held`] during the attempt and stored only after the protocol reported a
 //!   successful sign-in with it. Dropping the [`Held`] (failure, cancel, card change, timeout) wipes it.
 //! - The new credential is scoped to **exactly that host** ([`crate::CredentialStore::remember`]); never any-host.
+//!   A VNC password is scoped to exactly one VNC identity instead (server plus SSH tunnel, [`Held::new_identity`],
+//!   [`crate::CredentialStore::remember_identity`]).
 //! - Over an unencrypted channel (plain FTP) it is offered only together with the explicit per-credential choice
 //!   "may be sent unencrypted", and never for a PROD session.
 //! - Telnet and serial consoles have no sign-in card (the password is typed into the remote's own text), and the
@@ -22,7 +24,7 @@
 //!   so there is never a duplicate;
 //! - only a keychain-stored login password is replaced: a key passphrase or a password-manager source is refused.
 
-use crate::credentials::{CredentialStore, Kind, Remember};
+use crate::credentials::{CredentialStore, Kind, Remember, RememberIdentity, ScopeKind};
 use crate::{Error, Result, Secret, SecretStore};
 
 /// The checkbox starts unticked, on every protocol and environment (PROD included).
@@ -51,7 +53,8 @@ pub fn shared_text(sessions: usize) -> Option<String> {
 
 /// Replaces the secret of the keychain-stored login password `id` in place and returns its label. The id stays the
 /// same, so every session that uses it signs in with the new password; the rejected mark goes with the old secret.
-/// Refused (nothing written) for an unknown id, a key passphrase, and a secret that lives in a password manager.
+/// Refused (nothing written) for an unknown id, a key passphrase, a secret that lives in a password manager, and a
+/// VNC credential ([`Error::IdentityOnly`]).
 pub fn replace_password<S: SecretStore>(
     store: &mut CredentialStore<S>,
     id: &str,
@@ -72,6 +75,10 @@ pub fn replace_password<S: SecretStore>(
         )));
     }
     let label = row.label.clone();
+    // A VNC credential is never overwritten with another protocol's password (the keychain record decides).
+    if store.details(id)?.scope_kind == ScopeKind::Identity {
+        return Err(Error::IdentityOnly { id: id.to_string() });
+    }
     // `rotate` also refuses a keychain record whose secret lives in a password manager.
     store.rotate(id, secret)?;
     Ok(label)
@@ -209,21 +216,26 @@ pub fn offer(channel: Channel, saved_session: bool, prod: bool) -> Offer {
 }
 
 /// A typed secret held for "Remember this password" until the sign-in outcome is known. Zeroized on drop; no
-/// `Clone`, `Debug` shows no secret.
+/// `Clone`, `Debug` shows no secret (and, for a VNC identity, `<identity>` instead of its hosts).
 pub struct Held {
     secret: Secret,
     username: Option<String>,
+    /// The host, or for [`Held::new_identity`] the VNC identity.
     host: String,
     label: String,
     allow_unencrypted: bool,
+    identity: bool,
 }
 
 impl std::fmt::Debug for Held {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Held")
-            .field("host", &self.host)
-            .field("label", &self.label)
-            .finish_non_exhaustive()
+        let mut d = f.debug_struct("Held");
+        if self.identity {
+            d.field("identity", &"<identity>");
+        } else {
+            d.field("host", &self.host);
+        }
+        d.field("label", &self.label).finish_non_exhaustive()
     }
 }
 
@@ -243,11 +255,34 @@ impl Held {
             host: host.to_string(),
             label: label.to_string(),
             allow_unencrypted,
+            identity: false,
         }
     }
 
+    /// Holds `secret`, typed on the VNC sign-in card for `identity` ([`crate::vnc_identity`]: the server plus the SSH
+    /// tunnel, if any). `allow_unencrypted` is the user's explicit tick next to the DES warning. Stored with
+    /// [`crate::CredentialStore::remember_identity`].
+    pub fn new_identity(
+        secret: Secret,
+        username: Option<&str>,
+        identity: &str,
+        label: &str,
+        allow_unencrypted: bool,
+    ) -> Held {
+        Held {
+            identity: true,
+            ..Held::new(secret, username, identity, label, allow_unencrypted)
+        }
+    }
+
+    /// Whether this holds a VNC password ([`Held::new_identity`]).
+    pub fn is_identity(&self) -> bool {
+        self.identity
+    }
+
+    /// The host the password was typed for; empty for a VNC password (its identity is never handed out).
     pub fn host(&self) -> &str {
-        &self.host
+        if self.identity { "" } else { &self.host }
     }
 
     pub fn label(&self) -> &str {
@@ -261,15 +296,27 @@ impl Held {
     /// The sign-in succeeded: store the held secret as a new credential scoped to exactly its host. Returns the new
     /// credential's (id, label). Consumes (and wipes) the held copy either way; a failure is never retried.
     pub fn store<S: SecretStore>(self, store: &mut CredentialStore<S>) -> Result<(String, String)> {
-        let id = store.remember(
-            &Remember {
-                label: &self.label,
-                username: self.username.as_deref(),
-                host: &self.host,
-                allow_unencrypted: self.allow_unencrypted,
-            },
-            &self.secret,
-        )?;
+        let id = if self.identity {
+            store.remember_identity(
+                &RememberIdentity {
+                    label: &self.label,
+                    username: self.username.as_deref(),
+                    identity: &self.host,
+                    allow_unencrypted: self.allow_unencrypted,
+                },
+                &self.secret,
+            )?
+        } else {
+            store.remember(
+                &Remember {
+                    label: &self.label,
+                    username: self.username.as_deref(),
+                    host: &self.host,
+                    allow_unencrypted: self.allow_unencrypted,
+                },
+                &self.secret,
+            )?
+        };
         let label = store
             .get(&id)
             .map(|e| e.label.clone())
@@ -390,6 +437,90 @@ mod tests {
             );
         }
         assert!(s.list().is_empty() && s.secrets().is_empty());
+    }
+
+    /// A VNC password is held with its identity and stored as an identity credential, released only to that identity.
+    #[test]
+    fn a_held_vnc_password_is_stored_scoped_to_exactly_its_identity() {
+        let p = tmp("vnc");
+        let mut s = CredentialStore::load(&p, MemoryStore::new()).expect("load");
+        let ident = crate::vnc_identity("desk.example", 5900, Some(("bastion.example", 22)))
+            .expect("identity");
+        let held = Held::new_identity(
+            Secret::from_slice(b"vnc-pw-1"),
+            None,
+            &ident,
+            "VNC Desk",
+            false,
+        );
+        assert!(held.is_identity());
+        assert_eq!(held.host(), "", "the identity isn't handed out");
+        let shown = format!("{held:?}");
+        assert!(!shown.contains("desk.example") && !shown.contains("vnc-pw"));
+        let (id, label) = held.store(&mut s).expect("store");
+        assert_eq!(label, "VNC Desk");
+        let c = s.details(&id).expect("details");
+        assert_eq!(c.scope_kind, crate::ScopeKind::Identity);
+        assert_eq!(c.identity(), Some(ident.as_str()));
+        assert!(!s.allows_host(&id, "desk.example").expect("scope"));
+        let to = crate::IdentityDestination {
+            identity: &ident,
+            encrypted: true,
+            prod: false,
+        };
+        assert_eq!(
+            s.release_identity(&id, &to)
+                .expect("release")
+                .secret
+                .expose(),
+            b"vnc-pw-1"
+        );
+        // An identity that doesn't fit the grammar stores nothing, and the host form never takes one.
+        let bad = Held::new_identity(Secret::from_slice(b"pw"), None, "vnc/Desk:5900", "x", false);
+        assert!(matches!(bad.store(&mut s), Err(Error::Invalid(_))));
+        let as_host = Held::new(Secret::from_slice(b"pw"), None, &ident, "x", false);
+        assert!(matches!(as_host.store(&mut s), Err(Error::Invalid(_))));
+        assert_eq!(s.list().len(), 1);
+    }
+
+    /// Review B1: "Update the saved password" from a host protocol never writes into a VNC credential; it keeps its
+    /// secret.
+    #[test]
+    fn an_update_never_writes_a_host_password_into_a_vnc_credential() {
+        let p = tmp("vnc-update");
+        let mut s = CredentialStore::load(&p, MemoryStore::new()).expect("load");
+        let ident = crate::vnc_identity("desk.example", 5900, None).expect("identity");
+        let id = Held::new_identity(
+            Secret::from_slice(b"vnc-pw"),
+            None,
+            &ident,
+            "VNC Desk",
+            false,
+        )
+        .store(&mut s)
+        .expect("store")
+        .0;
+        s.mark_rejected(&id);
+        let e = HeldUpdate::new(&id, "VNC Desk", Secret::from_slice(b"ssh-pw"))
+            .store(&mut s)
+            .expect_err("HeldUpdate");
+        assert!(matches!(e, Error::IdentityOnly { .. }), "{e}");
+        let e = replace_password(&mut s, &id, &Secret::from_slice(b"rdp-pw")).expect_err("replace");
+        assert!(matches!(e, Error::IdentityOnly { .. }), "{e}");
+        assert!(s.is_rejected(&id), "the mark stays with the old secret");
+        s.confirm(&id);
+        let to = crate::IdentityDestination {
+            identity: &ident,
+            encrypted: true,
+            prod: false,
+        };
+        assert_eq!(
+            s.release_identity(&id, &to)
+                .expect("release")
+                .secret
+                .expose(),
+            b"vnc-pw"
+        );
     }
 
     #[test]

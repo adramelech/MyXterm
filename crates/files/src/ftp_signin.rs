@@ -114,6 +114,9 @@ pub enum SignInError {
 impl std::fmt::Display for SignInError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            SignInError::Vault(myxterm_vault::Error::IdentityOnly { .. }) => {
+                f.write_str("the saved password belongs to a VNC server and isn't used here")
+            }
             SignInError::Vault(e) => write!(f, "the saved credential can't be used: {e}"),
             SignInError::StoredRejected { reason, .. } => write!(
                 f,

@@ -17,6 +17,9 @@ Status: **Accepted for P0** · 2026-11-27 · design review: DES-005 (VAULT_SESSI
   `MemoryStore` is for tests.
 - **The stored item is authoritative (DES-005 B1).**
   - Its value is a small versioned binary record: `MXK\x01 | kind | username | hosts | secret`. Release decisions read the scope from it.
+  - Later versions are written only when needed, so host credentials keep their old bytes: `MXK\x02` adds a password-manager source after the hosts, `MXK\x03` adds a flags byte after the source (bit 0, "may be sent unencrypted"), and `MXK\x04` is the version 3 layout with flags bit 1 (`0x02`, "identity scope") for a password remembered on the VNC sign-in card (PROTO-004).
+  - A version 4 record holds exactly one scope entry: the VNC identity `vnc[@tunnel-host:port]/server-host:port` (lower case, no `*`, at most 540 bytes), a login password and no source. Only `remember_identity` writes one and only `release_identity` releases it, after a byte-exact comparison. Every host path refuses it, and no host pattern (not even `*` or an any-host credential) matches a string with `/` or `@`. Errors, `Debug` output and logs never contain the identity.
+  - The index is unchanged, so an older build still loads it. It refuses a version 4 record as an unknown version: that credential can't be used or edited there, but it can be deleted, and nothing is released.
   - `credentials.toml` is a non-authoritative index (id, label, kind, presence flag) for drawing lists without touching the store. It has `deny_unknown_fields`, so a hand-added `hosts`/`username`/`password` field is an error.
   - Records are capped at 2560 bytes on every OS (the Windows `CRED_MAX_CREDENTIAL_BLOB_SIZE`). The secret is capped at 1024 bytes.
 - **Askpass is an adapter, not the broker (DES-005 B2–B4, §2.3). It is Unix only.**
