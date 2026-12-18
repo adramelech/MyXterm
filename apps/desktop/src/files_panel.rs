@@ -11,6 +11,7 @@
 
 use crate::assets::icon;
 use crate::connect::SshTarget;
+use crate::edit_copy::{EditState, TrackedView};
 use crate::file_conn::{ConflictCard, Conn, ConnEvent, FileConn, Outcome, TransferModel};
 use crate::file_list::{
     Columns, FileList, ListHost, MONO_CHAR_PX, Side, UI_CHAR_PX, crumbs, display_name, fit_crumbs,
@@ -23,7 +24,10 @@ use gpui::{
     KeyDownEvent, Modifiers, MouseButton, MouseDownEvent, PathPromptOptions, SharedString,
     Subscription, Task, Window, canvas, div, prelude::*, px, relative,
 };
-use myxterm_files::{ConflictChoice, Mode, Op, join_remote, parent_remote};
+use myxterm_files::{
+    ConflictChoice, EditAnswer, EditQuestionKind, MAX_EDIT_BYTES, Mode, Op, join_remote,
+    parent_remote,
+};
 use myxterm_terminal::{WorkingDir, same_host};
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -454,6 +458,10 @@ pub struct FilesPanel {
     count_gen: u64,
     /// Keyboard state of the card that owns the keyboard (conflict, delete, chmod).
     nav: CardNav,
+    /// The Files list had the keyboard at the last render (taking it looks at the edited copies).
+    had_list_focus: bool,
+    /// "Discard" on the notice about edited copies left from last time was pressed once.
+    leftovers_armed: bool,
     width: Rc<Cell<f32>>,
     _subs: Vec<Subscription>,
 }
@@ -491,6 +499,17 @@ pub(crate) enum CardAction {
     Move,
     /// Commander, local panel: move to the OS trash; `Delete` there is permanent (no trash on that volume).
     Trash,
+    /// Edit in a local editor (SFTP-006): the save card.
+    NotNow,
+    Upload,
+    StopTracking,
+    /// The engine's questions about an edit upload: keep (safe) or go on.
+    KeepMine,
+    OverwriteTheirs,
+    CreateAgain,
+    UploadAnyway,
+    /// "Discard your changes to …?"
+    Discard,
 }
 
 impl CardAction {
@@ -505,7 +524,32 @@ impl CardAction {
                 | CardAction::Copy
                 | CardAction::Move
                 | CardAction::Trash
+                | CardAction::Upload
+                | CardAction::OverwriteTheirs
+                | CardAction::CreateAgain
+                | CardAction::UploadAnyway
+                | CardAction::Discard
         )
+    }
+}
+
+/// Which engine question an edit card shows (its buttons differ).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AskKind {
+    Changed,
+    Missing,
+    Retargeted,
+    Owner,
+}
+
+impl AskKind {
+    fn of(kind: &EditQuestionKind) -> AskKind {
+        match kind {
+            EditQuestionKind::Changed { .. } => AskKind::Changed,
+            EditQuestionKind::Missing => AskKind::Missing,
+            EditQuestionKind::Retargeted { .. } => AskKind::Retargeted,
+            EditQuestionKind::OwnerChange { .. } => AskKind::Owner,
+        }
     }
 }
 
@@ -515,6 +559,13 @@ enum CardId {
     Conflict(u64),
     Delete(u64),
     Chmod,
+    /// A tracked copy (its key) was saved in the editor: upload? Found in the background, so it never takes the
+    /// keyboard (R1 M5).
+    EditSave(u64),
+    /// The engine asks about an edit upload of the copy `key`.
+    EditAsk(u64, AskKind),
+    /// "Discard your changes?" for the copy `key`.
+    EditDiscard(u64),
 }
 
 /// The card's buttons in Tab order; the first is the safe one (Escape presses it too).
@@ -523,6 +574,19 @@ fn card_actions(id: CardId) -> &'static [CardAction] {
         CardId::Conflict(_) => CONFLICT_ACTIONS,
         CardId::Delete(_) => &[CardAction::Cancel, CardAction::Delete],
         CardId::Chmod => &[CardAction::Cancel, CardAction::ChmodApply],
+        // R1 M5: Not now first (Esc, and the Enter default off PROD); Upload is destructive (armed on PROD).
+        CardId::EditSave(_) => &[
+            CardAction::NotNow,
+            CardAction::Upload,
+            CardAction::StopTracking,
+        ],
+        CardId::EditAsk(_, AskKind::Changed) => {
+            &[CardAction::KeepMine, CardAction::OverwriteTheirs]
+        }
+        CardId::EditAsk(_, AskKind::Missing) => &[CardAction::KeepMine, CardAction::CreateAgain],
+        CardId::EditAsk(_, AskKind::Retargeted) => &[CardAction::KeepMine],
+        CardId::EditAsk(_, AskKind::Owner) => &[CardAction::KeepMine, CardAction::UploadAnyway],
+        CardId::EditDiscard(_) => &[CardAction::Cancel, CardAction::Discard],
     }
 }
 
@@ -804,6 +868,8 @@ impl FilesPanel {
                 want_focus: false,
                 keys_here: false,
             },
+            had_list_focus: false,
+            leftovers_armed: false,
             width: Rc::new(Cell::new(DEFAULT_W)),
             _subs: subs,
         };
@@ -942,6 +1008,7 @@ impl FilesPanel {
                 generation,
                 message,
             } if generation == self.generation => self.notice = Some(message),
+            ConnEvent::EditNotice(message) => self.notice = Some(message),
             // Stale responses after fast navigation, and answers to the other view, are ignored (REG-004).
             ConnEvent::Listing { .. }
             | ConnEvent::Error { .. }
@@ -1066,24 +1133,57 @@ impl FilesPanel {
         if self.confirm_chmod.is_some() {
             return Some(CardId::Chmod);
         }
-        self.fc
-            .read(cx)
-            .transfers
-            .conflicts
-            .first()
-            .map(|c| CardId::Conflict(c.id))
+        let fc = self.fc.read(cx);
+        let edits = &fc.edits.items;
+        if let Some(t) = edits.iter().find(|t| t.discard_ask) {
+            return Some(CardId::EditDiscard(t.key));
+        }
+        if let Some((t, q)) = edits
+            .iter()
+            .find_map(|t| t.question.as_ref().map(|q| (t, q)))
+        {
+            return Some(CardId::EditAsk(t.key, AskKind::of(&q.kind)));
+        }
+        if let Some(c) = fc.transfers.conflicts.first() {
+            return Some(CardId::Conflict(c.id));
+        }
+        edits
+            .iter()
+            .find(|t| t.save.is_some())
+            .map(|t| CardId::EditSave(t.key))
+    }
+
+    /// A destructive button of this card needs a second press: on PROD, and for a save that empties the file
+    /// (R1 M10).
+    fn card_arms(&self, id: Option<CardId>, cx: &App) -> bool {
+        self.is_prod()
+            || matches!(id, Some(CardId::EditSave(k)) if self
+                .fc
+                .read(cx)
+                .edits
+                .get(k)
+                .and_then(|t| t.save.as_ref())
+                .is_some_and(|s| s.new == 0))
     }
 
     /// Called at render: a new card gets the safe default (none on PROD) and, if the panel has focus, the focus.
     fn sync_card(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // The keyboard came to the Files list: a look at the edited copies (R1 Q3; no polling).
+        let list_now = self.list_focus.is_focused(window);
+        if list_now && !self.had_list_focus {
+            self.fc.update(cx, |c, cx| c.check_edits(cx));
+        }
+        self.had_list_focus = list_now;
         let top = self.top_card(cx);
         if self.nav.id != top {
             let had_card_focus = self.nav.focus.is_focused(window);
+            // A save found in the background never takes the keyboard (R1 M5, UI_SPEC §6).
+            let quiet = matches!(top, Some(CardId::EditSave(_)));
             self.nav.id = top;
-            self.nav.selected = default_selection(self.is_prod());
+            self.nav.selected = default_selection(self.card_arms(top, cx));
             self.nav.armed = None;
-            self.nav.want_focus = top.is_some();
-            if top.is_none() && had_card_focus {
+            self.nav.want_focus = top.is_some() && !quiet;
+            if (top.is_none() || quiet) && had_card_focus {
                 window.focus(&self.list_focus, cx);
             }
         }
@@ -1142,7 +1242,8 @@ impl FilesPanel {
         {
             return;
         }
-        if press_outcome(action, self.is_prod(), self.nav.armed) == PressOutcome::Arm {
+        if press_outcome(action, self.card_arms(Some(id), cx), self.nav.armed) == PressOutcome::Arm
+        {
             self.nav.armed = Some(action);
             self.nav.selected = card_actions(id).iter().position(|&a| a == action);
             return;
@@ -1165,6 +1266,26 @@ impl FilesPanel {
                 }
             }
             (CardId::Chmod, _) => self.confirm_chmod = None,
+            (CardId::EditSave(k), CardAction::Upload) => {
+                self.fc.update(cx, |c, cx| c.edit_upload(k, cx))
+            }
+            (CardId::EditSave(k), CardAction::StopTracking) => {
+                self.fc.update(cx, |c, cx| c.edit_stop(k, cx))
+            }
+            (CardId::EditSave(k), _) => self.fc.update(cx, |c, cx| c.edit_not_now(k, cx)),
+            (
+                CardId::EditAsk(k, _),
+                CardAction::OverwriteTheirs | CardAction::CreateAgain | CardAction::UploadAnyway,
+            ) => self
+                .fc
+                .update(cx, |c, cx| c.edit_answer(k, EditAnswer::Proceed, cx)),
+            (CardId::EditAsk(k, _), _) => self
+                .fc
+                .update(cx, |c, cx| c.edit_answer(k, EditAnswer::Keep, cx)),
+            (CardId::EditDiscard(k), CardAction::Discard) => {
+                self.fc.update(cx, |c, cx| c.edit_discard(k, cx))
+            }
+            (CardId::EditDiscard(k), _) => self.fc.update(cx, |c, cx| c.edit_keep(k, cx)),
         }
         self.nav.armed = None;
         if refocus {
@@ -1599,6 +1720,61 @@ impl FilesPanel {
         cx.notify();
     }
 
+    // ---- Edit in a local editor (SFTP-006) ----
+
+    /// Why the selected entry can't be edited now (the Edit button's tooltip, F4's notice), or `None`.
+    fn edit_blocked(&self, cx: &App) -> Option<String> {
+        if let Some(why) = crate::file_conn::edit_blocked(&self.conn) {
+            return Some(why);
+        }
+        let Some(e) = self.list.selected_entry() else {
+            return Some("Select a file to edit".into());
+        };
+        if e.is_dir {
+            return Some("Folders can't be edited: select a file".into());
+        }
+        // A link is resolved by the copy, as Download does (a link to a folder is refused then).
+        if !e.is_symlink && e.size > MAX_EDIT_BYTES {
+            return Some(crate::file_conn::too_large_to_edit());
+        }
+        let fc = self.fc.read(cx);
+        let path = join_remote(&self.list.path, &e.name)?;
+        if fc.edits.by_remote(&path, None).is_some() {
+            return None; // opens the same copy again
+        }
+        crate::edit_copy::too_many(fc.edits.items.len())
+    }
+
+    /// F4, the Edit button and "Edit in local editor": copies the selected file into a private folder and opens it
+    /// in a text editor; saving it there offers the upload. Nothing opens for a folder.
+    pub(crate) fn edit_selected(&mut self, cx: &mut Context<Self>) {
+        if let Some(why) = self.edit_blocked(cx) {
+            self.notice = Some(why);
+            cx.notify();
+            return;
+        }
+        let Some(e) = self.list.selected_entry().cloned() else {
+            return;
+        };
+        let Some(full) = join_remote(&self.list.path, &e.name) else {
+            return;
+        };
+        let size = if e.is_symlink { 0 } else { e.size };
+        let r = self
+            .fc
+            .update(cx, |c, cx| c.edit_open(full, e.name.clone(), size, cx));
+        self.notice = match r {
+            Err(why) => Some(why),
+            // S4: before it opens, one line about the copy that stays on this computer.
+            Ok(()) if crate::edit_copy::looks_secret(&e.name) => Some(format!(
+                "An unencrypted copy of \u{201c}{}\u{201d} stays on this computer until you stop tracking it.",
+                display_name(&e.name)
+            )),
+            Ok(()) => None,
+        };
+        cx.notify();
+    }
+
     fn list_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let page = 10;
         let cur = self.list.selected;
@@ -1616,6 +1792,7 @@ impl FilesPanel {
             k if k == keys::PERMISSIONS => self.begin_chmod(window, cx),
             k if k == keys::DELETE => self.begin_delete(cx),
             "f2" => self.begin_rename(window, cx),
+            "f4" => self.edit_selected(cx),
             "down" => self.list.select(cur.map_or(0, |i| i + 1)),
             "up" => self.list.select(cur.map_or(0, |i| i.saturating_sub(1))),
             "pagedown" => self.list.select(cur.map_or(0, |i| i + page)),
@@ -1907,6 +2084,7 @@ impl FilesPanel {
         let checksum = self.fc.read(cx).checksum;
         let can_up = ready && !self.list.path.is_empty() && self.list.path != "/";
         let can_download = ready && self.list.selected_entry().is_some_and(|e| !e.is_dir);
+        let edit_ok = self.edit_blocked(cx).is_none();
         div()
             .h(px(BAR_H))
             .flex_none()
@@ -1973,6 +2151,23 @@ impl FilesPanel {
                         }))
                     }),
             )
+            .child({
+                let blocked = self.edit_blocked(cx);
+                tool_button("files-edit", "file", blocked.is_none(), false)
+                    .tooltip(tip(
+                        match blocked {
+                            Some(why) => format!("Edit in local editor: {why}"),
+                            None => "Edit in local editor: saving there offers to upload it back".into(),
+                        },
+                        &["F4"],
+                    ))
+                    .when(edit_ok, |d| {
+                        d.on_click(cx.listener(|p, _, window, cx| {
+                            window.focus(&p.list_focus, cx);
+                            p.edit_selected(cx);
+                        }))
+                    })
+            })
             .child(
                 div()
                     .w(px(1.0))
@@ -2373,10 +2568,10 @@ impl FilesPanel {
         let selected = self.nav.selected == Some(index);
         let armed = self.nav.armed == Some(action);
         let danger = action.destructive();
-        let label = if armed {
-            format!("Press again: {label} on PROD")
-        } else {
-            label
+        let label = match (armed, self.is_prod()) {
+            (true, true) => format!("Press again: {label} on PROD"),
+            (true, false) => format!("Press again: {label}"),
+            (false, _) => label,
         };
         div()
             .id(("card-button", index))
@@ -3573,6 +3768,429 @@ impl FilesPanel {
     }
 }
 
+// ---------- Edit in a local editor: texts (pure, tested) ----------
+
+/// Every edit card names the host and the full remote path (UI_SPEC §5).
+pub(crate) fn edit_save_lines(
+    name: &str,
+    path: &str,
+    host: &str,
+    old: u64,
+    new: u64,
+) -> Vec<String> {
+    let mut v = vec![
+        format!(
+            "\u{201c}{}\u{201d} was saved in your editor. Upload it to {} on {host}?",
+            display_name(name),
+            display_name(path)
+        ),
+        format!("{} \u{2192} {}", human_size(old), human_size(new)),
+    ];
+    if new == 0 {
+        v.push("The file is now empty: uploading empties it on the server too.".into());
+    }
+    v
+}
+
+pub(crate) fn edit_question_lines(
+    t: &TrackedView,
+    kind: &EditQuestionKind,
+    path: &str,
+    host: &str,
+) -> Vec<String> {
+    let name = display_name(&t.name);
+    let path = display_name(path);
+    match kind {
+        EditQuestionKind::Changed { size, .. } => vec![
+            format!("\u{201c}{name}\u{201d} changed on {host} since you opened it"),
+            format!(
+                "{path}: {} when you opened it, {} now",
+                human_size(t.base_size.unwrap_or(0)),
+                human_size(*size)
+            ),
+            "Overwrite theirs replaces that version with yours; Keep my copy uploads nothing."
+                .into(),
+        ],
+        EditQuestionKind::Missing => vec![
+            format!("\u{201c}{name}\u{201d} is no longer on {host}"),
+            format!("{path} was deleted or moved since you opened it."),
+        ],
+        EditQuestionKind::Retargeted { now } => vec![
+            format!("\u{201c}{name}\u{201d} on {host} is not the file you opened any more"),
+            format!("Opened: {path}"),
+            format!("Now: {}", display_name(now)),
+            "Your copy is not written through a changed path; it stays on this computer.".into(),
+        ],
+        EditQuestionKind::OwnerChange { from, to } => {
+            let id = |o: &(Option<u32>, Option<u32>)| {
+                let n = |v: Option<u32>| v.map_or_else(|| "?".to_string(), |v| v.to_string());
+                format!("{}:{}", n(o.0), n(o.1))
+            };
+            vec![
+                format!("Uploading would change the owner of \u{201c}{name}\u{201d} on {host}"),
+                format!(
+                    "{path}: owner {} \u{2192} {} (the server didn't let MyXterm keep it); a service that reads it may stop working.",
+                    id(from),
+                    id(to)
+                ),
+            ]
+        }
+    }
+}
+
+fn edit_action_label(a: CardAction, name: &str) -> String {
+    match a {
+        CardAction::NotNow => "Not now".into(),
+        CardAction::Upload => "Upload".into(),
+        CardAction::StopTracking => "Stop tracking".into(),
+        CardAction::KeepMine => "Keep my copy".into(),
+        CardAction::OverwriteTheirs => "Overwrite theirs".into(),
+        CardAction::CreateAgain => "Create it again".into(),
+        CardAction::UploadAnyway => "Upload anyway".into(),
+        CardAction::Discard => format!("Discard changes to {}", display_name(name)),
+        CardAction::Cancel => "Cancel".into(),
+        _ => String::new(),
+    }
+}
+
+/// The strip's state line: failures say the copy is kept, and that files needing root can't be saved this way.
+pub(crate) fn edit_state_line(state: &EditState) -> String {
+    match state {
+        EditState::Failed(_) => format!(
+            "{} \u{b7} your copy is kept; files that need root (sudo) can't be saved this way",
+            state.text()
+        ),
+        other => other.text(),
+    }
+}
+
+impl FilesPanel {
+    /// The open edit card (save, question, discard) for the copy `t`, keyboard-driven like the other cards.
+    fn edit_card(
+        &self,
+        t: &TrackedView,
+        id: CardId,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let owns = self.nav.id == Some(id);
+        let host = self.label.clone();
+        let path = t.path.clone();
+        let (lines, border) = match id {
+            CardId::EditSave(_) => {
+                let s = t.save.clone().unwrap_or(crate::edit_copy::SaveAsk {
+                    sha256: String::new(),
+                    old: 0,
+                    new: 0,
+                });
+                (
+                    edit_save_lines(&t.name, &path, &host, s.old, s.new),
+                    color::WARN,
+                )
+            }
+            CardId::EditAsk(..) => match &t.question {
+                Some(q) => (edit_question_lines(t, &q.kind, &q.path, &host), color::WARN),
+                None => (Vec::new(), color::WARN),
+            },
+            _ => (
+                vec![
+                    format!(
+                        "Discard your changes to \u{201c}{}\u{201d}?",
+                        display_name(&t.name)
+                    ),
+                    format!(
+                        "The copy and its folder are deleted; {} on {host} stays as it is. This can't be undone.",
+                        display_name(&path)
+                    ),
+                ],
+                color::ERROR,
+            ),
+        };
+        let mut lines = lines.into_iter();
+        let head = lines.next().unwrap_or_default();
+        let mut buttons = div().flex().flex_wrap().gap(px(6.0));
+        for (i, &a) in card_actions(id).iter().enumerate() {
+            buttons =
+                buttons.child(self.card_button(i, a, edit_action_label(a, &t.name), true, cx));
+        }
+        self.card_frame("edit-card", border, owns, cx)
+            .child(self.card_header("status-error", border, head))
+            .children(lines.map(|l| {
+                div()
+                    .text_size(px(11.0))
+                    .text_color(c(color::TEXT_SECONDARY))
+                    .child(l)
+            }))
+            .child(buttons)
+            .child(self.card_hint())
+    }
+
+    /// "N edited files from last time were not uploaded": once, until answered (R1 M8). No re-attach, no upload.
+    fn leftovers_row(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
+        let n = crate::edit_copy::leftover_count();
+        if n == 0 {
+            return None;
+        }
+        let armed = self.leftovers_armed;
+        Some(
+            div()
+                .flex_none()
+                .px(px(8.0))
+                .py(px(5.0))
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap(px(6.0))
+                .border_t_1()
+                .border_color(c(color::SEPARATOR))
+                .bg(c(color::RAISED))
+                .text_size(px(size::UI_SECONDARY))
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(icon("info", 14.0, color::WARN))
+                .child(div().flex_1().min_w_0().child(format!(
+                    "{n} edited file{} from last time {} not uploaded.",
+                    if n == 1 { "" } else { "s" },
+                    if n == 1 { "was" } else { "were" }
+                )))
+                .child(
+                    text_button("edit-leftovers-show", "Show in folder", false)
+                        .tooltip(tip(
+                            "Opens the folder with the copies; they stay until you delete them",
+                            &[],
+                        ))
+                        .on_click(cx.listener(|p, _, _, cx| {
+                            if let Some(root) = myxterm_paths::edit_dir() {
+                                cx.reveal_path(&root);
+                            }
+                            crate::edit_copy::forget_leftovers();
+                            p.leftovers_armed = false;
+                            cx.notify();
+                        })),
+                )
+                .child(
+                    text_button(
+                        "edit-leftovers-discard",
+                        if armed {
+                            "Press again: delete them"
+                        } else {
+                            "Discard"
+                        },
+                        false,
+                    )
+                    .text_color(c(color::ERROR))
+                    .tooltip(tip(
+                        format!("Deletes the {n} copies with your changes; this can't be undone"),
+                        &[],
+                    ))
+                    .on_click(cx.listener(|p, _, _, cx| {
+                        if !p.leftovers_armed {
+                            p.leftovers_armed = true;
+                        } else {
+                            p.leftovers_armed = false;
+                            let left = crate::edit_copy::discard_leftovers();
+                            if left > 0 {
+                                p.notice = Some(format!(
+                                    "{left} copies couldn't be deleted (open in another MyXterm?)"
+                                ));
+                            }
+                        }
+                        cx.notify();
+                    })),
+                ),
+        )
+    }
+
+    /// The Edited files strip (R1 §5 item 4): one row per tracked copy with its state as text and Upload, Stop
+    /// tracking and Show in folder; the open edit card above the rows. Shown while anything is tracked.
+    fn edits_strip(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
+        // A snapshot (at most 20 rows), so listeners can borrow `cx`.
+        let items: Vec<TrackedView> = self
+            .fc
+            .read(cx)
+            .edits
+            .items
+            .iter()
+            .map(|t| t.view())
+            .collect();
+        if items.is_empty() {
+            return None;
+        }
+        let card = match self.nav.id {
+            Some(id @ (CardId::EditSave(k) | CardId::EditAsk(k, _) | CardId::EditDiscard(k))) => {
+                items
+                    .iter()
+                    .find(|t| t.key == k)
+                    .map(|t| self.edit_card(t, id, cx))
+            }
+            _ => None,
+        };
+        let host = self.label.clone();
+        let mut rows = div().flex().flex_col();
+        for t in &items {
+            let key = t.key;
+            let path = t.path.as_str();
+            let folder = parent_remote(path);
+            let can_upload = t.base_size.is_some()
+                && !matches!(
+                    t.state,
+                    EditState::Uploading | EditState::Asking | EditState::Opening
+                );
+            let file = t.file.clone();
+            let name = display_name(&t.name).into_owned();
+            let state = edit_state_line(&t.state);
+            let state_col = match &t.state {
+                EditState::Failed(_) => color::ERROR,
+                EditState::Changed | EditState::Asking => color::WARN,
+                _ => color::TEXT_TERTIARY,
+            };
+            rows = rows.child(
+                div()
+                    .id(("edit-row", key as usize))
+                    .px(px(10.0))
+                    .py(px(3.0))
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.0))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(6.0))
+                            .child(icon("file", 14.0, color::TEXT_SECONDARY))
+                            .child(
+                                div()
+                                    .flex_none()
+                                    .max_w(px(140.0))
+                                    .overflow_hidden()
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .text_size(px(size::UI_SECONDARY))
+                                    .text_color(c(color::TEXT))
+                                    .child(name.clone()),
+                            )
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
+                                    .font_family(theme::MONO_FONT)
+                                    .text_size(px(11.0))
+                                    .text_color(c(color::TEXT_TERTIARY))
+                                    .child(display_name(&folder).into_owned()),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(11.0))
+                            .text_color(c(state_col))
+                            .child(state),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .gap(px(4.0))
+                            .child(
+                                text_button_owned(("edit-upload", key as usize), "Upload", can_upload)
+                                    .tooltip(tip(format!("Upload {name} to {} on {host}", display_name(path)), &[]))
+                                    .when(can_upload, |d| {
+                                        d.on_click(cx.listener(move |p, _, _, cx| {
+                                            p.fc.update(cx, |c, cx| c.edit_upload(key, cx));
+                                        }))
+                                    }),
+                            )
+                            .child(
+                                text_button_owned(("edit-stop", key as usize), "Stop tracking", true)
+                                    .tooltip(tip(format!("Stop tracking {name}: an unchanged copy is deleted, a changed one asks first"), &[]))
+                                    .on_click(cx.listener(move |p, _, _, cx| {
+                                        p.fc.update(cx, |c, cx| c.edit_stop(key, cx));
+                                    })),
+                            )
+                            .child(
+                                text_button_owned(("edit-reveal", key as usize), "Show in folder", true)
+                                    .tooltip(tip(format!("Show the copy of {name} in the file manager"), &[]))
+                                    .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&file))),
+                            ),
+                    ),
+            );
+        }
+        let n = items.len();
+        Some(
+            div()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .border_t_1()
+                .border_color(c(color::SEPARATOR))
+                .bg(c(color::SURFACE))
+                .child(
+                    div()
+                        .h(px(FOOTER_H))
+                        .px(px(10.0))
+                        .flex()
+                        .items_center()
+                        .gap(px(6.0))
+                        .text_size(px(10.0))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(c(color::TEXT_TERTIARY))
+                        .child("EDITED FILES")
+                        .child(format!("{n}"))
+                        .child(div().flex_1())
+                        .child(
+                            div()
+                                .id("edits-check")
+                                .px(px(6.0))
+                                .rounded(px(size::R_SM))
+                                .cursor_pointer()
+                                .font_weight(FontWeight::NORMAL)
+                                .text_size(px(11.0))
+                                .hover(|s| s.bg(c(color::HOVER)).text_color(c(color::TEXT)))
+                                .tooltip(tip("Look for saves in your editor now (also done when you come back to MyXterm)", &[]))
+                                .on_click(cx.listener(|p, _, _, cx| {
+                                    p.fc.update(cx, |c, cx| c.check_edits(cx));
+                                }))
+                                .child("Check now"),
+                        ),
+                )
+                .children(card)
+                .child(
+                    div()
+                        .id("edits-list")
+                        .max_h(px(180.0))
+                        .overflow_y_scroll()
+                        .pb(px(4.0))
+                        .child(rows),
+                ),
+        )
+    }
+}
+
+/// A small text button with a full name in its tooltip (S6); disabled ones are dimmed and do nothing.
+fn text_button_owned(
+    id: (&'static str, usize),
+    label: &'static str,
+    enabled: bool,
+) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id(id)
+        .h(px(20.0))
+        .px(px(8.0))
+        .flex_none()
+        .flex()
+        .items_center()
+        .rounded(px(size::R_SM))
+        .border_1()
+        .border_color(c(color::BORDER))
+        .text_size(px(11.0))
+        .text_color(c(color::TEXT))
+        .when(enabled, |d| {
+            d.cursor_pointer().hover(|s| s.bg(c(color::HOVER)))
+        })
+        .when(!enabled, |d| d.opacity(0.4))
+        .child(label)
+}
+
 impl Render for FilesPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_card(window, cx);
@@ -3671,6 +4289,8 @@ impl Render for FilesPanel {
             )
             .child(self.footer())
             .children(self.transfers(cx))
+            .children(self.leftovers_row(cx))
+            .children(self.edits_strip(cx))
     }
 }
 
@@ -4249,5 +4869,309 @@ mod tests {
             assert!(away.starts_with("Click the card"), "{away}");
         }
         assert!(card_hint_text(true, true).contains("second press on PROD"));
+    }
+}
+
+/// Edit in a local editor (SFTP-006): the panel's keyboard and card rules, on a connection without an engine.
+#[cfg(test)]
+mod edit_ui_tests {
+    use super::*;
+    use crate::edit_copy::{EditAsk, Origin};
+    use gpui::{TestAppContext, VisualTestContext};
+    use myxterm_files::{EditBaseline, FileEntry};
+    use std::path::Path;
+
+    /// The terminal pane around the dock: holds the keyboard when the panel doesn't.
+    struct Host {
+        panel: Entity<FilesPanel>,
+        focus: FocusHandle,
+    }
+
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .flex()
+                .track_focus(&self.focus)
+                .child(self.panel.clone())
+        }
+    }
+
+    struct Open<'a> {
+        panel: Entity<FilesPanel>,
+        fc: Entity<FileConn>,
+        cx: &'a mut VisualTestContext,
+        dir: PathBuf,
+    }
+
+    impl Drop for Open<'_> {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    fn open(cx: &mut TestAppContext, prod: bool) -> Open<'_> {
+        let dir = std::env::temp_dir().join(format!(
+            "myxterm-edit-ui-{}-{}",
+            std::process::id(),
+            crate::edit_copy::random_hex().expect("random")
+        ));
+        std::fs::create_dir_all(&dir).expect("mkdir");
+        let root = dir.join("edit.noindex");
+        let (host, cx) = cx.add_window_view(|window, cx| {
+            let fc = cx.new(|_| {
+                FileConn::for_test(
+                    "ops@files.example",
+                    prod.then(|| "prod".to_string()),
+                    Conn::Ready,
+                    root,
+                )
+            });
+            let target = SshTarget {
+                host: "files.example".into(),
+                ..Default::default()
+            };
+            let panel = cx.new(|cx| FilesPanel::new(fc, &target, cx));
+            let focus = cx.focus_handle();
+            window.focus(&focus, cx);
+            Host { panel, focus }
+        });
+        cx.run_until_parked();
+        let panel = host.read_with(cx, |h, _| h.panel.clone());
+        let fc = panel.read_with(cx, |p, _| p.fc.clone());
+        Open { panel, fc, cx, dir }
+    }
+
+    fn entry(name: &str, is_dir: bool, size: u64) -> FileEntry {
+        FileEntry {
+            name: name.into(),
+            is_dir,
+            is_symlink: false,
+            size,
+            mtime: Some(1_700_000_000),
+            permissions: Some(if is_dir { 0o40755 } else { 0o100644 }),
+        }
+    }
+
+    /// A copy of /srv/app/app.conf (`a=1\n`) as the engine leaves it after the download; returns its key.
+    fn tracked(o: &mut Open) -> (u64, PathBuf) {
+        o.fc.update(o.cx, |c, _| {
+            let origin = Origin {
+                host: c.label.clone(),
+                server_name: None,
+            };
+            let t = c
+                .edits
+                .start("/srv/app/app.conf", "app.conf", origin)
+                .expect("copy dir");
+            std::fs::write(t.file(), b"a=1\n").expect("write copy");
+            let sha = crate::edit_copy::sha256_file(t.file()).expect("hash");
+            t.downloaded(EditBaseline {
+                path: "/srv/app/app.conf".into(),
+                size: 4,
+                mtime: Some(1_700_000_000),
+                sha256: sha,
+                uid: Some(1000),
+                gid: Some(1000),
+                permissions: Some(0o100644),
+            });
+            (t.key, t.file().to_path_buf())
+        })
+    }
+
+    /// The editor saved a new version and MyXterm looked (window activation, Files focus or Check now).
+    fn saved_in_editor(o: &mut Open, file: &Path) {
+        std::fs::write(file, b"a=2 more\n").expect("save");
+        o.fc.update(o.cx, |c, cx| c.check_edits(cx));
+        o.cx.run_until_parked();
+        o.cx.update(|window, _| window.refresh());
+        o.cx.run_until_parked();
+    }
+
+    fn uploads(o: &mut Open, key: u64) -> u32 {
+        o.fc.read_with(o.cx, |c, _| c.edits.get(key).map_or(0, |t| t.uploads))
+    }
+
+    fn top(o: &mut Open) -> Option<CardId> {
+        o.panel.read_with(o.cx, |p, _| p.nav.id)
+    }
+
+    fn press(o: &mut Open, action: CardAction) {
+        let panel = o.panel.clone();
+        o.cx.update(|window, cx| panel.update(cx, |p, cx| p.press(action, window, cx)));
+        o.cx.run_until_parked();
+    }
+
+    /// Every edit card names the host and the full path; an emptied file is called out; a failure keeps the copy.
+    #[test]
+    fn edit_card_texts_name_host_path_and_empty_saves() {
+        let l = edit_save_lines("app.conf", "/srv/app/app.conf", "ops@files.example", 4, 0);
+        assert!(
+            l[0].contains("/srv/app/app.conf") && l[0].contains("ops@files.example"),
+            "{l:?}"
+        );
+        assert!(l[1].contains('\u{2192}'), "{l:?}");
+        assert!(l.iter().any(|s| s.contains("now empty")), "{l:?}");
+        assert_eq!(edit_save_lines("a", "/a", "h", 1, 2).len(), 2);
+        let f = edit_state_line(&EditState::Failed("permission denied".into()));
+        assert!(f.starts_with("not uploaded: permission denied"), "{f}");
+        assert!(f.contains("kept") && f.contains("root"), "{f}");
+        assert!(CardAction::Upload.destructive() && CardAction::Discard.destructive());
+        assert!(!CardAction::NotNow.destructive() && !CardAction::KeepMine.destructive());
+        // Esc / the first button is always the safe one.
+        for id in [
+            CardId::EditSave(1),
+            CardId::EditAsk(1, AskKind::Changed),
+            CardId::EditAsk(1, AskKind::Missing),
+            CardId::EditAsk(1, AskKind::Retargeted),
+            CardId::EditAsk(1, AskKind::Owner),
+            CardId::EditDiscard(1),
+        ] {
+            assert!(!card_actions(id)[0].destructive(), "{id:?}");
+        }
+        assert_eq!(
+            card_actions(CardId::EditAsk(1, AskKind::Retargeted)),
+            &[CardAction::KeepMine]
+        );
+    }
+
+    /// F4 on a folder opens nothing (no copy, no editor) and says why.
+    #[gpui::test]
+    fn f4_on_a_folder_opens_nothing(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let panel = o.panel.clone();
+        o.cx.update(|window, cx| {
+            panel.update(cx, |p, cx| {
+                p.list.set_listing(
+                    "/srv".into(),
+                    vec![entry("conf.d", true, 4096), entry("app.conf", false, 4)],
+                    None,
+                );
+                let row = p.list.position_of("conf.d").expect("row");
+                p.list.select(row);
+                window.focus(&p.list_focus, cx);
+            })
+        });
+        o.cx.run_until_parked();
+        o.cx.simulate_keystrokes("f4");
+        let n = o.fc.read_with(o.cx, |c, _| c.edits.items.len());
+        let notice = o.panel.read_with(o.cx, |p, _| p.notice.clone());
+        assert_eq!(n, 0, "nothing tracked for a folder");
+        assert!(
+            notice
+                .as_deref()
+                .is_some_and(|s| s.contains("Folders can't be edited")),
+            "{notice:?}"
+        );
+        // A file over the size limit is refused the same way.
+        o.panel.update(o.cx, |p, cx| {
+            p.list.set_listing(
+                "/srv".into(),
+                vec![entry("big.log", false, MAX_EDIT_BYTES + 1)],
+                None,
+            );
+            let row = p.list.position_of("big.log").expect("row");
+            p.list.select(row);
+            p.edit_selected(cx);
+        });
+        assert_eq!(o.fc.read_with(o.cx, |c, _| c.edits.items.len()), 0);
+    }
+
+    /// The save card is found in the background: it never takes the keyboard, so Enter typed after coming back to
+    /// the window (into the terminal or the file list) uploads nothing.
+    #[gpui::test]
+    fn the_save_card_takes_no_focus_and_enter_uploads_nothing(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let (key, file) = tracked(o);
+        saved_in_editor(o, &file);
+        assert_eq!(top(o), Some(CardId::EditSave(key)));
+        let card_focus = o.panel.read_with(o.cx, |p, _| p.nav.focus.clone());
+        assert!(!o.cx.update(|window, _| card_focus.is_focused(window)));
+        o.cx.simulate_keystrokes("enter");
+        o.cx.simulate_keystrokes("space");
+        assert_eq!(uploads(o, key), 0);
+        // In the file list too: Enter there is the list's, never the card's.
+        let list = o.panel.read_with(o.cx, |p, _| p.list_focus.clone());
+        o.cx.update(|window, cx| window.focus(&list, cx));
+        o.cx.run_until_parked();
+        o.cx.simulate_keystrokes("enter");
+        assert_eq!(uploads(o, key), 0);
+        assert!(!o.cx.update(|window, _| card_focus.is_focused(window)));
+        // Esc in the list is the safe choice: Not now.
+        o.cx.simulate_keystrokes("escape");
+        assert_eq!(top(o), None);
+        assert_eq!(uploads(o, key), 0);
+    }
+
+    /// On PROD, Upload arms first and only the second press uploads.
+    #[gpui::test]
+    fn upload_on_prod_needs_a_second_press(cx: &mut TestAppContext) {
+        let o = &mut open(cx, true);
+        let (key, file) = tracked(o);
+        saved_in_editor(o, &file);
+        assert_eq!(top(o), Some(CardId::EditSave(key)));
+        assert_eq!(
+            o.panel.read_with(o.cx, |p, _| p.nav.selected),
+            None,
+            "no Enter default on PROD"
+        );
+        press(o, CardAction::Upload);
+        assert_eq!(uploads(o, key), 0, "the first press only arms");
+        assert_eq!(
+            o.panel.read_with(o.cx, |p, _| p.nav.armed),
+            Some(CardAction::Upload)
+        );
+        press(o, CardAction::Upload);
+        assert_eq!(uploads(o, key), 1);
+    }
+
+    /// Off PROD one press uploads (attempted: this connection has no engine, so the copy is kept with a reason).
+    #[gpui::test]
+    fn upload_off_prod_is_one_press_and_a_failure_keeps_the_copy(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let (key, file) = tracked(o);
+        saved_in_editor(o, &file);
+        press(o, CardAction::Upload);
+        assert_eq!(uploads(o, key), 1);
+        let state =
+            o.fc.read_with(o.cx, |c, _| c.edits.get(key).map(|t| t.state.clone()));
+        assert!(matches!(state, Some(EditState::Failed(_))), "{state:?}");
+        assert_eq!(std::fs::read(&file).expect("copy kept"), b"a=2 more\n");
+    }
+
+    /// "Keep my copy" on the server-changed question uploads nothing and leaves the local file as it is.
+    #[gpui::test]
+    fn keep_my_copy_leaves_the_local_file(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let (key, file) = tracked(o);
+        std::fs::write(&file, b"mine\n").expect("save");
+        o.fc.update(o.cx, |c, cx| {
+            let t = c.edits.get_mut(key).expect("tracked");
+            t.question = Some(EditAsk {
+                id: 7,
+                kind: EditQuestionKind::Changed {
+                    size: 10,
+                    mtime: Some(1_700_000_100),
+                    sha256: Some("0".repeat(64)),
+                },
+                path: "/srv/app/app.conf".into(),
+                detail: String::new(),
+            });
+            t.state = EditState::Asking;
+            cx.notify();
+        });
+        o.cx.update(|window, _| window.refresh());
+        o.cx.run_until_parked();
+        assert_eq!(top(o), Some(CardId::EditAsk(key, AskKind::Changed)));
+        press(o, CardAction::KeepMine);
+        assert_eq!(top(o), None);
+        let (state, q) = o.fc.read_with(o.cx, |c, _| {
+            let t = c.edits.get(key).expect("still tracked");
+            (t.state.clone(), t.question.is_some())
+        });
+        assert_eq!(state, EditState::Changed);
+        assert!(!q);
+        assert_eq!(std::fs::read(&file).expect("copy kept"), b"mine\n");
+        assert_eq!(uploads(o, key), 0);
     }
 }

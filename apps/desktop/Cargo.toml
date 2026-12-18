@@ -52,6 +52,10 @@ myxterm-kbd-probe = { path = "../../crates/kbd-probe" }
 image = { version = "0.25", default-features = false }
 myxterm-update = { path = "../../crates/update", default-features = false }
 serde_json = "1"
+# Edit a remote file in a local editor (SFTP-006): the copy's SHA-256 (is it changed?) and its random private folder
+# name. Both already in the graph through myxterm-files.
+sha2 = "0.10"
+getrandom = "0.3"
 # Only the queue types between the auth broker and the pane (runtime-agnostic channels).
 tokio = { version = "1.47", features = ["sync"] }
 zeroize = "1.7"

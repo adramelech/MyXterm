@@ -16,6 +16,7 @@ mod cold;
 mod commander;
 mod connect;
 mod credentials_view;
+mod edit_copy;
 mod file_conn;
 mod file_list;
 mod files_auto;
@@ -89,6 +90,7 @@ actions!(
         ToggleSidebar,
         ToggleFiles,
         ToggleFilesAuto,
+        EditInLocalEditor,
         ImportMobaXterm,
         ImportPutty,
         ImportSecureCrt,

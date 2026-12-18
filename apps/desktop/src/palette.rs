@@ -274,6 +274,15 @@ pub fn commands() -> Vec<Cmd> {
             "",
             ToggleFilesAuto
         ),
+        // SFTP-006: palette only (F4 and the Edit button in the Files panel; the View menu has no room).
+        p!(
+            "a-files-edit",
+            "View",
+            "file",
+            "Edit in local editor",
+            "",
+            EditInLocalEditor
+        ),
         c!(
             "a-bar-pin",
             "View",

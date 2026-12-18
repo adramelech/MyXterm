@@ -611,6 +611,8 @@ impl CommanderView {
         match e.clone() {
             ConnEvent::State => self.sync_state(cx),
             ConnEvent::RemoteHost(_) | ConnEvent::TermFolder(_) => {}
+            // Edits run from the Files dock; its notice line says these.
+            ConnEvent::EditNotice(_) => {}
             ConnEvent::Listing {
                 generation,
                 path,

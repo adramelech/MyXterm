@@ -543,6 +543,10 @@ impl Workspace {
             return;
         };
         let split = matches!(&self.tabs[ti], Tab::Terminal(t) if t.panes.len() > 1);
+        // Files edited in a local editor on this pane's connection: the card asks first (SFTP-006).
+        if split && self.edits_guard(super::edit_guard::GuardThen::Pane(view.clone()), window, cx) {
+            return;
+        }
         // A local shell with nothing running under it closes without asking (S3.01), like an exited pane.
         let idle_shell = || {
             view.read(cx)

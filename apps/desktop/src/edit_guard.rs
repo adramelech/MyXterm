@@ -1,0 +1,527 @@
+//! Files open in a local editor (SFTP-006) at the workspace level: the close / quit card for changed copies
+//! (SFTP_EDIT_R1 M8), the look at the copies when the window becomes active, the palette's "Edit in local editor",
+//! and the end of the run.
+//!
+//! The card never uploads (no "Upload all") and never discards by default: Cancel is selected first, "keep" leaves
+//! the copies for the next start (listed once in Files there), and "Discard" names the count and, on PROD, needs a
+//! second press.
+
+use super::*;
+
+/// What the close / quit was, to go on with once the card is answered.
+pub(super) enum GuardThen {
+    /// Quit, or the window's close button (`window_close`): then only this window closes, as it would have.
+    Quit {
+        window_close: bool,
+    },
+    /// The tabs (by key).
+    Close(Vec<u64>),
+    Pane(Entity<TerminalView>),
+}
+
+/// At most this many file lines on the card; the rest are counted.
+const MAX_LINES: usize = 6;
+
+pub(super) struct EditsGuard {
+    conns: Vec<Entity<FileConn>>,
+    then: GuardThen,
+    /// "name: /path on host", one per changed copy.
+    lines: Vec<String>,
+    count: usize,
+    prod: bool,
+    /// 0 Cancel, 1 keep, 2 discard.
+    selected: usize,
+    armed: bool,
+    focus: FocusHandle,
+}
+
+/// The card's words (pure, tested).
+pub(super) fn guard_text(quit: bool, count: usize) -> (String, String, String, String) {
+    let files = if count == 1 {
+        "1 edited file".to_string()
+    } else {
+        format!("{count} edited files")
+    };
+    let title = if quit {
+        format!("Quit with {files} not uploaded?")
+    } else {
+        format!("Close with {files} not uploaded?")
+    };
+    let body = format!(
+        "Your changes are only in the {} on this computer:",
+        if count == 1 { "copy" } else { "copies" }
+    );
+    let keep = if quit {
+        "Quit and keep the copies"
+    } else {
+        "Close and keep the copies"
+    }
+    .to_string();
+    let discard = if count == 1 {
+        "Discard 1 copy".to_string()
+    } else {
+        format!("Discard {count} copies")
+    };
+    (title, body, keep, discard)
+}
+
+impl Workspace {
+    /// Every file connection of the open tabs, once each.
+    pub(super) fn all_file_conns(&self, cx: &App) -> Vec<Entity<FileConn>> {
+        let all: Vec<usize> = (0..self.tabs.len()).collect();
+        self.file_conns_of(&all, None, cx)
+    }
+
+    /// The file connections of `tabs` (or only of `pane`), once each.
+    fn file_conns_of(
+        &self,
+        tabs: &[usize],
+        pane: Option<&Entity<TerminalView>>,
+        cx: &App,
+    ) -> Vec<Entity<FileConn>> {
+        let mut out: Vec<Entity<FileConn>> = Vec::new();
+        for &i in tabs {
+            let found: Vec<Entity<FileConn>> = match self.tabs.get(i) {
+                Some(Tab::Terminal(t)) => t
+                    .panes
+                    .iter()
+                    .filter(|p| pane.is_none_or(|v| &p.view == v))
+                    .filter_map(|p| p.conn.clone())
+                    .collect(),
+                Some(Tab::Commander(v)) if pane.is_none() => vec![v.read(cx).connection().clone()],
+                _ => Vec::new(),
+            };
+            for c in found {
+                if !out.contains(&c) {
+                    out.push(c);
+                }
+            }
+        }
+        out
+    }
+
+    /// The connections a close of `tabs` (or of `pane`) ends: those no other open tab or pane still uses.
+    fn file_conns_closing(
+        &self,
+        tabs: &[usize],
+        pane: Option<&Entity<TerminalView>>,
+        cx: &App,
+    ) -> Vec<Entity<FileConn>> {
+        let closing = self.file_conns_of(tabs, pane, cx);
+        let others: Vec<Entity<FileConn>> = (0..self.tabs.len())
+            .flat_map(|i| -> Vec<Entity<FileConn>> {
+                match self.tabs.get(i) {
+                    Some(Tab::Terminal(t)) => t
+                        .panes
+                        .iter()
+                        .filter(|p| match pane {
+                            Some(v) => &p.view != v,
+                            None => !tabs.contains(&i),
+                        })
+                        .filter_map(|p| p.conn.clone())
+                        .collect(),
+                    Some(Tab::Commander(v)) if pane.is_some() || !tabs.contains(&i) => {
+                        vec![v.read(cx).connection().clone()]
+                    }
+                    _ => Vec::new(),
+                }
+            })
+            .collect();
+        closing
+            .into_iter()
+            .filter(|c| !others.contains(c))
+            .collect()
+    }
+
+    /// Before a quit, a tab close or a pane close: when the connections it ends hold changed copies, the card asks
+    /// and this returns `true` (the caller stops; the card goes on with `then`). After the card's own "keep" or
+    /// "discard" the same request runs again and passes.
+    pub(super) fn edits_guard(
+        &mut self,
+        then: GuardThen,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if std::mem::take(&mut self.edits_guard_passed) || self.edits_guard.is_some() {
+            return self.edits_guard.is_some();
+        }
+        let conns = match &then {
+            GuardThen::Quit { .. } => self.all_file_conns(cx),
+            GuardThen::Close(keys) => {
+                let tabs = self.indices_of(keys);
+                self.file_conns_closing(&tabs, None, cx)
+            }
+            GuardThen::Pane(v) => {
+                let ti = self.tabs.iter().position(
+                    |t| matches!(t, Tab::Terminal(tt) if tt.panes.iter().any(|p| &p.view == v)),
+                );
+                match ti {
+                    Some(ti) => self.file_conns_closing(&[ti], Some(v), cx),
+                    None => Vec::new(),
+                }
+            }
+        };
+        let mut lines = Vec::new();
+        let mut count = 0;
+        let mut prod = false;
+        for c in &conns {
+            c.update(cx, |c, _| {
+                let n = c.edits.dirty_now();
+                if n == 0 {
+                    return;
+                }
+                count += n;
+                prod |= c.is_prod();
+                for t in c.edits.items.iter().filter(|t| t.dirty()) {
+                    let v = t.view();
+                    lines.push(format!(
+                        "{}: {} on {}",
+                        crate::file_list::display_name(&v.name),
+                        crate::file_list::display_name(&v.path),
+                        c.label
+                    ));
+                }
+            });
+        }
+        if count == 0 {
+            return false;
+        }
+        let focus = cx.focus_handle();
+        window.focus(&focus, cx);
+        self.menu = None;
+        self.edits_guard = Some(EditsGuard {
+            conns,
+            then,
+            lines,
+            count,
+            prod,
+            selected: 0,
+            armed: false,
+            focus,
+        });
+        cx.notify();
+        true
+    }
+
+    fn edits_guard_press(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(g) = self.edits_guard.as_mut() else {
+            return;
+        };
+        if i == 0 {
+            self.edits_guard = None;
+            self.activate(self.active, window, cx);
+            cx.notify();
+            return;
+        }
+        if i == 2 && g.prod && !g.armed {
+            g.armed = true;
+            g.selected = 2;
+            cx.notify();
+            return;
+        }
+        let Some(g) = self.edits_guard.take() else {
+            return;
+        };
+        if i == 2 {
+            for c in &g.conns {
+                c.update(cx, |c, cx| {
+                    c.edits.discard_dirty();
+                    cx.notify();
+                });
+            }
+        }
+        self.edits_guard_passed = true;
+        match g.then {
+            GuardThen::Quit { window_close } => {
+                if self.request_quit(window, cx) {
+                    if !window_close {
+                        cx.quit();
+                    } else {
+                        // What the close button's handler does when nothing asks (workspace.rs).
+                        if cx.windows().len() <= 1 {
+                            self.shutdown(cx);
+                        }
+                        window.remove_window();
+                    }
+                }
+            }
+            GuardThen::Close(keys) => {
+                let tabs = self.indices_of(&keys);
+                self.request_close(tabs, window, cx);
+            }
+            GuardThen::Pane(v) => self.request_close_pane(v, window, cx),
+        }
+        self.edits_guard_passed = false;
+        cx.notify();
+    }
+
+    /// The window became active: a look at every edited copy (R1 Q3). Nothing moves: no panel opens, no focus.
+    pub(super) fn check_all_edits(&mut self, cx: &mut Context<Self>) {
+        for c in self.all_file_conns(cx) {
+            c.update(cx, |c, cx| c.check_edits(cx));
+        }
+    }
+
+    /// The end of the run: clean copies go, changed ones stay for the next start (the card already asked).
+    pub(super) fn close_all_edits(&mut self, cx: &mut Context<Self>) {
+        for c in self.all_file_conns(cx) {
+            c.update(cx, |c, _| c.edits.close_all());
+        }
+    }
+
+    /// The palette's "Edit in local editor": the file selected in the active tab's Files panel.
+    pub(super) fn edit_in_local_editor(&mut self, cx: &mut Context<Self>) {
+        let panel = match self.tabs.get(self.active) {
+            Some(Tab::Terminal(t)) => t.pane().files.clone(),
+            _ => None,
+        };
+        match panel {
+            Some(p) => p.update(cx, |p, cx| p.edit_selected(cx)),
+            None => {
+                self.banner = Some(
+                    "Edit in local editor works on the file selected in the Files panel of an SSH tab: open Files and select a file."
+                        .into(),
+                );
+                cx.notify();
+            }
+        }
+    }
+
+    // ---- Settings › Files › Edit with (the row lives in settings_page.rs) ----
+
+    pub(super) fn ensure_edit_with_input(&mut self, cx: &mut Context<Self>) {
+        if self.edit_with_input.is_some() {
+            return;
+        }
+        let placeholder = crate::platform::key(
+            "Empty: open -t (the default text editor)",
+            if crate::platform::IS_WINDOWS {
+                "Empty: Notepad"
+            } else {
+                "Empty: the plain-text editor"
+            },
+        );
+        let input = cx.new(|cx| {
+            TextInput::new(placeholder, &crate::edit_copy::edit_with(), cx)
+                .mono()
+                .first_line_paste()
+                .max_len(1024)
+        });
+        self._subs.push(cx.subscribe(
+            &input,
+            |ws, input, _: &crate::text_input::InputEvent, cx| {
+                crate::edit_copy::set_edit_with(&input.read(cx).text());
+                ws.save_settings();
+                cx.notify();
+            },
+        ));
+        self.edit_with_input = Some(input);
+    }
+
+    pub(super) fn reset_edit_with(&mut self, value: &str, cx: &mut Context<Self>) {
+        crate::edit_copy::set_edit_with(value);
+        if let Some(i) = self.edit_with_input.clone() {
+            i.update(cx, |i, cx| i.set_text(value, cx));
+        }
+    }
+
+    /// The field, and below it why the command can't be used (checked as it would run; nothing is started).
+    pub(super) fn edit_with_control(&self) -> gpui::AnyElement {
+        let error = crate::platform::editor_argv(
+            &crate::edit_copy::edit_with(),
+            std::path::Path::new("example.txt"),
+            crate::platform::EditorOs::current(),
+            Some("text-editor.desktop"),
+        )
+        .err();
+        div()
+            .w(px(300.0))
+            .flex()
+            .flex_col()
+            .gap_1()
+            .children(self.edit_with_input.clone())
+            .when_some(error, |d, e| {
+                d.child(
+                    div()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::ERROR))
+                        .child(e),
+                )
+            })
+            .into_any_element()
+    }
+
+    pub(super) fn edits_guard_box(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
+        let g = self.edits_guard.as_ref()?;
+        let quit = matches!(
+            g.then,
+            GuardThen::Quit {
+                window_close: false
+            }
+        );
+        let (title, body, keep, discard) = guard_text(quit, g.count);
+        let discard = if g.armed {
+            format!("Press again: {discard}")
+        } else {
+            discard
+        };
+        let more = g.lines.len().saturating_sub(MAX_LINES);
+        let ring = |d: gpui::Stateful<gpui::Div>, on: bool| {
+            if on { d.shadow(theme::focus_ring()) } else { d }
+        };
+        Some(
+            div()
+                .absolute()
+                .inset_0()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(theme::scrim())
+                .occlude()
+                .child(
+                    div()
+                        .id("edits-guard")
+                        .track_focus(&g.focus)
+                        .on_action(cx.listener(|ws, _: &FocusNextControl, _, cx| {
+                            if let Some(g) = ws.edits_guard.as_mut() {
+                                g.selected = (g.selected + 1) % 3;
+                                g.armed = false;
+                            }
+                            cx.notify();
+                        }))
+                        .on_action(cx.listener(|ws, _: &FocusPrevControl, _, cx| {
+                            if let Some(g) = ws.edits_guard.as_mut() {
+                                g.selected = (g.selected + 2) % 3;
+                                g.armed = false;
+                            }
+                            cx.notify();
+                        }))
+                        .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
+                            let Some(g) = ws.edits_guard.as_mut() else {
+                                return;
+                            };
+                            match ev.keystroke.key.as_str() {
+                                "escape" => ws.edits_guard_press(0, window, cx),
+                                "tab" | "right" if !ev.keystroke.modifiers.shift => {
+                                    g.selected = (g.selected + 1) % 3;
+                                    g.armed = false;
+                                }
+                                "tab" | "left" => {
+                                    g.selected = (g.selected + 2) % 3;
+                                    g.armed = false;
+                                }
+                                "enter" | "space" => {
+                                    let i = g.selected;
+                                    ws.edits_guard_press(i, window, cx);
+                                }
+                                _ => return,
+                            }
+                            cx.stop_propagation();
+                            cx.notify();
+                        }))
+                        .w(px(500.0))
+                        .max_w(gpui::relative(0.92))
+                        .p_4()
+                        .bg(c(color::SURFACE))
+                        .border_1()
+                        .border_color(c(if g.prod {
+                            color::PROD
+                        } else {
+                            color::SEPARATOR_STRONG
+                        }))
+                        .rounded(px(size::R_XL))
+                        .shadow(theme::elevation(3))
+                        .flex()
+                        .flex_col()
+                        .gap_3()
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_2()
+                                .text_size(px(14.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(c(color::TEXT))
+                                .when(g.prod, |d| d.child(env_plate("prod", true)))
+                                .child(title),
+                        )
+                        .child(div().text_color(c(color::TEXT_SECONDARY)).child(body))
+                        .child(
+                            div()
+                                .flex()
+                                .flex_col()
+                                .gap_1()
+                                .font_family(theme::MONO_FONT)
+                                .text_size(px(size::UI_SECONDARY))
+                                .text_color(c(color::TEXT))
+                                .children(g.lines.iter().take(MAX_LINES).cloned())
+                                .when(more > 0, |d| d.child(format!("and {more} more"))),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(size::UI_SECONDARY))
+                                .text_color(c(color::TEXT_SECONDARY))
+                                .child(
+                                    "Kept copies are listed in Files at the next start (Show in folder / Discard); they can't be uploaded from there.",
+                                ),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .flex_wrap()
+                                .justify_end()
+                                .items_center()
+                                .gap_3()
+                                .child(
+                                    ring(Self::button("edits-guard-cancel", "close", "Cancel", false), g.selected == 0)
+                                        .on_click(cx.listener(|ws, _, window, cx| {
+                                            ws.edits_guard_press(0, window, cx)
+                                        })),
+                                )
+                                .child(
+                                    ring(
+                                        Self::button_kind("edits-guard-keep", "file", keep, ButtonKind::Secondary),
+                                        g.selected == 1,
+                                    )
+                                    .on_click(cx.listener(|ws, _, window, cx| {
+                                        ws.edits_guard_press(1, window, cx)
+                                    })),
+                                )
+                                .child(
+                                    ring(
+                                        Self::button_kind("edits-guard-discard", "trash", discard, ButtonKind::Danger),
+                                        g.selected == 2,
+                                    )
+                                    .when(g.armed, |d| {
+                                        d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
+                                    })
+                                    .on_click(cx.listener(|ws, _, window, cx| {
+                                        ws.edits_guard_press(2, window, cx)
+                                    })),
+                                ),
+                        ),
+                ),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::guard_text;
+
+    #[test]
+    fn the_close_card_names_the_count_and_never_uploads() {
+        let (title, body, keep, discard) = guard_text(true, 3);
+        assert_eq!(title, "Quit with 3 edited files not uploaded?");
+        assert!(body.contains("copies on this computer"), "{body}");
+        assert_eq!(keep, "Quit and keep the copies");
+        assert_eq!(discard, "Discard 3 copies");
+        let (title, _, keep, discard) = guard_text(false, 1);
+        assert_eq!(title, "Close with 1 edited file not uploaded?");
+        assert_eq!(keep, "Close and keep the copies");
+        assert_eq!(discard, "Discard 1 copy");
+        for t in [title, keep, discard] {
+            assert!(!t.contains("Upload"), "{t}");
+        }
+    }
+}

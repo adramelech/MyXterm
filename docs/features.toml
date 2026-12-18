@@ -1107,15 +1107,16 @@ id = "SFTP-006"
 name = "External-editor open with safe save (remote-change detection, conflict sheet)"
 area = "files"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
+notes = "2026-12-14: v1 per SFTP_EDIT_R1 §5. Files panel: F4, the Edit toolbar button and the palette's \"Edit in local editor\" copy a file (SFTP only, up to 8 MiB) into a private folder (edit.noindex/<random>/f/<name>, 0700/0600, excluded from Time Machine and Windows indexing) and open it in a text editor (Settings > Files > Edit with; never the OS default handler). Saves are noticed on window activation, Files focus or Check now (no polling); a save card that never takes focus offers Upload (second press on PROD) through the checked engine upload; server-changed, missing, retargeted and owner-change questions are answered on cards. Close/quit asks once about changed copies (keep or discard; no Upload all); clean copies are deleted, changed ones listed once at the next start. Not built: Save mine as .local, Open theirs, diff/merge, OS file events, re-attach after a crash, sudo writes, FTP/SCP. The Files connection exposes no host-key fingerprint, so identity is the session label plus the server's hostname. [Windows DACL not verified] [Linux editor launch not verified] Covered by automated tests; not yet checked by hand"
 mobaxterm = "both"
 source = "M08 T8.4a; REG-010"
 acceptance = '''
 1. Each session gets a private temp directory (mode 0700 on macOS/Linux; user-only ACL on Windows — ambiguity: Windows equivalent of 0700 not specified); temp files are deleted on close and, after a crash, on next launch. [all]
 2. Before upload the remote mtime/size/hash is compared with the values at download; a change by another client shows Overwrite / Keep mine as name.local / Open both, and nothing is overwritten silently (REG-010). [all]
 3. Uploads use temp + rename; "saved" is shown only after the server confirms the rename. [all]
-4. Files are tracked by host+identity+full path; two same-named files from different paths or hosts never cross-save (REG-044); change detection uses OS file events (idle wakeups unchanged). [all]
+4. Files are tracked by host+identity+full path; two same-named files from different paths or hosts never cross-save (REG-044); no polling; idle wakeups unchanged. [all]
 Regression requirements: REG-010, REG-024, REG-044
 '''
 wave = 2

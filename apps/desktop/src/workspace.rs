@@ -41,6 +41,8 @@ const TRAFFIC_LIGHTS_W: f32 = 78.0;
 
 #[path = "command_bar.rs"]
 mod command_bar;
+#[path = "edit_guard.rs"]
+mod edit_guard;
 #[path = "env_labels_page.rs"]
 mod env_labels_page;
 #[path = "import_view.rs"]
@@ -468,6 +470,14 @@ pub struct Workspace {
     close_on_confirm: bool,
     /// A single live pane of a split tab waiting for "close anyway?".
     pending_pane: Option<Entity<TerminalView>>,
+    /// Files edited in a local editor with changes not uploaded: the close / quit card (SFTP-006, R1 M8).
+    edits_guard: Option<edit_guard::EditsGuard>,
+    /// The card was answered: the close or quit it held goes on once without asking again.
+    edits_guard_passed: bool,
+    /// `request_quit` runs for the window's close button (not Quit): the card then closes just this window.
+    closing_window: bool,
+    /// Settings › Files › Edit with (created when the page first opens).
+    edit_with_input: Option<Entity<TextInput>>,
     /// A split divider being dragged (APP_REVIEW_R1 #4); its tab's terminals hold their size until it settles.
     split_drag: Option<pane_split::SplitDrag>,
     menu: Option<ContextMenu>,
@@ -762,6 +772,7 @@ impl Workspace {
                 .max_len(256)
         });
         let (settings, settings_notice) = crate::app_settings::load();
+        crate::edit_copy::set_edit_with(&settings.files_edit_with);
         let (store, banner) = match myxterm_sessions::data_dir()
             .map(|d| Store::load(d.join("sessions.toml")))
         {
@@ -861,6 +872,10 @@ impl Workspace {
             close_focus: cx.focus_handle(),
             close_on_confirm: false,
             pending_pane: None,
+            edits_guard: None,
+            edits_guard_passed: false,
+            closing_window: false,
+            edit_with_input: None,
             split_drag: None,
             menu: None,
             menu_focus: cx.focus_handle(),
@@ -960,7 +975,12 @@ impl Workspace {
         ws._subs.push(sub);
         // The update toast's time counts only while the window is active (minimised or in the background: paused).
         let sub = cx.observe_window_activation(window, |ws, window, cx| {
-            ws.toast_window_active(window.is_window_active(), cx);
+            let active = window.is_window_active();
+            ws.toast_window_active(active, cx);
+            // SFTP-006: coming back from the editor is when a save is noticed (no polling, no file watcher).
+            if active {
+                ws.check_all_edits(cx);
+            }
         });
         ws._subs.push(sub);
         // A change while the window was covered or minimized is recorded once it shows again. X11: the first time it
@@ -1008,6 +1028,9 @@ impl Workspace {
         SWEPT.call_once(|| {
             cx.background_spawn(async { crate::rdp_files::sweep_staging() })
                 .detach();
+            // Edited copies from an earlier run: clean ones go, changed ones are listed once in Files (R1 B3, M8).
+            cx.background_spawn(async { crate::edit_copy::sweep_at_start() })
+                .detach();
         });
         ws._subs.push(quit);
         apply_theme(ws.theme_choice, window);
@@ -1045,7 +1068,9 @@ impl Workspace {
         let this = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
             this.update(cx, |ws, cx| {
+                ws.closing_window = true;
                 let close = ws.request_quit(window, cx);
+                ws.closing_window = false;
                 if close && cx.windows().len() <= 1 {
                     ws.shutdown(cx);
                 }
@@ -3044,6 +3069,10 @@ impl Workspace {
         if tabs.is_empty() {
             return;
         }
+        let keys = self.keys_of(&tabs);
+        if self.edits_guard(edit_guard::GuardThen::Close(keys), window, cx) {
+            return;
+        }
         if !self.close_asks(&tabs, cx) {
             self.close_now(tabs, window, cx);
         } else {
@@ -4764,6 +4793,7 @@ impl Render for Workspace {
             .on_action(cx.listener(|ws, _: &ConnectColdTabs, window, cx| {
                 ws.connect_all_eligible(window, cx)
             }))
+            .on_action(cx.listener(|ws, _: &EditInLocalEditor, _, cx| ws.edit_in_local_editor(cx)))
             .on_action(cx.listener(|ws, _: &Quit, window, cx| {
                 if ws.request_quit(window, cx) {
                     cx.quit();
@@ -4963,6 +4993,7 @@ impl Render for Workspace {
                 d.child(s)
             })
             .when_some(self.close_box(cx), |d, b| d.child(b))
+            .children(self.edits_guard_box(cx))
             .children(self.updates_sheet(cx))
             .children(self.tree_confirm_box(cx))
             .children(self.name_sheet_box(cx))
@@ -6697,6 +6728,8 @@ impl Workspace {
         self.upd.apply_at_quit();
         // Remote files staged for the clipboard don't outlive the app (RDP_LAND_R1 C-1).
         crate::rdp_files::sweep_staging();
+        // Edited copies equal to the server's go; changed ones stay for the next start (SFTP-006, R1 B3).
+        self.close_all_edits(cx);
         // A normal end: a crash note left by a panic that was caught after all is withdrawn.
         myxterm_paths::crash::clean_exit();
     }
@@ -6704,6 +6737,12 @@ impl Workspace {
     /// Asks before quitting when sessions are live (same guard as closing tabs), or when tunnels, transfers or file
     /// operations are running (BUG-064: they used to stop without a question). True: nothing live, go ahead.
     fn request_quit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let then = edit_guard::GuardThen::Quit {
+            window_close: self.closing_window,
+        };
+        if self.edits_guard(then, window, cx) {
+            return false;
+        }
         let all: Vec<usize> = (0..self.tabs.len()).collect();
         if !self.close_asks(&all, cx) && self.quit_work(cx).is_empty() {
             return true;
@@ -6862,6 +6901,7 @@ impl Workspace {
             terminal_font: self.term_look.font.clone(),
             terminal_font_size: self.term_look.size,
             terminal_scheme: self.term_look.scheme,
+            files_edit_with: crate::edit_copy::edit_with(),
             terminal_colors: self
                 .term_look
                 .colors

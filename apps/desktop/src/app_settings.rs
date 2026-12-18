@@ -254,6 +254,9 @@ pub struct Settings {
     /// Settings → Terminal → Colour scheme.
     #[serde(default, skip_serializing_if = "is_auto_scheme")]
     pub terminal_scheme: TerminalScheme,
+    /// Settings → Files → Edit with (SFTP-006): the text editor command for remote files; empty = the system's.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub files_edit_with: String,
     /// Settings → Terminal → Custom colours (issue #238): `#RRGGBB` words over the scheme, 16 ANSI colours and
     /// optionally foreground, background and cursor (see `myxterm_terminal::ColorOverrides::parse`). Empty: the
     /// scheme's own colours.
@@ -479,6 +482,7 @@ impl Default for Settings {
             terminal_font: None,
             terminal_font_size: default_terminal_font_size(),
             terminal_scheme: TerminalScheme::Auto,
+            files_edit_with: String::new(),
             terminal_colors: Vec::new(),
         }
     }

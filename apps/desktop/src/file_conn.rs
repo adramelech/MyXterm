@@ -7,10 +7,12 @@
 //! they never collide) and come back as [`ConnEvent`]s; each view keeps only its own.
 
 use crate::connect::SshTarget;
+use crate::edit_copy::{EditAsk, EditState, EditTable, Origin};
 use futures::StreamExt;
 use gpui::{Context, EventEmitter, Task};
 use myxterm_files::{
-    Channels, ConflictChoice, Event, FileEntry, Files, Mode, Remote, SourceAfter, Verified,
+    Channels, ConflictChoice, EditAnswer, Event, FileEntry, Files, MAX_EDIT_BYTES, Mode, Remote,
+    SourceAfter, Verified,
 };
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -305,6 +307,11 @@ impl TransferModel {
         }
     }
 
+    /// Ends `id` with `outcome` (edit transfers end with their own events).
+    pub(crate) fn finish(&mut self, id: u64, outcome: Outcome) -> Option<Ended> {
+        self.end(id, outcome)
+    }
+
     fn end(&mut self, id: u64, outcome: Outcome) -> Option<Ended> {
         let pos = self.active.iter().position(|t| t.id == id)?;
         let t = self.active.remove(pos);
@@ -401,6 +408,9 @@ pub(crate) enum ConnEvent {
     },
     /// A transfer ended.
     TransferEnded(Ended),
+    /// Something about a file being edited in a local editor that the views say in their notice line (the editor
+    /// didn't start, the file is already open …).
+    EditNotice(String),
 }
 
 pub(crate) struct FileConn {
@@ -429,6 +439,11 @@ pub(crate) struct FileConn {
     pub in_place: InPlaceQueue,
     /// Stopped by the user's Disconnect of the terminal (see [`FileConn::disconnect`]).
     pub user_disconnected: bool,
+    /// Remote files open in a local editor (SFTP-006). Uploads go only through this connection (R1 M7). Dropped
+    /// with the connection: clean copies are deleted then, changed ones kept for the next start.
+    pub edits: EditTable,
+    /// A look at the copies is running (one at a time).
+    edit_look: bool,
     _task: Task<()>,
 }
 
@@ -464,10 +479,42 @@ impl FileConn {
             upload_sources: std::collections::HashMap::new(),
             in_place: InPlaceQueue::default(),
             user_disconnected: false,
+            edits: EditTable::default(),
+            edit_look: false,
             _task: Task::ready(()),
         };
         c.connect(cx);
         c
+    }
+
+    /// A connection in state `conn` with no engine behind it, its copies under `root` (UI tests).
+    #[cfg(test)]
+    pub(crate) fn for_test(
+        label: &str,
+        environment: Option<String>,
+        conn: Conn,
+        root: PathBuf,
+    ) -> FileConn {
+        FileConn {
+            source: None,
+            label: label.into(),
+            environment,
+            client: None,
+            ever_ready: conn == Conn::Ready,
+            conn,
+            home: "/".into(),
+            transfers: TransferModel::default(),
+            checksum: true,
+            remote_host: None,
+            next_generation: 0,
+            ops: VecDeque::new(),
+            upload_sources: std::collections::HashMap::new(),
+            in_place: InPlaceQueue::default(),
+            user_disconnected: false,
+            edits: EditTable::with_root(root),
+            edit_look: false,
+            _task: Task::ready(()),
+        }
     }
 
     /// The pane's built-in-engine connection was replaced (reconnect): SFTP moves to the new one.
@@ -482,6 +529,7 @@ impl FileConn {
     pub(crate) fn disconnect(&mut self, cx: &mut Context<Self>) {
         let why = "the terminal was disconnected";
         self.transfers.connection_lost(why);
+        self.edits_connection_lost(why);
         self.client = None;
         self.ops.clear();
         self.in_place.clear();
@@ -537,6 +585,7 @@ impl FileConn {
     pub(crate) fn connect(&mut self, cx: &mut Context<Self>) {
         self.user_disconnected = false;
         self.transfers.connection_lost("the connection ended");
+        self.edits_connection_lost("the connection ended");
         self.client = None;
         self.ops.clear();
         let Some(source) = self.source.clone() else {
@@ -592,6 +641,7 @@ impl FileConn {
             Event::TermFolder(t) => cx.emit(ConnEvent::TermFolder(t)),
             Event::Unavailable { reason } => {
                 self.transfers.connection_lost(&reason);
+                self.edits_connection_lost(&reason);
                 self.in_place.clear();
                 self.upload_sources.clear();
                 self.conn = Conn::Unavailable(reason);
@@ -655,6 +705,13 @@ impl FileConn {
                 });
             }
             other => {
+                if let Some(ended) = self.on_edit_event(&other, cx) {
+                    if let Some(ended) = ended {
+                        cx.emit(ConnEvent::TransferEnded(ended));
+                    }
+                    cx.notify();
+                    return;
+                }
                 if let Event::NeedsDirectWrite {
                     id,
                     name,
@@ -834,6 +891,360 @@ impl FileConn {
         self.transfers.apply_all = !self.transfers.apply_all;
         cx.notify();
     }
+
+    // ---- Edit in a local editor (SFTP-006, SFTP_EDIT_R1) ----
+
+    fn origin(&self) -> Origin {
+        Origin {
+            host: self.label.clone(),
+            server_name: self.remote_host.clone(),
+        }
+    }
+
+    /// The engine, only while SFTP is up (edits need its checked replace: never SCP).
+    fn sftp_client(&self) -> Option<Rc<Files>> {
+        self.client.clone().filter(|_| self.conn == Conn::Ready)
+    }
+
+    /// Copies the remote file `remote` (`size` from the listing) into a private folder and opens it in the editor
+    /// when it has arrived. A file already being edited opens its copy again (no second download). `Err`: why not,
+    /// for the view to say.
+    pub(crate) fn edit_open(
+        &mut self,
+        remote: String,
+        name: String,
+        size: u64,
+        cx: &mut Context<Self>,
+    ) -> Result<(), String> {
+        if let Some(why) = edit_blocked(&self.conn) {
+            return Err(why);
+        }
+        if size > MAX_EDIT_BYTES {
+            return Err(too_large_to_edit());
+        }
+        if let Some(t) = self.edits.by_remote(&remote, None) {
+            if t.baseline.is_some() {
+                let (key, file) = (t.key, t.file().to_path_buf());
+                self.launch_editor(key, file, cx);
+            }
+            return Ok(());
+        }
+        let Some(client) = self.sftp_client() else {
+            return Err("Files isn't connected".into());
+        };
+        let origin = self.origin();
+        let t = self.edits.start(&remote, &name, origin)?;
+        let id = client.download_edit(remote, t.file().to_path_buf());
+        t.transfer = Some(id);
+        let dir = t.dir().display().to_string();
+        self.transfers
+            .started(vec![(id, name, size)], false, Mode::Copy, dir);
+        cx.notify();
+        Ok(())
+    }
+
+    /// Opens a tracked copy in the editor (off the UI thread); a failure becomes a notice in the views.
+    fn launch_editor(&mut self, key: u64, file: PathBuf, cx: &mut Context<Self>) {
+        let setting = crate::edit_copy::edit_with();
+        let task = cx
+            .background_executor()
+            .spawn(async move { crate::platform::open_in_editor(&setting, &file) });
+        cx.spawn(async move |this, cx| {
+            if let Err(e) = task.await {
+                eprintln!("myxterm: edit #{key}: the editor didn't start");
+                let _ = this.update(cx, |_, cx| {
+                    cx.emit(ConnEvent::EditNotice(format!(
+                        "The copy is ready, but the editor didn't start: {e}"
+                    )))
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// The edit transfers' events: `None` when `e` isn't about an edit transfer; else handled here, with the
+    /// transfer it ended, if it ended one.
+    fn on_edit_event(&mut self, e: &Event, cx: &mut Context<Self>) -> Option<Option<Ended>> {
+        match e {
+            Event::EditDownloaded {
+                id,
+                local,
+                baseline,
+                verified,
+                ..
+            } => {
+                let t = self.edits.by_transfer(*id)?;
+                t.transfer = None;
+                let key = t.key;
+                let ended = self.transfers.finish(
+                    *id,
+                    Outcome::Done(
+                        local.clone(),
+                        format!("copied for editing · {}", check_label(verified)),
+                    ),
+                );
+                // A link to a file already being edited: one copy per server file, the open one.
+                if let Some(other) = self.edits.by_remote(&baseline.path, Some(key)) {
+                    let (okey, ofile) = (other.key, other.file().to_path_buf());
+                    self.edits.remove(key);
+                    self.launch_editor(okey, ofile, cx);
+                    cx.emit(ConnEvent::EditNotice(
+                        "That file is already open for editing: your copy was opened again".into(),
+                    ));
+                    return Some(ended);
+                }
+                let t = self.edits.get_mut(key)?;
+                t.downloaded(baseline.clone());
+                let file = t.file().to_path_buf();
+                self.launch_editor(key, file, cx);
+                Some(ended)
+            }
+            Event::EditUploaded {
+                id,
+                baseline,
+                verified,
+                ..
+            } => {
+                let t = self.edits.by_transfer(*id)?;
+                t.transfer = None;
+                t.uploaded(baseline.clone(), check_label(verified));
+                let ended = self.transfers.finish(
+                    *id,
+                    Outcome::Done(baseline.path.clone(), check_label(verified)),
+                );
+                // A save made during the upload is noticed now.
+                self.check_edits(cx);
+                Some(ended)
+            }
+            Event::EditQuestion {
+                id,
+                kind,
+                path,
+                detail,
+                ..
+            } => {
+                let t = self.edits.by_transfer(*id)?;
+                t.question = Some(EditAsk {
+                    id: *id,
+                    kind: kind.clone(),
+                    path: path.clone(),
+                    detail: detail.clone(),
+                });
+                t.state = EditState::Asking;
+                // Not ended: the engine waits for the answer.
+                Some(None)
+            }
+            Event::TransferFailed { id, message, .. } => {
+                let t = self.edits.by_transfer(*id)?;
+                let key = t.key;
+                t.transfer = None;
+                t.question = None;
+                if t.state == EditState::Opening {
+                    // Nothing to lose: the engine removed what it wrote.
+                    self.edits.remove(key);
+                } else {
+                    eprintln!("myxterm: edit #{key}: not uploaded");
+                    t.state = EditState::Failed(message.clone());
+                }
+                Some(self.transfers.on_event(e))
+            }
+            Event::TransferSkipped { id, .. } | Event::TransferCancelled { id, .. } => {
+                let t = self.edits.by_transfer(*id)?;
+                let key = t.key;
+                t.transfer = None;
+                t.question = None;
+                if t.state == EditState::Opening {
+                    self.edits.remove(key);
+                } else if matches!(e, Event::TransferSkipped { .. }) {
+                    // "Keep my copy": nothing was written; this version doesn't ask again until it changes.
+                    t.state = EditState::Changed;
+                    t.not_now();
+                } else {
+                    t.state = EditState::Failed("cancelled".into());
+                }
+                Some(self.transfers.on_event(e))
+            }
+            _ => None,
+        }
+    }
+
+    /// The connection went: copies still downloading go (nothing to lose); uploads in flight did not happen.
+    fn edits_connection_lost(&mut self, why: &str) {
+        let opening: Vec<u64> = self
+            .edits
+            .items
+            .iter()
+            .filter(|t| t.state == EditState::Opening)
+            .map(|t| t.key)
+            .collect();
+        for k in opening {
+            self.edits.remove(k);
+        }
+        for t in &mut self.edits.items {
+            if t.transfer.take().is_some() || t.question.take().is_some() {
+                t.state = EditState::Failed(format!("{why}; the copy is kept"));
+            }
+        }
+    }
+
+    /// Looks at every copy (off the UI thread; only a changed size or time is read again) and raises the save card
+    /// for a new version. Called on window activation, when the Files panel takes the keyboard, and on "Check now".
+    pub(crate) fn check_edits(&mut self, cx: &mut Context<Self>) {
+        let jobs = self.edits.to_look();
+        if jobs.is_empty() || self.edit_look {
+            return;
+        }
+        self.edit_look = true;
+        let task = cx.background_executor().spawn(async move {
+            jobs.into_iter()
+                .map(|(key, file, last)| (key, crate::edit_copy::look(&file, last)))
+                .collect::<Vec<_>>()
+        });
+        cx.spawn(async move |this, cx| {
+            let looks = task.await;
+            let _ = this.update(cx, |c, cx| {
+                c.edit_look = false;
+                c.edits.apply(looks);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Upload (the save card, the strip): the copy goes onto the server path it came from, checked against what was
+    /// copied (the engine asks when the server's file changed). Only through this connection, to the same server.
+    pub(crate) fn edit_upload(&mut self, key: u64, cx: &mut Context<Self>) {
+        let now = self.origin();
+        let client = self.sftp_client();
+        let Some(t) = self.edits.get_mut(key) else {
+            return;
+        };
+        t.uploads += 1;
+        let Some(base) = t.baseline.clone() else {
+            return;
+        };
+        if matches!(t.state, EditState::Uploading | EditState::Asking) {
+            return;
+        }
+        t.save = None;
+        t.discard_ask = false;
+        if !same_server(&t.origin, &now) {
+            t.state = EditState::Failed(
+                "not connected to the same server as when it was opened; the copy is kept".into(),
+            );
+            cx.notify();
+            return;
+        }
+        let Some(client) = client else {
+            t.state = EditState::Failed(
+                "Files isn't connected; reconnect, then press Upload again (the copy is kept)"
+                    .into(),
+            );
+            cx.notify();
+            return;
+        };
+        let id = client.upload_edit(t.file().to_path_buf(), base.clone());
+        t.transfer = Some(id);
+        t.state = EditState::Uploading;
+        let size = t.local.as_ref().map_or(0, |l| l.1);
+        let name = t.name.clone();
+        self.transfers.started(
+            vec![(id, name, size)],
+            true,
+            Mode::Copy,
+            myxterm_files::parent_remote(&base.path),
+        );
+        cx.notify();
+    }
+
+    /// The answer to an engine question (Overwrite theirs / Create it again / Upload anyway = proceed; Keep my copy).
+    pub(crate) fn edit_answer(&mut self, key: u64, answer: EditAnswer, cx: &mut Context<Self>) {
+        let client = self.client.clone();
+        let Some(t) = self.edits.get_mut(key) else {
+            return;
+        };
+        let Some(q) = t.question.take() else { return };
+        if let Some(c) = client {
+            c.answer_edit(q.id, answer);
+        }
+        t.state = match answer {
+            EditAnswer::Proceed => EditState::Uploading,
+            EditAnswer::Keep => EditState::Changed,
+        };
+        cx.notify();
+    }
+
+    /// "Not now" on the save card.
+    pub(crate) fn edit_not_now(&mut self, key: u64, cx: &mut Context<Self>) {
+        if let Some(t) = self.edits.get_mut(key) {
+            t.not_now();
+            cx.notify();
+        }
+    }
+
+    /// Stop tracking: a copy equal to the server's file goes at once with its folder; a changed one asks first
+    /// ("Discard your changes?").
+    pub(crate) fn edit_stop(&mut self, key: u64, cx: &mut Context<Self>) {
+        let Some(t) = self.edits.get_mut(key) else {
+            return;
+        };
+        t.forget_stamp();
+        t.look_now();
+        if t.dirty() {
+            t.save = None;
+            t.discard_ask = true;
+        } else {
+            self.edit_discard(key, cx);
+        }
+        cx.notify();
+    }
+
+    /// Deletes the copy (after "Discard" on a changed one, or a clean Stop tracking). A transfer of it stops first.
+    pub(crate) fn edit_discard(&mut self, key: u64, cx: &mut Context<Self>) {
+        if let Some(id) = self.edits.get(key).and_then(|t| t.transfer)
+            && let Some(c) = &self.client
+        {
+            c.cancel(id);
+        }
+        self.edits.remove(key);
+        cx.notify();
+    }
+
+    /// "Discard your changes?" answered Cancel.
+    pub(crate) fn edit_keep(&mut self, key: u64, cx: &mut Context<Self>) {
+        if let Some(t) = self.edits.get_mut(key) {
+            t.discard_ask = false;
+            cx.notify();
+        }
+    }
+}
+
+/// Why this connection can't edit, or `None`.
+pub(crate) fn edit_blocked(conn: &Conn) -> Option<String> {
+    match conn {
+        Conn::Ready => None,
+        Conn::Scp(_) => Some(
+            "Editing needs SFTP: over SCP a file can't be replaced safely. Download it instead."
+                .into(),
+        ),
+        _ => Some("Files isn't connected".into()),
+    }
+}
+
+pub(crate) fn too_large_to_edit() -> String {
+    format!(
+        "Too large to edit here (over {} MiB): download it instead",
+        MAX_EDIT_BYTES >> 20
+    )
+}
+
+/// R1 M7: the same session (`user@host:port`), and the same server name when both are known.
+fn same_server(then: &Origin, now: &Origin) -> bool {
+    then.host == now.host
+        && match (&then.server_name, &now.server_name) {
+            (Some(a), Some(b)) => a == b,
+            _ => true,
+        }
 }
 
 #[cfg(test)]

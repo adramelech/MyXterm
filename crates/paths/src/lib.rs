@@ -10,9 +10,10 @@
 //! | logs | `<config>/logs` | same | same |
 //! | cache (temporary `.rdp` launch files) | `~/Library/Caches/MyXterm` | `%LOCALAPPDATA%\MyXterm` | `$XDG_CACHE_HOME/myxterm` (`~/.cache/myxterm`) |
 //! | SSH known_hosts | `~/.ssh/known_hosts` (shared with OpenSSH) | `%USERPROFILE%\.ssh\known_hosts` | `~/.ssh/known_hosts` |
+//! | edit copies (SFTP-006: remote files open in a local editor) | `<config>/edit.noindex` | `%LOCALAPPDATA%\MyXterm\edit.noindex` | `$XDG_STATE_HOME/myxterm/edit.noindex` (`~/.local/state/…`) |
 //!
 //! **Portable**: a file named [`MARKER`] (`MyXterm.portable`) next to the executable. Everything then lives in
-//! `<exe dir>/data/`: `config/`, `logs/`, `cache/`, `ssh/known_hosts`, and later `vault/` (VAULT-002). Nothing is
+//! `<exe dir>/data/`: `config/`, `logs/`, `cache/`, `ssh/known_hosts`, `edit.noindex/`, and later `vault/` (VAULT-002). Nothing is
 //! read from or written to the profile directories above. The marker's contents are ignored. A `data/` folder on its
 //! own does **not** turn portable mode on: a stray folder next to an installed binary must never redirect its data.
 //!
@@ -77,6 +78,8 @@ pub const MARKER: &str = "MyXterm.portable";
 pub const DATA: &str = "data";
 /// The portable data folder of a macOS app bundle, next to the bundle (never inside it).
 pub const MAC_DATA: &str = "MyXterm Data";
+/// The folder of edit copies (SFTP-006) inside the data folder: `.noindex` keeps Spotlight out.
+pub const EDIT: &str = "edit.noindex";
 
 /// The operating-system conventions to resolve for (a parameter, so every OS's layout is unit-tested on every OS).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -146,6 +149,7 @@ pub struct Layout {
     cache: Option<PathBuf>,
     known_hosts: Option<PathBuf>,
     vault: Option<PathBuf>,
+    edit: Option<PathBuf>,
 }
 
 impl Layout {
@@ -187,10 +191,25 @@ impl Layout {
                 cache: Some(root.join("cache")),
                 known_hosts: Some(root.join("ssh").join("known_hosts")),
                 vault: Some(root.join("vault")),
+                edit: Some(root.join(EDIT)),
                 mode: Mode::Portable { root },
             };
         }
         let abs = |v: OsString| Some(PathBuf::from(v)).filter(|p| p.is_absolute());
+        // Edit copies are local working files: never in a roaming (%APPDATA%) or synced folder, and on Linux in the
+        // XDG state folder (kept, not a cache someone may clear while the editor has the file open).
+        let edit = match p.os {
+            Os::Mac => home
+                .as_ref()
+                .map(|h| h.join("Library/Application Support/MyXterm").join(EDIT)),
+            Os::Windows => var("LOCALAPPDATA")
+                .and_then(abs)
+                .map(|a| a.join("MyXterm").join(EDIT)),
+            Os::Linux => var("XDG_STATE_HOME")
+                .and_then(abs)
+                .or_else(|| home.as_ref().map(|h| h.join(".local").join("state")))
+                .map(|s| s.join("myxterm").join(EDIT)),
+        };
         let (config, cache) = match p.os {
             Os::Mac => (
                 home.as_ref()
@@ -223,6 +242,7 @@ impl Layout {
             logs: config.as_ref().map(|c| c.join("logs")),
             vault: config.as_ref().map(|c| c.join("vault")),
             known_hosts: None,
+            edit,
             home,
             config,
             cache,
@@ -316,6 +336,12 @@ impl Layout {
     /// when installed. Nothing creates or uses it yet.
     pub fn vault_dir(&self) -> Option<&Path> {
         self.vault.as_deref()
+    }
+
+    /// Where copies of remote files opened in a local editor are kept (SFTP-006), one private folder per file. The
+    /// name ends in `.noindex` so Spotlight skips it; the app also excludes it from Time Machine and Windows indexing.
+    pub fn edit_dir(&self) -> Option<&Path> {
+        self.edit.as_deref()
     }
 
     /// One line for About and the status bar: "Portable: <data dir>" or "Installed".
@@ -511,6 +537,11 @@ pub fn cache_dir() -> Option<PathBuf> {
     layout().cache_dir().map(Path::to_path_buf)
 }
 
+/// [`Layout::edit_dir`] of this process.
+pub fn edit_dir() -> Option<PathBuf> {
+    layout().edit_dir().map(Path::to_path_buf)
+}
+
 /// [`Layout::home_dir`] of this process.
 pub fn home_dir() -> Option<PathBuf> {
     layout().home_dir().map(Path::to_path_buf)
@@ -611,6 +642,12 @@ mod tests {
             Some(Path::new("/Users/u/Library/Caches/MyXterm"))
         );
         assert_eq!(mac.known_hosts(), None, "installed: OpenSSH's own file");
+        assert_eq!(
+            mac.edit_dir(),
+            Some(Path::new(
+                "/Users/u/Library/Application Support/MyXterm/edit.noindex"
+            ))
+        );
         assert_eq!(mac.read_only(), None);
 
         let linux = resolve(Os::Linux, None, &env(&[("HOME", "/home/u")]));
@@ -619,6 +656,11 @@ mod tests {
             Some(Path::new("/home/u/.config/myxterm"))
         );
         assert_eq!(linux.cache_dir(), Some(Path::new("/home/u/.cache/myxterm")));
+        assert_eq!(
+            linux.edit_dir(),
+            Some(Path::new("/home/u/.local/state/myxterm/edit.noindex")),
+            "state, not config (synced) or cache (cleared)"
+        );
         // "Absolute" is judged by the host's path rules (a drive letter on Windows).
         let root = if cfg!(windows) { r"C:\" } else { "/" };
         let (cfg, cache) = (format!("{root}cfg"), format!("{root}cache"));
@@ -668,6 +710,11 @@ mod tests {
             assert_eq!(
                 win.cache_dir(),
                 Some(Path::new(r"C:\Users\u\AppData\Local\MyXterm"))
+            );
+            assert_eq!(
+                win.edit_dir(),
+                Some(Path::new(r"C:\Users\u\AppData\Local\MyXterm\edit.noindex")),
+                "local, never the roaming profile"
             );
             assert_eq!(win.home_dir(), Some(Path::new(r"C:\Users\u")));
         }

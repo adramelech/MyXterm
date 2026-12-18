@@ -388,9 +388,377 @@ pub fn private_cache_dir(name: &str) -> Option<std::path::PathBuf> {
     }
 }
 
+// ---------- Edit a remote file in a local editor (SFTP-006, R1 B1) ----------
+
+/// Which system's default text editor [`editor_argv`] starts (a parameter, so every system's rule is tested on every
+/// system).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EditorOs {
+    Mac,
+    Windows,
+    Linux,
+}
+
+impl EditorOs {
+    pub const fn current() -> EditorOs {
+        if IS_MAC {
+            EditorOs::Mac
+        } else if IS_WINDOWS {
+            EditorOs::Windows
+        } else {
+            EditorOs::Linux
+        }
+    }
+}
+
+/// Where to set another editor, for messages.
+pub const EDIT_WITH_SETTING: &str = "Settings \u{203a} Files \u{203a} Edit with";
+
+/// Splits a command line into words without a shell: spaces separate, double quotes group (and single quotes and
+/// backslash escapes off Windows, where `\` is the path separator). Nothing is expanded or run.
+pub fn split_command(line: &str, windows: bool) -> Result<Vec<String>, String> {
+    let mut words = Vec::new();
+    let mut cur = String::new();
+    let mut in_word = false;
+    let mut quote: Option<char> = None;
+    let mut chars = line.chars();
+    while let Some(ch) = chars.next() {
+        match (quote, ch) {
+            (Some(q), c) if c == q => quote = None,
+            (Some('"'), '\\') if !windows => match chars.next() {
+                Some(n) => cur.push(n),
+                None => return Err("the command ends with a lone \\".into()),
+            },
+            (Some(_), c) => cur.push(c),
+            (None, '"') => {
+                quote = Some('"');
+                in_word = true;
+            }
+            (None, '\'') if !windows => {
+                quote = Some('\'');
+                in_word = true;
+            }
+            (None, '\\') if !windows => match chars.next() {
+                Some(n) => {
+                    cur.push(n);
+                    in_word = true;
+                }
+                None => return Err("the command ends with a lone \\".into()),
+            },
+            (None, c) if c.is_whitespace() => {
+                if in_word {
+                    words.push(std::mem::take(&mut cur));
+                    in_word = false;
+                }
+            }
+            (None, c) => {
+                cur.push(c);
+                in_word = true;
+            }
+        }
+    }
+    if quote.is_some() {
+        return Err("a quote in the command isn't closed".into());
+    }
+    if in_word {
+        words.push(cur);
+    }
+    Ok(words)
+}
+
+/// Programs that open a file with whatever the system associates with its type (so a remote `.command`, `.bat`,
+/// `.js` or `.desktop` would run, R1 B1). "Edit with" refuses them; `open` is allowed only with `-t`, `-e`, `-a` or
+/// `-b` (an editor named).
+fn opens_by_type(argv: &[String]) -> bool {
+    let Some(first) = argv.first() else {
+        return false;
+    };
+    let prog = std::path::Path::new(first)
+        .file_name()
+        .map(|n| n.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    let prog = prog.strip_suffix(".exe").unwrap_or(&prog);
+    match prog {
+        "xdg-open" | "gio" | "start" | "explorer" | "rundll32" | "cmd" | "kde-open"
+        | "kde-open5" | "kde-open6" | "gnome-open" | "exo-open" | "wslview" | "handlr"
+        | "mimeopen" | "see" | "run-mailcap" => true,
+        "open" => !argv[1..]
+            .iter()
+            .any(|a| matches!(a.as_str(), "-t" | "-e" | "-a" | "-b" | "--text-editor")),
+        _ => false,
+    }
+}
+
+/// The argument vector that opens `file` in a text editor, never in whatever the system associates with the file's
+/// type (R1 B1): `setting` is Settings › Files › Edit with (`{file}` marks where the file goes, else it is appended);
+/// empty means the system's text editor: `open -t` on macOS, Notepad on Windows, the application registered for
+/// `text/plain` on Linux (`text_app`, its desktop id, started with `gtk-launch`). Run as given, without a shell.
+pub fn editor_argv(
+    setting: &str,
+    file: &std::path::Path,
+    os: EditorOs,
+    text_app: Option<&str>,
+) -> Result<Vec<std::ffi::OsString>, String> {
+    use std::ffi::OsString;
+    let setting = setting.trim();
+    if !setting.is_empty() {
+        let words = split_command(setting, os == EditorOs::Windows)
+            .map_err(|e| format!("{EDIT_WITH_SETTING}: {e}"))?;
+        if words.is_empty() {
+            return Err(format!("{EDIT_WITH_SETTING} names no program"));
+        }
+        if opens_by_type(&words) {
+            return Err(format!(
+                "{EDIT_WITH_SETTING}: \u{201c}{}\u{201d} opens files by their type, which can run them; name a text editor instead",
+                words[0]
+            ));
+        }
+        let mut placed = false;
+        let mut argv: Vec<OsString> = words
+            .into_iter()
+            .map(|w| {
+                if w == "{file}" {
+                    placed = true;
+                    file.as_os_str().to_os_string()
+                } else if w.contains("{file}") {
+                    placed = true;
+                    OsString::from(w.replace("{file}", &file.to_string_lossy()))
+                } else {
+                    OsString::from(w)
+                }
+            })
+            .collect();
+        if !placed {
+            argv.push(file.as_os_str().to_os_string());
+        }
+        return Ok(argv);
+    }
+    let f = file.as_os_str().to_os_string();
+    Ok(match os {
+        EditorOs::Mac => vec!["/usr/bin/open".into(), "-t".into(), f],
+        EditorOs::Windows => vec!["notepad.exe".into(), f],
+        EditorOs::Linux => match text_app {
+            Some(id) => vec!["gtk-launch".into(), id.into(), f],
+            None => {
+                return Err(format!(
+                    "no text editor is registered for plain text on this computer: set {EDIT_WITH_SETTING} (for example \u{201c}gedit\u{201d} or \u{201c}kate\u{201d})"
+                ));
+            }
+        },
+    })
+}
+
+/// Linux: the desktop id of the application registered for `text/plain` (`xdg-mime query default text/plain`), when
+/// it is a plain `name.desktop`.
+fn linux_text_app() -> Option<String> {
+    let prog = find_program("xdg-mime")?;
+    let out = std::process::Command::new(prog)
+        .args(["query", "default", "text/plain"])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    let id = String::from_utf8(out.stdout).ok()?.trim().to_string();
+    let ok = id.ends_with(".desktop")
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'));
+    ok.then_some(id)
+}
+
+/// Opens `file` in a text editor ([`editor_argv`]) and returns once it started (the editor runs on its own; a thread
+/// reaps it). Blocks briefly (Linux asks `xdg-mime`): call it off the UI thread.
+pub fn open_in_editor(setting: &str, file: &std::path::Path) -> Result<(), String> {
+    let os = EditorOs::current();
+    let text_app = if os == EditorOs::Linux && setting.trim().is_empty() {
+        linux_text_app()
+    } else {
+        None
+    };
+    let argv = editor_argv(setting, file, os, text_app.as_deref())?;
+    if os == EditorOs::Linux
+        && setting.trim().is_empty()
+        && argv.first().is_some_and(|p| p == "gtk-launch")
+        && find_program("gtk-launch").is_none()
+    {
+        return Err(format!(
+            "gtk-launch isn't installed, so the default text editor can't be started: set {EDIT_WITH_SETTING}"
+        ));
+    }
+    let mut cmd = std::process::Command::new(&argv[0]);
+    cmd.args(&argv[1..])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    match cmd.spawn() {
+        Ok(mut child) => {
+            std::thread::spawn(move || {
+                let _ = child.wait();
+            });
+            Ok(())
+        }
+        Err(e) => Err(format!(
+            "couldn't start \u{201c}{}\u{201d} ({e}); set {EDIT_WITH_SETTING}",
+            argv[0].to_string_lossy()
+        )),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_remote_file_always_opens_in_an_editor_never_by_its_type() {
+        use std::ffi::OsString;
+        // R1 B1: these would run if opened by type (Terminal, cmd, Windows Script Host, a desktop launcher).
+        for name in [
+            "notes.command",
+            "x.bat",
+            "y.cmd",
+            "z.js",
+            "w.vbs",
+            "app.desktop",
+            "a.exe",
+            "l.lnk",
+        ] {
+            let file = std::path::Path::new("/data/edit.noindex/0123/f").join(name);
+            let f = file.as_os_str().to_os_string();
+            let mac = editor_argv("", &file, EditorOs::Mac, None).expect("mac");
+            assert_eq!(
+                mac,
+                [OsString::from("/usr/bin/open"), "-t".into(), f.clone()],
+                "{name}"
+            );
+            let win = editor_argv("", &file, EditorOs::Windows, None).expect("windows");
+            assert_eq!(win, [OsString::from("notepad.exe"), f.clone()], "{name}");
+            let linux = editor_argv(
+                "",
+                &file,
+                EditorOs::Linux,
+                Some("org.gnome.TextEditor.desktop"),
+            )
+            .expect("linux");
+            assert_eq!(
+                linux,
+                [
+                    OsString::from("gtk-launch"),
+                    "org.gnome.TextEditor.desktop".into(),
+                    f.clone()
+                ],
+                "{name}"
+            );
+            for argv in [&mac, &win, &linux] {
+                let words: Vec<String> = argv
+                    .iter()
+                    .map(|a| a.to_string_lossy().into_owned())
+                    .collect();
+                assert!(!opens_by_type(&words), "{name}: {words:?}");
+                assert!(
+                    !words
+                        .iter()
+                        .any(|w| w == "xdg-open" || w == "start" || w == "cmd"),
+                    "{words:?}"
+                );
+                assert_eq!(argv.last(), Some(&f), "the file is one argument, last");
+            }
+        }
+        // No registered editor on Linux: a clear error naming the setting, never a guess.
+        let e = editor_argv(
+            "",
+            std::path::Path::new("/x/f/a.txt"),
+            EditorOs::Linux,
+            None,
+        )
+        .expect_err("no editor");
+        assert!(
+            e.contains("Settings \u{203a} Files \u{203a} Edit with"),
+            "{e}"
+        );
+    }
+
+    #[test]
+    fn edit_with_is_split_without_a_shell_and_places_the_file() {
+        use std::ffi::OsString;
+        let file = std::path::Path::new("/tmp/f/my notes.txt");
+        let f = file.as_os_str().to_os_string();
+        let words = |argv: Vec<OsString>| -> Vec<String> {
+            argv.into_iter()
+                .map(|a| a.to_string_lossy().into_owned())
+                .collect()
+        };
+        assert_eq!(
+            words(editor_argv("code --wait", file, EditorOs::Linux, None).expect("ok")),
+            ["code", "--wait", "/tmp/f/my notes.txt"]
+        );
+        assert_eq!(
+            words(editor_argv("subl -n {file} --stay", file, EditorOs::Mac, None).expect("ok")),
+            ["subl", "-n", "/tmp/f/my notes.txt", "--stay"]
+        );
+        assert_eq!(
+            words(
+                editor_argv(
+                    "emacsclient --eval '(find-file \"{file}\")'",
+                    file,
+                    EditorOs::Linux,
+                    None
+                )
+                .expect("ok")
+            ),
+            [
+                "emacsclient",
+                "--eval",
+                "(find-file \"/tmp/f/my notes.txt\")"
+            ]
+        );
+        assert_eq!(
+            editor_argv(
+                r#""C:\Program Files\Notepad++\notepad++.exe" -multiInst"#,
+                file,
+                EditorOs::Windows,
+                None
+            )
+            .expect("ok"),
+            [
+                OsString::from(r"C:\Program Files\Notepad++\notepad++.exe"),
+                "-multiInst".into(),
+                f.clone()
+            ]
+        );
+        // Shell syntax is just text: nothing is expanded, chained or redirected.
+        assert_eq!(
+            words(editor_argv("vi; rm -rf ~ $HOME > x", file, EditorOs::Linux, None).expect("ok")),
+            [
+                "vi;",
+                "rm",
+                "-rf",
+                "~",
+                "$HOME",
+                ">",
+                "x",
+                "/tmp/f/my notes.txt"
+            ]
+        );
+        // `open -a` / `open -t` name an editor; plain `open`, xdg-open and friends open by type: refused.
+        assert!(editor_argv("open -a TextEdit", file, EditorOs::Mac, None).is_ok());
+        for bad in [
+            "open",
+            "open {file}",
+            "xdg-open",
+            "/usr/bin/xdg-open {file}",
+            "cmd /c start",
+            "explorer.exe",
+            "gio open",
+        ] {
+            let e = editor_argv(bad, file, EditorOs::Linux, None).expect_err(bad);
+            assert!(e.contains("opens files by their type"), "{bad}: {e}");
+        }
+        assert!(editor_argv("\"unclosed", file, EditorOs::Linux, None).is_err());
+        assert!(
+            editor_argv("   ", file, EditorOs::Mac, None).is_ok(),
+            "blank = the default editor"
+        );
+    }
 
     #[test]
     fn program_lookup_follows_dir_order_and_adds_exe_on_windows() {
