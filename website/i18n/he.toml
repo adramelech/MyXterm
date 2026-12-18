@@ -5476,2939 +5476,2512 @@ tgt = "כתוב ונבדק כעת; כל פריט מגיע לגרסאות התצ�
 pages = ["roadmap"]
 fact = true
 src = '''Damage-tracked rendering: the terminal redraws only the rows that changed (<a href="https://github.com/adramelech/MyXterm/pull/162">#162</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''רינדור לפי נזק: המסוף מצייר מחדש רק את השורות ששונו (<a href="https://github.com/adramelech/MyXterm/pull/162">#162</a>)'''
 
 [segments.583e23a5abed]
 pages = ["roadmap"]
 fact = true
 src = "From user feedback"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "ממשוב משתמשים"
 
 [segments.48bf9ae79c34]
 pages = ["roadmap"]
 fact = true
 src = '''What the first testers asked for in <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> on 1 and 2 December 2026, with their state on 3 December. "Fixed" means the pull request is merged; "in progress" means nothing of it is in a build yet. The <a href="/news/first-user-feedback-and-plans">news post</a> has the details.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מה ביקשו הבודקים הראשונים ב־<a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> ב־1 וב־2 בדצמבר 2026, עם מצב הבקשות ב־3 בדצמבר. "תוקן" אומר שה־pull request מוזג; "בתהליך" אומר ששום חלק מהבקשה עדיין לא נמצא ב־build. הפרטים מופיעים ב<a href="/news/first-user-feedback-and-plans">פוסט החדשות</a>.'''
 
 [segments.b244e89da7ce]
 pages = ["roadmap"]
 fact = true
 src = '''Saved RDP sessions open in the built-in RDP tab, so Microsoft's app is no longer needed on a Mac (<a href="https://github.com/adramelech/MyXterm/discussions/89">#89</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/93">#93</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הפעלות RDP שמורות נפתחות בלשונית ה־RDP המובנית, כך שאין עוד צורך באפליקציה של Microsoft ב־Mac (<a href="https://github.com/adramelech/MyXterm/discussions/89">#89</a>): תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/93">#93</a>'''
 
 [segments.f5f93dc7e4c5]
 pages = ["roadmap"]
 fact = true
 src = '''Copy on select, as in PuTTY, and an optional paste on a mouse button (<a href="https://github.com/adramelech/MyXterm/discussions/90">#90</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/95">#95</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''העתקה בעת בחירה, כמו ב־PuTTY, והדבקה אופציונלית בלחצן עכבר (<a href="https://github.com/adramelech/MyXterm/discussions/90">#90</a>): תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/95">#95</a>'''
 
 [segments.2d910ea52a60]
 pages = ["roadmap"]
 fact = true
 src = '''The app icon in the Dock on the newest macOS versions (<a href="https://github.com/adramelech/MyXterm/discussions/88">#88</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/96">#96</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אייקון האפליקציה ב־Dock בגרסאות macOS החדשות ביותר (<a href="https://github.com/adramelech/MyXterm/discussions/88">#88</a>): תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/96">#96</a>'''
 
 [segments.884b08c44852]
 pages = ["roadmap"]
 fact = true
 src = '''Change or forget a stored password (<a href="https://github.com/adramelech/MyXterm/discussions/87">#87</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/101">#101</a>, in RC2'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שינוי סיסמה שמורה או מחיקתה (<a href="https://github.com/adramelech/MyXterm/discussions/87">#87</a>): תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/101">#101</a>, ב־RC2'''
 
 [segments.4d2faf042bfb]
 pages = ["roadmap"]
 fact = true
 src = '''Custom environment labels with a production-like flag (<a href="https://github.com/adramelech/MyXterm/discussions/86">#86</a>): fixed in <a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>, in RC2'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''תוויות סביבה מותאמות אישית עם סימון ברירת מחדל של production (<a href="https://github.com/adramelech/MyXterm/discussions/86">#86</a>): תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/105">#105</a>, ב־RC2'''
 
 [segments.3027cc42c623]
 pages = ["roadmap"]
 fact = true
 src = '''Git integration (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) is planned together with the plugin system. Until then, Git works in any terminal tab.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שילוב Git (<a href="https://github.com/adramelech/MyXterm/discussions/66">#66</a>) מתוכנן יחד עם מערכת התוספים. עד אז Git עובד בכל לשונית מסוף.'''
 
 [segments.e90a4ca5fa83]
 pages = ["roadmap"]
 fact = true
 src = "After 0.1.0"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "אחרי 0.1.0"
 
 [segments.fd37b31b9111]
 pages = ["roadmap"]
 fact = true
 src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 14 December 2026."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מה ביקשו משתמשים ב־GitHub issues ובתגובות לפוסטי ההשקה, עם מצב הבקשות ב־14 בדצמבר 2026."
 
 [segments.0bce59b244dd]
 pages = ["roadmap"]
 fact = true
 src = '''A scrollbar in the terminal and Shift+PgUp / Shift+PgDn scrollback (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): fixed in 0.1.1'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''פס גלילה במסוף וגלילה בהיסטוריה עם Shift+PgUp / Shift+PgDn (<a href="https://github.com/adramelech/MyXterm/issues/175">#175</a>): תוקן ב־0.1.1'''
 
 [segments.3229d20d722a]
 pages = ["roadmap"]
 fact = true
 src = '''Settings and the other tool pages scroll when they are taller than the window (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): fixed in 0.1.2'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''דפי ההגדרות והכלים האחרים נגללים כשהם גבוהים מהחלון (<a href="https://github.com/adramelech/MyXterm/issues/203">#203</a>): תוקן ב־0.1.2'''
 
 [segments.31b8974a9b5f]
 pages = ["roadmap"]
 fact = true
 src = "RDP to servers with Remote Desktop licensing, and RDP and VNC sessions in the MobaXterm import: fixed in 0.1.2"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "RDP לשרתים עם רישוי Remote Desktop, והפעלות RDP ו־VNC בייבוא מ־MobaXterm: תוקן ב־0.1.2"
 
 [segments.19b9286c9d8b]
 pages = ["roadmap"]
 fact = true
 src = '''Rebind keyboard shortcuts in Settings, and let Ctrl+PgUp / Ctrl+PgDn reach programs such as vim instead of switching tabs (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn fixed in 0.1.3; rebinding shortcuts planned'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שינוי קיצורי מקלדת ב־Settings, והעברת Ctrl+PgUp / Ctrl+PgDn לתוכנות כמו vim במקום מעבר בין לשוניות (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn תוקנו ב־0.1.3; שינוי קיצורים מתוכנן'''
 
 [segments.05b9a1b474f4]
 pages = ["roadmap"]
 fact = true
 src = '''A command history panel with a filter, where a double-click pastes a command (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): planned'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''פאנל היסטוריית פקודות עם מסנן, שבו לחיצה כפולה מדביקה פקודה (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): מתוכנן'''
 
 [segments.12255783c505]
 pages = ["roadmap"]
 fact = true
 src = "A shared sessions folder or file that a whole team loads its connections from: planned"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "תיקייה או קובץ sessions משותפים שכל צוות טוען מהם את החיבורים שלו: מתוכנן"
 
 [segments.2275cb0c1e32]
 pages = ["roadmap"]
 fact = true
 src = "XMODEM and YMODEM for serial console equipment, next to today's ZMODEM: planned"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "XMODEM ו־YMODEM לציוד עם קונסולה טורית, לצד ZMODEM הקיים: מתוכנן"
 
 [segments.4e43b253f674]
 pages = ["roadmap"]
 fact = true
 src = "Snippets and macros: planned"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "Snippets ומאקרואים: מתוכנן"
 
 [segments.91547599afd4]
 pages = ["roadmap"]
 fact = true
 src = "Found in release-candidate testing"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "נמצא בבדיקות release candidate"
 
 [segments.db8a41b686b2]
 pages = ["roadmap"]
 fact = true
 src = '''Independent manual testing of the build before RC1 on macOS, Windows and Linux found these problems. All of them are fixed: three in time for RC1 and three in RC2. "Fixed" means the pull request is merged.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''בדיקות ידניות עצמאיות של ה־build שלפני RC1 ב־macOS, ב־Windows וב־Linux מצאו את הבעיות האלה. כולן תוקנו: שלוש בזמן ל־RC1 ושלוש ב־RC2. "תוקן" אומר שה־pull request מוזג.'''
 
 [segments.26e6ef72a60e]
 pages = ["roadmap"]
 fact = true
 src = '''On macOS, saving a credential could freeze the app: fixed in <a href="https://github.com/adramelech/MyXterm/pull/99">#99</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ב־macOS, שמירת פרטי הזדהות יכלה להקפיא את האפליקציה: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/99">#99</a>'''
 
 [segments.9eccdb6edf07]
 pages = ["roadmap"]
 fact = true
 src = '''Remember password did not always work as it should: fixed in <a href="https://github.com/adramelech/MyXterm/pull/101">#101</a>, in RC2'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''"זכור סיסמה" לא תמיד עבד כמו שצריך: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/101">#101</a>, ב־RC2'''
 
 [segments.88896db40ae6]
 pages = ["roadmap"]
 fact = true
 src = '''One paste path into a PROD session skipped the paste guard: fixed in <a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>, in RC2'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''נתיב הדבקה אחד ל־session של PROD עקף את הגנת ההדבקה: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/102">#102</a>, ב־RC2'''
 
 [segments.8d991648bef0]
 pages = ["roadmap"]
 fact = true
 src = '''The portable Linux packages crashed on start: fixed in <a href="https://github.com/adramelech/MyXterm/pull/107">#107</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''החבילות הניידות ל־Linux קרסו בעת ההפעלה: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/107">#107</a>'''
 
 [segments.ece55077495e]
 pages = ["roadmap"]
 fact = true
 src = '''An RDP tab did not always redraw correctly after a resize: fixed in <a href="https://github.com/adramelech/MyXterm/pull/97">#97</a>, in RC2'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לשונית RDP לא תמיד צוירה מחדש נכון אחרי שינוי גודל: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/97">#97</a>, ב־RC2'''
 
 [segments.03cfdda29f09]
 pages = ["roadmap"]
 fact = true
 src = '''PROD dialogs could not be fully used with the keyboard: fixed in <a href="https://github.com/adramelech/MyXterm/pull/104">#104</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אי אפשר היה להשתמש בדיאלוגים של PROD עם המקלדת בלבד: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/104">#104</a>'''
 
 [segments.a05e8d3e8d44]
 pages = ["roadmap"]
 fact = true
 src = "Testing of RC1, RC2 and RC3 found these release blockers. All of them are fixed:"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "הבדיקות של RC1, של RC2 ושל RC3 מצאו את חוסמי ההפצה האלה. כולם תוקנו:"
 
 [segments.af25d6cbfb0f]
 pages = ["roadmap"]
 fact = true
 src = '''On PROD, one press of Reconnect connected again after a dropped connection: fixed in <a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>, in RC3'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ב־PROD, לחיצה אחת על Reconnect חיברה מחדש אחרי ניתוק החיבור: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/124">#124</a>, ב־RC3'''
 
 [segments.ce8eaecf9beb]
 pages = ["roadmap"]
 fact = true
 src = '''In a new session, Tab skipped the user name and port fields, so a session could not be created with the keyboard alone: fixed in <a href="https://github.com/adramelech/MyXterm/pull/128">#128</a>, in RC3'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ב־session חדש, Tab דילג על שדות שם המשתמש והפורט, ולכן אי אפשר היה ליצור session באמצעות המקלדת בלבד: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/128">#128</a>, ב־RC3'''
 
 [segments.792bb9897700]
 pages = ["roadmap"]
 fact = true
 src = '''Open all started every connection of a folder at once instead of four at a time: fixed in <a href="https://github.com/adramelech/MyXterm/pull/124">#124</a> and <a href="https://github.com/adramelech/MyXterm/pull/130">#130</a>; the complete fix is in RC4'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Open all הפעיל את כל החיבורים של תיקייה בבת אחת במקום ארבעה בכל פעם: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/124">#124</a> וב־<a href="https://github.com/adramelech/MyXterm/pull/130">#130</a>; התיקון המלא נמצא ב־RC4'''
 
 [segments.04d5ba56e920]
 pages = ["roadmap"]
 fact = true
 src = '''After 47 tabs, a new local shell failed with <q>Too many open files</q>: fixed in <a href="https://github.com/adramelech/MyXterm/pull/129">#129</a>, in RC4'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אחרי 47 לשוניות, shell מקומי חדש נכשל עם <q>Too many open files</q>: תוקן ב־<a href="https://github.com/adramelech/MyXterm/pull/129">#129</a>, ב־RC4'''
 
 [segments.993f6b4b3b96]
 pages = ["roadmap"]
 fact = true
 src = "What's next and when"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מה הלאה ומתי"
 
 [segments.42c3b0313067]
 pages = ["roadmap"]
 fact = true
 src = "Everything in this table is planned. The dates are targets, not promises, and they may move."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כל מה שבטבלה מתוכנן. התאריכים הם יעדים ולא הבטחות, והם עשויים להשתנות."
 
 [segments.ddc62a64a026]
 pages = ["roadmap"]
 fact = true
 src = "Planned work by date"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "עבודה מתוכננת לפי תאריך"
 
 [segments.97d0fdfffae3]
 pages = ["roadmap"]
 fact = true
 src = "When (rough)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מתי (בקירוב)"
 
 [segments.d7eec74070f3]
 pages = ["roadmap"]
 fact = true
 src = "3 December 2026 (done)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "3 בדצמבר 2026 (הושלם)"
 
 [segments.baf018f129cd]
 pages = ["roadmap"]
 fact = true
 src = '''RC1 (v0.1.0 release candidate 1) is published, with signed and notarized Mac downloads and a Homebrew cask for release candidates (<a href="/news/release-candidate-1">news</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''RC1 (v0.1.0 release candidate 1) פורסם, עם הורדות חתומות ומאושרות ל־Mac ו־Homebrew cask לגרסאות release candidate (<a href="/news/release-candidate-1">חדשות</a>)'''
 
 [segments.bec4d9d8c1d5]
 pages = ["roadmap"]
 fact = true
 src = "4 December 2026 (done)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "4 בדצמבר 2026 (הושלם)"
 
 [segments.571ae24fbbde]
 pages = ["roadmap"]
 fact = true
 src = '''RC2, RC3, RC4 and RC5 are published (<a href="/news/release-candidate-2">RC2</a>, <a href="/news/release-candidate-3">RC3</a>, <a href="/news/release-candidate-4">RC4</a>, <a href="/news/release-candidate-5">RC5</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''RC2, RC3, RC4 ו־RC5 פורסמו (<a href="/news/release-candidate-2">RC2</a>, <a href="/news/release-candidate-3">RC3</a>, <a href="/news/release-candidate-4">RC4</a>, <a href="/news/release-candidate-5">RC5</a>)'''
 
 [segments.50907471e6f1]
 pages = ["roadmap"]
 fact = true
 src = "December 2026 (done)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "דצמבר 2026 (הושלם)"
 
 [segments.87444a252c92]
 pages = ["roadmap"]
 fact = true
 src = '''0.1.0, the first stable release: release candidates update to it by themselves, and Homebrew <code>adramelech/tap/myxterm</code> and Scoop <code>myxterm/myxterm</code> install it (<a href="/docs/changelog#v0.1.0">release notes</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''0.1.0, הגרסה היציבה הראשונה: גרסאות release candidate מתעדכנות אליה בעצמן, והיא מותקנת דרך Homebrew <code>adramelech/tap/myxterm</code> ו־Scoop <code>myxterm/myxterm</code> (<a href="/docs/changelog#v0.1.0">הערות גרסה</a>)'''
 
 [segments.5d3788bd58f1]
 pages = ["roadmap"]
 fact = true
 src = "7 December 2026 (done)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "7 בדצמבר 2026 (הושלם)"
 
 [segments.afcf45219b19]
 pages = ["roadmap"]
 fact = true
 src = '''0.1.1: a scrollbar and Shift+PgUp / Shift+PgDn scrollback in the terminal, no blank history on a new Windows tab, and a scrollbar thumb that follows a held drag (<a href="/news/myxterm-0-1-1-terminal-scrollbar">news</a>, <a href="/docs/changelog#v0.1.1">release notes</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''0.1.1: פס גלילה וגלילה בהיסטוריה עם Shift+PgUp / Shift+PgDn במסוף, היסטוריה לא ריקה בלשונית Windows חדשה, וידית פס גלילה שעוקבת אחרי גרירה ממושכת (<a href="/news/myxterm-0-1-1-terminal-scrollbar">חדשות</a>, <a href="/docs/changelog#v0.1.1">הערות גרסה</a>)'''
 
 [segments.00b02c310568]
 pages = ["roadmap"]
 fact = true
 src = "12 December 2026 (done)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "12 בדצמבר 2026 (הושלם)"
 
 [segments.c8669663db4f]
 pages = ["roadmap"]
 fact = true
 src = '''0.1.2: the mouse in mc, htop, vim and tmux, jump hosts from <code>~/.ssh/config</code>, follow terminal folder without OSC 7, the MobaXterm import of RDP and VNC sessions, the window's size and place, and RDP to servers with Remote Desktop licensing (<a href="/docs/changelog#v0.1.2">release notes</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''0.1.2: העכבר ב־mc, ב־htop, ב־vim וב־tmux, jump hosts מ־<code>~/.ssh/config</code>, מעקב אחרי תיקיית המסוף בלי OSC 7, ייבוא הפעלות RDP ו־VNC מ־MobaXterm, גודל החלון ומיקומו, ו־RDP לשרתים עם רישוי Remote Desktop (<a href="/docs/changelog#v0.1.2">הערות גרסה</a>)'''
 
 [segments.08b31450553b]
 pages = ["roadmap"]
 fact = true
 src = "14 December 2026 (done)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "14 בדצמבר 2026 (הושלם)"
 
 [segments.29828070b643]
 pages = ["roadmap"]
 fact = true
 src = '''0.1.3: the Windows 10 1809 window, a remembered Hosts view, Files panel and sidebar, a font picker and your own terminal colours, opt-in Ctrl+C / Ctrl+V, closing without the question, paste preview, manual session order, become root after sign-in, RDP keep-alive, and VNC in a MyXterm tab (<a href="/docs/changelog#v0.1.3">release notes</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''0.1.3: חלון Windows 10 1809, תצוגת Hosts, פאנל Files וסרגל צד שנזכרים בהפעלה הבאה, בורר גופנים וצבעי מסוף משלכם, Ctrl+C / Ctrl+V אופציונליים, סגירה בלי שאלה, תצוגה מקדימה של הדבקה, סדר ידני של sessions, מעבר ל־root אחרי כניסה, RDP keep-alive, ו־VNC בלשונית של MyXterm (<a href="/docs/changelog#v0.1.3">הערות גרסה</a>)'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
 fact = true
 src = "December 2026"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "דצמבר 2026"
 
 [segments.1ae8112163fd]
 pages = ["roadmap"]
 fact = true
 src = '''The Microsoft Store listing: 0.1.0-rc.5 was submitted on 4 December and is waiting for certification (Microsoft's review usually takes one to three business days); MyXterm is not in the Store yet (<a href="/news/store-submission-and-windows-11">news</a>)'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''רישום ב־Microsoft Store: 0.1.0-rc.5 הוגשה ב־4 בדצמבר וממתינה להסמכה (הבדיקה של Microsoft נמשכת בדרך כלל יום עסקים אחד עד שלושה); MyXterm עדיין לא נמצאת ב־Store (<a href="/news/store-submission-and-windows-11">חדשות</a>)'''
 
 [segments.c2bc006357fd]
 pages = ["roadmap"]
 fact = true
 src = '''A test of signed update notifications inside the app: every release candidate has the update signing keys built in (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), so it can be told about a newer one'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''בדיקה של התראות עדכון חתומות בתוך האפליקציה: בכל release candidate מובנים מפתחות החתימה של העדכונים (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), ולכן אפשר להודיע לה על גרסה חדשה יותר'''
 
 [segments.6175e185b1aa]
 pages = ["roadmap"]
 fact = true
 src = "A separate package for Intel Macs (x86_64), added to the v0.1.0 release; so far it has only been started in CI, not tried by hand"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חבילה נפרדת ל־Mac עם Intel (x86_64), שנוספה ל־v0.1.0; עד כה היא רק הורצה ב־CI, ולא נוסתה ידנית"
 
 [segments.61303b1bb2d1]
 pages = ["roadmap"]
 fact = true
 src = "Late December 2026 – January 2027"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "סוף דצמבר 2026 – ינואר 2027"
 
 [segments.a8119b7497b3]
 pages = ["roadmap"]
 fact = true
 src = "Linux packages for ARM64 (aarch64): Raspberry Pi 4 and 5 and other 64-bit ARM Linux machines, as deb, rpm, AppImage and tar.gz, built and started in CI on ARM runners before each release; Windows on ARM after that. Today the Linux packages are x86_64 only"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חבילות Linux ל־ARM64 (aarch64): Raspberry Pi 4 ו־5 ומכונות Linux אחרות עם ARM של 64 ביט, כ־deb, rpm, AppImage ו־tar.gz, שנבנות ומורצות ב־CI על runners של ARM לפני כל גרסה; Windows ל־ARM אחר כך. כיום חבילות ה־Linux הן ל־x86_64 בלבד"
 
 [segments.5313e5bf1714]
 pages = ["roadmap"]
 fact = true
 src = "2027"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "2027"
 
 [segments.74c054945241]
 pages = ["roadmap"]
 fact = true
 src = '''The plugin system <span class="st st-planned">planned</span> <span class="id">PLUG-001</span>, and Git integration with it; a screen for the encrypted vault'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מערכת התוספים <span class="st st-planned">מתוכנן</span> <span class="id">PLUG-001</span>, ושילוב Git איתה; מסך לכספת המוצפנת'''
 
 [segments.e31e3c4ad67d]
 pages = ["roadmap"]
 fact = true
 src = "After 0.1.0 (no date yet)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "אחרי 0.1.0 (עדיין בלי תאריך)"
 
 [segments.b17edff9735a]
 pages = ["roadmap"]
 fact = true
 src = '''Toward 1.0: code-signed Windows packages and signed Linux packages; an external security review; performance and long-running soak results within the <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">performance budget</a>; an update installed from inside the app, tested on every system; and about four weeks of public use of a stable release without an open critical or high bug'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''בדרך ל־1.0: חבילות Windows חתומות דיגיטלית וחבילות Linux חתומות; סקירת אבטחה חיצונית; ביצועים ותוצאות soak ארוכות טווח בגבולות ה<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md">תקציב הביצועים</a>; עדכון שמותקן מתוך האפליקציה ונבדק בכל מערכת; וכארבעה שבועות של שימוש ציבורי בגרסה יציבה בלי באג קריטי או חמור פתוח'''
 
 [segments.1ff57a29d7c9]
 pages = ["roadmap"]
 fact = true
 src = "Next"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "הבא בתור"
 
 [segments.2267fbe60fef]
 pages = ["roadmap"]
 fact = true
 src = "What blocks most people from switching to MyXterm. None of it is started."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מה שמונע מרוב האנשים לעבור ל־MyXterm. שום דבר מזה עדיין לא התחיל."
 
 [segments.89d77a4f6b45]
 pages = ["roadmap"]
 fact = true
 src = '''FIDO2 hardware keys, SSH certificates and smart cards <span class="st st-planned">planned</span> <span class="id">SSH-007</span> <span class="id">SSH-006</span> <span class="id">SSH-105</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מפתחות חומרה FIDO2, תעודות SSH וכרטיסים חכמים <span class="st st-planned">מתוכנן</span> <span class="id">SSH-007</span> <span class="id">SSH-006</span> <span class="id">SSH-105</span>'''
 
 [segments.b346df257caf]
 pages = ["roadmap"]
 fact = true
 src = '''Bulk edit, CSV import and export, automatic backups <span class="st st-planned">planned</span> <span class="id">SESS-007</span> <span class="id">APP-104</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''עריכה מרוכזת, ייבוא וייצוא CSV, גיבויים אוטומטיים <span class="st st-planned">מתוכנן</span> <span class="id">SESS-007</span> <span class="id">APP-104</span>'''
 
 [segments.f8eed0763de0]
 pages = ["roadmap"]
 fact = true
 src = '''Full MobaXterm import: every session type, and saved passwords only if you agree <span class="st st-planned">planned</span> <span class="id">VAULT-103</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ייבוא מלא מ־MobaXterm: כל סוגי ה־sessions, וסיסמאות שמורות רק אם תסכימו <span class="st st-planned">מתוכנן</span> <span class="id">VAULT-103</span>'''
 
 [segments.1485fc0a344b]
 pages = ["roadmap"]
 fact = true
 src = '''Screen-reader support <span class="st st-planned">planned</span> <span class="id">TERM-013</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''תמיכה בקוראי מסך <span class="st st-planned">מתוכנן</span> <span class="id">TERM-013</span>'''
 
 [segments.f6c707d38771]
 pages = ["roadmap"]
 fact = true
 src = '''Performance numbers you can reproduce <span class="st st-planned">planned</span> <span class="id">BENCH-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מספרי ביצועים שאפשר לשחזר <span class="st st-planned">מתוכנן</span> <span class="id">BENCH-001</span>'''
 
 [segments.d0425b8b288b]
 pages = ["roadmap"]
 fact = true
 src = "Later (no dates)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "בהמשך (בלי תאריכים)"
 
 [segments.9d97115905f8]
 pages = ["roadmap"]
 fact = true
 src = "Everything here is planned, with no date and no promise. We build it gradually, in the order people ask for it. All of it stays free, with no account, no required cloud and no telemetry; anything that talks to a network is off until you turn it on."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כל מה שכאן מתוכנן, בלי תאריך ובלי הבטחה. אנחנו בונים אותו בהדרגה, לפי הסדר שבו אנשים מבקשים אותו. הכול נשאר חינמי, בלי חשבון, בלי ענן חובה ובלי טלמטריה; כל מה שמתקשר לרשת כבוי עד שתפעילו אותו."
 
 [segments.ddd0c93c2d1b]
 pages = ["roadmap", "mremoteng-alternative", "remmina-alternative", "mobaxterm-license-key", "securecrt-license-key", "xshell-license-key", "termius-pro-free", "royal-ts-license-key", "remote-desktop-manager-license-key"]
 fact = true
 src = "Remote desktop"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "שולחן עבודה מרוחק"
 
 [segments.e6ddfadefb48]
 pages = ["roadmap"]
 fact = true
 src = '''A built-in VNC client in a tab <span class="st st-in_progress">in progress</span> <span class="id">PROTO-004</span>: opens by default since 0.1.3; the clipboard, file transfer and a remembered VNC password are not there yet'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח VNC מובנה בלשונית <span class="st st-in_progress">בתהליך</span> <span class="id">PROTO-004</span>: נפתח כברירת מחדל מאז 0.1.3; לוח ההעתקה, העברת קבצים וסיסמת VNC שמורה עדיין לא קיימים'''
 
 [segments.ee8ab694e219]
 pages = ["roadmap"]
 fact = true
 src = '''Apple Remote Desktop (screen sharing) sessions <span class="st st-planned">planned</span> <span class="id">PROTO-109</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הפעלות Apple Remote Desktop (שיתוף מסך) <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-109</span>'''
 
 [segments.0934bfa40feb]
 pages = ["roadmap"]
 fact = true
 src = '''RDP device redirection: sound from the remote computer, microphone, local folders as drives, and printers; each off by default, chosen per session and shown while it is on. Until then, choose the system RDP app in Settings if you need sound <span class="st st-planned">planned</span> <span class="id">PROTO-107</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הפניית התקנים ב־RDP: שמע מהמחשב המרוחק, מיקרופון, תיקיות מקומיות כדיסקים, ומדפסות; כל אחד כבוי כברירת מחדל, נבחר לכל session בנפרד ומוצג בזמן שהוא פעיל. עד אז, אם אתם צריכים שמע, בחרו ב־Settings באפליקציית ה־RDP של המערכת <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-107</span>'''
 
 [segments.b68dfda0d79f]
 pages = ["roadmap"]
 fact = true
 src = "More protocols and file transfer"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "פרוטוקולים נוספים והעברת קבצים"
 
 [segments.3e9a79596a2c]
 pages = ["roadmap"]
 fact = true
 src = '''SCP as a regular choice, not only a fallback for devices without SFTP <span class="st st-partial">partial</span> <span class="id">SFTP-002</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''SCP כאפשרות רגילה, ולא רק כגיבוי להתקנים בלי SFTP <span class="st st-partial">חלקי</span> <span class="id">SFTP-002</span>'''
 
 [segments.6fea60557a65]
 pages = ["roadmap"]
 fact = true
 src = '''FTP and FTPS in the Files panel (the engine exists, the panel does not use it yet) <span class="st st-partial">partial</span> <span class="id">PROTO-006</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''FTP ו־FTPS בפאנל Files (המנוע קיים, אבל הפאנל עדיין לא משתמש בו) <span class="st st-partial">חלקי</span> <span class="id">PROTO-006</span>'''
 
 [segments.470eeef5ec1a]
 pages = ["roadmap"]
 fact = true
 src = '''WebDAV <span class="st st-planned">planned</span> <span class="id">PROTO-110</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''WebDAV <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-110</span>'''
 
 [segments.a615ff86ab2a]
 pages = ["roadmap"]
 fact = true
 src = '''S3-compatible storage <span class="st st-planned">planned</span> <span class="id">PROTO-007</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אחסון תואם S3 <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-007</span>'''
 
 [segments.88bec8d47df4]
 pages = ["roadmap"]
 fact = true
 src = '''WinRM (PowerShell remoting) <span class="st st-planned">planned</span> <span class="id">PROTO-111</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''WinRM (PowerShell remoting) <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-111</span>'''
 
 [segments.b15234285c86]
 pages = ["roadmap"]
 fact = true
 src = "Containers and virtualisation"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "קונטיינרים ווירטואליזציה"
 
 [segments.fe628d05fa83]
 pages = ["roadmap"]
 fact = true
 src = '''Docker: containers, logs, exec and port forwarding <span class="st st-planned">planned</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Docker: קונטיינרים, לוגים, exec והפניית פורטים <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
 
 [segments.b46cf1ad88b3]
 pages = ["roadmap"]
 fact = true
 src = '''Kubernetes: pods, logs, exec and port forwarding <span class="st st-planned">planned</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Kubernetes: pods, לוגים, exec והפניית פורטים <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-104</span> <span class="id">CONT-001</span>'''
 
 [segments.1da0755e451d]
 pages = ["roadmap"]
 fact = true
 src = '''Proxmox, Hyper-V and VMware: inventory and consoles <span class="st st-planned">planned</span> <span class="id">VIRT-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Proxmox, Hyper-V ו־VMware: מלאי וקונסולות <span class="st st-planned">מתוכנן</span> <span class="id">VIRT-001</span>'''
 
 [segments.61d2afe23499]
 pages = ["roadmap"]
 fact = true
 src = "Databases"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מסדי נתונים"
 
 [segments.8300854041af]
 pages = ["roadmap"]
 fact = true
 src = '''A database client for PostgreSQL, MySQL and MariaDB, SQL Server, Oracle, ClickHouse and MongoDB, through SSH tunnels <span class="st st-planned">planned</span> <span class="id">DB-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח מסדי נתונים ל־PostgreSQL, ל־MySQL ול־MariaDB, ל־SQL Server, ל־Oracle, ל־ClickHouse ול־MongoDB, דרך tunnels של SSH <span class="st st-planned">מתוכנן</span> <span class="id">DB-001</span>'''
 
 [segments.af7919d75839]
 pages = ["roadmap"]
 fact = true
 src = "Server insight and tools"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "תובנות על שרתים וכלים"
 
 [segments.4371b1817117]
 pages = ["roadmap"]
 fact = true
 src = '''A resource monitor for a connected server: CPU, memory, network and top processes <span class="st st-planned">planned</span> <span class="id">MON-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מוניטור משאבים לשרת מחובר: CPU, זיכרון, רשת והתהליכים הכבדים ביותר <span class="st st-planned">מתוכנן</span> <span class="id">MON-001</span>'''
 
 [segments.977af208529f]
 pages = ["roadmap"]
 fact = true
 src = '''More network tools: MTR, TLS inspection, a subnet calculator and DNS records (ping, traceroute, DNS lookup, port check and Wake-on-LAN exist today) <span class="st st-partial">partial</span> <span class="id">TOOL-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''עוד כלי רשת: MTR, בדיקת TLS, מחשבון subnets ורשומות DNS (ping, traceroute, DNS lookup, בדיקת פורט ו־Wake-on-LAN קיימים כבר היום) <span class="st st-partial">חלקי</span> <span class="id">TOOL-001</span>'''
 
 [segments.87dbd6813722]
 pages = ["roadmap"]
 fact = true
 src = '''A network scanner and port scanner <span class="st st-planned">planned</span> <span class="id">TOOL-101</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''סורק רשת וסורק פורטים <span class="st st-planned">מתוכנן</span> <span class="id">TOOL-101</span>'''
 
 [segments.5568959179de]
 pages = ["roadmap"]
 fact = true
 src = '''A TFTP server <span class="st st-planned">planned</span> <span class="id">SRV-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שרת TFTP <span class="st st-planned">מתוכנן</span> <span class="id">SRV-001</span>'''
 
 [segments.8a7108761f39]
 pages = ["roadmap"]
 fact = true
 src = '''A built-in editor and diff view <span class="st st-planned">planned</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''עורך מובנה ותצוגת diff <span class="st st-planned">מתוכנן</span> <span class="id">EDIT-001</span> <span class="id">EDIT-002</span>'''
 
 [segments.71e36eee19a6]
 pages = ["roadmap"]
 fact = true
 src = "Extensibility"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "הרחבה"
 
 [segments.c8c9dbc3395b]
 pages = ["roadmap"]
 fact = true
 src = '''Plugins: isolated, sandboxed and capability-based (WebAssembly is the leading candidate), with Git first <span class="st st-planned">planned</span> <span class="id">PLUG-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''תוספים: מבודדים, בתוך sandbox ומבוססי capabilities (WebAssembly היא המועמדת המובילה), ו־Git ראשון <span class="st st-planned">מתוכנן</span> <span class="id">PLUG-001</span>'''
 
 [segments.1bdce8fab9f4]
 pages = ["roadmap"]
 fact = true
 src = '''A command-line launcher, output triggers and a scripting interface <span class="st st-planned">planned</span> <span class="id">API-101</span> <span class="id">AUTO-101</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מפעיל משורת פקודה, triggers על פלט וממשק סקריפטים <span class="st st-planned">מתוכנן</span> <span class="id">API-101</span> <span class="id">AUTO-101</span>'''
 
 [segments.c14585dd7d72]
 pages = ["roadmap"]
 fact = true
 src = '''A REST and HTTP client <span class="st st-planned">planned</span> <span class="id">HTTP-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח REST ו־HTTP <span class="st st-planned">מתוכנן</span> <span class="id">HTTP-001</span>'''
 
 [segments.caad74375f37]
 pages = ["roadmap"]
 fact = true
 src = '''Editor integration: plugins for IDEs <span class="st st-planned">planned</span> <span class="id">IDE-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שילוב עם עורכי קוד: תוספים ל־IDE <span class="st st-planned">מתוכנן</span> <span class="id">IDE-001</span>'''
 
 [segments.37047de9464b]
 pages = ["roadmap"]
 fact = true
 src = "Devices and teams"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מכשירים וצוותים"
 
 [segments.24530949af48]
 pages = ["roadmap"]
 fact = true
 src = '''Mobile apps for iOS and Android <span class="st st-planned">planned</span> <span class="id">MOB-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אפליקציות לנייד ל־iOS ול־Android <span class="st st-planned">מתוכנן</span> <span class="id">MOB-001</span>'''
 
 [segments.3205d3f35455]
 pages = ["roadmap"]
 fact = true
 src = '''Optional end-to-end encrypted sync on storage you choose, never an account of ours; also sync through files or git that you control <span class="st st-planned">planned</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''סנכרון אופציונלי עם הצפנה מקצה לקצה באחסון לבחירתכם, ובשום מקרה לא חשבון אצלנו; וגם סנכרון דרך קבצים או git שבשליטתכם <span class="st st-planned">מתוכנן</span> <span class="id">SYNC-001</span> <span class="id">SESS-003</span> <span class="id">SESS-108</span>'''
 
 [segments.00c0896d6300]
 pages = ["roadmap"]
 fact = true
 src = '''Direct device-to-device transfer <span class="st st-planned">planned</span> <span class="id">XFER-104</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''העברה ישירה בין מכשירים <span class="st st-planned">מתוכנן</span> <span class="id">XFER-104</span>'''
 
 [segments.9b894d4fa3ac]
 pages = ["roadmap"]
 fact = true
 src = '''Team connection sharing, without sharing secrets <span class="st st-planned">planned</span> <span class="id">TEAM-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שיתוף חיבורים בצוות, בלי לשתף סודות <span class="st st-planned">מתוכנן</span> <span class="id">TEAM-001</span>'''
 
 [segments.4c79561d667d]
 pages = ["roadmap"]
 fact = true
 src = '''Single sign-on (SAML and OIDC) against your own identity provider <span class="st st-planned">planned</span> <span class="id">ENT-103</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Single sign-on (SAML ו־OIDC) מול ספק הזהויות שלכם <span class="st st-planned">מתוכנן</span> <span class="id">ENT-103</span>'''
 
 [segments.ee6acec06578]
 pages = ["roadmap"]
 fact = true
 src = '''Session recording and audit for privileged access <span class="st st-planned">planned</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הקלטת sessions וביקורת (audit) לגישה מורשית <span class="st st-planned">מתוכנן</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
 
 [segments.3d9eac5dc31c]
 pages = ["roadmap"]
 fact = true
 src = '''The app in the languages of this site <span class="st st-planned">planned</span> <span class="id">APP-111</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''האפליקציה בשפות של האתר הזה <span class="st st-planned">מתוכנן</span> <span class="id">APP-111</span>'''
 
 [segments.e6fd0fb2af25]
 pages = ["roadmap"]
 fact = true
 src = "What we won't do"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מה לא נעשה"
 
 [segments.e072a056e382]
 pages = ["roadmap"]
 fact = true
 src = "No accounts. You never sign in to MyXterm."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "בלי חשבונות. אין צורך להתחבר ל־MyXterm."
 
 [segments.85c12ac4a75b]
 pages = ["roadmap"]
 fact = true
 src = "No cloud sync service run by us. Your sessions stay in local files."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "בלי שירות סנכרון בענן שאנחנו מפעילים. ה־sessions שלכם נשארים בקבצים מקומיים."
 
 [segments.1ea9e1c28e9b]
 pages = ["roadmap"]
 fact = true
 src = "No paid editions, premium features or license keys. Companies get everything too."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "בלי מהדורות בתשלום, יכולות פרימיום או מפתחות רישיון. גם חברות מקבלות הכול."
 
 [segments.46f432218ee7]
 pages = ["roadmap"]
 fact = true
 src = "No telemetry."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "בלי טלמטריה."
 
 [segments.842286917dfb]
 pages = ["roadmap"]
 src = "Tell us what matters"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "ספרו לנו מה חשוב לכם"
 
 [segments.7c4ffd45dee0]
 pages = ["roadmap"]
 src = '''Missing something you use every day? Start a thread in <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> or <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a> and say what you need it for. The <a href="/docs/roadmap">milestone roadmap</a> and the <a href="/docs/features">feature list</a> have the details.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חסר לכם משהו שאתם משתמשים בו כל יום? פתחו שרשור ב־<a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> או <a href="https://github.com/adramelech/MyXterm/issues">פתחו issue</a> וספרו לשם מה אתם צריכים אותו. <a href="/docs/roadmap">מפת הדרכים לפי אבני דרך</a> ו<a href="/docs/features">רשימת היכולות</a> כוללות את הפרטים.'''
 
 [segments.e6e2d97fa611]
 pages = ["privacy"]
 src = "Privacy | MyXterm"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "פרטיות | MyXterm"
 
 [segments.c656d532c532]
 pages = ["privacy"]
 fact = true
 src = "MyXterm has no telemetry and no account. The website uses Google Analytics, which sets cookies; you can opt out, and Global Privacy Control is honoured."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "ל־MyXterm אין טלמטריה ואין חשבון. האתר משתמש ב־Google Analytics, ששומר cookies; אפשר לבטל את המדידה, ו־Global Privacy Control מכובד."
 
 [segments.54a57c3147c4]
 pages = ["privacy"]
 src = "Privacy"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "פרטיות"
 
 [segments.739693541ce1]
 pages = ["privacy"]
 fact = true
 src = "Short version: the MyXterm app has no telemetry and no account. This website counts visits with Google Tag Manager and Google Analytics, which use cookies, and with Cloudflare Web Analytics, which uses none. You can opt out of Google Analytics below, and the site honours Global Privacy Control."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "בקיצור: באפליקציית MyXterm אין טלמטריה ואין חשבון. האתר סופר ביקורים באמצעות Google Tag Manager ו־Google Analytics, שמשתמשים ב־cookies, וב־Cloudflare Web Analytics, שאינו משתמש בהם. אפשר לבטל את Google Analytics בהמשך הדף, והאתר מכבד Global Privacy Control."
 
 [segments.60b896e5173a]
 pages = ["privacy"]
 src = "This website"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האתר"
 
 [segments.29ed20aef168]
 pages = ["privacy"]
 fact = true
 src = '''<strong>What comes from other sites.</strong> Every page, stylesheet, image and script is served from <code>myxterm.org</code> itself, except Google's scripts (see <a href="#analytics">Google Analytics</a>), Cloudflare's analytics script and the GitHub release list (below).'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>מה מגיע מאתרים אחרים.</strong> כל דף, גיליון סגנון, תמונה וסקריפט מוגשים מ־<code>myxterm.org</code> עצמו, מלבד הסקריפטים של Google (ראו <a href="#analytics">Google Analytics</a>), סקריפט האנליטיקה של Cloudflare ורשימת הגרסאות מ־GitHub (בהמשך).'''
 
 [segments.327cf26e36cf]
 pages = ["privacy"]
 fact = true
 src = '''<strong>Apart from Google Tag Manager, Google Analytics and Cloudflare Web Analytics, the only third-party request</strong> is made by your browser on the <a href="/download">download</a> page, the download pages for <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a> and <a href="/download-linux">Linux</a>, and the <a href="/releases">releases</a> page: it asks <code>api.github.com</code> for the public list of MyXterm releases. GitHub receives that request like any other (your IP address and browser details); no cookies and no referrer are sent with it. GitHub's handling of it is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>מלבד Google Tag Manager, Google Analytics ו־Cloudflare Web Analytics, הבקשה היחידה לצד שלישי</strong> נשלחת מהדפדפן שלכם בדף <a href="/download">ההורדה</a>, בדפי ההורדה ל־<a href="/download-windows">Windows</a>, ל־<a href="/download-macos">macOS</a> ול־<a href="/download-linux">Linux</a>, ובדף <a href="/releases">הגרסאות</a>: היא מבקשת מ־<code>api.github.com</code> את הרשימה הציבורית של גרסאות MyXterm. GitHub מקבל את הבקשה כמו כל בקשה אחרת (כתובת ה־IP שלכם ופרטי הדפדפן); לא נשלחים איתה cookies ולא referrer. הטיפול של GitHub בבקשה מוסדר ב<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">הצהרת הפרטיות של GitHub</a>.'''
 
 [segments.0fe3335b7e90]
 pages = ["privacy"]
 fact = true
 src = "Those pages keep the release list in your browser's <code>sessionStorage</code> for 10 minutes, so reloading doesn't ask GitHub again. It never leaves your browser and is gone when you close the tab."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "הדפים האלה שומרים את רשימת הגרסאות ב־<code>sessionStorage</code> של הדפדפן שלכם למשך 10 דקות, כך שטעינה מחדש לא שואלת שוב את GitHub. המידע אף פעם לא יוצא מהדפדפן ונמחק כשסוגרים את הלשונית."
 
 [segments.8683e3536ff5]
 pages = ["privacy"]
 fact = true
 src = "The theme button in the header keeps your choice (system, light or dark) in your browser's <code>localStorage</code>. It never leaves your browser."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לחצן ערכת הנושא בכותרת שומר את הבחירה שלכם (מערכת, בהירה או כהה) ב־<code>localStorage</code> של הדפדפן שלכם. המידע אף פעם לא יוצא מהדפדפן."
 
 [segments.8a7c01a4dddc]
 pages = ["privacy"]
 fact = true
 src = "The site is hosted on Cloudflare Pages. Like any web host, Cloudflare processes the requests needed to serve the pages (for example IP address and requested URL). Cloudflare Web Analytics, a script from <code>static.cloudflareinsights.com</code>, also counts page views and page load times without cookies and without storing anything in your browser. The opt-out below covers Google Analytics only; blocking <code>cloudflareinsights.com</code> in your browser stops Cloudflare's count. Apart from these two, MyXterm adds no analytics."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האתר מתארח ב־Cloudflare Pages. כמו כל שירות אחסון, Cloudflare מעבדת את הבקשות הדרושות להגשת הדפים (למשל כתובת IP וכתובת ה־URL המבוקשת). Cloudflare Web Analytics, סקריפט מ־<code>static.cloudflareinsights.com</code>, סופר גם צפיות בדפים וזמני טעינה, בלי cookies ובלי לשמור דבר בדפדפן שלכם. הביטול שבהמשך חל על Google Analytics בלבד; חסימת <code>cloudflareinsights.com</code> בדפדפן שלכם עוצרת את הספירה של Cloudflare. מלבד שתי אלה, MyXterm לא מוסיפה אנליטיקה."
 
 [segments.83362c6d2bd5]
 pages = ["privacy"]
 fact = true
 src = "Links to GitHub (source, issues, discussions, release files) take you to github.com, where GitHub's own policies apply."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "קישורים ל־GitHub (קוד מקור, issues, discussions, קובצי גרסאות) מובילים אל github.com, שם חלות המדיניות של GitHub עצמה."
 
 [segments.a64976f1c471]
 pages = ["privacy"]
 src = "Google Analytics"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "Google Analytics"
 
 [segments.f3a89ff862ee]
 pages = ["privacy"]
 fact = true
 src = "Every page loads Google Tag Manager (container <code>GTM-TGWDWL9G</code>) and Google Analytics (property <code>G-H48F0XMTFN</code>) from <code>googletagmanager.com</code>. There is no consent banner: measuring starts when a page loads, unless you have opted out or your browser sends Global Privacy Control."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כל דף טוען את Google Tag Manager (container‏ <code>GTM-TGWDWL9G</code>) ואת Google Analytics (property‏ <code>G-H48F0XMTFN</code>) מ־<code>googletagmanager.com</code>. אין באנר הסכמה: המדידה מתחילה בטעינת הדף, אלא אם ביטלתם אותה או שהדפדפן שלכם שולח Global Privacy Control."
 
 [segments.bd99fd5a78c5]
 pages = ["privacy"]
 fact = true
 src = "Google Analytics sends page views to Google: the page address, the referring page, your browser and device type, screen size, language, and an approximate location that Google derives from your IP address. Google states that Google Analytics 4 does not log or store IP addresses. It sets first-party cookies (<code>_ga</code>, <code>_ga_*</code>) to tell repeat visits apart."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "Google Analytics שולח ל־Google צפיות בדפים: כתובת הדף, הדף המפנה, סוג הדפדפן והמכשיר שלכם, גודל המסך, השפה ומיקום משוער ש־Google מסיקה מכתובת ה־IP שלכם. Google מצהירה ש־Google Analytics 4 אינו רושם ואינו שומר כתובות IP. הוא קובע cookies של first-party‏ (<code>_ga</code>, <code>_ga_*</code>) כדי להבחין בין ביקורים חוזרים."
 
 [segments.e21ae49365f0]
 pages = ["privacy"]
 fact = true
 src = "Advertising features are off: Google signals and ad personalisation are disabled, every advertising consent signal (ad storage, ad user data, ad personalisation) is denied and ad data redaction is on."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "תכונות הפרסום כבויות: Google signals והתאמה אישית של מודעות מושבתים, כל אותות ההסכמה לפרסום (ad storage, ad user data, ad personalisation) מסורבים, והסתרת נתוני פרסום (ad data redaction) פעילה."
 
 [segments.54e08e447e77]
 pages = ["privacy"]
 fact = true
 src = '''We use the reports only to see which pages are read and how visitors find the site. Google processes the data under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and keeps it for the retention period set in Google Analytics.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אנחנו משתמשים בדוחות רק כדי לראות אילו דפים נקראים ואיך מבקרים מגיעים לאתר. Google מעבדת את הנתונים לפי <a href="https://policies.google.com/privacy">מדיניות הפרטיות של Google</a> ושומרת אותם לתקופת השמירה שהוגדרה ב־Google Analytics.'''
 
 [segments.04a8d62e0f92]
 pages = ["privacy"]
 fact = true
 src = "<strong>Opting out.</strong> Use the button below. Your choice is kept in your browser's localStorage, not in a cookie, and applies to every page of this site in this browser. Opting out removes the Google Analytics cookies for this site; after that Google Analytics is not loaded, sets no cookie and sends no page views. The Google Tag Manager script still loads, with analytics storage denied, so Google receives that request like any web request (your IP address and browser details). If your browser sends Global Privacy Control, the site treats it as an opt-out. Blocking scripts from <code>googletagmanager.com</code> in your browser stops both."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>ביטול המדידה.</strong> השתמשו בלחצן שלמטה. הבחירה שלכם נשמרת ב־localStorage של הדפדפן ולא ב־cookie, וחלה על כל דפי האתר בדפדפן הזה. ביטול המדידה מסיר את ה־cookies של Google Analytics מהאתר; אחר כך Google Analytics לא נטען, לא קובע cookies ולא שולח צפיות בדפים. הסקריפט של Google Tag Manager עדיין נטען, כשאחסון האנליטיקה (analytics storage) מסורב, ולכן Google מקבלת את הבקשה הזו כמו כל בקשת web (כתובת ה־IP שלכם ופרטי הדפדפן). אם הדפדפן שלכם שולח Global Privacy Control, האתר רואה בכך ביטול מדידה. חסימת סקריפטים מ־<code>googletagmanager.com</code> בדפדפן שלכם עוצרת את שניהם."
 
 [segments.f41055765677]
 pages = ["privacy"]
 src = "The MyXterm app"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "אפליקציית MyXterm"
 
 [segments.8008293e1948]
 pages = ["privacy"]
 fact = true
 src = "<strong>No telemetry, no account, no cloud service.</strong> It works offline."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>בלי טלמטריה, בלי חשבון ובלי שירות ענן.</strong> היא עובדת במצב לא מקוון (offline)."
 
 [segments.edd55c0cf1a6]
 pages = ["privacy"]
 fact = true
 src = "It connects only where you tell it to: your SSH, Telnet, serial, mosh, RDP/VNC sessions, tunnels and network tools."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "היא מתחברת רק למקומות שאתם מורים לה: sessions של SSH, Telnet, serial, mosh ו־RDP/VNC, tunnels וכלי רשת."
 
 [segments.d71bdd343a71]
 pages = ["privacy"]
 fact = true
 src = "Your sessions and settings stay in a local folder on your computer; secrets are stored only in the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "ה־sessions וההגדרות שלכם נשארים בתיקייה מקומית במחשב; סודות נשמרים רק במאגר הסיסמאות של מערכת ההפעלה (Keychain של macOS, מנהל האישורים של Windows, Secret Service של Linux)."
 
 [segments.9e201e799340]
 pages = ["privacy"]
 fact = true
 src = '''The check for new versions is on by default. About 10 to 60 seconds after the window appears, and then once a day, it reads two small signed files (<code>latest.json</code> and its signature) from GitHub, or from myxterm.org if GitHub has none: no cookies, no identifiers, no version or system details, a generic user agent. GitHub sees your IP address, as with any download. It can be turned off at any time, and organisations can point it at their own mirror (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/UPDATE_SYSTEM.md">update system design</a>). It stays off, with no network connection, in offline mode, when an organisation policy turns it off, and for installs whose package manager handles updates (.deb, .rpm, Flatpak, Microsoft Store, Scoop). The first launch shows a one-line notice with Turn off and OK; it can be turned off any time in Settings &gt; Updates, and an explicit off is never switched back on. Downloading and installing an update is never automatic: that stays opt-in.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הבדיקה של גרסאות חדשות פעילה כברירת מחדל. כ־10 עד 60 שניות אחרי שהחלון מופיע, ואחר כך פעם ביום, היא קוראת שני קבצים קטנים וחתומים (<code>latest.json</code> והחתימה שלו) מ־GitHub, או מ־myxterm.org אם אין שם כאלה: בלי cookies, בלי מזהים, בלי פרטי גרסה או מערכת, עם user agent כללי. GitHub רואה את כתובת ה־IP שלכם, כמו בכל הורדה. אפשר לכבות אותה בכל עת, וארגונים יכולים להפנות אותה ל־mirror משלהם (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/UPDATE_SYSTEM.md">תכנון מערכת העדכונים</a>). היא נשארת כבויה, בלי חיבור לרשת, במצב לא מקוון (offline), כשמדיניות ארגונית מכבה אותה, ובהתקנות שמנהל החבילות שלהן מטפל בעדכונים (.deb, .rpm, Flatpak, Microsoft Store, Scoop). בהפעלה הראשונה מוצגת הודעה בשורה אחת עם Turn off ו־OK; אפשר לכבות אותה בכל עת ב־Settings &gt; Updates, וכיבוי מפורש לא מופעל מחדש לעולם. הורדה והתקנה של עדכון אף פעם לא אוטומטיות: הן נשארות בהסכמה מפורשת (opt-in).'''
 
 [segments.ef0bb8401ab1]
 pages = ["privacy"]
 fact = true
 src = '''Ask in <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> or write to <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שאלו ב־<a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> או כתבו אל <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a>.'''
 
 [segments.667ae6cb6785]
 pages = ["alternatives"]
 src = "Alternatives to PuTTY, Termius, SecureCRT and more | MyXterm"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופות ל־PuTTY, ל־Termius, ל־SecureCRT ועוד | MyXterm"
 
 [segments.468d7c5d4a23]
 pages = ["alternatives"]
 fact = true
 src = "Compare SSH clients and connection managers: MobaXterm, PuTTY, Termius, SecureCRT, mRemoteNG, Remmina, Tabby, WindTerm, electerm and more, sourced."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "השוואה בין לקוחות SSH ומנהלי חיבורים: MobaXterm, PuTTY, Termius, SecureCRT, mRemoteNG, Remmina, Tabby, WindTerm, electerm ועוד, עם מקורות."
 
 [segments.fcff7125ad75]
 pages = ["alternatives"]
 src = '''<a href="/">Home</a> / Alternatives'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/">דף הבית</a> / חלופות'''
 
 [segments.53c8b9d1b736]
 pages = ["alternatives"]
 src = "Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופות ל־PuTTY, ל־Termius, ל־SecureCRT ועוד: לקוחות SSH ומנהלי חיבורים בהשוואה"
 
 [segments.17010ac3124d]
 pages = ["alternatives"]
 fact = true
 src = "MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. This page lists the twelve tools people most often compare it with, in one table, each with its own page: what the vendor says about it, who should stay with it, where MyXterm differs, where MyXterm is behind, and how to move your sessions."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "MyXterm הוא לקוח SSH ומנהל חיבורים חינמי ובקוד פתוח (Apache-2.0) ל־macOS, ל־Linux ול־Windows, כרגע בגרסה <data/>, הגרסה היציבה האחרונה שלו. הדף הזה מפרט בטבלה אחת את שנים עשר הכלים שאנשים משווים אליהם אותו הכי הרבה, לכל אחד דף משלו: מה היצרן אומר עליו, מי כדאי שיישאר איתו, במה MyXterm שונה, במה MyXterm מפגר, ואיך מעבירים את ה־sessions שלכם."
 
 [segments.e160f405356c]
 pages = ["alternatives"]
 src = '''<a href="#table">The tools at a glance</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#table">הכלים במבט אחד</a>'''
 
 [segments.48010ddb3f58]
 pages = ["alternatives"]
 src = '''<a href="#pick">Which one fits you</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#pick">מה מתאים לכם</a>'''
 
 [segments.704824ab0f06]
 pages = ["alternatives"]
 src = '''<a href="#choose">How to read these pages</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#choose">איך לקרוא את הדפים האלה</a>'''
 
 [segments.dab51784f00b]
 pages = ["alternatives"]
 src = '''<a href="#imports">What MyXterm imports</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#imports">מה MyXterm מייבאת</a>'''
 
 [segments.050b9b0dc0cb]
 pages = ["alternatives"]
 fact = true
 src = "Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "תיאורים, פלטפורמות ומחירים כפי שכל יצרן מפרסם אותם, נקראו ב־28 בנובמבר 2026 (MobaXterm גם ב־27 בנובמבר להשוואה המלאה שלו; mRemoteNG, Remmina, WindTerm ו־electerm ב־1 בדצמבר 2026). מחירים משתנים; בדקו את המקור לפני שתחליטו. שם כל כלי מקשר לדף ההשוואה שלו."
 
 [segments.bcba2348af5d]
 pages = ["alternatives"]
 fact = true
 src = "SSH clients and connection managers compared with MyXterm"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לקוחות SSH ומנהלי חיבורים בהשוואה ל־MyXterm"
 
 [segments.9af05ef4f20b]
 pages = ["alternatives"]
 fact = true
 src = "What it is, platforms"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מה זה, פלטפורמות"
 
 [segments.2e667db99e69]
 pages = ["alternatives"]
 fact = true
 src = "Imports into MyXterm"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מיובא ל־MyXterm"
 
 [segments.ef07fde8ee93]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager"]
 fact = true
 src = '''<a href="/mobaxterm-alternative">MobaXterm</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/mobaxterm-alternative">MobaXterm</a>'''
 
 [segments.c23b55b27deb]
 pages = ["alternatives"]
 fact = true
 src = '''Enhanced terminal for Windows with X11 server and tabbed SSH client <a href="#s-moba" class="src">[1]</a>. Runs on Windows <a href="#s-moba" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מסוף משופר ל־Windows עם שרת X11 ולקוח SSH בלשוניות <a href="#s-moba" class="src">[1]</a>. פועל ב־Windows <a href="#s-moba" class="src">[1]</a>'''
 
 [segments.04f3b39af521]
 pages = ["alternatives"]
 fact = true
 src = '''Yes: SSH, RDP and VNC sessions and folders <span class="st st-partial">partial</span> <span class="id">SESS-005</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''כן: sessions של SSH, RDP ו־VNC ותיקיות <span class="st st-partial">חלקי</span> <span class="id">SESS-005</span>'''
 
 [segments.1679f7c3fa1a]
 pages = ["alternatives"]
 fact = true
 src = '''Free Home edition (max. 12 sessions, 2 SSH tunnels, 4 macros); Professional $69 / 49€ per user, excl. tax <a href="#s-moba-dl" class="src">[2]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מהדורת Home חינמית (עד 12 sessions, 2 tunnels של SSH, 4 מאקרואים); Professional ב־$69 / 49€ למשתמש, לא כולל מס <a href="#s-moba-dl" class="src">[2]</a>'''
 
 [segments.3e2337cd7e5f]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-client-windows", "articles/securecrt-alternatives-network-engineers", "articles/putty-alternatives-fake-putty-downloads"]
 fact = true
 src = '''<a href="/putty-alternative">PuTTY</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/putty-alternative">PuTTY</a>'''
 
 [segments.62c59ffb9977]
 pages = ["alternatives"]
 fact = true
 src = '''Free SSH and Telnet client <a href="#s-putty" class="src">[3]</a>. Runs on Windows and Unix <a href="#s-putty" class="src">[3]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח SSH ו־Telnet חינמי <a href="#s-putty" class="src">[3]</a>. פועל ב־Windows וב־Unix <a href="#s-putty" class="src">[3]</a>'''
 
 [segments.2a1d340217b0]
 pages = ["alternatives"]
 fact = true
 src = '''Yes: SSH sessions <span class="st st-partial">partial</span> <span class="id">SESS-006</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''כן: sessions של SSH <span class="st st-partial">חלקי</span> <span class="id">SESS-006</span>'''
 
 [segments.2c466c2ff374]
 pages = ["alternatives"]
 fact = true
 src = '''Free, MIT licence <a href="#s-putty-licence" class="src">[4]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חינמי, רישיון MIT <a href="#s-putty-licence" class="src">[4]</a>'''
 
 [segments.7efa601bdd9b]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager", "articles/putty-alternatives-fake-putty-downloads"]
 fact = true
 src = '''<a href="/termius-alternative">Termius</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/termius-alternative">Termius</a>'''
 
 [segments.a2a59a487d42]
 pages = ["alternatives"]
 fact = true
 src = '''Modern SSH client <a href="#s-termius" class="src">[5]</a>. Runs on Mac, Windows, Linux, iOS, Android <a href="#s-termius" class="src">[5]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח SSH מודרני <a href="#s-termius" class="src">[5]</a>. פועל ב־Mac, ב־Windows, ב־Linux, ב־iOS וב־Android <a href="#s-termius" class="src">[5]</a>'''
 
 [segments.1ea442a134b2]
 pages = ["alternatives", "articles/free-ssh-connection-manager", "articles/free-ssh-client-windows"]
 fact = true
 src = "No"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לא"
 
 [segments.284511bc0c5a]
 pages = ["alternatives"]
 fact = true
 src = '''Free Starter; Pro $10 per month; Team $20, Business $30 per seat per month, billed annually <a href="#s-termius-pricing" class="src">[6]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Starter חינמי; Pro ב־$10 לחודש, Team ב־$20, Business ב־$30 למושב לחודש, בחיוב שנתי <a href="#s-termius-pricing" class="src">[6]</a>'''
 
 [segments.0defb98023fd]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager"]
 fact = true
 src = '''<a href="/securecrt-alternative">SecureCRT</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/securecrt-alternative">SecureCRT</a>'''
 
 [segments.6d7fdb0edde1]
 pages = ["alternatives"]
 fact = true
 src = '''Terminal emulation with session management and scripting <a href="#s-crt" class="src">[7]</a>. Runs on Windows, macOS, Linux <a href="#s-crt" class="src">[7]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אמולציית מסוף עם ניהול sessions וסקריפטים <a href="#s-crt" class="src">[7]</a>. פועל ב־Windows, ב־macOS וב־Linux <a href="#s-crt" class="src">[7]</a>'''
 
 [segments.5a6d611d9124]
 pages = ["alternatives"]
 fact = true
 src = '''Yes: SSH2 sessions and folders <span class="st st-partial">partial</span> <span class="id">SESS-008</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''כן: sessions של SSH2 ותיקיות <span class="st st-partial">חלקי</span> <span class="id">SESS-008</span>'''
 
 [segments.1333d5a2dece]
 pages = ["alternatives"]
 fact = true
 src = '''$119 with 1 year of updates, $190 with 3 years <a href="#s-crt-pricing" class="src">[8]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''$119 עם שנה אחת של עדכונים, $190 עם 3 שנים <a href="#s-crt-pricing" class="src">[8]</a>'''
 
 [segments.ddb55ff21a1d]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/free-ssh-connection-manager"]
 fact = true
 src = '''<a href="/xshell-alternative">Xshell</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/xshell-alternative">Xshell</a>'''
 
 [segments.a1178cedd476]
 pages = ["alternatives"]
 fact = true
 src = '''SSH client with SFTP, Telnet and RDP <a href="#s-xshell" class="src">[9]</a>. Runs on Windows <a href="#s-xshell-features" class="src">[10]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח SSH עם SFTP, Telnet ו־RDP <a href="#s-xshell" class="src">[9]</a>. פועל ב־Windows <a href="#s-xshell-features" class="src">[10]</a>'''
 
 [segments.1df74e92c188]
 pages = ["alternatives"]
 fact = true
 src = '''$119 perpetual, 1 year of maintenance; free for non-commercial use <a href="#s-xshell" class="src">[9]</a> <a href="#s-xshell-free" class="src">[11]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''$119 לרישיון קבוע, עם שנה אחת של תחזוקה; חינמי לשימוש לא מסחרי <a href="#s-xshell" class="src">[9]</a> <a href="#s-xshell-free" class="src">[11]</a>'''
 
 [segments.22835d8db64f]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "articles/what-is-a-connection-manager"]
 fact = true
 src = '''<a href="/royal-ts-alternative">Royal TS / TSX</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/royal-ts-alternative">Royal TS / TSX</a>'''
 
 [segments.3e93824aef97]
 pages = ["alternatives"]
 fact = true
 src = '''Multi-protocol remote management <a href="#s-royal" class="src">[12]</a>. Runs on Windows, macOS, iOS, Android <a href="#s-royal" class="src">[12]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ניהול מרוחק רב־פרוטוקולי <a href="#s-royal" class="src">[12]</a>. פועל ב־Windows, ב־macOS, ב־iOS וב־Android <a href="#s-royal" class="src">[12]</a>'''
 
 [segments.b02eaa3e47df]
 pages = ["alternatives"]
 fact = true
 src = '''Planned <span class="id">SESS-008</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מתוכנן <span class="id">SESS-008</span>'''
 
 [segments.5303c7c5e789]
 pages = ["alternatives"]
 fact = true
 src = '''Free Lite (10 connections); Single User €49, no subscription <a href="#s-royal" class="src">[12]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Lite חינמי (10 חיבורים); Single User ב־€49, בלי מנוי <a href="#s-royal" class="src">[12]</a>'''
 
 [segments.fda50bebf7cc]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "articles/what-is-a-connection-manager"]
 fact = true
 src = '''<a href="/remote-desktop-manager-alternative">Remote Desktop Manager</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/remote-desktop-manager-alternative">Remote Desktop Manager</a>'''
 
 [segments.ac54cc9350a0]
 pages = ["alternatives"]
 fact = true
 src = '''Centralised remote connections for teams <a href="#s-rdm" class="src">[13]</a>. Runs on Windows, macOS, Linux, iOS, Android <a href="#s-rdm" class="src">[13]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חיבורים מרוחקים מרוכזים לצוותים <a href="#s-rdm" class="src">[13]</a>. פועל ב־Windows, ב־macOS, ב־Linux, ב־iOS וב־Android <a href="#s-rdm" class="src">[13]</a>'''
 
 [segments.02d93aa3e4f2]
 pages = ["alternatives"]
 fact = true
 src = '''Planned <span class="id">SESS-107</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מתוכנן <span class="id">SESS-107</span>'''
 
 [segments.0cefdec915d7]
 pages = ["alternatives"]
 fact = true
 src = '''Free edition for individual use; paid Team edition <a href="#s-rdm" class="src">[13]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מהדורה חינמית לשימוש אישי; מהדורת Team בתשלום <a href="#s-rdm" class="src">[13]</a>'''
 
 [segments.2b1f406666b9]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager", "articles/free-ssh-client-windows", "articles/securecrt-alternatives-network-engineers", "articles/putty-alternatives-fake-putty-downloads"]
 fact = true
 src = '''<a href="/tabby-alternative">Tabby</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/tabby-alternative">Tabby</a>'''
 
 [segments.3888e7424c0a]
 pages = ["alternatives"]
 fact = true
 src = '''Configurable terminal, SSH and serial client <a href="#s-tabby" class="src">[14]</a>. Runs on Windows, macOS, Linux <a href="#s-tabby" class="src">[14]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מסוף הניתן להתאמה, ולקוח SSH ו־serial <a href="#s-tabby" class="src">[14]</a>. פועל ב־Windows, ב־macOS וב־Linux <a href="#s-tabby" class="src">[14]</a>'''
 
 [segments.cc5e61015a33]
 pages = ["alternatives"]
 fact = true
 src = '''Free, MIT licence <a href="#s-tabby" class="src">[14]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חינמי, רישיון MIT <a href="#s-tabby" class="src">[14]</a>'''
 
 [segments.921dbcedaeaa]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/free-ssh-connection-manager"]
 fact = true
 src = '''<a href="/mremoteng-alternative">mRemoteNG</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/mremoteng-alternative">mRemoteNG</a>'''
 
 [segments.3e3c7081ba54]
 pages = ["alternatives"]
 fact = true
 src = '''Multi-protocol, tabbed remote connections manager: RDP, VNC, SSH, Telnet and more <a href="#s-mremoteng" class="src">[15]</a>. Runs on Windows <a href="#s-mremoteng" class="src">[15]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מנהל חיבורים מרוחקים רב־פרוטוקולי בלשוניות: RDP, VNC, SSH, Telnet ועוד <a href="#s-mremoteng" class="src">[15]</a>. פועל ב־Windows <a href="#s-mremoteng" class="src">[15]</a>'''
 
 [segments.6b9984d4b3e1]
 pages = ["alternatives"]
 fact = true
 src = '''Free, GPL-2.0 <a href="#s-mremoteng" class="src">[15]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חינמי, GPL-2.0 <a href="#s-mremoteng" class="src">[15]</a>'''
 
 [segments.7dea57c94ea2]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "articles/what-is-a-connection-manager", "articles/free-ssh-connection-manager"]
 fact = true
 src = '''<a href="/remmina-alternative">Remmina</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/remmina-alternative">Remmina</a>'''
 
 [segments.822ce7092c80]
 pages = ["alternatives"]
 fact = true
 src = '''Remote desktop client: RDP, VNC, SPICE, X2Go, SSH <a href="#s-remmina" class="src">[16]</a>. Runs on Linux <a href="#s-remmina-install" class="src">[17]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח שולחן עבודה מרוחק: RDP, VNC, SPICE, X2Go, SSH <a href="#s-remmina" class="src">[16]</a>. פועל ב־Linux <a href="#s-remmina-install" class="src">[17]</a>'''
 
 [segments.397b6e8c5803]
 pages = ["alternatives"]
 fact = true
 src = '''Free, GPLv2+ <a href="#s-remmina" class="src">[16]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חינמי, GPLv2+ <a href="#s-remmina" class="src">[16]</a>'''
 
 [segments.9270ebd01d77]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager", "articles/free-ssh-client-windows", "articles/securecrt-alternatives-network-engineers", "articles/putty-alternatives-fake-putty-downloads"]
 fact = true
 src = '''<a href="/windterm-alternative">WindTerm</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/windterm-alternative">WindTerm</a>'''
 
 [segments.bce96ef1bdaa]
 pages = ["alternatives"]
 fact = true
 src = '''SSH, SFTP, Telnet, serial and shell terminal <a href="#s-windterm" class="src">[18]</a>. Runs on Windows, macOS, Linux <a href="#s-windterm" class="src">[18]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מסוף עם SSH, SFTP, Telnet, serial ו־shell <a href="#s-windterm" class="src">[18]</a>. פועל ב־Windows, ב־macOS וב־Linux <a href="#s-windterm" class="src">[18]</a>'''
 
 [segments.cb33756caa71]
 pages = ["alternatives"]
 fact = true
 src = '''Free, also for commercial use; partly open source (Apache-2.0) <a href="#s-windterm" class="src">[18]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חינמי, גם לשימוש מסחרי; קוד פתוח חלקית (Apache-2.0) <a href="#s-windterm" class="src">[18]</a>'''
 
 [segments.92541357f3aa]
 pages = ["alternatives", "docs/guides/manage-many-ssh-sessions", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager", "articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager", "articles/securecrt-alternatives-network-engineers"]
 fact = true
 src = '''<a href="/electerm-alternative">electerm</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/electerm-alternative">electerm</a>'''
 
 [segments.363bdd0815d4]
 pages = ["alternatives"]
 fact = true
 src = '''Terminal, SSH, SFTP, FTP, Telnet, serial, RDP and VNC client <a href="#s-electerm" class="src">[19]</a>. Runs on Windows, macOS, Linux, Android, iOS <a href="#s-electerm" class="src">[19]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לקוח מסוף, SSH, SFTP, FTP, Telnet, serial, RDP ו־VNC <a href="#s-electerm" class="src">[19]</a>. פועל ב־Windows, ב־macOS, ב־Linux, ב־Android וב־iOS <a href="#s-electerm" class="src">[19]</a>'''
 
 [segments.d23d51e87970]
 pages = ["alternatives"]
 fact = true
 src = '''Free, MIT licence <a href="#s-electerm" class="src">[19]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חינמי, רישיון MIT <a href="#s-electerm" class="src">[19]</a>'''
 
 [segments.f2ba64827fa4]
 pages = ["alternatives"]
 fact = true
 src = "SSH client and connection manager with SFTP, serial, Telnet, mosh, ZMODEM, and RDP and VNC in built-in tabs. Runs on macOS, Windows, Linux (desktop only)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לקוח SSH ומנהל חיבורים עם SFTP, serial, Telnet, mosh, ZMODEM, ועם RDP ו־VNC בלשוניות מובנות. פועל ב־macOS, ב־Windows וב־Linux (שולחן עבודה בלבד)"
 
 [segments.205725c66977]
 pages = ["alternatives"]
 fact = true
 src = '''Also <code>~/.ssh/config</code> <span class="st st-partial">partial</span> <span class="id">SSH-011</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''גם <code>~/.ssh/config</code> <span class="st st-partial">חלקי</span> <span class="id">SSH-011</span>'''
 
 [segments.9e083833113e]
 pages = ["alternatives", "mremoteng-alternative", "remmina-alternative", "electerm-alternative", "articles/what-is-a-connection-manager"]
 fact = true
 src = "Free, Apache-2.0, one edition, no account"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חינמי, Apache-2.0, מהדורה אחת, בלי חשבון"
 
 [segments.e3ac36136edf]
 pages = ["alternatives"]
 fact = true
 src = '''Comparing several at once? The <a href="/termius-securecrt-alternative">Termius, SecureCRT and Royal TS overview</a> puts six of them on one page.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''משווים כמה בבת אחת? <a href="/termius-securecrt-alternative">הסקירה של Termius, SecureCRT ו־Royal TS</a> מציגה שישה מהם בדף אחד.'''
 
 [segments.9872dae5f2dc]
 pages = ["alternatives"]
 src = "Which one fits you"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מה מתאים לכם"
 
 [segments.2234a0095c33]
 pages = ["alternatives"]
 fact = true
 src = "Short answers, from the facts in the table and on each page. If more than one fits, open both pages."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "תשובות קצרות, לפי העובדות שבטבלה ובכל דף. אם יותר מאחד מתאים, פתחו את שני הדפים."
 
 [segments.dfa5c4327e10]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>One Windows app with an X server and many protocols, today:</strong> <a href="/mobaxterm-alternative">MobaXterm</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>אפליקציה אחת ל־Windows עם שרת X ופרוטוקולים רבים, כבר היום:</strong> <a href="/mobaxterm-alternative">MobaXterm</a>.'''
 
 [segments.da707ead64b5]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>A small, proven SSH and Telnet client, and a list of hosts is enough:</strong> <a href="/putty-alternative">PuTTY</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>לקוח SSH ו־Telnet קטן ומוכח, ורשימת hosts מספיקה לכם:</strong> <a href="/putty-alternative">PuTTY</a>.'''
 
 [segments.0a1e23a7f505]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>SSH from a phone or tablet, with hosts on every device:</strong> <a href="/termius-alternative">Termius</a> or <a href="/electerm-alternative">electerm</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>SSH מטלפון או מטאבלט, עם hosts בכל מכשיר:</strong> <a href="/termius-alternative">Termius</a> או <a href="/electerm-alternative">electerm</a>.'''
 
 [segments.47d9d796b775]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>Scripted work on network gear, with vendor support:</strong> <a href="/securecrt-alternative">SecureCRT</a>; on Windows only, also <a href="/xshell-alternative">Xshell</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>עבודה מבוססת סקריפטים על ציוד רשת, עם תמיכת יצרן:</strong> <a href="/securecrt-alternative">SecureCRT</a>; ב־Windows בלבד, גם <a href="/xshell-alternative">Xshell</a>.'''
 
 [segments.4d5e35e493bc]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>A team sharing connections and credentials, mostly RDP:</strong> <a href="/royal-ts-alternative">Royal TS</a> or <a href="/remote-desktop-manager-alternative">Remote Desktop Manager</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>צוות ששותף בחיבורים ובפרטי הזדהות, בעיקר RDP:</strong> <a href="/royal-ts-alternative">Royal TS</a> או <a href="/remote-desktop-manager-alternative">Remote Desktop Manager</a>.'''
 
 [segments.a08a04d7ec0a]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>Free RDP and SSH in one Windows window:</strong> <a href="/mremoteng-alternative">mRemoteNG</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>RDP ו־SSH חינמיים בחלון אחד ב־Windows:</strong> <a href="/mremoteng-alternative">mRemoteNG</a>.'''
 
 [segments.500d953dcc0b]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>Remote desktops on a Linux machine:</strong> <a href="/remmina-alternative">Remmina</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>שולחנות עבודה מרוחקים במחשב Linux:</strong> <a href="/remmina-alternative">Remmina</a>.'''
 
 [segments.d5404c5e5029]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>An established, free, cross-platform terminal with SSH, SFTP and serial:</strong> <a href="/tabby-alternative">Tabby</a> (plugins, Electron), <a href="/windterm-alternative">WindTerm</a> (partly open source) or <a href="/electerm-alternative">electerm</a> (Electron, also RDP and VNC).'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>מסוף חינמי, מבוסס ורב־פלטפורמות עם SSH, SFTP ו־serial:</strong> <a href="/tabby-alternative">Tabby</a> (תוספים, Electron), <a href="/windterm-alternative">WindTerm</a> (קוד פתוח חלקית) או <a href="/electerm-alternative">electerm</a> (Electron, וגם RDP ו־VNC).'''
 
 [segments.4f25d2353b75]
 pages = ["alternatives"]
 fact = true
 src = "<strong>A free, fully open-source, native app for large SSH inventories with production marking, and unsigned Windows and Linux packages are acceptable:</strong> MyXterm."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>אפליקציה חינמית, נייטיבית ובקוד פתוח מלא למלאי SSH גדול עם סימון production, כשחבילות Windows ו־Linux לא חתומות מקובלות עליכם:</strong> MyXterm."
 
 [segments.8151d9ebc956]
 pages = ["alternatives"]
 src = "How to read these pages"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "איך לקרוא את הדפים האלה"
 
 [segments.aae20f4d1c45]
 pages = ["alternatives"]
 fact = true
 src = "<strong>Vendor facts are quoted, not guessed.</strong> Every statement about another tool links to that vendor's own page and says when it was read. If we couldn't check something, it isn't there."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>עובדות על יצרנים מצוטטות ולא מנוחשות.</strong> כל קביעה על כלי אחר מקשרת לדף של היצרן עצמו ומציינת מתי נקראה. מה שלא הצלחנו לבדוק, לא מופיע."
 
 [segments.25376f75cdb5]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>MyXterm statuses come from the repository.</strong> Each MyXterm claim carries its feature ID and status from <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>: <span class="st st-partial">partial</span> works in the app but doesn't meet its full acceptance criteria; <span class="st st-planned">planned</span> is not built.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>המצבים של MyXterm באים מהמאגר.</strong> כל טענה על MyXterm נושאת את מזהה היכולת ואת המצב שלה מתוך <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>: <span class="st st-partial">חלקי</span> עובד באפליקציה אבל לא עומד בכל קריטריוני הקבלה שלו; <span class="st st-planned">מתוכנן</span> לא נבנה.'''
 
 [segments.410c1cb7b71e]
 pages = ["alternatives"]
 fact = true
 src = "<strong>Every page has a <q>who should stay</q> section.</strong> MyXterm's Windows and Linux packages are not code-signed, and it has had no human or third-party security audit. For scripted work, remote-desktop-heavy work, team sharing or mobile access, the established tools are ahead today."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>בכל דף יש פרק <q>מי כדאי שיישאר</q>.</strong> חבילות Windows ו־Linux של MyXterm אינן חתומות דיגיטלית, ולא נערכה לה ביקורת אבטחה אנושית או של צד שלישי. לעבודה מבוססת סקריפטים, לעבודה כבדה בשולחן עבודה מרוחק, לשיתוף בצוות או לגישה מהנייד, הכלים המבוססים מקדימים אותה היום."
 
 [segments.77adbf6b48ef]
 pages = ["alternatives"]
 src = "What MyXterm imports today"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מה MyXterm מייבאת היום"
 
 [segments.59599e2f457d]
 pages = ["alternatives"]
 fact = true
 src = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> or <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (<code>.reg</code> export or <code>~/.putty/sessions</code>) and <strong>SecureCRT</strong> (XML export or the <code>Config</code> folder): SSH sessions with their folders, and from MobaXterm also RDP and VNC sessions. Other session types are skipped and counted in the summary."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>MobaXterm</strong> (<code>.mxtsessions</code> או <code>MobaXterm.ini</code>), <strong>PuTTY</strong> (ייצוא <code>.reg</code> או <code>~/.putty/sessions</code>) ו־<strong>SecureCRT</strong> (ייצוא XML או התיקייה <code>Config</code>): sessions של SSH עם התיקיות שלהם, ומ־MobaXterm גם sessions של RDP ו־VNC. סוגי sessions אחרים מדולגים ונספרים בסיכום."
 
 [segments.4144d682c9d9]
 pages = ["alternatives"]
 fact = true
 src = "<strong><code>~/.ssh/config</code></strong>: Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile and Include, resolved per host as <code>ssh</code> does; a host whose route can't be read with certainty is left out and named."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong><code>~/.ssh/config</code></strong>: Host, Match, HostName, User, Port, ProxyJump, ProxyCommand, IdentityFile ו־Include, מפוענחים לכל host כמו ש־<code>ssh</code> עושה; host שאי אפשר לקרוא את הנתיב שלו בוודאות מושמט ומוזכר בשמו."
 
 [segments.a5d8be340cc6]
 pages = ["alternatives"]
 fact = true
 src = '''<strong>Planned:</strong> Royal TS <span class="id">SESS-008</span>; Remote Desktop Manager, mRemoteNG, SuperPuTTY and PuTTY Connection Manager <span class="id">SESS-107</span>; RDCMan and <code>.rdp</code> files <span class="id">SESS-120</span>; CSV and JSON <span class="id">SESS-007</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>מתוכנן:</strong> Royal TS <span class="id">SESS-008</span>; Remote Desktop Manager, mRemoteNG, SuperPuTTY ו־PuTTY Connection Manager <span class="id">SESS-107</span>; RDCMan וקובצי <code>.rdp</code> <span class="id">SESS-120</span>; CSV ו־JSON <span class="id">SESS-007</span>.'''
 
 [segments.61f69353960d]
 pages = ["alternatives", "mremoteng-alternative"]
 fact = true
 src = "Passwords are never imported. Add them again in MyXterm and they go straight to the OS keychain."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "סיסמאות אף פעם לא מיובאות. הוסיפו אותן שוב ב־MyXterm והן יישמרו ישירות במאגר הסיסמאות של מערכת ההפעלה."
 
 [segments.6ea4ab39c2b8]
 pages = ["alternatives"]
 fact = true
 src = "Which tools can MyXterm import sessions from?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מאילו כלים MyXterm יכולה לייבא sessions?"
 
 [segments.4396955cd8af]
 pages = ["alternatives"]
 fact = true
 src = "Today: MobaXterm, PuTTY and SecureCRT (SSH sessions with their folders, plus RDP and VNC from MobaXterm) and ~/.ssh/config. Royal TS, Remote Desktop Manager, mRemoteNG, RDCMan and CSV/JSON importers are planned. Passwords are never imported."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "היום: MobaXterm, PuTTY ו־SecureCRT (sessions של SSH עם התיקיות שלהם, ובנוסף RDP ו־VNC מ־MobaXterm) ו־~/.ssh/config. ייבוא מ־Royal TS, מ־Remote Desktop Manager, מ־mRemoteNG, מ־RDCMan ומ־CSV/JSON מתוכנן. סיסמאות אף פעם לא מיובאות."
 
 [segments.b7c4db51f309]
 pages = ["alternatives", "mremoteng-alternative"]
 fact = true
 src = "Is MyXterm free for companies?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם MyXterm חינמית לחברות?"
 
 [segments.ef9ed285618d]
 pages = ["alternatives"]
 fact = true
 src = "Yes. MyXterm is open source under Apache-2.0 with one free edition for everyone, companies included: no licence keys, no per-user pricing and no account."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כן. MyXterm היא קוד פתוח תחת Apache-2.0 עם מהדורה חינמית אחת לכולם, כולל חברות: בלי מפתחות רישיון, בלי תמחור לפי משתמש ובלי חשבון."
 
 [segments.1ecafea9a47d]
 pages = ["alternatives"]
 fact = true
 src = "Is MyXterm ready to replace my current SSH client?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם MyXterm מוכנה להחליף את לקוח ה־SSH הנוכחי שלי?"
 
 [segments.bff94a19846d]
 pages = ["alternatives"]
 fact = true
 src = "Yes, for daily work, with known limits: Windows and Linux builds are not code-signed yet, the Intel Mac package has only been started in CI, there has been no human or third-party security audit, and many features are partial. Each comparison page lists who should stay with the other tool for now."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כן, לעבודה יומיומית, עם מגבלות ידועות: ה־builds ל־Windows ול־Linux עדיין לא חתומים דיגיטלית, חבילת ה־Mac עם Intel רק הורצה ב־CI, לא נערכה ביקורת אבטחה אנושית או של צד שלישי, ורבות מהיכולות חלקיות. דף ההשוואה של כל כלי מפרט מי כדאי שיישאר איתו בינתיים."
 
 [segments.1133774f3335]
 pages = ["alternatives"]
 fact = true
 src = "Sources 1 to 14 read on 28 November 2026, 15 to 19 on 1 December 2026, except where a comparison page gives another date. Vendors change their pages, prices and licences; check the source before you decide."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מקורות 1 עד 14 נקראו ב־28 בנובמבר 2026, ומקורות 15 עד 19 ב־1 בדצמבר 2026, אלא אם דף השוואה מציין תאריך אחר. ספקים משנים את הדפים, המחירים והרישיונות שלהם; בדקו במקור לפני שתחליטו."
 
 [segments.c8a3f4aa92c7]
 pages = ["alternatives"]
 fact = true
 src = '''MobaXterm home page: <a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''דף הבית של MobaXterm: <a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a>'''
 
 [segments.4d129426ec1a]
 pages = ["alternatives"]
 fact = true
 src = '''MobaXterm download and editions: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הורדה ומהדורות של MobaXterm: <a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a>'''
 
 [segments.c80ae4d7adea]
 pages = ["alternatives", "putty-alternative"]
 fact = true
 src = '''PuTTY home page: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''דף הבית של PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/">chiark.greenend.org.uk/~sgtatham/putty</a>'''
 
 [segments.ea544f7c6038]
 pages = ["alternatives", "putty-alternative"]
 fact = true
 src = '''PuTTY licence: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">chiark.greenend.org.uk/~sgtatham/putty/licence.html</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''רישיון PuTTY: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html">chiark.greenend.org.uk/~sgtatham/putty/licence.html</a>'''
 
 [segments.0ee59e3e18d6]
 pages = ["alternatives", "xshell-alternative", "xshell-license-key"]
 fact = true
 src = '''Xshell product page with prices: <a href="https://www.netsarang.com/en/xshell/">netsarang.com/en/xshell</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''דף המוצר של Xshell, עם מחירים: <a href="https://www.netsarang.com/en/xshell/">netsarang.com/en/xshell</a>'''
 
 [segments.55843929e2ad]
 pages = ["alternatives", "xshell-alternative", "xshell-license-key", "docs/guides/network-engineer-ssh-serial-telnet"]
 fact = true
 src = '''Xshell features and specs: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''יכולות ומפרט של Xshell: <a href="https://www.netsarang.com/en/xshell-all-features/">netsarang.com/en/xshell-all-features</a>'''
 
 [segments.8c2a3c1df23d]
 pages = ["alternatives", "xshell-alternative"]
 fact = true
 src = '''NetSarang free licence for home and school: <a href="https://www.netsarang.com/en/free-for-home-school/">netsarang.com/en/free-for-home-school</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''רישיון חינמי של NetSarang לשימוש ביתי ולבתי ספר: <a href="https://www.netsarang.com/en/free-for-home-school/">netsarang.com/en/free-for-home-school</a>'''
 
 [segments.b35473766bb3]
 pages = ["alternatives", "royal-ts-alternative", "royal-ts-license-key"]
 fact = true
 src = '''Royal TS for Windows, features and editions: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Royal TS ל־Windows, יכולות ומהדורות: <a href="https://www.royalapps.com/ts/win/features">royalapps.com/ts/win/features</a>'''
 
 [segments.a27a498ab5f7]
 pages = ["alternatives", "remote-desktop-manager-alternative", "remote-desktop-manager-license-key", "articles/free-ssh-connection-manager"]
 fact = true
 src = '''Remote Desktop Manager product page: <a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''דף המוצר של Remote Desktop Manager: <a href="https://devolutions.net/remote-desktop-manager/">devolutions.net/remote-desktop-manager</a>'''
 
 [segments.520e94156b4c]
 pages = ["alternatives", "mremoteng-alternative", "docs/guides/network-engineer-ssh-serial-telnet", "articles/what-is-a-connection-manager"]
 fact = true
 src = '''mRemoteNG repository and README: <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מאגר הקוד וקובץ ה־README של mRemoteNG: <a href="https://github.com/mRemoteNG/mRemoteNG">github.com/mRemoteNG/mRemoteNG</a>'''
 
 [segments.ecb0be5b65b1]
 pages = ["alternatives", "remmina-alternative"]
 fact = true
 src = '''Remmina repository and README: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מאגר הקוד וקובץ ה־README של Remmina: <a href="https://gitlab.com/Remmina/Remmina">gitlab.com/Remmina/Remmina</a>'''
 
 [segments.ddfb73ad2ea1]
 pages = ["alternatives", "remmina-alternative"]
 fact = true
 src = '''How to install Remmina: <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''איך מתקינים את Remmina: <a href="https://remmina.org/how-to-install-remmina/">remmina.org/how-to-install-remmina</a>'''
 
 [segments.717edfe1e7e5]
 pages = ["alternatives", "windterm-alternative", "docs/guides/network-engineer-ssh-serial-telnet", "articles/putty-alternatives-fake-putty-downloads"]
 fact = true
 src = '''WindTerm repository and README: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מאגר הקוד וקובץ ה־README של WindTerm: <a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a>'''
 
 [segments.4655e6bd87ab]
 pages = ["alternatives", "electerm-alternative", "docs/guides/network-engineer-ssh-serial-telnet", "articles/securecrt-alternatives-network-engineers"]
 fact = true
 src = '''electerm repository and README: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מאגר הקוד וקובץ ה־README של electerm: <a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a>'''
 
 [segments.af3ced4c4fb4]
 pages = ["alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative", "free"]
 fact = true
 src = '''Free SSH client downloads for <a href="/download-windows">Windows</a>, <a href="/download-macos">Mac</a> and <a href="/download-linux">Linux</a>, or <a href="/download">all downloads</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הורדות של לקוח SSH חינמי ל־<a href="/download-windows">Windows</a>, ל־<a href="/download-macos">Mac</a> ול־<a href="/download-linux">Linux</a>, או <a href="/download">כל ההורדות</a>'''
 
 [segments.685b64fb773f]
 pages = ["alternatives", "articles/myxterm-on-linux"]
 src = '''<a href="/ssh-client-mac-linux">SSH client for Mac and Linux</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/ssh-client-mac-linux">לקוח SSH ל־Mac ול־Linux</a>'''
 
 [segments.b89143162a1c]
 pages = ["alternatives"]
 src = '''The article <a href="/articles/what-is-a-connection-manager">what a connection manager is</a>, and the guides <a href="/docs/guides/manage-many-ssh-sessions">managing hundreds of SSH and RDP sessions</a> and <a href="/docs/guides/network-engineer-ssh-serial-telnet">serial and Telnet for network engineers</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''המאמר <a href="/articles/what-is-a-connection-manager">מהו מנהל חיבורים</a>, והמדריכים <a href="/docs/guides/manage-many-ssh-sessions">ניהול מאות sessions של SSH ו־RDP</a> ו<a href="/docs/guides/network-engineer-ssh-serial-telnet">קונסולה טורית ו־Telnet למהנדסי רשת</a>'''
 
 [segments.d8c242eb5d96]
 pages = ["alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative"]
 fact = true
 src = '''<a href="/docs/features">What works today, feature by feature</a> and the <a href="/docs/security">security model</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/docs/features">מה עובד היום, יכולת אחר יכולת</a> ו<a href="/docs/security">מודל האבטחה</a>'''
 
 [segments.93be2fdc413e]
 pages = ["alternatives"]
 src = '''<a href="/free">Free forever</a>: why MyXterm has no license keys, and what MobaXterm, SecureCRT, Xshell, Termius, Royal TS and Remote Desktop Manager charge'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/free">חינמי לתמיד</a>: למה אין ב־MyXterm מפתחות רישיון, וכמה גובים MobaXterm, SecureCRT, Xshell, Termius, Royal TS ו־Remote Desktop Manager'''
 
 [segments.2c68acea5133]
 pages = ["alternatives"]
 src = "MobaXterm, PuTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm and electerm are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "MobaXterm, PuTTY, Termius, SecureCRT, Xshell, Royal TS, Royal TSX, Remote Desktop Manager, Tabby, mRemoteNG, Remmina, WindTerm ו־electerm הם סימנים מסחריים של בעליהם; MyXterm אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים."
 
 [segments.41055f72edad]
 pages = ["alternatives", "putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative"]
 fact = true
 src = "Alternatives"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופות"
 
 [segments.2bdd3bb048cd]
 pages = ["putty-alternative"]
 src = "PuTTY alternative for Mac, Linux and Windows | MyXterm"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה ל־PuTTY ל־Mac, Linux ו־Windows | MyXterm"
 
 [segments.8bd40d554192]
 pages = ["putty-alternative"]
 fact = true
 src = "A PuTTY alternative with tabs, a session tree and SFTP on the same connection. Free and open source for Mac, Linux and Windows; imports PuTTY sessions."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה ל־PuTTY עם לשוניות, עץ sessions ו־SFTP על אותו חיבור. חינמית ובקוד פתוח ל־Mac, Linux ו־Windows; מייבאת sessions של PuTTY."
 
 [segments.69134b38f416]
 pages = ["putty-alternative"]
 fact = true
 src = '''<a href="/">Home</a> / <a href="/alternatives">Alternatives</a> / PuTTY alternative'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/">דף הבית</a> / <a href="/alternatives">חלופות</a> / חלופה ל־PuTTY'''
 
 [segments.f344bc91c78b]
 pages = ["putty-alternative"]
 src = "A PuTTY alternative with tabs, for Mac, Linux and Windows"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה ל־PuTTY עם לשוניות, ל־Mac, Linux ו־Windows"
 
 [segments.52af6f6af376]
 pages = ["putty-alternative"]
 fact = true
 src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. PuTTY describes itself as a free implementation of SSH and Telnet for Windows and Unix platforms <a href="#s-putty" class="src">[1]</a>. This page is for PuTTY users who want tabs, a session tree and a file browser in the same window, and it says plainly where PuTTY is still the better pick.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''MyXterm הוא לקוח SSH ומנהל חיבורים חינמי ובקוד פתוח (Apache-2.0) ל־macOS, Linux ו־Windows, כרגע בגרסה <data/>, הגרסה היציבה האחרונה שלו. PuTTY מתארת את עצמה כמימוש חינמי של SSH ו־Telnet ל־Windows ולפלטפורמות Unix <a href="#s-putty" class="src">[1]</a>. העמוד מיועד למשתמשי PuTTY שרוצים לשוניות, עץ sessions ודפדפן קבצים באותו חלון, והוא אומר במפורש איפה PuTTY עדיין הבחירה הטובה יותר.'''
 
 [segments.2f1dbb2b9125]
 pages = ["putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative"]
 src = '''<a href="#glance">At a glance</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#glance">במבט מהיר</a>'''
 
 [segments.ca2a7d025da1]
 pages = ["putty-alternative"]
 src = '''<a href="#stay">Who should stay with PuTTY</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#stay">מי כדאי שיישאר עם PuTTY</a>'''
 
 [segments.133cef2e57b9]
 pages = ["putty-alternative"]
 src = '''<a href="#move">Moving your PuTTY sessions</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#move">העברת ה־sessions של PuTTY</a>'''
 
 [segments.b987e471271b]
 pages = ["putty-alternative"]
 src = "PuTTY and MyXterm at a glance"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "PuTTY ו־MyXterm במבט מהיר"
 
 [segments.d1376e3709be]
 pages = ["putty-alternative"]
 fact = true
 src = "PuTTY column: what the PuTTY site, manual and wishlist say, read on 28 November 2026. MyXterm column: status in features.toml with the feature ID."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "עמודת PuTTY: מה שכתובים אתר PuTTY, המדריך ורשימת הבקשות (wishlist), נקראו ב־28 בנובמבר 2026. עמודת MyXterm: הסטטוס ב־features.toml עם מזהה היכולת."
 
 [segments.718dccbbaddc]
 pages = ["putty-alternative"]
 fact = true
 src = "PuTTY and MyXterm compared"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "השוואה בין PuTTY ל־MyXterm"
 
 [segments.557b8cecbe3f]
 pages = ["putty-alternative"]
 fact = true
 src = "PuTTY (per its own site)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "PuTTY (לפי האתר שלה)"
 
 [segments.4f0273c429c7]
 pages = ["putty-alternative"]
 fact = true
 src = '''Windows and Unix <a href="#s-putty" class="src">[1]</a>. The FAQ doubts the core team will ever finish a Mac version <a href="#s-putty-faq" class="src">[3]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Windows ו־Unix <a href="#s-putty" class="src">[1]</a>. ב־FAQ מביעים ספק אם הצוות המרכזי יסיים אי פעם גרסה ל־Mac <a href="#s-putty-faq" class="src">[3]</a>'''
 
 [segments.e575d68f121a]
 pages = ["putty-alternative"]
 fact = true
 src = '''One native app for macOS, Windows and Linux <span class="st st-partial">partial</span> <span class="id">APP-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אפליקציה מקורית אחת ל־macOS, Windows ו־Linux <span class="st st-partial">חלקי</span> <span class="id">APP-001</span>'''
 
 [segments.5c2e100ca68a]
 pages = ["putty-alternative"]
 fact = true
 src = '''Free, MIT licence <a href="#s-putty-licence" class="src">[2]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חינמית, רישיון MIT <a href="#s-putty-licence" class="src">[2]</a>'''
 
 [segments.d37cd94ab398]
 pages = ["putty-alternative", "articles/free-ssh-connection-manager", "articles/mobaxterm-for-mac", "articles/securecrt-alternatives-network-engineers", "articles/putty-alternatives-fake-putty-downloads"]
 fact = true
 src = "Free, Apache-2.0, one edition"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חינמית, Apache-2.0, מהדורה אחת"
 
 [segments.1019490835bd]
 pages = ["putty-alternative", "securecrt-alternative", "xshell-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative", "articles/what-is-a-connection-manager"]
 fact = true
 src = "Protocols"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "פרוטוקולים"
 
 [segments.4bd740b624e7]
 pages = ["putty-alternative"]
 fact = true
 src = '''SSH, Telnet, Rlogin and SUPDUP <a href="#s-putty-ch1" class="src">[4]</a>; a local serial line <a href="#s-putty-ch3" class="src">[5]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''SSH, Telnet, Rlogin ו־SUPDUP <a href="#s-putty-ch1" class="src">[4]</a>; קו טורי מקומי <a href="#s-putty-ch3" class="src">[5]</a>'''
 
 [segments.eb2baabeaeb8]
 pages = ["putty-alternative"]
 fact = true
 src = '''SSH, Telnet, serial, mosh and local shells <span class="st st-partial">partial</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>; RDP in a built-in tab <span class="st st-partial">partial</span> <span class="id">PROTO-003</span>, VNC in the system client <span class="st st-partial">partial</span> <span class="id">SESS-111</span>; rlogin <span class="st st-planned">planned</span> <span class="id">PROTO-101</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''SSH, Telnet, serial, mosh ו־shells מקומיים <span class="st st-partial">חלקי</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>; RDP בלשונית מובנית <span class="st st-partial">חלקי</span> <span class="id">PROTO-003</span>, VNC בלקוח המערכת <span class="st st-partial">חלקי</span> <span class="id">SESS-111</span>; rlogin <span class="st st-planned">מתוכנן</span> <span class="id">PROTO-101</span>'''
 
 [segments.871d4619709f]
 pages = ["putty-alternative"]
 fact = true
 src = "Several sessions in one window"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כמה sessions בחלון אחד"
 
 [segments.2daffc5f2a93]
 pages = ["putty-alternative"]
 fact = true
 src = '''Tabbed windows are on the wishlist, rated <q>tricky</q> <a href="#s-putty-wish" class="src">[6]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''חלונות עם לשוניות נמצאים ב־wishlist, בדירוג <q>מסובך</q> <a href="#s-putty-wish" class="src">[6]</a>'''
 
 [segments.4ae7fed09758]
 pages = ["putty-alternative"]
 fact = true
 src = '''Tabs <span class="st st-partial">partial</span> <span class="id">TERM-003</span> and up to 9 split panes per tab <span class="st st-partial">partial</span> <span class="id">TERM-004</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לשוניות <span class="st st-partial">חלקי</span> <span class="id">TERM-003</span> ועד 9 חלוניות מפוצלות בלשונית <span class="st st-partial">חלקי</span> <span class="id">TERM-004</span>'''
 
 [segments.7cde6fb6facb]
 pages = ["putty-alternative", "articles/is-mobaxterm-free-for-work", "articles/mobaxterm-for-mac"]
 fact = true
 src = "Saved sessions"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "sessions שמורים"
 
 [segments.edb1fcdadb9f]
 pages = ["putty-alternative"]
 fact = true
 src = '''Stored in the Windows Registry, in <code>~/.putty</code> on Unix <a href="#s-putty-faq" class="src">[3]</a>; easier handling of many saved sessions is a wishlist item <a href="#s-putty-wish" class="src">[6]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''נשמרים ב־Windows Registry, וב־Unix ב־<code>~/.putty</code> <a href="#s-putty-faq" class="src">[3]</a>; טיפול קל יותר בהרבה sessions שמורים הוא פריט ב־wishlist <a href="#s-putty-wish" class="src">[6]</a>'''
 
 [segments.4524d175dc94]
 pages = ["putty-alternative"]
 fact = true
 src = '''A session tree with folders, environment tags, favourites and search, stored in a file in the app's data folder <span class="st st-partial">partial</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''עץ sessions עם תיקיות, תגי סביבה, מועדפים וחיפוש, שנשמר בקובץ בתיקיית הנתונים של האפליקציה <span class="st st-partial">חלקי</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>'''
 
 [segments.be146b37a009]
 pages = ["putty-alternative", "remote-desktop-manager-alternative", "remote-desktop-manager-license-key", "docs/guides/manage-many-ssh-sessions"]
 fact = true
 src = "Passwords"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "סיסמאות"
 
 [segments.d5f3fb8c179c]
 pages = ["putty-alternative"]
 fact = true
 src = '''Not remembered, on purpose <a href="#s-putty-faq" class="src">[3]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לא נזכרת, בכוונה <a href="#s-putty-faq" class="src">[3]</a>'''
 
 [segments.57da78e0cc14]
 pages = ["putty-alternative"]
 fact = true
 src = '''Optional, and only in the OS keychain, never in a file <span class="st st-partial">partial</span> <span class="id">VAULT-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''אופציונלי, ורק במאגר הסיסמאות של מערכת ההפעלה, אף פעם לא בקובץ <span class="st st-partial">חלקי</span> <span class="id">VAULT-001</span>'''
 
 [segments.f0d66a79c138]
 pages = ["putty-alternative"]
 fact = true
 src = "Keys"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מפתחות"
 
 [segments.742dc415330f]
 pages = ["putty-alternative"]
 fact = true
 src = '''PuTTYgen can export keys in OpenSSH format <a href="#s-putty-keys" class="src">[7]</a>; Pageant agent <a href="#s-putty-ch3" class="src">[5]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''PuTTYgen יכול לייצא מפתחות בפורמט OpenSSH <a href="#s-putty-keys" class="src">[7]</a>; agent בשם Pageant <a href="#s-putty-ch3" class="src">[5]</a>'''
 
 [segments.0bc5b7417a49]
 pages = ["putty-alternative"]
 fact = true
 src = '''OpenSSH keys and encrypted keys tested; PuTTY-format keys not tested yet <span class="st st-partial">partial</span> <span class="id">SSH-004</span>; ssh-agent, and Pageant on Windows (built, not verified) <span class="st st-partial">partial</span> <span class="id">SSH-005</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מפתחות OpenSSH ומפתחות מוצפנים נבדקו; מפתחות בפורמט PuTTY עדיין לא נבדקו <span class="st st-partial">חלקי</span> <span class="id">SSH-004</span>; ssh-agent, וב־Windows Pageant (נבנה, לא אומת) <span class="st st-partial">חלקי</span> <span class="id">SSH-005</span>'''
 
 [segments.558ee61356bc]
 pages = ["putty-alternative", "termius-alternative", "securecrt-alternative", "securecrt-license-key", "xshell-license-key"]
 fact = true
 src = "File transfer"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "העברת קבצים"
 
 [segments.ab7be8180345]
 pages = ["putty-alternative"]
 fact = true
 src = '''The PSCP and PSFTP command-line tools <a href="#s-putty" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''כלי שורת הפקודה PSCP ו־PSFTP <a href="#s-putty" class="src">[1]</a>'''
 
 [segments.333e8b45ff1a]
 pages = ["putty-alternative"]
 fact = true
 src = '''A Files dock on the SSH tab's own connection <span class="st st-partial">partial</span> <span class="id">SFTP-003</span> and a two-panel Commander <span class="st st-partial">partial</span> <span class="id">SFTP-005</span>, with verified transfers <span class="st st-partial">partial</span> <span class="id">XFER-002</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Files dock על החיבור של לשונית ה־SSH עצמה <span class="st st-partial">חלקי</span> <span class="id">SFTP-003</span> ו־Commander דו־חלוניתי <span class="st st-partial">חלקי</span> <span class="id">SFTP-005</span>, עם העברות מאומתות <span class="st st-partial">חלקי</span> <span class="id">XFER-002</span>'''
 
 [segments.a1ff37cd3fe9]
 pages = ["putty-alternative"]
 src = "Who should stay with PuTTY"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מי כדאי שיישאר עם PuTTY"
 
 [segments.ac5f4069c9d2]
 pages = ["putty-alternative"]
 fact = true
 src = '''<strong>You need something proven today.</strong> PuTTY is a released tool at version 0.85 <a href="#s-putty" class="src">[1]</a>; MyXterm has had stable releases only since December 2026, and no human or third-party security audit.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>אתם צריכים משהו שהוכיח את עצמו כבר היום.</strong> PuTTY היא כלי שפורסם, בגרסה 0.85 <a href="#s-putty" class="src">[1]</a>; ל־MyXterm יש גרסאות יציבות רק מאז דצמבר 2026, וללא ביקורת אבטחה אנושית או של צד שלישי.'''
 
 [segments.420530756cd0]
 pages = ["putty-alternative"]
 fact = true
 src = '''<strong>You script with Plink, PSCP or PSFTP.</strong> MyXterm has no command-line tools yet; a CLI launcher is <span class="st st-planned">planned</span> <span class="id">API-101</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>אתם כותבים סקריפטים עם Plink, PSCP או PSFTP.</strong> ל־MyXterm עדיין אין כלי שורת פקודה; CLI launcher <span class="st st-planned">מתוכנן</span> <span class="id">API-101</span>.'''
 
 [segments.0516ce6a1098]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>You use Rlogin, SUPDUP or raw TCP sessions.</strong> MyXterm doesn't open those (rlogin is planned, the others are not on the list)."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>אתם משתמשים ב־Rlogin, ב־SUPDUP או ב־sessions של raw TCP.</strong> MyXterm לא פותח אותם (rlogin מתוכנן, השאר אינם ברשימה)."
 
 [segments.2cdef8de8f00]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>You only open one or two hosts a day.</strong> For that, tabs and a session tree add little, and PuTTY is already familiar."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>אתם פותחים רק host אחד או שניים ביום.</strong> במקרה כזה לשוניות ועץ sessions מוסיפים מעט, ו־PuTTY כבר מוכרת לכם."
 
 [segments.db3d0e691ba3]
 pages = ["putty-alternative"]
 fact = true
 src = '''<strong>Tabs and splits.</strong> Many hosts in one window: tabs, up to 9 panes per tab, and typing into all panes of a tab at once with production panes left out unless you confirm <span class="st st-partial">partial</span> <span class="id">AUTO-003</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>לשוניות ופיצולים.</strong> הרבה hosts בחלון אחד: לשוניות, עד 9 חלוניות בלשונית, והקלדה בכל החלוניות של לשונית בבת אחת, כשחלוניות production מוחרגות אלא אם מאשרים <span class="st st-partial">חלקי</span> <span class="id">AUTO-003</span>.'''
 
 [segments.fe3336d79cc2]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>A session tree that scales.</strong> Folders, environment tags (PROD, STG, LAB), favourites and a filter, designed for 10,000+ saved sessions. Your PuTTY folder names (<code>Folder/Name</code>) become real folders on import."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>עץ sessions שמתאים לקנה מידה גדול.</strong> תיקיות, תגי סביבה (PROD, STG, LAB), מועדפים ומסנן, שתוכנן ל־10,000 sessions שמורים ויותר. שמות התיקיות שלכם מ־PuTTY (<code>Folder/Name</code>) הופכים בייבוא לתיקיות אמיתיות."
 
 [segments.b2a839c916f4]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>SFTP without a second login.</strong> The Files dock on an SSH tab reuses that tab's connection and is bound to its host; uploads are written to a temporary file, renamed into place and checked with SHA-256."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>SFTP בלי התחברות שנייה.</strong> ה־Files dock בלשונית SSH משתמש מחדש בחיבור של הלשונית וקשור ל־host שלה; העלאות נכתבות לקובץ זמני, משנות שם למקומן ונבדקות ב־SHA-256."
 
 [segments.0ea716fe1fff]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>On a Mac and on Linux too.</strong> The same app and the same session tree on every system you work on, with <kbd>⌘</kbd> shortcuts on macOS and <kbd>Ctrl+Shift</kbd> elsewhere."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>גם ב־Mac וגם ב־Linux.</strong> אותה אפליקציה ואותו עץ sessions בכל מערכת שאתם עובדים בה, עם קיצורי <kbd>⌘</kbd> ב־macOS ו־<kbd>Ctrl+Shift</kbd> בשאר המערכות."
 
 [segments.275cb36c066a]
 pages = ["putty-alternative"]
 fact = true
 src = '''<strong>Production marked in words.</strong> Every remote pane has an identity strip with host and environment that can't be hidden, and multi-line pastes need a confirmation <span class="st st-partial">partial</span> <span class="id">TERM-017</span> <span class="id">TERM-009</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>production מסומן במילים.</strong> בכל חלונית מרוחקת יש פס זהות עם host וסביבה שאי אפשר להסתיר, והדבקה של כמה שורות דורשת אישור <span class="st st-partial">חלקי</span> <span class="id">TERM-017</span> <span class="id">TERM-009</span>.'''
 
 [segments.95c13b2d1b37]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>Saved passwords if you want them.</strong> PuTTY doesn't store passwords. MyXterm can, but only in the macOS Keychain, Windows Credential Manager or the Linux Secret Service; there is no file fallback. On Windows and Linux the keychain code is checked in CI, not yet by hand."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>סיסמאות שמורות, אם רוצים.</strong> PuTTY לא שומרת סיסמאות. MyXterm יכול, אבל רק ב־Keychain של macOS, במנהל האישורים של Windows (Windows Credential Manager) או ב־Secret Service של Linux; אין גיבוי לקובץ. ב־Windows וב־Linux קוד ה־keychain נבדק ב־CI, ועדיין לא ידנית."
 
 [segments.f4d36e715bc0]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>Maturity.</strong> Stable releases only since December 2026: most features are partial against their specification, Windows and Linux builds are not code-signed yet (macOS builds are), the Windows build has been checked by hand only on Windows Server 2022 (it starts and passes its self-check, not yet on Windows 10 or 11) and Linux packages only install-tested in CI, and no human or third-party security audit has been done."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>בגרות.</strong> גרסאות יציבות רק מאז דצמבר 2026: רוב היכולות חלקיות ביחס למפרט שלהן, גרסאות Windows ו־Linux עדיין לא חתומות דיגיטלית (גרסאות macOS כן), גרסת Windows נבדקה ידנית רק ב־Windows Server 2022 (היא עולה ועוברת בדיקה עצמית, אך עדיין לא נבדקה ב־Windows 10 או 11), חבילות Linux נבדקו רק להתקנה ב־CI, ולא בוצעה ביקורת אבטחה אנושית או של צד שלישי."
 
 [segments.6bde2e454bab]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>PuTTY keys.</strong> Reading <code>.ppk</code> files is not tested yet. Convert them to OpenSSH format with PuTTYgen first (see below)."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>מפתחות PuTTY.</strong> קריאת קובצי <code>.ppk</code> עדיין לא נבדקה. המירו אותם קודם לפורמט OpenSSH באמצעות PuTTYgen (ראו בהמשך)."
 
 [segments.0285ee26daa6]
 pages = ["putty-alternative"]
 fact = true
 src = '''<strong>Port forwarding.</strong> The tunnel engine (local, remote, SOCKS, loopback by default) exists, but its tool tab is still being built <span class="st st-partial">partial</span> <span class="id">TUN-001</span>. X11 forwarding works in both SSH engines, untrusted by default <span class="st st-partial">partial</span> <span class="id">SSH-018</span>; agent forwarding <span class="st st-partial">partial</span> <span class="id">SSH-017</span> has a session setting with a warning, not yet checked in either SSH engine.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>הפניית פורטים.</strong> מנוע ה־tunnels (מקומי, מרוחק, SOCKS, ברירת מחדל loopback) קיים, אבל הלשונית שלו עדיין בבנייה <span class="st st-partial">חלקי</span> <span class="id">TUN-001</span>. הפניית X11 עובדת בשני מנועי ה־SSH, ובברירת מחדל ללא אמון <span class="st st-partial">חלקי</span> <span class="id">SSH-018</span>; הפניית agent <span class="st st-partial">חלקי</span> <span class="id">SSH-017</span> כוללת הגדרה ב־session עם אזהרה, ועדיין לא נבדקה באף אחד משני מנועי ה־SSH.'''
 
 [segments.f2f2ee2074cf]
 pages = ["putty-alternative"]
 fact = true
 src = "<strong>Imported session types.</strong> The PuTTY importer brings SSH sessions only. Telnet, serial, raw and Rlogin sessions are skipped and counted in the summary; you create those again by hand."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>סוגי sessions בייבוא.</strong> מייבא PuTTY מביא רק sessions של SSH. sessions של Telnet, serial, raw ו־Rlogin מדולגים ונספרים בסיכום; את אלה יוצרים מחדש ביד."
 
 [segments.dc37291ab6a8]
 pages = ["putty-alternative"]
 src = "Moving your PuTTY sessions"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "העברת ה־sessions של PuTTY"
 
 [segments.40a1037f69fe]
 pages = ["putty-alternative"]
 fact = true
 src = '''<strong>Windows:</strong> PuTTY keeps saved sessions in the Registry <a href="#s-putty-ch4" class="src">[8]</a>. Export them with <code>reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg</code>, or in Registry Editor right-click that key and choose Export. <strong>Linux:</strong> use the <code>~/.putty/sessions</code> folder as it is.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>Windows:</strong> PuTTY שומרת sessions ב־Registry <a href="#s-putty-ch4" class="src">[8]</a>. ייצאו אותם עם <code>reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty-sessions.reg</code>, או ב־Registry Editor לחצו קליק ימני על המפתח ובחרו Export. <strong>Linux:</strong> השתמשו בתיקייה <code>~/.putty/sessions</code> כמות שהיא.'''
 
 [segments.f5727842637a]
 pages = ["putty-alternative"]
 fact = true
 src = '''In MyXterm, run <q>Import from PuTTY…</q> (command palette, or Import on the Hosts page) and pick the <code>.reg</code> file or the sessions folder <span class="st st-partial">partial</span> <span class="id">SESS-006</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ב־MyXterm הריצו <q>Import from PuTTY…</q> (בלוח הפקודות, או Import בדף Hosts) ובחרו את קובץ ה־<code>.reg</code> או את תיקיית ה־sessions <span class="st st-partial">חלקי</span> <span class="id">SESS-006</span>.'''
 
 [segments.9827c4a15238]
 pages = ["putty-alternative"]
 fact = true
 src = "SSH sessions come across with host, port, user, key file, compression, keepalive and remote command; <code>Folder/Name</code> session names become folders. Proxy settings are reported, not applied. Re-importing the same file doesn't create duplicates."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "sessions של SSH עוברים עם host, פורט, משתמש, קובץ מפתח, דחיסה, keepalive ופקודה מרוחקת; שמות sessions בצורת <code>Folder/Name</code> הופכים לתיקיות. הגדרות proxy מדווחות ולא מוחלות. ייבוא חוזר של אותו קובץ לא יוצר כפילויות."
 
 [segments.aa520ee9607f]
 pages = ["putty-alternative"]
 fact = true
 src = '''<strong>Keys:</strong> load each <code>.ppk</code> into PuTTYgen and use Conversions, Export OpenSSH key <a href="#s-putty-keys" class="src">[7]</a>. Then point the session at the new file. The importer keeps <code>.ppk</code> paths and flags them so you can see which sessions need this.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>מפתחות:</strong> טענו כל קובץ <code>.ppk</code> ב־PuTTYgen והשתמשו ב־Conversions, Export OpenSSH key <a href="#s-putty-keys" class="src">[7]</a>. לאחר מכן כוונו את ה־session לקובץ החדש. המייבא שומר את הנתיבים של קובצי <code>.ppk</code> ומסמן אותם, כך שרואים אילו sessions צריכים את הצעד הזה.'''
 
 [segments.b783844e55bc]
 pages = ["putty-alternative"]
 fact = true
 src = "PuTTY has no saved passwords to bring over. If you want MyXterm to remember one, add it in MyXterm and it goes to the OS keychain."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "ב־PuTTY אין סיסמאות שמורות להעביר. אם רוצים ש־MyXterm יזכור סיסמה, מוסיפים אותה ב־MyXterm והיא נשמרת במאגר הסיסמאות של מערכת ההפעלה."
 
 [segments.cadaae090007]
 pages = ["putty-alternative"]
 fact = true
 src = '''The importer is tested on unit fixtures (registry exports in UTF-16 and ANSI, the Unix folder layout, broken input), not yet on a large real-world PuTTY export. If something doesn't come across, please <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a> without hostnames.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''המייבא נבדק על fixtures של בדיקות יחידה (ייצוא registry ב־UTF-16 וב־ANSI, מבנה התיקיות של Unix, קלט פגום), ועדיין לא על ייצוא PuTTY גדול מהעולם האמיתי. אם משהו לא עובר, <a href="https://github.com/adramelech/MyXterm/issues">פתחו issue</a> בלי שמות hosts.'''
 
 [segments.28ee66cd7e05]
 pages = ["putty-alternative"]
 fact = true
 src = "Is there a PuTTY alternative for Mac?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם יש חלופה ל־PuTTY ל־Mac?"
 
 [segments.22d8f268e2e8]
 pages = ["putty-alternative"]
 fact = true
 src = "Yes. MyXterm runs natively on macOS as well as Windows and Linux, and it can import the ~/.putty/sessions folder or a .reg export from Windows. Its stable releases started in December 2026; Windows and Linux builds are not code-signed yet. The PuTTY FAQ says the core PuTTY team is unlikely to finish a Mac version."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כן. MyXterm רץ באופן מקורי ב־macOS וגם ב־Windows וב־Linux, ויכול לייבא את התיקייה ~/.putty/sessions או ייצוא .reg מ־Windows. הגרסאות היציבות שלו התחילו בדצמבר 2026; גרסאות Windows ו־Linux עדיין לא חתומות דיגיטלית. ב־FAQ של PuTTY כתוב שצוות PuTTY המרכזי כנראה לא יסיים גרסה ל־Mac."
 
 [segments.3891644fec31]
 pages = ["putty-alternative"]
 fact = true
 src = "Is MyXterm a PuTTY alternative with tabs?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם MyXterm הוא חלופה ל־PuTTY עם לשוניות?"
 
 [segments.38211095ba9a]
 pages = ["putty-alternative"]
 fact = true
 src = "Yes. MyXterm opens SSH, Telnet and serial sessions in tabs, with up to 9 split panes per tab and a session tree with folders. Tabbed windows are on the PuTTY wishlist, rated tricky."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כן. MyXterm פותח sessions של SSH, Telnet ו־serial בלשוניות, עם עד 9 חלוניות מפוצלות בלשונית ועץ sessions עם תיקיות. חלונות עם לשוניות נמצאים ב־wishlist של PuTTY, בדירוג מסובך."
 
 [segments.c5ab83261d7e]
 pages = ["putty-alternative"]
 fact = true
 src = "Can MyXterm import my PuTTY sessions?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם MyXterm יכול לייבא את ה־sessions שלי מ־PuTTY?"
 
 [segments.da6269a9583e]
 pages = ["putty-alternative"]
 fact = true
 src = "Yes, the SSH ones: from a .reg export of the PuTTY Sessions registry key on Windows, or the ~/.putty/sessions folder on Linux. Telnet, serial and other session types are skipped and counted. PuTTY stores no passwords, so there are none to import."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כן, את אלה של SSH: מייצוא .reg של מפתח ה־registry בשם PuTTY Sessions ב־Windows, או מהתיקייה ~/.putty/sessions ב־Linux. sessions של Telnet, serial וסוגים אחרים מדולגים ונספרים. PuTTY לא שומרת סיסמאות, ולכן אין סיסמאות לייבא."
 
 [segments.31acedc4ad89]
 pages = ["putty-alternative"]
 fact = true
 src = "Can I use my PuTTY .ppk keys in MyXterm?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם אפשר להשתמש במפתחות ה־.ppk שלי מ־PuTTY ב־MyXterm?"
 
 [segments.e38fcc036ab6]
 pages = ["putty-alternative"]
 fact = true
 src = "Convert them first. PuTTY-format keys are on the feature list but not tested yet, so export each key in OpenSSH format with PuTTYgen (Conversions, Export OpenSSH key) and use that file."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "המירו אותם קודם. מפתחות בפורמט PuTTY נמצאים ברשימת היכולות אך עדיין לא נבדקו, לכן ייצאו כל מפתח בפורמט OpenSSH באמצעות PuTTYgen (Conversions, Export OpenSSH key) והשתמשו בקובץ הזה."
 
 [segments.aa1f43ca712f]
 pages = ["putty-alternative"]
 fact = true
 src = "Is MyXterm free like PuTTY?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם MyXterm חינמי כמו PuTTY?"
 
 [segments.3b2409b7f49b]
 pages = ["putty-alternative"]
 fact = true
 src = "Yes. MyXterm is free and open source under Apache-2.0, for personal and commercial use, with no paid edition and no account. PuTTY is free under the MIT licence."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כן. MyXterm חינמי ובקוד פתוח תחת Apache-2.0, לשימוש אישי ומסחרי, ללא מהדורה בתשלום וללא חשבון. PuTTY חינמית תחת רישיון MIT."
 
 [segments.088f88e716da]
 pages = ["putty-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative"]
 fact = true
 src = '''All read on 28 November 2026. Vendors change their pages, prices and licences; check the source before you decide. MyXterm statuses are from <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> on the same day, with the feature ID; <q>partial</q> means it works in the app but does not meet its full acceptance criteria yet.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הכול נקרא ב־28 בנובמבר 2026. ספקים משנים את הדפים, המחירים והרישיונות שלהם; בדקו במקור לפני שתחליטו. הסטטוסים של MyXterm לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> מאותו יום, עם מזהה היכולת; <q>partial</q> (חלקי) פירושו שהיכולת עובדת באפליקציה אך עדיין לא עומדת בכל קריטריוני הקבלה שלה.'''
 
 [segments.4c2bf071426f]
 pages = ["putty-alternative", "articles/move-putty-sessions-to-mac-linux"]
 fact = true
 src = '''PuTTY FAQ, A.2.2 (passwords), A.3.2 (Mac version), A.5.2 (where data is stored): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''PuTTY FAQ, סעיפים A.2.2 (סיסמאות), A.3.2 (גרסה ל־Mac), A.5.2 (היכן נשמרים הנתונים): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">chiark.greenend.org.uk/~sgtatham/putty/faq.html</a>'''
 
 [segments.9d0771aa43ea]
 pages = ["putty-alternative"]
 fact = true
 src = '''PuTTY manual, chapter 1 (introduction): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מדריך PuTTY, פרק 1 (מבוא): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html</a>'''
 
 [segments.2ffd1e3b64a8]
 pages = ["putty-alternative"]
 fact = true
 src = '''PuTTY manual, chapter 3 (§3.6 serial line, §3.11.3.9 Pageant): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מדריך PuTTY, פרק 3 (§3.6 קו טורי, §3.11.3.9 Pageant): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html</a>'''
 
 [segments.514a3a1b5599]
 pages = ["putty-alternative"]
 fact = true
 src = '''PuTTY wishlist (<q>multiple-connections</q>, <q>many-sessions</q>): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/wishlist/">chiark.greenend.org.uk/~sgtatham/putty/wishlist</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ה־wishlist של PuTTY (<q>multiple-connections</q>, <q>many-sessions</q>): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/wishlist/">chiark.greenend.org.uk/~sgtatham/putty/wishlist</a>'''
 
 [segments.6dbf732eb91e]
 pages = ["putty-alternative", "articles/move-putty-sessions-to-mac-linux"]
 fact = true
 src = '''PuTTY manual, §8.2.15 (private keys in other formats): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מדריך PuTTY, §8.2.15 (מפתחות פרטיים בפורמטים אחרים): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter8.html</a>'''
 
 [segments.2fe63fa20819]
 pages = ["putty-alternative", "articles/move-putty-sessions-to-mac-linux"]
 fact = true
 src = '''PuTTY manual, §4.1.2 (saved sessions in the Registry): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''מדריך PuTTY, §4.1.2 (sessions שמורים ב־Registry): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html">the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html</a>'''
 
 [segments.4461426bc5df]
 pages = ["putty-alternative"]
 src = '''Comparing other free Windows clients with tabs and an SFTP panel? See <a href="/articles/free-ssh-client-windows">Free SSH client for Windows with tabs and SFTP</a>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''משווים לקוחות Windows חינמיים אחרים עם לשוניות ופאנל SFTP? ראו <a href="/articles/free-ssh-client-windows">לקוח SSH חינמי ל־Windows עם לשוניות ו־SFTP</a>.'''
 
 [segments.360fbe8588ad]
 pages = ["putty-alternative", "termius-alternative", "securecrt-alternative", "xshell-alternative", "royal-ts-alternative", "remote-desktop-manager-alternative", "tabby-alternative", "mremoteng-alternative", "remmina-alternative", "windterm-alternative", "electerm-alternative"]
 fact = true
 src = '''<a href="/alternatives">All alternatives compared</a>, and the full <a href="/mobaxterm-alternative">MobaXterm comparison</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/alternatives">כל החלופות בהשוואה</a>, וגם <a href="/mobaxterm-alternative">ההשוואה המלאה ל־MobaXterm</a>'''
 
 [segments.890845662538]
 pages = ["putty-alternative"]
 fact = true
 src = '''<a href="/securecrt-alternative">SecureCRT alternative</a> and <a href="/xshell-alternative">Xshell alternative</a>, for other Windows SSH clients'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/securecrt-alternative">חלופה ל־SecureCRT</a> ו<a href="/xshell-alternative">חלופה ל־Xshell</a>, ללקוחות SSH אחרים ל־Windows'''
 
 [segments.8c8a36167561]
 pages = ["putty-alternative"]
 src = "PuTTY are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "PuTTY הוא סימן מסחרי של בעליו; MyXterm אינו קשור אליו, אינו מאושר על ידו ואינו ממומן על ידו. השם מוזכר רק כדי לתאר תאימות והבדלים."
 
 [segments.1eb985f773f9]
 pages = ["putty-alternative"]
 fact = true
 src = "PuTTY alternative"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה ל־PuTTY"
 
 [segments.47452f4b5b5d]
 pages = ["termius-alternative"]
 src = "Termius alternative, free and open source | MyXterm"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה ל־Termius, חינמית ובקוד פתוח | MyXterm"
 
 [segments.0b59843fad7c]
 pages = ["termius-alternative"]
 fact = true
 src = "A free, open-source Termius alternative for desktop SSH and SFTP: no account, no subscription, secrets in your OS keychain. Mac, Linux, Windows."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה חינמית ובקוד פתוח ל־Termius ל־SSH ול־SFTP בשולחן העבודה: בלי חשבון, בלי מנוי, והסודות במאגר הסיסמאות של מערכת ההפעלה. Mac, Linux, Windows."
 
 [segments.79ae2fe6e69f]
 pages = ["termius-alternative"]
 fact = true
 src = '''<a href="/">Home</a> / <a href="/alternatives">Alternatives</a> / Termius alternative'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/">דף הבית</a> / <a href="/alternatives">חלופות</a> / חלופה ל־Termius'''
 
 [segments.a57e17f08cde]
 pages = ["termius-alternative"]
 src = "A free, open-source Termius alternative for the desktop"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה חינמית ובקוד פתוח ל־Termius בשולחן העבודה"
 
 [segments.92619146fb21]
 pages = ["termius-alternative"]
 fact = true
 src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. Termius calls itself a modern SSH client for Mac, Windows, Linux, iOS and Android <a href="#s-termius" class="src">[1]</a>, with a free Starter plan and paid plans that add cloud sync and team vaults <a href="#s-termius-pricing" class="src">[2]</a>. MyXterm is a different trade: desktop only, nothing to sign up for, and no paid tier.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''MyXterm הוא לקוח SSH ומנהל חיבורים חינמי ובקוד פתוח (Apache-2.0) ל־macOS, Linux ו־Windows, כרגע בגרסה <data/>, הגרסה היציבה האחרונה שלו. Termius מגדירה את עצמה כלקוח SSH מודרני ל־Mac, Windows, Linux, iOS ו־Android <a href="#s-termius" class="src">[1]</a>, עם תוכנית Starter חינמית ותוכניות בתשלום שמוסיפות סנכרון בענן וכספות לצוותים <a href="#s-termius-pricing" class="src">[2]</a>. MyXterm הוא פשרה אחרת: שולחן עבודה בלבד, בלי הרשמה, ובלי שכבה בתשלום.'''
 
 [segments.bb7884e0e807]
 pages = ["termius-alternative"]
 src = '''<a href="#stay">Who should stay with Termius</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#stay">מי כדאי שיישאר עם Termius</a>'''
 
 [segments.bc6d040e734f]
 pages = ["termius-alternative", "tabby-alternative", "termius-pro-free"]
 src = '''<a href="#move">Moving your hosts</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#move">העברת ה־hosts שלכם</a>'''
 
 [segments.45eece7f2fdf]
 pages = ["termius-alternative"]
 src = "Termius and MyXterm at a glance"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "Termius ו־MyXterm במבט מהיר"
 
 [segments.5a8fdd274526]
 pages = ["termius-alternative"]
 fact = true
 src = "Termius column: Termius's home and pricing pages, read on 28 November 2026. Prices change; check the source."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "עמודת Termius: דף הבית ודף המחירים של Termius, נקראו ב־28 בנובמבר 2026. מחירים משתנים; בדקו במקור."
 
 [segments.84f7a3e19ada]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = "Termius and MyXterm compared"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "השוואה בין Termius ל־MyXterm"
 
 [segments.89ffbee51f5d]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = "Termius (per termius.com)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "Termius (לפי termius.com)"
 
 [segments.c7b53e3b63d8]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = '''Mac, Windows, Linux, iOS and Android <a href="#s-termius" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Mac, Windows, Linux, iOS ו־Android <a href="#s-termius" class="src">[1]</a>'''
 
 [segments.e5bc3cbb00a0]
 pages = ["termius-alternative"]
 fact = true
 src = '''macOS, Windows and Linux desktop only <span class="st st-partial">partial</span> <span class="id">APP-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שולחן עבודה בלבד: macOS, Windows ו־Linux <span class="st st-partial">חלקי</span> <span class="id">APP-001</span>'''
 
 [segments.236ebcd2d2ab]
 pages = ["termius-alternative"]
 fact = true
 src = '''Starter free, also for commercial use; Pro $10 per month; Team $20 and Business $30 per seat per month, billed annually; Enterprise on request <a href="#s-termius-pricing" class="src">[2]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Starter חינמית, גם לשימוש מסחרי; Pro ב־$10 לחודש; Team ב־$20 ו־Business ב־$30 לכל מושב לחודש, בחיוב שנתי; Enterprise לפי בקשה <a href="#s-termius-pricing" class="src">[2]</a>'''
 
 [segments.3836979051e0]
 pages = ["termius-alternative"]
 fact = true
 src = "Free for everyone, one edition, Apache-2.0"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חינמי לכולם, מהדורה אחת, Apache-2.0"
 
 [segments.c0423816c163]
 pages = ["termius-alternative"]
 fact = true
 src = "Free tier"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "שכבה חינמית"
 
 [segments.b37995630383]
 pages = ["termius-alternative"]
 fact = true
 src = '''Starter: local vault, SSH and SFTP, AI-powered autocomplete, port forwarding <a href="#s-termius-pricing" class="src">[2]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Starter: כספת מקומית, SSH ו־SFTP, השלמה אוטומטית מבוססת AI, הפניית פורטים <a href="#s-termius-pricing" class="src">[2]</a>'''
 
 [segments.1147e2523bf3]
 pages = ["termius-alternative"]
 fact = true
 src = "Everything the app has; there is no other tier"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "כל מה שיש באפליקציה; אין שכבה אחרת"
 
 [segments.0448ac37db5a]
 pages = ["termius-alternative"]
 fact = true
 src = "Sync and vault"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "סנכרון וכספת"
 
 [segments.8f22ad9f58eb]
 pages = ["termius-alternative"]
 fact = true
 src = '''Sync across mobile and desktop and a personal cloud vault on Pro; team vaults on Team and Business <a href="#s-termius-pricing" class="src">[2]</a>; vaults described as end-to-end encrypted <a href="#s-termius" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''סנכרון בין נייד לשולחן עבודה וכספת אישית בענן ב־Pro; כספות לצוותים ב־Team וב־Business <a href="#s-termius-pricing" class="src">[2]</a>; הכספות מתוארות כמוצפנות מקצה לקצה <a href="#s-termius" class="src">[1]</a>'''
 
 [segments.821ea12fee74]
 pages = ["termius-alternative"]
 fact = true
 src = '''No sync and no cloud. Sessions in a local file, secrets in the OS keychain <span class="st st-partial">partial</span> <span class="id">SESS-001</span> <span class="id">VAULT-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''בלי סנכרון ובלי ענן. sessions בקובץ מקומי, סודות במאגר הסיסמאות של מערכת ההפעלה <span class="st st-partial">חלקי</span> <span class="id">SESS-001</span> <span class="id">VAULT-001</span>'''
 
 [segments.5205b2be7d98]
 pages = ["termius-alternative"]
 fact = true
 src = '''SFTP in every plan <a href="#s-termius-pricing" class="src">[2]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''SFTP בכל תוכנית <a href="#s-termius-pricing" class="src">[2]</a>'''
 
 [segments.df307fd72bbb]
 pages = ["termius-alternative"]
 fact = true
 src = '''Files dock on the tab's own connection and a two-panel Commander <span class="st st-partial">partial</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Files dock על החיבור של הלשונית עצמה ו־Commander דו־חלוניתי <span class="st st-partial">חלקי</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>'''
 
 [segments.27b08c302fdb]
 pages = ["termius-alternative"]
 fact = true
 src = "Other session types"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "סוגי sessions אחרים"
 
 [segments.0a4bef36f343]
 pages = ["termius-alternative", "securecrt-alternative", "termius-pro-free", "remote-desktop-manager-license-key"]
 fact = true
 src = "Not compared here"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לא מושווה כאן"
 
 [segments.a339300cfd21]
 pages = ["termius-alternative"]
 fact = true
 src = '''Telnet, serial, mosh, local shells <span class="st st-partial">partial</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-111</span>; RDP in a built-in tab <span class="st st-partial">partial</span> <span class="id">PROTO-003</span>; VNC in a built-in tab <span class="st st-in_progress">in progress</span> <span class="id">PROTO-004</span> or the system VNC app <span class="st st-partial">partial</span> <span class="id">SESS-111</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Telnet, serial, mosh, shells מקומיים <span class="st st-partial">חלקי</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span> <span class="id">TERM-111</span>; RDP בלשונית מובנית <span class="st st-partial">חלקי</span> <span class="id">PROTO-003</span>; VNC בלשונית מובנית <span class="st st-in_progress">בתהליך</span> <span class="id">PROTO-004</span> או באפליקציית ה־VNC של המערכת <span class="st st-partial">חלקי</span> <span class="id">SESS-111</span>'''
 
 [segments.138a36ff109e]
 pages = ["termius-alternative"]
 fact = true
 src = "Terminal settings"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "הגדרות מסוף"
 
 [segments.227dd0a17149]
 pages = ["termius-alternative"]
 fact = true
 src = '''Any fixed-width font installed on the computer, size, colour schemes and your own 16 ANSI colours; a terminal type per session such as vt100 <span class="st st-partial">partial</span> <span class="id">TERM-126</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''כל גופן ברוחב קבוע שמותקן במחשב, גודל, ערכות צבעים ו־16 צבעי ה־ANSI שלכם; סוג מסוף לכל session, כמו vt100 <span class="st st-partial">חלקי</span> <span class="id">TERM-126</span>'''
 
 [segments.0456c920ed2c]
 pages = ["termius-alternative", "securecrt-alternative"]
 fact = true
 src = "Paste safety"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "בטיחות הדבקה"
 
 [segments.8615264f5a57]
 pages = ["termius-alternative", "securecrt-alternative"]
 fact = true
 src = '''A paste with a line break or hidden characters waits for Enter and shows the text line by line; always on for PROD <span class="st st-partial">partial</span> <span class="id">TERM-009</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הדבקה עם מעבר שורה או תווים נסתרים ממתינה ל־Enter ומציגה את הטקסט שורה אחר שורה; תמיד פעילה ב־PROD <span class="st st-partial">חלקי</span> <span class="id">TERM-009</span>'''
 
 [segments.4cfa7147c800]
 pages = ["termius-alternative"]
 src = '''A multi-line paste waits for Enter and shows what will be sent. Windows 11, synthetic demo data. <span class="view-hint">View full window</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הדבקה של כמה שורות ממתינה ל־Enter ומציגה מה יישלח. Windows 11, נתוני הדגמה סינתטיים. <span class="view-hint">הצגת החלון המלא</span>'''
 
 [segments.6e62980781a4]
 pages = ["termius-alternative"]
 src = "An SSH tab with the 16 ANSI colours shown as numbered blocks above a directory listing, using colours set in Settings."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לשונית SSH עם 16 צבעי ה־ANSI מוצגים כבלוקים ממוספרים מעל רשימת תיקייה, בצבעים שנקבעו ב־Settings."
 
 [segments.a5ece4f4e163]
 pages = ["termius-alternative"]
 src = '''Your own 16 terminal colours in an SSH session. Windows 11, synthetic demo data. <span class="view-hint">View full window</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''16 צבעי המסוף שלכם ב־session של SSH. Windows 11, נתוני הדגמה סינתטיים. <span class="view-hint">הצגת החלון המלא</span>'''
 
 [segments.bb848a1b9e2d]
 pages = ["termius-alternative"]
 src = "Who should stay with Termius"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מי כדאי שיישאר עם Termius"
 
 [segments.3fe4896b1b0b]
 pages = ["termius-alternative"]
 fact = true
 src = "<strong>You SSH from a phone or tablet.</strong> Termius lists iOS and Android apps. MyXterm has none; mobile apps are planned, with no date."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>אתם מתחברים ב־SSH מטלפון או מטאבלט.</strong> ל־Termius יש אפליקציות iOS ו־Android. ל־MyXterm אין; אפליקציות לנייד מתוכננות, ללא תאריך."
 
 [segments.a28e4402e93e]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = "<strong>You want your hosts on every device.</strong> Termius Pro lists sync across mobile and desktop. MyXterm has no sync."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>אתם רוצים את ה־hosts שלכם בכל מכשיר.</strong> ב־Termius Pro יש סנכרון בין נייד לשולחן עבודה. ל־MyXterm אין סנכרון."
 
 [segments.44b6098c9e52]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = "<strong>Your team shares a vault.</strong> Termius Team and Business list team vaults. MyXterm has no shared vault."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>הצוות שלכם חולק כספת.</strong> ב־Termius Team וב־Business יש כספות לצוותים. ל־MyXterm אין כספת משותפת."
 
 [segments.33dc9c112433]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = '''<strong>You want a more complete product now.</strong> Most MyXterm features are partial against their full specification (<a href="/docs/features">feature status</a>).'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>אתם רוצים מוצר שלם יותר כבר עכשיו.</strong> רוב היכולות של MyXterm חלקיות ביחס למפרט המלא שלהן (<a href="/docs/features">סטטוס היכולות</a>).'''
 
 [segments.da6741cf0db6]
 pages = ["termius-alternative"]
 fact = true
 src = "<strong>No account and no cloud.</strong> You download it and connect. There is no MyXterm server to hold your host list, and the app sends no telemetry."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>בלי חשבון ובלי ענן.</strong> מורידים ומתחברים. אין שרת של MyXterm שמחזיק את רשימת ה־hosts שלכם, והאפליקציה לא שולחת טלמטריה."
 
 [segments.6a9bb1dc2ade]
 pages = ["termius-alternative"]
 fact = true
 src = "<strong>No subscription and no feature gates.</strong> Everything MyXterm can do is in the one free edition, for companies too. The source is Apache-2.0, so you can read and build it yourself."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>בלי מנוי ובלי יכולות שננעלו מאחורי תשלום.</strong> כל מה ש־MyXterm יודע לעשות נמצא במהדורה החינמית היחידה, גם לחברות. קוד המקור הוא Apache-2.0, כך שאפשר לקרוא אותו ולבנות אותו בעצמכם."
 
 [segments.993da691302d]
 pages = ["termius-alternative"]
 fact = true
 src = '''<strong>Secrets in the OS keychain.</strong> macOS Keychain, Windows Credential Manager or the Linux Secret Service, never a MyXterm file or server. A credential can also come from 1Password, Bitwarden or KeePassXC through their command-line tools at connect time (not on Windows yet) <span class="st st-partial">partial</span> <span class="id">VAULT-102</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>סודות במאגר הסיסמאות של מערכת ההפעלה.</strong> Keychain של macOS, מנהל האישורים של Windows (Windows Credential Manager) או Secret Service של Linux, אף פעם לא בקובץ או בשרת של MyXterm. פרטי הזדהות יכולים לבוא גם מ־1Password, מ־Bitwarden או מ־KeePassXC דרך כלי שורת הפקודה שלהם בזמן ההתחברות (עדיין לא ב־Windows) <span class="st st-partial">חלקי</span> <span class="id">VAULT-102</span>.'''
 
 [segments.7126f17a651e]
 pages = ["termius-alternative"]
 fact = true
 src = "<strong>Made for large inventories.</strong> A session tree with folders, environment tags and favourites, designed for 10,000+ saved sessions, plus imports from MobaXterm, PuTTY and SecureCRT."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>נבנה למלאי גדול.</strong> עץ sessions עם תיקיות, תגי סביבה ומועדפים, שתוכנן ל־10,000 sessions שמורים ויותר, וכן ייבוא מ־MobaXterm, מ־PuTTY ומ־SecureCRT."
 
 [segments.63278f2ac6ec]
 pages = ["termius-alternative"]
 fact = true
 src = '''<strong>Network gear and console work.</strong> Serial consoles with vendor presets, Telnet with an <q>unencrypted</q> identity strip, and keyword highlighting with a network-devices rule set <span class="st st-partial">partial</span> <span class="id">TERM-015</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>ציוד רשת ועבודה מול קונסולה.</strong> קונסולות טוריות עם הגדרות מוכנות לפי יצרן, Telnet עם פס זהות שמסמן <q>unencrypted</q>, והדגשת מילות מפתח עם ערכת כללים לציוד רשת <span class="st st-partial">חלקי</span> <span class="id">TERM-015</span>.'''
 
 [segments.36a84b122b78]
 pages = ["termius-alternative"]
 fact = true
 src = "<strong>Production safety.</strong> Every remote pane shows host and environment in a strip that can't be hidden; a changed host key is a hard stop."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>בטיחות ב־production.</strong> בכל חלונית מרוחקת מופיעים host וסביבה בפס שאי אפשר להסתיר; host key ששונה עוצר את החיבור לגמרי."
 
 [segments.5c06c271aa95]
 pages = ["termius-alternative"]
 fact = true
 src = '''<strong>Mobile and sync:</strong> none. Read-only shared session lists over HTTPS or SFTP are <span class="st st-planned">planned</span> <span class="id">SESS-108</span>; that is not device sync.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>נייד וסנכרון:</strong> אין. רשימות sessions משותפות לקריאה בלבד דרך HTTPS או SFTP <span class="st st-planned">מתוכנן</span> <span class="id">SESS-108</span>; זה לא סנכרון בין מכשירים.'''
 
 [segments.8b5309673f43]
 pages = ["termius-alternative"]
 fact = true
 src = '''<strong>Autocomplete:</strong> Termius lists AI-powered autocomplete on its free plan. MyXterm has nothing like it; an optional local assistant, off by default, is <span class="st st-planned">planned</span> <span class="id">AI-001</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>השלמה אוטומטית:</strong> Termius מציגה השלמה אוטומטית מבוססת AI בתוכנית החינמית. ל־MyXterm אין משהו כזה; עוזר מקומי אופציונלי, כבוי כברירת מחדל, <span class="st st-planned">מתוכנן</span> <span class="id">AI-001</span>.'''
 
 [segments.ea778812d838]
 pages = ["termius-alternative"]
 fact = true
 src = '''<strong>Snippets:</strong> <span class="st st-planned">planned</span> <span class="id">AUTO-001</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>Snippets:</strong> <span class="st st-planned">מתוכנן</span> <span class="id">AUTO-001</span>.'''
 
 [segments.ba8b752470a6]
 pages = ["termius-alternative"]
 fact = true
 src = '''<strong>Port forwarding:</strong> a Tunnels tab runs saved local, remote and SOCKS forwards, but not yet everything in its specification <span class="st st-partial">partial</span> <span class="id">TUN-001</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>הפניית פורטים:</strong> לשונית Tunnels מריצה הפניות מקומיות, מרוחקות ו־SOCKS שמורות, אך עדיין לא את כל מה שבמפרט שלה <span class="st st-partial">חלקי</span> <span class="id">TUN-001</span>.'''
 
 [segments.638661b7f332]
 pages = ["termius-alternative", "securecrt-alternative"]
 fact = true
 src = "<strong>Maturity:</strong> stable releases only since 6 December 2026; signed and notarized on macOS but not code-signed on Windows and Linux; most changes in 0.1.3 have automated tests only so far; no third-party security audit."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>בגרות:</strong> גרסאות יציבות רק מאז 6 בדצמבר 2026; חתומות ומאושרות ב־Apple ב־macOS, אך לא חתומות דיגיטלית ב־Windows וב־Linux; רוב השינויים ב־0.1.3 נבדקו עד כה בבדיקות אוטומטיות בלבד; ללא ביקורת אבטחה של צד שלישי."
 
 [segments.3372269f7878]
 pages = ["termius-alternative"]
 src = "Moving your hosts from Termius"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "העברת ה־hosts מ־Termius"
 
 [segments.ebfe35caf0e9]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = "MyXterm has no Termius importer, and none is on the feature list. What works today:"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "ב־MyXterm אין מייבא של Termius, וגם אין כזה ברשימת היכולות. מה שעובד היום:"
 
 [segments.256631aa27d3]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = '''<strong>If your hosts are in <code>~/.ssh/config</code></strong>, MyXterm reads them (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">partial</span> <span class="id">SSH-011</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>אם ה־hosts שלכם נמצאים ב־<code>~/.ssh/config</code></strong>, MyXterm קורא אותם (Host, HostName, User, Port, ProxyJump, IdentityFile, Include) <span class="st st-partial">חלקי</span> <span class="id">SSH-011</span>.'''
 
 [segments.383d84898173]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = '''<strong>Quick connect</strong> takes <code>user@host:port</code>, <code>ssh://</code> URLs and common <code>ssh</code> flags (<code>-p</code>, <code>-l</code>, <code>-J</code>, <code>-i</code>), and you can save the result <span class="st st-partial">partial</span> <span class="id">SESS-004</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>Quick connect</strong> מקבל <code>user@host:port</code>, כתובות <code>ssh://</code> ודגלי <code>ssh</code> נפוצים (<code>-p</code>, <code>-l</code>, <code>-J</code>, <code>-i</code>), ואפשר לשמור את התוצאה <span class="st st-partial">חלקי</span> <span class="id">SESS-004</span>.'''
 
 [segments.40435bc66639]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = '''CSV and JSON import is <span class="st st-planned">planned</span> <span class="id">SESS-007</span>.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ייבוא CSV ו־JSON <span class="st st-planned">מתוכנן</span> <span class="id">SESS-007</span>.'''
 
 [segments.6356d3e0b219]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = "Keys: point sessions at your OpenSSH key files, or use your ssh-agent. Passwords go into the OS keychain when you add them."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מפתחות: כוונו sessions לקובצי מפתח OpenSSH שלכם, או השתמשו ב־ssh-agent. סיסמאות נכנסות למאגר הסיסמאות של מערכת ההפעלה כשמוסיפים אותן."
 
 [segments.1835f86c1da4]
 pages = ["termius-alternative"]
 fact = true
 src = "For desktop SSH and SFTP, yes: MyXterm is free for everyone under Apache-2.0, with no account and no paid plan. It has no mobile apps and no sync, and most of its features are partial, so Termius is more finished today."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לשולחן עבודה עם SSH ו־SFTP, כן: MyXterm חינמי לכולם תחת Apache-2.0, בלי חשבון ובלי תוכנית בתשלום. אין לו אפליקציות לנייד ואין סנכרון, ורוב היכולות שלו חלקיות, ולכן Termius שלמה יותר היום."
 
 [segments.9ed424efb772]
 pages = ["termius-alternative", "termius-pro-free"]
 fact = true
 src = "Does MyXterm need an account?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם MyXterm דורש חשבון?"
 
 [segments.c8197e737866]
 pages = ["termius-alternative"]
 fact = true
 src = "No. There is no sign-up, no login and no MyXterm server. Sessions are stored on your computer and saved secrets in your OS keychain."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לא. אין הרשמה, אין התחברות ואין שרת של MyXterm. ה־sessions נשמרים במחשב שלכם, והסודות השמורים במאגר הסיסמאות של מערכת ההפעלה."
 
 [segments.ef2b8a18809c]
 pages = ["termius-alternative"]
 fact = true
 src = "Does MyXterm sync hosts between devices?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם MyXterm מסנכרן hosts בין מכשירים?"
 
 [segments.c419a99dca6f]
 pages = ["termius-alternative"]
 fact = true
 src = "No. MyXterm has no sync and no cloud vault. Read-only shared session lists over HTTPS or SFTP are planned, but not device sync."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לא. ל־MyXterm אין סנכרון ואין כספת בענן. רשימות sessions משותפות לקריאה בלבד דרך HTTPS או SFTP מתוכננות, אך זה לא סנכרון בין מכשירים."
 
 [segments.0ddb589ff009]
 pages = ["termius-alternative"]
 fact = true
 src = "Is there a MyXterm app for iPhone or Android?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם יש אפליקציית MyXterm ל־iPhone או ל־Android?"
 
 [segments.c9e7f0b250e9]
 pages = ["termius-alternative"]
 fact = true
 src = "No. MyXterm is a desktop app for macOS, Windows and Linux. Mobile apps are on the roadmap as planned, with no date, and nothing is built yet."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לא. MyXterm הוא אפליקציית שולחן עבודה ל־macOS, Windows ו־Linux. אפליקציות לנייד נמצאות במפת הדרכים כמתוכננות, ללא תאריך, ושום דבר מהן עדיין לא נבנה."
 
 [segments.211f97581480]
 pages = ["termius-alternative"]
 fact = true
 src = "Can I import my Termius hosts into MyXterm?"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "האם אפשר לייבא את ה־hosts שלי מ־Termius ל־MyXterm?"
 
 [segments.d8fdbf28d553]
 pages = ["termius-alternative"]
 fact = true
 src = "Not directly; there is no Termius importer. If your hosts are also in ~/.ssh/config, MyXterm imports that file. CSV and JSON import is planned."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לא ישירות; אין מייבא של Termius. אם ה־hosts שלכם נמצאים גם ב־~/.ssh/config, MyXterm מייבא את הקובץ הזה. ייבוא CSV ו־JSON מתוכנן."
 
 [segments.c1e0c737cdba]
 pages = ["termius-alternative", "securecrt-alternative"]
 fact = true
 src = '''All read on 28 November 2026. Vendors change their pages, prices and licences; check the source before you decide. MyXterm statuses are from <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, updated on 14 December 2026 for release 0.1.3, with the feature ID; <q>partial</q> means it works in the app but does not meet its full acceptance criteria yet.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הכול נקרא ב־28 בנובמבר 2026. ספקים משנים את הדפים, המחירים והרישיונות שלהם; בדקו במקור לפני שתחליטו. הסטטוסים של MyXterm לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>, שעודכן ב־14 בדצמבר 2026 עבור גרסה 0.1.3, עם מזהה היכולת; <q>partial</q> (חלקי) פירושו שהיכולת עובדת באפליקציה אך עדיין לא עומדת בכל קריטריוני הקבלה שלה.'''
 
 [segments.21dc943052a5]
 pages = ["termius-alternative"]
 fact = true
 src = '''<a href="/tabby-alternative">Tabby alternative</a>, another cross-platform SSH client'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/tabby-alternative">חלופה ל־Tabby</a>, עוד לקוח SSH חוצה פלטפורמות'''
 
 [segments.8259e2fe683b]
 pages = ["termius-alternative"]
 fact = true
 src = '''<a href="/termius-pro-free">Is Termius free?</a> What each Termius plan costs, and what MyXterm covers with no subscription'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/termius-pro-free">האם Termius חינמי?</a> כמה עולה כל תוכנית של Termius, ומה MyXterm מכסה בלי מנוי'''
 
 [segments.0fbd5595738c]
 pages = ["termius-alternative"]
 src = "Termius are trademarks of their owners; MyXterm is not affiliated with, endorsed by or sponsored by any of them. They are named only to describe compatibility and differences."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "Termius הוא סימן מסחרי של בעליו; MyXterm אינו קשור אליו, אינו מאושר על ידו ואינו ממומן על ידו. השם מוזכר רק כדי לתאר תאימות והבדלים."
 
 [segments.de057be16cd9]
 pages = ["termius-alternative"]
 fact = true
 src = "Termius alternative"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה ל־Termius"
 
 [segments.d41686ed5669]
 pages = ["securecrt-alternative"]
 src = "SecureCRT alternative, free and open source | MyXterm"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה ל־SecureCRT, חינמית ובקוד פתוח | MyXterm"
 
 [segments.c21d9fb3d32f]
 pages = ["securecrt-alternative"]
 fact = true
 src = "A free, open-source SecureCRT alternative for network engineers: tabs, serial and Telnet, keyword highlighting, SecureCRT session import."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה חינמית ובקוד פתוח ל־SecureCRT למהנדסי רשת: לשוניות, serial ו־Telnet, הדגשת מילות מפתח, וייבוא sessions של SecureCRT."
 
 [segments.af82bbc1f8a5]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''<a href="/">Home</a> / <a href="/alternatives">Alternatives</a> / SecureCRT alternative'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="/">דף הבית</a> / <a href="/alternatives">חלופות</a> / חלופה ל־SecureCRT'''
 
 [segments.e859347fad02]
 pages = ["securecrt-alternative"]
 src = "A free, open-source SecureCRT alternative for network and systems engineers"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חלופה חינמית ובקוד פתוח ל־SecureCRT למהנדסי רשת ומערכות"
 
 [segments.ac767e9c2639]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at <data/>, its latest stable release. SecureCRT is VanDyke Software's commercial terminal client for Windows, macOS and Linux <a href="#s-crt" class="src">[1]</a>, sold per licence with a year or three of updates <a href="#s-crt-pricing" class="src">[2]</a>. It is mature and scriptable; MyXterm is younger and free. This page sets out what that means in practice.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''MyXterm הוא לקוח SSH ומנהל חיבורים חינמי ובקוד פתוח (Apache-2.0) ל־macOS, Linux ו־Windows, כרגע בגרסה <data/>, הגרסה היציבה האחרונה שלו. SecureCRT הוא לקוח מסוף מסחרי של VanDyke Software ל־Windows, macOS ו־Linux <a href="#s-crt" class="src">[1]</a>, שנמכר לפי רישיון עם שנה או שלוש שנות עדכונים <a href="#s-crt-pricing" class="src">[2]</a>. הוא בוגר וניתן לכתיבת סקריפטים; MyXterm צעיר יותר וחינמי. העמוד מפרט מה זה אומר בפועל.'''
 
 [segments.f32e2697619e]
 pages = ["securecrt-alternative"]
 src = '''<a href="#stay">Who should stay with SecureCRT</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#stay">מי כדאי שיישאר עם SecureCRT</a>'''
 
 [segments.ba334c16de8a]
 pages = ["securecrt-alternative"]
 src = '''<a href="#move">Importing SecureCRT sessions</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<a href="#move">ייבוא sessions של SecureCRT</a>'''
 
 [segments.90d215c16966]
 pages = ["securecrt-alternative"]
 src = "SecureCRT and MyXterm at a glance"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "SecureCRT ו־MyXterm במבט מהיר"
 
 [segments.8983c3a45ffe]
 pages = ["securecrt-alternative"]
 fact = true
 src = "SecureCRT column: VanDyke's product and pricing pages, read on 28 November 2026. Prices change and VAT is added at checkout; check the source."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "עמודת SecureCRT: דפי המוצר והמחירים של VanDyke, נקראו ב־28 בנובמבר 2026. מחירים משתנים ומע״מ נוסף בקופה; בדקו במקור."
 
 [segments.cfef61665980]
 pages = ["securecrt-alternative", "securecrt-license-key"]
 fact = true
 src = "SecureCRT and MyXterm compared"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "השוואה בין SecureCRT ל־MyXterm"
 
 [segments.922a2059e61b]
 pages = ["securecrt-alternative", "securecrt-license-key"]
 fact = true
 src = "SecureCRT (per VanDyke)"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "SecureCRT (לפי VanDyke)"
 
 [segments.61edcc0399c4]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Windows, macOS and Linux; VanDyke also lists SecureCRT for iOS <a href="#s-crt" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Windows, macOS ו־Linux; VanDyke מציינת גם SecureCRT ל־iOS <a href="#s-crt" class="src">[1]</a>'''
 
 [segments.fae6574bd674]
 pages = ["securecrt-alternative", "remote-desktop-manager-alternative"]
 fact = true
 src = '''macOS, Windows and Linux desktop <span class="st st-partial">partial</span> <span class="id">APP-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''שולחן עבודה: macOS, Windows ו־Linux <span class="st st-partial">חלקי</span> <span class="id">APP-001</span>'''
 
 [segments.87878c2cdf46]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''$119 per licence with 1 year of updates, $190 with 3 years; volume tiers; SecureCRT + SecureFX bundle $129 or $206 <a href="#s-crt-pricing" class="src">[2]</a>; 30-day evaluation <a href="#s-crt" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''$119 לרישיון עם שנה אחת של עדכונים, $190 עם 3 שנים; מדרגות לפי כמות; חבילת SecureCRT + SecureFX ב־$129 או ב־$206 <a href="#s-crt-pricing" class="src">[2]</a>; תקופת ניסיון של 30 יום <a href="#s-crt" class="src">[1]</a>'''
 
 [segments.7aad5610829a]
 pages = ["securecrt-alternative"]
 fact = true
 src = "Free, Apache-2.0, no licence keys"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "חינמי, Apache-2.0, בלי מפתחות רישיון"
 
 [segments.4cca9975ddcb]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''SSH2, SSH1, Telnet, Telnet/TLS, serial, RDP (Windows only) and others <a href="#s-crt" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''SSH2, SSH1, Telnet, Telnet/TLS, serial, RDP (ב־Windows בלבד) ועוד <a href="#s-crt" class="src">[1]</a>'''
 
 [segments.a7e972566c3f]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''SSH-2, Telnet, serial, mosh <span class="st st-partial">partial</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>; RDP in a built-in tab <span class="st st-partial">partial</span> <span class="id">PROTO-003</span>; VNC in a built-in tab <span class="st st-in_progress">in progress</span> <span class="id">PROTO-004</span> or the system VNC app <span class="st st-partial">partial</span> <span class="id">SESS-111</span>. SSH-1 is refused by design'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''SSH-2, Telnet, serial, mosh <span class="st st-partial">חלקי</span> <span class="id">SSH-013</span> <span class="id">PROTO-001</span> <span class="id">SER-001</span> <span class="id">PROTO-002</span>; RDP בלשונית מובנית <span class="st st-partial">חלקי</span> <span class="id">PROTO-003</span>; VNC בלשונית מובנית <span class="st st-in_progress">בתהליך</span> <span class="id">PROTO-004</span> או באפליקציית ה־VNC של המערכת <span class="st st-partial">חלקי</span> <span class="id">SESS-111</span>. SSH-1 נדחה בכוונה'''
 
 [segments.01846401bd51]
 pages = ["securecrt-alternative", "xshell-alternative", "securecrt-license-key", "xshell-license-key"]
 fact = true
 src = "Scripting"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "סקריפטים"
 
 [segments.5478487a1b1a]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''VBScript, JScript, PerlScript or Python <a href="#s-crt" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''VBScript, JScript, PerlScript או Python <a href="#s-crt" class="src">[1]</a>'''
 
 [segments.18b2668f698a]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''No scripting yet. Snippets and macros <span class="st st-planned">planned</span> <span class="id">AUTO-001</span>; login scripts, so far only <q>Become root after sign-in</q> (<code>su -</code> or <code>sudo -i</code>) <span class="st st-partial">partial</span> <span class="id">AUTO-107</span>; Run on N hosts <span class="st st-partial">partial</span> <span class="id">AUTO-002</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''עדיין אין סקריפטים. Snippets ומאקרואים <span class="st st-planned">מתוכנן</span> <span class="id">AUTO-001</span>; סקריפטי התחברות, עד כה רק <q>Become root after sign-in</q> (<code>su -</code> או <code>sudo -i</code>) <span class="st st-partial">חלקי</span> <span class="id">AUTO-107</span>; Run on N hosts <span class="st st-partial">חלקי</span> <span class="id">AUTO-002</span>'''
 
 [segments.0906fc7b7604]
 pages = ["securecrt-alternative"]
 fact = true
 src = "Tabs and workspaces"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לשוניות ו־workspaces"
 
 [segments.aec8c5ca165e]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Tabs, tab groups, snapshots (saved workspaces), cloned sessions <a href="#s-crt" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לשוניות, קבוצות לשוניות, snapshots (workspaces שמורים), שכפול sessions <a href="#s-crt" class="src">[1]</a>'''
 
 [segments.aa0bf05f4873]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Tabs <span class="st st-partial">partial</span> <span class="id">TERM-003</span>, up to 9 split panes you can resize by dragging <span class="st st-partial">partial</span> <span class="id">TERM-004</span>; saved workspaces <span class="st st-partial">partial</span> <span class="id">WS-001</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לשוניות <span class="st st-partial">חלקי</span> <span class="id">TERM-003</span>, עד 9 חלוניות מפוצלות שאפשר לשנות את גודלן בגרירה <span class="st st-partial">חלקי</span> <span class="id">TERM-004</span>; workspaces שמורים <span class="st st-partial">חלקי</span> <span class="id">WS-001</span>'''
 
 [segments.9f93736a8faf]
 pages = ["securecrt-alternative", "articles/securecrt-alternatives-network-engineers"]
 fact = true
 src = "Commands to many sessions"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "פקודות לכמה sessions"
 
 [segments.208231d765f2]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Command Manager and button bar <a href="#s-crt" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Command Manager ושורת כפתורים <a href="#s-crt" class="src">[1]</a>'''
 
 [segments.064e2e4acd12]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Typing into every pane of a tab, production panes excluded unless confirmed <span class="st st-partial">partial</span> <span class="id">AUTO-003</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הקלדה בכל החלוניות של לשונית, כשחלוניות production מוחרגות אלא אם מאשרים <span class="st st-partial">חלקי</span> <span class="id">AUTO-003</span>'''
 
 [segments.7a4a9fe7f2da]
 pages = ["securecrt-alternative", "securecrt-license-key"]
 fact = true
 src = "Highlighting"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "הדגשה"
 
 [segments.7818692ae2d2]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Keyword highlighting, with regular expressions <a href="#s-crt" class="src">[1]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''הדגשת מילות מפתח, עם ביטויים רגולריים <a href="#s-crt" class="src">[1]</a>'''
 
 [segments.e16eb616b2e5]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Built-in rule sets incl. network devices and Linux syslog <span class="st st-partial">partial</span> <span class="id">TERM-015</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''ערכות כללים מובנות, כולל ציוד רשת ו־syslog של Linux <span class="st st-partial">חלקי</span> <span class="id">TERM-015</span>'''
 
 [segments.c986fefba01d]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Per session: xterm-256color (default), xterm, vt220, vt100 or another name, for old gear that prints stray characters <span class="st st-partial">partial</span> <span class="id">TERM-126</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''לכל session: xterm-256color (ברירת מחדל), xterm, vt220, vt100 או שם אחר, לציוד ישן שמדפיס תווים תועים <span class="st st-partial">חלקי</span> <span class="id">TERM-126</span>'''
 
 [segments.551c212de34b]
 pages = ["securecrt-alternative"]
 fact = true
 src = "Fonts and colours"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "גופנים וצבעים"
 
 [segments.e1d7fb97e25a]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''Any fixed-width font installed on the computer, size, colour schemes and your own 16 ANSI colours <span class="st st-partial">partial</span> <span class="id">TERM-126</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''כל גופן ברוחב קבוע שמותקן במחשב, גודל, ערכות צבעים ו־16 צבעי ה־ANSI שלכם <span class="st st-partial">חלקי</span> <span class="id">TERM-126</span>'''
 
 [segments.1bab93340976]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''SecureFX is a separate product, sold in a bundle <a href="#s-crt-pricing" class="src">[2]</a>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''SecureFX הוא מוצר נפרד, הנמכר בחבילה <a href="#s-crt-pricing" class="src">[2]</a>'''
 
 [segments.001e6e9687dd]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''SFTP Files dock and Commander in the same app, on the tab's connection <span class="st st-partial">partial</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>; ZMODEM (rz/sz) in SSH, Telnet and serial terminals <span class="st st-partial">partial</span> <span class="id">XFER-101</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Files dock ו־Commander של SFTP באותה אפליקציה, על החיבור של הלשונית <span class="st st-partial">חלקי</span> <span class="id">SFTP-003</span> <span class="id">SFTP-005</span>; ‏ZMODEM (rz/sz) במסופי SSH, Telnet ו־serial <span class="st st-partial">חלקי</span> <span class="id">XFER-101</span>'''
 
 [segments.6e6273893ad2]
 pages = ["securecrt-alternative"]
 src = '''Settings &gt; Terminal on Windows 11: font, size, colours and the terminal type. Synthetic demo data. <span class="view-hint">View full window</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''Settings &gt; Terminal ב־Windows 11: גופן, גודל, צבעים וסוג המסוף. נתוני הדגמה סינתטיים. <span class="view-hint">הצגת החלון המלא</span>'''
 
 [segments.93f50abcaa65]
 pages = ["securecrt-alternative"]
 src = "An SSH tab at a root prompt, with a note that the session runs its remote command instead of the login shell: sudo -i."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "לשונית SSH בשורת פקודה של root, עם הערה שה־session מריץ את הפקודה המרוחקת שלו במקום את ה־login shell: sudo -i."
 
 [segments.3a65489cf4bf]
 pages = ["securecrt-alternative"]
 src = '''A saved session that becomes root with <code>sudo -i</code> after sign-in. Synthetic demo data. <span class="view-hint">View full window</span>'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''session שמור שהופך ל־root באמצעות <code>sudo -i</code> אחרי ההתחברות. נתוני הדגמה סינתטיים. <span class="view-hint">הצגת החלון המלא</span>'''
 
 [segments.469ebc4f4e43]
 pages = ["securecrt-alternative"]
 src = "Who should stay with SecureCRT"
-tgt = ""
-stale_since = 2026-12-18
+tgt = "מי כדאי שיישאר עם SecureCRT"
 
 [segments.2aff07308114]
 pages = ["securecrt-alternative", "securecrt-license-key"]
 fact = true
 src = "<strong>Your work runs on scripts.</strong> If you drive devices with Python or VBScript in SecureCRT, MyXterm can't run them; automation there is planned, not built."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>העבודה שלכם מבוססת על סקריפטים.</strong> אם אתם מפעילים מכשירים עם Python או VBScript ב־SecureCRT, MyXterm לא יכול להריץ אותם; אוטומציה שם מתוכננת, לא נבנתה."
 
 [segments.0500a8f0c8af]
 pages = ["securecrt-alternative", "securecrt-license-key"]
 fact = true
 src = "<strong>You rely on button bars, the Command Manager or snapshots.</strong> MyXterm has no equivalent yet."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "<strong>אתם נשענים על שורות כפתורים, על Command Manager או על snapshots.</strong> ל־MyXterm עדיין אין תחליף."
 
 [segments.6369ad96c9df]
 pages = ["securecrt-alternative"]
 fact = true
 src = '''<strong>You need vendor support and a mature release.</strong> VanDyke licences include a year of updates and support <a href="#s-crt-pricing" class="src">[2]</a>. MyXterm is an open-source project with stable releases only since December 2026, with GitHub issues.'''
-tgt = ""
-stale_since = 2026-12-18
+tgt = '''<strong>אתם צריכים תמיכה מהספק וגרסה בשלה.</strong> רישיונות VanDyke כוללים שנה של עדכונים ותמיכה <a href="#s-crt-pricing" class="src">[2]</a>. MyXterm הוא פרויקט קוד פתוח עם גרסאות יציבות רק מאז דצמבר 2026, ועם issues ב־GitHub.'''
 
 [segments.94c07a8f8c87]
 pages = ["securecrt-alternative", "securecrt-license-key"]
