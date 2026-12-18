@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11 · חדשות MyXterm</title>
+  <meta name="description" content="MyXterm 0.1.0-rc.5 הוגשה ל־Microsoft Store וממתינה לסקירה. בדקנו את RC5 גם ידנית ב־Windows 11: מה עובד ומה אנחנו מתקנים.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="robots" content="noindex">
+  <link rel="alternate" type="application/atom+xml" title="חדשות MyXterm" href="/he/news.xml">
+  <link rel="canonical" href="https://myxterm.org/he/news/store-submission-and-windows-11">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11">
+  <meta property="og:description" content="MyXterm 0.1.0-rc.5 הוגשה ל־Microsoft Store וממתינה לסקירה. בדקנו את RC5 גם ידנית ב־Windows 11: מה עובד ומה אנחנו מתקנים.">
+  <meta property="og:url" content="https://myxterm.org/he/news/store-submission-and-windows-11">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11">
+  <meta name="twitter:description" content="MyXterm 0.1.0-rc.5 הוגשה ל־Microsoft Store וממתינה לסקירה. בדקנו את RC5 גם ידנית ב־Windows 11: מה עובד ומה אנחנו מתקנים.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11", "description": "MyXterm 0.1.0-rc.5 הוגשה ל־Microsoft Store וממתינה לסקירה. בדקנו את RC5 גם ידנית ב־Windows 11: מה עובד ומה אנחנו מתקנים.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "url": "https://myxterm.org/he/news/store-submission-and-windows-11", "mainEntityOfPage": "https://myxterm.org/he/news/store-submission-and-windows-11", "inLanguage": "he", "image": "https://myxterm.org/assets/og-card.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "חדשות", "item": "https://myxterm.org/he/news"}, {"@type": "ListItem", "position": 2, "name": "MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11", "item": "https://myxterm.org/he/news/store-submission-and-windows-11"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news" aria-current="page">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/news/store-submission-and-windows-11" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/news/store-submission-and-windows-11" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/store-submission-and-windows-11" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/store-submission-and-windows-11" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/news/store-submission-and-windows-11" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/store-submission-and-windows-11" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/store-submission-and-windows-11" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/news">חדשות</a> / MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11</p>
+      <article class="doc post">
+<h1>MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11</h1>
+<p class="doc-meta">פורסם <time datetime="2026-12-04">4 בדצמבר 2026</time> · <a href="/he/news.xml">הזנת Atom</a></p>
+<p>ב־4 בדצמבר 2026 הגשנו את <a href="/he/news/release-candidate-5">MyXterm 0.1.0-rc.5</a> ל־Microsoft Store. הסקירה (certification) של Microsoft אורכת בדרך כלל יום עד שלושה ימי עסקים; נפרסם שוב כשהדף יהיה חי. עד אז, משתמשי Windows יכולים להשתמש ב־<code>.msi</code> או ב־<code>.zip</code> הנייד מ<a href="/he/download">דף ההורדה</a>.</p>
+<h2 id="למה-גרסת-store">למה גרסת Store</h2>
+<ul>
+<li><strong>בלי אזהרת SmartScreen.</strong> קובצי Windows שלנו עדיין לא חתומים דיגיטלית, ולכן Windows מזהירה לגבי ה־<code>.msi</code>; Microsoft חותמת על חבילות Store בעת האספקה.</li>
+<li><strong>עדכונים על ידי Windows.</strong> Windows מתקינה ומעדכנת אותה כמו כל אפליקציית Store אחרת; בדיקת העדכונים של MyXterm עצמה כבויה שם. כמו כל build של MyXterm, היא חינמית ולא דורשת חשבון.</li>
+<li><strong>אותה אפליקציה.</strong> נבנתה על ידי אותו CI מאותו commit כמו הגרסה ב־GitHub.</li>
+</ul>
+<p>צילומי המסך של הדף מגיעים מה־build האמיתי ל־Windows, עם hosts בדויים וכתובות מהתיעוד:</p>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/news/store-windows/hosts.png"><img src="/assets/news/store-windows/hosts.png" width="1120" height="730" loading="lazy" decoding="async" alt="The Hosts page on Windows"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/news/store-windows/split.png"><img src="/assets/news/store-windows/split.png" width="1120" height="578" loading="lazy" decoding="async" alt="Two PowerShell panes side by side"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/news/store-windows/palette.png"><img src="/assets/news/store-windows/palette.png" width="1120" height="730" loading="lazy" decoding="async" alt="The command palette"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/news/store-windows/light.png"><img src="/assets/news/store-windows/light.png" width="1120" height="730" loading="lazy" decoding="async" alt="The Light theme"></a></figure>
+<h2 id="rc5-ב-windows-11-נבדקה-ידנית">RC5 ב־Windows 11, נבדקה ידנית</h2>
+<p>RC5 עברה שני סבבי בדיקות ידניות על מכונת הבדיקה החדשה שלנו עם Windows 11 Enterprise 24H2.</p>
+<h3 id="מה-עובד">מה עובד</h3>
+<ul>
+<li><strong>התקנה.</strong> ה־<code>.msi</code> שהורד ב־Edge תואם ל־<code>SHA256SUMS</code>. Edge ו־SmartScreen מזהירים שהקובץ "isn't commonly downloaded" ושהמפרסם לא ידוע, כמצופה מקובץ לא חתום; Smart App Control לא חסם אותו. <strong>About</strong> מציג 0.1.0-rc.5.</li>
+<li><strong>shells מקומיים.</strong> PowerShell ו־cmd בלשוניות, צבעים, חיפוש בהיסטוריית הגלילה, Ctrl+Shift+C / Ctrl+Shift+V. הדבקה בקליק ימני עובדת כשמפעילים אותה (<strong>Settings › Terminal › Paste with the mouse</strong>; כבויה כברירת מחדל).</li>
+<li><strong>לשוניות וחלוניות.</strong> שינוי שם, שכפול, שינוי סדר, פיצול, <strong>Close other tabs</strong>, Ctrl+Shift+T, ולוח הפקודות עם Ctrl+Shift+P.</li>
+<li><strong>SSH, SFTP ו־tunnels.</strong> התחברות עם מפתח, בדיקת ה־host key בחיבור הראשון (בלי בקשה אחרי כן), הורדה, העלאה עם האפשרויות של "הקובץ כבר קיים", הפניית פורט מקומית ו־proxy של SOCKS.</li>
+<li><strong>לוח ההעתקה ב־Remote Desktop.</strong> טקסט בקירילית עובר לשני הכיוונים בין Mac ל־Windows בשלמותו.</li>
+<li><strong>ערכות נושא.</strong> Dark, Light ו־High contrast; הגדלה, שחזור ופריסות ה־snap של Windows 11 (Win+Z).</li>
+<li><strong>ייצוא.</strong> פלט המסוף נשמר כטקסט וכ־HTML.</li>
+<li><strong>זיכרון.</strong> MyXterm עצמה השתמשה בכ־15 MB בלי לשוניות וב־149 MB עם 30 לשוניות PowerShell, ב־0% CPU בסרק; דיאלוג היציאה ספר את כל 30 ה־sessions.</li>
+<li><strong>הסרה.</strong> <strong>Settings › Apps</strong> מסיר את התוכנה ושומר את ה־sessions השמורים שלכם.</li>
+</ul>
+<p>גם לקוח ה־Remote Desktop המובנה התחבר ל־Windows 11 עם Network Level Authentication (NLA) בפעם הראשונה.</p>
+<h3 id="מה-מצאנו-ואנחנו-מתקנים-ל-rc6">מה מצאנו ואנחנו מתקנים ל־RC6</h3>
+<ul>
+<li><strong>כרטיס ההתחברות ל־Remote Desktop:</strong> Tab לא עבר בין שדה שם המשתמש לשדה הסיסמה; כששרת דורש NLA ולא הוקלדה סיסמה, השדות נעלמו; פרטי הזדהות שמורים יכלו לקבל את השם "RDP RDP …". תוקן (<a href="https://github.com/adramelech/MyXterm/pull/138">#138</a>).</li>
+<li><strong>SSH:</strong> אם קובץ המפתח של session לא קיים, MyXterm מבקשת סיסמה בשקט במקום לומר שהקובץ חסר.</li>
+<li><strong>לוח Files:</strong> בשינוי שם של קובץ, Ctrl+A לא בוחר את השם הישן, ולכן השם החדש מתווסף אליו.</li>
+<li><strong>שורת הכותרת:</strong> ב־Windows היא עוקבת אחר מצב ה־light או ה־dark של Windows, לא אחר ערכת הנושא של MyXterm.</li>
+</ul>
+<h3 id="עדיין-לא-נבדק">עדיין לא נבדק</h3>
+<ul>
+<li>עדכון מתוך האפליקציה ב־Windows, וההפעלה הראשונה עם פרופיל ריק: רץ עכשיו.</li>
+<li>קנה מידה של 125% ו־150% בתצוגה: אי אפשר לשנות אותו דרך Remote Desktop.</li>
+<li>Narrator מעבר לבסיס, ו־60 לשוניות (במכונת הבדיקה יש 4 GB זיכרון).</li>
+<li>הפניית X11 ו־Remote Desktop למחשב אחר מתוך Windows.</li>
+</ul>
+<p>מצאתם משהו? ספרו לנו ב־<a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a>.</p>
+<nav class="post-nav" aria-label="עוד חדשות"><a href="/he/news/release-candidate-5" rel="prev">קודם: MyXterm 0.1.0-rc.5: קיצורי Shift ב־Windows וב־Linux, פקודות שלמות ביומני session, ובדיקות עדכון שמוצאות את ה־RC הבאה</a> <a href="/he/news/windows-scoop-install" rel="next">הבא: התקנת MyXterm ב־Windows עם Scoop</a> <a href="/he/news">כל החדשות</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/news/store-submission-and-windows-11" hreflang="en" lang="en">English</a></li><li><a href="/de/news/store-submission-and-windows-11" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/store-submission-and-windows-11" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/store-submission-and-windows-11" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/store-submission-and-windows-11" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/news/store-submission-and-windows-11" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/store-submission-and-windows-11" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/store-submission-and-windows-11" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-04">04.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

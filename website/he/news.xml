@@ -1,0 +1,1150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="he">
+  <title>חדשות MyXterm</title>
+  <subtitle>פוסטים שבועיים על מה שכבר עובד ב־MyXterm.</subtitle>
+  <id>tag:myxterm.org,2026:news-he</id>
+  <link rel="self" type="application/atom+xml" href="https://myxterm.org/he/news.xml"/>
+  <link rel="alternate" type="text/html" href="https://myxterm.org/he/news"/>
+  <updated>2026-12-14T00:00:00Z</updated>
+  <author><name>Pavel Stegnii</name></author>
+  <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>שלושה מדריכים חדשים: MobaXterm ב־Windows, מפתחות MobaXterm ורישיונות SecureCRT</title>
+    <id>tag:myxterm.org,2026-12-14:he/news/windows-mobaxterm-securecrt-guides</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/windows-mobaxterm-securecrt-guides"/>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>מאמרים חדשים על מעבר מ־MobaXterm ב־Windows, על אופן הפעולה של מפתח MobaXterm Professional, ועל השאלה אם יש רישיון SecureCRT חינמי.</summary>
+    <content type="html">&lt;p&gt;תוצאות החיפוש מראות מה אנשים רוצים לדעת לפני שהם מחליפים כלי. שלוש שאלות עלו מספיק פעמים כדי שכתבנו מאמר לכל אחת, בכל שבע שפות האתר.&lt;/p&gt;
+&lt;h2 id=&quot;חלופה-ל-mobaxterm-ב-windows&quot;&gt;חלופה ל־MobaXterm ב־Windows&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/he/articles/mobaxterm-alternative-windows&quot;&gt;חלופה ל־MobaXterm ב־Windows: מה לבדוק לפני המעבר&lt;/a&gt; מתחיל במה ש־MobaXterm עושה בשבילכם: לשוניות, ‏SFTP, ‏RDP, ‏serial, שרת ה־X ופקודות Unix במסוף המקומי שלו. אחר כך הוא מראה מאיפה אפשר להשיג כל חלק ב־Windows, נותן רשימת בדיקה לכל חלופה ומונה את המועמדים הרגילים. הוא גם אומר בבירור מה MyXterm עדיין לא עושה: אין שרת X מובנה, אין macros, ולכרטיסיית ה־RDP אין gateway, אין מסך שני ואין הפניית כוננים או שמע.&lt;/p&gt;
+&lt;h2 id=&quot;איך-עובד-מפתח-mobaxterm-professional&quot;&gt;איך עובד מפתח MobaXterm Professional&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/he/articles/mobaxterm-professional-license-key&quot;&gt;רישיון MobaXterm Professional&lt;/a&gt; מסביר, לפי הדפים והתנאים של Mobatek עצמה, איך המפתח נמסר, שהרישיון הוא לכל משתמש ולא לכל מחשב, מה משמעות שנת העדכונים, ולמה מפתח פרוץ או keygen הם רעיון גרוע במחשב שמחזיק את מפתחות ה־SSH שלכם.&lt;/p&gt;
+&lt;h2 id=&quot;האם-יש-רישיון-securecrt-חינמי&quot;&gt;האם יש רישיון SecureCRT חינמי?&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/he/articles/securecrt-free-license&quot;&gt;האם יש רישיון SecureCRT חינמי?&lt;/a&gt; מכסה את תקופת ההערכה של VanDyke בת 30 הימים ואת המחירים, למה מפתחות SecureCRT שמפורסמים ב־GitHub אינם רישיון, איך מבדילים בין פרויקט קוד פתוח אמיתי לבין זרם של מפתחות, ואילו לקוחות SSH חינמיים אפשר להשיג מ־GitHub.&lt;/p&gt;
+&lt;p&gt;שלושתם נשענים על אותו כלל כמו שאר האתר: עובדות על מוצרים אחרים מגיעות מהדפים של היצרנים שלהם, עם התאריך שבו קראנו אותן, ועובדות על MyXterm מגיעות מהמאגר, עם מה שעדיין לא נבדק. MyXterm עצמו נשאר חינמי, עם מהדורה אחת וללא מפתח רישיון.&lt;/p&gt;
+&lt;h2 id=&quot;tell-us&quot;&gt;Tell us&lt;/h2&gt;
+&lt;p&gt;טעינו במשהו, או שיש שאלה שתרצו מאמר עליה? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. בדרך כלל אנחנו עונים תוך שעות, ולכל היותר תוך כמה ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>שני מנועי SSH וכרטיס ה־host key</title>
+    <id>tag:myxterm.org,2026-12-14:he/news/two-ssh-engines</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/two-ssh-engines"/>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>MyXterm יכול להריץ את OpenSSH של המערכת או את המנוע המובנה שלו. איך בוחרים, מה המנוע המובנה בודק, ואיך ההתחברות עובדת בתוך החלונית.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/editor-detail.png&quot; alt=&quot;עורך ה־session כשנבחר PROD, עם שדות SSH ותצוגה מקדימה של הפקודה.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;ל־MyXterm יש שתי דרכים ליצור חיבור SSH, ובוחרים אחת לכל session. שתיהן נוספו ב־27 בנובמבר 2026.&lt;/p&gt;
+&lt;h2 id=&quot;system-openssh&quot;&gt;System OpenSSH&lt;/h2&gt;
+&lt;p&gt;כברירת מחדל ב־macOS וב־Linux, לשונית SSH מריצה את ה־&lt;code&gt;ssh&lt;/code&gt; שלכם. ‏&lt;code&gt;~/.ssh/config&lt;/code&gt;, ה־agent וה־known_hosts עובדים בדיוק כמו בכל מסוף אחר. MyXterm מפעיל אותו עם control socket, כך שחלוניות מפוצלות, לשוניות משוכפלות ופאנל Files משתמשים באותו חיבור, ומתחברים פעם אחת.&lt;/p&gt;
+&lt;h2 id=&quot;המנוע-המובנה&quot;&gt;המנוע המובנה&lt;/h2&gt;
+&lt;p&gt;המנוע השני הוא של MyXterm עצמו, ובנוי על ספריית ה־Rust בשם russh (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/0201703&quot;&gt;0201703&lt;/a&gt;). הסיבות לבחירה הזו מפורטות ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/architecture/adr/ADR-0004-native-ssh-russh.md&quot;&gt;ADR-0004&lt;/a&gt;. מפעילים אותו בתיבת הסימון &quot;Built-in SSH engine&quot; תחת Advanced SSH בעורך ה־session (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c206ae0&quot;&gt;c206ae0&lt;/a&gt;). הוא ברירת המחדל ב־Windows, שבו ה־OpenSSH המצורף לא יכול לשתף חיבור אחד בין חלוניות.&lt;/p&gt;
+&lt;p&gt;מה הוא עושה:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;בדיקות known_hosts בכל hop&lt;/strong&gt; בשרשרת jump: רשומות רגילות ומגובבות (hashed), ‏&lt;code&gt;[host]:port&lt;/code&gt;, ‏wildcards ו־&lt;code&gt;@revoked&lt;/code&gt;. מפתח ששונה, שבוטל או שאי אפשר לקרוא עוצר את החיבור לגמרי. שני ה־fingerprints מוצגים, הכפתור היחיד הוא Disconnect, ושום דבר לא נשלח לשרת הזה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;auth broker&lt;/strong&gt; שמנסה את ה־agent, אחר כך קובצי מפתח, אחר כך סיסמה, ואחר כך keyboard-interactive, רק בשיטות שהשרת מציע. כל בקשה נשאלת פעם אחת לכל hop, וסיסמה שגויה לעולם לא נשלחת שוב מעצמה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Jump hosts&lt;/strong&gt; (שרשראות ProxyJump), ‏PTY shell עם שינוי גודל, ‏exec, ‏SFTP ו־local forwards.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;אפשרויות שהוא עדיין לא תומך בהן (X11, ‏agent forwarding ופקודה מרוחקת) נדחות בעורך במקום להתעלם מהן בשקט.&lt;/p&gt;
+&lt;h2 id=&quot;התחברות-בתוך-החלונית&quot;&gt;התחברות בתוך החלונית&lt;/h2&gt;
+&lt;p&gt;עם המנוע המובנה, כל שאלה מופיעה ככרטיס בתוך החלונית ששאלה אותה, ולעולם לא בחלון נפרד (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c767083&quot;&gt;c767083&lt;/a&gt;). החלונית מציגה את ההתקדמות: connecting, ‏verifying host key, ‏signing in, ‏opening shell.&lt;/p&gt;
+&lt;p&gt;כרטיס ה־host key מציג את ה־fingerprint ואת ה־hop שאליו הוא שייך, עם Trust and save, ‏Trust once ו־Cancel. ב־session של production אין לו ברירת מחדל על Enter. כרטיסי סיסמה ו־passphrase משתמשים בשדה מוסתר שנמחק אחרי השימוש. טקסט של keyboard-interactive מוצג במסגרת &quot;from the server, not verified&quot;.&lt;/p&gt;
+&lt;p&gt;כרטיס בלשונית רקע ממתין שם ומוסיף תג ללשונית. הוא אף פעם לא לוקח פוקוס מהלשונית שבה אתם מקלידים. כל מה שהוקלד במסוף לפני שה־shell נפתח נזרק, ולא נשלח אחר כך.&lt;/p&gt;
+&lt;h2 id=&quot;בדיקות&quot;&gt;בדיקות&lt;/h2&gt;
+&lt;p&gt;המנוע הגיע עם 22 בדיקות יחידה, 17 בדיקות מול שרת SSH בתוך התהליך ו־9 בדיקות מול שרתי בדיקה ב־Docker. ביניהן קובצי known_hosts שנקראו ונכתבו על ידי OpenSSH בשני הכיוונים. תוצאות מול שרתים ציבוריים יקבלו פוסט משלהן בהמשך.&lt;/p&gt;
+&lt;p&gt;נכון ל־28 בנובמבר 2026, המנוע המובנה מסומן partial ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/features.toml&quot;&gt;features.toml&lt;/a&gt; (SSH-001, ‏SSH-013). חיבור מחדש אוטומטי ו־host keys מבוססי תעודות עדיין לא קיימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.3: שורת הכותרת ב־Windows 10 1809, פונטים והצבעים שלכם</title>
+    <id>tag:myxterm.org,2026-12-14:he/news/myxterm-0-1-3</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-0-1-3"/>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>MyXterm 0.1.3 מתקן את שורת הכותרת ב־Windows 10 1809, מוסיף בורר פונטים עם Cascadia Mono וצבעי מסוף משלכם, ופותח VNC בלשונית של MyXterm.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.3&quot;&gt;MyXterm v0.1.3&lt;/a&gt; פורסם ב־GitHub. הוא מביא את מה שמשתמשים ביקשו אחרי &lt;a href=&quot;https://myxterm.org/he/news/myxterm-0-1-2-mouse-and-jump-hosts&quot;&gt;0.1.2&lt;/a&gt;. תודה לכל מי שכתבו ודיווחו.&lt;/p&gt;
+&lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;בורר פונטים&lt;/strong&gt; ב־Settings &amp;gt; Terminal, עם גודל פונט וערכות צבעים. ב־Windows, ‏Consolas ו־Cascadia Mono מופיעים ראשונים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/311&quot;&gt;#311&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;16 צבעי ANSI משלכם&lt;/strong&gt;, לתוכנות כמו Midnight Commander שהפאנלים הכחולים שלהן היו קשים לקריאה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/238&quot;&gt;#238&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ctrl+C מעתיק ו־Ctrl+V מדביק&lt;/strong&gt;, אם רוצים, ב־Windows וב־Linux. שתי האפשרויות כבויות כברירת מחדל (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/302&quot;&gt;#302&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סגירת לשוניות בלי השאלה&lt;/strong&gt;, חוץ מ־sessions המסומנים PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/227&quot;&gt;#227&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שאלת ההדבקה מציגה את הטקסט שמדביקים&lt;/strong&gt;, שורה אחר שורה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/226&quot;&gt;#226&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קליק אמצעי על session שמור&lt;/strong&gt; פותח אותו בלשונית חדשה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/259&quot;&gt;#259&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סידור sessions שמורים ידנית&lt;/strong&gt;, בגרירה או עם Alt+Up ו־Alt+Down (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/228&quot;&gt;#228&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP keep-alive&lt;/strong&gt;: לשונית RDP יכולה למנוע מהמכונה המרוחקת להינעל בזמן שאתם לא שם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/288&quot;&gt;#288&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;להפוך ל־root אחרי התחברות&lt;/strong&gt; (&lt;code&gt;su -&lt;/code&gt; או &lt;code&gt;sudo -i&lt;/code&gt;), עם שני מנועי ה־SSH (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/292&quot;&gt;#292&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סוג מסוף לכל session&lt;/strong&gt;, כמו &lt;code&gt;vt100&lt;/code&gt; לציוד רשת ישן.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Zoom עם Ctrl וגלגלת העכבר&lt;/strong&gt; בחלונית מסוף (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/278&quot;&gt;#278&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;VNC בלשונית של MyXterm&lt;/strong&gt;, עכשיו ברירת המחדל, גם דרך tunnel של SSH.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;בדיקות עדכון מופעלות כברירת מחדל&lt;/strong&gt;, ועדכון שנמצא מוכרז בהודעה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;חבילת Chocolatey&lt;/strong&gt;, &lt;code&gt;choco install myxterm&lt;/code&gt;. היא ממתינה לבדיקה של Chocolatey, ולכן עדיין אי אפשר למצוא אותה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/settings-terminal.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/settings-terminal.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;בורר הפונטים והצבעים שלכם&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/custom-palette.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/custom-palette.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;הצבעים שלכם במסוף&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/paste-confirm.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/paste-confirm.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;תצוגה מקדימה של ההדבקה&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/0.1.3/become-root.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/0.1.3/become-root.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;להפוך ל־root עם sudo -i&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ב־Windows 10 1809 ובגרסאות אחרות לפני 2004, אי אפשר היה להזיז את החלון, לשנות את גודלו, למזער או לסגור אותו בעכבר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/287&quot;&gt;#287&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;). עכשיו אפשר שוב, ומשתמש אישר זאת ב־1809. בכל גרסת Windows, גם השורה העליונה של MyXterm מזיזה עכשיו את החלון.&lt;/li&gt;
+&lt;li&gt;MyXterm זוכר את תצוגת Hosts, פאנל Files שסגרתם וסרגל Sessions מוסתר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;גרירת בחירה מעבר לקצה המסוף גוללת אותו עכשיו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/275&quot;&gt;#275&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Ctrl+PgUp ו־Ctrl+PgDn יכולים להגיע לתוכנות כמו vim ו־tmux, עם אפשרות להמשיך להחליף לשוניות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;שמות משתמש SSH יכולים להכיל &lt;code&gt;@&lt;/code&gt;, כמו &lt;code&gt;admin@target&lt;/code&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/261&quot;&gt;#261&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;ב־Windows, טקסט המסוף חד כשהחלקת הפונטים כבויה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/277&quot;&gt;#277&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ב־&lt;a href=&quot;https://myxterm.org/he/docs/changelog#v0.1.3&quot;&gt;הערות הגרסה&lt;/a&gt; יש כל רשומה.&lt;/p&gt;
+&lt;h2 id=&quot;not-tested-yet&quot;&gt;Not tested yet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;נוסו ידנית ב־Windows 11: Cascadia Mono, הצבעים שלכם, התצוגה המקדימה של ההדבקה ו־become root.&lt;/li&gt;
+&lt;li&gt;בדיקות אוטומטיות בלבד עד כה: סגירה בלי השאלה, קליק אמצעי, Ctrl+C ו־Ctrl+V, Ctrl+PgUp ו־Ctrl+PgDn, התצוגה והפאנלים הזכורים, סדר ה־sessions, RDP keep-alive, ‏&lt;code&gt;@&lt;/code&gt; בשמות משתמש, zoom עם Ctrl וגלגלת, טקסט חד, בורר הפונטים ב־Linux והודעת העדכון.&lt;/li&gt;
+&lt;li&gt;גלילת הבחירה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/275&quot;&gt;#275&lt;/a&gt;): משתמש דיווח שהיא עובדת; הרחבת בחירה עם Shift+קליק עדיין לא אושרה.&lt;/li&gt;
+&lt;li&gt;VNC בלשונית: נוסה ידנית רק ב־macOS. דרך tunnel של SSH, בדיקות אוטומטיות בלבד.&lt;/li&gt;
+&lt;li&gt;ה־build של הגרסה עבר smoke test ב־Windows 11, ב־Windows 10 1809 וב־Rocky Linux 9. macOS: מאושר ב־notarization, לא נוסה ידנית.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;update&quot;&gt;Update&lt;/h2&gt;
+&lt;p&gt;הורידו את 0.1.3 מ־&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;. בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;משהו עדיין לא עובד או חסר? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. בדרך כלל אנחנו עונים תוך שעות, ולכל היותר תוך כמה ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>מה ביקשתם מאז 0.1.2, ומה עשינו</title>
+    <id>tag:myxterm.org,2026-12-13:he/news/user-requests-after-0-1-2</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/user-requests-after-0-1-2"/>
+    <published>2026-12-13T00:00:00Z</published>
+    <updated>2026-12-13T00:00:00Z</updated>
+    <summary>מאז 0.1.2 ביקשתם פונטים, טקסט חד יותר, zoom ו־VNC. הנה מה שכבר ב־main עבור 0.1.3, מה בעבודה, מה מתוכנן ומה לא נבדק.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://myxterm.org/he/news/myxterm-0-1-2-mouse-and-jump-hosts&quot;&gt;0.1.2&lt;/a&gt; יצא ב־12 בדצמבר. מאז המשכתם לכתוב ב־GitHub וב־Habr. תודה. כאן מפורט מצב כל בקשה ב־13 בדצמבר 2026. &lt;strong&gt;0.1.3 עדיין לא פורסם.&lt;/strong&gt; כל מה שתחת &quot;Added&quot; נמצא רק ב־&lt;code&gt;main&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;פונט, גודל וצבעים במסוף&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/225&quot;&gt;#225&lt;/a&gt;, חלק הפונטים של &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/276&quot;&gt;PR #276&lt;/a&gt;). ב־Settings &amp;gt; Terminal יש בורר פונטים, גודל פונט ברירת מחדל וערכת צבעים שכבר לא עוקבת אחרי ערכת הנושא של האפליקציה: Automatic, ‏Night, ‏Day, ‏Night HC, ושתיים חדשות, Slate ו־Sand.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Zoom עם Ctrl וגלגלת העכבר&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/278&quot;&gt;#278&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/283&quot;&gt;PR #283&lt;/a&gt;), בכל מערכת הפעלה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;בדיקות עדכון מופעלות כברירת מחדל&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/274&quot;&gt;PR #274&lt;/a&gt;). המטא־דאטה חתומה, שום דבר לא מזהה אתכם, ואפשר לכבות. עדכון אף פעם לא מפעיל מחדש את האפליקציה מעל sessions חיים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;VNC בלשונית של MyXterm, גם דרך tunnel של SSH&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/268&quot;&gt;PR #268&lt;/a&gt;). לוח העתקה וסיסמה שמורה ל־VNC עוד יגיעו.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;טקסט חד יותר ב־Windows&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/277&quot;&gt;#277&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/283&quot;&gt;PR #283&lt;/a&gt;). כשהחלקת הפונטים כבויה, הטקסט היה רך. עכשיו הוא מצויר בלי טשטוש, ותאי המסוף יושבים על פיקסלים שלמים בכל מערכת הפעלה. גם זה רק ב־&lt;code&gt;main&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;in-progress&quot;&gt;In progress&lt;/h2&gt;
+&lt;p&gt;התיקונים כתובים; ה־pull requests פתוחים ובבדיקה.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;אי אפשר היה להזיז את החלון כשסרגל הפקודות מוסתר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/284&quot;&gt;PR #284&lt;/a&gt;, דווח ב־Habr).&lt;/li&gt;
+&lt;li&gt;ב־Windows 10 1809 אי אפשר היה לגרור את החלון והוא איבד פוקוס (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/287&quot;&gt;#287&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/290&quot;&gt;PR #290&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;בחירת טקסט ארוך ממסך אחד, ו־Shift+קליק להרחבת הבחירה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/275&quot;&gt;#275&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/291&quot;&gt;PR #291&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;שמות משתמש SSH עם סימן שטרודל, כמו &lt;code&gt;a@b.com&lt;/code&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/261&quot;&gt;#261&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;תצוגת הרשימה או הרשת של Files נשמרת, וה־SFTP panel מפסיק להיפתח מחדש בכל פעם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;הגדרה שמאפשרת ל־Ctrl+PgUp ול־Ctrl+PgDn להגיע ל־vim במקום להחליף לשוניות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;planned&quot;&gt;Planned&lt;/h2&gt;
+&lt;p&gt;עדיין בלי תאריכים. ראו את &lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;מפת הדרכים&lt;/a&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;שלבי כניסה אחרי התחברות SSH: להפוך ל־root עם &lt;code&gt;su -&lt;/code&gt; או &lt;code&gt;sudo -i&lt;/code&gt;, כשהסיסמה מגיעה ממאגר הסיסמאות של מערכת ההפעלה ולעולם לא מקובץ ה־sessions (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/292&quot;&gt;#292&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;RDP keep-alive, כדי שהמכונה המרוחקת לא תינעל בחוסר פעילות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/288&quot;&gt;#288&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;עריכת קובץ מרוחק מפאנל Files בעורך חיצוני (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/270&quot;&gt;#270&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;פתיחת חיבור בלשונית חדשה בקליק אמצעי (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/259&quot;&gt;#259&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;פלטת ANSI (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/238&quot;&gt;#238&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;סדר ידני של sessions (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/228&quot;&gt;#228&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;אפשרות לדלג על אישור הסגירה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/227&quot;&gt;#227&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;הצגת הטקסט שבלוח ההעתקה לפני הדבקה של כמה שורות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/226&quot;&gt;#226&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;גרירת לשונית אל הלשונית הנוכחית כדי לראות את שתיהן זו לצד זו, כמו ב־Termius (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/213&quot;&gt;#213&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;רישום כל הפקודות ביומן (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/202&quot;&gt;#202&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;שינוי מלא של קיצורי המקלדת ב־Settings (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/201&quot;&gt;#201&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;אפליקציות מובייל ל־iOS ול־Android יגיעו אחרי שאפליקציית שולחן העבודה תהיה יציבה ושלמה.&lt;/p&gt;
+&lt;h2 id=&quot;waiting-for-you&quot;&gt;Waiting for you&lt;/h2&gt;
+&lt;p&gt;שלושה תיקונים של 0.1.2 צריכים מילה ממי שדיווחו עליהם: התחברות ב־SSH עם סיסמה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/208&quot;&gt;#208&lt;/a&gt;), קפיאות של פורט COM (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/217&quot;&gt;#217&lt;/a&gt;) והחלון במסכים קטנים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;). האם 0.1.2 עובד אצלכם עכשיו? תגובה קצרה ב־issue מספיקה.&lt;/p&gt;
+&lt;h2 id=&quot;not-tested-yet&quot;&gt;Not tested yet&lt;/h2&gt;
+&lt;p&gt;רוב הפריטים של 0.1.3 מכוסים בבדיקות אוטומטיות בלבד. אנחנו בודקים ידנית ב־Windows וב־Linux לפני הגרסה. עד אז, התייחסו אליהם כאל לא נבדקים.&lt;/p&gt;
+&lt;h2 id=&quot;tell-us&quot;&gt;Tell us&lt;/h2&gt;
+&lt;p&gt;משהו שגוי או חסר? &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt; או התחילו &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;דיון ב־GitHub&lt;/a&gt;. בדרך כלל אנחנו מתקנים תוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.2: העכבר ב־mc וב־vim, ו־jump hosts נשמרים</title>
+    <id>tag:myxterm.org,2026-12-12:he/news/myxterm-0-1-2-mouse-and-jump-hosts</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-0-1-2-mouse-and-jump-hosts"/>
+    <published>2026-12-12T00:00:00Z</published>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <summary>MyXterm 0.1.2 מביא את העכבר ל־mc, ל־htop, ל־vim ול־tmux, שומר את ה־jump hosts של ‎~/.ssh/config ומתקן את מה שמשתמשים דיווחו עליו אחרי 0.1.0.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.2&quot;&gt;MyXterm v0.1.2&lt;/a&gt; פורסם ב־GitHub. הוא מתקן את מה שמשתמשים דיווחו עליו אחרי &lt;a href=&quot;https://myxterm.org/he/news/myxterm-0-1-1-terminal-scrollbar&quot;&gt;0.1.1&lt;/a&gt;. תודה לכל מי שכתבו, ולמשתמש ששלח תיקון עם בדיקות ל־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;העכבר בתוכנות מסוף.&lt;/strong&gt; Midnight Commander, ‏htop, ‏vim עם &lt;code&gt;mouse=a&lt;/code&gt; ו־tmux מקבלים עכשיו קליקים, גרירות וגלגלת כשהם מבקשים את העכבר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/220&quot;&gt;#220&lt;/a&gt;). החזיקו &lt;strong&gt;Shift&lt;/strong&gt; כדי לבחור טקסט או לגלול אחורה כמו קודם. נבדק ידנית ב־Windows 11, ב־Linux וב־macOS.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;החלון זוכר את הגודל והמיקום שלו&lt;/strong&gt;, וחוזר מוגדל או במסך מלא אם כך היה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/212&quot;&gt;#212&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;sessions של RDP ו־VNC בייבוא מ־MobaXterm&lt;/strong&gt;, עם host, פורט, שם משתמש (RDP), תיקייה והערה. sessions שמאחורי שער SSH או RD Gateway מדולגים, עם ציון הסיבה. סיסמאות עדיין אף פעם לא מיובאות.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;hosts מ־&lt;code&gt;~/.ssh/config&lt;/code&gt; עקפו את ה־jump host שלהם כשהוא הוגדר באמצעות &lt;code&gt;ProxyCommand&lt;/code&gt;, בבלוק עם wildcard כמו &lt;code&gt;Host *.lab&lt;/code&gt; או בבלוק &lt;code&gt;Match&lt;/code&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/205&quot;&gt;#205&lt;/a&gt;). עכשיו כל host נפתר כפי ש־&lt;code&gt;ssh&lt;/code&gt; פותר אותו. host שאת המסלול שלו MyXterm לא יכול להיות בטוח בו לא מיובא, והודעה מציינת אותו בשמו.&lt;/li&gt;
+&lt;li&gt;פאנל Files לא עקב אחרי תיקיית המסוף כשה־shell לא מדווח עליה ב־OSC 7, כמו ב־bash רגיל (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/207&quot;&gt;#207&lt;/a&gt;). בשרתי Linux הוא שואל עכשיו את השרת בערוץ משלו כשלוחצים Enter; שום דבר לא מוקלד במסוף שלכם.&lt;/li&gt;
+&lt;li&gt;sessions של MobaXterm עם פרטי הזדהות שמורים יובאו עם שם המשתמש &lt;code&gt;[admin]&lt;/code&gt;; עכשיו הוא &lt;code&gt;admin&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;סירוב להתחברות מציין עכשיו את השיטות שהשרת הציע (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/208&quot;&gt;#208&lt;/a&gt;); הכשל שדווח שם עדיין נבדק.&lt;/li&gt;
+&lt;li&gt;ההגדרות ושאר דפי הכלים גוללים כשהם גבוהים מהחלון (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/203&quot;&gt;#203&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;במסכים קטנים או מוגדלים, שורת הכותרת של החלון הראשון הייתה מעל המסך (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/221&quot;&gt;#221&lt;/a&gt;). עכשיו החלון נכנס למסך.&lt;/li&gt;
+&lt;li&gt;חלק מהטקסט בדף Tunnels היה שחור בערכות הנושא Dark ו־High contrast (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/219&quot;&gt;#219&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;לשונית SSH על OpenSSH של המערכת יכלה להיסגר עם &quot;too long for Unix domain socket&quot; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/196&quot;&gt;#196&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;RDP ל־Windows Server עם רישוי Remote Desktop נכשל עם &quot;invalid securityHeaderFlags&quot; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/199&quot;&gt;#199&lt;/a&gt;). נבדק ידנית מול שרת כזה.&lt;/li&gt;
+&lt;li&gt;חבילת Microsoft Store עוקבת עכשיו אחרי מדיניות הווירטואליזציה של ה־Store (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/209&quot;&gt;#209&lt;/a&gt;), ולכן היא דורשת Windows 11. ב־Windows 10 השתמשו ב־.msi, ב־zip או בחבילת winget.&lt;/li&gt;
+&lt;li&gt;הקלדה בפורט COM ב־Windows נתקעה בזמן שהפורט המתין לנתונים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/217&quot;&gt;#217&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;סגירת החלון בכפתור ה־X מסיימת עכשיו את יומני ה־session, כמו Quit.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ב־&lt;a href=&quot;https://myxterm.org/he/docs/changelog#v0.1.2&quot;&gt;הערות הגרסה&lt;/a&gt; יש כל רשומה, כולל עדכון אבטחה לקוד החתימה P-521.&lt;/p&gt;
+&lt;h2 id=&quot;not-tested-yet&quot;&gt;Not tested yet&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Serial ב־Windows, תיקון ה־socket וההתאמה למסך קטן: בדיקות אוטומטיות בלבד.&lt;/li&gt;
+&lt;li&gt;בחירה עם Shift+גרירה מעל mc, ‏htop, ‏vim ו־tmux: בדיקות אוטומטיות בלבד.&lt;/li&gt;
+&lt;li&gt;הגודל והמיקום של החלון: נבדק ידנית ב־macOS, ומוגדל ב־Linux; לא ב־Windows.&lt;/li&gt;
+&lt;li&gt;שני הייבואים: נבדקו ידנית עם קובצי בדיקה, לא דרך jump host אמיתי.&lt;/li&gt;
+&lt;li&gt;מעקב אחרי תיקיית המסוף: עדיין לא ב־Check Point.&lt;/li&gt;
+&lt;li&gt;צבעי דף Tunnels: לא נבדקו במלואם ב־Linux.&lt;/li&gt;
+&lt;li&gt;חבילת ה־Store: עדיין לא הותקנה מה־Store.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;update&quot;&gt;Update&lt;/h2&gt;
+&lt;p&gt;הורידו את 0.1.2 מ־&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;. בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;משהו עדיין לא עובד או חסר? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. בדרך כלל אנחנו עונים תוך שעות, ולכל היותר תוך כמה ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS</title>
+    <id>tag:myxterm.org,2026-12-11:he/news/macos-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/macos-what-works"/>
+    <published>2026-12-11T00:00:00Z</published>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <summary>MobaXterm הוא ל־Windows בלבד. MyXterm 0.1.0 הוא לקוח SSH חינמי עם SFTP ל־Mac: .dmg מאושר (notarized) או Homebrew, ~/.ssh/config, Keychain, RDP בלשונית.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;דף Hosts ב־Mac עם sessions שמורים המסומנים PROD, STG ו־LAB, ערכת נושא כהה.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MobaXterm היא תוכנה ל־Windows, ולכן אין MobaXterm ל־Mac. MyXterm היא חלופה חינמית בקוד פתוח: לקוח SSH עם דפדפן SFTP, שמפותח על Mac. 0.1.0 רצה על Macs עם Apple silicon, ועם חבילה נפרדת גם על Macs עם Intel. הנה מה שעובד, איך מתקינים ומה עדיין לא נבדק. הפרטים, מ־Gatekeeper ועד שמות של התקנים טוריים, נמצאים במדריך החדש &lt;a href=&quot;https://myxterm.org/he/articles/myxterm-on-macos&quot;&gt;MyXterm ב־macOS&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;התקנה&quot;&gt;התקנה&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Homebrew:&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt;, ו־&lt;code&gt;brew upgrade --cask myxterm&lt;/code&gt; לעדכון.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;דיסק אימג&#x27;:&lt;/strong&gt; ה־&lt;code&gt;.dmg&lt;/code&gt; מ&lt;a href=&quot;https://myxterm.org/he/download-macos&quot;&gt;דף ההורדה&lt;/a&gt;; גררו את MyXterm אל Applications. יש שם גם &lt;code&gt;.zip&lt;/code&gt; עם אותה אפליקציה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;האפליקציה חתומה ב־Developer ID ומאושרת (notarized) בידי Apple, ולכן macOS שואלת רק פעם אחת אם לפתוח אפליקציה שהורדה מהאינטרנט. אפשר עדיין לבדוק את הקובץ עם &lt;code&gt;shasum -a 256&lt;/code&gt; מול &lt;code&gt;SHA256SUMS&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;מה-עובד&quot;&gt;מה עובד&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH&lt;/strong&gt; דרך ה־OpenSSH של המערכת כברירת מחדל, ולכן &lt;code&gt;~/.ssh/config&lt;/code&gt;, ה־agent והמפתחות שלכם עובדים כמו ב־Terminal. ה־hosts שב־&lt;code&gt;~/.ssh/config&lt;/code&gt; מופיעים בסרגל הצד. אפשר לבחור את המנוע המובנה לכל session.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קבצים ו־Commander:&lt;/strong&gt; SFTP לצד המסוף על אותו חיבור, והעתקה דו־חלונית בין ה־Mac לשרת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סיסמאות&lt;/strong&gt; ב־login keychain שלכם, לא מסונכרנות ל־iCloud ולעולם לא בקובץ. Secure Keyboard Entry פעיל כשהמקלדת בשדה סיסמה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קיצורי מקלדת&lt;/strong&gt; עם ⌘, שורת תפריטים מקורית, ו־Option as Meta כשרוצים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt; בלשונית (עדיין ניסיוני), כך ששולחן העבודה של שרת Windows נמצא לצד ה־sessions של SSH. VNC נפתח באפליקציית שיתוף מסך (Screen Sharing); לשונית VNC מובנית נמצאת ב&lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;מפת הדרכים&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קונסולות טוריות&lt;/strong&gt; בהתקני &lt;code&gt;/dev/cu.*&lt;/code&gt;, והפניית X11 עם XQuartz.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;צילומי המסך האלה הם מ־macOS ב־6 בדצמבר, מחוברים למכונות המעבדה של הפרויקט:&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-files.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;session של SSH מפוצל לשתי חלוניות, עם חלונית Files פתוחה על /etc בשרת&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;כרטיס host key חדש עם ה־fingerprint מסוג SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/ssh-commander.png&quot; width=&quot;1234&quot; height=&quot;651&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: תיקיית Applications של ה־Mac הזה ו־/var/log של השרת זה לצד זה&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;700&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;session של SSH המסומן PROD בפס הזהות, בלשונית ובשורת המצב&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/remote/rdp-windows.png&quot; width=&quot;1434&quot; height=&quot;1039&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;שולחן עבודה של Windows 11 דרך Remote Desktop בלשונית של MyXterm&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;מגבלות-ידועות&quot;&gt;מגבלות ידועות&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;חבילת ה־Intel רק הופעלה ב־CI ולא נוסתה ידנית, ושום דבר לא נבדק ב־macOS לפני גרסה 26.&lt;/li&gt;
+&lt;li&gt;הפניית X11 חלקית, ולשונית Remote Desktop עדיין לא מצליחה להתחבר ל־GNOME Remote Desktop.&lt;/li&gt;
+&lt;li&gt;הזום של המסוף לא נשמר אחרי הפעלה מחדש.&lt;/li&gt;
+&lt;li&gt;serial נבדק על זוג פורטים וירטואליים, לא עם מתאם USB אמיתי.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ספרו-לנו&quot;&gt;ספרו לנו&lt;/h2&gt;
+&lt;p&gt;משהו מוזר ב־Mac שלכם? פתחו &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;דיון ב־GitHub&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;. רוב התיקונים יוצאים תוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MobaXterm ל־Linux? MyXterm 0.1.0 ב־Linux</title>
+    <id>tag:myxterm.org,2026-12-09:he/news/linux-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/linux-what-works"/>
+    <published>2026-12-09T00:00:00Z</published>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <summary>MobaXterm הוא ל־Windows בלבד. MyXterm 0.1.0 הוא לקוח SSH חינמי עם SFTP ל־Linux: .deb, .rpm או AppImage, Wayland ו־X11, keyring, פורטים טוריים.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hosts-dark.png&quot; alt=&quot;דף Hosts ב־Linux עם sessions שמורים המסומנים PROD, STG ו־LAB, ערכת נושא כהה.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MobaXterm היא תוכנה ל־Windows, ולכן אין MobaXterm ל־Linux. MyXterm היא חלופה חינמית בקוד פתוח: לקוח SSH עם דפדפן SFTP, ו־0.1.0 רצה על שולחנות עבודה של Linux ב־x64 תחת Wayland או X11 עם דרייבר Vulkan. הנה מה שעובד, איך מתקינים ומה עדיין לא נבדק. הפרטים, מכללי חלונות ועד קבוצת &lt;code&gt;dialout&lt;/code&gt;, נמצאים במדריך החדש &lt;a href=&quot;https://myxterm.org/he/articles/myxterm-on-linux&quot;&gt;MyXterm ב־Linux&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;התקנה&quot;&gt;התקנה&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Debian, Ubuntu, Mint, Pop!_OS:&lt;/strong&gt; &lt;code&gt;sudo apt install ./myxterm_&amp;lt;ver&amp;gt;_amd64.deb&lt;/code&gt;. השאירו את ה־&lt;code&gt;./&lt;/code&gt;, כדי ש־apt ישתמש בקובץ המקומי.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fedora, RHEL ותואמות, openSUSE:&lt;/strong&gt; &lt;code&gt;sudo dnf install ./myxterm-&amp;lt;ver&amp;gt;-1.x86_64.rpm&lt;/code&gt;, או &lt;code&gt;sudo zypper install&lt;/code&gt; עם אותו קובץ.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;בכל מקום אחר:&lt;/strong&gt; ה־AppImage (הוא דורש FUSE, או &lt;code&gt;--appimage-extract-and-run&lt;/code&gt;) או ה־&lt;code&gt;.tar.gz&lt;/code&gt; הנייד, ששומר את הנתונים שלו בתיקייה לצד התוכנה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;החבילות עדיין לא חתומות ב־GPG; בדקו אותן עם &lt;code&gt;sha256sum -c SHA256SUMS --ignore-missing&lt;/code&gt;. כל הקבצים נמצאים ב&lt;a href=&quot;https://myxterm.org/he/download-linux&quot;&gt;דף ההורדה&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;בכל לילה ה־CI מתקין, מפעיל, משדרג ומסיר את החבילות בקונטיינרים חדשים: ה־&lt;code&gt;.deb&lt;/code&gt; ב־Ubuntu 22.04, 24.04 ו־26.04 וב־Debian 12, ה־&lt;code&gt;.rpm&lt;/code&gt; ב־Rocky Linux 9, ב־AlmaLinux 9 וב־Fedora, וה־AppImage ב־Ubuntu 24.04. ידנית, MyXterm רצה על שולחן עבודה GNOME של Ubuntu 26.04 תחת Wayland ו־X11.&lt;/p&gt;
+&lt;h2 id=&quot;מה-עובד&quot;&gt;מה עובד&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;SSH&lt;/strong&gt; דרך ה־OpenSSH של המערכת כברירת מחדל, ולכן &lt;code&gt;~/.ssh/config&lt;/code&gt;, ה־agent והמפתחות שלכם עובדים כמו במסוף. ה־hosts שב־&lt;code&gt;~/.ssh/config&lt;/code&gt; מופיעים בסרגל הצד. אפשר לבחור את המנוע המובנה לכל session.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קבצים ו־Commander:&lt;/strong&gt; SFTP על אותו חיבור, והעתקה דו־חלונית בין המחשב שלכם לשרת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סיסמאות&lt;/strong&gt; ב־Secret Service: GNOME Keyring, KWallet או KeePassXC. בלי אחד מהם, MyXterm אומרת זאת ולעולם לא חוזרת לקובץ.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קונסולות טוריות:&lt;/strong&gt; הוסיפו את עצמכם לקבוצה &lt;code&gt;dialout&lt;/code&gt; (&lt;code&gt;uucp&lt;/code&gt; ב־Arch) פעם אחת והתחברו מחדש.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt; בלשונית (עדיין ניסיוני), עם שרתי xrdp ו־Windows; Remmina או FreeRDP אם מעדיפים. VNC נפתח ב־vncviewer או ב־Remmina; לשונית VNC מובנית נמצאת ב&lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;מפת הדרכים&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קיצורי מקלדת&lt;/strong&gt; עם Ctrl+Shift, כמו ב־GNOME Terminal.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;צילומי המסך האלה הם משולחן עבודה של Linux ב־6 בדצמבר, עם SSH לאותו מחשב:&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-terminal-split-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;לשונית מפוצלת לשתי חלוניות מסוף&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-hostkey-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;כרטיס host key חדש עם ה־fingerprint מסוג SHA256&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-files-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;מסוף SSH עם חלונית Files (SFTP) לצידו&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-commander-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: המחשב הזה והשרת זה לצד זה, עם העתקה מאומתת&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/linux-prod-strip-dark.png&quot; width=&quot;1128&quot; height=&quot;732&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;session של SSH המסומן PROD בפס הזהות, בלשונית ובשורת המצב&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;מגבלות-ידועות&quot;&gt;מגבלות ידועות&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;x64 בלבד, אין חתימות GPG ועדיין אין repository של apt או dnf.&lt;/li&gt;
+&lt;li&gt;Wayland נבדק פחות מ־X11, ושולחנות עבודה שאינם GNOME לא נבדקו ידנית.&lt;/li&gt;
+&lt;li&gt;לשונית Remote Desktop עדיין לא מצליחה להתחבר ל־GNOME Remote Desktop; הפניית X11 חלקית.&lt;/li&gt;
+&lt;li&gt;serial עם מתאם אמיתי, ושיטות קלט כמו IBus ו־fcitx5, לא נבדקו ב־Linux.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ספרו-לנו&quot;&gt;ספרו לנו&lt;/h2&gt;
+&lt;p&gt;אתם על הפצה או שולחן עבודה אחרים? ספרו לנו איך הלך. פתחו &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;דיון ב־GitHub&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;; רוב התיקונים יוצאים תוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>לקוח SSH חינמי ל־Windows: MyXterm 0.1.0</title>
+    <id>tag:myxterm.org,2026-12-08:he/news/windows-what-works</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/windows-what-works"/>
+    <published>2026-12-08T00:00:00Z</published>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0, לקוח SSH חינמי עם SFTP ל־Windows 10 ו־11: MSI, zip או Scoop, לשוניות PowerShell ו־WSL, RDP, ומה שעדיין לא נבדק.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-hosts-dark.png&quot; alt=&quot;דף Hosts ב־Windows 11 עם sessions שמורים המסומנים PROD, STG ו־LAB, ערכת נושא כהה.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;MyXterm 0.1.0 הוא לקוח SSH חינמי בקוד פתוח עם דפדפן SFTP ל־Windows 10 ו־11 במחשבי x64. הפוסט הזה הוא הגרסה הקצרה: מה עובד, איך מתקינים ומה עדיין לא נבדק. כל הפרטים, מלשוניות WSL ועד פורטי COM, נמצאים במדריך החדש &lt;a href=&quot;https://myxterm.org/he/articles/myxterm-on-windows&quot;&gt;MyXterm ב־Windows&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;התקנה&quot;&gt;התקנה&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;מתקין:&lt;/strong&gt; ה־&lt;code&gt;.msi&lt;/code&gt; מתקין לכל המשתמשים ב־&lt;code&gt;C:\Program Files\MyXterm&lt;/code&gt; ומשדרג במקום. להתקנה שקטה: &lt;code&gt;msiexec /i &amp;lt;file&amp;gt;.msi /qn&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;נייד:&lt;/strong&gt; ה־&lt;code&gt;.zip&lt;/code&gt; לא צריך מתקין ולא הרשאות מנהל. ה־sessions, ההגדרות וה־hosts המהימנים נשארים בתיקיית &lt;code&gt;data&lt;/code&gt; לצד &lt;code&gt;myxterm.exe&lt;/code&gt;, כך שהוא רץ גם מהתקן USB.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Scoop:&lt;/strong&gt; &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt;, ואחר כך &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Microsoft Store:&lt;/strong&gt; הוגש ב־4 בדצמבר ועדיין בהסמכה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;קבצי Windows עדיין לא חתומים דיגיטלית, ולכן SmartScreen מציג ”Windows protected your PC”. בדקו את הקובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt;, ואז בחרו &lt;strong&gt;More info&lt;/strong&gt; ו־&lt;strong&gt;Run anyway&lt;/strong&gt;. כל הקבצים נמצאים ב&lt;a href=&quot;https://myxterm.org/he/download-windows&quot;&gt;דף ההורדה&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;מה-עובד&quot;&gt;מה עובד&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;לשוניות מקומיות:&lt;/strong&gt; PowerShell 7 או Windows PowerShell כברירת מחדל; cmd, Git Bash, MSYS2, Cygwin וכל הפצת WSL בבורר ה־shell.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH:&lt;/strong&gt; המנוע המובנה כברירת מחדל, כי לקוח ה־OpenSSH שב־Windows לא יכול לחלוק חיבור אחד בין חלוניות; אפשר לבחור את ה־OpenSSH של המערכת לכל session. ה־host keys נבדקים בחיבור הראשון ונשמרים באותו קובץ &lt;code&gt;known_hosts&lt;/code&gt; של OpenSSH.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קבצים ו־Commander:&lt;/strong&gt; SFTP לצד המסוף על אותו חיבור, והעתקה דו־חלונית בין המחשב לשרת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remote Desktop&lt;/strong&gt; בלשונית (עדיין ניסיוני), או באפליקציה חיבור שולחן עבודה מרוחק (Remote Desktop Connection) אם מעדיפים. VNC נפתח בצופה ה־VNC שלכם; לשונית VNC מובנית נמצאת ב&lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;מפת הדרכים&lt;/a&gt;. קונסולות טוריות בפורטי COM.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סיסמאות&lt;/strong&gt; ב־Windows Credential Manager, ולעולם לא בקובץ.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קיצורי מקלדת&lt;/strong&gt; עם Ctrl+Shift, כמו ב־Windows Terminal. תווי AltGr כמו @ ו־{ עובדים במסופים.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;כל גרסה מאז 0.1.0-rc.1 נבדקה ידנית ב־Windows 11 וב־Windows Server 2022 לפני הפרסום, כולל SSH, SFTP ו־Remote Desktop. ב־release candidate 5 זה כלל את המתקין, לשוניות PowerShell ו־cmd, פיצולים, SSH עם מפתח, SFTP, הפניית פורט ו־SOCKS proxy. צילומי המסך האלה הם מ־Windows 11 ב־6 בדצמבר, עם SSH לאותו מחשב:&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-terminal-split-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-terminal-split-dark.png&quot; width=&quot;1120&quot; height=&quot;578&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;שתי חלוניות PowerShell בלשונית אחת, כל אחת מסומנת LOCAL&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-hostkey-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-hostkey-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;כרטיס host key חדש עם ה־fingerprint מסוג SHA256 והכפתורים Trust and save, Trust once ו־Cancel&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-files-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-files-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;מסוף SSH עם חלונית Files (SFTP) לצידו&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-commander-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-commander-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Commander: המחשב הזה והשרת זה לצד זה, עם העתקה מאומתת&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/os/windows-prod-strip-dark.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/os/windows-prod-strip-dark.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;סגירת לשונית PROD שואלת קודם&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;מגבלות-ידועות&quot;&gt;מגבלות ידועות&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;עדיין אין חתימה דיגיטלית, ואין build ל־ARM64.&lt;/li&gt;
+&lt;li&gt;עדיין לא נבדק ידנית ב־Windows: serial עם מתאם אמיתי, הפניית X11, קנה מידה של תצוגה ב־125% וב־150%, ועדכון מתוך האפליקציה.&lt;/li&gt;
+&lt;li&gt;קיצורים עם Shift ומקש פיסוק עוקבים אחרי הפריסה האמריקאית: בפריסה גרמנית, Ctrl+Shift+, לא פותח את Settings.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ספרו-לנו&quot;&gt;ספרו לנו&lt;/h2&gt;
+&lt;p&gt;מצאתם בעיה, או משהו שעובד אחרת במחשב שלכם? פתחו &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;דיון ב־GitHub&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;. רוב התיקונים יוצאים תוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>בטיחות ב־production: לדעת על איזה host אתם נמצאים</title>
+    <id>tag:myxterm.org,2026-12-07:he/news/production-safety</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/production-safety"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>איך MyXterm מסמן production: פסי זהות בכל חלונית, PROD במילים, רמזי ”Connect to PROD” ואישורים ש־Enter לבדו לא עובר.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/crops/hosts-detail.png&quot; alt=&quot;דף Hosts של MyXterm: sessions שמורים ככרטיסים, בכל אחד המשתמש, הכתובת ותג PROD או STG.&quot;&gt;&lt;/p&gt;
+&lt;p&gt;רוב התקלות במסוף אינן אקזוטיות. מישהו מקליד את הפקודה הנכונה בחלון הלא נכון. MyXterm רואה בשאלה ”על איזה host אני, והאם זה production?” שאלה שהממשק חייב לענות עליה בכל מקום, בלי להסתמך על צבע בלבד. רוב מה שמופיע כאן נכנס ב־27 וב־28 בנובמבר 2026.&lt;/p&gt;
+&lt;h2 id=&quot;פס-הזהות&quot;&gt;פס הזהות&lt;/h2&gt;
+&lt;p&gt;בכל חלונית מסוף יש פס זהות שאי אפשר להסתיר. מאז 28 בנובמבר הוא מתחיל בלוחית סביבה מלאה (PROD, STG, LAB או התווית שלכם) ובפס הצבע שלה, ואחריהן ה־host וה־hops (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c281596&quot;&gt;c281596&lt;/a&gt;). מאז 3 בדצמבר אפשר להגדיר תוויות משלכם עם צבע, ותווית שסומנה production-like מקבלת את כל אמצעי ההגנה של PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;). בלשונית מפוצלת לכל חלונית יש פס משלה. הלשונית עצמה מציגה את הסביבה החמורה ביותר מבין החלוניות שלה, כך שלשונית עם חלונית production אחת נראית כ־production.&lt;/p&gt;
+&lt;p&gt;ל־sessions של Telnet נשארת לוחית אזהרה שאומרת שהם לא מוצפנים.&lt;/p&gt;
+&lt;h2 id=&quot;בחירה-אינה-חיבור&quot;&gt;בחירה אינה חיבור&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;בדף Hosts לחיצה אחת בוחרת כרטיס. לחיצה כפולה או Enter מתחברים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;בחירת host של production מציבה את הזהות שלו בשורת המצב עם הרמז &lt;strong&gt;↩ Connect to PROD&lt;/strong&gt; באדום, במילים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8cda239&quot;&gt;8cda239&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;לוח הפקודות בוחר מראש host שמור רק כשהסינון שלכם משאיר בדיוק אחד, ולעולם לא host של production. בתחתית שלו כתוב ”Connect to PROD” כש־Enter היה עושה זאת (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/326babf&quot;&gt;326babf&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b5bf93a&quot;&gt;b5bf93a&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;אישורים-ש-enter-לא-עובר&quot;&gt;אישורים ש־Enter לא עובר&lt;/h2&gt;
+&lt;p&gt;ב־production לכרטיסי האישור אין ברירת מחדל ל־Enter, ולכן Enter רפלקסיבי לא עושה דבר. Tab מגיע לכל כפתור, ו־Enter לוחץ רק על הכפתור שנמצא בפוקוס (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;). ברוב הכרטיסים צריך גם לחיצה שנייה על הכפתור המסוכן. הכלל חל על:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;סגירת לשוניות או חלוניות עם sessions חיים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/258fce5&quot;&gt;258fce5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;החלפה, מחיקה ושינוי הרשאות בחלונית Files (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7ffb76b&quot;&gt;7ffb76b&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;העתקה, העברה ומחיקה ב־Commander הדו־חלונית (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/f6e63d2&quot;&gt;f6e63d2&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;חיבור מחדש של חלונית production שנותקה: Enter לא עושה דבר, ו־R או Reconnect צריכים להילחץ פעמיים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bcb06b5&quot;&gt;bcb06b5&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;אמון ב־host key חדש ב־session של production (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/fef3cb5&quot;&gt;fef3cb5&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;פתיחת session של RDP או VNC שמסומן PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/5c7f4b9&quot;&gt;5c7f4b9&lt;/a&gt;);&lt;/li&gt;
+&lt;li&gt;הדבקה בחלונית production: כל הדבקה עם ירידת שורה שואלת קודם, כי ירידת שורה מריצה את הפקודה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;כמה פעולות משאירות את production בחוץ כברירת מחדל. Multi-input (הקלדה בכל חלוניות הלשונית בבת אחת) מדלג על חלוניות PROD עד שתכללו אותן בלחיצה שנייה מכוונת (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/cd56c0b&quot;&gt;cd56c0b&lt;/a&gt;). ה־tunnels לא בוחרים בשבילכם host נושא, ולעולם לא מתחילים אוטומטית דרך host של PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/737b696&quot;&gt;737b696&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/387de43&quot;&gt;387de43&lt;/a&gt;). ”Open all” על תיקייה שואל קודם כשהתיקייה מכילה session של production (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;כמה עריכות של session של production מציגות את השינויים המדויקים ודורשות Save שני: שינוי היעד שאליו הוא מתחבר (host, משתמש, פורט, jump host, מפתח או פרטי הזדהות), הפעלת agent forwarding או הורדת הסביבה שלו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/b4ff64b&quot;&gt;b4ff64b&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;איפה-זה-כתוב&quot;&gt;איפה זה כתוב&lt;/h2&gt;
+&lt;p&gt;הכללים באים מהסעיף על בטיחות ב־production במפרט ה־UI (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md&quot;&gt;UI_SPEC.md&lt;/a&gt;), שכל יכולת חייבת לעמוד בו. נכון ל־28 בנובמבר 2026 עדיין אין קובץ מדיניות שיכול, למשל, לכפות רישום ביומן בחלוניות production. זה מתוכנן.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.1: פס גלילה למסוף</title>
+    <id>tag:myxterm.org,2026-12-07:he/news/myxterm-0-1-1-terminal-scrollbar</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-0-1-1-terminal-scrollbar"/>
+    <published>2026-12-07T00:00:00Z</published>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>MyXterm 0.1.1 מוסיף למסוף פס גלילה וגלילה בהיסטוריה עם Shift+PgUp / Shift+PgDn, אחרי שמשתמש דיווח שלפלט ארוך אין פס גלילה.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.1&quot;&gt;MyXterm v0.1.1&lt;/a&gt; פורסם ב־GitHub. זהו עדכון קטן ל־&lt;a href=&quot;https://myxterm.org/he/news/myxterm-0-1-0&quot;&gt;0.1.0&lt;/a&gt;: למסוף יש כעת פס גלילה, לשונית חדשה ב־Windows כבר לא מתחילה עם היסטוריה ריקה, וידית פס הגלילה עוקבת אחרי גרירה מתמשכת. תודה למשתמש ש&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;דיווח על פס הגלילה החסר ב־issue #175&lt;/a&gt;: כשהפלט חרג ממסך אחד, לא היה מה שיראה איפה אתם נמצאים ולא היה מה לגרור.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;פס גלילה בקצה הימני של המסוף.&lt;/strong&gt; זהו שכבה דקה שמצוירת מעל הפלט, כך שהמסוף שומר על גודלו ועל העמודות שלו. הוא מופיע בזמן גלילה, כשהתצוגה גללה אחורה וכשמצביעים עליו, ונעלם שוב אחרי כשנייה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;גררו את פס הגלילה&lt;/strong&gt; כדי לנוע בהיסטוריית הגלילה, או &lt;strong&gt;לחצו על המסלול שלו&lt;/strong&gt; כדי לזוז עמוד אחד.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+PgUp ו־Shift+PgDn&lt;/strong&gt; מזיזים עמוד אחד בהיסטוריית הגלילה בכל מערכת הפעלה. בתוכנות מסך מלא כמו vim, less ו־htop המקשים מגיעים לתוכנה ולא מצויר פס גלילה. Shift+Home ו־Shift+End לא קושרו במכוון, כי העורך של PowerShell משתמש בהם.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;חבילת ה־Mac עם Intel&lt;/strong&gt; מגיעה כעת מ־workflow הגרסה עצמו, לצד זו של Apple silicon. גרסת 0.1.0 כבר כללה אותה, והיא נוספה אחרי התג שלה מאותם מקורות.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;לפלט ארוך ממסך אחד לא היה פס גלילה ולא הייתה דרך במקלדת לגלול אחורה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/175&quot;&gt;#175&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;לשונית מקומית חדשה ב־Windows הציגה פס גלילה בגובה מלא עוד לפני שרץ משהו, כי המסוף השאיר שורה ריקה בהיסטוריה כשהקונסולה ניקתה את המסך הריק שלה בהתחלה. היסטוריה שכולה שורות ריקות שאף תוכנה לא כתבה נזרקת כעת, כך שלשונית חדשה היא בלי היסטוריה בכל מערכת הפעלה (BUG-093).&lt;/li&gt;
+&lt;li&gt;גרירת ידית פס הגלילה לא עשתה דבר כשתזוזות המצביע דווחו בלי שהכפתור לחוץ (קלט מ־sessions של שולחן עבודה מרוחק ומכלי אוטומציה), כי התזוזה הראשונה מהסוג הזה סיימה את הגרירה. הידית עוקבת כעת אחרי המצביע עד לשחרור הכפתור (BUG-094).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;שום דבר אחר לא השתנה עבור המשתמשים: שאר ה־commits מאז 0.1.0 הם בדיקות, CI והאתר. ב&lt;a href=&quot;https://myxterm.org/he/docs/changelog#v0.1.1&quot;&gt;הערות הגרסה&lt;/a&gt; יש את הערך, וה&lt;a href=&quot;https://myxterm.org/he/docs/changelog#v0.1.0-limitations&quot;&gt;מגבלות הידועות של 0.1.0&lt;/a&gt; עדיין חלות.&lt;/p&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;פס הגלילה ו־Shift+PgUp / Shift+PgDn בכל מערכת הפעלה ידנית. בינתיים רק בדיקות אוטומטיות מכסות אותם.&lt;/li&gt;
+&lt;li&gt;גרירת הידית בכל מערכת הפעלה ידנית. היא מכוסה בבדיקות אוטומטיות.&lt;/li&gt;
+&lt;li&gt;תיקון הלשונית החדשה ידנית ב־Windows. הוא מכוסה בבדיקות אוטומטיות, כולל קונסולת Windows אמיתית ב־CI.&lt;/li&gt;
+&lt;li&gt;חבילת ה־Mac עם Intel על Mac עם Intel. היא רק הופעלה ב־CI.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדכון&quot;&gt;עדכון&lt;/h2&gt;
+&lt;p&gt;הורידו את 0.1.1 מ&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;. היא חינמית ובקוד פתוח, בלי חשבון ובלי טלמטריה. בדקו כל הורדה מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;חסר עוד משהו במסוף? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. בדרך כלל אנחנו עונים תוך שעות, ולכל היותר תוך כמה ימים, ותיקון כמו זה יכול להגיע באותו יום. מה הלאה נמצא ב&lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;מפת הדרכים&lt;/a&gt;: לשונית VNC מובנית מתוכננת לגרסה הבאה.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0, הגרסה היציבה הראשונה</title>
+    <id>tag:myxterm.org,2026-12-06:he/news/myxterm-0-1-0</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-0-1-0"/>
+    <published>2026-12-06T00:00:00Z</published>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0 היא הגרסה היציבה הראשונה: כל מה שהיה בחמשת ה־release candidates והתיקונים מאז, עם רשימת המגבלות הידועות.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0&quot;&gt;MyXterm v0.1.0&lt;/a&gt; פורסם ב־GitHub. זו הגרסה היציבה הראשונה: חמשת ה־release candidates, שנבדקו ב־macOS, ב־Windows 11 וב־Linux, ועוד כל תיקון שמוזג מאז &lt;a href=&quot;https://myxterm.org/he/news/release-candidate-5&quot;&gt;RC5&lt;/a&gt;. היא חינמית ובקוד פתוח, בלי חשבון ובלי טלמטריה. יציבה לא אומרת גמורה: המגבלות הידועות מופיעות בהמשך.&lt;/p&gt;
+&lt;h2 id=&quot;התקנה-או-עדכון&quot;&gt;התקנה או עדכון&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Mac (Apple silicon):&lt;/strong&gt; &lt;code&gt;brew install --cask adramelech/tap/myxterm&lt;/code&gt;, או קובץ ה־&lt;code&gt;.dmg&lt;/code&gt; מ&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;. האפליקציה חתומה ומאושרת (notarized) בידי Apple.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows (x64):&lt;/strong&gt; &lt;code&gt;scoop install myxterm/myxterm&lt;/code&gt; אחרי &lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket&lt;/code&gt;, או ה־&lt;code&gt;.msi&lt;/code&gt; או ה־&lt;code&gt;.zip&lt;/code&gt; הנייד.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux (x64):&lt;/strong&gt; &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage או &lt;code&gt;.tar.gz&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;release candidate מתעדכן ל־0.1.0 מעצמו, בין ש־&lt;strong&gt;Include preview builds&lt;/strong&gt; מופעל ובין שלא. אחרי שמותקנת 0.1.0, היא עוקבת אחרי גרסאות יציבות אלא אם תפעילו את המתג הזה. בדקו כל הורדה מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;נוסף-מאז-rc5&quot;&gt;נוסף מאז RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;פיצולים שאפשר לשנות את גודלם: גררו את הקו שבין החלוניות; בכל חלונית יש כפתורים לפיצול ולסגירה.&lt;/li&gt;
+&lt;li&gt;התקנה עם Scoop ב־Windows; עותק של Scoop משאיר את העדכונים ל־Scoop.&lt;/li&gt;
+&lt;li&gt;עדכון סיסמה שמורה שנדחתה מכרטיס ההתחברות; שמות סביבה מותאמים אישית.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן-מאז-rc5&quot;&gt;תוקן מאז RC5&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;הקלדה כבר לא יכולה לענות על כרטיס host key חדש: אין כרטיס עם קיצורים של אות אחת, ומקשים שנלחצו בדיוק כשהכרטיס מופיע נעצרים.&lt;/li&gt;
+&lt;li&gt;סיסמאות שמוקלדות בטפסים של MyXterm עצמה עוברות רק דרך שדות מאובטחים.&lt;/li&gt;
+&lt;li&gt;שדות סיסמה שומרים בדיוק את מה שהוקלד.&lt;/li&gt;
+&lt;li&gt;RDP: קובץ תעודות מהימנות שאי אפשר לקרוא עוצר את החיבור; גדלי קבצים בלוח ההעתקה לא יכולים לעקוף את מגבלות ההעתקה; Disconnect גובר על הדבקה ארוכה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Open all&lt;/strong&gt; מחבר גם לשוניות ממתינות, כבר לא עובר ללשונית RDP ולא נותן לאפליקציה להירדם בזמן שהתחברות ממתינה.&lt;/li&gt;
+&lt;li&gt;תווי AltGr במסופי Windows, הגנות PROD שעוקבות אחרי session שנערך, PageUp ו־PageDown בדף Hosts, ובדיקות עדכון ברורות יותר.&lt;/li&gt;
+&lt;li&gt;Windows ו־Linux: אין קיצור שדורש Alt ו־Shift יחד, ולכן כולם עובדים גם היכן ש־Alt+Shift מחליף את פריסת המקלדת. פיצול ימינה ופיצול למטה הם כעת Ctrl+Shift+D ו־Ctrl+Shift+S.&lt;/li&gt;
+&lt;li&gt;הרשימה המלאה נמצאת ב&lt;a href=&quot;https://myxterm.org/he/docs/changelog#v0.1.0&quot;&gt;הערות הגרסה&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;מגבלות-ידועות&quot;&gt;מגבלות ידועות&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;חבילות Windows ו־Linux אינן חתומות דיגיטלית: SmartScreen מזהיר. גרסת Microsoft Store, החתומה בידי Microsoft, עדיין בהסמכה.&lt;/li&gt;
+&lt;li&gt;אין build ל־Mac עם Intel.&lt;/li&gt;
+&lt;li&gt;עדיין אין ביקורת אבטחה חיצונית.&lt;/li&gt;
+&lt;li&gt;הפניית X11 חלקית; לקוח ה־RDP המובנה עדיין לא מצליח להתחבר ל־GNOME Remote Desktop (xrdp ו־Windows עובדים).&lt;/li&gt;
+&lt;li&gt;ב־Windows וב־Linux, קיצורים עם Shift ומקש פיסוק עוקבים אחרי הפריסה האמריקאית: בפריסה גרמנית, למשל, Ctrl+Shift+, לא פותח את Settings.&lt;/li&gt;
+&lt;li&gt;שדות סיסמה לא מקבלים שיטות קלט: השתמשו בפריסת מקלדת לטינית.&lt;/li&gt;
+&lt;li&gt;bash ו־zsh עלולים לצייר מחדש בצורה גרועה prompt רחב מהחלונית שלו אחרי שינוי גודל; prompt קצר יותר מונע זאת.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Mac עם Intel, והרכבת קלט משיטות קלט ב־Linux.&lt;/li&gt;
+&lt;li&gt;התקנת עדכון מתוך האפליקציה על עותק מותקן אמיתי.&lt;/li&gt;
+&lt;li&gt;כמה מהתיקונים מאז RC5 ידנית ב־Windows או ב־Linux; ה־CI מכסה אותם.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;מה הלאה נמצא ב&lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;מפת הדרכים&lt;/a&gt;: חבילות חתומות ל־Windows ול־Linux, סקירת אבטחה חיצונית ועבודת ביצועים בדרך ל־1.0.&lt;/p&gt;
+&lt;p&gt;שאלות או בעיות? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. בדרך כלל אנחנו עונים תוך שעות, ולכל היותר תוך כמה ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm אינו אמולטור מסוף: הוא מנהל חיבורים</title>
+    <id>tag:myxterm.org,2026-12-05:he/news/not-a-terminal-a-connection-manager</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/not-a-terminal-a-connection-manager"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>Ghostty, iTerm2 ו־tmux משפרים את ה־shell במחשב שלכם. MyXterm, כמו MobaXterm, מנהל את החיבורים שלכם להרבה מחשבים אחרים.</summary>
+    <content type="html">&lt;p&gt;מי ששומע על MyXterm בפעם הראשונה שואל לא פעם איך הוא משתווה ל־Ghostty, ל־iTerm2, ל־WezTerm, ל־Windows Terminal או ל־tmux. התשובה הקצרה: אלה כלים טובים, אבל הם פותרים בעיה אחרת. MyXterm שייך לקטגוריה אחרת, זו של MobaXterm, SecureCRT ו־Royal TS.&lt;/p&gt;
+&lt;h2 id=&quot;אמולטור-מסוף&quot;&gt;אמולטור מסוף&lt;/h2&gt;
+&lt;p&gt;אמולטור מסוף מצייר shell במחשב שלכם. Ghostty, iTerm2, Alacritty, WezTerm ו־Windows Terminal מתחרים על מהירות, גופנים, צבעים וטיפול במקלדת. כדי להגיע לשרת, מקלידים בו &lt;code&gt;ssh user@host&lt;/code&gt;, כמו כל פקודה אחרת. המסוף לא יודע שהשרת קיים, איך קוראים לו, באיזה מפתח הוא דורש, או שהוא מריץ production.&lt;/p&gt;
+&lt;h2 id=&quot;multiplexer&quot;&gt;Multiplexer&lt;/h2&gt;
+&lt;p&gt;tmux ו־GNU Screen מפצלים מסוף אחד לחלונות ולחלוניות ושומרים על ה־shell פעיל אחרי שמתנתקים. בדרך כלל הם רצים על השרת עצמו. הם עובדים היטב גם בתוך MyXterm: פתחו לשונית SSH והפעילו tmux, בדיוק כמו בכל מקום אחר.&lt;/p&gt;
+&lt;h2 id=&quot;מנהל-חיבורים&quot;&gt;מנהל חיבורים&lt;/h2&gt;
+&lt;p&gt;מנהל חיבורים מתחיל מהקצה השני: רשימת המכונות שאתם מטפלים בהן. כך הם MobaXterm, SecureCRT ו־Royal TS, וכך גם MyXterm. ב־MyXterm:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Sessions שמורים.&lt;/strong&gt; ה־hosts נמצאים בעץ עם תיקיות ובדף Hosts שאפשר לחפש בו, מעשרה ועד עשרת אלפים. כל אחד שומר את הפרוטוקול, הפורט, המשתמש, המפתח והאפשרויות שלו.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הרבה פרוטוקולים בחלון אחד.&lt;/strong&gt; מסופי SSH, Telnet ו־serial, שולחנות עבודה של RDP ו־VNC, הכול בלשוניות.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קבצים לצד ה־shell.&lt;/strong&gt; חלונית SFTP נפתחת ליד מסוף ה־SSH, קשורה לאותו host ולאותו משתמש.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tunnels ו־jump hosts.&lt;/strong&gt; הפניית פורטים ו־proxies מוגדרים פעם אחת לכל session.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;פרטי הזדהות שמורים בבטחה.&lt;/strong&gt; סיסמאות שמורות נשארות במאגר הסיסמאות של מערכת ההפעלה (Keychain, Credential Manager או Secret Service), ולעולם לא בקובץ טקסט רגיל.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ה־host הנכון, תמיד לנגד העיניים.&lt;/strong&gt; בכל לשונית מרוחקת יש פס עם שם ה־host שאי אפשר להסתיר. אפשר לסמן session כ־PROD: גם הלשוניות שלו מסומנות, ופעולות מסוכנות כמו הדבקה בעכבר כבויות או שואלות קודם.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;אמולטור מסוף משפר את ה־shell המקומי שלכם. מנהל חיבורים עוזר לעבוד על הרבה מחשבים אחרים בלי לערבב ביניהם. מהנדסי רשת, אבטחה ותפעול מבלים את רוב היום בסוג השני.&lt;/p&gt;
+&lt;p&gt;MyXterm חינמי ובקוד פתוח ל־macOS, ל־Windows ול־Linux, בלי מהדורה בתשלום. אם הגעתם מ־MobaXterm, &lt;a href=&quot;https://myxterm.org/he/mobaxterm-alternative&quot;&gt;דף ההשוואה&lt;/a&gt; מראה מה זהה ומה עדיין חסר. ה־builds נמצאים ב&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;p&gt;אין תוספות בפוסט הזה: הוא מסביר מהו MyXterm.&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;p&gt;אין תיקונים בפוסט הזה.&lt;/p&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;p&gt;שום דבר חדש באפליקציה לא מגיע עם הפוסט הזה.&lt;/p&gt;
+&lt;p&gt;שאלות או רעיונות? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או דווחו על באג ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: אפשר לצפות לתשובה ולתיקון תוך כמה שעות או ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm ברשימת Awesome Mac</title>
+    <id>tag:myxterm.org,2026-12-05:he/news/listed-in-awesome-mac</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/listed-in-awesome-mac"/>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>MyXterm נוסף ל־Awesome Mac, רשימת אפליקציות ה־macOS הנבחרות עם יותר מ־120,000 כוכבים ב־GitHub, תחת Terminal Apps.</summary>
+    <content type="html">&lt;p&gt;ב־5 בדצמבר 2026 נוסף MyXterm ל־&lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac&quot;&gt;Awesome Mac&lt;/a&gt;, רשימה נבחרת של אפליקציות macOS שמתוחזקת ב־GitHub בידי המתחזק שלה ותורמים רבים. לרשימה יותר מ־120,000 כוכבים, והיא אחת מרשימות האפליקציות הנקראות ביותר ל־Mac. משתמשים בה כדי למצוא כלים שכדאי להתקין, ואתרים ועלונים אחרים מעתיקים ממנה.&lt;/p&gt;
+&lt;p&gt;MyXterm נמצא בסעיף &lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac#terminal-apps&quot;&gt;Terminal Apps&lt;/a&gt;, עם שני תגים: קוד פתוח וחינמי. הערך אומר, בקצרה: לקוח SSH ומנהל חיבורים בקוד פתוח, עם מסופי SSH, Telnet ו־serial בלשוניות, חלונית SFTP, tunnels ולשוניות RDP ו־VNC מובנות. השינוי הוצע ב־&lt;a href=&quot;https://github.com/jaywcjlove/awesome-mac/pull/5474&quot;&gt;pull request 5474&lt;/a&gt; והמתחזק מיזג אותו באותו יום.&lt;/p&gt;
+&lt;h2 id=&quot;למה-זה-חשוב&quot;&gt;למה זה חשוב&lt;/h2&gt;
+&lt;p&gt;MyXterm הוא פרויקט צעיר. ה־release candidates התחילו ב־3 בדצמבר, והגרסה היציבה הראשונה מתוכננת לימים הקרובים. מקום ברשימה שרבים ממשתמשי ה־Mac קוראים עוזר למי שצריך כלי חינמי ל־SSH, ל־RDP ולהעברת קבצים למצוא אותו בלי שהוא מכיר את השם מראש.&lt;/p&gt;
+&lt;p&gt;רוב האפליקציות בסעיף הזה הן אמולטורים של מסוף: תוכנות שפותחות shell במחשב שלכם. MyXterm הוא סוג אחר של כלי. הוא שומר את ה־hosts השמורים שלכם, פותח חיבורי SSH, RDP, VNC, Telnet ו־serial בלשוניות, מציג את הקבצים המרוחקים לצד המסוף, ומסמן hosts של production כדי שפקודה לא תוקלד בטעות על host לא נכון. פוסט נפרד מסביר את &lt;a href=&quot;https://myxterm.org/he/news/not-a-terminal-a-connection-manager&quot;&gt;ההבדל בין מסוף למנהל חיבורים&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;רישום ב־Awesome Mac&lt;/strong&gt;, בסעיף Terminal Apps, עם קישורים אל &lt;a href=&quot;https://myxterm.org&quot;&gt;myxterm.org&lt;/a&gt; ואל &lt;a href=&quot;https://github.com/adramelech/MyXterm&quot;&gt;קוד המקור&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;p&gt;אין תיקונים בפוסט הזה.&lt;/p&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;p&gt;שום דבר חדש באפליקציה לא מגיע עם הפוסט הזה. ה־build ל־macOS חתום ומאושר (notarized) בידי Apple. ה־builds ל־Windows ול־Linux נמצאים ב&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;אם הגעתם ל־MyXterm דרך Awesome Mac, ברוכים הבאים. פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או דווחו על באג ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;GitHub Issues&lt;/a&gt;: אפשר לצפות לתשובה ולתיקון תוך כמה שעות או ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>התקנת MyXterm ב־Windows עם Scoop</title>
+    <id>tag:myxterm.org,2026-12-04:he/news/windows-scoop-install</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/windows-scoop-install"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>ל־MyXterm יש bucket משלו ב־Scoop: שתי פקודות מתקינות ב־Windows את ה־release candidate, ההורדה נבדקת, והנתונים שלכם שורדים עדכונים.</summary>
+    <content type="html">&lt;p&gt;מאז 4 בדצמבר 2026 יש ל־MyXterm bucket משלו ב־&lt;a href=&quot;https://scoop.sh/&quot;&gt;Scoop&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/scoop-bucket&quot;&gt;adramelech/scoop-bucket&lt;/a&gt;. אם אתם כבר משתמשים ב־Scoop ב־Windows, שתי פקודות ב־PowerShell מתקינות את ה־release candidate הנוכחי:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
+scoop install myxterm/myxterm-rc&lt;/code&gt;&lt;/pre&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;החבילה &lt;code&gt;myxterm-rc&lt;/code&gt;.&lt;/strong&gt; זהו קובץ ה־&lt;code&gt;.zip&lt;/code&gt; הנייד מ־&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;GitHub Releases&lt;/a&gt;, ש־Scoop פותח, עם קיצור דרך בתפריט Start. אין צורך בהרשאות מנהל. ה־release candidates עדיין לא חתומים דיגיטלית.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הורדה מאומתת.&lt;/strong&gt; Scoop משווה את הקובץ ל־SHA-256 שפורסם עם הגרסה, ודוחה אותו אם הם שונים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;נתונים ששורדים עדכונים.&lt;/strong&gt; ההגדרות, ה־sessions, היומנים וה־hosts המהימנים של SSH נמצאים בתיקיית ה־persist של Scoop, &lt;code&gt;~\scoop\persist\myxterm-rc\data&lt;/code&gt;, ולכן הם נשארים לאורך עדכונים והתקנות מחדש. הפקודה &lt;code&gt;scoop uninstall --purge myxterm-rc&lt;/code&gt; מסירה גם אותם. הסיסמאות השמורות נמצאות, כרגיל, ב־Windows Credential Manager.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;גרסאות חדשות ללא מגע יד.&lt;/strong&gt; ה־bucket בודק את GitHub Releases כל ארבע שעות ומאמץ release candidate חדש בלי שמישהו יתערב.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MyXterm יודע שהותקן מ־Scoop.&lt;/strong&gt; החל מה־release candidate הבא, עותק שהותקן כך כבר לא מחליף את הקבצים של עצמו כשבדיקת העדכונים מוצאת גרסה חדשה. בדף Updates מוצגת במקום זה הפקודה: &lt;code&gt;scoop update myxterm-rc&lt;/code&gt;. כך הגרסה ש־Scoop רושם אצלו נשארת נכונה. עד אז, ב־0.1.0-rc.5, עדכנו בפקודה הזו ולא מתוך האפליקציה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;הפרטים נמצאים ב&lt;a href=&quot;https://myxterm.org/he/download-windows&quot;&gt;דף ההורדה ל־Windows&lt;/a&gt; וב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/user/DATA_LOCATIONS.md&quot;&gt;Where MyXterm keeps your data&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;p&gt;אין תיקונים בפוסט הזה.&lt;/p&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ההתקנה עוברת על runner מסוג &lt;code&gt;windows-latest&lt;/code&gt; ב־GitHub Actions, ב־&lt;a href=&quot;https://github.com/adramelech/scoop-bucket/actions&quot;&gt;בדיקות&lt;/a&gt; של ה־bucket עצמו. עדיין אף אחד לא ניסה אותה ידנית על מחשב Windows 10 או 11.&lt;/li&gt;
+&lt;li&gt;הדרך שבה MyXterm מזהה התקנת Scoop מכוסה בבדיקות אוטומטיות של מבנה התיקיות, ועדיין לא בהרצה בתוך התקנת Scoop אמיתית.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;אם ניסיתם, ספרו לנו איך הלך ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm מוגשת ל־Microsoft Store, ו־RC5 פוגשת את Windows 11</title>
+    <id>tag:myxterm.org,2026-12-04:he/news/store-submission-and-windows-11</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/store-submission-and-windows-11"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>MyXterm 0.1.0-rc.5 הוגשה ל־Microsoft Store וממתינה לסקירה. בדקנו את RC5 גם ידנית ב־Windows 11: מה עובד ומה אנחנו מתקנים.</summary>
+    <content type="html">&lt;p&gt;ב־4 בדצמבר 2026 הגשנו את &lt;a href=&quot;https://myxterm.org/he/news/release-candidate-5&quot;&gt;MyXterm 0.1.0-rc.5&lt;/a&gt; ל־Microsoft Store. הסקירה (certification) של Microsoft אורכת בדרך כלל יום עד שלושה ימי עסקים; נפרסם שוב כשהדף יהיה חי. עד אז, משתמשי Windows יכולים להשתמש ב־&lt;code&gt;.msi&lt;/code&gt; או ב־&lt;code&gt;.zip&lt;/code&gt; הנייד מ&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;למה-גרסת-store&quot;&gt;למה גרסת Store&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;בלי אזהרת SmartScreen.&lt;/strong&gt; קובצי Windows שלנו עדיין לא חתומים דיגיטלית, ולכן Windows מזהירה לגבי ה־&lt;code&gt;.msi&lt;/code&gt;; Microsoft חותמת על חבילות Store בעת האספקה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;עדכונים על ידי Windows.&lt;/strong&gt; Windows מתקינה ומעדכנת אותה כמו כל אפליקציית Store אחרת; בדיקת העדכונים של MyXterm עצמה כבויה שם. כמו כל build של MyXterm, היא חינמית ולא דורשת חשבון.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;אותה אפליקציה.&lt;/strong&gt; נבנתה על ידי אותו CI מאותו commit כמו הגרסה ב־GitHub.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;צילומי המסך של הדף מגיעים מה־build האמיתי ל־Windows, עם hosts בדויים וכתובות מהתיעוד:&lt;/p&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/hosts.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;The Hosts page on Windows&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/split.png&quot; width=&quot;1120&quot; height=&quot;578&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;Two PowerShell panes side by side&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/palette.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;The command palette&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;figure class=&quot;detail-figure post-figure post-shot&quot;&gt;&lt;a class=&quot;zoom detail-frame&quot; href=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot;&gt;&lt;img src=&quot;https://myxterm.org/assets/news/store-windows/light.png&quot; width=&quot;1120&quot; height=&quot;730&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;The Light theme&quot;&gt;&lt;/a&gt;&lt;/figure&gt;
+&lt;h2 id=&quot;rc5-ב-windows-11-נבדקה-ידנית&quot;&gt;RC5 ב־Windows 11, נבדקה ידנית&lt;/h2&gt;
+&lt;p&gt;RC5 עברה שני סבבי בדיקות ידניות על מכונת הבדיקה החדשה שלנו עם Windows 11 Enterprise 24H2.&lt;/p&gt;
+&lt;h3 id=&quot;מה-עובד&quot;&gt;מה עובד&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;התקנה.&lt;/strong&gt; ה־&lt;code&gt;.msi&lt;/code&gt; שהורד ב־Edge תואם ל־&lt;code&gt;SHA256SUMS&lt;/code&gt;. Edge ו־SmartScreen מזהירים שהקובץ &quot;isn&#x27;t commonly downloaded&quot; ושהמפרסם לא ידוע, כמצופה מקובץ לא חתום; Smart App Control לא חסם אותו. &lt;strong&gt;About&lt;/strong&gt; מציג 0.1.0-rc.5.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;shells מקומיים.&lt;/strong&gt; PowerShell ו־cmd בלשוניות, צבעים, חיפוש בהיסטוריית הגלילה, Ctrl+Shift+C / Ctrl+Shift+V. הדבקה בקליק ימני עובדת כשמפעילים אותה (&lt;strong&gt;Settings › Terminal › Paste with the mouse&lt;/strong&gt;; כבויה כברירת מחדל).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;לשוניות וחלוניות.&lt;/strong&gt; שינוי שם, שכפול, שינוי סדר, פיצול, &lt;strong&gt;Close other tabs&lt;/strong&gt;, Ctrl+Shift+T, ולוח הפקודות עם Ctrl+Shift+P.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH, SFTP ו־tunnels.&lt;/strong&gt; התחברות עם מפתח, בדיקת ה־host key בחיבור הראשון (בלי בקשה אחרי כן), הורדה, העלאה עם האפשרויות של &quot;הקובץ כבר קיים&quot;, הפניית פורט מקומית ו־proxy של SOCKS.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;לוח ההעתקה ב־Remote Desktop.&lt;/strong&gt; טקסט בקירילית עובר לשני הכיוונים בין Mac ל־Windows בשלמותו.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ערכות נושא.&lt;/strong&gt; Dark, Light ו־High contrast; הגדלה, שחזור ופריסות ה־snap של Windows 11 (Win+Z).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ייצוא.&lt;/strong&gt; פלט המסוף נשמר כטקסט וכ־HTML.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;זיכרון.&lt;/strong&gt; MyXterm עצמה השתמשה בכ־15 MB בלי לשוניות וב־149 MB עם 30 לשוניות PowerShell, ב־0% CPU בסרק; דיאלוג היציאה ספר את כל 30 ה־sessions.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הסרה.&lt;/strong&gt; &lt;strong&gt;Settings › Apps&lt;/strong&gt; מסיר את התוכנה ושומר את ה־sessions השמורים שלכם.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;גם לקוח ה־Remote Desktop המובנה התחבר ל־Windows 11 עם Network Level Authentication (NLA) בפעם הראשונה.&lt;/p&gt;
+&lt;h3 id=&quot;מה-מצאנו-ואנחנו-מתקנים-ל-rc6&quot;&gt;מה מצאנו ואנחנו מתקנים ל־RC6&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;כרטיס ההתחברות ל־Remote Desktop:&lt;/strong&gt; Tab לא עבר בין שדה שם המשתמש לשדה הסיסמה; כששרת דורש NLA ולא הוקלדה סיסמה, השדות נעלמו; פרטי הזדהות שמורים יכלו לקבל את השם &quot;RDP RDP …&quot;. תוקן (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/138&quot;&gt;#138&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SSH:&lt;/strong&gt; אם קובץ המפתח של session לא קיים, MyXterm מבקשת סיסמה בשקט במקום לומר שהקובץ חסר.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;לוח Files:&lt;/strong&gt; בשינוי שם של קובץ, Ctrl+A לא בוחר את השם הישן, ולכן השם החדש מתווסף אליו.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שורת הכותרת:&lt;/strong&gt; ב־Windows היא עוקבת אחר מצב ה־light או ה־dark של Windows, לא אחר ערכת הנושא של MyXterm.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;עדכון מתוך האפליקציה ב־Windows, וההפעלה הראשונה עם פרופיל ריק: רץ עכשיו.&lt;/li&gt;
+&lt;li&gt;קנה מידה של 125% ו־150% בתצוגה: אי אפשר לשנות אותו דרך Remote Desktop.&lt;/li&gt;
+&lt;li&gt;Narrator מעבר לבסיס, ו־60 לשוניות (במכונת הבדיקה יש 4 GB זיכרון).&lt;/li&gt;
+&lt;li&gt;הפניית X11 ו־Remote Desktop למחשב אחר מתוך Windows.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;מצאתם משהו? ספרו לנו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.5: קיצורי Shift ב־Windows וב־Linux, פקודות שלמות ביומני session, ובדיקות עדכון שמוצאות את ה־RC הבאה</title>
+    <id>tag:myxterm.org,2026-12-04:he/news/release-candidate-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/release-candidate-5"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC5 מתקנת קיצורי Shift ב־Windows וב־Linux, פקודות ארוכות ביומני טקסט רגיל ואת בדיקת העדכונים. RC1 עד RC4 לא יקבלו הודעה על RC5: הורידו אותה פעם אחת.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5&quot;&gt;MyXterm v0.1.0-rc.5&lt;/a&gt; פורסמה ב־GitHub ב־4 בדצמבר 2026. היא מתקנת את מה שבדיקות של &lt;a href=&quot;https://myxterm.org/he/news/release-candidate-4&quot;&gt;RC4&lt;/a&gt; ב־Linux מצאו: קיצורי מקלדת, יומני session בטקסט רגיל ובדיקת העדכונים. זו עדיין גרסת pre-release; אין עדיין גרסה יציבה.&lt;/p&gt;
+&lt;h2 id=&quot;ב-rc1-עד-rc4-הורידו-את-rc5-פעם-אחת-ידנית&quot;&gt;ב־RC1 עד RC4? הורידו את RC5 פעם אחת ידנית&lt;/h2&gt;
+&lt;p&gt;בהגדרות ברירת המחדל, RC1 עד RC4 לא מקבלות הודעה ש־RC5 קיימת: כל גרסאות MyXterm עד כה הן pre-release, והן מחפשות pre-releases רק כש־&lt;strong&gt;Include preview builds&lt;/strong&gt; מופעל, והוא לא היה מופעל כברירת מחדל. הורידו את RC5 פעם אחת מ&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;, או פתחו &lt;strong&gt;Help › Updates…&lt;/strong&gt;, הפעילו &lt;strong&gt;Include preview builds&lt;/strong&gt; ולחצו &lt;strong&gt;Check now&lt;/strong&gt;. מ־RC5 ואילך, release candidates מוצאות release candidates חדשות יותר כברירת מחדל.&lt;/p&gt;
+&lt;h2 id=&quot;הורדה-ובדיקה&quot;&gt;הורדה ובדיקה&lt;/h2&gt;
+&lt;p&gt;ב&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.5&quot;&gt;דף הגרסה&lt;/a&gt;: &lt;code&gt;.dmg&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; ל־Macs עם Apple silicon, &lt;code&gt;.msi&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; נייד ל־Windows x64, &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage ו־&lt;code&gt;.tar.gz&lt;/code&gt; ל־Linux x64. אפליקציית ה־Mac חתומה ומאושרת על ידי Apple; קובצי Windows ו־Linux עדיין לא חתומים דיגיטלית, ולכן Windows SmartScreen מזהיר. בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;). ב־Mac, &lt;code&gt;brew install --cask adramelech/tap/myxterm@rc&lt;/code&gt; מתקין גם את RC5.&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;h3 id=&quot;קיצורי-shift-ב-windows-וב-linux&quot;&gt;קיצורי Shift ב־Windows וב־Linux&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Ctrl+Shift+,&lt;/strong&gt; הקליד &lt;code&gt;&amp;lt;&lt;/code&gt; ל־shell במקום לפתוח את Settings, ו־&lt;strong&gt;Alt+Shift+=&lt;/strong&gt; ו־&lt;strong&gt;Alt+Shift+-&lt;/strong&gt; לא פיצלו את החלונית. Windows ו־Linux מדווחות על Shift עם מקש פיסוק כתו המוזז בלי Shift, ולכן הקיצורים האלה מעולם לא תאמו. עכשיו הם תואמים גם את הצורה הזו, וה־shell כבר לא מקבל את התו. macOS ללא שינוי (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/133&quot;&gt;#133&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;פקודות-ארוכות-ביומני-session-בטקסט-רגיל&quot;&gt;פקודות ארוכות ביומני session בטקסט רגיל&lt;/h3&gt;
+&lt;p&gt;פקודה רחבה מהחלונית נשמרה משובשת, וסופה נכתב על ה־prompt: היומן לא ידע מה רוחב החלונית. עכשיו היומן עוקב אחר הרוחב לאורך כל שינוי גודל ומשחזר עריכת שורה כפי שהמסך מציג אותה: פקודה שנשברה לכמה שורות היא שורה אחת ביומן. נבדק עם הקלטות של sessions של bash ו־zsh (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/135&quot;&gt;#135&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;בדיקת-העדכונים&quot;&gt;בדיקת העדכונים&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;release candidate מחפשת כעת release candidates חדשות יותר כברירת מחדל. גרסאות יציבות עדיין מקבלות רק גרסאות יציבות; הבחירה שלכם ומדיניות של מנהל מערכת עדיין גוברות.&lt;/li&gt;
+&lt;li&gt;מבין הגרסאות החתומות נבחרת הגרסה הגבוהה ביותר, ולא הראשונה ש־GitHub מציג.&lt;/li&gt;
+&lt;li&gt;ב־Linux, עותק &lt;code&gt;.tar.gz&lt;/code&gt; במחשב שבו מותקן ה־&lt;code&gt;.deb&lt;/code&gt; כבר לא נחשב בטעות להתקנת &lt;code&gt;.deb&lt;/code&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/136&quot;&gt;#136&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;שופר&quot;&gt;שופר&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;יומני טקסט רגיל במצב &lt;strong&gt;New file&lt;/strong&gt; מקבלים כעת שורות כותרת עליונה ותחתונה שמציינות את ה־session, ה־host והשעה. &lt;strong&gt;Settings › Logging › Header and footer lines&lt;/strong&gt; מופעל כברירת מחדל, גם בהגדרות קיימות. יומנים גולמיים (raw) ללא שינוי (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/135&quot;&gt;#135&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;בעיות-ידועות&quot;&gt;בעיות ידועות&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;במקומות ש־Alt+Shift מחליף בהם את פריסת המקלדת, אי אפשר להקליד קיצורים עם Alt ו־Shift: המערכת תופסת אותם קודם. השתמשו בתפריט הלשונית, בתפריט &lt;strong&gt;Pane&lt;/strong&gt; או בלוח הפקודות (BUG-048, פתוח).&lt;/li&gt;
+&lt;li&gt;הצורות החדשות משתמשות בתווים של פריסת US; בפריסה גרמנית, למשל, Ctrl+Shift+, עדיין לא פותח את Settings.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows 11 ידנית: מכונת המעבדה עדיין בהקמה. ב־Windows התיקונים האלה נבדקו רק ב־CI; תיקון העדכון נבדק חי ב־Linux.&lt;/li&gt;
+&lt;li&gt;התקנת עדכון מתוך האפליקציה.&lt;/li&gt;
+&lt;li&gt;פריסות מקלדת שאינן US, ו־Wayland: קיצורי Linux נבדקו תחת X11 עם מקשים מדומים.&lt;/li&gt;
+&lt;li&gt;יומני session מ־session חי של SSH, ובדיקה ידנית חוזרת של התיקונים האלה ב־macOS.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;מצאתם משהו? ספרו לנו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.4: עשרות לשוניות בלי &quot;Too many open files&quot;, ו־Open all ארבעה בכל פעם</title>
+    <id>tag:myxterm.org,2026-12-04:he/news/release-candidate-4</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/release-candidate-4"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC4 מרימה את מגבלת הקבצים הפתוחים, כך שעשרות לשוניות כבר לא נכשלות עם &quot;Too many open files&quot;, ו־Open all באמת מתחבר לארבעה hosts בכל פעם.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4&quot;&gt;MyXterm v0.1.0-rc.4&lt;/a&gt; פורסמה ב־GitHub ב־4 בדצמבר 2026. היא מתקנת את שתי הבעיות הידועות של &lt;a href=&quot;https://myxterm.org/he/news/release-candidate-3&quot;&gt;RC3&lt;/a&gt;, ששתיהן נמצאו בבדיקה ידנית של RC3 ב־macOS, ולא משנה שום דבר אחר. זו עדיין גרסת pre-release: אין עדיין גרסה יציבה.&lt;/p&gt;
+&lt;h2 id=&quot;הורדה-ובדיקה&quot;&gt;הורדה ובדיקה&lt;/h2&gt;
+&lt;p&gt;ב&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.4&quot;&gt;דף הגרסה&lt;/a&gt;: &lt;code&gt;.dmg&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; ל־Macs עם Apple silicon, &lt;code&gt;.msi&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; נייד ל־Windows x64, &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage ו־&lt;code&gt;.tar.gz&lt;/code&gt; ל־Linux x64. אפליקציית ה־Mac חתומה ומאושרת על ידי Apple; קובצי Windows ו־Linux עדיין לא חתומים דיגיטלית, ולכן Windows SmartScreen מזהיר. בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;h3 id=&quot;עשרות-לשוניות-בלי-too-many-open-files&quot;&gt;עשרות לשוניות בלי &quot;Too many open files&quot;&lt;/h3&gt;
+&lt;p&gt;עם 47 לשוניות פתוחות (30 sessions של SSH מ־&lt;strong&gt;Open all&lt;/strong&gt; ו־17 shells מקומיים), ה־shell המקומי הבא נכשל עם &quot;Too many open files (os error 24)&quot;, וגם בניסיון חוזר. אפליקציית Mac שהופעלה מה־Finder או מה־Dock מקבלת מגבלה רכה של 256 קבצים פתוחים, ו־MyXterm מעולם לא הרימה אותה, בעוד שכל לשונית מסוף מחזיקה כמה file descriptors. עכשיו MyXterm מרימה בעת ההפעלה את המגבלה הרכה של עצמה, עד המגבלה הקשיחה אך לא יותר מ־10,240, ב־macOS וב־Linux. היא לעולם לא מורידה את המגבלה ולעולם לא נכשלת בהפעלה בגללה. ל־Windows אין מגבלה כזו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/129&quot;&gt;#129&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;open-all-מתחבר-לארבעה-hosts-בכל-פעם&quot;&gt;Open all מתחבר לארבעה hosts בכל פעם&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Open all&lt;/strong&gt; על תיקייה של 12 hosts אמר שארבעה מתחברים ושמונה ממתינים, ובכל זאת השרת ראה את כל 12 החיבורים לפני שהוקלדה סיסמה כלשהי. כשסיסמה נכשלה שוב ושוב, שום דבר לא עצר. ארבעה בכל פעם חשוב ברשתות אמיתיות: OpenSSH מתחיל לסרב לחיבורים לא מאומתים מעבר להגדרה &lt;code&gt;MaxStartups&lt;/code&gt; שלו, וסיסמה שגויה אחת שנוסתה על הרבה hosts יכולה לנעול חשבון. עכשיו לשונית שומרת על מקומה עד שההתחברות שלה מסתיימת: מחוברת, נכשלה, נגמרו הניסיונות, נותקה או נסגרה. גם בקשת סיסמה שעדיין פתוחה שומרת על המקום. התחברות שנכשלה עוצרת את השאר, עם &lt;strong&gt;Resume&lt;/strong&gt; ו־&lt;strong&gt;Cancel the rest&lt;/strong&gt;, גם אם סגרתם את הסרגל הזה. sessions של PROD לעולם לא מצטרפים לתור (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/130&quot;&gt;#130&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;שופר&quot;&gt;שופר&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;כל לשונית מסוף משתמשת ב־file descriptor אחד פחות: 4 במקום 5 ב־macOS, נמדד בבדיקה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/129&quot;&gt;#129&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;אם המגבלה מושגת בכל זאת, ההודעה מציינת אותה ואת מספר המסופים הפתוחים, ומציעה לסגור לשוניות.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Open all&lt;/strong&gt; מושהה ללא כל פעולה בתהליך עוצר את הטיימר שלו, כך שחלון סרק לא עושה עבודה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/130&quot;&gt;#130&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;MYXTERM_DEBUG_FDS=1&lt;/code&gt; מדפיס את מגבלת הקבצים הפתוחים לפני ההרמה ואחריה, לדוחות באגים.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;לשני התיקונים יש בדיקות רגרסיה: אחת מורידה את המגבלה ל־256 ואז פותחת 70 sessions של מסוף מקומי; השנייה סופרת חיבורים שהתקבלו במעבדה מדומה ונכשלת עם 12 במקום 4 על הקוד הישן.&lt;/li&gt;
+&lt;li&gt;עדיין לא נבדק שוב ידנית: האפליקציה החתומה מה־Finder עם 47 לשוניות אמיתיות או יותר, ו־&lt;strong&gt;Open all&lt;/strong&gt; מול שרת SSH אמיתי עם סיסמה שגויה.&lt;/li&gt;
+&lt;li&gt;Windows ו־Linux: CI בלבד עבור התיקונים האלה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;עובדים עם מצאי גדול? עיינו במדריך שלנו ל&lt;a href=&quot;https://myxterm.org/he/docs/guides/manage-many-ssh-sessions&quot;&gt;ניהול הרבה sessions של SSH&lt;/a&gt;, וספרו לנו מה מצאתם ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.3: חיבור מחדש בטוח יותר ב־PROD ועורך session שאפשר להפעיל במקלדת בלבד</title>
+    <id>tag:myxterm.org,2026-12-04:he/news/release-candidate-3</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/release-candidate-3"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC3: חיבור מחדש ב־PROD דורש שתי לחיצות, Tab מגיע לכל שדה בעורך ה־session, כרטיסי קונפליקט קבצים ברורים יותר וצבעים בניגודיות גבוהה יותר.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3&quot;&gt;MyXterm v0.1.0-rc.3&lt;/a&gt; פורסמה ב־GitHub ב־4 בדצמבר 2026, מיד אחרי &lt;a href=&quot;https://myxterm.org/he/news/release-candidate-2&quot;&gt;RC2&lt;/a&gt;. היא מתקנת את מה שבדיקות ידניות של RC1 ו־RC2 ב־macOS מצאו, רובו במקומות שבהם טעות עולה הכי ביוקר: sessions של production והמקלדת. זו עדיין גרסת pre-release, וה־release candidate החדשה ביותר.&lt;/p&gt;
+&lt;h2 id=&quot;הורדה-ובדיקה&quot;&gt;הורדה ובדיקה&lt;/h2&gt;
+&lt;p&gt;ב&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.3&quot;&gt;דף הגרסה&lt;/a&gt;: &lt;code&gt;.dmg&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; ל־Macs עם Apple silicon, &lt;code&gt;.msi&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; נייד ל־Windows x64, &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage ו־&lt;code&gt;.tar.gz&lt;/code&gt; ל־Linux x64. אפליקציית ה־Mac חתומה ומאושרת על ידי Apple; קובצי Windows ו־Linux עדיין לא חתומים דיגיטלית. בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;h3 id=&quot;חיבור-מחדש-ב-prod-דורש-שתי-לחיצות&quot;&gt;חיבור מחדש ב־PROD דורש שתי לחיצות&lt;/h3&gt;
+&lt;p&gt;אחרי ניתוק החיבור, לחיצה אחת על &lt;strong&gt;R&lt;/strong&gt; או קליק אחד על &lt;strong&gt;Reconnect&lt;/strong&gt; חיברו שוב session של PROD. עכשיו הלחיצה הראשונה רק מזמינה (arm) והסרגל אומר &quot;PROD: press R again or click Reconnect&quot;. &lt;strong&gt;Enter&lt;/strong&gt; לבדו לא מחבר מחדש PROD לעולם, ו־&lt;strong&gt;Esc&lt;/strong&gt; מבטל את ההזמנה. sessions אחרים עדיין מתחברים מחדש בלחיצה אחת (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;). לשונית PROD &quot;קרה&quot; מ־workspace עוברת כעת עם &lt;strong&gt;Tab&lt;/strong&gt; רק בין הכרטיס שלה ל־&lt;strong&gt;Connect&lt;/strong&gt;.&lt;/p&gt;
+&lt;h3 id=&quot;tab-מגיע-לכל-שדה-בעורך-ה-session&quot;&gt;Tab מגיע לכל שדה בעורך ה־session&lt;/h3&gt;
+&lt;p&gt;ב־&lt;strong&gt;New session&lt;/strong&gt;, Tab דילג על שם המשתמש והפורט ואז הסתובב סביב צ&#x27;יפי הסביבה, כך שאי אפשר היה ליצור session בלי העכבר. כעת Tab עוקב אחר הסדר שעל המסך, ומקשי החצים בוחרים בתוך קבוצת צ&#x27;יפים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/128&quot;&gt;#128&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;כרטיסי-קונפליקט-קבצים-אומרים-איפה-ו-esc-עובד&quot;&gt;כרטיסי קונפליקט קבצים אומרים איפה, ו־Esc עובד&lt;/h3&gt;
+&lt;p&gt;כשהורדה או העלאה פוגשת קובץ קיים, הכרטיס מציין את &lt;code&gt;user@host:port&lt;/code&gt;, משאיר את שם הקובץ שלם ומקצר רק את התיקייה. &lt;strong&gt;Esc&lt;/strong&gt; משיב בלחצן הבטוח (Skip, או Cancel במחיקה). תווי בקרה ותווים דו־כיווניים בשמות מרוחקים מוצגים ולא מפורשים, כך ששם מתוחכם לא יכול להסוות את עצמו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/127&quot;&gt;#127&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;הסרת-סימון-prod-שואלת-באופן-גלוי&quot;&gt;הסרת סימון PROD שואלת באופן גלוי&lt;/h3&gt;
+&lt;p&gt;השמירה השנייה הייתה מכוונת אבל קל לפספס אותה. הלחצנים נקראים כעת &lt;strong&gt;Confirm save&lt;/strong&gt; ו־&lt;strong&gt;Confirm &amp;amp; connect&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/127&quot;&gt;#127&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;סגירת-shell-מקומי-עסוק-שואלת-שוב&quot;&gt;סגירת shell מקומי עסוק שואלת שוב&lt;/h3&gt;
+&lt;p&gt;RC2 יכולה הייתה לסגור shell שמריץ תוכנית בלי לשאול. תוקן (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Reopen closed tab&lt;/strong&gt; בתפריט הלשונית, עבור עשר הלשוניות האחרונות, וסיכום לפני שייבוא כותב משהו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;שופר&quot;&gt;שופר&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ניגודיות גבוהה:&lt;/strong&gt; כל צבע במסוף מגיע ליחס של 7:1 לפחות; אפשר לבטל &lt;strong&gt;F2 rename&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;בדיקות הגרסה על החבילות כבר לא יכולות לעבור במקרה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/121&quot;&gt;#121&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;בעיות-ידועות-ב-rc3&quot;&gt;בעיות ידועות ב־RC3&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Open all&lt;/strong&gt; על תיקייה הפעיל את כל החיבורים בבת אחת במקום ארבעה בכל פעם, וסיסמה שנוצלה עד תום לא עצרה את השאר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/130&quot;&gt;#130&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;עם כ־47 לשוניות פתוחות ב־macOS, לשונית חדשה עלולה הייתה להיכשל עם &quot;Too many open files&quot; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/129&quot;&gt;#129&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;שני התיקונים מוזגו ונמצאים ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases&quot;&gt;builds של גרסת התצוגה המקדימה&lt;/a&gt;, ויהיו ב־release candidate הבאה.&lt;/p&gt;
+&lt;h2 id=&quot;מה-נבדק-ומה-עדיין-לא&quot;&gt;מה נבדק ומה עדיין לא&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;נבדק ידנית: RC3 ב־macOS (הבדיקה הזו מצאה את הבעיות הידועות), וה־&lt;code&gt;.deb&lt;/code&gt; של RC3 ב־Ubuntu 26.04 תחת X11: מסוף, לוח ההעתקה, קלט בקירילית, קנה מידה 2×, ערכת נושא כהה.&lt;/li&gt;
+&lt;li&gt;לתיקונים שלמעלה יש בדיקות אוטומטיות; כרטיס הקונפליקט עדיין לא נוסה מול שרת SFTP אמיתי.&lt;/li&gt;
+&lt;li&gt;לא נבדק ידנית: Windows (CI בלבד), Wayland, Macs עם Intel.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;מנהלים הרבה sessions של SSH? ה&lt;a href=&quot;https://myxterm.org/he/docs/guides/manage-many-ssh-sessions&quot;&gt;מדריך&lt;/a&gt; שלנו מכסה תיקיות וסביבות. ספרו לנו מה מצאתם ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0-rc.2: תוויות סביבה משלכם ושינוי סיסמאות</title>
+    <id>tag:myxterm.org,2026-12-04:he/news/release-candidate-2</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/release-candidate-2"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary>RC2 מוסיפה תוויות סביבה מותאמות אישית, Change ו־Forget לסיסמאות שמורות, הגנת הדבקה מחמירה יותר ב־PROD ותיקוני RDP. חתומה ומאושרת ב־macOS.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2&quot;&gt;MyXterm v0.1.0-rc.2&lt;/a&gt; פורסמה ב־GitHub ב־4 בדצמבר 2026, כמה שניות לפני RC3. היא RC1 (&lt;a href=&quot;https://myxterm.org/he/news/release-candidate-1&quot;&gt;חדשות&lt;/a&gt;) ועוד כל מה שמוזג ב־3 בדצמבר, שהפוסט &lt;a href=&quot;https://myxterm.org/he/news/since-rc1-labels-and-password-changes&quot;&gt;מאז RC1&lt;/a&gt; מתאר בפירוט. זו עדיין גרסת pre-release: אין עדיין גרסה יציבה. אם אתם מתקינים היום, קחו את &lt;a href=&quot;https://myxterm.org/he/news/release-candidate-3&quot;&gt;RC3&lt;/a&gt;, שמתקנת את הבעיות הידועות שלהלן.&lt;/p&gt;
+&lt;h2 id=&quot;הורדה-ובדיקה&quot;&gt;הורדה ובדיקה&lt;/h2&gt;
+&lt;p&gt;ב&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.2&quot;&gt;דף הגרסה&lt;/a&gt; יש &lt;code&gt;.dmg&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; ל־Macs עם Apple silicon, &lt;code&gt;.msi&lt;/code&gt; ו־&lt;code&gt;.zip&lt;/code&gt; נייד ל־Windows x64, ו־&lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage ו־&lt;code&gt;.tar.gz&lt;/code&gt; ל־Linux x64. אפליקציית ה־Mac חתומה ב־Developer ID שלנו ומאושרת על ידי Apple. קובצי Windows ו־Linux עדיין לא חתומים דיגיטלית, ולכן Windows SmartScreen מזהיר לפני ההפעלה הראשונה. בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt;, למשל באמצעות &lt;code&gt;shasum -a 256 -c SHA256SUMS --ignore-missing&lt;/code&gt;; &lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך בודקים הורדה&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;h3 id=&quot;תוויות-סביבה-משלכם&quot;&gt;תוויות סביבה משלכם&lt;/h3&gt;
+&lt;p&gt;צוותים נותנים שמות שונים לסביבות שלהם: DEV, QA, UAT, שם של לקוח. &lt;strong&gt;Settings → Hosts → Environment labels&lt;/strong&gt; מקבל כעת תוויות משלכם, כל אחת עם צבע ומתג &lt;strong&gt;production-like&lt;/strong&gt;. תווית production-like מקבלת את כל אמצעי ההגנה של PROD: הגנת ההדבקה, ללא חיבור מחדש אוטומטי ופס ה־PROD, כך שהרשת החיה של לקוח מוגנת כמו ה־production שלכם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;). איך עובד סימון PROD מוסבר ב&lt;a href=&quot;https://myxterm.org/he/docs/security&quot;&gt;מודל האבטחה&lt;/a&gt;.&lt;/p&gt;
+&lt;h3 id=&quot;change-ו-forget-לסיסמה-שמורה&quot;&gt;Change ו־Forget לסיסמה שמורה&lt;/h3&gt;
+&lt;p&gt;סיסמאות מתחלפות. &lt;strong&gt;Change password…&lt;/strong&gt; ו־&lt;strong&gt;Forget password&lt;/strong&gt; בעורך ה־session מעדכנים או מסירים את הסיסמה ב־keychain של מערכת ההפעלה בלי למחוק את ה־session (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;option-as-meta-ו-alt-as-meta&quot;&gt;Option as Meta ו־Alt as Meta&lt;/h3&gt;
+&lt;p&gt;לתנועה בין מילים ב־Emacs וב־shell: מקש Option השמאלי, הימני או שניהם ב־macOS, Alt ב־Windows וב־Linux; כבוי כברירת מחדל (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;הגנת ההדבקה ב־PROD:&lt;/strong&gt; פקודה אחת שמסתיימת בירידת שורה הורצה מיד ב־PROD. עכשיו כל הדבקה עם ירידת שורה שואלת קודם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remember this password&lt;/strong&gt; עובד אחרי שגיאת הקלדה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP:&lt;/strong&gt; אין שולחן עבודה שחור אחרי שינוי גודל (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/97&quot;&gt;#97&lt;/a&gt;), קבצים גדולים בלוח ההעתקה מגיעים עם התקדמות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/103&quot;&gt;#103&lt;/a&gt;), ושמות משתמש עם רווחים עובדים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/117&quot;&gt;#117&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+F10&lt;/strong&gt; מגיע לתוכנית שרצה במסוף (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;שופר&quot;&gt;שופר&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Cmd-click&lt;/strong&gt; על כתובת אינטרנט רגילה שואל לפני הפתיחה; &lt;strong&gt;Enter&lt;/strong&gt; פותח את ה־host היחיד שנשאר בסינון, אלא אם הוא PROD; &lt;strong&gt;Move Tab Left&lt;/strong&gt; ו־&lt;strong&gt;Right&lt;/strong&gt; בתפריט Window של macOS (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;חלון About מציג את הסמל החדש (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/110&quot;&gt;#110&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;בעיות-ידועות-תוקנו-ב-rc3&quot;&gt;בעיות ידועות, תוקנו ב־RC3&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;סגירת לשונית של shell מקומי עלולה הייתה לדלג על השאלה בזמן שתוכנית רצה, בחלק מה־shells (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/122&quot;&gt;#122&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;ב־PROD, לחיצה אחת על Reconnect חיברה שוב אחרי ניתוק החיבור (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/124&quot;&gt;#124&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;ב־session חדש, Tab דילג על שדות שם המשתמש והפורט (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/128&quot;&gt;#128&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;RC1 ו־RC2 נבדקו ידנית ב־macOS; הבדיקות האלה מצאו את הבעיות שלמעלה. ב־Windows, CI מתקין ומפעיל את הקבצים; איש לא בדק את RC2 שם ידנית.&lt;/li&gt;
+&lt;li&gt;חבילות Linux של RC2 ידנית על שולחן עבודה.&lt;/li&gt;
+&lt;li&gt;קבצים גדולים בלוח ההעתקה של RDP מול שרת Windows.&lt;/li&gt;
+&lt;li&gt;הודעת עדכון מ־RC1 ל־RC2.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;שאלות או בעיות? ספרו לנו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>מאז RC1: תוויות סביבה משלכם, שינוי סיסמאות ועוד תיקונים</title>
+    <id>tag:myxterm.org,2026-12-03:he/news/since-rc1-labels-and-password-changes</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/since-rc1-labels-and-password-changes"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>תוויות סביבה מותאמות אישית, Change ו־Forget לסיסמאות שמורות, הגנת הדבקה מחמירה יותר ב־PROD ותיקוני RDP. כעת ב־builds של גרסת התצוגה המקדימה, וב־RC2 בהמשך.</summary>
+    <content type="html">&lt;p&gt;כל מה שמופיע כאן מוזג לענף הראשי ב־3 בדצמבר 2026, אחרי שה־build של &lt;a href=&quot;https://myxterm.org/he/news/release-candidate-1&quot;&gt;RC1&lt;/a&gt; נבנה. הוא נמצא ב־build האחרון של גרסת התצוגה המקדימה, &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/preview-1843de1&quot;&gt;preview-1843de1&lt;/a&gt;, ויהיה ב־RC2. RC2 בהכנה ועדיין לא פורסמה. שני פריטים התבקשו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;; תודה.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;תוויות סביבה משלכם&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/105&quot;&gt;#105&lt;/a&gt;, התבקש ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/86&quot;&gt;#86&lt;/a&gt;). &lt;strong&gt;Settings → Hosts → Environment labels&lt;/strong&gt; מוסיף תוויות כמו DEV, QA או שם של לקוח, כל אחת עם צבע ומתג &lt;strong&gt;production-like&lt;/strong&gt;. תווית production-like מקבלת את כל אמצעי ההגנה של PROD: הגנת ההדבקה, ללא חיבור מחדש אוטומטי, פס ה־PROD. PROD עצמה נשארת מובנית. אם אי אפשר לקרוא את קובץ התוויות, כל תווית מותאמת נחשבת production-like עד שאפשר, וההודעה מציינת זאת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שינוי ומחיקה של סיסמה שמורה&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;, התבקש ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/87&quot;&gt;#87&lt;/a&gt;). בעורך ה־session, תחת &lt;strong&gt;Sign in with&lt;/strong&gt;: &lt;strong&gt;Change password…&lt;/strong&gt; פותח שני שדות מוסתרים, ו־&lt;strong&gt;Forget password&lt;/strong&gt; דורש שתי לחיצות ומוחק את הסיסמה מ־keychain של מערכת ההפעלה. חלון Credentials נותן ללחצנים שלו את אותם שמות.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Option as Meta&lt;/strong&gt; ב־macOS (מקש Option השמאלי, הימני או שניהם) ו־&lt;strong&gt;Alt as Meta&lt;/strong&gt; ב־Windows וב־Linux, כבויים כברירת מחדל (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Move Tab Left&lt;/strong&gt; ו־&lt;strong&gt;Move Tab Right&lt;/strong&gt; בתפריט Window של macOS (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Remember this password אחרי שגיאת הקלדה.&lt;/strong&gt; אם סימנתם אותו, הקלדתם סיסמה שגויה ואז את הנכונה, שום דבר לא נשמר. הסימון נשאר כעת גם בניסיון השני (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/101&quot;&gt;#101&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הגנת ההדבקה ב־PROD.&lt;/strong&gt; פקודה אחת שמסתיימת בירידת שורה נשלחה ישר ל־session של PROD והורצה שם. עכשיו PROD שואלת לפני כל הדבקה עם ירידת שורה, מכל סוג שהוא (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/102&quot;&gt;#102&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP אחרי שינוי גודל.&lt;/strong&gt; שולחן עבודה של xrdp עלול היה להישאר שחור אחרי שינוי גודל הלשונית (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/97&quot;&gt;#97&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קבצים גדולים דרך לוח ההעתקה של RDP.&lt;/strong&gt; קובץ של 16 MB לא הגיע לעולם, ולא הופיעה שגיאה. קבצים גדולים מגיעים כעת, הלשונית מציגה התקדמות, וכשל מציין את שם הקובץ ואת הסיבה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/103&quot;&gt;#103&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שמות משתמש ב־RDP עם רווחים&lt;/strong&gt; או עם אותיות שאינן לטיניות, כמו חשבון Windows בשם &quot;John Smith&quot;, נדחו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/117&quot;&gt;#117&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Shift+F10&lt;/strong&gt; מגיע כעת לתוכנית שרצה במסוף; &lt;strong&gt;Cmd-click&lt;/strong&gt; על כתובת אינטרנט רגילה שואל לפני הפתיחה; סינון עד host שמור אחד פותח אותו ב־&lt;strong&gt;Enter&lt;/strong&gt;, אלא אם הוא PROD; סגירת shell מקומי סרק כבר לא מבקשת אישור (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/106&quot;&gt;#106&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;חלון About מציג את סמל Trail החדש (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/110&quot;&gt;#110&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;p&gt;אלה נבדקו רק בבדיקות אוטומטיות, לא באפליקציה רצה:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;דף ההגדרות של התוויות על המסך, בערכת נושא כהה, בהירה ובניגודיות גבוהה;&lt;/li&gt;
+&lt;li&gt;Change ו־Forget, ורצף Remember אחרי שגיאת הקלדה, בכל אחד ממנועי ה־SSH;&lt;/li&gt;
+&lt;li&gt;הגנת ההדבקה ב־session אמיתי של PROD, וב־Windows וב־Linux;&lt;/li&gt;
+&lt;li&gt;העתקת קובץ גדול מול שרת Windows (תיקון שינוי הגודל של xrdp נבדק מול xrdp אמיתי ב־CI);&lt;/li&gt;
+&lt;li&gt;Option as Meta על מקלדת אמיתית, ושמות משתמש ב־RDP עם רווחים בלקוח של Windows עצמה וב־Remmina.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ניסיתם את גרסת התצוגה המקדימה? ספרו לנו מה עובד ומה לא ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm 0.1.0 release candidate 1 יצאה</title>
+    <id>tag:myxterm.org,2026-12-03:he/news/release-candidate-1</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/release-candidate-1"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>ה־release candidate הראשונה, v0.1.0-rc.1: אפליקציית Mac חתומה ומאושרת, חבילות ל־Windows ול־Linux, וכל מה שנוסף מאז 1 בדצמבר.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1&quot;&gt;MyXterm v0.1.0-rc.1&lt;/a&gt; פורסמה ב־GitHub ב־3 בדצמבר 2026. release candidate היא build שהיינו מפרסמים כ־0.1.0 אם הבדיקות לא ימצאו בעיה חמורה. זו עדיין גרסת pre-release: אין עדיין גרסה יציבה.&lt;/p&gt;
+&lt;h2 id=&quot;הורדות&quot;&gt;הורדות&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;מערכת&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;קבצים&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;macOS (Apple silicon)&lt;/td&gt;&lt;td&gt;&lt;code&gt;.dmg&lt;/code&gt;, &lt;code&gt;.zip&lt;/code&gt;, או &lt;code&gt;brew install --cask adramelech/tap/myxterm@rc&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Windows (x64)&lt;/td&gt;&lt;td&gt;&lt;code&gt;.msi&lt;/code&gt;, &lt;code&gt;.zip&lt;/code&gt; נייד&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Linux (x64)&lt;/td&gt;&lt;td&gt;&lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage, &lt;code&gt;.tar.gz&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;p&gt;אפליקציית ה־Mac חתומה ב־Developer ID שלנו ומאושרת על ידי Apple (&lt;a href=&quot;https://myxterm.org/he/news/mac-signed-and-notarized&quot;&gt;חדשות&lt;/a&gt;). קובצי Windows ו־Linux עדיין לא חתומים דיגיטלית, ולכן Windows SmartScreen מזהיר: לחצו &lt;strong&gt;מידע נוסף&lt;/strong&gt; (More info) ואז &lt;strong&gt;הפעל בכל זאת&lt;/strong&gt; (Run anyway). בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt;. הגרסה כוללת גם חבילה ל־Microsoft Store (&lt;code&gt;.msix&lt;/code&gt;) לצורך ההגשה ל־Store; MyXterm עדיין לא ב־Store. sessions שמורים, הגדרות ורשומות ב־keychain עוברים מגרסאות התצוגה המקדימה הקודמות.&lt;/p&gt;
+&lt;h2 id=&quot;מה-נוסף-מאז-הפוסטים-הקודמים-שלנו&quot;&gt;מה נוסף מאז הפוסטים הקודמים שלנו&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Workspaces:&lt;/strong&gt; שמרו לשוניות, פיצולים וכותרות בשם, ופתחו אותם שוב כלשוניות &quot;קרות&quot; שמתחברות רק כשמבקשים. אופציונלי: שחזור ה־session האחרון בעת ההפעלה, ופתיחה בבת אחת של תיקייה שלמה או של בחירה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/70&quot;&gt;#70&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;RDP בלשונית:&lt;/strong&gt; מובנה כברירת מחדל, כך ש־Mac לא צריך אפליקציה של Microsoft (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/93&quot;&gt;#93&lt;/a&gt;); שרתים בלי NLA כמו xrdp, ו־graphics pipeline של GNOME (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/28&quot;&gt;#28&lt;/a&gt;); העתקה והדבקה של טקסט וקבצים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/74&quot;&gt;#74&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Copy on select&lt;/strong&gt; והדבקה בלחצן עכבר, שניהם כבויים כברירת מחדל (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/95&quot;&gt;#95&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;דוחות קריסה&lt;/strong&gt; שנשארים במחשב שלכם, והודעה בהפעלה הבאה. שום דבר לא נשלח לשום מקום (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/83&quot;&gt;#83&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הודעות עדכון חתומות:&lt;/strong&gt; מפתחות החתימה של העדכונים מובנים, ומטא־דאטה העדכונים של RC1 חתומה, כך שאפשר להודיע ל־RC1 על הגרסה הבאה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/94&quot;&gt;#94&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;הסמל &lt;strong&gt;Trail&lt;/strong&gt; ב־Dock, ב־Finder, בתפריט התחל ובמפעילים של Linux (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/96&quot;&gt;#96&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/108&quot;&gt;#108&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;מאחורי הקלעים:&lt;/strong&gt; מודל איומים לכל האפליקציה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/92&quot;&gt;#92&lt;/a&gt;), ו־fuzzing של ה־parsers של המסוף ושל ZMODEM בכל הרצת CI, שמצא באג אחד בשמות קבצים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/85&quot;&gt;#85&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/91&quot;&gt;#91&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;בקרת זרימה ב־SSH.&lt;/strong&gt; המנוע המובנה סגר ערוץ כששרת מהיר הקדים לשונית עמוסה. עכשיו השרת ממתין (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/80&quot;&gt;#80&lt;/a&gt;). בדיקות passphrase כבר לא תוקעות לשוניות אחרות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/75&quot;&gt;#75&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קבצים שמורים שורדים קריסה באמצע שמירה&lt;/strong&gt;, וקובץ הגדרות פגום נשמר בצד ולא אובד (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/73&quot;&gt;#73&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;שמירת פרטי הזדהות עלולה הייתה להקפיא את החלון ב־macOS (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/99&quot;&gt;#99&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;אפשר להשתמש בדיאלוגים של PROD במלואם מהמקלדת (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;החבילות הניידות ל־Linux קרסו בעת ההפעלה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/107&quot;&gt;#107&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;שני sessions של RDP ל־host אחד בפורטים שונים נפתחים כעת בלשוניות נפרדות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/100&quot;&gt;#100&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;בעיות-ידועות-ב-rc1&quot;&gt;בעיות ידועות ב־RC1&lt;/h2&gt;
+&lt;p&gt;תוויות סביבה מותאמות אישית, שינוי או מחיקה של סיסמה שמורה, ותיקונים להגנת ההדבקה ב־PROD, לשינוי גודל ב־RDP, לקבצים גדולים דרך לוח ההעתקה של RDP ולשמות משתמש ב־RDP עם רווחים נכנסו אחרי RC1. הם נמצאים ב־builds האחרונים של גרסת התצוגה המקדימה, ויהיו ב־RC2. ה&lt;a href=&quot;https://myxterm.org/he/news/since-rc1-labels-and-password-changes&quot;&gt;פוסט הבא&lt;/a&gt; מפרט אותם.&lt;/p&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;קובצי RC1 ב־Windows וב־Linux ידנית: בינתיים CI מתקין ומפעיל אותם; הבדיקה הידנית נעשתה על ה־build שקדם ל־RC1.&lt;/li&gt;
+&lt;li&gt;פקודת &lt;code&gt;brew install&lt;/code&gt; על Mac נקי.&lt;/li&gt;
+&lt;li&gt;הודעת עדכון מ־RC1 לגרסה חדשה יותר: היא דורשת את RC2.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;מצאתם בעיה? ספרו לנו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>MyXterm ל־Mac חתום ומאושר (notarized) על ידי Apple; Microsoft Store מגיע עם RC1</title>
+    <id>tag:myxterm.org,2026-12-03:he/news/mac-signed-and-notarized</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/mac-signed-and-notarized"/>
+    <published>2026-12-03T00:00:00Z</published>
+    <updated>2026-12-03T00:00:00Z</updated>
+    <summary>גרסאות ה־build ל־Mac חתומות כעת ב־Developer ID ומאושרות על ידי Apple, כך ש־macOS פותחת אותן בלי אזהרות. Microsoft Store ו־Homebrew מגיעים עם RC1.</summary>
+    <content type="html">&lt;p&gt;עד היום, כל הורדה של MyXterm ל־Mac הייתה לא חתומה, ו־macOS אמרה זאת במפורש: &quot;unidentified developer&quot;, ולפעמים אפילו &quot;damaged&quot;. זה משתנה עכשיו. כל מה שכתוב כאן משקף את המצב ב־3 בדצמבר 2026.&lt;/p&gt;
+&lt;h2 id=&quot;מה-חדש&quot;&gt;מה חדש&lt;/h2&gt;
+&lt;h3 id=&quot;חתום-ומאושר-notarized-ב-macos&quot;&gt;חתום ומאושר (notarized) ב־macOS&lt;/h3&gt;
+&lt;p&gt;גרסאות build ל־Mac מהענף הראשי חתומות כעת ב־Apple Developer ID של הפרויקט, &lt;strong&gt;Developer ID Application: Pavel Stegnii&lt;/strong&gt;, ומאושרות על ידי Apple (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/98&quot;&gt;#98&lt;/a&gt;). בדקנו את הראשונה, build 0bbbf8d, ביומן ה־build: &lt;code&gt;spctl&lt;/code&gt; מדווח &lt;code&gt;source=Notarized Developer ID&lt;/code&gt; גם עבור האפליקציה וגם עבור ה־.dmg, ואישור ה־notarization מוצמד (stapled) לשניהם. &quot;מוצמד&quot; אומר שה־Mac יכול לבדוק את האישור בלי לפנות קודם ל־Apple.&lt;/p&gt;
+&lt;p&gt;המשמעות עבורכם: לחיצה כפולה פותחת את MyXterm. בפעם הראשונה macOS שואלת פעם אחת אם לפתוח אפליקציה שהורדה מהאינטרנט, כמו לגבי כל אפליקציה מחוץ ל־App Store. אין צורך לעבור אל &lt;strong&gt;Privacy &amp;amp; Security&lt;/strong&gt; ל־&lt;strong&gt;Open Anyway&lt;/strong&gt;, ואין צורך בפקודת &lt;code&gt;xattr&lt;/code&gt;. המאמר &lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;Is MyXterm safe to install?&lt;/a&gt; מראה איך לבדוק את החתימה בעצמכם ב־Terminal.&lt;/p&gt;
+&lt;p&gt;גם הסמל החדש &lt;strong&gt;Trail&lt;/strong&gt; נמצא באפליקציה: ה־Dock וה־Finder מציגים אותו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/96&quot;&gt;#96&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/108&quot;&gt;#108&lt;/a&gt;). חלון About עדיין מציג את האריח הישן; התיקון נמצא בסקירה.&lt;/p&gt;
+&lt;h3 id=&quot;homebrew-עם-rc1&quot;&gt;Homebrew, עם RC1&lt;/h3&gt;
+&lt;p&gt;ה־tap של Homebrew מוכן. לאחר פרסום v0.1.0-rc.1, הפקודה הזו תתקין release candidates:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;brew install --cask adramelech/tap/myxterm@rc&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;היא עדיין לא עובדת: ה־cask הראשון נכנס ל־tap יחד עם RC1.&lt;/p&gt;
+&lt;h3 id=&quot;microsoft-store-עם-rc1&quot;&gt;Microsoft Store, עם RC1&lt;/h3&gt;
+&lt;p&gt;חשבון המפתח ושם האפליקציה ב־Store הוגדרו. המשימה ששולחת כל גרסה ל־Store מתוך צינור הפרסום נמצאת בסקירה. הגרסה הראשונה תישלח ל־Microsoft יחד עם RC1. הסקירה של Microsoft אורכת בדרך כלל יום עד שלושה ימי עסקים. לאחר האישור, דף ה־Store יהיה apps.microsoft.com/detail/9P17PJMVCL8P. הוא עדיין לא פעיל, ו־MyXterm אינה ב־Store כרגע.&lt;/p&gt;
+&lt;p&gt;למה ה־Store חשוב: Microsoft חותמת על מה שהיא מספקת, ולכן התקנה מה־Store לא מציגה אזהרת SmartScreen. קובצי ה־.msi וה־.zip ב־GitHub עדיין לא חתומים בינתיים, ולכן Windows עשויה להזהיר לגביהם.&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ההודעות &quot;damaged&quot; ו־&quot;unidentified developer&quot; ב־macOS, עבור גרסאות build החל מ־0bbbf8d.&lt;/li&gt;
+&lt;li&gt;סמל ה־Dock הריק ב־macOS העדכנית (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/88&quot;&gt;#88&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עדיין-לא-נבדק&quot;&gt;עדיין לא נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;החתימה נבדקה ביומן ה־build, ועדיין לא על ידי הורדת גרסת תצוגה מקדימה ל־Mac נקי ופתיחתה.&lt;/li&gt;
+&lt;li&gt;גרסאות ה־build ל־Mac הן ל־Apple silicon בלבד. עדיין אין build ל־Intel.&lt;/li&gt;
+&lt;li&gt;את פקודת Homebrew ואת דף ה־Store אפשר לבדוק רק לאחר ש־RC1 קיימת.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;כל הורדה עדיין מגיעה עם קובץ &lt;code&gt;SHA256SUMS&lt;/code&gt;, ו־MyXterm נשארת חינמית, ללא חשבון וללא טלמטריה. שאלות, או אזהרה שאתם עדיין רואים? ספרו לנו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>משתמשים ראשונים מנסים את MyXterm. מה הם ביקשו</title>
+    <id>tag:myxterm.org,2026-12-02:he/news/first-user-feedback-and-plans</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/first-user-feedback-and-plans"/>
+    <published>2026-12-02T00:00:00Z</published>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>RDP מובנה כברירת מחדל, העתקה בבחירה ואייקון ה־Mac תוקנו; שינוי סיסמאות ותוויות מותאמות בעבודה. בנוסף ממצאי בדיקת ה־RC ותוכנית.</summary>
+    <content type="html">&lt;p&gt;אנשים מחוץ לפרויקט התחילו להשתמש בגרסאות התצוגה המקדימה, והם כותבים לנו ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. שישה שרשורים הגיעו ב־1 וב־2 בדצמבר 2026. תודה. זה המצב ב־3 בדצמבר.&lt;/p&gt;
+&lt;h2 id=&quot;מה-הבודקים-ביקשו&quot;&gt;מה הבודקים ביקשו&lt;/h2&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;בקשה&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;סטטוס&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;לפתוח sessions של RDP ב־Mac בלי האפליקציה של Microsoft (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/89&quot;&gt;#89&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;&lt;strong&gt;תוקן&lt;/strong&gt; ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/93&quot;&gt;#93&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;העתקה בבחירה, כמו ב־PuTTY (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/90&quot;&gt;#90&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;&lt;strong&gt;תוקן&lt;/strong&gt; ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/95&quot;&gt;#95&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;אייקון Dock ריק ב־macOS החדש ביותר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/88&quot;&gt;#88&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;&lt;strong&gt;תוקן&lt;/strong&gt; ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/96&quot;&gt;#96&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;לשנות או לשכוח סיסמה שמורה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/87&quot;&gt;#87&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;בעבודה&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;תוויות סביבה משלכם לצד PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/86&quot;&gt;#86&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;בעבודה&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;תוסף Git (&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions/66&quot;&gt;#66&lt;/a&gt;)&lt;/td&gt;&lt;td&gt;יגיע עם מערכת התוספים, בהמשך&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;p&gt;אנחנו כותבים &quot;תוקן&quot; רק כשה־pull request מוזג.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;RDP.&lt;/strong&gt; אחד הבודקים קיבל הנחיה להתקין את Windows App, למרות ש־MyXterm יש לשונית RDP משלו. עכשיו sessions של RDP נפתחים בלשונית הזו כברירת מחדל. &lt;strong&gt;Settings → Remote desktop → RDP client&lt;/strong&gt; מחליף בין Built-in ל־System app, ולכל session יש בחירת &lt;strong&gt;Open in&lt;/strong&gt; משלו. שתי מגבלות נשארות: session שעובר דרך SSH tunnel עדיין צריך את אפליקציית המערכת, ו־VNC עדיין נפתח בצופה של המערכת.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;העתקה בבחירה&lt;/strong&gt; היא הגדרה, כבויה כברירת מחדל, עם הדבקה אופציונלית בכפתור עכבר; הדבקה ל־PROD עדיין שואלת קודם. &lt;strong&gt;אייקון ה־Mac&lt;/strong&gt; נושא עכשיו את הפורמט שגרסאות macOS חדשות יותר מצפות לו; לא ראינו את האייקון הריק ב־macOS 26 שלנו, ולכן מי שדיווח יאשר את התיקון. שלושת התיקונים ייכנסו לגרסת התצוגה המקדימה הבאה.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;בעבודה.&lt;/strong&gt; &lt;strong&gt;Change password&lt;/strong&gt; ו־&lt;strong&gt;Forget password&lt;/strong&gt; מגיעים לעורך ה־sessions ולחלון Credentials. תוויות מותאמות (DEV, QA, שם לקוח) יקבלו צבע ודגל אופציונלי &quot;דמוי production&quot;. עד שיהיו תוספים, &lt;code&gt;git&lt;/code&gt;, &lt;code&gt;lazygit&lt;/code&gt; ו־&lt;code&gt;tig&lt;/code&gt; עובדים בכל לשונית.&lt;/p&gt;
+&lt;h2 id=&quot;מה-מצאה-הרצת-הבדיקה-של-ה-release-candidate&quot;&gt;מה מצאה הרצת הבדיקה של ה־release candidate&lt;/h2&gt;
+&lt;p&gt;גרסת ה־release candidate הראשונה עברה בדיקות ידניות עצמאיות ב־macOS, ב־Windows וב־Linux. היא מצאה בעיות אמיתיות, ו־RC1 לא ייצא איתן:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;ב־macOS, שמירת פרטי הזדהות יכלה להקפיא את האפליקציה. &lt;strong&gt;תוקן&lt;/strong&gt; ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/99&quot;&gt;#99&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Remember password&lt;/strong&gt; לא תמיד עבד. בעבודה.&lt;/li&gt;
+&lt;li&gt;נתיב הדבקה אחד ל־session של PROD עקף את הגנת ההדבקה. בעבודה.&lt;/li&gt;
+&lt;li&gt;חבילות Linux ניידות קרסו בעלייה. &lt;strong&gt;תוקן&lt;/strong&gt; ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/107&quot;&gt;#107&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;לשונית RDP לא תמיד התרעננה אחרי שינוי גודל. בעבודה.&lt;/li&gt;
+&lt;li&gt;אי אפשר היה להשתמש בחלונות הדו־שיח של PROD במלואם מהמקלדת. &lt;strong&gt;תוקן&lt;/strong&gt; ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/104&quot;&gt;#104&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;הורדות-mac-חתומות-בעבודה&quot;&gt;הורדות Mac חתומות: בעבודה&lt;/h2&gt;
+&lt;p&gt;ל־MyXterm יש עכשיו חשבון Apple Developer ותעודת Developer ID. חתימה ו־notarization ב־CI מוזגו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/98&quot;&gt;#98&lt;/a&gt;), אבל עדיין לא נבדק build חתום. החל מה־build הבא, הורדות ה־Mac יהיו חתומות עם Developer ID ומאושרות (notarized) על ידי Apple, כך שייפתחו בלי האזהרה &quot;damaged&quot; או &quot;unidentified developer&quot;. לא נשתמש ב־Mac App Store: ה־sandbox שלו חוסם shells, ssh-agent, פורטים טוריים ו־&lt;code&gt;~/.ssh&lt;/code&gt;. אנחנו מתכננים במקום זאת Homebrew.&lt;/p&gt;
+&lt;h2 id=&quot;מה-הלאה-ומתי&quot;&gt;מה הלאה ומתי&lt;/h2&gt;
+&lt;p&gt;כל זה &lt;strong&gt;מתוכנן&lt;/strong&gt;. התאריכים גסים, והם עשויים להשתנות.&lt;/p&gt;
+&lt;div class=&quot;table-wrap&quot;&gt;&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;מתי (בערך)&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;מה&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;דצמבר 2026&lt;/td&gt;&lt;td&gt;&lt;strong&gt;RC1&lt;/strong&gt;, אחרי שאר התיקונים שלמעלה.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;דצמבר 2026 או ינואר 2027&lt;/td&gt;&lt;td&gt;&lt;strong&gt;RC2&lt;/strong&gt;, לבדיקת התראות עדכון חתומות בתוך האפליקציה. מפתחות החתימה על העדכונים של הבעלים מובנים עכשיו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/94&quot;&gt;#94&lt;/a&gt;), כך ש־RC1 יכול לקבל הודעה ש־RC2 קיים.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;רבעון 1 של 2027&lt;/td&gt;&lt;td&gt;Microsoft Store; Homebrew ל־macOS.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2027&lt;/td&gt;&lt;td&gt;מערכת התוספים (ו־Git איתה), מסך כספת, VNC מובנה.&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;&lt;/div&gt;
+&lt;p&gt;ה&lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;roadmap&lt;/a&gt; מכיל את אותה תוכנית.&lt;/p&gt;
+&lt;h2 id=&quot;ספרו-לנו-מה-חסר&quot;&gt;ספרו לנו מה חסר&lt;/h2&gt;
+&lt;p&gt;ניסיתם גרסת תצוגה מקדימה? ספרו לנו מה נשבר או מה חסר ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt;. אנא טשטשו שמות host וכתובות בצילומי מסך.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>תפריט לשוניות, קישורים במסוף, ZMODEM ורישום לכל session</title>
+    <id>tag:myxterm.org,2026-12-01:he/news/tab-menu-terminal-links-and-zmodem</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/tab-menu-terminal-links-and-zmodem"/>
+    <published>2026-12-01T00:00:00Z</published>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>תפריט לשוניות עם Disconnect, קישורים במסוף שמציגים את הכתובת האמיתית שלהם, ZMODEM, רישום לכל session, סיסמאות SSH זכורות ותיקון ל־known_hosts.</summary>
+    <content type="html">&lt;p&gt;כל זה נחת ב־main ב־1 בדצמבר 2026. יכולות חדשות הן פרוסות ראשונות ומסומנות כחלקיות. הכול נמצא ב&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/preview-f1fe4e2&quot;&gt;גרסת התצוגה המקדימה f1fe4e2 מ־1 בדצמבר&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;h3 id=&quot;תפריט-בכל-לשונית&quot;&gt;תפריט בכל לשונית&lt;/h3&gt;
+&lt;p&gt;קליק ימני על לשונית, או Shift+F10 עליה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/57&quot;&gt;#57&lt;/a&gt;):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Duplicate&lt;/strong&gt;, &lt;strong&gt;Rename&lt;/strong&gt; (⌘⇧R ב־macOS, Ctrl+Shift+F2 בשאר המערכות), &lt;strong&gt;Edit session&lt;/strong&gt;, &lt;strong&gt;Open Files&lt;/strong&gt;, &lt;strong&gt;Split right&lt;/strong&gt;, &lt;strong&gt;Copy SSH command&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Disconnect&lt;/strong&gt; מסיים את החיבור אבל משאיר את הלשונית ואת הפלט שלה. רק R או הכפתור Reconnect מתחברים שוב.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Close other tabs&lt;/strong&gt;, או אלה שמשמאל או מימין. hosts של PROD תמיד מוזכרים בשמם.&lt;/li&gt;
+&lt;li&gt;גררו לשוניות כדי לסדר אותן מחדש, או השתמשו ב־Move tab left וב־Move tab right.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;קישורים-במסוף-וסימוני-פקודות&quot;&gt;קישורים במסוף וסימוני פקודות&lt;/h3&gt;
+&lt;p&gt;קישורי OSC 8 (&lt;code&gt;ls --hyperlink&lt;/code&gt;, &lt;code&gt;gcc&lt;/code&gt;, &lt;code&gt;git&lt;/code&gt;) מציגים את הכתובת האמיתית שלהם לפני שמשהו נפתח (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/53&quot;&gt;#53&lt;/a&gt;). קישורי web נפתחים עם ⌘-click או Ctrl-click; קישורי ssh, mailto ו־rdp שואלים קודם; קישורי javascript ו־data אף פעם לא נפתחים. עם סימוני OSC 133 מה־shell מקבלים קפיצות בין prompts, סימון על פקודות שנכשלו, ו־&lt;strong&gt;Copy last command output&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/user/LINKS_AND_PROMPTS.md&quot;&gt;הגדרת ה־shell&lt;/a&gt;).&lt;/p&gt;
+&lt;h3 id=&quot;רישום-zmodem-וסיסמאות&quot;&gt;רישום, ZMODEM וסיסמאות&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;בעורך ה־sessions יש לשונית &lt;strong&gt;Logging&lt;/strong&gt;: רישום אוטומטי או אף פעם, תיקייה, שם קובץ עם תצוגה מקדימה חיה, הוספה לקובץ קיים או קובץ חדש, טקסט רגיל או בייטים גולמיים, חותמות זמן. קלט שהוקלד אף פעם לא נרשם. &lt;strong&gt;Edit → Save output to file&lt;/strong&gt; או &lt;strong&gt;as HTML&lt;/strong&gt; שומר את ה־scrollback (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/58&quot;&gt;#58&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;הריצו &lt;code&gt;sz&lt;/code&gt; או &lt;code&gt;rz&lt;/code&gt; בשרת, בסוויץ&#x27; או בקונסולה טורית, והחלונית מציעה לקבל או לשלוח קבצים דרך המסוף עצמו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/60&quot;&gt;#60&lt;/a&gt;). קבצים שהתקבלו אף פעם לא מחליפים קיימים.&lt;/li&gt;
+&lt;li&gt;עם ה־ssh של המערכת, שהוא ברירת המחדל, ב־macOS וב־Linux, שאלת סיסמה מציגה כרטיס עם &lt;strong&gt;Remember this password&lt;/strong&gt;, שלעולם לא מסומן כברירת מחדל (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/25&quot;&gt;#25&lt;/a&gt;). כמו ב־MobaXterm, ה־session השמור מתחבר אחר כך מעצמו, אבל רק ל־host שכבר נמצא ב־known_hosts.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;x11-והאתר&quot;&gt;X11 והאתר&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;X11 משתמש ב־XQuartz שרץ מיד אחרי ההתקנה שלו, בלי להתנתק, ומציע &lt;strong&gt;Start XQuartz&lt;/strong&gt;. הערות החלונית כבר לא מכסות את המסוף (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/62&quot;&gt;#62&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;באתר יש &lt;a href=&quot;https://myxterm.org/he/articles/&quot;&gt;Articles&lt;/a&gt;, מדריכים תחת &lt;a href=&quot;https://myxterm.org/he/docs/guides/&quot;&gt;Docs&lt;/a&gt;, ועמוד &lt;a href=&quot;https://myxterm.org/he/alternatives&quot;&gt;Compare&lt;/a&gt; עם 12 כלים, בהם mRemoteNG, Remmina, WindTerm ו־electerm (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/64&quot;&gt;#64&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/68&quot;&gt;#68&lt;/a&gt;). השם הנגיש של תפריט השפות מכיל עכשיו את הטקסט הגלוי שלו, שעליו Lighthouse התריע (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/65&quot;&gt;#65&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Windows: חיבור שנפתח בזמן ש־MyXterm שמר את known_hosts יכול היה להיכשל.&lt;/strong&gt; הכותבים נועלים עכשיו קובץ נפרד ומחליפים known_hosts חדש בפעולה אחת, ו־known_hosts שאי אפשר לקרוא עוצר את החיבור במקום להיחשב &quot;אין hosts מוכרים&quot; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/67&quot;&gt;#67&lt;/a&gt;). נמצא על ידי Windows CI.&lt;/li&gt;
+&lt;li&gt;עורך ה־sessions גולל שוב, שדות טקסט מקבלים קליק בכל מקום בתיבה שלהם, ו־&quot;Edit selected session&quot; בפלטה עובד (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/57&quot;&gt;#57&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;פלט שנשמר אף פעם לא מכיל את סימוני הפקודות הנסתרים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/03be1dc&quot;&gt;03be1dc&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עוד-לא-נבדק&quot;&gt;עוד לא נבדק&lt;/h2&gt;
+&lt;p&gt;נראה על המסך ב־macOS: קישורים במסוף, תפריט הלשוניות, Rename ו־Disconnect ממנו, וסגירת לשוניות משמאל או מימין. עוד לא נראה על המסך: גרירת לשוניות, ⌘⇧R, לשונית Logging, Save output, פס ההערות של X11, כרטיס ZMODEM וכרטיס זכירת הסיסמה. לא נבדק: שולחנות עבודה של Windows ו־Linux, ZMODEM מעל Telnet אמיתי, Disconnect מול host אמיתי, וסיסמאות זכורות עם ה־ssh של Windows (ללא שינוי, הוא עדיין שואל במסוף).&lt;/p&gt;
+&lt;p&gt;ניסיתם? ספרו לנו מה עבד ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>X11 forwarding, לשונית SSH keys, והורדות שמתחילות במערכת נקייה</title>
+    <id>tag:myxterm.org,2026-11-30:he/news/x11-forwarding-and-ssh-keys</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/x11-forwarding-and-ssh-keys"/>
+    <published>2026-11-30T00:00:00Z</published>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>X11 forwarding בשני מנועי ה־SSH, לשונית SSH keys שמייצרת ומפיצה מפתחות, גרסת תצוגה מקדימה אחרי כל merge, ותיקוני הורדה ל־Windows ול־macOS.</summary>
+    <content type="html">&lt;p&gt;כל זה נחת ב־main ב־30 בנובמבר 2026. יכולות חדשות הן פרוסות ראשונות ומסומנות כחלקיות. X11 forwarding, לשונית SSH keys ותיקוני ה־SFTP ייכנסו לגרסת התצוגה המקדימה הבאה; שאר התיקונים כבר נמצאים ב&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;גרסת התצוגה המקדימה&lt;/a&gt; מ־30 בנובמבר.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;h3 id=&quot;x11-forwarding&quot;&gt;X11 forwarding&lt;/h3&gt;
+&lt;p&gt;בהגדרות Advanced של session יש &lt;strong&gt;X11 forwarding&lt;/strong&gt; ומתחתיו &lt;strong&gt;Trusted X11&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/50&quot;&gt;#50&lt;/a&gt;).&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;ברירת המחדל היא untrusted: תוכניות X מרוחקות מוגבלות על ידי הרחבת X SECURITY, ואף פעם לא הופכות בשקט ל־trusted.&lt;/li&gt;
+&lt;li&gt;שני מנועי ה־SSH תומכים בזה. המנוע המובנה בודק cookie אקראי בכל חיבור X לפני שמשהו מגיע לשרת ה־X שלכם.&lt;/li&gt;
+&lt;li&gt;MyXterm מוצא את שרת ה־X שלכם (XQuartz, Xorg, XWayland, WSLg, VcXsrv, X410). בלעדיו החלונית מסבירה למה.&lt;/li&gt;
+&lt;li&gt;הפיכת session של PROD ל־trusted מצריכה Save שני.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;נבדק ידנית מ־macOS עם XQuartz לשרת Ubuntu, וב־CI עם שני המנועים מול שרת OpenSSH אמיתי ו־Xvfb. &lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/user/X11_FORWARDING.md&quot;&gt;פרטים&lt;/a&gt;.&lt;/p&gt;
+&lt;h3 id=&quot;מפתחות-ssh-ו-known-hosts&quot;&gt;מפתחות SSH ו־known hosts&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Tools → SSH keys and known hosts&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/51&quot;&gt;#51&lt;/a&gt;):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Keys&lt;/strong&gt; ב־&lt;code&gt;~/.ssh&lt;/code&gt; עם סוג, fingerprints, תוקף תעודה ובעיות, כמו &lt;code&gt;.pub&lt;/code&gt; שלא תואם למפתח הפרטי שלו. המפתח הפרטי אף פעם לא מוצג ולא מועתק.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Generate&lt;/strong&gt; מייצר מפתחות Ed25519, ECDSA או RSA. קבצים קיימים אף פעם לא נדרסים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Agent&lt;/strong&gt;: המפתחות שה־ssh-agent או Pageant מחזיקים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Known hosts&lt;/strong&gt;: סינון והסרה של רשומות. מאשרים בהקלדת סוף ה־fingerprint; כל שאר השורות נשארות כפי שהיו.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Deploy…&lt;/strong&gt; מוסיף מפתח ציבורי ל־&lt;code&gt;authorized_keys&lt;/code&gt; של host דרך לשונית SSH פתוחה, בלי כניסה שנייה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/52&quot;&gt;#52&lt;/a&gt;). הכרטיס מציג קודם את החשבון ואת ה־host key; הקובץ אף פעם לא נכתב מחדש. רק בלשוניות של המנוע המובנה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;builds-והפרויקט&quot;&gt;builds והפרויקט&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;כל merge ל־main מפרסם עכשיו גרסת תצוגה מקדימה לא חתומה, רק כשכל שמונה החבילות עוברות את הבדיקות שלהן (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/56&quot;&gt;#56&lt;/a&gt;). מנגנון העדכון של האפליקציה אף פעם לא מציע גרסאות תצוגה מקדימה.&lt;/li&gt;
+&lt;li&gt;השם MyXterm שמור ב־Microsoft Store וחבילת ה־Store נבנית (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/44&quot;&gt;#44&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/45&quot;&gt;#45&lt;/a&gt;). היא עדיין לא הוגשה.&lt;/li&gt;
+&lt;li&gt;מחקר משתמשים הוסיף 10 פריטים לרשימת היכולות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/47&quot;&gt;#47&lt;/a&gt;), ועמודי המסמכים רועננו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/49&quot;&gt;#49&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;ההורדות ל־Windows לא עלו ב־Windows נקי&lt;/strong&gt; (&quot;VCRUNTIME140.dll was not found&quot;). סביבת הריצה של C סטטית שוב, וה־build בודק זאת (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/48&quot;&gt;#48&lt;/a&gt;). נבדק ב־Windows Server 2022 עם &lt;code&gt;--self-check&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ההורדות ל־macOS דווחו כ&quot;damaged&quot;.&lt;/strong&gt; כל האפליקציה חתומה עכשיו ad hoc, כך ש־macOS מציג את ההודעה הרגילה &quot;can&#x27;t be verified&quot; במקום זאת (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/54&quot;&gt;#54&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הכתבה והקלדה סינתטית בלשוניות RDP&lt;/strong&gt; הגיעו לקונסולות של Windows כמה אותיות תועות. נבדק חי מול Windows Server 2022 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/46&quot;&gt;#46&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SFTP בקווים איטיים&lt;/strong&gt; כבר לא נכשל עם &quot;Timeout&quot; באמצע העברה, ו־Cancel עובד בקו תקוע. העלאות ב־50 ms מדומים עלו מ־6.4 ל־22.3 MiB/s (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/55&quot;&gt;#55&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;מנוע ה־SSH המובנה דוחה channels שהשרת פותח אלא אם MyXterm ביקש אותם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/50&quot;&gt;#50&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;שורת &quot;..&quot; בחלונית Files, העמודות המיושרות וטקסט דף ההתחלה שעובר שורה הגיעו להורדה רק בגרסת התצוגה המקדימה מ־30 בנובמבר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/80e4ddb&quot;&gt;80e4ddb&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/ef9d779&quot;&gt;ef9d779&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;בדיקת CI לא יציבה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/59&quot;&gt;#59&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;בסקירה:&lt;/strong&gt; קישורים במסוף, תפריט לשוניות, הגדרות רישום (logging), ZMODEM וסיסמאות זכורות.&lt;/p&gt;
+&lt;h2 id=&quot;עוד-לא-נבדק&quot;&gt;עוד לא נבדק&lt;/h2&gt;
+&lt;p&gt;שולחנות עבודה של Windows 10 ו־11 (רק Windows Server), וחבילות ה־Linux ידנית. SFTP בקו WAN אמיתי או מ־Windows. X11 מלקוחות Windows או Linux. לשונית SSH keys ב־Windows ועל המסך. Deploy מול התקני רשת. ההודעה של macOS על המסך. הסמכת Microsoft Store.&lt;/p&gt;
+&lt;p&gt;ניסיתם? ספרו לנו מה עבד ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>הדף Hosts ועץ ה־sessions</title>
+    <id>tag:myxterm.org,2026-11-30:he/news/hosts-page-and-sessions-tree</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/hosts-page-and-sessions-tree"/>
+    <published>2026-11-30T00:00:00Z</published>
+    <updated>2026-11-30T00:00:00Z</updated>
+    <summary>המקום שבו נוחתים ב־MyXterm: דף Hosts עם כרטיסים ותצוגת רשימה, ועץ sessions עם תיקיות, אייקונים לפי סוג, גרירה ושחרור, וביטול פעולה.</summary>
+    <content type="html">&lt;p&gt;&lt;img src=&quot;https://myxterm.org/assets/shots1120/hosts-dark.png&quot; alt=&quot;חלון Hosts כהה עם סרגל הצד Sessions וכרטיסים המסומנים PROD, STG ו־LAB.&quot;&gt;&lt;/p&gt;
+&lt;blockquote&gt;&lt;p&gt;עדכון, 5 בדצמבר 2026: MyXterm כבר לא pre-alpha. כעת זו גרסת release candidate 0.1.0-rc.5, ועדיין אין גרסה יציבה. ראו את &lt;a href=&quot;https://myxterm.org/he/docs/changelog&quot;&gt;הערות הגרסה&lt;/a&gt;.&lt;/p&gt;&lt;/blockquote&gt;
+&lt;p&gt;MyXterm הוא תחנת עבודה חינמית בקוד פתוח (Apache-2.0) לאנשים שמבלים את היום במסופים: shells מקומיים, SSH, העברת קבצים, tunnels וקונסולות טוריות בחלון אחד, עבור macOS, Windows ו־Linux. הוא כתוב ב־Rust על ערכת GPUI, והוא pre-alpha. הוא מפותח ורץ ב־macOS, ה־builds של Windows ו־Linux יוצאים מ־CI, ועדיין אין גרסה חתומה. הפוסטים השבועיים האלה עוברים על חלק אחד באפליקציה בכל פעם, עם קישורים ל־commits שמאחוריו.&lt;/p&gt;
+&lt;p&gt;הראשון עוסק במקום שבו נוחתים: רשימת המכונות שמתחברים אליהן.&lt;/p&gt;
+&lt;h2 id=&quot;הדף-hosts&quot;&gt;הדף Hosts&lt;/h2&gt;
+&lt;p&gt;הלשונית Hosts מוצמדת כלשונית הראשונה. היא נחתה ב־27 בנובמבר 2026 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/a18d5de&quot;&gt;a18d5de&lt;/a&gt;) ועוצבה מחדש ב־28 בנובמבר (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/8b14f13&quot;&gt;8b14f13&lt;/a&gt;). כל session שמור הוא כרטיס קומפקטי עם השם שלו, הכתובת ושרשרת ה־hops (&lt;code&gt;bastion01 › ops@192.0.2.30&lt;/code&gt;), וסימן סביבה אחד. הכרטיסים מקובצים לפי תיקייה, וכותרת כל קבוצה מסכמת מה יש בה, production קודם.&lt;/p&gt;
+&lt;p&gt;כלל אחד חשוב יותר ממה שנראה: לחיצה אחת רק בוחרת כרטיס, ולחיצה כפולה או Enter מתחברים. לחיצה מקרית לא יכולה לפתוח session של production. מעל 200 hosts הדף עובר כברירת מחדל לתצוגת רשימה וירטואלית, עם מתג Cards / List (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/17d62a0&quot;&gt;17d62a0&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;עץ-ה-sessions&quot;&gt;עץ ה־sessions&lt;/h2&gt;
+&lt;p&gt;סרגל הצד מציג את אותו מלאי כעץ. ב־28 בנובמבר הוא עבר לאינדקס במטמון (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/4b07f1b&quot;&gt;4b07f1b&lt;/a&gt;). האינדקס נבנה מחדש רק כשה־store, המסנן או קבוצת התיקיות המכווצות משתנים, והעץ מצויר כרשימה וירטואלית של שורות בגובה 28 px. במלאי סינתטי של 10,000 sessions ב־867 תיקיות, בניית האינדקס לקחה בערך 5 ms, והקשה אחת במסנן בערך 0.09 ms בחציון, ב־Mac של הפיתוח (&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md&quot;&gt;הערות benchmark&lt;/a&gt;). זמן ה־frame באפליקציה הרצה עדיין לא נמדד, ולכן החלק הזה עדיין יעד.&lt;/p&gt;
+&lt;p&gt;באותו יום הגיעה גם העבודה על התיקיות:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;תיקיות אמיתיות.&lt;/strong&gt; תיקיות ריקות קיימות בפני עצמן. כל יצירה, שינוי שם, העברה, פירוק קבוצה או מחיקה היא כתיבה אחת לקובץ ה־sessions, עם הודעת Undo (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/bb29d69&quot;&gt;bb29d69&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/9453a82&quot;&gt;9453a82&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;מחיקה זהירה.&lt;/strong&gt; מחיקת תיקייה פותחת חלון שסופר את ה־sessions, תתי־התיקיות, ה־sessions של PROD והלשוניות הפתוחות שלה. הוא מציין שפרטי ההזדהות לא נמחקים, ו־Cancel הוא ברירת המחדל.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;גרירה ושחרור&lt;/strong&gt; של session, תיקייה או בחירה מרובה (Cmd/Ctrl-click, Shift-click), וגם &quot;Move to…&quot;, גזירה והדבקה, פתיחה אוטומטית בריחוף ו־Escape לביטול (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/573219b&quot;&gt;573219b&lt;/a&gt;). שחרור תיקייה לתוך עצמה נדחה. &quot;Lock the session tree&quot; בהגדרות עוצר את כל ההעברות.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;אייקון אחד לכל סוג חיבור.&lt;/strong&gt; ל־SSH, mosh, Telnet, shell מקומי, פורט טורי, RDP, VNC, SFTP ו־FTP יש לכל אחד סמל משלו, וה־tooltip אומר במילים &quot;Telnet · not encrypted&quot; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/964923b&quot;&gt;964923b&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;העץ עובד במלואו מהמקלדת. מקשי החצים מזיזים, חץ שמאלה וימינה מכווצים ומרחיבים, Enter פותח, Shift+F10 פותח את תפריט השורה, וההקלדה חוזרת למסנן.&lt;/p&gt;
+&lt;h2 id=&quot;מה-עוד-לא-נעשה&quot;&gt;מה עוד לא נעשה&lt;/h2&gt;
+&lt;p&gt;נכון ל־28 בנובמבר 2026, תיקיות לא מעבירות הגדרות ברירת מחדל ל־sessions שלהן. גם לערכת האייקונים עדיין לא נעשתה בדיקת רינדור בכל גודל ובכל ערכת נושא. שני הנושאים נמצאים במעקב ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/blob/main/docs/features.toml&quot;&gt;features.toml&lt;/a&gt; (SESS-002).&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת</title>
+    <id>tag:myxterm.org,2026-11-29:he/news/ssh-proxies-run-on-many-hosts-and-scp</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/ssh-proxies-run-on-many-hosts-and-scp"/>
+    <published>2026-11-29T00:00:00Z</published>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <summary>SSH דרך SOCKS5, HTTP ופקודות proxy, פקודה אחת על הרבה hosts עם canary קודם, ו־SCP להתקנים בלי SFTP. הכול גרסאות ראשונות לתצוגה מקדימה.</summary>
+    <content type="html">&lt;p&gt;כל מה שלהלן מוזג ל־main branch ייכנס לגרסת התצוגה המקדימה הבאה, אלא אם צוין אחרת. יכולות חדשות הן פרוסות ראשונות ומסומנות כחלקיות.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;h3 id=&quot;ssh-דרך-proxy&quot;&gt;SSH דרך proxy&lt;/h3&gt;
+&lt;p&gt;session שמור של SSH יכול לעבור דרך proxy מסוג SOCKS5, דרך HTTP CONNECT proxy או דרך פקודת proxy, למשל מנהל sessions של ענן (&lt;code&gt;aws ssm start-session --target %h&lt;/code&gt;). מגדירים זאת ב־&lt;strong&gt;Network → Proxy&lt;/strong&gt; בעורך ה־sessions (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/38&quot;&gt;#38&lt;/a&gt;).&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;זה עובד גם לפני jump hosts.&lt;/li&gt;
+&lt;li&gt;פקודת proxy היא רשימת ארגומנטים, אף פעם לא שורת shell.&lt;/li&gt;
+&lt;li&gt;סיסמת proxy מגיעה רק מפרטי הזדהות בשם מסוג סיסמה, שרשימת ה־hosts שלהם כוללת את ה־proxy, ודורשת את מנוע ה־SSH המובנה.&lt;/li&gt;
+&lt;li&gt;session עם הגדרות proxy לא תקינות לא נפתח; הוא אף פעם לא חוזר לחיבור ישיר.&lt;/li&gt;
+&lt;li&gt;עם מנוע OpenSSH של המערכת, פקודות proxy נדחות כרגע ב־Windows.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;הרצת-פקודה-אחת-על-הרבה-hosts&quot;&gt;הרצת פקודה אחת על הרבה hosts&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;Tools → Run command on hosts…&lt;/strong&gt; לוקח את ה־hosts שנבחרו בסרגל הצד (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/40&quot;&gt;#40&lt;/a&gt;).&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Preview&lt;/strong&gt; מציג כל host עם הסביבה שלו, הכתובת, שרשרת ה־jump ואופן ההתחברות.&lt;/li&gt;
+&lt;li&gt;host של canary רץ ראשון; אתם קוראים את התוצאה שלו ואז לוחצים Continue.&lt;/li&gt;
+&lt;li&gt;hosts של PROD, ו־hosts בלי סביבה, דורשים כל אחד סימון משלו ומקבלים canary משלהם.&lt;/li&gt;
+&lt;li&gt;רשומת audit נכתבת לפני שנשלח משהו.&lt;/li&gt;
+&lt;li&gt;התוצאות מקובצות לפי פלט זהה וניתנות לייצוא כ־TSV או JSON.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;רק במנוע המובנה; עדיין אין פקודות מרובות שורות.&lt;/p&gt;
+&lt;h3 id=&quot;scp-כשבהתקן-אין-sftp&quot;&gt;SCP כשבהתקן אין SFTP&lt;/h3&gt;
+&lt;p&gt;ראוטרים, סוויצ&#x27;ים ואפליקציות ייעודיות (appliances) מסרבים לעיתים קרובות ל־SFTP. חלונית Files עוברת עכשיו ל&lt;strong&gt;מצב SCP&lt;/strong&gt;: מקלידים נתיב ואז &lt;strong&gt;Download&lt;/strong&gt; או &lt;strong&gt;Upload files…&lt;/strong&gt;, דרך החיבור של המסוף עצמו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/41&quot;&gt;#41&lt;/a&gt;).&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;כשה־checksums פעילים, שני הכיוונים נבדקים עם SHA-256.&lt;/li&gt;
+&lt;li&gt;החלפת קובץ קיים מצריכה אישור: SCP לא יכול לכתוב לשם זמני.&lt;/li&gt;
+&lt;li&gt;קבצים בודדים בלבד; עדיין אין תיקיות.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;תוספות-קטנות&quot;&gt;תוספות קטנות&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;tmux, vim ו־neovim יכולים להעתיק ללוח ההעתקה שלכם (OSC 52), רק מיד אחרי שהקלדתם באותה חלונית ועד 1 MB. ⌘-click (Ctrl-click ב־Windows וב־Linux) פותח כתובות אינטרנט (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/34&quot;&gt;#34&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;מנוע ה־SSH המובנה מציע קודם החלפת מפתחות פוסט־קוונטית ML-KEM (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/37&quot;&gt;#37&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;באתר יש עמוד &lt;a href=&quot;https://myxterm.org/he/roadmap&quot;&gt;roadmap&lt;/a&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/42&quot;&gt;#42&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;תיבת Connect מקבלת כתובות &lt;code&gt;rdp://&lt;/code&gt; ו־&lt;code&gt;vnc://&lt;/code&gt;; סגירת לשונית עם RDP פעיל מציינת את שם ה־session במקום &quot;0 live sessions&quot; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/32&quot;&gt;#32&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;התיקון לטקסט הלבן הבלתי נראה בערכת הנושא High contrast מוזג (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/30&quot;&gt;#30&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;עדכון ספרייה בעקבות advisory אבטחה ב־curve25519-dalek; ה־builds שלנו לא השתמשו בקוד שנפגע (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/36&quot;&gt;#36&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;עמוד ה&lt;a href=&quot;https://myxterm.org/he/privacy&quot;&gt;פרטיות&lt;/a&gt; מציין עכשיו את Cloudflare Web Analytics, שאינו קובע cookies (&lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/35&quot;&gt;#35&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/pull/39&quot;&gt;#39&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;תצוגה מקדימה של העתקה והדבקה ב־RDP (עדיין בסקירה, לא מוזג):&lt;/strong&gt; העתקת כמה קבצים ב־session המרוחק הכניסה ללוח ההעתקה של ה־Mac רק את הראשון, כך ש־Finder הדביק קובץ אחד. עכשיו כל הקבצים נכנסים ללוח ההעתקה, וכתיבה חלקית מדווחת כשגיאה. התגלה בבדיקה חיה מול Windows Server 2022 (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/a0cfb84&quot;&gt;a0cfb84&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עוד-לא-נבדק&quot;&gt;עוד לא נבדק&lt;/h2&gt;
+&lt;p&gt;הרצות הבדיקה של macOS ו־Windows ב־GitHub מדולגות בינתיים; השינויים האלה עברו רק את ההרצה ב־Linux. Proxies, SCP ו־Run on hosts לא נוסו ידנית ב־Windows או ב־Linux, והמסכים החדשים שלהם לא נבדקו באפליקציה הרצה. SCP עדיין לא פגש התקן רשת אמיתי, ו־SCP דרך מנוע OpenSSH של המערכת לא נבדק מקצה לקצה.&lt;/p&gt;
+&lt;p&gt;ניסיתם? ספרו לנו מה עבד ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>העתקה והדבקה בלשוניות RDP, וחבילות Linux שרצות על יותר מערכות</title>
+    <id>tag:myxterm.org,2026-11-29:he/news/rdp-clipboard-and-linux-packages</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/rdp-clipboard-and-linux-packages"/>
+    <published>2026-11-29T00:00:00Z</published>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <summary>טקסט וקבצים עוברים עכשיו בין המחשב שלכם ללשונית RDP בשני הכיוונים. בנוסף, תיקונים לחבילות Linux ולערכת הנושא High contrast.</summary>
+    <content type="html">&lt;p&gt;העבודה הזו נמצאת בסקירה ובבדיקה; היא תגיע לגרסת התצוגה המקדימה הבאה כשהסקירות יסתיימו. קודם מה חדש, אחר כך מה תוקן.&lt;/p&gt;
+&lt;h2 id=&quot;נוסף&quot;&gt;נוסף&lt;/h2&gt;
+&lt;h3 id=&quot;העתקה-והדבקה-של-טקסט-בלשוניות-rdp&quot;&gt;העתקה והדבקה של טקסט בלשוניות RDP&lt;/h3&gt;
+&lt;p&gt;טקסט עובר עכשיו בשני הכיוונים בין המחשב שלכם ל־session המרוחק (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/501154b&quot;&gt;501154b&lt;/a&gt;).&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;העתיקו ב־Mac או במחשב Windows, לחצו בתוך שולחן העבודה המרוחק והדביקו. ב־macOS גם &lt;strong&gt;⌘C, ⌘X ו־⌘V&lt;/strong&gt; עובדים ב־session המרוחק; הם נשלחים כ־Ctrl+C/X/V, כמו בלקוח ה־Mac של Microsoft עצמה.&lt;/li&gt;
+&lt;li&gt;העתיקו ב־session המרוחק והדביקו במחשב שלכם.&lt;/li&gt;
+&lt;li&gt;הטקסט שלכם עובר רק כשהצד המרוחק מבקש אותו בזמן שהמקלדת אצל אותה לשונית; עד 1 MB, אף פעם לא נחתך.&lt;/li&gt;
+&lt;li&gt;צד מרוחק שמעתיק משהו מעצמו לא יכול להחליף את תוכן לוח ההעתקה שלכם: הטקסט מגיע אליו רק מיד אחרי שהשתמשתם בלשונית. אחרת מופיע בפס הלשונית &lt;strong&gt;Copy remote text&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;ב־hosts של production (PROD) הטקסט שלכם עובר רק כשאתם מדביקים, והדבקה של כמה שורות דורשת לחיצה שנייה.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;נבדק ידנית מול Windows Server 2022.&lt;/p&gt;
+&lt;h3 id=&quot;העתקת-קבצים-אל-לשוניות-rdp-ומהן&quot;&gt;העתקת קבצים אל לשוניות RDP ומהן&lt;/h3&gt;
+&lt;p&gt;גם קבצים עובדים, בשני הכיוונים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/e3b3dd9&quot;&gt;e3b3dd9&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/caf639c&quot;&gt;caf639c&lt;/a&gt;).&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;מהמחשב שלכם:&lt;/strong&gt; העתיקו קבצים ב־Finder או ב־Explorer ולחצו ⌘V או Ctrl+V בתיקייה מרוחקת. אפשר גם לגרור קבצים אל שולחן העבודה המרוחק או להשתמש ב־&lt;strong&gt;Send files…&lt;/strong&gt;. הקבצים יוצאים מלוח ההעתקה המרוחק כשעוזבים את הלשונית.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;מהצד המרוחק:&lt;/strong&gt; העתיקו שם קבצים, והעתקות קטנות (עד 256 MB ו־200 קבצים) מגיעות ללוח ההעתקה שלכם, מוכנות להדבקה ב־Finder או ב־Explorer. העתקות גדולות יותר ממתינות ל־&lt;strong&gt;Copy to clipboard&lt;/strong&gt; או ל־&lt;strong&gt;Save remote files…&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;שום דבר לא נדרס: קובץ שכבר קיים מקבל שם חדש, כמו &quot;report (1).pdf&quot;. שמות מסוכנים מדולגים ומופיעים ברשימה. קבצים שנשמרו מסומנים כמורדים, כמו בדפדפן.&lt;/li&gt;
+&lt;li&gt;לא ל־hosts של PROD. תיקיות עדיין לא מועתקות.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;נבדק מול Windows Server 2022: שני קבצים בכל כיוון הגיעו בייט לבייט.&lt;/p&gt;
+&lt;h3 id=&quot;rdp-בלשונית-מחבילות-ה-linux&quot;&gt;RDP בלשונית מחבילות ה־Linux&lt;/h3&gt;
+&lt;p&gt;החבילות &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt; ו־AppImage כוללות עכשיו את תהליך העזר של RDP, כך ש־RDP בלשונית עובד מיד אחרי ההתקנה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/65b0e65&quot;&gt;65b0e65&lt;/a&gt;). במחשב שאין בו לקוח RDP משלו (בלי Remmina או FreeRDP), sessions של RDP נפתחים בלשונית של MyXterm במקום להציג שגיאה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/1a71b27&quot;&gt;1a71b27&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;תוקן&quot;&gt;תוקן&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;חבילות Linux במערכות ישנות יותר.&lt;/strong&gt; ה־&lt;code&gt;.rpm&lt;/code&gt; לא הותקן ב־Rocky Linux 9, כי התוכנית דרשה ספריית C חדשה יותר ממה שיש ב־RHEL 9, ב־Debian 12 או ב־Ubuntu 22.04. עכשיו היא נבנית עבור המערכות האלה ואילך, וה־build בודק זאת (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/388e297&quot;&gt;388e297&lt;/a&gt;). נבדק ב־Rocky Linux 9.9: מותקן ועולה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הארכיון הנייד של Linux ב־Ubuntu desktop נקי.&lt;/strong&gt; ה־&lt;code&gt;.tar.gz&lt;/code&gt; לא עלה כי שתי ספריות מקלדת קטנות חסרות בהתקנת Ubuntu רגילה. הארכיון וה־AppImage נושאים אותן עכשיו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/e2d7a8a&quot;&gt;e2d7a8a&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;טקסט לבן בערכת הנושא High contrast.&lt;/strong&gt; טקסט מסוף בלבן טהור צויר בשחור על שחור, ולכן פקודות ורוב הפלט נעלמו. התגלה ב־Linux; השפיע על כל המערכות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/c1e37f6&quot;&gt;c1e37f6&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שני תיקונים ללוח ההעתקה שהתגלו בזמן הבדיקות:&lt;/strong&gt; הודעה מיושנת על &quot;קבצים בלוח ההעתקה המרוחק&quot;, ו־Save ששבר העתקה ללוח ההעתקה שעדיין רצה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/0ee3695&quot;&gt;0ee3695&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/caf639c&quot;&gt;caf639c&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;עוד-לא-נבדק&quot;&gt;עוד לא נבדק&lt;/h2&gt;
+&lt;p&gt;העתקת קבצים מ־session של Windows והדבקתם ב־Finder, העתקה והדבקה עם שרתי xrdp ו־GNOME, שמירה ל־USB שפורמט כ־FAT או exFAT, והעתקות גדולות מאוד.&lt;/p&gt;
+&lt;p&gt;ניסיתם? ספרו לנו מה עבד ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>RDP בלשונית: הגרסה הניסיונית הראשונה</title>
+    <id>tag:myxterm.org,2026-11-28:he/news/rdp-in-a-tab</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/rdp-in-a-tab"/>
+    <published>2026-11-28T00:00:00Z</published>
+    <updated>2026-11-28T00:00:00Z</updated>
+    <summary>MyXterm יכול להציג שולחן עבודה של Windows בלשונית משלו, לצד ה־sessions של SSH. ניסיוני וכבוי כברירת מחדל: איך זה עובד ומה עדיין חסר.</summary>
+    <content type="html">&lt;p&gt;עד עכשיו session של RDP פתח את הלקוח של המערכת (Windows App ב־macOS, &lt;code&gt;mstsc&lt;/code&gt; ב־Windows, FreeRDP או Remmina ב־Linux). זו נשארת ברירת המחדל. החידוש הוא דרך שנייה: שולחן העבודה המרוחק נפתח &lt;strong&gt;בתוך לשונית של MyXterm&lt;/strong&gt;, עם אותו פס זהות ואותם כללי מקלדת כמו בכל חלונית SSH.&lt;/p&gt;
+&lt;p&gt;היכולת ניסיונית. הפעילו אותה ב־&lt;strong&gt;Settings → Remote desktop → &quot;Open RDP sessions in a tab&quot;&lt;/strong&gt;, או לכל session בנפרד עם &lt;strong&gt;&quot;Open in: MyXterm tab&quot;&lt;/strong&gt; בעורך ה־sessions.&lt;/p&gt;
+&lt;h2 id=&quot;איך-זה-עובד&quot;&gt;איך זה עובד&lt;/h2&gt;
+&lt;p&gt;פרוטוקול ה־RDP מטופל על ידי &lt;a href=&quot;https://github.com/Devolutions/IronRDP&quot;&gt;IronRDP&lt;/a&gt;, מימוש בקוד פתוח ב־Rust, שרץ ב&lt;strong&gt;תהליך עזר נפרד לכל לשונית&lt;/strong&gt; (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/9c6d93e&quot;&gt;9c6d93e&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/13243c1&quot;&gt;13243c1&lt;/a&gt;). שרת שמפיל את תהליך העזר עולה לכם בלשונית אחת, ולא יותר. האפליקציה רואה בכל מה שתהליך העזר מדווח עליו מידע לא אמין, והתהליך יוצא כשה־MyXterm נסגר.&lt;/p&gt;
+&lt;p&gt;רק האזורים ששונו בשולחן העבודה מצוירים מחדש, ושום דבר לא מצויר כשהלשונית מוסתרת. שולחן העבודה המרוחק מתאים את עצמו לגודל החלון כשהשרת מאפשר זאת. לחצו בתוכו כדי להעביר אליו את המקלדת; ⌘; (ב־macOS) או Ctrl+Shift+Space מחזירים אותה. &lt;strong&gt;Ctrl+Alt+Del&lt;/strong&gt; ו־&lt;strong&gt;Disconnect&lt;/strong&gt; נמצאים בפס.&lt;/p&gt;
+&lt;h2 id=&quot;קודם-תעודה-אחר-כך-סיסמה&quot;&gt;קודם תעודה, אחר כך סיסמה&lt;/h2&gt;
+&lt;p&gt;זה החלק שהקדשנו לו הכי הרבה תשומת לב.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;MyXterm בודק את התעודה של השרת בעצמו, עם אותו verifier שבו משתמש לקוח ה־FTPS. בחיבור הראשון מוצגים התעודה, ה־fingerprint שלה (SHA-256) והסיבה שאינה מהימנה, ו&lt;strong&gt;עדיין לא נשלח דבר&lt;/strong&gt;. אתם נותנים אמון בתעודה עבור ה־host והפורט האלה, והיא ננעלת (pinned). אם התעודה תשתנה בהמשך, החיבור נעצר לגמרי, גם אם התעודה החדשה חתומה על ידי רשות מהימנה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;הסיסמה נקראת רק אחרי שהתעודה אושרה&lt;/strong&gt;, פעם אחת לכל חיבור, ורק בתוך Network Level Authentication (NLA).&lt;/li&gt;
+&lt;li&gt;NLA נדרש כברירת מחדל. אפשר לאפשר ל־session במפורש TLS ללא NLA, ואז &lt;strong&gt;לא נשלחת סיסמה בכלל&lt;/strong&gt;; מתחברים במקום זאת במסך הכניסה של Windows. מצב &quot;Standard RDP Security&quot; הישן אף פעם לא מוצע.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&quot;Remember this password in the keychain&quot;&lt;/strong&gt; כבוי כברירת מחדל. כשמסמנים אותו, הסיסמה נשמרת רק אחרי כניסה מוצלחת עם NLA, כפרטי הזדהות בשם, עבור אותו host בלבד. אם השרת דוחה בהמשך סיסמה שמורה, MyXterm שואל שוב; הוא אף פעם לא מנסה שוב מעצמו, כך שסיסמה מיושנת אחת לא יכולה לנעול חשבון.&lt;/li&gt;
+&lt;li&gt;session של production דורש לחיצה שנייה על Connect.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;שני סבבי תיקוני אבטחה נכנסו לפני שהיכולת נחתה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/a958f58&quot;&gt;a958f58&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/commit/7794d4e&quot;&gt;7794d4e&lt;/a&gt;): בייטים שנשלחים בגלוי לפני תחילת ההצפנה נדחים, וסיסמה יכולה להגיע רק לחיבור שביקש אותה.&lt;/p&gt;
+&lt;h2 id=&quot;מה-נבדק&quot;&gt;מה נבדק&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;ב־CI בכל שינוי: מול שרת &lt;strong&gt;xrdp&lt;/strong&gt; אמיתי ב־Linux, וגם מול שרתים מזויפים שמנסים להוריד את רמת האבטחה.&lt;/li&gt;
+&lt;li&gt;ידנית ב־28 בנובמבר 2026: מ־macOS למכונת &lt;strong&gt;Windows Server 2022&lt;/strong&gt; עם NLA. כרטיס התעודה, שולחן העבודה, העכבר, המקלדת, שינוי הגודל, Ctrl+Alt+Del ו־Disconnect עבדו. התגלו שני באגים במקלדת והם בתיקון: טקסט שהוקלד בלי מקש פיזי (הכתבה, כלי הקלדה אוטומטית מסוימים) הגיע כאות שגויה, ומקש אחד בהקלדה מהירה אבד.&lt;/li&gt;
+&lt;li&gt;עוד לא נבדק: הלשונית בשולחנות עבודה של Windows ו־Linux, והעלות לכל frame בשולחן עבודה עמוס.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;מה-עוד-חסר&quot;&gt;מה עוד חסר&lt;/h2&gt;
+&lt;p&gt;לוח העתקה, שיתוף כוננים ומדפסות, אודיו, כמה מסכים, RD Gateway, חיבור מחדש אוטומטי, ו־RDP דרך SSH tunnel בלשונית (session שעובר דרך tunnel נפתח בינתיים בלקוח של המערכת). החבילות &lt;code&gt;.deb&lt;/code&gt;, &lt;code&gt;.rpm&lt;/code&gt;, AppImage ו־&lt;code&gt;.msi&lt;/code&gt; יקבלו את תהליך העזר בהמשך; עד אז הן מציעות את הלקוח של המערכת.&lt;/p&gt;
+&lt;p&gt;ניסיתם? ספרו לנו מה עבד ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;issue&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <!-- news:end -->
+  <!-- devlog:begin (days, written by scripts/website/devlog.py) -->
+  <!-- devlog:end -->
+</feed>

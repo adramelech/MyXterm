@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS · חדשות MyXterm</title>
+  <meta name="description" content="MobaXterm הוא ל־Windows בלבד. MyXterm 0.1.0 הוא לקוח SSH חינמי עם SFTP ל־Mac: .dmg מאושר (notarized) או Homebrew, ~/.ssh/config, Keychain, RDP בלשונית.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="robots" content="noindex">
+  <link rel="alternate" type="application/atom+xml" title="חדשות MyXterm" href="/he/news.xml">
+  <link rel="canonical" href="https://myxterm.org/he/news/macos-what-works">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS">
+  <meta property="og:description" content="MobaXterm הוא ל־Windows בלבד. MyXterm 0.1.0 הוא לקוח SSH חינמי עם SFTP ל־Mac: .dmg מאושר (notarized) או Homebrew, ~/.ssh/config, Keychain, RDP בלשונית.">
+  <meta property="og:url" content="https://myxterm.org/he/news/macos-what-works">
+  <meta property="og:image" content="https://myxterm.org/assets/shots1120/hosts-dark.png">
+  <meta property="og:image:width" content="1120">
+  <meta property="og:image:height" content="700">
+  <meta property="og:image:alt" content="דף Hosts ב־Mac עם sessions שמורים המסומנים PROD, STG ו־LAB, ערכת נושא כהה.">
+  <meta property="article:published_time" content="2026-12-11">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS">
+  <meta name="twitter:description" content="MobaXterm הוא ל־Windows בלבד. MyXterm 0.1.0 הוא לקוח SSH חינמי עם SFTP ל־Mac: .dmg מאושר (notarized) או Homebrew, ~/.ssh/config, Keychain, RDP בלשונית.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/shots1120/hosts-dark.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/lightbox.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS", "description": "MobaXterm הוא ל־Windows בלבד. MyXterm 0.1.0 הוא לקוח SSH חינמי עם SFTP ל־Mac: .dmg מאושר (notarized) או Homebrew, ~/.ssh/config, Keychain, RDP בלשונית.", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "url": "https://myxterm.org/he/news/macos-what-works", "mainEntityOfPage": "https://myxterm.org/he/news/macos-what-works", "inLanguage": "he", "image": "https://myxterm.org/assets/shots1120/hosts-dark.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "חדשות", "item": "https://myxterm.org/he/news"}, {"@type": "ListItem", "position": 2, "name": "MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS", "item": "https://myxterm.org/he/news/macos-what-works"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news" aria-current="page">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/news/macos-what-works" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/news/macos-what-works" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/macos-what-works" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/macos-what-works" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/news/macos-what-works" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/macos-what-works" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/macos-what-works" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/news">חדשות</a> / MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS</p>
+      <article class="doc post">
+<h1>MobaXterm ל־Mac? MyXterm 0.1.0 ב־macOS</h1>
+<p class="doc-meta">פורסם <time datetime="2026-12-11">11 בדצמבר 2026</time> · <a href="/he/news.xml">הזנת Atom</a></p>
+<figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="פתיחת התמונה במלואה: דף Hosts ב־Mac עם sessions שמורים המסומנים PROD, STG ו־LAB, ערכת נושא כהה."><img src="/assets/shots1120/hosts-dark.png" width="1120" height="700" decoding="async" alt="דף Hosts ב־Mac עם sessions שמורים המסומנים PROD, STG ו־LAB, ערכת נושא כהה."></a><figcaption>macOS, 6 בדצמבר 2026. hosts להדגמה בכתובות של תיעוד.</figcaption></figure>
+<p>MobaXterm היא תוכנה ל־Windows, ולכן אין MobaXterm ל־Mac. MyXterm היא חלופה חינמית בקוד פתוח: לקוח SSH עם דפדפן SFTP, שמפותח על Mac. 0.1.0 רצה על Macs עם Apple silicon, ועם חבילה נפרדת גם על Macs עם Intel. הנה מה שעובד, איך מתקינים ומה עדיין לא נבדק. הפרטים, מ־Gatekeeper ועד שמות של התקנים טוריים, נמצאים במדריך החדש <a href="/he/articles/myxterm-on-macos">MyXterm ב־macOS</a>.</p>
+<h2 id="התקנה">התקנה</h2>
+<ul>
+<li><strong>Homebrew:</strong> <code>brew install --cask adramelech/tap/myxterm</code>, ו־<code>brew upgrade --cask myxterm</code> לעדכון.</li>
+<li><strong>דיסק אימג':</strong> ה־<code>.dmg</code> מ<a href="/he/download-macos">דף ההורדה</a>; גררו את MyXterm אל Applications. יש שם גם <code>.zip</code> עם אותה אפליקציה.</li>
+</ul>
+<p>האפליקציה חתומה ב־Developer ID ומאושרת (notarized) בידי Apple, ולכן macOS שואלת רק פעם אחת אם לפתוח אפליקציה שהורדה מהאינטרנט. אפשר עדיין לבדוק את הקובץ עם <code>shasum -a 256</code> מול <code>SHA256SUMS</code>.</p>
+<h2 id="מה-עובד">מה עובד</h2>
+<ul>
+<li><strong>SSH</strong> דרך ה־OpenSSH של המערכת כברירת מחדל, ולכן <code>~/.ssh/config</code>, ה־agent והמפתחות שלכם עובדים כמו ב־Terminal. ה־hosts שב־<code>~/.ssh/config</code> מופיעים בסרגל הצד. אפשר לבחור את המנוע המובנה לכל session.</li>
+<li><strong>קבצים ו־Commander:</strong> SFTP לצד המסוף על אותו חיבור, והעתקה דו־חלונית בין ה־Mac לשרת.</li>
+<li><strong>סיסמאות</strong> ב־login keychain שלכם, לא מסונכרנות ל־iCloud ולעולם לא בקובץ. Secure Keyboard Entry פעיל כשהמקלדת בשדה סיסמה.</li>
+<li><strong>קיצורי מקלדת</strong> עם ⌘, שורת תפריטים מקורית, ו־Option as Meta כשרוצים.</li>
+<li><strong>Remote Desktop</strong> בלשונית (עדיין ניסיוני), כך ששולחן העבודה של שרת Windows נמצא לצד ה־sessions של SSH. VNC נפתח באפליקציית שיתוף מסך (Screen Sharing); לשונית VNC מובנית נמצאת ב<a href="/he/roadmap">מפת הדרכים</a>.</li>
+<li><strong>קונסולות טוריות</strong> בהתקני <code>/dev/cu.*</code>, והפניית X11 עם XQuartz.</li>
+</ul>
+<p>צילומי המסך האלה הם מ־macOS ב־6 בדצמבר, מחוברים למכונות המעבדה של הפרויקט:</p>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="session של SSH מפוצל לשתי חלוניות, עם חלונית Files פתוחה על /etc בשרת"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hostkey-dark.png"><img src="/assets/shots1120/hostkey-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="כרטיס host key חדש עם ה־fingerprint מסוג SHA256"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: תיקיית Applications של ה־Mac הזה ו־/var/log של השרת זה לצד זה"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/prod-strip-dark.png"><img src="/assets/shots1120/prod-strip-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="session של SSH המסומן PROD בפס הזהות, בלשונית ובשורת המצב"></a></figure>
+<figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="שולחן עבודה של Windows 11 דרך Remote Desktop בלשונית של MyXterm"></a></figure>
+<h2 id="מגבלות-ידועות">מגבלות ידועות</h2>
+<ul>
+<li>חבילת ה־Intel רק הופעלה ב־CI ולא נוסתה ידנית, ושום דבר לא נבדק ב־macOS לפני גרסה 26.</li>
+<li>הפניית X11 חלקית, ולשונית Remote Desktop עדיין לא מצליחה להתחבר ל־GNOME Remote Desktop.</li>
+<li>הזום של המסוף לא נשמר אחרי הפעלה מחדש.</li>
+<li>serial נבדק על זוג פורטים וירטואליים, לא עם מתאם USB אמיתי.</li>
+</ul>
+<h2 id="ספרו-לנו">ספרו לנו</h2>
+<p>משהו מוזר ב־Mac שלכם? פתחו <a href="https://github.com/adramelech/MyXterm/discussions">דיון ב־GitHub</a> או <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. רוב התיקונים יוצאים תוך שעות עד ימים.</p>
+<nav class="post-nav" aria-label="עוד חדשות"><a href="/he/news/linux-what-works" rel="prev">קודם: MobaXterm ל־Linux? MyXterm 0.1.0 ב־Linux</a> <a href="/he/news/myxterm-0-1-2-mouse-and-jump-hosts" rel="next">הבא: MyXterm 0.1.2: העכבר ב־mc וב־vim, ו־jump hosts נשמרים</a> <a href="/he/news">כל החדשות</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/news/macos-what-works" hreflang="en" lang="en">English</a></li><li><a href="/de/news/macos-what-works" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/macos-what-works" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/macos-what-works" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/macos-what-works" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/news/macos-what-works" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/macos-what-works" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/macos-what-works" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-11">11.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

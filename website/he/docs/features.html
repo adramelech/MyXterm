@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>יכולות לקוח SSH וסטטוס | מסמכי MyXterm</title>
+  <meta data-i18n="fact" name="description" content="מה עובד ב־MyXterm היום, עם סיכומי סטטוס ורשימת יכולות במעקב מתוך features.toml.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/docs/features">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="יכולות לקוח SSH וסטטוס | מסמכי MyXterm">
+  <meta property="og:description" content="מה עובד ב־MyXterm היום, עם סיכומי סטטוס ורשימת יכולות במעקב מתוך features.toml.">
+  <meta property="og:url" content="https://myxterm.org/he/docs/features">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="יכולות לקוח SSH וסטטוס | מסמכי MyXterm">
+  <meta name="twitter:description" content="מה עובד ב־MyXterm היום, עם סיכומי סטטוס ורשימת יכולות במעקב מתוך features.toml.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "תיעוד", "item": "https://myxterm.org/he/docs/"}, {"@type": "ListItem", "position": 2, "name": "יכולות וסטטוס", "item": "https://myxterm.org/he/docs/features"}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/" aria-current="true">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/docs/features" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/docs/features" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/features" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/features" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p data-i18n="fact" class="breadcrumbs"><a href="/he/docs/">מסמכים</a> / יכולות וסטטוס</p>
+      <details class="docs-mobile"><summary>תפריט התיעוד</summary>      <nav class="docs-nav" aria-label="דפי תיעוד לנייד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features" aria-current="page">יכולות וסטטוס</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security">מודל האבטחה</a></li><li><a href="/he/docs/contributing">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav></details>
+      <div data-i18n="fact" class="docs-layout">
+      <nav class="docs-nav" aria-label="דפי התיעוד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features" aria-current="page">יכולות וסטטוס</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security">מודל האבטחה</a></li><li><a href="/he/docs/contributing">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav>
+      <article>
+<nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#numbers">מספרים</a></li><li><a href="#today">מה עובד היום</a></li><li><a href="#all">כל היכולות במעקב</a></li></ul></nav>
+      <h1>יכולות וסטטוס</h1>
+      
+      <p data-i18n="fact" class="doc-meta">מקורות: <a href="https://github.com/adramelech/MyXterm/blob/main/README.md"><bdi dir="ltr">README.md</bdi></a> (מה עובד היום), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md"><bdi dir="ltr">docs/PROJECT_STATUS.md</bdi></a> (מספרים שנוצרים אוטומטית) ו־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a> (כל יכולת, עם קריטריוני קבלה), כפי שהוצגו ב־<bdi dir="ltr">commit</bdi> <code>d3c5c87</code>. המאגר תמיד מעודכן יותר מהדף הזה.</p>
+
+      <p data-i18n="fact" class="lede"><bdi dir="ltr">MyXterm</bdi> עוקב אחרי כל יכולת עם קריטריוני קבלה. המספרים נספרים מתוך <code>features.toml</code> בכל בנייה של האתר. טבלאות היכולות בהמשך הן תמונת מצב ב־<bdi dir="ltr">commit</bdi> שלמעלה.</p>
+
+      <h2 id="numbers">מספרים</h2>
+      <p data-i18n="fact">נספר מתוך <code>features.toml</code> בכל בנייה של האתר. <q>חלקי</q> אומר שזה עובד, אבל עדיין לא כל מה שבמפרט שלו; <q>מאומת</q> אומר שזה מיושם, והבדיקות שלו עוברות בכל הפלטפורמות הרלוונטיות.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="מספר היכולות לפי שכבה" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">שכבה</th><th scope="col" class="num">סה"כ</th><th scope="col" class="num">מתוכננות</th><th scope="col" class="num">בתהליך</th><th scope="col" class="num">חלקיות</th><th scope="col" class="num">מיושמות</th><th scope="col" class="num">מאומתות</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">P0</bdi> (<bdi dir="ltr">v1.0</bdi>)</th><td class="num"><data class="fcount" value="P0">96</data></td><td class="num"><data class="fcount" value="P0:planned">30</data></td><td class="num"><data class="fcount" value="P0:in_progress">1</data></td><td class="num"><data class="fcount" value="P0:partial">65</data></td><td class="num"><data class="fcount" value="P0:implemented">0</data></td><td class="num"><data class="fcount" value="P0:verified">0</data></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">P1</bdi></th><td class="num"><data class="fcount" value="P1">78</data></td><td class="num"><data class="fcount" value="P1:planned">60</data></td><td class="num"><data class="fcount" value="P1:in_progress">0</data></td><td class="num"><data class="fcount" value="P1:partial">14</data></td><td class="num"><data class="fcount" value="P1:implemented">4</data></td><td class="num"><data class="fcount" value="P1:verified">0</data></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">P2</bdi></th><td class="num"><data class="fcount" value="P2">59</data></td><td class="num"><data class="fcount" value="P2:planned">55</data></td><td class="num"><data class="fcount" value="P2:in_progress">1</data></td><td class="num"><data class="fcount" value="P2:partial">3</data></td><td class="num"><data class="fcount" value="P2:implemented">0</data></td><td class="num"><data class="fcount" value="P2:verified">0</data></td></tr>
+            <tr><th scope="row">הכול</th><td class="num"><data class="fcount" value="total">233</data></td><td class="num"><data class="fcount" value="planned">145</data></td><td class="num"><data class="fcount" value="in_progress">2</data></td><td class="num"><data class="fcount" value="partial">82</data></td><td class="num"><data class="fcount" value="implemented">4</data></td><td class="num"><data class="fcount" value="verified">0</data></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact" class="small muted">דרישות רגרסיה ותקלות (<code>bugs.toml</code>) נספרות ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/PROJECT_STATUS.md"><bdi dir="ltr">docs/PROJECT_STATUS.md</bdi></a>.</p>
+
+      <h2 id="today">מה עובד היום</h2>
+      <p data-i18n="fact">כל זה נמצא בגרסה הנוכחית ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>. פריטים שייכים למערכת אחת מציינים זאת.</p>
+      <div data-i18n="fact" class="grid">
+        <div class="card"><h3>מסוף</h3><ul>
+          <li>מסוף שמרונדר ב־<bdi dir="ltr">GPU</bdi>, <bdi dir="ltr">shell</bdi> מקומיים (<bdi dir="ltr">zsh</bdi>, <bdi dir="ltr">bash</bdi>, <bdi dir="ltr">fish</bdi>, <bdi dir="ltr">PowerShell</bdi>, זיהוי <bdi dir="ltr">WSL</bdi>), לשוניות וחלוניות מפוצלות.</li>
+          <li>תפריט לשונית (שינוי שם, שכפול, ניתוק תוך שמירת הלשונית, סגירת שאר הלשוניות, העתקת פקודת ה־<bdi dir="ltr">SSH</bdi>). לשוניות מסדרים מחדש בגרירה או במקשים.</li>
+          <li>חיפוש בהיסטוריית הגלילה, הגנת הדבקה (שואלת לפני הדבקה של כמה שורות. ב־<bdi dir="ltr">PROD</bdi>, לפני כל הדבקה שיש בה מעבר שורה), מעקב אחרי תיקיית העבודה, זום גופן לכל חלונית.</li>
+          <li>העתקה והדבקה עם <kbd>Ctrl+Shift+C</kbd> / <kbd>Ctrl+Shift+V</kbd> (⌘<bdi dir="ltr">C</bdi> / ⌘<bdi dir="ltr">V</bdi> ב־<bdi dir="ltr">Mac</bdi>). אפשר גם העתקה בבחירה, הדבקה בכפתור עכבר, וב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi> גם <kbd>Ctrl+C</kbd> שמעתיק סימון ו־<kbd>Ctrl+V</kbd> שמדביק. אף אחת מהאפשרויות לא חלה ב־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PROD</bdi> (<a href="/he/docs/getting-started#copy-paste">איך זה עובד</a>).</li>
+          <li>קישורים שתוכניות מדפיסות (<bdi dir="ltr">OSC 8</bdi>) מציגים את הכתובת האמיתית לפני שמשהו נפתח. סימוני פקודות (<bdi dir="ltr">OSC 133</bdi>) מדלגים בין שורות פקודה ומעתיקים את הפלט של הפקודה האחרונה.</li>
+          <li>תוכניות בשרת יכולות להעתיק ללוח ההעתקה שלכם (<bdi dir="ltr">OSC 52</bdi>) רק מיד אחרי שהקלדתם באותה חלונית. ⌘־לחיצה או <bdi dir="ltr">Ctrl</bdi>־לחיצה פותחת כתובות אינטרנט.</li>
+          <li>רישום <bdi dir="ltr">session</bdi> עם הגדרות לכל <bdi dir="ltr">session</bdi> (תיקייה, תבנית שם קובץ, הוספה לקובץ או קובץ חדש, חותמות זמן), ושמירת הפלט לקובץ טקסט או <bdi dir="ltr">HTML</bdi>.</li>
+          <li>הדגשת פלט: שגיאות, אזהרות, שינויי מצב וכתובות.</li>
+          <li>העכבר בתוכניות שמבקשות אותו, כמו <bdi dir="ltr">Midnight Commander</bdi>, <bdi dir="ltr">htop</bdi>, <bdi dir="ltr">vim</bdi> ו־<bdi dir="ltr">tmux</bdi>. החזיקו <bdi dir="ltr">Shift</bdi> כדי לבחור טקסט או לגלול אחורה כרגיל.</li>
+          <li>החלון נפתח מחדש עם הגודל, המיקום והתצוגה האחרונים, ומוגדל או במסך מלא אם היה כך.</li>
+        </ul></div>
+        <div class="card"><h3><bdi dir="ltr">SSH</bdi></h3><ul>
+          <li><bdi dir="ltr">OpenSSH</bdi> של המערכת, או המנוע המובנה (<bdi dir="ltr">russh</bdi>) עם כניסה בתוך החלונית: סיסמה, <bdi dir="ltr">keyboard-interactive/MFA</bdi>, מפתחות, <bdi dir="ltr">agent</bdi>.</li>
+          <li>כרטיס <bdi dir="ltr">host key</bdi> עם <bdi dir="ltr">fingerprint. host key</bdi> ששונה עוצר את החיבור לגמרי.</li>
+          <li>שרשראות <bdi dir="ltr">ProxyJump</bdi>. ייבוא של <code>~/.ssh/config</code> שפותר כל <bdi dir="ltr">host</bdi> כמו ש־<code>ssh</code> פותר אותו, כולל <code>ProxyCommand</code>, ומשמיט <bdi dir="ltr">host</bdi> שאין ביטחון במסלול שלו.</li>
+          <li><bdi dir="ltr">proxy</bdi> מסוג <bdi dir="ltr">SOCKS5</bdi>, <bdi dir="ltr">HTTP CONNECT</bdi> ו־<bdi dir="ltr">proxy-command</bdi> לפני ה־<bdi dir="ltr">hop</bdi> הראשון. <bdi dir="ltr">proxy</bdi> שנכשל לעולם לא עובר לחיבור ישיר.</li>
+          <li>הפניית <bdi dir="ltr">X11</bdi> בשני מנועי ה־<bdi dir="ltr">SSH</bdi>, לא מהימנה כברירת מחדל. <bdi dir="ltr">MyXterm</bdi> מוצא את שרת ה־<bdi dir="ltr">X</bdi> המקומי (<bdi dir="ltr">XQuartz</bdi>, <bdi dir="ltr">Xorg</bdi> או <bdi dir="ltr">XWayland</bdi>, <bdi dir="ltr">WSLg</bdi>, <bdi dir="ltr">VcXsrv</bdi>).</li>
+          <li>לשונית <bdi dir="ltr">SSH keys</bdi>: המפתחות שלכם עם <bdi dir="ltr">fingerprints</bdi>, יצירת מפתחות <bdi dir="ltr">Ed25519</bdi>, <bdi dir="ltr">ECDSA</bdi> ו־<bdi dir="ltr">RSA</bdi>, המפתחות של ה־<bdi dir="ltr">agent</bdi>, מנהל <bdi dir="ltr">known-hosts</bdi>, והעתקת מפתח ציבורי ל־<bdi dir="ltr">host</bdi> (כמו <code>ssh-copy-id</code>).</li>
+          <li><bdi dir="ltr">Remember this password</bdi>: נשמרת במאגר הסיסמאות של מערכת ההפעלה רק אחרי שהשרת קיבל אותה, עם המנוע המובנה, וב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi> גם עם ה־<bdi dir="ltr">ssh</bdi> של המערכת.</li>
+          <li>סרגל <bdi dir="ltr">Reconnect</bdi>: אותה חלונית, היסטוריית הגלילה נשמרת, וגלוי לגבי התהליך שאבד.</li>
+        </ul></div>
+        <div class="card"><h3>קבצים (<bdi dir="ltr">SFTP</bdi>)</h3><ul>
+          <li>ה־<bdi dir="ltr">Files dock</bdi> נפתח מעצמו בלשוניות <bdi dir="ltr">SSH</bdi>, קשור לחיבור של הלשונית עצמה, ולעולם לא נגזר מטקסט שורת הפקודה.</li>
+          <li>מעקב אחרי תיקיית המסוף: מתוך <bdi dir="ltr">OSC 7</bdi>, או בשרתי <bdi dir="ltr">Linux</bdi> על ידי שאילת השרת בערוץ נפרד, בלי להקליד במסוף.</li>
+          <li><bdi dir="ltr">Commander</bdi> דו־חלוני (מקומי ומרוחק, בסגנון <bdi dir="ltr">Total Commander</bdi>).</li>
+          <li>העברות מאומתות: קובץ זמני ושינוי שם אטומי, בדיקת <bdi dir="ltr">SHA-256</bdi>, והצלחה רק אחרי אימות. כרטיסי התנגשות עם החלה על הכול. העלאות מחזיקות יותר נתונים בטיסה בשרתים רחוקים, וקישורים איטיים כבר לא נכשלים בגלל <bdi dir="ltr">timeout</bdi> (<a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/SFTP_SCALE_2026-11-30.md">תוצאות לצד <bdi dir="ltr">OpenSSH</bdi></a>).</li>
+          <li>מצב <bdi dir="ltr">SCP</bdi> להתקנים בלי <bdi dir="ltr">SFTP</bdi>: קובץ אחד בכל פעם לפי נתיב שמקלידים, בלי דפדוף בתיקיות.</li>
+          <li><bdi dir="ltr">ZMODEM</bdi> במסוף: <code>sz</code> ו־<code>rz</code> בלשוניות <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi> ופורט טורי, בלי צורך ב־<bdi dir="ltr">SFTP</bdi> (<bdi dir="ltr">XMODEM</bdi> ו־<bdi dir="ltr">YMODEM</bdi> עדיין לא).</li>
+        </ul></div>
+        <div class="card"><h3><bdi dir="ltr">Sessions</bdi></h3><ul>
+          <li>מאגר <bdi dir="ltr">sessions</bdi> שתוכנן ל־10,<bdi dir="ltr">000+ hosts</bdi>: תיקיות, סביבות (<bdi dir="ltr">PROD</bdi> / <bdi dir="ltr">STG</bdi> / <bdi dir="ltr">LAB</bdi> / מותאמות), מועדפים, אחרונים (<a href="https://github.com/adramelech/MyXterm/blob/main/benchmarks/results/2026-11-28-session-tree-index/README.md">אינדקס סרגל הצד נמדד ב־10,<bdi dir="ltr">000 sessions</bdi></a>. הפריים באפליקציה עדיין לא נמדד).</li>
+          <li>תצוגות רשת ורשימה. חיבור מהיר וחיבור בהדבקה.</li>
+          <li>ייבוא מ־<bdi dir="ltr">MobaXterm</bdi> (<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi>), מ־<bdi dir="ltr">PuTTY</bdi>, מ־<bdi dir="ltr">SecureCRT</bdi> ומקובץ <bdi dir="ltr">config</bdi> של <bdi dir="ltr">OpenSSH</bdi> (<bdi dir="ltr">Royal TS</bdi> מתוכנן).</li>
+        </ul></div>
+        <div class="card"><h3>פרטי הזדהות</h3><ul>
+          <li>פרטי הזדהות עם שם במאגר הסיסמאות של מערכת ההפעלה. שינוי אחד מעדכן כל <bdi dir="ltr">session</bdi> שמשתמש בהם.</li>
+          <li>ספקים חיצוניים אופציונליים: ה־<bdi dir="ltr">CLI</bdi> של <bdi dir="ltr">1Password</bdi>, של <bdi dir="ltr">Bitwarden</bdi> ושל <bdi dir="ltr">KeePassXC</bdi>.</li>
+        </ul></div>
+        <div class="card"><h3>עוד פרוטוקולים וכלים</h3><ul>
+          <li><bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">SSH</bdi> (מקומי / מרוחק / <bdi dir="ltr">SOCKS</bdi>) עם זיהוי התנגשויות. מאזינים נקשרים ל־<bdi dir="ltr">loopback</bdi> כברירת מחדל.</li>
+          <li>קונסולות טוריות, <bdi dir="ltr">Telnet</bdi> (מסומן כלא מוצפן), <bdi dir="ltr">mosh</bdi>.</li>
+          <li><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> נפתחים כברירת מחדל בלשונית מובנית של <bdi dir="ltr">MyXterm</bdi>, ואפליקציית ה־<bdi dir="ltr">RDP</bdi> של המערכת נשארת אפשרות. <bdi dir="ltr">VNC</bdi> נפתח בלקוח של המערכת. לקוח מערכת אף פעם לא מקבל סיסמה בשורת הפקודה שלו. כתובות <code>rdp://</code> ו־<code>vnc://</code> עובדות בתיבת <bdi dir="ltr">Connect</bdi>.</li>
+          <li><bdi dir="ltr">Run command on hosts</bdi>: פקודה אחת בהרבה <bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">SSH</bdi> עם תצוגה מקדימה, <bdi dir="ltr">canary host</bdi> קודם, <bdi dir="ltr">PROD</bdi> אחרון עם סימון לכל אחד, ורשומת <bdi dir="ltr">audit</bdi>.</li>
+          <li>ארגז כלי רשת: <bdi dir="ltr">ping</bdi>, <bdi dir="ltr">traceroute</bdi>, שאילתת <bdi dir="ltr">DNS</bdi>, בדיקת פורט <bdi dir="ltr">TCP</bdi>, <bdi dir="ltr">Wake-on-LAN</bdi>.</li>
+          <li><bdi dir="ltr">FTP/FTPS</bdi>: ליבת הפרוטוקול ומנוע ההעברות כבר בפנים (<bdi dir="ltr">TLS</bdi> מפורש בלבד, בלי שנמוך, חסין להזרקה). שילוב באפליקציה הוא הבא בתור.</li>
+        </ul></div>
+        <div class="card"><h3>אפליקציה</h3><ul>
+          <li>ערכות נושא כהה, בהירה וניגודיות גבוהה.</li>
+          <li>סרגל פקודות שאפשר לנעוץ או להסתיר, תפריטים שנוצרים מטבלת פקודות אחת, לוח פקודות.</li>
+          <li>הגדרות שניתנות לחיפוש, <bdi dir="ltr">toasts</bdi>, ו־<bdi dir="ltr">JetBrains Mono</bdi> מצורף.</li>
+          <li>בדיקת עדכונים שפועלת כברירת מחדל ואפשר לכבות. גרסאות תצוגה מקדימה אף פעם לא מוצעות כעדכון.</li>
+          <li>מצב נייד עבור <code>.zip</code> של <bdi dir="ltr">Windows</bdi> וה־<code>.tar.gz</code> של <bdi dir="ltr">Linux</bdi>: הנתונים בתיקייה לצד התוכנית (נבדק ב־<bdi dir="ltr">CI</bdi>).</li>
+        </ul></div>
+      </div>
+
+      <h2 id="all">כל היכולות במעקב</h2>
+      <p data-i18n="fact">כל שורה ב־<code>features.toml</code>, מקובצת לפי תחום. שכבה <bdi dir="ltr">P0</bdi> היא ההיקף של <bdi dir="ltr">v1.0. P1</bdi> ו־<bdi dir="ltr">P2</bdi> יגיעו אחר כך (<a href="/he/docs/roadmap">מפת דרכים</a>). קריטריוני הקבלה וההערות לכל מזהה נמצאים בקובץ המקור.</p>
+<p class="small muted">פתחו תחום כדי לראות את היכולות שלו.</p>
+<details class="area" id="area-app"><summary><h3><bdi dir="ltr">app</bdi> <span class="muted small">(22: 1 מיושמת, 1 בתהליך, 7 חלקיות, 13 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום app" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">APP-001</bdi></td><td>חלונות מקוריים, תפריטים מקוריים, <bdi dir="ltr">high-DPI</bdi>, כמה מסכים, חלונות ניתנים לניתוק</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-002</bdi></td><td>ערכות נושא: כהה, בהירה, לפי המערכת, ניגודיות גבוהה. צבעי הדגשה נבחרים. ערכות צבעים עצמאיות למסוף + ייבוא</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-in_progress">בתהליך</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-003</bdi></td><td>צפיפויות <bdi dir="ltr">Compact/Comfortable/Spacious</bdi> ורמות מעטפת <bdi dir="ltr">Full/Compact/Focus</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-004</bdi></td><td>תיבת פקודות (לוח פקודות ו־<bdi dir="ltr">Go-to</bdi> מאוחדים, <bdi dir="ltr">Cmd+K</bdi> / <bdi dir="ltr">Ctrl+Shift+K</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-005</bdi></td><td>שורת מצב, מרכז התראות, <bdi dir="ltr">toasts</bdi> שלא חוסמים</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-006</bdi></td><td>מסך הפעלה ראשונה (בלי חשבון) עם הודעה על בדיקת עדכונים והצעות ייבוא</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-007</bdi></td><td>הגדרות שניתנות לחיפוש עם מילים נרדפות, איפוס, סימוני הפעלה מחדש/התחברות מחדש, מצב נעילה לפי מדיניות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-008</bdi></td><td>מסך <bdi dir="ltr">About</bdi> (לשונית כלי, קרדיט למפתח, מציג רישיונות, העתקת פרטי גרסה)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-009</bdi></td><td>מודל מקלדת: המסוף הוא הבעלים של מקשי <bdi dir="ltr">Ctrl</bdi>, שכבת <bdi dir="ltr">Leader</bdi>, ערכות מוכנות, שינוי קיצורים, ייצוא פרופיל</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-011</bdi></td><td>מצב <bdi dir="ltr">offline</bdi> / <bdi dir="ltr">air-gapped</bdi> (אפס קריאות רשת) ודף "<bdi dir="ltr">Where is my data</bdi>?"</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-102</bdi></td><td>מתקינים וחבילות חתומים מקוריים לכל מערכת הפעלה (<bdi dir="ltr">MSI/MSIX</bdi>, <bdi dir="ltr">DMG/pkg</bdi>, <bdi dir="ltr">deb/rpm/AppImage/Flatpak</bdi>) עם הרשאות נעולות לתיקיית ההתקנה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-104</bdi></td><td>גיבויים אוטומטיים עם גרסאות של ההגדרות ומאגר ה־<bdi dir="ltr">sessions</bdi> (<bdi dir="ltr">N</bdi> ה־<bdi dir="ltr">snapshots</bdi> האחרונים, כתיבות מאומתות) עם שחזור בלחיצה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-105</bdi></td><td>מופע יחיד כברירת מחדל (הפעלה שנייה פותחת לשונית במופע שרץ) עם מצב מרובה מופעים אופציונלי</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-010</bdi></td><td>ערכות סביבת עבודה: <bdi dir="ltr">Focus</bdi>, <bdi dir="ltr">Workstation</bdi>, <bdi dir="ltr">Operations</bdi>, <bdi dir="ltr">File Management</bdi>, <bdi dir="ltr">Investigation</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-101</bdi></td><td>מצב נייד: הרצה מתיקייה או מכונן <bdi dir="ltr">USB</bdi> בלי התקנה ובלי הרשאות <bdi dir="ltr">admin</bdi>. הגדרות ונתונים לצד קובץ ההרצה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-implemented">מיושם</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-103</bdi></td><td>מיקום פרופיל/נתונים שניתן להגדרה (דגל <bdi dir="ltr">CLI</bdi>, משתנה סביבה, תיקייה ניידת), כולל הגדרות משותפות לקריאה בלבד</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-106</bdi></td><td>יומן <bdi dir="ltr">debug</bdi> של האפליקציה, בהסכמה בלבד, עם הסתרת ערכים רגישים, רוטציה ומתג כיבוי לפי מדיניות</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-108</bdi></td><td>מציג עזרה ותיעוד מובנה לא מקוון (בלי רשת)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-109</bdi></td><td>שילוב עם מנהל הקבצים של מערכת ההפעלה: '<bdi dir="ltr">Open MyXterm here</bdi>' ו־'<bdi dir="ltr">Edit/Compare with MyXterm</bdi>' (<bdi dir="ltr">Explorer</bdi>, <bdi dir="ltr">Finder Services</bdi>, <bdi dir="ltr">Nautilus/Dolphin</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-107</bdi></td><td>נוכחות ב־<bdi dir="ltr">system tray</bdi> / בשורת התפריטים וקיצור מקלדת גלובלי להצגה/הסתרה. הפעלה מוסתרת</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-110</bdi></td><td>נעילת אפליקציה: נעילת החלון אחרי חוסר פעילות או לפי דרישה, ופתיחה באימות של מערכת ההפעלה. ה־<bdi dir="ltr">sessions</bdi> ממשיכים לרוץ, התוכן מוסתר</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">APP-111</bdi></td><td>לוקליזציה של הממשק: מחרוזות חיצוניות, אנגלית כברירת מחדל, תרגומי קהילה, תאריכים/מספרים לפי <bdi dir="ltr">locale</bdi>, מעטפת ממשק שמתאימה ל־<bdi dir="ltr">RTL</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-appliances"><summary><h3><bdi dir="ltr">appliances</bdi> <span class="muted small">(1: 1 מתוכננת)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום appliances" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">APPL-001</bdi></td><td>פרופילים להתקני רשת (<bdi dir="ltr">pagers</bdi>, <bdi dir="ltr">prompts</bdi>, <bdi dir="ltr">SCP</bdi> בלבד, הדגשה)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-automation"><summary><h3><bdi dir="ltr">automation</bdi> <span class="muted small">(8: 2 חלקיות, 6 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום automation" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">AUTO-002</bdi></td><td><bdi dir="ltr">Run on N hosts</bdi> (תצוגה מקדימה, <bdi dir="ltr">canary</bdi>, תוצאות לכל <bdi dir="ltr">host</bdi> עם <bdi dir="ltr">diff</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-003</bdi></td><td>שידור קלט חי עם אמצעי בטיחות (יוצא אחרי <bdi dir="ltr">AUTO-002</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-108</bdi></td><td>חברות בשידור: מתג הכללה/החרגה לכל חלונית, שידור בין לשוניות או לקבוצה נבחרת של <bdi dir="ltr">sessions</bdi>, וביטול "<bdi dir="ltr">paste to focused only</bdi>"</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-001</bdi></td><td><bdi dir="ltr">Snippets</bdi> ו־<bdi dir="ltr">macros</bdi> (משתנים, זיהוי <bdi dir="ltr">prompt</bdi>, בלי הקלטת פרטי הזדהות)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-101</bdi></td><td><bdi dir="ltr">Output triggers: regex</bdi> על פלט ← הדגשה / התראה / סימון. '<bdi dir="ltr">send text</bdi>' בהסכמה בלבד, אף פעם לא ב־<bdi dir="ltr">PROD</bdi>, אף פעם לא פרטי הזדהות</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-102</bdi></td><td><bdi dir="ltr">Compose box</bdi>: כלי שנפתח במפורש לניסוח קלט מרובה שורות, שנשלח דרך הגנת ההדבקה או <bdi dir="ltr">Run-on-N</bdi>. לעולם לא בנתיב ההקלדה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-107</bdi></td><td><bdi dir="ltr">Login scripts</bdi>: צעדי <bdi dir="ltr">wait-for-prompt</bdi> ← <bdi dir="ltr">send</bdi> לכל <bdi dir="ltr">session</bdi> (<bdi dir="ltr">telnet</bdi>, טורי, <bdi dir="ltr">SSH</bdi>), עם הפניות לכספת עבור סודות ורשימת צעדים גלויה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">AUTO-106</bdi></td><td><bdi dir="ltr">Runbooks</bdi>: הערות <bdi dir="ltr">Markdown</bdi> לכל <bdi dir="ltr">session</bdi>/תיקייה עם בלוקי <bdi dir="ltr">snippet</bdi> להרצה (נשלחים דרך הגנת ההדבקה או <bdi dir="ltr">Run-on-N</bdi>, אף פעם לא רצים אוטומטית)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-editor"><summary><h3><bdi dir="ltr">editor</bdi> <span class="muted small">(4: 4 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום editor" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">EDIT-001</bdi></td><td>עורך מרוחק מובנה (הדגשת תחביר, קידודים, קבצים גדולים, שמירה בטוחה)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">EDIT-002</bdi></td><td>תצוגת <bdi dir="ltr">diff</bdi> / השוואה (קובצי <bdi dir="ltr">config</bdi>, פלטים, טבלאות ניתוב)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">EDIT-101</bdi></td><td>חיפוש בקבצים בתיקייה מקומית או מרוחקת (בזרימה, ניתן לביטול, <bdi dir="ltr">regex</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">EDIT-102</bdi></td><td>השוואת תיקיות/עצים (מקומי⇄מרוחק או מרוחק⇄מרוחק, רקורסיבית, כללי התעלמות, פעולות העתקה/מחיקה)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-enterprise"><summary><h3><bdi dir="ltr">enterprise</bdi> <span class="muted small">(8: 8 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום enterprise" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">API-101</bdi></td><td><bdi dir="ltr">CLI launcher</bdi>: פתיחת <bdi dir="ltr">session/URI</bdi>/סביבת עבודה, לשונית חדשה במופע שרץ, הרצת <bdi dir="ltr">snippet</bdi>, יציאה בסיום</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">API-102</bdi></td><td>יצירת פקודת <bdi dir="ltr">CLI</bdi> / סקריפט מתוך <bdi dir="ltr">session</bdi> או העברה, עם <bdi dir="ltr">fingerprint</bdi> של <bdi dir="ltr">host key</bdi> נעוץ, בלי סודות מוטמעים</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">POL-001</bdi></td><td>קובץ מדיניות (נועל ברירות מחדל של בטיחות, מכבה יכולות)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">API-001</bdi></td><td><bdi dir="ltr">CLI</bdi> / <bdi dir="ltr">IPC</bdi> מקומי לאוטומציה (לכל משתמש, בלי האזנה ברשת)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">ENT-001</bdi></td><td>הגדרות מנוהלות מקוריות למערכת ההפעלה (<bdi dir="ltr">MDM</bdi>, <bdi dir="ltr">GPO</bdi>, /<bdi dir="ltr">etc</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">ENT-101</bdi></td><td>מיתוג ארגוני בפריסות מנוהלות: באנר ברוכים הבאים ולוגו דרך מדיניות (בלי בנייה מחדש, בלי מהדורה בתשלום)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">ENT-102</bdi></td><td>ערכת פריסה: יצירת מתקין/חבילה ניידת מוגדרים מראש (<bdi dir="ltr">MSI</bdi>, <bdi dir="ltr">pkg</bdi>, <bdi dir="ltr">deb/rpm</bdi>) עם מדיניות, <bdi dir="ltr">sessions</bdi> מקושרים ותוספים מתוך פרופיל שמור</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PLUG-001</bdi></td><td>מערכת תוספים (מבוססת הרשאות, מבודדת)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-files"><summary><h3><bdi dir="ltr">files</bdi> <span class="muted small">(15: 8 חלקיות, 7 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום files" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SFTP-001</bdi></td><td>מנוע <bdi dir="ltr">SFTP</bdi>: ערוץ נפרד, <bdi dir="ltr">pipelining</bdi> אדפטיבי, רשימות בזרימה שאפשר לבטל</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-002</bdi></td><td>גיבוי <bdi dir="ltr">SCP</bdi> להתקנים בלי <bdi dir="ltr">SFTP</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-003</bdi></td><td>חלונית <bdi dir="ltr">Files</bdi> קשורה לזהות החיבור. מצבי מעקב אחרי המסוף. באנר <bdi dir="ltr">hop</bdi> מקונן</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-004</bdi></td><td>פעולות על קבצים: <bdi dir="ltr">breadcrumbs</bdi>, נתיב שניתן לעריכה, מועדפים/אחרונים, <bdi dir="ltr">chmod/chown</bdi>, שינוי שם בתוך השורה, תצוגות מקדימות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-006</bdi></td><td>פתיחה בעורך חיצוני עם שמירה בטוחה (זיהוי שינוי מרוחק, גיליון התנגשות)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-001</bdi></td><td>תור העברות: מקביליות, עדיפות, השהיה/המשך, ניסיון חוזר, הגבלת רוחב פס, היסטוריה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-002</bdi></td><td>שלמות ההעברה: קובץ זמני + שינוי שם אטומי, אימות <bdi dir="ltr">SHA-256</bdi>, והצלחה רק אחרי אימות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-102</bdi></td><td>מדיניות התנגשות בהעברה: <bdi dir="ltr">ask</bdi> / <bdi dir="ltr">overwrite</bdi> / <bdi dir="ltr">skip</bdi> / <bdi dir="ltr">rename</bdi> / <bdi dir="ltr">newer-only</bdi>, החלה על הכול, עם תצוגה מקדימה של מה שיוחלף</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-005</bdi></td><td>מצב דו־חלוני מקומי⇄מרוחק</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-101</bdi></td><td>גלישה עם הרשאות מורמות: תת־מערכת <bdi dir="ltr">SFTP</bdi> עם <bdi dir="ltr">sudo</bdi> (<bdi dir="ltr">sudo</bdi> -<bdi dir="ltr">n sftp-server</bdi>) עם חיווי בולט של '<bdi dir="ltr">elevated</bdi>'</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-102</bdi></td><td>היסטוריית גרסאות מקומית של קבצים שנערכו מרחוק (<bdi dir="ltr">N</bdi> השמירות האחרונות, שחזור, <bdi dir="ltr">diff</bdi>, מוצפנת במנוחה)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-103</bdi></td><td>השוואה וסנכרון של תיקיות עם תצוגה מקדימה של <bdi dir="ltr">dry-run</bdi> (חד־כיווני/דו־כיווני, מחיקות בהסכמה, ב־<bdi dir="ltr">PROD</bdi> מאשרים <bdi dir="ltr">host</bdi>+נתיב)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-101</bdi></td><td>העברות <bdi dir="ltr">ZMODEM/XMODEM/YMODEM</bdi> בתוך הערוץ (<bdi dir="ltr">rz/sz</bdi>) במסופי <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">telnet</bdi> וטוריים</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SFTP-104</bdi></td><td>עיגון <bdi dir="ltr">SFTP</bdi> מרוחק ככונן מקומי (דורש <bdi dir="ltr">macFUSE/WinFsp</bdi>: התקנת מערכת שמאושרת על ידי הבעלים)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">XFER-103</bdi></td><td>מצב העברת <bdi dir="ltr">ASCII</bdi>/טקסט עם המרת סוף שורה (<bdi dir="ltr">FTP TYPE A</bdi>. ב־<bdi dir="ltr">SFTP</bdi> בהסכמה)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-incident"><summary><h3><bdi dir="ltr">incident</bdi> <span class="muted small">(1: 1 מתוכננת)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום incident" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">INC-001</bdi></td><td>סביבת עבודה לחקירת אירוע (סימניות, ציר זמן, ייצוא ראיות)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-monitoring"><summary><h3><bdi dir="ltr">monitoring</bdi> <span class="muted small">(1: 1 מתוכננת)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום monitoring" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">MON-001</bdi></td><td>ניטור מרוחק (ערוץ נפרד, גילוי יכולות)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-protocols"><summary><h3><bdi dir="ltr">protocols</bdi> <span class="muted small">(16: 4 חלקיות, 12 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום protocols" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">PROTO-001</bdi></td><td><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">Telnet</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-002</bdi></td><td><bdi dir="ltr">Mosh</bdi> דרך <bdi dir="ltr">mosh-client</bdi> חיצוני</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-003</bdi></td><td><bdi dir="ltr">sessions</bdi> מובנים של <bdi dir="ltr">RDP</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-104</bdi></td><td><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">exec</bdi> בקונטיינרים וב־<bdi dir="ltr">Kubernetes</bdi> (<bdi dir="ltr">docker/podman exec</bdi>, <bdi dir="ltr">kubectl exec</bdi>. שרשרת ה־<bdi dir="ltr">hops</bdi> מציגה <bdi dir="ltr">host</bdi> › <bdi dir="ltr">container/namespace</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-105</bdi></td><td>טיפול בתצוגה ב־<bdi dir="ltr">RDP</bdi>: רזולוציה דינמית בשינוי גודל, קנה מידה של <bdi dir="ltr">DPI</bdi>, "<bdi dir="ltr">use all monitors</bdi>" / מסכים נבחרים, מסך מלא לכל מסך</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-106</bdi></td><td><bdi dir="ltr">RD Gateway</bdi> (<bdi dir="ltr">MS-TSGU</bdi>) ו־<bdi dir="ltr">RDP</bdi> דרך <bdi dir="ltr">SSH jump</bdi> בתוך הלשונית</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-004</bdi></td><td><bdi dir="ltr">sessions</bdi> מובנים של <bdi dir="ltr">VNC</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-005</bdi></td><td>זיהוי שרת <bdi dir="ltr">X</bdi> וסטטוס (<bdi dir="ltr">XQuartz</bdi>, <bdi dir="ltr">WSLg</bdi>, <bdi dir="ltr">VcXsrv</bdi>, מקורי)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-006</bdi></td><td><bdi dir="ltr">FTP/FTPS</bdi> כ־<bdi dir="ltr">back end</bdi> של <bdi dir="ltr">Files</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-007</bdi></td><td><bdi dir="ltr">S3</bdi> / אחסון תואם <bdi dir="ltr">S3</bdi> כ־<bdi dir="ltr">back end</bdi> של <bdi dir="ltr">Files</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-008</bdi></td><td><bdi dir="ltr">sessions</bdi> של דפדפן (רק אם ה־<bdi dir="ltr">ADR</bdi> מאשר את גבול האבטחה)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-101</bdi></td><td><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">rlogin/rsh</bdi> (<bdi dir="ltr">legacy</bdi> בטקסט גלוי. כבויים אלא אם הופעלו. אזהרת <bdi dir="ltr">PROD</bdi>. ניתנים לנעילה במדיניות)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-102</bdi></td><td>מפעיל <bdi dir="ltr">XDMCP</bdi> עם שרת ה־<bdi dir="ltr">X</bdi> של המערכת (<bdi dir="ltr">Xephyr/XQuartz/VcXsrv</bdi> -<bdi dir="ltr">query/-broadcast</bdi>), בלי שרת <bdi dir="ltr">X</bdi> מובנה</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-103</bdi></td><td>אימות חשבון <bdi dir="ltr">web</bdi> של <bdi dir="ltr">Azure Virtual Desktop</bdi> / <bdi dir="ltr">Entra ID</bdi> ב־<bdi dir="ltr">RDP</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-107</bdi></td><td>הפניית התקנים ב־<bdi dir="ltr">RDP</bdi>: תיקיות כונן, השמעה/הקלטת שמע, קבצים בלוח ההעתקה (<bdi dir="ltr">USB</bdi> בהמשך, אם בכלל)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">PROTO-108</bdi></td><td><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SPICE</bdi> ו־<bdi dir="ltr">X2Go</bdi> דרך לקוחות חיצוניים (ארגומנטים מובנים)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-release"><summary><h3><bdi dir="ltr">release</bdi> <span class="muted small">(2: 2 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום release" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">REL-001</bdi></td><td><bdi dir="ltr">builds</bdi> שניתנים לשחזור, <bdi dir="ltr">SBOM</bdi> בפורמט <bdi dir="ltr">CycloneDX</bdi>, <bdi dir="ltr">artifacts</bdi> חתומים ואישורי <bdi dir="ltr">provenance</bdi> של ה־<bdi dir="ltr">build</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">BENCH-001</bdi></td><td>סוויטת <bdi dir="ltr">benchmarks</bdi> ציבורית וניתנת לשחזור ודף תוצאות מול כלים בשמם (<bdi dir="ltr">latency rig</bdi>, <bdi dir="ltr">vtebench</bdi>, <bdi dir="ltr">SFTP</bdi> על <bdi dir="ltr">RTT</bdi>, זיכרון ב־100 לשוניות, <bdi dir="ltr">soak</bdi> של 24 שעות)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-safety"><summary><h3><bdi dir="ltr">safety</bdi> <span class="muted small">(4: 1 חלקית, 3 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום safety" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SAFE-001</bdi></td><td>מדיניות בטיחות ל־<bdi dir="ltr">production</bdi> (תגים, פסים, ברירות מחדל להתנהגות) עם סוויטת בדיקות משלה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SAFE-002</bdi></td><td>נעילת קלט / מצב צפייה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SAFE-101</bdi></td><td>ניתוח סיכוני הדבקה: <bdi dir="ltr">homoglyphs</bdi>, רווחים באורך אפס/רווחים שאינם שוברי שורה, <bdi dir="ltr">curl</bdi>|<bdi dir="ltr">sh</bdi>, כתיבה לקובצי פרופיל של <bdi dir="ltr">shell</bdi>, חילוץ אל /. תצוגה מקדימה שניתנת לעריכה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SAFE-102</bdi></td><td><bdi dir="ltr">audit log</bdi> מקומי של פעולות האפליקציה (חיבור, החלטות על <bdi dir="ltr">host key</bdi>, העברות, מדיניות, נעילת קלט): להוספה בלבד, בשרשרת <bdi dir="ltr">hash</bdi>, בלי תוכן מסוף</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-search"><summary><h3><bdi dir="ltr">search</bdi> <span class="muted small">(1: 1 מתוכננת)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום search" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SRCH-001</bdi></td><td>חיפוש מאוחד (<bdi dir="ltr">sessions</bdi>, הערות, תגים, <bdi dir="ltr">snippets</bdi>, <bdi dir="ltr">tunnels</bdi>, סביבות עבודה, יומנים)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-serial"><summary><h3><bdi dir="ltr">serial</bdi> <span class="muted small">(3: 1 חלקית, 2 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום serial" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SER-001</bdi></td><td>קונסולה טורית: גילוי, <bdi dir="ltr">hot-plug</bdi>, הגדרות קו, <bdi dir="ltr">BREAK</bdi>, הגדרות מוכנות לפי יצרן</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SER-101</bdi></td><td>פורט טורי מעל <bdi dir="ltr">named pipe</bdi> / <bdi dir="ltr">Unix socket</bdi> / <bdi dir="ltr">pty</bdi> (קונסולות של מכונות וירטואליות: <bdi dir="ltr">Hyper-V</bdi>, <bdi dir="ltr">VMware</bdi>, <bdi dir="ltr">QEMU</bdi>, <bdi dir="ltr">COM</bdi> וירטואלי)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SER-102</bdi></td><td>מצב שורה טורי וקווי <bdi dir="ltr">modem</bdi>: עריכת שורה מקומית עם היסטוריה, קצבי <bdi dir="ltr">baud</bdi> מותאמים (לא סטנדרטיים), מתגי <bdi dir="ltr">RTS/DTR</bdi> ידניים ומחוונים חיים של <bdi dir="ltr">CTS/DSR/DCD</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-servers"><summary><h3><bdi dir="ltr">servers</bdi> <span class="muted small">(2: 2 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום servers" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SRV-001</bdi></td><td>שרתים מובנים (<bdi dir="ltr">TFTP</bdi>, <bdi dir="ltr">HTTP</bdi>. אחרים רק אם יש הצדקה), כבויים כברירת מחדל</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SRV-101</bdi></td><td>שרת <bdi dir="ltr">SFTP</bdi> זמני מובנה (מפתחות בלבד, <bdi dir="ltr">loopback</bdi> כברירת מחדל, <bdi dir="ltr">LAN</bdi> בהסכמה, טיימר עצירה אוטומטי)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sessions"><summary><h3><bdi dir="ltr">sessions</bdi> <span class="muted small">(29: 8 חלקיות, 21 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום sessions" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SESS-001</bdi></td><td>מאגר <bdi dir="ltr">sessions</bdi> ל־<bdi dir="ltr">10k+ sessions</bdi> עם סינון <bdi dir="ltr">fuzzy</bdi> בזיכרון</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-002</bdi></td><td>תיקיות עם ברירות מחדל בירושה, מועדפים, אחרונים, תגים, סביבות, עריכה בכמות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-003</bdi></td><td>תיקיות <bdi dir="ltr">TOML</bdi> מקושרות, עקיפות מקומיות, ייצוא לעץ <bdi dir="ltr">TOML</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-004</bdi></td><td>חיבור מהיר, מטפל בכתובות <bdi dir="ltr">ssh</bdi>://, חיבור בהדבקה עם כרטיס פירוש</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-005</bdi></td><td>ייבוא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> (זרימת ההיכרות הראשונה)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-006</bdi></td><td>ייבוא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PuTTY</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-007</bdi></td><td>ייבוא <bdi dir="ltr">CSV/JSON</bdi> וגיבוי/שחזור מקוריים</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-102</bdi></td><td>פתיחת כל ה־<bdi dir="ltr">sessions</bdi> של תיקייה/תג/בחירה בבת אחת (אישור מעל <bdi dir="ltr">N</bdi>, חיבור מדורג)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-104</bdi></td><td>עץ ה־<bdi dir="ltr">sessions</bdi> מציג מצב פתוח/מחובר. לחיצה קופצת ללשוניות הקיימות במקום לפתוח כפילות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-106</bdi></td><td>שכפול לשונית (עם שימוש חוזר בהעברה המאומתת היכן שמותר) ושכפול <bdi dir="ltr">session</bdi> שמור</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-111</bdi></td><td>פתיחת <bdi dir="ltr">sessions</bdi> מיובאים של <bdi dir="ltr">RDP/VNC</bdi> בלקוח המערכת (<bdi dir="ltr">mstsc</bdi>, <bdi dir="ltr">Windows App</bdi>, לקוח שולחן עבודה) עם ארגומנטים מובנים, בלי סיסמה בשורת הפקודה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-008</bdi></td><td>ייבוא ייצואים של <bdi dir="ltr">SecureCRT</bdi> ו־<bdi dir="ltr">Royal TS</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-101</bdi></td><td>סוג <bdi dir="ltr">session</bdi> של פקודה/סקריפט מקומי (תוכנית + ארגומנטים + <bdi dir="ltr">cwd</bdi> + <bdi dir="ltr">env</bdi> בלשונית. פתיחת קובץ/תיקייה מקומיים עם תוכנית שנבחרה)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-103</bdi></td><td>הפעלת <bdi dir="ltr">sessions</bdi> מנקודות כניסה של מערכת ההפעלה: קיצור דרך בשולחן העבודה / קובץ .<bdi dir="ltr">desktop</bdi> / <bdi dir="ltr">jump list</bdi> ב־<bdi dir="ltr">Dock</bdi> ובשורת המשימות, וקובצי <bdi dir="ltr">session</bdi> ניידים</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-107</bdi></td><td>ייבוא מ־<bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">SuperPuTTY</bdi>, <bdi dir="ltr">PuTTY Connection Manager</bdi>, <bdi dir="ltr">Devolutions RDM</bdi> ו־<bdi dir="ltr">Exceed</bdi> (.<bdi dir="ltr">xs</bdi>), תוך שמירת מבנה התיקיות</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-108</bdi></td><td>מקורות <bdi dir="ltr">session</bdi> מקושרים ב־<bdi dir="ltr">HTTPS/SFTP</bdi> (לקריאה בלבד כברירת מחדל, מוצמדים/חתומים, נשמרים במטמון לעבודה לא מקוונת, רענון אוטומטי עם תג שינוי)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-109</bdi></td><td>משתני שדה של <bdi dir="ltr">session</bdi> (${<bdi dir="ltr">local_user</bdi>}, ${<bdi dir="ltr">session</bdi>}, ${<bdi dir="ltr">host</bdi>}, <bdi dir="ltr">env</bdi>) בשמות משתמש, בפקודות, בנתיבי לוג ובתיקיות התחלה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-112</bdi></td><td>מצב החיבור בעץ ה־<bdi dir="ltr">sessions</bdi>: חיבור אחרון, תוצאה אחרונה (<bdi dir="ltr">ok</bdi> / <bdi dir="ltr">auth failed</bdi> / <bdi dir="ltr">host-key stop</bdi> / <bdi dir="ltr">unreachable</bdi>), בדיקת נגישות לפי דרישה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-113</bdi></td><td>חיפושים שמורים / תיקיות חכמות (תג, סביבה, סוג, טקסט, מצב חיבור) בסרגל הצד ובתיבה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-115</bdi></td><td>כלים חיצוניים: הרצת תוכנית מקומית שהמשתמש הגדיר עבור ה־<bdi dir="ltr">session</bdi> הנבחר, עם המשתנים ${<bdi dir="ltr">host</bdi>}/${<bdi dir="ltr">port</bdi>}/${<bdi dir="ltr">user</bdi>}/${<bdi dir="ltr">session</bdi>} (<bdi dir="ltr">argv</bdi> מובנה, ללא משתני סודות)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-116</bdi></td><td>שדות מותאמים אישית ל־<bdi dir="ltr">session</bdi> ולתיקייה (אתר, תג נכס, ספק, <bdi dir="ltr">rack</bdi>…): מפתחות וערכים מוגדרי סוג, עוברים בירושה מתיקיות, ניתנים לחיפוש ולשימוש כמשתני ${<bdi dir="ltr">field</bdi>}</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-117</bdi></td><td>תבניות <bdi dir="ltr">session</bdi>: ערכות הגדרות בשם לפי פרוטוקול, עם ${<bdi dir="ltr">tokens</bdi>}; <bdi dir="ltr">session</bdi> חדש או חד־פעמי מתבנית; הוספה המונית מרשימת <bdi dir="ltr">hosts</bdi> שהודבקה או מטווח <bdi dir="ltr">IP</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-118</bdi></td><td><bdi dir="ltr">Connect with options</bdi>: דריסה חד־פעמית של שם משתמש, פרטי הזדהות, <bdi dir="ltr">jump host</bdi> או סביבה לחיבור בודד, בלי לערוך את ה־<bdi dir="ltr">session</bdi> השמור</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-119</bdi></td><td><bdi dir="ltr">Recently deleted: sessions</bdi>, תיקיות, תבניות ו־<bdi dir="ltr">tunnels</bdi> שנמחקו נשמרים בפח מקומי מוגבל (<bdi dir="ltr">N</bdi> ימים / <bdi dir="ltr">N</bdi> פריטים), עם שחזור בלחיצה אחת</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-105</bdi></td><td>סמלים לכל <bdi dir="ltr">session</bdi> ולכל תיקייה (ערכה מובנית + ייבוא <bdi dir="ltr">PNG/SVG</bdi> מותאם אישית), מיוצאים יחד עם ה־<bdi dir="ltr">sessions</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-110</bdi></td><td>תיקיות <bdi dir="ltr">inventory</bdi> דינמיות: תיקייה לקריאה בלבד שנוצרת לפי דרישה מפקודה או מקובץ (<bdi dir="ltr">CMDB/NetBox/Ansible</bdi>), עם אימות סכימה</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-114</bdi></td><td>משימות מקומיות לפני/אחרי חיבור לכל <bdi dir="ltr">session</bdi>/תיקייה (למשל <bdi dir="ltr">VPN</bdi> למעלה/למטה) עם ארגומנטים מובנים ושלב גלוי בציר זמן האבחון</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-120</bdi></td><td>ייבוא <bdi dir="ltr">RDCMan</bdi> (.<bdi dir="ltr">rdg</bdi>), פרופילים של <bdi dir="ltr">iTerm2</bdi> וקובצי .<bdi dir="ltr">rdp</bdi> / .<bdi dir="ltr">vnc</bdi> / .<bdi dir="ltr">vncloc</bdi> כ־<bdi dir="ltr">sessions</bdi>, תוך שמירה על הקבוצות</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SESS-121</bdi></td><td>ייבוא פרופילים של <bdi dir="ltr">Windows Terminal</bdi> (<bdi dir="ltr">settings.json</bdi>) ו־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">Xshell</bdi> (.<bdi dir="ltr">xsh</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-sftp"><summary><h3><bdi dir="ltr">sftp</bdi> <span class="muted small">(1: 1 חלקית)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום sftp" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SFTP-105</bdi></td><td><bdi dir="ltr">Open terminal here</bdi>: מתיקייה ב־<bdi dir="ltr">Files</bdi>, פתיחת חלונית חדשה על ה־<bdi dir="ltr">host</bdi> המקושר באותה תיקייה (או <bdi dir="ltr">cd</bdi> בחלונית המקושרת דרך הגנת הדבקה)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-ssh"><summary><h3><bdi dir="ltr">ssh</bdi> <span class="muted small">(30: 17 חלקיות, 13 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום ssh" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">SSH-001</bdi></td><td>מכונת מצבים ל־<bdi dir="ltr">transport</bdi> עם ביטול, <bdi dir="ltr">timeouts</bdi>, <bdi dir="ltr">keepalive</bdi> ו־<bdi dir="ltr">IPv4/IPv6</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-002</bdi></td><td>ציר זמן אבחון החיבור (<bdi dir="ltr">DNS</bdi>→<bdi dir="ltr">TCP</bdi>→<bdi dir="ltr">KEX</bdi>→<bdi dir="ltr">host key</bdi>→<bdi dir="ltr">auth</bdi>→<bdi dir="ltr">PTY</bdi>→<bdi dir="ltr">shell</bdi>→<bdi dir="ltr">SFTP</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-003</bdi></td><td>אימות בסיסמה, <bdi dir="ltr">keyboard-interactive</bdi> ו־<bdi dir="ltr">MFA/OTP</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-004</bdi></td><td>אימות במפתח ציבורי: מפתחות <bdi dir="ltr">OpenSSH/PEM/PuTTY</bdi>, מפתחות מוצפנים</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-005</bdi></td><td>תמיכה ב־<bdi dir="ltr">SSH agent</bdi> (<bdi dir="ltr">ssh-agent</bdi>, <bdi dir="ltr">Pageant</bdi>, <bdi dir="ltr">Windows pipe</bdi>, <bdi dir="ltr">1Password/Secretive</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-006</bdi></td><td>אישורי <bdi dir="ltr">SSH</bdi> ו־@<bdi dir="ltr">cert-authority</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-007</bdi></td><td>מפתחות חומרה <bdi dir="ltr">FIDO/sk</bdi> עם מצב "<bdi dir="ltr">touch your key</bdi>"</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-008</bdi></td><td>מאגר <bdi dir="ltr">host keys</bdi> (תואם <bdi dir="ltr">known_hosts</bdi>), כרטיס שימוש ראשון, עצירה מוחלטת כש־<bdi dir="ltr">host key</bdi> השתנה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-009</bdi></td><td><bdi dir="ltr">Jump hosts</bdi> (שרשראות <bdi dir="ltr">ProxyJump</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-010</bdi></td><td><bdi dir="ltr">Proxies: SOCKS5</bdi>, <bdi dir="ltr">HTTP CONNECT</bdi>, <bdi dir="ltr">ProxyCommand</bdi> (ארגומנטים מובנים)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-011</bdi></td><td>ייבוא <bdi dir="ltr">OpenSSH config</bdi> (<bdi dir="ltr">Include</bdi>, <bdi dir="ltr">wildcards</bdi>, <bdi dir="ltr">IdentityFile</bdi>), קישור לקריאה בלבד</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-012</bdi></td><td>התחברות מחדש עם <bdi dir="ltr">backoff</bdi>, טיפול בשינה/התעוררות ובשינויי רשת, חוויית שימוש כנה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-013</bdi></td><td><bdi dir="ltr">Auth broker</bdi>: בקשה אחת לכל פרטי הזדהות בכל חיבור, <bdi dir="ltr">transport</bdi> משותף</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-014</bdi></td><td>ממשק לניהול מפתחות, <bdi dir="ltr">agent</bdi> ו־<bdi dir="ltr">known hosts</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-015</bdi></td><td>הסכמה לכל <bdi dir="ltr">host</bdi> לאלגוריתמים ישנים (<bdi dir="ltr">opt-in</bdi>, לעולם לא בשקט)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-017</bdi></td><td><bdi dir="ltr">Agent forwarding</bdi> עם אזהרה לכל <bdi dir="ltr">host</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-101</bdi></td><td>פקודת הפעלה מרוחקת / מצב <bdi dir="ltr">exec</bdi> לכל <bdi dir="ltr">session</bdi>, עם האפשרות '<bdi dir="ltr">keep session open after command</bdi>' והרחבת משתנים בטוחה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-106</bdi></td><td>סדר העדפות אלגוריתמים לכל <bdi dir="ltr">session</bdi> (<bdi dir="ltr">KEX</bdi>, <bdi dir="ltr">host-key</bdi>, <bdi dir="ltr">cipher</bdi>, <bdi dir="ltr">MAC</bdi>), כולל היברידיים פוסט־קוונטיים (<bdi dir="ltr">mlkem768x25519-sha256</bdi>, <bdi dir="ltr">sntrup761x25519</bdi>) ו־'<bdi dir="ltr">don</bdi>'<bdi dir="ltr">t advertise known host-key algs</bdi>'</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-107</bdi></td><td>תאימות ל־<bdi dir="ltr">PAM gateway</bdi> / <bdi dir="ltr">bastion</bdi>: שמות משתמש מורכבים של <bdi dir="ltr">CyberArk PSMP</bdi>, <bdi dir="ltr">Teleport tsh</bdi>, <bdi dir="ltr">BeyondTrust</bdi>; דריסה לכל <bdi dir="ltr">session</bdi> של '<bdi dir="ltr">SCP-only</bdi>' / ללא דפדפן <bdi dir="ltr">SFTP</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-016</bdi></td><td><bdi dir="ltr">Fallback</bdi> של <bdi dir="ltr">transport</bdi> דרך תהליך <bdi dir="ltr">OpenSSH</bdi> (<bdi dir="ltr">GSSAPI</bdi>, שיטות שהספרייה המובנית אינה כוללת)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-018</bdi></td><td>הפניית <bdi dir="ltr">X11</bdi> (<bdi dir="ltr">trusted/untrusted</bdi>, <bdi dir="ltr">Xauthority</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-102</bdi></td><td>מתג דחיסת <bdi dir="ltr">SSH</bdi> לכל <bdi dir="ltr">session</bdi> (<bdi dir="ltr">zlib@openssh.com</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-103</bdi></td><td>הפניית <bdi dir="ltr">locale</bdi> וסביבה (<bdi dir="ltr">SendEnv LANG/LC_</bdi>*, משתני סביבה מותאמים) לכל <bdi dir="ltr">session</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-104</bdi></td><td><bdi dir="ltr">Key agent</bdi> מובנה: טעינת מפתחות נבחרים בהפעלה, בקשת אישור לכל שימוש, משך חיים, ניתן להפניה; פועל לצד <bdi dir="ltr">agents</bdi> של מערכת ההפעלה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-105</bdi></td><td>אימות <bdi dir="ltr">SSH</bdi> באמצעות <bdi dir="ltr">smart-card</bdi> / <bdi dir="ltr">PIV</bdi> / <bdi dir="ltr">PKCS#11</bdi> ו־<bdi dir="ltr">certificate store</bdi> של מערכת ההפעלה (<bdi dir="ltr">CAPI/CNG</bdi>, <bdi dir="ltr">macOS CryptoTokenKit</bdi>) עם <bdi dir="ltr">token manager</bdi> (רשימת אישורים, העתקת מפתח ציבורי של <bdi dir="ltr">OpenSSH</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-108</bdi></td><td>חיבור מחדש אוטומטי (<bdi dir="ltr">opt-in</bdi>) ל־<bdi dir="ltr">session</bdi> בשם של <bdi dir="ltr">tmux/screen</bdi> מרוחק בעת התחברות מחדש (לעולם לא אוטומטי ב־<bdi dir="ltr">PROD</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-109</bdi></td><td>רוטציית <bdi dir="ltr">host keys</bdi> (<bdi dir="ltr">hostkeys-00@openssh.com</bdi>): קבלת מפתחות שהשרת הכריז עליהם רק דרך <bdi dir="ltr">session</bdi> שכבר אומת</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-110</bdi></td><td>אימות <bdi dir="ltr">Kerberos/GSSAPI</bdi> דרך ספריית ה־<bdi dir="ltr">SSH</bdi> המובנית</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-111</bdi></td><td>יצירת מפתחות (<bdi dir="ltr">Ed25519/ECDSA/RSA</bdi>, <bdi dir="ltr">passphrase</bdi> במאגר הסיסמאות של מערכת ההפעלה, ייצוא <bdi dir="ltr">OpenSSH</bdi> + <bdi dir="ltr">PPK</bdi>) והתקנת מפתח ציבורי ב־<bdi dir="ltr">host</bdi> (מקביל ל־<bdi dir="ltr">ssh-copy-id</bdi>, הוספה בלבד, ה־<bdi dir="ltr">fingerprint</bdi> מוצג)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">SSH-112</bdi></td><td><bdi dir="ltr">Failover</bdi> של <bdi dir="ltr">jump host: bastions</bdi> חלופיים לפי סדר לכל <bdi dir="ltr">session</bdi>/תיקייה, מנוסים לפי הסדר, כל <bdi dir="ltr">hop</bdi> מאומת; פס הזהות מציג את ה־<bdi dir="ltr">bastion</bdi> שבו נעשה שימוש בפועל</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-terminal"><summary><h3><bdi dir="ltr">terminal</bdi> <span class="muted small">(43: 16 חלקיות, 27 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום terminal" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">TERM-001</bdi></td><td><bdi dir="ltr">shells</bdi> מקומיים דרך <bdi dir="ltr">PTY/ConPTY</bdi> (<bdi dir="ltr">bash</bdi>, <bdi dir="ltr">zsh</bdi>, <bdi dir="ltr">fish</bdi>, <bdi dir="ltr">sh</bdi>, <bdi dir="ltr">PowerShell</bdi>, <bdi dir="ltr">cmd</bdi>, <bdi dir="ltr">WSL</bdi>), בלי תהליכים יתומים</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-002</bdi></td><td>רנדרר <bdi dir="ltr">GPU</bdi> עם מעקב נזק (<bdi dir="ltr">damage tracking</bdi>), קצב פריימים מתואם ו־<bdi dir="ltr">fallback</bdi> לרינדור תוכנה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-003</bdi></td><td>לשוניות: קבוצות, הצמדה, צבעים, תגים, <bdi dir="ltr">Open view</bdi> (<bdi dir="ltr">inventory</bdi> אנכי), העברה בין חלונות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-004</bdi></td><td>חלוניות מפוצלות מקוננות עם ניווט ושינוי גודל במקלדת</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-005</bdi></td><td>היסטוריית גלילה מוגבלת: טבעת חמה + שכבה קרה דחוסה, גלישה אופציונלית מוצפנת לדיסק</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-006</bdi></td><td>חיפוש בהיסטוריית הגלילה (טקסט רגיל/<bdi dir="ltr">regex</bdi>) עם הדגשה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-007</bdi></td><td>בחירה (מילה/שורה/מלבן), לוח ההעתקה, <bdi dir="ltr">OSC 52</bdi> כבוי כברירת מחדל</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-008</bdi></td><td>קישורי <bdi dir="ltr">OSC 8</bdi> עם הצגת ה־<bdi dir="ltr">URL</bdi> ואישור <bdi dir="ltr">scheme</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-009</bdi></td><td>הגנת הדבקה לשורות מרובות / <bdi dir="ltr">bracketed paste</bdi> (תמיד פעילה ב־<bdi dir="ltr">PROD</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-010</bdi></td><td>סימוני פקודות (<bdi dir="ltr">OSC 133</bdi>) ו־<bdi dir="ltr">command blocks</bdi> אופציונליים; מצב קלאסי כברירת מחדל</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-011</bdi></td><td>מעקב אחר תיקיית העבודה לפי <bdi dir="ltr">OSC 7</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-012</bdi></td><td>הקלדה ב־<bdi dir="ltr">IME/CJK</bdi>, <bdi dir="ltr">dead keys</bdi>, <bdi dir="ltr">Option-as-Meta</bdi>, <bdi dir="ltr">AltGr</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-013</bdi></td><td>תמיכה בקורא מסך בפלט המסוף (ההיקף לפי החלטת הבעלים)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-014</bdi></td><td>רישום <bdi dir="ltr">session</bdi> לדיסק (חותמות זמן, תבניות, רוטציה, כשל גלוי)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-015</bdi></td><td>הדגשת מילות מפתח (ערכות כללים מובנות לפי ספק + קובץ כללים)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-016</bdi></td><td>מקשים מיוחדים והגדרות אמולציית מסוף (<bdi dir="ltr">Break</bdi>, מצבי <bdi dir="ltr">keypad</bdi>, <bdi dir="ltr">backspace</bdi>, <bdi dir="ltr">TERM</bdi>, <bdi dir="ltr">charset</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-017</bdi></td><td>פס זהות בכל חלונית (<bdi dir="ltr">host</bdi>, <bdi dir="ltr">hops</bdi>, סביבה, רמת ודאות); כללי כיווץ מקומיים</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-018</bdi></td><td>הקשחת <bdi dir="ltr">escape sequences</bdi> + <bdi dir="ltr">fuzzing</bdi> של ה־<bdi dir="ltr">parser</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-019</bdi></td><td>פונטים: <bdi dir="ltr">monospace</bdi> מובנה, שרשרת <bdi dir="ltr">fallback</bdi>, רוחבי <bdi dir="ltr">Unicode</bdi>/אימוג'י, <bdi dir="ltr">box-drawing</bdi> פרוצדורלי, <bdi dir="ltr">ligatures</bdi> כאופציה</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-102</bdi></td><td>בסיס אמולציה תואם <bdi dir="ltr">xterm: truecolor/256</bdi> צבעים, מצבי דיווח עכבר, החלפת <bdi dir="ltr">alt screen</bdi>, <bdi dir="ltr">focus events</bdi>, סגנונות סמן, חבילת <bdi dir="ltr">conformance</bdi> (<bdi dir="ltr">vttest/esctest</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-103</bdi></td><td>זום פונט לכל חלונית (<bdi dir="ltr">Ctrl/Cmd</bdi> +/-/0, <bdi dir="ltr">Ctrl</bdi>+גלגלת), <bdi dir="ltr">tooltip</bdi> חי של <bdi dir="ltr">cols</bdi>×<bdi dir="ltr">rows</bdi> בזמן שינוי גודל, גאומטריית <bdi dir="ltr">rows</bdi>×<bdi dir="ltr">cols</bdi> קבועה אופציונלית</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-104</bdi></td><td>קצב הדבקה להתקנים איטיים: השהיה לכל שורה / לכל <bdi dir="ltr">chunk</bdi> ומצב המתנה ל־<bdi dir="ltr">echo</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-105</bdi></td><td><bdi dir="ltr">Close guards</bdi>: אישור לפני סגירת לשונית/חלון עם תהליך רץ או <bdi dir="ltr">session</bdi> מרוחק פעיל; דגל '<bdi dir="ltr">prevent close</bdi>' לכל <bdi dir="ltr">session</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-107</bdi></td><td>זיהוי אוטומטי של <bdi dir="ltr">URLs</bdi>, נתיבי קבצים וכתובות <bdi dir="ltr">IP</bdi> בפלט רגיל; <bdi dir="ltr">Ctrl/Cmd</bdi>+לחיצה פותחת עם אישור <bdi dir="ltr">scheme</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-109</bdi></td><td>טיפול ב־<bdi dir="ltr">bell</bdi>: חזותי/שמיעתי/תג/התראה לכל <bdi dir="ltr">session</bdi>, עם הגבלת קצב, ולעולם לא גונב פוקוס</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-111</bdi></td><td>זיהוי אוטומטי של פרופילי <bdi dir="ltr">shell</bdi> מקומיים (הפצות <bdi dir="ltr">WSL</bdi>, <bdi dir="ltr">Git-Bash</bdi>, <bdi dir="ltr">MSYS2</bdi>, <bdi dir="ltr">Cygwin</bdi>, <bdi dir="ltr">PowerShell 7/5</bdi>, <bdi dir="ltr">cmd</bdi>, <bdi dir="ltr">zsh/fish/nushell</bdi>) עם בורר <bdi dir="ltr">shell</bdi> ברירת מחדל</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-114</bdi></td><td>פלט מסונכרן (<bdi dir="ltr">DEC mode 2026</bdi>) עם <bdi dir="ltr">timeout</bdi> בטיחות, <bdi dir="ltr">focus events</bdi> ו־<bdi dir="ltr">bracketed paste</bdi> מודרני</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-117</bdi></td><td>מצב העתקה במקלדת (בחירה בסגנון <bdi dir="ltr">vi</bdi>) ורמזים על המסך לבחירת <bdi dir="ltr">IPs</bdi>, <bdi dir="ltr">URLs</bdi>, <bdi dir="ltr">hashes</bdi> ונתיבים (נכנסים אליו דרך <bdi dir="ltr">Leader</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-120</bdi></td><td><bdi dir="ltr">Tile view</bdi>: הצגת <bdi dir="ltr">N</bdi> לשוניות/<bdi dir="ltr">sessions</bdi> כרשת אוטומטית בלשונית אחת (ערכות מוכנות של 2 ו־4 חלוניות, עד 16), נקודת כניסה ל־<bdi dir="ltr">broadcast</bdi></td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">HL-001</bdi></td><td>עורך גרפי לכללי הדגשת מילות מפתח</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-101</bdi></td><td>מסוף נפתח מלמעלה בסגנון <bdi dir="ltr">Quake</bdi> באמצעות מקש קיצור גלובלי (חלון צף אופציונלי)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-106</bdi></td><td>שמירה/ייצוא של היסטוריית הגלילה או של הבחירה לקובץ (טקסט רגיל, <bdi dir="ltr">ANSI</bdi>, <bdi dir="ltr">HTML</bdi>) והדפסה</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-108</bdi></td><td>דריסות חיות לכל חלונית (פונט, <bdi dir="ltr">charset</bdi>, צבעים, הדגשה, קריאה בלבד) מתפריט ההקשר של החלונית, בלי להתחבר מחדש</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-110</bdi></td><td>מדיניות כותרת לשונית: שם ה־<bdi dir="ltr">session</bdi> מול כותרת <bdi dir="ltr">OSC</bdi> מרוחקת, נעילת כותרת, הגבלת קצב עדכוני כותרת</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-113</bdi></td><td>שילוב <bdi dir="ltr">tmux control-mode</bdi>: חלונות/חלוניות של <bdi dir="ltr">tmux</bdi> כלשוניות ופיצולים מקוריים, עם זהות לכל חלונית</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-115</bdi></td><td>פרוטוקול המקלדת של <bdi dir="ltr">kitty</bdi> (שיפור הדרגתי); קיצורי האפליקציה ממשיכים לפעול לפי מודל המקלדת</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-121</bdi></td><td>הקלדת תוכן לוח ההעתקה כהקשות מקשים ב־<bdi dir="ltr">RDP/VNC</bdi>/מסוף (בקצב מבוקר, עם תצוגה מקדימה ובדיקת <bdi dir="ltr">charset</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">REC-001</bdi></td><td>הקלטה והשמעה חוזרת של <bdi dir="ltr">session</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-112</bdi></td><td>מפעיל <bdi dir="ltr">shell</bdi> מקומי מוגבה (<bdi dir="ltr">Windows UAC</bdi> '<bdi dir="ltr">Run as administrator</bdi>'; מודע ל־<bdi dir="ltr">sudo</bdi> ב־<bdi dir="ltr">macOS/Linux</bdi>) עם מצב ייעודי בפס הזהות</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-116</bdi></td><td>תמונות <bdi dir="ltr">inline</bdi> (<bdi dir="ltr">sixel</bdi> / <bdi dir="ltr">kitty graphics</bdi>) עם מגבלות בתים; כבוי כברירת מחדל ב־<bdi dir="ltr">PROD</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-118</bdi></td><td>היסטוריית הדבקות (מוגבלת, בזיכרון בלבד, ערכים שהגנת ההדבקה סימנה כסודיים אינם נכללים, מתנקה בנעילה/יציאה)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-122</bdi></td><td>שחזור היסטוריית גלילה אחרי הפעלה מחדש של האפליקציה (<bdi dir="ltr">opt-in</bdi>, מוצפן באחסון, לכל <bdi dir="ltr">session</bdi>, לעולם לא ברירת מחדל ב־<bdi dir="ltr">PROD</bdi>)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TERM-123</bdi></td><td>עמודת חותמות זמן אופציונלית (זמן קבלה לכל שורה, מקומי/<bdi dir="ltr">UTC</bdi>, דיוק של מילישניות) בתצוגת המסוף, מועתקת עם הבחירה לפי בקשה</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-toolbox"><summary><h3><bdi dir="ltr">toolbox</bdi> <span class="muted small">(6: 1 חלקית, 5 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום toolbox" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">TOOL-001</bdi></td><td><bdi dir="ltr">Network toolbox</bdi> (<bdi dir="ltr">ping</bdi>, <bdi dir="ltr">traceroute/MTR</bdi>, <bdi dir="ltr">DNS</bdi>, בדיקת <bdi dir="ltr">TLS</bdi>, בדיקת פורט, מחשבון <bdi dir="ltr">subnet</bdi>, <bdi dir="ltr">WoL</bdi>…)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TOOL-002</bdi></td><td>מציג לוגים גדולים (<bdi dir="ltr">mmap</bdi>, אינדוקס ברקע, <bdi dir="ltr">10 GB</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TOOL-103</bdi></td><td>תצוגת פורטים וחיבורים מקומיים במצב האזנה עם התהליך הבעלים (עוזרת באיתור התנגשויות <bdi dir="ltr">tunnel</bdi>)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TOOL-101</bdi></td><td>גילוי <bdi dir="ltr">hosts</bdi> ב־<bdi dir="ltr">LAN</bdi> וסורק פורטי <bdi dir="ltr">TCP</bdi> (עם הגבלת קצב, חיפוש יצרן לפי <bdi dir="ltr">MAC</bdi>, ניתן לכיבוי במדיניות)</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TOOL-102</bdi></td><td>מפעיל לכידת חבילות (<bdi dir="ltr">tcpdump/dumpcap/pktmon</bdi>) ל־<bdi dir="ltr">pcapng</bdi>, מקומי ומרוחק דרך <bdi dir="ltr">SSH</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TOOL-104</bdi></td><td>דפדפן <bdi dir="ltr">mDNS/DNS-SD</bdi>: גילוי לפי דרישה של שירותי <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">VNC/Screen Sharing</bdi> ו־<bdi dir="ltr">RDP</bdi> ברשת המקומית, והוספת <bdi dir="ltr">hosts</bdi> שנמצאו כ־<bdi dir="ltr">sessions</bdi></td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-tunnels"><summary><h3><bdi dir="ltr">tunnels</bdi> <span class="muted small">(3: 1 חלקית, 2 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום tunnels" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">TUN-001</bdi></td><td>מנהל <bdi dir="ltr">tunnels</bdi>: מקומי/מרוחק/דינמי, קבוצות, הפעלה אוטומטית, <bdi dir="ltr">loopback</bdi> כברירת מחדל, זיהוי התנגשויות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TUN-002</bdi></td><td>תצוגת טופולוגיית <bdi dir="ltr">tunnels</bdi></td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">TUN-101</bdi></td><td><bdi dir="ltr">Transport</bdi> דרך <bdi dir="ltr">jump host</bdi> ל־<bdi dir="ltr">sessions</bdi> שאינם <bdi dir="ltr">SSH</bdi> (<bdi dir="ltr">telnet</bdi>, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">raw TCP/serial-over-TCP</bdi>) באמצעות הפניות <bdi dir="ltr">loopback</bdi> זמניות</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-update"><summary><h3><bdi dir="ltr">update</bdi> <span class="muted small">(2: 2 חלקיות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום update" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">UPD-001</bdi></td><td>בדיקת עדכונים: פעילה כברירת מחדל, מטא־דאטה חתומה (שני מפתחות), <bdi dir="ltr">mirrors</bdi>, ללא מעקב</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">UPD-002</bdi></td><td>מתקין עדכונים: החלפה ביציאה, <bdi dir="ltr">snapshot</bdi> ו־<bdi dir="ltr">rollback</bdi> אוטומטי, חזרה לאחור עד 14 יום</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-vault"><summary><h3><bdi dir="ltr">vault</bdi> <span class="muted small">(6: 4 חלקיות, 2 מתוכננות)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום vault" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">VAULT-001</bdi></td><td>הפשטה של מאגר הסיסמאות של מערכת ההפעלה (<bdi dir="ltr">Keychain</bdi>, <bdi dir="ltr">Credential Manager/DPAPI</bdi>, <bdi dir="ltr">Secret Service/KWallet</bdi>)</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">VAULT-101</bdi></td><td>פרטי הזדהות בשם לשימוש חוזר, שאליהם מפנים <bdi dir="ltr">sessions</bdi> רבים (עדכון אחד מעדכן את כולם), עם ערכים לכל משתמש ל־<bdi dir="ltr">sessions</bdi> משותפים</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">VAULT-102</bdi></td><td>ספקי סודות חיצוניים הנפתרים בזמן החיבור (<bdi dir="ltr">CLIs</bdi> של <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi>, <bdi dir="ltr">KeePassXC</bdi>; ארגומנטים מובנים), ללא שמירה במטמון בדיסק</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">VAULT-002</bdi></td><td>קובץ כספת מוצפן (<bdi dir="ltr">opt-in</bdi>) כחלופה למאגר הסיסמאות של מערכת ההפעלה (לעולם לא טקסט גלוי, לעולם לא <bdi dir="ltr">fallback</bdi> אוטומטי)</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-partial">חלקי</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">VAULT-003</bdi></td><td>נעילת הכספת, נעילה בחוסר פעילות, פתיחה ביומטרית אופציונלית</td><td><bdi dir="ltr">P1</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+<tr><td class="id"><bdi dir="ltr">VAULT-103</bdi></td><td>ייבוא (<bdi dir="ltr">opt-in</bdi>) של סיסמאות שמורות מ־<bdi dir="ltr">MobaXterm</bdi> עם הסיסמה הראשית של המשתמש, ישירות למאגר הסיסמאות של מערכת ההפעלה</td><td><bdi dir="ltr">P2</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="area" id="area-workspaces"><summary><h3><bdi dir="ltr">workspaces</bdi> <span class="muted small">(1: 1 מתוכננת)</span></h3></summary>
+<div data-i18n="fact" class="table-wrap" role="region" aria-label="יכולות בתחום workspaces" tabindex="0">
+<table>
+<thead><tr><th scope="col">מזהה</th><th scope="col">יכולת</th><th scope="col">שכבה</th><th scope="col">מצב</th></tr></thead>
+<tbody>
+<tr><td class="id"><bdi dir="ltr">WS-001</bdi></td><td><bdi dir="ltr">Workspaces</bdi>: שמירה ושחזור של פריסות עם לשוניות <bdi dir="ltr">cold</bdi>, מעבר ביניהן, תבניות</td><td><bdi dir="ltr">P0</bdi></td><td><span class="st st-planned">מתוכנן</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/docs/features" hreflang="en" lang="en">English</a></li><li><a href="/de/docs/features" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/features" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/features" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/features" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/docs/features" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/features" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/docs/features" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated" data-content="6035a612341b">עודכן לאחרונה <time datetime="2026-12-14">14.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

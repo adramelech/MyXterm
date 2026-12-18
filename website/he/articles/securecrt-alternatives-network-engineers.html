@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>חלופות חינמיות ל־SecureCRT למהנדסי רשת | MyXterm</title>
+  <meta name="description" content="חלופות חינמיות ל־SecureCRT לקונסולות טוריות, Telnet, יומנים והרצת פקודות על הרבה התקנים: PuTTY, Tabby, WindTerm, MobaXterm Home ו־MyXterm.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/securecrt-alternatives-network-engineers">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="חלופות חינמיות ל־SecureCRT למהנדסי רשת | MyXterm">
+  <meta property="og:description" content="חלופות חינמיות ל־SecureCRT לקונסולות טוריות, Telnet, יומנים והרצת פקודות על הרבה התקנים: PuTTY, Tabby, WindTerm, MobaXterm Home ו־MyXterm.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/securecrt-alternatives-network-engineers">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="חלופות חינמיות ל־SecureCRT למהנדסי רשת | MyXterm">
+  <meta name="twitter:description" content="חלופות חינמיות ל־SecureCRT לקונסולות טוריות, Telnet, יומנים והרצת פקודות על הרבה התקנים: PuTTY, Tabby, WindTerm, MobaXterm Home ו־MyXterm.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "חלופות חינמיות ל־SecureCRT", "item": "https://myxterm.org/he/articles/securecrt-alternatives-network-engineers"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "חלופות חינמיות ל־SecureCRT למהנדסי רשת", "description": "חלופות חינמיות ל־SecureCRT לקונסולות טוריות, Telnet, יומנים והרצת פקודות על הרבה התקנים: PuTTY, Tabby, WindTerm, MobaXterm Home ו־MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/securecrt-alternatives-network-engineers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם יש חלופה חינמית ל־SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "כן, לעבודה אינטראקטיבית. PuTTY, Tabby, WindTerm ו־electerm חינמיים ותומכים ב־SSH, ב־Telnet ובחיבור טורי; ל־MobaXterm יש מהדורת Home חינמית ל־Windows עם מגבלה של 12 sessions. MyXterm חינמי ובקוד פתוח, עם חיבור טורי, Telnet והגנות production, אבל זה פרויקט צעיר. אף אחד מהם לא מגיע לסקריפטים ב־Python של SecureCRT."}}, {"@type": "Question", "name": "כמה עולה SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "VanDyke מציגה רישיון אחד של SecureCRT ב־$119 ו־SecureCRT עם SecureFX ב־$129, עם מחיר ליחידה נמוך יותר מ־2 רישיונות ומעלה. הרישיון אינו פג ונכללת בו שנה אחת של עדכונים ותמיכה; חידוש לאחר מכן הוא אופציונלי. אין מנוי, ותקופת הערכה של 30 יום ניתנת ללא תשלום."}}, {"@type": "Question", "name": "איזה מסוף חינמי יכול לשלוח פקודה אחת להרבה סוויצ'ים?", "acceptedAnswer": {"@type": "Answer", "text": "ל־WindTerm יש Sync Input, ל־MobaXterm יש multi-execution, וב־Tabby אפשר לעשות זאת עם plugin מהקהילה; כולם משדרים ל־sessions שכבר פתוחים. ל־MyXterm יש גם Run command on hosts, שמתחיל במכשיר canary ומקבץ את התוצאות לפי מכשיר."}}, {"@type": "Question", "name": "האם MyXterm יכול לייבא את ה־sessions שלי מ־SecureCRT?", "acceptedAnswer": {"@type": "Answer", "text": "הוא מייבא sessions של SSH2 עם התיקיות, ה־host, הפורט והמשתמש שלהם, מקובץ ייצוא XML או מתיקיית Config של SecureCRT. sessions של Telnet, טוריים וסוגים אחרים מדולגים ונספרים, וסיסמאות שמורות אינן נקראות לעולם."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/securecrt-alternatives-network-engineers" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/securecrt-alternatives-network-engineers" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/securecrt-alternatives-network-engineers" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/securecrt-alternatives-network-engineers" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/securecrt-alternatives-network-engineers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/securecrt-alternatives-network-engineers" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/securecrt-alternatives-network-engineers" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / חלופות חינמיות ל־<bdi dir="ltr">SecureCRT</bdi></p>
+      <article class="doc guide">
+      <h1>חלופות חינמיות ל־<bdi dir="ltr">SecureCRT</bdi> למהנדסי רשת</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-04">04.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>בקצרה.</strong> לקונסולות טוריות, <bdi dir="ltr">Telnet</bdi>, לשוניות ויומני <bdi dir="ltr">session</bdi>, כלים חינמיים כמו <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">WindTerm</bdi> ו־<bdi dir="ltr">MobaXterm Home</bdi> מכסים את רוב מה שמהנדסי רשת משתמשים בו ב־<bdi dir="ltr">SecureCRT</bdi>. מה שאף אחד מהם לא מחליף הוא סקריפטים ב־<bdi dir="ltr">Python</bdi> המובנים של <bdi dir="ltr">SecureCRT</bdi> ואת ה־<bdi dir="ltr">Command Manager</bdi> שלו. <bdi dir="ltr">MyXterm</bdi>, האפשרות החינמית ובקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) שלנו, מוסיף בטיחות ב־<bdi dir="ltr">production</bdi>: תוויות <bdi dir="ltr">PROD</bdi> על כל חלונית, הגנה על הדבקה של כמה שורות, ודרך להריץ פקודה אחת על הרבה התקנים עם <bdi dir="ltr">canary</bdi> קודם. אין בו עדיין סקריפטים, והגרסה היציבה האחרונה שלו היא <data class="rel" value="v0.1.3">v0.1.3</data>.</p>
+      </div>
+
+      <p>אנחנו בונים את <bdi dir="ltr">MyXterm</bdi>, ולכן איננו ניטרליים. העובדות על <bdi dir="ltr">SecureCRT</bdi> לקוחות מהדפים של <bdi dir="ltr">VanDyke</bdi> עצמה, והעובדות על הכלים החינמיים מהאתרים או מהמאגרים שלהם, הכול נקרא ב־4 בדצמבר 2026. הטענות על <bdi dir="ltr">MyXterm</bdi> נושאות את הסטטוס מ<a href="/he/docs/features">רשימת היכולות</a> שלנו, וכל מה שעוד לא נבנה מסומן <q>מתוכנן</q>.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#crt">מה <bdi dir="ltr">SecureCRT</bdi> נותן</a></li><li><a href="#needs">מה לבדוק בחלופה</a></li><li><a href="#table">השוואת הכלים החינמיים</a></li><li><a href="#myxterm"><bdi dir="ltr">MyXterm</bdi> לעבודת רשת</a></li><li><a href="#not-yet">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="crt">מה <bdi dir="ltr">SecureCRT</bdi> נותן, וכמה זה עולה</h2>
+      <p data-i18n="fact"><bdi dir="ltr">SecureCRT</bdi> הוא המסוף של <bdi dir="ltr">VanDyke Software</bdi> ל־<bdi dir="ltr">Windows</bdi>, ל־<bdi dir="ltr">macOS</bdi> ול־<bdi dir="ltr">Linux</bdi>. דף היכולות שלו מפרט מה הופך אותו לפופולרי בצוותי רשת <a class="src" href="#s-crt-features">[2]</a>: חיבורים טוריים דרך פורטי <bdi dir="ltr">COM</bdi>; <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">Telnet/TLS</bdi> ב־<bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">SSH1</bdi> ו־<bdi dir="ltr">SSH2</bdi>; <bdi dir="ltr">sessions</bdi> בתיקיות מקוננות, עם פתיחת תיקייה שלמה בלשוניות בלחיצה אחת; חלון <bdi dir="ltr">Command</bdi> ששולח שורה ל־<bdi dir="ltr">session</bdi> הפעיל, לכל ה־<bdi dir="ltr">sessions</bdi> או לקבוצת לשוניות; סרגל כפתורים ו־<bdi dir="ltr">Command Manager</bdi> לפקודות שחוזרות; יומני <bdi dir="ltr">session</bdi> שיכולים להתחיל בעת החיבור; הדגשת מילות מפתח; וסקריפטים ב־<bdi dir="ltr">Python</bdi>, ב־<bdi dir="ltr">VBScript</bdi>, ב־<bdi dir="ltr">JScript</bdi> או ב־<bdi dir="ltr">PerlScript</bdi>.</p>
+      <p data-i18n="fact"><bdi dir="ltr">VanDyke</bdi> מוכרת רישיון רגיל, לא מנוי. רישיון <bdi dir="ltr">SecureCRT</bdi> אחד עולה $119, עם מחירי יחידה נמוכים יותר מ־2 רישיונות ומעלה, ו־<bdi dir="ltr">SecureCRT</bdi> עם <bdi dir="ltr">SecureFX</bdi> עולה $129. הרישיון לא פג וכוללת שנה של עדכונים ותמיכה; אחריה החידוש אופציונלי, ועדכונים שמותקנים אחרי השנה בלי חידוש חוזרים למצב הערכה. כל גרסה אפשר להעריך בחינם במשך 30 יום <a class="src" href="#s-crt-pricing">[1]</a> <a class="src" href="#s-crt">[3]</a>.</p>
+      <p>זה מחיר הוגן לכלי בוגר. ובכל זאת צוותים מחפשים חלופה חינמית כשקשה להצדיק רישיון לכל מהנדס, כשקבלנים צריכים את אותה סביבה, או כשרוצים משהו בקוד פתוח.</p>
+
+      <h2 id="needs">מה לבדוק בחלופה חינמית</h2>
+      <ul>
+        <li><strong>קונסולה טורית.</strong> פורטי <bdi dir="ltr">COM</bdi> או <code>/dev/ttyUSB0</code>, הגדרות קו, ו־<bdi dir="ltr">BREAK</bdi> אמיתי לשחזור סיסמה בראוטרים.</li>
+        <li><strong><bdi dir="ltr">Telnet</bdi>.</strong> לשרתי קונסולה, אמולטורים במעבדה והתקנים ישנים, עם סימון ברור שהחיבור לא מוצפן.</li>
+        <li><strong><bdi dir="ltr">Sessions</bdi> בקנה מידה גדול.</strong> מאות התקנים בתיקיות, פילטר שמוצא <bdi dir="ltr">hostname</bdi> תוך כדי הקלדה, ודרך לפתוח תיקייה שלמה בבת אחת.</li>
+        <li><strong>פקודה אחת להרבה התקנים.</strong> הקלדה בשידור (<bdi dir="ltr">broadcast</bdi>) מתאימה לשלוש קופסאות דומות. לשינויים צריך רשימה, התקן <bdi dir="ltr">canary</bdi> קודם, ותוצאות לכל התקן בנפרד.</li>
+        <li><strong>יומנים.</strong> יומני <bdi dir="ltr">session</bdi> שמתחילים בעת החיבור, עם שם שאפשר למצוא בכרטיס שינוי (<bdi dir="ltr">change ticket</bdi>) וחותמת זמן בכל שורה.</li>
+        <li><strong>סקריפטים.</strong> אם הצוות שלכם תלוי בסקריפטים של <bdi dir="ltr">SecureCRT</bdi>, בדקו את זה קודם: כאן הכלים החינמיים נבדלים הכי הרבה.</li>
+        <li><strong>בטיחות ב־<bdi dir="ltr">production</bdi>.</strong> כשארבעים לשוניות נראות אותו דבר, הכלי צריך לגרום לאלה של <bdi dir="ltr">production</bdi> להיראות אחרת, ולעצור בלוק קונפיגורציה מודבק לפני שהוא מגיע ל־<bdi dir="ltr">core switch</bdi>.</li>
+      </ul>
+      <p><a href="/he/docs/guides/network-engineer-ssh-serial-telnet">המדריך למהנדסי רשת</a> מעמיק בכל אחד מאלה: הגדרות קונסולה, אלגוריתמי <bdi dir="ltr">SSH</bdi> ישנים, <bdi dir="ltr">pagers</bdi> והרצות <bdi dir="ltr">canary</bdi>.</p>
+
+      <h2 id="table">השוואת הכלים החינמיים</h2>
+      <p data-i18n="fact">נקרא באתר או במאגר של כל פרויקט ב־4 בדצמבר 2026; המספרים מובילים ל<a href="#sources">מקורות</a>. "<bdi dir="ltr">Not mentioned</bdi>" אומר שהדפים שקראנו לא מציינים זאת, לא שהיכולת חסרה. שמות הכלים מקשרים להשוואה מפורטת יותר עם <bdi dir="ltr">MyXterm</bdi>.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="חלופות חינמיות ל־SecureCRT לפי רישיון, פלטפורמות, קונסולה טורית, Telnet, פקודות להרבה sessions ויומני session" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">כלי</th><th scope="col">רישיון</th><th scope="col">פועל על</th><th scope="col">טורי ו־<bdi dir="ltr">Telnet</bdi></th><th scope="col">פקודות לכמה <bdi dir="ltr">sessions</bdi></th><th scope="col"><bdi dir="ltr">Session logs</bdi></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a></th><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-putty">[4]</a></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Unix</bdi> <a class="src" href="#s-putty">[4]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-putty">[4]</a></td><td data-label="פקודות לכמה sessions">לא מצוין</td><td data-label="Session logs">כן, עם אפשרויות לשם הקובץ <a class="src" href="#s-putty">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a></th><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-tabby">[5]</a></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi> <a class="src" href="#s-tabby">[5]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-tabby">[5]</a></td><td data-label="פקודות לכמה sessions">דרך <bdi dir="ltr">plugin</bdi> של הקהילה, ללשונית אחת או לכולן <a class="src" href="#s-tabby">[5]</a></td><td data-label="Session logs">דרך <bdi dir="ltr">plugin</bdi> <a class="src" href="#s-tabby">[5]</a></td></tr>
+            <tr><th scope="row"><a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a></th><td data-label="רישיון">חינמי, גם לשימוש מסחרי; הקוד פתוח חלקית <a class="src" href="#s-windterm">[6]</a></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi> <a class="src" href="#s-windterm">[6]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-windterm">[6]</a></td><td data-label="פקודות לכמה sessions"><bdi dir="ltr">Sync Input</bdi> <a class="src" href="#s-windterm">[6]</a></td><td data-label="Session logs">ידני ואוטומטי <a class="src" href="#s-windterm">[6]</a></td></tr>
+            <tr><th scope="row"><a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a> <bdi dir="ltr">Home</bdi></th><td data-label="רישיון">מהדורה חינמית, עד <bdi dir="ltr">12 sessions</bdi>; <bdi dir="ltr">Professional</bdi> ב־$69 / 49€ למשתמש <a class="src" href="#s-moba-dl">[7]</a></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi> <a class="src" href="#s-moba">[8]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-moba">[8]</a></td><td data-label="פקודות לכמה sessions"><bdi dir="ltr">Multi-execution</bdi> <a class="src" href="#s-moba">[8]</a></td><td data-label="Session logs">לא מצוין</td></tr>
+            <tr><th scope="row"><a href="/he/electerm-alternative"><bdi dir="ltr">electerm</bdi></a></th><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-electerm">[9]</a></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi> ונייד <a class="src" href="#s-electerm">[9]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-electerm">[9]</a></td><td data-label="פקודות לכמה sessions">לא מצוין</td><td data-label="Session logs">לא מצוין</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> (<data class="rel" value="v0.1.3">v0.1.3</data>)</th><td data-label="רישיון">חינמית, <bdi dir="ltr">Apache-2.0</bdi>, מהדורה אחת</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="טורי ו־Telnet">שניהם <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span></td><td data-label="פקודות לכמה sessions"><bdi dir="ltr">Run on N hosts</bdi> עם <bdi dir="ltr">canary</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-002</bdi></span>; הקלדה בכל החלוניות של לשונית <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-003</bdi></span></td><td data-label="Session logs">תבניות, חותמות זמן, רוטציה, כישלון בקול רם <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-014</bdi></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">אף אחד מהכלים החינמיים שלמעלה לא מפרט סקריפטים מובנים ב־<bdi dir="ltr">Python</bdi> שדומים לאלה של <bdi dir="ltr">SecureCRT</bdi>. ל־<bdi dir="ltr">Tabby</bdi> יש סקריפטי התחברות ל־<bdi dir="ltr">SSH</bdi> <a class="src" href="#s-tabby">[5]</a>, ו־<bdi dir="ltr">MobaXterm</bdi> מקליט <bdi dir="ltr">macros</bdi>, ארבעה מהם במהדורת <bdi dir="ltr">Home</bdi> <a class="src" href="#s-moba">[8]</a> <a class="src" href="#s-moba-dl">[7]</a>. אם הסקריפטים נושאים את העבודה היומיומית שלכם, השאירו את <bdi dir="ltr">SecureCRT</bdi> בשבילם, או העבירו את העבודה הזו לכלי אוטומציה ייעודי.</p>
+
+      <h2 id="myxterm"><bdi dir="ltr">MyXterm</bdi> לעבודת רשת</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא מסוף ומנהל חיבורים חינמי ובקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>, בלי מהדורות ובלי מפתחות רישיון. למהנדסי רשת, מה שקיים היום:</p>
+      <ul data-i18n="fact">
+        <li><strong>קונסולות טוריות</strong> עם הגדרות קו, <bdi dir="ltr">BREAK</bdi> ו־<bdi dir="ltr">presets</bdi> ל־<bdi dir="ltr">Cisco</bdi>, ל־<bdi dir="ltr">Juniper</bdi>, ל־<bdi dir="ltr">Arista</bdi> ול־<bdi dir="ltr">FortiGate</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SER-001</bdi></span>. נבדקו על זוג פורטים וירטואלי, עדיין לא על מתאמי <bdi dir="ltr">USB</bdi> אמיתיים.</li>
+        <li><strong><bdi dir="ltr">Telnet</bdi></strong> בלשוניות עם פס <q><bdi dir="ltr">TELNET</bdi> · <bdi dir="ltr">unencrypted</bdi></q> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span>.</li>
+        <li><strong><bdi dir="ltr">Sessions</bdi> בקנה מידה גדול:</strong> עץ <bdi dir="ltr">sessions</bdi> עם תיקיות ותגי <bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">STG</bdi> ו־<bdi dir="ltr">LAB</bdi>, שנבנה ליותר מ־10,<bdi dir="ltr">000 sessions</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SESS-001</bdi></span> <span class="id"><bdi dir="ltr">SESS-002</bdi></span>; פתיחת תיקייה שלמה בבת אחת, עם שאלה מעל 10 לשוניות ופתיחת <bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">production</bdi> בלי להתחבר <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SESS-102</bdi></span>; <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH2</bdi> שיובאו מ־<bdi dir="ltr">SecureCRT</bdi> עם התיקיות שלהם <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>.</li>
+        <li><strong>פקודה אחת, הרבה התקנים:</strong> <bdi dir="ltr">Run command on hosts</bdi> מציג תצוגה מקדימה, מתחיל ב־<bdi dir="ltr">host</bdi> מסוג <bdi dir="ltr">canary</bdi> ומקבץ את התוצאות לפי פלט זהה <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-002</bdi></span>. לעבודה אינטראקטיבית, ההקלדה עוברת לכל חלוניות הלשונית, ולשונית עם חלונית <bdi dir="ltr">PROD</bdi> דורשת אישור שני <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-003</bdi></span>.</li>
+        <li><strong>יומני <bdi dir="ltr">session</bdi></strong> עם תבניות שם, חותמות זמן ורוטציה; כשהדיסק מתמלא, הרישום נכשל בקול רם וההקלדה נעצרת במקום לאבד שורות בשקט <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-014</bdi></span>. להדגשת מילות מפתח יש סט מובנה להתקני רשת <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-015</bdi></span>.</li>
+        <li><strong>קבצים:</strong> <bdi dir="ltr">SFTP</bdi> על החיבור של הלשונית עצמה, <bdi dir="ltr">SCP</bdi> להתקנים בלי <bdi dir="ltr">SFTP</bdi>, ו־<bdi dir="ltr">ZMODEM</bdi> על <bdi dir="ltr">SSH</bdi>, על <bdi dir="ltr">Telnet</bdi> ועל חיבור טורי <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span> <span class="id"><bdi dir="ltr">XFER-101</bdi></span>.</li>
+      </ul>
+      <h3 id="prod">בטיחות ב־<bdi dir="ltr">production</bdi></h3>
+      <p data-i18n="fact">זה החלק שהכי חשוב לנו. על כל חלונית מרוחקת יש פס זהות עם ה־<bdi dir="ltr">host</bdi> והסביבה שלו שאי אפשר להסתיר <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-017</bdi></span>. הדבקה עם מעבר שורה דורשת אישור, וב־<bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">PROD</bdi> ההגנה הזו פעילה תמיד <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-009</bdi></span>. לוח הפקודות כותב במפורש <q><bdi dir="ltr">Connect to PROD</bdi></q> לפני שפותחים חיבור כזה, והקלדה מרובה משאירה את חלוניות ה־<bdi dir="ltr">PROD</bdi> בחוץ עד שמאשרים.</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-highlight-dark.png" aria-label="הצגת חלון מלא: לוג מסוף עם שורות link-down, שגיאה ו־timeout מודגשות."><img src="/assets/crops/highlight-detail.png" width="760" height="250" loading="lazy" decoding="async" alt="פלט מסוף עם שורות מודגשות: ממשק שעבר למצב down באדום, שכן BGP שהוקם בירוק, אזהרות בענבר, ושגיאות timed out."></a><figcaption>הדגשת מילות מפתח ב־<bdi dir="ltr">MyXterm</bdi>: שגיאות, שינויי מצב ואזהרות בולטים בלוג שגולל. נתוני הדגמה סינתטיים. <span class="view-hint">הצגת חלון מלא</span></figcaption></figure>
+
+      <h2 id="not-yet">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</h2>
+      <p>אם אחד מאלה הוא חלק מהיום שלכם, <bdi dir="ltr">MyXterm</bdi> עדיין לא מוכן להחליף אצלכם את <bdi dir="ltr">SecureCRT</bdi>.</p>
+      <ul data-i18n="fact">
+        <li><strong>אין סקריפטים.</strong> אין ממשק <bdi dir="ltr">Python</bdi> או ממשק סקריפטים אחר. מפעיל משורת פקודה <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">API-101</bdi></span>, <bdi dir="ltr">snippets</bdi> ו־<bdi dir="ltr">macros</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">AUTO-001</bdi></span> וסקריפטי התחברות שממתינים ל־<bdi dir="ltr">prompt</bdi> ושולחים את פקודת ה־<bdi dir="ltr">pager</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-107</bdi></span> נמצאים במפת הדרכים, לא נבנו.</li>
+        <li><strong>אין סרגל כפתורים או <bdi dir="ltr">Command Manager</bdi>.</strong> <bdi dir="ltr">Run command on hosts</bdi> מכסה פקודות חד־פעמיות, אבל עדיין אין רשימת פקודות שמורה שאפשר ללחוץ עליה.</li>
+        <li><strong>התקנים ישנים:</strong> אין <bdi dir="ltr">Telnet/TLS</bdi> ואין <bdi dir="ltr">SSH-1</bdi>. אפשר להגדיר את סדר אלגוריתמי ה־<bdi dir="ltr">SSH</bdi> לכל <bdi dir="ltr">session</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SSH-106</bdi></span>; הסכמה פר־<bdi dir="ltr">host</bdi> לאלגוריתמים ישנים (<bdi dir="ltr">legacy</bdi>) <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-015</bdi></span>.</li>
+        <li><strong><bdi dir="ltr">Telnet</bdi> דרך <bdi dir="ltr">jump host</bdi></strong> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TUN-101</bdi></span>, וכך גם השהיית הדבקה לקונסולות איטיות <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TERM-104</bdi></span>. <bdi dir="ltr">XMODEM</bdi> ו־<bdi dir="ltr">YMODEM</bdi> לא קיימים; רק <bdi dir="ltr">ZMODEM</bdi>.</li>
+        <li><strong>בשלות:</strong> הגרסה היציבה האחרונה של <bdi dir="ltr">MyXterm</bdi> היא <data class="rel" value="v0.1.3">v0.1.3</data>. <bdi dir="ltr">Serial</bdi> ו־<bdi dir="ltr">Telnet</bdi> עדיין לא נבדקו על התקני רשת אמיתיים, ה־<bdi dir="ltr">builds</bdi> ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi> אינם חתומים דיגיטלית, ואין חוזה תמיכה מהספק, רק <bdi dir="ltr">issues</bdi> ב־<bdi dir="ltr">GitHub</bdi>.</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi> ו־<bdi dir="ltr">MyXterm</bdi> בהשוואה</a></p>
+      <p>כמה עולה <bdi dir="ltr">SecureCRT</bdi>, ולמה <bdi dir="ltr">MyXterm</bdi> לא צריך מפתח רישיון: <a href="/he/securecrt-license-key">מחפשים מפתח רישיון ל־<bdi dir="ltr">SecureCRT</bdi>?</a></p>
+      <p><a href="/he/securecrt-alternative">ההשוואה בין <bdi dir="ltr">SecureCRT</bdi> ל־<bdi dir="ltr">MyXterm</bdi></a> מסבירה גם איך עובד ייבוא ה־<bdi dir="ltr">sessions</bdi>. ספרו לנו מה אתם צריכים כדי לעבור, ב־<a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussions</bdi></a>.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-1">
+        <h3 id="faq-ne-1">האם יש חלופה חינמית ל־<bdi dir="ltr">SecureCRT</bdi>?</h3>
+        <p>כן, לעבודה אינטראקטיבית. <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">WindTerm</bdi> ו־<bdi dir="ltr">electerm</bdi> חינמיים ותומכים ב־<bdi dir="ltr">SSH</bdi>, ב־<bdi dir="ltr">Telnet</bdi> ובחיבור טורי; ל־<bdi dir="ltr">MobaXterm</bdi> יש מהדורת <bdi dir="ltr">Home</bdi> חינמית ל־<bdi dir="ltr">Windows</bdi> עם מגבלה של <bdi dir="ltr">12 sessions. MyXterm</bdi> חינמי ובקוד פתוח, עם חיבור טורי, <bdi dir="ltr">Telnet</bdi> והגנות <bdi dir="ltr">production</bdi>, אבל זה פרויקט צעיר. אף אחד מהם לא מגיע לסקריפטים ב־<bdi dir="ltr">Python</bdi> של <bdi dir="ltr">SecureCRT</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-2">
+        <h3 id="faq-ne-2">כמה עולה <bdi dir="ltr">SecureCRT</bdi>?</h3>
+        <p><bdi dir="ltr">VanDyke</bdi> מציגה רישיון אחד של <bdi dir="ltr">SecureCRT</bdi> ב־$119 ו־<bdi dir="ltr">SecureCRT</bdi> עם <bdi dir="ltr">SecureFX</bdi> ב־$129, עם מחיר ליחידה נמוך יותר מ־2 רישיונות ומעלה. הרישיון אינו פג ונכללת בו שנה אחת של עדכונים ותמיכה; חידוש לאחר מכן הוא אופציונלי. אין מנוי, ותקופת הערכה של 30 יום ניתנת ללא תשלום.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-3">
+        <h3 id="faq-ne-3">איזה מסוף חינמי יכול לשלוח פקודה אחת להרבה סוויצ'ים?</h3>
+        <p>ל־<bdi dir="ltr">WindTerm</bdi> יש <bdi dir="ltr">Sync Input</bdi>, ל־<bdi dir="ltr">MobaXterm</bdi> יש <bdi dir="ltr">multi-execution</bdi>, וב־<bdi dir="ltr">Tabby</bdi> אפשר לעשות זאת עם <bdi dir="ltr">plugin</bdi> מהקהילה; כולם משדרים ל־<bdi dir="ltr">sessions</bdi> שכבר פתוחים. ל־<bdi dir="ltr">MyXterm</bdi> יש גם <bdi dir="ltr">Run command on hosts</bdi>, שמתחיל במכשיר <bdi dir="ltr">canary</bdi> ומקבץ את התוצאות לפי מכשיר.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-ne-4">
+        <h3 id="faq-ne-4">האם <bdi dir="ltr">MyXterm</bdi> יכול לייבא את ה־<bdi dir="ltr">sessions</bdi> שלי מ־<bdi dir="ltr">SecureCRT</bdi>?</h3>
+        <p>הוא מייבא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH2</bdi> עם התיקיות, ה־<bdi dir="ltr">host</bdi>, הפורט והמשתמש שלהם, מקובץ ייצוא <bdi dir="ltr">XML</bdi> או מתיקיית <bdi dir="ltr">Config</bdi> של <bdi dir="ltr">SecureCRT. sessions</bdi> של <bdi dir="ltr">Telnet</bdi>, טוריים וסוגים אחרים מדולגים ונספרים, וסיסמאות שמורות אינן נקראות לעולם.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־4 בדצמבר 2026. יצרנים משנים דפים, מחירים ורישיונות; בדקו את המקור לפני שמחליטים. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> הם מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q><bdi dir="ltr">partial</bdi></q> אומר שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-crt-pricing">התמחור של <bdi dir="ltr">VanDyke</bdi>: <a href="https://www.vandyke.com/pricing/"><bdi dir="ltr">vandyke.com/pricing</bdi></a></li>
+        <li id="s-crt-features">יכולות <bdi dir="ltr">SecureCRT</bdi>: <a href="https://www.vandyke.com/products/securecrt/features.html"><bdi dir="ltr">vandyke.com/products/securecrt/features.html</bdi></a></li>
+        <li id="s-crt">עמוד המוצר של <bdi dir="ltr">SecureCRT</bdi>: <a href="https://www.vandyke.com/products/securecrt/"><bdi dir="ltr">vandyke.com/products/securecrt</bdi></a></li>
+        <li id="s-putty">דף הבית של <bdi dir="ltr">PuTTY</bdi>, הרישיון ופרקים 3 ו־4 של המדריך: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/"><bdi dir="ltr">chiark.greenend.org.uk</bdi>/~<bdi dir="ltr">sgtatham/putty</bdi></a>, <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html"><bdi dir="ltr">licence.html</bdi></a>, <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html"><bdi dir="ltr">Chapter3.html</bdi></a>, <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html"><bdi dir="ltr">Chapter4.html</bdi></a></li>
+        <li id="s-tabby">המאגר וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">Tabby</bdi> (יכולות ורשימת <bdi dir="ltr">plugins</bdi>): <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a></li>
+        <li id="s-windterm">המאגר, ה־<bdi dir="ltr">README</bdi> והגרסאות של <bdi dir="ltr">WindTerm</bdi>: <a href="https://github.com/kingToolbox/WindTerm"><bdi dir="ltr">github.com/kingToolbox/WindTerm</bdi></a></li>
+        <li id="s-moba-dl">מהדורות ומחירים של <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/download.html"><bdi dir="ltr">mobaxterm.mobatek.net/download.html</bdi></a></li>
+        <li id="s-moba">דפי הבית והיכולות של <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/"><bdi dir="ltr">mobaxterm.mobatek.net</bdi></a>, <a href="https://mobaxterm.mobatek.net/features.html"><bdi dir="ltr">mobaxterm.mobatek.net/features.html</bdi></a></li>
+        <li id="s-electerm">מאגר הקוד וקובץ ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">electerm</bdi>: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/securecrt-alternatives-network-engineers" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/securecrt-alternatives-network-engineers" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/securecrt-alternatives-network-engineers" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/securecrt-alternatives-network-engineers" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/securecrt-alternatives-network-engineers" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/securecrt-alternatives-network-engineers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/securecrt-alternatives-network-engineers" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/securecrt-alternatives-network-engineers" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">SecureFX</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

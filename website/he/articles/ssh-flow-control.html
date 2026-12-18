@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>למה מנוע ה־SSH שלנו ניתק שרתים שלא עשו שום דבר רע | MyXterm</title>
+  <meta name="description" content="מנוע ה־SSH שלנו סגר channels מול שרתים תקינים ומהירים: russh פתחה מחדש את ה־window בעת קבלת הנתונים. התיקון, מחירו בשרשרת האספקה, הבדיקות והמספרים.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/ssh-flow-control">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="למה מנוע ה־SSH שלנו ניתק שרתים שלא עשו שום דבר רע | MyXterm">
+  <meta property="og:description" content="מנוע ה־SSH שלנו סגר channels מול שרתים תקינים ומהירים: russh פתחה מחדש את ה־window בעת קבלת הנתונים. התיקון, מחירו בשרשרת האספקה, הבדיקות והמספרים.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/ssh-flow-control">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="למה מנוע ה־SSH שלנו ניתק שרתים שלא עשו שום דבר רע | MyXterm">
+  <meta name="twitter:description" content="מנוע ה־SSH שלנו סגר channels מול שרתים תקינים ומהירים: russh פתחה מחדש את ה־window בעת קבלת הנתונים. התיקון, מחירו בשרשרת האספקה, הבדיקות והמספרים.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "בקרת זרימה ב־SSH", "item": "https://myxterm.org/he/articles/ssh-flow-control"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "למה מנוע ה־SSH שלנו ניתק שרתים שלא עשו שום דבר רע", "description": "מנוע ה־SSH שלנו סגר channels מול שרתים תקינים ומהירים: russh פתחה מחדש את ה־window בעת קבלת הנתונים. התיקון, מחירו בשרשרת האספקה, הבדיקות והמספרים.", "datePublished": "2026-12-03", "dateModified": "2026-12-03", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/ssh-flow-control", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/ssh-flow-control" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/ssh-flow-control" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-flow-control" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-flow-control" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/ssh-flow-control" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-flow-control" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-flow-control" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / בקרת זרימה ב־<bdi dir="ltr">SSH</bdi></p>
+      <article class="doc guide">
+      <h1>למה מנוע ה־<bdi dir="ltr">SSH</bdi> שלנו ניתק שרתים שלא עשו שום דבר רע</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-03">03.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> מנוע ה־<bdi dir="ltr">SSH</bdi> המובנה של <bdi dir="ltr">MyXterm</bdi> סגר <bdi dir="ltr">channel</bdi> כששרת שלח נתונים מהר יותר ממה שהאפליקציה קראה אותם: <bdi dir="ltr">shell</bdi> אחרי <bdi dir="ltr">16 MiB</bdi> של פלט שלא נקרא, חלון <bdi dir="ltr">X11</bdi> אחרי <bdi dir="ltr">4 MiB</bdi>. השרת לא עשה שום דבר רע. הסיבה האמיתית הייתה בספריית ה־<bdi dir="ltr">SSH</bdi> שבה אנחנו משתמשים: היא פותחת מחדש את ה־<bdi dir="ltr">receive window</bdi> של ה־<bdi dir="ltr">channel</bdi> ברגע שהנתונים מגיעים, ולא כשהקורא לוקח אותם. עכשיו אנחנו נושאים <bdi dir="ltr">patch</bdi> קטן ומאומת לספרייה הזו, ו־<bdi dir="ltr">channel</bdi> מושהה מחזיק <bdi dir="ltr">window</bdi> אחד של <bdi dir="ltr">2 MiB</bdi> ונשאר פתוח. מוזג ב־2 בדצמבר 2026 ב־<bdi dir="ltr">pull request</bdi> #80.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#window">איך <bdi dir="ltr">SSH</bdi> אומר “האטו”</a></li><li><a href="#trap">המלכודת בספרייה</a></li><li><a href="#interim">התשובה הראשונה שלנו ולמה הייתה שגויה</a></li><li><a href="#fix">התיקון: זיכוי בעת צריכה</a></li><li><a href="#cost">מה עולה ספרייה עם <bdi dir="ltr">patch</bdi></a></li><li><a href="#tests">איך בדקנו</a></li><li><a href="#numbers">לפני ואחרי</a></li><li><a href="#open">מה עוד פתוח</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="window">איך <bdi dir="ltr">SSH</bdi> אומר “האטו”</h2>
+      <p>חיבור <bdi dir="ltr">SSH</bdi> אחד נושא הרבה <bdi dir="ltr">channels</bdi>: ה־<bdi dir="ltr">shell</bdi> שלכם, <bdi dir="ltr">session</bdi> של <bdi dir="ltr">SFTP</bdi>, הפניות פורטים, חלונות <bdi dir="ltr">X11</bdi>. כולם חולקים זרם <bdi dir="ltr">TCP</bdi> יחיד, ולכן בקרת הזרימה של <bdi dir="ltr">TCP</bdi> עצמו לא יכולה להאט אחד מהם בלי לעצור את כולם. <bdi dir="ltr">SSH</bdi> פותר את זה בעזרת <bdi dir="ltr">window</bdi> לכל <bdi dir="ltr">channel</bdi> <a class="src" href="#s-rfc">[5]</a>. המקבל מודיע לשולח כמה בייטים מותר לו לשלוח. כל חבילת נתונים צורכת חלק מההקצאה הזו, והמקבל ממלא אותה מחדש בהודעת <code>WINDOW_ADJUST</code>. שולח שניצל את כל ה־<bdi dir="ltr">window</bdi> שלו חייב להמתין.</p>
+      <p>כל הרעיון תלוי בבחירה אחת: <em>מתי</em> המקבל שולח את המילוי הזה. אם הוא נשלח כשהנתונים נקראו בפועל, קורא איטי מאט את השולח. אם הוא נשלח כשהנתונים רק הגיעו, ה־<bdi dir="ltr">window</bdi> אף פעם לא נסגר. השולח ממשיך במלוא המהירות, והבתים נערמים אי שם אצל המקבל.</p>
+
+      <h2 id="trap">המלכודת בספרייה</h2>
+      <p>המנוע המקומי שלנו בנוי על <bdi dir="ltr">russh 0.65.4</bdi>, ספריית <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">Rust</bdi> בלבד <a class="src" href="#s-adr">[2]</a>. ב־<bdi dir="ltr">russh</bdi> המקורית ה־<bdi dir="ltr">window</bdi> של ה־<bdi dir="ltr">channel</bdi> נפתח מחדש כשהנתונים <em>מגיעים</em>, ואז הנתונים מועברים לתור חסום של אותו <bdi dir="ltr">channel</bdi>. אם האפליקציה קוראת לאט יותר ממה שהשרת כותב, התור מתמלא, ו־<bdi dir="ltr">session loop</bdi> של הספרייה ממתין עד שיתפנה מקום. ה־<bdi dir="ltr">loop</bdi> הזה משרת כל <bdi dir="ltr">channel</bdi> בחיבור, ולכן <bdi dir="ltr">channel</bdi> אחד שלא נקרא מקפיא את ה־<bdi dir="ltr">shell</bdi>, את ה־<bdi dir="ltr">keepalives</bdi> ואפילו את הניתוק.</p>
+      <p>זה לא מקרה שולי אצלנו. מסוף בלשונית רקע מפענח פלט אבל לא מצייר אותו; <code>cat</code> של לוג גדול מייצר פלט מהר מכפי שכל מסך יכול להציג; ולקוח <bdi dir="ltr">X11</bdi> יכול לעקוף שרת <bdi dir="ltr">X</bdi> מקומי עמוס. הצוות של הספרייה מכיר את המנגנון: <bdi dir="ltr">issue</bdi> #829 מתאר אותו בצד השרת, ושני <bdi dir="ltr">pull requests</bdi> הציעו תיקון, #831 (פתוח) ו־#730 (נסגר בלי מיזוג) <a class="src" href="#s-patch">[3]</a>.</p>
+
+      <h2 id="interim">התשובה הראשונה שלנו ולמה הייתה שגויה</h2>
+      <p>כשסקירת תכן של המנוע הצביעה ב־27 בנובמבר על ה־<bdi dir="ltr">loop</bdi> הקפוא, עשינו מה שאפשר בלי לגעת בספרייה. לכל <bdi dir="ltr">channel</bdi> נתנו <bdi dir="ltr">task</bdi> משלו ("<bdi dir="ltr">pump</bdi>") שתמיד רוקן את התור של הספרייה לתור שלנו, חסום בבייטים. אם <bdi dir="ltr">channel</bdi> פיגר ב־<bdi dir="ltr">16 MiB</bdi> (ב־<bdi dir="ltr">4 MiB</bdi> ב־<bdi dir="ltr">X11</bdi>), סגרנו אותו. <bdi dir="ltr">channel</bdi> תקוע אחד כבר לא הקפיא את האחרים. תיעדנו את זה כתיקון.</p>
+      <p>זה היה חצי תיקון בלבד. סקירת קוד ב־2 בדצמבר קראה שוב את ה־<bdi dir="ltr">pump</bdi> ורשמה אותו כבאג <bdi dir="ltr">BUG-010</bdi>, חומרה גבוהה <a class="src" href="#s-bugs">[4]</a>. מפני שהספרייה עדיין פתחה מחדש את ה־<bdi dir="ltr">window</bdi> בעת ההגעה, השרת מעולם לא קיבל הודעה להאט. שרת תקין ששלח לוג גדול ללשונית מושהית הגיע לתקרה שלנו ואיבד את ה־<bdi dir="ltr">channel</bdi> שלו. התקרה הייתה מגבלת זיכרון שהתחפשה לבקרת זרימה. הגדלתה רק הייתה מזיזה את נקודת הניתוק, ו־<bdi dir="ltr">16 MiB</bdi> לכל <bdi dir="ltr">channel</bdi> כפול הרבה לשוניות הם כבר הרבה זיכרון שמושקע בבתים שאף אחד לא מסתכל עליהם.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgf-title dgf-desc" viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgf-title">מתי ה־<bdi dir="ltr">window</bdi> נפתח מחדש: בעת הגעה לעומת בעת צריכה</title>
+          <desc id="dgf-desc">לפני: הלקוח פותח מחדש את ה־<bdi dir="ltr">window</bdi> ברגע שהנתונים מגיעים, ולכן השרת אף פעם לא עוצר, התור גדל ל־<bdi dir="ltr">16 MiB</bdi> וה־<bdi dir="ltr">channel</bdi> נסגר. אחרי: הלקוח פותח מחדש את ה־<bdi dir="ltr">window</bdi> רק כשהקורא לוקח נתונים, ולכן השרת עוצר אחרי <bdi dir="ltr">window</bdi> אחד של <bdi dir="ltr">2 MiB</bdi> וה־<bdi dir="ltr">channel</bdi> נשאר פתוח.</desc>
+          <defs><marker id="dgf-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="dg-head" x="20" y="28">לפני: <bdi dir="ltr">window</bdi> נפתח מחדש בעת הגעה</text>
+          <rect class="dg-box" x="20" y="44" width="150" height="64" rx="8"/>
+          <text class="dg-mono" x="36" y="72">שרת</text>
+          <text class="dg-small" x="36" y="94">לא קיבל הוראה לעצור</text>
+          <line class="dg-line" x1="170" y1="76" x2="262" y2="76" marker-end="url(#dgf-ah)"/>
+          <rect class="dg-box" x="264" y="44" width="190" height="64" rx="8"/>
+          <text class="dg-mono" x="280" y="72">תור הלקוח</text>
+          <text class="dg-small" x="280" y="94">גדל ל־<bdi dir="ltr">16 MiB</bdi></text>
+          <line class="dg-dash" x1="454" y1="76" x2="530" y2="76"/>
+          <rect class="dg-prod" x="532" y="44" width="168" height="64" rx="8"/>
+          <text class="dg-prod-text" x="548" y="72">ה־<bdi dir="ltr">channel</bdi> נסגר</text>
+          <text class="dg-small" x="548" y="94">הקורא הושהה</text>
+          <text class="dg-head" x="20" y="178">אחרי: <bdi dir="ltr">window</bdi> נפתח מחדש בעת צריכה</text>
+          <rect class="dg-box" x="20" y="194" width="150" height="64" rx="8"/>
+          <text class="dg-mono" x="36" y="222">שרת</text>
+          <text class="dg-small" x="36" y="244">ממתין אחרי <bdi dir="ltr">2 MiB</bdi></text>
+          <line class="dg-line" x1="170" y1="226" x2="262" y2="226" marker-end="url(#dgf-ah)"/>
+          <rect class="dg-box" x="264" y="194" width="190" height="64" rx="8"/>
+          <text class="dg-mono" x="280" y="222">תור הלקוח</text>
+          <text class="dg-small" x="280" y="244">לכל היותר <bdi dir="ltr">window</bdi> אחד</text>
+          <line class="dg-line" x1="454" y1="226" x2="530" y2="226" marker-end="url(#dgf-ah)"/>
+          <rect class="dg-ok" x="532" y="194" width="168" height="64" rx="8"/>
+          <text class="dg-ok-text" x="548" y="222">הקורא לוקח נתונים</text>
+          <text class="dg-small" x="548" y="244">ואז נשלח זיכוי</text>
+          <path class="dg-dash" d="M616,258 C616,300 95,300 95,262" marker-end="url(#dgf-ah)"/>
+          <text class="dg-small" x="250" y="292" data-i18n="skip">WINDOW_ADJUST</text>
+        </svg>
+        <figcaption>אותה השהיה, לפני ואחרי: ההבדל היחיד הוא מתי הלקוח שולח <code>WINDOW_ADJUST</code>.</figcaption>
+      </figure>
+
+      <h2 id="fix">התיקון: זיכוי בעת צריכה</h2>
+      <p>התשובה הנכונה דרשה שינוי בתוך <bdi dir="ltr">russh</bdi>, ולכן אנחנו נושאים <bdi dir="ltr">patch</bdi> <a class="src" href="#s-patch">[3]</a>. זה קובץ <bdi dir="ltr">patch</bdi> יחיד, בערך 340 שורות שהשתנו כולל בדיקות והערות, מאחורי אפשרות לקוח שכבויה כברירת מחדל. כשהאפשרות <code>consumer_window_adjust</code> פעילה, נתונים נכנסים רק צורכים את ה־<bdi dir="ltr">window</bdi>:</p>
+      <pre data-i18n="skip"><code>if self.common.config.consumer_window_adjust {
+    // MyXterm: the window re-opens when the consumer credits it (WindowCredit).
+    enc.consume_window(channel_num, data.len());
+} else if enc.adjust_window_size(channel_num, &amp;data, target)? {</code></pre>
+      <p>האפליקציה מחזירה את ה־<bdi dir="ltr">window</bdi> באמצעות <code>WindowCredit::consumed(bytes)</code>. הקריאה הזו סינכרונית, אף פעם לא חוסמת ואף פעם לא מקצה זיכרון: היא מוסיפה למונה לכל <bdi dir="ltr">channel</bdi> ומעירה את ה־<bdi dir="ltr">session loop</bdi>, שיש בו ענף נוסף אחד ששולח <code>WINDOW_ADJUST</code> לכל <bdi dir="ltr">channel</bdi> שיש לו זיכוי. זיכוי לעולם לא דוחף את ה־<bdi dir="ltr">window</bdi> מעל הגודל שהוגדר, זיכוי ל־<bdi dir="ltr">channel</bdi> סגור לא עושה דבר, ולכל <bdi dir="ltr">channel</bdi> יש מונה משלו, ולכן <bdi dir="ltr">handle</bdi> ישן לא יכול למלא <bdi dir="ltr">channel</bdi> חדש יותר שמשתמש באותו <bdi dir="ltr">id</bdi>.</p>
+      <p>המנוע שלנו מזכה כשהקורא <em>לוקח</em> נתונים, במנות של רבע <bdi dir="ltr">window</bdi>, בלי טיימר. הוא מזכה גם בבתים שהוא זורק בכוונה ובכל מה שנשאר בתור כשהקורא נעלם; אם נשכח אחד מאלה, <bdi dir="ltr">channel</bdi> יקפא לתמיד. ה־<bdi dir="ltr">window</bdi> של כל <bdi dir="ltr">channel</bdi> הוא <bdi dir="ltr">2 MiB</bdi>. עכשיו יש שלוש סיבות סגירה שונות במקום אחת: שרת ששולח יותר ממה שהותר לו (הפרת פרוטוקול), רשת ביטחון של זיכרון ששרת תקין לא יכול להגיע אליה, ומגבלת <bdi dir="ltr">64 KiB</bdi> לנתוני <bdi dir="ltr">X11</bdi> לפני שה־<bdi dir="ltr">cookie</bdi> נבדק.</p>
+      <p>החלפת לוגיקת ה־<bdi dir="ltr">window</bdi> חשפה באג שני. כשבקשה על <bdi dir="ltr">channel</bdi> חדש נכשלה (למשל <code>pty</code> שנדחה), המנוע זנח את ה־<bdi dir="ltr">channel</bdi> בלי לשלוח <code>CLOSE</code>. בלוגיקה הישנה אף אחד לא שם לב. בחדשה, צד השרת של אותו <bdi dir="ltr">channel</bdi> היה נחסם אחרי <bdi dir="ltr">2 MiB</bdi> ונשאר כך עד סוף החיבור. זה הפך ל־<bdi dir="ltr">BUG-011</bdi> ותוקן באותו <bdi dir="ltr">pull request</bdi>.</p>
+
+      <h2 id="cost">מה עולה ספרייה עם <bdi dir="ltr">patch</bdi></h2>
+      <p>נשיאת תלות ששונתה היא החלטה של שרשרת אספקה, ולכן רשמנו מה היא עולה <a class="src" href="#s-adr">[2]</a>. ההעתק נמצא ב־<code>third_party/russh</code>: ה־<bdi dir="ltr">tarball</bdi> של <bdi dir="ltr">crates.io</bdi> ללא שינוי, ועליו ה־<bdi dir="ltr">patch</bdi>. סקריפט בונה אותו מחדש מה־<bdi dir="ltr">tarball</bdi> עם ה־<bdi dir="ltr">checksum</bdi> ומפיל את ה־<bdi dir="ltr">CI</bdi> בכל סטייה, ואותה משימת <bdi dir="ltr">CI</bdi> מריצה את חבילת הבדיקות של <bdi dir="ltr">russh</bdi> עצמה מול ההעתק.</p>
+      <p>העלות הפחות ברורה: <bdi dir="ltr">cargo-deny</bdi> ו־<bdi dir="ltr">cargo-audit</bdi> מתאימים התראות אבטחה רק לחבילות מה־<bdi dir="ltr">registry</bdi>. בדקנו עם התראה מזויפת: היא דווחה ל־<bdi dir="ltr">lockfile</bdi> של ה־<bdi dir="ltr">registry</bdi> וכלל לא ל־<bdi dir="ltr">lockfile</bdi> של הגרסה המתוקנת. לכן סקריפט שני בודק עותק של ה־<bdi dir="ltr">lockfile</bdi> שלנו כשהוא מפנה את <bdi dir="ltr">russh</bdi> בחזרה ל־<bdi dir="ltr">crates.io</bdi>, בכל <bdi dir="ltr">push</bdi> ופעם בשבוע. גם תוכנית היציאה כתובה: ייבוא מחדש תוך 14 ימים מכל גרסת אבטחה של הספרייה המקורית, והסרת ההעתק כשהמקור יספק מנגנון מקביל בצד הלקוח. לפורק ציבורי תהיה אותה נקודה עיוורת להתראות, ולכן הוא לא תוכנית יציאה. הצעת ה־<bdi dir="ltr">patch</bdi> למקור היא החלטה של הבעלים וטרם בוצעה.</p>
+
+      <h2 id="tests">איך בדקנו</h2>
+      <p>שער הגרסה הוא <code>crates/ssh/tests/flow_control.rs</code>, מול שרת בדיקה בתוך אותו תהליך שסופר במדויק מה הוא שולח <a class="src" href="#s-pr80">[1]</a>. הבדיקה הראשית משהה קורא בזמן שהשרת מציף אותו, ממשיכה להחזיר <bdi dir="ltr">echo</bdi> דרך <bdi dir="ltr">shell</bdi> באותו חיבור, ובודקת ש:</p>
+      <ul>
+        <li>השרת שלח בדיוק <bdi dir="ltr">window</bdi> אחד, <bdi dir="ltr">2048 KiB</bdi>, ואז עצר;</li>
+        <li>ה־<bdi dir="ltr">channel</bdi> עדיין פתוח וה־<bdi dir="ltr">echo</bdi> של ה־<bdi dir="ltr">shell</bdi> נשאר מתחת ל־<bdi dir="ltr">500 ms</bdi>;</li>
+        <li>אחרי שהקורא ממשיך, כל בית מגיע לפי הסדר (<bdi dir="ltr">16 MiB</bdi> מקומית, <bdi dir="ltr">128 MiB</bdi> עם השהיה של 5 שניות ב־<bdi dir="ltr">CI</bdi>);</li>
+        <li>אחרי שהכול נקרא, לא נשלח <code>WINDOW_ADJUST</code> בזמן סרק.</li>
+      </ul>
+      <p>בדיקות אחרות מכסות הצפות של חבילות בנות בית אחד ו־32 בתים, קורא שנזנח עם תור מלא, זיכוי שמגיע אחרי סגירה, <bdi dir="ltr">rekey</bdi> כל <bdi dir="ltr">1 MiB</bdi> באמצע הצפה, הפניה שהצד המקומי שלה נתקע, וכל סוג <bdi dir="ltr">channel</bdi> שמעביר יותר משלושה <bdi dir="ltr">windows</bdi>. בדיקה עם <bdi dir="ltr">counting allocator</bdi> מוודאת שלקיחת נתונים וזיכוי שלהם לא מקצים זיכרון.</p>
+
+      <h2 id="numbers">לפני ואחרי</h2>
+      <p>אותו <bdi dir="ltr">binary</bdi>, אותו מחשב, עם מתג לבדיקות בלבד בין לוגיקת ה־<bdi dir="ltr">window</bdi> הישנה לחדשה <a class="src" href="#s-bench">[6]</a>. <bdi dir="ltr">Loopback</bdi>, <bdi dir="ltr">build</bdi> של <bdi dir="ltr">debug</bdi>, הרצה אחת לכל מקרה (<bdi dir="ltr">SFTP</bdi>: חציון של שלוש):</p>
+      <pre data-i18n="skip"><code>mode       exec MiB/s  SFTP MiB/s  echo p50 / p99   paused 128 MiB flood after 3 s
+receipt        92         189      3.42 / 3.94 ms   closed: Overflow { cap: 16 MiB }
+consumer       93         190      3.48 / 3.98 ms   open, 2052 KiB queued</code></pre>
+      <p>התפוקה וה־<bdi dir="ltr">latency</bdi> של ה־<bdi dir="ltr">echo</bdi> זהים בגבולות הרעש של הרצה בודדת. ההבדל הוא בעמודה האחרונה: ה־<bdi dir="ltr">channel</bdi> המושהה שורד, והוא מחזיק <bdi dir="ltr">window</bdi> אחד במקום עד <bdi dir="ltr">16 MiB</bdi>.</p>
+
+      <h2 id="open">מה עוד פתוח</h2>
+      <ul>
+        <li><strong>לא נבדק ידנית ב־<bdi dir="ltr">Windows</bdi> או ב־<bdi dir="ltr">Linux</bdi></strong>; שם הבדיקות רצו רק ב־<bdi dir="ltr">CI</bdi>.</li>
+        <li><strong>לא נבדק מול שרת <bdi dir="ltr">OpenSSH</bdi> אמיתי בנפח מלא</strong> ב־<bdi dir="ltr">CI</bdi>. בדיקת הצפה מושהית של <bdi dir="ltr">256 MiB</bdi> מול ה־<bdi dir="ltr">fixtures</bdi> של <bdi dir="ltr">OpenSSH</bdi> ב־<bdi dir="ltr">Docker</bdi> קיימת, אבל היא רצה רק ידנית.</li>
+        <li><strong>עדיין אין מספרים מ־<bdi dir="ltr">build</bdi> של <bdi dir="ltr">release</bdi> ואין מספרי <bdi dir="ltr">latency</bdi> ב־<bdi dir="ltr">WAN</bdi></strong>.</li>
+        <li><strong><bdi dir="ltr">BUG-012</bdi> פתוח</strong>: אחרי שאנחנו סוגרים <bdi dir="ltr">channel</bdi> ראשונים, <bdi dir="ltr">russh</bdi> שומרת את ה־<bdi dir="ltr">handle</bdi> שלו עד סוף החיבור, ולכן נשאר <bdi dir="ltr">task</bdi> תקוע אחד לכל <bdi dir="ltr">channel</bdi> סגור. נמצא בקריאת הקוד, עדיין לא שוחזר.</li>
+      </ul>
+      <p>הלקח שאנחנו לומדים שוב ושוב: תקרה היא לא בקרת זרימה. אם לפרוטוקול יש דרך לומר “האטו”, התיקון שייך למקום ששולח את האות הזה, גם אם המקום הזה נמצא בתוך ספרייה של מישהו אחר.</p>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">נקרא ב־3 בדצמבר <bdi dir="ltr">2026. Pull requests</bdi>, <bdi dir="ltr">commits</bdi>, רשומות החלטה ותוצאות <bdi dir="ltr">benchmark</bdi> נמצאים במאגר של <bdi dir="ltr">MyXterm</bdi>.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr80"><bdi dir="ltr">Pull request</bdi> #80, <q><bdi dir="ltr">consumer-driven SSH flow control via a vendored russh patch</bdi></q>: <a href="https://github.com/adramelech/MyXterm/pull/80"><bdi dir="ltr">github.com/adramelech/MyXterm/pull/80</bdi></a>, <bdi dir="ltr">commits</bdi> <a href="https://github.com/adramelech/MyXterm/commit/671f0f6"><bdi dir="ltr">671f0f6</bdi></a> ו־<a href="https://github.com/adramelech/MyXterm/commit/e59108c"><bdi dir="ltr">e59108c</bdi></a></li>
+        <li id="s-adr"><bdi dir="ltr">ADR-0004</bdi>, <bdi dir="ltr">native SSH engine on russh</bdi>, <bdi dir="ltr">point 5</bdi> (<bdi dir="ltr">flow control</bdi>): <a href="https://github.com/adramelech/MyXterm/blob/main/docs/architecture/adr/ADR-0004-native-ssh-russh.md"><bdi dir="ltr">docs/architecture/adr/ADR-0004-native-ssh-russh.md</bdi></a></li>
+        <li id="s-patch">מה ה־<bdi dir="ltr">patch</bdi> של <bdi dir="ltr">russh</bdi> משנה, וה־<bdi dir="ltr">issue</bdi> וה־<bdi dir="ltr">pull requests</bdi> הקשורים במקור: <a href="https://github.com/adramelech/MyXterm/blob/main/third_party/russh/MYXTERM_PATCH.md"><bdi dir="ltr">third_party/russh/MYXTERM_PATCH.md</bdi></a></li>
+        <li id="s-bugs"><bdi dir="ltr">BUG-010</bdi>, <bdi dir="ltr">BUG-011</bdi> ו־<bdi dir="ltr">BUG-012</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/bugs.toml"><bdi dir="ltr">docs/bugs.toml</bdi></a></li>
+        <li id="s-rfc"><bdi dir="ltr">RFC 4254</bdi>, <bdi dir="ltr">section 5.2</bdi>, <bdi dir="ltr">data transfer and window adjustment</bdi>: <a href="https://www.rfc-editor.org/rfc/rfc4254#section-5.2"><bdi dir="ltr">rfc-editor.org/rfc/rfc4254</bdi></a></li>
+        <li id="s-bench"><bdi dir="ltr">Benchmark</bdi>, 2 בדצמבר 2026: <a href="https://github.com/adramelech/MyXterm/tree/main/benchmarks/results/2026-12-02-ssh-flow-control"><bdi dir="ltr">benchmarks/results/2026-12-02-ssh-flow-control</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-03">03.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/ssh-flow-control" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/ssh-flow-control" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-flow-control" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-flow-control" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-flow-control" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/ssh-flow-control" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-flow-control" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-flow-control" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Rust</bdi> ו־<bdi dir="ltr">Cargo</bdi> הם סימנים מסחריים של <bdi dir="ltr">Rust Foundation. Docker</bdi> הוא סימן מסחרי של <bdi dir="ltr">Docker</bdi>, <bdi dir="ltr">Inc</bdi>.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-03">03.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

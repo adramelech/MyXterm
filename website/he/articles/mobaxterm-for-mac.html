@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>MobaXterm ל־Mac: אין הורדה, יש חלופות חינמיות</title>
+  <meta name="description" content="אין MobaXterm ל־macOS. אילו אפליקציות Mac מכסות את רשימת ה־sessions, לוח ה־SFTP, ה־tunnels, X11, RDP, VNC ו־serial שלו, ואיפה MyXterm נכנס.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/mobaxterm-for-mac">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="MobaXterm ל־Mac: אין הורדה, יש חלופות חינמיות">
+  <meta property="og:description" content="אין MobaXterm ל־macOS. אילו אפליקציות Mac מכסות את רשימת ה־sessions, לוח ה־SFTP, ה־tunnels, X11, RDP, VNC ו־serial שלו, ואיפה MyXterm נכנס.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/mobaxterm-for-mac">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MobaXterm ל־Mac: אין הורדה, יש חלופות חינמיות">
+  <meta name="twitter:description" content="אין MobaXterm ל־macOS. אילו אפליקציות Mac מכסות את רשימת ה־sessions, לוח ה־SFTP, ה־tunnels, X11, RDP, VNC ו־serial שלו, ואיפה MyXterm נכנס.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "האם יש MobaXterm ל־Mac?", "item": "https://myxterm.org/he/articles/mobaxterm-for-mac"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "האם יש MobaXterm ל־Mac? חלופות חינמיות ב־2026", "description": "אין MobaXterm ל־macOS. אילו אפליקציות Mac מכסות את רשימת ה־sessions, לוח ה־SFTP, ה־tunnels, X11, RDP, VNC ו־serial שלו, ואיפה MyXterm נכנס.", "datePublished": "2026-12-04", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/mobaxterm-for-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם יש גרסה של MobaXterm ל־macOS?", "acceptedAnswer": {"@type": "Answer", "text": "לא. Mobatek מפרסמת את MobaXterm ל־Windows בלבד. ה־changelog שלה מזכיר את macOS רק להרצת תוכנת ה־Windows תחת Wine, שלא בדקנו."}}, {"@type": "Question", "name": "האם יש חלופה חינמית ל־MobaXterm ל־Mac?", "acceptedAnswer": {"@type": "Answer", "text": "כמה אפליקציות חינמיות מכסות חלקים ממנו. Tabby ו־electerm חינמיות ובקוד פתוח ברישיון MIT; ל־Royal TSX ול־Termius יש מצבים חינמיים עם מגבלות. MyXterm חינמי ברישיון Apache-2.0 עם מהדורה אחת, ומאגד sessions שמורים, לוח SFTP, tunnels, לשונית RDP וקונסולה טורית באפליקציית Mac אחת, אבל זה פרויקט צעיר."}}, {"@type": "Question", "name": "האם MyXterm כולל שרת X כמו MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "לא. MyXterm מפנה X11 לשרת ה־X ב־Mac שלכם, שהוא XQuartz, הורדה חינמית נפרדת. הוא מזהה את XQuartz ומציע להפעיל אותו."}}, {"@type": "Question", "name": "האם אפשר להעביר את ה־sessions של MobaXterm ל־Mac?", "acceptedAnswer": {"@type": "Answer", "text": "כן, את אלה של SSH, RDP ו־VNC. ייצאו אותם ב־MobaXterm ב־Windows וייבאו את הקובץ ב־MyXterm ב־Mac. התיקיות מגיעות איתם; סיסמאות לא נקראות לעולם, ו־sessions של serial, Telnet וסוגים אחרים מדולגים ונספרים."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/mobaxterm-for-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/mobaxterm-for-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/mobaxterm-for-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/mobaxterm-for-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/mobaxterm-for-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/mobaxterm-for-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/mobaxterm-for-mac" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / האם יש <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi>?</p>
+      <article class="doc guide">
+      <h1>האם יש <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi>? חלופות חינמיות ב־2026</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-04">04.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>תשובה קצרה.</strong> לא, אין <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi> ואין הורדה ל־<bdi dir="ltr">Mac: Mobatek</bdi> מתארת את <bdi dir="ltr">MobaXterm</bdi> כמסוף משופר ל־<bdi dir="ltr">Windows</bdi>, וב־<bdi dir="ltr">changelog</bdi> שלה ה־<bdi dir="ltr">Mac</bdi> מוזכר רק כמקום להרצת תוכנת ה־<bdi dir="ltr">Windows</bdi> תחת <bdi dir="ltr">Wine</bdi>. ב־<bdi dir="ltr">Mac</bdi> אפשר לשלב כמה אפליקציות (<bdi dir="ltr">Terminal</bdi> עם <bdi dir="ltr">OpenSSH</bdi>, <bdi dir="ltr">XQuartz</bdi>, <bdi dir="ltr">Windows App</bdi>, <bdi dir="ltr">Screen Sharing</bdi>) או לבחור אפליקציה אחת שמכסה את רוב מה ש־<bdi dir="ltr">MobaXterm</bdi> עושה, כמו <bdi dir="ltr">MyXterm</bdi>, הורדה חינמית מ<a href="/he/download-macos">דף <bdi dir="ltr">MyXterm</bdi> ל־<bdi dir="ltr">Mac</bdi></a>. הטבלה שלמטה מראה מה כל אפשרות מכסה. נבדק בדפי היצרנים ב־4 בדצמבר 2026.</p>
+      </div>
+
+      <p data-i18n="fact">כל קביעה על מוצר אחר כאן מגיעה מהדף של אותו יצרן, המופיע תחת מקורות עם תאריך הקריאה. <bdi dir="ltr">MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek. MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm</bdi>, ולא לאף מוצר אחר המוזכר בדף הזה.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#answer">האם יש הורדה ל־<bdi dir="ltr">Mac</bdi>?</a></li><li><a href="#parts">מה צריך להחליף</a></li><li><a href="#options">אפשרויות ל־<bdi dir="ltr">Mac</bdi> בהשוואה</a></li><li><a href="#myxterm">איפה <bdi dir="ltr">MyXterm</bdi> נכנסת</a></li><li><a href="#gaps">מה חסר ב־<bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="answer">האם יש הורדה של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi>?</h2>
+      <p data-i18n="fact">לא. דף הבית של <bdi dir="ltr">Mobatek</bdi> מגדיר את <bdi dir="ltr">MobaXterm</bdi> כאפליקציית <bdi dir="ltr">Windows</bdi> אחת <a class="src" href="#s-moba">[1]</a>, ודף ההורדה שלה מפרט מהדורת מתקין ומהדורה ניידת של אותה תוכנה <a class="src" href="#s-moba-dl">[2]</a>. ה־<bdi dir="ltr">changelog</bdi> אכן מזכיר את <bdi dir="ltr">macOS</bdi>, אבל רק להרצת תוכנת ה־<bdi dir="ltr">Windows</bdi> דרך <bdi dir="ltr">Wine</bdi>: גרסה 26.2 (3 באפריל 2026) מפרטת תאימות משופרת ל־<bdi dir="ltr">Wine</bdi> ב־<bdi dir="ltr">Mac</bdi> וב־<bdi dir="ltr">Linux</bdi>, וגרסה 26.1 (6 במרץ 2026) מפרטת זיהוי טוב יותר של מיקומי <bdi dir="ltr">shell</bdi> של <bdi dir="ltr">macOS</bdi> תחת <bdi dir="ltr">Wine</bdi> <a class="src" href="#s-moba-log">[3]</a>.</p>
+      <p>לא בדקנו את <bdi dir="ltr">MobaXterm</bdi> תחת <bdi dir="ltr">Wine</bdi> ואיננו יכולים לומר עד כמה הוא עובד שם. אם אתם צריכים את <bdi dir="ltr">MobaXterm</bdi> עצמו, הריצו אותו ב־<bdi dir="ltr">Windows</bdi>: מחשב <bdi dir="ltr">Windows</bdi>, מכונה וירטואלית או שולחן עבודה מרוחק של <bdi dir="ltr">Windows</bdi>.</p>
+
+      <h2 id="parts">מה משתמשי <bdi dir="ltr">MobaXterm</bdi> צריכים להחליף ב־<bdi dir="ltr">Mac</bdi></h2>
+      <p>מי שמחפש חלופה ל־<bdi dir="ltr">MobaXterm</bdi> ב־<bdi dir="ltr">Mac</bdi> מתגעגע בדרך כלל לשבעה דברים: סרגל צד של <bdi dir="ltr">sessions</bdi> שמורים, לוח <bdi dir="ltr">SFTP</bdi> שנפתח לצד לשונית ה־<bdi dir="ltr">SSH</bdi>, מנהל <bdi dir="ltr">SSH tunnels</bdi>, שרת <bdi dir="ltr">X</bdi> לתוכניות גרפיות מרוחקות, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi> וקונסולה טורית לציוד רשת.</p>
+      <p data-i18n="fact"><bdi dir="ltr">macOS</bdi> מכסה חלק מהרשימה הזו בעצמה, במקומות נפרדים:</p>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">tunnels</bdi>:</strong> פקודות <bdi dir="ltr">OpenSSH</bdi> <code>ssh</code>, <code>sftp</code> ו־<code>ssh -L</code> ב־<bdi dir="ltr">Terminal</bdi>. אין סרגל צד של <bdi dir="ltr">sessions</bdi> שמורים ואין לוח קבצים.</li>
+        <li><strong><bdi dir="ltr">X11</bdi>:</strong> <bdi dir="ltr">XQuartz</bdi>, שרת ה־<bdi dir="ltr">X</bdi> בקוד פתוח ל־<bdi dir="ltr">macOS</bdi>, הוא הורדה נפרדת; גרסה 2.8.6 מיועדת ל־<bdi dir="ltr">macOS 10.13</bdi> ומעלה <a class="src" href="#s-xquartz">[4]</a>.</li>
+        <li><strong><bdi dir="ltr">RDP</bdi>:</strong> <bdi dir="ltr">Windows App</bdi> של <bdi dir="ltr">Microsoft</bdi> חינמית ב־<bdi dir="ltr">Mac App Store</bdi> <a class="src" href="#s-winapp">[5]</a>. אנחנו משווים לקוחות <bdi dir="ltr">RDP</bdi> חינמיים במאמר <a href="/he/articles/free-rdp-client-mac">לקוח <bdi dir="ltr">RDP</bdi> חינמי ל־<bdi dir="ltr">Mac</bdi></a>.</li>
+        <li><strong>המסכים של מחשבי <bdi dir="ltr">Mac</bdi> אחרים:</strong> אפליקציית <bdi dir="ltr">Screen Sharing</bdi> ב־<bdi dir="ltr">Applications</bdi> › <bdi dir="ltr">Utilities</bdi> <a class="src" href="#s-apple">[6]</a>.</li>
+        <li><strong><bdi dir="ltr">Serial</bdi>:</strong> ל־<bdi dir="ltr">Terminal</bdi> אין קונסולה טורית עם הגדרות קו שמורות.</li>
+      </ul>
+
+      <h2 id="options">אפליקציות <bdi dir="ltr">Mac</bdi> בהשוואה: <bdi dir="ltr">sessions</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">tunnels</bdi>, <bdi dir="ltr">X11</bdi>, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">serial</bdi></h2>
+      <p data-i18n="fact">כל תא מציין מה מופיע בדף של היצרן עצמו, שנקרא ב־4 בדצמבר 2026. ”<bdi dir="ltr">Not listed</bdi>” אומר שלא מצאנו את זה בדפים שקראנו; זו לא טענה שהיכולת חסרה. המחירים משתנים, לכן בדקו את המקור.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="אפליקציות Mac לפי מה שהן מכסות" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">אפליקציה</th><th scope="col"><bdi dir="ltr">sessions</bdi> שמורים</th><th scope="col"><bdi dir="ltr">SFTP</bdi></th><th scope="col"><bdi dir="ltr">Tunnels</bdi> של <bdi dir="ltr">SSH</bdi></th><th scope="col"><bdi dir="ltr">X11</bdi></th><th scope="col"><bdi dir="ltr">RDP</bdi></th><th scope="col"><bdi dir="ltr">VNC</bdi></th><th scope="col">טורי</th><th scope="col">מחיר</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">Royal TSX</bdi> <a class="src" href="#s-royal">[7]</a></th><td>כן, עם ניהול פרטי הזדהות</td><td><bdi dir="ltr">FTP</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">SCP</bdi></td><td><bdi dir="ltr">SSH tunnelling</bdi> (<bdi dir="ltr">Secure Gateway</bdi>)</td><td><bdi dir="ltr">Not listed</bdi></td><td>כן, מבוסס על <bdi dir="ltr">FreeRDP</bdi>, עם תמיכה ב־<bdi dir="ltr">gateway</bdi></td><td>כן, וגם <bdi dir="ltr">Apple Remote Desktop</bdi></td><td><bdi dir="ltr">Not listed</bdi></td><td>מצב <bdi dir="ltr">Lite</bdi> חינמי: 10 חיבורים, 10 פרטי הזדהות, מסמך אחד. <bdi dir="ltr">Single User</bdi> ב־€49</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Termius</bdi> <a class="src" href="#s-termius">[8]</a></th><td>כן, כספת מקומית בתוכנית החינמית</td><td>כן</td><td>הפניית פורטים</td><td><bdi dir="ltr">Not listed</bdi></td><td><bdi dir="ltr">Not listed</bdi></td><td><bdi dir="ltr">Not listed</bdi></td><td><bdi dir="ltr">Not listed</bdi></td><td><bdi dir="ltr">Starter</bdi> חינמית; <bdi dir="ltr">Pro</bdi> ב־$10 לחודש</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">SecureCRT</bdi> <a class="src" href="#s-crt">[9]</a></th><td>כן, <bdi dir="ltr">Session Manager</bdi></td><td>לשונית <bdi dir="ltr">SFTP</bdi> ב־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH2</bdi></td><td>הפניית פורטים</td><td>הפניית <bdi dir="ltr">X11</bdi></td><td><bdi dir="ltr">Windows</bdi> בלבד</td><td><bdi dir="ltr">Not listed</bdi></td><td>כן</td><td>$119 עם שנה אחת של עדכונים</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Tabby</bdi> <a class="src" href="#s-tabby">[10]</a></th><td>כן, מנהל חיבורים</td><td>העברת קבצים ב־<bdi dir="ltr">Zmodem</bdi>; <bdi dir="ltr">SFTP</bdi> באפליקציית ה־<bdi dir="ltr">web</bdi> שלו</td><td>הפניית פורטים</td><td>הפניית <bdi dir="ltr">X11</bdi></td><td><bdi dir="ltr">Not listed</bdi></td><td><bdi dir="ltr">Not listed</bdi></td><td>כן</td><td>חינמי, רישיון <bdi dir="ltr">MIT</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">electerm</bdi> <a class="src" href="#s-electerm">[11]</a></th><td>כן, סימניות</td><td>כן</td><td>כן</td><td><bdi dir="ltr">Not listed</bdi></td><td>כן</td><td>כן</td><td>כן</td><td>חינמי, רישיון <bdi dir="ltr">MIT</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> <a class="src" href="#s-mx-feat">[12]</a></th><td>כן, סרגל צד עם תיקיות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-001</bdi></span></td><td><bdi dir="ltr">Files dock</bdi> על החיבור של לשונית ה־<bdi dir="ltr">SSH</bdi> עצמה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span></td><td>מקומי, מרוחק ו־<bdi dir="ltr">SOCKS</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TUN-001</bdi></span></td><td>הפניית <bdi dir="ltr">X11</bdi> ל־<bdi dir="ltr">XQuartz</bdi>; אין שרת <bdi dir="ltr">X</bdi> מובנה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-018</bdi></span></td><td>לשונית מובנית <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span></td><td>לשונית מובנית מאז 0.1.3 <span class="st st-in_progress"><bdi dir="ltr">in progress</bdi></span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span>; <bdi dir="ltr">Screen Sharing</bdi> כאפשרות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span></td><td>כן <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span></td><td>חינמית, <bdi dir="ltr">Apache-2.0</bdi>, מהדורה אחת</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">קראו את הטבלה לפי מה שאתם עושים הכי הרבה. בעיקר <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> עם קצת <bdi dir="ltr">SSH: Royal TSX</bdi> מציינת את שניהם, עד 10 חיבורים במצב החינמי שלה. <bdi dir="ltr">SSH</bdi> גם בטלפון וגם ב־<bdi dir="ltr">Mac: Termius</bdi>. ציוד רשת עם סקריפטים ותמיכת יצרן: <bdi dir="ltr">SecureCRT</bdi>. מסוף חינמי עם <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">serial: Tabby</bdi>. רשימת הפרוטוקולים החינמית הארוכה ביותר: <bdi dir="ltr">electerm</bdi>. סטטוסי <bdi dir="ltr">MyXterm</bdi> מגיעים מרשימת היכולות במאגר שלו: <bdi dir="ltr">partial</bdi> אומר שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+
+      <h2 id="myxterm">איפה <bdi dir="ltr">MyXterm</bdi> נכנס ב־<bdi dir="ltr">Mac</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי בקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) שלנו, שבנוי סביב אותה פריסת תחנת עבודה: <bdi dir="ltr">sessions</bdi> משמאל, לשוניות באמצע, קבצים לצד המסוף. הגרסה היציבה האחרונה שלו היא <data class="rel" value="v0.1.3">v0.1.3</data>; ה־<bdi dir="ltr">builds</bdi> ל־<bdi dir="ltr">macOS</bdi> חתומים ומאושרים ב־<bdi dir="ltr">Apple</bdi> (<bdi dir="ltr">notarized</bdi>). מה הוא עושה ב־<bdi dir="ltr">Mac</bdi> כיום:</p>
+      <ul data-i18n="fact">
+        <li><strong>סרגל הצד <bdi dir="ltr">Sessions</bdi>.</strong> תיקיות, תגי סביבה ומועדפים, ויבואן ל־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span>. ראו <a href="/he/articles/move-mobaxterm-sessions-to-mac-linux">איך להעביר את ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi> או ל־<bdi dir="ltr">Linux</bdi></a>.</li>
+        <li><strong>לוח <bdi dir="ltr">SFTP</bdi>.</strong> כשה־<bdi dir="ltr">shell</bdi> של לשונית <bdi dir="ltr">SSH</bdi> עולה, ה־<bdi dir="ltr">Files dock</bdi> נפתח על אותו חיבור בלי הזדהות שנייה, ונשאר סגור במכשירים שאין בהם <bdi dir="ltr">SFTP</bdi> <a class="src" href="#s-mx-log">[13]</a>.</li>
+        <li><strong><bdi dir="ltr">Tunnels</bdi>.</strong> הדף <bdi dir="ltr">Tunnels</bdi> מריץ הפניות מקומיות, מרוחקות ו־<bdi dir="ltr">SOCKS</bdi> שמורות, שקשורות ל־<bdi dir="ltr">loopback</bdi> כברירת מחדל, בלי הגבלה על מספרן; לא כל מה שבמפרט שלו כבר נבנה.</li>
+        <li><strong><bdi dir="ltr">X11</bdi>.</strong> <bdi dir="ltr">MyXterm</bdi> מפנה <bdi dir="ltr">X11</bdi> ל־<bdi dir="ltr">XQuartz</bdi> ומזהה אותו בעצמו; הפניה לא מהימנה (<bdi dir="ltr">untrusted</bdi>) היא ברירת המחדל. נבדק ידנית ב־<bdi dir="ltr">macOS 26</bdi> עם <bdi dir="ltr">XQuartz 2.8.6</bdi> מול שרת <bdi dir="ltr">Ubuntu 24.04</bdi> <a class="src" href="#s-mx-lab">[14]</a>.</li>
+        <li><strong><bdi dir="ltr">RDP</bdi>.</strong> שולחן עבודה של <bdi dir="ltr">Windows</bdi> נפתח בלשונית של <bdi dir="ltr">MyXterm</bdi>, עם <bdi dir="ltr">Network Level Authentication</bdi> ולוח העתקה משותף. נבדק ידנית מ־<bdi dir="ltr">macOS</bdi> מול <bdi dir="ltr">Windows Server 2022</bdi> <a class="src" href="#s-mx-lab">[14]</a>.</li>
+        <li><strong><bdi dir="ltr">VNC</bdi>.</strong> <bdi dir="ltr">session</bdi> שמור של <bdi dir="ltr">VNC</bdi> נפתח בלשונית של <bdi dir="ltr">MyXterm</bdi> כברירת מחדל מאז 0.1.3, ונבדק ידנית מול <bdi dir="ltr">TigerVNC</bdi>; <bdi dir="ltr">Screen Sharing</bdi> נשאר כאפשרות.</li>
+        <li><strong><bdi dir="ltr">Serial</bdi>.</strong> הגדרות קו, <bdi dir="ltr">BREAK</bdi> ופריסטים לקונסולות <bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Juniper</bdi>, <bdi dir="ltr">Arista</bdi> ו־<bdi dir="ltr">FortiGate</bdi>. נבדק רק על זוג <bdi dir="ltr">serial</bdi> וירטואלי, עדיין לא עם מתאם <bdi dir="ltr">USB</bdi> אמיתי.</li>
+        <li><strong>וגם:</strong> <bdi dir="ltr">Telnet</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span>, <bdi dir="ltr">mosh</bdi> דרך ה־<code>mosh-client</code> שלכם <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-002</bdi></span>, <bdi dir="ltr">jump hosts</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-009</bdi></span> וחלוניות מפוצלות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TERM-004</bdi></span>.</li>
+      </ul>
+
+      <h2 id="gaps">מה חסר ב־<bdi dir="ltr">MyXterm</bdi> לעומת <bdi dir="ltr">MobaXterm</bdi></h2>
+      <ul data-i18n="fact">
+        <li><strong>אין שרת <bdi dir="ltr">X</bdi> מובנה.</strong> <bdi dir="ltr">MobaXterm</bdi> כולל שרת כזה <a class="src" href="#s-moba">[1]</a>; ב־<bdi dir="ltr">MyXterm</bdi> צריך להתקין <bdi dir="ltr">XQuartz</bdi>.</li>
+        <li><strong>לשונית <bdi dir="ltr">VNC</bdi> צעירה.</strong> עדיין אין לוח העתקה של <bdi dir="ltr">VNC</bdi>, העברת קבצים או סיסמת <bdi dir="ltr">VNC</bdi> שנשמרת <span class="st st-in_progress"><bdi dir="ltr">in progress</bdi></span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span></li>
+        <li><strong><bdi dir="ltr">RDP</bdi> מצומצם יותר.</strong> אין <bdi dir="ltr">RD Gateway</bdi>, אין מסכים מרובים ואין הפניית כוננים או שמע.</li>
+        <li><strong>אין <bdi dir="ltr">macros</bdi>, <bdi dir="ltr">plugins</bdi>, עורך טקסט, ניטור מרחוק או שרתים מובנים.</strong> הכול <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">AUTO-001</bdi></span> <span class="id"><bdi dir="ltr">PLUG-001</bdi></span> <span class="id"><bdi dir="ltr">EDIT-001</bdi></span> <span class="id"><bdi dir="ltr">MON-001</bdi></span> <span class="id"><bdi dir="ltr">SRV-001</bdi></span>.</li>
+        <li><strong>הייבוא מביא רק <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi>.</strong> סיסמאות, <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> דרך <bdi dir="ltr">gateway</bdi> וסוגי <bdi dir="ltr">sessions</bdi> אחרים נשארים מאחור.</li>
+        <li><strong>בשלות.</strong> גרסאות יציבות רק מאז דצמבר 2026; רוב היכולות <bdi dir="ltr">partial</bdi>; לא בוצעה ביקורת אבטחה של צד שלישי.</li>
+      </ul>
+      <p data-i18n="fact">ההשוואה המלאה, יכולת אחרי יכולת, מול הדפים של <bdi dir="ltr">Mobatek</bdi> עצמה, כולל <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi>, נמצאת בדף <a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download-macos">הורדת <bdi dir="ltr">MyXterm</bdi> ל־<bdi dir="ltr">Mac</bdi></a> <a class="btn" href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi>: השוואה מלאה</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mm-1">
+        <h3 id="faq-mm-1">האם יש גרסה של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">macOS</bdi>?</h3>
+        <p>לא. <bdi dir="ltr">Mobatek</bdi> מפרסמת את <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Windows</bdi> בלבד. ה־<bdi dir="ltr">changelog</bdi> שלה מזכיר את <bdi dir="ltr">macOS</bdi> רק להרצת תוכנת ה־<bdi dir="ltr">Windows</bdi> תחת <bdi dir="ltr">Wine</bdi>, שלא בדקנו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mm-2">
+        <h3 id="faq-mm-2">האם יש חלופה חינמית ל־<bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi>?</h3>
+        <p>כמה אפליקציות חינמיות מכסות חלקים ממנו. <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">electerm</bdi> חינמיות ובקוד פתוח ברישיון <bdi dir="ltr">MIT</bdi>; ל־<bdi dir="ltr">Royal TSX</bdi> ול־<bdi dir="ltr">Termius</bdi> יש מצבים חינמיים עם מגבלות. <bdi dir="ltr">MyXterm</bdi> חינמי ברישיון <bdi dir="ltr">Apache-2.0</bdi> עם מהדורה אחת, ומאגד <bdi dir="ltr">sessions</bdi> שמורים, לוח <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">tunnels</bdi>, לשונית <bdi dir="ltr">RDP</bdi> וקונסולה טורית באפליקציית <bdi dir="ltr">Mac</bdi> אחת, אבל זה פרויקט צעיר.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mm-3">
+        <h3 id="faq-mm-3">האם <bdi dir="ltr">MyXterm</bdi> כולל שרת <bdi dir="ltr">X</bdi> כמו <bdi dir="ltr">MobaXterm</bdi>?</h3>
+        <p>לא. <bdi dir="ltr">MyXterm</bdi> מפנה <bdi dir="ltr">X11</bdi> לשרת ה־<bdi dir="ltr">X</bdi> ב־<bdi dir="ltr">Mac</bdi> שלכם, שהוא <bdi dir="ltr">XQuartz</bdi>, הורדה חינמית נפרדת. הוא מזהה את <bdi dir="ltr">XQuartz</bdi> ומציע להפעיל אותו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mm-4">
+        <h3 id="faq-mm-4">האם אפשר להעביר את ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi>?</h3>
+        <p>כן, את אלה של <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi>. ייצאו אותם ב־<bdi dir="ltr">MobaXterm</bdi> ב־<bdi dir="ltr">Windows</bdi> וייבאו את הקובץ ב־<bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Mac</bdi>. התיקיות מגיעות איתם; סיסמאות לא נקראות לעולם, ו־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">serial</bdi>, <bdi dir="ltr">Telnet</bdi> וסוגים אחרים מדולגים ונספרים.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">דפי היצרנים נקראו ב־4 בדצמבר 2026. יצרנים משנים את הדפים, המחירים והרישיונות שלהם; הדפים המקושרים כאן הם המחייבים. סטטוסי <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba">דפי הבית והיכולות של <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/"><bdi dir="ltr">mobaxterm.mobatek.net</bdi></a>, <a href="https://mobaxterm.mobatek.net/features.html"><bdi dir="ltr">mobaxterm.mobatek.net/features.html</bdi></a></li>
+        <li id="s-moba-dl">דף ההורדה של <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/download.html"><bdi dir="ltr">mobaxterm.mobatek.net/download.html</bdi></a></li>
+        <li id="s-moba-log">ה־<bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MobaXterm</bdi>, גרסאות 26.2 ו־26.1: <a href="https://mobaxterm.mobatek.net/download-home-edition.html"><bdi dir="ltr">mobaxterm.mobatek.net/download-home-edition.html</bdi></a></li>
+        <li id="s-xquartz"><bdi dir="ltr">XQuartz</bdi>: <a href="https://www.xquartz.org/"><bdi dir="ltr">xquartz.org</bdi></a></li>
+        <li id="s-winapp"><bdi dir="ltr">Windows App</bdi> ב־<bdi dir="ltr">Mac App Store</bdi>: <a href="https://apps.apple.com/us/app/windows-app/id1295203466"><bdi dir="ltr">apps.apple.com/us/app/windows-app/id1295203466</bdi></a></li>
+        <li id="s-apple"><bdi dir="ltr">Apple</bdi>, <bdi dir="ltr">Screen Sharing</bdi> ב־<bdi dir="ltr">Mac</bdi>: <a href="https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac"><bdi dir="ltr">support.apple.com/guide/mac-help/mh14066</bdi></a></li>
+        <li id="s-royal"><bdi dir="ltr">Royal TSX</bdi> ל־<bdi dir="ltr">macOS</bdi>, יכולות ומהדורות: <a href="https://www.royalapps.com/ts/mac/features"><bdi dir="ltr">royalapps.com/ts/mac/features</bdi></a></li>
+        <li id="s-termius">דפי הבית והתמחור של <bdi dir="ltr">Termius</bdi>: <a href="https://termius.com/"><bdi dir="ltr">termius.com</bdi></a>, <a href="https://termius.com/pricing"><bdi dir="ltr">termius.com/pricing</bdi></a></li>
+        <li id="s-crt">יכולות <bdi dir="ltr">SecureCRT</bdi> ותמחור <bdi dir="ltr">VanDyke</bdi>: <a href="https://www.vandyke.com/products/securecrt/features.html"><bdi dir="ltr">vandyke.com/products/securecrt/features.html</bdi></a>, <a href="https://www.vandyke.com/pricing/"><bdi dir="ltr">vandyke.com/pricing</bdi></a></li>
+        <li id="s-tabby">ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">Tabby</bdi>: <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a></li>
+        <li id="s-electerm">ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">electerm</bdi>: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
+        <li id="s-mx-feat">רשימת היכולות של <bdi dir="ltr">MyXterm</bdi> עם סטטוסים: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a></li>
+        <li id="s-mx-log">ה־<bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
+        <li id="s-mx-lab">יומן המעבדה של <bdi dir="ltr">MyXterm</bdi> מ־30 בנובמבר 2026 (<bdi dir="ltr">X11</bdi> מ־<bdi dir="ltr">macOS</bdi>, הקלדה בלשונית <bdi dir="ltr">RDP</bdi>): <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md"><bdi dir="ltr">docs/testing/LAB_2026-11-30.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/mobaxterm-for-mac" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/mobaxterm-for-mac" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/mobaxterm-for-mac" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/mobaxterm-for-mac" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/mobaxterm-for-mac" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/mobaxterm-for-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/mobaxterm-for-mac" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/mobaxterm-for-mac" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

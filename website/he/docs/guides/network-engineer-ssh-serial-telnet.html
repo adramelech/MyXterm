@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH, חיבור טורי ו־Telnet למהנדסי רשת | MyXterm</title>
+  <meta name="description" content="הגדרות קונסולה, מתאמי USB־serial, Telnet, אלגוריתמי SSH ישנים, פקודות מרוכזות עם canary תחילה, לוגים של sessions ו־SCP לראוטרים, סוויצ&#x27;ים ופיירוולים.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/docs/guides/network-engineer-ssh-serial-telnet">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH, חיבור טורי ו־Telnet למהנדסי רשת | MyXterm">
+  <meta property="og:description" content="הגדרות קונסולה, מתאמי USB־serial, Telnet, אלגוריתמי SSH ישנים, פקודות מרוכזות עם canary תחילה, לוגים של sessions ו־SCP לראוטרים, סוויצ&#x27;ים ופיירוולים.">
+  <meta property="og:url" content="https://myxterm.org/he/docs/guides/network-engineer-ssh-serial-telnet">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH, חיבור טורי ו־Telnet למהנדסי רשת | MyXterm">
+  <meta name="twitter:description" content="הגדרות קונסולה, מתאמי USB־serial, Telnet, אלגוריתמי SSH ישנים, פקודות מרוכזות עם canary תחילה, לוגים של sessions ו־SCP לראוטרים, סוויצ&#x27;ים ופיירוולים.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "תיעוד", "item": "https://myxterm.org/he/docs/"}, {"@type": "ListItem", "position": 3, "name": "מדריכים", "item": "https://myxterm.org/he/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "SSH, פורט טורי ו־Telnet למהנדסי רשת", "item": "https://myxterm.org/he/docs/guides/network-engineer-ssh-serial-telnet"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "SSH, חיבור טורי ו־Telnet למהנדסי רשת: הגדרה שעובדת", "description": "הגדרות קונסולה, מתאמי USB־serial, Telnet, אלגוריתמי SSH ישנים, פקודות מרוכזות עם canary תחילה, לוגים של sessions ו־SCP לראוטרים, סוויצ'ים ופיירוולים.", "datePublished": "2026-12-01", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/docs/guides/network-engineer-ssh-serial-telnet", "image": "https://myxterm.org/assets/crops/highlight-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "באילו הגדרות מסוף משתמשים בפורט קונסולה של Cisco?", "acceptedAnswer": {"@type": "Answer", "text": "9600 bps, 8 ביטי נתונים, ללא parity, ביט עצירה אחד וללא בקרת זרימה, בכתיבה מקוצרת 9600 8N1. זה מה שההערה של Cisco לפתרון תקלות ממליצה עבור קונסולות של ראוטרים."}}, {"@type": "Question", "name": "למה SSH אומר no matching key exchange method found?", "acceptedAnswer": {"@type": "Answer", "text": "המכשיר מציע רק אלגוריתמים ש־OpenSSH אצלכם כבר לא מפעיל כברירת מחדל. הוסיפו את האלגוריתם הישן עבור ה־host הזה בלבד, למשל KexAlgorithms +diffie-hellman-group1-sha1 בבלוק Host, ואף פעם לא תחת Host *."}}, {"@type": "Question", "name": "איך מריצים את אותה פקודה על הרבה סוויצ'ים בבטחה?", "acceptedAnswer": {"@type": "Answer", "text": "הקפיאו את רשימת היעדים, הריצו קודם על מכשיר canary אחד, קראו את הפלט שלו, ואז המשיכו בגלים קטנים ועצרו בכל שגיאה או פלט לא צפוי. לשינויים שעלולים לנתק אתכם, השתמשו ב־confirmed commit או ב־reload מתוזמן."}}, {"@type": "Question", "name": "איך מעתיקים קובץ לסוויץ' שאין בו SFTP?", "acceptedAnswer": {"@type": "Answer", "text": "השתמשו ב־SCP אם המכשיר תומך בו. עם OpenSSH 9.0 ומעלה, הוסיפו -O כדי ש־scp ישתמש בפרוטוקול הישן. TFTP ו־ZMODEM הם אפשרויות נוספות. השוו checksum אחרי ההעברה."}}, {"@type": "Question", "name": "האם Telnet בטוח לשימוש?", "acceptedAnswer": {"@type": "Answer", "text": "Telnet שולח הכול, כולל סיסמאות, בטקסט גלוי. השתמשו בו רק ברשת ניהול מבודדת או במעבדה מקומית, רצוי דרך jump host ברשת הזו, ואף פעם לא עם סיסמה שאתם משתמשים בה במקום אחר."}}, {"@type": "Question", "name": "אילו כלי מסוף תומכים בקונסולות טוריות וב־Telnet?", "acceptedAnswer": {"@type": "Answer", "text": "PuTTY, SecureCRT, Xshell, WindTerm, MobaXterm, Tabby ו־electerm מציינים גם פורט טורי וגם Telnet; mRemoteNG מציין Telnet אבל לא פורט טורי. ל־SecureCRT, Xshell, WindTerm, MobaXterm ו־mRemoteNG יש גם דרך מובנית לשלוח פקודה אחת למספר sessions פתוחים. גם ל־MyXterm יש פורט טורי ו־Telnet, אבל התמיכה הטורית שלו עדיין לא נבדקה על חומרת USB אמיתית."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/" aria-current="true">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/docs/">תיעוד</a> / <a href="/he/docs/guides/">מדריכים</a> / <bdi dir="ltr">SSH</bdi>, חיבור טורי ו־<bdi dir="ltr">Telnet</bdi> למהנדסי רשת</p>
+      <article class="doc guide">
+      <h1><bdi dir="ltr">SSH</bdi>, חיבור טורי ו־<bdi dir="ltr">Telnet</bdi> למהנדסי רשת: הגדרה שעובדת</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם <time datetime="2026-12-01">01.12.2026</time> · <a href="/he/docs/guides/">כל המדריכים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> ציוד רשת דורש מהמסוף יותר משרתים: קונסולה טורית עם <bdi dir="ltr">BREAK</bdi> אמיתי, <bdi dir="ltr">Telnet</bdi> לקונסולות שרת ולמכשירים ישנים, אלגוריתמי <bdi dir="ltr">SSH</bdi> ישנים שמופעלים לכל מכשיר בנפרד (לעולם לא גלובלית), דרך להריץ פקודה אחת על הרבה מכשירים שמתחילה ב־<bdi dir="ltr">canary</bdi> יחיד, לוגים של <bdi dir="ltr">sessions</bdi> שפועלים עוד לפני שצריכים אותם, ו־<bdi dir="ltr">SCP</bdi> כשהמכשיר מסרב ל־<bdi dir="ltr">SFTP</bdi>.</p>
+      </div>
+
+      <p>לקוח <bdi dir="ltr">SSH</bdi> של איש <bdi dir="ltr">sysadmin</bdi> מניח שבצד השני יש מכונת <bdi dir="ltr">Linux: shell</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">OpenSSH</bdi> מודרני. ציוד רשת שובר כל אחת מההנחות האלה. לסוויץ' שאתם מצילים עדיין אין כתובת <bdi dir="ltr">IP</bdi>. הפיירוול בסניף מדבר ניב של <bdi dir="ltr">SSH</bdi> משנת 2012. הראוטר מקבל <bdi dir="ltr">SCP</bdi> אבל עונה ל־<bdi dir="ltr">SFTP</bdi> "<bdi dir="ltr">subsystem request failed</bdi>". והשינוי שאתם עומדים לבצע יכול לנתק את אותו <bdi dir="ltr">session</bdi> שבו אתם מקלידים אותו.</p>
+      <p>המדריך הזה עובר על ההגדרה שעובדת ביום כזה, עם הפקודות וההגדרות שתקלידו בפועל.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#serial">קונסולות טוריות</a></li><li><a href="#telnet"><bdi dir="ltr">Telnet</bdi></a></li><li><a href="#legacy"><bdi dir="ltr">SSH</bdi> ישן</a></li><li><a href="#pagers"><bdi dir="ltr">Pagers</bdi></a></li><li><a href="#bulk">פקודה אחת, הרבה מכשירים</a></li><li><a href="#logs">לוגים של <bdi dir="ltr">sessions</bdi></a></li><li><a href="#files">העברת קבצים</a></li><li><a href="#x11"><bdi dir="ltr">X11</bdi></a></li><li><a href="#tools">מה הכלים מציעים</a></li><li><a href="#checklist">צ'קליסט</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="serial">קונסולות טוריות: הכבל לרגע שבו שום דבר אחר לא עובד</h2>
+      <p>פורט הקונסולה הוא הדרך להגדיר מכשיר חדש מהקופסה, לשחזר סיסמה ולצפות באתחול אחרי שדרוג כושל. בהערת פתרון התקלות של <bdi dir="ltr">Cisco</bdi> מופיעות ההגדרות שמתאימות לרוב הציוד: <bdi dir="ltr">9600 bps</bdi>, 8 ביטי נתונים, בלי <bdi dir="ltr">parity</bdi>, ביט עצירה אחד, בלי בקרת זרימה <a class="src" href="#s-cisco">[1]</a>. מקצרים את זה ל־"<bdi dir="ltr">9600 8N1</bdi>". אם מקבלים ג'יבריש, נסו 115200; חלק מהפלטפורמות מגיעות כך, ומישהו אולי שינה את המהירות.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg5-title dg5-desc" viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg5-title">שתי דרכים להגיע לפורט קונסולה</title>
+          <desc id="dg5-desc">ישיר: מחשב נייד, מתאם <bdi dir="ltr">USB</bdi>־<bdi dir="ltr">serial</bdi>, כבל <bdi dir="ltr">rollover</bdi>, פורט הקונסולה של המכשיר. מרוחק: המחשב הנייד מתחבר ב־<bdi dir="ltr">SSH</bdi> או ב־<bdi dir="ltr">Telnet</bdi> לשרת קונסולות, שיש לו קווים טוריים להרבה מכשירים.</desc>
+          <defs><marker id="dg5-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="dg-head" x="20" y="28">ישיר</text>
+          <rect class="dg-box" x="20" y="40" width="150" height="60" rx="8"/><text x="95" y="75" text-anchor="middle">מחשב נייד</text>
+          <rect class="dg-box" x="210" y="40" width="150" height="60" rx="8"/><text x="285" y="66" text-anchor="middle"><bdi dir="ltr">USB</bdi>־<bdi dir="ltr">serial</bdi></text><text class="dg-small" x="285" y="86" text-anchor="middle">מתאם</text>
+          <rect class="dg-box" x="400" y="40" width="130" height="60" rx="8"/><text x="465" y="66" text-anchor="middle"><bdi dir="ltr">Rollover</bdi></text><text class="dg-small" x="465" y="86" text-anchor="middle">כבל</text>
+          <rect class="dg-accent" x="570" y="40" width="130" height="60" rx="8"/><text x="635" y="66" text-anchor="middle">קונסולה</text><text class="dg-small" x="635" y="86" text-anchor="middle">פורט</text>
+          <line class="dg-line" x1="170" y1="70" x2="206" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="360" y1="70" x2="396" y2="70" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="530" y1="70" x2="566" y2="70" marker-end="url(#dg5-ah)"/>
+          <text class="dg-head" x="20" y="146">מרוחק</text>
+          <rect class="dg-box" x="20" y="158" width="150" height="60" rx="8"/><text x="95" y="193" text-anchor="middle">מחשב נייד</text>
+          <rect class="dg-box" x="290" y="158" width="170" height="60" rx="8"/><text x="375" y="184" text-anchor="middle">שרת קונסולות</text><text class="dg-small" x="375" y="204" text-anchor="middle">פורט <bdi dir="ltr">TCP</bdi> אחד לכל קו</text>
+          <line class="dg-line" x1="170" y1="188" x2="286" y2="188" marker-end="url(#dg5-ah)"/>
+          <text class="dg-small" x="230" y="176" text-anchor="middle"><bdi dir="ltr">SSH</bdi> או <bdi dir="ltr">Telnet</bdi></text>
+          <rect class="dg-accent" x="520" y="140" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="160" text-anchor="middle">קונסולה של <bdi dir="ltr">core-sw-01</bdi></text>
+          <rect class="dg-accent" x="520" y="176" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="196" text-anchor="middle">קונסולה של <bdi dir="ltr">fw-edge-01</bdi></text>
+          <rect class="dg-accent" x="520" y="212" width="180" height="30" rx="6"/><text class="dg-small" x="610" y="232" text-anchor="middle">קונסולה של <bdi dir="ltr">rtr-wan-01</bdi></text>
+          <line class="dg-line" x1="460" y1="180" x2="516" y2="155" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="188" x2="516" y2="191" marker-end="url(#dg5-ah)"/>
+          <line class="dg-line" x1="460" y1="196" x2="516" y2="227" marker-end="url(#dg5-ah)"/>
+        </svg>
+        <figcaption>ישירות עם מתאם <bdi dir="ltr">USB</bdi>, או מרחוק דרך שרת קונסולות שממפה כל קו טורי לפורט ברשת.</figcaption>
+      </figure>
+      <p>במתאם הולך רוב הזמן האבוד:</p>
+      <ul>
+        <li><strong><bdi dir="ltr">macOS</bdi>:</strong> השתמשו בהתקן <code>/dev/cu.usbserial-…</code> ולא ב־<code>/dev/tty.usbserial-…</code>. ההתקן <code>tty.</code> ממתין לאות <bdi dir="ltr">carrier</bdi> שפורט קונסולה אף פעם לא שולח, ולכן ה־<bdi dir="ltr">session</bdi> פשוט נתקע.</li>
+        <li><strong><bdi dir="ltr">Linux</bdi>:</strong> המתאם הוא בדרך כלל <code>/dev/ttyUSB0</code>, או <code>/dev/ttyACM0</code> עבור קונסולות <bdi dir="ltr">USB</bdi> מובנות במכשיר. "<bdi dir="ltr">Permission denied</bdi>" אומר שהמשתמש שלכם לא בקבוצה שבבעלותה ההתקן: <code>dialout</code> ב־<bdi dir="ltr">Debian</bdi> וב־<bdi dir="ltr">Ubuntu</bdi>, <code>uucp</code> ב־<bdi dir="ltr">Arch</bdi>. הוסיפו את עצמכם, ואז התנתקו והתחברו מחדש.</li>
+        <li><strong><bdi dir="ltr">Windows</bdi>:</strong> זה פורט <bdi dir="ltr">COM</bdi>, והמספר משתנה כשמחברים ליציאת <bdi dir="ltr">USB</bdi> אחרת. בדקו ב־<bdi dir="ltr">Device Manager</bdi> לפני שמאשימים את הכבל.</li>
+      </ul>
+      <p><bdi dir="ltr">BREAK</bdi> חשוב יותר ממה שנראה. בראוטרים רבים <bdi dir="ltr">BREAK</bdi> בזמן האתחול מכניס אתכם ל־<bdi dir="ltr">ROM monitor</bdi>, ושם מתחיל שחזור סיסמה. מסוף שלא יכול לשלוח <bdi dir="ltr">BREAK</bdi> אמיתי (מצב קו, לא תו) משאיר אתכם עם מכשיר שאי אפשר להיכנס אליו.</p>
+
+      <h2 id="telnet"><bdi dir="ltr">Telnet</bdi> עדיין קיים, אז הכילו אותו</h2>
+      <p>תפגשו <bdi dir="ltr">Telnet</bdi> בשרתי קונסולות, באמולטורים של <bdi dir="ltr">lab</bdi>, ובציוד ישן יותר מחלק מהעמיתים שלכם. הוא שולח הכול, כולל סיסמאות, בטקסט גלוי. זה מקובל ברשת ניהול מבודדת או ב־<bdi dir="ltr">lab</bdi> על המחשב שלכם. זה לא מקובל ברשת <bdi dir="ltr">LAN</bdi> משרדית.</p>
+      <p>כללים מעשיים: הגיעו למכשירי <bdi dir="ltr">Telnet</bdi> בלבד דרך <bdi dir="ltr">jump host</bdi> ברשת הניהול ולא ישירות; גרמו ללשונית להציג "לא מוצפן" כדי שאף אחד לא יטעה אותה ב־<bdi dir="ltr">SSH</bdi>; ולעולם אל תשתמשו בסיסמה במכשיר <bdi dir="ltr">Telnet</bdi> אם אתם משתמשים בה גם איפשהו בחיבור מוצפן.</p>
+
+      <h2 id="legacy"><bdi dir="ltr">SSH</bdi> ישן על ציוד ישן</h2>
+      <p><bdi dir="ltr">OpenSSH</bdi> מודרני מכבה אלגוריתמים שמכשירים ישנים עדיין צריכים. מאז <bdi dir="ltr">OpenSSH 8.8</bdi> (26 בספטמבר 2021), חתימות <bdi dir="ltr">RSA</bdi> עם <bdi dir="ltr">SHA-1</bdi> (<code>ssh-rsa</code>) מושבתות כברירת מחדל <a class="src" href="#s-ssh88">[2]</a>, והחלפות מפתחות ישנות יותר הוסרו קודם לכן. התוצאה היא סירוב עוד לפני שרואים בקשת התחברות:</p>
+      <pre><code>Unable to negotiate with 192.0.2.50 port 22: no matching key exchange method found.
+Their offer: diffie-hellman-group1-sha1</code></pre>
+      <p>התיקון הוא להוסיף את האלגוריתם הישן עבור אותו <bdi dir="ltr">host</bdi> בלבד. ה־<code>+</code> מוסיף אותו לרשימת ברירת המחדל במקום להחליף את הרשימה, כך שאלגוריתמים מודרניים עדיין מועדפים <a class="src" href="#s-legacy">[3]</a>:</p>
+      <pre><code>Host branch-fw-01
+    HostName 192.0.2.50
+    KexAlgorithms +diffie-hellman-group1-sha1
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa</code></pre>
+      <p>אל תשימו את זה תחת <code>Host *</code>. תחלישו כל חיבור כדי לתקן מכשיר אחד. <bdi dir="ltr">OpenSSH</bdi> עצמו מכנה את <bdi dir="ltr">group1</bdi> חלש ואומר שהפעלה מחדש של אלה היא פתרון זמני עד שהמכשיר יעודכן <a class="src" href="#s-legacy">[3]</a>. שמרו רשימה של המכשירים שצריכים את זה; זו גם רשימת השדרוגים שלכם.</p>
+
+      <h2 id="pagers">כבו את ה־<bdi dir="ltr">pager</bdi> לפני שמתעדים משהו</h2>
+      <p>ממשקי <bdi dir="ltr">CLI</bdi> של רשת מחלקים פלט ארוך לעמודים עם <code>--More--</code>, מה שמקלקל העתקה, לוגים וסקריפטים. כבו אותו ל־<bdi dir="ltr">session</bdi>: <code>terminal length 0</code> ב־<bdi dir="ltr">Cisco IOS</bdi> ובדומיו, <code>set cli screen-length 0</code> ב־<bdi dir="ltr">Junos</bdi>, או העבירו פקודה בודדת דרך <code>| no-more</code> ב־<bdi dir="ltr">Junos</bdi>. אם המסוף שלכם יכול לשלוח פקודה אחרי ההתחברות, שימו שם את פקודת ה־<bdi dir="ltr">pager</bdi>.</p>
+
+      <h2 id="bulk">פקודה אחת על הרבה מכשירים: <bdi dir="ltr">canary</bdi> תחילה</h2>
+      <p>במוקדם או במאוחר צריך לבדוק או לשנות את אותו דבר בארבעים סוויצ'ים. יש שני כלים שונים מאוד לכך, וכשמערבבים ביניהם מתחילות תקלות.</p>
+      <ul>
+        <li><strong><bdi dir="ltr">Broadcast typing</bdi></strong> שולח את ההקלדות שלכם לכמה <bdi dir="ltr">sessions</bdi> פתוחים בבת אחת. זה נוח לעבודה אינטראקטיבית על שניים או שלושה מכשירים דומים. זה מסוכן לשינויים: אתם לא רואים את ארבעים הפלטים, וטעות הקלדה מגיעה לכולם בבת אחת.</li>
+        <li><strong><bdi dir="ltr">Run on N hosts</bdi></strong> שולח פקודה אחת לרשימה ואוסף את התוצאות לפי מכשיר. זה מה שצריך לשינויים, כל עוד מתחילים בקטן.</li>
+      </ul>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg6-title dg6-desc" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg6-title">הרצה עם <bdi dir="ltr">canary</bdi> תחילה על הרבה מכשירים</title>
+          <desc id="dg6-desc">הציגו תצוגה מקדימה של רשימת היעדים, הריצו על מכשיר <bdi dir="ltr">canary</bdi> אחד, קראו את התוצאה, ואז המשיכו בגלים: כמה מכשירים ואחר כך השאר. פלט לא צפוי בכל שלב עוצר את ההרצה.</desc>
+          <defs><marker id="dg6-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="90" y="74" text-anchor="middle">תצוגה מקדימה</text><text class="dg-small" x="90" y="98" text-anchor="middle">40 יעדים, קפואים</text>
+          <rect class="dg-accent" x="200" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="270" y="74" text-anchor="middle"><bdi dir="ltr">Canary</bdi></text><text class="dg-small" x="270" y="98" text-anchor="middle">מכשיר אחד</text>
+          <rect class="dg-box" x="380" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="450" y="74" text-anchor="middle">גל 2</text><text class="dg-small" x="450" y="98" text-anchor="middle">4 מכשירים</text>
+          <rect class="dg-box" x="560" y="40" width="140" height="80" rx="8"/><text class="dg-head" x="630" y="74" text-anchor="middle">גל 3</text><text class="dg-small" x="630" y="98" text-anchor="middle">ה־35 האחרים</text>
+          <line class="dg-line" x1="160" y1="80" x2="196" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="340" y1="80" x2="376" y2="80" marker-end="url(#dg6-ah)"/>
+          <line class="dg-line" x1="520" y1="80" x2="556" y2="80" marker-end="url(#dg6-ah)"/>
+          <text class="dg-ok-text" x="360" y="28" text-anchor="middle">אתם קוראים את התוצאה, ואז לוחצים <bdi dir="ltr">Continue</bdi></text>
+          <line class="dg-warn" x1="270" y1="120" x2="270" y2="186"/>
+          <line class="dg-warn" x1="450" y1="120" x2="450" y2="186"/>
+          <line class="dg-warn" x1="630" y1="120" x2="630" y2="186"/>
+          <rect class="dg-prod" x="200" y="186" width="500" height="44" rx="8"/>
+          <text class="dg-prod-text" x="450" y="214" text-anchor="middle">שגיאה, <bdi dir="ltr">timeout</bdi> או פלט לא צפוי: עצירה</text>
+        </svg>
+        <figcaption>הריצו על מכשיר אחד, בדקו אותו, ואז הרחיבו. אותו רעיון כמו <bdi dir="ltr">canary release</bdi>, מיושם על שינוי ב־<bdi dir="ltr">CLI</bdi>.</figcaption>
+      </figure>
+      <p>הקפיאו את רשימת היעדים לפני שמתחילים, כך שעריכה של ה־<bdi dir="ltr">inventory</bdi> באמצע לא תשנה מי מקבל את הפקודה. בדקו בעצמכם את הפלט של ה־<bdi dir="ltr">canary</bdi>, לא רק את קוד היציאה שלו; בציוד רשת, פקודה ש"הצליחה" עדיין יכולה להדפיס <code>% Invalid input</code>. קבצו את התוצאות לפי פלט זהה, כך ששלושת המכשירים שענו אחרת בולטים מתוך שלושים ושבעה שמסכימים.</p>
+      <p>לשינויים שעלולים לנתק אתכם, תנו למכשיר דרך חזרה. ב־<bdi dir="ltr">Junos</bdi>, <code>commit confirmed 10</code> מבטל את השינוי אחרי 10 דקות אלא אם מאשרים אותו <a class="src" href="#s-junos">[4]</a>. ב־<bdi dir="ltr">Cisco IOS</bdi> ההרגל הישן הוא <code>reload in 10</code> לפני השינוי ו־<code>reload cancel</code> אחריו. אם אתם כותבים סקריפט במקום זאת, <code>serial</code> של <bdi dir="ltr">Ansible</bdi> מקבל רשימה של גדלי אצווה, כמו <code>1</code>, אחר כך <code>"10%"</code>, ואחר כך <code>"100%"</code> <a class="src" href="#s-ansible">[5]</a>.</p>
+
+      <h2 id="logs">לוגים של <bdi dir="ltr">sessions</bdi>: פועלים לפני שצריכים אותם</h2>
+      <p>בקשות שינוי שואלות מה עשיתם ומה המכשיר אמר. זיכרון הוא לא ראיה. תעדו כל <bdi dir="ltr">session</bdi> לקובץ, בשם שמאפשר למצוא אותו אחר כך, למשל <code>2026-12-01_ams1-fw-prod-01.log</code>, עם חותמת זמן בכל שורה. שני דברים משתבשים בלוגים: הלוג מפסיק בשקט כשהדיסק מתמלא, וסיסמאות שהוקלדו בבקשת התחברות נכנסות לקובץ. יכולת לוג צריכה להיכשל בקול רם במקרה הראשון, ולתעד רק מה שהמכשיר שלח במקרה השני.</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/terminal-highlight-dark.png" aria-label="הצגת חלון מלא: לוג מסוף עם שורות link-down, שגיאה ו־timeout מודגשות."><img src="/assets/crops/highlight-detail.png" width="760" height="250" loading="lazy" decoding="async" alt="פלט מסוף עם שורות מודגשות: ממשק שעבר למצב down באדום, שכן BGP שהוקם בירוק, אזהרות בענבר, ושגיאות timed out."></a><figcaption>הדגשת מילות מפתח ב־<bdi dir="ltr">MyXterm</bdi>: שגיאות, שינויי מצב ואזהרות בולטים בלוג שגולל. נתוני הדגמה סינתטיים. <span class="view-hint">הצגת חלון מלא</span></figcaption></figure>
+
+      <h2 id="files">להעביר קבצים אל המכשיר וממנו</h2>
+      <p>שדרוג <bdi dir="ltr">firmware</bdi> או משיכת קובץ הגדרות פירושם העברת קבצים, וציוד רשת בררני לגבי הדרך.</p>
+      <div class="table-wrap" role="region" aria-label="שיטות להעברת קבצים לציוד רשת" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">שיטה</th><th scope="col">מתי מתאים</th><th scope="col">שימו לב ל־</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">SFTP</bdi></th><td data-label="מתי">שרתים, פיירוולים רבים ומכשירים חדשים יותר</td><td data-label="שימו לב">הרבה סוויצ'ים וראוטרים בכלל לא מריצים <bdi dir="ltr">subsystem</bdi> של <bdi dir="ltr">SFTP</bdi>.</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">SCP</bdi></th><td data-label="מתי">מכשירים עם <bdi dir="ltr">SSH</bdi> בלי <bdi dir="ltr">SFTP</bdi></td><td data-label="שימו לב">מאז <bdi dir="ltr">OpenSSH 9.0</bdi> (8 באפריל 2022), <code>scp</code> משתמש כברירת מחדל בפרוטוקול <bdi dir="ltr">SFTP</bdi>; הוסיפו <code>-O</code> לפרוטוקול הישן שהמכשירים האלה מצפים לו <a class="src" href="#s-ssh90">[6]</a>.</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">TFTP</bdi></th><td data-label="מתי">המכשיר מושך משרת, למשל <code>copy running-config tftp:</code></td><td data-label="שימו לב">בלי אימות ובלי הצפנה. הריצו את השרת רק לזמן ההעברה, ברשת הניהול.</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">ZMODEM</bdi></th><td data-label="מתי">קובץ דרך ה־<bdi dir="ltr">session</bdi> שכבר יש לכם, כולל קונסולה טורית</td><td data-label="שימו לב">איטי בקונסולה של <bdi dir="ltr">9600 bps</bdi>; המסוף שלכם חייב לתמוך בזה.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>כל שיטה שתבחרו, השוו <bdi dir="ltr">checksum</bdi> אחרי ההעברה. פלטפורמות רבות יכולות להדפיס אחד, למשל <code>verify /md5 flash:</code> של <bdi dir="ltr">Cisco</bdi> ואחריו שם הקובץ. <bdi dir="ltr">image</bdi> של <bdi dir="ltr">firmware</bdi> שחסרים בו כמה בתים הוא דרך גרועה לגלות שהקישור נפל.</p>
+
+      <h2 id="x11"><bdi dir="ltr">X11</bdi>, בקצרה</h2>
+      <p>לפעמים הכלי שאתם צריכים הוא גרפי ויושב על <bdi dir="ltr">jump box</bdi>: מציג לכידות, או ממשק ניהול ישן של ספק. <bdi dir="ltr">SSH</bdi> יכול להעביר <bdi dir="ltr">X11</bdi> בשביל זה. העדיפו העברה לא מהימנה (<code>ssh -X</code>), שמגבילה מה התוכנה המרוחקת יכולה לעשות בתצוגה שלכם, על פני מהימנה (<code>ssh -Y</code>). ב־<bdi dir="ltr">macOS</bdi> צריך <bdi dir="ltr">XQuartz</bdi>; ב־<bdi dir="ltr">Windows</bdi>, שרת <bdi dir="ltr">X</bdi> כמו <bdi dir="ltr">VcXsrv</bdi> או <bdi dir="ltr">WSLg</bdi>.</p>
+
+      <h2 id="tools">מה הכלים הנפוצים מציעים למהנדסי רשת</h2>
+      <p>לרוב צוותי הרשת כבר יש כלי מועדף: <bdi dir="ltr">PuTTY</bdi> כי הוא היה שם, <bdi dir="ltr">SecureCRT</bdi> כי המהנדס הבכיר קנה אותו, <bdi dir="ltr">MobaXterm</bdi> כי הוא עושה הכול ב־<bdi dir="ltr">Windows</bdi>. הנה מה שהדפים של כל יצרן אומרים על ארבעת הדברים שהמדריך הזה נשען עליהם יותר מכול.</p>
+      <p data-i18n="fact" class="small muted">נקרא ב־2 בדצמבר 2026, אלא אם ה<a href="#sources">מקורות</a> מציינים תאריך אחר. מקף פירושו שהדפים שקראנו לא אומרים, ולא שהכלי חסר את היכולת.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="פורט טורי, Telnet, תיעוד session ופקודות למספר sessions בכלי מסוף נפוצים" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">כלי</th><th scope="col">טורי</th><th scope="col"><bdi dir="ltr">Telnet</bdi></th><th scope="col"><bdi dir="ltr">Session logs</bdi></th><th scope="col">פקודה אחת למספר <bdi dir="ltr">sessions</bdi></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a></th><td data-label="טורי">קו טורי מקומי <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="Telnet">כן <a class="src" href="#s-putty-ch3">[7]</a></td><td data-label="לוגים">כל הפלט של ה־<bdi dir="ltr">session</bdi>, הפלט הניתן להדפסה בלבד, או חבילות <bdi dir="ltr">SSH</bdi>; שמות קבצים עם תאריך, שעה ו־<bdi dir="ltr">host</bdi> (<code>&amp;Y</code>, <code>&amp;D</code>, <code>&amp;T</code>, <code>&amp;H</code>) <a class="src" href="#s-putty-ch4">[8]</a></td><td data-label="מספר sessions">-</td></tr>
+            <tr><th scope="row"><a href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a></th><td data-label="טורי">כן <a class="src" href="#s-crt">[9]</a></td><td data-label="Telnet"><bdi dir="ltr">Telnet</bdi> ו־<bdi dir="ltr">Telnet/TLS</bdi> <a class="src" href="#s-crt">[9]</a></td><td data-label="לוגים">התחלת לוג בעת החיבור; שמות קבצים עם <bdi dir="ltr">host</bdi>, <bdi dir="ltr">session</bdi>, תיקייה ותאריך (<code>%H</code>, <code>%S</code>, <code>%F</code>, <code>%Y</code>); חותמת זמן בכל שורה <a class="src" href="#s-crt-log">[10]</a></td><td data-label="מספר sessions">הפקודה <bdi dir="ltr">Send Commands to All Sessions</bdi> בחלון <bdi dir="ltr">Command</bdi> <a class="src" href="#s-crt-cmd">[11]</a>; <bdi dir="ltr">Command Manager</bdi>, סרגל כפתורים וסקריפטים ב־<bdi dir="ltr">VBScript</bdi>, <bdi dir="ltr">JScript</bdi>, <bdi dir="ltr">PerlScript</bdi> או <bdi dir="ltr">Python</bdi> <a class="src" href="#s-crt">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/he/xshell-alternative"><bdi dir="ltr">Xshell</bdi></a></th><td data-label="טורי">כן <a class="src" href="#s-xshell">[12]</a></td><td data-label="Telnet">כן <a class="src" href="#s-xshell">[12]</a></td><td data-label="לוגים">תיעוד <bdi dir="ltr">sessions</bdi> עם שמירה אוטומטית ועם כמה פורמטים <a class="src" href="#s-xshell">[12]</a></td><td data-label="מספר sessions"><bdi dir="ltr">Compose Pane</bdi> שולח שורות למספר <bdi dir="ltr">sessions</bdi>; סקריפטים ב־<bdi dir="ltr">VB</bdi>, <bdi dir="ltr">JScript</bdi> ו־<bdi dir="ltr">Python</bdi> <a class="src" href="#s-xshell">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a></th><td data-label="טורי">כן <a class="src" href="#s-windterm">[13]</a></td><td data-label="Telnet">כן <a class="src" href="#s-windterm">[13]</a></td><td data-label="לוגים">תיעוד <bdi dir="ltr">session</bdi> ידני ואוטומטי <a class="src" href="#s-windterm">[13]</a></td><td data-label="מספר sessions"><bdi dir="ltr">Sync Input</bdi> <a class="src" href="#s-windterm">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a></th><td data-label="טורי">סוג <bdi dir="ltr">session</bdi> טורי <a class="src" href="#s-moba">[14]</a></td><td data-label="Telnet">כן <a class="src" href="#s-moba">[14]</a></td><td data-label="לוגים">אפשרות להעתיק את כל הפעילות במסוף לקובץ טקסט <a class="src" href="#s-moba">[14]</a></td><td data-label="מספר sessions"><bdi dir="ltr">MultiExec</bdi>: מציג את כל המסופים ומקליד בכולם בבת אחת <a class="src" href="#s-moba">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a></th><td data-label="טורי">מסוף טורי משולב <a class="src" href="#s-tabby">[15]</a></td><td data-label="Telnet">כן <a class="src" href="#s-tabby">[15]</a></td><td data-label="לוגים">דרך התוסף <bdi dir="ltr">save-output</bdi> <a class="src" href="#s-tabby">[15]</a></td><td data-label="מספר sessions">דרך התוסף <bdi dir="ltr">quick-cmds</bdi>, ללשונית אחת או לכל הלשוניות <a class="src" href="#s-tabby">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/he/mremoteng-alternative"><bdi dir="ltr">mRemoteNG</bdi></a></th><td data-label="טורי">לא מופיע ברשימת הפרוטוקולים שלו <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="Telnet">כן <a class="src" href="#s-mremoteng">[16]</a></td><td data-label="לוגים">-</td><td data-label="מספר sessions">סרגל כלים <bdi dir="ltr">Multi SSH</bdi> <a class="src" href="#s-mrem-menu">[17]</a></td></tr>
+            <tr><th scope="row"><a href="/he/electerm-alternative"><bdi dir="ltr">electerm</bdi></a></th><td data-label="טורי">כן <a class="src" href="#s-electerm">[18]</a></td><td data-label="Telnet">כן <a class="src" href="#s-electerm">[18]</a></td><td data-label="לוגים">-</td><td data-label="מספר sessions">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">כל יכולת של מספר <bdi dir="ltr">sessions</bdi> בטבלה הזו היא מסוג השידור שתואר למעלה: היא שולחת את מה שאתם מקלידים ל־<bdi dir="ltr">sessions</bdi> שכבר פתוחים. אף אחד מהדפים שקראנו לא מתאר הרצת <bdi dir="ltr">canary</bdi> או תוצאות מקובצות לפי מכשיר, ולכן לשינויים כדאי לכתוב סקריפט (ב־<bdi dir="ltr">SecureCRT</bdi> וב־<bdi dir="ltr">Xshell</bdi> יש סקריפטים מובנים) או להשתמש בכלי כמו <bdi dir="ltr">Ansible</bdi>. להעברת קבצים דרך קונסולה, <bdi dir="ltr">WindTerm</bdi> ו־<bdi dir="ltr">Xshell</bdi> מציינים <bdi dir="ltr">XModem</bdi>, <bdi dir="ltr">YModem</bdi> ו־<bdi dir="ltr">ZModem</bdi> <a class="src" href="#s-windterm">[13]</a> <a class="src" href="#s-xshell">[12]</a>; <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">electerm</bdi> מציינים <bdi dir="ltr">Zmodem</bdi> <a class="src" href="#s-tabby">[15]</a> <a class="src" href="#s-electerm">[18]</a>.</p>
+      <p><bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi> ו־<bdi dir="ltr">Remmina</bdi> הושמטו בכוונה: הם בנויים סביב משימות אחרות (סנכרון בין מכשירים, שיתוף בצוות, שולחנות עבודה מרוחקים). <a href="/he/alternatives">להשוואה המלאה</a> של כל שנים־עשר הכלים, עם מחירים ופלטפורמות.</p>
+
+      <h2 id="checklist">רשימת בדיקה, ואיפה <bdi dir="ltr">MyXterm</bdi> עומד</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא מנהל חיבורים ומסוף חינמי ובקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ל־<bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi> ו־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi> (<bdi dir="ltr">notarized</bdi>); גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין אינן חתומות דיגיטלית.</strong> התמיכה הטורית נבדקה על זוג פורטים וירטואליים, עדיין לא על חומרת <bdi dir="ltr">USB</bdi> אמיתית, ו־<bdi dir="ltr">SCP</bdi> עדיין לא פגש ציוד רשת אמיתי.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="רשימת בדיקה למהנדס רשת ומצב MyXterm" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">משימה</th><th scope="col">מה אתם צריכים מהכלי</th><th scope="col"><bdi dir="ltr">MyXterm</bdi> היום</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">גישת קונסולה</th><td data-label="צורך">פורט טורי עם הגדרות קו, <bdi dir="ltr">BREAK</bdi> ו־<bdi dir="ltr">presets</bdi> של יצרנים</td><td data-label="MyXterm">פורט טורי עם <bdi dir="ltr">BREAK</bdi> ו־<bdi dir="ltr">presets</bdi> של <bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Juniper</bdi>, <bdi dir="ltr">Arista</bdi> ו־<bdi dir="ltr">FortiGate</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SER-001</bdi></span></td></tr>
+            <tr><th scope="row">ציוד ישן וציוד מעבדה</th><td data-label="צורך"><bdi dir="ltr">Telnet</bdi>, מסומן בבירור כלא מוצפן</td><td data-label="MyXterm"><bdi dir="ltr">Telnet</bdi> עם פס זהות "<bdi dir="ltr">TELNET</bdi> · <bdi dir="ltr">unencrypted</bdi>" <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span>; <bdi dir="ltr">Telnet</bdi> דרך <bdi dir="ltr">jump host</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">TUN-101</bdi></span></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">SSH</bdi> ישן</th><td data-label="צורך">אלגוריתמים ישנים לפי <bdi dir="ltr">host</bdi>, אף פעם לא בשקט</td><td data-label="MyXterm">סדר אלגוריתמים לכל <bdi dir="ltr">session</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SSH-106</bdi></span>; הסכמה מפורשת לאלגוריתמים ישנים לכל <bdi dir="ltr">host</bdi> <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SSH-015</bdi></span></td></tr>
+            <tr><th scope="row">פקודות בכמות</th><td data-label="צורך">תצוגה מקדימה, <bdi dir="ltr">canary</bdi>, תוצאות לפי מכשיר</td><td data-label="MyXterm">הרצת פקודה על <bdi dir="ltr">hosts</bdi> עם <bdi dir="ltr">canary</bdi> ותוצאות מקובצות <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-002</bdi></span>; שידור קלט בין חלוניות מפוצלות <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-003</bdi></span></td></tr>
+            <tr><th scope="row">ראיות</th><td data-label="צורך">לוגים עם חותמות זמן ותבניות שמות; כשל בקול רם</td><td data-label="MyXterm">תיעוד <bdi dir="ltr">session</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-014</bdi></span>; הדגשת מילות מפתח <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-015</bdi></span></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Files</bdi></th><td data-label="צורך"><bdi dir="ltr">SFTP</bdi>, חלופת <bdi dir="ltr">SCP</bdi>, <bdi dir="ltr">ZMODEM</bdi></td><td data-label="MyXterm"><bdi dir="ltr">SFTP</bdi> על החיבור של הלשונית <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span>; מצב <bdi dir="ltr">SCP</bdi> למכשירים בלי <bdi dir="ltr">SFTP</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span>; <bdi dir="ltr">ZMODEM</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">XFER-101</bdi></span></td></tr>
+            <tr><th scope="row">שלבי התחברות</th><td data-label="צורך">שליחת פקודת ה־<bdi dir="ltr">pager</bdi> אחרי ההתחברות</td><td data-label="MyXterm">סקריפטי התחברות <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-107</bdi></span></td></tr>
+            <tr><th scope="row">כלים גרפיים</th><td data-label="צורך">הפניית <bdi dir="ltr">X11</bdi>, לא מהימנה כברירת מחדל</td><td data-label="MyXterm">הפניית <bdi dir="ltr">X11</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SSH-018</bdi></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>אם אתם עדיין בוחרים כלי, התחילו ב<a href="/he/articles/what-is-a-connection-manager">מהו מנהל חיבורים</a> ובמדריך <a href="/he/docs/guides/manage-many-ssh-sessions">איך מארגנים מלאי גדול</a>. דפי הכלים משווים את <bdi dir="ltr">MyXterm</bdi> למה שצוותי רשת משתמשים בו היום: <a href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a>, <a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a>, <a href="/he/xshell-alternative"><bdi dir="ltr">Xshell</bdi></a>, <a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a>, <a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a>, <a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a>, <a href="/he/mremoteng-alternative"><bdi dir="ltr">mRemoteNG</bdi></a> ו־<a href="/he/electerm-alternative"><bdi dir="ltr">electerm</bdi></a>.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-1">
+        <h3 id="faq-network-1">באילו הגדרות מסוף משתמשים בפורט קונסולה של <bdi dir="ltr">Cisco</bdi>?</h3>
+        <p><bdi dir="ltr">9600 bps</bdi>, 8 ביטי נתונים, ללא <bdi dir="ltr">parity</bdi>, ביט עצירה אחד וללא בקרת זרימה, בכתיבה מקוצרת <bdi dir="ltr">9600 8N1</bdi>. זה מה שההערה של <bdi dir="ltr">Cisco</bdi> לפתרון תקלות ממליצה עבור קונסולות של ראוטרים.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-2">
+        <h3 id="faq-network-2">למה <bdi dir="ltr">SSH</bdi> אומר <bdi dir="ltr">no matching key exchange method found</bdi>?</h3>
+        <p>המכשיר מציע רק אלגוריתמים ש־<bdi dir="ltr">OpenSSH</bdi> אצלכם כבר לא מפעיל כברירת מחדל. הוסיפו את האלגוריתם הישן עבור ה־<bdi dir="ltr">host</bdi> הזה בלבד, למשל <bdi dir="ltr">KexAlgorithms</bdi> +<bdi dir="ltr">diffie-hellman-group1-sha1</bdi> בבלוק <bdi dir="ltr">Host</bdi>, ואף פעם לא תחת <bdi dir="ltr">Host</bdi> *.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-3">
+        <h3 id="faq-network-3">איך מריצים את אותה פקודה על הרבה סוויצ'ים בבטחה?</h3>
+        <p>הקפיאו את רשימת היעדים, הריצו קודם על מכשיר <bdi dir="ltr">canary</bdi> אחד, קראו את הפלט שלו, ואז המשיכו בגלים קטנים ועצרו בכל שגיאה או פלט לא צפוי. לשינויים שעלולים לנתק אתכם, השתמשו ב־<bdi dir="ltr">confirmed commit</bdi> או ב־<bdi dir="ltr">reload</bdi> מתוזמן.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-4">
+        <h3 id="faq-network-4">איך מעתיקים קובץ לסוויץ' שאין בו <bdi dir="ltr">SFTP</bdi>?</h3>
+        <p>השתמשו ב־<bdi dir="ltr">SCP</bdi> אם המכשיר תומך בו. עם <bdi dir="ltr">OpenSSH 9.0</bdi> ומעלה, הוסיפו -<bdi dir="ltr">O</bdi> כדי ש־<bdi dir="ltr">scp</bdi> ישתמש בפרוטוקול הישן. <bdi dir="ltr">TFTP</bdi> ו־<bdi dir="ltr">ZMODEM</bdi> הם אפשרויות נוספות. השוו <bdi dir="ltr">checksum</bdi> אחרי ההעברה.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-5">
+        <h3 id="faq-network-5">האם <bdi dir="ltr">Telnet</bdi> בטוח לשימוש?</h3>
+        <p><bdi dir="ltr">Telnet</bdi> שולח הכול, כולל סיסמאות, בטקסט גלוי. השתמשו בו רק ברשת ניהול מבודדת או במעבדה מקומית, רצוי דרך <bdi dir="ltr">jump host</bdi> ברשת הזו, ואף פעם לא עם סיסמה שאתם משתמשים בה במקום אחר.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-network-6">
+        <h3 id="faq-network-6">אילו כלי מסוף תומכים בקונסולות טוריות וב־<bdi dir="ltr">Telnet</bdi>?</h3>
+        <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">electerm</bdi> מציינים גם פורט טורי וגם <bdi dir="ltr">Telnet</bdi>; <bdi dir="ltr">mRemoteNG</bdi> מציין <bdi dir="ltr">Telnet</bdi> אבל לא פורט טורי. ל־<bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">MobaXterm</bdi> ו־<bdi dir="ltr">mRemoteNG</bdi> יש גם דרך מובנית לשלוח פקודה אחת למספר <bdi dir="ltr">sessions</bdi> פתוחים. גם ל־<bdi dir="ltr">MyXterm</bdi> יש פורט טורי ו־<bdi dir="ltr">Telnet</bdi>, אבל התמיכה הטורית שלו עדיין לא נבדקה על חומרת <bdi dir="ltr">USB</bdi> אמיתית.</p>
+      </section>
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">מקורות 1 עד 6 נקראו ב־1 בדצמבר 2026, מקורות 7 עד 18 ב־2 בדצמבר 2026. יצרנים משנים את הדפים שלהם; בדקו את המקור לפני שאתם מחליטים. המצבים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q>חלקי</q> פירושו שהיכולת עובדת באפליקציה אבל עדיין לא עומדת בכל קריטריוני הקבלה שלה.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-cisco"><bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Troubleshoot and Apply Correct Terminal Emulator Settings for Console Connections</bdi>: <a href="https://www.cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html"><bdi dir="ltr">cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html</bdi></a></li>
+        <li id="s-ssh88">הערות הגרסה של <bdi dir="ltr">OpenSSH 8.8</bdi>: <a href="https://www.openssh.org/txt/release-8.8"><bdi dir="ltr">openssh.org/txt/release-8.8</bdi></a></li>
+        <li id="s-legacy"><bdi dir="ltr">OpenSSH</bdi>, <bdi dir="ltr">Using OpenSSH with legacy SSH implementations</bdi>: <a href="https://www.openssh.org/legacy.html"><bdi dir="ltr">openssh.org/legacy.html</bdi></a></li>
+        <li id="s-junos">מדריך הפקודה <code>commit</code> ב־<bdi dir="ltr">Junos</bdi> (<bdi dir="ltr">confirmed commit</bdi>): <a href="https://www.juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html"><bdi dir="ltr">juniper.net/documentation/en_US/junos13.2/topics/reference/command-summary/commit.html</bdi></a></li>
+        <li id="s-ansible"><bdi dir="ltr">Ansible</bdi>, <bdi dir="ltr">Controlling playbook execution</bdi> (<bdi dir="ltr">serial batches</bdi>): <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html"><bdi dir="ltr">docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html</bdi></a></li>
+        <li id="s-ssh90">הערות הגרסה של <bdi dir="ltr">OpenSSH 9.0</bdi> (<bdi dir="ltr">scp</bdi> משתמש ב־<bdi dir="ltr">SFTP</bdi>): <a href="https://www.openssh.org/txt/release-9.0"><bdi dir="ltr">openssh.org/txt/release-9.0</bdi></a></li>
+        <li id="s-putty-ch3">המדריך של <bdi dir="ltr">PuTTY</bdi>, פרק 3 (§3.6 קו טורי, §<bdi dir="ltr">3.8 Telnet</bdi>): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/latest/htmldoc/Chapter3.html</bdi></a></li>
+        <li id="s-putty-ch4">המדריך של <bdi dir="ltr">PuTTY</bdi>, §4.2 (תיעוד) ו־§4.2.1 (שמות קובצי לוג): <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/latest/htmldoc/Chapter4.html</bdi></a></li>
+        <li id="s-crt">עמוד המוצר של <bdi dir="ltr">SecureCRT</bdi>: <a href="https://www.vandyke.com/products/securecrt/"><bdi dir="ltr">vandyke.com/products/securecrt</bdi></a></li>
+        <li id="s-crt-log"><bdi dir="ltr">VanDyke</bdi>, <bdi dir="ltr">How to configure SecureCRT to automatically log session data to a file</bdi>: <a href="https://www.vandyke.com/support/tips/configure-automated-logging-in-securecrt.html"><bdi dir="ltr">vandyke.com/support/tips/configure-automated-logging-in-securecrt.html</bdi></a></li>
+        <li id="s-crt-cmd"><bdi dir="ltr">VanDyke</bdi>, <bdi dir="ltr">Using the Command window to send commands to multiple SecureCRT sessions</bdi>: <a href="https://www.vandyke.com/support/tips/chatsendcom.html"><bdi dir="ltr">vandyke.com/support/tips/chatsendcom.html</bdi></a></li>
+        <li id="s-xshell">יכולות ומפרט של <bdi dir="ltr">Xshell</bdi>: <a href="https://www.netsarang.com/en/xshell-all-features/"><bdi dir="ltr">netsarang.com/en/xshell-all-features</bdi></a></li>
+        <li id="s-windterm">מאגר הקוד וקובץ ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">WindTerm</bdi>: <a href="https://github.com/kingToolbox/WindTerm"><bdi dir="ltr">github.com/kingToolbox/WindTerm</bdi></a></li>
+        <li id="s-moba">התיעוד של <bdi dir="ltr">MobaXterm</bdi> (§1.2 סוגי <bdi dir="ltr">sessions</bdi>, §<bdi dir="ltr">1.3 MultiExec</bdi>, §3.2.12 תיעוד, §<bdi dir="ltr">4.2 Telnet</bdi>): <a href="https://mobaxterm.mobatek.net/documentation.html"><bdi dir="ltr">mobaxterm.mobatek.net/documentation.html</bdi></a></li>
+        <li id="s-tabby">המאגר וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">Tabby</bdi> (עם רשימת התוספים שלו): <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a></li>
+        <li id="s-mremoteng">מאגר הקוד וקובץ ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">mRemoteNG</bdi>: <a href="https://github.com/mRemoteNG/mRemoteNG"><bdi dir="ltr">github.com/mRemoteNG/mRemoteNG</bdi></a></li>
+        <li id="s-mrem-menu">התיעוד של <bdi dir="ltr">mRemoteNG</bdi>, מדריך התפריטים (<bdi dir="ltr">View</bdi>, <bdi dir="ltr">Multi SSH Toolbar</bdi>): <a href="https://mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html"><bdi dir="ltr">mremoteng.readthedocs.io/en/latest/user_interface/menu_container.html</bdi></a></li>
+        <li id="s-electerm">מאגר הקוד וקובץ ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">electerm</bdi>: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/docs/guides/network-engineer-ssh-serial-telnet" hreflang="en" lang="en">English</a></li><li><a href="/de/docs/guides/network-engineer-ssh-serial-telnet" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/network-engineer-ssh-serial-telnet" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/network-engineer-ssh-serial-telnet" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/network-engineer-ssh-serial-telnet" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/docs/guides/network-engineer-ssh-serial-telnet" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/network-engineer-ssh-serial-telnet" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/docs/guides/network-engineer-ssh-serial-telnet" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Juniper</bdi>, <bdi dir="ltr">Junos</bdi>, <bdi dir="ltr">Arista</bdi>, <bdi dir="ltr">FortiGate</bdi>, <bdi dir="ltr">Ansible</bdi>, <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi> ו־<bdi dir="ltr">Remmina</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

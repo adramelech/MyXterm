@@ -13,7 +13,7 @@
 code = "he"
 name = "עברית"
 og_locale = "he_IL"
-published = false
+published = true
 indexable = false
 pages = [
   "index",
@@ -92,35 +92,81 @@ pages = [
   "articles/securecrt-free-license",
   "articles/store-ssh-passwords-os-keychain",
 ]
-months = []
+months = [
+  "בינואר",
+  "בפברואר",
+  "במרץ",
+  "באפריל",
+  "במאי",
+  "ביוני",
+  "ביולי",
+  "באוגוסט",
+  "בספטמבר",
+  "באוקטובר",
+  "בנובמבר",
+  "בדצמבר",
+]
 reviewers = []
+keep = [
+  "MyXterm",
+  "MobaXterm",
+  "Mobatek",
+  "PuTTY",
+  "SecureCRT",
+  "Termius",
+  "Royal TS",
+  "Tabby",
+  "SSH",
+  "SFTP",
+  "PROD",
+  "STG",
+  "LAB",
+  "Apache-2.0",
+  "GitHub",
+  "OpenSSH",
+  "SHA-256",
+  "macOS",
+  "Windows",
+  "Linux",
+]
+banned = [
+  "גרסה חינמית של MobaXterm",
+  "שיבוט של MobaXterm",
+  '''MobaXterm 2\b''',
+  "MobaXterm בחינם ל־(Mac|Linux)",
+  "הטוב ביותר",
+  "המהיר ביותר",
+  '''מס'? ?1\b''',
+  "תרגום מכונה",
+  "תרגום אוטומטי",
+]
 
 [language.strings]
-app_note = ""
-partial_note = ""
-partial_link = ""
-en_marker = ""
-language_label = ""
-credits_pending = ""
-credits_link = ""
-credits_by = ""
-date_short = ""
-date_long = ""
-news_title_suffix = ""
-news_label = ""
-news_published = ""
-news_feed = ""
-news_older = ""
-news_newer = ""
-news_all = ""
-news_more = ""
-news_posts = ""
-news_view_image = ""
-news_none = ""
-feed_title = ""
-feed_subtitle = ""
-credits_unreviewed = ""
-credits_help = ""
+app_note = "הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית."
+partial_note = "חלק מהטקסט בדף הזה עדיין לא תורגם, והוא מוצג באנגלית."
+partial_link = "הגרסה האנגלית"
+en_marker = "(באנגלית)"
+language_label = "שפה"
+credits_pending = "התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub:"
+credits_link = "Issues"
+credits_by = "התרגום נבדק על ידי: {names}."
+date_short = "{d}.{m}.{y}"
+date_long = "{d} {month} {y}"
+news_title_suffix = "חדשות MyXterm"
+news_label = "חדשות"
+news_published = "פורסם"
+news_feed = "הזנת Atom"
+news_older = "קודם:"
+news_newer = "הבא:"
+news_all = "כל החדשות"
+news_more = "עוד חדשות"
+news_posts = "פוסטים"
+news_view_image = "פתיחת התמונה במלואה:"
+news_none = "עדיין אין פוסטים. פוסטים חדשים יופיעו ב־{feed}."
+feed_title = "חדשות MyXterm"
+feed_subtitle = "פוסטים שבועיים על מה שכבר עובד ב־MyXterm."
+credits_unreviewed = "התרגום עדיין לא נבדק על ידי דובר עברית שפת אם. אפשר לעזור לשפר אותו ב־GitHub:"
+credits_help = "איך לעזור בתרגום"
 
 [segments.1e7c1d0e4fed]
 pages = ["index"]
@@ -4488,7 +4534,7 @@ tgt = '''<a href="/download-macos" class="btn btn-primary">הורדה ל־Mac</a
 [segments.01dcf66eacd7]
 pages = ["faq"]
 src = "FAQ: free SSH client, MobaXterm import, passwords | MyXterm"
-tgt = "שאלות נפוצות: לקוח SSH חינמי, ייבוא מ־MobaXterm, סיסמאות | MyXterm"
+tgt = "שאלות נפוצות: לקוח SSH חינמי, ייבוא מ־MobaXterm | MyXterm"
 
 [segments.b4751edb6987]
 pages = ["faq"]
@@ -7438,7 +7484,7 @@ tgt = "שכבה חינמית"
 pages = ["termius-alternative"]
 fact = true
 src = '''Starter: local vault, SSH and SFTP, AI-powered autocomplete, port forwarding <a href="#s-termius-pricing" class="src">[2]</a>'''
-tgt = '''Starter: כספת מקומית, SSH ו־SFTP, השלמה אוטומטית מבוססת AI, הפניית פורטים <a href="#s-termius-pricing" class="src">[2]</a>'''
+tgt = '''Starter: כספת מקומית, SSH ו־SFTP, השלמה אוטומטית מבוססת בינה מלאכותית, הפניית פורטים <a href="#s-termius-pricing" class="src">[2]</a>'''
 
 [segments.1147e2523bf3]
 pages = ["termius-alternative"]
@@ -7608,7 +7654,7 @@ tgt = '''<strong>נייד וסנכרון:</strong> אין. רשימות sessions
 pages = ["termius-alternative"]
 fact = true
 src = '''<strong>Autocomplete:</strong> Termius lists AI-powered autocomplete on its free plan. MyXterm has nothing like it; an optional local assistant, off by default, is <span class="st st-planned">planned</span> <span class="id">AI-001</span>.'''
-tgt = '''<strong>השלמה אוטומטית:</strong> Termius מציגה השלמה אוטומטית מבוססת AI בתוכנית החינמית. ל־MyXterm אין משהו כזה; עוזר מקומי אופציונלי, כבוי כברירת מחדל, <span class="st st-planned">מתוכנן</span> <span class="id">AI-001</span>.'''
+tgt = '''<strong>השלמה אוטומטית:</strong> Termius מציגה השלמה אוטומטית מבוססת בינה מלאכותית בתוכנית החינמית. ל־MyXterm אין משהו כזה; עוזר מקומי אופציונלי, כבוי כברירת מחדל, <span class="st st-planned">מתוכנן</span> <span class="id">AI-001</span>.'''
 
 [segments.ea778812d838]
 pages = ["termius-alternative"]
@@ -10590,7 +10636,7 @@ tgt = "חלופה ל־electerm: לקוח SSH ו־SFTP native | MyXterm"
 pages = ["electerm-alternative"]
 fact = true
 src = "electerm and MyXterm are both free, open-source SSH and SFTP clients. How they differ: native app vs Electron, keychain secrets, sync, AI, platforms."
-tgt = "electerm ו־MyXterm הם שניהם לקוחות SSH ו־SFTP חינמיים ובקוד פתוח. במה הם שונים: אפליקציה native מול Electron, סודות ב־keychain, סנכרון, AI, פלטפורמות."
+tgt = "electerm ו־MyXterm הם לקוחות SSH ו־SFTP חינמיים ובקוד פתוח. ההבדלים: אפליקציה native מול Electron, סודות ב־keychain, סנכרון, בינה מלאכותית ופלטפורמות."
 
 [segments.f90185ddb7be]
 pages = ["electerm-alternative"]
@@ -10701,13 +10747,13 @@ tgt = '''אין סנכרון; ייצוא לעץ TOML <span class="st st-planned"
 pages = ["electerm-alternative"]
 fact = true
 src = "AI"
-tgt = "AI"
+tgt = "בינה מלאכותית"
 
 [segments.d681f7c96c1e]
 pages = ["electerm-alternative"]
 fact = true
 src = '''AI assistant for command suggestions and scripts, with an agent mode that runs terminal operations <a href="#s-electerm" class="src">[1]</a>'''
-tgt = '''עוזר AI להצעת פקודות וסקריפטים, עם מצב agent שמריץ פעולות במסוף <a href="#s-electerm" class="src">[1]</a>'''
+tgt = '''עוזר בינה מלאכותית להצעת פקודות וסקריפטים, עם מצב agent שמריץ פעולות במסוף <a href="#s-electerm" class="src">[1]</a>'''
 
 [segments.890d709f8df9]
 pages = ["electerm-alternative"]
@@ -10754,7 +10800,7 @@ tgt = "<strong>אתם עובדים מטלפון או מטאבלט,</strong> או
 pages = ["electerm-alternative"]
 fact = true
 src = "<strong>You want an AI assistant in the terminal.</strong> MyXterm has none."
-tgt = "<strong>אתם רוצים עוזר AI במסוף.</strong> ב־MyXterm אין כזה."
+tgt = "<strong>אתם רוצים עוזר בינה מלאכותית במסוף.</strong> ב־MyXterm אין כזה."
 
 [segments.c34bd42b3d59]
 pages = ["electerm-alternative"]
@@ -10772,7 +10818,7 @@ tgt = "<strong>סודות במאגר הסיסמאות של מערכת ההפעל
 pages = ["electerm-alternative"]
 fact = true
 src = "<strong>No AI and no cloud by default.</strong> Nothing in MyXterm sends your sessions or terminal output anywhere; a planned assistant would be local and off unless you turn it on."
-tgt = "<strong>ללא AI וללא ענן כברירת מחדל.</strong> שום דבר ב־MyXterm לא שולח את ה־sessions או את הפלט של המסוף לשום מקום; עוזר מתוכנן יהיה מקומי וכבוי אלא אם תפעילו אותו."
+tgt = "<strong>ללא בינה מלאכותית וללא ענן כברירת מחדל.</strong> שום דבר ב־MyXterm לא שולח את ה־sessions או את הפלט של המסוף לשום מקום; עוזר מתוכנן יהיה מקומי וכבוי אלא אם תפעילו אותו."
 
 [segments.30e271b65f9c]
 pages = ["electerm-alternative"]
@@ -10825,7 +10871,7 @@ tgt = "מה ההבדל בין electerm ל־MyXterm?"
 pages = ["electerm-alternative"]
 fact = true
 src = "Both are free, open-source SSH and SFTP clients. electerm is a released Electron app that also covers FTP, RDP, VNC and Spice, mobile systems, sync and an AI assistant. MyXterm is a native app in Rust, with stable releases only since December 2026, focused on large session inventories, SFTP bound to the connection, production marking and secrets in the OS keychain."
-tgt = "שניהם לקוחות SSH ו־SFTP חינמיים בקוד פתוח. electerm הוא אפליקציית Electron שפורסמה, שמכסה גם FTP, RDP, VNC ו־Spice, מערכות מובייל, סנכרון ועוזר AI. MyXterm הוא אפליקציה native ב־Rust, עם גרסאות יציבות רק מדצמבר 2026, ומתמקד במאגרי sessions גדולים, SFTP הקשור לחיבור, סימון production וסודות במאגר הסיסמאות של מערכת ההפעלה."
+tgt = "שניהם לקוחות SSH ו־SFTP חינמיים בקוד פתוח. electerm הוא אפליקציית Electron שפורסמה, שמכסה גם FTP, RDP, VNC ו־Spice, מערכות מובייל, סנכרון ועוזר בינה מלאכותית. MyXterm הוא אפליקציה native ב־Rust, עם גרסאות יציבות רק מדצמבר 2026, ומתמקד במאגרי sessions גדולים, SFTP הקשור לחיבור, סימון production וסודות במאגר הסיסמאות של מערכת ההפעלה."
 
 [segments.763936b7e73b]
 pages = ["electerm-alternative"]
@@ -12520,7 +12566,7 @@ tgt = "Termius הוא סימן מסחרי של בעליו; MyXterm אינה קש
 [segments.a32f7c3ddb9c]
 pages = ["royal-ts-license-key"]
 src = "Royal TS and Royal TSX price, free limits, free alternative"
-tgt = "מחיר Royal TS ו־Royal TSX, מגבלות הגרסה החינמית וחלופה חינמית"
+tgt = "Royal TS ו־Royal TSX: מחיר, מגבלות וחלופה חינמית"
 
 [segments.d2885a3576ac]
 pages = ["royal-ts-license-key"]
@@ -18271,7 +18317,7 @@ tgt = '''<strong>חבילת Microsoft Store:</strong> משאירה דלוקה א
 pages = ["docs/changelog"]
 fact = true
 src = '''Hosts from <code>~/.ssh/config</code> went around their jump host when it was set with <code>ProxyCommand</code>, in a wildcard block such as <code>Host *.lab</code>, above the first <code>Host</code> line or in a <code>Match</code> block. Each host is now resolved the way <code>ssh</code> resolves it, and <code>ProxyCommand</code> becomes the session's proxy command, run without a shell. A host whose route MyXterm can't be sure of is not imported, and a notice at start names it (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>).'''
-tgt = '''Hosts מ־<code>~/.ssh/config</code> עקפו את ה־jump host שלהם כשהוא הוגדר עם <code>ProxyCommand</code>, בבלוק עם תו כללי כמו <code>Host *.lab</code>, מעל שורת <code>Host</code> הראשונה או בבלוק <code>Match</code>. עכשיו כל host נפתר כמו ש־<code>ssh</code> פותר אותו, ו־<code>ProxyCommand</code> הופך לפקודת ה־proxy של ה־session, ורץ בלי shell. host שאי אפשר לדעת בוודאות את המסלול שלו לא מיובא, והודעה בהפעלה מציינת אותו (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>).'''
+tgt = '''Hosts מ־<code>~/.ssh/config</code> עקפו את ה־jump host שלהם כשהוא הוגדר עם <code>ProxyCommand</code>, בבלוק עם תו כללי כמו <code>Host *.lab</code>, מעל שורת <code>Host</code> הראשונה או בבלוק <code>Match</code>. עכשיו כל host נפתר כמו ש־<code>ssh</code> פותר אותו, ו־<code>ProxyCommand</code> הופך לפקודת ה־proxy של ה־session, ורץ בלי shell. host ש־MyXterm לא בטוח במסלול שלו לא מיובא, והודעה בהפעלה מציינת אותו (BUG-103, <a href="https://github.com/adramelech/MyXterm/issues/205">#205</a>).'''
 
 [segments.6d8dec314655]
 pages = ["docs/changelog"]
@@ -22051,7 +22097,7 @@ tgt = '''<a href="/articles/myxterm-on-macos">הגדרת MyXterm ב־Mac: התק
 pages = ["articles/index", "articles/myxterm-on-macos"]
 fact = true
 src = "How to install and set up MyXterm, a free SSH and SFTP client for Mac: Homebrew or the notarized .dmg, first run, ~/.ssh/config, Keychain, known limits."
-tgt = "איך מתקינים ומגדירים את MyXterm, לקוח SSH ו־SFTP חינמי ל־Mac: Homebrew או ה־.dmg המאושר ב־Apple (notarized), הפעלה ראשונה, ~/.ssh/config, Keychain, מגבלות ידועות."
+tgt = "התקנה והגדרה של MyXterm, לקוח SSH ו־SFTP חינמי ל־Mac: Homebrew או ה־.dmg המאושר, הפעלה ראשונה, ~/.ssh/config, Keychain, מגבלות."
 
 [segments.631d0e9f61db]
 pages = ["articles/index"]
@@ -22263,7 +22309,7 @@ tgt = '''<a href="/articles/terminals-and-ssh-clients-2026">מסופים ולק�
 [segments.6c3fed1a4ccb]
 pages = ["articles/index"]
 src = "Fast GPU terminals, SSH clients, all-in-one workstations and AI terminals: what each is good at, where each falls short, the events of 2025 and 2026, and where MyXterm fits."
-tgt = "מסופי GPU מהירים, לקוחות SSH, תחנות עבודה הכול־באחד ומסופי AI: במה כל אחד טוב, איפה כל אחד חלש, האירועים של 2025 ו־2026, ואיפה MyXterm משתלב."
+tgt = "מסופי GPU מהירים, לקוחות SSH, תחנות עבודה הכול־באחד ומסופי בינה מלאכותית: במה כל אחד טוב, איפה כל אחד חלש, האירועים של 2025 ו־2026, ואיפה MyXterm משתלב."
 
 [segments.2395d15c2ba1]
 pages = ["articles/index"]
@@ -23858,7 +23904,7 @@ tgt = "אמולטורי מסוף ולקוחות SSH ב־2026 | MyXterm"
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = "Fast GPU terminals, SSH clients, all-in-one workstations and AI terminals in late 2026: strengths, weak spots, the key events, and where MyXterm fits."
-tgt = "מסופי GPU מהירים, לקוחות SSH, תחנות עבודה משולבות ומסופי AI בסוף 2026: חוזקות, חולשות, האירועים המרכזיים, ואיפה MyXterm נכנסת."
+tgt = "מסופי GPU מהירים, לקוחות SSH, תחנות עבודה משולבות ומסופי בינה מלאכותית בסוף 2026: חוזקות, חולשות, האירועים המרכזיים, ואיפה MyXterm נכנסת."
 
 [segments.eb7bd8eb34b4]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -23873,7 +23919,7 @@ tgt = "מסופים ולקוחות SSH בסוף 2026: מי טוב במה"
 [segments.52c0aadd4ba8]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = "<strong>Short answer.</strong> Terminal emulators and SSH clients now split into four camps. Fast GPU terminals (Ghostty, kitty, Alacritty, WezTerm, Windows Terminal) draw text superbly but leave your hosts to <code>~/.ssh/config</code>. Connection managers (SecureCRT, Termius, Royal TS, PuTTY) know your inventory. All-in-one workstations (MobaXterm, Tabby, electerm, WindTerm) put terminal, sessions and file transfer in one window. AI terminals (Warp, Wave) build around agents. No tool wins all four, and most people run two."
-tgt = "<strong>בקצרה.</strong> אמולטורי מסוף ולקוחות SSH מתחלקים עכשיו לארבעה מחנות. מסופי GPU מהירים (Ghostty, kitty, Alacritty, WezTerm, Windows Terminal) מציירים טקסט מצוין אבל משאירים את ה־hosts שלכם ל־<code>~/.ssh/config</code>. מנהלי חיבורים (SecureCRT, Termius, Royal TS, PuTTY) מכירים את המלאי שלכם. תחנות עבודה משולבות (MobaXterm, Tabby, electerm, WindTerm) שמות מסוף, sessions והעברת קבצים בחלון אחד. מסופי AI (Warp, Wave) בנויים סביב agents. אף כלי לא מנצח בכל הארבעה, ורוב האנשים מריצים שניים."
+tgt = "<strong>בקצרה.</strong> אמולטורי מסוף ולקוחות SSH מתחלקים עכשיו לארבעה מחנות. מסופי GPU מהירים (Ghostty, kitty, Alacritty, WezTerm, Windows Terminal) מציירים טקסט מצוין אבל משאירים את ה־hosts שלכם ל־<code>~/.ssh/config</code>. מנהלי חיבורים (SecureCRT, Termius, Royal TS, PuTTY) מכירים את המלאי שלכם. תחנות עבודה משולבות (MobaXterm, Tabby, electerm, WindTerm) שמות מסוף, sessions והעברת קבצים בחלון אחד. מסופי בינה מלאכותית (Warp, Wave) בנויים סביב agents. אף כלי לא מנצח בכל הארבעה, ורוב האנשים מריצים שניים."
 
 [segments.d864d6324548]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -23908,7 +23954,7 @@ tgt = '''<a href="#workstations">תחנות עבודה משולבות</a>'''
 [segments.cdfb567aae90]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = '''<a href="#agents">AI terminals</a>'''
-tgt = '''<a href="#agents">מסופי AI</a>'''
+tgt = '''<a href="#agents">מסופי בינה מלאכותית</a>'''
 
 [segments.bba6f8e99db8]
 pages = ["articles/terminals-and-ssh-clients-2026", "articles/free-ssh-connection-manager"]
@@ -23943,12 +23989,12 @@ tgt = "ארבעה סוגים של כלי מסוף ו־SSH"
 [segments.4c4dd3c66112]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = "A two-by-two map. Horizontal: how much the tool knows about your hosts. Vertical: how much it does besides drawing text. Bottom left, fast terminal emulators such as Ghostty, kitty, Alacritty, WezTerm, iTerm2 and Windows Terminal. Bottom right, SSH clients and connection managers such as PuTTY, SecureCRT, Termius, Royal TS and Remote Desktop Manager. Top right, all-in-one workstations such as MobaXterm, Tabby, electerm, WindTerm and MyXterm. Top left, AI and account-based terminals such as Warp and Wave."
-tgt = "מפה של שניים על שניים. אופקית: כמה הכלי יודע על ה־hosts שלכם. אנכית: כמה הוא עושה חוץ מלצייר טקסט. למטה משמאל, אמולטורי מסוף מהירים כמו Ghostty, kitty, Alacritty, WezTerm, iTerm2 ו־Windows Terminal. למטה מימין, לקוחות SSH ומנהלי חיבורים כמו PuTTY, SecureCRT, Termius, Royal TS ו־Remote Desktop Manager. למעלה מימין, תחנות עבודה משולבות כמו MobaXterm, Tabby, electerm, WindTerm ו־MyXterm. למעלה משמאל, מסופי AI ומסופים מבוססי חשבון כמו Warp ו־Wave."
+tgt = "מפה של שניים על שניים. אופקית: כמה הכלי יודע על ה־hosts שלכם. אנכית: כמה הוא עושה חוץ מלצייר טקסט. למטה משמאל, אמולטורי מסוף מהירים כמו Ghostty, kitty, Alacritty, WezTerm, iTerm2 ו־Windows Terminal. למטה מימין, לקוחות SSH ומנהלי חיבורים כמו PuTTY, SecureCRT, Termius, Royal TS ו־Remote Desktop Manager. למעלה מימין, תחנות עבודה משולבות כמו MobaXterm, Tabby, electerm, WindTerm ו־MyXterm. למעלה משמאל, מסופי בינה מלאכותית ומסופים מבוססי חשבון כמו Warp ו־Wave."
 
 [segments.9ec2db0e5d57]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = "AI and account-based terminals"
-tgt = "מסופי AI ומסופים מבוססי חשבון"
+tgt = "מסופי בינה מלאכותית ומסופים מבוססי חשבון"
 
 [segments.9ce443bddd15]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24018,7 +24064,7 @@ tgt = "עושה יותר מלצייר טקסט"
 [segments.3454cb259f4b]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = "Where the tools sit. The borders are fuzzy: Termius has AI autocomplete, iTerm2 has an AI plugin, Windows Terminal can build SSH profiles."
-tgt = "איפה הכלים נמצאים. הגבולות מטושטשים: ל־Termius יש השלמה אוטומטית עם AI, ל־iTerm2 יש plugin של AI, ו־Windows Terminal יכול לבנות פרופילי SSH."
+tgt = "איפה הכלים נמצאים. הגבולות מטושטשים: ל־Termius יש השלמה אוטומטית עם בינה מלאכותית, ל־iTerm2 יש plugin של בינה מלאכותית, ו־Windows Terminal יכול לבנות פרופילי SSH."
 
 [segments.c0071713c77c]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24043,7 +24089,7 @@ tgt = '''<strong>kitty</strong> (GPL-3.0) שומר על קצב פיתוח מהי
 [segments.1187185a481d]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = '''On the big platforms the defaults got better. <strong>Windows Terminal</strong> 1.25 became stable in October 2026 with settings search, the kitty keyboard protocol and window persistence with or without scrollback <a href="#s-wt" class="src">[5]</a>; Preview 1.24 had already started generating SSH profiles from <code>ssh_config</code> <a href="#s-wt124" class="src">[6]</a>. Ubuntu 25.10 replaced GNOME Terminal with the GPU-accelerated Ptyxis and dropped the GNOME X11 session <a href="#s-ubuntu" class="src">[7]</a>. <strong>iTerm2</strong> 3.7 (September 2026) added tab groups, an iOS companion app and AI coding-agent integration <a href="#s-iterm" class="src">[8]</a>.'''
-tgt = '''בפלטפורמות הגדולות ברירות המחדל השתפרו. <strong>Windows Terminal</strong> 1.25 הפכה ליציבה באוקטובר 2026 עם חיפוש בהגדרות, kitty keyboard protocol ושימור חלונות עם או בלי היסטוריית גלילה <a href="#s-wt" class="src">[5]</a>; כבר ב־Preview 1.24 התחילה יצירה אוטומטית של פרופילי SSH מתוך <code>ssh_config</code> <a href="#s-wt124" class="src">[6]</a>. Ubuntu 25.10 החליפה את GNOME Terminal ב־Ptyxis המואץ ב־GPU והסירה את הפעלת GNOME ב־X11 <a href="#s-ubuntu" class="src">[7]</a>. <strong>iTerm2</strong> 3.7 (ספטמבר 2026) הוסיפה קבוצות לשוניות, אפליקציית לוויין ל־iOS ואינטגרציה עם סוכני קוד מבוססי AI <a href="#s-iterm" class="src">[8]</a>.'''
+tgt = '''בפלטפורמות הגדולות ברירות המחדל השתפרו. <strong>Windows Terminal</strong> 1.25 הפכה ליציבה באוקטובר 2026 עם חיפוש בהגדרות, kitty keyboard protocol ושימור חלונות עם או בלי היסטוריית גלילה <a href="#s-wt" class="src">[5]</a>; כבר ב־Preview 1.24 התחילה יצירה אוטומטית של פרופילי SSH מתוך <code>ssh_config</code> <a href="#s-wt124" class="src">[6]</a>. Ubuntu 25.10 החליפה את GNOME Terminal ב־Ptyxis המואץ ב־GPU והסירה את הפעלת GNOME ב־X11 <a href="#s-ubuntu" class="src">[7]</a>. <strong>iTerm2</strong> 3.7 (ספטמבר 2026) הוסיפה קבוצות לשוניות, אפליקציית לוויין ל־iOS ואינטגרציה עם סוכני קוד מבוססי בינה מלאכותית <a href="#s-iterm" class="src">[8]</a>.'''
 
 [segments.6c85cf625a1a]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24063,7 +24109,7 @@ tgt = "לקוחות SSH ומנהלי חיבורים: הם מכירים את כל
 [segments.2895a16feefb]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = '''The tools that network and Windows teams standardise on change slowly, and that's partly the point. <strong>PuTTY</strong> 0.83 (February 2025) added ML-KEM post-quantum key exchange, and 0.84 (May 2026) fixed a remotely triggerable double-free in RSA key exchange plus two minor issues <a href="#s-putty" class="src">[9]</a>. <strong>SecureCRT</strong> 9.7 (December 2025) added snapshots, saved sets of sessions with their layout, and credentials without a username for Cisco enable passwords <a href="#s-crt" class="src">[10]</a>. <strong>Termius</strong> keeps a free Starter plan with a local vault and AI autocomplete; sync across devices starts at Pro, $10 a month billed yearly <a href="#s-termius" class="src">[11]</a>.'''
-tgt = '''הכלים שצוותי רשת וצוותי Windows מתקננים עליהם משתנים לאט, וזה חלק מהעניין. <strong>PuTTY</strong> 0.83 (פברואר 2025) הוסיפה החלפת מפתחות פוסט־קוונטית ML-KEM, ו־0.84 (מאי 2026) תיקנה double-free שניתן להפעיל מרחוק בהחלפת מפתחות RSA ועוד שתי בעיות קלות <a href="#s-putty" class="src">[9]</a>. <strong>SecureCRT</strong> 9.7 (דצמבר 2025) הוסיפה snapshots, קבוצות שמורות של sessions עם הפריסה שלהן, ופרטי הזדהות ללא שם משתמש עבור סיסמאות enable של Cisco <a href="#s-crt" class="src">[10]</a>. ל־<strong>Termius</strong> יש עדיין תוכנית Starter חינמית עם כספת מקומית והשלמה אוטומטית ב־AI; סנכרון בין מכשירים מתחיל ב־Pro, ב־10$ לחודש בחיוב שנתי <a href="#s-termius" class="src">[11]</a>.'''
+tgt = '''הכלים שצוותי רשת וצוותי Windows מתקננים עליהם משתנים לאט, וזה חלק מהעניין. <strong>PuTTY</strong> 0.83 (פברואר 2025) הוסיפה החלפת מפתחות פוסט־קוונטית ML-KEM, ו־0.84 (מאי 2026) תיקנה double-free שניתן להפעיל מרחוק בהחלפת מפתחות RSA ועוד שתי בעיות קלות <a href="#s-putty" class="src">[9]</a>. <strong>SecureCRT</strong> 9.7 (דצמבר 2025) הוסיפה snapshots, קבוצות שמורות של sessions עם הפריסה שלהן, ופרטי הזדהות ללא שם משתמש עבור סיסמאות enable של Cisco <a href="#s-crt" class="src">[10]</a>. ל־<strong>Termius</strong> יש עדיין תוכנית Starter חינמית עם כספת מקומית והשלמה אוטומטית בבינה מלאכותית; סנכרון בין מכשירים מתחיל ב־Pro, ב־10$ לחודש בחיוב שנתי <a href="#s-termius" class="src">[11]</a>.'''
 
 [segments.aade3e66c588]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24109,18 +24155,18 @@ tgt = "<strong>שימו לב:</strong> יכולות הן משטח תקיפה. מ
 [segments.0d9362532720]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = "AI terminals: agents first, terminal second"
-tgt = "מסופי AI: קודם סוכנים, אחר כך מסוף"
+tgt = "מסופי בינה מלאכותית: קודם סוכנים, אחר כך מסוף"
 
 [segments.ca5fa07cb8a7]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = '''<strong>Warp</strong> made its client open source on 28 April 2026 under AGPL-3.0, with its UI framework under MIT <a href="#s-warp-oss" class="src">[14]</a> <a href="#s-itsfoss" class="src">[15]</a>. The app has worked without login since November 2024 <a href="#s-warp-login" class="src">[16]</a>. Its pricing is now about agents: the Free plan includes no monthly agent usage but lets you bring your own model keys, and paid plans start at $20 a month, less when billed yearly <a href="#s-warp-price" class="src">[17]</a>. <strong>Wave</strong> (Apache-2.0) needs no account; its AI can read terminal output and edit files with your approval, using your own API keys or local models <a href="#s-wave" class="src">[18]</a>.'''
-tgt = '''<strong>Warp</strong> פתחה את הקוד של הלקוח שלה ב־28 באפריל 2026 תחת AGPL-3.0, ואת ה־UI framework שלה תחת MIT <a href="#s-warp-oss" class="src">[14]</a> <a href="#s-itsfoss" class="src">[15]</a>. האפליקציה עובדת בלי התחברות מאז נובמבר 2024 <a href="#s-warp-login" class="src">[16]</a>. התמחור שלה עוסק עכשיו בסוכנים: התוכנית Free לא כוללת שימוש חודשי בסוכנים אבל מאפשרת להביא מפתחות מודל משלכם, והתוכניות בתשלום מתחילות ב־20$ לחודש, פחות בחיוב שנתי <a href="#s-warp-price" class="src">[17]</a>. <strong>Wave</strong> (Apache-2.0) לא דורשת חשבון; ה־AI שלה יכול לקרוא פלט מסוף ולערוך קבצים באישורכם, עם מפתחות API משלכם או מודלים מקומיים <a href="#s-wave" class="src">[18]</a>.'''
+tgt = '''<strong>Warp</strong> פתחה את הקוד של הלקוח שלה ב־28 באפריל 2026 תחת AGPL-3.0, ואת ה־UI framework שלה תחת MIT <a href="#s-warp-oss" class="src">[14]</a> <a href="#s-itsfoss" class="src">[15]</a>. האפליקציה עובדת בלי התחברות מאז נובמבר 2024 <a href="#s-warp-login" class="src">[16]</a>. התמחור שלה עוסק עכשיו בסוכנים: התוכנית Free לא כוללת שימוש חודשי בסוכנים אבל מאפשרת להביא מפתחות מודל משלכם, והתוכניות בתשלום מתחילות ב־20$ לחודש, פחות בחיוב שנתי <a href="#s-warp-price" class="src">[17]</a>. <strong>Wave</strong> (Apache-2.0) לא דורשת חשבון; הבינה המלאכותית שלה יכול לקרוא פלט מסוף ולערוך קבצים באישורכם, עם מפתחות API משלכם או מודלים מקומיים <a href="#s-wave" class="src">[18]</a>.'''
 
 [segments.02d349df7b29]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 src = '''The interesting split is between AI as the product and AI as an option. iTerm2 keeps its AI in a separate plugin so that terminal data can't be sent over the network by accident <a href="#s-iterm-plugin" class="src">[19]</a>. Not everyone wants the help: an electerm user filed an issue titled "How to turn OFF the “Get AI suggestions” pop-up" <a href="#s-electerm-issue" class="src">[22]</a>.'''
-tgt = '''החלוקה המעניינת היא בין AI כמוצר ל־AI כאפשרות. iTerm2 מחזיקה את ה־AI שלה בתוסף נפרד, כדי שנתוני מסוף לא יישלחו ברשת בטעות <a href="#s-iterm-plugin" class="src">[19]</a>. לא כולם רוצים את העזרה: משתמש electerm פתח issue בשם "How to turn OFF the “Get AI suggestions” pop-up" <a href="#s-electerm-issue" class="src">[22]</a>.'''
+tgt = '''החלוקה המעניינת היא בין בינה מלאכותית כמוצר לבינה מלאכותית כאפשרות. iTerm2 מחזיקה את הבינה המלאכותית שלה בתוסף נפרד, כדי שנתוני מסוף לא יישלחו ברשת בטעות <a href="#s-iterm-plugin" class="src">[19]</a>. לא כולם רוצים את העזרה: משתמש electerm פתח issue בשם "How to turn OFF the “Get בינה מלאכותית suggestions” pop-up" <a href="#s-electerm-issue" class="src">[22]</a>.'''
 
 [segments.cb6869cbd20e]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24459,7 +24505,7 @@ tgt = "Warp"
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = "AI terminal"
-tgt = "מסוף AI"
+tgt = "מסוף בינה מלאכותית"
 
 [segments.a797781648b9]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24501,7 +24547,7 @@ tgt = "macOS, Windows, Linux"
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = "AI with your own keys or local models"
-tgt = "AI עם מפתחות משלכם או מודלים מקומיים"
+tgt = "בינה מלאכותית עם מפתחות משלכם או מודלים מקומיים"
 
 [segments.c2044aadd711]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24712,7 +24758,7 @@ tgt = '''RDP נפתח כברירת מחדל בלשונית מובנית <span cl
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = '''Where it's behind: the GPU renderer with damage tracking is still <span class="st st-partial">partial</span> <span class="id">TERM-002</span>, so the fast terminals above are ahead on raw drawing. There is no mobile app, no team sharing and no plugin system. Export and backup are <span class="st st-planned">planned</span> <span class="id">SESS-007</span>. An optional local AI assistant, off by default, is <span class="st st-planned">planned</span> <span class="id">AI-001</span>. No feature is verified on every platform yet, and Windows and Linux are mostly checked in CI.'''
-tgt = '''איפה הוא מפגר: מנוע הרינדור ב־GPU עם מעקב נזק עדיין <span class="st st-partial">חלקי</span> <span class="id">TERM-002</span>, ולכן המסופים המהירים שלמעלה מקדימים אותו בציור הגולמי. אין אפליקציית נייד, אין שיתוף צוות ואין מערכת תוספים. ייצוא וגיבוי <span class="st st-planned">מתוכנן</span> <span class="id">SESS-007</span>. עוזר AI מקומי אופציונלי, כבוי כברירת מחדל, <span class="st st-planned">מתוכנן</span> <span class="id">AI-001</span>. אף יכולת עדיין לא אומתה בכל הפלטפורמות, ו־Windows ו־Linux נבדקים בעיקר ב־CI.'''
+tgt = '''איפה הוא מפגר: מנוע הרינדור ב־GPU עם מעקב נזק עדיין <span class="st st-partial">חלקי</span> <span class="id">TERM-002</span>, ולכן המסופים המהירים שלמעלה מקדימים אותו בציור הגולמי. אין אפליקציית נייד, אין שיתוף צוות ואין מערכת תוספים. ייצוא וגיבוי <span class="st st-planned">מתוכנן</span> <span class="id">SESS-007</span>. עוזר בינה מלאכותית מקומי אופציונלי, כבוי כברירת מחדל, <span class="st st-planned">מתוכנן</span> <span class="id">AI-001</span>. אף יכולת עדיין לא אומתה בכל הפלטפורמות, ו־Windows ו־Linux נבדקים בעיקר ב־CI.'''
 
 [segments.dfd4404a73be]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24723,7 +24769,7 @@ tgt = '''אם אתם צריכים כלי בוגר היום, בחרו מהטבל�
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = "Which terminal emulator is the fastest in 2026?"
-tgt = "איזה אמולטור מסוף הוא המהיר ביותר ב־2026?"
+tgt = "איזה אמולטור מסוף מהיר מכולם ב־2026?"
 
 [segments.a68016fb0bc7]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -24759,13 +24805,13 @@ tgt = "כן. Tabby ו־electerm חינמיות, ברישיון MIT ובוגרו�
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = "Do AI terminals send my terminal output to the cloud?"
-tgt = "האם מסופי AI שולחים את פלט המסוף שלי לענן?"
+tgt = "האם מסופי בינה מלאכותית שולחים את פלט המסוף שלי לענן?"
 
 [segments.456cdccae4c2]
 pages = ["articles/terminals-and-ssh-clients-2026"]
 fact = true
 src = "It depends on the tool and its settings. Warp's agents run through its paid plans or your own model keys; Wave works with your own keys or a local model; iTerm2 keeps AI in a separate, optional plugin. Check which provider receives the text before you use AI on production hosts."
-tgt = "זה תלוי בכלי ובהגדרות שלו. הסוכנים של Warp רצים דרך התוכניות בתשלום שלה או מפתחות המודל שלכם; Wave עובדת עם מפתחות משלכם או עם מודל מקומי; iTerm2 מחזיקה את ה־AI בתוסף נפרד ואופציונלי. בדקו איזה ספק מקבל את הטקסט לפני שאתם משתמשים ב־AI ב־hosts של production."
+tgt = "זה תלוי בכלי ובהגדרות שלו. הסוכנים של Warp רצים דרך התוכניות בתשלום שלה או מפתחות המודל שלכם; Wave עובדת עם מפתחות משלכם או עם מודל מקומי; iTerm2 מחזיקה את הבינה המלאכותית בתוסף נפרד ואופציונלי. בדקו איזה ספק מקבל את הטקסט לפני שאתם משתמשים בבינה מלאכותית ב־hosts של production."
 
 [segments.8988bc35110e]
 pages = ["articles/terminals-and-ssh-clients-2026"]
@@ -26617,7 +26663,7 @@ tgt = "לקוח SSH חינמי ל־Windows עם לשוניות ו־SFTP (2026)"
 pages = ["articles/free-ssh-client-windows"]
 fact = true
 src = "Free SSH clients for Windows compared: tabs, saved sessions, SFTP panel, keys, serial, Telnet and RDP, and which are free for work. MyXterm included."
-tgt = "השוואה בין לקוחות SSH חינמיים ל־Windows: לשוניות, sessions שמורים, חלונית SFTP, מפתחות, קונסולה טורית, Telnet ו־RDP, ואילו מהם חינמיים לעבודה. כולל MyXterm."
+tgt = "השוואה בין לקוחות SSH חינמיים ל־Windows: לשוניות, sessions, חלונית SFTP, מפתחות, קונסולה טורית, Telnet ו־RDP. כולל MyXterm."
 
 [segments.edca5321f73b]
 pages = ["articles/free-ssh-client-windows"]
@@ -32491,7 +32537,7 @@ tgt = '''התוצאה חייבת להיות שווה לערך שמוצג מתח�
 pages = ["articles/putty-alternatives-fake-putty-downloads"]
 fact = true
 src = '''If you do move, MyXterm imports PuTTY's saved SSH sessions <span class="st st-partial">partial</span> <span class="id">SESS-006</span>; the steps are on the <a href="/putty-alternative">PuTTY alternative</a> page.'''
-tgt = '''אם אתם עוברים, MyXterm מייבאת את ה־sessions השמורים של PuTTY <span class="st st-partial">partial</span> <span class="id">SESS-006</span>; השלבים בדף <a href="/putty-alternative">חלופה ל־PuTTY</a>.'''
+tgt = '''אם אתם עוברים, MyXterm מייבאת את ה־sessions של SSH שנשמרו ב־PuTTY <span class="st st-partial">partial</span> <span class="id">SESS-006</span>; השלבים בדף <a href="/putty-alternative">חלופה ל־PuTTY</a>.'''
 
 [segments.afbe8f2c2603]
 pages = ["articles/putty-alternatives-fake-putty-downloads"]
@@ -36006,7 +36052,7 @@ tgt = "רישיון SecureCRT חינמי"
 [segments.98e44173e7ab]
 pages = ["articles/store-ssh-passwords-os-keychain"]
 src = "Store SSH passwords in the OS keychain, not a file | MyXterm"
-tgt = "לשמור סיסמאות SSH ב־keychain של מערכת ההפעלה, לא בקובץ | MyXterm"
+tgt = "סיסמאות SSH ב־keychain של המערכת, לא בקובץ | MyXterm"
 
 [segments.c73b6d32f97d]
 pages = ["articles/store-ssh-passwords-os-keychain"]
@@ -36428,8 +36474,7 @@ tgt = "בינתיים: {link}."
 pages = ["scripts"]
 name = "entries_one"
 src = "{n} entry on GitHub Releases, newest first. Entries marked PREVIEW are test builds, not releases."
-tgt = ""
-stale_since = 2026-12-18
+tgt = "{n} רשומה ב־GitHub Releases, החדשה ביותר ראשונה. רשומות המסומנות PREVIEW הן גרסאות בדיקה, לא גרסאות רשמיות."
 
 [segments.fe6f7103fcf5]
 pages = ["scripts"]

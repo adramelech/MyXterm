@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>ייצוא sessions של MobaXterm ל־Mac או ל־Linux | MyXterm</title>
+  <meta name="description" content="איפה MobaXterm שומר את קובץ ה־sessions, איך מייצאים אותו ואיך מייבאים אותו ל־MyXterm ב־macOS או ב־Linux: מה עובר ומה לא.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/move-mobaxterm-sessions-to-mac-linux">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="ייצוא sessions של MobaXterm ל־Mac או ל־Linux | MyXterm">
+  <meta property="og:description" content="איפה MobaXterm שומר את קובץ ה־sessions, איך מייצאים אותו ואיך מייבאים אותו ל־MyXterm ב־macOS או ב־Linux: מה עובר ומה לא.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/move-mobaxterm-sessions-to-mac-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ייצוא sessions של MobaXterm ל־Mac או ל־Linux | MyXterm">
+  <meta name="twitter:description" content="איפה MobaXterm שומר את קובץ ה־sessions, איך מייצאים אותו ואיך מייבאים אותו ל־MyXterm ב־macOS או ב־Linux: מה עובר ומה לא.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "העברת sessions של MobaXterm ל־Mac או ל־Linux", "item": "https://myxterm.org/he/articles/move-mobaxterm-sessions-to-mac-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "איך להעביר את ה־sessions של MobaXterm ל־Mac או ל־Linux", "description": "איפה MobaXterm שומר את קובץ ה־sessions, איך מייצאים אותו ואיך מייבאים אותו ל־MyXterm ב־macOS או ב־Linux: מה עובר ומה לא.", "datePublished": "2026-12-04", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/move-mobaxterm-sessions-to-mac-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איפה MobaXterm שומר את ה־sessions שלו?", "acceptedAnswer": {"@type": "Answer", "text": "בקובץ בשם MobaXterm.ini, לפי התיעוד של Mobatek: בתיקיית MobaXterm בתוך Documents במהדורת המתקין, ליד התוכנה במהדורה הניידת, או ב־%AppData%\\MobaXterm בחלק מהגרסאות."}}, {"@type": "Question", "name": "איך מייצאים sessions של MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "לחצו קליק ימני על תיקיית sessions בסרגל הצד של MobaXterm ובחרו ”Export sessions from this folder”. כדי להעביר הכול, ייצאו את התיקייה העליונה או העתיקו את MobaXterm.ini כש־MobaXterm סגור."}}, {"@type": "Question", "name": "האם MyXterm יכול לייבא סיסמאות של MobaXterm?", "acceptedAnswer": {"@type": "Answer", "text": "לא. MyXterm לא קורא ולא מפענח את הסיסמאות השמורות של MobaXterm. מזינים כל סיסמה מחדש, וסיסמה שנשמרה נשמרת במאגר הסיסמאות של מערכת ההפעלה. ייבוא סיסמאות מרצון מתוכנן, ועדיין לא נבנה."}}, {"@type": "Question", "name": "האם הייבוא כולל sessions של RDP, VNC ו־serial?", "acceptedAnswer": {"@type": "Answer", "text": "RDP ו־VNC, כן, מ־MyXterm 0.1.2, אלא אם MobaXterm מגיע אליהם דרך gateway. sessions של serial, Telnet וסוגים אחרים מדולגים ונספרים לפי סוג בסיכום, כך שתדעו מה ליצור מחדש ידנית."}}, {"@type": "Question", "name": "האם MyXterm יכול לפתוח קובץ .mobaconf?", "acceptedAnswer": {"@type": "Answer", "text": "לא. MyXterm קורא ייצואי .mxtsessions ואת MobaXterm.ini. קובץ .mobaconf הוא ייצוא ההגדרות של MobaXterm עצמה להתקנה אחרת של MobaXterm."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / העברת <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi> או ל־<bdi dir="ltr">Linux</bdi></p>
+      <article class="doc guide">
+      <h1>איך להעביר את ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi> או ל־<bdi dir="ltr">Linux</bdi></h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-04">04.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>תשובה קצרה.</strong> כדי לייצא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi>, לחצו קליק ימני על תיקיית <bdi dir="ltr">sessions</bdi> ב־<bdi dir="ltr">MobaXterm</bdi> ב־<bdi dir="ltr">Windows</bdi> ובחרו ”<bdi dir="ltr">Export sessions from this folder</bdi>”, או העתיקו את <code>MobaXterm.ini</code>. העבירו את הקובץ למחשב <bdi dir="ltr">Mac</bdi> או <bdi dir="ltr">Linux</bdi> ופתחו אותו ב־<bdi dir="ltr">MyXterm</bdi> עם <bdi dir="ltr">Session</bdi> › <bdi dir="ltr">Import from MobaXterm</bdi>…. ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> מגיעים עם התיקיות, הפורטים ושמות המשתמש שלהם, ושל <bdi dir="ltr">SSH</bdi> גם עם ה־<bdi dir="ltr">jump hosts</bdi>. סיסמאות לא נקראות לעולם, ו־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">serial</bdi> וסוגים אחרים מדולגים ונספרים בסיכום שמאשרים קודם.</p>
+      </div>
+
+      <p data-i18n="fact"><bdi dir="ltr">MobaXterm</bdi> היא אפליקציית <bdi dir="ltr">Windows</bdi>, ולכן ה־<bdi dir="ltr">sessions</bdi> שלה לא יכולים לעבור ל־<bdi dir="ltr">macOS</bdi> או ל־<bdi dir="ltr">Linux</bdi> בתוך <bdi dir="ltr">MobaXterm</bdi> עצמה. המדריך הזה משתמש ב־<bdi dir="ltr">MyXterm</bdi>, לקוח ה־<bdi dir="ltr">SSH</bdi> החינמי בקוד פתוח שלנו, כיעד; שני הסעיפים הראשונים שימושיים לכל כלי שקורא קובצי <bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek. MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm</bdi>.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#where">איפה קובץ ה־<bdi dir="ltr">sessions</bdi></a></li><li><a href="#export">ייצוא ה־<bdi dir="ltr">sessions</bdi></a></li><li><a href="#import">ייבוא ל־<bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#carries">מה עובר</a></li><li><a href="#not">מה לא עובר</a></li><li><a href="#after">אחרי הייבוא</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="where">איפה <bdi dir="ltr">MobaXterm</bdi> שומר את קובץ ה־<bdi dir="ltr">sessions</bdi></h2>
+      <p data-i18n="fact">התיעוד של <bdi dir="ltr">Mobatek</bdi> קובע ש־<bdi dir="ltr">MobaXterm</bdi> שומר את ההגדרות וה־<bdi dir="ltr">sessions</bdi> שלו בקובץ אחד, <code>MobaXterm.ini</code> <a class="src" href="#s-moba-doc">[1]</a>. סעיף 6.7 מציין שלושה מקומות לחפש בהם:</p>
+      <ul data-i18n="fact">
+        <li><strong>מהדורת המתקין:</strong> התיקייה <code>MobaXterm</code> בתוך תיקיית <bdi dir="ltr">Documents</bdi> שלכם.</li>
+        <li><strong>המהדורה הניידת:</strong> אותה תיקייה שבה נמצאת תוכנת <bdi dir="ltr">MobaXterm</bdi>.</li>
+        <li><strong>בחלק מהגרסאות:</strong> <code>%AppData%\MobaXterm</code>.</li>
+      </ul>
+      <p data-i18n="fact">באותו סעיף נכתב שהגדרת שורת הפקודה <code>-i</code> יכולה להפנות את <bdi dir="ltr">MobaXterm</bdi> לקובץ הגדרות במקום אחר, ולכן במחשב מנוהל הקובץ עשוי להיות בשיתוף רשת. התיעוד של <bdi dir="ltr">Mobatek</bdi> אינו מתאר מיקום ב־<bdi dir="ltr">registry</bdi> עבור <bdi dir="ltr">sessions</bdi>, ולכן גם המדריך הזה לא: אם אינכם מוצאים את <code>MobaXterm.ini</code>, השתמשו בייצוא שלמטה.</p>
+
+      <h2 id="export">ייצוא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> ב־<bdi dir="ltr">Windows</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">Mobatek</bdi> מתעדת שתי דרכים להוציא <bdi dir="ltr">sessions</bdi>, ו־<bdi dir="ltr">MyXterm</bdi> קורא את התוצאה של הראשונה, או את קובץ ה־<bdi dir="ltr">ini</bdi> עצמו:</p>
+      <ol data-i18n="fact">
+        <li><strong>ייצוא תיקיית <bdi dir="ltr">sessions</bdi>.</strong> בסרגל הצד, לחצו קליק ימני על תיקיית <bdi dir="ltr">sessions</bdi> ובחרו ”<bdi dir="ltr">Export sessions from this folder</bdi>” <a class="src" href="#s-moba-doc">[1]</a>. קליק ימני על התיקייה העליונה מייצא הכול. <bdi dir="ltr">MobaXterm</bdi> כותב קובץ טקסט; היבואן של <bdi dir="ltr">MyXterm</bdi> מצפה לפורמט <code>.mxtsessions</code>.</li>
+        <li><strong>העתיקו את <code>MobaXterm.ini</code>.</strong> סגרו קודם את <bdi dir="ltr">MobaXterm</bdi> ואז העתיקו את הקובץ. <bdi dir="ltr">MyXterm</bdi> קורא את מקטעי ה־<bdi dir="ltr">sessions</bdi> שלו באותו אופן כמו ייצוא.</li>
+        <li><strong><bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Export configuration</bdi></strong> כותב קובץ <code>.mobaconf</code> <a class="src" href="#s-moba-blog">[2]</a>, ומגרסה 25.2 אפשר גם עם סיסמה <a class="src" href="#s-moba-log">[3]</a>. זה נועד למעבר ל־<bdi dir="ltr">MobaXterm</bdi> אחר. <bdi dir="ltr">MyXterm</bdi> אינו קורא קובצי <code>.mobaconf</code>.</li>
+      </ol>
+      <p data-i18n="fact">התייחסו לקובץ כאל רגיש: הוא מפרט את ה־<bdi dir="ltr">hosts</bdi> ואת שמות המשתמש שלכם, וקובץ <code>MobaXterm.ini</code> שלם מכיל גם את שאר ההגדרות של <bdi dir="ltr">MobaXterm</bdi>. העבירו אותו בערוץ שאתם סומכים עליו, למשל <code>scp</code> או כונן <bdi dir="ltr">USB</bdi>, ומחקו את העותק בתום הייבוא.</p>
+
+      <h2 id="import">ייבוא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">MyXterm</bdi></h2>
+      <ol data-i18n="fact">
+        <li>התקינו את <bdi dir="ltr">MyXterm</bdi> על מחשב ה־<bdi dir="ltr">Mac</bdi> או ה־<bdi dir="ltr">Linux</bdi> מ<a href="/he/download">דף ההורדה</a>. הגרסה היציבה האחרונה שלו היא <data class="rel" value="v0.1.3">v0.1.3</data>; ה־<bdi dir="ltr">builds</bdi> ל־<bdi dir="ltr">macOS</bdi> חתומים ומאושרים ב־<bdi dir="ltr">Apple</bdi> (<bdi dir="ltr">notarized</bdi>), וחבילות ה־<bdi dir="ltr">Linux</bdi> אינן חתומות דיגיטלית.</li>
+        <li>בחרו <strong><bdi dir="ltr">Session</bdi> › <bdi dir="ltr">Import from MobaXterm</bdi>…</strong>, או לחצו <strong><bdi dir="ltr">Import</bdi></strong> בדף <bdi dir="ltr">Hosts</bdi> ובחרו <bdi dir="ltr">MobaXterm</bdi>. אותה פקודה נמצאת גם בתיבת הפקודות (<kbd>⌘K</kbd> ב־<bdi dir="ltr">macOS</bdi>, <kbd>Ctrl+Shift+K</kbd> ב־<bdi dir="ltr">Linux</bdi>).</li>
+        <li>בחרו את הקובץ <code>.mxtsessions</code> או את <code>MobaXterm.ini</code>.</li>
+        <li>קראו את הסיכום. הוא מפרט כמה <bdi dir="ltr">sessions</bdi> חדשים יישמרו ובאילו תיקיות, כמה כבר שמורים, מה מדולג ולמה, ואילו הגדרות לא מיושמות. שום דבר לא נשמר עד שתלחצו <strong><bdi dir="ltr">Import</bdi></strong>; <bdi dir="ltr">Cancel</bdi> הוא כפתור ברירת המחדל.</li>
+      </ol>
+      <p data-i18n="fact">ייבוא של אותו קובץ שוב לא יוצר כפילויות: <bdi dir="ltr">sessions</bdi> שכבר שמורים נשארים כמות שהם <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span>. היבואן רק קורא את הקובץ. הוא לא כותב אליו ולא מתחבר לשום מקום.</p>
+
+      <h2 id="carries">מה עובר</h2>
+      <p data-i18n="fact">לכל <bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi>, כפי שנקרא ממקור היבואן <a class="src" href="#s-mx-code">[4]</a>:</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="שדות session של MobaXterm ש־MyXterm מייבא" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">ב־<bdi dir="ltr">MobaXterm</bdi></th><th scope="col">ב־<bdi dir="ltr">MyXterm</bdi></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">שם ה־<bdi dir="ltr">session</bdi></th><td>שם ה־<bdi dir="ltr">session</bdi></td></tr>
+            <tr><th scope="row">תיקייה ותת־תיקיות</th><td>אותו נתיב תיקיות בסרגל הצד</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">host</bdi> ופורט מרוחקים</th><td><bdi dir="ltr">host</bdi> ופורט</td></tr>
+            <tr><th scope="row">שם משתמש</th><td>שם משתמש; <bdi dir="ltr">session</bdi> שמוגדר לכניסת ברירת המחדל של <bdi dir="ltr">MobaXterm</bdi> מגיע בלי שם משתמש, ופרט הזדהות ששמור ב־<bdi dir="ltr">MobaXterm</bdi>, שנכתב <code>[name]</code>, מגיע כשם המשתמש <code>name</code>, ונספר בסיכום כדי שתוכלו לבדוק אותו</td></tr>
+            <tr><th scope="row">שערי <bdi dir="ltr">SSH</bdi> (<bdi dir="ltr">jump hosts</bdi>), עם המשתמשים והפורטים שלהם</th><td>שרשרת <bdi dir="ltr">jump hosts</bdi> באותו סדר</td></tr>
+            <tr><th scope="row">הערות</th><td>הערות ל־<bdi dir="ltr">session</bdi></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact"><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> (מ־<bdi dir="ltr">MyXterm 0.1.2</bdi>) מגיעים עם <bdi dir="ltr">host</bdi>, פורט, שם משתמש (<bdi dir="ltr">RDP</bdi> בלבד), תיקייה והערה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span>. מצב <bdi dir="ltr">admin console</bdi>, פקודה מרוחקת, <bdi dir="ltr">VNC</bdi> לצפייה בלבד והגדרות <bdi dir="ltr">proxy</bdi> מופיעים כלא מיושמים.</p>
+      <p data-i18n="fact">שמות באלפביתים אחרים נשמרים: הקובץ נקרא כ־<bdi dir="ltr">UTF-8</bdi> כשהוא <bdi dir="ltr">UTF-8</bdi> תקין, וכ־<bdi dir="ltr">Windows-1252</bdi> אחרת.</p>
+
+      <h2 id="not">מה לא עובר</h2>
+      <ul data-i18n="fact">
+        <li><strong>סיסמאות: לעולם לא.</strong> <bdi dir="ltr">MyXterm</bdi> קורא רק את מקטעי ה־<bdi dir="ltr">sessions</bdi> של הקובץ ומתעלם מכל מקטע אחר, יהיה בו מה שיהיה. שום דבר לא מפוענח. מקלידים כל סיסמה פעם אחת ב־<bdi dir="ltr">MyXterm</bdi>, ואם מסמנים ”<bdi dir="ltr">Remember this password</bdi>” היא נשמרת ב־<bdi dir="ltr">Keychain</bdi> של <bdi dir="ltr">macOS</bdi> או ב־<bdi dir="ltr">Secret Service</bdi> של <bdi dir="ltr">Linux</bdi>, לא בקובץ של <bdi dir="ltr">MyXterm</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">VAULT-101</bdi></span>. ייבוא סיסמאות של <bdi dir="ltr">MobaXterm</bdi> מרצון, עם הסיסמה הראשית שלכם, <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">VAULT-103</bdi></span>, ועדיין לא נבנה.</li>
+        <li><strong>נתיבי מפתחות פרטיים.</strong> נתיב של <bdi dir="ltr">Windows</bdi> לא יתאים במחשב החדש. הסיכום סופר את ה־<bdi dir="ltr">sessions</bdi> האלה; העתיקו את המפתחות בעצמכם ובחרו את המפתח מחדש בכל <bdi dir="ltr">session. MyXterm</bdi> קורא מפתחות <bdi dir="ltr">OpenSSH</bdi>, <bdi dir="ltr">PEM</bdi> ו־<bdi dir="ltr">PuTTY</bdi> <code>.ppk</code> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-004</bdi></span>.</li>
+        <li><strong>פקודה בכניסה, מפתחות פרטיים של <bdi dir="ltr">gateway</bdi> והגדרות <bdi dir="ltr">proxy</bdi>.</strong> לא מיושמים, ונספרים בסיכום תחת ”<bdi dir="ltr">Not applied</bdi>”.</li>
+        <li><strong><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> מאחורי <bdi dir="ltr">gateway</bdi>.</strong> <bdi dir="ltr">session</bdi> ש־<bdi dir="ltr">MobaXterm</bdi> מגיע אליו דרך שער <bdi dir="ltr">SSH</bdi> או <bdi dir="ltr">RD Gateway</bdi> מדולג עם הסיבה, כי בלי ה־<bdi dir="ltr">gateway</bdi> הוא היה מגיע ל־<bdi dir="ltr">host</bdi> בנתיב רשת אחר.</li>
+        <li><strong>סוגי <bdi dir="ltr">sessions</bdi> אחרים.</strong> <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">FTP</bdi>, <bdi dir="ltr">serial</bdi>, <bdi dir="ltr">Mosh</bdi>, <bdi dir="ltr">shell</bdi>, <bdi dir="ltr">WSL</bdi>, <bdi dir="ltr">browser</bdi> והשאר מדולגים ונספרים לפי סוג. ב־<bdi dir="ltr">MyXterm</bdi> יש <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">serial</bdi> ו־<bdi dir="ltr">mosh</bdi>, אבל יוצרים אותם מחדש ידנית.</li>
+        <li><strong>כל מה שמחוץ לרשימת ה־<bdi dir="ltr">sessions</bdi>.</strong> צבעי מסוף וגופנים, <bdi dir="ltr">macros</bdi>, <bdi dir="ltr">tunnels</bdi> שמורים וההגדרות של <bdi dir="ltr">MobaXterm</bdi> עצמה לא נקראים.</li>
+        <li><strong><bdi dir="ltr">sessions</bdi> שהיבואן לא יכול לסמוך עליהם.</strong> <bdi dir="ltr">session</bdi> עם <bdi dir="ltr">host</bdi> ריק או פגום, <bdi dir="ltr">host</bdi> או שם משתמש שמתחילים ב־<code>-</code>, פורט לא תקין או <bdi dir="ltr">gateway</bdi> שלא ניתן לקרוא מדולג עם הסיבה, במקום להיות מיובא בלי ה־<bdi dir="ltr">gateway</bdi> שלו.</li>
+      </ul>
+      <p data-i18n="fact">לא נבדק: הבדיקות של היבואן משתמשות בשורות <bdi dir="ltr">session</bdi> סינתטיות בפורמט ש־<bdi dir="ltr">MobaXterm 23.x</bdi> כותב, והפורמט עצמו אינו מתועד על ידי <bdi dir="ltr">Mobatek</bdi>. אין לנו בדיקה מוקלטת עם קובץ שיוצא מ־<bdi dir="ltr">MobaXterm 26</bdi>. אם הסיכום מדלג על <bdi dir="ltr">sessions</bdi> שהיה אמור לקרוא, <a href="https://github.com/adramelech/MyXterm/issues">פתחו <bdi dir="ltr">issue</bdi></a> עם השורה שדולגה, אחרי הסרת ה־<bdi dir="ltr">hosts</bdi> והשמות.</p>
+
+      <h2 id="after">אחרי הייבוא</h2>
+      <ul data-i18n="fact">
+        <li>התחברו ל־<bdi dir="ltr">session</bdi> מיובא אחד ובדקו את כרטיס ה־<bdi dir="ltr">host key</bdi> לפני שאתם מאשרים אותו: המחשב החדש מעולם לא ראה את ה־<bdi dir="ltr">hosts</bdi> האלה.</li>
+        <li>הגדירו את הסביבה של <bdi dir="ltr">hosts</bdi> ב־<bdi dir="ltr">production</bdi> כ־<bdi dir="ltr">PROD</bdi>, כך שהחלוניות שלהם יציגו את תווית <bdi dir="ltr">PROD</bdi> ויקבלו את האישורים הנוספים.</li>
+        <li>העתיקו את המפתחות הפרטיים שלכם ל־<code>~/.ssh</code> עם הרשאות <code>600</code>, או טענו אותם ל־<bdi dir="ltr">SSH agent</bdi> שלכם.</li>
+        <li>צרו מחדש את ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">Telnet</bdi> ו־<bdi dir="ltr">serial</bdi> שאתם עדיין צריכים, וכל <bdi dir="ltr">session</bdi> של <bdi dir="ltr">RDP</bdi> או <bdi dir="ltr">VNC</bdi> שדולג בגלל ה־<bdi dir="ltr">gateway</bdi> שלו.</li>
+      </ul>
+      <p data-i18n="fact">מה <bdi dir="ltr">MyXterm</bdi> עושה ומה לא אחרי שה־<bdi dir="ltr">sessions</bdi> שלכם בפנים: <a href="/he/articles/mobaxterm-for-mac">האם יש <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi>?</a> וההשוואה המלאה <a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a>.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi>: השוואה</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-1">
+        <h3 id="faq-mv-1">איפה <bdi dir="ltr">MobaXterm</bdi> שומר את ה־<bdi dir="ltr">sessions</bdi> שלו?</h3>
+        <p>בקובץ בשם <bdi dir="ltr">MobaXterm.ini</bdi>, לפי התיעוד של <bdi dir="ltr">Mobatek</bdi>: בתיקיית <bdi dir="ltr">MobaXterm</bdi> בתוך <bdi dir="ltr">Documents</bdi> במהדורת המתקין, ליד התוכנה במהדורה הניידת, או ב־%<bdi dir="ltr">AppData%</bdi>\<bdi dir="ltr">MobaXterm</bdi> בחלק מהגרסאות.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-2">
+        <h3 id="faq-mv-2">איך מייצאים <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi>?</h3>
+        <p>לחצו קליק ימני על תיקיית <bdi dir="ltr">sessions</bdi> בסרגל הצד של <bdi dir="ltr">MobaXterm</bdi> ובחרו ”<bdi dir="ltr">Export sessions from this folder</bdi>”. כדי להעביר הכול, ייצאו את התיקייה העליונה או העתיקו את <bdi dir="ltr">MobaXterm.ini</bdi> כש־<bdi dir="ltr">MobaXterm</bdi> סגור.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-3">
+        <h3 id="faq-mv-3">האם <bdi dir="ltr">MyXterm</bdi> יכול לייבא סיסמאות של <bdi dir="ltr">MobaXterm</bdi>?</h3>
+        <p>לא. <bdi dir="ltr">MyXterm</bdi> לא קורא ולא מפענח את הסיסמאות השמורות של <bdi dir="ltr">MobaXterm</bdi>. מזינים כל סיסמה מחדש, וסיסמה שנשמרה נשמרת במאגר הסיסמאות של מערכת ההפעלה. ייבוא סיסמאות מרצון מתוכנן, ועדיין לא נבנה.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-4">
+        <h3 id="faq-mv-4">האם הייבוא כולל <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi> ו־<bdi dir="ltr">serial</bdi>?</h3>
+        <p><bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi>, כן, מ־<bdi dir="ltr">MyXterm 0.1.2</bdi>, אלא אם <bdi dir="ltr">MobaXterm</bdi> מגיע אליהם דרך <bdi dir="ltr">gateway. sessions</bdi> של <bdi dir="ltr">serial</bdi>, <bdi dir="ltr">Telnet</bdi> וסוגים אחרים מדולגים ונספרים לפי סוג בסיכום, כך שתדעו מה ליצור מחדש ידנית.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mv-5">
+        <h3 id="faq-mv-5">האם <bdi dir="ltr">MyXterm</bdi> יכול לפתוח קובץ .<bdi dir="ltr">mobaconf</bdi>?</h3>
+        <p>לא. <bdi dir="ltr">MyXterm</bdi> קורא ייצואי .<bdi dir="ltr">mxtsessions</bdi> ואת <bdi dir="ltr">MobaXterm.ini</bdi>. קובץ .<bdi dir="ltr">mobaconf</bdi> הוא ייצוא ההגדרות של <bdi dir="ltr">MobaXterm</bdi> עצמה להתקנה אחרת של <bdi dir="ltr">MobaXterm</bdi>.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הדפים של <bdi dir="ltr">Mobatek</bdi> נקראו ב־4 בדצמבר 2026; הם עשויים להשתנות. ההתנהגות של <bdi dir="ltr">MyXterm</bdi> לקוחה מהקוד ומרשימת היכולות בענף <bdi dir="ltr">main</bdi> מאותו יום, ועודכנה לפי ייבוא <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi> ופרטי ההזדהות השמורים של 0.1.2.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba-doc">התיעוד של <bdi dir="ltr">MobaXterm</bdi>, סעיפים 1.2 ו־6.7: <a href="https://mobaxterm.mobatek.net/documentation.html"><bdi dir="ltr">mobaxterm.mobatek.net/documentation.html</bdi></a></li>
+        <li id="s-moba-blog">הבלוג של <bdi dir="ltr">Mobatek</bdi>, ייצוא וייבוא של ההגדרות (29 בדצמבר 2023): <a href="https://blog.mobatek.net/post/mobaxterm-restore-settings/"><bdi dir="ltr">blog.mobatek.net/post/mobaxterm-restore-settings</bdi></a></li>
+        <li id="s-moba-log">ה־<bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MobaXterm</bdi>, גרסה 25.2: <a href="https://mobaxterm.mobatek.net/download-home-edition.html"><bdi dir="ltr">mobaxterm.mobatek.net/download-home-edition.html</bdi></a></li>
+        <li id="s-mx-code">יבואן <bdi dir="ltr">MobaXterm</bdi> של <bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/mobaxterm.rs"><bdi dir="ltr">crates/sessions/src/mobaxterm.rs</bdi></a></li>
+        <li id="s-mx-feat">רשימת היכולות של <bdi dir="ltr">MyXterm</bdi> עם סטטוסים: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a></li>
+        <li id="s-mx-log">ה־<bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MyXterm</bdi>, ”<bdi dir="ltr">Imports ask first</bdi>”: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-11">11.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/move-mobaxterm-sessions-to-mac-linux" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-11">11.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

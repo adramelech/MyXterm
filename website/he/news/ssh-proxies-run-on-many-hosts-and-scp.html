@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת · חדשות MyXterm</title>
+  <meta name="description" content="SSH דרך SOCKS5, HTTP ופקודות proxy, פקודה אחת על הרבה hosts עם canary קודם, ו־SCP להתקנים בלי SFTP. הכול גרסאות ראשונות לתצוגה מקדימה.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="robots" content="noindex">
+  <link rel="alternate" type="application/atom+xml" title="חדשות MyXterm" href="/he/news.xml">
+  <link rel="canonical" href="https://myxterm.org/he/news/ssh-proxies-run-on-many-hosts-and-scp">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת">
+  <meta property="og:description" content="SSH דרך SOCKS5, HTTP ופקודות proxy, פקודה אחת על הרבה hosts עם canary קודם, ו־SCP להתקנים בלי SFTP. הכול גרסאות ראשונות לתצוגה מקדימה.">
+  <meta property="og:url" content="https://myxterm.org/he/news/ssh-proxies-run-on-many-hosts-and-scp">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm on a Mac: an SSH session split into two panes beside the Files panel (SFTP).">
+  <meta property="article:published_time" content="2026-11-29">
+  <meta property="article:author" content="https://github.com/adramelech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת">
+  <meta name="twitter:description" content="SSH דרך SOCKS5, HTTP ופקודות proxy, פקודה אחת על הרבה hosts עם canary קודם, ו־SCP להתקנים בלי SFTP. הכול גרסאות ראשונות לתצוגה מקדימה.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת", "description": "SSH דרך SOCKS5, HTTP ופקודות proxy, פקודה אחת על הרבה hosts עם canary קודם, ו־SCP להתקנים בלי SFTP. הכול גרסאות ראשונות לתצוגה מקדימה.", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "url": "https://myxterm.org/he/news/ssh-proxies-run-on-many-hosts-and-scp", "mainEntityOfPage": "https://myxterm.org/he/news/ssh-proxies-run-on-many-hosts-and-scp", "inLanguage": "he", "image": "https://myxterm.org/assets/og-card.png", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "חדשות", "item": "https://myxterm.org/he/news"}, {"@type": "ListItem", "position": 2, "name": "SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת", "item": "https://myxterm.org/he/news/ssh-proxies-run-on-many-hosts-and-scp"}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news" aria-current="page">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/news">חדשות</a> / SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת</p>
+      <article class="doc post">
+<h1>SSH proxies, פקודה אחת על הרבה hosts, ו־SCP להתקני רשת</h1>
+<p class="doc-meta">פורסם <time datetime="2026-11-29">29 בנובמבר 2026</time> · <a href="/he/news.xml">הזנת Atom</a></p>
+<p>כל מה שלהלן מוזג ל־main branch ייכנס לגרסת התצוגה המקדימה הבאה, אלא אם צוין אחרת. יכולות חדשות הן פרוסות ראשונות ומסומנות כחלקיות.</p>
+<h2 id="נוסף">נוסף</h2>
+<h3 id="ssh-דרך-proxy">SSH דרך proxy</h3>
+<p>session שמור של SSH יכול לעבור דרך proxy מסוג SOCKS5, דרך HTTP CONNECT proxy או דרך פקודת proxy, למשל מנהל sessions של ענן (<code>aws ssm start-session --target %h</code>). מגדירים זאת ב־<strong>Network → Proxy</strong> בעורך ה־sessions (<a href="https://github.com/adramelech/MyXterm/pull/38">#38</a>).</p>
+<ul>
+<li>זה עובד גם לפני jump hosts.</li>
+<li>פקודת proxy היא רשימת ארגומנטים, אף פעם לא שורת shell.</li>
+<li>סיסמת proxy מגיעה רק מפרטי הזדהות בשם מסוג סיסמה, שרשימת ה־hosts שלהם כוללת את ה־proxy, ודורשת את מנוע ה־SSH המובנה.</li>
+<li>session עם הגדרות proxy לא תקינות לא נפתח; הוא אף פעם לא חוזר לחיבור ישיר.</li>
+<li>עם מנוע OpenSSH של המערכת, פקודות proxy נדחות כרגע ב־Windows.</li>
+</ul>
+<h3 id="הרצת-פקודה-אחת-על-הרבה-hosts">הרצת פקודה אחת על הרבה hosts</h3>
+<p><strong>Tools → Run command on hosts…</strong> לוקח את ה־hosts שנבחרו בסרגל הצד (<a href="https://github.com/adramelech/MyXterm/pull/40">#40</a>).</p>
+<ul>
+<li><strong>Preview</strong> מציג כל host עם הסביבה שלו, הכתובת, שרשרת ה־jump ואופן ההתחברות.</li>
+<li>host של canary רץ ראשון; אתם קוראים את התוצאה שלו ואז לוחצים Continue.</li>
+<li>hosts של PROD, ו־hosts בלי סביבה, דורשים כל אחד סימון משלו ומקבלים canary משלהם.</li>
+<li>רשומת audit נכתבת לפני שנשלח משהו.</li>
+<li>התוצאות מקובצות לפי פלט זהה וניתנות לייצוא כ־TSV או JSON.</li>
+</ul>
+<p>רק במנוע המובנה; עדיין אין פקודות מרובות שורות.</p>
+<h3 id="scp-כשבהתקן-אין-sftp">SCP כשבהתקן אין SFTP</h3>
+<p>ראוטרים, סוויצ'ים ואפליקציות ייעודיות (appliances) מסרבים לעיתים קרובות ל־SFTP. חלונית Files עוברת עכשיו ל<strong>מצב SCP</strong>: מקלידים נתיב ואז <strong>Download</strong> או <strong>Upload files…</strong>, דרך החיבור של המסוף עצמו (<a href="https://github.com/adramelech/MyXterm/pull/41">#41</a>).</p>
+<ul>
+<li>כשה־checksums פעילים, שני הכיוונים נבדקים עם SHA-256.</li>
+<li>החלפת קובץ קיים מצריכה אישור: SCP לא יכול לכתוב לשם זמני.</li>
+<li>קבצים בודדים בלבד; עדיין אין תיקיות.</li>
+</ul>
+<h3 id="תוספות-קטנות">תוספות קטנות</h3>
+<ul>
+<li>tmux, vim ו־neovim יכולים להעתיק ללוח ההעתקה שלכם (OSC 52), רק מיד אחרי שהקלדתם באותה חלונית ועד 1 MB. ⌘-click (Ctrl-click ב־Windows וב־Linux) פותח כתובות אינטרנט (<a href="https://github.com/adramelech/MyXterm/pull/34">#34</a>).</li>
+<li>מנוע ה־SSH המובנה מציע קודם החלפת מפתחות פוסט־קוונטית ML-KEM (<a href="https://github.com/adramelech/MyXterm/pull/37">#37</a>).</li>
+<li>באתר יש עמוד <a href="/he/roadmap">roadmap</a> (<a href="https://github.com/adramelech/MyXterm/pull/42">#42</a>).</li>
+</ul>
+<h2 id="תוקן">תוקן</h2>
+<ul>
+<li>תיבת Connect מקבלת כתובות <code>rdp://</code> ו־<code>vnc://</code>; סגירת לשונית עם RDP פעיל מציינת את שם ה־session במקום "0 live sessions" (<a href="https://github.com/adramelech/MyXterm/pull/32">#32</a>).</li>
+<li>התיקון לטקסט הלבן הבלתי נראה בערכת הנושא High contrast מוזג (<a href="https://github.com/adramelech/MyXterm/pull/30">#30</a>).</li>
+<li>עדכון ספרייה בעקבות advisory אבטחה ב־curve25519-dalek; ה־builds שלנו לא השתמשו בקוד שנפגע (<a href="https://github.com/adramelech/MyXterm/pull/36">#36</a>).</li>
+<li>עמוד ה<a href="/he/privacy">פרטיות</a> מציין עכשיו את Cloudflare Web Analytics, שאינו קובע cookies (<a href="https://github.com/adramelech/MyXterm/pull/35">#35</a>, <a href="https://github.com/adramelech/MyXterm/pull/39">#39</a>).</li>
+<li><strong>תצוגה מקדימה של העתקה והדבקה ב־RDP (עדיין בסקירה, לא מוזג):</strong> העתקת כמה קבצים ב־session המרוחק הכניסה ללוח ההעתקה של ה־Mac רק את הראשון, כך ש־Finder הדביק קובץ אחד. עכשיו כל הקבצים נכנסים ללוח ההעתקה, וכתיבה חלקית מדווחת כשגיאה. התגלה בבדיקה חיה מול Windows Server 2022 (<a href="https://github.com/adramelech/MyXterm/commit/a0cfb84">a0cfb84</a>).</li>
+</ul>
+<h2 id="עוד-לא-נבדק">עוד לא נבדק</h2>
+<p>הרצות הבדיקה של macOS ו־Windows ב־GitHub מדולגות בינתיים; השינויים האלה עברו רק את ההרצה ב־Linux. Proxies, SCP ו־Run on hosts לא נוסו ידנית ב־Windows או ב־Linux, והמסכים החדשים שלהם לא נבדקו באפליקציה הרצה. SCP עדיין לא פגש התקן רשת אמיתי, ו־SCP דרך מנוע OpenSSH של המערכת לא נבדק מקצה לקצה.</p>
+<p>ניסיתם? ספרו לנו מה עבד ב־<a href="https://github.com/adramelech/MyXterm/issues">issue</a>.</p>
+<nav class="post-nav" aria-label="עוד חדשות"><a href="/he/news/rdp-clipboard-and-linux-packages" rel="prev">קודם: העתקה והדבקה בלשוניות RDP, וחבילות Linux שרצות על יותר מערכות</a> <a href="/he/news/hosts-page-and-sessions-tree" rel="next">הבא: הדף Hosts ועץ ה־sessions</a> <a href="/he/news">כל החדשות</a></nav>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="en" lang="en">English</a></li><li><a href="/de/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="es" lang="es">Español</a></li><li><a href="/fr/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/news/ssh-proxies-run-on-many-hosts-and-scp" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-11-29">29.11.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

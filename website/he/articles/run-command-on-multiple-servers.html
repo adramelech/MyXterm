@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>הרצת פקודה על כמה שרתים בבת אחת, בבטחה | MyXterm</title>
+  <meta name="description" content="הרצת פקודה על כמה שרתים או סוויצ&#x27;ים דרך SSH: pssh, Ansible, tmux ו־ClusterSSH, מה משתבש, שגרת canary תחילה, וההגנות של MyXterm.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/run-command-on-multiple-servers">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="הרצת פקודה על כמה שרתים בבת אחת, בבטחה | MyXterm">
+  <meta property="og:description" content="הרצת פקודה על כמה שרתים או סוויצ&#x27;ים דרך SSH: pssh, Ansible, tmux ו־ClusterSSH, מה משתבש, שגרת canary תחילה, וההגנות של MyXterm.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/run-command-on-multiple-servers">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="הרצת פקודה על כמה שרתים בבת אחת, בבטחה | MyXterm">
+  <meta name="twitter:description" content="הרצת פקודה על כמה שרתים או סוויצ&#x27;ים דרך SSH: pssh, Ansible, tmux ו־ClusterSSH, מה משתבש, שגרת canary תחילה, וההגנות של MyXterm.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "פקודה אחת על הרבה hosts", "item": "https://myxterm.org/he/articles/run-command-on-multiple-servers"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "הרצת פקודה אחת על הרבה שרתים או סוויצ'ים בבת אחת, בבטחה", "description": "הרצת פקודה על כמה שרתים או סוויצ'ים דרך SSH: pssh, Ansible, tmux ו־ClusterSSH, מה משתבש, שגרת canary תחילה, וההגנות של MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/run-command-on-multiple-servers", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך מריצים פקודה על כמה שרתים דרך SSH?", "acceptedAnswer": {"@type": "Answer", "text": "מ־shell, pssh קורא קובץ hosts ומריץ את הפקודה על כל host במקביל, ופקודת ad hoc של Ansible עושה את אותו הדבר מ־inventory. שניהם עובדים הכי טוב עם התחברות במפתח או ב־agent. הריצו קודם על host אחד וקראו את הפלט שלו לפני שמרחיבים."}}, {"@type": "Question", "name": "איך שולחים פקודה לכמה sessions בבת אחת?", "acceptedAnswer": {"@type": "Answer", "text": "ב־tmux, הפעילו synchronize-panes לחלון וההקלדה שלכם תלך לכל חלונית. ClusterSSH עושה את אותו הדבר עם חלון לכל host. ב־MyXterm, multi-input מקליד בכל חלונית בלשונית ומשאיר את חלוניות ה־production בחוץ עד שכוללים אותן."}}, {"@type": "Question", "name": "מהו host מסוג canary?", "acceptedAnswer": {"@type": "Answer", "text": "host אחד שמקבל את הפקודה לפני האחרים. קוראים את התוצאה שלו, ורק אז נותנים לשאר לרוץ. הוא הופך טעות על ארבעים hosts לטעות על אחד."}}, {"@type": "Question", "name": "האם MyXterm יכול להריץ פקודה על סוויץ'ים וראוטרים?", "acceptedAnswer": {"@type": "Answer", "text": "Run command on hosts עובד דרך SSH במנוע המובנה ושולח את הפקודה בלי מסוף. זה מתאים לשרתים. ציוד רשת מתנהג אחרת בעניין הזה, ולא בדקנו זאת על ציוד אמיתי. sessions של Telnet וחיבור טורי מוחרגים."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/run-command-on-multiple-servers" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/run-command-on-multiple-servers" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/run-command-on-multiple-servers" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/run-command-on-multiple-servers" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/run-command-on-multiple-servers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/run-command-on-multiple-servers" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/run-command-on-multiple-servers" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">בית</a> / <a href="/he/articles/">מאמרים</a> / פקודה אחת על הרבה <bdi dir="ltr">hosts</bdi></p>
+      <article class="doc guide">
+      <h1>הרצת פקודה אחת על הרבה שרתים או סוויצ'ים בבת אחת, בבטחה</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-04">04.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> כדי להריץ פקודה על כמה שרתים מ־<bdi dir="ltr">shell</bdi>, <code>pssh -h hosts.txt -i 'uptime'</code> או פקודת <bdi dir="ltr">ad hoc</bdi> של <bdi dir="ltr">Ansible</bdi> עושים זאת בשורה אחת. כדי להקליד בכמה <bdi dir="ltr">sessions</bdi> פתוחים בבת אחת, ב־<bdi dir="ltr">tmux</bdi> יש <code>synchronize-panes</code> ו־<bdi dir="ltr">ClusterSSH</bdi> פותח חלון לכל <bdi dir="ltr">host</bdi>. בכל כלי הסדר הבטוח זהה: קבעו את רשימת ה־<bdi dir="ltr">hosts</bdi>, הריצו על <bdi dir="ltr">host</bdi> אחד, קראו את הפלט שלו, ורק אז הרחיבו, ואת ה־<bdi dir="ltr">production</bdi> השאירו לסוף.</p>
+      </div>
+
+      <p>שליחת פקודה לארבעים מכונות דורשת אותו מאמץ כמו שליחתה למכונה אחת, וכך גם שליחת שגיאת הקלדה. המאמר סוקר את הכלים שעושים זאת, מה משתבש בהם, שגרה שמשאירה טעות קטנה, ואיך <bdi dir="ltr">MyXterm</bdi> מטמיע את השגרה הזו באפליקציה.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#two">שתי עבודות שונות</a></li><li><a href="#cli">כלי שורת פקודה</a></li><li><a href="#risks">מה משתבש</a></li><li><a href="#routine">שגרה בטוחה</a></li><li><a href="#myxterm">ב־<bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#limits">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="two">שתי עבודות שונות בשם אחד</h2>
+      <p><q>להריץ על כולם</q> יכול להתכוון לשני דברים, והכלים לכל אחד מהם שונים.</p>
+      <ul>
+        <li><strong>הרצה על רשימה.</strong> נותנים לכלי פקודה ורשימת <bdi dir="ltr">hosts</bdi>. הוא מתחבר לכל אחד, מריץ את הפקודה ומחזיר תוצאה לכל <bdi dir="ltr">host</bdi>. שום דבר לא אינטראקטיבי.</li>
+        <li><strong>הקלדה משודרת.</strong> פותחים <bdi dir="ltr">session</bdi> לכל <bdi dir="ltr">host</bdi> ומקלדת אחת מקלידה בכולם. רואים כל מסך בזמן אמת, וכל הקשה נוחתת בכל מקום, גם במקומות הלא נכונים.</li>
+      </ul>
+      <p>השתמשו בראשון לכל דבר ששינה מצב. השאירו את השני לעבודה אינטראקטיבית על מעט מכונות דומות שאפשר לעקוב אחריהן בו־זמנית.</p>
+
+      <h2 id="cli">כלי שורת פקודה</h2>
+      <h3 id="pssh"><bdi dir="ltr">pssh</bdi> (<bdi dir="ltr">Parallel SSH</bdi>)</h3>
+      <p><bdi dir="ltr">pssh</bdi> מספק גרסאות מקבילות של כלי <bdi dir="ltr">OpenSSH</bdi> <a class="src" href="#s-pssh">[1]</a>. הוא קורא <bdi dir="ltr">hosts</bdi> מקובץ ומריץ פקודה אחת על כל אחד:</p>
+      <pre data-i18n="skip"><code>pssh -h hosts.txt -l admin -i 'uptime'</code></pre>
+      <p><code>-h</code> נותן את קובץ ה־<bdi dir="ltr">hosts</bdi>, <code>-l</code> את משתמש ברירת המחדל, ו־<code>-i</code> מדפיס את הפלט של כל <bdi dir="ltr">host</bdi> כשהוא מסתיים. <code>-p</code> מגביל את מספר החיבורים במקביל, <code>-t</code> קובע <bdi dir="ltr">timeout</bdi>, ו־<code>-o</code> שומר את הפלט של כל <bdi dir="ltr">host</bdi> לקובץ בתיקייה <a class="src" href="#s-pssh">[1]</a>. הוא עובד הכי טוב עם מפתחות או <bdi dir="ltr">agent</bdi>; <code>-A</code> מבקש סיסמה אחת ומעביר אותה לכל החיבורים.</p>
+      <h3 id="ansible">פקודות <bdi dir="ltr">ad hoc</bdi> של <bdi dir="ltr">Ansible</bdi></h3>
+      <p>פקודת <bdi dir="ltr">ad hoc</bdi> מאוטמטת משימה בודדת על <bdi dir="ltr">host</bdi> אחד או יותר בלי לכתוב <bdi dir="ltr">playbook</bdi> <a class="src" href="#s-ansible">[2]</a>. ה־<bdi dir="ltr">hosts</bdi> מגיעים מה־<bdi dir="ltr">inventory</bdi> שלכם:</p>
+      <pre data-i18n="skip"><code>ansible web -m ansible.builtin.shell -a 'uptime' -f 10</code></pre>
+      <p>בלי <code>-m</code> <bdi dir="ltr">Ansible</bdi> משתמש במודול <code>command</code> שלו, שלא תומך ב־<bdi dir="ltr">pipes</bdi> וב־<bdi dir="ltr">redirects</bdi>; המודול <code>shell</code> תומך. הוא רץ על חמישה <bdi dir="ltr">hosts</bdi> בכל פעם אלא אם מעלים זאת עם <code>-f</code>. מצב בדיקה (<code>-C</code>) לא מבצע שינויים במערכות המרוחקות <a class="src" href="#s-ansible">[2]</a>.</p>
+      <h3 id="tmux"><bdi dir="ltr">tmux synchronize-panes</bdi></h3>
+      <p>אם כבר יש לכם חלונית אחת לכל <bdi dir="ltr">host</bdi> בחלון <bdi dir="ltr">tmux</bdi>, אפשרות אחת של החלון משכפלת את הקלט שלכם לכולן <a class="src" href="#s-tmux">[3]</a>:</p>
+      <pre data-i18n="skip"><code>tmux set-option -w synchronize-panes on
+tmux set-option -w synchronize-panes off</code></pre>
+      <p>השורה השנייה חשובה לא פחות מהראשונה. שום דבר בחלוניות עצמן לא מראה שהאפשרות פעילה, והדבר הבא שתקלידו הולך לכל מקום.</p>
+      <h3 id="cssh"><bdi dir="ltr">ClusterSSH</bdi></h3>
+      <p><code>cssh server1 server2 server3</code> פותח <bdi dir="ltr">xterm</bdi> לכל <bdi dir="ltr">host</bdi> וקונסולת ניהול קטנה. טקסט שמוקלד בקונסולה משוכפל לכל החלונות, ועדיין אפשר להקליד בחלון אחד בנפרד <a class="src" href="#s-cssh">[4]</a>. הוא בנוי על <bdi dir="ltr">Perl/Tk</bdi> ו־<bdi dir="ltr">xterm</bdi>, ולכן הוא צריך תצוגת <bdi dir="ltr">X</bdi>.</p>
+
+      <h2 id="risks">מה משתבש</h2>
+      <ul>
+        <li><strong>שגיאת ההקלדה הולכת לכל מקום.</strong> אין <bdi dir="ltr">host</bdi> ראשון שבו אפשר להבחין בטעות.</li>
+        <li><strong>אף אחד לא קורא ארבעים פלטים.</strong> קיר טקסט מסתיר את שלושת ה־<bdi dir="ltr">hosts</bdi> שענו אחרת.</li>
+        <li><strong>הרשימה רחבה ממה שחשבתם.</strong> קבוצה או תבנית קבצים כוללת בשקט <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi>, או <bdi dir="ltr">host</bdi> שמישהו הוסיף הבוקר.</li>
+        <li><strong><bdi dir="ltr">Prompts</bdi>.</strong> פקודה ששואלת שאלה (סיסמת <bdi dir="ltr">sudo</bdi>, <q>[<bdi dir="ltr">confirm</bdi>]</q> בסוויץ') נתקעת, או לוקחת את שורת הקלט הבאה כתשובה.</li>
+        <li><strong>הרצות שנעצרו באמצע.</strong> החיבור נופל באמצע ואתם כבר לא יודעים לאילו <bdi dir="ltr">hosts</bdi> הגיעה הפקודה.</li>
+        <li><strong><bdi dir="ltr">Exit codes</bdi> שלא אומרים כלום.</strong> בציוד רשת פקודה יכולה <q>להצליח</q> ועדיין להדפיס <code>% Invalid input</code>.</li>
+        <li><strong>שידור שנשאר דלוק.</strong> מסיימים, עוברים למשימה אחרת, וממשיכים להקליד בכל החלוניות.</li>
+      </ul>
+
+      <h2 id="routine">שגרה שמשאירה טעויות קטנות</h2>
+      <ol>
+        <li><strong>להתחיל לקריאה בלבד.</strong> הריצו קודם את גרסת <code>show</code> או <code>status</code> של הפקודה. היא בודקת בחינם את הרשימה, את ההתחברות ואת התחביר.</li>
+        <li><strong>לקבע את הרשימה.</strong> רשמו את היעדים לפני שמתחילים, כדי שעריכה של ה־<bdi dir="ltr">inventory</bdi> באמצע לא תשנה מי מקבל את הפקודה.</li>
+        <li><strong><bdi dir="ltr">canary</bdi> אחד.</strong> הריצו על <bdi dir="ltr">host</bdi> בודד שאינו <bdi dir="ltr">production</bdi>. קראו בעצמכם את הפלט שלו, לא רק את ה־<bdi dir="ltr">exit code</bdi>.</li>
+        <li><strong>להרחיב בשלבים</strong>, ולעצור בכשל הראשון במקום להמשיך בכוח.</li>
+        <li><strong><bdi dir="ltr">Production</bdi> אחרון</strong>, עם <bdi dir="ltr">canary</bdi> משלו.</li>
+        <li><strong>לשמור תיעוד</strong>: הפקודה המדויקת, ה־<bdi dir="ltr">hosts</bdi>, ומה כל אחד ענה.</li>
+        <li><strong>להכין דרך חזרה</strong> לשינויים שיכולים לנתק אתכם. <a href="/he/docs/guides/network-engineer-ssh-serial-telnet#bulk">המדריך למהנדסי רשת</a> מראה <bdi dir="ltr">confirmed commits</bdi> ו־<bdi dir="ltr">reloads</bdi> מתוזמנים.</li>
+      </ol>
+      <p>עם <bdi dir="ltr">pssh</bdi> זה אומר קובץ <bdi dir="ltr">hosts</bdi> של שורה אחת קודם והקובץ המלא אחר כך. עם <bdi dir="ltr">Ansible</bdi>, תבנית <bdi dir="ltr">hosts</bdi> צרה יותר מגבילה את ההרצה ל־<bdi dir="ltr">host</bdi> אחד. עם הקלדה משודרת אין <bdi dir="ltr">canary</bdi> בכלל, וזו הסיבה להרחיק אותה משינויים.</p>
+
+      <h2 id="myxterm">איך <bdi dir="ltr">MyXterm</bdi> עושה זאת</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> היא מנהל חיבורים ומסוף חינמי בקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Linux</bdi> ול־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></p>
+      <p data-i18n="fact">יש בו את שני הכלים, והשגרה שלמעלה מובנית בראשון <a class="src" href="#s-mx">[5]</a>.</p>
+      <h3 id="run-on-hosts"><bdi dir="ltr">Run command on hosts</bdi></h3>
+      <p data-i18n="fact">בחרו <bdi dir="ltr">sessions</bdi> שמורים של <bdi dir="ltr">SSH</bdi> או תיקייה בסרגל הצד, ובחרו <bdi dir="ltr">Tools</bdi>, <q><bdi dir="ltr">Run command on hosts</bdi>…</q> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-002</bdi></span>. נפתחת לשונית עם שדה פקודה אחד והשלבים האלה:</p>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">Preview</bdi>.</strong> כל <bdi dir="ltr">host</bdi> מוצג עם הסביבה שלו, <code>user@host:port</code>, ה־<bdi dir="ltr">jump hosts</bdi> שלו ודרך ההתחברות היחידה שבה ישתמש. <bdi dir="ltr">hosts</bdi> שלא יכולים להשתתף מוצגים כמוחרגים, כל אחד עם הסיבה. שני <bdi dir="ltr">sessions</bdi> שמצביעים על אותו <bdi dir="ltr">host</bdi> רצים פעם אחת. הפקודה מוצגת עם תווים נסתרים גלויים.</li>
+        <li><strong><bdi dir="ltr">Canary</bdi> קודם.</strong> <bdi dir="ltr">host</bdi> אחד רץ לפני האחרים. קוראים את התוצאה שלו ולוחצים <bdi dir="ltr">Continue</bdi>, שמושבת אם ה־<bdi dir="ltr">canary</bdi> נכשל ובשנייה הראשונה אחרי שהתוצאה מופיעה.</li>
+        <li><strong><bdi dir="ltr">Production</bdi> אחרון, ולעולם לא במקרה.</strong> <bdi dir="ltr">hosts</bdi> שאינם <bdi dir="ltr">production</bdi> רצים לפני אלה של <bdi dir="ltr">production</bdi>. כל <bdi dir="ltr">host</bdi> מסוג <bdi dir="ltr">PROD</bdi>, וכל <bdi dir="ltr">host</bdi> בלי סביבה מוגדרת, צריך סימון משלו; מעל עשרה מקלידים את מספרם. ל־<bdi dir="ltr">Production</bdi> יש <bdi dir="ltr">canary</bdi> משלו.</li>
+        <li><strong>בלי מקשים תועים.</strong> <bdi dir="ltr">Enter</bdi> ו־<bdi dir="ltr">Space</bdi> אף פעם לא מתחילים הרצה, וקיצור מקלדת שנשאר לחוץ מקדם שלב אחד בלבד.</li>
+        <li><strong>בלי <bdi dir="ltr">prompts</bdi>.</strong> כל <bdi dir="ltr">host</bdi> מקבל חיבור משלו, בלי מסוף ובלי <bdi dir="ltr">forwarding. host</bdi> שהמפתח שלו עדיין לא מהימן נכשל במקום לשאול. ההרצה נעצרת אחרי הכשל הראשון כברירת מחדל, ותמיד אחרי שלוש התחברויות כושלות ברצף.</li>
+        <li><strong>תוצאות שאפשר לקרוא.</strong> <bdi dir="ltr">hosts</bdi> מקובצים לפי מצב, <bdi dir="ltr">exit code</bdi> ופלט זהים, כך שהחריגים בולטים. תוצאה אומרת אם פקודה מעולם לא התחילה, נשלחה בלי תוצאה ידועה, או הסתיימה. אפשר לייצא אותה כ־<bdi dir="ltr">TSV</bdi> או <bdi dir="ltr">JSON</bdi>.</li>
+        <li><strong>תיעוד.</strong> לפני ששולחים משהו, <bdi dir="ltr">MyXterm</bdi> כותב קובץ <bdi dir="ltr">audit</bdi> שקריא רק לכם: היעדים, הפקודה, ואז לכל <bdi dir="ltr">host</bdi> התוצאה, הכתובת שאליה התחבר וה־<bdi dir="ltr">fingerprint</bdi> של ה־<bdi dir="ltr">host key</bdi>. אם אי אפשר לכתוב את הקובץ, הרצה שכוללת <bdi dir="ltr">production</bdi> נחסמת.</li>
+      </ul>
+      <h3 id="multi-input"><bdi dir="ltr">Multi-input</bdi></h3>
+      <p data-i18n="fact">לעבודה אינטראקטיבית, <bdi dir="ltr">multi-input</bdi> (⌘⌥<bdi dir="ltr">I</bdi> ב־<bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Ctrl+Shift+I</bdi> ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>) שולח את מה שאתם מקלידים לכל חלונית בלשונית <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-003</bdi></span>. כל חלונית שמשתתפת מקבלת מסגרת ותג <bdi dir="ltr">MULTI-INPUT</bdi>, כך שהמצב אף פעם לא נסתר. חלוניות <bdi dir="ltr">PROD</bdi> נשארות בחוץ עד שכוללים אותן בלחיצה שנייה, והדבקה עם מעבר שורה שמשוכפלת לחלונית <bdi dir="ltr">PROD</bdi> עדיין שואלת באותה חלונית <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-009</bdi></span>.</p>
+
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-linux.png"><img src="/assets/remote/rdp-linux.png" width="1434" height="1039" loading="lazy" decoding="async" alt="MyXterm בשולחן עבודה של Linux: Multi-input פעיל, באנר אומר שההקלדה הולכת ל־2 מתוך 2 חלוניות, ולכל חלונית יש תג MULTI-INPUT."></a><figcaption><bdi dir="ltr">Multi-input</bdi> ב־<bdi dir="ltr">MyXterm</bdi> על <bdi dir="ltr">Linux</bdi>, במבט דרך <bdi dir="ltr">Remote Desktop</bdi> מ־<bdi dir="ltr">Mac</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="limits">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</h2>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">SSH</bdi> במנוע המובנה בלבד.</strong> <bdi dir="ltr">Run command on hosts</bdi> משאיר בחוץ <bdi dir="ltr">sessions</bdi> שמשתמשים במנוע <bdi dir="ltr">OpenSSH</bdi> של המערכת, <bdi dir="ltr">hosts</bdi> שיצטרכו התחברות בהקלדה, ו־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">Telnet</bdi> וחיבור טורי. הם מופיעים ב־<bdi dir="ltr">Preview</bdi> כמוחרגים.</li>
+        <li><strong>שורה אחת.</strong> פקודות מרובות שורות אינן נתמכות, וגם לא גלים (<bdi dir="ltr">waves</bdi>): הוא מריץ את ה־<bdi dir="ltr">canary</bdi>, ואז את השאר.</li>
+        <li><strong>סוויץ'ים וראוטרים.</strong> הפקודה נשלחת בלי מסוף, מה שמתאים לשרתים. ציוד רשת מתנהג אחרת בעניין הזה, ולא בדקנו זאת מול ציוד אמיתי.</li>
+        <li><strong><bdi dir="ltr">Multi-input</bdi> נשאר בתוך לשונית אחת.</strong> בחירת חלוניות אחת אחת, או <bdi dir="ltr">sessions</bdi> בין לשוניות, <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">AUTO-108</bdi></span>. זה נבדק ידנית עם שלוש חלוניות על <bdi dir="ltr">VM</bdi> במעבדה.</li>
+        <li><strong>לא נבדק על המסך</strong> בשלוש ערכות הנושא, ועדיין אין תיעוד של בדיקה ידנית ב־<bdi dir="ltr">Windows</bdi> או ב־<bdi dir="ltr">Linux</bdi>.</li>
+        <li><strong>בלי סקריפטים.</strong> אם אתם צריכים לולאות, תנאים או תבניות, זו העבודה של <bdi dir="ltr">Ansible</bdi>, לא של מסוף.</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-1">
+        <h3 id="faq-rc-1">איך מריצים פקודה על כמה שרתים דרך <bdi dir="ltr">SSH</bdi>?</h3>
+        <p>מ־<bdi dir="ltr">shell</bdi>, <bdi dir="ltr">pssh</bdi> קורא קובץ <bdi dir="ltr">hosts</bdi> ומריץ את הפקודה על כל <bdi dir="ltr">host</bdi> במקביל, ופקודת <bdi dir="ltr">ad hoc</bdi> של <bdi dir="ltr">Ansible</bdi> עושה את אותו הדבר מ־<bdi dir="ltr">inventory</bdi>. שניהם עובדים הכי טוב עם התחברות במפתח או ב־<bdi dir="ltr">agent</bdi>. הריצו קודם על <bdi dir="ltr">host</bdi> אחד וקראו את הפלט שלו לפני שמרחיבים.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-2">
+        <h3 id="faq-rc-2">איך שולחים פקודה לכמה <bdi dir="ltr">sessions</bdi> בבת אחת?</h3>
+        <p>ב־<bdi dir="ltr">tmux</bdi>, הפעילו <bdi dir="ltr">synchronize-panes</bdi> לחלון וההקלדה שלכם תלך לכל חלונית. <bdi dir="ltr">ClusterSSH</bdi> עושה את אותו הדבר עם חלון לכל <bdi dir="ltr">host</bdi>. ב־<bdi dir="ltr">MyXterm</bdi>, <bdi dir="ltr">multi-input</bdi> מקליד בכל חלונית בלשונית ומשאיר את חלוניות ה־<bdi dir="ltr">production</bdi> בחוץ עד שכוללים אותן.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-3">
+        <h3 id="faq-rc-3">מהו <bdi dir="ltr">host</bdi> מסוג <bdi dir="ltr">canary</bdi>?</h3>
+        <p><bdi dir="ltr">host</bdi> אחד שמקבל את הפקודה לפני האחרים. קוראים את התוצאה שלו, ורק אז נותנים לשאר לרוץ. הוא הופך טעות על ארבעים <bdi dir="ltr">hosts</bdi> לטעות על אחד.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-rc-4">
+        <h3 id="faq-rc-4">האם <bdi dir="ltr">MyXterm</bdi> יכול להריץ פקודה על סוויץ'ים וראוטרים?</h3>
+        <p><bdi dir="ltr">Run command on hosts</bdi> עובד דרך <bdi dir="ltr">SSH</bdi> במנוע המובנה ושולח את הפקודה בלי מסוף. זה מתאים לשרתים. ציוד רשת מתנהג אחרת בעניין הזה, ולא בדקנו זאת על ציוד אמיתי. <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">Telnet</bdi> וחיבור טורי מוחרגים.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־4 בדצמבר 2026. פרויקטים משנים את האפשרויות שלהם; בדקו את המקור לפני שאתם מסתמכים עליו. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q>חלקי</q> אומר שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pssh"><bdi dir="ltr">pssh</bdi> (<bdi dir="ltr">Parallel SSH Tools</bdi>), ה־<bdi dir="ltr">README</bdi> ודף ה־<bdi dir="ltr">man</bdi> של <code>pssh</code>: <a href="https://github.com/lilydjwg/pssh"><bdi dir="ltr">github.com/lilydjwg/pssh</bdi></a>, <a href="https://github.com/lilydjwg/pssh/blob/master/man/man1/pssh.1"><bdi dir="ltr">man/man1/pssh.1</bdi></a></li>
+        <li id="s-ansible"><bdi dir="ltr">Ansible</bdi>, <bdi dir="ltr">Introduction to ad hoc commands</bdi>: <a href="https://docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html"><bdi dir="ltr">docs.ansible.com/ansible/latest/command_guide/intro_adhoc.html</bdi></a></li>
+        <li id="s-tmux">דף ה־<bdi dir="ltr">man</bdi> של <bdi dir="ltr">tmux</bdi> (<code>synchronize-panes</code>, <code>set-option</code>): <a href="https://man.openbsd.org/tmux"><bdi dir="ltr">man.openbsd.org/tmux</bdi></a></li>
+        <li id="s-cssh">המאגר וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">ClusterSSH</bdi>: <a href="https://github.com/duncs/clusterssh"><bdi dir="ltr">github.com/duncs/clusterssh</bdi></a></li>
+        <li id="s-mx"><bdi dir="ltr">MyXterm</bdi>: הערכים <q><bdi dir="ltr">Run command on hosts</bdi></q> ו־<bdi dir="ltr">multi-input</bdi> ב־<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a>, הכללים ב־<a href="https://github.com/adramelech/MyXterm/blob/main/crates/runon/src/lib.rs"><bdi dir="ltr">crates/runon/src/lib.rs</bdi></a>, ו־<bdi dir="ltr">AUTO-002</bdi> ו־<bdi dir="ltr">AUTO-003</bdi> ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/run-command-on-multiple-servers" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/run-command-on-multiple-servers" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/run-command-on-multiple-servers" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/run-command-on-multiple-servers" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/run-command-on-multiple-servers" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/run-command-on-multiple-servers" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/run-command-on-multiple-servers" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/run-command-on-multiple-servers" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Rust</bdi> ו־<bdi dir="ltr">Cargo</bdi> הם סימנים מסחריים של <bdi dir="ltr">Rust Foundation. Docker</bdi> הוא סימן מסחרי של <bdi dir="ltr">Docker</bdi>, <bdi dir="ltr">Inc</bdi>.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

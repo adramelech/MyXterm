@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>לקוח SSH חינמי ל־Windows עם לשוניות ו־SFTP (2026)</title>
+  <meta name="description" content="השוואה בין לקוחות SSH חינמיים ל־Windows: לשוניות, sessions, חלונית SFTP, מפתחות, קונסולה טורית, Telnet ו־RDP. כולל MyXterm.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/free-ssh-client-windows">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="לקוח SSH חינמי ל־Windows עם לשוניות ו־SFTP (2026)">
+  <meta property="og:description" content="השוואה בין לקוחות SSH חינמיים ל־Windows: לשוניות, sessions, חלונית SFTP, מפתחות, קונסולה טורית, Telnet ו־RDP. כולל MyXterm.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/free-ssh-client-windows">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="לקוח SSH חינמי ל־Windows עם לשוניות ו־SFTP (2026)">
+  <meta name="twitter:description" content="השוואה בין לקוחות SSH חינמיים ל־Windows: לשוניות, sessions, חלונית SFTP, מפתחות, קונסולה טורית, Telnet ו־RDP. כולל MyXterm.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "לקוח SSH חינמי ל־Windows", "item": "https://myxterm.org/he/articles/free-ssh-client-windows"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "לקוח SSH חינמי ל־Windows עם לשוניות ו־SFTP (2026)", "description": "השוואה בין לקוחות SSH חינמיים ל־Windows: לשוניות, sessions, חלונית SFTP, מפתחות, קונסולה טורית, Telnet ו־RDP. כולל MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/free-ssh-client-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם ל־Windows יש לקוח SSH מובנה?", "acceptedAnswer": {"@type": "Answer", "text": "כן. מאז Windows 10 build 1809, Windows כוללת את לקוח OpenSSH כיכולת אופציונלית, עם ssh, scp, sftp ו־ssh-agent. זה לקוח שורת פקודה: בלי לשוניות, בלי מנהל sessions שמורים ובלי חלונית קבצים משלו."}}, {"@type": "Question", "name": "איזה לקוח SSH חינמי ל־Windows כולל לשוניות ו־SFTP?", "acceptedAnswer": {"@type": "Answer", "text": "ב־MobaXterm Home, ב־Tabby, ב־WindTerm ובתוכנית החינמית של Termius יש לשוניות או hosts שמורים עם SFTP מובנה. ל־PuTTY אין לשוניות, והעברת קבצים רק בשורת פקודה. ל־MyXterm יש לשוניות, חלוניות מפוצלות וחלונית SFTP בכל לשונית SSH, אבל זה פרויקט צעיר."}}, {"@type": "Question", "name": "אפשר להשתמש בלקוח SSH חינמי בעבודה?", "acceptedAnswer": {"@type": "Answer", "text": "זה תלוי ברישיון. לקוחות בקוד פתוח כמו PuTTY, Tabby ו־MyXterm מותרים בכל מקום. הרישיון החינמי של Xshell מיועד לשימוש לא מסחרי בלבד. מהדורת Home של MobaXterm מותרת בעבודה למי שהוריד והתקין אותה בעצמו, אבל פריסה בכל החברה דורשת את מהדורת Professional."}}, {"@type": "Question", "name": "האם בטוח להתקין את MyXterm ב־Windows?", "acceptedAnswer": {"@type": "Answer", "text": "הקבצים ל־Windows עדיין לא חתומים דיגיטלית, ולכן SmartScreen מציג אזהרה בהפעלה הראשונה. השוו את ה־SHA-256 של ההורדה לערך שבדף ההורדה או ב־SHA256SUMS לפני ההרצה, וקראו את המגבלות הידועות לפני שמשתמשים בה מול hosts של production."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/free-ssh-client-windows" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/free-ssh-client-windows" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/free-ssh-client-windows" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/free-ssh-client-windows" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/free-ssh-client-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/free-ssh-client-windows" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/free-ssh-client-windows" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / לקוח <bdi dir="ltr">SSH</bdi> חינמי ל־<bdi dir="ltr">Windows</bdi></p>
+      <article class="doc guide">
+      <h1>לקוח <bdi dir="ltr">SSH</bdi> חינמי ל־<bdi dir="ltr">Windows</bdi> עם לשוניות ו־<bdi dir="ltr">SFTP</bdi> (2026)</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-04">04.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>תשובה קצרה.</strong> ב־<bdi dir="ltr">Windows</bdi>, לקוח <bdi dir="ltr">SSH</bdi> חינמי טוב נותן לשוניות, <bdi dir="ltr">sessions</bdi> שמורים בתיקיות, חלונית <bdi dir="ltr">SFTP</bdi> ליד המסוף, מפתחות דרך <bdi dir="ltr">agent</bdi>, קונסולה טורית ו־<bdi dir="ltr">Telnet</bdi> לציוד רשת, וסיסמאות שנשמרות ב־<bdi dir="ltr">Windows Credential Manager</bdi> ולא בקובץ הגדרות. בדקו גם את הרישיון: חלק מהלקוחות ה”חינמיים” חינמיים לשימוש ביתי בלבד. <bdi dir="ltr">MyXterm</bdi> היא אפשרות חינמית בקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) עם כל זה בחלון אחד, חינמית גם לשימוש מסחרי, אבל זה פרויקט צעיר וה־<bdi dir="ltr">build</bdi> שלו ל־<bdi dir="ltr">Windows</bdi> עדיין לא חתום דיגיטלית.</p>
+      </div>
+
+      <p>אנחנו בונים את <bdi dir="ltr">MyXterm</bdi>, אז קראו את הדף בהתאם. כל קביעה על כלי אחר מקושרת לדף של היצרן עצמו, שנקרא ב־4 בדצמבר 2026. הטענות על <bdi dir="ltr">MyXterm</bdi> נושאות את הסטטוס מ<a href="/he/docs/features">רשימת היכולות</a> שלנו: <q><bdi dir="ltr">partial</bdi></q> אומר שזה עובד אבל לא כל מה שבמפרט שלו מומש, <q><bdi dir="ltr">planned</bdi></q> אומר שזה עוד לא נבנה.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#look">מה לחפש</a></li><li><a href="#compare">השוואת האפשרויות החינמיות</a></li><li><a href="#myxterm"><bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Windows</bdi></a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="look">מה לבדוק בלקוח <bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">Windows</bdi></h2>
+      <p>פקודת <code>ssh</code> המובנית מספיקה ל־<bdi dir="ltr">host</bdi> אחד. לקוח מצדיק את מקומו כשיש רשימה של <bdi dir="ltr">hosts</bdi>, כמה מהם פתוחים במקביל, וקבצים להעביר. אלה הדברים לבדוק, בסדר שבו הם בדרך כלל מתחילים להיות חשובים.</p>
+
+      <h3 id="tabs">לשוניות, פיצולים ו־<bdi dir="ltr">sessions</bdi> שמורים</h3>
+      <p>פתחו חמישה <bdi dir="ltr">hosts</bdi> ובדקו אם הלקוח שומר אותם בלשוניות של חלון אחד, מאפשר לפצל לשונית לחלוניות, וזוכר כל <bdi dir="ltr">host</bdi> בעץ תיקיות שאפשר לחפש בו. עץ עם מסנן שמתאים תוך כדי הקלדה חשוב יותר מכל ערכת נושא ברגע שעוברים חמישים <bdi dir="ltr">hosts</bdi>.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">MyXterm</bdi>:</strong> לשוניות וחלוניות מפוצלות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TERM-003</bdi></span> <span class="id"><bdi dir="ltr">TERM-004</bdi></span>; עץ <bdi dir="ltr">sessions</bdi> עם תיקיות, מועדפים ותגי <bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">STG</bdi> ו־<bdi dir="ltr">LAB</bdi>, שנבנה ליותר מ־10,<bdi dir="ltr">000 hosts</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-001</bdi></span> <span class="id"><bdi dir="ltr">SESS-002</bdi></span>. הוא מייבא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PuTTY</bdi> ושל <bdi dir="ltr">MobaXterm</bdi> יחד עם התיקיות שלהם <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-006</bdi></span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span>.</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="הצגת החלון המלא: הדף Hosts של MyXterm עם sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת ותגית PROD או STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="הדף Hosts של MyXterm: sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת ותגית PROD או STG."></a><figcaption><bdi dir="ltr">sessions</bdi> שמורים מקובצים לפי תיקייה, עם הסביבה כתובה על כל כרטיס. נתוני הדגמה סינתטיים. <span class="view-hint">צפייה בחלון המלא</span></figcaption></figure>
+
+      <h3 id="sftp">חלונית <bdi dir="ltr">SFTP</bdi> ליד המסוף</h3>
+      <p>רוב מי שמבקשים “<bdi dir="ltr">SSH</bdi> עם <bdi dir="ltr">SFTP</bdi>” רוצים דפדפן קבצים שנפתח ליד ה־<bdi dir="ltr">session</bdi> של ה־<bdi dir="ltr">SSH</bdi>, באותה התחברות, כדי לגרור קובץ הגדרות למטה וסקריפט למעלה בלי להפעיל תוכנה שנייה. בדקו עוד דבר: החלונית צריכה לעקוב אחרי החיבור של הלשונית עצמה, ולא לנחש את ה־<bdi dir="ltr">host</bdi> לפי ה־<bdi dir="ltr">prompt</bdi>. אחרי <bdi dir="ltr">hop</bdi> שני של <code>ssh</code>, ניחוש יצביע על השרת הלא נכון.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">MyXterm</bdi>:</strong> חלונית <bdi dir="ltr">Files</bdi> שקשורה לחיבור של הלשונית שלה ו־<bdi dir="ltr">Commander</bdi> דו־חלונית <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span> <span class="id"><bdi dir="ltr">SFTP-005</bdi></span>; העברות נכתבות לקובץ זמני ונחשבות גמורות רק אחרי בדיקת <bdi dir="ltr">SHA-256</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">XFER-002</bdi></span>; <bdi dir="ltr">SCP</bdi> למכשירים בלי <bdi dir="ltr">SFTP</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SFTP-002</bdi></span>.</p>
+
+      <h3 id="keys">מפתחות וה־<bdi dir="ltr">SSH agent</bdi></h3>
+      <p>ב־<bdi dir="ltr">Windows</bdi> המפתחות שלכם עשויים להימצא ב־<bdi dir="ltr">Pageant</bdi> (של <bdi dir="ltr">PuTTY</bdi>) או ב־<bdi dir="ltr">agent</bdi> של <bdi dir="ltr">OpenSSH</bdi> ל־<bdi dir="ltr">Windows</bdi>, ומפתחות ישנים יותר עשויים להיות בפורמט <code>.ppk</code> של <bdi dir="ltr">PuTTY</bdi>. לקוח שקורא את שני הפורמטים ומדבר עם ה־<bdi dir="ltr">agent</bdi> שכבר בשימוש אצלכם חוסך המרת מפתחות והקלדת <bdi dir="ltr">passphrase</bdi> כל היום.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">MyXterm</bdi>:</strong> קובצי מפתח של <bdi dir="ltr">OpenSSH</bdi>, <bdi dir="ltr">PEM</bdi> ו־<bdi dir="ltr">PuTTY</bdi>, כולל מוצפנים <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-004</bdi></span>. התמיכה ב־<bdi dir="ltr">agent</bdi> כוללת <bdi dir="ltr">ssh-agent</bdi>, את ה־<bdi dir="ltr">pipe</bdi> של <bdi dir="ltr">agent</bdi> ה־<bdi dir="ltr">OpenSSH</bdi> ל־<bdi dir="ltr">Windows</bdi> ואת <bdi dir="ltr">Pageant</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-005</bdi></span>; ב־<bdi dir="ltr">Windows</bdi> הקוד הזה נבנה ונבדק ב־<bdi dir="ltr">CI</bdi> אבל עדיין לא נוסה ידנית.</p>
+
+      <h3 id="serial">קונסולה טורית ו־<bdi dir="ltr">Telnet</bdi> לציוד רשת</h3>
+      <p>אם אתם מטפלים בסוויצ'ים ובפיירוולים, תצטרכו פורט <bdi dir="ltr">COM</bdi> לכבל הקונסולה ו־<bdi dir="ltr">Telnet</bdi> לשרתי קונסולה ולמכשירים ישנים. לשונית <bdi dir="ltr">Telnet</bdi> צריכה לומר במפורש שהיא לא מוצפנת.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">MyXterm</bdi>:</strong> קונסולות טוריות עם הגדרות קו, <bdi dir="ltr">BREAK</bdi> ו־<bdi dir="ltr">presets</bdi> ל־<bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Juniper</bdi>, <bdi dir="ltr">Arista</bdi> ו־<bdi dir="ltr">FortiGate</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span>, ולשוניות <bdi dir="ltr">Telnet</bdi> שמסומנות <q><bdi dir="ltr">TELNET</bdi> · <bdi dir="ltr">unencrypted</bdi></q> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span>. הקונסולה הטורית נבדקה על זוג פורטים וירטואליים, עדיין לא על חומרת <bdi dir="ltr">USB</bdi> אמיתית ולא ב־<bdi dir="ltr">Windows</bdi>. <a href="/he/docs/guides/network-engineer-ssh-serial-telnet">המדריך למהנדסי רשת</a> מכסה הגדרות קונסולה ומספרי פורטי <bdi dir="ltr">COM</bdi>.</p>
+
+      <h3 id="x11">הפניית <bdi dir="ltr">X11</bdi></h3>
+      <p>ל־<bdi dir="ltr">Windows</bdi> אין שרת <bdi dir="ltr">X</bdi> משלה. כדי להריץ תוכנית גרפית של <bdi dir="ltr">Linux</bdi> דרך <bdi dir="ltr">SSH</bdi> צריך שרת כזה, למשל <bdi dir="ltr">VcXsrv</bdi>, או <bdi dir="ltr">WSLg</bdi> בתוך <bdi dir="ltr">WSL</bdi>, ולקוח שמעביר אליו <bdi dir="ltr">X11</bdi>, כברירת מחדל במצב <bdi dir="ltr">untrusted</bdi>.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">MyXterm</bdi>:</strong> הפניית <bdi dir="ltr">X11</bdi>, <bdi dir="ltr">trusted</bdi> או <bdi dir="ltr">untrusted</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-018</bdi></span>, עם זיהוי של שרת <bdi dir="ltr">X</bdi> שרץ במחשב <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-005</bdi></span>. היא לא כוללת שרת <bdi dir="ltr">X</bdi>; אותו מתקינים בנפרד.</p>
+
+      <h3 id="rdp"><bdi dir="ltr">RDP</bdi> ו־<bdi dir="ltr">VNC</bdi> בלשונית</h3>
+      <p>לרוב מנהלי ה־<bdi dir="ltr">Linux</bdi> עדיין יש כמה שרתי <bdi dir="ltr">Windows. RDP</bdi> בלשונית של אותו חלון, ליד ה־<bdi dir="ltr">sessions</bdi> של ה־<bdi dir="ltr">SSH</bdi>, חוסך מעבר לתוכנה אחרת.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">MyXterm</bdi>:</strong> <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> שמורים נפתחים כברירת מחדל בלשונית <bdi dir="ltr">RDP</bdi> מובנית, עם העתקה והדבקה של טקסט וקבצים; אפליקציית ה־<bdi dir="ltr">RDP</bdi> של המערכת נשארת אפשרות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>. <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">VNC</bdi> נפתחים בצופה של המערכת <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span>, ולקוח <bdi dir="ltr">VNC</bdi> מובנה <span class="st st-in_progress">בפיתוח</span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span>.</p>
+
+      <h3 id="secrets">לאן הולכות סיסמאות שמורות</h3>
+      <p>בררו איפה הלקוח כותב סיסמה שמורה. התשובות הבטוחות הן <bdi dir="ltr">Windows Credential Manager</bdi> או קובץ כספת מוצפן שדורש סיסמה ראשית. סיסמה בקובץ הגדרות או ב־<bdi dir="ltr">registry</bdi> נודדת עם כל גיבוי ועותק שלו. בדקו גם מה הלקוח עושה כש־<bdi dir="ltr">host key</bdi> של שרת משתנה: הוא צריך לעצור, לא להציע כפתור “אשר”.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">MyXterm</bdi>:</strong> סודות נשמרים רק ב־<bdi dir="ltr">Windows Credential Manager</bdi> או בקובץ כספת מוצפן שמפעילים מרצון, אף פעם לא בקובץ הגדרות של <bdi dir="ltr">MyXterm</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">VAULT-001</bdi></span> <span class="id"><bdi dir="ltr">VAULT-002</bdi></span>. <bdi dir="ltr">host key</bdi> ששונה עוצר את החיבור לגמרי <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-008</bdi></span>. הפרטים ב<a href="/he/docs/security">מודל האבטחה</a>.</p>
+
+      <h3 id="licence">חינמי לעבודה, או רק בבית?</h3>
+      <p data-i18n="fact">קראו את הרישיון לפני שמתקינים לקוח חינמי במחשב עבודה. הרישיון החינמי של <bdi dir="ltr">Xshell</bdi> מיועד לשימוש לא מסחרי בלבד <a class="src" href="#s-xshell">[7]</a>. מהדורת <bdi dir="ltr">Home</bdi> החינמית של <bdi dir="ltr">MobaXterm</bdi> מותרת בעבודה למי שהתקין אותה בעצמו, עם מגבלות כמו <bdi dir="ltr">12 sessions</bdi> שמורים <a class="src" href="#s-moba-dl">[3]</a> <a class="src" href="#s-moba-lic">[4]</a>; <a href="/he/articles/is-mobaxterm-free-for-work">האם <bdi dir="ltr">MobaXterm</bdi> חינמי לעבודה?</a> מפרט. לקוחות בקוד פתוח כמו <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">MyXterm</bdi> חינמיים לכולם.</p>
+
+      <h2 id="compare">לקוחות <bdi dir="ltr">SSH</bdi> חינמיים ל־<bdi dir="ltr">Windows</bdi>, בהשוואה</h2>
+      <p data-i18n="fact">נקרא באתר או במאגר של כל יצרן ב־4 בדצמבר 2026; המספרים מובילים ל<a href="#sources">מקורות</a>. “לא מוזכר” אומר שהדפים שקראנו לא אומרים, לא שהיכולת חסרה. שמות הכלים מקשרים להשוואה מפורטת יותר עם <bdi dir="ltr">MyXterm</bdi>.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="לקוחות SSH חינמיים ל־Windows לפי רישיון, לשוניות, SFTP, קונסולה טורית ו־Telnet, ושולחן עבודה מרוחק" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">כלי</th><th scope="col">חינמי לעבודה?</th><th scope="col">לשוניות ו־<bdi dir="ltr">sessions</bdi> שמורים</th><th scope="col"><bdi dir="ltr">SFTP</bdi></th><th scope="col">טורי ו־<bdi dir="ltr">Telnet</bdi></th><th scope="col"><bdi dir="ltr">RDP</bdi> / <bdi dir="ltr">VNC</bdi></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">Windows OpenSSH</bdi></th><td data-label="חינמי לעבודה?">כן, חלק מ־<bdi dir="ltr">Windows 10</bdi> (<bdi dir="ltr">build 1809</bdi> ואילך) ו־11 כיכולת אופציונלית <a class="src" href="#s-ms">[1]</a></td><td data-label="לשוניות ו־sessions שמורים">שורת פקודה בלבד; אפשר לשמור <bdi dir="ltr">hosts</bdi> ב־<code>~/.ssh/config</code></td><td data-label="SFTP">הפקודות <code>sftp</code> ו־<code>scp</code> <a class="src" href="#s-ms">[1]</a></td><td data-label="טורי ו־Telnet">לא כלול <a class="src" href="#s-ms">[1]</a></td><td data-label="RDP / VNC">לא</td></tr>
+            <tr><th scope="row"><a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a></th><td data-label="חינמי לעבודה?">כן, רישיון <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-putty">[2]</a></td><td data-label="לשוניות ו־sessions שמורים"><bdi dir="ltr">sessions</bdi> שמורים; חלון אחד לכל <bdi dir="ltr">session</bdi></td><td data-label="SFTP"><bdi dir="ltr">PSFTP</bdi> ו־<bdi dir="ltr">PSCP</bdi> בשורת פקודה <a class="src" href="#s-putty">[2]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-putty">[2]</a></td><td data-label="RDP / VNC">לא מצוין</td></tr>
+            <tr><th scope="row"><a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a> <bdi dir="ltr">Home</bdi></th><td data-label="חינמי לעבודה?">כן, למי שהתקין אותה; לכל היותר <bdi dir="ltr">12 sessions</bdi>, <bdi dir="ltr">2 tunnels</bdi> של <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">4 macros</bdi> <a class="src" href="#s-moba-dl">[3]</a> <a class="src" href="#s-moba-lic">[4]</a></td><td data-label="לשוניות ו־sessions שמורים">מסוף בלשוניות; <bdi dir="ltr">sessions</bdi> שמורים בסרגל צד <a class="src" href="#s-moba">[5]</a></td><td data-label="SFTP">דפדפן <bdi dir="ltr">SFTP</bdi> גרפי נפתח בסרגל הצד <a class="src" href="#s-moba">[5]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-moba">[5]</a></td><td data-label="RDP / VNC">שניהם <a class="src" href="#s-moba">[5]</a></td></tr>
+            <tr><th scope="row"><a href="/he/termius-alternative"><bdi dir="ltr">Termius</bdi></a> <bdi dir="ltr">Starter</bdi></th><td data-label="חינמי לעבודה?">כן: תוכנית חינמית לשימוש אישי ומסחרי <a class="src" href="#s-termius">[6]</a></td><td data-label="לשוניות ו־sessions שמורים"><bdi dir="ltr">hosts</bdi> שמורים בקבוצות מקוננות <a class="src" href="#s-termius">[6]</a></td><td data-label="SFTP">מובנה <a class="src" href="#s-termius">[6]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-termius">[6]</a></td><td data-label="RDP / VNC">לא מצוין</td></tr>
+            <tr><th scope="row"><a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a></th><td data-label="חינמי לעבודה?">כן, רישיון <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-tabby">[8]</a></td><td data-label="לשוניות ו־sessions שמורים">לשוניות, חלוניות מפוצלות, מנהל חיבורים <a class="src" href="#s-tabby">[8]</a></td><td data-label="SFTP">חלונית <bdi dir="ltr">SFTP</bdi> בלשוניות <bdi dir="ltr">SSH</bdi> <a class="src" href="#s-tabby">[8]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-tabby">[8]</a></td><td data-label="RDP / VNC">לא מצוין</td></tr>
+            <tr><th scope="row"><a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a></th><td data-label="חינמי לעבודה?">כן, חינמי לשימוש מסחרי; קוד המקור פתוח חלקית <a class="src" href="#s-windterm">[9]</a></td><td data-label="לשוניות ו־sessions שמורים">לשוניות ועץ <bdi dir="ltr">sessions</bdi> <a class="src" href="#s-windterm">[9]</a></td><td data-label="SFTP">כן <a class="src" href="#s-windterm">[9]</a></td><td data-label="טורי ו־Telnet">שניהם <a class="src" href="#s-windterm">[9]</a></td><td data-label="RDP / VNC">לא מצוין</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi> (<data class="rel" value="v0.1.3">v0.1.3</data>)</th><td data-label="חינמי לעבודה?">כן, <bdi dir="ltr">Apache-2.0</bdi>, מהדורה אחת</td><td data-label="לשוניות ו־sessions שמורים">לשוניות, חלוניות מפוצלות, עץ תיקיות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TERM-003</bdi></span></td><td data-label="SFTP">חלונית <bdi dir="ltr">Files</bdi> על החיבור של הלשונית <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SFTP-003</bdi></span></td><td data-label="טורי ו־Telnet">שניהם <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SER-001</bdi></span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span></td><td data-label="RDP / VNC"><bdi dir="ltr">RDP</bdi> בלשונית <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>; <bdi dir="ltr">VNC</bdi> בצופה של המערכת <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">לכלים הוותיקים יש דבר אחד שאין ל־<bdi dir="ltr">MyXterm</bdi>: היסטוריה ארוכה. <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">MobaXterm</bdi> ו־<bdi dir="ltr">Termius</bdi> קיימים שנים; הגרסה האחרונה של <bdi dir="ltr">WindTerm</bdi>, 2.7.0, היא ממרץ 2025 <a class="src" href="#s-windterm">[9]</a>. <bdi dir="ltr">MobaXterm</bdi> כוללת גם שרת <bdi dir="ltr">X</bdi>, ול־<bdi dir="ltr">MyXterm</bdi> אין. שנים עשר כלים לכל מערכות ההפעלה מופיעים ב<a href="/he/articles/free-ssh-connection-manager">מנהל חיבורי <bdi dir="ltr">SSH</bdi> חינמי: 12 כלים בהשוואה</a>.</p>
+
+      <h2 id="myxterm"><bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Windows</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> בנויה ל־<bdi dir="ltr">Windows 10</bdi> ו־11 (<bdi dir="ltr">x64</bdi>) ומגיעה כקובץ .<bdi dir="ltr">zip</bdi> נייד או כמתקין .<bdi dir="ltr">msi</bdi>, ישירות מ־<bdi dir="ltr">GitHub Releases</bdi>. היא מייבאת את ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PuTTY</bdi> ושל <bdi dir="ltr">MobaXterm</bdi>, מציבה <bdi dir="ltr">SFTP</bdi> ליד כל לשונית <bdi dir="ltr">SSH</bdi> ושומרת סיסמאות ב־<bdi dir="ltr">Credential Manager</bdi>. אין חשבון, אין מפתח רישיון ואין טלמטריה, ואין מהדורה בתשלום לשדרג אליה.</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.3">0.1.3</data> <span><strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi> (<bdi dir="ltr">notarized</bdi>); גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></span> <span>גרסאות עד 0.1.0 נבדקו ידנית ב־<bdi dir="ltr">Windows 11</bdi> וב־<bdi dir="ltr">Windows Server 2022</bdi></span></p>
+      <p data-i18n="fact">ביושר לגבי <bdi dir="ltr">Windows: MyXterm</bdi> מפותחת ב־<bdi dir="ltr">macOS</bdi>. ב־<bdi dir="ltr">Windows</bdi> היא נבנית ונבדקת ב־<bdi dir="ltr">CI</bdi>, וכל גרסה מ־<bdi dir="ltr">0.1.0-rc.1</bdi> עד 0.1.0 נבדקה ידנית ב־<bdi dir="ltr">Windows 11</bdi> וב־<bdi dir="ltr">Windows Server 2022</bdi> לפני הפרסום, כולל <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">Remote Desktop</bdi>; גרסה 0.1.1 רק מוסיפה את פס הגלילה של המסוף ומכוסה שם בבדיקות אוטומטיות, לא נבדקה ידנית. הרבה מהתיקונים של 0.1.2 נבדקו ידנית ב־<bdi dir="ltr">Windows 11</bdi>; <a href="/he/docs/changelog#v0.1.2-limitations">הערות הגרסה</a> מפרטות אילו. מפני שהקבצים לא חתומים דיגיטלית, <bdi dir="ltr">SmartScreen</bdi> מציג אזהרה בהפעלה הראשונה. <bdi dir="ltr">MyXterm</bdi> עדיין לא נמצאת ב־<bdi dir="ltr">Microsoft Store</bdi>. נסו אותה קודם על <bdi dir="ltr">hosts</bdi> לבדיקות.</p>
+      <p class="actions"><a class="btn btn-primary" href="/he/download-windows">הורדה ל־<bdi dir="ltr">Windows</bdi></a> <a class="btn" href="/he/putty-alternative">חלופה ל־<bdi dir="ltr">PuTTY</bdi></a> <a class="btn" href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></p>
+      <p><a href="/he/download-windows">דף ההורדה ל־<bdi dir="ltr">Windows</bdi></a> מסביר איזה קובץ לבחור, איך לבדוק את ה־<bdi dir="ltr">SHA-256</bdi> שלו, מה לעשות ב־<bdi dir="ltr">SmartScreen</bdi> ואיפה הנתונים שלכם נשמרים.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-1">
+        <h3 id="faq-win-1">האם ל־<bdi dir="ltr">Windows</bdi> יש לקוח <bdi dir="ltr">SSH</bdi> מובנה?</h3>
+        <p>כן. מאז <bdi dir="ltr">Windows 10 build 1809</bdi>, <bdi dir="ltr">Windows</bdi> כוללת את לקוח <bdi dir="ltr">OpenSSH</bdi> כיכולת אופציונלית, עם <bdi dir="ltr">ssh</bdi>, <bdi dir="ltr">scp</bdi>, <bdi dir="ltr">sftp</bdi> ו־<bdi dir="ltr">ssh-agent</bdi>. זה לקוח שורת פקודה: בלי לשוניות, בלי מנהל <bdi dir="ltr">sessions</bdi> שמורים ובלי חלונית קבצים משלו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-2">
+        <h3 id="faq-win-2">איזה לקוח <bdi dir="ltr">SSH</bdi> חינמי ל־<bdi dir="ltr">Windows</bdi> כולל לשוניות ו־<bdi dir="ltr">SFTP</bdi>?</h3>
+        <p>ב־<bdi dir="ltr">MobaXterm Home</bdi>, ב־<bdi dir="ltr">Tabby</bdi>, ב־<bdi dir="ltr">WindTerm</bdi> ובתוכנית החינמית של <bdi dir="ltr">Termius</bdi> יש לשוניות או <bdi dir="ltr">hosts</bdi> שמורים עם <bdi dir="ltr">SFTP</bdi> מובנה. ל־<bdi dir="ltr">PuTTY</bdi> אין לשוניות, והעברת קבצים רק בשורת פקודה. ל־<bdi dir="ltr">MyXterm</bdi> יש לשוניות, חלוניות מפוצלות וחלונית <bdi dir="ltr">SFTP</bdi> בכל לשונית <bdi dir="ltr">SSH</bdi>, אבל זה פרויקט צעיר.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-3">
+        <h3 id="faq-win-3">אפשר להשתמש בלקוח <bdi dir="ltr">SSH</bdi> חינמי בעבודה?</h3>
+        <p>זה תלוי ברישיון. לקוחות בקוד פתוח כמו <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">MyXterm</bdi> מותרים בכל מקום. הרישיון החינמי של <bdi dir="ltr">Xshell</bdi> מיועד לשימוש לא מסחרי בלבד. מהדורת <bdi dir="ltr">Home</bdi> של <bdi dir="ltr">MobaXterm</bdi> מותרת בעבודה למי שהוריד והתקין אותה בעצמו, אבל פריסה בכל החברה דורשת את מהדורת <bdi dir="ltr">Professional</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-win-4">
+        <h3 id="faq-win-4">האם בטוח להתקין את <bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Windows</bdi>?</h3>
+        <p>הקבצים ל־<bdi dir="ltr">Windows</bdi> עדיין לא חתומים דיגיטלית, ולכן <bdi dir="ltr">SmartScreen</bdi> מציג אזהרה בהפעלה הראשונה. השוו את ה־<bdi dir="ltr">SHA-256</bdi> של ההורדה לערך שבדף ההורדה או ב־<bdi dir="ltr">SHA256SUMS</bdi> לפני ההרצה, וקראו את <a href="/he/docs/changelog#v0.1.0-limitations">המגבלות הידועות</a> לפני שמשתמשים בה מול <bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">production</bdi>.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־4 בדצמבר 2026. יצרנים משנים דפים, מחירים ורישיונות; בדקו את המקור לפני שמחליטים. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> הם מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q><bdi dir="ltr">partial</bdi></q> אומר שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ms"><bdi dir="ltr">Microsoft Learn</bdi>, <bdi dir="ltr">OpenSSH for Windows overview</bdi>: <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview"><bdi dir="ltr">learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview</bdi></a></li>
+        <li id="s-putty"><bdi dir="ltr">PuTTY home page</bdi>, <bdi dir="ltr">licence and manual chapter 3</bdi>: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/"><bdi dir="ltr">chiark.greenend.org.uk</bdi>/~<bdi dir="ltr">sgtatham/putty</bdi></a>, <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html"><bdi dir="ltr">licence.html</bdi></a>, <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/latest/htmldoc/Chapter3.html</bdi></a></li>
+        <li id="s-moba-dl">מהדורות ומחירים של <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/download.html"><bdi dir="ltr">mobaxterm.mobatek.net/download.html</bdi></a></li>
+        <li id="s-moba-lic"><bdi dir="ltr">MobaXterm Home Edition licence</bdi>, <bdi dir="ltr">section 5.1</bdi>: <a href="https://mobaxterm.mobatek.net/license.html"><bdi dir="ltr">mobaxterm.mobatek.net/license.html</bdi></a></li>
+        <li id="s-moba">היכולות של <bdi dir="ltr">MobaXterm</bdi>: <a href="https://mobaxterm.mobatek.net/features.html"><bdi dir="ltr">mobaxterm.mobatek.net/features.html</bdi></a></li>
+        <li id="s-termius"><bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">free SSH client for Windows</bdi>: <a href="https://termius.com/free-ssh-client-for-windows"><bdi dir="ltr">termius.com/free-ssh-client-for-windows</bdi></a></li>
+        <li id="s-xshell"><bdi dir="ltr">Xshell and Xftp free licence terms</bdi>: <a href="https://www.netsarang.com/en/free-for-home-school/"><bdi dir="ltr">netsarang.com/en/free-for-home-school</bdi></a></li>
+        <li id="s-tabby"><bdi dir="ltr">Tabby repository</bdi>, <bdi dir="ltr">README and the SFTP panel in its source</bdi>: <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a>, <a href="https://github.com/Eugeny/tabby/tree/master/tabby-ssh/src/components"><bdi dir="ltr">github.com/Eugeny/tabby/tree/master/tabby-ssh/src/components</bdi></a></li>
+        <li id="s-windterm">המאגר, ה־<bdi dir="ltr">README</bdi> והגרסאות של <bdi dir="ltr">WindTerm</bdi>: <a href="https://github.com/kingToolbox/WindTerm"><bdi dir="ltr">github.com/kingToolbox/WindTerm</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/free-ssh-client-windows" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/free-ssh-client-windows" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/free-ssh-client-windows" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/free-ssh-client-windows" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/free-ssh-client-windows" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/free-ssh-client-windows" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/free-ssh-client-windows" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/free-ssh-client-windows" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

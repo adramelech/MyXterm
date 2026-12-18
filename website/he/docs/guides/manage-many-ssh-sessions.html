@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>איך לנהל מאות sessions של SSH ו־RDP | MyXterm</title>
+  <meta name="description" content="שמות, תיקיות, תגי סביבה, Include ב־ssh_config, jump hosts, host keys וסודות: מבנה inventory של SSH ו־RDP שממשיך לעבוד גם ב־1,000 hosts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/docs/guides/manage-many-ssh-sessions">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="איך לנהל מאות sessions של SSH ו־RDP | MyXterm">
+  <meta property="og:description" content="שמות, תיקיות, תגי סביבה, Include ב־ssh_config, jump hosts, host keys וסודות: מבנה inventory של SSH ו־RDP שממשיך לעבוד גם ב־1,000 hosts.">
+  <meta property="og:url" content="https://myxterm.org/he/docs/guides/manage-many-ssh-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="איך לנהל מאות sessions של SSH ו־RDP | MyXterm">
+  <meta name="twitter:description" content="שמות, תיקיות, תגי סביבה, Include ב־ssh_config, jump hosts, host keys וסודות: מבנה inventory של SSH ו־RDP שממשיך לעבוד גם ב־1,000 hosts.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "תיעוד", "item": "https://myxterm.org/he/docs/"}, {"@type": "ListItem", "position": 3, "name": "מדריכים", "item": "https://myxterm.org/he/docs/guides/"}, {"@type": "ListItem", "position": 4, "name": "ניהול מאות sessions של SSH ו־RDP", "item": "https://myxterm.org/he/docs/guides/manage-many-ssh-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "איך לנהל מאות sessions של SSH ו־RDP בלי לאבד שליטה", "description": "שמות, תיקיות, תגי סביבה, Include ב־ssh_config, jump hosts, host keys וסודות: מבנה inventory של SSH ו־RDP שממשיך לעבוד גם ב־1,000 hosts.", "datePublished": "2026-12-01", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/docs/guides/manage-many-ssh-sessions", "image": "https://myxterm.org/assets/crops/editor-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך מארגנים מאות חיבורי SSH?", "acceptedAnswer": {"@type": "Answer", "text": "בחרו inventory אחד כמקור האמת, תנו ל־hosts שמות לפי אתר, תפקיד, סביבה ומספר, השתמשו בתיקיות למיקום ובתג לסביבה, ושמרו jump hosts ופרטי הזדהות כהגדרות של כל session או תיקייה."}}, {"@type": "Question", "name": "האם להשתמש ב־~/.ssh/config או במנהל חיבורים גרפי?", "acceptedAnswer": {"@type": "Answer", "text": "השתמשו ב־~/.ssh/config אם כל ה־hosts שלכם הם SSH והצוות בודק שינויים כטקסט. השתמשו במנהל חיבורים כשהרשימה כוללת RDP, VNC, חיבור טורי או Telnet, או כשאנשים צריכים חיפוש, סימון סביבה וייבוא. צוותים רבים שומרים את קובץ ההגדרות כמקור וייבאים ממנו."}}, {"@type": "Question", "name": "איך מתחברים דרך jump host?", "acceptedAnswer": {"@type": "Answer", "text": "השתמשו ב־ProxyJump: ssh -J user@bastion user@target בשורת הפקודה, או שורת ProxyJump ב־~/.ssh/config. המחשב הנייד שלכם בודק אז את שני ה־host keys, והמפתח הפרטי לא צריך להיות מועתק ל־bastion."}}, {"@type": "Question", "name": "מה עושים כש־SSH אומר שזיהוי ה־host המרוחק השתנה?", "acceptedAnswer": {"@type": "Answer", "text": "עצרו ובדקו את ה־fingerprint החדש בדרך אחרת, למשל בקונסולה או אצל מי שבנה את ה־host מחדש. רק אז הסירו את הרשומה הישנה עם ssh-keygen -R והתחברו שוב."}}, {"@type": "Question", "name": "איפה לשמור סיסמאות SSH?", "acceptedAnswer": {"@type": "Answer", "text": "לא ברשימת ה־sessions. השתמשו במפתחות עם agent היכן שאפשר, ושמרו סיסמאות ב־keychain של מערכת ההפעלה או במנהל סיסמאות, עם הפניה לפי שם מה־sessions שזקוקים להן."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/" aria-current="true">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/docs/guides/manage-many-ssh-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">בית</a> / <a href="/he/docs/">תיעוד</a> / <a href="/he/docs/guides/">מדריכים</a> / ניהול מאות <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">RDP</bdi></p>
+      <article class="doc guide">
+      <h1>איך לנהל מאות <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">RDP</bdi> בלי לאבד שליטה</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם <time datetime="2026-12-01">01.12.2026</time> · <a href="/he/docs/guides/">כל המדריכים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> שמרו מקור אמת יחיד ל־<bdi dir="ltr">hosts</bdi> שלכם. תנו להם שמות כך שחיפוש לפי כל חלק מהשם ימצא אותם, השתמשו בתיקיות כדי לומר <em>היכן</em> ה־<bdi dir="ltr">host</bdi> נמצא ובתג כדי לומר <em>לאיזו סביבה</em> הוא שייך, ורשמו <bdi dir="ltr">jump hosts</bdi> כהגדרות ולא כהרגלים. הרחיקו סיסמאות מה־<bdi dir="ltr">inventory</bdi>, והתייחסו ל־<bdi dir="ltr">host key</bdi> ששונה כאל תמרור עצור.</p>
+      </div>
+
+      <p>אף אחד לא מתכנן רשימת <bdi dir="ltr">sessions</bdi> עם 600 רשומות. היא פשוט גדלה. כמה <bdi dir="ltr">hosts</bdi> ב־<code>~/.ssh/config</code>, אחר כך תיקייה של <bdi dir="ltr">sessions</bdi> מ־<bdi dir="ltr">PuTTY</bdi> שמישהו ייצא ב־2019, אחר כך קובצי ה־<bdi dir="ltr">RDP</bdi> של צד ה־<bdi dir="ltr">Windows</bdi>, ואחר כך ייצוא <bdi dir="ltr">MobaXterm</bdi> של עמית שחצי מהשמות בו בשפה אחרת. כל חלק היה הגיוני כשנוסף.</p>
+      <p>מדריך זה עוסק בהבאת הערימה הזו למצב שעדיין עובד גם באלף <bdi dir="ltr">hosts</bdi>, לא משנה באיזה כלי משתמשים. הדוגמאות משתמשות ב־<bdi dir="ltr">OpenSSH</bdi> כי הוא קיים אצל כולם. אותם כללים חלים גם במנהל חיבורים עם ממשק גרפי.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#truth">מקור אמת אחד</a></li><li><a href="#names">שמות</a></li><li><a href="#folders">תיקיות ותגים</a></li><li><a href="#include">פיצול <bdi dir="ltr">ssh_config</bdi></a></li><li><a href="#jump"><bdi dir="ltr">Jump hosts</bdi></a></li><li><a href="#hostkeys"><bdi dir="ltr">Host keys</bdi></a></li><li><a href="#secrets">סודות</a></li><li><a href="#prod">סימון <bdi dir="ltr">production</bdi></a></li><li><a href="#layout">מבנה שמחזיק מעמד</a></li><li><a href="#tools">איך הכלים הנפוצים עושים את זה</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="truth">בחרו מקור אמת אחד</h2>
+      <p>ההגדרה הגרועה ביותר איננה רשימה לא מסודרת. היא שתי רשימות מסודרות שלא מסכימות ביניהן. מישהו מעביר פיירוול לכתובת ניהול חדשה, מעדכן את הגיליון, שוכח את הגדרות ה־<bdi dir="ltr">SSH</bdi>, והאדם הבא מתחבר לכתובת הישנה, שכבר שייכת למשהו אחר.</p>
+      <p>החליטו איזה <bdi dir="ltr">inventory</bdi> קובע, והפכו את כל השאר להעתק שלו:</p>
+      <ul>
+        <li><strong>קודם טקסט.</strong> הקובץ <code>~/.ssh/config</code> (או <bdi dir="ltr">repository</bdi> של קטעי הגדרות) הוא המקור; הכלי הגרפי מייבא ממנו. מתאים לצוותים שעובדים רק עם <bdi dir="ltr">SSH</bdi> ובודקים שינויים ב־<bdi dir="ltr">git</bdi> ממילא.</li>
+        <li><strong>קודם מנהל.</strong> מנהל החיבורים הוא המקור, ומייצאים ממנו כשצריך קובץ. עדיף כשהרשימה כוללת <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, חיבור טורי ו־<bdi dir="ltr">Telnet</bdi>, ש־<code>ssh_config</code> לא יכול לתאר.</li>
+        <li><strong>נוצר אוטומטית.</strong> בקנה מידה של ענן אף אחד לא מקליד <bdi dir="ltr">hosts</bdi> ידנית. סקריפט כותב את ה־<bdi dir="ltr">inventory</bdi> מ־<bdi dir="ltr">CMDB</bdi> או מ־<bdi dir="ltr">API</bdi> של הענן, ובני אדם מוסיפים רק עקיפות.</li>
+      </ul>
+      <p>לא משנה מה תבחרו, כתבו את זה בשורה אחת בראש הקובץ או בוויקי של הצוות: "ה־<bdi dir="ltr">hosts</bdi> מגיעים מ־<bdi dir="ltr">X</bdi>; עורכים שם."</p>
+
+      <h2 id="names">תנו ל־<bdi dir="ltr">hosts</bdi> שמות שהחיפוש מוצא</h2>
+      <p>מעבר לכמה מאות רשומות מפסיקים לדפדף ומתחילים להקליד. השמות צריכים להתאים לכך. תבנית שעובדת אצל רוב הצוותים היא <em>אתר, תפקיד, סביבה, מספר</em>:</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg3-title dg3-desc" viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg3-title">האנטומיה של שם <bdi dir="ltr">host</bdi></title>
+          <desc id="dg3-desc">השם <bdi dir="ltr">ams1-fw-prod-01</bdi> מחולק לארבעה חלקים: אתר <bdi dir="ltr">ams1</bdi>, תפקיד <bdi dir="ltr">fw</bdi>, סביבה <bdi dir="ltr">prod</bdi> ומספר 01. הקלדה של כל חלק מוצאת את ה־<bdi dir="ltr">host</bdi>.</desc>
+          <text class="dg-big" x="360" y="62" text-anchor="middle" data-i18n="skip">ams1-fw-prod-01</text>
+          <line class="dg-line" x1="209" y1="84" x2="287" y2="84"/>
+          <line class="dg-line" x1="311" y1="84" x2="348" y2="84"/>
+          <line class="dg-prod" x1="373" y1="84" x2="450" y2="84"/>
+          <line class="dg-line" x1="475" y1="84" x2="511" y2="84"/>
+          <text class="dg-head" x="248" y="116" text-anchor="middle">האתר</text>
+          <text class="dg-small" x="248" y="138" text-anchor="middle"><bdi dir="ltr">data center</bdi> או עיר</text>
+          <text class="dg-head" x="330" y="116" text-anchor="middle">תפקיד</text>
+          <text class="dg-small" x="330" y="160" text-anchor="middle"><bdi dir="ltr">fw</bdi>, <bdi dir="ltr">sw</bdi>, <bdi dir="ltr">db</bdi>, <bdi dir="ltr">web</bdi></text>
+          <text class="dg-prod-text" x="412" y="116" text-anchor="middle">סביבה</text>
+          <text class="dg-small" x="412" y="138" text-anchor="middle"><bdi dir="ltr">prod</bdi>, <bdi dir="ltr">stg</bdi>, <bdi dir="ltr">lab</bdi></text>
+          <text class="dg-head" x="493" y="116" text-anchor="middle">מספר</text>
+          <text class="dg-small" x="493" y="160" text-anchor="middle">שתי ספרות</text>
+          <text class="dg-small" x="360" y="196" text-anchor="middle">הקלדת "<bdi dir="ltr">ams1 fw</bdi>", "<bdi dir="ltr">prod-01</bdi>" או "<bdi dir="ltr">fw prod</bdi>" מוצאת אותו. "<bdi dir="ltr">new-firewall-2</bdi>" לא מוצא שום דבר שימושי.</text>
+        </svg>
+        <figcaption>שם שבנוי מחלקים שתחפשו. הסביבה מופיעה בשם וגם בתג.</figcaption>
+      </figure>
+      <p>כמה כללים שחוסכים ויכוחים בהמשך:</p>
+      <ul>
+        <li>אותיות קטנות, מקפים, בלי רווחים. השם שורד בכל כלי, <bdi dir="ltr">shell</bdi> ושם קובץ.</li>
+        <li>מספרים בני שתי ספרות (<code>01</code> ולא <code>1</code>), כך ש־<code>02</code> ממוין לפני <code>10</code>.</li>
+        <li>בלי "<bdi dir="ltr">new</bdi>", "<bdi dir="ltr">old</bdi>", "<bdi dir="ltr">test2</bdi>" או שם של אדם. הם שגויים תוך שנה.</li>
+        <li>שמרו את שם ה־<bdi dir="ltr">DNS</bdi> או הכתובת האמיתיים בשדה ה־<bdi dir="ltr">host</bdi>, ואת השם הידידותי בשדה השם. אל תגרמו לשם למלא את שני התפקידים.</li>
+        <li>לעולם אל תכניסו פרטי הזדהות או שם חשבון לשם של <bdi dir="ltr">session</bdi>. שמות מופיעים בצילומי מסך, בלוגים ובכותרות חלונות.</li>
+      </ul>
+
+      <h2 id="folders">תיקיות לפי מיקום, תגים לפי מהות</h2>
+      <p>תיקיות הן היררכיה אחת, אז תנו להן תפקיד אחד. ברוב הצוותים זה <em>מיקום</em>: לקוח, אחר כך אתר, ואולי אזור רשת. הסביבה חוצה את כל זה. באתר אחד יש ציוד <bdi dir="ltr">production</bdi> וציוד <bdi dir="ltr">lab</bdi> זה לצד זה, ולכן הפכו את הסביבה לתג (<bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">STG</bdi>, <bdi dir="ltr">LAB</bdi>) ולא לרמה בתיקיות.</p>
+      <p>שלוש רמות של תיקיות מספיקות בהחלט. אם אתם צריכים רביעית, השמות לא נושאים מספיק מידע. השתמשו במועדפים וברשימת האחרונים עבור עשרים ה־<bdi dir="ltr">hosts</bdi> שנוגעים בהם כל יום, והפסיקו לסדר מחדש את העץ כדי להשאיר אותם למעלה.</p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="הצגת החלון המלא: הדף Hosts של MyXterm עם sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת ותגית PROD או STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="הדף Hosts של MyXterm: sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת ותגית PROD או STG."></a><figcaption>תיקיות לפי אתר, סביבה כתג, בדף <bdi dir="ltr">Hosts</bdi> של <bdi dir="ltr">MyXterm</bdi>. נתוני הדגמה סינתטיים. <span class="view-hint">הצגת חלון מלא</span></figcaption></figure>
+
+      <h2 id="include">פצלו <bdi dir="ltr">ssh_config</bdi> ארוך עם <bdi dir="ltr">Include</bdi></h2>
+      <p><bdi dir="ltr">OpenSSH</bdi> קורא קבצים אחרים באמצעות <code>Include</code> מאז גרסה 7.3, שפורסמה ב־1 באוגוסט 2016 <a class="src" href="#s-ssh73">[1]</a>. נתיבים יחסיים נלקחים מ־<code>~/.ssh</code>, ותבניות <bdi dir="ltr">glob</bdi> עובדות <a class="src" href="#s-sshconfig">[2]</a>. קובץ אחד לכל אתר או צוות שומר על <bdi dir="ltr">diffs</bdi> קטנים:</p>
+      <pre><code># ~/.ssh/config
+Include config.d/*.conf
+
+# Defaults go last: for each option, ssh uses the first value it finds.
+Host *
+    ServerAliveInterval 30
+    IdentitiesOnly yes</code></pre>
+      <pre><code># ~/.ssh/config.d/20-ams1.conf
+Host ams1-*
+    User admin
+    ProxyJump ams1-bastion</code></pre>
+      <p>שני פרטים מכשילים אנשים. שימו את <code>Include</code> בראש הקובץ, מחוץ לכל בלוק <code>Host</code>: בתוך בלוק, הקובץ הכלול חל רק על אותו בלוק. ושמרו את <code>Host *</code> בתחתית. <bdi dir="ltr">OpenSSH</bdi> לוקח את הערך <em>הראשון</em> שהוא מוצא לכל אפשרות, ולכן <bdi dir="ltr">catch-all</bdi> בראש הקובץ גובר בשקט על כל הגדרה ספציפית שמתחתיו <a class="src" href="#s-sshconfig">[2]</a>. מספרו את הקבצים (<code>10-bastions.conf</code>, <code>20-ams1.conf</code>) כדי שהסדר יהיה משהו שבחרתם.</p>
+
+      <h2 id="jump">הפכו <bdi dir="ltr">jump hosts</bdi> לחלק מה־<bdi dir="ltr">session</bdi></h2>
+      <p>אם להגיע ל־<bdi dir="ltr">host</bdi> אומר "להתחבר ב־<bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">bastion</bdi> קודם, ואז שוב ב־<bdi dir="ltr">SSH</bdi>", הידע הזה חי בזיכרון השרירים של מישהו. כתבו אותו בתוך ה־<bdi dir="ltr">session</bdi>. ההגדרה <code>ProxyJump</code> של <bdi dir="ltr">OpenSSH</bdi>, גם היא מגרסה 7.3, מקבלת <bdi dir="ltr">jump host</bdi> אחד או יותר, מופרדים בפסיקים ומבוקרים לפי הסדר <a class="src" href="#s-sshconfig">[2]</a>:</p>
+      <pre><code>ssh -J ops@ams1-bastion admin@ams1-fw-prod-01</code></pre>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg4-title dg4-desc" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg4-title">חיבור דרך <bdi dir="ltr">jump host</bdi></title>
+          <desc id="dg4-desc">המחשב הנייד מתחבר ל־<bdi dir="ltr">bastion</bdi>, והחיבור ליעד רץ בתוכו. ה־<bdi dir="ltr">host key</bdi> של כל מכונה נבדק בנפרד. המפתח הפרטי נשאר במחשב הנייד.</desc>
+          <defs><marker id="dg4-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="110" y="76" text-anchor="middle">המחשב הנייד שלכם</text>
+          <text class="dg-small" x="110" y="102" text-anchor="middle">המפתחות נשארים כאן</text>
+          <text class="dg-small" x="110" y="122" text-anchor="middle">(<bdi dir="ltr">agent</bdi> או קובץ מפתח)</text>
+          <rect class="dg-box" x="270" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="360" y="76" text-anchor="middle"><bdi dir="ltr">Bastion</bdi></text>
+          <text class="dg-mono" x="360" y="102" text-anchor="middle" data-i18n="skip">ams1-bastion</text>
+          <text class="dg-mono" x="360" y="122" text-anchor="middle" data-i18n="skip">203.0.113.10</text>
+          <rect class="dg-box" x="520" y="40" width="180" height="96" rx="8"/>
+          <rect class="dg-prod" x="520" y="40" width="180" height="96" rx="8"/>
+          <text class="dg-head" x="610" y="76" text-anchor="middle">יעד</text>
+          <text class="dg-mono" x="610" y="102" text-anchor="middle" data-i18n="skip">ams1-fw-prod-01</text>
+          <text class="dg-prod-text" x="610" y="122" text-anchor="middle"><bdi dir="ltr">PROD</bdi></text>
+          <line class="dg-line" x1="200" y1="76" x2="266" y2="76" marker-end="url(#dg4-ah)"/>
+          <line class="dg-line" x1="450" y1="76" x2="516" y2="76" marker-end="url(#dg4-ah)"/>
+          <path class="dg-dash" d="M110,136 C110,210 610,210 610,140" marker-end="url(#dg4-ah)"/>
+          <text class="dg-ok-text" x="360" y="28" text-anchor="middle"><bdi dir="ltr">Host key 1</bdi> נבדק</text>
+          <text class="dg-small" x="360" y="176" text-anchor="middle"><bdi dir="ltr">session SSH</bdi> פנימי, מקצה לקצה</text>
+          <text class="dg-small" x="360" y="240" text-anchor="middle">ה־<bdi dir="ltr">session</bdi> השני של <bdi dir="ltr">SSH</bdi> רץ בתוך הראשון: <bdi dir="ltr">host key 2</bdi> נבדק על ידי המחשב הנייד שלכם, לא על ידי ה־<bdi dir="ltr">bastion</bdi>.</text>
+          <text class="dg-ok-text" x="610" y="28" text-anchor="middle"><bdi dir="ltr">Host key 2</bdi> נבדק</text>
+        </svg>
+        <figcaption>עם <bdi dir="ltr">ProxyJump</bdi> ה־<bdi dir="ltr">bastion</bdi> רק מעביר בתים. המחשב הנייד שלכם מבצע אימות מול שתי המכונות ובודק את שני ה־<bdi dir="ltr">host keys</bdi>.</figcaption>
+      </figure>
+      <p>זה עדיף על התחברות ב־<bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">bastion</bdi> והקלדת <code>ssh</code> שוב, משלוש סיבות. המפתח הפרטי שלכם לא צריך לשבת ב־<bdi dir="ltr">bastion</bdi>. המחשב הנייד בודק בעצמו את ה־<bdi dir="ltr">host key</bdi> של היעד. ושם היעד נפתר בצד של ה־<bdi dir="ltr">bastion</bdi>, ולכן שמות <bdi dir="ltr">DNS</bdi> פנימיים עובדים. העברת <bdi dir="ltr">agent</bdi> (<code>-A</code>) היא הדרך הישנה לקבל את ה־<bdi dir="ltr">hop</bdi> השני, והיא מאפשרת לכל מי שיש לו <bdi dir="ltr">root</bdi> על ה־<bdi dir="ltr">bastion</bdi> להשתמש ב־<bdi dir="ltr">agent</bdi> שלכם בזמן שאתם מחוברים. השתמשו בה רק כשאין ברירה.</p>
+
+      <h2 id="hostkeys">התייחסו ל־<bdi dir="ltr">host key</bdi> ששונה כאל תמרור עצור</h2>
+      <p>במוקדם או במאוחר תראו את זה:</p>
+      <pre><code>@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@</code></pre>
+      <p>הרפלקס הרגיל הוא <code>ssh-keygen -R hostname</code> והתחברות מחדש. ברוב המקרים הסיבה משעממת: המכונה הותקנה מחדש, או שהכתובת שימשה שוב עבור <bdi dir="ltr">VM</bdi> חדש. אבל "ברוב המקרים" היא הבעיה. לפני שמסירים את המפתח הישן, בדקו את ה־<bdi dir="ltr">fingerprint</bdi> החדש בדרך אחרת: בקונסולה, ב־<bdi dir="ltr">hypervisor</bdi>, או אצל העמית שבנה את המכונה מחדש. ב־<bdi dir="ltr">host</bdi>, הפקודה <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> מדפיסה אותו.</p>
+      <p>ב־<bdi dir="ltr">OpenSSH</bdi>, <code>StrictHostKeyChecking accept-new</code> היא הגדרה סבירה לאוטומציה: היא שומרת מפתחות חדשים ועדיין דוחה מפתחות ששונו <a class="src" href="#s-sshconfig">[2]</a>. <code>StrictHostKeyChecking no</code> מעביר גם מפתח ששונה, ולכן הרחיקו אותה מכל דבר שנוגע ב־<bdi dir="ltr">production</bdi>.</p>
+
+      <h2 id="secrets">הרחיקו סודות מה־<bdi dir="ltr">inventory</bdi></h2>
+      <p>ה־<bdi dir="ltr">inventory</bdi> צריך להיות משעמם מספיק כדי להדביק אותו בטיקט. זה אומר שאין בו סיסמאות, בשום צורה. השתמשו במפתחות עם <bdi dir="ltr">agent</bdi> היכן שאפשר. היכן שצריך סיסמאות, שמרו אותן במאגר הסיסמאות של מערכת ההפעלה (<bdi dir="ltr">OS keychain</bdi>) או במנהל סיסמאות, ותנו ל־<bdi dir="ltr">session</bdi> להצביע עליהן.</p>
+      <p>חשבונות משותפים ראויים לפרטי הזדהות עם שם, שהרבה <bdi dir="ltr">sessions</bdi> מפנים אליהם, כך שהחלפת סיסמה היא עריכה אחת ולא שלוש מאות. <bdi dir="ltr">Remote Desktop Connection Manager</bdi> של <bdi dir="ltr">Microsoft</bdi> עושה זאת שנים באמצעות פרופילים של פרטי הזדהות <a class="src" href="#s-rdcman">[3]</a>; חפשו את אותו רעיון בכלי שאתם משתמשים בו.</p>
+
+      <h2 id="prod">סמנו <bdi dir="ltr">production</bdi> כך שאי אפשר לפספס</h2>
+      <p>הטעות הקלאסית אינה אקזוטית. פותחים שתים עשרה לשוניות בבוקר, ואחר הצהריים מקלידים <bdi dir="ltr">restart</bdi> בזו שחשבתם שהיא <bdi dir="ltr">staging</bdi>. לשונית אדומה עוזרת, עד שאתם עיוורי צבעים, או שצילום המסך בגווני אפור, או שיש שש לשוניות אדומות.</p>
+      <ul>
+        <li>כתבו את הסביבה במילים במקום שבו העיניים שלכם נמצאות: כותרת הלשונית, ה־<bdi dir="ltr">prompt</bdi>, כותרת החלון.</li>
+        <li>דאגו שהדבקה ל־<bdi dir="ltr">production</bdi> תשאל קודם, לפחות הדבקה של כמה שורות.</li>
+        <li>סגרו לשוניות <bdi dir="ltr">production</bdi> כשסיימתם. לשונית <bdi dir="ltr">PROD</bdi> לא פעילה היא רק מלכודת עם טיימר.</li>
+      </ul>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/editor-dark.png" aria-label="הצגת חלון מלא: עורך ה־session עם הסביבה PROD שנבחרה ותצוגה מקדימה חיה של פקודת ssh."><img src="/assets/crops/editor-detail.png" width="680" height="700" loading="lazy" decoding="async" alt="עורך ה־sessions של MyXterm עבור web-eu-01: לשונית SSH, host 192.0.2.11, משתמש deploy, כניסה עם מפתחות SSH או agent, הסביבה מוגדרת PROD, ותצוגה מקדימה של פקודת ssh בתחתית."></a><figcaption>הסביבה היא שדה של ה־<bdi dir="ltr">session</bdi>, והעורך מציג את פקודת <bdi dir="ltr">ssh</bdi> המקבילה. נתוני הדגמה סינתטיים. <span class="view-hint">הצגת חלון מלא</span></figcaption></figure>
+
+      <h2 id="layout">מבנה שמחזיק מעמד באלף <bdi dir="ltr">hosts</bdi></h2>
+      <div class="table-wrap" role="region" aria-label="המלצות למבנה ה־inventory" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">חלק</th><th scope="col">המלצה</th><th scope="col">דוגמה</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">מקור אמת</th><td data-label="המלצה"><bdi dir="ltr">inventory</bdi> אחד קובע; כל השאר נוצר ממנו או מיובא ממנו</td><td data-label="דוגמה">"ה־<bdi dir="ltr">hosts</bdi> מגיעים מייצוא ה־<bdi dir="ltr">CMDB</bdi>; עורכים שם"</td></tr>
+            <tr><th scope="row">שמות</th><td data-label="המלצה">אתר, תפקיד, סביבה, מספר; אותיות קטנות ומקפים</td><td data-label="דוגמה"><code>fra2-db-stg-03</code></td></tr>
+            <tr><th scope="row">תיקיות</th><td data-label="המלצה">מיקום בלבד, שלוש רמות לכל היותר</td><td data-label="דוגמה"><bdi dir="ltr">Customer A</bdi> / <bdi dir="ltr">FRA2</bdi> / <bdi dir="ltr">DMZ</bdi></td></tr>
+            <tr><th scope="row">סביבה</th><td data-label="המלצה">תג שמוצג במילים, לא תיקייה</td><td data-label="דוגמה"><bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">STG</bdi>, <bdi dir="ltr">LAB</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Jump hosts</bdi></th><td data-label="המלצה">הגדרה של ה־<bdi dir="ltr">session</bdi> או של התיקייה, לעולם לא <bdi dir="ltr">hop</bdi> שני ידני</td><td data-label="דוגמה"><code>ProxyJump ams1-bastion</code></td></tr>
+            <tr><th scope="row">פרטי הזדהות</th><td data-label="המלצה">מפתחות ו־<bdi dir="ltr">agent</bdi> קודם; סיסמאות ב־<bdi dir="ltr">keychain</bdi>, עם הפניה לפי שם</td><td data-label="דוגמה">"<bdi dir="ltr">lab-admin</bdi>" בשימוש של <bdi dir="ltr">140 sessions</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Host keys</bdi></th><td data-label="המלצה">מפתח ששונה עוצר את החיבור; מאמתים את ה־<bdi dir="ltr">fingerprint</bdi> החדש בערוץ נפרד</td><td data-label="דוגמה"><code>StrictHostKeyChecking accept-new</code></td></tr>
+            <tr><th scope="row">ניקוי</th><td data-label="המלצה">פעם ברבעון, מוחקים מה שאף אחד לא התחבר אליו</td><td data-label="דוגמה"><bdi dir="ltr">VMs</bdi> שהוצאו משימוש, טווחי <bdi dir="ltr">lab</bdi> ישנים</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="tools">איך הכלים הנפוצים מטפלים בתיקיות, ייבוא וסיסמאות</h2>
+      <p>הכללים שלמעלה עובדים בכל כלי, אבל כלים מקלים על חלקם ומקשים על אחרים. לפני שמחייבים אלף <bdi dir="ltr">hosts</bdi> לכלי אחד, בדקו שלושה דברים: איך הוא מארגן את הרשימה, איך <bdi dir="ltr">hosts</bdi> נכנסים ויוצאים, ואיפה הוא שומר סיסמאות. כך כתוב בדפים של כל ספק בעצמו.</p>
+      <p data-i18n="fact" class="small muted">נקרא בתאריכים המצוינים ב<a href="#sources">מקורות</a>. מקף אומר שהדפים שקראנו לא מציינים זאת, לא שהכלי חסר את היכולת.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="איך לקוחות SSH ומנהלי חיבורים מארגנים sessions, מייבאים hosts ושומרים סיסמאות" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">כלי</th><th scope="col">ארגון הרשימה</th><th scope="col">הכנסה והוצאה של <bdi dir="ltr">hosts</bdi></th><th scope="col">סיסמאות ופרטי הזדהות</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a></th><td data-label="ארגון"><bdi dir="ltr">Sessions</bdi> שמורים ב־<bdi dir="ltr">Windows Registry</bdi>, או ב־<code>~/.putty</code> ב־<bdi dir="ltr">Unix</bdi> <a class="src" href="#s-putty-faq">[4]</a>; טיפול קל יותר בהרבה <bdi dir="ltr">sessions</bdi> שמורים נמצא ברשימת המשאלות שלו <a class="src" href="#s-putty-wish">[5]</a></td><td data-label="כניסה ויציאה">ב־<bdi dir="ltr">Windows</bdi> ה־<bdi dir="ltr">sessions</bdi> נמצאים תחת מפתח <bdi dir="ltr">Registry</bdi> אחד <a class="src" href="#s-putty-ch4">[6]</a>, ש־<code>reg export</code> שומר לקובץ</td><td data-label="סיסמאות">לא זוכר סיסמאות, בכוונה <a class="src" href="#s-putty-faq">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a></th><td data-label="ארגון"><bdi dir="ltr">Sessions</bdi> בתיקיות; במהדורה החינמית <bdi dir="ltr">Home</bdi> נשמרים לכל היותר 12 <a class="src" href="#s-moba">[7]</a></td><td data-label="כניסה ויציאה">ייצוא <code>.mxtsessions</code> או <code>MobaXterm.ini</code> מחזיקים אותם (זה מה שהמייבא של <bdi dir="ltr">MyXterm</bdi> קורא)</td><td data-label="סיסמאות">סיסמאות שמורות, מוגנות בסיסמה ראשית <a class="src" href="#s-moba">[7]</a></td></tr>
+            <tr><th scope="row"><a href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a></th><td data-label="ארגון"><bdi dir="ltr">Sessions</bdi> בתיקיות, קובץ אחד לכל <bdi dir="ltr">session</bdi> בתיקיית <code>Config</code> שלו</td><td data-label="כניסה ויציאה">ייצוא <bdi dir="ltr">XML</bdi> של ההגדרות (זה מה שהמייבא של <bdi dir="ltr">MyXterm</bdi> קורא)</td><td data-label="סיסמאות">-</td></tr>
+            <tr><th scope="row"><a href="/he/xshell-alternative"><bdi dir="ltr">Xshell</bdi></a></th><td data-label="ארגון">תצוגת תיקיות ועץ בתיבת הדו־שיח <bdi dir="ltr">Sessions</bdi> <a class="src" href="#s-xshell">[8]</a></td><td data-label="כניסה ויציאה">ייבוא וייצוא של <bdi dir="ltr">sessions</bdi> <a class="src" href="#s-xshell">[8]</a></td><td data-label="סיסמאות">אשף מפתחות עם ייבוא וייצוא של מפתחות, ו־<bdi dir="ltr">agent</bdi> בשם <bdi dir="ltr">Xagent</bdi> <a class="src" href="#s-xshell">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/he/termius-alternative"><bdi dir="ltr">Termius</bdi></a></th><td data-label="ארגון">-</td><td data-label="כניסה ויציאה">סנכרון בין נייד לשולחן עבודה בתוכנית <bdi dir="ltr">Pro</bdi> <a class="src" href="#s-termius">[9]</a></td><td data-label="סיסמאות">כספת מקומית בתוכנית החינמית; כספת ענן אישית ב־<bdi dir="ltr">Pro</bdi> וכספות צוות ב־<bdi dir="ltr">Team</bdi> וב־<bdi dir="ltr">Business</bdi>, המתוארות כמוצפנות מקצה לקצה <a class="src" href="#s-termius">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/he/royal-ts-alternative"><bdi dir="ltr">Royal TS</bdi> / <bdi dir="ltr">TSX</bdi></a></th><td data-label="ארגון">מסמכים עם תיקיות, שאפשר להעביר ביניהם באפליקציות <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi> והנייד שלו <a class="src" href="#s-royal">[10]</a></td><td data-label="כניסה ויציאה">שיתוף רשימות חיבורים בלי פרטי הזדהות אישיים דרך שיתוף רשת, אחסון ענן או <bdi dir="ltr">Royal Server</bdi> <a class="src" href="#s-royal">[10]</a></td><td data-label="סיסמאות">פרטי הזדהות מובנים, עם ירושה מתיקיות; שילוב עם <bdi dir="ltr">LastPass</bdi> ו־<bdi dir="ltr">KeePass</bdi> <a class="src" href="#s-royal">[10]</a></td></tr>
+            <tr><th scope="row"><a href="/he/remote-desktop-manager-alternative"><bdi dir="ltr">Remote Desktop Manager</bdi></a></th><td data-label="ארגון">חיבורים משותפים עם בקרות גישה לצוותים <a class="src" href="#s-rdm">[11]</a></td><td data-label="כניסה ויציאה">-</td><td data-label="סיסמאות">ניהול סיסמאות מובנה; <bdi dir="ltr">KeePass</bdi>, <bdi dir="ltr">Bitwarden</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Keeper</bdi> ועוד <a class="src" href="#s-rdm">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/he/mremoteng-alternative"><bdi dir="ltr">mRemoteNG</bdi></a></th><td data-label="ארגון">-</td><td data-label="כניסה ויציאה">ייבוא מקובצי <bdi dir="ltr">XML</bdi> או <bdi dir="ltr">CSV</bdi> שלו, מ־<bdi dir="ltr">Active Directory</bdi> או מסריקת פורטים של <bdi dir="ltr">nmap</bdi>; ייצוא ל־<bdi dir="ltr">XML</bdi> או <bdi dir="ltr">CSV</bdi> <a class="src" href="#s-mrem-import">[12]</a></td><td data-label="סיסמאות">ב־<bdi dir="ltr">SSH</bdi> הוא מעביר את הסיסמה בשורת הפקודה שמפעילה את <bdi dir="ltr">PuTTY</bdi> המצורף אליו, לפי דף הבעיות הידועות שלו <a class="src" href="#s-mrem-issues">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a></th><td data-label="ארגון">מנהל חיבורי <bdi dir="ltr">SSH</bdi> עם <bdi dir="ltr">jump hosts</bdi> אוטומטיים <a class="src" href="#s-tabby">[14]</a></td><td data-label="כניסה ויציאה">-</td><td data-label="סיסמאות">מיכל מוצפן משולב לסודות <bdi dir="ltr">SSH</bdi> ולהגדרות <a class="src" href="#s-tabby">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a></th><td data-label="ארגון">-</td><td data-label="כניסה ויציאה">אין מייבא שמופיע ב־<bdi dir="ltr">README</bdi> שלו <a class="src" href="#s-windterm">[15]</a></td><td data-label="סיסמאות">-</td></tr>
+            <tr><th scope="row"><a href="/he/electerm-alternative"><bdi dir="ltr">electerm</bdi></a></th><td data-label="ארגון">סימניות <a class="src" href="#s-electerm">[16]</a></td><td data-label="כניסה ויציאה">סנכרון של סימניות והגדרות ל־<bdi dir="ltr">secret gist</bdi> ב־<bdi dir="ltr">GitHub</bdi> או ב־<bdi dir="ltr">Gitee</bdi>, ל־<bdi dir="ltr">WebDAV</bdi>, לשרת מותאם או לענן של <bdi dir="ltr">electerm</bdi> <a class="src" href="#s-electerm">[16]</a></td><td data-label="סיסמאות">-</td></tr>
+            <tr><th scope="row"><a href="/he/remmina-alternative"><bdi dir="ltr">Remmina</bdi></a></th><td data-label="ארגון">פרופילי חיבור ל־<bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">SPICE</bdi>, <bdi dir="ltr">X2Go</bdi> ו־<bdi dir="ltr">SSH</bdi>, ב־<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-remmina">[17]</a></td><td data-label="כניסה ויציאה">-</td><td data-label="סיסמאות">-</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Remote Desktop Connection Manager</bdi></th><td data-label="ארגון">קבוצות של שרתי <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">RDP</bdi> בלבד <a class="src" href="#s-rdcman">[3]</a></td><td data-label="כניסה ויציאה">-</td><td data-label="סיסמאות">פרופילי פרטי הזדהות המשותפים להרבה שרתים; סיסמאות שמורות מוצפנות עם פרטי ההזדהות שלכם ב־<bdi dir="ltr">Windows</bdi> או עם אישור <a class="src" href="#s-rdcman">[3]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">שני דפוסים ראויים לתשומת לב. כלי צוות (<bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Termius</bdi> בתוכניות בתשלום) פותרים את בעיית "מקור האמת האחד" בכך שהם שמים את ה־<bdi dir="ltr">inventory</bdi> על שרת או בקובץ משותף; כלים למשתמש יחיד משאירים את זה לכם. והכלים נחלקים בבירור לפי סודות: חלקם לא שומרים כלום (<bdi dir="ltr">PuTTY</bdi>), חלקם מחזיקים מאגר מוצפן משלהם, וחלקם מעבירים את המשימה למנהל סיסמאות. בכל כלי שתשתמשו, בדקו אם <bdi dir="ltr">inventory</bdi> שהועבר מגיע יחד עם הסיסמאות שלו. בדרך כלל הוא לא אמור. <a href="/he/alternatives">ראו את ההשוואה המלאה</a> לפלטפורמות, מחירים ורישיונות.</p>
+
+      <h2 id="myxterm">איך <bdi dir="ltr">MyXterm</bdi> מטפל בזה</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא מנהל חיבורים ומסוף חינמי ובקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) עבור <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi> ו־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות (<bdi dir="ltr">notarized</bdi>); גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong> מה קיים עבור הרעיונות שלמעלה:</p>
+      <ul data-i18n="fact">
+        <li>עץ <bdi dir="ltr">sessions</bdi> עם תיקיות, מועדפים ותגי סביבה; עריכה מרוכזת וברירות מחדל לתיקיות עדיין לא קיימות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-002</bdi></span>.</li>
+        <li>ייבוא של <code>~/.ssh/config</code> (<bdi dir="ltr">Host</bdi>, <bdi dir="ltr">Match</bdi>, <bdi dir="ltr">HostName</bdi>, <bdi dir="ltr">User</bdi>, <bdi dir="ltr">Port</bdi>, <bdi dir="ltr">ProxyJump</bdi>, <bdi dir="ltr">ProxyCommand</bdi>, <bdi dir="ltr">IdentityFile</bdi>, <bdi dir="ltr">Include</bdi>), הנפתר לכל <bdi dir="ltr">host</bdi> כפי ש־<code>ssh</code> עושה; <bdi dir="ltr">host</bdi> שאי אפשר לקרוא את המסלול שלו בוודאות מושמט ומופיע בשמו, ולעולם לא מיובא בלי ה־<bdi dir="ltr">jump host</bdi> שלו <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-011</bdi></span>, וכן של <bdi dir="ltr">sessions</bdi> מ־<bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">PuTTY</bdi> ו־<bdi dir="ltr">SecureCRT</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span> <span class="id"><bdi dir="ltr">SESS-006</bdi></span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>.</li>
+        <li>שרשראות <bdi dir="ltr">jump host</bdi> כשה־<bdi dir="ltr">host key</bdi> של כל <bdi dir="ltr">hop</bdi> נבדק <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-009</bdi></span>; <bdi dir="ltr">host key</bdi> ששונה עוצר את החיבור לגמרי <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-008</bdi></span>.</li>
+        <li>פרטי הזדהות עם שם שהרבה <bdi dir="ltr">sessions</bdi> חולקים <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">VAULT-101</bdi></span>, השמורים ב־<bdi dir="ltr">OS keychain</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">VAULT-001</bdi></span>.</li>
+        <li>פס זהות בכל חלונית והגנת הדבקה ששואלת ב־<bdi dir="ltr">PROD</bdi> לפני כל הדבקה עם שבירת שורה <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TERM-017</bdi></span> <span class="id"><bdi dir="ltr">TERM-009</bdi></span>.</li>
+        <li>תאריך ותוצאה של החיבור האחרון בעץ, כדי למצוא רשומות מתות <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">SESS-112</bdi></span>.</li>
+        <li>מייבאים עבור <bdi dir="ltr">Remote Desktop Manager</bdi> ו־<bdi dir="ltr">mRemoteNG</bdi> <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">SESS-107</bdi></span>, ועבור <bdi dir="ltr">CSV</bdi> ו־<bdi dir="ltr">JSON</bdi> <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">SESS-007</bdi></span>. אין מייבא עבור <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi> או <bdi dir="ltr">Remmina</bdi>; העבירו את ה־<bdi dir="ltr">hosts</bdi> האלה דרך <code>~/.ssh/config</code> או <bdi dir="ltr">Quick connect</bdi>.</li>
+      </ul>
+      <p>כדי להבין מהו מנהל חיבורים מלכתחילה, ראו <a href="/he/articles/what-is-a-connection-manager">מהו מנהל חיבורים?</a> לציוד רשת יש בעיות משלו: <a href="/he/docs/guides/network-engineer-ssh-serial-telnet">חיבור טורי, <bdi dir="ltr">Telnet</bdi> ופקודות מרוכזות</a>.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-1">
+        <h3 id="faq-manage-1">איך מארגנים מאות חיבורי <bdi dir="ltr">SSH</bdi>?</h3>
+        <p>בחרו <bdi dir="ltr">inventory</bdi> אחד כמקור האמת, תנו ל־<bdi dir="ltr">hosts</bdi> שמות לפי אתר, תפקיד, סביבה ומספר, השתמשו בתיקיות למיקום ובתג לסביבה, ושמרו <bdi dir="ltr">jump hosts</bdi> ופרטי הזדהות כהגדרות של כל <bdi dir="ltr">session</bdi> או תיקייה.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-2">
+        <h3 id="faq-manage-2">האם להשתמש ב־~/.<bdi dir="ltr">ssh/config</bdi> או במנהל חיבורים גרפי?</h3>
+        <p>השתמשו ב־~/.<bdi dir="ltr">ssh/config</bdi> אם כל ה־<bdi dir="ltr">hosts</bdi> שלכם הם <bdi dir="ltr">SSH</bdi> והצוות בודק שינויים כטקסט. השתמשו במנהל חיבורים כשהרשימה כוללת <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, חיבור טורי או <bdi dir="ltr">Telnet</bdi>, או כשאנשים צריכים חיפוש, סימון סביבה וייבוא. צוותים רבים שומרים את קובץ ההגדרות כמקור וייבאים ממנו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-3">
+        <h3 id="faq-manage-3">איך מתחברים דרך <bdi dir="ltr">jump host</bdi>?</h3>
+        <p>השתמשו ב־<bdi dir="ltr">ProxyJump: ssh</bdi> -<bdi dir="ltr">J user@bastion user@target</bdi> בשורת הפקודה, או שורת <bdi dir="ltr">ProxyJump</bdi> ב־~/.<bdi dir="ltr">ssh/config</bdi>. המחשב הנייד שלכם בודק אז את שני ה־<bdi dir="ltr">host keys</bdi>, והמפתח הפרטי לא צריך להיות מועתק ל־<bdi dir="ltr">bastion</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-4">
+        <h3 id="faq-manage-4">מה עושים כש־<bdi dir="ltr">SSH</bdi> אומר שזיהוי ה־<bdi dir="ltr">host</bdi> המרוחק השתנה?</h3>
+        <p>עצרו ובדקו את ה־<bdi dir="ltr">fingerprint</bdi> החדש בדרך אחרת, למשל בקונסולה או אצל מי שבנה את ה־<bdi dir="ltr">host</bdi> מחדש. רק אז הסירו את הרשומה הישנה עם <bdi dir="ltr">ssh-keygen</bdi> -<bdi dir="ltr">R</bdi> והתחברו שוב.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-manage-5">
+        <h3 id="faq-manage-5">איפה לשמור סיסמאות <bdi dir="ltr">SSH</bdi>?</h3>
+        <p>לא ברשימת ה־<bdi dir="ltr">sessions</bdi>. השתמשו במפתחות עם <bdi dir="ltr">agent</bdi> היכן שאפשר, ושמרו סיסמאות ב־<bdi dir="ltr">keychain</bdi> של מערכת ההפעלה או במנהל סיסמאות, עם הפניה לפי שם מה־<bdi dir="ltr">sessions</bdi> שזקוקים להן.</p>
+      </section>
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">מקורות 1 עד 3 נקראו ב־1 בדצמבר 2026; האחרים בתאריך שצוין לצד כל אחד. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> באותו יום; <q><bdi dir="ltr">partial</bdi></q> אומר שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ssh73">הערות הגרסה של <bdi dir="ltr">OpenSSH 7.3</bdi> (<bdi dir="ltr">Include</bdi>, <bdi dir="ltr">ProxyJump</bdi>): <a href="https://www.openssh.org/txt/release-7.3"><bdi dir="ltr">openssh.org/txt/release-7.3</bdi></a></li>
+        <li id="s-sshconfig"><code>ssh_config(5)</code> של <bdi dir="ltr">OpenSSH</bdi>: <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-rdcman"><bdi dir="ltr">Remote Desktop Connection Manager</bdi>, <bdi dir="ltr">Microsoft Sysinternals</bdi>: <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman"><bdi dir="ltr">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</bdi></a></li>
+        <li id="s-putty-faq"><bdi dir="ltr">PuTTY FAQ</bdi>, סעיפים <bdi dir="ltr">A.2.2</bdi> (סיסמאות) ו־<bdi dir="ltr">A.5.2</bdi> (היכן נשמרים נתונים), נקרא ב־28 בנובמבר 2026: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html"><bdi dir="ltr">chiark.greenend.org.uk</bdi>/~<bdi dir="ltr">sgtatham/putty/faq.html</bdi></a></li>
+        <li id="s-putty-wish">רשימת המשאלות של <bdi dir="ltr">PuTTY</bdi> (<bdi dir="ltr">many-sessions</bdi>), נקראה ב־28 בנובמבר 2026: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/wishlist/"><bdi dir="ltr">chiark.greenend.org.uk</bdi>/~<bdi dir="ltr">sgtatham/putty/wishlist</bdi></a></li>
+        <li id="s-putty-ch4">המדריך של <bdi dir="ltr">PuTTY</bdi>, §4.1.2 (<bdi dir="ltr">sessions</bdi> שמורים ב־<bdi dir="ltr">Registry</bdi>), נקרא ב־28 בנובמבר 2026: <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/latest/htmldoc/Chapter4.html</bdi></a></li>
+        <li id="s-moba">הורדת <bdi dir="ltr">MobaXterm</bdi> ומהדורות, נקרא ב־27 בנובמבר 2026: <a href="https://mobaxterm.mobatek.net/download.html"><bdi dir="ltr">mobaxterm.mobatek.net/download.html</bdi></a></li>
+        <li id="s-xshell">יכולות ומפרט של <bdi dir="ltr">Xshell</bdi>, נקרא ב־28 בנובמבר 2026: <a href="https://www.netsarang.com/en/xshell-all-features/"><bdi dir="ltr">netsarang.com/en/xshell-all-features</bdi></a></li>
+        <li id="s-termius">דף הבית ודף המחירים של <bdi dir="ltr">Termius</bdi>, נקראו ב־28 בנובמבר 2026: <a href="https://termius.com/"><bdi dir="ltr">termius.com</bdi></a>, <a href="https://termius.com/pricing"><bdi dir="ltr">termius.com/pricing</bdi></a></li>
+        <li id="s-royal"><bdi dir="ltr">Royal TS</bdi> ל־<bdi dir="ltr">Windows</bdi>, יכולות ומהדורות, נקרא ב־28 בנובמבר 2026: <a href="https://www.royalapps.com/ts/win/features"><bdi dir="ltr">royalapps.com/ts/win/features</bdi></a></li>
+        <li id="s-rdm">דף המוצר של <bdi dir="ltr">Remote Desktop Manager</bdi>, נקרא ב־28 בנובמבר 2026: <a href="https://devolutions.net/remote-desktop-manager/"><bdi dir="ltr">devolutions.net/remote-desktop-manager</bdi></a></li>
+        <li id="s-mrem-import">התיעוד של <bdi dir="ltr">mRemoteNG</bdi>, ייבוא וייצוא, נקרא ב־1 בדצמבר 2026: <a href="https://mremoteng.readthedocs.io/en/latest/user_interface/import_export.html"><bdi dir="ltr">mremoteng.readthedocs.io/en/latest/user_interface/import_export.html</bdi></a></li>
+        <li id="s-mrem-issues">התיעוד של <bdi dir="ltr">mRemoteNG</bdi>, בעיות ידועות, נקרא ב־1 בדצמבר 2026: <a href="https://mremoteng.readthedocs.io/en/latest/known_issues.html"><bdi dir="ltr">mremoteng.readthedocs.io/en/latest/known_issues.html</bdi></a></li>
+        <li id="s-tabby">ה־<bdi dir="ltr">repository</bdi> וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">Tabby</bdi>, נקראו ב־2 בדצמבר 2026: <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a></li>
+        <li id="s-windterm">ה־<bdi dir="ltr">repository</bdi> וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">WindTerm</bdi>, נקראו ב־2 בדצמבר 2026: <a href="https://github.com/kingToolbox/WindTerm"><bdi dir="ltr">github.com/kingToolbox/WindTerm</bdi></a></li>
+        <li id="s-electerm">ה־<bdi dir="ltr">repository</bdi> וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">electerm</bdi>, נקראו ב־1 בדצמבר 2026: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
+        <li id="s-remmina">ה־<bdi dir="ltr">repository</bdi> וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">Remmina</bdi>, נקראו ב־1 בדצמבר 2026: <a href="https://gitlab.com/Remmina/Remmina"><bdi dir="ltr">gitlab.com/Remmina/Remmina</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-11">11.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/docs/guides/manage-many-ssh-sessions" hreflang="en" lang="en">English</a></li><li><a href="/de/docs/guides/manage-many-ssh-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/guides/manage-many-ssh-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/guides/manage-many-ssh-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/guides/manage-many-ssh-sessions" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/docs/guides/manage-many-ssh-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/guides/manage-many-ssh-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/docs/guides/manage-many-ssh-sessions" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi> ו־<bdi dir="ltr">Windows Terminal</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-11">11.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

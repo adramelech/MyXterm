@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>הגדרת MyXterm ב־Mac: התקנה, session ראשון</title>
+  <meta name="description" content="התקנה והגדרה של MyXterm, לקוח SSH ו־SFTP חינמי ל־Mac: Homebrew או ה־.dmg המאושר, הפעלה ראשונה, ~/.ssh/config, Keychain, מגבלות.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/myxterm-on-macos">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="הגדרת MyXterm ב־Mac: התקנה, session ראשון">
+  <meta property="og:description" content="התקנה והגדרה של MyXterm, לקוח SSH ו־SFTP חינמי ל־Mac: Homebrew או ה־.dmg המאושר, הפעלה ראשונה, ~/.ssh/config, Keychain, מגבלות.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/myxterm-on-macos">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="הגדרת MyXterm ב־Mac: התקנה, session ראשון">
+  <meta name="twitter:description" content="התקנה והגדרה של MyXterm, לקוח SSH ו־SFTP חינמי ל־Mac: Homebrew או ה־.dmg המאושר, הפעלה ראשונה, ~/.ssh/config, Keychain, מגבלות.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm ב־macOS", "item": "https://myxterm.org/he/articles/myxterm-on-macos"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "הגדרת MyXterm ב־Mac: התקנה, session ראשון, SSH, Keychain ו־Homebrew", "description": "התקנה והגדרה של MyXterm, לקוח SSH ו־SFTP חינמי ל־Mac: Homebrew או ה־.dmg המאושר, הפעלה ראשונה, ~/.ssh/config, Keychain, מגבלות.", "datePublished": "2026-12-06", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/myxterm-on-macos", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם MyXterm מאושר (notarized) על ידי Apple?", "acceptedAnswer": {"@type": "Answer", "text": "כן. גרסאות מ־3 בדצמבר 2026 ואילך חתומות ב־Developer ID ומאושרות (notarized), ולכן macOS רק שואלת פעם אחת אם לפתוח אפליקציה שהורדה מהאינטרנט."}}, {"@type": "Question", "name": "האם אפשר להתקין את MyXterm עם Homebrew?", "acceptedAnswer": {"@type": "Answer", "text": "כן: brew install --cask adramelech/tap/myxterm, ו־brew upgrade --cask myxterm לעדכון."}}, {"@type": "Question", "name": "האם MyXterm קורא את ~/.ssh/config שלי?", "acceptedAnswer": {"@type": "Answer", "text": "כן. עם מנוע OpenSSH של המערכת, שהוא ברירת המחדל, ה־config, ה־agent והמפתחות שלכם פועלים כמו ב־Terminal, וה־hosts שבו מופיעים בסרגל הצד."}}, {"@type": "Question", "name": "האם MyXterm רץ על מחשבי Mac עם Intel?", "acceptedAnswer": {"@type": "Answer", "text": "כן, עם חבילה משלו: בחרו x86_64 (Intel) במקום arm64 (Apple silicon). הוא נבנה ומופעל ב־CI על Mac עם Intel, אבל עדיין אף אחד לא ניסה אותו ידנית: דווחו לנו מה עובד ומה לא."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/myxterm-on-macos" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/myxterm-on-macos" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-macos" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-macos" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/myxterm-on-macos" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-macos" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-macos" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / <bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">macOS</bdi></p>
+      <article class="doc guide">
+      <h1>הגדרת <bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Mac</bdi>: התקנה, <bdi dir="ltr">session</bdi> ראשון, <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Keychain</bdi> ו־<bdi dir="ltr">Homebrew</bdi></h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-06">06.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>בקצרה.</strong> <bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> חינמי ובקוד פתוח עם לשוניות ודפדפן <bdi dir="ltr">SFTP</bdi> עבור <bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Apple silicon</bdi> או <bdi dir="ltr">Intel</bdi>, עם חבילה נפרדת לכל אחד. התקינו אותו מקובץ ה־<code>.dmg</code> או עם <code>brew install --cask adramelech/tap/myxterm</code>. האפליקציה חתומה עם <bdi dir="ltr">Developer ID</bdi> ומאושרת (<bdi dir="ltr">notarized</bdi>) על ידי <bdi dir="ltr">Apple</bdi>, ולכן <bdi dir="ltr">Gatekeeper</bdi> שואל פעם אחת בלבד אם לפתוח אותה. <bdi dir="ltr">SSH</bdi> משתמש כברירת מחדל ב־<bdi dir="ltr">OpenSSH</bdi> של המערכת, ב־<code>~/.ssh/config</code> וב־<bdi dir="ltr">agent</bdi> שלכם, הסיסמאות נשמרות ב־<bdi dir="ltr">login keychain</bdi>, הקיצורים משתמשים ב־<kbd>⌘</kbd>, ו־<bdi dir="ltr">Remote Desktop</bdi> נפתח בלשונית. נבדק ב־6 בדצמבר 2026 מול <bdi dir="ltr">v0.1.0</bdi>.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#requirements">מה צריך</a></li><li><a href="#install">אפשרויות התקנה</a></li><li><a href="#first-run">הפעלה ראשונה</a></li><li><a href="#ssh"><bdi dir="ltr">SSH</bdi> ו־~/.<bdi dir="ltr">ssh/config</bdi></a></li><li><a href="#keychain"><bdi dir="ltr">Keychain</bdi></a></li><li><a href="#keyboard">קיצורים</a></li><li><a href="#rdp"><bdi dir="ltr">Remote Desktop</bdi></a></li><li><a href="#serial">חיבור טורי</a></li><li><a href="#data">נתונים</a></li><li><a href="#limits">מגבלות ידועות</a></li><li><a href="#feedback">משוב</a></li><li><a href="#related">קשור</a></li><li><a href="#faq">שאלות נפוצות</a></li></ul></nav>
+
+      <h2 id="requirements">דרישות מערכת ל־<bdi dir="ltr">Mac</bdi></h2>
+      <ul data-i18n="fact">
+        <li><bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Apple silicon</bdi> (<bdi dir="ltr">M1</bdi> ואילך) או מעבד <bdi dir="ltr">Intel</bdi>, והחבילה שנועדה לו: <code>arm64</code> ל־<bdi dir="ltr">Apple silicon</bdi>, <code>x86_64</code> ל־<bdi dir="ltr">Intel</bdi>. חבילת ה־<bdi dir="ltr">Intel</bdi> נבנית ומופעלת ב־<bdi dir="ltr">CI</bdi> על <bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Intel</bdi>; עדיין אף אחד לא ניסה אותה ידנית. בנייה מקוד המקור ב־<bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Intel</bdi> לא נבדקה.</li>
+        <li><bdi dir="ltr">macOS 13 Ventura</bdi> ומעלה היא הדרישה המינימלית המוצהרת. עד כה <bdi dir="ltr">MyXterm</bdi> הורץ רק על <bdi dir="ltr">macOS 26</bdi>.</li>
+        <li>אופציונלי: <bdi dir="ltr">mosh</bdi> מ־<bdi dir="ltr">Homebrew</bdi> או מ־<bdi dir="ltr">MacPorts</bdi> עבור <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">mosh</bdi>, <bdi dir="ltr">XQuartz</bdi> להפניית <bdi dir="ltr">X11</bdi>, ו־<bdi dir="ltr">Windows App</bdi> של <bdi dir="ltr">Microsoft</bdi> רק אם אתם מעדיפים אותה על פני לשונית ה־<bdi dir="ltr">RDP</bdi>.</li>
+      </ul>
+
+      <h2 id="install">איך מתקינים את <bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Mac</bdi>: קובץ <bdi dir="ltr">dmg</bdi> או <bdi dir="ltr">Homebrew</bdi></h2>
+      <h3>קובץ ה־<bdi dir="ltr">dmg</bdi></h3>
+      <p data-i18n="fact">הורידו את קובץ ה־<code>.dmg</code> מ<a href="/he/download-macos">דף ההורדה ל־<bdi dir="ltr">Mac</bdi></a>, בדקו אותו באמצעות <code>shasum -a 256</code> מול הערך המופיע שם, לחצו עליו פעמיים וגררו את <bdi dir="ltr">MyXterm</bdi> אל <bdi dir="ltr">Applications</bdi>. קובץ ה־<code>.zip</code> מכיל את אותה אפליקציה, להתקנות בסקריפט.</p>
+      <h3><bdi dir="ltr">Homebrew</bdi></h3>
+      <pre><code>brew install --cask adramelech/tap/myxterm</code></pre>
+      <p data-i18n="fact">הפקודה מתקינה את הגרסה היציבה האחרונה; <code>brew upgrade --cask myxterm</code> מעדכנת אותה. בודקים יכולים להתקין גרסאות <bdi dir="ltr">release candidate</bdi> באמצעות <code>brew install --cask adramelech/tap/myxterm@rc</code>. ה־<bdi dir="ltr">casks</bdi> נוצרים מגרסאות ב־<bdi dir="ltr">GitHub</bdi>, ולעולם לא מגרסאות תצוגה מקדימה שנבנות לכל <bdi dir="ltr">commit</bdi>.</p>
+
+      <h2 id="first-run">הפעלה ראשונה: <bdi dir="ltr">Gatekeeper</bdi> והאפליקציה המאושרת (<bdi dir="ltr">notarized</bdi>)</h2>
+      <p data-i18n="fact">גרסאות מ־3 בדצמבר 2026 ואילך חתומות ב־<bdi dir="ltr">Developer ID</bdi> של <bdi dir="ltr">Pavel Stegnii</bdi> ומאושרות ב־<bdi dir="ltr">Apple</bdi> (<bdi dir="ltr">notarized</bdi>). בפעם הראשונה שאתם פותחים את <bdi dir="ltr">MyXterm</bdi>, <bdi dir="ltr">macOS</bdi> רק שואלת אם לפתוח אפליקציה שהורדה מהאינטרנט: לחצו על <strong><bdi dir="ltr">Open</bdi></strong>. ב־<bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">macOS 26</bdi>, <bdi dir="ltr">Gatekeeper</bdi> קיבל קובץ <code>.dmg</code> שהורד ואת האפליקציה שבתוכו כ־<bdi dir="ltr">Notarized Developer ID</bdi>. גרסאות תצוגה מקדימה ישנות, שנחתמו <bdi dir="ltr">ad hoc</bdi>, דורשות במקום זאת <strong><bdi dir="ltr">System Settings</bdi> › <bdi dir="ltr">Privacy</bdi> &amp; <bdi dir="ltr">Security</bdi> › <bdi dir="ltr">Open Anyway</bdi></strong>; אל תכבו את <bdi dir="ltr">Gatekeeper</bdi>. אם גרסת תצוגה מקדימה ישנה שמרה סיסמאות, ייתכן שהגרסה החתומה הראשונה תשאל פעם אחת אם מותר לה להשתמש בפריטי ה־<bdi dir="ltr">keychain</bdi> האלה: בחרו <strong><bdi dir="ltr">Always Allow</bdi></strong> רק עבור גרסה שאתם סומכים עליה.</p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> נפתח בדף <bdi dir="ltr">Hosts</bdi>. הרצת <code>MYXTERM_DEMO=1 /Applications/MyXterm.app/Contents/MacOS/MyXterm</code> ב־<bdi dir="ltr">Terminal</bdi> מפעילה אותו עם <bdi dir="ltr">hosts</bdi> סינתטיים שאינם נשמרים לעולם. הכפתור <strong><bdi dir="ltr">Import</bdi></strong> בדף <bdi dir="ltr">Hosts</bdi> קורא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">PuTTY</bdi> ו־<bdi dir="ltr">SecureCRT</bdi>, אך אף פעם לא את הסיסמאות שלהם.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png"><img src="/assets/shots1120/hosts-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="הדף Hosts עם sessions שמורים עם תגיות PROD, STG ו־LAB, ערכת נושא כהה."></a><figcaption>דף <bdi dir="ltr">Hosts</bdi> ב־<bdi dir="ltr">Mac. hosts</bdi> להדגמה בכתובות המיועדות לתיעוד. <span class="view-hint">הצגה בחלון מלא</span></figcaption></figure>
+
+      <h2 id="ssh"><bdi dir="ltr">SSH</bdi> עם ~/.<bdi dir="ltr">ssh/config</bdi>, ודפדפן <bdi dir="ltr">SFTP</bdi></h2>
+      <p data-i18n="fact">ב־<bdi dir="ltr">Mac</bdi>, <bdi dir="ltr">sessions</bdi> חדשים של <bdi dir="ltr">SSH</bdi> משתמשים ב־<bdi dir="ltr">OpenSSH</bdi> של המערכת, ולכן <code>~/.ssh/config</code>, ה־<bdi dir="ltr">agent</bdi> והמפתחות שלכם פועלים כמו ב־<bdi dir="ltr">Terminal</bdi>. ה־<bdi dir="ltr">hosts</bdi> שב־<code>~/.ssh/config</code> מופיעים בסרגל הצד לקריאה בלבד, ולוח הפקודות מוצא אותם. אפשר לבחור את מנוע ה־<bdi dir="ltr">SSH</bdi> המובנה לכל <bdi dir="ltr">session</bdi> בנפרד. שניהם סומכים על אותו <code>~/.ssh/known_hosts</code>. לשונית מקומית חדשה מריצה את ה־<bdi dir="ltr">login shell</bdi> שלכם, <bdi dir="ltr">zsh</bdi> אלא אם <code>$SHELL</code> אומר אחרת, ובורר ה־<bdi dir="ltr">shell</bdi> מציג את האחרים שב־<code>/etc/shells</code> או ב־<code>PATH</code> שלכם. <bdi dir="ltr">mosh</bdi> מ־<bdi dir="ltr">Homebrew</bdi> או מ־<bdi dir="ltr">MacPorts</bdi> נמצא גם כש־<bdi dir="ltr">MyXterm</bdi> עולה מה־<bdi dir="ltr">Finder</bdi> עם <code>PATH</code> מינימלי.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-files.png"><img src="/assets/remote/ssh-files.png" width="1234" height="651" loading="lazy" decoding="async" alt="session של SSH מפוצל לשתי חלוניות, עם חלונית Files פתוחה על /etc בשרת."></a><figcaption><bdi dir="ltr">SSH</bdi> בשתי חלוניות לצד חלונית <bdi dir="ltr">Files</bdi>, על שרת מעבדה. <span class="view-hint">הצגה בחלון מלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/hostkey-dark.png"><img src="/assets/shots1120/hostkey-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="כרטיס host key חדש עם סוג המפתח, ה־fingerprint מסוג SHA256 והכפתורים Trust and save, Trust once ו־Cancel."></a><figcaption>בדיקת <bdi dir="ltr">host key</bdi> בחיבור הראשון. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/ssh-commander.png"><img src="/assets/remote/ssh-commander.png" width="1234" height="651" loading="lazy" decoding="async" alt="Commander: תיקיית Applications של ה־Mac הזה ו־/var/log של השרת זו לצד זו."></a><figcaption><bdi dir="ltr">Commander</bdi> בין ה־<bdi dir="ltr">Mac</bdi> הזה לשרת מעבדה. <span class="view-hint">הצגה בחלון מלא</span></figcaption></figure>
+
+      <h2 id="keychain">איפה נשמרות הסיסמאות? ב־<bdi dir="ltr">Keychain</bdi> של <bdi dir="ltr">macOS</bdi></h2>
+      <p data-i18n="fact">סיסמאות שמורות וסודות אחרים נשמרים ב־<bdi dir="ltr">login keychain</bdi> שלכם כסיסמאות <bdi dir="ltr">generic</bdi> עם התווית <code>MyXterm credential &lt;id&gt;</code>. הם אינם מסונכרנים ל־<bdi dir="ltr">iCloud Keychain</bdi>, התוויות לעולם אינן מכילות שמות של <bdi dir="ltr">hosts</bdi> או של משתמשים, ואין גיבוי לקובץ. כל עוד שדה סיסמה ב־<bdi dir="ltr">MyXterm</bdi> מקבל את המקלדת, <bdi dir="ltr">Secure Keyboard Entry</bdi> פעיל, כך שאפליקציות אחרות שעוקבות אחר המקלדת אינן רואות את ההקשות האלה.</p>
+
+      <h2 id="keyboard">קיצורי מקלדת ב־<bdi dir="ltr">Mac</bdi></h2>
+      <p data-i18n="fact">הקיצורים משתמשים ב־<kbd>⌘</kbd> כמו באפליקציות <bdi dir="ltr">Mac</bdi> אחרות: <kbd>⌘T</kbd> לשונית חדשה, <kbd>⌘W</kbd> סגירת לשונית, <kbd>⌘K</kbd> לוח פקודות, <kbd>⌘C</kbd> ו־<kbd>⌘V</kbd> העתקה והדבקה, <kbd>⌘D</kbd> פיצול, <kbd>⌘1</kbd> עד <kbd>⌘9</kbd> מעבר בין לשוניות. מקשי <bdi dir="ltr">Ctrl</bdi> עוברים ל־<bdi dir="ltr">shell</bdi>, ויש שורת תפריטים מקורית. ההגדרה <strong><bdi dir="ltr">Option as Meta</bdi></strong> ב־<bdi dir="ltr">Settings</bdi> גורמת למקש <bdi dir="ltr">Option</bdi> השמאלי, הימני או לשניהם לשלוח <bdi dir="ltr">Esc</bdi> ואת המקש עצמו, עבור <bdi dir="ltr">Emacs</bdi> ותנועה בין מילים; היא כבויה כברירת מחדל, ולכן <bdi dir="ltr">Option</bdi> מקליד את תווי הפריסה שלכם.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/shots1120/prod-strip-dark.png"><img src="/assets/shots1120/prod-strip-dark.png" width="1120" height="700" loading="lazy" decoding="async" alt="session של SSH מסומן PROD: תווית וקו אדומים על פס הזהות, ו־PROD בלשונית ובשורת המצב."></a><figcaption><bdi dir="ltr">session</bdi> המסומן <bdi dir="ltr">PROD</bdi> ב־<bdi dir="ltr">Mac</bdi>. <span class="view-hint">הצגה בחלון מלא</span></figcaption></figure>
+
+      <h2 id="rdp"><bdi dir="ltr">Remote Desktop</bdi> (<bdi dir="ltr">RDP</bdi>), <bdi dir="ltr">VNC</bdi> והפניית <bdi dir="ltr">X11</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> נפתחים כברירת מחדל בלשונית של <bdi dir="ltr">MyXterm</bdi>, כך שאין צורך באפליקציה נוספת; הלשונית עדיין ניסיונית (סטטוס חלקי). לחצו על שולחן העבודה כדי לעבוד בו; <kbd>⌘;</kbd> מחזיר את המקלדת ל־<bdi dir="ltr">MyXterm</bdi>. אם תבחרו באפליקציית המערכת ב־<strong><bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Remote desktop</bdi></strong>, ה־<bdi dir="ltr">sessions</bdi> ייפתחו ב־<bdi dir="ltr">Windows App</bdi> (או ב־<bdi dir="ltr">Microsoft Remote Desktop</bdi> הישנה יותר), ואם אף אחת מהן אינה מותקנת, ב־<bdi dir="ltr">FreeRDP</bdi> של <bdi dir="ltr">Homebrew. sessions</bdi> של <bdi dir="ltr">VNC</bdi> נפתחים כברירת מחדל בלשונית של <bdi dir="ltr">MyXterm</bdi> מאז 0.1.3, ונוסו ידנית מול <bdi dir="ltr">TigerVNC</bdi>; כשבוחרים באפליקציית המערכת הם נפתחים ב־<bdi dir="ltr">Screen Sharing</bdi> או באפליקציית ה־<bdi dir="ltr">VNC</bdi> המוגדרת כברירת מחדל. להפניית <bdi dir="ltr">X11</bdi> דרוש <bdi dir="ltr">XQuartz</bdi>; אם הוא אינו פועל, הלשונית מציעה להפעיל אותו. הפניית <bdi dir="ltr">X11</bdi> נבדקה ידנית מ־<bdi dir="ltr">Mac</bdi> אל <bdi dir="ltr">Ubuntu</bdi>. מידע נוסף: <a href="/he/articles/free-rdp-client-mac"><bdi dir="ltr">RDP</bdi> ב־<bdi dir="ltr">Mac</bdi></a> ו<a href="/he/articles/x11-forwarding-macos-26-xquartz">הפניית <bdi dir="ltr">X11</bdi> ב־<bdi dir="ltr">macOS 26</bdi></a>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/remote/rdp-windows.png"><img src="/assets/remote/rdp-windows.png" width="1434" height="1039" loading="lazy" decoding="async" alt="שולחן עבודה של Windows 11 דרך Remote Desktop בלשונית של MyXterm ב־Mac, ובתוכו MyXterm ל־Windows רץ."></a><figcaption><bdi dir="ltr">Remote Desktop</bdi> בלשונית, מחובר למחשב מעבדה עם <bdi dir="ltr">Windows 11</bdi>. <span class="view-hint">הצגה בחלון מלא</span></figcaption></figure>
+
+      <h2 id="serial">קונסולות טוריות</h2>
+      <p data-i18n="fact"><bdi dir="ltr">macOS</bdi> מציגה כל התקן טורי פעמיים. <bdi dir="ltr">MyXterm</bdi> מציע רק את השם <code>/dev/cu.*</code>, שהוא זה שקונסולה צריכה, ופותח נתיב שמור <code>/dev/tty.*</code> כתאום ה־<code>cu.*</code> שלו. ערכות מוגדרות מראש ממלאות הגדרות קו של <bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Juniper</bdi>, <bdi dir="ltr">Arista</bdi> ו־<bdi dir="ltr">FortiGate</bdi>, ו־<kbd>⌘⌥B</kbd> שולח <bdi dir="ltr">BREAK</bdi>. החיבור הטורי נבדק על זוג פורטים וירטואליים ב־<bdi dir="ltr">macOS</bdi>, לא עם מתאם <bdi dir="ltr">USB</bdi> אמיתי; <a href="/he/articles/cisco-console-mac-usb-serial">המאמר שלנו על קונסולת <bdi dir="ltr">Cisco</bdi></a> מכסה כבלים ודרייברים.</p>
+
+      <h2 id="data">איפה <bdi dir="ltr">MyXterm</bdi> שומר את הנתונים שלכם, ואיך מסירים אותו</h2>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">Sessions</bdi>, הגדרות, <bdi dir="ltr">tunnels</bdi> ולוגים:</strong> <code>~/Library/Application Support/MyXterm</code>.</li>
+        <li><strong>עותק נייד:</strong> קובץ <code>MyXterm.portable</code> לצד <code>MyXterm.app</code>, בתיקייה משלכם, שומר הכול בתיקיית <code>MyXterm Data</code> לצד האפליקציה; דבר אינו נכתב אל תוך האפליקציה. יש לכך בדיקות יחידה בלבד, ועדיין לא ניסיון על <bdi dir="ltr">Mac</bdi> אמיתי.</li>
+        <li><strong>הסרה:</strong> סגרו את <bdi dir="ltr">MyXterm</bdi> וגררו אותו לפח, או הריצו <code>brew uninstall --cask myxterm</code>. לאחר מכן מחקו את <code>~/Library/Application Support/MyXterm</code>, וב־<bdi dir="ltr">Keychain Access</bdi> את הפריטים <code>MyXterm credential</code> אם אתם רוצים להיפטר גם מהם.</li>
+      </ul>
+
+      <h2 id="limits">מגבלות ידועות ב־<bdi dir="ltr">macOS</bdi></h2>
+      <ul data-i18n="fact">
+        <li>חבילת <bdi dir="ltr">Intel</bdi> הופעלה עד כה רק ב־<bdi dir="ltr">CI</bdi> ולא נוסתה ידנית, ו־<bdi dir="ltr">MyXterm</bdi> לא נבדק ב־<bdi dir="ltr">macOS</bdi> לפני גרסה 26.</li>
+        <li>הפניית <bdi dir="ltr">X11</bdi> חלקית, ולשונית ה־<bdi dir="ltr">RDP</bdi> עדיין אינה יכולה להתחבר ל־<bdi dir="ltr">GNOME Remote Desktop</bdi>.</li>
+        <li>רמת הזום של המסוף (<kbd>⌘+</kbd>, <kbd>⌘−</kbd>) אינה נשמרת לאחר הפעלה מחדש.</li>
+        <li><bdi dir="ltr">prompt</bdi> של <bdi dir="ltr">shell</bdi> שרחב מהחלונית מצויר גרוע אחרי שינוי גודל, כמו במסופים אחרים שעוטפים שורות מחדש; <bdi dir="ltr">prompt</bdi> קצר יותר או חלוניות רחבות יותר עוזרים.</li>
+        <li>עדכון של עותק מותקן מתוך האפליקציה עדיין לא נבדק על עותק מותקן אמיתי.</li>
+      </ul>
+      <h2 id="feedback">ספרו לנו מה לא עובד</h2>
+      <p>אם משהו אינו עובד ב־<bdi dir="ltr">Mac</bdi> שלכם, או שונה ממה שכתוב בדף הזה, פתחו <a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussion</bdi></a> או <a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">issue</bdi></a>. כתבו באיזו גרסה, באיזו אפשרות התקנה, ומה ציפיתם שיקרה. רוב התיקונים יוצאים בתוך שעות עד ימים, והערות הגרסה מפרטות מה השתנה.</p>
+
+      <h2 id="related">מדריכים והשוואות קשורים</h2>
+      <ul>
+        <li><a href="/he/download-macos">הורדת <bdi dir="ltr">MyXterm</bdi> ל־<bdi dir="ltr">macOS</bdi></a></li>
+        <li><a href="/he/articles/myxterm-on-windows"><bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Windows</bdi></a></li>
+        <li><a href="/he/articles/myxterm-on-linux"><bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Linux</bdi></a></li>
+        <li><a href="/he/articles/mobaxterm-for-mac">האם יש <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi>? חלופות חינמיות ב־2026</a></li>
+        <li><a href="/he/mobaxterm-alternative">איך <bdi dir="ltr">MyXterm</bdi> משתווה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+        <li><a href="/he/articles/free-rdp-client-mac">לקוח <bdi dir="ltr">RDP</bdi> חינמי ל־<bdi dir="ltr">Mac</bdi> לצד <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi></a></li>
+        <li><a href="/he/alternatives"><bdi dir="ltr">MyXterm</bdi> בהשוואה ללקוחות <bdi dir="ltr">SSH</bdi> אחרים</a></li>
+      </ul>
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-1">
+        <h3 id="faq-mac-1">האם <bdi dir="ltr">MyXterm</bdi> מאושר (<bdi dir="ltr">notarized</bdi>) על ידי <bdi dir="ltr">Apple</bdi>?</h3>
+        <p>כן. גרסאות מ־3 בדצמבר 2026 ואילך חתומות ב־<bdi dir="ltr">Developer ID</bdi> ומאושרות (<bdi dir="ltr">notarized</bdi>), ולכן <bdi dir="ltr">macOS</bdi> רק שואלת פעם אחת אם לפתוח אפליקציה שהורדה מהאינטרנט.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-2">
+        <h3 id="faq-mac-2">האם אפשר להתקין את <bdi dir="ltr">MyXterm</bdi> עם <bdi dir="ltr">Homebrew</bdi>?</h3>
+        <p>כן: <code>brew install --cask adramelech/tap/myxterm</code>, ו־<code>brew upgrade --cask myxterm</code> לעדכון.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-3">
+        <h3 id="faq-mac-3">האם <bdi dir="ltr">MyXterm</bdi> קורא את ~/.<bdi dir="ltr">ssh/config</bdi> שלי?</h3>
+        <p>כן. עם מנוע <bdi dir="ltr">OpenSSH</bdi> של המערכת, שהוא ברירת המחדל, ה־<bdi dir="ltr">config</bdi>, ה־<bdi dir="ltr">agent</bdi> והמפתחות שלכם פועלים כמו ב־<bdi dir="ltr">Terminal</bdi>, וה־<bdi dir="ltr">hosts</bdi> שבו מופיעים בסרגל הצד.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-mac-4">
+        <h3 id="faq-mac-4">האם <bdi dir="ltr">MyXterm</bdi> רץ על מחשבי <bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Intel</bdi>?</h3>
+        <p>כן, עם חבילה משלו: בחרו <bdi dir="ltr">x86_64</bdi> (<bdi dir="ltr">Intel</bdi>) במקום <bdi dir="ltr">arm64</bdi> (<bdi dir="ltr">Apple silicon</bdi>). הוא נבנה ומופעל ב־<bdi dir="ltr">CI</bdi> על <bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">Intel</bdi>, אבל עדיין אף אחד לא ניסה אותו ידנית: דווחו לנו מה עובד ומה לא.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/he/download-macos"><bdi dir="ltr">MyXterm</bdi> ל־<bdi dir="ltr">macOS</bdi></a>: דרישות, קבצים, התקנה, נתונים והסרה.</li>
+        <li><bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MyXterm</bdi>, 0.1.0 והמגבלות הידועות שלה: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
+        <li>רשימת היכולות של <bdi dir="ltr">MyXterm</bdi>, עם מה שאומת: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a></li>
+        <li>מיקומי נתונים ומצב נייד: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/user/DATA_LOCATIONS.md"><bdi dir="ltr">docs/user/DATA_LOCATIONS.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/myxterm-on-macos" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/myxterm-on-macos" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-macos" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/myxterm-on-macos" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/myxterm-on-macos" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/myxterm-on-macos" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-macos" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/myxterm-on-macos" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

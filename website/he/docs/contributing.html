@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>תרומה | תיעוד MyXterm</title>
+  <meta data-i18n="fact" name="description" content="איך תורמים ל־MyXterm: כללי יסוד, חתימת DCO, תהליך עבודה, רישוי.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/docs/contributing">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="תרומה | תיעוד MyXterm">
+  <meta property="og:description" content="איך תורמים ל־MyXterm: כללי יסוד, חתימת DCO, תהליך עבודה, רישוי.">
+  <meta property="og:url" content="https://myxterm.org/he/docs/contributing">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="תרומה | תיעוד MyXterm">
+  <meta name="twitter:description" content="איך תורמים ל־MyXterm: כללי יסוד, חתימת DCO, תהליך עבודה, רישוי.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "תיעוד", "item": "https://myxterm.org/he/docs/"}, {"@type": "ListItem", "position": 2, "name": "תרומה לפרויקט", "item": "https://myxterm.org/he/docs/contributing"}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/" aria-current="true">תיעוד</a></li>
+          <li><a href="/he/articles/">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/docs/contributing" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/docs/contributing" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/docs/contributing" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/docs/contributing" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/docs/contributing" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/docs/contributing" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/docs/contributing" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/docs/">תיעוד</a> / תרומה</p>
+      <details class="docs-mobile"><summary>תפריט התיעוד</summary>      <nav class="docs-nav" aria-label="דפי תיעוד לנייד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features">יכולות וסטטוס</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security">מודל האבטחה</a></li><li><a href="/he/docs/contributing" aria-current="page">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav></details>
+      <div class="docs-layout">
+      <nav class="docs-nav" aria-label="דפי התיעוד"><ul><li><a href="/he/docs/">סקירה</a></li><li><a href="/he/docs/getting-started">תחילת העבודה</a></li><li><a href="/he/docs/guides/">מדריכים</a></li><li><a href="/he/docs/features">יכולות וסטטוס</a></li><li><a href="/he/docs/roadmap">מפת דרכים</a></li><li><a href="/he/docs/security">מודל האבטחה</a></li><li><a href="/he/docs/contributing" aria-current="page">תרומה לפרויקט</a></li><li><a href="/he/docs/changelog">הערות גרסה</a></li></ul></nav>
+      <article class="doc">
+      <h1>תרומה ל־<bdi dir="ltr">MyXterm</bdi></h1>
+      
+      <p class="doc-meta">מקור: <a href="https://github.com/adramelech/MyXterm/blob/main/CONTRIBUTING.md"><bdi dir="ltr">CONTRIBUTING.md</bdi></a>, מרונדר ב־<bdi dir="ltr">commit</bdi> <code>6fb53aa</code>. ראו גם את <a href="https://github.com/adramelech/MyXterm/blob/main/CODE_OF_CONDUCT.md">קוד ההתנהגות</a> ואת <a href="https://github.com/adramelech/MyXterm/blob/main/GOVERNANCE.md">מסמך הניהול</a>.</p>
+      <p>תודה על ההתעניינות! הגרסה היציבה האחרונה של <bdi dir="ltr">MyXterm</bdi> היא <data class="rel" value="v0.1.3">v0.1.3</data>: הוא מפותח ב־<bdi dir="ltr">macOS</bdi>, וחבילות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> שלו נבנות ונבדקות ב־<bdi dir="ltr">CI</bdi>. התרומות המועילות ביותר כרגע הן דיווחי באגים, תיאורי תהליכי עבודה מעבודת תשתית אמיתית, בדיקות ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi> וסקירות של מסמכי העיצוב ב־<code>docs/</code>. התחילו ב־<a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">issue tracker</bdi></a>.</p>
+
+      <h2 id="rules">כללי יסוד</h2>
+      <ul>
+        <li><strong>חינמי לתמיד.</strong> תרומות לא יכולות להוסיף יכולות בתשלום, בדיקות רישיון, חשבונות חובה, פרסומות או טלמטריה.</li>
+        <li><strong>אבטחה ומהירות קודמות.</strong> קראו את מדריך ההנדסה של הפרויקט (<bdi dir="ltr">engineering constitution</bdi>), <a href="https://github.com/adramelech/MyXterm/blob/main/docs/performance/PERFORMANCE_BUDGET.md"><bdi dir="ltr">docs/performance/PERFORMANCE_BUDGET.md</bdi></a> ואת <a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md"><bdi dir="ltr">docs/design/UI_SPEC.md</bdi></a>.</li>
+        <li><strong>בלי נתונים אמיתיים.</strong> לעולם אל תכללו שמות <bdi dir="ltr">hosts</bdi> אמיתיים, כתובות <bdi dir="ltr">IP</bdi>, פרטי הזדהות, מפתחות או פלט של לקוחות ב־<bdi dir="ltr">issues</bdi>, בבדיקות, ב־<bdi dir="ltr">fixtures</bdi> או בצילומי מסך. השתמשו בנתונים סינתטיים.</li>
+        <li><strong>יושר.</strong> אל תטענו לפלטפורמה, לבדיקה או לתוצאת <bdi dir="ltr">benchmark</bdi> שלא הרצתם בפועל.</li>
+      </ul>
+
+      <h2 id="dco"><bdi dir="ltr">Developer Certificate of Origin</bdi> (<bdi dir="ltr">DCO</bdi>)</h2>
+      <p>אנחנו משתמשים ב־<a href="https://developercertificate.org/"><bdi dir="ltr">DCO</bdi></a> במקום ב־<bdi dir="ltr">CLA</bdi>. חתמו על כל <bdi dir="ltr">commit</bdi>:</p>
+<pre><code>git commit -s -m "feat(ssh): host-key store [SSH-004]"</code></pre>
+      <p>זה מוסיף <code>Signed-off-by: Your Name &lt;you@example.com&gt;</code>, ומאשר שיש לכם זכות להגיש את העבודה תחת רישיון <bdi dir="ltr">Apache-2.0</bdi>.</p>
+
+      <h2 id="workflow">תהליך עבודה</h2>
+      <ol>
+        <li>פתחו <bdi dir="ltr">issue</bdi> או בחרו אחד קיים; בשינויים גדולים יותר, דונו קודם בעיצוב.</li>
+        <li>פצלו <bdi dir="ltr">branch</bdi> מ־<code>main</code>: <code>feature/…</code>, <code>fix/…</code>, <code>perf/…</code>, <code>security/…</code>, <code>docs/…</code>.</li>
+        <li><bdi dir="ltr">commits</bdi> לפי <bdi dir="ltr">conventional commits</bdi>, עם מזהה כשקיים אחד: <code>fix(terminal): prevent resize race [REG-005]</code>.</li>
+        <li>פתחו <bdi dir="ltr">pull request</bdi> לפי התבנית. שינויי ממשק דורשים צילומי מסך לפני/אחרי (כהה, בהיר, מסך קטן) עם נתונים סינתטיים.</li>
+        <li>ה־<bdi dir="ltr">CI</bdi> חייב לעבור ב־<bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi>, כולל שערי ביצועים ורגרסיה חזותית כשיהיו. בדיקות לעולם לא מושבתות כדי לקבל <bdi dir="ltr">CI</bdi> ירוק.</li>
+      </ol>
+
+      <h2 id="building">בנייה</h2>
+      <p>ראו <a href="/he/docs/getting-started">תחילת עבודה</a>. בקצרה: <bdi dir="ltr">Rust 1.100</bdi>, ואז <code>cargo run -p myxterm-desktop</code>; הריצו <code>./scripts/gate.sh</code> לפני כל <bdi dir="ltr">commit</bdi>.</p>
+
+      <h2 id="translations">תרגום וסקירה של האתר</h2>
+      <p>באתר יש עמודים מתורגמים תחת <code>/&lt;lang&gt;/</code>; האפליקציה עצמה וה־<bdi dir="ltr">issue tracker</bdi> באנגלית (<bdi dir="ltr">issues</bdi> מתקבלים גם ברוסית). תרגומים נסקרים כמו קוד.</p>
+      <ul>
+        <li><strong>איפה:</strong> קטלוג אחד לכל שפה, <code>website/i18n/&lt;lang&gt;.toml</code>, עם הגלוסרי של אותה שפה (<code>website/i18n/glossary.&lt;lang&gt;.md</code>) וה־<bdi dir="ltr">keyword brief</bdi> שלה (<code>website/i18n/&lt;lang&gt;-keywords.md</code>). העמודים ב־<code>website/&lt;lang&gt;/</code> נוצרים אוטומטית: לעולם אל תערכו אותם ידנית.</li>
+        <li><strong>מה מתורגם:</strong> כל עמוד באתר, בכל שפה שבה הוא מפורסם: העמודים, מסמכי התיעוד האלה, עמוד החדשות וכל פוסט חדשות (פוסטים הם טיוטות <bdi dir="ltr">Markdown</bdi> ב־<code>scripts/website/news/&lt;lang&gt;/</code>, אחת לכל טיוטה באנגלית, ומתפרסמות באותו יום). <strong>לא מתורגם:</strong> <code>llms.txt</code>, רשימות ה־<bdi dir="ltr">commits</bdi> ביומן הפיתוח, ממשק האפליקציה וצילומי המסך (טקסט חלופי וכיתובים כן מתורגמים). שמות מוצרים, פרוטוקולים וממשק האפליקציה נשארים באנגלית; הגלוסרי מפרט אותם.</li>
+        <li><strong>איך:</strong> שנו רק את <code>tgt</code>. תרגום רשאי להשתמש רק בתגיות של <code>src</code>, מועתקות במדויק (אותם <code>href</code>, <code>class</code>, <code>datetime</code>), כל אחת פעם אחת; הטקסט שב־<code>&lt;code&gt;</code> נשאר כפי שהוא. כל דבר אחר מוצג כטקסט <bdi dir="ltr">escaped</bdi> ונכשל בבדיקה. אחר כך הריצו <code>python3 scripts/website/i18n.py check</code> ו־<code>python3 scripts/website/news.py build</code>, ועשו <bdi dir="ltr">commit</bdi> לקטלוג יחד עם העמודים שנוצרו מחדש.</li>
+        <li><strong>בדיקות <bdi dir="ltr">stale</bdi>:</strong> כשהאנגלית משתנה, <code>python3 scripts/website/i18n.py extract</code> נותן לטקסט החדש ערך עם <code>stale_since</code> (ולתרגום הקודם <code>old_src</code> כנקודת פתיחה). עד שתעדכנו את <code>tgt</code> ותמחקו את שתי השורות האלה, הטקסט מופיע באנגלית. עמוד שיותר מ־15&nbsp;% מהמילים בו באנגלית מציג הערה; מעל 40&nbsp;% העמוד מוסר (ה־<bdi dir="ltr">URL</bdi> שלו מפנה לאנגלית). ערכים המסומנים <code>fact = true</code> (סטטוס גרסאות ופלטפורמות, אבטחה, פרטיות, מחירים, השוואות) לעולם לא יכולים להיות <bdi dir="ltr">stale</bdi>: הבנייה נכשלת. ה־<bdi dir="ltr">CI</bdi> נכשל כשמשהו נשאר <bdi dir="ltr">stale</bdi> יותר מ־14 ימים.</li>
+        <li><strong>עמודי השוואה:</strong> כל טענה תואמת לעמוד באנגלית, עם אותם מקורות ותאריכים; הצהרת סימני המסחר מתורגמת במלואה. לעולם אין לקרוא ל־<bdi dir="ltr">MyXterm</bdi> גרסה חינמית, חדשה או אחרת של מוצר שאליו הוא מושווה, או שיבוט שלו; הביטויים שיש להימנע מהם מופיעים בגלוסרי.</li>
+        <li><strong>סקירה:</strong> דובר שפת אם קורא את הקטלוג או את העמודים שנוצרו ומגיב ב־<bdi dir="ltr">pull request</bdi>, או שולח <bdi dir="ltr">pull request</bdi> על הקטלוג. הסוקרים מקבלים קרדיט בשם או ב־<bdi dir="ltr">handle</bdi>, לפי בחירתם, בעמודי אותה שפה וב־<bdi dir="ltr">changelog</bdi>. שפה נכנסת לאינדוקס של מנועי חיפוש רק אחרי שלפחות דובר שפת אם אחד אישר את הקטלוג שלה, או אחרי שבעל האתר אישר את פרסומה; עד שמופיע סוקר דובר שפת אם, עמודי השפה אומרים זאת ומבקשים עזרה במקום לטעון שהייתה סקירה.</li>
+        <li>תרגומים הם תרומות כמו כל תרומה אחרת: חתמו על כל <bdi dir="ltr">commit</bdi> (<bdi dir="ltr">DCO</bdi>, <code>git commit -s</code>).</li>
+      </ul>
+
+      <h2 id="licensing">רישוי של תרומות</h2>
+      <p>בתרומתכם אתם מסכימים שהתרומות שלכם מורשות ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache License 2.0</bdi></a>. תלויות חדשות חייבות להיות ברישיונות תואמים ל־<bdi dir="ltr">Apache-2.0</bdi> (נבדק על ידי <code>cargo-deny</code>); רכיבי <bdi dir="ltr">copyleft</bdi> רק כתוכניות חיצוניות נפרדות.</p>
+
+      <h2 id="security">בעיות אבטחה</h2>
+      <p>דווחו עליהן באופן פרטי, לא כ־<bdi dir="ltr">issues</bdi> ציבוריים: ראו <a href="/he/docs/security#report">דיווח על פגיעות</a>.</p>
+      </article>
+      </div>
+
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/docs/contributing" hreflang="en" lang="en">English</a></li><li><a href="/de/docs/contributing" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/docs/contributing" hreflang="es" lang="es">Español</a></li><li><a href="/fr/docs/contributing" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/docs/contributing" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/docs/contributing" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/contributing" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/docs/contributing" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-05">05.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

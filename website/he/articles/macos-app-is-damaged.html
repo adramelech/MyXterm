@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>"MyXterm.app is damaged": מה macOS בודק | MyXterm</title>
+  <meta name="description" content="למה macOS כינה את האפליקציה שלנו פגומה: bundle לא חתום עם חתימת ה־linker בלבד, מה Gatekeeper בודק, התיקון, ולמה notarization חשוב.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/macos-app-is-damaged">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content=""MyXterm.app is damaged": what macOS checks | MyXterm">
+  <meta property="og:description" content="למה macOS כינה את האפליקציה שלנו פגומה: bundle לא חתום עם חתימת ה־linker בלבד, מה Gatekeeper בודק, התיקון, ולמה notarization חשוב.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/macos-app-is-damaged">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content=""MyXterm.app is damaged": what macOS checks | MyXterm">
+  <meta name="twitter:description" content="למה macOS כינה את האפליקציה שלנו פגומה: bundle לא חתום עם חתימת ה־linker בלבד, מה Gatekeeper בודק, התיקון, ולמה notarization חשוב.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "\"MyXterm.app is damaged\"", "item": "https://myxterm.org/he/articles/macos-app-is-damaged"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "\"MyXterm.app is damaged\": מה macOS באמת בודק", "description": "למה macOS כינה את האפליקציה שלנו פגומה: bundle לא חתום עם חתימת ה־linker בלבד, מה Gatekeeper בודק, התיקון, ולמה notarization חשוב.", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/macos-app-is-damaged", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/macos-app-is-damaged" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/macos-app-is-damaged" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/macos-app-is-damaged" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/macos-app-is-damaged" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/macos-app-is-damaged" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/macos-app-is-damaged" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/macos-app-is-damaged" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / "<bdi dir="ltr">MyXterm.app is damaged</bdi>"</p>
+      <article class="doc guide">
+      <h1>"<bdi dir="ltr">MyXterm.app is damaged</bdi>": מה <bdi dir="ltr">macOS</bdi> באמת בודק</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-01">01.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> שום דבר בהורדה לא היה פגום. ה־<bdi dir="ltr">bundle</bdi> של האפליקציה נשא רק את החתימה ש־<bdi dir="ltr">linker</bdi> מניח על קובץ ההפעלה, ומשאבי ה־<bdi dir="ltr">bundle</bdi> מעולם לא נחתמו. <code>codesign</code> מכנה את זה חתימה לא תקינה, ובקובץ שהורד מהאינטרנט <bdi dir="ltr">macOS</bdi> מנסח זאת כ<q>פגום</q>, בלי שום דרך לפתוח אותו בכל זאת. <bdi dir="ltr">Pull request</bdi> #54 חותם את ה־<bdi dir="ltr">bundle</bdi> כראוי (<bdi dir="ltr">ad hoc</bdi>) ומכשיל את ה־<bdi dir="ltr">build</bdi> אם החתימה לא עוברת אימות. התיקון האמיתי הוא חתימת <bdi dir="ltr">Developer ID</bdi> ו־<bdi dir="ltr">notarization</bdi>, שדורשים חשבון מפתח בתשלום של <bdi dir="ltr">Apple</bdi> שעדיין אין לנו.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#symptom">התסמין</a></li><li><a href="#bundle">מה חתימת <bdi dir="ltr">bundle</bdi> מכסה</a></li><li><a href="#check">מה <bdi dir="ltr">macOS</bdi> בודק בפתיחה הראשונה</a></li><li><a href="#fix">התיקון</a></li><li><a href="#notarize">למה <bdi dir="ltr">notarization</bdi> הוא התיקון האמיתי</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="symptom">התסמין</h2>
+      <p>ב־30 בנובמבר 2026 גרסת התצוגה המקדימה של <bdi dir="ltr">macOS</bdi>, שהורדה מהאתר אל <bdi dir="ltr">Mac</bdi> שני, לא נפתחה. <bdi dir="ltr">macOS</bdi> אמר:</p>
+      <blockquote><p>"<bdi dir="ltr">MyXterm.app</bdi>" <bdi dir="ltr">is damaged and can</bdi>'<bdi dir="ltr">t be opened. You should move it to the Trash</bdi>.</p></blockquote>
+      <p>לא היה כפתור <bdi dir="ltr">Open Anyway</bdi>, וגם לא ב־<bdi dir="ltr">Privacy</bdi> &amp; <bdi dir="ltr">Security</bdi>. ב־<bdi dir="ltr">Mac</bdi> שעליו נבנתה, אותה אפליקציה נפתחה בלי בעיה. ההבדל הזה הוא הרמז הראשון: ה־<bdi dir="ltr">Mac</bdi> שבנה אותה מעולם לא ראה אותה כהורדה.</p>
+
+      <h2 id="bundle">מה חתימת <bdi dir="ltr">bundle</bdi> מכסה</h2>
+      <p>אפליקציית <bdi dir="ltr">macOS</bdi> היא תיקייה. קובץ ההפעלה נמצא ב־<code>Contents/MacOS</code>, לצד <code>Info.plist</code>, משאבים ובמקרה שלנו גם תוכנית עזר ל־<bdi dir="ltr">RDP</bdi>. ל־<bdi dir="ltr">bundle</bdi> חתום יש גם <code>Contents/_CodeSignature/CodeResources</code>: רשימה של כל קובץ אחר עם ה־<bdi dir="ltr">hash</bdi> שלו, חתומה בחתימה.</p>
+      <p>ב־<bdi dir="ltr">Apple silicon</bdi> ה־<bdi dir="ltr">linker</bdi> חותם כל קובץ הפעלה שהוא כותב בחתימת <bdi dir="ltr">ad hoc</bdi>, כי קוד <bdi dir="ltr">arm64</bdi> חייב להיות חתום כדי לרוץ בכלל <a class="src" href="#s-apple-dist">[3]</a>. סקריפט ה־<bdi dir="ltr">build</bdi> שלנו העתיק את קובץ ההפעלה אל ה־<bdi dir="ltr">bundle</bdi> ועצר שם. החתימה של קובץ ההפעלה אמרה שה־<bdi dir="ltr">bundle</bdi> שסביבו אמור להיות עם משאבים חתומים; ל־<bdi dir="ltr">bundle</bdi> לא היו כאלה.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgm-title dgm-desc" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgm-title">ה־<bdi dir="ltr">bundle</bdi> של האפליקציה לפני התיקון ואחריו</title>
+          <desc id="dgm-desc">לפני: רק קובץ ההפעלה הראשי נושא את חתימת <bdi dir="ltr">ad hoc</bdi> של ה־<bdi dir="ltr">linker</bdi>, תוכנית העזר אינה חתומה ואין קובץ <bdi dir="ltr">CodeResources</bdi>, ולכן המשאבים אינם חתומים. אחרי: תוכנית העזר נחתמת ראשונה, אחריה ה־<bdi dir="ltr">bundle</bdi>, שכותב את <bdi dir="ltr">CodeResources</bdi> וחותם כל קובץ.</desc>
+          <rect class="dg-prod" x="20" y="16" width="330" height="248" rx="8"/>
+          <text class="dg-prod-text" x="36" y="44">לפני</text>
+          <text class="dg-mono" x="36" y="80" data-i18n="skip">MyXterm.app/Contents/</text>
+          <text class="dg-mono" x="52" y="106" data-i18n="skip">Info.plist</text>
+          <text class="dg-mono" x="52" y="132" data-i18n="skip">MacOS/myxterm</text>
+          <text class="dg-small" x="52" y="150">חתימת <bdi dir="ltr">ad hoc</bdi> של ה־<bdi dir="ltr">linker</bdi> בלבד</text>
+          <text class="dg-mono" x="52" y="178" data-i18n="skip">MacOS/myxterm-rdp-engine</text>
+          <text class="dg-small" x="52" y="196">לא נחתם על ידינו</text>
+          <text class="dg-mono" x="52" y="224" data-i18n="skip">_CodeSignature/</text>
+          <text class="dg-small" x="52" y="242">חסר: המשאבים אינם חתומים</text>
+          <rect class="dg-ok" x="370" y="16" width="330" height="248" rx="8"/>
+          <text class="dg-ok-text" x="386" y="44">אחרי <bdi dir="ltr">pull request</bdi> #54</text>
+          <text class="dg-mono" x="386" y="80" data-i18n="skip">MyXterm.app/Contents/</text>
+          <text class="dg-mono" x="402" y="106" data-i18n="skip">Info.plist</text>
+          <text class="dg-mono" x="402" y="132" data-i18n="skip">MacOS/myxterm</text>
+          <text class="dg-small" x="402" y="150">נחתם עם ה־<bdi dir="ltr">bundle</bdi></text>
+          <text class="dg-mono" x="402" y="178" data-i18n="skip">MacOS/myxterm-rdp-engine</text>
+          <text class="dg-small" x="402" y="196">נחתם ראשון, <bdi dir="ltr">ad hoc</bdi></text>
+          <text class="dg-mono" x="402" y="224" data-i18n="skip">_CodeSignature/CodeResources</text>
+          <text class="dg-small" x="402" y="242">כל קובץ חתום לפי ה־<bdi dir="ltr">hash</bdi> שלו</text>
+        </svg>
+        <figcaption>אותם קבצים, חתומים בסדר הנכון. <bdi dir="ltr">Ad hoc</bdi> פירושו חתימה בלי אישור דיגיטלי: זה מוכיח שהקבצים שלמים, לא מי יצר אותם.</figcaption>
+      </figure>
+      <p><code>codesign</code> מדווח על זה בפשטות. זה מה שהוא אמר על ה־<bdi dir="ltr">bundle</bdi> מ־<bdi dir="ltr">build</bdi> ה־<bdi dir="ltr">CI</bdi> <a class="src" href="#s-pr54">[1]</a>:</p>
+      <pre data-i18n="skip"><code>$ codesign --verify --deep --strict --verbose=2 MyXterm.app
+MyXterm.app: code has no resources but signature indicates they must be present</code></pre>
+
+      <h2 id="check">מה <bdi dir="ltr">macOS</bdi> בודק בפתיחה הראשונה</h2>
+      <p>דפדפן מסמן כל קובץ שהוא מוריד במאפיין המורחב <code>com.apple.quarantine</code>. בפעם הראשונה שפותחים אפליקציה בהסגר, <bdi dir="ltr">Gatekeeper</bdi> בודק את החתימה שלה ואם <bdi dir="ltr">Apple</bdi> אישרה אותה (<bdi dir="ltr">notarized</bdi>) <a class="src" href="#s-apple-gk">[4]</a>. אפליקציות שנבנו ב־<bdi dir="ltr">Mac</bdi> שלכם לעולם לא מקבלות את המאפיין הזה, ולכן האפליקציה נפתחה ב־<bdi dir="ltr">Mac</bdi> שבנה אותה.</p>
+      <p>באפליקציה שלמה אבל לא מאושרת (<bdi dir="ltr">not notarized</bdi>), <bdi dir="ltr">Gatekeeper</bdi> אומר שאינו יכול לאמת את המפתח, ו־<bdi dir="ltr">Privacy</bdi> &amp; <bdi dir="ltr">Security</bdi> מציע <bdi dir="ltr">Open Anyway</bdi>. באפליקציה שהחתימה שלה לא עוברת אימות, הוא אומר שהאפליקציה פגומה ולא מציע דבר. ה־<bdi dir="ltr">bundle</bdi> שלנו נפל לקבוצה השנייה: לא כי בייט כלשהו השתנה, אלא כי החתימה תיארה קבצים שהיא לא חתמה.</p>
+
+      <h2 id="fix">התיקון</h2>
+      <p><bdi dir="ltr">Pull request</bdi> #54, שמוזג ב־30 בנובמבר 2026 <a class="src" href="#s-pr54">[1]</a>, שינה את <code>cargo xtask bundle-macos</code>, השלב שמרכיב את <code>MyXterm.app</code>:</p>
+      <ol>
+        <li>לחתום את תוכנית העזר של <bdi dir="ltr">RDP</bdi> ב־<bdi dir="ltr">ad hoc</bdi>.</li>
+        <li>לחתום את ה־<bdi dir="ltr">bundle</bdi> ב־<bdi dir="ltr">ad hoc</bdi>, מה שחותם את קובץ ההפעלה הראשי וכותב את <code>CodeResources</code>. קודם הקוד המקונן, אחר כך המכיל שלו, כפי ש־<bdi dir="ltr">Apple</bdi> ממליצה, במקום <code>--deep</code> <a class="src" href="#s-apple-dist">[3]</a>.</li>
+        <li>להריץ <code>codesign --verify --deep --strict</code> ולהכשיל את ה־<bdi dir="ltr">build</bdi> אם הוא לא עובר.</li>
+      </ol>
+      <p>באפליקציה שנבנתה ב־<bdi dir="ltr">CI</bdi>, אחרי החתימה, <code>codesign --verify</code> מדווח שה־<bdi dir="ltr">bundle</bdi> <q><bdi dir="ltr">valid on disk</bdi></q> ושהוא <q><bdi dir="ltr">satisfies its Designated Requirement</bdi></q>, עם משאבים חתומים שמכסים 4 קבצים. <code>spctl</code>, ששואל את השאלה של <bdi dir="ltr">Gatekeeper</bdi>, עדיין דוחה אותו. זה צפוי: הוא לא עבר <bdi dir="ltr">notarization</bdi>.</p>
+      <p>עם זה, עותק שהורד אמור לקבל את ההודעה הרגילה <q><bdi dir="ltr">can</bdi>'<bdi dir="ltr">t be verified</bdi></q> ואת <bdi dir="ltr">Open Anyway</bdi> ב־<bdi dir="ltr">Privacy</bdi> &amp; <bdi dir="ltr">Security</bdi>, כפי ש<a href="/he/download-macos">דף ההורדה ל־<bdi dir="ltr">macOS</bdi></a> שלנו מתאר. עוד לא ראינו את הדיאלוג הזה על המסך עם הורדה חדשה; עד שנראה, התייחסו אליו כצפוי ולא כמאומת.</p>
+
+      <h2 id="notarize">למה <bdi dir="ltr">notarization</bdi> הוא התיקון האמיתי</h2>
+      <p>חתימת <bdi dir="ltr">ad hoc</bdi> מוכיחה שהקבצים לא שונו אחרי החתימה. היא לא אומרת דבר על מי חתם עליהם. חתימת <bdi dir="ltr">Developer ID</bdi> קושרת את האפליקציה למפתח ש־<bdi dir="ltr">Apple</bdi> אימתה, ו־<bdi dir="ltr">notarization</bdi> מוסיף בדיקה אוטומטית של <bdi dir="ltr">Apple</bdi> על האפליקציה שהועלתה; אז <bdi dir="ltr">Gatekeeper</bdi> פותח אותה אחרי השאלה הרגילה <q><bdi dir="ltr">downloaded from the internet</bdi></q> <a class="src" href="#s-apple-notary">[5]</a>. שניהם דורשים חברות ב־<bdi dir="ltr">Apple Developer Program</bdi>, שעולה כסף, ולכן זו החלטה של בעל הפרויקט. עד אז, גרסאות <bdi dir="ltr">macOS</bdi> חתומות ב־<bdi dir="ltr">ad hoc</bdi> ואומרות זאת במפורש.</p>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">נקרא ב־1 בדצמבר <bdi dir="ltr">2026. Pull requests</bdi>, <bdi dir="ltr">commits</bdi> ויומן המעבדה נמצאים במאגר של <bdi dir="ltr">MyXterm</bdi>.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr54"><bdi dir="ltr">Pull request</bdi> #54, <q><bdi dir="ltr">macOS app downloads no longer reported as damaged</bdi></q>: <a href="https://github.com/adramelech/MyXterm/pull/54"><bdi dir="ltr">github.com/adramelech/MyXterm/pull/54</bdi></a>, <bdi dir="ltr">commit</bdi> <a href="https://github.com/adramelech/MyXterm/commit/256a984"><bdi dir="ltr">256a984</bdi></a></li>
+        <li id="s-changelog">ה־<bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MyXterm</bdi>, הרשומה על הורדות <bdi dir="ltr">macOS</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
+        <li id="s-apple-dist">התיעוד של <bdi dir="ltr">Apple Developer</bdi>, <bdi dir="ltr">creating distribution-signed code for macOS</bdi>: <a href="https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac"><bdi dir="ltr">developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac</bdi></a></li>
+        <li id="s-apple-gk"><bdi dir="ltr">Apple Platform Security</bdi>, <bdi dir="ltr">Gatekeeper and runtime protection in macOS</bdi>: <a href="https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web"><bdi dir="ltr">support.apple.com/guide/security/sec5599b66df</bdi></a></li>
+        <li id="s-apple-notary">התיעוד של <bdi dir="ltr">Apple Developer</bdi>, <bdi dir="ltr">notarizing macOS software before distribution</bdi>: <a href="https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution"><bdi dir="ltr">developer.apple.com/documentation/security/notarizing-macos-software-before-distribution</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-01">01.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/macos-app-is-damaged" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/macos-app-is-damaged" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/macos-app-is-damaged" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/macos-app-is-damaged" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/macos-app-is-damaged" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/macos-app-is-damaged" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/macos-app-is-damaged" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/macos-app-is-damaged" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Apple</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Gatekeeper</bdi> ו־<bdi dir="ltr">Xcode</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc</bdi>.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-01">01.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

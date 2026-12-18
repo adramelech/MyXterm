@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>מהו מנהל חיבורים? SSH, RDP, טורי | MyXterm</title>
+  <meta name="description" content="מנהל חיבורים שומר שרתים, סוויצ&#x27;ים ו־hosts של Windows במלאי אחד, ופותח כל אחד מהם עם הפרוטוקול, המשתמש, ה־jump host ופרטי ההזדהות הנכונים.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/what-is-a-connection-manager">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="מהו מנהל חיבורים? SSH, RDP, טורי | MyXterm">
+  <meta property="og:description" content="מנהל חיבורים שומר שרתים, סוויצ&#x27;ים ו־hosts של Windows במלאי אחד, ופותח כל אחד מהם עם הפרוטוקול, המשתמש, ה־jump host ופרטי ההזדהות הנכונים.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/what-is-a-connection-manager">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="מהו מנהל חיבורים? SSH, RDP, טורי | MyXterm">
+  <meta name="twitter:description" content="מנהל חיבורים שומר שרתים, סוויצ&#x27;ים ו־hosts של Windows במלאי אחד, ופותח כל אחד מהם עם הפרוטוקול, המשתמש, ה־jump host ופרטי ההזדהות הנכונים.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "מהו מנהל חיבורים?", "item": "https://myxterm.org/he/articles/what-is-a-connection-manager"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "Article", "headline": "מהו מנהל חיבורים? סשנים של SSH, RDP וקונסולה טורית במקום אחד", "description": "מנהל חיבורים שומר שרתים, סוויצ'ים ו־hosts של Windows במלאי אחד, ופותח כל אחד מהם עם הפרוטוקול, המשתמש, ה־jump host ופרטי ההזדהות הנכונים.", "datePublished": "2026-12-01", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/what-is-a-connection-manager", "image": "https://myxterm.org/assets/crops/hosts-detail.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם מנהל חיבורים זהה ללקוח SSH?", "acceptedAnswer": {"@type": "Answer", "text": "לא. לקוח SSH יוצר חיבור אחד ובודק host key אחד. מנהל חיבורים שומר את רשימת ה־hosts וההגדרות שלהם (משתמש, פורט, jump hosts, פרטי הזדהות) ומפעיל את הלקוח המתאים לכל אחד. הרבה אפליקציות עושות את שני הדברים, ולכן המונחים מתערבבים."}}, {"@type": "Question", "name": "האם אני צריך מנהל חיבורים אם אני כבר משתמש ב־~/.ssh/config?", "acceptedAnswer": {"@type": "Answer", "text": "לא עבור כמה עשרות hosts של SSH. קובץ הגדרות מספיק עד שאתם צריכים גם RDP, VNC, קו טורי או Telnet, רוצים production מסומן בממשק, או משתפים את המלאי עם אנשים שלא חיים ב־shell."}}, {"@type": "Question", "name": "האם בטוח לשמור סיסמאות במנהל חיבורים?", "acceptedAnswer": {"@type": "Answer", "text": "זה תלוי איפה הוא שומר אותן. חפשו סיסמאות שנשמרות במאגר הסיסמאות של מערכת ההפעלה או במאגר מוצפן, כשבקובץ ה־session יש רק הפניה. סיסמה בקובץ הגדרות רגיל נוסעת עם כל גיבוי והעתקה של הקובץ."}}, {"@type": "Question", "name": "מה ההבדל בין מנהל חיבורים ל־bastion host?", "acceptedAnswer": {"@type": "Answer", "text": "bastion host הוא שרת שמחליט אם מותר לכם להגיע למכונות שמאחוריו. מנהל חיבורים הוא אפליקציה במחשב שלכם שזוכרת איך להגיע לשם. רוב הצוותים שיש להם bastion עדיין משתמשים במנהל בצד הלקוח כדי להגיע אליו."}}, {"@type": "Question", "name": "האם יש מנהל חיבורים חינמי בקוד פתוח ל־Mac, ל־Windows ול־Linux?", "acceptedAnswer": {"@type": "Answer", "text": "כן, כמה. MyXterm חינמית ובקוד פתוח (Apache-2.0) ורצה בשלוש המערכות, אבל זה פרויקט צעיר. Tabby ו־electerm בוגרים, ברישיון MIT, ורצים גם הם בשלוש המערכות; WindTerm חינמי בשלוש, אך בקוד פתוח רק חלקית. דף החלופות שלנו משווה ביניהם."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/what-is-a-connection-manager" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/what-is-a-connection-manager" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/what-is-a-connection-manager" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/what-is-a-connection-manager" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/what-is-a-connection-manager" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/what-is-a-connection-manager" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/what-is-a-connection-manager" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/"><bdi dir="ltr">Home</bdi></a> / <a href="/he/articles/"><bdi dir="ltr">Articles</bdi></a> / מהו מנהל חיבורים?</p>
+      <article class="doc guide">
+      <h1>מהו מנהל חיבורים? סשנים של <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">RDP</bdi> וקונסולה טורית במקום אחד</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-01">01.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> מנהל חיבורים הוא אפליקציית שולחן עבודה ששומרת את רשימת המכונות שאתם עובדים עליהן (שרתים, סוויצ'ים, פיירוולים, <bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">Windows</bdi>) ופותחת כל אחת מהן עם הפרוטוקול, הכתובת, המשתמש, ה־<bdi dir="ltr">jump host</bdi> ופרטי ההזדהות הנכונים. אמולטור מסוף מצייר טקסט, ולקוח <bdi dir="ltr">SSH</bdi> או <bdi dir="ltr">RDP</bdi> יוצר חיבור אחד. מנהל החיבורים הוא פנקס הכתובות ומפעיל האפליקציות שמעל שניהם.</p>
+      </div>
+
+      <p>רוב האנשים לא מחפשים מנהל חיבורים. הם מגיעים למצב שבו הם צריכים אחד. עשרת השרתים הראשונים נכנסים בראש. בארבעים יש קובץ טקסט עם כתובות <bdi dir="ltr">IP</bdi>. בארבע מאות יש <code>~/.ssh/config</code> ששום אחד אחר לא מבין, רשימת <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PuTTY</bdi> באחד הלפטופים, קובץ <bdi dir="ltr">RDP</bdi> על שולחן העבודה של אחר, וגיליון נתונים שהיה נכון במרץ.</p>
+      <p>המאמר מסביר מהו מנהל חיבורים, מה הוא צריך ומה לא צריך לשמור, אילו סוגי כלים משתמשים בשם הזה, ומה כדאי לבדוק לפני שמפקידים בידיו כמה אלפי <bdi dir="ltr">hosts</bdi>.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#layers">שלוש שכבות</a></li><li><a href="#stores">מה הוא שומר</a></li><li><a href="#kinds">סוגי כלים</a></li><li><a href="#tools">הכלים לפי שם</a></li><li><a href="#checklist">צ'קליסט</a></li><li><a href="#myxterm">איפה <bdi dir="ltr">MyXterm</bdi> נכנסת</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="layers">מסוף, לקוח, מנהל: שלוש שכבות שמתבלבלים ביניהן</h2>
+      <p>המונחים משמשים לסירוגין, ודפי המוצר לא עוזרים. קל יותר לחשוב על שלוש שכבות.</p>
+      <ul>
+        <li><strong>התצוגה.</strong> אמולטור מסוף הופך בתים לתווים על גריד: <bdi dir="ltr">Terminal</bdi> ב־<bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows Terminal</bdi>, <bdi dir="ltr">GNOME Terminal</bdi>. ב־<bdi dir="ltr">RDP</bdi> וב־<bdi dir="ltr">VNC</bdi> המקבילה היא מציג שולחן עבודה מרוחק שמציג פיקסלים.</li>
+        <li><strong>לקוח הפרוטוקול.</strong> החלק שמדבר <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">Telnet</bdi> או קו טורי. ה־<code>ssh</code> של <bdi dir="ltr">OpenSSH</bdi> הוא אחד כזה. הוא יוצר חיבור אחד, מאמת <bdi dir="ltr">host key</bdi> אחד ויוצא כשמתנתקים.</li>
+        <li><strong>מנהל החיבורים.</strong> המלאי: שמות, תיקיות, סביבות, <bdi dir="ltr">jump hosts</bdi>, איזה מפתח או איזו סיסמה שייכים לאן. הוא מפעיל את הלקוח הנכון עם ההגדרות הנכונות כשלוחצים פעמיים על <em><bdi dir="ltr">ams1-fw-prod-01</bdi></em>.</li>
+      </ul>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg1-title dg1-desc" viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg1-title">שלוש השכבות של כלי הגישה מרחוק</title>
+          <desc id="dg1-desc">מנהל חיבורים בשכבה העליונה מחזיק את המלאי ומפעיל לקוחות פרוטוקול ל־<bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">Telnet</bdi> וקו טורי. הפלט שלהם מוצג באמולטור מסוף או במציג שולחן עבודה מרוחק.</desc>
+          <defs><marker id="dg1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-accent" x="20" y="16" width="680" height="76" rx="8"/>
+          <text class="dg-head" x="40" y="46">מנהל חיבורים</text>
+          <text class="dg-small" x="40" y="72">מלאי, תיקיות, תגי סביבה, <bdi dir="ltr">jump hosts</bdi>, הפניות לפרטי הזדהות</text>
+          <line class="dg-line" x1="360" y1="92" x2="360" y2="122" marker-end="url(#dg1-ah)"/>
+          <text class="dg-head" x="40" y="144">לקוחות פרוטוקול</text>
+          <rect class="dg-box" x="20" y="156" width="100" height="48" rx="6"/><text x="70" y="185" text-anchor="middle"><bdi dir="ltr">SSH</bdi></text>
+          <rect class="dg-box" x="136" y="156" width="100" height="48" rx="6"/><text x="186" y="185" text-anchor="middle"><bdi dir="ltr">SFTP</bdi></text>
+          <rect class="dg-box" x="252" y="156" width="100" height="48" rx="6"/><text x="302" y="185" text-anchor="middle"><bdi dir="ltr">RDP</bdi></text>
+          <rect class="dg-box" x="368" y="156" width="100" height="48" rx="6"/><text x="418" y="185" text-anchor="middle"><bdi dir="ltr">VNC</bdi></text>
+          <rect class="dg-box" x="484" y="156" width="100" height="48" rx="6"/><text x="534" y="185" text-anchor="middle"><bdi dir="ltr">Telnet</bdi></text>
+          <rect class="dg-box" x="600" y="156" width="100" height="48" rx="6"/><text x="650" y="185" text-anchor="middle">טורי</text>
+          <line class="dg-line" x1="186" y1="204" x2="186" y2="238" marker-end="url(#dg1-ah)"/>
+          <line class="dg-line" x1="360" y1="204" x2="530" y2="238" marker-end="url(#dg1-ah)"/>
+          <rect class="dg-box" x="20" y="242" width="330" height="70" rx="8"/>
+          <text class="dg-head" x="40" y="270">אמולטור מסוף</text>
+          <text class="dg-small" x="40" y="294">טקסט: <bdi dir="ltr">shells</bdi>, כלי <bdi dir="ltr">CLI</bdi>, לוגים</text>
+          <rect class="dg-box" x="370" y="242" width="330" height="70" rx="8"/>
+          <text class="dg-head" x="390" y="270">מציג שולחן עבודה מרוחק</text>
+          <text class="dg-small" x="390" y="294">פיקסלים: שולחנות עבודה של <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi></text>
+        </svg>
+        <figcaption>מנהל חיבורים יושב מעל לקוחות הפרוטוקול. מוצרים רבים מאגדים את שלוש השכבות בחלון אחד.</figcaption>
+      </figure>
+      <p>הרבה מוצרים מאגדים את שלושתן, ולכן המונחים מיטשטשים. זה בסדר. מה שחשוב הוא לדעת לאיזו שכבה שייכת כל יכולת. "תומך ב־5,<bdi dir="ltr">000 hosts</bdi>" הוא טענה על מנהל. "מציג <code>htop</code> בלי הבהוב" הוא טענה על מסוף. "שורד ניתוק <bdi dir="ltr">VPN</bdi>" הוא בעיקר טענה על לקוח.</p>
+
+      <h2 id="stores">מה מנהל חיבורים צריך לשמור, ומה לא</h2>
+      <p><bdi dir="ltr">session</bdi> שמור הוא רשומה קטנה: שם לתצוגה, <bdi dir="ltr">host</bdi> ופורט, פרוטוקול, משתמש, שרשרת <bdi dir="ltr">jump hosts</bdi>, תג סביבה, תיקייה, כמה אפשרויות ואולי הערה. שום דבר מזה לא סודי. כדאי לגבות את זה, לסנכרן בין מכונות, להשוות ב־<bdi dir="ltr">git</bdi> ולמסור לעמית חדש.</p>
+      <p>סיסמאות, <bdi dir="ltr">passphrases</bdi> של מפתחות וזרעי <bdi dir="ltr">OTP</bdi> שונים. קובצי <bdi dir="ltr">session</bdi> מועתקים לגיבויים, מסונכרנים לכוננים בענן ומצורפים לפניות תמיכה, ולכן סוד שנכתב לתוכם נוסע איתם. התכנון הבטוח יותר שומר <em>הפניה</em> ב־<bdi dir="ltr">session</bdi> ("השתמש בפרטי ההזדהות <bdi dir="ltr">7f3a</bdi>") ואת הערך במאגר שנבנה לסודות: <bdi dir="ltr">Keychain</bdi> של <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows Credential Manager</bdi>, <bdi dir="ltr">Secret Service</bdi> ב־<bdi dir="ltr">Linux</bdi>, או מנהל סיסמאות.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dg2-title dg2-desc" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg">
+          <title id="dg2-title">רשומת <bdi dir="ltr">session</bdi> ומאגר סודות בנפרד</title>
+          <desc id="dg2-desc">קובץ ה־<bdi dir="ltr">session</bdi> מכיל את השם, ה־<bdi dir="ltr">host</bdi>, המשתמש, ה־<bdi dir="ltr">jump host</bdi>, הסביבה והפניה לפרטי הזדהות. הסיסמה עצמה נמצאת במאגר הסיסמאות של מערכת ההפעלה. אפשר לגבות את הקובץ ולשתף אותו; המאגר מוצפן על ידי המערכת.</desc>
+          <defs><marker id="dg2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="20" width="330" height="200" rx="8"/>
+          <text class="dg-head" x="40" y="50">קובץ <bdi dir="ltr">session</bdi></text>
+          <text class="dg-mono" x="40" y="82" data-i18n="skip">name</text><text class="dg-mono" x="110" y="82" data-i18n="skip">ams1-fw-prod-01</text>
+          <text class="dg-mono" x="40" y="104" data-i18n="skip">host</text><text class="dg-mono" x="110" y="104" data-i18n="skip">203.0.113.21:22</text>
+          <text class="dg-mono" x="40" y="126" data-i18n="skip">user</text><text class="dg-mono" x="110" y="126" data-i18n="skip">admin</text>
+          <text class="dg-mono" x="40" y="148" data-i18n="skip">jump</text><text class="dg-mono" x="110" y="148" data-i18n="skip">ams1-bastion</text>
+          <text class="dg-mono" x="40" y="170" data-i18n="skip">env</text><text class="dg-mono" x="110" y="170" data-i18n="skip">PROD</text>
+          <text class="dg-mono" x="40" y="192" data-i18n="skip">secret</text><text class="dg-mono" x="110" y="192" data-i18n="skip">ref:7f3a</text>
+          <rect class="dg-accent" x="430" y="20" width="270" height="200" rx="8"/>
+          <text class="dg-head" x="450" y="50">מאגר סיסמאות של מערכת ההפעלה</text>
+          <text class="dg-mono" x="450" y="104" data-i18n="skip">7f3a</text><text class="dg-mono" x="520" y="104" data-i18n="skip">••••••••••••</text>
+          <text class="dg-small" x="450" y="150">מוצפן על ידי המערכת,</text>
+          <text class="dg-small" x="450" y="170">נפתח עם הכניסה שלכם</text>
+          <line class="dg-dash" x1="300" y1="188" x2="440" y2="104" marker-end="url(#dg2-ah)"/>
+          <text class="dg-small" x="370" y="250" text-anchor="middle">הקובץ מצביע על הסוד; הוא אף פעם לא מכיל אותו.</text>
+          <text class="dg-ok-text" x="185" y="282" text-anchor="middle">בטוח לגיבוי ולשיתוף</text>
+          <text class="dg-ok-text" x="565" y="282" text-anchor="middle">אף פעם לא בקובץ ה־<bdi dir="ltr">session</bdi></text>
+        </svg>
+        <figcaption>שמרו את המלאי ואת הסודות במקומות נפרדים. ערכי הדוגמה משתמשים בכתובות שמיועדות לתיעוד.</figcaption>
+      </figure>
+      <p>הכלים שונים מאוד בעניין הזה, ולכן כדאי לבדוק. <bdi dir="ltr">PuTTY</bdi> פשוט לא שומר סיסמאות; ה־<bdi dir="ltr">FAQ</bdi> שלו עונה "<bdi dir="ltr">No</bdi>, <bdi dir="ltr">it doesn</bdi>'<bdi dir="ltr">t</bdi>" <a class="src" href="#s-putty">[1]</a>. <bdi dir="ltr">Remote Desktop Connection Manager</bdi> של <bdi dir="ltr">Microsoft</bdi> מצפין סיסמאות שמורות עם פרטי ההזדהות של <bdi dir="ltr">Windows</bdi> של המשתמש המחובר או עם אישור <bdi dir="ltr">X.509</bdi>, ופרופילי פרטי ההזדהות שלו מאפשרים שהחלפת סיסמה אחת תחול על שרתים רבים <a class="src" href="#s-rdcman">[2]</a>. כלים אחרים שומרים קובץ מוצפן תחת סיסמה ראשית. כל בחירה כזאת ניתנת להגנה. סיסמה בטקסט גלוי בקובץ <bdi dir="ltr">INI</bdi> אינה כזאת.</p>
+      <p>הדבר השני שמנהל טוב שומר הוא ידע על <bdi dir="ltr">host keys</bdi>. ההגנה של <bdi dir="ltr">SSH</bdi> מפני <bdi dir="ltr">man-in-the-middle</bdi> היא ה־<bdi dir="ltr">host key</bdi> שקיבלתם בפעם הראשונה. <bdi dir="ltr">OpenSSH</bdi> שומר אותם ב־<code>known_hosts</code>, ועם ברירת המחדל <code>StrictHostKeyChecking ask</code> הוא מסרב להתחבר כשהמפתח השתנה <a class="src" href="#s-sshconfig">[3]</a>. מנהל שמציע "התחבר בכל זאת" כשהמפתח השתנה כיבה בשקט את ההגנה הזאת.</p>
+
+      <h2 id="kinds">סוגי הכלים שקוראים לעצמם מנהלי חיבורים</h2>
+      <p>חפשו "<bdi dir="ltr">connection manager</bdi>" ותקבלו שישה סוגים שונים של מוצרים. הם לא מתחרים על אותה משימה.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="סוגי מנהלי חיבורים" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">סוג</th><th scope="col">דוגמאות</th><th scope="col">במה הוא טוב, ומה הוא מוותר עליו</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">OpenSSH</bdi> וקובץ הגדרות</th><td data-label="דוגמאות"><code>ssh</code> עם <code>~/.ssh/config</code>, ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Linux</bdi> וב־<bdi dir="ltr">Windows</bdi></td><td data-label="במה הוא טוב">ניתן לסקריפטים, טקסט פשוט, עובד מעל כל <bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi>. אין <bdi dir="ltr">RDP</bdi>, אין תיקיות מעבר למה שבונים עם <code>Include</code>, ואין סימון חזותי ל־<bdi dir="ltr">production</bdi>.</td></tr>
+            <tr><th scope="row">מסוף עם פרופילים שמורים</th><td data-label="דוגמאות">פרופילים של <bdi dir="ltr">Windows Terminal</bdi>, פרופילים של <bdi dir="ltr">iTerm2</bdi></td><td data-label="במה הוא טוב">מסוף מהיר וטוב. פרופילים הם רשימה, לא מלאי: מתאימים לעשרים <bdi dir="ltr">hosts</bdi>, לא נוחים לאלפיים.</td></tr>
+            <tr><th scope="row">לקוחות ממוקדי <bdi dir="ltr">SSH</bdi></th><td data-label="דוגמאות"><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">WindTerm</bdi></td><td data-label="במה הוא טוב"><bdi dir="ltr">Sessions</bdi>, מפתחות ו־<bdi dir="ltr">SFTP</bdi>, ולעיתים גם קו טורי ו־<bdi dir="ltr">Telnet</bdi>. שולחן עבודה מרוחק חסר, מועבר לאפליקציה אחרת או שהוא יכולת צדדית. הכלים מושווים אחד אחד ב<a href="/he/alternatives">דף החלופות</a> שלנו.</td></tr>
+            <tr><th scope="row">מנהלים ולקוחות של שולחן עבודה מרוחק</th><td data-label="דוגמאות"><bdi dir="ltr">Remote Desktop Connection Manager</bdi>, <bdi dir="ltr">Remmina</bdi></td><td data-label="במה הוא טוב">קודם כול שולחנות עבודה. <bdi dir="ltr">Remote Desktop Connection Manager</bdi> שומר קבוצות של שרתי <bdi dir="ltr">Windows</bdi> עם תמונות ממוזערות ופרטי הזדהות בירושה, רץ ב־<bdi dir="ltr">Windows</bdi> ותומך רק ב־<bdi dir="ltr">RDP</bdi> <a class="src" href="#s-rdcman">[2]</a>. <bdi dir="ltr">Remmina</bdi>, ב־<bdi dir="ltr">Linux</bdi>, מציג שולחנות עבודה של <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">SPICE</bdi> ו־<bdi dir="ltr">X2Go</bdi> ומתייחס ל־<bdi dir="ltr">SSH</bdi> כאל פרוטוקול אחד מני רבים <a class="src" href="#s-remmina">[13]</a>.</td></tr>
+            <tr><th scope="row">תחנות עבודה רב־פרוטוקוליות</th><td data-label="דוגמאות"><bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">MyXterm</bdi></td><td data-label="במה הוא טוב"><bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">Telnet</bdi> ועוד בעץ אחד. <bdi dir="ltr">mRemoteNG</bdi>, למשל, מונה <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">HTTP/HTTPS</bdi>, <bdi dir="ltr">rlogin</bdi> ו־<bdi dir="ltr">raw sockets</bdi>, ב־<bdi dir="ltr">Windows</bdi> <a class="src" href="#s-mremoteng">[4]</a>. כבדות יותר, והרישיונות והפלטפורמות משתנים מאוד.</td></tr>
+            <tr><th scope="row">שערי גישה</th><td data-label="דוגמאות">שירותי <bdi dir="ltr">bastion</bdi> וגישה מורשית שהחברה שלכם מפעילה</td><td data-label="במה הוא טוב">מדיניות מרכזית, הקלטה ואישור. הם רצים על שרתים, לא על הלפטופ שלכם; עדיין צריך לקוח, ולעיתים קרובות גם מנהל, לפניהם.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>שני דברים בולטים. ראשית, רוב האנשים משתמשים בשניים מהם בו־זמנית, בדרך כלל <bdi dir="ltr">OpenSSH</bdi> ועוד כלי גרפי אחד, והכאב מתחיל כששני המלאים מתרחקים זה מזה. שנית, שער הגישה אינו תחליף למנהל שולחן עבודה. הוא מחליט <em>אם</em> מותר לכם להגיע ל־<bdi dir="ltr">host</bdi>. המנהל מחליט באיזו מהירות ובאיזה אופן בטוח מגיעים ל־<bdi dir="ltr">host</bdi> הנכון.</p>
+
+      <h3 id="tools">הכלים לפי שם</h3>
+      <p data-i18n="fact">שנים־עשר הכלים שאנשים משווים ביניהם הכי הרבה, ממוינים לפי הסוגים שלמעלה. פלטפורמות, רישיונות ופרוטוקולים מובאים כפי שכל ספק מפרסם אותם, כפי שנקראו בתאריכים שב<a href="#sources">מקורות</a>; מחירים משתנים, ולכן בדקו במקור לפני שמחליטים. כל שם מקשר לדף שמשווה את הכלי הזה ל־<bdi dir="ltr">MyXterm</bdi> בפירוט.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="מנהלי חיבורים ולקוחות SSH לפי סוג, פלטפורמה, רישיון ופרוטוקולים" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">כלי</th><th scope="col">סוג</th><th scope="col">פועל על</th><th scope="col">מודל רישיון ומחיר</th><th scope="col">פרוטוקולים, כפי שמפורטים</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a></th><td data-label="סוג">לקוח ממוקד <bdi dir="ltr">SSH</bdi></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Unix</bdi> <a class="src" href="#s-putty-home">[5]</a></td><td data-label="רישיון">חינמי, רישיון <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-putty-home">[5]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">Rlogin</bdi>, <bdi dir="ltr">SUPDUP</bdi> וקו טורי מקומי <a class="src" href="#s-putty-ch3">[6]</a></td></tr>
+            <tr><th scope="row"><a href="/he/termius-alternative"><bdi dir="ltr">Termius</bdi></a></th><td data-label="סוג">לקוח ממוקד <bdi dir="ltr">SSH</bdi></td><td data-label="פועל על"><bdi dir="ltr">Mac</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">iOS</bdi> ו־<bdi dir="ltr">Android</bdi> <a class="src" href="#s-termius">[7]</a></td><td data-label="רישיון">תוכנית <bdi dir="ltr">Starter</bdi> חינמית; מנויי <bdi dir="ltr">Pro</bdi>, <bdi dir="ltr">Team</bdi> ו־<bdi dir="ltr">Business</bdi> <a class="src" href="#s-termius">[7]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">SFTP</bdi>, עם הפניית פורטים <a class="src" href="#s-termius">[7]</a></td></tr>
+            <tr><th scope="row"><a href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a></th><td data-label="סוג">לקוח ממוקד <bdi dir="ltr">SSH</bdi></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi> ו־<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-crt">[8]</a></td><td data-label="רישיון">רישיון בתשלום עם שנה או שלוש שנים של עדכונים <a class="src" href="#s-crt">[8]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH2</bdi>, <bdi dir="ltr">SSH1</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">Telnet/TLS</bdi>, קו טורי, ו־<bdi dir="ltr">RDP</bdi> ב־<bdi dir="ltr">Windows</bdi> <a class="src" href="#s-crt">[8]</a></td></tr>
+            <tr><th scope="row"><a href="/he/xshell-alternative"><bdi dir="ltr">Xshell</bdi></a></th><td data-label="סוג">לקוח ממוקד <bdi dir="ltr">SSH</bdi></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi> <a class="src" href="#s-xshell">[9]</a></td><td data-label="רישיון">רישיון קבוע בתשלום; רישיון חינמי לשימוש ביתי ובבתי ספר, לא מסחרי <a class="src" href="#s-xshell">[9]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH1</bdi>, <bdi dir="ltr">SSH2</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">Rlogin</bdi>, קו טורי ו־<bdi dir="ltr">RDP</bdi> <a class="src" href="#s-xshell">[9]</a></td></tr>
+            <tr><th scope="row"><a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a></th><td data-label="סוג">לקוח ממוקד <bdi dir="ltr">SSH</bdi></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi> ו־<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-windterm">[10]</a></td><td data-label="רישיון">חינמי, גם לשימוש מסחרי; בקוד פתוח חלקית (<bdi dir="ltr">Apache-2.0</bdi>) <a class="src" href="#s-windterm">[10]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH v2</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">raw TCP</bdi>, קו טורי ו־<bdi dir="ltr">shell</bdi> מקומי, עם <bdi dir="ltr">SFTP</bdi> ו־<bdi dir="ltr">SCP</bdi> <a class="src" href="#s-windterm">[10]</a></td></tr>
+            <tr><th scope="row"><a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a></th><td data-label="סוג">לקוח ממוקד <bdi dir="ltr">SSH</bdi>, מסוף קודם כול</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi> ו־<bdi dir="ltr">Linux</bdi>, וגם כאפליקציית <bdi dir="ltr">web</bdi> <a class="src" href="#s-tabby">[11]</a></td><td data-label="רישיון">חינמי, רישיון <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-tabby">[11]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH2</bdi>, <bdi dir="ltr">Telnet</bdi>, קו טורי ו־<bdi dir="ltr">shells</bdi> מקומיים <a class="src" href="#s-tabby">[11]</a></td></tr>
+            <tr><th scope="row"><a href="/he/remmina-alternative"><bdi dir="ltr">Remmina</bdi></a></th><td data-label="סוג">לקוח שולחן עבודה מרוחק</td><td data-label="פועל על"><bdi dir="ltr">Linux</bdi>, ו־<bdi dir="ltr">FreeBSD</bdi> מקוד המקור <a class="src" href="#s-remmina">[13]</a></td><td data-label="רישיון">חינמי, <bdi dir="ltr">GPLv2</bdi>+ <a class="src" href="#s-remmina">[13]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">SPICE</bdi>, <bdi dir="ltr">X2Go</bdi>, <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">WWW</bdi> ו־<bdi dir="ltr">EXEC</bdi> <a class="src" href="#s-remmina">[13]</a></td></tr>
+            <tr><th scope="row"><a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a></th><td data-label="סוג">תחנת עבודה רב־פרוטוקולית</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi> <a class="src" href="#s-moba">[12]</a></td><td data-label="רישיון">מהדורת <bdi dir="ltr">Home</bdi> חינמית עם מגבלות; מהדורת <bdi dir="ltr">Professional</bdi> בתשלום לכל משתמש <a class="src" href="#s-moba">[12]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">XDMCP</bdi>, <bdi dir="ltr">FTP</bdi>, <bdi dir="ltr">SFTP</bdi>, קו טורי, <bdi dir="ltr">Mosh</bdi> ועוד <a class="src" href="#s-moba">[12]</a></td></tr>
+            <tr><th scope="row"><a href="/he/royal-ts-alternative"><bdi dir="ltr">Royal TS</bdi> / <bdi dir="ltr">TSX</bdi></a></th><td data-label="סוג">תחנת עבודה רב־פרוטוקולית</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">iOS</bdi> ו־<bdi dir="ltr">Android</bdi> <a class="src" href="#s-royal">[14]</a></td><td data-label="רישיון">מצב <bdi dir="ltr">Lite</bdi> חינמי (10 חיבורים); רישיון בתשלום, בלי מנוי <a class="src" href="#s-royal">[14]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">web</bdi>, <bdi dir="ltr">FTP/SFTP/SCP</bdi>, <bdi dir="ltr">Hyper-V</bdi>, <bdi dir="ltr">PowerShell</bdi> ועוד <a class="src" href="#s-royal">[14]</a></td></tr>
+            <tr><th scope="row"><a href="/he/remote-desktop-manager-alternative"><bdi dir="ltr">Remote Desktop Manager</bdi></a></th><td data-label="סוג">תחנת עבודה רב־פרוטוקולית לצוותים</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">iOS</bdi> ו־<bdi dir="ltr">Android</bdi> <a class="src" href="#s-rdm">[15]</a></td><td data-label="רישיון">מהדורה חינמית לשימוש אישי; מהדורת <bdi dir="ltr">Team</bdi> בתשלום <a class="src" href="#s-rdm">[15]</a></td><td data-label="פרוטוקולים">יותר מ־150 פרוטוקולים ברשימה <a class="src" href="#s-rdm">[15]</a></td></tr>
+            <tr><th scope="row"><a href="/he/mremoteng-alternative"><bdi dir="ltr">mRemoteNG</bdi></a></th><td data-label="סוג">תחנת עבודה רב־פרוטוקולית</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi> <a class="src" href="#s-mremoteng">[4]</a></td><td data-label="רישיון">חינמי, <bdi dir="ltr">GPL-2.0</bdi> <a class="src" href="#s-mremoteng">[4]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">HTTP/HTTPS</bdi>, <bdi dir="ltr">rlogin</bdi>, <bdi dir="ltr">raw sockets</bdi> ועוד <a class="src" href="#s-mremoteng">[4]</a></td></tr>
+            <tr><th scope="row"><a href="/he/electerm-alternative"><bdi dir="ltr">electerm</bdi></a></th><td data-label="סוג">לקוח רב־פרוטוקולי, מסוף קודם כול</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">Android</bdi> ו־<bdi dir="ltr">iOS</bdi> <a class="src" href="#s-electerm">[16]</a></td><td data-label="רישיון">חינמי, רישיון <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-electerm">[16]</a></td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">FTP</bdi>, <bdi dir="ltr">Telnet</bdi>, קו טורי, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi> ו־<bdi dir="ltr">Spice</bdi> <a class="src" href="#s-electerm">[16]</a></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi></th><td data-label="סוג">תחנת עבודה רב־פרוטוקולית, מסוף קודם כול</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> (שולחן עבודה בלבד)</td><td data-label="רישיון">חינמי, <bdi dir="ltr">Apache-2.0</bdi>, מהדורה אחת, בלי חשבון</td><td data-label="פרוטוקולים"><bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">Telnet</bdi>, קו טורי ו־<bdi dir="ltr">mosh</bdi>; <bdi dir="ltr">RDP</bdi> בלשונית מובנית <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>, <bdi dir="ltr">VNC</bdi> בלקוח המערכת <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact">מודלי הרישיון מתחלקים לשלוש קבוצות: קוד פתוח וחינמי (<bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">MyXterm</bdi>), חינמי לשימוש אך לא פתוח לגמרי (<bdi dir="ltr">WindTerm</bdi>), ומסחרי עם שכבה או מהדורה חינמית (<bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>) או בלעדיה (<bdi dir="ltr">SecureCRT</bdi>, שמציע תקופת ניסיון של 30 יום <a class="src" href="#s-crt">[8]</a>). <a href="/he/alternatives">ראו את ההשוואה המלאה</a> למחירים, למה ש־<bdi dir="ltr">MyXterm</bdi> מייבאת מכל כלי, ולאיזו משימה כל אחד מתאים.</p>
+
+      <h2 id="checklist">רשימת בדיקה לפני שבוחרים</h2>
+      <p>רשימות היכולות כולן נראות דומות. השאלות האלה הן אלה שחשובות אחרי חצי שנה, כשהמלאי גדול ואתם עייפים.</p>
+      <div class="table-wrap" role="region" aria-label="רשימת בדיקה למנהל חיבורים" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">שאלה</th><th scope="col">למה זה חשוב</th><th scope="col">איך לבדוק את זה בעשר דקות</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">האם הוא מייבא את מה שיש לכם, ומייצא בחזרה?</th><td data-label="למה">מלאי שאי אפשר להוציא ממנו הוא נעילת ספק, והמעבר בהמשך עולה סוף שבוע.</td><td data-label="בדיקה">ייבאו את <code>~/.ssh/config</code> או את ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PuTTY</bdi>; ודאו שה־<bdi dir="ltr">jump hosts</bdi> עברו. חפשו אפשרות ייצוא.</td></tr>
+            <tr><th scope="row">לאן הולכות הסיסמאות?</th><td data-label="למה">קובצי <bdi dir="ltr">session</bdi> מגובים, מסונכרנים ומשותפים.</td><td data-label="בדיקה">שמרו סיסמת בדיקה, ואז חפשו אותה בתיקיית הנתונים של האפליקציה.</td></tr>
+            <tr><th scope="row">מה קורה כש־<bdi dir="ltr">host key</bdi> משתנה?</th><td data-label="למה">זו האזהרה היחידה שמגינה עליכם מ־<bdi dir="ltr">host</bdi> הלא נכון.</td><td data-label="בדיקה">ערכו שורה ב־<code>known_hosts</code> של <bdi dir="ltr">host</bdi> במעבדה והתחברו. אתם רוצים עצירה, לא חלון עם "<bdi dir="ltr">Continue</bdi>".</td></tr>
+            <tr><th scope="row">האם <bdi dir="ltr">production</bdi> מסומן במילים?</th><td data-label="למה">צבע בלבד נכשל בצילומי מסך, אצל עיוורי צבעים ובשתיים בלילה.</td><td data-label="בדיקה">פתחו <bdi dir="ltr">session</bdi> של <bdi dir="ltr">PROD</bdi> ו־<bdi dir="ltr">session</bdi> של מעבדה זה לצד זה. האם אפשר להבדיל ביניהם לפי הלשונית בלבד?</td></tr>
+            <tr><th scope="row">האם <bdi dir="ltr">jump hosts</bdi> משתרשרים?</th><td data-label="למה">שני <bdi dir="ltr">hops</bdi> (<bdi dir="ltr">host</bdi> של <bdi dir="ltr">VPN</bdi> ואז <bdi dir="ltr">bastion</bdi>) נפוצים ברשתות אמיתיות.</td><td data-label="בדיקה">בנו <bdi dir="ltr">session</bdi> עם שני <bdi dir="ltr">hops</bdi>; ודאו שכל <bdi dir="ltr">hop</bdi> מבקש <bdi dir="ltr">host key</bdi> משלו.</td></tr>
+            <tr><th scope="row">האם העברת קבצים משתמשת מחדש בחיבור?</th><td data-label="למה">חיבור שני פירושו בקשת <bdi dir="ltr">MFA</bdi> שנייה, והוא עלול להגיע ל־<bdi dir="ltr">host</bdi> אחר.</td><td data-label="בדיקה">פתחו <bdi dir="ltr">SFTP</bdi> מלשונית <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">host</bdi> עם <bdi dir="ltr">MFA</bdi>. ספרו את הבקשות.</td></tr>
+            <tr><th scope="row">האם החיפוש מהיר בגודל שלכם?</th><td data-label="למה">באלף <bdi dir="ltr">hosts</bdi> מפסיקים לדפדף בתיקיות ומתחילים להקליד.</td><td data-label="בדיקה">ייבאו רשימה גדולה והקלידו חלק משם. הוא אמור להגיב תוך כדי הקלדה.</td></tr>
+            <tr><th scope="row">האם הוא רץ איפה שאתם עובדים, בלי חשבון?</th><td data-label="למה">צוותים מעורבים משתמשים ב־<bdi dir="ltr">macOS</bdi>, ב־<bdi dir="ltr">Windows</bdi> וב־<bdi dir="ltr">Linux</bdi>; בחלק מהרשתות אין אינטרנט.</td><td data-label="בדיקה">התקינו אותו במצב לא מקוון בכל מערכת שבה אתם משתמשים.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>אם אתם עובדים עם רשתות, הוסיפו לרשימה קונסולות טוריות, <bdi dir="ltr">Telnet</bdi> והרצת פקודה אחת על הרבה התקנים. זה אוסף צרכים אחר, והוא מכוסה ב<a href="/he/docs/guides/network-engineer-ssh-serial-telnet"><bdi dir="ltr">SSH</bdi>, קו טורי ו־<bdi dir="ltr">Telnet</bdi> למהנדסי רשת</a>. אם הבעיה שלכם היא בעיקר היקף, קראו <a href="/he/docs/guides/manage-many-ssh-sessions">איך לנהל מאות <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi> ו־<bdi dir="ltr">RDP</bdi></a>.</p>
+
+      <h2 id="myxterm">איפה <bdi dir="ltr">MyXterm</bdi> נכנסת</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> היא מנהל חיבורים ומסוף חינמי בקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Linux</bdi> ול־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="צפייה בחלון המלא: הדף Hosts של MyXterm עם כרטיסי hosts מקובצים לפי תיקייה ומתויגים PROD ו־STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="הדף Hosts של MyXterm: sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת ותגית PROD או STG."></a><figcaption>הדף <bdi dir="ltr">Hosts</bdi> של <bdi dir="ltr">MyXterm</bdi> מקבץ <bdi dir="ltr">sessions</bdi> שמורים לפי תיקייה ומסמן את הסביבה במילים. נתוני הדגמה סינתטיים. <span class="view-hint">צפייה בחלון המלא</span></figcaption></figure>
+      <ul data-i18n="fact">
+        <li><bdi dir="ltr">Sessions</bdi> שמורים בעץ עם תיקיות, מועדפים ותגי סביבה, שנבנה ליותר מ־10,000 רשומות <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-001</bdi></span> <span class="id"><bdi dir="ltr">SESS-002</bdi></span>.</li>
+        <li>סיסמאות במאגר הסיסמאות של מערכת ההפעלה, אף פעם לא בקובץ ה־<bdi dir="ltr">session</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">VAULT-001</bdi></span>.</li>
+        <li><bdi dir="ltr">host key</bdi> ששונה עוצר את החיבור לגמרי <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-008</bdi></span>; שרשראות <bdi dir="ltr">jump hosts</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-009</bdi></span>.</li>
+        <li>ייבוא מ־<code>~/.ssh/config</code>, מ־<bdi dir="ltr">MobaXterm</bdi>, מ־<bdi dir="ltr">PuTTY</bdi> ומ־<bdi dir="ltr">SecureCRT</bdi> <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SSH-011</bdi></span> <span class="id"><bdi dir="ltr">SESS-005</bdi></span> <span class="id"><bdi dir="ltr">SESS-006</bdi></span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>; ייצוא וגיבוי <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">SESS-007</bdi></span>.</li>
+        <li><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> נפתחים כברירת מחדל בלשונית מובנית <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>; <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">VNC</bdi>, ו־<bdi dir="ltr">RDP</bdi> כשבוחרים בכך, נפתחים בלקוח המערכת <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span>; <bdi dir="ltr">VNC</bdi> מוטמע <span class="st st-in_progress"><bdi dir="ltr">in progress</bdi></span> <span class="id"><bdi dir="ltr">PROTO-004</bdi></span>.</li>
+      </ul>
+      <p>אם אתם צריכים היום כלי בוגר עם היסטוריה ארוכה, <bdi dir="ltr">MyXterm</bdi> עדיין לא זה. <a href="/he/alternatives">ראו את ההשוואה המלאה</a>, שמציבה אותה לצד כל שנים־עשר הכלים, או עברו ישר לאחד מהם: <a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a>, <a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a>, <a href="/he/termius-alternative"><bdi dir="ltr">Termius</bdi></a>, <a href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a>, <a href="/he/xshell-alternative"><bdi dir="ltr">Xshell</bdi></a>, <a href="/he/royal-ts-alternative"><bdi dir="ltr">Royal TS</bdi></a>, <a href="/he/remote-desktop-manager-alternative"><bdi dir="ltr">Remote Desktop Manager</bdi></a>, <a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a>, <a href="/he/mremoteng-alternative"><bdi dir="ltr">mRemoteNG</bdi></a>, <a href="/he/remmina-alternative"><bdi dir="ltr">Remmina</bdi></a>, <a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a> ו־<a href="/he/electerm-alternative"><bdi dir="ltr">electerm</bdi></a>.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-1">
+        <h3 id="faq-what-1">האם מנהל חיבורים זהה ללקוח <bdi dir="ltr">SSH</bdi>?</h3>
+        <p>לא. לקוח <bdi dir="ltr">SSH</bdi> יוצר חיבור אחד ובודק <bdi dir="ltr">host key</bdi> אחד. מנהל חיבורים שומר את רשימת ה־<bdi dir="ltr">hosts</bdi> וההגדרות שלהם (משתמש, פורט, <bdi dir="ltr">jump hosts</bdi>, פרטי הזדהות) ומפעיל את הלקוח המתאים לכל אחד. הרבה אפליקציות עושות את שני הדברים, ולכן המונחים מתערבבים.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-2">
+        <h3 id="faq-what-2">האם אני צריך מנהל חיבורים אם אני כבר משתמש ב־~/.<bdi dir="ltr">ssh/config</bdi>?</h3>
+        <p>לא עבור כמה עשרות <bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">SSH</bdi>. קובץ הגדרות מספיק עד שאתם צריכים גם <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">VNC</bdi>, קו טורי או <bdi dir="ltr">Telnet</bdi>, רוצים <bdi dir="ltr">production</bdi> מסומן בממשק, או משתפים את המלאי עם אנשים שלא חיים ב־<bdi dir="ltr">shell</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-3">
+        <h3 id="faq-what-3">האם בטוח לשמור סיסמאות במנהל חיבורים?</h3>
+        <p>זה תלוי איפה הוא שומר אותן. חפשו סיסמאות שנשמרות במאגר הסיסמאות של מערכת ההפעלה או במאגר מוצפן, כשבקובץ ה־<bdi dir="ltr">session</bdi> יש רק הפניה. סיסמה בקובץ הגדרות רגיל נוסעת עם כל גיבוי והעתקה של הקובץ.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-4">
+        <h3 id="faq-what-4">מה ההבדל בין מנהל חיבורים ל־<bdi dir="ltr">bastion host</bdi>?</h3>
+        <p><bdi dir="ltr">bastion host</bdi> הוא שרת שמחליט אם מותר לכם להגיע למכונות שמאחוריו. מנהל חיבורים הוא אפליקציה במחשב שלכם שזוכרת איך להגיע לשם. רוב הצוותים שיש להם <bdi dir="ltr">bastion</bdi> עדיין משתמשים במנהל בצד הלקוח כדי להגיע אליו.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-what-5">
+        <h3 id="faq-what-5">האם יש מנהל חיבורים חינמי בקוד פתוח ל־<bdi dir="ltr">Mac</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>?</h3>
+        <p>כן, כמה. <bdi dir="ltr">MyXterm</bdi> חינמית ובקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ורצה בשלוש המערכות, אבל זה פרויקט צעיר. <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">electerm</bdi> בוגרים, ברישיון <bdi dir="ltr">MIT</bdi>, ורצים גם הם בשלוש המערכות; <bdi dir="ltr">WindTerm</bdi> חינמי בשלוש, אך בקוד פתוח רק חלקית. דף החלופות שלנו משווה ביניהם.</p>
+      </section>
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">מקורות 1 עד 4 נקראו ב־1 בדצמבר 2026; האחרים בתאריך שמצוין ליד כל אחד. ספקים משנים את הדפים שלהם; בדקו במקור לפני שמחליטים. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> באותו יום; <q><bdi dir="ltr">partial</bdi></q> פירושו שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-putty"><bdi dir="ltr">PuTTY FAQ A.2.8</bdi>, <bdi dir="ltr">remembering passwords</bdi>: <a href="https://the.earth.li/~sgtatham/putty/0.83/htmldoc/AppendixA.html#faq-password-remember"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/0.83/htmldoc/AppendixA.html</bdi></a></li>
+        <li id="s-rdcman"><bdi dir="ltr">Remote Desktop Connection Manager</bdi>, <bdi dir="ltr">Microsoft Sysinternals</bdi>: <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/rdcman"><bdi dir="ltr">learn.microsoft.com/en-us/sysinternals/downloads/rdcman</bdi></a></li>
+        <li id="s-sshconfig"><code>ssh_config(5)</code> של <bdi dir="ltr">OpenSSH</bdi>: <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-mremoteng">מאגר הקוד וקובץ ה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">mRemoteNG</bdi>: <a href="https://github.com/mRemoteNG/mRemoteNG"><bdi dir="ltr">github.com/mRemoteNG/mRemoteNG</bdi></a></li>
+        <li id="s-putty-home">דף הבית והרישיון של <bdi dir="ltr">PuTTY</bdi>, נקראו ב־28 בנובמבר 2026: <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/"><bdi dir="ltr">chiark.greenend.org.uk</bdi>/~<bdi dir="ltr">sgtatham/putty</bdi></a>, <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html"><bdi dir="ltr">chiark.greenend.org.uk</bdi>/~<bdi dir="ltr">sgtatham/putty/licence.html</bdi></a></li>
+        <li id="s-putty-ch3">המדריך של <bdi dir="ltr">PuTTY</bdi>, פרקים 1 ו־3 (פרוטוקולים, §3.6 קו טורי), נקרא ב־28 בנובמבר 2026: <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter1.html"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/latest/htmldoc/Chapter1.html</bdi></a>, <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter3.html"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/latest/htmldoc/Chapter3.html</bdi></a></li>
+        <li id="s-termius">דף הבית ודף המחירים של <bdi dir="ltr">Termius</bdi>, נקראו ב־28 בנובמבר 2026: <a href="https://termius.com/"><bdi dir="ltr">termius.com</bdi></a>, <a href="https://termius.com/pricing"><bdi dir="ltr">termius.com/pricing</bdi></a></li>
+        <li id="s-crt">דף המוצר של <bdi dir="ltr">SecureCRT</bdi> ומחירון <bdi dir="ltr">VanDyke</bdi>, נקראו ב־28 בנובמבר 2026: <a href="https://www.vandyke.com/products/securecrt/"><bdi dir="ltr">vandyke.com/products/securecrt</bdi></a>, <a href="https://www.vandyke.com/pricing/"><bdi dir="ltr">vandyke.com/pricing</bdi></a></li>
+        <li id="s-xshell">דפי המוצר, היכולות והרישיון החינמי של <bdi dir="ltr">Xshell</bdi>, נקראו ב־28 בנובמבר 2026: <a href="https://www.netsarang.com/en/xshell/"><bdi dir="ltr">netsarang.com/en/xshell</bdi></a>, <a href="https://www.netsarang.com/en/xshell-all-features/"><bdi dir="ltr">netsarang.com/en/xshell-all-features</bdi></a>, <a href="https://www.netsarang.com/en/free-for-home-school/"><bdi dir="ltr">netsarang.com/en/free-for-home-school</bdi></a></li>
+        <li id="s-windterm">המאגר וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">WindTerm</bdi>, נקראו ב־1 בדצמבר 2026: <a href="https://github.com/kingToolbox/WindTerm"><bdi dir="ltr">github.com/kingToolbox/WindTerm</bdi></a></li>
+        <li id="s-tabby">המאגר וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">Tabby</bdi>, נקראו ב־28 בנובמבר 2026: <a href="https://github.com/Eugeny/tabby"><bdi dir="ltr">github.com/Eugeny/tabby</bdi></a></li>
+        <li id="s-moba">דף הבית, דף ההורדה ודפי התיעוד של <bdi dir="ltr">MobaXterm</bdi>, נקראו ב־27 בנובמבר 2026: <a href="https://mobaxterm.mobatek.net/"><bdi dir="ltr">mobaxterm.mobatek.net</bdi></a>, <a href="https://mobaxterm.mobatek.net/download.html"><bdi dir="ltr">mobaxterm.mobatek.net/download.html</bdi></a>, <a href="https://mobaxterm.mobatek.net/documentation.html"><bdi dir="ltr">mobaxterm.mobatek.net/documentation.html</bdi></a></li>
+        <li id="s-remmina">המאגר ומדריך ההתקנה של <bdi dir="ltr">Remmina</bdi>, נקראו ב־1 בדצמבר 2026: <a href="https://gitlab.com/Remmina/Remmina"><bdi dir="ltr">gitlab.com/Remmina/Remmina</bdi></a>, <a href="https://remmina.org/how-to-install-remmina/"><bdi dir="ltr">remmina.org/how-to-install-remmina</bdi></a></li>
+        <li id="s-royal"><bdi dir="ltr">Royal TS</bdi> ל־<bdi dir="ltr">Windows</bdi>, יכולות ומהדורות, נקרא ב־28 בנובמבר 2026: <a href="https://www.royalapps.com/ts/win/features"><bdi dir="ltr">royalapps.com/ts/win/features</bdi></a></li>
+        <li id="s-rdm">דף המוצר של <bdi dir="ltr">Remote Desktop Manager</bdi>, נקרא ב־28 בנובמבר 2026: <a href="https://devolutions.net/remote-desktop-manager/"><bdi dir="ltr">devolutions.net/remote-desktop-manager</bdi></a></li>
+        <li id="s-electerm">ה־<bdi dir="ltr">repository</bdi> וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">electerm</bdi>, נקראו ב־1 בדצמבר 2026: <a href="https://github.com/electerm/electerm"><bdi dir="ltr">github.com/electerm/electerm</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/what-is-a-connection-manager" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/what-is-a-connection-manager" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/what-is-a-connection-manager" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/what-is-a-connection-manager" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/what-is-a-connection-manager" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/what-is-a-connection-manager" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/what-is-a-connection-manager" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/what-is-a-connection-manager" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi> ו־<bdi dir="ltr">Windows Terminal</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

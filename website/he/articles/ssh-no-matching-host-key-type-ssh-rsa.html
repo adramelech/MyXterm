@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>תיקון "no matching host key type found" (ssh-rsa) | MyXterm</title>
+  <meta name="description" content="תיקון &quot;no matching host key type found. Their offer: ssh-rsa&quot; ב־macOS 26 וב־OpenSSH 10 עם הגדרה לכל host, ומה עושים לגבי ssh-dss.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="תיקון &quot;no matching host key type found&quot; (ssh-rsa) | MyXterm">
+  <meta property="og:description" content="תיקון &quot;no matching host key type found. Their offer: ssh-rsa&quot; ב־macOS 26 וב־OpenSSH 10 עם הגדרה לכל host, ומה עושים לגבי ssh-dss.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/ssh-no-matching-host-key-type-ssh-rsa">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="תיקון &quot;no matching host key type found&quot; (ssh-rsa) | MyXterm">
+  <meta name="twitter:description" content="תיקון &quot;no matching host key type found. Their offer: ssh-rsa&quot; ב־macOS 26 וב־OpenSSH 10 עם הגדרה לכל host, ומה עושים לגבי ssh-dss.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "\"no matching host key type found\"", "item": "https://myxterm.org/he/articles/ssh-no-matching-host-key-type-ssh-rsa"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "\"no matching host key type found. Their offer: ssh-rsa\": תיקון SSH ל־Cisco ישן ולציוד רשת ישן ב־macOS 26 וב־OpenSSH 10", "description": "תיקון \"no matching host key type found. Their offer: ssh-rsa\" ב־macOS 26 וב־OpenSSH 10 עם הגדרה לכל host, ומה עושים לגבי ssh-dss.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/ssh-no-matching-host-key-type-ssh-rsa", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איך מתקנים \"no matching host key type found. Their offer: ssh-rsa\"?", "acceptedAnswer": {"@type": "Answer", "text": "הוסיפו HostKeyAlgorithms +ssh-rsa עבור ה־host הזה בלבד, בבלוק Host ב־~/.ssh/config או עם ssh -o. אם מתחברים עם מפתח RSA, הוסיפו גם PubkeyAcceptedAlgorithms +ssh-rsa. סימן הפלוס שומר על ברירות המחדל המודרניות בראש הרשימה. אל תשימו את השורות האלה תחת Host *."}}, {"@type": "Question", "name": "אפשר להפעיל מחדש את ssh-dss ב־macOS 26?", "acceptedAnswer": {"@type": "Answer", "text": "לא. macOS 26 מגיע עם OpenSSH 10, ו־OpenSSH 10.0 הסיר את DSA לגמרי, ולכן HostKeyAlgorithms +ssh-dss נדחה עם Bad key types. צרו host key מסוג RSA בהתקן, שדרגו את ה־firmware שלו, או השתמשו מ־jump host ייעודי בלקוח שעדיין תומך ב־DSA."}}, {"@type": "Question", "name": "בטוח להפעיל ssh-rsa ו־diffie-hellman-group14-sha1?", "acceptedAnswer": {"@type": "Answer", "text": "הם חלשים מברירות המחדל כי הם נשענים על SHA-1, ולכן OpenSSH כיבה אותם. הפעלתם עבור התקן אחד בשמו ברשת ניהול היא פתרון זמני נפוץ; הפעלתם לכל host אינה כזו. OpenSSH עצמו מתאר זאת כזמני עד לשדרוג ההתקן."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">בית</a> / <a href="/he/articles/">מאמרים</a> / "<bdi dir="ltr">no matching host key type found</bdi>"</p>
+      <article class="doc guide">
+      <h1>"<bdi dir="ltr">no matching host key type found. Their offer: ssh-rsa</bdi>": תיקון <bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">Cisco</bdi> ישן ולציוד רשת ישן ב־<bdi dir="ltr">macOS 26</bdi> וב־<bdi dir="ltr">OpenSSH 10</bdi></h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-04">04.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>בקצרה.</strong> ההתקן מציע רק אלגוריתמים ש־<bdi dir="ltr">OpenSSH</bdi> העדכני כבר לא משתמש בהם כברירת מחדל. הפעילו אותם מחדש רק עבור ההתקן הזה ב־<code>~/.ssh/config</code>, עם <code>+</code> כדי שברירות המחדל המודרניות יישארו ראשונות. הוסיפו רק את השורות של השגיאה שאתם באמת רואים, ולעולם אל תשימו אותן תחת <code>Host *</code>. מקרה אחד אי אפשר לתקן כך: <code>ssh-dss</code> (<bdi dir="ltr">DSA</bdi>) הוסר מ־<bdi dir="ltr">OpenSSH 10.0</bdi>, ולכן שום אפשרות לא מחזירה אותו.</p>
+      </div>
+      <pre data-i18n="skip"><code># ~/.ssh/config
+Host old-switch 192.0.2.50
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa
+    KexAlgorithms +diffie-hellman-group14-sha1</code></pre>
+      <p>לניסיון חד־פעמי בלי לגעת בקובץ, העבירו את אותן אפשרויות בשורת הפקודה:</p>
+      <pre data-i18n="skip"><code>ssh -o HostKeyAlgorithms=+ssh-rsa -o KexAlgorithms=+diffie-hellman-group14-sha1 admin@192.0.2.50</code></pre>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#errors">איזו שגיאה צריכה איזו שורה</a></li><li><a href="#why">למה זה הפסיק לעבוד</a></li><li><a href="#scope">למה לכל <bdi dir="ltr">host</bdi> ולא גלובלית</a></li><li><a href="#dss">התקנים שמציעים רק <bdi dir="ltr">ssh-dss</bdi></a></li><li><a href="#tested">מה בדקנו</a></li><li><a href="#myxterm">איך <bdi dir="ltr">MyXterm</bdi> מטפל באלגוריתמים ישנים</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="errors">איזו שגיאה צריכה איזו שורה</h2>
+      <p>כל הודעה מציינת על מה שני הצדדים לא הצליחו להסכים, ו־<q><bdi dir="ltr">Their offer</bdi></q> מפרט מה יש להתקן. בחרו את האלגוריתם החזק ביותר ברשימה והוסיפו רק אותו.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="שגיאות negotiation של SSH בהתקנים ישנים והשורה ב־ssh_config לכל אחת" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">מה <bdi dir="ltr">ssh</bdi> מדפיס</th><th scope="col">מה זה אומר</th><th scope="col">שורה ל־<bdi dir="ltr">host</bdi> הזה</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>no matching host key type found. Their offer: ssh-rsa</code></th><td data-label="מה זה אומר">ההתקן חותם את ה־<bdi dir="ltr">host key</bdi> מסוג <bdi dir="ltr">RSA</bdi> שלו רק עם <bdi dir="ltr">SHA-1</bdi></td><td data-label="שורה ל־host הזה"><code>HostKeyAlgorithms +ssh-rsa</code></td></tr>
+            <tr><th scope="row"><code>no matching key exchange method found. Their offer: diffie-hellman-group14-sha1,diffie-hellman-group1-sha1</code></th><td data-label="מה זה אומר">מוצעות רק שיטות החלפת מפתחות מבוססות <bdi dir="ltr">SHA-1</bdi></td><td data-label="שורה ל־host הזה"><code>KexAlgorithms +diffie-hellman-group14-sha1</code>. השתמשו ב־<code>diffie-hellman-group1-sha1</code> רק כשלא מוצע שום דבר אחר</td></tr>
+            <tr><th scope="row"><code>no matching cipher found. Their offer: aes128-cbc,3des-cbc</code></th><td data-label="מה זה אומר">מוצעים רק <bdi dir="ltr">ciphers</bdi> מסוג <bdi dir="ltr">CBC</bdi></td><td data-label="שורה ל־host הזה"><code>Ciphers +aes128-cbc</code>, או <code>+aes256-cbc</code> אם ההתקן מפרט אותו</td></tr>
+            <tr><th scope="row"><code>Permission denied (publickey)</code> מיד אחרי שהשורה של ה־<bdi dir="ltr">host key</bdi> תוקנה, עם מפתח <bdi dir="ltr">RSA</bdi></th><td data-label="מה זה אומר">ההתקן מקבל מהמפתח ה־<bdi dir="ltr">RSA</bdi> שלכם רק חתימות <bdi dir="ltr">SHA-1</bdi></td><td data-label="שורה ל־host הזה"><code>PubkeyAcceptedAlgorithms +ssh-rsa</code>. לא נחוץ בהתחברות עם סיסמה</td></tr>
+            <tr><th scope="row"><code>no matching host key type found. Their offer: ssh-dss</code></th><td data-label="מה זה אומר">להתקן יש רק <bdi dir="ltr">host key</bdi> מסוג <bdi dir="ltr">DSA</bdi></td><td data-label="שורה ל־host הזה">אין ב־<bdi dir="ltr">OpenSSH 10</bdi>. ראו <a href="#dss"><bdi dir="ltr">ssh-dss</bdi></a> בהמשך</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>שמות האפשרויות כתובים כמו במדריך ה־<bdi dir="ltr">manual</bdi> של <code>ssh_config</code> <a class="src" href="#s-man">[1]</a>. כדי לראות מה הלקוח שלכם תומך בו ומה ישמש עבור <bdi dir="ltr">host</bdi>:</p>
+      <pre data-i18n="skip"><code>ssh -Q kex                      # key exchange methods this ssh can do at all
+ssh -Q key                      # key types (no ssh-dss on OpenSSH 10)
+ssh -G old-switch | grep -i -E 'kexalgorithms|hostkeyalgorithms|ciphers'</code></pre>
+
+      <h2 id="why">למה זה הפסיק לעבוד</h2>
+      <p>שום דבר לא השתנה בהתקן. הלקוח התקדם, גרסה אחרי גרסה, ו־<bdi dir="ltr">macOS 26</bdi> מגיע עם לקוח עדכני: ב־<bdi dir="ltr">macOS 26.6</bdi>, <code>ssh -V</code> מדפיס <code>OpenSSH_10.3p1</code>.</p>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">OpenSSH 7.0</bdi></strong> (11 באוגוסט 2015) כיבה כברירת מחדל את <code>diffie-hellman-group1-sha1</code> ואת מפתחות <code>ssh-dss</code> <a class="src" href="#s-70">[2]</a>.</li>
+        <li><strong><bdi dir="ltr">OpenSSH 8.2</bdi></strong> (14 בפברואר 2020) הסיר את <code>diffie-hellman-group14-sha1</code> מרשימת ברירת המחדל של החלפת המפתחות <a class="src" href="#s-82">[3]</a>.</li>
+        <li><strong><bdi dir="ltr">OpenSSH 8.8</bdi></strong> (26 בספטמבר 2021) כיבה חתימות <bdi dir="ltr">RSA</bdi> שמשתמשות ב־<bdi dir="ltr">SHA-1</bdi>, וזה מה ששם <code>ssh-rsa</code> מציין, ונתן את שתי שורות ה־<bdi dir="ltr">stanza</bdi> של <code>HostkeyAlgorithms</code> ו־<code>PubkeyAcceptedAlgorithms</code> כדרך להפעיל אותן מחדש עבור <bdi dir="ltr">host</bdi> אחד <a class="src" href="#s-88">[4]</a>.</li>
+        <li><strong><bdi dir="ltr">OpenSSH 9.8</bdi></strong> (1 ביולי 2024) כיבה את <bdi dir="ltr">DSA</bdi> בזמן הקומפילציה, ו־<strong><bdi dir="ltr">OpenSSH 10.0</bdi></strong> (9 באפריל 2025) הסיר אותו לגמרי <a class="src" href="#s-98">[5]</a> <a class="src" href="#s-100">[6]</a>.</li>
+      </ul>
+      <p>המקרה של <code>ssh-rsa</code> הוא הנפוץ ביותר בסוויצ'ים ובראוטרים, והוא מתון יותר ממה שנראה. מפתח ה־<bdi dir="ltr">RSA</bdi> עצמו תקין. מה ש־<bdi dir="ltr">OpenSSH</bdi> דוחה הוא חתימת ה־<bdi dir="ltr">SHA-1</bdi> שנעשית איתו; <code>rsa-sha2-256</code> ו־<code>rsa-sha2-512</code> משתמשים באותו מפתח עם <bdi dir="ltr">hash</bdi> טוב יותר. בגלל זה שדרוג <bdi dir="ltr">firmware</bdi> בהתקן גורם לא פעם לשגיאה להיעלם בלי שום שינוי בצדכם.</p>
+
+      <h2 id="scope">למה לכל <bdi dir="ltr">host</bdi> ולא גלובלית</h2>
+      <p>תחת <code>Host *</code> השורות האלה היו מאפשרות לכל שרת שאתם מתחברים אליו לחזור ל־<bdi dir="ltr">SHA-1</bdi>, גם לאלה שאין להם שום סיבה לכך. בתוך בלוק <code>Host</code> הן חלות על ההתקנים שנקבו בשמם ועל שום דבר אחר.</p>
+      <p>גם ה־<code>+</code> חשוב. בלעדיו הערך מחליף את כל רשימת ברירת המחדל, וה־<bdi dir="ltr">host</bdi> מקבל רק את האלגוריתם הישן. איתו האלגוריתם הישן מתווסף לסוף הרשימה, וביום שההתקן ילמד משהו טוב יותר, <bdi dir="ltr">ssh</bdi> יבחר בו מעצמו <a class="src" href="#s-legacy">[7]</a>. <bdi dir="ltr">OpenSSH</bdi> מתאר את ההפעלה מחדש של האלגוריתמים האלה כפתרון זמני עד לשדרוג ההתקן <a class="src" href="#s-legacy">[7]</a>.</p>
+      <p>תבניות (<bdi dir="ltr">patterns</bdi>) שומרות על הבלוק קצר כשיש ארון של התקנים דומים:</p>
+      <pre data-i18n="skip"><code>Host sw-old-* 192.0.2.*
+    HostKeyAlgorithms +ssh-rsa
+    KexAlgorithms +diffie-hellman-group14-sha1</code></pre>
+      <p data-i18n="fact">הבלוק הזה הוא גם רשימת השדרוגים שלכם: כל <bdi dir="ltr">host</bdi> שמתאים לו הוא התקן שצריך <bdi dir="ltr">firmware</bdi> חדש או החלפה. מאמר מיולי 2026 ב־<bdi dir="ltr">APNIC Blog</bdi> נותן את אותה עצה: להקל את ההגדרות רק עבור <bdi dir="ltr">hosts</bdi> מתאימים ולראות ברשימה <bdi dir="ltr">backlog</bdi> של מיגרציה <a class="src" href="#s-apnic">[10]</a>.</p>
+
+      <h2 id="dss">התקנים שמציעים רק <bdi dir="ltr">ssh-dss</bdi></h2>
+      <p data-i18n="fact">מדריכים ישנים אומרים להוסיף <code>HostKeyAlgorithms +ssh-dss</code>. ב־<bdi dir="ltr">OpenSSH 10</bdi> השורה הזו עצמה היא שגיאה, כי הלקוח כבר לא כולל <bdi dir="ltr">DSA</bdi> <a class="src" href="#s-100">[6]</a>. ב־<bdi dir="ltr">macOS 26.6</bdi> קיבלנו:</p>
+      <pre data-i18n="skip"><code>command-line line 0: Bad key types '+ssh-dss'.</code></pre>
+      <p>מה נשאר:</p>
+      <ul data-i18n="fact">
+        <li><strong>תנו להתקן מפתח <bdi dir="ltr">RSA</bdi>.</strong> התקנים רבים שמציגים מפתח <bdi dir="ltr">DSA</bdi> יכולים לייצר מפתח <bdi dir="ltr">RSA</bdi>. ב־<bdi dir="ltr">Cisco IOS</bdi>, מדריך ה־<bdi dir="ltr">SSH</bdi> של <bdi dir="ltr">Cisco</bdi> משתמש ב־<code>crypto key generate rsa</code> עם <bdi dir="ltr">modulus</bdi> של 2048 ביט ומעלה, וב־<code>ip ssh version 2</code> <a class="src" href="#s-cisco">[8]</a>. אחרי זה אתם במקרה של <code>ssh-rsa</code> שלמעלה, או טוב ממנו.</li>
+        <li><strong>שדרגו את ה־<bdi dir="ltr">firmware</bdi></strong> אם קיימת גרסה עם <bdi dir="ltr">SSH</bdi> חדש יותר לדגם.</li>
+        <li><strong>השתמשו בלקוח שעדיין כולל <bdi dir="ltr">DSA</bdi>, ממקום מבוקר אחד.</strong> זה אומר <bdi dir="ltr">OpenSSH</bdi> ישן מ־10.0 שנבנה עם <bdi dir="ltr">DSA</bdi>, ששמור ב־<bdi dir="ltr">jump host</bdi> למטרה הזו בלבד, או <bdi dir="ltr">PuTTY</bdi>, שהמדריך שלו עדיין מונה את <bdi dir="ltr">DSA</bdi> בין סוגי ה־<bdi dir="ltr">host key</bdi> <a class="src" href="#s-putty">[9]</a>.</li>
+        <li><strong>השתמשו בקונסולה הטורית</strong> עבור התקן שלא יכול לעשות אף אחד מאלה.</li>
+      </ul>
+
+      <h2 id="tested">מה בדקנו</h2>
+      <p data-i18n="fact">ב־4 בדצמבר 2026, ב־<bdi dir="ltr">macOS 26.6</bdi> עם <code>OpenSSH_10.3p1</code> של המערכת, כיוונו את <code>ssh</code> לשרת בדיקה מקומי שהוגבל לאלגוריתמים ישנים. <bdi dir="ltr">host key</bdi> מסוג <code>ssh-rsa</code> בלבד, החלפת מפתחות מבוססת <bdi dir="ltr">SHA-1</bdi> בלבד ו־<bdi dir="ltr">ciphers</bdi> מסוג <bdi dir="ltr">CBC</bdi> בלבד יצרו כל אחד את ההודעות שבטבלה, וכל שורה מתאימה תיקנה את השגיאה שלה. מפתח <bdi dir="ltr">RSA</bdi> התקבל רק אחרי <code>PubkeyAcceptedAlgorithms +ssh-rsa</code>. גם <code>diffie-hellman-group14-sha1</code> וגם <code>diffie-hellman-group1-sha1</code> עדיין מופיעים ב־<code>ssh -Q kex</code>; <code>ssh-dss</code> לא מופיע ב־<code>ssh -Q key</code>. לא בדקנו מול התקן <bdi dir="ltr">Cisco</bdi> אמיתי או ציוד רשת אחר, ולכן הניסוח של <q><bdi dir="ltr">Their offer</bdi></q> בהתקן שלכם יהיה שונה.</p>
+
+      <h2 id="myxterm">איך <bdi dir="ltr">MyXterm</bdi> מטפל באלגוריתמים ישנים</h2>
+      <p data-i18n="fact">אנחנו יוצרים את <bdi dir="ltr">MyXterm</bdi>, לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי ובקוד פתוח; הגרסה היציבה האחרונה שלו היא <data class="rel" value="v0.1.3">v0.1.3</data>. כך בדיוק הוא מתנהג היום מול התקנים כאלה. יש לו שני מנועי <bdi dir="ltr">SSH</bdi>, הנבחרים לכל <bdi dir="ltr">session</bdi> ב־<bdi dir="ltr">Advanced SSH</bdi>.</p>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">System OpenSSH</bdi></strong> הוא ברירת המחדל ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Linux</bdi>. הלשונית מריצה את ה־<code>ssh</code> שלכם, שקורא את <code>~/.ssh/config</code>, ולכן בלוק ה־<code>Host</code> שלמעלה עובד עבור <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MyXterm</bdi> כמו שהוא. <bdi dir="ltr">MyXterm</bdi> לא מעביר אפשרויות אלגוריתמים משלו, כדי שההגדרות שלכם ימשיכו לשלוט <a class="src" href="#s-features">[11]</a>. מגבלת ה־<bdi dir="ltr">DSA</bdi> זהה לזו שבמסוף.</li>
+        <li><strong>המנוע המובנה</strong> הוא ברירת המחדל ב־<bdi dir="ltr">Windows</bdi> ואופציונלי במקומות אחרים. הוא לא מציע <bdi dir="ltr">host keys</bdi> מסוג <code>ssh-rsa</code> עם <bdi dir="ltr">SHA-1</bdi>, לא החלפת מפתחות עם <bdi dir="ltr">SHA-1</bdi>, לא <bdi dir="ltr">ciphers</bdi> מסוג <bdi dir="ltr">CBC</bdi> ולא <bdi dir="ltr">DSA</bdi>, ועדיין אין לו מתג להפעלתם <a class="src" href="#s-client">[12]</a>. הסכמה לאלגוריתמים ישנים לכל <bdi dir="ltr">host</bdi> <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">SSH-015</bdi></span>. עד אז, אי אפשר להגיע עם המנוע הזה להתקן שמציע רק <code>ssh-rsa</code>.</li>
+      </ul>
+      <p data-i18n="fact">לא בדקנו את <bdi dir="ltr">MyXterm</bdi> מול התקני רשת ישנים אמיתיים. ליתר ערכת הכלים של מהנדס הרשת (קונסולות <bdi dir="ltr">serial</bdi>, <bdi dir="ltr">Telnet</bdi>, <bdi dir="ltr">SCP</bdi> להתקנים בלי <bdi dir="ltr">SFTP</bdi>), ראו את <a href="/he/docs/guides/network-engineer-ssh-serial-telnet">המדריך למהנדסי רשת</a>.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-hk-1">
+        <h3 id="faq-hk-1">איך מתקנים "<bdi dir="ltr">no matching host key type found. Their offer: ssh-rsa</bdi>"?</h3>
+        <p>הוסיפו <bdi dir="ltr">HostKeyAlgorithms</bdi> +<bdi dir="ltr">ssh-rsa</bdi> עבור ה־<bdi dir="ltr">host</bdi> הזה בלבד, בבלוק <bdi dir="ltr">Host</bdi> ב־~/.<bdi dir="ltr">ssh/config</bdi> או עם <bdi dir="ltr">ssh</bdi> -<bdi dir="ltr">o</bdi>. אם מתחברים עם מפתח <bdi dir="ltr">RSA</bdi>, הוסיפו גם <bdi dir="ltr">PubkeyAcceptedAlgorithms</bdi> +<bdi dir="ltr">ssh-rsa</bdi>. סימן הפלוס שומר על ברירות המחדל המודרניות בראש הרשימה. אל תשימו את השורות האלה תחת <bdi dir="ltr">Host</bdi> *.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-hk-2">
+        <h3 id="faq-hk-2">אפשר להפעיל מחדש את <bdi dir="ltr">ssh-dss</bdi> ב־<bdi dir="ltr">macOS 26</bdi>?</h3>
+        <p>לא. <bdi dir="ltr">macOS 26</bdi> מגיע עם <bdi dir="ltr">OpenSSH 10</bdi>, ו־<bdi dir="ltr">OpenSSH 10.0</bdi> הסיר את <bdi dir="ltr">DSA</bdi> לגמרי, ולכן <bdi dir="ltr">HostKeyAlgorithms</bdi> +<bdi dir="ltr">ssh-dss</bdi> נדחה עם <bdi dir="ltr">Bad key types</bdi>. צרו <bdi dir="ltr">host key</bdi> מסוג <bdi dir="ltr">RSA</bdi> בהתקן, שדרגו את ה־<bdi dir="ltr">firmware</bdi> שלו, או השתמשו מ־<bdi dir="ltr">jump host</bdi> ייעודי בלקוח שעדיין תומך ב־<bdi dir="ltr">DSA</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-hk-3">
+        <h3 id="faq-hk-3">בטוח להפעיל <bdi dir="ltr">ssh-rsa</bdi> ו־<bdi dir="ltr">diffie-hellman-group14-sha1</bdi>?</h3>
+        <p>הם חלשים מברירות המחדל כי הם נשענים על <bdi dir="ltr">SHA-1</bdi>, ולכן <bdi dir="ltr">OpenSSH</bdi> כיבה אותם. הפעלתם עבור התקן אחד בשמו ברשת ניהול היא פתרון זמני נפוץ; הפעלתם לכל <bdi dir="ltr">host</bdi> אינה כזו. <bdi dir="ltr">OpenSSH</bdi> עצמו מתאר זאת כזמני עד לשדרוג ההתקן.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">נקרא ב־4 בדצמבר 2026. עובדות על <bdi dir="ltr">OpenSSH</bdi> לקוחות מהערות הגרסה ומה־<bdi dir="ltr">manual</bdi> שלו. הקביעות על <bdi dir="ltr">MyXterm</bdi> לקוחות מהמאגר באותו יום; <q><bdi dir="ltr">planned</bdi></q> אומר שזה עוד לא נבנה.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-man">מדריך <bdi dir="ltr">OpenBSD</bdi>, <bdi dir="ltr">ssh_config</bdi>(5): <code>HostKeyAlgorithms</code>, <code>PubkeyAcceptedAlgorithms</code>, <code>KexAlgorithms</code>, <code>Ciphers</code>: <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-70">הערות הגרסה של <bdi dir="ltr">OpenSSH 7.0</bdi>, 11 באוגוסט 2015: <a href="https://www.openssh.org/txt/release-7.0"><bdi dir="ltr">openssh.org/txt/release-7.0</bdi></a></li>
+        <li id="s-82">הערות הגרסה של <bdi dir="ltr">OpenSSH 8.2</bdi>, 14 בפברואר 2020: <a href="https://www.openssh.org/txt/release-8.2"><bdi dir="ltr">openssh.org/txt/release-8.2</bdi></a></li>
+        <li id="s-88">הערות הגרסה של <bdi dir="ltr">OpenSSH 8.8</bdi>, 26 בספטמבר 2021: <a href="https://www.openssh.org/txt/release-8.8"><bdi dir="ltr">openssh.org/txt/release-8.8</bdi></a></li>
+        <li id="s-98">הערות הגרסה של <bdi dir="ltr">OpenSSH 9.8</bdi>, 1 ביולי 2024: <a href="https://www.openssh.org/txt/release-9.8"><bdi dir="ltr">openssh.org/txt/release-9.8</bdi></a></li>
+        <li id="s-100">הערות הגרסה של <bdi dir="ltr">OpenSSH 10.0</bdi>, 9 באפריל 2025: <a href="https://www.openssh.org/txt/release-10.0"><bdi dir="ltr">openssh.org/txt/release-10.0</bdi></a></li>
+        <li id="s-legacy"><bdi dir="ltr">OpenSSH</bdi>, <bdi dir="ltr">Using OpenSSH with legacy SSH implementations</bdi>: <a href="https://www.openssh.org/legacy.html"><bdi dir="ltr">openssh.org/legacy.html</bdi></a></li>
+        <li id="s-cisco"><bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Configure SSH on Routers</bdi> (מסמך 4145, עודכן ב־30 ביולי 2026): <a href="https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html"><bdi dir="ltr">cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html</bdi></a></li>
+        <li id="s-putty">מדריך <bdi dir="ltr">PuTTY</bdi>, פרק 4, בחירת סוג <bdi dir="ltr">host key</bdi>: <a href="https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter4.html"><bdi dir="ltr">the.earth.li</bdi>/~<bdi dir="ltr">sgtatham/putty/latest/htmldoc/Chapter4.html</bdi></a></li>
+        <li id="s-apnic"><bdi dir="ltr">APNIC Blog</bdi>, <bdi dir="ltr">SSH key exchange failures when managing legacy network devices</bdi>, 3 ביולי 2026: <a href="https://blog.apnic.net/2026/07/03/ssh-key-exchange-failures-when-managing-legacy-network-devices/"><bdi dir="ltr">blog.apnic.net/2026/07/03/ssh-key-exchange-failures-when-managing-legacy-network-devices</bdi></a></li>
+        <li id="s-features">רשימת היכולות של <bdi dir="ltr">MyXterm</bdi>, <bdi dir="ltr">SSH-106</bdi> (ה־<bdi dir="ltr">OpenSSH</bdi> של המערכת לא נדרס) ו־<bdi dir="ltr">SSH-015</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">docs/features.toml</bdi></a></li>
+        <li id="s-client">מנוע ה־<bdi dir="ltr">SSH</bdi> המובנה של <bdi dir="ltr">MyXterm</bdi>, העדפות אלגוריתמים והבדיקות שלהן: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/ssh/src/client.rs"><bdi dir="ltr">crates/ssh/src/client.rs</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-04">04.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-no-matching-host-key-type-ssh-rsa" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">OpenSSH</bdi> הוא פרויקט של <bdi dir="ltr">OpenBSD Foundation. Cisco</bdi> ו־<bdi dir="ltr">Cisco IOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Cisco Systems</bdi>, <bdi dir="ltr">Inc. PuTTY</bdi> הוא סימן מסחרי של בעליו. הם מוזכרים רק כדי לתאר תאימות.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-04">04.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

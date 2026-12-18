@@ -36,6 +36,14 @@
 /fr/release-notes /fr/docs/changelog 301
 /fr/docs/release-notes /fr/docs/changelog 301
 /fr/changelog /fr/docs/changelog 301
+/he/guides /he/docs/guides/ 301
+/he/guides/ /he/docs/guides/ 301
+/he/guides/manage-many-ssh-sessions /he/docs/guides/manage-many-ssh-sessions 301
+/he/guides/network-engineer-ssh-serial-telnet /he/docs/guides/network-engineer-ssh-serial-telnet 301
+/he/guides/what-is-a-connection-manager /he/articles/what-is-a-connection-manager 301
+/he/release-notes /he/docs/changelog 301
+/he/docs/release-notes /he/docs/changelog 301
+/he/changelog /he/docs/changelog 301
 /pt-br/guides /pt-br/docs/guides/ 301
 /pt-br/guides/ /pt-br/docs/guides/ 301
 /pt-br/guides/manage-many-ssh-sessions /pt-br/docs/guides/manage-many-ssh-sessions 301

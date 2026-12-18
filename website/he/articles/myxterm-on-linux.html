@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>חלופה ל־MobaXterm ל־Linux: מדריך MyXterm | MyXterm</title>
+  <meta name="description" content="MobaXterm הוא ל־Windows בלבד. MyXterm הוא לקוח SSH חינמי ל־Linux עם דפדפן SFTP: .deb, .rpm, AppImage, Wayland, צרור מפתחות, פורטים טוריים ומגבלות ידועות.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/myxterm-on-linux">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="חלופה ל־MobaXterm ל־Linux: מדריך MyXterm | MyXterm">
+  <meta property="og:description" content="MobaXterm הוא ל־Windows בלבד. MyXterm הוא לקוח SSH חינמי ל־Linux עם דפדפן SFTP: .deb, .rpm, AppImage, Wayland, צרור מפתחות, פורטים טוריים ומגבלות ידועות.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/myxterm-on-linux">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="חלופה ל־MobaXterm ל־Linux: מדריך MyXterm | MyXterm">
+  <meta name="twitter:description" content="MobaXterm הוא ל־Windows בלבד. MyXterm הוא לקוח SSH חינמי ל־Linux עם דפדפן SFTP: .deb, .rpm, AppImage, Wayland, צרור מפתחות, פורטים טוריים ומגבלות ידועות.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "MyXterm ב־Linux", "item": "https://myxterm.org/he/articles/myxterm-on-linux"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MyXterm ב־Linux: חלופה חינמית ל־MobaXterm ל־Linux, עם SFTP, keyring ופורטים טוריים", "description": "MobaXterm הוא ל־Windows בלבד. MyXterm הוא לקוח SSH חינמי ל־Linux עם דפדפן SFTP: .deb, .rpm, AppImage, Wayland, צרור מפתחות, פורטים טוריים ומגבלות ידועות.", "datePublished": "2026-12-06", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/myxterm-on-linux", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איזו חבילה ל־Linux לבחור?", "acceptedAnswer": {"@type": "Answer", "text": "ה־.deb ב־Debian, ב־Ubuntu ובנגזרותיהן, ה־.rpm ב־Fedora, ב־RHEL וב־openSUSE, ו־AppImage או .tar.gz בכל מקום אחר. כולם ל־x64 בלבד."}}, {"@type": "Question", "name": "האם MyXterm עובד ב־Wayland?", "acceptedAnswer": {"@type": "Answer", "text": "כן. הוא רץ באופן מקורי תחת Wayland ותחת X11. Wayland נבדק פחות מ־X11."}}, {"@type": "Question", "name": "למה MyXterm לא יכול לפתוח את מתאם ה־USB הטורי שלי?", "acceptedAnswer": {"@type": "Answer", "text": "כנראה המשתמש שלכם לא בקבוצה dialout (uucp ב־Arch). הריצו sudo usermod -aG dialout $USER, ואז התנתקו והתחברו מחדש."}}, {"@type": "Question", "name": "היכן MyXterm שומר את הסיסמאות שלי ב־Linux?", "acceptedAnswer": {"@type": "Answer", "text": "ב־Secret Service של שולחן העבודה שלכם, כמו GNOME Keyring, KWallet או KeePassXC. בלי אחד מהם MyXterm לא יכול לשמור סיסמאות; הוא אף פעם לא חוזר לשמירה בקובץ."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / <bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Linux</bdi></p>
+      <article class="doc guide">
+      <h1><bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Linux</bdi>: חלופה חינמית ל־<bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Linux</bdi>, עם <bdi dir="ltr">SFTP</bdi>, <bdi dir="ltr">keyring</bdi> ופורטים טוריים</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-06">06.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p data-i18n="fact"><strong>בקצרה.</strong> <bdi dir="ltr">MobaXterm</bdi> היא תוכנה ל־<bdi dir="ltr">Windows. MyXterm</bdi> היא חלופה חינמית ובקוד פתוח ל־<bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Linux</bdi>: לקוח <bdi dir="ltr">SSH</bdi> עם לשוניות ודפדפן <bdi dir="ltr">SFTP</bdi> למחשבי <bdi dir="ltr">x64</bdi> עם <bdi dir="ltr">Wayland</bdi> או <bdi dir="ltr">X11</bdi> ודרייבר <bdi dir="ltr">Vulkan</bdi>. התקינו את ה־<code>.deb</code> ב־<bdi dir="ltr">Debian</bdi> וב־<bdi dir="ltr">Ubuntu</bdi>, את ה־<code>.rpm</code> ב־<bdi dir="ltr">Fedora</bdi>, ב־<bdi dir="ltr">RHEL</bdi> וב־<bdi dir="ltr">openSUSE</bdi>, ואת ה־<bdi dir="ltr">AppImage</bdi> או את ה־<code>.tar.gz</code> הנייד בכל מקום אחר. החבילות עדיין לא חתומות ב־<bdi dir="ltr">GPG</bdi>, ולכן בדקו את ה־<bdi dir="ltr">SHA-256. SSH</bdi> משתמש כברירת מחדל ב־<bdi dir="ltr">OpenSSH</bdi> של המערכת וב־<code>~/.ssh/config</code>, הסיסמאות נשמרות ב־<bdi dir="ltr">Secret Service</bdi> (<bdi dir="ltr">GNOME Keyring</bdi>, <bdi dir="ltr">KWallet</bdi> או <bdi dir="ltr">KeePassXC</bdi>), ופורטים טוריים דורשים את הקבוצה <code>dialout</code>. נבדק ב־6 בדצמבר 2026 מול <bdi dir="ltr">v0.1.0</bdi>.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#requirements">מה צריך</a></li><li><a href="#install">אפשרויות התקנה</a></li><li><a href="#first-run">הפעלה ראשונה</a></li><li><a href="#desktop"><bdi dir="ltr">Wayland</bdi> ו־<bdi dir="ltr">X11</bdi></a></li><li><a href="#shells"><bdi dir="ltr">shells</bdi> מקומיים</a></li><li><a href="#ssh"><bdi dir="ltr">SSH</bdi></a></li><li><a href="#keyring">סיסמאות</a></li><li><a href="#serial">חיבור טורי</a></li><li><a href="#rdp"><bdi dir="ltr">Remote Desktop</bdi></a></li><li><a href="#keyboard">מקלדת</a></li><li><a href="#data">נתונים</a></li><li><a href="#limits">מגבלות ידועות</a></li><li><a href="#feedback">משוב</a></li><li><a href="#related">קשור</a></li><li><a href="#faq">שאלות נפוצות</a></li></ul></nav>
+
+      <h2 id="requirements">דרישות מערכת ל־<bdi dir="ltr">Linux</bdi></h2>
+      <ul data-i18n="fact">
+        <li>מחשב <bdi dir="ltr">x64</bdi> (<bdi dir="ltr">x86_64</bdi>). <bdi dir="ltr">ARM64</bdi> הוא יעד לבנייה מקוד המקור ואינו נבנה ב־<bdi dir="ltr">CI</bdi>.</li>
+        <li>סשן שולחן עבודה של <bdi dir="ltr">Wayland</bdi> או <bdi dir="ltr">X11</bdi>.</li>
+        <li>דרייבר <bdi dir="ltr">Vulkan</bdi>: הדרייברים של <bdi dir="ltr">Mesa</bdi> עבור <bdi dir="ltr">Intel</bdi> ו־<bdi dir="ltr">AMD</bdi> (<code>mesa-vulkan-drivers</code> ב־<bdi dir="ltr">Debian</bdi> וב־<bdi dir="ltr">Ubuntu</bdi>), או זה שמגיע עם הדרייבר הקנייני של <bdi dir="ltr">NVIDIA</bdi>. <code>vulkaninfo --summary</code> מתוך <code>vulkan-tools</code> מראה אם אחד מהם עובד.</li>
+        <li><bdi dir="ltr">libxkbcommon</bdi> עם החלק של <bdi dir="ltr">X11</bdi>, <bdi dir="ltr">libxcb</bdi>, <bdi dir="ltr">fontconfig</bdi>, <bdi dir="ltr">freetype</bdi> ו־<bdi dir="ltr">Vulkan loader</bdi>. החבילות <code>.deb</code> ו־<code>.rpm</code> מושכות אותם.</li>
+        <li>לסיסמאות שמורות, ספק <bdi dir="ltr">Secret Service: GNOME Keyring</bdi>, <bdi dir="ltr">KWallet 5.97</bdi> ואילך, או <bdi dir="ltr">KeePassXC</bdi>.</li>
+      </ul>
+
+      <h2 id="install">איך מתקינים את <bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Linux</bdi>: .<bdi dir="ltr">deb</bdi>, .<bdi dir="ltr">rpm</bdi>, <bdi dir="ltr">AppImage</bdi> או .<bdi dir="ltr">tar.gz</bdi></h2>
+      <p>כל הקבצים מגיעים מ־<a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">GitHub Releases</bdi></a>; <a href="/he/download-linux">דף ההורדה ל־<bdi dir="ltr">Linux</bdi></a> מפרט אותם עם ה־<bdi dir="ltr">SHA-256</bdi> שלהם. כש־<code>SHA256SUMS</code> באותה תיקייה, <code>sha256sum -c SHA256SUMS --ignore-missing</code> חייב להדפיס <bdi dir="ltr">OK</bdi> עבור הקובץ שלכם.</p>
+      <h3>.<bdi dir="ltr">deb: Debian</bdi>, <bdi dir="ltr">Ubuntu</bdi>, <bdi dir="ltr">Linux Mint</bdi>, <bdi dir="ltr">Pop</bdi>!_<bdi dir="ltr">OS</bdi></h3>
+      <pre><code>sudo apt install ./myxterm_&lt;ver&gt;_amd64.deb</code></pre>
+      <p data-i18n="fact">השאירו את ה־<code>./</code>: הוא אומר ל־<bdi dir="ltr">apt</bdi> להשתמש בקובץ המקומי. הוא מתקין את <code>/usr/bin/myxterm</code>, את עוזר ה־<bdi dir="ltr">RDP</bdi> ופריט בתפריט, וה־<bdi dir="ltr">apt</bdi> מתקין את הספריות. הודעה שההורדה מתבצעת ללא <bdi dir="ltr">sandbox</bdi> כ־<bdi dir="ltr">root</bdi> אינה מזיקה עבור קובץ מקומי.</p>
+      <h3>.<bdi dir="ltr">rpm: Fedora</bdi>, <bdi dir="ltr">RHEL</bdi> ותואמות, <bdi dir="ltr">openSUSE</bdi></h3>
+      <pre><code>sudo dnf install ./myxterm-&lt;ver&gt;-1.x86_64.rpm</code></pre>
+      <p data-i18n="fact">ב־<bdi dir="ltr">openSUSE</bdi> השתמשו ב־<code>sudo zypper install</code> עם אותו קובץ; <bdi dir="ltr">zypper</bdi> עשוי להזהיר שהחבילה לא חתומה.</p>
+      <h3><bdi dir="ltr">AppImage</bdi>: כל הפצה</h3>
+      <pre><code>chmod +x MyXterm-&lt;ver&gt;-x86_64.AppImage
+./MyXterm-&lt;ver&gt;-x86_64.AppImage</code></pre>
+      <p data-i18n="fact">קובץ אחד, בלי התקנה ובלי פריט בתפריט. <bdi dir="ltr">AppImage</bdi> נטען בעצמו עם <bdi dir="ltr">FUSE</bdi>; אם הוא לא עולה ומוזכר בהודעה <bdi dir="ltr">FUSE</bdi>, התקינו <code>fuse3</code> או הריצו אותו עם <code>--appimage-extract-and-run</code>.</p>
+      <h3>.<bdi dir="ltr">tar.gz</bdi>: נייד</h3>
+      <p data-i18n="fact">חלצו אותו והריצו <code>./myxterm</code>. בגלל הקובץ <code>MyXterm.portable</code>, <bdi dir="ltr">sessions</bdi>, הגדרות, <bdi dir="ltr">tunnels</bdi>, לוגים ו־<bdi dir="ltr">hosts</bdi> מהימנים של <bdi dir="ltr">SSH</bdi> נשמרים בתיקיית <code>data</code> ליד התוכנה; מחקו את הקובץ הזה כדי להשתמש ב־<code>~/.config/myxterm</code> במקום. הארכיון לא יכול למשוך ספריות: ב־<bdi dir="ltr">Ubuntu desktop</bdi> חדש ייתכן שתצטרכו <code>sudo apt install libxkbcommon-x11-0 libxcb-xkb1</code>.</p>
+      <h3>אילו הפצות נבדקות</h3>
+      <p data-i18n="fact">כל לילה ה־<bdi dir="ltr">CI</bdi> מתקין את החבילות עם מנהל החבילות של כל הפצה בקונטיינר חדש, מפעיל אותן, משדרג אותן מה־<bdi dir="ltr">build</bdi> הקודם ומסיר אותן שוב: את ה־<code>.deb</code> ב־<bdi dir="ltr">Ubuntu 22.04</bdi>, 24.04 ו־26.04 וב־<bdi dir="ltr">Debian 12</bdi>, את ה־<code>.rpm</code> ב־<bdi dir="ltr">Rocky Linux 9</bdi>, ב־<bdi dir="ltr">AlmaLinux 9</bdi> וב־<bdi dir="ltr">Fedora</bdi> הנוכחית, ואת ה־<bdi dir="ltr">AppImage</bdi> ב־<bdi dir="ltr">Ubuntu 24.04</bdi> עם <bdi dir="ltr">FUSE</bdi> ובלעדיו. לקונטיינרים האלה אין מסך. ידנית, <bdi dir="ltr">MyXterm</bdi> רץ על שולחן עבודה <bdi dir="ltr">GNOME</bdi> של <bdi dir="ltr">Ubuntu 26.04</bdi> תחת <bdi dir="ltr">Wayland</bdi> ו־<bdi dir="ltr">X11</bdi>, וצילומי המסך בדף הזה לקוחים משולחן עבודה של <bdi dir="ltr">Linux</bdi> מ־6 בדצמבר 2026. הפצות עם ספריית <bdi dir="ltr">C</bdi> ישנה יותר מזו של <bdi dir="ltr">Ubuntu 24.04</bdi> עשויות לא להריץ את החבילות; בנו שם מקוד המקור.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hosts-dark.png"><img src="/assets/os/linux-hosts-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="הדף Hosts עם sessions שמורים עם תגיות PROD, STG ו־LAB, ערכת נושא כהה."></a><figcaption>הדף <bdi dir="ltr">Hosts</bdi> ב־<bdi dir="ltr">Linux. hosts</bdi> להדגמה בכתובות שמיועדות לתיעוד. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="first-run">הפעלה ראשונה וה־<bdi dir="ltr">sessions</bdi> הישנים שלכם</h2>
+      <p data-i18n="fact">ב־<bdi dir="ltr">Linux</bdi> אין שלב של <bdi dir="ltr">SmartScreen</bdi> או <bdi dir="ltr">Gatekeeper</bdi>, אבל החבילות עדיין לא נושאות חתימת <bdi dir="ltr">GPG</bdi>, ולכן בדקו את ה־<bdi dir="ltr">SHA-256</bdi> לפני ההתקנה. הפעילו את <bdi dir="ltr">MyXterm</bdi> מתפריט האפליקציות או הריצו <code>myxterm</code>; הוא נפתח בדף <bdi dir="ltr">Hosts</bdi>. <code>MYXTERM_DEMO=1 myxterm</code> מפעיל אותו עם <bdi dir="ltr">hosts</bdi> סינתטיים שלעולם לא נשמרים. <strong><bdi dir="ltr">Import</bdi></strong> בדף <bdi dir="ltr">Hosts</bdi> קורא <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">PuTTY</bdi> ו־<bdi dir="ltr">SecureCRT</bdi>, אף פעם לא את הסיסמאות שלהם.</p>
+
+      <h2 id="desktop">האם <bdi dir="ltr">MyXterm</bdi> עובד ב־<bdi dir="ltr">Wayland</bdi> וב־<bdi dir="ltr">X11</bdi>?</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> מצייר את החלון שלו דרך <bdi dir="ltr">Vulkan</bdi> ורץ באופן מקורי תחת <bdi dir="ltr">Wayland</bdi> ותחת <bdi dir="ltr">X11</bdi>. ב־<bdi dir="ltr">Wayland</bdi> הוא מצייר פס כותרת משלו; תחת <bdi dir="ltr">X11</bdi> מנהל החלונות מצייר אותו. מזהה האפליקציה <code>org.myxterm.MyXterm</code> הוא גם ה־<code>app_id</code> של <bdi dir="ltr">Wayland</bdi> וגם ה־<code>WM_CLASS</code> של <bdi dir="ltr">X11</bdi>, לצורך כללי חלונות. <bdi dir="ltr">Wayland</bdi> נבדק פחות מ־<bdi dir="ltr">X11</bdi>. אם <bdi dir="ltr">MyXterm</bdi> לא עולה, ודאו שאתם בסשן שולחן עבודה ושהפקודה <code>vulkaninfo --summary</code> מציגה את ה־<bdi dir="ltr">GPU</bdi> שלכם.</p>
+
+      <h2 id="shells"><bdi dir="ltr">shells</bdi> מקומיים</h2>
+      <p data-i18n="fact">לשונית מקומית חדשה מריצה את ה־<bdi dir="ltr">login shell</bdi> שלכם מ־<code>$SHELL</code> עם <code>-l</code>, כך שהפרופיל וה־<code>PATH</code> שלכם נטענים; בלי <code>$SHELL</code> זה <code>/bin/bash</code>. בורר ה־<bdi dir="ltr">shell</bdi> מציג את ה־<bdi dir="ltr">shells</bdi> שב־<code>/etc/shells</code> ואת <bdi dir="ltr">zsh</bdi>, <bdi dir="ltr">bash</bdi>, <bdi dir="ltr">fish</bdi>, <bdi dir="ltr">nushell</bdi> ו־<bdi dir="ltr">pwsh</bdi> כשהם ב־<code>PATH</code> שלכם.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-terminal-split-dark.png"><img src="/assets/os/linux-terminal-split-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="לשונית מפוצלת לשתי חלוניות מסוף, לכל אחת פס זהות משלה."></a><figcaption>שתי חלוניות מקומיות בלשונית אחת. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="ssh"><bdi dir="ltr">SSH</bdi> עם <bdi dir="ltr">OpenSSH</bdi> ו־~/.<bdi dir="ltr">ssh/config</bdi>, ודפדפן <bdi dir="ltr">SFTP</bdi></h2>
+      <p data-i18n="fact">ב־<bdi dir="ltr">Linux sessions</bdi> חדשים של <bdi dir="ltr">SSH</bdi> משתמשים ב־<bdi dir="ltr">OpenSSH</bdi> של המערכת, ולכן <code>~/.ssh/config</code>, ה־<bdi dir="ltr">agent</bdi> והמפתחות שלכם עובדים כמו במסוף. ה־<bdi dir="ltr">hosts</bdi> שב־<code>~/.ssh/config</code> מופיעים, לקריאה בלבד, בסרגל הצד, ולוח הפקודות מוצא אותם. אפשר לבחור את המנוע המובנה לכל <bdi dir="ltr">session</bdi> בנפרד. שני המנועים סומכים על אותו <code>~/.ssh/known_hosts</code>; ה־<code>.tar.gz</code> שומר קובץ משלו ב־<code>data/ssh/known_hosts</code>.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-hostkey-dark.png"><img src="/assets/os/linux-hostkey-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="כרטיס host key חדש עם סוג המפתח, ה־fingerprint מסוג SHA256 והכפתורים Trust and save, Trust once ו־Cancel."></a><figcaption>בדיקת <bdi dir="ltr">host key</bdi> בחיבור הראשון. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <p data-i18n="fact">בלשונית <bdi dir="ltr">SSH</bdi> חלונית <bdi dir="ltr">Files</bdi> גולשת בשרת דרך <bdi dir="ltr">SFTP</bdi>, באותו חיבור, וה־<bdi dir="ltr">Commander</bdi> מעתיק בין המחשב הזה לשרת בשתי חלוניות. <bdi dir="ltr">sessions</bdi> עם התג <bdi dir="ltr">PROD</bdi> מקבלים פס זהות אדום ושואלים לפני הדבקה עם מעבר שורה.</p>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-files-dark.png"><img src="/assets/os/linux-files-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="מסוף SSH עם חלונית Files (SFTP) לצידו."></a><figcaption>חלונית <bdi dir="ltr">Files</bdi> ליד <bdi dir="ltr">session</bdi> של <bdi dir="ltr">SSH</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-commander-dark.png"><img src="/assets/os/linux-commander-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="Commander: המחשב הזה והשרת זה לצד זה, עם העתקה מאומתת בשורת המצב."></a><figcaption><bdi dir="ltr">Commander</bdi>, עם העתקה שנבדקה ב־<bdi dir="ltr">SHA-256</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+      <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/linux-prod-strip-dark.png"><img src="/assets/os/linux-prod-strip-dark.png" width="1128" height="732" loading="lazy" decoding="async" alt="session של SSH מסומן PROD: תווית וקו אדומים על פס הזהות, ו־PROD בלשונית ובשורת המצב."></a><figcaption><bdi dir="ltr">session</bdi> שסומן <bdi dir="ltr">PROD</bdi>. <span class="view-hint">הצגת החלון המלא</span></figcaption></figure>
+
+      <h2 id="keyring">איפה הסיסמאות נשמרות? ה־<bdi dir="ltr">Secret Service</bdi></h2>
+      <p data-i18n="fact">סיסמאות שמורות וסודות אחרים נשמרים ב־<bdi dir="ltr">Secret Service</bdi> דרך <bdi dir="ltr">D-Bus</bdi>, באוסף ברירת המחדל שלו, עם התווית <code>MyXterm credential &lt;id&gt;</code> והתכונה <code>application = org.myxterm.MyXterm</code>. התוויות אף פעם לא מכילות שמות <bdi dir="ltr">hosts</bdi> או משתמשים. <bdi dir="ltr">GNOME Keyring</bdi> נבדק ידנית ב־<bdi dir="ltr">Ubuntu 26.04</bdi>. במחשב בלי <bdi dir="ltr">Secret Service</bdi>, כמו שרת בלי סשן שולחן עבודה, <bdi dir="ltr">MyXterm</bdi> אומר זאת ולא שומר את הסוד; הוא אף פעם לא חוזר לשמירה בקובץ.</p>
+
+      <h2 id="serial">קונסולות טוריות: הקבוצה <bdi dir="ltr">dialout</bdi> ו־/<bdi dir="ltr">dev/ttyUSB0</bdi></h2>
+      <p data-i18n="fact">התקנים טוריים כמו <code>/dev/ttyUSB0</code> שייכים לקבוצה <code>dialout</code> (<code>uucp</code> ב־<bdi dir="ltr">Arch</bdi>). הוסיפו את עצמכם פעם אחת, ואז התנתקו והתחברו מחדש:</p>
+      <pre><code>sudo usermod -aG dialout $USER</code></pre>
+      <p data-i18n="fact">בלי זה, פתיחת הפורט נכשלת בשגיאת הרשאות שאומרת את אותו דבר. רשימת הפורטים נקראת ברגע שפותחים אותה, ולכן חברו קודם את המתאם. <bdi dir="ltr">presets</bdi> לקונסולות של <bdi dir="ltr">Cisco</bdi>, <bdi dir="ltr">Juniper</bdi>, <bdi dir="ltr">Arista</bdi> ו־<bdi dir="ltr">FortiGate</bdi> ממלאים את הגדרות הקו שהיצרנים מתעדים, ו־<kbd>Ctrl+Shift+F9</kbd> שולח <bdi dir="ltr">BREAK</bdi>. החיבור הטורי נבדק על זוג פורטים וירטואליים ב־<bdi dir="ltr">Mac</bdi>; ב־<bdi dir="ltr">Linux</bdi> הוא עדיין לא נבדק ידנית.</p>
+
+      <h2 id="rdp"><bdi dir="ltr">Remote Desktop</bdi> (<bdi dir="ltr">RDP</bdi>), <bdi dir="ltr">VNC</bdi> והפניית <bdi dir="ltr">X11</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">RDP</bdi> נפתחים כברירת מחדל בלשונית של <bdi dir="ltr">MyXterm</bdi>; כל חבילה כוללת את העוזר שהלשונית צריכה. הלשונית עדיין ניסיונית (סטטוס חלקי). היא עובדת עם <bdi dir="ltr">xrdp</bdi> ועם שרתי <bdi dir="ltr">Windows. GNOME Remote Desktop</bdi>, שרת ה־<bdi dir="ltr">RDP</bdi> המוגדר כברירת מחדל ב־<bdi dir="ltr">Ubuntu</bdi> הנוכחי, סוגר את החיבור אחרי הכניסה, כי הלשונית עדיין לא מדברת את ה־<bdi dir="ltr">graphics pipeline</bdi> שהוא דורש. אם תבחרו באפליקציית המערכת ב־<strong><bdi dir="ltr">Settings</bdi> › <bdi dir="ltr">Remote desktop</bdi></strong>, ה־<bdi dir="ltr">sessions</bdi> נפתחים ב־<bdi dir="ltr">Remmina</bdi>, או ב־<bdi dir="ltr">FreeRDP</bdi> כש־<bdi dir="ltr">Remmina</bdi> לא מותקן. <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">VNC</bdi> נפתחים כברירת מחדל בלשונית של <bdi dir="ltr">MyXterm</bdi> מאז 0.1.3, ועד כה נוסו ידנית רק ב־<bdi dir="ltr">macOS</bdi>; כשנבחרת אפליקציית המערכת הם נפתחים ב־<bdi dir="ltr">vncviewer</bdi> או ב־<bdi dir="ltr">Remmina</bdi>. הפניית <bdi dir="ltr">X11</bdi> נבדקת מול <bdi dir="ltr">Xvfb</bdi> ב־<bdi dir="ltr">CI</bdi>, ועדיין לא על שולחנות עבודה של <bdi dir="ltr">Xorg</bdi> או <bdi dir="ltr">XWayland</bdi>.</p>
+
+      <h2 id="keyboard">קיצורי מקלדת ב־<bdi dir="ltr">Linux</bdi></h2>
+      <p data-i18n="fact">קיצורי האפליקציה משתמשים ב־<bdi dir="ltr">Ctrl+Shift</bdi>, כמו ב־<bdi dir="ltr">GNOME Terminal</bdi>: <kbd>Ctrl+Shift+T</kbd> לשונית חדשה, <kbd>Ctrl+Shift+W</kbd> סגירת לשונית, <kbd>Ctrl+Shift+K</kbd> לוח פקודות, <kbd>Ctrl+Shift+C</kbd> ו־<kbd>Ctrl+Shift+V</kbd> העתקה והדבקה, <kbd>Ctrl+Shift+D</kbd> ו־<kbd>Ctrl+Shift+S</kbd> פיצול ימינה ולמטה, <kbd>Alt+1</kbd> עד <kbd>Alt+9</kbd> מעבר בין לשוניות. אף קיצור לא דורש <bdi dir="ltr">Alt</bdi> ו־<bdi dir="ltr">Shift</bdi> יחד, ולכן הם עובדים גם היכן ש־<bdi dir="ltr">Alt+Shift</bdi> מחליף את פריסת המקלדת.</p>
+
+      <h2 id="data">איפה <bdi dir="ltr">MyXterm</bdi> שומר את הנתונים שלכם, ואיך מסירים אותו</h2>
+      <ul data-i18n="fact">
+        <li><strong><bdi dir="ltr">Sessions</bdi>, הגדרות, <bdi dir="ltr">tunnels</bdi> ולוגים:</strong> <code>~/.config/myxterm</code> (או <code>$XDG_CONFIG_HOME/myxterm</code>), או תיקיית <code>data</code> של ה־<code>.tar.gz</code>.</li>
+        <li><strong>הסרה:</strong> <code>sudo apt remove myxterm</code> או <code>sudo dnf remove myxterm</code>; מחקו את ה־<bdi dir="ltr">AppImage</bdi> או את התיקייה. אחר כך <code>rm -r ~/.config/myxterm</code> ו־<code>secret-tool clear application org.myxterm.MyXterm</code> אם אתם רוצים שהנתונים והסודות שלכם ייעלמו.</li>
+      </ul>
+
+      <h2 id="limits">מגבלות ידועות ב־<bdi dir="ltr">Linux</bdi></h2>
+      <ul data-i18n="fact">
+        <li>החבילות לא חתומות ב־<bdi dir="ltr">GPG</bdi>, ועדיין אין <bdi dir="ltr">repository</bdi> של <bdi dir="ltr">apt</bdi> או <bdi dir="ltr">dnf</bdi>; <bdi dir="ltr">Flatpak</bdi> אפשרי בהמשך.</li>
+        <li><bdi dir="ltr">x64</bdi> בלבד. הפצות עם ספריית <bdi dir="ltr">C</bdi> ישנה יותר מזו של <bdi dir="ltr">Ubuntu 24.04</bdi> לא נבדקו.</li>
+        <li><bdi dir="ltr">Wayland</bdi> נבדק פחות מ־<bdi dir="ltr">X11</bdi>; דרייברים של <bdi dir="ltr">GPU</bdi> ושולחנות עבודה אחרים מלבד <bdi dir="ltr">GNOME</bdi> לא נבדקו ידנית.</li>
+        <li>לשונית ה־<bdi dir="ltr">RDP</bdi> עדיין לא יכולה להתחבר ל־<bdi dir="ltr">GNOME Remote Desktop</bdi>; הפניית <bdi dir="ltr">X11</bdi> חלקית.</li>
+        <li>קלט מורכב של שיטות קלט עם <bdi dir="ltr">IBus</bdi> או <bdi dir="ltr">fcitx5</bdi> לא נבדק.</li>
+        <li>קיצורים עם <bdi dir="ltr">Shift</bdi> ומקש פיסוק עוקבים אחרי הפריסה האמריקאית.</li>
+      </ul>
+      <h2 id="feedback">ספרו לנו מה לא עובד</h2>
+      <p>אם משהו לא עובד ב־<bdi dir="ltr">Linux</bdi>, או עובד אחרת ממה שכתוב בדף הזה, פתחו <a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">GitHub Discussion</bdi></a> או <a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">issue</bdi></a>. כתבו באיזו גרסה, באיזו אפשרות התקנה, ומה ציפיתם שיקרה. רוב התיקונים יוצאים תוך שעות עד ימים, והערות הגרסה מפרטות מה השתנה.</p>
+
+      <h2 id="related">מדריכים והשוואות קשורים</h2>
+      <ul>
+        <li><a href="/he/download-linux">הורדת <bdi dir="ltr">MyXterm</bdi> ל־<bdi dir="ltr">Linux</bdi></a></li>
+        <li><a href="/he/articles/myxterm-on-windows"><bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">Windows</bdi></a></li>
+        <li><a href="/he/articles/myxterm-on-macos"><bdi dir="ltr">MyXterm</bdi> ב־<bdi dir="ltr">macOS</bdi></a></li>
+        <li><a href="/he/mobaxterm-alternative">איך <bdi dir="ltr">MyXterm</bdi> משתווה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+        <li><a href="/he/articles/move-mobaxterm-sessions-to-mac-linux">איך מעבירים את ה־<bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">MobaXterm</bdi> ל־<bdi dir="ltr">Mac</bdi> או ל־<bdi dir="ltr">Linux</bdi></a></li>
+        <li><a href="/he/ssh-client-mac-linux">לקוח <bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">Mac</bdi> ול־<bdi dir="ltr">Linux</bdi></a></li>
+        <li><a href="/he/alternatives"><bdi dir="ltr">MyXterm</bdi> בהשוואה ללקוחות <bdi dir="ltr">SSH</bdi> אחרים</a></li>
+      </ul>
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-1">
+        <h3 id="faq-lin-1">איזו חבילה ל־<bdi dir="ltr">Linux</bdi> לבחור?</h3>
+        <p>ה־<code>.deb</code> ב־<bdi dir="ltr">Debian</bdi>, ב־<bdi dir="ltr">Ubuntu</bdi> ובנגזרותיהן, ה־<code>.rpm</code> ב־<bdi dir="ltr">Fedora</bdi>, ב־<bdi dir="ltr">RHEL</bdi> וב־<bdi dir="ltr">openSUSE</bdi>, ו־<bdi dir="ltr">AppImage</bdi> או <code>.tar.gz</code> בכל מקום אחר. כולם ל־<bdi dir="ltr">x64</bdi> בלבד.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-2">
+        <h3 id="faq-lin-2">האם <bdi dir="ltr">MyXterm</bdi> עובד ב־<bdi dir="ltr">Wayland</bdi>?</h3>
+        <p>כן. הוא רץ באופן מקורי תחת <bdi dir="ltr">Wayland</bdi> ותחת <bdi dir="ltr">X11. Wayland</bdi> נבדק פחות מ־<bdi dir="ltr">X11</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-3">
+        <h3 id="faq-lin-3">למה <bdi dir="ltr">MyXterm</bdi> לא יכול לפתוח את מתאם ה־<bdi dir="ltr">USB</bdi> הטורי שלי?</h3>
+        <p>כנראה המשתמש שלכם לא בקבוצה <code>dialout</code> (<code>uucp</code> ב־<bdi dir="ltr">Arch</bdi>). הריצו <code>sudo usermod -aG dialout $USER</code>, ואז התנתקו והתחברו מחדש.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-lin-4">
+        <h3 id="faq-lin-4">היכן <bdi dir="ltr">MyXterm</bdi> שומר את הסיסמאות שלי ב־<bdi dir="ltr">Linux</bdi>?</h3>
+        <p>ב־<bdi dir="ltr">Secret Service</bdi> של שולחן העבודה שלכם, כמו <bdi dir="ltr">GNOME Keyring</bdi>, <bdi dir="ltr">KWallet</bdi> או <bdi dir="ltr">KeePassXC</bdi>. בלי אחד מהם <bdi dir="ltr">MyXterm</bdi> לא יכול לשמור סיסמאות; הוא אף פעם לא חוזר לשמירה בקובץ.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <ol data-i18n="fact" class="small">
+        <li><a href="/he/download-linux"><bdi dir="ltr">MyXterm</bdi> ל־<bdi dir="ltr">Linux</bdi></a>: דרישות, קבצים, התקנה, נתונים והסרה.</li>
+        <li><bdi dir="ltr">changelog</bdi> של <bdi dir="ltr">MyXterm</bdi>, 0.1.0 והמגבלות הידועות שלה: <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a></li>
+        <li>בדיקת התקנת חבילות לילית: <a href="https://github.com/adramelech/MyXterm/blob/main/.github/workflows/package-install.yml"><bdi dir="ltr">package-install.yml</bdi></a></li>
+        <li>בדיקת מעבדה ב־<bdi dir="ltr">Linux</bdi>, 29 בנובמבר 2026: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LINUX_LAB_2026-11-29.md"><bdi dir="ltr">docs/testing/LINUX_LAB_2026-11-29.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/myxterm-on-linux" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/myxterm-on-linux" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/myxterm-on-linux" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/myxterm-on-linux" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/myxterm-on-linux" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/myxterm-on-linux" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/myxterm-on-linux" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/myxterm-on-linux" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">KiTTY</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Royal TSX</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Remmina</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">electerm</bdi>, Á<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi>, <bdi dir="ltr">1Password</bdi>, <bdi dir="ltr">Bitwarden</bdi> ו־<bdi dir="ltr">KeePassXC</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

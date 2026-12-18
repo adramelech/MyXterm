@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>למה ה־build שלנו ל־Windows נכשל על Windows נקי | MyXterm</title>
+  <meta name="description" content="ההורדה שלנו ל־Windows יצאה עם 0xC0000135 ב־Windows Server נקי. איך RUSTFLAGS דרס את +crt-static, למה CI פספס, והבדיקה שהוספנו.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/windows-build-did-not-start">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="למה ה־build שלנו ל־Windows נכשל על Windows נקי | MyXterm">
+  <meta property="og:description" content="ההורדה שלנו ל־Windows יצאה עם 0xC0000135 ב־Windows Server נקי. איך RUSTFLAGS דרס את +crt-static, למה CI פספס, והבדיקה שהוספנו.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/windows-build-did-not-start">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="למה ה־build שלנו ל־Windows נכשל על Windows נקי | MyXterm">
+  <meta name="twitter:description" content="ההורדה שלנו ל־Windows יצאה עם 0xC0000135 ב־Windows Server נקי. איך RUSTFLAGS דרס את +crt-static, למה CI פספס, והבדיקה שהוספנו.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "build של Windows על Windows נקי", "item": "https://myxterm.org/he/articles/windows-build-did-not-start"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "למה ה־build שלנו ל־Windows לא עלה על Windows נקי", "description": "ההורדה שלנו ל־Windows יצאה עם 0xC0000135 ב־Windows Server נקי. איך RUSTFLAGS דרס את +crt-static, למה CI פספס, והבדיקה שהוספנו.", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/windows-build-did-not-start", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/windows-build-did-not-start" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/windows-build-did-not-start" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/windows-build-did-not-start" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/windows-build-did-not-start" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/windows-build-did-not-start" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/windows-build-did-not-start" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/windows-build-did-not-start" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / ה־<bdi dir="ltr">build</bdi> ל־<bdi dir="ltr">Windows</bdi> על <bdi dir="ltr">Windows</bdi> נקי</p>
+      <article class="doc guide">
+      <h1>למה ה־<bdi dir="ltr">build</bdi> שלנו ל־<bdi dir="ltr">Windows</bdi> לא עלה על <bdi dir="ltr">Windows</bdi> נקי</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-01">01.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> כל הורדה ל־<bdi dir="ltr">Windows</bdi> שנבנתה ב־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi> שלנו נזקקה ל־<code>VCRUNTIME140.dll</code>, ולכן ב־<bdi dir="ltr">Windows</bdi> בלי <bdi dir="ltr">Visual C++ redistributable</bdi> היא יצאה עם <bdi dir="ltr">0xC0000135</bdi> לפני שציירה משהו. הקובץ <code>.cargo/config.toml</code> שלנו מבקש <bdi dir="ltr">C runtime</bdi> סטטי, אבל ב־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi> הוגדר <code>RUSTFLAGS</code>, ואז <bdi dir="ltr">Cargo</bdi> מתעלם מהדגלים של קובץ ה־<bdi dir="ltr">config. CI</bdi> לא שם לב כי במכונות ה־<bdi dir="ltr">build</bdi> מותקן ה־<bdi dir="ltr">redistributable</bdi>. שרת מעבדה בלעדיו תפס את זה ב־30 בנובמבר 2026.</p>
+      </div>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#symptom">התסמין</a></li><li><a href="#cause">הסיבה</a></li><li><a href="#ci">למה <bdi dir="ltr">CI</bdi> היה ירוק</a></li><li><a href="#fix">התיקון</a></li><li><a href="#after">אחרי התיקון</a></li><li><a href="#lessons">מה שינינו באופן שבו אנחנו בודקים</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="symptom">התסמין</h2>
+      <p>ב־30 בנובמבר 2026 הקמנו <bdi dir="ltr">OpenSSH Server</bdi> על מכונה וירטואלית עם <bdi dir="ltr">Windows Server 2022</bdi> (<bdi dir="ltr">build 20348</bdi>) במעבדה, כדי להריץ בדיקות <bdi dir="ltr">Windows</bdi> מ־<bdi dir="ltr">Mac</bdi> דרך <bdi dir="ltr">SSH</bdi>. הדבר הראשון שהרצנו היה ה־<bdi dir="ltr">zip</bdi> הנייד מה־<bdi dir="ltr">build</bdi> האחרון של ה־<bdi dir="ltr">release</bdi>. <code>myxterm.exe --version</code> לא הדפיס דבר ויצא עם קוד <bdi dir="ltr">0xC0000135</bdi>. כך גם <code>--self-check</code>.</p>
+      <p><bdi dir="ltr">0xC0000135</bdi> הוא <code>STATUS_DLL_NOT_FOUND</code>: <bdi dir="ltr">Windows</bdi> לא הצליח לטעון <bdi dir="ltr">DLL</bdi> שהתוכנית מייבאת, ולכן התוכנית מעולם לא הגיעה לשורה הראשונה שלה. טבלת ה־<bdi dir="ltr">import</bdi> של <code>myxterm.exe</code> כללה את <code>VCRUNTIME140.dll</code>, ה־<bdi dir="ltr">C runtime</bdi> של <bdi dir="ltr">Microsoft</bdi> שמגיע עם <bdi dir="ltr">Visual C++ redistributable</bdi>. ב־<bdi dir="ltr">Windows Server</bdi> טרי הוא לא קיים. ה־<bdi dir="ltr">zip</bdi>, ה־<bdi dir="ltr">MSI</bdi> וחבילת ה־<bdi dir="ltr">Store</bdi> כולם מכילים את אותו <bdi dir="ltr">exe</bdi>, ולכן שלושתם הושפעו.</p>
+      <p class="small muted"><bdi dir="ltr">PowerShell</bdi> מציג את קוד היציאה הזה כ־<code>-1073741515</code>: אותם 32 ביטים, שנקראים כמספר עם סימן.</p>
+
+      <h2 id="cause">הסיבה: משתנה סביבה אחד</h2>
+      <p>תוכניות <bdi dir="ltr">Rust</bdi> שנבנות ל־<bdi dir="ltr">Windows</bdi> עם שרשרת הכלים <bdi dir="ltr">MSVC</bdi> מקשרות את ה־<bdi dir="ltr">C runtime</bdi> באופן דינמי, אלא אם מבקשים אחרת באמצעות <code>+crt-static</code> <a class="src" href="#s-rust-crt">[3]</a>. אנחנו ביקשנו, ב־<code>.cargo/config.toml</code>:</p>
+      <pre data-i18n="skip"><code>[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]</code></pre>
+      <p>ה־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi> מגדיר <code>RUSTFLAGS: -D warnings</code> בכל <bdi dir="ltr">job</bdi>, כדי שאזהרה תכשיל את ה־<bdi dir="ltr">build. Cargo</bdi> לוקח דגלי קומפיילר נוספים ממקור אחד בלבד. אם <code>RUSTFLAGS</code> מוגדר, ה־<code>rustflags</code> שבקובץ ההגדרות לא ממוזגים אליו; הם מתעלמים מהם <a class="src" href="#s-cargo-config">[4]</a>. לכן ה־<bdi dir="ltr">build</bdi> של ה־<bdi dir="ltr">release</bdi> הודר עם <code>-D warnings</code> ותו לא, וקישר את ה־<bdi dir="ltr">C runtime</bdi> כ־<bdi dir="ltr">DLL</bdi>.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgw-title dgw-desc" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgw-title">איפה אבד הדגל של ה־<bdi dir="ltr">C runtime</bdi> הסטטי</title>
+          <desc id="dgw-desc"><bdi dir="ltr">Cargo</bdi> משתמש ב־<bdi dir="ltr">RUSTFLAGS</bdi> מה־<bdi dir="ltr">workflow</bdi> ומתעלם מה־<bdi dir="ltr">rustflags</bdi> שב־.<bdi dir="ltr">cargo/config.toml</bdi>. קובץ ה־<bdi dir="ltr">exe</bdi> מייבא אז את <bdi dir="ltr">VCRUNTIME140.dll</bdi>. הוא עולה במכונת ה־<bdi dir="ltr">build</bdi>, שבה מותקן <bdi dir="ltr">Visual C++ redistributable</bdi>, ונכשל ב־<bdi dir="ltr">Windows</bdi> נקי.</desc>
+          <defs><marker id="dgw-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="20" y="20" width="320" height="64" rx="8"/>
+          <text class="dg-mono" x="36" y="46" data-i18n="skip">.cargo/config.toml</text>
+          <text class="dg-small" x="36" y="70">מבקש +<bdi dir="ltr">crt-static</bdi>: מתעלמים</text>
+          <rect class="dg-accent" x="380" y="20" width="320" height="64" rx="8"/>
+          <text class="dg-mono" x="396" y="46" data-i18n="skip">RUSTFLAGS="-D warnings"</text>
+          <text class="dg-small" x="396" y="70">מוגדר על ידי ה־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi>: בשימוש</text>
+          <line class="dg-line" x1="540" y1="84" x2="400" y2="122" marker-end="url(#dgw-ah)"/>
+          <line class="dg-dash" x1="180" y1="84" x2="320" y2="122"/>
+          <rect class="dg-box" x="200" y="124" width="320" height="56" rx="8"/>
+          <text class="dg-mono" x="216" y="148" data-i18n="skip">myxterm.exe</text>
+          <text class="dg-small" x="216" y="170">מייבא את <bdi dir="ltr">VCRUNTIME140.dll</bdi></text>
+          <line class="dg-line" x1="300" y1="180" x2="190" y2="220" marker-end="url(#dgw-ah)"/>
+          <line class="dg-line" x1="420" y1="180" x2="530" y2="220" marker-end="url(#dgw-ah)"/>
+          <rect class="dg-ok" x="20" y="222" width="320" height="60" rx="8"/>
+          <text class="dg-ok-text" x="36" y="248">מכונת <bdi dir="ltr">build</bdi>: עולה</text>
+          <text class="dg-small" x="36" y="270">ה־<bdi dir="ltr">redistributable</bdi> מותקן</text>
+          <rect class="dg-prod" x="380" y="222" width="320" height="60" rx="8"/>
+          <text class="dg-prod-text" x="396" y="248"><bdi dir="ltr">Windows</bdi> נקי: <bdi dir="ltr">0xC0000135</bdi></text>
+          <text class="dg-small" x="396" y="270">אין <bdi dir="ltr">VCRUNTIME140.dll</bdi> במערכת</text>
+        </svg>
+        <figcaption>הדגל שבקובץ ההגדרות הפסיד למשתנה הסביבה, ורק מכונה בלי ה־<bdi dir="ltr">runtime</bdi> יכלה לגלות זאת.</figcaption>
+      </figure>
+      <p>הכרנו את המלכודת הזאת. יומיים קודם, ב־28 בנובמבר, ההרצה הראשונה על אותו שרת מעבדה נכשלה עם <q><bdi dir="ltr">VCRUNTIME140.dll was not found</bdi></q>. התיקון (<bdi dir="ltr">commit</bdi> <a href="https://github.com/adramelech/MyXterm/commit/ae3070e"><bdi dir="ltr">ae3070e</bdi></a>) הוסיף את הדגל לקובץ ההגדרות, ל־<bdi dir="ltr">workflow</bdi> הראשי של ה־<bdi dir="ltr">CI</bdi> ול־<code>RUSTFLAGS</code> של ה־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi>, והפך את ה־<bdi dir="ltr">CI</bdi> הראשי לכושל אם ה־<bdi dir="ltr">exe</bdi> עדיין מייבא את ה־<bdi dir="ltr">DLL</bdi>. באותו יום, שכתוב של ה־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi> שהוסיף את החבילות .<bdi dir="ltr">deb</bdi>, .<bdi dir="ltr">rpm</bdi>, <bdi dir="ltr">AppImage</bdi>, .<bdi dir="ltr">dmg</bdi> ו־.<bdi dir="ltr">msi</bdi> (<bdi dir="ltr">commit</bdi> <a href="https://github.com/adramelech/MyXterm/commit/503740a"><bdi dir="ltr">503740a</bdi></a>) החליף את שורת ה־<code>RUSTFLAGS</code> הזאת ב־<code>-D warnings</code> בלבד. ב־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi> לא הייתה בדיקת <bdi dir="ltr">imports</bdi>, ולכן שום דבר לא נכשל.</p>
+
+      <h2 id="ci">למה ה־<bdi dir="ltr">CI</bdi> היה ירוק</h2>
+      <p>ה־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi> אכן הפעיל את ה־<bdi dir="ltr">exe</bdi>: אחרי ה־<bdi dir="ltr">build</bdi> הוא הריץ <code>myxterm.exe --version</code> על ה־<bdi dir="ltr">runner</bdi> של <bdi dir="ltr">Windows</bdi>. הבדיקה עברה, כי על ה־<bdi dir="ltr">runners</bdi> המתארחים של <bdi dir="ltr">Windows</bdi> מותקן <bdi dir="ltr">Visual C++ redistributable</bdi>. בדיקת הפעלה על מכונה שיש בה את כל ה־<bdi dir="ltr">runtimes</bdi> כמעט לא מוכיחה דבר על מכונה שאין בה אף אחד מהם.</p>
+
+      <h2 id="fix">התיקון</h2>
+      <p><bdi dir="ltr">Pull request</bdi> #48, שמוזג ב־30 בנובמבר 2026 <a class="src" href="#s-pr48">[1]</a>, שינה שני דברים ב־<code>release-build.yml</code>:</p>
+      <ul>
+        <li>ב־<bdi dir="ltr">builds</bdi> של <bdi dir="ltr">Windows</bdi> ל־<bdi dir="ltr">release</bdi> מוסיפים את הדגל ל־<code>RUSTFLAGS</code> ישירות, לצד <code>-D warnings</code>.</li>
+        <li>שלב האריזה נכשל אם <code>myxterm.exe</code> או ה־<bdi dir="ltr">RDP helper</bdi> עדיין מזכירים את <code>VCRUNTIME140.dll</code>. אין צורך להריץ את ה־<bdi dir="ltr">exe</bdi>, ולכן ה־<bdi dir="ltr">runtime</bdi> המותקן ב־<bdi dir="ltr">runner</bdi> לא יכול להסתיר את הבעיה.</li>
+      </ul>
+      <pre data-i18n="skip"><code>if [[ "$RUNNER_OS" == Windows ]]; then
+  export RUSTFLAGS="$RUSTFLAGS -C target-feature=+crt-static"
+fi
+...
+for exe in target/release/myxterm.exe target/release/myxterm-rdp-engine.exe; do
+  if [ -f "$exe" ] &amp;&amp; grep -a -i -q 'vcruntime140\.dll' "$exe"; then
+    echo "::error::$exe imports VCRUNTIME140.dll: it would not start on a clean Windows"; exit 1
+  fi
+done</code></pre>
+      <p>חיפוש שם ה־<bdi dir="ltr">DLL</bdi> בתוך הבינארי הוא שיטה גסה, אבל זו אותה בדיקה שה־<bdi dir="ltr">CI</bdi> הראשי כבר השתמש בה, היא לא דורשת כלים נוספים ב־<bdi dir="ltr">runner</bdi>, והיא נכשלת בכיוון הנכון: התראת שווא עוצרת <bdi dir="ltr">release</bdi>, ופספוס לא יכול לחמוק בשקט.</p>
+
+      <h2 id="after">אחרי התיקון</h2>
+      <p>הרצנו את ה־<bdi dir="ltr">build</bdi> מה־<bdi dir="ltr">pull request</bdi> על אותו שרת מעבדה <a class="src" href="#s-lab">[2]</a>:</p>
+      <ul>
+        <li><code>--version</code> מסתיים עם קוד 0.</li>
+        <li><code>--self-check</code> עבר 7 מתוך 7 בדיקות בהפעלת שולחן העבודה המחוברת, כולל הפעלת ה־<bdi dir="ltr">RDP helper</bdi> ושמירה, קריאה חוזרת ומחיקה של ערך בדיקה ב־<bdi dir="ltr">Credential Manager</bdi>.</li>
+        <li>בהתחברות עם מפתח <bdi dir="ltr">SSH</bdi>, בדיקת <bdi dir="ltr">Credential Manager</bdi> נכשלת עם <code>ERROR_NO_SUCH_LOGON_SESSION</code>. <bdi dir="ltr">Windows</bdi> לא נותנת ללוגין רשת עם מפתח כספת פרטי הזדהות, ולכן <bdi dir="ltr">MyXterm</bdi> מסרבת לשמור שם סודות ולא חוזרת לקובץ. זו ההתנהגות המכוונת, ועכשיו אנחנו יודעים איך היא נראית.</li>
+      </ul>
+
+      <h2 id="lessons">מה שינינו באופן שבו אנחנו בודקים</h2>
+      <ul>
+        <li><strong>מכונה נקייה היא חלק מסביבת הבדיקה.</strong> בשרת ה־<bdi dir="ltr">Windows</bdi> של המעבדה אין <bdi dir="ltr">Visual C++ redistributable</bdi>, ואנחנו משאירים אותו כך בדיוק בשביל הבדיקה הזאת.</li>
+        <li><strong>תיקון צריך את הבדיקה שלו במקום שממנו הבאג יוצא.</strong> תיקון 28 בנובמבר הוסיף את בדיקת ה־<bdi dir="ltr">imports</bdi> רק ל־<bdi dir="ltr">CI</bdi> הראשי. ההורדות מגיעות מה־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi>, ולכן שם הרגרסיה חמקה. עכשיו שני ה־<bdi dir="ltr">workflows</bdi> בודקים.</li>
+        <li><strong>בודקים את ה־<bdi dir="ltr">artifact</bdi>, לא את ה־<bdi dir="ltr">runner</bdi>.</strong> בדיקות <bdi dir="ltr">imports</bdi> בוחנות את מה שאנחנו מפיצים. הפעלה על מכונת <bdi dir="ltr">build</bdi> היא <bdi dir="ltr">smoke test</bdi>, לא הוכחה.</li>
+        <li><strong>הגדרות שאפשר לדרוס צריכות בדיקה.</strong> דגל בקובץ הגדרות שמשתנה סביבה יכול להחליף בשקט צריך בדיקה על הפלט, לא רק הערה לידו.</li>
+      </ul>
+      <p>הבאג היה בכל הורדת <bdi dir="ltr">Windows</bdi> מה־<bdi dir="ltr">workflow</bdi> של ה־<bdi dir="ltr">release</bdi> עד התיקון. אם ניסיתם אחת והיא לא עלתה, ל־<bdi dir="ltr">builds</bdi> של תצוגה מקדימה הנוכחיים התיקון כבר כלול; <a href="/he/download-windows">דף ההורדה ל־<bdi dir="ltr">Windows</bdi></a> מכיל אותם.</p>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">נקרא ב־1 בדצמבר <bdi dir="ltr">2026. Pull requests</bdi>, <bdi dir="ltr">commits</bdi> ויומן המעבדה נמצאים במאגר של <bdi dir="ltr">MyXterm</bdi>.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-pr48"><bdi dir="ltr">Pull request</bdi> #48, <q><bdi dir="ltr">Windows release builds need no Visual C++ runtime again</bdi></q>: <a href="https://github.com/adramelech/MyXterm/pull/48"><bdi dir="ltr">github.com/adramelech/MyXterm/pull/48</bdi></a>, <bdi dir="ltr">commit</bdi> <a href="https://github.com/adramelech/MyXterm/commit/c3cc388"><bdi dir="ltr">c3cc388</bdi></a></li>
+        <li id="s-lab">יומן המעבדה מ־30 בנובמבר 2026, סעיף 1: <a href="https://github.com/adramelech/MyXterm/blob/main/docs/testing/LAB_2026-11-30.md"><bdi dir="ltr">docs/testing/LAB_2026-11-30.md</bdi></a></li>
+        <li id="s-rust-crt"><bdi dir="ltr">The Rust Reference</bdi>, <bdi dir="ltr">static and dynamic C runtimes</bdi>: <a href="https://doc.rust-lang.org/reference/linkage.html#static-and-dynamic-c-runtimes"><bdi dir="ltr">doc.rust-lang.org/reference/linkage.html</bdi></a></li>
+        <li id="s-cargo-config"><bdi dir="ltr">The Cargo Book</bdi>, <bdi dir="ltr">configuration</bdi>, <code>build.rustflags</code>: <a href="https://doc.rust-lang.org/cargo/reference/config.html#buildrustflags"><bdi dir="ltr">doc.rust-lang.org/cargo/reference/config.html</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-01">01.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/windows-build-did-not-start" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/windows-build-did-not-start" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/windows-build-did-not-start" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/windows-build-did-not-start" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/windows-build-did-not-start" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/windows-build-did-not-start" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/windows-build-did-not-start" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/windows-build-did-not-start" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Microsoft</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Windows Server</bdi>, <bdi dir="ltr">Visual C</bdi>++ ו־<bdi dir="ltr">PowerShell</bdi> הם סימנים מסחריים של <bdi dir="ltr">Microsoft Corporation. Rust</bdi> ו־<bdi dir="ltr">Cargo</bdi> הם סימנים מסחריים של <bdi dir="ltr">Rust Foundation</bdi>.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-01">01.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

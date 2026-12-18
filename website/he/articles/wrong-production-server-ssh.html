@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>הרצת פקודה על שרת production הלא נכון: איך נמנעים | MyXterm</title>
+  <meta name="description" content="הרצת פקודה על השרת הלא נכון? prompts, סימון production, בדיקות הדבקה וללא קלט מרובה ב־PROD שמונעים זאת, ואיך MyXterm עוזר.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/wrong-production-server-ssh">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="הרצת פקודה על שרת production הלא נכון: איך נמנעים | MyXterm">
+  <meta property="og:description" content="הרצת פקודה על השרת הלא נכון? prompts, סימון production, בדיקות הדבקה וללא קלט מרובה ב־PROD שמונעים זאת, ואיך MyXterm עוזר.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/wrong-production-server-ssh">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="הרצת פקודה על שרת production הלא נכון: איך נמנעים | MyXterm">
+  <meta name="twitter:description" content="הרצת פקודה על השרת הלא נכון? prompts, סימון production, בדיקות הדבקה וללא קלט מרובה ב־PROD שמונעים זאת, ואיך MyXterm עוזר.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "שרת production לא נכון", "item": "https://myxterm.org/he/articles/wrong-production-server-ssh"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "איך נמנעים מהרצת פקודה על שרת production לא נכון: הרגלים והגדרות שעובדים", "description": "הרצת פקודה על השרת הלא נכון? prompts, סימון production, בדיקות הדבקה וללא קלט מרובה ב־PROD שמונעים זאת, ואיך MyXterm עוזר.", "datePublished": "2026-12-14", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/wrong-production-server-ssh", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/wrong-production-server-ssh" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/wrong-production-server-ssh" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/wrong-production-server-ssh" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/wrong-production-server-ssh" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/wrong-production-server-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/wrong-production-server-ssh" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/wrong-production-server-ssh" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">דף הבית</a> / <a href="/he/articles/">מאמרים</a> / שרת <bdi dir="ltr">production</bdi> לא נכון</p>
+      <article class="doc guide">
+      <h1>איך נמנעים מהרצת פקודה על שרת <bdi dir="ltr">production</bdi> לא נכון: הרגלים והגדרות שעובדים</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-14">14.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>תשובה קצרה.</strong> דאגו שאי אפשר יהיה לפספס על איזה <bdi dir="ltr">host</bdi> אתם נמצאים, גרמו ל־<bdi dir="ltr">production</bdi> להיראות שונה במילים ולא רק בצבע, והציבו צעד מכוון אחד בין הקשה על מקש לבין פקודה הרסנית. בפועל: <bdi dir="ltr">prompt</bdi> שמציין את ה־<bdi dir="ltr">host</bdi>, סימון <bdi dir="ltr">production</bdi> גלוי, בלי הקלדה בכמה חלונות בבת אחת, ובדיקה לפני הדבקה של כמה שורות. כלים יכולים לעזור, אבל ההרגלים חשובים יותר.</p>
+      </div>
+
+      <p>רוב התקלות במסוף אינן מיוחדות. מישהו מריץ <code>reboot</code>, <code>rm -rf</code> או <bdi dir="ltr">migration</bdi> של מסד נתונים בחלון הנכון של הסביבה הלא נכונה. כשעשר או מאה לשוניות פתוחות, כולן עם אותו רקע שחור, מספיקה לחיצה שגויה אחת. המאמר מפרט מה מקטין את הסיכון, תחילה בלי תוכנה מיוחדת ואחר כך ב־<bdi dir="ltr">MyXterm</bdi>.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#prompt"><bdi dir="ltr">prompt</bdi> שמציין את ה־<bdi dir="ltr">host</bdi></a></li><li><a href="#marker">לסמן <bdi dir="ltr">production</bdi> במילים</a></li><li><a href="#paste">הדבקה והקלדה בכמה חלונות</a></li><li><a href="#habits">הרגלים לפקודות מסוכנות</a></li><li><a href="#myxterm">מה <bdi dir="ltr">MyXterm</bdi> עושה</a></li><li><a href="#limits">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</a></li></ul></nav>
+
+      <h2 id="prompt"><bdi dir="ltr">prompt</bdi> שמציין את ה־<bdi dir="ltr">host</bdi></h2>
+      <p>ה־<bdi dir="ltr">prompt</bdi> הוא קו ההגנה האחרון, כי זה מה שאתם קוראים רגע לפני שאתם לוחצים <bdi dir="ltr">Enter</bdi>. גרמו לו לציין את שם ה־<bdi dir="ltr">host</bdi> ואת הסביבה, והשאירו אותו זהה בכל שרת. ב־<bdi dir="ltr">bash</bdi> זו שורה אחת ב־<code>~/.bashrc</code> בשרת:</p>
+      <pre data-i18n="skip"><code>PS1='[\u@\h PROD \w]\$ '</code></pre>
+      <p>השתמשו בשם ה־<bdi dir="ltr">host</bdi> האמיתי, לא בכינוי שקיים רק במחשב הנייד שלכם, והכניסו את מילת הסביבה אל ה־<bdi dir="ltr">prompt</bdi> עצמו. <bdi dir="ltr">prompt</bdi> צבעוני עוזר, אבל יש אנשים שאינם מבחינים בין אדום לירוק, והצבעים נראים אחרת בכל מסך. מילים עובדות לכולם.</p>
+
+      <h2 id="marker">לסמן <bdi dir="ltr">production</bdi> במילים, גם מחוץ ל־<bdi dir="ltr">shell</bdi></h2>
+      <p><bdi dir="ltr">prompt</bdi> מגן עליכם רק אחרי שהתחברתם והסתכלתם. שימו את הסימון גם במקום שבו אתם בוחרים את ה־<bdi dir="ltr">host</bdi>: תג בשם ה־<bdi dir="ltr">session</bdi> השמור (<code>PROD-db1</code>), תיקייה נפרדת ל־<bdi dir="ltr">production</bdi>, וכותרת חלון או לשונית שמציגה את הסביבה. כך הטעות נראית לפני שאתם לוחצים <bdi dir="ltr">Enter</bdi> ברשימת ה־<bdi dir="ltr">hosts</bdi>, ולא אחריה.</p>
+      <ul>
+        <li>תנו ל־<bdi dir="ltr">sessions</bdi> שמות כך ש־<bdi dir="ltr">production</bdi> ו־<bdi dir="ltr">staging</bdi> יהיו שונים בתווים הראשונים, כי כותרות לשוניות נחתכות.</li>
+        <li>שמרו את <bdi dir="ltr">production</bdi> בתיקייה משלו, ואל תשתמשו ב־<q><bdi dir="ltr">open all</bdi></q> בתיקייה שמערבבת סביבות.</li>
+        <li>התייחסו ברצינות לאזהרת ה־<bdi dir="ltr">host key</bdi>. מפתח ששונה ב־<bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi> הוא סיבה לעצור ולשאול, ולעולם לא ללחוץ ולהמשיך.</li>
+      </ul>
+
+      <h2 id="paste">הדבקה והקלדה בכמה חלונות</h2>
+      <p>שתי יכולות הופכות טעות אחת להרבה. הראשונה היא הדבקת טקסט עם מעבר שורה: המסוף מריץ כל שורה ברגע שהיא מגיעה, ולכן קטע שהועתק מ־<bdi dir="ltr">wiki</bdi> יכול לרוץ לפני שקראתם אותו. מסופים שתומכים ב־<bdi dir="ltr">bracketed paste</bdi> (מצב שה־<bdi dir="ltr">shell</bdi> יכול להפעיל, המתואר ברצפי הבקרה של <bdi dir="ltr">xterm</bdi> <a class="src" href="#s-xterm">[1]</a>) מאפשרים ל־<bdi dir="ltr">shell</bdi> להחזיק את הטקסט המודבק עד שתבדקו אותו, אבל תוכנית שאינה מפעילה אותו מקבלת את השורות מיד. הדביקו פקודות ארוכות קודם בעורך, או בקובץ שאתם קוראים עם <code>less</code>.</p>
+      <p>השנייה היא הקלדה בכמה <bdi dir="ltr">sessions</bdi> בבת אחת. זו דרך טובה לעדכן עשרים שרתי בדיקה זהים, ודרך גרועה כשהקבוצה כוללת <bdi dir="ltr">production</bdi>. שמרו קבוצה נפרדת ל־<bdi dir="ltr">production</bdi> ואל תערבבו אותה עם השאר. להרצת פקודה אחת על הרבה <bdi dir="ltr">hosts</bdi> עם פלט נפרד לכל <bdi dir="ltr">host</bdi>, ראו <a href="/he/articles/run-command-on-multiple-servers">הרצת פקודה על כמה שרתים</a>.</p>
+
+      <h2 id="habits">הרגלים לפקודות מסוכנות</h2>
+      <ol>
+        <li><strong>הסתכלו על ה־<bdi dir="ltr">prompt</bdi>, ואז הקלידו.</strong> הפכו את זה לרפלקס לפני כל דבר שמשנה מצב.</li>
+        <li><strong>קודם <bdi dir="ltr">dry run</bdi>.</strong> לכלים רבים יש כזה: <code>rsync -n</code>, <code>apt-get -s</code>, <code>terraform plan</code>, <code>kubectl diff</code>. קראו את הפלט ב־<bdi dir="ltr">host</bdi> הנכון.</li>
+        <li><strong>הדפיסו לפני שמוחקים.</strong> הריצו <code>ls</code> או <code>find</code> עם אותה תבנית, ואז החליפו אותה ב־<code>rm</code> או ב־<code>-delete</code>.</li>
+        <li><strong>בדקו על איזה <bdi dir="ltr">host</bdi> אתם.</strong> <code>hostname</code> ו־<code>whoami</code> עולים שתי שניות. הם שווים את זה לפני <bdi dir="ltr">reboot</bdi>, הפעלה מחדש של מסד נתונים או שינוי ב־<bdi dir="ltr">firewall</bdi>.</li>
+        <li><strong>השתמשו בחשבון או בתפקיד אחר ל־<bdi dir="ltr">production</bdi>.</strong> אם <bdi dir="ltr">production</bdi> דורש <code>sudo</code> עם סיסמה משלו, פקודה תועה בלשונית <bdi dir="ltr">staging</bdi> לא תוכל לגעת בו.</li>
+        <li><strong>סגרו מה שאינכם צריכים.</strong> לשונית שעדיין פתוחה בשבוע הבא תשמש בטעות.</li>
+      </ol>
+
+      <h2 id="myxterm">מה <bdi dir="ltr">MyXterm</bdi> עושה</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> היא מנהל חיבורים ומסוף חינמי בקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Linux</bdi> ול־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></p>
+      <p data-i18n="fact">בטיחות <bdi dir="ltr">production</bdi> עוברת בכל הממשק. זה כלל שכל יכולת חייבת לקיים, והוא עדיין מסומן <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-017</bdi></span> <a class="src" href="#s-mx">[2]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>פס זהות בכל חלונית.</strong> אי אפשר להסתיר אותו. הוא מתחיל בלוחית מלאה שכתוב עליה <bdi dir="ltr">PROD</bdi>, <bdi dir="ltr">STG</bdi>, <bdi dir="ltr">LAB</bdi> או התווית שלכם, ואחריה ה־<bdi dir="ltr">host</bdi> וה־<bdi dir="ltr">jump hosts</bdi>. בלשונית מפוצלת לכל חלונית יש פס משלה, והלשונית מציגה את הסביבה החמורה ביותר מבין החלוניות שלה.</li>
+        <li><strong>תוויות משלכם.</strong> אפשר להגדיר תוויות עם צבע, ותווית שסומנה כדמוית <bdi dir="ltr">production</bdi> מקבלת כל אמצעי הגנה של <bdi dir="ltr">production</bdi>.</li>
+        <li><strong>בחירה אינה חיבור.</strong> בדף <bdi dir="ltr">Hosts</bdi> לחיצה אחת רק בוחרת כרטיס. בחירת <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi> מציגה בשורת הסטטוס <q><bdi dir="ltr">Connect to PROD</bdi></q> במילים, ולוח הפקודות אף פעם אינו בוחר מראש <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi>.</li>
+        <li><strong>אישורים ש־<bdi dir="ltr">Enter</bdi> לא עובר.</strong> ב־<bdi dir="ltr">production</bdi>, לסגירת לשונית עם <bdi dir="ltr">session</bdi> חי, לדריסה או מחיקה של קבצים בחלונית <bdi dir="ltr">Files</bdi> ולאישור <bdi dir="ltr">host key</bdi> חדש אין ברירת מחדל ב־<bdi dir="ltr">Enter</bdi>. אתם לוחצים על הכפתור במכוון, ובמרביתם נדרשת לחיצה שנייה.</li>
+        <li><strong>התחברות מחדש דורשת שתי לחיצות.</strong> חלונית <bdi dir="ltr">production</bdi> שהתנתקה לא מתחברת מחדש בלחיצת <bdi dir="ltr">Enter</bdi> רפלקסיבית.</li>
+        <li><strong>הגנת ההדבקה.</strong> הדבקת טקסט עם מעבר שורה לחלונית <bdi dir="ltr">production</bdi> מבקשת אישור קודם. <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-009</bdi></span>.</li>
+        <li><strong>קלט מרובה מדלג על <bdi dir="ltr">production</bdi>.</strong> הקלדה בכל חלוניות הלשונית משאירה את חלוניות <bdi dir="ltr">PROD</bdi> בחוץ עד שתכללו אותן בלחיצה שנייה ומכוונת.</li>
+        <li><strong>עריכות ב־<bdi dir="ltr">session</bdi> של <bdi dir="ltr">production</bdi> מוצגות.</strong> שינוי היעד שאליו הוא מתחבר, הפעלת הפניית <bdi dir="ltr">agent</bdi> או הורדת הסביבה שלו מציגים את השינוי המדויק ודורשים <bdi dir="ltr">Save</bdi> שני.</li>
+      </ul>
+      <p>לפרטי כל כלל, ראו את <a href="/he/news/production-safety">הפוסט על בטיחות <bdi dir="ltr">production</bdi></a>. אם יש לכם הרבה <bdi dir="ltr">hosts</bdi>, <a href="/he/docs/guides/manage-many-ssh-sessions">ניהול הרבה <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi></a> מראה איך תיקיות ותוויות משתלבות.</p>
+
+      <h2 id="limits">מה <bdi dir="ltr">MyXterm</bdi> עדיין לא עושה</h2>
+      <ul data-i18n="fact">
+        <li><strong>עדיין אין קובץ <bdi dir="ltr">policy</bdi>.</strong> <bdi dir="ltr">policy</bdi> שכופה כללים על חלוניות <bdi dir="ltr">production</bdi>, למשל רישום <bdi dir="ltr">session</bdi> ללוג, מתוכנן <span class="id"><bdi dir="ltr">SAFE-001</bdi></span>. כיום אמצעי ההגנה שלמעלה מובנים באפליקציה.</li>
+        <li><strong>לא נבדק ידנית בכל מקום.</strong> אמצעי ההגנה מכוסים בבדיקות אוטומטיות, אבל לא כולם נבדקו ידנית בכל מערכת הפעלה. נסו אותם במערכת שלכם לפני שאתם סומכים עליהם.</li>
+        <li><strong>תווית טובה רק כמו שתעשו אותה.</strong> <bdi dir="ltr">MyXterm</bdi> מסמן <bdi dir="ltr">session</bdi> כ־<bdi dir="ltr">production</bdi> רק אם תייגתם אותו. <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi> ללא תג נראה כמו כל <bdi dir="ltr">host</bdi> אחר.</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/he/download">הורדת <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">נקרא ב־14 בדצמבר 2026. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q>חלקי</q> פירושו שהיכולת עובדת באפליקציה אך עדיין אינה עומדת בכל קריטריוני הקבלה שלה.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-xterm"><bdi dir="ltr">XTerm Control Sequences</bdi>, מצב <bdi dir="ltr">bracketed paste</bdi>: <a href="https://invisible-island.net/xterm/ctlseqs/ctlseqs.html"><bdi dir="ltr">invisible-island.net/xterm/ctlseqs</bdi></a></li>
+        <li id="s-mx"><bdi dir="ltr">MyXterm: TERM-009</bdi>, <bdi dir="ltr">TERM-017</bdi> ו־<bdi dir="ltr">SAFE-001</bdi> ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a>, ו־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md"><bdi dir="ltr">UI_SPEC.md</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/wrong-production-server-ssh" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/wrong-production-server-ssh" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/wrong-production-server-ssh" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/wrong-production-server-ssh" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/wrong-production-server-ssh" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/wrong-production-server-ssh" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/wrong-production-server-ssh" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/wrong-production-server-ssh" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Rust</bdi> ו־<bdi dir="ltr">Cargo</bdi> הם סימנים מסחריים של <bdi dir="ltr">Rust Foundation. Docker</bdi> הוא סימן מסחרי של <bdi dir="ltr">Docker</bdi>, <bdi dir="ltr">Inc</bdi>.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-16">16.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

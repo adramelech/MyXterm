@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>אמולטורי מסוף ולקוחות SSH ב־2026 | MyXterm</title>
+  <meta name="description" content="מסופי GPU מהירים, לקוחות SSH, תחנות עבודה משולבות ומסופי בינה מלאכותית בסוף 2026: חוזקות, חולשות, האירועים המרכזיים, ואיפה MyXterm נכנסת.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/terminals-and-ssh-clients-2026">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="אמולטורי מסוף ולקוחות SSH ב־2026 | MyXterm">
+  <meta property="og:description" content="מסופי GPU מהירים, לקוחות SSH, תחנות עבודה משולבות ומסופי בינה מלאכותית בסוף 2026: חוזקות, חולשות, האירועים המרכזיים, ואיפה MyXterm נכנסת.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/terminals-and-ssh-clients-2026">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="אמולטורי מסוף ולקוחות SSH ב־2026 | MyXterm">
+  <meta name="twitter:description" content="מסופי GPU מהירים, לקוחות SSH, תחנות עבודה משולבות ומסופי בינה מלאכותית בסוף 2026: חוזקות, חולשות, האירועים המרכזיים, ואיפה MyXterm נכנסת.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "מסופים ולקוחות SSH ב־2026", "item": "https://myxterm.org/he/articles/terminals-and-ssh-clients-2026"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "מסופים ולקוחות SSH בסוף 2026: מי טוב במה", "description": "מסופי GPU מהירים, לקוחות SSH, תחנות עבודה משולבות ומסופי בינה מלאכותית בסוף 2026: חוזקות, חולשות, האירועים המרכזיים, ואיפה MyXterm נכנסת.", "datePublished": "2026-12-02", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/terminals-and-ssh-clients-2026", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "איזה אמולטור מסוף מהיר מכולם ב־2026?", "acceptedAnswer": {"@type": "Answer", "text": "אין תשובה כנה אחת. Ghostty, kitty, Alacritty ו־WezTerm כולם מרנדרים ב־GPU ומהירים מספיק, כך שה־shell או הרשת הם בדרך כלל צוואר הבקבוק. בחרו לפי פלטפורמה ויכולות: Ghostty ו־kitty לא רצות ב־Windows, ל־Alacritty אין לשוניות, ול־WezTerm אין גרסה מתויגת עדכנית."}}, {"@type": "Question", "name": "האם אני צריך לקוח SSH אם אני כבר משתמש ב־Ghostty או ב־Windows Terminal?", "acceptedAnswer": {"@type": "Answer", "text": "לא עבור כמה עשרות hosts: OpenSSH ו־~/.ssh/config טוב מספיקים. מנהל חיבורים מתחיל להשתלם כשצריך גם SFTP, פורט טורי, Telnet או RDP, כשרוצים שה־production יסומן על המסך, או כשחולקים מלאי עם עמיתים."}}, {"@type": "Question", "name": "האם יש לקוח SSH חינמי עם SFTP ופורט טורי ל־Mac, ל־Windows ול־Linux?", "acceptedAnswer": {"@type": "Answer", "text": "כן. Tabby ו־electerm חינמיות, ברישיון MIT ובוגרות; WindTerm חינמית ובקוד פתוח חלקית. MyXterm חינמי ובקוד פתוח (Apache-2.0) אבל פרויקט צעיר."}}, {"@type": "Question", "name": "האם מסופי בינה מלאכותית שולחים את פלט המסוף שלי לענן?", "acceptedAnswer": {"@type": "Answer", "text": "זה תלוי בכלי ובהגדרות שלו. הסוכנים של Warp רצים דרך התוכניות בתשלום שלה או מפתחות המודל שלכם; Wave עובדת עם מפתחות משלכם או עם מודל מקומי; iTerm2 מחזיקה את הבינה המלאכותית בתוסף נפרד ואופציונלי. בדקו איזה ספק מקבל את הטקסט לפני שאתם משתמשים בבינה מלאכותית ב־hosts של production."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/terminals-and-ssh-clients-2026" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/terminals-and-ssh-clients-2026" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/terminals-and-ssh-clients-2026" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/terminals-and-ssh-clients-2026" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/terminals-and-ssh-clients-2026" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/terminals-and-ssh-clients-2026" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/terminals-and-ssh-clients-2026" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/"><bdi dir="ltr">Home</bdi></a> / <a href="/he/articles/"><bdi dir="ltr">Articles</bdi></a> / מסופים ולקוחות <bdi dir="ltr">SSH</bdi> ב־2026</p>
+      <article class="doc guide">
+      <h1>מסופים ולקוחות <bdi dir="ltr">SSH</bdi> בסוף 2026: מי טוב במה</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-02">02.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> אמולטורי מסוף ולקוחות <bdi dir="ltr">SSH</bdi> מתחלקים עכשיו לארבעה מחנות. מסופי <bdi dir="ltr">GPU</bdi> מהירים (<bdi dir="ltr">Ghostty</bdi>, <bdi dir="ltr">kitty</bdi>, <bdi dir="ltr">Alacritty</bdi>, <bdi dir="ltr">WezTerm</bdi>, <bdi dir="ltr">Windows Terminal</bdi>) מציירים טקסט מצוין אבל משאירים את ה־<bdi dir="ltr">hosts</bdi> שלכם ל־<code>~/.ssh/config</code>. מנהלי חיבורים (<bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">PuTTY</bdi>) מכירים את המלאי שלכם. תחנות עבודה משולבות (<bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">WindTerm</bdi>) שמות מסוף, <bdi dir="ltr">sessions</bdi> והעברת קבצים בחלון אחד. מסופי בינה מלאכותית (<bdi dir="ltr">Warp</bdi>, <bdi dir="ltr">Wave</bdi>) בנויים סביב <bdi dir="ltr">agents</bdi>. אף כלי לא מנצח בכל הארבעה, ורוב האנשים מריצים שניים.</p>
+      </div>
+
+      <p>קראנו את הערות הגרסה, ההתראות האבטחה ודפי המחירים של כעשרים כלים לצורך הכתבה הזאת, ב־2 בדצמבר 2026. אנחנו בונים אחד מהכלים האלה, ולכן קראו את החלק על <bdi dir="ltr">MyXterm</bdi> מתוך כך; כל מה שנאמר על האחרים מקושר לדפים שלהם.</p>
+      <p>השנה בקצרה: החלפת מפתחות פוסט־קוונטית הפכה לברירת מחדל, שולחנות עבודה של <bdi dir="ltr">Linux</bdi> סיימו לעבור ל־<bdi dir="ltr">Wayland</bdi>, שני מסופים מוכרים שינו מי הבעלים של הקוד שלהם או מי יכול לקרוא אותו, ולקוח <bdi dir="ltr">Electron</bdi> פופולרי אחד סבל מסדרה של התראות אבטחה חמורות. בינתיים הכלים הוותיקים ביותר הם עדיין אלה שהרבה אנשים פונים אליהם בשתיים בלילה.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#map">ארבעה סוגי כלים</a></li><li><a href="#gpu">מסופים מהירים</a></li><li><a href="#managers">לקוחות <bdi dir="ltr">SSH</bdi> ומנהלים</a></li><li><a href="#workstations">תחנות עבודה משולבות</a></li><li><a href="#agents">מסופי בינה מלאכותית</a></li><li><a href="#table">טבלת השוואה</a></li><li><a href="#timeline">ציר זמן 2025–2026</a></li><li><a href="#trends">מגמות</a></li><li><a href="#myxterm">איפה <bdi dir="ltr">MyXterm</bdi> נכנסת</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="map">ארבעה סוגי כלים, ולמה אנשים משתמשים בשניים</h2>
+      <p>שתי שאלות ממיינות כמעט כל מוצר. כמה הוא יודע על ה־<bdi dir="ltr">hosts</bdi> שלכם? וכמה הוא עושה חוץ מלצייר טקסט? אמולטור מסוף עונה "כלום" על הראשונה; מנהל חיבורים עונה "הכול". המאמר שלנו <a href="/he/articles/what-is-a-connection-manager">מהו מנהל חיבורים?</a> מסביר את השכבות האלה בפירוט.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="tm1-title tm1-desc" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
+          <title id="tm1-title">ארבעה סוגים של כלי מסוף ו־<bdi dir="ltr">SSH</bdi></title>
+          <desc id="tm1-desc">מפה של שניים על שניים. אופקית: כמה הכלי יודע על ה־<bdi dir="ltr">hosts</bdi> שלכם. אנכית: כמה הוא עושה חוץ מלצייר טקסט. למטה משמאל, אמולטורי מסוף מהירים כמו <bdi dir="ltr">Ghostty</bdi>, <bdi dir="ltr">kitty</bdi>, <bdi dir="ltr">Alacritty</bdi>, <bdi dir="ltr">WezTerm</bdi>, <bdi dir="ltr">iTerm2</bdi> ו־<bdi dir="ltr">Windows Terminal</bdi>. למטה מימין, לקוחות <bdi dir="ltr">SSH</bdi> ומנהלי חיבורים כמו <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">Royal TS</bdi> ו־<bdi dir="ltr">Remote Desktop Manager</bdi>. למעלה מימין, תחנות עבודה משולבות כמו <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">WindTerm</bdi> ו־<bdi dir="ltr">MyXterm</bdi>. למעלה משמאל, מסופי בינה מלאכותית ומסופים מבוססי חשבון כמו <bdi dir="ltr">Warp</bdi> ו־<bdi dir="ltr">Wave</bdi>.</desc>
+          <defs><marker id="tm1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-box" x="50" y="16" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="68" y="44">מסופי בינה מלאכותית ומסופים מבוססי חשבון</text>
+          <text class="dg-mono" x="68" y="72" data-i18n="skip">Warp · Wave</text>
+          <text class="dg-small" x="68" y="104"><bdi dir="ltr">Agents</bdi>, בלוקי פקודות, <bdi dir="ltr">notebooks</bdi></text>
+          <text class="dg-small" x="68" y="126">יכולות הענן דורשות חשבון או מפתח</text>
+          <rect class="dg-accent" x="386" y="16" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="404" y="44">תחנות עבודה משולבות</text>
+          <text class="dg-mono" x="404" y="72" data-i18n="skip">MobaXterm · Tabby · electerm</text>
+          <text class="dg-mono" x="404" y="92" data-i18n="skip">WindTerm · MyXterm</text>
+          <text class="dg-small" x="404" y="122">מסוף, <bdi dir="ltr">sessions</bdi> שמורים, <bdi dir="ltr">SFTP</bdi>, קו טורי</text>
+          <text class="dg-small" x="404" y="144">בחלון אחד</text>
+          <rect class="dg-box" x="50" y="202" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="68" y="230">אמולטורי מסוף מהירים</text>
+          <text class="dg-mono" x="68" y="258" data-i18n="skip">Ghostty · kitty · Alacritty · WezTerm</text>
+          <text class="dg-mono" x="68" y="278" data-i18n="skip">iTerm2 · Windows Terminal · Ptyxis</text>
+          <text class="dg-small" x="68" y="308">מציירים טקסט מהר; ה־<bdi dir="ltr">hosts</bdi> נמצאים ב־</text>
+          <text class="dg-small" x="68" y="330">ה־<bdi dir="ltr">shell</bdi> שלכם וב־~/.<bdi dir="ltr">ssh/config</bdi></text>
+          <rect class="dg-box" x="386" y="202" width="320" height="170" rx="8"/>
+          <text class="dg-head" x="404" y="230">לקוחות <bdi dir="ltr">SSH</bdi> ומנהלי חיבורים</text>
+          <text class="dg-mono" x="404" y="258" data-i18n="skip">PuTTY · SecureCRT · Termius</text>
+          <text class="dg-mono" x="404" y="278" data-i18n="skip">Royal TS · RDM · mRemoteNG · Xshell</text>
+          <text class="dg-small" x="404" y="308">מלאי, פרטי הזדהות, פרוטוקולים;</text>
+          <text class="dg-small" x="404" y="330">המסוף הוא רק חלק מזה</text>
+          <line class="dg-line" x1="50" y1="398" x2="706" y2="398" marker-end="url(#tm1-ah)"/>
+          <text class="dg-small" x="378" y="414" text-anchor="middle">יודע יותר על ה־<bdi dir="ltr">hosts</bdi> שלכם</text>
+          <line class="dg-line" x1="30" y1="372" x2="30" y2="20" marker-end="url(#tm1-ah)"/>
+          <text class="dg-small" x="22" y="196" text-anchor="middle" transform="rotate(-90 22 196)">עושה יותר מלצייר טקסט</text>
+        </svg>
+        <figcaption>איפה הכלים נמצאים. הגבולות מטושטשים: ל־<bdi dir="ltr">Termius</bdi> יש השלמה אוטומטית עם בינה מלאכותית, ל־<bdi dir="ltr">iTerm2</bdi> יש <bdi dir="ltr">plugin</bdi> של בינה מלאכותית, ו־<bdi dir="ltr">Windows Terminal</bdi> יכול לבנות פרופילי <bdi dir="ltr">SSH</bdi>.</figcaption>
+      </figure>
+      <p>רוב מי ששומעים מהם משלבים מסוף מהיר לעבודה מקומית עם מנהל או תחנת עבודה לצי השרתים. הבעיה מתחילה כששני המלאים מתרחקים זה מזה.</p>
+
+      <h2 id="gpu">מסופים מהירים: מצוינים בטקסט, שותקים לגבי <bdi dir="ltr">hosts</bdi></h2>
+      <p>זו הפינה העמוסה ביותר. <strong><bdi dir="ltr">Ghostty</bdi></strong> הוציא את 1.2 בספטמבר 2025 (149 תורמים, לוח פקודות, <bdi dir="ltr">FreeBSD</bdi>), את 1.3 במרץ 2026 עם חיפוש בהיסטוריית הגלילה וסרגלי גלילה מקוריים, ואת 1.4 באוקטובר 2026, שדוחס היסטוריית גלילה לא פעילה ולפי ההודעה שלו מקטין את צריכת הזיכרון של היסטוריה עתירת טקסט ב־70 עד 90% <a class="src" href="#s-ghostty">[1]</a>. בדצמבר 2025 עבר הפרויקט לחסות פיסקלית של <bdi dir="ltr">Hack Club</bdi>, ורישיון <bdi dir="ltr">MIT</bdi> לא השתנה <a class="src" href="#s-ghostty-np">[2]</a>. הערות הגרסה של 1.4 מוותרות על כל מפת דרכים לגרסת <bdi dir="ltr">Windows</bdi> של האפליקציה, ובניית ה־<bdi dir="ltr">GTK</bdi> דורשת עכשיו <bdi dir="ltr">GTK 4.18</bdi>, שאין ב־<bdi dir="ltr">Ubuntu 24.04 LTS</bdi> <a class="src" href="#s-ghostty">[1]</a>.</p>
+      <p><strong><bdi dir="ltr">kitty</bdi></strong> (<bdi dir="ltr">GPL-3.0</bdi>) שומר על קצב פיתוח מהיר, עם 0.51.1 שיצאה ב־23 בנובמבר 2026, ומפיץ קבצים בינאריים רק ל־<bdi dir="ltr">macOS</bdi> ול־<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-gh">[3]</a> <a class="src" href="#s-kitty">[4]</a>. <strong><bdi dir="ltr">Alacritty</bdi></strong> (0.17.0, אפריל 2026) רץ ב־<bdi dir="ltr">Linux</bdi>, ב־<bdi dir="ltr">BSD</bdi>, ב־<bdi dir="ltr">macOS</bdi> וב־<bdi dir="ltr">Windows</bdi>, ומוותר במכוון על לשוניות ופיצולים <a class="src" href="#s-gh">[3]</a>. <strong><bdi dir="ltr">WezTerm</bdi></strong> הוא מסוף ו־<bdi dir="ltr">multiplexer</bdi> ב־<bdi dir="ltr">Rust</bdi> לשלוש המערכות, אבל הגרסה המתויגת האחרונה שלו היא מפברואר 2024; הפיתוח נמשך דרך גרסאות <bdi dir="ltr">nightly</bdi>, וה־<bdi dir="ltr">README</bdi> שלו מגדיר אותו פרויקט של זמן פנוי <a class="src" href="#s-gh">[3]</a>.</p>
+      <p>בפלטפורמות הגדולות ברירות המחדל השתפרו. <strong><bdi dir="ltr">Windows Terminal</bdi></strong> 1.25 הפכה ליציבה באוקטובר 2026 עם חיפוש בהגדרות, <bdi dir="ltr">kitty keyboard protocol</bdi> ושימור חלונות עם או בלי היסטוריית גלילה <a class="src" href="#s-wt">[5]</a>; כבר ב־<bdi dir="ltr">Preview 1.24</bdi> התחילה יצירה אוטומטית של פרופילי <bdi dir="ltr">SSH</bdi> מתוך <code>ssh_config</code> <a class="src" href="#s-wt124">[6]</a>. <bdi dir="ltr">Ubuntu 25.10</bdi> החליפה את <bdi dir="ltr">GNOME Terminal</bdi> ב־<bdi dir="ltr">Ptyxis</bdi> המואץ ב־<bdi dir="ltr">GPU</bdi> והסירה את הפעלת <bdi dir="ltr">GNOME</bdi> ב־<bdi dir="ltr">X11</bdi> <a class="src" href="#s-ubuntu">[7]</a>. <strong><bdi dir="ltr">iTerm2</bdi></strong> 3.7 (ספטמבר 2026) הוסיפה קבוצות לשוניות, אפליקציית לוויין ל־<bdi dir="ltr">iOS</bdi> ואינטגרציה עם סוכני קוד מבוססי בינה מלאכותית <a class="src" href="#s-iterm">[8]</a>.</p>
+      <ul>
+        <li><strong>מצטיינים ב:</strong> <bdi dir="ltr">latency</bdi>, רינדור <bdi dir="ltr">Unicode</bdi> וגופנים, פרוטוקולים מודרניים (<bdi dir="ltr">kitty graphics</bdi> ו־<bdi dir="ltr">keyboard</bdi>), סקריפטינג דרך קובצי הגדרות, ועלות כניסה נמוכה: כולם חינמיים.</li>
+        <li><strong>שימו לב:</strong> אין מלאי <bdi dir="ltr">hosts</bdi>, אין טיפול בפרטי הזדהות, אין דפדפן <bdi dir="ltr">SFTP</bdi>, אין פורטים טוריים. גם פערי פלטפורמות משנים: אין <bdi dir="ltr">Ghostty</bdi> או <bdi dir="ltr">kitty</bdi> ב־<bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">iTerm2</bdi> היא ל־<bdi dir="ltr">macOS</bdi> בלבד, ו־<bdi dir="ltr">Windows Terminal</bdi> היא ל־<bdi dir="ltr">Windows</bdi> בלבד.</li>
+      </ul>
+
+      <h2 id="managers">לקוחות <bdi dir="ltr">SSH</bdi> ומנהלי חיבורים: הם מכירים את כל הצי שלכם</h2>
+      <p>הכלים שצוותי רשת וצוותי <bdi dir="ltr">Windows</bdi> מתקננים עליהם משתנים לאט, וזה חלק מהעניין. <strong><bdi dir="ltr">PuTTY</bdi></strong> 0.83 (פברואר 2025) הוסיפה החלפת מפתחות פוסט־קוונטית <bdi dir="ltr">ML-KEM</bdi>, ו־0.84 (מאי 2026) תיקנה <bdi dir="ltr">double-free</bdi> שניתן להפעיל מרחוק בהחלפת מפתחות <bdi dir="ltr">RSA</bdi> ועוד שתי בעיות קלות <a class="src" href="#s-putty">[9]</a>. <strong><bdi dir="ltr">SecureCRT</bdi></strong> 9.7 (דצמבר 2025) הוסיפה <bdi dir="ltr">snapshots</bdi>, קבוצות שמורות של <bdi dir="ltr">sessions</bdi> עם הפריסה שלהן, ופרטי הזדהות ללא שם משתמש עבור סיסמאות <bdi dir="ltr">enable</bdi> של <bdi dir="ltr">Cisco</bdi> <a class="src" href="#s-crt">[10]</a>. ל־<strong><bdi dir="ltr">Termius</bdi></strong> יש עדיין תוכנית <bdi dir="ltr">Starter</bdi> חינמית עם כספת מקומית והשלמה אוטומטית בבינה מלאכותית; סנכרון בין מכשירים מתחיל ב־<bdi dir="ltr">Pro</bdi>, ב־10$ לחודש בחיוב שנתי <a class="src" href="#s-termius">[11]</a>.</p>
+      <p><bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">mRemoteNG</bdi> ו־<bdi dir="ltr">Xshell</bdi> משלימים את הקבוצה; הפלטפורמות והמחירים שלהם מופיעים ב<a href="/he/alternatives">דף ההשוואה</a> שלנו. הערת תחזוקה אחת: הגרסה האחרונה של <bdi dir="ltr">mRemoteNG</bdi> שמסומנת יציבה ב־<bdi dir="ltr">GitHub</bdi> היא מ־2019, ובניות 2026 שלו מתפרסמות כ־<bdi dir="ltr">pre-release</bdi> <a class="src" href="#s-gh">[3]</a>.</p>
+      <ul>
+        <li><strong>מצטיינים ב:</strong> אלפי <bdi dir="ltr">sessions</bdi>, פרטי הזדהות, <bdi dir="ltr">jump hosts</bdi>, סקריפטינג, קונסולה טורית ו־<bdi dir="ltr">Telnet</bdi> לציוד רשת, ותמיכה מהיצרן.</li>
+        <li><strong>שימו לב:</strong> מחירים לפי משתמש, כלים ל־<bdi dir="ltr">Windows</bdi> בלבד בצוותים מעורבים, ויכולות סנכרון או צוות שנמצאות בענן של היצרן.</li>
+      </ul>
+
+      <h2 id="workstations">תחנות עבודה הכול־באחד: חלון אחד לכל דבר</h2>
+      <p><strong><bdi dir="ltr">MobaXterm</bdi></strong> עדיין נקודת הייחוס ב־<bdi dir="ltr">Windows</bdi>. גרסה 26.5 (ספטמבר 2026) הוסיפה הפניית <bdi dir="ltr">WebAuthn</bdi> ל־<bdi dir="ltr">RDP</bdi> ובדיקה שהכלים המצורפים אליה לא שונו לפני החילוץ; גרסה 26.6 (אוקטובר 2026) הביאה מנוע <bdi dir="ltr">RDP</bdi> חדש של 64 סיביות <a class="src" href="#s-moba">[12]</a>. מהדורת <bdi dir="ltr">Home</bdi> החינמית מגבילה את מספר ה־<bdi dir="ltr">sessions</bdi> וה־<bdi dir="ltr">tunnels</bdi>; מהדורת <bdi dir="ltr">Professional</bdi> בתשלום לכל משתמש <a class="src" href="#s-moba">[12]</a>.</p>
+      <p data-i18n="fact"><strong><bdi dir="ltr">Tabby</bdi></strong> (<bdi dir="ltr">MIT</bdi>, <bdi dir="ltr">Electron</bdi>) היא הבחירה הפופולרית בין־פלטפורמית, ופרסמה את <bdi dir="ltr">v1.0.238</bdi> באוקטובר 2026. במאי 2026 פורסמו בה <bdi dir="ltr">advisory</bdi> קריטי אחד וכמה <bdi dir="ltr">advisories</bdi> בחומרה גבוהה: קישור <code>tabby://</code> יכול היה להריץ פקודות, פלט שמוצג יכול היה להפעיל <bdi dir="ltr">ZMODEM</bdi>, ושמות קבצים שנגררו יכלו להחדיר פקודות <bdi dir="ltr">shell</bdi>; התיקונים נכנסו ב־1.0.232 עד 1.0.234. ביולי באה אחריהם בעיית <bdi dir="ltr">path traversal</bdi> ב־<bdi dir="ltr">SFTP</bdi> ב־<bdi dir="ltr">Windows</bdi> <a class="src" href="#s-tabby">[13]</a>. <strong><bdi dir="ltr">electerm</bdi></strong> (<bdi dir="ltr">MIT</bdi>) משחררת גרסאות כמעט כל שבוע, 6.0.6 ב־1 בדצמבר 2026 <a class="src" href="#s-gh">[3]</a>. <strong><bdi dir="ltr">WindTerm</bdi></strong> חינמית ובקוד פתוח חלקית; הגרסה האחרונה שלה, 2.7.0, היא ממרץ 2025 <a class="src" href="#s-gh">[3]</a>.</p>
+      <ul>
+        <li><strong>מצטיינים ב:</strong> השילוב היומיומי של <bdi dir="ltr">SSH</bdi>, <bdi dir="ltr">SFTP</bdi>, פורט טורי, <bdi dir="ltr">Telnet</bdi> ושולחן עבודה מרוחק או שניים, בלי לעבור בין אפליקציות. <a href="/he/docs/guides/network-engineer-ssh-serial-telnet">המדריך שלנו למהנדסי רשת</a> מראה איך נראה השילוב הזה.</li>
+        <li><strong>שימו לב:</strong> יכולות הן משטח תקיפה. מטפלי <bdi dir="ltr">URL</bdi>, פותחי קישורים, גרירה והשלכה ופרוטוקולי העברת קבצים מעבדים כולם נתונים שנשלטים על ידי <bdi dir="ltr">host</bdi> מרוחק. אפליקציות <bdi dir="ltr">Electron</bdi> גם נושאות את עלות הזיכרון וזמן ההפעלה של מנוע דפדפן.</li>
+      </ul>
+
+      <h2 id="agents">מסופי בינה מלאכותית: קודם סוכנים, אחר כך מסוף</h2>
+      <p data-i18n="fact"><strong><bdi dir="ltr">Warp</bdi></strong> פתחה את הקוד של הלקוח שלה ב־28 באפריל 2026 תחת <bdi dir="ltr">AGPL-3.0</bdi>, ואת ה־<bdi dir="ltr">UI framework</bdi> שלה תחת <bdi dir="ltr">MIT</bdi> <a class="src" href="#s-warp-oss">[14]</a> <a class="src" href="#s-itsfoss">[15]</a>. האפליקציה עובדת בלי התחברות מאז נובמבר 2024 <a class="src" href="#s-warp-login">[16]</a>. התמחור שלה עוסק עכשיו בסוכנים: התוכנית <bdi dir="ltr">Free</bdi> לא כוללת שימוש חודשי בסוכנים אבל מאפשרת להביא מפתחות מודל משלכם, והתוכניות בתשלום מתחילות ב־20$ לחודש, פחות בחיוב שנתי <a class="src" href="#s-warp-price">[17]</a>. <strong><bdi dir="ltr">Wave</bdi></strong> (<bdi dir="ltr">Apache-2.0</bdi>) לא דורשת חשבון; הבינה המלאכותית שלה יכול לקרוא פלט מסוף ולערוך קבצים באישורכם, עם מפתחות <bdi dir="ltr">API</bdi> משלכם או מודלים מקומיים <a class="src" href="#s-wave">[18]</a>.</p>
+      <p>החלוקה המעניינת היא בין בינה מלאכותית כמוצר לבינה מלאכותית כאפשרות. <bdi dir="ltr">iTerm2</bdi> מחזיקה את הבינה המלאכותית שלה בתוסף נפרד, כדי שנתוני מסוף לא יישלחו ברשת בטעות <a class="src" href="#s-iterm-plugin">[19]</a>. לא כולם רוצים את העזרה: משתמש <bdi dir="ltr">electerm</bdi> פתח <bdi dir="ltr">issue</bdi> בשם "<bdi dir="ltr">How to turn OFF the</bdi> “<bdi dir="ltr">Get</bdi> בינה מלאכותית <bdi dir="ltr">suggestions</bdi>” <bdi dir="ltr">pop-up</bdi>" <a class="src" href="#s-electerm-issue">[22]</a>.</p>
+      <ul>
+        <li><strong>מצטיינים ב:</strong> הסבר שגיאות, כתיבת פקודות והרצת משימות רב־שלביות במחשב פיתוח.</li>
+        <li><strong>שימו לב:</strong> לאן הפלט שלכם הולך. ב־<bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">production</bdi>, היסטוריית הגלילה מכילה כתובות, שמות משתמש ולפעמים סודות. בדקו איזה ספק רואה אותה, והאם אפשר לכבות את היכולת לגמרי.</li>
+      </ul>
+
+      <h2 id="table">הכלים זה לצד זה</h2>
+      <p data-i18n="fact">גרסאות, רישיונות ומחירים כפי שפורסמו בתאריכים שב<a href="#sources">מקורות</a>; מחירים של כלים שיש להם דף השוואה משלהם לקוחים מאותו דף. "<bdi dir="ltr">Best at</bdi>" ו־"<bdi dir="ltr">Watch out for</bdi>" הם הקריאה שלנו של העובדות האלה.</p>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="השוואה בין אמולטורי מסוף ללקוחות SSH" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">כלי</th><th scope="col">סוג</th><th scope="col">פועל על</th><th scope="col">רישיון ומחיר</th><th scope="col">מצטיין ב</th><th scope="col">שימו לב ל־</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><bdi dir="ltr">Ghostty</bdi></th><td data-label="סוג">מסוף</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">FreeBSD</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi></td><td data-label="מצטיין ב">תחושה מקורית, מהירות, <bdi dir="ltr">kitty graphics</bdi></td><td data-label="שימו לב ל־">אין אפליקציית <bdi dir="ltr">Windows</bdi> מתוכננת; ב־<bdi dir="ltr">Linux</bdi> נדרש <bdi dir="ltr">GTK</bdi> חדש</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">kitty</bdi></th><td data-label="סוג">מסוף</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">GPL-3.0</bdi></td><td data-label="מצטיין ב">פרוטוקולי <bdi dir="ltr">graphics</bdi> ומקלדת, סקריפטינג</td><td data-label="שימו לב ל־">אין <bdi dir="ltr">Windows</bdi></td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Alacritty</bdi></th><td data-label="סוג">מסוף</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">BSD</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">Apache-2.0</bdi></td><td data-label="מצטיין ב">מינימלי ומהיר</td><td data-label="שימו לב ל־">אין לשוניות או פיצולים, בכוונה</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">WezTerm</bdi></th><td data-label="סוג">מסוף ו־<bdi dir="ltr">multiplexer</bdi></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi></td><td data-label="מצטיין ב">תצורה ב־<bdi dir="ltr">Lua</bdi>, <bdi dir="ltr">multiplexing</bdi> מובנה</td><td data-label="שימו לב ל־">אין גרסה מתויגת מאז פברואר 2024</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Windows Terminal</bdi></th><td data-label="סוג">מסוף</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi></td><td data-label="מצטיין ב">ברירת המחדל ב־<bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">PowerShell</bdi> ו־<bdi dir="ltr">WSL</bdi></td><td data-label="שימו לב ל־">פרופילים, לא מלאי</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">iTerm2</bdi></th><td data-label="סוג">מסוף</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">GPL-2.0</bdi></td><td data-label="מצטיין ב">אינטגרציית <bdi dir="ltr">tmux</bdi>, יכולות <bdi dir="ltr">macOS</bdi> מעמיקות</td><td data-label="שימו לב ל־">ל־<bdi dir="ltr">Mac</bdi> בלבד</td></tr>
+            <tr><th scope="row"><a href="/he/putty-alternative"><bdi dir="ltr">PuTTY</bdi></a></th><td data-label="סוג">לקוח <bdi dir="ltr">SSH</bdi></td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Unix</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi></td><td data-label="מצטיין ב">קטן, מוכח, פורט טורי ו־<bdi dir="ltr">Telnet</bdi></td><td data-label="שימו לב ל־">אין לשוניות, אין סיסמאות שמורות</td></tr>
+            <tr><th scope="row"><a href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a></th><td data-label="סוג">מנהל חיבורים</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="רישיון">בתשלום, מ־119$</td><td data-label="מצטיין ב">סקריפטינג בציוד רשת, תמיכה</td><td data-label="שימו לב ל־">מחיר לכל משתמש</td></tr>
+            <tr><th scope="row"><a href="/he/termius-alternative"><bdi dir="ltr">Termius</bdi></a></th><td data-label="סוג">לקוח <bdi dir="ltr">SSH</bdi></td><td data-label="פועל על">שולחן עבודה ונייד</td><td data-label="רישיון"><bdi dir="ltr">Starter</bdi> חינמי; <bdi dir="ltr">Pro</bdi> ב־10$ לחודש</td><td data-label="מצטיין ב">אותם <bdi dir="ltr">hosts</bdi> בטלפון ובמחשב נייד</td><td data-label="שימו לב ל־">סנכרון וכספות צוות בתשלום, בענן שלהם</td></tr>
+            <tr><th scope="row"><a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a></th><td data-label="סוג">תחנת עבודה</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi></td><td data-label="רישיון"><bdi dir="ltr">Home</bdi> חינמי עם הגבלות; <bdi dir="ltr">Professional</bdi> בתשלום</td><td data-label="מצטיין ב">שרת <bdi dir="ltr">X11</bdi>, <bdi dir="ltr">RDP</bdi>, <bdi dir="ltr">SFTP</bdi> וכלים הכול באחד</td><td data-label="שימו לב ל־"><bdi dir="ltr">Windows</bdi> בלבד; מהדורת <bdi dir="ltr">Home</bdi> מוגבלת</td></tr>
+            <tr><th scope="row"><a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a></th><td data-label="סוג">תחנת עבודה</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">web</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi></td><td data-label="מצטיין ב">תוספים, ערכות נושא, פורט טורי</td><td data-label="שימו לב ל־">משקל <bdi dir="ltr">Electron</bdi>; <bdi dir="ltr">advisories</bdi> ב־2026 (עדכון)</td></tr>
+            <tr><th scope="row"><a href="/he/electerm-alternative"><bdi dir="ltr">electerm</bdi></a></th><td data-label="סוג">תחנת עבודה</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi>, נייד</td><td data-label="רישיון">חינמי, <bdi dir="ltr">MIT</bdi></td><td data-label="מצטיין ב">פרוטוקולים רבים, גרסאות תכופות</td><td data-label="שימו לב ל־">משקל <bdi dir="ltr">Electron</bdi></td></tr>
+            <tr><th scope="row"><a href="/he/windterm-alternative"><bdi dir="ltr">WindTerm</bdi></a></th><td data-label="סוג">תחנת עבודה</td><td data-label="פועל על"><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="רישיון">חינמית; קוד פתוח חלקית</td><td data-label="מצטיין ב">מהירות מקורית, חינמית לחברות</td><td data-label="שימו לב ל־">אין גרסה חדשה מאז מרץ 2025</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Warp</bdi></th><td data-label="סוג">מסוף בינה מלאכותית</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi> <a class="src" href="#s-warp-docs">[23]</a></td><td data-label="רישיון">לקוח <bdi dir="ltr">AGPL-3.0</bdi>; תוכניות סוכנים בתשלום</td><td data-label="מצטיין ב">סוכנים ובלוקים של פקודות</td><td data-label="שימו לב ל־">יכולות הסוכן רצות דרך שירות בתשלום או דרך המפתחות שלכם</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">Wave</bdi></th><td data-label="סוג">מסוף בינה מלאכותית</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="רישיון">חינמי, <bdi dir="ltr">Apache-2.0</bdi></td><td data-label="מצטיין ב">בינה מלאכותית עם מפתחות משלכם או מודלים מקומיים</td><td data-label="שימו לב ל־">לא נבנתה למלאי <bdi dir="ltr">SSH</bdi> גדול</td></tr>
+            <tr><th scope="row"><bdi dir="ltr">MyXterm</bdi></th><td data-label="סוג">תחנת עבודה</td><td data-label="פועל על"><bdi dir="ltr">macOS</bdi>, <bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Linux</bdi></td><td data-label="רישיון">חינמית, <bdi dir="ltr">Apache-2.0</bdi>, בלי חשבון</td><td data-label="מצטיין ב">מלאי <bdi dir="ltr">SSH</bdi> גדול, סימון <bdi dir="ltr">production</bdi></td><td data-label="שימו לב ל־">פרויקט צעיר; בניות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> לא חתומות דיגיטלית</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact"><bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">mRemoteNG</bdi> ו־<bdi dir="ltr">Remmina</bdi> מושוות, עם מחירים, ב<a href="/he/alternatives">דף החלופות</a>.</p>
+
+      <h2 id="timeline">מה קרה ב־2025 וב־2026</h2>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="tm2-title tm2-desc" viewBox="0 0 720 500" xmlns="http://www.w3.org/2000/svg">
+          <title id="tm2-title">ציר זמן של אירועי מסוף ו־<bdi dir="ltr">SSH</bdi>, 2025 עד 2026</title>
+          <desc id="tm2-desc">מפברואר 2025 עד אוקטובר <bdi dir="ltr">2026: PuTTY 0.83</bdi> מוסיפה החלפת מפתחות פוסט־קוונטית; <bdi dir="ltr">OpenSSH 10.0</bdi> הופכת אותה לברירת מחדל; <bdi dir="ltr">Microsoft</bdi> מפרישה את אפליקציית <bdi dir="ltr">Remote Desktop</bdi> ב־<bdi dir="ltr">Store</bdi>; <bdi dir="ltr">Ghostty 1.2</bdi>; <bdi dir="ltr">Ubuntu 25.10</bdi> עוברת ל־<bdi dir="ltr">Ptyxis</bdi> ול־<bdi dir="ltr">Wayland</bdi> בלבד; <bdi dir="ltr">Ghostty</bdi> עוברת לחסות של גוף ללא מטרות רווח; <bdi dir="ltr">SecureCRT 9.7</bdi>; <bdi dir="ltr">Ghostty 1.3</bdi>; <bdi dir="ltr">Warp</bdi> פותחת את הלקוח שלה; <bdi dir="ltr">advisories</bdi> אבטחה ב־<bdi dir="ltr">Tabby</bdi>; תיקוני אבטחה ב־<bdi dir="ltr">PuTTY 0.84</bdi>; <bdi dir="ltr">iTerm2 3.7</bdi>; <bdi dir="ltr">Windows Terminal 1.25</bdi>; <bdi dir="ltr">MobaXterm 26.6</bdi> עם מנוע <bdi dir="ltr">RDP</bdi> חדש; <bdi dir="ltr">Ghostty 1.4</bdi> מוותרת על תוכניות <bdi dir="ltr">Windows</bdi>.</desc>
+          <line class="dg-line" x1="130" y1="20" x2="130" y2="484"/>
+          <text class="dg-head" x="20" y="26">2025</text>
+          <circle class="dg-ok" cx="130" cy="42" r="5"/><text class="dg-mono" x="118" y="46" text-anchor="end" data-i18n="skip">Feb</text><text x="146" y="46"><bdi dir="ltr">PuTTY 0.83</bdi> מוסיפה החלפת מפתחות פוסט־קוונטית <bdi dir="ltr">ML-KEM</bdi></text>
+          <circle class="dg-ok" cx="130" cy="70" r="5"/><text class="dg-mono" x="118" y="74" text-anchor="end" data-i18n="skip">Apr</text><text x="146" y="74"><bdi dir="ltr">OpenSSH 10.0</bdi>: היברידי פוסט־קוונטי כברירת מחדל, <bdi dir="ltr">DSA</bdi> הוסר</text>
+          <circle class="dg-warn" cx="130" cy="98" r="5"/><text class="dg-mono" x="118" y="102" text-anchor="end" data-i18n="skip">May</text><text x="146" y="102"><bdi dir="ltr">Microsoft</bdi> מפרישה את אפליקציית <bdi dir="ltr">Remote Desktop</bdi> ב־<bdi dir="ltr">Store</bdi></text>
+          <circle class="dg-ok" cx="130" cy="126" r="5"/><text class="dg-mono" x="118" y="130" text-anchor="end" data-i18n="skip">Sep</text><text x="146" y="130"><bdi dir="ltr">Ghostty 1.2</bdi>: לוח פקודות, <bdi dir="ltr">FreeBSD</bdi></text>
+          <circle class="dg-ok" cx="130" cy="154" r="5"/><text class="dg-mono" x="118" y="158" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="158"><bdi dir="ltr">Ubuntu 25.10: Ptyxis</bdi> כברירת מחדל, בלי הפעלת <bdi dir="ltr">GNOME</bdi> ב־<bdi dir="ltr">X11</bdi></text>
+          <circle class="dg-ok" cx="130" cy="182" r="5"/><text class="dg-mono" x="118" y="186" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="186"><bdi dir="ltr">OpenSSH 10.1</bdi> מזהירה על החלפת מפתחות שאינה פוסט־קוונטית</text>
+          <circle class="dg-ok" cx="130" cy="210" r="5"/><text class="dg-mono" x="118" y="214" text-anchor="end" data-i18n="skip">Dec</text><text x="146" y="214"><bdi dir="ltr">Ghostty</bdi> עוברת לחסות פיסקלית של גוף ללא מטרות רווח</text>
+          <circle class="dg-ok" cx="130" cy="238" r="5"/><text class="dg-mono" x="118" y="242" text-anchor="end" data-i18n="skip">Dec</text><text x="146" y="242"><bdi dir="ltr">SecureCRT 9.7: snapshots</bdi> של <bdi dir="ltr">sessions</bdi> ופריסה</text>
+          <text class="dg-head" x="20" y="276">2026</text>
+          <circle class="dg-ok" cx="130" cy="292" r="5"/><text class="dg-mono" x="118" y="296" text-anchor="end" data-i18n="skip">Mar</text><text x="146" y="296"><bdi dir="ltr">Ghostty 1.3</bdi>: חיפוש בהיסטוריית הגלילה</text>
+          <circle class="dg-ok" cx="130" cy="320" r="5"/><text class="dg-mono" x="118" y="324" text-anchor="end" data-i18n="skip">Apr</text><text x="146" y="324"><bdi dir="ltr">Warp</bdi> פותחת את הלקוח שלה תחת <bdi dir="ltr">AGPL-3.0</bdi></text>
+          <circle class="dg-warn" cx="130" cy="348" r="5"/><text class="dg-mono" x="118" y="352" text-anchor="end" data-i18n="skip">May</text><text x="146" y="352"><bdi dir="ltr">Tabby: advisory</bdi> קריטי אחד וכמה <bdi dir="ltr">advisories</bdi> בחומרה גבוהה</text>
+          <circle class="dg-warn" cx="130" cy="376" r="5"/><text class="dg-mono" x="118" y="380" text-anchor="end" data-i18n="skip">May</text><text x="146" y="380"><bdi dir="ltr">PuTTY 0.84</bdi> מתקנת <bdi dir="ltr">double-free</bdi> בהחלפת מפתחות <bdi dir="ltr">RSA</bdi></text>
+          <circle class="dg-ok" cx="130" cy="404" r="5"/><text class="dg-mono" x="118" y="408" text-anchor="end" data-i18n="skip">Sep</text><text x="146" y="408"><bdi dir="ltr">iTerm2 3.7</bdi>: קבוצות לשוניות, אפליקציית לוויין ל־<bdi dir="ltr">iOS</bdi></text>
+          <circle class="dg-ok" cx="130" cy="432" r="5"/><text class="dg-mono" x="118" y="436" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="436"><bdi dir="ltr">Windows Terminal 1.25</bdi> יציבה; מנוע <bdi dir="ltr">RDP</bdi> של <bdi dir="ltr">MobaXterm 26.6</bdi></text>
+          <circle class="dg-warn" cx="130" cy="460" r="5"/><text class="dg-mono" x="118" y="464" text-anchor="end" data-i18n="skip">Oct</text><text x="146" y="464"><bdi dir="ltr">Ghostty 1.4</bdi> מוותרת על מפת הדרכים ל־<bdi dir="ltr">Windows</bdi></text>
+        </svg>
+        <figcaption>עיגולים מקווקווים מסמנים תיקוני אבטחה או דברים שנעלמו; עיגולים מלאים מסמנים יכולות חדשות. התאריכים לקוחים מההערות של כל פרויקט.</figcaption>
+      </figure>
+
+      <h2 id="trends">חמש מגמות שכדאי להכיר</h2>
+      <ol>
+        <li><strong>החלפת מפתחות פוסט־קוונטית כבר נורמלית.</strong> <bdi dir="ltr">OpenSSH 10.0</bdi> (אפריל 2025) משתמשת כברירת מחדל ב־<code>mlkem768x25519-sha256</code> והסירה את <bdi dir="ltr">DSA</bdi>; 10.1 מזהירה כשחיבור חוזר להחלפת מפתחות שאינה פוסט־קוונטית <a class="src" href="#s-openssh">[20]</a>. אם הלקוח שלכם או סוויץ' ישן לא מצליחים לנהל משא ומתן עליה, תתחילו לראות את האזהרה הזאת.</li>
+        <li><strong>קוד מקורי מנצח במהירות, <bdi dir="ltr">Electron</bdi> בהיקף.</strong> <bdi dir="ltr">Ghostty</bdi> (<bdi dir="ltr">Zig</bdi>), <bdi dir="ltr">Alacritty</bdi> ו־<bdi dir="ltr">WezTerm</bdi> (<bdi dir="ltr">Rust</bdi>) והלקוח של <bdi dir="ltr">Warp</bdi> ב־<bdi dir="ltr">Rust</bdi> קובעים את רף המהירות. <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">electerm</bdi> מראות מה <bdi dir="ltr">Electron</bdi> נותן: בסיס קוד אחד בכל פלטפורמה, תוספים וגרסת <bdi dir="ltr">web</bdi>, במחיר של זיכרון ומשטח תקיפה גדול יותר.</li>
+        <li><strong>יכולות מסוף הן יכולות אבטחה.</strong> ה־<bdi dir="ltr">advisories</bdi> של <bdi dir="ltr">Tabby</bdi> ב־2026 הגיעו ממטפלי <bdi dir="ltr">URL</bdi>, פתיחת קישורים, גרירה והשלכה ו־<bdi dir="ltr">ZMODEM</bdi>, לא מ־<bdi dir="ltr">SSH</bdi> עצמו <a class="src" href="#s-tabby">[13]</a>. כל דבר שהופך פלט מרוחק לפעולה ראוי לאישור.</li>
+        <li><strong>השאלה מי הבעלים של הקוד חזרה להיות חשובה.</strong> <bdi dir="ltr">Ghostty</bdi> בחרה בחסות של גוף ללא מטרות רווח כדי לשלול מראש <bdi dir="ltr">rug pull</bdi> בעתיד <a class="src" href="#s-ghostty-np">[2]</a>. <bdi dir="ltr">Warp</bdi> הלכה בכיוון ההפוך: לקוח פתוח, סוכנים בענן בתשלום. שני המודלים הוגנים; דעו לאיזה מהם אתם נכנסים.</li>
+        <li><strong><bdi dir="ltr">Wayland</bdi> הוא ברירת המחדל ב־<bdi dir="ltr">Linux</bdi>.</strong> <bdi dir="ltr">Ubuntu 25.10</bdi> הגיעה עם <bdi dir="ltr">GNOME</bdi> בלי הפעלת <bdi dir="ltr">X11</bdi> <a class="src" href="#s-ubuntu">[7]</a>, ו־<bdi dir="ltr">PuTTY 0.84</bdi> מציינת תמיכה משופרת ב־<bdi dir="ltr">Wayland</bdi> <a class="src" href="#s-putty">[9]</a>. כלים שנשענים על טריקי <bdi dir="ltr">X11</bdi> לקיצורי מקשים גלובליים או לחלונות נפתחים מלמעלה צריכים דרך אחרת.</li>
+      </ol>
+      <p>עוד נקודה ב־<bdi dir="ltr">Windows: Microsoft</bdi> הפרישה את אפליקציית "<bdi dir="ltr">Remote Desktop</bdi>" ב־<bdi dir="ltr">Store</bdi> ב־27 במאי 2025 לטובת <bdi dir="ltr">Windows App</bdi>, והורתה למי שמתחבר למחשבים שלו להשתמש בינתיים ב־<code>mstsc</code> <a class="src" href="#s-msrdp">[21]</a>. מנהלי חיבורים שמפעילים <bdi dir="ltr">RDP</bdi> צריכים לדעת איזה לקוח קיים.</p>
+
+      <h2 id="myxterm">איפה <bdi dir="ltr">MyXterm</bdi> נכנסת</h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא לקוח <bdi dir="ltr">SSH</bdi> ומנהל חיבורים חינמי בקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>, בלי חשבון ובלי טלמטריה. <strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi> (<bdi dir="ltr">notarized</bdi>); גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></p>
+      <figure class="detail-figure post-figure"><a class="zoom detail-frame" href="/assets/shots1120/hosts-dark.png" aria-label="צפייה בחלון המלא: הדף Hosts של MyXterm עם כרטיסי hosts מקובצים לפי תיקייה ומתויגים PROD ו־STG."><img src="/assets/crops/hosts-detail.png" width="720" height="300" loading="lazy" decoding="async" alt="הדף Hosts של MyXterm: sessions שמורים ככרטיסים, כל אחד עם המשתמש, הכתובת ותגית PROD או STG."></a><figcaption>הדף <bdi dir="ltr">Hosts</bdi> של <bdi dir="ltr">MyXterm</bdi> מקבץ <bdi dir="ltr">sessions</bdi> שמורים לפי תיקייה ומסמן את הסביבה במילים. נתוני הדגמה סינתטיים. <span class="view-hint">צפייה בחלון המלא</span></figcaption></figure>
+      <p>הוא יושב בפינת תחנות העבודה, ומיועד למי שיש להם מאות או אלפי <bdi dir="ltr">hosts</bdi> ורוצים גם מסוף עם תחושה מקורית. מה עובד היום, כל פריט חלקית:</p>
+      <ul data-i18n="fact">
+        <li>עץ <bdi dir="ltr">sessions</bdi> שנבנה ל־10,000+ רשומות עם חיפוש מהיר <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SESS-001</bdi></span>; ייבוא מ־<code>~/.ssh/config</code>, <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">PuTTY</bdi> ו־<bdi dir="ltr">SecureCRT</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SSH-011</bdi></span>.</li>
+        <li><bdi dir="ltr">host key</bdi> ששונה עוצר את החיבור לגמרי <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SSH-008</bdi></span>; סיסמאות נשמרות במאגר הסיסמאות של מערכת ההפעלה <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">VAULT-001</bdi></span>.</li>
+        <li><bdi dir="ltr">SFTP</bdi> לצד המסוף <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SFTP-001</bdi></span>; פורט טורי <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SER-001</bdi></span>, <bdi dir="ltr">Telnet</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-001</bdi></span> ו־<bdi dir="ltr">mosh</bdi> <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-002</bdi></span>; הקלדה בכמה <bdi dir="ltr">sessions</bdi> בו־זמנית <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">AUTO-003</bdi></span>.</li>
+        <li><bdi dir="ltr">RDP</bdi> נפתח כברירת מחדל בלשונית מובנית <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">PROTO-003</bdi></span>; <bdi dir="ltr">VNC</bdi> בלקוח של המערכת <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">SESS-111</bdi></span>.</li>
+      </ul>
+      <p data-i18n="fact">איפה הוא מפגר: מנוע הרינדור ב־<bdi dir="ltr">GPU</bdi> עם מעקב נזק עדיין <span class="st st-partial">חלקי</span> <span class="id"><bdi dir="ltr">TERM-002</bdi></span>, ולכן המסופים המהירים שלמעלה מקדימים אותו בציור הגולמי. אין אפליקציית נייד, אין שיתוף צוות ואין מערכת תוספים. ייצוא וגיבוי <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">SESS-007</bdi></span>. עוזר בינה מלאכותית מקומי אופציונלי, כבוי כברירת מחדל, <span class="st st-planned">מתוכנן</span> <span class="id"><bdi dir="ltr">AI-001</bdi></span>. אף יכולת עדיין לא אומתה בכל הפלטפורמות, ו־<bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> נבדקים בעיקר ב־<bdi dir="ltr">CI</bdi>.</p>
+      <p>אם אתם צריכים כלי בוגר היום, בחרו מהטבלה שלמעלה. אם אתם רוצים לעקוב אחרי <bdi dir="ltr">MyXterm</bdi> או לבדוק אותו, <a href="/he/download">הורידו גרסת תצוגה מקדימה</a>, קראו <a href="/he/docs/guides/manage-many-ssh-sessions">איך לנהל מאות <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi></a>, או ראו איך הוא משתווה ל־<a href="/he/mobaxterm-alternative"><bdi dir="ltr">MobaXterm</bdi></a>, ל־<a href="/he/termius-alternative"><bdi dir="ltr">Termius</bdi></a>, ל־<a href="/he/securecrt-alternative"><bdi dir="ltr">SecureCRT</bdi></a> ול־<a href="/he/tabby-alternative"><bdi dir="ltr">Tabby</bdi></a>.</p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-1">
+        <h3 id="faq-tm-1">איזה אמולטור מסוף מהיר מכולם ב־2026?</h3>
+        <p>אין תשובה כנה אחת. <bdi dir="ltr">Ghostty</bdi>, <bdi dir="ltr">kitty</bdi>, <bdi dir="ltr">Alacritty</bdi> ו־<bdi dir="ltr">WezTerm</bdi> כולם מרנדרים ב־<bdi dir="ltr">GPU</bdi> ומהירים מספיק, כך שה־<bdi dir="ltr">shell</bdi> או הרשת הם בדרך כלל צוואר הבקבוק. בחרו לפי פלטפורמה ויכולות: <bdi dir="ltr">Ghostty</bdi> ו־<bdi dir="ltr">kitty</bdi> לא רצות ב־<bdi dir="ltr">Windows</bdi>, ל־<bdi dir="ltr">Alacritty</bdi> אין לשוניות, ול־<bdi dir="ltr">WezTerm</bdi> אין גרסה מתויגת עדכנית.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-2">
+        <h3 id="faq-tm-2">האם אני צריך לקוח <bdi dir="ltr">SSH</bdi> אם אני כבר משתמש ב־<bdi dir="ltr">Ghostty</bdi> או ב־<bdi dir="ltr">Windows Terminal</bdi>?</h3>
+        <p>לא עבור כמה עשרות <bdi dir="ltr">hosts: OpenSSH</bdi> ו־<code>~/.ssh/config</code> טוב מספיקים. מנהל חיבורים מתחיל להשתלם כשצריך גם <bdi dir="ltr">SFTP</bdi>, פורט טורי, <bdi dir="ltr">Telnet</bdi> או <bdi dir="ltr">RDP</bdi>, כשרוצים שה־<bdi dir="ltr">production</bdi> יסומן על המסך, או כשחולקים מלאי עם עמיתים.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-3">
+        <h3 id="faq-tm-3">האם יש לקוח <bdi dir="ltr">SSH</bdi> חינמי עם <bdi dir="ltr">SFTP</bdi> ופורט טורי ל־<bdi dir="ltr">Mac</bdi>, ל־<bdi dir="ltr">Windows</bdi> ול־<bdi dir="ltr">Linux</bdi>?</h3>
+        <p>כן. <bdi dir="ltr">Tabby</bdi> ו־<bdi dir="ltr">electerm</bdi> חינמיות, ברישיון <bdi dir="ltr">MIT</bdi> ובוגרות; <bdi dir="ltr">WindTerm</bdi> חינמית ובקוד פתוח חלקית. <bdi dir="ltr">MyXterm</bdi> חינמי ובקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) אבל פרויקט צעיר.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-tm-4">
+        <h3 id="faq-tm-4">האם מסופי בינה מלאכותית שולחים את פלט המסוף שלי לענן?</h3>
+        <p>זה תלוי בכלי ובהגדרות שלו. הסוכנים של <bdi dir="ltr">Warp</bdi> רצים דרך התוכניות בתשלום שלה או מפתחות המודל שלכם; <bdi dir="ltr">Wave</bdi> עובדת עם מפתחות משלכם או עם מודל מקומי; <bdi dir="ltr">iTerm2</bdi> מחזיקה את הבינה המלאכותית בתוסף נפרד ואופציונלי. בדקו איזה ספק מקבל את הטקסט לפני שאתם משתמשים בבינה מלאכותית ב־<bdi dir="ltr">hosts</bdi> של <bdi dir="ltr">production</bdi>.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">כל המקורות נקראו ב־2 בדצמבר 2026. פרויקטים משנים את הדפים, המחירים והרישיונות שלהם; בדקו את המקור לפני שמחליטים. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> באותו יום; <q>חלקי</q> אומר שזה עובד באפליקציה אבל עדיין לא עומד בכל קריטריוני הקבלה שלו.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ghostty">הערות הגרסה של <bdi dir="ltr">Ghostty 1.2.0</bdi>, 1.3.0 ו־1.4.0: <a href="https://ghostty.org/docs/install/release-notes/1-2-0"><bdi dir="ltr">ghostty.org/docs/install/release-notes/1-2-0</bdi></a>, <a href="https://ghostty.org/docs/install/release-notes/1-3-0">1-3-0</a>, <a href="https://ghostty.org/docs/install/release-notes/1-4-0">1-4-0</a></li>
+        <li id="s-ghostty-np"><bdi dir="ltr">Mitchell Hashimoto</bdi>, "<bdi dir="ltr">Ghostty is now non-profit</bdi>", 3 בדצמבר 2025: <a href="https://mitchellh.com/writing/ghostty-non-profit"><bdi dir="ltr">mitchellh.com/writing/ghostty-non-profit</bdi></a></li>
+        <li id="s-gh">מאגרי <bdi dir="ltr">GitHub</bdi>, רישיונות וגרסאות של <bdi dir="ltr">kitty</bdi>, <bdi dir="ltr">Alacritty</bdi>, <bdi dir="ltr">WezTerm</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">WindTerm</bdi> ו־<bdi dir="ltr">mRemoteNG</bdi>: <a href="https://github.com/kovidgoyal/kitty/releases"><bdi dir="ltr">kovidgoyal/kitty</bdi></a>, <a href="https://github.com/alacritty/alacritty"><bdi dir="ltr">alacritty/alacritty</bdi></a>, <a href="https://github.com/wezterm/wezterm"><bdi dir="ltr">wezterm/wezterm</bdi></a>, <a href="https://github.com/electerm/electerm/releases"><bdi dir="ltr">electerm/electerm</bdi></a>, <a href="https://github.com/kingToolbox/WindTerm/releases"><bdi dir="ltr">kingToolbox/WindTerm</bdi></a>, <a href="https://github.com/mRemoteNG/mRemoteNG/releases"><bdi dir="ltr">mRemoteNG/mRemoteNG</bdi></a></li>
+        <li id="s-kitty"><bdi dir="ltr">kitty</bdi>, התקנת הקובץ הבינארי: <a href="https://sw.kovidgoyal.net/kitty/binary/"><bdi dir="ltr">sw.kovidgoyal.net/kitty/binary</bdi></a></li>
+        <li id="s-wt">הערות הגרסה של <bdi dir="ltr">Windows Terminal 1.25</bdi>: <a href="https://github.com/microsoft/terminal/releases/tag/v1.25.2733.0"><bdi dir="ltr">github.com/microsoft/terminal/releases/tag/v1.25.2733.0</bdi></a></li>
+        <li id="s-wt124">גרסת <bdi dir="ltr">Windows Terminal Preview 1.24</bdi>, 26 באוגוסט 2025: <a href="https://devblogs.microsoft.com/commandline/windows-terminal-preview-1-24-release/"><bdi dir="ltr">devblogs.microsoft.com/commandline/windows-terminal-preview-1-24-release</bdi></a></li>
+        <li id="s-ubuntu"><bdi dir="ltr">OMG</bdi>! <bdi dir="ltr">Ubuntu</bdi>, <bdi dir="ltr">Ubuntu 25.10 new features</bdi>: <a href="https://www.omgubuntu.co.uk/2025/10/ubuntu-25-10-new-features"><bdi dir="ltr">omgubuntu.co.uk/2025/10/ubuntu-25-10-new-features</bdi></a></li>
+        <li id="s-iterm">חדשות <bdi dir="ltr">iTerm2</bdi>: <a href="https://iterm2.com/news.html"><bdi dir="ltr">iterm2.com/news.html</bdi></a></li>
+        <li id="s-putty">יומן השינויים של <bdi dir="ltr">PuTTY</bdi> (0.83, 0.84): <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html"><bdi dir="ltr">chiark.greenend.org.uk</bdi>/~<bdi dir="ltr">sgtatham/putty/changes.html</bdi></a></li>
+        <li id="s-crt"><bdi dir="ltr">VanDyke Software</bdi>, הודעה לעיתונות על <bdi dir="ltr">SecureCRT 9.7</bdi>, 9 בדצמבר 2025: <a href="https://www.vandyke.com/aboutus/news/pressreleases/securecrt/securecrt97.html"><bdi dir="ltr">vandyke.com/aboutus/news/pressreleases/securecrt/securecrt97.html</bdi></a></li>
+        <li id="s-termius">התמחור של <bdi dir="ltr">Termius</bdi>: <a href="https://termius.com/pricing"><bdi dir="ltr">termius.com/pricing</bdi></a></li>
+        <li id="s-moba">דף ההורדה של <bdi dir="ltr">MobaXterm Home Edition</bdi> ויומן השינויים: <a href="https://mobaxterm.mobatek.net/download-home-edition.html"><bdi dir="ltr">mobaxterm.mobatek.net/download-home-edition.html</bdi></a>; מהדורות: <a href="https://mobaxterm.mobatek.net/download.html"><bdi dir="ltr">mobaxterm.mobatek.net/download.html</bdi></a></li>
+        <li id="s-tabby"><bdi dir="ltr">advisories</bdi> האבטחה של <bdi dir="ltr">Tabby</bdi>: <a href="https://github.com/Eugeny/tabby/security/advisories"><bdi dir="ltr">github.com/Eugeny/tabby/security/advisories</bdi></a>; גרסאות: <a href="https://github.com/Eugeny/tabby/releases"><bdi dir="ltr">github.com/Eugeny/tabby/releases</bdi></a></li>
+        <li id="s-warp-oss"><bdi dir="ltr">Warp</bdi>, "<bdi dir="ltr">Warp is now open-source</bdi>", 28 באפריל 2026: <a href="https://www.warp.dev/blog/warp-is-now-open-source"><bdi dir="ltr">warp.dev/blog/warp-is-now-open-source</bdi></a></li>
+        <li id="s-itsfoss"><bdi dir="ltr">It</bdi>'<bdi dir="ltr">s FOSS</bdi>, על הרישיונות של <bdi dir="ltr">Warp</bdi>: <a href="https://itsfoss.com/news/warp-goes-open-source/"><bdi dir="ltr">itsfoss.com/news/warp-goes-open-source</bdi></a></li>
+        <li id="s-warp-login"><bdi dir="ltr">Warp</bdi>, "<bdi dir="ltr">Lifting the login requirement</bdi>", 22 בנובמבר 2024: <a href="https://www.warp.dev/blog/lifting-login-requirement"><bdi dir="ltr">warp.dev/blog/lifting-login-requirement</bdi></a></li>
+        <li id="s-warp-price">התמחור של <bdi dir="ltr">Warp</bdi>: <a href="https://www.warp.dev/pricing"><bdi dir="ltr">warp.dev/pricing</bdi></a></li>
+        <li id="s-wave">המאגר וה־<bdi dir="ltr">README</bdi> של <bdi dir="ltr">Wave Terminal</bdi>: <a href="https://github.com/wavetermdev/waveterm"><bdi dir="ltr">github.com/wavetermdev/waveterm</bdi></a></li>
+        <li id="s-iterm-plugin" data-i18n="skip">iTerm2, the optional plugin page: <a href="https://iterm2.com/ai-plugin.html">iterm2.com</a></li>
+        <li id="s-openssh">הערות הגרסה של <bdi dir="ltr">OpenSSH</bdi> (10.0, 10.1): <a href="https://www.openssh.org/releasenotes.html"><bdi dir="ltr">openssh.org/releasenotes.html</bdi></a></li>
+        <li id="s-msrdp"><bdi dir="ltr">Microsoft</bdi>, "<bdi dir="ltr">Windows App to replace Remote Desktop app for Windows</bdi>": <a href="https://techcommunity.microsoft.com/blog/windows-itpro-blog/windows-app-to-replace-remote-desktop-app-for-windows/4390893"><bdi dir="ltr">techcommunity.microsoft.com/blog/windows-itpro-blog/windows-app-to-replace-remote-desktop-app-for-windows/4390893</bdi></a></li>
+        <li id="s-electerm-issue"><bdi dir="ltr">issue 3832</bdi> ב־<bdi dir="ltr">electerm</bdi>, נפתח ב־9 במרץ 2025: <a href="https://github.com/electerm/electerm/issues/3832"><bdi dir="ltr">github.com/electerm/electerm/issues/3832</bdi></a></li>
+        <li id="s-warp-docs">התקנה ודרישות מערכת של <bdi dir="ltr">Warp</bdi>: <a href="https://docs.warp.dev/getting-started/readme/installation-and-setup"><bdi dir="ltr">docs.warp.dev/getting-started/readme/installation-and-setup</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/terminals-and-ssh-clients-2026" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/terminals-and-ssh-clients-2026" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/terminals-and-ssh-clients-2026" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/terminals-and-ssh-clients-2026" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/terminals-and-ssh-clients-2026" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/terminals-and-ssh-clients-2026" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/terminals-and-ssh-clients-2026" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/terminals-and-ssh-clients-2026" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Ghostty</bdi>, <bdi dir="ltr">kitty</bdi>, <bdi dir="ltr">Alacritty</bdi>, <bdi dir="ltr">WezTerm</bdi>, <bdi dir="ltr">iTerm2</bdi>, <bdi dir="ltr">Windows Terminal</bdi>, <bdi dir="ltr">Ptyxis</bdi>, <bdi dir="ltr">Warp</bdi>, <bdi dir="ltr">Wave</bdi>, <bdi dir="ltr">PuTTY</bdi>, <bdi dir="ltr">SecureCRT</bdi>, <bdi dir="ltr">Termius</bdi>, <bdi dir="ltr">MobaXterm</bdi>, <bdi dir="ltr">Tabby</bdi>, <bdi dir="ltr">electerm</bdi>, <bdi dir="ltr">WindTerm</bdi>, <bdi dir="ltr">Royal TS</bdi>, <bdi dir="ltr">Remote Desktop Manager</bdi>, <bdi dir="ltr">mRemoteNG</bdi>, <bdi dir="ltr">Xshell</bdi>, <bdi dir="ltr">Remmina</bdi> ו־<bdi dir="ltr">Ubuntu</bdi> הם סימנים מסחריים של בעליהם; <bdi dir="ltr">MyXterm</bdi> אינו קשור אליהם, אינו מאושר על ידם ואינו ממומן על ידם. הם מוזכרים רק כדי לתאר תאימות והבדלים.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-06">06.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

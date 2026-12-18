@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>SSH port forwarding ב־Mac: tunnels עם GUI | MyXterm</title>
+  <meta name="description" content="SSH port forwarding ב־Mac: -L, -R ו־-D עם דוגמאות פשוטות, ~/.ssh/config, מלכודות של bind address, ו־GUI חינמי ל־tunnels של SSH ב־MyXterm.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/he/articles/ssh-tunnel-port-forwarding-mac">
+  <!-- i18n:alternates:begin --><!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="SSH port forwarding ב־Mac: tunnels עם GUI | MyXterm">
+  <meta property="og:description" content="SSH port forwarding ב־Mac: -L, -R ו־-D עם דוגמאות פשוטות, ~/.ssh/config, מלכודות של bind address, ו־GUI חינמי ל־tunnels של SSH ב־MyXterm.">
+  <meta property="og:url" content="https://myxterm.org/he/articles/ssh-tunnel-port-forwarding-mac">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm ב־Mac: session של SSH מפוצל לשתי חלוניות, לצד חלונית Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SSH port forwarding ב־Mac: tunnels עם GUI | MyXterm">
+  <meta name="twitter:description" content="SSH port forwarding ב־Mac: -L, -R ו־-D עם דוגמאות פשוטות, ~/.ssh/config, מלכודות של bind address, ו־GUI חינמי ל־tunnels של SSH ב־MyXterm.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="מאמרים על MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "דף הבית", "item": "https://myxterm.org/he/"}, {"@type": "ListItem", "position": 2, "name": "מאמרים", "item": "https://myxterm.org/he/articles/"}, {"@type": "ListItem", "position": 3, "name": "tunnels של SSH ב־Mac", "item": "https://myxterm.org/he/articles/ssh-tunnel-port-forwarding-mac"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "tunnels ו־port forwarding של SSH ב־Mac בלי שורת פקודה", "description": "SSH port forwarding ב־Mac: -L, -R ו־-D עם דוגמאות פשוטות, ~/.ssh/config, מלכודות של bind address, ו־GUI חינמי ל־tunnels של SSH ב־MyXterm.", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/he/"}, "mainEntityOfPage": "https://myxterm.org/he/articles/ssh-tunnel-port-forwarding-mac", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "יש GUI ל־tunnels של SSH ב־Mac?", "acceptedAnswer": {"@type": "Answer", "text": "ל־macOS עצמו אין: הדרך המובנית היא הפקודה ssh או ~/.ssh/config. ל־MyXterm, שהוא חינמי ובקוד פתוח, יש לשונית Tunnels ששומרת forwards מסוג local, remote ו־SOCKS ומפעילה ועוצרת אותם בלחיצה. זה פרויקט צעיר, וה־tunnels שלו מתחברים רק עם מפתחות או agent."}}, {"@type": "Question", "name": "מה ההבדל בין ssh -L, -R ו־-D?", "acceptedAnswer": {"@type": "Answer", "text": "-L מאזין במחשב שלכם ושולח חיבורים ליעד שהשרת SSH יכול להגיע אליו. -R מאזין בשרת ה־SSH ושולח חיבורים חזרה ליעד שהמחשב שלכם יכול להגיע אליו. -D מאזין במחשב שלכם כ־SOCKS proxy, כך שכל תוכנה בוחרת יעד בעצמה."}}, {"@type": "Question", "name": "למה מחשבים אחרים לא מגיעים לפורט שהפניתי?", "acceptedAnswer": {"@type": "Answer", "text": "פורט מופנה מאזין כברירת מחדל על כתובת ה־loopback, ולכן רק תוכנות באותו מחשב יכולות להשתמש בו. זו ברירת מחדל בטוחה. האזנה על כתובת רשת דורשת bind address מפורש או את האפשרות GatewayPorts, והיא חושפת לאותה רשת את כל מה שנמצא מאחורי ה־tunnel."}}, {"@type": "Question", "name": "איך מונעים מ־tunnel של SSH ליפול?", "acceptedAnswer": {"@type": "Answer", "text": "הגדירו ServerAliveInterval כדי ש־ssh ישים לב לחיבור מת, ו־ExitOnForwardFailure כדי שיצא במקום לרוץ בלי ה־forward. ssh לא מתחבר מחדש בעצמו: מנהל tunnels או סקריפט קטן צריכים להפעיל אותו שוב."}}]}</script>
+  <meta name="robots" content="noindex">
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics פעיל בדפדפן הזה.", "analytics_off": "ביטלתם את ההסכמה: Google Analytics כבוי בדפדפן הזה.", "analytics_gpc": "הדפדפן שלכם שולח Global Privacy Control, ולכן Google Analytics כבוי.", "analytics_opt_out": "ביטול הסכמה ל־analytics", "analytics_opt_in": "הפעלת analytics מחדש"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">דלגו לתוכן</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/he/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="ראשי">
+        <ul>
+          <li><a href="/he/docs/">תיעוד</a></li>
+          <li><a href="/he/articles/" aria-current="true">מאמרים</a></li>
+          <li><a href="/he/alternatives">השוואה</a></li>
+          <li><a href="/he/faq">שאלות נפוצות</a></li>
+          <li><a href="/he/roadmap">מפת דרכים</a></li>
+          <li><a href="/he/news">חדשות</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="שפה: עברית HE"><span class="lang-name" lang="he">עברית</span><span class="lang-code" aria-hidden="true">HE</span></summary><nav aria-label="שפה"><a class="lang-link" href="/articles/ssh-tunnel-port-forwarding-mac" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/ssh-tunnel-port-forwarding-mac" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-tunnel-port-forwarding-mac" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-tunnel-port-forwarding-mac" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/pt-br/articles/ssh-tunnel-port-forwarding-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-tunnel-port-forwarding-mac" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-tunnel-port-forwarding-mac" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/he/download">הורדה</a>
+      <details class="mobile-menu"><summary>תפריט</summary><nav aria-label="תפריט ראשי לנייד"><a href="/he/docs/">תיעוד</a><a href="/he/articles/">מאמרים</a><a href="/he/alternatives">השוואה</a><a href="/he/faq">שאלות נפוצות</a><a href="/he/roadmap">מפת דרכים</a><a href="/he/news">חדשות</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="ערכת נושא: לפי המערכת" title="ערכת נושא: לפי המערכת" data-label-light="ערכת נושא: בהירה" data-label-dark="ערכת נושא: כהה"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">הממשק של האפליקציה ומעקב ה־issues ב־GitHub הם באנגלית. אנחנו קוראים דיווחים באנגלית.</p>
+      <p class="breadcrumbs"><a href="/he/">בית</a> / <a href="/he/articles/">מאמרים</a> / <bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">Mac</bdi></p>
+      <article class="doc guide">
+      <h1><bdi dir="ltr">tunnels</bdi> ו־<bdi dir="ltr">port forwarding</bdi> של <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">Mac</bdi> בלי שורת פקודה</h1>
+      <p class="guide-meta">מאת <bdi dir="ltr">Pavel Stegnii</bdi> · פורסם ב־<time datetime="2026-12-04">04.12.2026</time> · <a href="/he/articles/">כל המאמרים</a></p>
+      <div class="tldr">
+        <p><strong>בקצרה.</strong> ל־<bdi dir="ltr">SSH port forwarding</bdi> יש שלושה סוגים: <code>-L</code> מביא פורט מרוחק אל ה־<bdi dir="ltr">Mac</bdi> שלכם, <code>-R</code> מציע פורט של ה־<bdi dir="ltr">Mac</bdi> בצד של השרת, ו־<code>-D</code> הופך את החיבור ל־<bdi dir="ltr">proxy</bdi> מסוג <bdi dir="ltr">SOCKS</bdi>. אפשר לשמור כל אחד מהם ב־<code>~/.ssh/config</code>, או להשתמש באפליקציה ששומרת רשימת <bdi dir="ltr">tunnels</bdi> עם כפתורי <bdi dir="ltr">Start</bdi> ו־<bdi dir="ltr">Stop</bdi>. כולם מאזינים על כתובת ה־<bdi dir="ltr">loopback</bdi> אלא אם אומרים אחרת. השאירו את זה כך.</p>
+      </div>
+
+      <p><bdi dir="ltr">tunnel</bdi> של <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">Mac</bdi> הוא שורה אחת ב־<bdi dir="ltr">Terminal</bdi>, עד שצריך חמישה מהם, צריך לזכור איזה רץ, וצריך למצוא את תהליך ה־<code>ssh</code> התועה שעדיין תופס את פורט 8080. המאמר מסביר את שלושת סוגי ה־<bdi dir="ltr">forwarding</bdi> עם דוגמאות פשוטות, איך לשמור אותם, הטעויות שחושפות יותר ממה שהתכוונתם, ואיך הלשונית <bdi dir="ltr">Tunnels</bdi> של <bdi dir="ltr">MyXterm</bdi> מטפלת בהם בלי שורת פקודה.</p>
+
+      <nav class="on-this-page" aria-label="בדף הזה"><strong>בדף הזה</strong><ul><li><a href="#local">מקומי: -<bdi dir="ltr">L</bdi></a></li><li><a href="#remote">מרוחק: -<bdi dir="ltr">R</bdi></a></li><li><a href="#dynamic"><bdi dir="ltr">SOCKS</bdi>: -<bdi dir="ltr">D</bdi></a></li><li><a href="#config">שמירה ב־~/.<bdi dir="ltr">ssh/config</bdi></a></li><li><a href="#pitfalls">מלכודות</a></li><li><a href="#myxterm"><bdi dir="ltr">Tunnels</bdi> ב־<bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#limits">מגבלות</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="#sources">מקורות</a></li></ul></nav>
+
+      <h2 id="local"><bdi dir="ltr">Local forwarding</bdi> (-<bdi dir="ltr">L</bdi>): פורט מרוחק ב־<bdi dir="ltr">Mac</bdi> שלכם</h2>
+      <p>אפשר להגיע ל־<bdi dir="ltr">bastion</bdi> דרך <bdi dir="ltr">SSH</bdi>, ומאחוריו יושבת קונסולת ווב שאי אפשר להגיע אליה ישירות. <bdi dir="ltr">local forward</bdi> גורם לקונסולה הזו להופיע במחשב שלכם <a class="src" href="#s-ssh">[1]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -L 8080:192.0.2.20:80 admin@bastion.example.com</code></pre>
+      <p>עכשיו <code>http://127.0.0.1:8080</code> בדפדפן מציג את הדף מ־<code>192.0.2.20</code>. הדגל <code>-N</code> אומר ל־<code>ssh</code> לא להריץ פקודה מרוחקת, וזה מה שרוצים כשהחיבור נושא רק <bdi dir="ltr">forwards</bdi>.</p>
+      <figure class="diagram">
+        <svg data-i18n="diagram" role="img" aria-labelledby="dgt-title dgt-desc" viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg">
+          <title id="dgt-title"><bdi dir="ltr">SSH local port forward</bdi></title>
+          <desc id="dgt-desc">דפדפן ב־<bdi dir="ltr">Mac</bdi> מתחבר לפורט 8080 בכתובת ה־<bdi dir="ltr">loopback. SSH</bdi> נושא את החיבור, מוצפן, אל שרת ה־<bdi dir="ltr">SSH</bdi>, והוא פותח חיבור רגיל אל היעד ברשת שלו.</desc>
+          <defs><marker id="dgt-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="dg-arrow" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="dg-accent" x="20" y="40" width="190" height="72" rx="8"/>
+          <text class="dg-head" x="36" y="68">ה־<bdi dir="ltr">Mac</bdi> שלכם</text>
+          <text class="dg-mono" x="36" y="92" data-i18n="skip">127.0.0.1:8080</text>
+          <line class="dg-line" x1="210" y1="76" x2="273" y2="76" marker-end="url(#dgt-ah)"/>
+          <rect class="dg-box" x="275" y="40" width="190" height="72" rx="8"/>
+          <text class="dg-head" x="291" y="68">שרת <bdi dir="ltr">SSH</bdi></text>
+          <text class="dg-mono" x="291" y="92" data-i18n="skip">bastion.example.com</text>
+          <line class="dg-dash" x1="465" y1="76" x2="528" y2="76" marker-end="url(#dgt-ah)"/>
+          <rect class="dg-box" x="530" y="40" width="170" height="72" rx="8"/>
+          <text class="dg-head" x="546" y="68">יעד</text>
+          <text class="dg-mono" x="546" y="92" data-i18n="skip">192.0.2.20:80</text>
+          <text class="dg-small" x="20" y="146">מוצפן, בתוך <bdi dir="ltr">SSH</bdi></text>
+          <text class="dg-small" x="440" y="146">לא מוצפן על ידי <bdi dir="ltr">SSH</bdi></text>
+          <text class="dg-small" x="20" y="170">כתובת היעד נפתרת בשרת ה־<bdi dir="ltr">SSH</bdi>, לא ב־<bdi dir="ltr">Mac</bdi> שלכם.</text>
+        </svg>
+        <figcaption><bdi dir="ltr">local forward</bdi>: ה־<bdi dir="ltr">Mac</bdi> מאזין, שרת ה־<bdi dir="ltr">SSH</bdi> ממשיך ומתחבר ליעד.</figcaption>
+      </figure>
+      <p>הכתובת שאחרי הפורט הראשון נפתרת בצד הרחוק. <code>-L 5432:localhost:5432</code> אומר <q>פורט 5432 של שרת ה־<bdi dir="ltr">SSH</bdi> עצמו</q>, לא של ה־<bdi dir="ltr">Mac</bdi> שלכם.</p>
+
+      <h2 id="remote"><bdi dir="ltr">Remote forwarding</bdi> (-<bdi dir="ltr">R</bdi>): פורט של ה־<bdi dir="ltr">Mac</bdi> בשרת</h2>
+      <p>הכיוון ההפוך: משהו בצד של השרת צריך להגיע לשירות ב־<bdi dir="ltr">Mac</bdi> שלכם, למשל שרת ווב לפיתוח על פורט 3000 <a class="src" href="#s-ssh">[1]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -R 9000:127.0.0.1:3000 admin@bastion.example.com</code></pre>
+      <p>פורט 9000 ב־<bdi dir="ltr">bastion</bdi> מוביל עכשיו לפורט 3000 ב־<bdi dir="ltr">Mac</bdi> שלכם. כברירת מחדל השרת קושר את הפורט הזה רק ל־<bdi dir="ltr">loopback</bdi> שלו, ולכן רק תוכנות שרצות על ה־<bdi dir="ltr">bastion</bdi> עצמו יכולות להשתמש בו.</p>
+
+      <h2 id="dynamic"><bdi dir="ltr">Dynamic forwarding</bdi> (-<bdi dir="ltr">D</bdi>): <bdi dir="ltr">proxy</bdi> מסוג <bdi dir="ltr">SOCKS</bdi></h2>
+      <p>כשצריך הרבה יעדים מאחורי אותו שרת, אל תוסיפו <bdi dir="ltr">forward</bdi> לכל אחד. <bdi dir="ltr">dynamic forward</bdi> גורם ל־<code>ssh</code> לפעול כשרת <bdi dir="ltr">SOCKS</bdi>, והוא תומך ב־<bdi dir="ltr">SOCKS4</bdi> וב־<bdi dir="ltr">SOCKS5</bdi> <a class="src" href="#s-ssh">[1]</a>:</p>
+      <pre data-i18n="skip"><code>ssh -N -D 1080 admin@bastion.example.com</code></pre>
+      <p>הפנו את הגדרת ה־<bdi dir="ltr">SOCKS proxy</bdi> של הדפדפן אל <code>127.0.0.1</code>, פורט 1080, וכל דף שהוא טוען יוצא דרך ה־<bdi dir="ltr">bastion</bdi>. השתמשו בפרופיל דפדפן נפרד לזה, כדי ששאר הגלישה לא תעבור באותו נתיב.</p>
+
+      <h2 id="config">שמירה ב־~/.<bdi dir="ltr">ssh/config</bdi></h2>
+      <p>לכל אפשרות יש מילת מפתח ב־<code>~/.ssh/config</code> <a class="src" href="#s-ssh-config">[2]</a>, ולכן ל־<bdi dir="ltr">tunnel</bdi> אפשר לתת שם:</p>
+      <pre data-i18n="skip"><code>Host intranet-web
+    HostName bastion.example.com
+    User admin
+    LocalForward 8080 192.0.2.20:80
+    ExitOnForwardFailure yes
+    ServerAliveInterval 30
+
+# RemoteForward 9000 127.0.0.1:3000
+# DynamicForward 1080</code></pre>
+      <p><code>ssh -N intranet-web</code> מפעיל אותו ו־<bdi dir="ltr">Ctrl-C</bdi> עוצר אותו. עם <code>-f</code> הוא עובר לרקע, ומאותו רגע מנהלים אותו כתהליך: מוצאים אותו, בודקים שהוא עדיין חי, הורגים אותו. את הניהול הזה מנהל <bdi dir="ltr">tunnels</bdi> בא להחליף.</p>
+
+      <h2 id="pitfalls">מלכודות נפוצות</h2>
+      <ul>
+        <li><strong>ה־<bdi dir="ltr">bind address</bdi>.</strong> <bdi dir="ltr">forward</bdi> יכול להתחיל בכתובת להאזנה: <code>-L 0.0.0.0:8080:192.0.2.20:80</code>, או האפשרות <code>-g</code>, מאפשרים למחשבים אחרים להתחבר לפורט <a class="src" href="#s-ssh">[1]</a>. ברשת משרדית או בבית קפה זה מוסר את דף האינטראנט שלכם לכל מי שנמצא בסביבה. השמיטו את הכתובת, או כתבו <code>127.0.0.1</code>.</li>
+        <li><strong><bdi dir="ltr">GatewayPorts</bdi>.</strong> ב־<bdi dir="ltr">remote forwards</bdi> ההחלטה בידי השרת. <bdi dir="ltr">bind address</bdi> ב־<code>-R</code> עובד רק אם האפשרות <code>GatewayPorts</code> בשרת מתירה זאת, וברירת המחדל היא לא <a class="src" href="#s-sshd-config">[3]</a>. חשבו פעמיים לפני שמבקשים להפעיל אותה לכולם.</li>
+        <li><strong><bdi dir="ltr">Address already in use</bdi>.</strong> משהו אחר תופס את הפורט המקומי, לעיתים קרובות <code>ssh</code> ישן יותר. בלי <code>ExitOnForwardFailure yes</code>, <code>ssh</code> נשאר מחובר בלי <bdi dir="ltr">forward</bdi> ואתם בוהים בשגיאת דפדפן.</li>
+        <li><strong>פורטים מתחת ל־1024.</strong> רק <bdi dir="ltr">superuser</bdi> יכול להפנות פורטים מוגנים <a class="src" href="#s-ssh">[1]</a>. האזינו על 8443 במקום 443.</li>
+        <li><strong>השרת אומר לא.</strong> <code>AllowTcpForwarding</code> ו־<code>PermitOpen</code> בהגדרות השרת יכולים לאסור <bdi dir="ltr">forwarding</bdi> או להגביל את היעדים שלו <a class="src" href="#s-sshd-config">[3]</a>.</li>
+        <li><strong>הקטע האחרון אינו מוצפן.</strong> <bdi dir="ltr">SSH</bdi> מגן על הנתיב עד השרת. מהשרת אל היעד התעבורה היא מה שהאפליקציה שולחת.</li>
+        <li><strong>שינה.</strong> מחשב נייד שנכנס למצב שינה מנתק את החיבור. <code>ServerAliveInterval</code> גורם ל־<code>ssh</code> לשים לב לכך, אבל הוא לא מתחבר מחדש בעצמו.</li>
+      </ul>
+
+      <h2 id="myxterm"><bdi dir="ltr">Tunnels</bdi> בלי שורת פקודה: <bdi dir="ltr">MyXterm</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> היא מנהל חיבורים ומסוף חינמי בקוד פתוח (<bdi dir="ltr">Apache-2.0</bdi>) ל־<bdi dir="ltr">macOS</bdi>, ל־<bdi dir="ltr">Linux</bdi> ול־<bdi dir="ltr">Windows</bdi>. <strong><data class="rel" value="v0.1.3">v0.1.3</data> היא הגרסה היציבה הנוכחית. גרסאות <bdi dir="ltr">macOS</bdi> חתומות ומאושרות ב־<bdi dir="ltr">Apple</bdi>; גרסאות <bdi dir="ltr">Windows</bdi> ו־<bdi dir="ltr">Linux</bdi> עדיין לא חתומות דיגיטלית.</strong></p>
+      <p data-i18n="fact">הלשונית <bdi dir="ltr">Tunnels</bdi> שלו (הכפתור <bdi dir="ltr">Tunnels</bdi> בסרגל הפקודות, או לוח הפקודות) היא רשימה של <bdi dir="ltr">forwards</bdi> שמורים <span class="st st-partial"><bdi dir="ltr">partial</bdi></span> <span class="id"><bdi dir="ltr">TUN-001</bdi></span> <a class="src" href="#s-mx-tun">[4]</a>:</p>
+      <ul data-i18n="fact">
+        <li><strong>טופס אחד לשלושת הסוגים.</strong> שם, סוג (<q><bdi dir="ltr">Local</bdi> → <bdi dir="ltr">remote</bdi></q>, <q><bdi dir="ltr">Remote</bdi> → <bdi dir="ltr">local</bdi></q> או <q><bdi dir="ltr">SOCKS proxy</bdi></q>), פורט להאזנה ויעד.</li>
+        <li><strong>שרת ה־<bdi dir="ltr">SSH</bdi> נבחר, לא מנחשים אותו.</strong> מחפשים בין <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">SSH</bdi> שמורים, כשהסביבה שלהם מוצגת, או מקלידים <code>user@host</code>. שום דבר לא נבחר מראש, כך ש־<bdi dir="ltr">tunnel</bdi> אף פעם לא עובר בטעות דרך <bdi dir="ltr">host</bdi> של <bdi dir="ltr">production</bdi>.</li>
+        <li><strong><bdi dir="ltr">Start</bdi> ו־<bdi dir="ltr">Stop</bdi>, עם מצב.</strong> כל שורה מציגה <bdi dir="ltr">Stopped</bdi>, <bdi dir="ltr">Starting</bdi>, <bdi dir="ltr">Up</bdi> או <bdi dir="ltr">Failed</bdi> עם הסיבה. <bdi dir="ltr">tunnel</bdi> שנפל מתחבר מחדש בהשהיה שגדלה עד 60 שניות לכל היותר. <bdi dir="ltr">Tunnels</bdi> ממשיכים לרוץ כשסוגרים את הלשונית ונעצרים כש־<bdi dir="ltr">MyXterm</bdi> נסגר.</li>
+        <li><strong><bdi dir="ltr">Loopback</bdi> כברירת מחדל.</strong> בטופס אין <bdi dir="ltr">bind address: tunnel</bdi> שנוצר באפליקציה מאזין על <code>127.0.0.1</code>. המנוע מסרב לכל כתובת אחרת, אלא אם הרשומה של ה־<bdi dir="ltr">tunnel</bdi> מתירה זאת במפורש.</li>
+        <li><strong>התנגשויות מתגלות מוקדם.</strong> שני <bdi dir="ltr">tunnels</bdi> על אותו פורט מקבלים אזהרה ברשימה, ופורט תפוס מזוהה לפני ההפעלה עם הודעה שמציינת אותו, כמו <q><bdi dir="ltr">port 8080 on 127.0.0.1 is already in use</bdi></q>.</li>
+        <li><strong><bdi dir="ltr">Open</bdi>.</strong> <bdi dir="ltr">local forward</bdi> פעיל לפורט ווב נפוץ מקבל כפתור <bdi dir="ltr">Open</bdi> שפותח אותו בדפדפן.</li>
+        <li><strong>הפעלה עם האפליקציה.</strong> <bdi dir="ltr">tunnel</bdi> יכול לעלות כש־<bdi dir="ltr">MyXterm</bdi> נפתח; זה לא קורה לעולם עבור <bdi dir="ltr">tunnel</bdi> שעובר דרך <bdi dir="ltr">session</bdi> של <bdi dir="ltr">PROD</bdi>.</li>
+      </ul>
+      <p data-i18n="fact">מתחת לטופס <bdi dir="ltr">MyXterm</bdi> מריץ את לקוח ה־<bdi dir="ltr">OpenSSH</bdi> של המערכת עם <code>-N</code>, <code>ExitOnForwardFailure</code> ו־<bdi dir="ltr">keepalive</bdi> של 30 שניות, ומעביר כל ערך כארגומנט נפרד, אף פעם לא דרך <bdi dir="ltr">shell</bdi>. כשעוצרים <bdi dir="ltr">tunnel</bdi>, נעצר ה־<code>ssh</code> הזה וכל מה שהוא הפעיל, ואחרי קריסה <bdi dir="ltr">MyXterm</bdi> סוגר את מה שנשאר מאחור בפעם הבאה שהוא רץ.</p>
+
+      <h2 id="limits">מה ה־<bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">MyXterm</bdi> עדיין לא עושים</h2>
+      <ul data-i18n="fact">
+        <li><strong>רק מפתחות או <bdi dir="ltr">agent</bdi>.</strong> <bdi dir="ltr">tunnel</bdi> לא יכול לבקש סיסמה, <bdi dir="ltr">passphrase</bdi> של מפתח או קוד חד־פעמי, וה־<bdi dir="ltr">host key</bdi> של השרת חייב להיות כבר מהימן. התחברו קודם פעם אחת לשרת בלשונית מסוף.</li>
+        <li><strong>מה נבדק.</strong> בדיקות אוטומטיות משתמשות בתחליף ל־<code>ssh</code> וב־<code>ssh</code> האמיתי מול פורט <bdi dir="ltr">loopback</bdi> סגור. ידנית נבדק <bdi dir="ltr">local forward</bdi> מול <bdi dir="ltr">VM</bdi> במעבדה: השירות ענה דרך ה־<bdi dir="ltr">tunnel</bdi>, ואחרי <bdi dir="ltr">Stop</bdi> לא נשאר תהליך <code>ssh</code>.</li>
+        <li><strong>לא אומת:</strong> <bdi dir="ltr">Windows</bdi> (הקוד מתקמפל שם אבל לא אומת), <bdi dir="ltr">IPv6</bdi>, <bdi dir="ltr">tunnels</bdi> דרך <bdi dir="ltr">jump hosts</bdi>, התנהגות אחרי שינה והתעוררות, וריצות ארוכות של הפעלות ועצירות חוזרות.</li>
+        <li><strong>עדיין לא בטופס:</strong> קבוצות של <bdi dir="ltr">tunnels</bdi> והאזנה על כתובת רשת. תצוגת טופולוגיה <span class="st st-planned"><bdi dir="ltr">planned</bdi></span> <span class="id"><bdi dir="ltr">TUN-002</bdi></span>.</li>
+        <li><strong><bdi dir="ltr">forwards</bdi> של <bdi dir="ltr">PuTTY</bdi> לא מיובאים.</strong> מייבא <bdi dir="ltr">PuTTY</bdi> מדווח על הפניות הפורטים של <bdi dir="ltr">session</bdi>, אבל לא יוצר מהן <bdi dir="ltr">tunnels</bdi>; ראו <a href="/he/articles/move-putty-sessions-to-mac-linux">העברת <bdi dir="ltr">sessions</bdi> של <bdi dir="ltr">PuTTY</bdi></a>.</li>
+      </ul>
+      <p class="actions"><a class="btn btn-primary" href="/he/download-macos">הורדת <bdi dir="ltr">MyXterm</bdi> ל־<bdi dir="ltr">Mac</bdi></a> <a class="btn" href="/he/docs/features">יכולות וסטטוס</a></p>
+
+      <h2 id="faq">שאלות נפוצות</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-1">
+        <h3 id="faq-st-1">יש <bdi dir="ltr">GUI</bdi> ל־<bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">SSH</bdi> ב־<bdi dir="ltr">Mac</bdi>?</h3>
+        <p>ל־<bdi dir="ltr">macOS</bdi> עצמו אין: הדרך המובנית היא הפקודה <bdi dir="ltr">ssh</bdi> או ~/.<bdi dir="ltr">ssh/config</bdi>. ל־<bdi dir="ltr">MyXterm</bdi>, שהוא חינמי ובקוד פתוח, יש לשונית <bdi dir="ltr">Tunnels</bdi> ששומרת <bdi dir="ltr">forwards</bdi> מסוג <bdi dir="ltr">local</bdi>, <bdi dir="ltr">remote</bdi> ו־<bdi dir="ltr">SOCKS</bdi> ומפעילה ועוצרת אותם בלחיצה. זה פרויקט צעיר, וה־<bdi dir="ltr">tunnels</bdi> שלו מתחברים רק עם מפתחות או <bdi dir="ltr">agent</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-2">
+        <h3 id="faq-st-2">מה ההבדל בין <bdi dir="ltr">ssh</bdi> -<bdi dir="ltr">L</bdi>, -<bdi dir="ltr">R</bdi> ו־-<bdi dir="ltr">D</bdi>?</h3>
+        <p>-<bdi dir="ltr">L</bdi> מאזין במחשב שלכם ושולח חיבורים ליעד שהשרת <bdi dir="ltr">SSH</bdi> יכול להגיע אליו. -<bdi dir="ltr">R</bdi> מאזין בשרת ה־<bdi dir="ltr">SSH</bdi> ושולח חיבורים חזרה ליעד שהמחשב שלכם יכול להגיע אליו. -<bdi dir="ltr">D</bdi> מאזין במחשב שלכם כ־<bdi dir="ltr">SOCKS proxy</bdi>, כך שכל תוכנה בוחרת יעד בעצמה.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-3">
+        <h3 id="faq-st-3">למה מחשבים אחרים לא מגיעים לפורט שהפניתי?</h3>
+        <p>פורט מופנה מאזין כברירת מחדל על כתובת ה־<bdi dir="ltr">loopback</bdi>, ולכן רק תוכנות באותו מחשב יכולות להשתמש בו. זו ברירת מחדל בטוחה. האזנה על כתובת רשת דורשת <bdi dir="ltr">bind address</bdi> מפורש או את האפשרות <bdi dir="ltr">GatewayPorts</bdi>, והיא חושפת לאותה רשת את כל מה שנמצא מאחורי ה־<bdi dir="ltr">tunnel</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-st-4">
+        <h3 id="faq-st-4">איך מונעים מ־<bdi dir="ltr">tunnel</bdi> של <bdi dir="ltr">SSH</bdi> ליפול?</h3>
+        <p>הגדירו <bdi dir="ltr">ServerAliveInterval</bdi> כדי ש־<bdi dir="ltr">ssh</bdi> ישים לב לחיבור מת, ו־<bdi dir="ltr">ExitOnForwardFailure</bdi> כדי שיצא במקום לרוץ בלי ה־<bdi dir="ltr">forward. ssh</bdi> לא מתחבר מחדש בעצמו: מנהל <bdi dir="ltr">tunnels</bdi> או סקריפט קטן צריכים להפעיל אותו שוב.</p>
+      </section>
+
+      <h2 id="sources">מקורות</h2>
+      <p data-i18n="fact" class="small muted">הכול נקרא ב־4 בדצמבר 2026. הכתובות בדוגמאות הן כתובות תיעוד (<bdi dir="ltr">RFC 5737</bdi>) ו־<code>example.com</code>. הסטטוסים של <bdi dir="ltr">MyXterm</bdi> לקוחים מ־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> מאותו יום; <q><bdi dir="ltr">partial</bdi></q> אומר שהיכולת עובדת באפליקציה אבל עדיין לא עומדת בכל קריטריוני הקבלה שלה.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-ssh"><bdi dir="ltr">OpenSSH</bdi>, דף ה־<bdi dir="ltr">manual</bdi> של <code>ssh</code> (<code>-L</code>, <code>-R</code>, <code>-D</code>, <code>-N</code>, <code>-g</code>): <a href="https://man.openbsd.org/ssh"><bdi dir="ltr">man.openbsd.org/ssh</bdi></a></li>
+        <li id="s-ssh-config"><bdi dir="ltr">OpenSSH</bdi>, דף ה־<bdi dir="ltr">manual</bdi> של <code>ssh_config</code> (<code>LocalForward</code>, <code>RemoteForward</code>, <code>DynamicForward</code>, <code>ExitOnForwardFailure</code>): <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-sshd-config"><bdi dir="ltr">OpenSSH</bdi>, דף ה־<bdi dir="ltr">manual</bdi> של <code>sshd_config</code> (<code>GatewayPorts</code>, <code>AllowTcpForwarding</code>, <code>PermitOpen</code>): <a href="https://man.openbsd.org/sshd_config"><bdi dir="ltr">man.openbsd.org/sshd_config</bdi></a></li>
+        <li id="s-mx-tun"><bdi dir="ltr">tunnels</bdi> של <bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/tunnels/src/lib.rs"><bdi dir="ltr">crates/tunnels/src/lib.rs</bdi></a>, <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/tunnels_view.rs"><bdi dir="ltr">apps/desktop/src/tunnels_view.rs</bdi></a>, רשומות <bdi dir="ltr">Tunnels</bdi> ב־<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md"><bdi dir="ltr">CHANGELOG.md</bdi></a>, ו־<bdi dir="ltr">TUN-001</bdi> ב־<a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a></li>
+      </ol>
+      <p class="updated">עודכן לאחרונה <time datetime="2026-12-05">05.12.2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>חינמי ובקוד פתוח לתמיד. בלי חשבונות. בלי טלמטריה.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="האתר">
+          <h2 class="footer-h">האתר</h2>
+          <ul>
+            <li><a href="/he/download">הורדה</a></li>
+            <li><a href="/he/docs/">תיעוד</a></li>
+            <li><a href="/he/alternatives">השוואה</a></li>
+            <li><a href="/he/free">חינמי לתמיד</a></li>
+            <li><a href="/he/mobaxterm-alternative">חלופה ל־<bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/he/docs/guides/">מדריכים</a></li>
+            <li><a href="/he/articles/">מאמרים</a></li>
+            <li><a href="/he/termius-securecrt-alternative">חלופה ל־<bdi dir="ltr">Termius</bdi> ול־<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/he/faq">שאלות נפוצות</a></li>
+            <li><a href="/he/news">חדשות</a></li>
+            <li><a href="/he/docs/changelog">הערות גרסה</a></li>
+            <li><a href="/he/roadmap">מפת דרכים</a></li>
+            <li><a href="/he/docs/security">אבטחה</a></li>
+            <li><a href="/he/privacy">פרטיות</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">המאגר</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">מדיניות אבטחה</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="שפה">
+          <h2 class="footer-h">שפה</h2>
+          <ul><li><a href="/articles/ssh-tunnel-port-forwarding-mac" hreflang="en" lang="en">English</a></li><li><a href="/de/articles/ssh-tunnel-port-forwarding-mac" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-tunnel-port-forwarding-mac" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-tunnel-port-forwarding-mac" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-tunnel-port-forwarding-mac" hreflang="he" lang="he" aria-current="true">עברית</a></li><li><a href="/pt-br/articles/ssh-tunnel-port-forwarding-mac" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-tunnel-port-forwarding-mac" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-tunnel-port-forwarding-mac" hreflang="uk" lang="uk">Українська</a></li></ul>
+          <p class="small lang-credits">התרגום עדיין ממתין לבדיקה. אפשר לדווח על שגיאת תרגום ב־issue ב־GitHub: <a href="https://github.com/adramelech/MyXterm/issues">Issues</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ותורמי <bdi dir="ltr">MyXterm</bdi> · ברישיון <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · פותח בידי <bdi dir="ltr">Pavel Stegnii</bdi>, <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> הוא פרויקט עצמאי ואינו קשור ל־<bdi dir="ltr">Mobatek</bdi> או ל־<bdi dir="ltr">MobaXterm. MobaXterm</bdi> הוא סימן מסחרי של <bdi dir="ltr">Mobatek</bdi>. האתר משתמש ב־<bdi dir="ltr">Google Analytics</bdi>, ששומר <bdi dir="ltr">cookies</bdi>, כדי לספור ביקורים (<a href="/he/privacy#analytics">פרטיות ואי־הצטרפות</a>); דפי ההורדה וה־<bdi dir="ltr">releases</bdi> פונים גם ל־<bdi dir="ltr">GitHub API</bdi> הציבורי כדי לקבל את רשימת הגרסאות.</p>
+      <p><bdi dir="ltr">Rust</bdi> ו־<bdi dir="ltr">Cargo</bdi> הם סימנים מסחריים של <bdi dir="ltr">Rust Foundation. Docker</bdi> הוא סימן מסחרי של <bdi dir="ltr">Docker</bdi>, <bdi dir="ltr">Inc</bdi>.</p>
+      <p><bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">macOS</bdi> הם סימנים מסחריים של <bdi dir="ltr">Apple Inc. Windows</bdi> הוא סימן מסחרי של <bdi dir="ltr">Microsoft Corporation. Linux</bdi> הוא סימן מסחרי רשום של <bdi dir="ltr">Linus Torvalds</bdi>. סמלי <bdi dir="ltr">Apple</bdi> ו־<bdi dir="ltr">Linux</bdi> מתוך <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> (<bdi dir="ltr">CC0</bdi>); סמל <bdi dir="ltr">Windows</bdi> הוא חלון כללי שצויר עבור האתר.</p>
+      <p class="updated footer-updated">עודכן לאחרונה <time datetime="2026-12-05">05.12.2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>
