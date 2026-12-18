@@ -9,7 +9,9 @@
 //! autologon); a wrong pin is a hard stop; a session requiring NLA is refused by xrdp instead of falling back.
 //! The graphics pipeline is advertised throughout (the runner's xrdp 0.9 has none and sends bitmaps).
 
-use myxterm_rdp::proto::{Command, ConnectRequest, Event, FailKind, NlaPolicy, SecretText};
+use myxterm_rdp::proto::{
+    Command, ConnectRequest, Event, FailKind, NlaPolicy, PointerShape, SecretText,
+};
 use myxterm_rdp::{Client, Update};
 use std::path::Path;
 use std::sync::mpsc::{Receiver, channel};
@@ -123,8 +125,14 @@ fn first_use_pin(e: &Env) -> [u8; 32] {
 
 /// Waits for pixels: some damage and at least one non-black pixel.
 fn wait_for_frame(c: &Client, rx: &Receiver<()>) -> (u16, u16) {
+    wait_for_frame_and_pointer(c, rx).0
+}
+
+/// As [`wait_for_frame`], and returns the pointer shapes the helper reported on the way.
+fn wait_for_frame_and_pointer(c: &Client, rx: &Receiver<()>) -> ((u16, u16), Vec<PointerShape>) {
     let deadline = Instant::now() + Duration::from_secs(30);
     let mut size = (0, 0);
+    let mut pointers = Vec::new();
     while Instant::now() < deadline {
         let _ = rx.recv_timeout(Duration::from_millis(200));
         let mut batch = Vec::new();
@@ -132,6 +140,7 @@ fn wait_for_frame(c: &Client, rx: &Receiver<()>) -> (u16, u16) {
         for u in &batch {
             match u {
                 Update::Event(Event::Connected { width, height, .. }) => size = (*width, *height),
+                Update::Event(Event::Pointer(p)) => pointers.push(*p),
                 Update::Event(Event::Failed {
                     kind,
                     phase,
@@ -154,7 +163,15 @@ fn wait_for_frame(c: &Client, rx: &Receiver<()>) -> (u16, u16) {
                     .any(|p| p[0] | p[1] | p[2] != 0)
         });
         if drawn && size != (0, 0) {
-            return size;
+            // The pointer may come a moment after the first pixels.
+            if pointers.is_empty() {
+                let more = wait(c, rx, 5, |u| matches!(u, Update::Event(Event::Pointer(_))));
+                pointers.extend(more.iter().filter_map(|u| match u {
+                    Update::Event(Event::Pointer(p)) => Some(*p),
+                    _ => None,
+                }));
+            }
+            return (size, pointers);
         }
     }
     panic!("no frame from xrdp within 30 s");
@@ -245,8 +262,13 @@ fn xrdp_end_to_end() {
         nonce,
         secret: SecretText(Zeroizing::new(String::new())),
     });
-    let size = wait_for_frame(&c, &rx);
-    eprintln!("logon screen: {}x{}", size.0, size.1);
+    let (size, pointers) = wait_for_frame_and_pointer(&c, &rx);
+    eprintln!("logon screen: {}x{}, pointer {pointers:?}", size.0, size.1);
+    // Issue #324: xrdp sets its own pointer (a bitmap) for the logon screen; the helper names its shape.
+    assert!(
+        !pointers.is_empty(),
+        "the helper reports the server's pointer"
+    );
     send_input_and_disconnect(&c, &rx, size);
     drop(c);
 

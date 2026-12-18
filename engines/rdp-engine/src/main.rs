@@ -72,7 +72,7 @@ use myxterm_rdp::framebuffer::check_size;
 use myxterm_rdp::negotiation::{self, NlaPolicy, Path, Refusal};
 use myxterm_rdp::proto::{
     self, Command, ConnectRequest, Event, FailKind, FailPhase, MAX_HEIGHT, MAX_WIDTH, MIN_SIZE,
-    Stage, VERSION,
+    PointerShape, Stage, VERSION,
 };
 use myxterm_tlstrust::{CertFailure, CertPin, TlsTrust, Trust};
 use std::cell::Cell;
@@ -99,7 +99,7 @@ const RESET_WINDOW: Duration = Duration::from_secs(1);
 
 /// Frames and events to the app (blocking writes: a slow app slows the server down, which is the backpressure).
 struct Out {
-    w: BufWriter<std::io::Stdout>,
+    w: BufWriter<Box<dyn Write + Send>>,
 }
 
 impl Out {
@@ -194,7 +194,7 @@ fn main() {
         Err(_) => std::process::exit(myxterm_helper::exit_code::SETUP),
     };
     let mut out = Out {
-        w: BufWriter::with_capacity(256 << 10, std::io::stdout()),
+        w: BufWriter::with_capacity(256 << 10, Box::new(std::io::stdout())),
     };
     rt.block_on(async {
         tokio::select! {
@@ -273,6 +273,10 @@ fn desktop_size(w: u16, h: u16) -> DesktopSize {
 
 type Tls = tokio_rustls::client::TlsStream<tokio::net::TcpStream>;
 
+/// Pointer updates from the server are decoded (not drawn into the image: no software rendering) so the app can
+/// show a matching cursor (issue #324). Only the shape's name leaves the helper ([`PointerShape`]).
+const SERVER_POINTER: bool = true;
+
 struct Session {
     framed: ironrdp_tokio::TokioFramed<Tls>,
     stage: ActiveStage,
@@ -288,6 +292,8 @@ struct Session {
     gfx_opens_seen: u32,
     /// The desktop size the app was last told about.
     reported: (u16, u16),
+    /// The pointer shape the app was last told about (None: not yet on this connection).
+    pointer: Option<PointerShape>,
     /// When the last graphics resets happened (bounded, for the rate limit).
     resets: std::collections::VecDeque<Instant>,
     resets_seen: u32,
@@ -698,7 +704,7 @@ fn session_from(
         message_channel_id: result.message_channel_id,
         share_id: result.share_id,
         compression_type: result.compression_type,
-        enable_server_pointer: false,
+        enable_server_pointer: SERVER_POINTER,
         pointer_software_rendering: false,
     }
     .build();
@@ -713,6 +719,7 @@ fn session_from(
         gfx_confirm_checked: false,
         gfx_opens_seen: 0,
         reported: (w, h),
+        pointer: None,
         resets: std::collections::VecDeque::with_capacity(MAX_RESETS + 1),
         resets_seen: 0,
         leg,
@@ -1311,7 +1318,7 @@ fn connector_config(req: &ConnectRequest) -> Result<ironrdp_connector::Config, F
         license_cache: None,
         timezone_info: ironrdp_pdu::rdp::client_info::TimezoneInfo::default(),
         compression_type: None,
-        enable_server_pointer: false,
+        enable_server_pointer: SERVER_POINTER,
         pointer_software_rendering: false,
         multitransport_flags: None,
         // RNS_UD_CS_SUPPORT_DYNVC_GFX_PROTOCOL, with the pipeline registered on drdynvc (see `connect`).
@@ -1796,6 +1803,15 @@ async fn input(
     Ok(())
 }
 
+/// Tells the app the remote pointer's shape when it changed. Sent at once: a pointer change over a still window
+/// comes with no picture update, so waiting for the next frame's flush would leave the old shape showing.
+fn pointer_shape(last: &mut Option<PointerShape>, out: &mut Out, shape: PointerShape) {
+    if *last != Some(shape) {
+        *last = Some(shape);
+        let _ = out.event(&Event::Pointer(shape)).and_then(|_| out.flush());
+    }
+}
+
 async fn process(
     s: &mut Session,
     action: ironrdp_pdu::Action,
@@ -1878,6 +1894,22 @@ async fn process(
                 }
             }
             ActiveStageOutput::ServerRedirection(pdu) => return Ok(Flow::Redirect(pdu)),
+            ActiveStageOutput::PointerDefault => {
+                pointer_shape(&mut s.pointer, out, PointerShape::Arrow)
+            }
+            ActiveStageOutput::PointerHidden => {
+                pointer_shape(&mut s.pointer, out, PointerShape::Hidden)
+            }
+            ActiveStageOutput::PointerBitmap(p) => {
+                let shape = proto::classify_pointer(
+                    p.width,
+                    p.height,
+                    p.hotspot_x,
+                    p.hotspot_y,
+                    &p.bitmap_data,
+                );
+                pointer_shape(&mut s.pointer, out, shape);
+            }
             _ => {}
         }
     }
@@ -2057,7 +2089,7 @@ async fn reactivate(s: &mut Session) -> Result<(), Fail> {
                     seq.io_channel_id(),
                     seq.user_channel_id(),
                     share_id,
-                    false,
+                    SERVER_POINTER,
                     false,
                     static_channel_chunk_size,
                 ) {
@@ -2087,6 +2119,42 @@ async fn reactivate(s: &mut Session) -> Result<(), Fail> {
 mod tests {
     use super::*;
     use ironrdp_connector::ConnectorErrorExt as _;
+
+    /// A writer the test can read while `Out` still holds it.
+    #[derive(Clone, Default)]
+    struct Shared(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
+
+    impl Write for Shared {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(b);
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// BUG-139: a pointer change over a still window comes with no picture update, so it must reach the app at once
+    /// instead of waiting in the buffer for the next frame (seen on the lab: the shape lagged by several moves).
+    #[test]
+    fn a_pointer_change_reaches_the_app_without_a_frame() {
+        let sink = Shared::default();
+        let mut out = Out {
+            w: BufWriter::with_capacity(256 << 10, Box::new(sink.clone())),
+        };
+        let mut last = None;
+        pointer_shape(&mut last, &mut out, PointerShape::ResizeLeftRight);
+        let sent = sink.0.lock().unwrap().clone();
+        assert_eq!(
+            sent,
+            Event::Pointer(PointerShape::ResizeLeftRight)
+                .encode()
+                .to_vec()
+        );
+        // The same shape again sends nothing.
+        pointer_shape(&mut last, &mut out, PointerShape::ResizeLeftRight);
+        assert_eq!(sink.0.lock().unwrap().len(), sent.len());
+    }
 
     fn req(policy: NlaPolicy) -> ConnectRequest {
         ConnectRequest {

@@ -152,9 +152,18 @@ impl Sequence {
             }
             (
                 Connected(_),
-                Event::DesktopSize { .. } | Event::FrameEnd | Event::ResizeUnavailable,
+                Event::DesktopSize { .. }
+                | Event::FrameEnd
+                | Event::ResizeUnavailable
+                | Event::Pointer(_),
             ) => self.step,
-            (_, Event::DesktopSize { .. } | Event::FrameEnd | Event::ResizeUnavailable) => {
+            (
+                _,
+                Event::DesktopSize { .. }
+                | Event::FrameEnd
+                | Event::ResizeUnavailable
+                | Event::Pointer(_),
+            ) => {
                 return Err(OutOfOrder("desktop update before connecting"));
             }
             // Clipboard traffic only exists in a connected session: a server can't push text into the local
@@ -533,6 +542,16 @@ mod tests {
         assert!(s.check(&redirected).is_err());
         let mut s = nla_connected();
         assert!(s.check(&failed(FailPhase::Redirection)).is_err());
+    }
+
+    #[test]
+    fn pointer_shapes_only_in_a_connected_session() {
+        let shape = Event::Pointer(crate::proto::PointerShape::ResizeLeftRight);
+        assert!(Sequence::new(REQUIRE, None).check(&shape).is_err());
+        let mut s = nla_connected();
+        s.check(&shape).unwrap();
+        s.check(&Event::Pointer(crate::proto::PointerShape::Hidden))
+            .unwrap();
     }
 
     #[test]

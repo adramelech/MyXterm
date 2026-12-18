@@ -5148,3 +5148,29 @@ title = "Opening an RDP tab on Windows shows no console window and the session s
 expected = "Windows 11 lab VM, the app started from Explorer (no console of its own): opening an RDP tab to a test server shows the remote desktop, no window titled myxterm-rdp-engine exists, the helper process runs. Not testable from cargo test: a test run inherits cargo's console, so the helper never gets a window of its own either way."
 status = "implemented"
 test = "by hand on the Windows 11 lab VM with the preview build (no automated test)"
+
+[[bug]]
+id = "BUG-139"
+title = "RDP tab: the mouse cursor kept the arrow shape over the remote's window borders, text and links"
+source = "GitHub issue #324 (alexey-us, 0.1.3, Windows): 'In an RDP session, the cursor doesn't change when working with windows (at least when resizing).'"
+report_date = "2026-12-14"
+affected_version = "0.1.3 and earlier"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-198"
+# Root cause: the RDP helper built IronRDP's session with enable_server_pointer = false, so the server's pointer
+# updates (the cursor bitmaps Windows and xrdp send) were dropped and the tab always showed the arrow. GPUI offers only
+# fixed system cursors (no custom bitmap, no hidden cursor). Fix: the helper decodes pointer updates (no software
+# rendering: nothing is drawn into the picture) and names the closest standard shape from the bitmap's geometry and
+# hotspot (crates/remote-display pointer::classify: arrow, text, hand, the four resize arrows, move, hidden); only
+# that one byte goes to the app (Event::Pointer, pipe protocol v10), which sets the matching cursor over the desktop.
+# Move and hidden show the arrow (GPUI has neither). Checked against every cursor file of Windows 11's C:\Windows\Cursors
+# (aero scheme at 32-128 px: all correct; a few legacy large-scheme files at 32 px fall back to the arrow).
+
+[[regression]]
+id = "REG-198"
+title = "The RDP tab shows the remote pointer's shape: resize arrows over window borders, I-beam over text, hand over links"
+expected = "classify: drawn arrow, hand, left-right, up-down, I-beam, both diagonals and move at 1x-3x, rotated and padded with a soft shadow; busy ring, empty, malformed and oversized bitmaps are an arrow or hidden, never a panic. Event::Pointer round-trips and is refused before the session is connected. The view maps each shape to the GPUI cursor. Against xrdp the helper reports the logon screen's pointer."
+status = "passing"
+test = "myxterm-remote-display: pointer::tests (6 tests); myxterm-rdp: proto round trip, sequence::tests::pointer_shapes_only_in_a_connected_session; myxterm-desktop: rdp_view::pointer_tests::remote_pointer_shapes_map_to_local_cursors; myxterm-rdp-engine tests/xrdp.rs xrdp_end_to_end (CI job rdp-interop); real cursor files by hand: pointer::real_cursor_files (ignored, MYXTERM_CURSOR_DIR)"

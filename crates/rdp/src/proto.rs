@@ -17,7 +17,7 @@ use std::io::{self, Read, Write};
 use zeroize::Zeroizing;
 
 /// Bumped on any layout change; the helper refuses a different version.
-pub const VERSION: u16 = 9;
+pub const VERSION: u16 = 10;
 // Framing and the desktop limits are shared with every remote-desktop protocol (crates/remote-display).
 pub use myxterm_remote_display::framebuffer::{MAX_HEIGHT, MAX_PIXELS, MAX_WIDTH};
 pub use myxterm_remote_display::pipe::{
@@ -32,6 +32,8 @@ pub const MAX_PASSWORD: usize = MAX_STRING;
 pub const MIN_SIZE: u16 = 200;
 
 pub use crate::negotiation::NlaPolicy;
+/// The remote pointer's shape, reduced by the helper to a cursor the app can show ([`Event::Pointer`]).
+pub use myxterm_remote_display::pointer::{PointerShape, classify as classify_pointer};
 
 /// Connection stages for the Connecting card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -432,6 +434,9 @@ pub enum Event {
         width: u16,
         height: u16,
     },
+    /// The remote pointer changed shape (issue #324). The helper names the closest standard cursor; the server's
+    /// pointer bitmap never reaches the app. Sent only when the shape changes.
+    Pointer(PointerShape),
     /// The clipboard channel is up (the server supports it and the session allows it).
     ClipboardReady,
     /// Text the remote copied. At most [`MAX_CLIPBOARD_TEXT`] bytes; the app decides whether it reaches the OS clipboard.
@@ -542,6 +547,7 @@ pub mod tag {
     pub const RESIZE_UNAVAILABLE: u8 = 0x8B;
     pub const NEED_PASSWORD: u8 = 0x8C;
     pub const REDIRECTED: u8 = 0x8D;
+    pub const POINTER: u8 = 0x8E;
     pub const CLIPBOARD_READY: u8 = 0x90;
     pub const REMOTE_TEXT: u8 = 0x91;
     pub const REMOTE_TEXT_TOO_LARGE: u8 = 0x92;
@@ -988,6 +994,11 @@ impl Event {
                 w.u16(*width).u16(*height);
                 w.finish()
             }
+            Event::Pointer(shape) => {
+                let mut w = Writer::new(POINTER);
+                w.u8(shape.code());
+                w.finish()
+            }
             Event::ClipboardReady => Writer::new(CLIPBOARD_READY).finish(),
             Event::RemoteText(t) => {
                 let mut w = Writer::new(REMOTE_TEXT);
@@ -1097,6 +1108,9 @@ impl Event {
                 width: r.u16()?,
                 height: r.u16()?,
             },
+            tag::POINTER => Event::Pointer(
+                PointerShape::from_code(r.u8()?).ok_or(DecodeError("bad pointer shape"))?,
+            ),
             tag::CLIPBOARD_READY => Event::ClipboardReady,
             tag::REMOTE_TEXT => Event::RemoteText(r.clip_text()?),
             tag::REMOTE_TEXT_TOO_LARGE => Event::RemoteTextTooLarge,
@@ -1423,6 +1437,9 @@ mod tests {
                 width: 1920,
                 height: 1080,
             },
+            Event::Pointer(PointerShape::Arrow),
+            Event::Pointer(PointerShape::ResizeNeSw),
+            Event::Pointer(PointerShape::Hidden),
             Event::ClipboardReady,
             Event::RemoteText("line1\r\nline2 ✓".into()),
             Event::RemoteText(String::new()),

@@ -28,8 +28,8 @@ use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
 use crate::theme::{self, c, color, size};
 use gpui::{
-    App, Bounds, ClickEvent, Context, ElementInputHandler, EntityInputHandler, EventEmitter,
-    FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
+    App, Bounds, ClickEvent, Context, CursorStyle, ElementInputHandler, EntityInputHandler,
+    EventEmitter, FocusHandle, Focusable, KeyDownEvent, KeyUpEvent, KeyboardButton, Keystroke,
     ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     RenderImage, Role, ScrollDelta, ScrollEvent, Subscription, Task, Toggled, UTF16Selection,
     Window, canvas, div, prelude::*, px, size as gsize,
@@ -60,6 +60,21 @@ use crate::remote_view::chrome::{self, strip_button};
 #[cfg(test)]
 use crate::remote_view::tiles::tile_image;
 use crate::remote_view::tiles::{self, Tile};
+
+/// The local cursor for the remote pointer's shape. The UI toolkit has no hidden cursor and no move cursor: both
+/// show the arrow (the remote still draws nothing for a hidden pointer).
+fn cursor_for(shape: myxterm_rdp::proto::PointerShape) -> CursorStyle {
+    use myxterm_rdp::proto::PointerShape as P;
+    match shape {
+        P::Arrow | P::Move | P::Hidden => CursorStyle::Arrow,
+        P::Text => CursorStyle::IBeam,
+        P::Hand => CursorStyle::PointingHand,
+        P::ResizeLeftRight => CursorStyle::ResizeLeftRight,
+        P::ResizeUpDown => CursorStyle::ResizeUpDown,
+        P::ResizeNwSe => CursorStyle::ResizeUpLeftDownRight,
+        P::ResizeNeSw => CursorStyle::ResizeUpRightDownLeft,
+    }
+}
 
 const RESIZE_DEBOUNCE: Duration = Duration::from_millis(300);
 /// Desktop size before the pane has been measured.
@@ -880,6 +895,8 @@ pub struct RdpView {
     requested: (u16, u16),
     resize_task: Option<Task<()>>,
     resize_unavailable: bool,
+    /// The cursor shown over the remote desktop: the remote pointer's shape as the helper named it (issue #324).
+    pointer: CursorStyle,
     visible: bool,
     wake: futures::channel::mpsc::UnboundedSender<()>,
     _wake_task: Task<()>,
@@ -1104,6 +1121,7 @@ impl RdpView {
             requested: (0, 0),
             resize_task: None,
             resize_unavailable: false,
+            pointer: CursorStyle::Arrow,
             visible: true,
             wake: tx,
             _wake_task: wake_task,
@@ -2143,6 +2161,7 @@ impl RdpView {
                 self.client = Some(cl);
                 self.phase = Phase::Connecting(Stage::Connecting);
                 self.resize_unavailable = false;
+                self.pointer = CursorStyle::Arrow;
                 self.remote = (0, 0);
                 window.focus(&self.focus, cx);
             }
@@ -2677,6 +2696,7 @@ impl RdpView {
                     self.remote = (width, height);
                     self.start_keep_alive(cx);
                     self.resize_unavailable = false;
+                    self.pointer = CursorStyle::Arrow;
                     if !self.visible {
                         self.send(&[Command::Visible(false)]);
                     }
@@ -2769,6 +2789,7 @@ impl RdpView {
                     }
                 }
                 Update::Event(Event::ResizeUnavailable) => self.resize_unavailable = true,
+                Update::Event(Event::Pointer(shape)) => self.pointer = cursor_for(shape),
                 Update::Event(Event::ClipboardReady) => {
                     self.clip_ready = true;
                     if self.captured {
@@ -3953,7 +3974,7 @@ impl Render for RdpView {
                     .capture_any_mouse_up(cx.listener(Self::mouse_up))
                     .on_mouse_move(cx.listener(Self::mouse_move))
                     .on_scroll(cx.listener(Self::scroll))
-                    .when(connected, |d| d.cursor_default())
+                    .when(connected, |d| d.cursor(self.pointer))
                     .child(surface)
                     .when_some(overlay, |d, card| {
                         d.child(
@@ -5532,5 +5553,32 @@ mod pane_ui_tests {
         assert!(!captured(&rdp, cx));
         assert!(cx.update(|_, cx| rdp.read(cx).tiles.is_empty()));
         assert!(sent(&rdp, cx).iter().any(|c| c.contains("ReleaseAll")));
+    }
+}
+
+#[cfg(test)]
+mod pointer_tests {
+    use super::cursor_for;
+    use gpui::CursorStyle;
+    use myxterm_rdp::proto::PointerShape as P;
+
+    /// Issue #324: the remote pointer's shape becomes the matching local cursor; shapes without one show the arrow.
+    #[test]
+    fn remote_pointer_shapes_map_to_local_cursors() {
+        assert_eq!(cursor_for(P::Arrow), CursorStyle::Arrow);
+        assert_eq!(cursor_for(P::Text), CursorStyle::IBeam);
+        assert_eq!(cursor_for(P::Hand), CursorStyle::PointingHand);
+        assert_eq!(cursor_for(P::ResizeLeftRight), CursorStyle::ResizeLeftRight);
+        assert_eq!(cursor_for(P::ResizeUpDown), CursorStyle::ResizeUpDown);
+        assert_eq!(
+            cursor_for(P::ResizeNwSe),
+            CursorStyle::ResizeUpLeftDownRight
+        );
+        assert_eq!(
+            cursor_for(P::ResizeNeSw),
+            CursorStyle::ResizeUpRightDownLeft
+        );
+        assert_eq!(cursor_for(P::Move), CursorStyle::Arrow);
+        assert_eq!(cursor_for(P::Hidden), CursorStyle::Arrow);
     }
 }
