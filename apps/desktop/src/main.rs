@@ -9,7 +9,17 @@ mod about;
 mod admin;
 mod admin_launch;
 #[cfg(feature = "agents")]
+mod agent_tab_view;
+#[cfg(feature = "agents")]
+mod agents_backend;
+#[cfg(feature = "agents")]
 mod agents_bridge;
+#[cfg(feature = "agents")]
+mod agents_card;
+#[cfg(feature = "agents")]
+mod agents_card_text;
+#[cfg(feature = "agents")]
+mod agents_desk;
 #[cfg(feature = "agents")]
 mod agents_ui;
 mod app_settings;

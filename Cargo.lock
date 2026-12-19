@@ -4068,6 +4068,7 @@ dependencies = [
  "image",
  "jiff",
  "myxterm-agent-policy",
+ "myxterm-agent-service",
  "myxterm-alloc-count",
  "myxterm-elevation",
  "myxterm-files",

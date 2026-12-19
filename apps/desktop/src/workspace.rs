@@ -40,6 +40,9 @@ const HOME_SCROLL_END: f32 = 24.0;
 /// Room for the macOS traffic lights in the transparent title bar.
 pub(crate) const TRAFFIC_LIGHTS_W: f32 = 78.0;
 
+#[cfg(feature = "agents")]
+#[path = "agents_ws.rs"]
+pub(crate) mod agents_ws;
 #[path = "command_bar.rs"]
 mod command_bar;
 #[path = "edit_guard.rs"]
@@ -243,6 +246,9 @@ enum Tab {
     Cold(workspaces_view::ColdTab),
     /// The Workspaces page (WS-001), rendered by the workspace (it owns the saved workspaces).
     Workspaces,
+    /// An agent tab (MCP-001 step 3c): one client's requests for one profile, opened in the background.
+    #[cfg(feature = "agents")]
+    Agent(Entity<crate::agent_tab_view::AgentTabView>),
 }
 
 /// The last component of a working directory for a tab title: `~` for the home directory, `/` for the root.
@@ -276,6 +282,8 @@ impl Tab {
             Tab::Commander(v) => v.entity_id().as_u64(),
             Tab::Rdp(v) => v.entity_id().as_u64(),
             Tab::Vnc(v) => v.entity_id().as_u64(),
+            #[cfg(feature = "agents")]
+            Tab::Agent(v) => v.entity_id().as_u64(),
         }
     }
 
@@ -296,6 +304,8 @@ impl Tab {
             Tab::Commander(v) => v.read(cx).title(),
             Tab::Rdp(v) => v.read(cx).title(),
             Tab::Vnc(v) => v.read(cx).title(),
+            #[cfg(feature = "agents")]
+            Tab::Agent(v) => v.read(cx).title(),
             Tab::Home => tr!(ctx = "tab title", "Hosts").into(),
         }
     }
@@ -312,6 +322,8 @@ impl Tab {
             Tab::Commander(v) => Some(v.clone().into()),
             Tab::Rdp(v) => Some(v.clone().into()),
             Tab::Vnc(v) => Some(v.clone().into()),
+            #[cfg(feature = "agents")]
+            Tab::Agent(v) => Some(v.clone().into()),
             Tab::Terminal(_) | Tab::Home => None,
         }
     }
@@ -332,6 +344,8 @@ impl Tab {
             Tab::Commander(_) => "columns",
             Tab::Rdp(_) => kind_icon(Kind::Rdp),
             Tab::Vnc(_) => kind_icon(Kind::Vnc),
+            #[cfg(feature = "agents")]
+            Tab::Agent(_) => "server",
             Tab::Terminal(t) if t.panes.len() > 1 => "grid",
             // The focused pane's kind, in the same glyph family as the sidebar (SESSION_TREE_R1 §3.3).
             Tab::Terminal(t) => match t.pane().view.read(cx).identity() {
@@ -589,6 +603,9 @@ pub struct Workspace {
     elevated_note_shown: bool,
     /// The AI agents master switch (MCP-001); acted on only with the `agents` feature.
     agents_enabled: bool,
+    /// Agent tabs and the requests waiting in them (MCP-001 step 3c).
+    #[cfg(feature = "agents")]
+    agents: agents_ws::AgentsUi,
     /// Settings › Appearance › Language (APP-111): the saved choice, empty = system. Applies at the next start.
     ui_language: String,
     /// The one-time note about a draft translation of the system language was shown (review M13).
@@ -978,6 +995,8 @@ impl Workspace {
             tab_width: settings.tab_width,
             elevated_note_shown: settings.elevated_note_shown,
             agents_enabled: settings.agents_enabled,
+            #[cfg(feature = "agents")]
+            agents: Default::default(),
             ui_language: settings.ui_language.clone(),
             language_note_shown: settings.language_note_shown,
             ui_scale: myxterm_ui_scale::step_of(settings.ui_scale),
@@ -1096,6 +1115,8 @@ impl Workspace {
                 .detach();
         });
         ws._subs.push(quit);
+        #[cfg(all(feature = "agents", debug_assertions))]
+        ws.agents_fake_from_env(cx);
         apply_theme(ws.theme_choice, window);
         // "Follow system": re-apply when the OS switches between light and dark.
         let appearance = window.observe_window_appearance(|window, _cx| {
@@ -3145,6 +3166,8 @@ impl Workspace {
             Some(Tab::Commander(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Rdp(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
+            #[cfg(feature = "agents")]
+            Some(Tab::Agent(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Cold(t)) => window.focus(&t.default_focus(), cx),
             Some(Tab::Workspaces) => window.focus(&self.wsp.page_focus, cx),
             _ => window.focus(&self.focus, cx),
@@ -3188,6 +3211,8 @@ impl Workspace {
             Tab::Commander(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Rdp(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Vnc(v) => window.focus(&v.focus_handle(cx), cx),
+            #[cfg(feature = "agents")]
+            Tab::Agent(v) => window.focus(&v.focus_handle(cx), cx),
             Tab::Updates => window.focus(&self.focus, cx),
             Tab::Workspaces => window.focus(&self.wsp.page_focus, cx),
             Tab::Cold(t) => window.focus(&t.default_focus(), cx),
@@ -3667,6 +3692,8 @@ impl Workspace {
                 self.remember_closed_tab(i, cx);
                 let gone = self.tabs.remove(i);
                 self.forget_tab(gone.key());
+                #[cfg(feature = "agents")]
+                self.agents_tab_closed(&gone, cx);
                 if self.active > i {
                     self.active -= 1;
                 }
@@ -3712,6 +3739,8 @@ impl Workspace {
         self.remember_closed_tab(i, cx);
         let gone = self.tabs.remove(i);
         self.forget_tab(gone.key());
+        #[cfg(feature = "agents")]
+        self.agents_tab_closed(&gone, cx);
         if self.tabs.is_empty() {
             cx.quit(); // last tab closed: quit, like closing the last window
             return;
@@ -4579,6 +4608,9 @@ impl Workspace {
                         t.panes.iter().any(|p| self.pane_is_admin(p, cx)),
                     ),
                     Tab::Cold(t) => (t.saved.panes.len(), false, false, false),
+                    // MCP-001: an agent tab with requests waiting carries the WAITING plate.
+                    #[cfg(feature = "agents")]
+                    Tab::Agent(v) => (1, false, v.read(cx).waiting() > 0, false),
                     _ => (1, false, false, false),
                 };
                 let env = self.tab_env(tab, cx);
@@ -4657,6 +4689,14 @@ impl Workspace {
             let fresh = !active && self.new_output.contains(&key);
             let custom = self.tab_names.get(&key).cloned();
             let cold = matches!(tab, Tab::Cold(_));
+            // MCP-001 design 1.6: the agent tab's WAITING plate with the count, instead of the sign-in key.
+            #[cfg(feature = "agents")]
+            let agent_waiting = match tab {
+                Tab::Agent(v) => Some(v.read(cx).waiting()),
+                _ => None,
+            };
+            #[cfg(not(feature = "agents"))]
+            let agent_waiting: Option<usize> = None;
             let (panes, tooltip) = match tab {
                 // A cold tab says it isn't connected in words and glyph, not only in colour (R1 Q9).
                 Tab::Cold(t) => (t.saved.panes.len(), Some(self.cold_tooltip(t))),
@@ -4930,7 +4970,16 @@ impl Workspace {
                         d.child(icon("disconnected", 14.0, color::TEXT_TERTIARY))
                     })
                     .when(cold, |d| d.child(icon("plug", 12.0, color::TEXT_SECONDARY)))
-                    .when(waiting, |d| d.child(icon("key", 12.0, color::WARN)))
+                    .when(waiting && agent_waiting.is_none(), |d| {
+                        d.child(icon("key", 12.0, color::WARN))
+                    })
+                    .when_some(agent_waiting.filter(|n| *n > 0), |d, n| {
+                        d.child(
+                            // l10n: not-ui plate
+                            plate(format!("WAITING {n}"), color::WARN, true)
+                                .debug_selector(move || format!("tab-agent-waiting-{i}")),
+                        )
+                    })
                     .child(close)
                     .when_some(tooltip, |d, text| {
                         d.tooltip(crate::files_panel::tip(text, &[]))
@@ -5050,6 +5099,7 @@ impl Workspace {
     pub(crate) fn agents_plate_state(&self) -> crate::agents_ui::PlateState {
         crate::agents_ui::PlateState::of(&crate::agents_ui::Facts {
             unavailable: crate::agents_ui::Unavailable::here(self.demo),
+            waiting: self.agents_waiting(),
             ..Default::default()
         })
     }
@@ -5190,6 +5240,8 @@ impl Workspace {
                 | Tab::Rdp(_)
                 | Tab::Vnc(_),
             ) => {}
+            #[cfg(feature = "agents")]
+            Some(Tab::Agent(_)) => {}
             Some(Tab::Cold(t)) => {
                 if let Some(env) = self.cold_env(t) {
                     left = left.child(env_plate(&env, true));
@@ -5383,6 +5435,35 @@ impl Render for Workspace {
         let peek = (!self.bar_pinned && self.bar_peek)
             .then(|| self.command_bar(true, window, cx).into_any_element());
         let edges = self.csd_resize_edges(window);
+        // The overlays drawn above the tab content this frame (built first, so agent cards know what covers them).
+        let close_box = self.close_box(cx).map(IntoElement::into_any_element);
+        let edits_guard_box = self.edits_guard_box(cx).map(IntoElement::into_any_element);
+        let updates_sheet = self.updates_sheet(cx).map(IntoElement::into_any_element);
+        let tree_confirm_box = self.tree_confirm_box(cx).map(IntoElement::into_any_element);
+        let name_sheet_box = self.name_sheet_box(cx).map(IntoElement::into_any_element);
+        let move_picker_box = self.move_picker_box(cx).map(IntoElement::into_any_element);
+        let icon_picker_box = self.icon_picker_box().map(IntoElement::into_any_element);
+        let palette_box = self
+            .palette_box(window, cx)
+            .map(IntoElement::into_any_element);
+        let context_menu = self.context_menu(cx).map(IntoElement::into_any_element);
+        #[cfg(feature = "agents")]
+        {
+            let overlay = peek.is_some()
+                || self.editor.is_some()
+                || self.pw_sheet.is_some()
+                || self.history_sheet.is_some()
+                || close_box.is_some()
+                || edits_guard_box.is_some()
+                || updates_sheet.is_some()
+                || tree_confirm_box.is_some()
+                || name_sheet_box.is_some()
+                || move_picker_box.is_some()
+                || icon_picker_box.is_some()
+                || palette_box.is_some()
+                || context_menu.is_some();
+            self.agents_observe(overlay, window, cx);
+        }
         div()
             .size_full()
             .relative()
@@ -5718,15 +5799,15 @@ impl Render for Workspace {
             .when_some(self.history_sheet.as_ref().map(|s| s.0.clone()), |d, s| {
                 d.child(s)
             })
-            .when_some(self.close_box(cx), |d, b| d.child(b))
-            .children(self.edits_guard_box(cx))
-            .children(self.updates_sheet(cx))
-            .children(self.tree_confirm_box(cx))
-            .children(self.name_sheet_box(cx))
-            .children(self.move_picker_box(cx))
-            .children(self.icon_picker_box())
-            .when_some(self.palette_box(window, cx), |d, b| d.child(b))
-            .when_some(self.context_menu(cx), |d, m| d.child(m))
+            .when_some(close_box, |d, b| d.child(b))
+            .children(edits_guard_box)
+            .children(updates_sheet)
+            .children(tree_confirm_box)
+            .children(name_sheet_box)
+            .children(move_picker_box)
+            .children(icon_picker_box)
+            .when_some(palette_box, |d, b| d.child(b))
+            .when_some(context_menu, |d, m| d.child(m))
             .children(self.toast_stack(cx))
     }
 }

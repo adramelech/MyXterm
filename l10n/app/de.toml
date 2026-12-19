@@ -220,6 +220,11 @@ src = "What a click on “+” in the tab strip opens: a local terminal, New ses
 tgt = "Was ein Klick auf „+“ in der Tab-Leiste öffnet: ein lokales Terminal, Neue Sitzung…, Verbinden… (Host wählen) oder eine gespeicherte Sitzung, die unten aus den zuletzt geöffneten Sitzungen gewählt wird (eine bereits offene wird angezeigt, nicht doppelt geöffnet). Ein Rechtsklick auf „+“ oder der Pfeil daneben bietet immer alle diese Optionen und Ihre zuletzt gespeicherten Sitzungen an, unabhängig von dieser Einstellung."
 draft = "machine"
 
+[msg.03361efebd205c06]
+src = "{client} and its model provider will receive the output."
+tgt = "{client} und sein Modellanbieter erhalten die Ausgabe."
+draft = "machine"
+
 [msg.0363e90f9c35f38d]
 ctx = "log timestamps"
 src = "Local"
@@ -749,6 +754,13 @@ src = "Previous version"
 tgt = "Vorherige Version"
 draft = "machine"
 
+[msg.0c1a332507a271d3]
+src_one = "{n} approved in the last 5 minutes"
+src_other = "{n} approved in the last 5 minutes"
+tgt_one = "{n} genehmigt in den letzten 5 Minuten"
+tgt_other = "{n} genehmigt in den letzten 5 Minuten"
+draft = "machine"
+
 [msg.0c4ec5bf666956fb]
 ctx = "password field"
 src = "new password"
@@ -1043,6 +1055,12 @@ draft = "machine"
 [msg.128f4dec5cefb49e]
 src = "open failed"
 tgt = "Öffnen fehlgeschlagen"
+draft = "machine"
+
+[msg.12926d1f69adcaeb]
+ctx = "agent card"
+src = "Reject"
+tgt = "Ablehnen"
 draft = "machine"
 
 [msg.129f3a97d2f51e57]
@@ -1340,6 +1358,13 @@ draft = "machine"
 [msg.17e6439df9908e20]
 src = "remote X programs get full access to your display: other windows, keystrokes, screen"
 tgt = "Entfernte X-Programme erhalten vollen Zugriff auf Ihr Display: andere Fenster, Tastatureingaben, Bildschirm"
+draft = "machine"
+
+[msg.17eb46d15f14115a]
+src_one = "and {n} more line"
+src_other = "and {n} more lines"
+tgt_one = "und {n} weitere Zeile"
+tgt_other = "und {n} weitere Zeilen"
 draft = "machine"
 
 [msg.1823ed92470f5902]
@@ -1820,6 +1845,11 @@ src = "A serial port can only be open in one tab."
 tgt = "Ein serieller Port kann nur in einem Tab geöffnet sein."
 draft = "machine"
 
+[msg.1e9f4bb7c52fffa5]
+src = "Not accepted yet: another command of this agent is still running. The card stays."
+tgt = "Noch nicht angenommen: Ein anderer Befehl dieses Agenten läuft noch. Die Karte bleibt."
+draft = "machine"
+
 [msg.1ed9e9a0ea5370b8]
 src = "{shell} opened as administrator in its own window."
 tgt = "{shell} wurde als Administrator in einem eigenen Fenster geöffnet."
@@ -1978,6 +2008,11 @@ draft = "machine"
 ctx = "import result"
 src = "{counts} {tail}"
 tgt = "{counts} {tail}"
+draft = "machine"
+
+[msg.21bdd9936fcbb461]
+src = "Legacy algorithms on: {what}"
+tgt = "Veraltete Algorithmen an: {what}"
 draft = "machine"
 
 [msg.21cdf70836023e1f]
@@ -2744,6 +2779,11 @@ src = "{agent} answered."
 tgt = "{agent} hat geantwortet."
 draft = "machine"
 
+[msg.2e6da5ba9c8149ec]
+src = "Click into MyXterm to decide"
+tgt = "Klicken Sie in MyXterm, um zu entscheiden"
+draft = "machine"
+
 [msg.2e7aab96ba010c3e]
 src_one = "Saved {n} row from {label} to {place}."
 src_other = "Saved {n} rows from {label} to {place}."
@@ -2982,6 +3022,11 @@ draft = "machine"
 [msg.32a6d24aa6a9d369]
 src = "No Trash here ({why})."
 tgt = "Hier gibt es keinen Papierkorb ({why})."
+draft = "machine"
+
+[msg.32bad99f301b315b]
+src = "New command on this host"
+tgt = "Neuer Befehl auf diesem Host"
 draft = "machine"
 
 [msg.32da312360af8d4d]
@@ -4298,6 +4343,13 @@ src = "Dismiss"
 tgt = "Ausblenden"
 draft = "machine"
 
+[msg.47c3cd1101475efd]
+src_one = "{n} more waiting"
+src_other = "{n} more waiting"
+tgt_one = "{n} weitere wartet"
+tgt_other = "{n} weitere warten"
+draft = "machine"
+
 [msg.47d9fd3971948710]
 src = "Portable mode: settings, sessions, logs and known hosts are kept in {location}. Nothing is written to this computer's profile. {passwords}"
 tgt = "Portabler Modus: Einstellungen, Sitzungen, Logs und bekannte Hosts liegen in {location}. Auf das Profil dieses Computers wird nichts geschrieben. {passwords}"
@@ -4749,6 +4801,12 @@ tgt_one = "Symbol von {n} Sitzung geändert"
 tgt_other = "Symbol von {n} Sitzungen geändert"
 draft = "machine"
 
+[msg.5053fe9c398554fc]
+ctx = "agent log"
+src = "Rejected by you"
+tgt = "Von Ihnen abgelehnt"
+draft = "machine"
+
 [msg.506ebba554dada14]
 src = "Nothing was sent to this host: no password, no key signature."
 tgt = "An diesen Host wurde nichts gesendet: kein Passwort, keine Schlüsselsignatur."
@@ -4936,6 +4994,11 @@ draft = "machine"
 [msg.53c470685d8405ee]
 src = "Remote command"
 tgt = "Remote-Befehl"
+draft = "machine"
+
+[msg.53d8e469aca7f841]
+src = "Not accepted: the card was not on screen long enough. Look at it again, then decide."
+tgt = "Nicht angenommen: Die Karte war nicht lange genug zu sehen. Sehen Sie sie erneut an und entscheiden Sie dann."
 draft = "machine"
 
 [msg.53dc965b56c8ee21]
@@ -5250,6 +5313,11 @@ src = "Connect restored tabs automatically"
 tgt = "Wiederhergestellte Tabs automatisch verbinden"
 draft = "machine"
 
+[msg.5897fe6a233c01f2]
+src = "Not accepted: the card changed since it was drawn. Look at it again, then decide."
+tgt = "Nicht angenommen: Die Karte hat sich seit dem Anzeigen geändert. Sehen Sie sie erneut an und entscheiden Sie dann."
+draft = "machine"
+
 [msg.5898cc12ba4580b2]
 src = "No VNC viewer found. Install TigerVNC (https://tigervnc.org) or RealVNC Viewer."
 tgt = "Kein VNC-Viewer gefunden. Installieren Sie TigerVNC (https://tigervnc.org) oder RealVNC Viewer."
@@ -5336,6 +5404,11 @@ src = "Permissions work on one item: select just that one."
 tgt = "Berechtigungen gehen nur für ein Element: Wählen Sie nur dieses aus."
 draft = "machine"
 
+[msg.5a24b2c260964787]
+src = "Withdrawn: the client, grant or host changed since the card was shown ({code})."
+tgt = "Zurückgezogen: Client, Freigabe oder Host haben sich seit dem Anzeigen der Karte geändert ({code})."
+draft = "machine"
+
 [msg.5a279e3a9d2aaddd]
 src_one = "Deletes the {n} copy with your changes; this can't be undone"
 src_other = "Deletes the {n} copies with your changes; this can't be undone"
@@ -5416,6 +5489,12 @@ draft = "machine"
 ctx = "menu title"
 src = "Edit"
 tgt = "Bearbeiten"
+draft = "machine"
+
+[msg.5b697011dd802cf3]
+ctx = "agent card"
+src = "Show next request"
+tgt = "Nächste Anfrage zeigen"
 draft = "machine"
 
 [msg.5b698ab007668e9a]
@@ -5603,6 +5682,11 @@ draft = "machine"
 ctx = "card button"
 src = "Reconnect"
 tgt = "Neu verbinden"
+draft = "machine"
+
+[msg.5ee344be194992ec]
+src = "Approve this command, and the same command again without a card for:"
+tgt = "Diesen Befehl genehmigen und denselben Befehl ohne Karte erneut erlauben für:"
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -6423,6 +6507,11 @@ src = "No results"
 tgt = "Keine Ergebnisse"
 draft = "machine"
 
+[msg.6cfda415df509318]
+src = "Agent's description (unverified)"
+tgt = "Beschreibung des Agenten (nicht geprüft)"
+draft = "machine"
+
 [msg.6d1ec73d22930345]
 src = "Couldn't record that this host uses NLA: {e}"
 tgt = "Es konnte nicht vermerkt werden, dass dieser Host NLA nutzt: {e}"
@@ -6551,6 +6640,13 @@ draft = "machine"
 [msg.6f91c2853c636d2b]
 src = "app log folder   (or a folder inside it, e.g. DC-East/Core)"
 tgt = "App-Log-Ordner   (oder ein Ordner darin, z. B. DC-East/Core)"
+draft = "machine"
+
+[msg.6fc7d81a1f93acb2]
+src_one = "{n} control character"
+src_other = "{n} control characters"
+tgt_one = "{n} Steuerzeichen"
+tgt_other = "{n} Steuerzeichen"
 draft = "machine"
 
 [msg.6fdd6f7e557a4869]
@@ -6772,6 +6868,11 @@ src = "ZMODEM: the remote program is waiting for files"
 tgt = "ZMODEM: Das entfernte Programm wartet auf Dateien"
 draft = "machine"
 
+[msg.742448347b10af19]
+src = "ProxyCommand {command}"
+tgt = "ProxyCommand {command}"
+draft = "machine"
+
 [msg.743439a3939b6389]
 ctx = "tunnel form"
 src = "Cancel"
@@ -6819,6 +6920,11 @@ draft = "machine"
 ctx = "password sheet"
 src = "Saving…"
 tgt = "Wird gespeichert…"
+draft = "machine"
+
+[msg.74e8d23f197f63c7]
+src = "Scroll to the end of the command to approve it"
+tgt = "Scrollen Sie bis zum Ende des Befehls, um ihn zu genehmigen"
 draft = "machine"
 
 [msg.750d946a55aaaa4e]
@@ -7256,6 +7362,18 @@ src = "Saving “{label}” in the {store}…"
 tgt = "„{label}“ wird in {store} gespeichert…"
 draft = "machine"
 
+[msg.7cc3065c132f5717]
+ctx = "agent card"
+src = "Reject and pause client"
+tgt = "Ablehnen und Client pausieren"
+draft = "machine"
+
+[msg.7cc3c83ae4ccd809]
+ctx = "agent card"
+src = "Approve"
+tgt = "Genehmigen"
+draft = "machine"
+
 [msg.7cc3f369a3ad61cf]
 src = "Off until you choose. One small signed file from github.com, no identifiers. Settings, previews, skipped versions and revert are on the Updates page."
 tgt = "Aus, bis Sie es wählen. Eine kleine signierte Datei von github.com, keine Kennungen. Einstellungen, Vorschauen, übersprungene Versionen und Zurücksetzen stehen auf der Seite „Updates“."
@@ -7341,6 +7459,12 @@ draft = "machine"
 [msg.7db84bb728cd0a74]
 src = "Save & connect"
 tgt = "Speichern & verbinden"
+draft = "machine"
+
+[msg.7dc8ef53666f5dd4]
+ctx = "agent card"
+src = "Run command"
+tgt = "Befehl ausführen"
 draft = "machine"
 
 [msg.7dd444ff073198c8]
@@ -8219,6 +8343,11 @@ src = "Make canary"
 tgt = "Als Canary festlegen"
 draft = "machine"
 
+[msg.90e772a2036f713b]
+src = "Note for the agent (optional)"
+tgt = "Notiz für den Agenten (optional)"
+draft = "machine"
+
 [msg.90ed0f4e69a00d5b]
 src = "Dismiss"
 tgt = "Ausblenden"
@@ -8307,6 +8436,11 @@ draft = "machine"
 [msg.922b39d2c7da4b95]
 src = "That tab's connection can't be used: {e}"
 tgt = "Die Verbindung dieses Tabs kann nicht verwendet werden: {e}"
+draft = "machine"
+
+[msg.923fbc2c28b4d5d2]
+src = "Requests from this agent on this host appear here."
+tgt = "Anfragen dieses Agenten auf diesem Host erscheinen hier."
 draft = "machine"
 
 [msg.92a49cf2a54738b9]
@@ -8634,6 +8768,11 @@ draft = "machine"
 [msg.97bfcf836b9e8bba]
 src = "Folders can't be edited: select a file"
 tgt = "Ordner können nicht bearbeitet werden: Wählen Sie eine Datei"
+draft = "machine"
+
+[msg.97ccc6ef5c2a4f54]
+src = "MyXterm may send the saved password ‘{credential}’ to {destination}"
+tgt = "MyXterm darf das gespeicherte Passwort „{credential}“ an {destination} senden"
 draft = "machine"
 
 [msg.97ceb6b457bcb2ca]
@@ -9375,6 +9514,13 @@ src = "the rest of PROD"
 tgt = "der Rest von PROD"
 draft = "machine"
 
+[msg.a4dd47164e5f119e]
+src_one = "Approved {n} time in this grant since MyXterm started"
+src_other = "Approved {n} times in this grant since MyXterm started"
+tgt_one = "In dieser Freigabe seit dem Start von MyXterm {n}-mal genehmigt"
+tgt_other = "In dieser Freigabe seit dem Start von MyXterm {n}-mal genehmigt"
+draft = "machine"
+
 [msg.a4f95d4a204bd280]
 src = "No command matches."
 tgt = "Kein Befehl passt."
@@ -9598,6 +9744,13 @@ draft = "machine"
 [msg.a8365d456eb4d907]
 src = "{key} pastes only outside PROD sessions:"
 tgt = "{key} fügt nur außerhalb von PROD-Sitzungen ein:"
+draft = "machine"
+
+[msg.a83dc90a4d078e6a]
+src_one = "Contains {n} character outside ASCII"
+src_other = "Contains {n} characters outside ASCII"
+tgt_one = "Enthält {n} Zeichen außerhalb von ASCII"
+tgt_other = "Enthält {n} Zeichen außerhalb von ASCII"
 draft = "machine"
 
 [msg.a8d3b20e80ef67d5]
@@ -9881,6 +10034,12 @@ src = "Update · {p}%"
 tgt = "Update · {p} %"
 draft = "machine"
 
+[msg.ae181f75b6dd58c7]
+ctx = "agent log"
+src = "Ended without your decision"
+tgt = "Ohne Ihre Entscheidung beendet"
+draft = "machine"
+
 [msg.ae2923d4c4697037]
 ctx = "session editor"
 src = "Choose…"
@@ -9955,6 +10114,11 @@ src_one = "Saved workspace “{name}” ({n} tab)."
 src_other = "Saved workspace “{name}” ({n} tabs)."
 tgt_one = "Workspace „{name}“ gespeichert ({n} Tab)."
 tgt_other = "Workspace „{name}“ gespeichert ({n} Tabs)."
+draft = "machine"
+
+[msg.af5ec0b1b7269ddc]
+src = "Not accepted: repeating is not allowed for this host."
+tgt = "Nicht angenommen: Wiederholen ist für diesen Host nicht erlaubt."
 draft = "machine"
 
 [msg.af8b0d83271005f4]
@@ -10215,6 +10379,11 @@ draft = "machine"
 [msg.b415173e7dd20dcd]
 src = "Confirm the {manager} program first."
 tgt = "Bestätigen Sie zuerst das Programm {manager}."
+draft = "machine"
+
+[msg.b4261ee2968f88fc]
+src = "Host keys must match the grant:"
+tgt = "Hostschlüssel müssen der Freigabe entsprechen:"
 draft = "machine"
 
 [msg.b4372c6da65088b6]
@@ -11380,6 +11549,12 @@ src = "Close and keep the copies"
 tgt = "Schließen und Kopien behalten"
 draft = "machine"
 
+[msg.c59934ec57e9ed33]
+ctx = "agent card"
+src = "Approve and allow again…"
+tgt = "Genehmigen und erneut erlauben…"
+draft = "machine"
+
 [msg.c59dc66c57abf5a8]
 ctx = "toast action"
 src = "Details"
@@ -11394,6 +11569,11 @@ draft = "machine"
 [msg.c5fc705bc8a318c1]
 src = "→ {path} (appended to if it exists) · outside the app log folder"
 tgt = "→ {path} (wird angehängt, falls vorhanden) · außerhalb des App-Log-Ordners"
+draft = "machine"
+
+[msg.c62ec5e4a5f030ed]
+src = "proxy {proxy}"
+tgt = "Proxy {proxy}"
 draft = "machine"
 
 [msg.c6320c0a80535aa3]
@@ -12210,6 +12390,11 @@ src = "XQuartz runs on macOS only"
 tgt = "XQuartz läuft nur unter macOS"
 draft = "machine"
 
+[msg.d459d2efbd80ebc4]
+src = "Make the window larger to decide"
+tgt = "Vergrößern Sie das Fenster, um zu entscheiden"
+draft = "machine"
+
 [msg.d470a0d01214401d]
 src = "Credential “{label}” of session “{session}”."
 tgt = "Zugangsdaten „{label}“ der Sitzung „{session}“."
@@ -12278,6 +12463,11 @@ src = "Couldn't save {path}: {e}"
 tgt = "{path} konnte nicht gespeichert werden: {e}"
 draft = "machine"
 
+[msg.d58612676ffbf4a7]
+src = "This request is no longer waiting."
+tgt = "Diese Anfrage wartet nicht mehr."
+draft = "machine"
+
 [msg.d58ae0de6bcf7597]
 ctx = "unencrypted choice"
 src = "no TLS"
@@ -12322,6 +12512,11 @@ src = "Host, user, key, jump host, folder"
 tgt = "Host, Benutzer, Schlüssel, Jump-Host, Ordner"
 draft = "machine"
 
+[msg.d62587472a668f4f]
+src = "Something covers this card: close it to decide"
+tgt = "Etwas verdeckt diese Karte: Schließen Sie es, um zu entscheiden"
+draft = "machine"
+
 [msg.d6589155340f22ae]
 src = "Forget TLS record…"
 tgt = "TLS-Eintrag vergessen…"
@@ -12351,6 +12546,11 @@ draft = "machine"
 [msg.d6b487fca3310502]
 src = "Disconnect “{name}”?"
 tgt = "„{name}“ trennen?"
+draft = "machine"
+
+[msg.d6bb30c93e35cdcd]
+src = "The agent withdrew the request you were looking at."
+tgt = "Der Agent hat die Anfrage zurückgezogen, die Sie gerade angesehen haben."
 draft = "machine"
 
 [msg.d6da39fd61817cf7]
@@ -12424,6 +12624,12 @@ draft = "machine"
 [msg.d7c18c189d2856b6]
 src = "Downloading {done} of {total}"
 tgt = "Download {done} von {total}"
+draft = "machine"
+
+[msg.d7cbdca63a829a0b]
+ctx = "agent log"
+src = "Waiting for you"
+tgt = "Wartet auf Sie"
 draft = "machine"
 
 [msg.d84b00372d96959b]
@@ -13623,6 +13829,11 @@ src = "Off"
 tgt = "Aus"
 draft = "machine"
 
+[msg.e9279ab87208f881]
+src = "Grant ends at {time}"
+tgt = "Freigabe endet um {time}"
+draft = "machine"
+
 [msg.e95de6fd8f19e2f0]
 src = "The host name has characters a shell would misread"
 tgt = "Der Hostname enthält Zeichen, die eine Shell falsch deuten würde"
@@ -13696,6 +13907,11 @@ draft = "machine"
 ctx = "credentials page"
 src = "New credential"
 tgt = "Neue Zugangsdaten"
+draft = "machine"
+
+[msg.eae4f6e50a252932]
+src = "Port {port} is not 22: you allowed sending the password there in this grant."
+tgt = "Port {port} ist nicht 22: Sie haben in dieser Freigabe erlaubt, das Passwort dorthin zu senden."
 draft = "machine"
 
 [msg.eaec822438fdfe47]
@@ -13975,6 +14191,12 @@ src = "Remove every entry for {name}"
 tgt = "Alle Einträge für {name} entfernen"
 draft = "machine"
 
+[msg.f08278ac7719b471]
+ctx = "agent card"
+src = "{minutes} min"
+tgt = "{minutes} Min."
+draft = "machine"
+
 [msg.f098d82c7ddd68b5]
 src = "Don't record the command text in the audit record (this run)"
 tgt = "Den Befehlstext nicht im Audit-Eintrag aufzeichnen (dieser Lauf)"
@@ -14020,6 +14242,12 @@ draft = "machine"
 [msg.f12d5ed63709f009]
 src = "Couldn't start the session: {e}"
 tgt = "Die Sitzung konnte nicht gestartet werden: {e}"
+draft = "machine"
+
+[msg.f155103f113c3f7f]
+ctx = "agent log"
+src = "Approved by you"
+tgt = "Von Ihnen genehmigt"
 draft = "machine"
 
 [msg.f18ec7e63bcdfa12]
