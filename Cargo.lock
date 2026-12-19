@@ -4341,6 +4341,8 @@ version = "0.1.0"
 dependencies = [
  "myxterm-remote-display",
  "myxterm-tlstrust",
+ "myxterm-tunnels",
+ "png",
  "zeroize",
 ]
 

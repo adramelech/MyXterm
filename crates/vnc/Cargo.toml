@@ -11,3 +11,13 @@ license.workspace = true
 myxterm-remote-display = { path = "../remote-display" }
 myxterm-tlstrust = { path = "../tlstrust" }
 zeroize = "1.7"
+
+[dev-dependencies]
+# The interop harness (examples/vnc_snapshot.rs): the tab's `ssh -W` runner and relay, and PNG output.
+myxterm-tunnels = { path = "../tunnels" }
+png = "0.18"
+
+# The harness's own unit tests (its outcome words) run with the crate's tests.
+[[example]]
+name = "vnc_snapshot"
+test = true
