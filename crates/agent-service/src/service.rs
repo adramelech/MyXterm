@@ -50,11 +50,13 @@ pub trait Profiles: Send + Sync + 'static {
 /// A stored secret the approved command will send (review M6, R2-M5).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CardRelease {
-    /// `user@host:port` of the hop, or `kind host:port` of the proxy.
+    /// `user@host:port` of the hop.
     pub destination: String,
-    /// The saved credential's id (the UI shows its label).
+    /// The saved credential's id (the UI shows its label and the id).
     pub credential: String,
     pub used_for: SecretUse,
+    /// The hop's port is not 22 and the human allowed it in the grant: drawn in the warning style (step-3 review M5).
+    pub other_port: bool,
 }
 
 /// A pinned host key as the card shows it.
@@ -435,6 +437,13 @@ fn start_locked(st: &mut State, request_id: &str) -> Option<(RequestRecorded, Pr
     r.phase = Phase::Connecting;
     let progress = r.progress.take().unwrap_or_else(|| Arc::new(|_| {}));
     Some((token, progress))
+}
+
+fn spec_error_code(e: &SpecError) -> ErrorCode {
+    match e {
+        SpecError::ProxySignInNeeded => ErrorCode::SignInNeeded,
+        SpecError::BadHostKey { .. } | SpecError::BadProxy => ErrorCode::Internal,
+    }
 }
 
 fn review_of(st: &State) -> Review {
@@ -1010,27 +1019,22 @@ impl Inner {
             })
             .collect();
         let (dest, via) = destination(pin);
-        let mut releases: Vec<CardRelease> = pin
+        let releases: Vec<CardRelease> = pin
             .hops()
             .enumerate()
             .filter_map(|(i, h)| {
-                let c = h.credential.as_ref().filter(|_| h.methods.password)?;
+                let c = h
+                    .credential
+                    .as_ref()
+                    .filter(|_| h.methods.password && h.password_port_ok())?;
                 Some(CardRelease {
                     destination: hop_text(h),
                     credential: c.clone(),
                     used_for: SecretUse::SshHop(i),
+                    other_port: h.port != 22,
                 })
             })
             .collect();
-        if let Some(p) = &pin.proxy
-            && let (Some(_), Some(c)) = (&p.username, &p.credential)
-        {
-            releases.push(CardRelease {
-                destination: format!("{} {}:{}", p.kind, p.host, p.port),
-                credential: c.clone(),
-                used_for: SecretUse::Proxy,
-            });
-        }
         let legacy = pin
             .hops()
             .flat_map(|h| {
@@ -1134,6 +1138,10 @@ impl Inner {
         let class_rules = rules(class);
         if !class_rules.grantable {
             return Err(Box::new(err(ErrorCode::NotGranted)));
+        }
+        // A pin that can't make a connection gets no card (a proxy that needs a password, a damaged key).
+        if let Err(e) = connect::preflight(&pinned) {
+            return Err(Box::new(err(spec_error_code(&e))));
         }
         // The known-secret tripwire on the command text (review R2-M6, M3): refused like a hit in output; the audit
         // record has the shape of every refused-before-card record (hash only).
@@ -1575,13 +1583,10 @@ impl Inner {
             hook: Inner::release_hook(this, request_id),
             needles: this.needles.clone(),
         };
-        let cfg = match connect::config(&pin, this.config.known_hosts.clone(), &rel) {
+        let cfg = match connect::config(&pin, this.config.known_hosts.clone()) {
             Ok(c) => c,
             Err(e) => {
-                let code = match e {
-                    SpecError::ProxySignInNeeded => ErrorCode::SignInNeeded,
-                    SpecError::BadHostKey { .. } | SpecError::BadProxy => ErrorCode::Internal,
-                };
+                let code = spec_error_code(&e);
                 this.finish_with(request_id, ToolResult::error(code), Status::NotStarted, seq)
                     .await;
                 return;
@@ -1594,6 +1599,7 @@ impl Inner {
                 host: h.host.clone(),
                 port: h.port,
                 user: h.user.clone(),
+                port_ok: h.password_port_ok(),
             })
             .collect();
         let this2 = this.clone();

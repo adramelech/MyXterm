@@ -82,6 +82,17 @@ pub struct HopPin {
     /// learned on the wire); required in a grant.
     #[serde(default)]
     pub host_key: String,
+    /// The human ticked "this saved password may be sent to port N" for a hop whose port is not 22 (step-3 review
+    /// M5): the vault's scope names hosts, not ports. A grant-only choice, never part of a live profile.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub password_to_port: bool,
+}
+
+impl HopPin {
+    /// Whether this hop's saved password may be sent at all: only on port 22, or with the human's tick.
+    pub fn password_port_ok(&self) -> bool {
+        self.port == 22 || self.password_to_port
+    }
 }
 
 /// A proxy in front of the first hop.
@@ -197,6 +208,7 @@ fn diff_hop(out: &mut Vec<PinChange>, at: &str, pinned: &HopPin, live: &HopPin) 
         methods,
         legacy,
         host_key: _, // compared on the wire by the engine, never against a live profile
+        password_to_port: _, // the human's grant-only choice, not part of the profile
     } = pinned;
     diff(out, &format!("{at}.host"), host, &live.host);
     diff(out, &format!("{at}.port"), port, &live.port);
@@ -589,6 +601,7 @@ pub(crate) mod tests {
             host_key:
                 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
                     .into(),
+            password_to_port: false,
         }
     }
 

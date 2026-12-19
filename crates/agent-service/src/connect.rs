@@ -25,11 +25,12 @@ pub enum SecretUse {
 
 /// Stored secrets for agent connections. Implemented by the app over the vault.
 pub trait Secrets: Send + Sync + 'static {
-    /// The saved password `credential`, **only** if its keychain scope names exactly this host and port and its user is
-    /// `user` (an empty or wildcard scope never qualifies), only if it is a plain stored secret (never one from an
-    /// external password-manager program, never one that requires presence, review R2-M5), and only if the vault's
-    /// destination rules allow it for `used_for` (a secret marked "encrypted transport only" is never given for
-    /// [`SecretUse::Proxy`]). Blocking; called off the async executor.
+    /// The saved password `credential`, **only** if its keychain scope names exactly this host and its user is `user`
+    /// (an empty or wildcard scope never qualifies), only if it is a plain stored login password (never one from an
+    /// external password-manager program, never one that requires presence, review R2-M5), under the vault's PROD
+    /// destination rules (`CredentialStore::release_for_agent`); never for [`SecretUse::Proxy`]. The vault's scope
+    /// names hosts, not ports: the service asks only for port 22 or a port the human ticked in the grant (step-3
+    /// review M5). Blocking; called off the async executor.
     fn exact_scope_password(
         &self,
         credential: &str,
@@ -156,7 +157,8 @@ pub fn hop_config(h: &HopPin) -> HopConfig {
         identity_fingerprints,
         methods,
         legacy: legacy_pin,
-        host_key: _, // the pin list of the connection
+        host_key: _,         // the pin list of the connection
+        password_to_port: _, // checked before the hop's password is released (exec.rs)
     } = h;
     HopConfig {
         host: host.clone(),
@@ -179,7 +181,7 @@ pub fn hop_config(h: &HopPin) -> HopConfig {
     }
 }
 
-fn proxy(p: &ProxyPin, rel: &Releaser) -> Result<ProxyServer, SpecError> {
+fn proxy(p: &ProxyPin) -> Result<ProxyServer, SpecError> {
     let ProxyPin {
         kind,
         host,
@@ -188,28 +190,13 @@ fn proxy(p: &ProxyPin, rel: &Releaser) -> Result<ProxyServer, SpecError> {
         credential,
     } = p;
     let kind = ProxyKind::parse(kind).ok_or(SpecError::BadProxy)?;
-    let auth = match (username, credential) {
-        (None, _) => None,
-        (Some(_), None) => return Err(SpecError::ProxySignInNeeded),
-        (Some(u), Some(c)) => {
-            let (rel, c, h, port, u2) = (rel.clone(), c.clone(), host.clone(), *port, u.clone());
-            Some(ProxyAuth {
-                username: u.clone(),
-                password: Arc::new(move || {
-                    let (rel, c, h, u2) = (rel.clone(), c.clone(), h.clone(), u2.clone());
-                    Box::pin(async move {
-                        match release(&rel, &c, &h, port, &u2, SecretUse::Proxy).await {
-                            Some(s) => Ok(zeroize::Zeroizing::new(s.expose().to_string())),
-                            None => {
-                                Err("this saved proxy password is not limited to this proxy".into())
-                            }
-                        }
-                    })
-                }),
-                on_rejected: None,
-            })
-        }
-    };
+    // A proxy that needs a password is not used for agents (step-3 review M5, step-2 S8): SOCKS5 and HTTP proxies get it
+    // in clear from a peer nobody verified. The credential is not asked for at all.
+    let _ = credential;
+    if username.is_some() {
+        return Err(SpecError::ProxySignInNeeded);
+    }
+    let auth: Option<ProxyAuth> = None;
     Ok(ProxyServer {
         kind,
         host: host.clone(),
@@ -218,12 +205,28 @@ fn proxy(p: &ProxyPin, rel: &Releaser) -> Result<ProxyServer, SpecError> {
     })
 }
 
+/// Whether `pin` can make an agent connection at all, checked before a card is shown: pinned keys parse, the proxy
+/// shape is valid, and no proxy needs a password.
+pub fn preflight(pin: &ProfilePin) -> Result<(), SpecError> {
+    for (i, h) in pin.hops().enumerate() {
+        HostKeyPin::from_openssh(&h.host_key).map_err(|_| SpecError::BadHostKey { hop: i })?;
+    }
+    match (&pin.proxy, pin.proxy_command.is_empty()) {
+        (Some(_), false) => Err(SpecError::BadProxy),
+        (Some(p), true) => {
+            ProxyKind::parse(&p.kind).ok_or(SpecError::BadProxy)?;
+            if p.username.is_some() {
+                Err(SpecError::ProxySignInNeeded)
+            } else {
+                Ok(())
+            }
+        }
+        (None, _) => Ok(()),
+    }
+}
+
 /// The connection of a request on `pin`.
-pub fn config(
-    pin: &ProfilePin,
-    known_hosts: Vec<PathBuf>,
-    rel: &Releaser,
-) -> Result<ConnectConfig, SpecError> {
+pub fn config(pin: &ProfilePin, known_hosts: Vec<PathBuf>) -> Result<ConnectConfig, SpecError> {
     let mut pinned_host_keys = Vec::new();
     for (i, h) in pin.hops().enumerate() {
         pinned_host_keys.push(
@@ -232,7 +235,7 @@ pub fn config(
     }
     let proxy = match (&pin.proxy, pin.proxy_command.is_empty()) {
         (Some(_), false) => return Err(SpecError::BadProxy),
-        (Some(p), true) => Some(Proxy::Server(proxy(p, rel)?)),
+        (Some(p), true) => Some(Proxy::Server(proxy(p)?)),
         (None, false) => Some(Proxy::Command(pin.proxy_command.clone())),
         (None, true) => None,
     };

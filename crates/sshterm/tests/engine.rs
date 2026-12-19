@@ -416,6 +416,11 @@ fn a_remote_command_replaces_the_login_shell() {
     assert_eq!(server.count("exec:sudo -i"), 1, "{:?}", server.events());
     assert_eq!(server.count("pty:xterm-256color:100x30"), 1);
     assert_eq!(server.count("shell"), 0, "no login shell");
+    // MCP-001: the key this human connection verified is what an agent grant may pin; a changed key never gets in.
+    assert_eq!(
+        myxterm_sshterm::seen_keys::get("127.0.0.1", server.port()).map(|k| k.fingerprint()),
+        Some(server.host_key.fingerprint())
+    );
     // The test server's command exits with status 7: the pane says the command ended, not "the remote shell".
     wait_for("the command's exit", || session.exit_reason().is_some());
     let reason = session.exit_reason().unwrap();
@@ -494,6 +499,11 @@ fn changed_host_key_is_a_hard_stop_with_nothing_sent() {
         server.events()
     );
     assert!(session_text(&session).contains("Couldn't connect"));
+    assert!(
+        myxterm_sshterm::seen_keys::get("127.0.0.1", server.port())
+            .is_none_or(|k| k.fingerprint() != other.fingerprint()),
+        "a refused key is never remembered"
+    );
 }
 
 #[test]

@@ -86,6 +86,8 @@ pub fn stream_spec_linked(
             })?;
             let (conn, shell) = opened;
             let conn = Arc::new(conn);
+            // MCP-001: the keys this human connection verified are the only source of an agent grant's pins.
+            crate::seen_keys::record(conn.hops());
             broker.connected(&conn);
             // Issue #335: in the background, after the shell; never delays or ends the terminal.
             crate::forwards::start(&conn, forwards, broker.clone(), rt.handle(), link.ended());

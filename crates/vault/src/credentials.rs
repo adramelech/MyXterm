@@ -204,6 +204,42 @@ impl<'a> Destination<'a> {
     }
 }
 
+/// What a secret would be for on an AI agent's connection (MCP-001).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AgentUse {
+    /// The SSH password prompt of a hop, inside SSH encryption, to a host whose key is pinned.
+    SshHop,
+    /// A SOCKS5 or HTTP proxy: in clear, to a peer nobody verified. Never released (step-3 review M5).
+    Proxy,
+}
+
+/// Why [`CredentialStore::release_for_agent`] refused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AgentRefusal {
+    /// Proxy passwords are never sent for agents.
+    Proxy,
+    /// "Confirm with Touch ID before use": a human must be there.
+    Presence,
+    /// It lives in a password manager: fetching runs a program, never for an agent.
+    External,
+    /// Only login passwords are sent (not key passphrases).
+    NotAPassword,
+    /// The credential names no user, or another user.
+    UserName,
+}
+
+impl AgentRefusal {
+    pub fn text(self) -> &'static str {
+        match self {
+            AgentRefusal::Proxy => "proxy passwords are never sent for agents",
+            AgentRefusal::Presence => "it asks for confirmation before each use",
+            AgentRefusal::External => "it lives in a password manager",
+            AgentRefusal::NotAPassword => "it is not a login password",
+            AgentRefusal::UserName => "it is saved for another user name, or for none",
+        }
+    }
+}
+
 /// `pattern` names `host` exactly: no wildcard, ASCII case-insensitive.
 fn exact_pattern(pattern: &str, host: &str) -> bool {
     !pattern.contains('*') && pattern.eq_ignore_ascii_case(host)
@@ -863,6 +899,62 @@ impl<S: SecretStore> CredentialStore<S> {
                     .map_or("a password manager", ProviderKind::name)
             ))),
         }
+    }
+
+    /// A saved password for an AI agent's connection (MCP-001, review R2-M5, step-3 review M5). One read of the
+    /// record, every rule at once (no check-then-use): never for a proxy; only a stored login password (no password
+    /// manager source, no "confirm before use"); only with the user name `user` saved in the record (none never
+    /// passes); and the destination rules of a PROD session with an exact host scope (an any-host or wildcard-only
+    /// credential never qualifies). A credential marked rejected is refused, as for every automatic release. The
+    /// vault's scope names hosts, not ports: the caller enforces the port.
+    pub fn release_for_agent(
+        &self,
+        id: &str,
+        host: &str,
+        user: &str,
+        used_for: AgentUse,
+    ) -> Result<Release> {
+        let refuse = |why| {
+            Err(Error::NotForAgents {
+                id: id.to_string(),
+                why,
+            })
+        };
+        if used_for == AgentUse::Proxy {
+            return refuse(AgentRefusal::Proxy);
+        }
+        if self.rejected.contains(id) {
+            return Err(Error::Rejected(id.to_string()));
+        }
+        let (entry, rec) = self.record(id)?;
+        if entry.require_presence {
+            return refuse(AgentRefusal::Presence);
+        }
+        if rec.source.is_some() {
+            return refuse(AgentRefusal::External);
+        }
+        if rec.kind != Kind::Password {
+            return refuse(AgentRefusal::NotAPassword);
+        }
+        if rec.username.as_deref() != Some(user) {
+            return refuse(AgentRefusal::UserName);
+        }
+        if !scope_allows(&rec.hosts, host) {
+            return Err(Error::HostNotAllowed {
+                id: id.to_string(),
+                host: host.to_string(),
+            });
+        }
+        if !rec.hosts.iter().any(|p| exact_pattern(p, host)) {
+            return Err(Error::ScopeNotExact {
+                id: id.to_string(),
+                host: host.to_string(),
+            });
+        }
+        Ok(Release {
+            username: rec.username,
+            secret: rec.secret,
+        })
     }
 
     /// Step 1 of a release, synchronous and cheap: rejected mark, keychain record, scope, and for an external source
@@ -2382,5 +2474,100 @@ mod tests {
         // Pathological pattern stays fast (no exponential backtracking).
         let long = "a".repeat(255);
         assert!(!host_matches(&"*a".repeat(100), &format!("{long}b")));
+    }
+
+    /// MCP-001 (review R2-M5, step-3 review M5): what an AI agent's connection can be given, each rule on its own.
+    #[test]
+    fn an_agent_gets_only_a_stored_password_for_its_exact_host_and_user() {
+        let p = tmp("agent-release");
+        let store = TestStore::default();
+        let mut s = CredentialStore::load(&p, &store).expect("load");
+        let secret = Secret::from_slice(b"lab-pass-123");
+        let mut ok = Credential::new("lab web", Kind::Password);
+        ok.username = Some("ops".into());
+        ok.hosts = vec!["web1.lab.example".into()];
+        let id = s.add(ok.clone(), &secret).expect("add");
+        let r = s
+            .release_for_agent(&id, "web1.lab.example", "ops", AgentUse::SshHop)
+            .expect("released");
+        assert_eq!(r.secret.expose(), b"lab-pass-123");
+        let refused = |r: Result<Release>, why| {
+            assert!(
+                matches!(r, Err(Error::NotForAgents { why: w, .. }) if w == why),
+                "{why:?}"
+            );
+        };
+        refused(
+            s.release_for_agent(&id, "web1.lab.example", "ops", AgentUse::Proxy),
+            AgentRefusal::Proxy,
+        );
+        refused(
+            s.release_for_agent(&id, "web1.lab.example", "root", AgentUse::SshHop),
+            AgentRefusal::UserName,
+        );
+        // A forged grant or an edited profile pointing the credential elsewhere gets nothing.
+        assert!(matches!(
+            s.release_for_agent(&id, "evil.example", "ops", AgentUse::SshHop),
+            Err(Error::HostNotAllowed { .. })
+        ));
+        let mut wild = ok.clone();
+        wild.hosts = vec!["*.lab.example".into()];
+        let wid = s.add(wild, &secret).expect("add");
+        assert!(matches!(
+            s.release_for_agent(&wid, "web1.lab.example", "ops", AgentUse::SshHop),
+            Err(Error::ScopeNotExact { .. })
+        ));
+        let mut any = ok.clone();
+        any.hosts = vec![];
+        let aid = s.add(any, &secret).expect("add");
+        assert!(
+            s.release_for_agent(&aid, "web1.lab.example", "ops", AgentUse::SshHop)
+                .is_err()
+        );
+        let mut nouser = ok.clone();
+        nouser.username = None;
+        let nid = s.add(nouser, &secret).expect("add");
+        refused(
+            s.release_for_agent(&nid, "web1.lab.example", "ops", AgentUse::SshHop),
+            AgentRefusal::UserName,
+        );
+        let mut presence = ok.clone();
+        presence.require_presence = true;
+        let pid = s.add(presence, &secret).expect("add");
+        refused(
+            s.release_for_agent(&pid, "web1.lab.example", "ops", AgentUse::SshHop),
+            AgentRefusal::Presence,
+        );
+        let mut phrase = ok.clone();
+        phrase.kind = Kind::KeyPassphrase;
+        let kid = s.add(phrase, &secret).expect("add");
+        refused(
+            s.release_for_agent(&kid, "web1.lab.example", "ops", AgentUse::SshHop),
+            AgentRefusal::NotAPassword,
+        );
+        s.mark_rejected(&id);
+        assert!(matches!(
+            s.release_for_agent(&id, "web1.lab.example", "ops", AgentUse::SshHop),
+            Err(Error::Rejected(_))
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_agent_never_gets_a_password_manager_secret() {
+        let p = tmp("agent-external");
+        let store = TestStore::default();
+        let f = fake_providers(|| Ok(Secret::from_slice(CANARY.as_bytes())));
+        let mut s = confirmed_store(&p, &store, &f);
+        let mut c = op_credential();
+        c.hosts = vec!["sw1.core.example".into()];
+        let id = s.add_external(c).expect("add");
+        assert!(matches!(
+            s.release_for_agent(&id, "sw1.core.example", "netops", AgentUse::SshHop),
+            Err(Error::NotForAgents {
+                why: AgentRefusal::External,
+                ..
+            })
+        ));
     }
 }

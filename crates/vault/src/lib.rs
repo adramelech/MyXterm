@@ -33,8 +33,8 @@ mod secret_service;
 mod wincred;
 
 pub use credentials::{
-    Credential, CredentialStore, Destination, IndexEntry, Kind, PendingRelease, Release, Remember,
-    default_label, host_matches,
+    AgentRefusal, AgentUse, Credential, CredentialStore, Destination, IndexEntry, Kind,
+    PendingRelease, Release, Remember, default_label, host_matches,
 };
 pub use external::{
     BitwardenField, Cancel, CliProvider, CliText, ExecIdentity, ExternalRef, FetchContext,
@@ -192,6 +192,11 @@ pub enum Error {
     Timeout(String),
     /// The fetch was cancelled (by the user or because the connection went away).
     Cancelled,
+    /// The credential is never sent on an AI agent's connection (MCP-001), for this reason.
+    NotForAgents {
+        id: String,
+        why: AgentRefusal,
+    },
 }
 
 impl std::fmt::Display for Error {
@@ -227,6 +232,9 @@ impl std::fmt::Display for Error {
                 f,
                 "credential `{id}` allows any host, so it isn't released to a PROD session; give it an explicit host list"
             ),
+            Error::NotForAgents { id, why } => {
+                write!(f, "credential `{id}` is not sent for AI agents: {}", why.text())
+            }
             Error::ScopeNotExact { id, host } => write!(
                 f,
                 "credential `{id}` matches `{host}` only through a wildcard; a jump host gets only a credential that lists it exactly"

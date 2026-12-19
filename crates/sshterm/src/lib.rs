@@ -27,6 +27,7 @@
 pub mod broker;
 pub mod files;
 pub mod forwards;
+pub mod seen_keys;
 pub mod shell;
 #[cfg(unix)]
 pub mod system;

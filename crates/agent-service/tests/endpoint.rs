@@ -45,6 +45,7 @@ fn pin() -> ProfilePin {
             host_key:
                 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
                     .into(),
+            password_to_port: false,
         },
         jumps: vec![],
         proxy: None,

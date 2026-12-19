@@ -29,6 +29,8 @@ pub struct HopCredential {
     pub host: String,
     pub port: u16,
     pub user: String,
+    /// The saved password may go to this port: 22, or ticked by the human in the grant (step-3 review M5).
+    pub port_ok: bool,
 }
 
 /// What the request asks for, after the grant's limits were applied.
@@ -99,7 +101,9 @@ impl Broker for AgentBroker {
                     self.sign_in_needed.store(true, Ordering::SeqCst);
                     return Answer::Cancel;
                 };
+                // Port 22 only, or the port the human ticked in the grant (step-3 review M5).
                 if !p.may_release_own_secret()
+                    || !h.port_ok
                     || self.released[p.hop.index].swap(true, Ordering::SeqCst)
                 {
                     self.sign_in_needed.store(true, Ordering::SeqCst);

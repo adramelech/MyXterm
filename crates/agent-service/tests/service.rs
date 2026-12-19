@@ -7,7 +7,8 @@ mod support;
 use myxterm_agent_policy::EnvClass;
 use myxterm_agent_policy::audit::{AuditLog, AuditWriter, Retention, TestHooks, Verdict, verify};
 use myxterm_agent_policy::grants::{
-    AgentPin, Capability, Grant, Grants, HopPin, LabelPin, LegacyPin, MethodsPin, ProfilePin, Scope,
+    AgentPin, Capability, Grant, Grants, HopPin, LabelPin, LegacyPin, MethodsPin, ProfilePin,
+    ProxyPin, Scope,
 };
 use myxterm_agent_service::connect::{SecretUse, Secrets};
 use myxterm_agent_service::{
@@ -62,6 +63,8 @@ fn pin(server: &TestServer, class: EnvClass, host_key: String) -> ProfilePin {
             },
             legacy: LegacyPin::default(),
             host_key,
+            // The test server listens on a high port: the human ticked it in the grant.
+            password_to_port: true,
         },
         jumps: vec![],
         proxy: None,
@@ -875,4 +878,50 @@ async fn a_failed_approval_record_sends_nothing_and_stops_the_service() {
     // Nothing more is approved or started; status and cancel answer the agent.
     let next = call(&r, run("id", 0)).await;
     assert_eq!(next.error, Some(ErrorCode::AuditUnavailable), "{next:?}");
+}
+
+/// Replaces the grant's pin (and the live profile, so nothing is suspended) with `edit` applied.
+fn edit_pin(r: &Rig, edit: impl Fn(&mut ProfilePin)) {
+    let mut g = r.service.grants().list()[0].clone();
+    edit(&mut g.profiles[0]);
+    let mut live = r.live.0.lock().unwrap();
+    edit(&mut live.pin);
+    drop(live);
+    r.service.set_grants(Grants::new(vec![g]).unwrap());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_saved_password_goes_to_a_port_other_than_22_only_when_the_human_ticked_it() {
+    let r = rig();
+    let id = call(&r, run("uptime", 0)).await.request_id.unwrap();
+    let card = cards(&r).pop().unwrap();
+    assert_eq!(card.releases.len(), 1);
+    assert!(card.releases[0].other_port, "drawn in the warning style");
+    r.service.cancel_request(CLIENT, &id);
+    edit_pin(&r, |p| p.target.password_to_port = false);
+    let id = call(&r, run("uptime", 0)).await.request_id.unwrap();
+    let card = cards(&r).into_iter().find(|c| c.request_id == id).unwrap();
+    assert!(card.releases.is_empty(), "nothing would be sent: {card:?}");
+    approve(&r, &id).await;
+    let res = call(&r, status(&id, 10)).await;
+    assert_eq!(res.error, Some(ErrorCode::SignInNeeded), "{res:?}");
+    assert!(!audit_events(&r).iter().any(|e| e == "secret_released"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_proxy_that_needs_a_password_gets_no_card() {
+    let r = rig();
+    edit_pin(&r, |p| {
+        p.proxy = Some(ProxyPin {
+            kind: "socks5".into(),
+            host: "127.0.0.1".into(),
+            port: 1080,
+            username: Some("proxyuser".into()),
+            credential: Some("cred-1".into()),
+        })
+    });
+    let res = call(&r, run("uptime", 0)).await;
+    assert_eq!(res.error, Some(ErrorCode::SignInNeeded), "{res:?}");
+    assert!(cards(&r).is_empty());
+    assert_eq!(r.server.count("auth:"), 0);
 }
