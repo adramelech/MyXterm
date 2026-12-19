@@ -139,7 +139,6 @@ async fn remote_forward_carries_server_connections_back_and_stops_on_drop() {
         .unwrap();
     let port = fwd.port();
     assert!(port > 0);
-    assert_eq!(server.count("tcpip-forward:localhost:0"), 1);
     let mut s = tokio::net::TcpStream::connect(("127.0.0.1", port))
         .await
         .unwrap();
@@ -153,6 +152,23 @@ async fn remote_forward_carries_server_connections_back_and_stops_on_drop() {
         .await
         .unwrap();
     assert!(!echoes(&mut s, b"after drop").await);
+}
+
+/// REG-034: the server receives a loopback bind request unless a network bind is explicitly selected.
+#[tokio::test]
+async fn remote_forward_requests_loopback_with_an_ephemeral_port_by_default() {
+    let server = server(47, true);
+    let (conn, _d) = signed_in(&server).await;
+    let _forward = conn
+        .forward_remote(RemoteForward::new(0, "127.0.0.1", 80))
+        .await
+        .unwrap();
+    let requests: Vec<_> = server
+        .events()
+        .into_iter()
+        .filter(|e| e.starts_with("tcpip-forward:"))
+        .collect();
+    assert_eq!(requests, ["tcpip-forward:localhost:0"]);
 }
 
 /// A server that won't listen (AllowTcpForwarding no, port in use) is a typed error naming the bind, never a hang.

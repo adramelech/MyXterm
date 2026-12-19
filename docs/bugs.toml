@@ -187,7 +187,10 @@ status = "not_implemented"
 id = "REG-027"
 title = "Host-key verification on every connection"
 expected = "Every transport (terminal, SFTP, tunnels, jump hops, reconnects) verifies the host key against the same store; unknown or changed keys block the connection and nothing is silently accepted."
-status = "not_implemented"
+status = "partial"
+# Built-in reconnect fails closed before authentication; generated OpenSSH Files and forwarding arguments are checked.
+# Does not verify every transport, jump hop, or real OpenSSH process against the same trust store.
+test = "crates/sshterm/tests/engine.rs::reconnect_reloads_known_hosts_and_stops_before_auth_on_mismatch; apps/desktop/src/connect.rs::tests::openssh_files_and_forwards_do_not_relax_host_key_checking"
 
 [[regression]]
 id = "REG-028"
@@ -235,7 +238,9 @@ test = "crates/ssh/tests/proxy.rs::proxy_command_gets_literal_argv_and_dies_with
 id = "REG-034"
 title = "Embedded listeners secure by default"
 expected = "Built-in servers and forwarders (X11, TFTP/FTP/Telnet if any, gateway forwards) are off by default, bind loopback, require auth/access control and are root-jailed against path traversal."
-status = "not_implemented"
+status = "partial"
+# Only the built-in remote-forward bind request is covered, not other listeners, access control, or path confinement.
+test = "crates/ssh/tests/forwards.rs::remote_forward_requests_loopback_with_an_ephemeral_port_by_default"
 
 [[regression]]
 id = "REG-035"
