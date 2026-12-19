@@ -748,3 +748,70 @@ async fn f_perf_4_key_passphrase_kdf_does_not_stall_other_connections() {
         "shell echo p100 {worst:?} while 4 keys were decrypted ({kdf_time:?})"
     );
 }
+
+/// REG-030: a disabled agent is never opened, even when the hop allows agent sign-in; and a hop that doesn't allow the
+/// agent never opens a configured one.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_disabled_or_unallowed_agent_is_never_opened() {
+    let server = TestServer::start(
+        63,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey, MethodKind::Password],
+            password: Some("pw".into()),
+            ..Default::default()
+        },
+    );
+    let (d, kh) = tmp();
+    trust(&kh, &server);
+    let sock = d.path().join("agent.sock");
+    let listener = tokio::net::UnixListener::bind(&sock).unwrap();
+    let opened = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let seen = opened.clone();
+    let watch = tokio::spawn(async move {
+        let mut held = Vec::new();
+        while let Ok((s, _)) = listener.accept().await {
+            seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            held.push(s);
+        }
+    });
+    // Disabled with the method allowed, and SSH_AUTH_SOCK pointing at the agent: it must not fall back to it. No other
+    // test in this binary reads SSH_AUTH_SOCK (they all name their agent source).
+    // SAFETY: set before this test's connects; nothing in this test binary reads the variable concurrently.
+    #[allow(unsafe_code)]
+    unsafe {
+        std::env::set_var("SSH_AUTH_SOCK", &sock);
+    }
+    let mut c = cfg(&server, &kh, "u");
+    c.agent = AgentSource::Disabled;
+    c.target = c.target.with_methods(myxterm_ssh::AuthMethods {
+        agent: true,
+        key_files: false,
+        password: true,
+        ..Default::default()
+    });
+    let conn = connect(c, ScriptBroker::new(vec![password("pw")]))
+        .await
+        .unwrap();
+    assert_eq!(conn.hops()[0].authenticated_with, "password");
+    drop(conn);
+    // A configured agent with the method not allowed for this hop.
+    let mut c = cfg(&server, &kh, "u");
+    c.agent = AgentSource::Path(sock);
+    c.target = c.target.with_methods(myxterm_ssh::AuthMethods {
+        agent: false,
+        key_files: false,
+        password: true,
+        ..Default::default()
+    });
+    connect(c, ScriptBroker::new(vec![password("pw")]))
+        .await
+        .unwrap();
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(
+        opened.load(std::sync::atomic::Ordering::SeqCst),
+        0,
+        "the agent socket was never opened"
+    );
+    watch.abort();
+}

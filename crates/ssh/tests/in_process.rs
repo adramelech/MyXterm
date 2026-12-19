@@ -1105,3 +1105,63 @@ async fn a_remote_command_runs_on_a_pty_instead_of_the_shell() {
     );
     assert_eq!(server.count("shell"), 0, "no shell fallback");
 }
+
+/// REG-028: cancelling a key's passphrase prompt ends the attempt as `Cancelled`; the key is never offered and no
+/// other secret is sent.
+#[tokio::test]
+async fn cancel_at_key_passphrase_aborts_with_nothing_sent() {
+    let (d, kh) = tmp();
+    let key_path = d.path().join("id_enc");
+    let ok = std::process::Command::new("ssh-keygen")
+        .args(["-q", "-t", "ed25519", "-N", "correct horse", "-C", "", "-f"])
+        .arg(&key_path)
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    if !ok {
+        eprintln!("SKIP: ssh-keygen not available");
+        return;
+    }
+    let pubkey = russh::keys::load_public_key(key_path.with_extension("pub")).unwrap();
+    let server = TestServer::start(
+        44,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey],
+            accepted_key: Some(pubkey),
+            ..Default::default()
+        },
+    );
+    trust(&kh, &server);
+    let mut c = cfg(&server, &kh);
+    c.target = c.target.with_identity_file(&key_path);
+    let broker = ScriptBroker::new(vec![]); // answers Cancel
+    let err = connect(c, broker.clone()).await.unwrap_err();
+    assert!(matches!(err, Error::Cancelled { .. }), "{err}");
+    assert_eq!(broker.seen().len(), 1, "asked once");
+    assert_eq!(server.count("auth:publickey"), 0);
+    assert_eq!(server.count("auth:password"), 0);
+}
+
+/// REG-028: cancelling a keyboard-interactive round ends the attempt; no answer reaches the server.
+#[tokio::test]
+async fn cancel_at_keyboard_interactive_aborts_with_nothing_sent() {
+    let server = TestServer::start(
+        45,
+        ServerOpts {
+            methods: vec![MethodKind::KeyboardInteractive, MethodKind::Password],
+            password: Some("pw".into()),
+            kbd_rounds: vec![("Verification code: ".into(), "123456".into())],
+            ..Default::default()
+        },
+    );
+    let (_d, kh) = tmp();
+    trust(&kh, &server);
+    let broker = ScriptBroker::new(vec![]); // answers Cancel
+    let err = connect(cfg(&server, &kh), broker.clone())
+        .await
+        .unwrap_err();
+    assert!(matches!(err, Error::Cancelled { .. }), "{err}");
+    assert_eq!(broker.seen().len(), 1, "asked once, then nothing more");
+    assert_eq!(server.count("kbd:round"), 0, "no answer was sent");
+    assert_eq!(server.count("auth:password"), 0);
+}

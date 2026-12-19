@@ -193,7 +193,9 @@ status = "not_implemented"
 id = "REG-028"
 title = "Authentication cancel safety"
 expected = "Cancelling any credential prompt aborts that connection attempt cleanly and never sends a placeholder, cached or partial secret to the server."
-status = "not_implemented"
+status = "partial"
+# Built-in engine covered (password, passphrase, keyboard-interactive, closed card); system-OpenSSH askpass cancel not yet.
+test = "crates/ssh/tests/in_process.rs::cancel_at_password_aborts_with_nothing_sent; crates/ssh/tests/in_process.rs::cancel_at_key_passphrase_aborts_with_nothing_sent; crates/ssh/tests/in_process.rs::cancel_at_keyboard_interactive_aborts_with_nothing_sent; crates/sshterm/tests/engine.rs::closing_the_pane_while_a_card_waits_cancels_the_connect"
 
 [[regression]]
 id = "REG-029"
@@ -205,7 +207,9 @@ status = "not_implemented"
 id = "REG-030"
 title = "Agent and key-source consent"
 expected = "A disabled agent, Pageant bridge or agent-forwarding option is never queried or used; toggling it off takes effect for new and reconnected sessions."
-status = "not_implemented"
+status = "partial"
+# Disabled agent (also with SSH_AUTH_SOCK set) and an agent the hop doesn't allow are never opened; agent forwarding and the Pageant bridge not yet.
+test = "crates/ssh/tests/review_r1.rs::a_disabled_or_unallowed_agent_is_never_opened"
 
 [[regression]]
 id = "REG-031"
