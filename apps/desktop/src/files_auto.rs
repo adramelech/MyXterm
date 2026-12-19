@@ -339,8 +339,8 @@ mod tests {
             "the rule is read when a pane opens (wire_pane) and when the user acts (settle_dock)"
         );
         assert!(body("wire_pane").contains("crate::files_auto::decide("));
-        assert!(body("activate").contains("self.settle_dock(cx);"));
-        assert!(body("focus_pane").contains("self.settle_dock(cx);"));
+        assert!(body("activate").contains("self.settle_dock(s, cx);"));
+        assert!(body("focus_pane").contains("self.settle_dock(s, cx);"));
         assert!(
             body("main_width").contains("crate::files_auto::dock_width("),
             "the terminal's width is the one the test measures"
@@ -363,8 +363,8 @@ mod tests {
                 .to_string()
         };
         assert!(body("auto_files").contains("if !auto ||"));
-        assert!(body("dock_visible").contains("self.active_files_auto()"));
-        assert!(body("files_ready").contains("self.active_files_auto()"));
+        assert!(body("dock_visible").contains("self.active_files_auto(s)"));
+        assert!(body("files_ready").contains("self.active_files_auto(s)"));
         assert_eq!(
             ws.matches("self.auto_files(").count(),
             ws.matches("self.session_files_auto(").count() - 1,

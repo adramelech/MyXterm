@@ -405,8 +405,8 @@ impl Workspace {
     }
 
     /// Keyboard resize: moves the focused pane's divider one 5 % step.
-    pub(super) fn nudge_split(&mut self, dir: Dir, cx: &mut Context<Self>) {
-        let ti = self.active;
+    pub(super) fn nudge_split(&mut self, s: usize, dir: Dir, cx: &mut Context<Self>) {
+        let ti = self.active_of(s);
         let before = self.any_narrow(ti, cx);
         let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
             return;
@@ -420,8 +420,8 @@ impl Workspace {
     }
 
     /// "Equal pane sizes" for the active tab.
-    pub(super) fn equal_splits(&mut self, cx: &mut Context<Self>) {
-        if let Some(Tab::Terminal(t)) = self.tabs.get(self.active) {
+    pub(super) fn equal_splits(&mut self, s: usize, cx: &mut Context<Self>) {
+        if let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) {
             let uid = t.uid;
             self.equal_splits_of(uid, cx);
         }
@@ -480,7 +480,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let Some(Tab::Terminal(t)) = self.tabs.get_mut(self.active) else {
+        let ti = self.active_in(window);
+        let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) else {
             return;
         };
         // Only the visible tab's strips can be clicked; anything else is stale.

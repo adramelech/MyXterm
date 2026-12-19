@@ -222,7 +222,7 @@ impl Workspace {
         };
         if i == 0 {
             self.edits_guard = None;
-            self.activate(self.active, window, cx);
+            self.activate(self.active_in(window), window, cx);
             cx.notify();
             return;
         }
@@ -283,8 +283,8 @@ impl Workspace {
     }
 
     /// The palette's "Edit in local editor": the file selected in the active tab's Files panel.
-    pub(super) fn edit_in_local_editor(&mut self, cx: &mut Context<Self>) {
-        let panel = match self.tabs.get(self.active) {
+    pub(super) fn edit_in_local_editor(&mut self, s: usize, cx: &mut Context<Self>) {
+        let panel = match self.tabs.get(self.active_of(s)) {
             Some(Tab::Terminal(t)) => t.pane().files.clone(),
             _ => None,
         };

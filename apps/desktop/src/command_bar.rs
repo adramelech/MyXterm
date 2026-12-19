@@ -255,8 +255,8 @@ pub(crate) fn files_button(
 impl Workspace {
     /// The focused pane's SSH target as shown to the user (`user@host[:port]`, plus `via jump`), and whether that
     /// pane is PROD; `None` when the active tab isn't a terminal or its focused pane isn't SSH.
-    pub(super) fn focused_ssh_target(&self, cx: &App) -> Option<(String, bool)> {
-        let Some(Tab::Terminal(t)) = self.tabs.get(self.active) else {
+    pub(super) fn focused_ssh_target(&self, s: usize, cx: &App) -> Option<(String, bool)> {
+        let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
             return None;
         };
         let pane = t.pane();
@@ -361,7 +361,8 @@ impl Workspace {
 
         let cmds = crate::palette::commands();
         let find = |id: &str| cmds.iter().find(|c| c.id == id);
-        let term = match self.tabs.get(self.active) {
+        let strip = self.strip_in(window);
+        let term = match self.tabs.get(self.active_of(strip)) {
             Some(Tab::Terminal(t)) => Some(t),
             _ => None,
         };
@@ -456,10 +457,10 @@ impl Workspace {
             // One rule for "can't act now" with the menus and the palette (command_blocked), and its reason is the
             // tooltip (R3 C4). Files (APP_REVIEW_R1 #11) is greyed unless the focused pane is SSH or the panel is
             // open (so it can always be closed); its tooltip names the focused pane's own target.
-            let blocked = self.command_blocked(b.cmd, cx);
-            let dock_open = b.cmd == "a-files" && self.dock_visible(cx);
+            let blocked = self.command_blocked(strip, b.cmd, cx);
+            let dock_open = b.cmd == "a-files" && self.dock_visible(strip, cx);
             let files = (b.cmd == "a-files").then(|| {
-                let target = self.focused_ssh_target(cx);
+                let target = self.focused_ssh_target(strip, cx);
                 files_button(
                     target.as_ref().map(|(l, prod)| (l.as_str(), *prod)),
                     dock_open,
@@ -746,8 +747,9 @@ impl Workspace {
                 style.border_l_2().border_color(c(color::ACCENT))
             })
             .on_drop(
-                cx.listener(|ws, d: &super::tab_menu_view::DraggedTab, _, cx| {
-                    let n = ws.tabs.len();
+                cx.listener(|ws, d: &super::tab_menu_view::DraggedTab, window, cx| {
+                    // The end of this window's strip.
+                    let n = ws.strip_range(ws.strip_in(window)).end;
                     ws.drop_tab(d, n, cx);
                 }),
             )

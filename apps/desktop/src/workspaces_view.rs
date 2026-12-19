@@ -343,7 +343,7 @@ impl Workspace {
             let Some(saved) = self.saved_tab_of(tab, transient, cx) else {
                 continue;
             };
-            if i == self.active && transient {
+            if i == self.active_of(MAIN_STRIP) && transient {
                 active = tabs.len();
             }
             tabs.push(saved);
@@ -388,8 +388,8 @@ impl Workspace {
         if let Some(title) = title {
             self.tab_names.insert(cold.uid, title);
         }
-        self.tabs.push(Tab::Cold(cold));
-        self.activate(self.tabs.len() - 1, window, cx);
+        let i = self.push_tab(MAIN_STRIP, Tab::Cold(cold));
+        self.activate(i, window, cx);
         cx.notify();
     }
 
@@ -577,7 +577,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Vec<u64> {
-        let first = self.tabs.len();
+        // Saved tabs open in the main window (issue #342: cold tabs don't move to other windows yet).
+        let first = self.strip_range(MAIN_STRIP).end;
         let mut keys = Vec::new();
         let counts: Vec<usize> = w.tabs.iter().map(|t| t.panes.len()).collect();
         let (order, shown) = cold::restore_order(&counts, w.active);
@@ -587,7 +588,7 @@ impl Workspace {
                 self.tab_names.insert(cold.uid, title.clone());
             }
             keys.push(cold.uid);
-            self.tabs.push(Tab::Cold(cold));
+            self.push_tab(MAIN_STRIP, Tab::Cold(cold));
         }
         if keys.is_empty() {
             return keys;
@@ -882,18 +883,20 @@ impl Workspace {
                 return self.queue_desktop(uid, e, window, cx);
             }
             let before = self.tabs.len();
-            self.tabs.remove(i);
+            let s = self.strip_of(i);
+            let pos = self.active_pos(s);
+            self.remove_tab(i);
             self.forget_tab(uid);
-            if self.active > i || self.active >= self.tabs.len() {
-                self.active = self.active.saturating_sub(1);
+            if pos > i - self.strip_start(s) || pos >= self.strip_range(s).len() {
+                self.set_active_pos(s, pos.saturating_sub(1));
             }
             self.open_entry(&e, true, window, cx);
             if self.tabs.len() == before {
-                // The new tab was pushed at the end (and activated): put it where the cold tab was.
-                let last = self.tabs.len() - 1;
-                self.active = crate::tab_menu::move_item(&mut self.tabs, last, i, self.active);
+                // The new tab was pushed at the end of the strip (and activated): put it where the cold tab was.
+                let last = self.strip_range(s).end - 1;
+                self.move_in_strip(last, i);
             } else {
-                let a = self.active;
+                let a = self.active_of(s);
                 self.activate(a, window, cx);
             }
             self.tabs_changed(cx);
@@ -968,10 +971,11 @@ impl Workspace {
         ));
         // The keyboard follows only if it was on this tab's card (or the user asked for this tab): a queued
         // conversion in the background never moves it (R1 Q9).
-        if cold::keyboard_follows(trigger, i == self.active, had_focus) {
+        if cold::keyboard_follows(trigger, self.is_shown(i), had_focus) {
             window.focus(&focus, cx);
-            if self.dock_visible(cx) {
-                self.ensure_files(cx);
+            let strip = self.strip_of(i);
+            if self.dock_visible(strip, cx) {
+                self.ensure_files(strip, cx);
             }
         }
         if !self.tabs.iter().any(|t| matches!(t, Tab::Cold(_))) {
@@ -1043,7 +1047,7 @@ impl Workspace {
         };
         crate::app_settings::push_recent(&mut self.recent, &e.id);
         self.save_settings();
-        let active = i == self.active;
+        let active = self.is_shown(i);
         if !active {
             // Hidden RDP tabs draw nothing and ask their server to stop sending (RDP_EMBED_R1 Q4, P-10).
             view.update(cx, |v, cx| v.set_visible(false, window, cx));
@@ -1383,10 +1387,7 @@ impl Workspace {
         }
         let i = match self.tabs.iter().position(|t| matches!(t, Tab::Workspaces)) {
             Some(i) => i,
-            None => {
-                self.tabs.push(Tab::Workspaces);
-                self.tabs.len() - 1
-            }
+            None => self.push_tab(MAIN_STRIP, Tab::Workspaces),
         };
         self.activate(i, window, cx);
     }
@@ -2380,7 +2381,10 @@ impl Workspace {
             Ok(false) => {}
             Err(e) => self.banner = Some(tr!("Couldn't delete: {e}", e = e)),
         }
-        if matches!(self.tabs.get(self.active), Some(Tab::Workspaces)) {
+        if matches!(
+            self.tabs.get(self.active_of(MAIN_STRIP)),
+            Some(Tab::Workspaces)
+        ) {
             window.focus(&self.wsp.page_focus, cx);
         }
         cx.notify();
@@ -2725,7 +2729,7 @@ mod tests {
             let at = ws.find(f).expect(f);
             let b = &ws[at..at + ws[at..].find("\n    }\n").unwrap()];
             let remember = b.find("self.remember_closed_tab(i, cx);").expect(f);
-            assert!(remember < b.find("self.tabs.remove(i)").expect(f), "{f}");
+            assert!(remember < b.find("self.remove_tab(i)").expect(f), "{f}");
         }
         let view = include_str!("tab_menu_view.rs");
         assert!(view.contains("tab_menu::strip_rows(self.closed_tabs(), admin_row())"));

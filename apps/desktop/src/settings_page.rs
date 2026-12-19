@@ -1023,10 +1023,7 @@ impl Workspace {
         }
         let i = match self.tabs.iter().position(|t| matches!(t, Tab::Settings)) {
             Some(i) => i,
-            None => {
-                self.tabs.push(Tab::Settings);
-                self.tabs.len() - 1
-            }
+            None => self.push_tab(MAIN_STRIP, Tab::Settings),
         };
         self.activate(i, window, cx);
         if let Some(s) = &self.settings_search {

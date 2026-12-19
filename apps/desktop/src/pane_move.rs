@@ -125,12 +125,9 @@ impl Workspace {
         // The moved pane leaves multi-input (Fable M3): its new tab's is off, so it receives nothing.
         pane.member = Member::IDLE;
         let tab = TermTab::single(pane, cx);
-        self.tabs.insert(ti + 1, Tab::Terminal(tab));
-        self.sync_member_flags(ti + 1, cx);
-        if self.active > ti {
-            self.active += 1;
-        }
-        self.activate(ti + 1, window, cx);
+        let at = self.insert_tab(self.strip_of(ti), ti + 1, Tab::Terminal(tab));
+        self.sync_member_flags(at, cx);
+        self.activate(at, window, cx);
         self.tabs_changed(cx);
         cx.notify();
     }
@@ -167,15 +164,16 @@ impl Workspace {
         }
         // Fable M3: another live session joining a tab with multi-input on must not get typing meant for others.
         let on = d.broadcast != Broadcast::Off;
-        let Tab::Terminal(moved) = self.tabs.remove(si) else {
+        let ss = self.strip_of(si);
+        let pos = self.active_pos(ss);
+        let Tab::Terminal(moved) = self.remove_tab(si) else {
             return;
         };
         self.forget_tab(src);
         let di = if si < di { di - 1 } else { di };
-        if self.active > si {
-            self.active -= 1;
+        if pos > si - self.strip_start(ss) {
+            self.set_active_pos(ss, pos - 1);
         }
-        self.active = self.active.min(self.tabs.len() - 1);
         let first = match self.tabs.get(di) {
             Some(Tab::Terminal(d)) => d.focused.min(d.panes.len() - 1) + 1,
             _ => return,

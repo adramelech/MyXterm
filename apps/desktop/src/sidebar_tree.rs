@@ -599,7 +599,7 @@ impl Workspace {
                 // the active tab (R1 §1.8).
                 if self.cancel_tree_drag(window, cx) || self.tree_escape_step() {
                 } else if self.filter.is_empty() {
-                    self.activate(self.active, window, cx);
+                    self.activate(self.active_in(window), window, cx);
                 } else {
                     self.set_filter(String::new(), cx);
                 }

@@ -191,7 +191,8 @@ impl Workspace {
                     // the user was told (non-modal, takes no focus, opens nothing unless clicked). Not over the
                     // Updates tab, which shows the same offer (Fable F6); after "Check now" there, in an active
                     // window, the user has seen it.
-                    let on_updates = matches!(ws.tabs.get(ws.active), Some(Tab::Updates));
+                    let on_updates =
+                        matches!(ws.tabs.get(ws.active_of(MAIN_STRIP)), Some(Tab::Updates));
                     if !on_updates {
                         if let Some(t) = ws.upd.take_toast() {
                             ws.push_update_toast(t, cx);
@@ -404,10 +405,7 @@ impl Workspace {
         self.menu = None;
         let i = match self.tabs.iter().position(|t| matches!(t, Tab::Updates)) {
             Some(i) => i,
-            None => {
-                self.tabs.push(Tab::Updates);
-                self.tabs.len() - 1
-            }
+            None => self.push_tab(MAIN_STRIP, Tab::Updates),
         };
         self.activate(i, window, cx);
     }
