@@ -946,6 +946,12 @@ src = "Secret reference"
 tgt = "Geheimnis-Referenz"
 draft = "machine"
 
+[msg.107279d1916f5622]
+ctx = "text field menu"
+src = "Select all"
+tgt = "Alles auswählen"
+draft = "machine"
+
 [msg.10cce85cd2f2b07b]
 ctx = "field named in an error"
 src = "connect timeout"
@@ -1839,6 +1845,12 @@ draft = "machine"
 [msg.1f03301a89287701]
 src = "Built-in: not included in this build"
 tgt = "Eingebaut: nicht in diesem Build enthalten"
+draft = "machine"
+
+[msg.1f1a31798ecdbeb0]
+ctx = "text field menu name"
+src = "Edit"
+tgt = "Bearbeiten"
 draft = "machine"
 
 [msg.1f366434d4af1552]
@@ -7590,6 +7602,12 @@ src = "Demo mode: workspaces aren't saved"
 tgt = "Demo-Modus: Workspaces werden nicht gespeichert"
 draft = "machine"
 
+[msg.83567960c50a5a53]
+ctx = "text field menu"
+src = "Cut"
+tgt = "Ausschneiden"
+draft = "machine"
+
 [msg.835dcfa781ca1ec5]
 src = "… truncated: the server sent more text than is shown"
 tgt = "… gekürzt: Der Server hat mehr Text gesendet, als hier angezeigt wird"
@@ -12645,6 +12663,12 @@ src = "Open a terminal tab first, then save its output."
 tgt = "Öffnen Sie zuerst einen Terminal-Tab, dann speichern Sie seine Ausgabe."
 draft = "machine"
 
+[msg.dbc1c0bf1718bbb8]
+ctx = "text field menu"
+src = "Paste"
+tgt = "Einfügen"
+draft = "machine"
+
 [msg.dbc2f84b87b00d57]
 src = "remote command is too long (max {max} characters)"
 tgt = "Der entfernte Befehl ist zu lang (max. {max} Zeichen)"
@@ -12898,6 +12922,12 @@ src_one = "Restart now and close {n} session ({p} {production})"
 src_other = "Restart now and close {n} sessions ({p} {production})"
 tgt_one = "Jetzt neu starten und {n} Sitzung schließen ({p} {production})"
 tgt_other = "Jetzt neu starten und {n} Sitzungen schließen ({p} {production})"
+draft = "machine"
+
+[msg.dfb9d36e9f93df34]
+ctx = "text field menu"
+src = "Copy"
+tgt = "Kopieren"
 draft = "machine"
 
 [msg.dfdff57ab21c5db8]

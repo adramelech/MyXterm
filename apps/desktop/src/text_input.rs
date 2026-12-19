@@ -13,6 +13,7 @@ use gpui::{
     ShapedLine, SharedString, Style, TextRun, UTF16Selection, UnderlineStyle, Window, actions, div,
     fill, point, prelude::*, px, relative, size as gsize,
 };
+use myxterm_l10n::tr;
 use unicode_segmentation::*;
 
 actions!(
@@ -33,10 +34,59 @@ actions!(
         Paste,
         Cut,
         Copy,
+        OpenMenu,
+        MenuUp,
+        MenuDown,
+        MenuConfirm,
+        MenuDismiss,
+        MenuNoop,
     ]
 );
 
 const CONTEXT: &str = "TextInput";
+/// The field's right-click menu while it is open (issue #332): its keys win over the field's and the dialog's.
+const MENU_CONTEXT: &str = "TextInputMenu";
+
+/// A row of a text field's right-click menu (issue #332).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MenuRow {
+    Cut,
+    Copy,
+    Paste,
+    SelectAll,
+}
+
+const MENU_ROWS: [MenuRow; 4] = [
+    MenuRow::Cut,
+    MenuRow::Copy,
+    MenuRow::Paste,
+    MenuRow::SelectAll,
+];
+
+impl MenuRow {
+    /// Cut and Copy need a selection, Select all some text; Paste is always offered (the clipboard is read only
+    /// when it runs).
+    fn enabled(self, has_selection: bool, has_text: bool) -> bool {
+        match self {
+            MenuRow::Cut | MenuRow::Copy => has_selection,
+            MenuRow::Paste => true,
+            MenuRow::SelectAll => has_text,
+        }
+    }
+}
+
+/// The next enabled row from `from` in direction `step` (+1 / -1), wrapping; `from` itself when no other is.
+fn step_row(from: usize, step: isize, enabled: &[bool]) -> usize {
+    let n = enabled.len() as isize;
+    let mut i = from as isize;
+    for _ in 0..n {
+        i = (i + step).rem_euclid(n);
+        if enabled[i as usize] {
+            return i as usize;
+        }
+    }
+    from
+}
 
 /// Only the focused field shows its selection (issue #351): a field the focus left keeps its selection for when it
 /// comes back, but doesn't draw it, so several fields never look selected at once while Copy takes only the focused
@@ -91,8 +141,37 @@ pub fn key_bindings() -> Vec<KeyBinding> {
             KeyBinding::new("shift-insert", Paste, k),
             KeyBinding::new("ctrl-insert", Copy, k),
             KeyBinding::new("shift-delete", Cut, k),
+            // Issue #332: the Windows and Linux key for a context menu, in a field.
+            KeyBinding::new("shift-f10", OpenMenu, k),
         ]);
     }
+    let m = Some(MENU_CONTEXT);
+    b.extend([
+        KeyBinding::new("up", MenuUp, m),
+        KeyBinding::new("shift-tab", MenuUp, m),
+        KeyBinding::new("down", MenuDown, m),
+        KeyBinding::new("tab", MenuDown, m),
+        KeyBinding::new("enter", MenuConfirm, m),
+        KeyBinding::new("space", MenuConfirm, m),
+        KeyBinding::new("escape", MenuDismiss, m),
+    ]);
+    // While the menu is open the field's editing keys do nothing (as in a native menu): without these the field's
+    // own bindings, one context up, would delete or move the caret under the open menu.
+    b.extend(
+        [
+            "backspace",
+            "delete",
+            "left",
+            "right",
+            "home",
+            "end",
+            "shift-left",
+            "shift-right",
+            "shift-home",
+            "shift-end",
+        ]
+        .map(|key| KeyBinding::new(key, MenuNoop, m)),
+    );
     b
 }
 
@@ -126,6 +205,10 @@ pub struct TextInput {
     /// Accessible name and description, for a field whose meaning isn't in a visible label next to it (a
     /// keyboard-interactive answer, BUG-180): (name, description).
     a11y: Option<(SharedString, SharedString)>,
+    /// Issue #332: the open right-click menu's window position, its keyboard focus and its highlighted row.
+    menu: Option<Point<Pixels>>,
+    menu_focus: FocusHandle,
+    menu_cursor: usize,
 }
 
 /// Gap between the caret and the placeholder's first glyph (R3 P9: the caret must not sit on the "T" of "Type").
@@ -272,6 +355,187 @@ impl TextInput {
             ));
             self.replace_text_in_range(None, "", window, cx)
         }
+    }
+
+    /// Issue #332: a right click focuses the field; outside the selection it also moves the caret there (inside, the
+    /// selection stays, so Copy and Cut act on it); then the menu opens at the pointer.
+    fn on_right_mouse_down(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        window.focus(&self.focus_handle, cx);
+        cx.stop_propagation();
+        let at = self.index_for_mouse_position(event.position);
+        if self.selected_range.is_empty()
+            || at < self.selected_range.start
+            || at > self.selected_range.end
+        {
+            self.move_to(at, window, cx);
+        }
+        self.open_menu_at(event.position, window, cx);
+    }
+
+    /// Shift+F10 (Windows and Linux): the menu at the field's left edge, below the text.
+    fn open_menu(&mut self, _: &OpenMenu, window: &mut Window, cx: &mut Context<Self>) {
+        let at = self
+            .last_bounds
+            .map(|b| point(b.left(), b.bottom()))
+            .unwrap_or_default();
+        self.open_menu_at(at, window, cx);
+    }
+
+    fn menu_enabled(&self) -> [bool; 4] {
+        let (sel, text) = (!self.selected_range.is_empty(), !self.content.is_empty());
+        MENU_ROWS.map(|r| r.enabled(sel, text))
+    }
+
+    fn open_menu_at(&mut self, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        self.menu = Some(at);
+        // The likely row first: Copy with a selection, Paste without.
+        let want = if self.selected_range.is_empty() {
+            MenuRow::Paste
+        } else {
+            MenuRow::Copy
+        };
+        self.menu_cursor = MENU_ROWS.iter().position(|r| *r == want).unwrap_or(0);
+        window.focus(&self.menu_focus, cx);
+        cx.notify();
+    }
+
+    fn close_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.menu.take().is_some() {
+            window.focus(&self.focus_handle, cx);
+            cx.notify();
+        }
+    }
+
+    fn menu_up(&mut self, _: &MenuUp, _: &mut Window, cx: &mut Context<Self>) {
+        self.menu_cursor = step_row(self.menu_cursor, -1, &self.menu_enabled());
+        cx.notify();
+    }
+
+    fn menu_down(&mut self, _: &MenuDown, _: &mut Window, cx: &mut Context<Self>) {
+        self.menu_cursor = step_row(self.menu_cursor, 1, &self.menu_enabled());
+        cx.notify();
+    }
+
+    fn menu_confirm(&mut self, _: &MenuConfirm, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(row) = MENU_ROWS.get(self.menu_cursor).copied() {
+            self.run_menu_row(row, window, cx);
+        }
+    }
+
+    fn menu_dismiss(&mut self, _: &MenuDismiss, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_menu(window, cx);
+    }
+
+    /// Runs a menu row on this field: the same code as its shortcut. A disabled row does nothing.
+    fn run_menu_row(&mut self, row: MenuRow, window: &mut Window, cx: &mut Context<Self>) {
+        let i = MENU_ROWS.iter().position(|r| *r == row).unwrap_or(0);
+        if !self.menu_enabled()[i] {
+            return;
+        }
+        self.close_menu(window, cx);
+        match row {
+            MenuRow::Cut => self.cut(&Cut, window, cx),
+            MenuRow::Copy => self.copy(&Copy, window, cx),
+            MenuRow::Paste => self.paste(&Paste, window, cx),
+            MenuRow::SelectAll => self.select_all(&SelectAll, window, cx),
+        }
+    }
+
+    /// The open menu, drawn above everything (a dialog's field can sit near the window's edge).
+    fn menu_box(&self, at: Point<Pixels>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let enabled = self.menu_enabled();
+        let mut rows = div()
+            .id("text-input-menu")
+            .key_context(MENU_CONTEXT)
+            .track_focus(&self.menu_focus)
+            .role(gpui::Role::Menu)
+            .aria_label(tr!(ctx = "text field menu name", "Edit"))
+            .on_action(cx.listener(Self::menu_up))
+            .on_action(cx.listener(Self::menu_down))
+            .on_action(cx.listener(Self::menu_confirm))
+            .on_action(cx.listener(Self::menu_dismiss))
+            .on_action(cx.listener(|_, _: &MenuNoop, _, _| {}))
+            .on_mouse_down_out(cx.listener(|input, _, _, cx| {
+                // The click's own target takes the focus; the field doesn't grab it back.
+                input.menu = None;
+                cx.notify();
+            }))
+            .occlude()
+            .min_w(px(180.0))
+            .p_1()
+            .bg(c(color::RAISED))
+            .border_1()
+            .border_color(c(color::BORDER))
+            .rounded(px(size::R_LG))
+            .shadow(theme::elevation(2))
+            .flex()
+            .flex_col();
+        for (i, row) in MENU_ROWS.into_iter().enumerate() {
+            let (id, label, keys) = match row {
+                MenuRow::Cut => (
+                    "tim-cut",
+                    tr!(ctx = "text field menu", "Cut"),
+                    crate::platform::key("⌘X", "Ctrl+X"),
+                ),
+                MenuRow::Copy => (
+                    "tim-copy",
+                    tr!(ctx = "text field menu", "Copy"),
+                    crate::platform::key("⌘C", "Ctrl+C"),
+                ),
+                MenuRow::Paste => (
+                    "tim-paste",
+                    tr!(ctx = "text field menu", "Paste"),
+                    crate::platform::key("⌘V", "Ctrl+V"),
+                ),
+                MenuRow::SelectAll => (
+                    "tim-select-all",
+                    tr!(ctx = "text field menu", "Select all"),
+                    crate::platform::key("⌘A", "Ctrl+A"),
+                ),
+            };
+            let on = enabled[i];
+            let current = on && i == self.menu_cursor;
+            rows = rows.child(
+                div()
+                    .id(id)
+                    .role(gpui::Role::MenuItem)
+                    .aria_label(label)
+                    .aria_keyshortcuts(keys)
+                    .aria_selected(current)
+                    .h(px(28.0))
+                    .px_2()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .rounded(px(size::R_MD))
+                    .text_size(px(size::UI_TEXT))
+                    .text_color(c(color::TEXT))
+                    // Greyed, not hidden: the menu keeps its shape.
+                    .when(!on, |d| d.opacity(0.45))
+                    .when(current, |d| d.bg(c(color::HOVER)))
+                    .when(on, |d| {
+                        d.cursor_pointer()
+                            .hover(|s| s.bg(c(color::HOVER)))
+                            .on_click(cx.listener(move |input, _, window, cx| {
+                                input.run_menu_row(row, window, cx)
+                            }))
+                    })
+                    .child(div().flex_1().whitespace_nowrap().child(label))
+                    .child(crate::workspace::shortcut_caps(keys).pl_4()),
+            );
+        }
+        gpui::deferred(
+            gpui::anchored()
+                .position(at)
+                .snap_to_window_with_margin(px(8.0))
+                .child(rows),
+        )
+        .with_priority(3)
     }
 
     fn move_to(&mut self, offset: usize, window: &Window, cx: &mut Context<Self>) {
@@ -662,7 +926,7 @@ impl Element for TextElement {
             .shape_line(display_text, font_size, &runs, None);
 
         let cursor_pos = line.x_for_index(cursor);
-        let focused = input.focus_handle.is_focused(window);
+        let focused = input.focus_handle.is_focused(window) || input.menu.is_some();
         let (selection, cursor) = if !shows_selection(focused, &selected_range) {
             (
                 None,
@@ -772,6 +1036,9 @@ impl TextInput {
             ring: false,
             was_focused: false,
             a11y: None,
+            menu: None,
+            menu_focus: cx.focus_handle(),
+            menu_cursor: 0,
         }
     }
 
@@ -854,7 +1121,12 @@ impl TextInput {
 
 impl Render for TextInput {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let focused = self.focus_handle.is_focused(window);
+        // A menu that lost its focus to something else (a click elsewhere, a dialog closing) is gone.
+        if self.menu.is_some() && !self.menu_focus.is_focused(window) {
+            self.menu = None;
+        }
+        // While its menu is open the field still looks focused and keeps showing its selection.
+        let focused = self.focus_handle.is_focused(window) || self.menu.is_some();
         if focused && !self.was_focused {
             self.ring = window.last_input_was_keyboard();
         }
@@ -881,7 +1153,9 @@ impl Render for TextInput {
             .on_action(cx.listener(Self::paste))
             .on_action(cx.listener(Self::cut))
             .on_action(cx.listener(Self::copy))
+            .on_action(cx.listener(Self::open_menu))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
+            .on_mouse_down(MouseButton::Right, cx.listener(Self::on_right_mouse_down))
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_move(cx.listener(Self::on_mouse_move))
@@ -897,7 +1171,8 @@ impl Render for TextInput {
                 d.font_family(theme::MONO_FONT)
             })
             .overflow_hidden()
-            .child(TextElement { input: cx.entity() });
+            .child(TextElement { input: cx.entity() })
+            .children(self.menu.map(|at| self.menu_box(at, cx)));
         match self.a11y.clone() {
             Some((name, description)) => root
                 .id("text-input")
@@ -977,7 +1252,9 @@ mod tests {
         assert!(!shows_selection(true, &(3..3)), "empty: a caret instead");
         let src = include_str!("text_input.rs");
         let prepaint = &src[src.find("fn prepaint(").unwrap()..src.find("fn paint(").unwrap()];
-        assert!(prepaint.contains("let focused = input.focus_handle.is_focused(window);"));
+        assert!(prepaint.contains(
+            "let focused = input.focus_handle.is_focused(window) || input.menu.is_some();"
+        ));
         assert!(prepaint.contains("if !shows_selection(focused, &selected_range)"));
     }
 
@@ -995,5 +1272,130 @@ mod tests {
             render.contains(".on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))")
         );
         assert!(render.contains(".w_full()"));
+    }
+}
+
+#[cfg(test)]
+mod menu_ui_tests {
+    use super::*;
+    use gpui::{Modifiers, TestAppContext, VisualTestContext};
+
+    struct Host(Entity<TextInput>);
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .size_full()
+                .p(px(20.0))
+                .child(div().w(px(300.0)).child(self.0.clone()))
+        }
+    }
+
+    fn field<'a>(
+        cx: &'a mut TestAppContext,
+        text: &str,
+    ) -> (Entity<TextInput>, &'a mut VisualTestContext) {
+        cx.update(|cx| cx.bind_keys(key_bindings()));
+        let text = text.to_string();
+        let (host, cx) = cx.add_window_view(move |window, cx| {
+            let input = cx.new(|cx| TextInput::new("", &text, cx));
+            window.focus(&input.focus_handle(cx), cx);
+            Host(input)
+        });
+        cx.simulate_resize(gpui::size(px(600.0), px(400.0)));
+        cx.run_until_parked();
+        let input = host.read_with(cx, |h, _| h.0.clone());
+        (input, cx)
+    }
+
+    fn right_click(input: &Entity<TextInput>, cx: &mut VisualTestContext) {
+        let b = input.read_with(cx, |i, _| i.last_bounds.expect("laid out"));
+        cx.simulate_mouse_down(b.center(), MouseButton::Right, Modifiers::none());
+        cx.simulate_mouse_up(b.center(), MouseButton::Right, Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    /// Issue #332: a right click on a selection opens the menu with Copy ready and keeps the selection; Enter copies
+    /// it, closes the menu and gives the field its focus back.
+    #[gpui::test]
+    fn a_right_click_on_a_selection_offers_copy(cx: &mut TestAppContext) {
+        let (input, cx) = field(cx, "sw1.lab.example");
+        cx.dispatch_action(SelectAll);
+        right_click(&input, cx);
+        input.read_with(cx, |i, _| {
+            assert!(i.menu.is_some(), "the menu is open");
+            assert_eq!(i.selected_range, 0..15, "the selection stays");
+            assert_eq!(MENU_ROWS[i.menu_cursor], MenuRow::Copy);
+        });
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(
+            cx.read_from_clipboard().and_then(|c| c.text()).as_deref(),
+            Some("sw1.lab.example")
+        );
+        input.read_with(cx, |i, _| assert!(i.menu.is_none()));
+        cx.update(|window, cx| {
+            assert!(
+                input.read(cx).focus_handle.is_focused(window),
+                "focus is back in the field"
+            );
+        });
+    }
+
+    /// Escape closes the menu and changes nothing; with no selection Paste is the row, the arrows skip the
+    /// greyed rows, and a pasted line break becomes a space (a single-line field).
+    #[gpui::test]
+    fn escape_closes_and_paste_skips_greyed_rows(cx: &mut TestAppContext) {
+        let (input, cx) = field(cx, "");
+        right_click(&input, cx);
+        input.read_with(cx, |i, _| assert!(i.menu.is_some()));
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        input.read_with(cx, |i, _| assert!(i.menu.is_none()));
+        // The field's editing keys do nothing under an open menu.
+        input.update(cx, |i, cx| {
+            i.content = "abc".into();
+            i.selected_range = 3..3;
+            cx.notify();
+        });
+        right_click(&input, cx);
+        cx.simulate_keystrokes("backspace left delete");
+        input.read_with(cx, |i, _| {
+            assert_eq!(i.content.as_ref(), "abc");
+            assert!(i.menu.is_some());
+        });
+        cx.simulate_keystrokes("escape");
+        input.update(cx, |i, cx| {
+            i.content = "".into();
+            i.selected_range = 0..0;
+            cx.notify();
+        });
+        cx.write_to_clipboard(ClipboardItem::new_string("a\nb".into()));
+        cx.dispatch_action(OpenMenu);
+        cx.run_until_parked();
+        input.read_with(cx, |i, _| {
+            assert_eq!(MENU_ROWS[i.menu_cursor], MenuRow::Paste)
+        });
+        cx.simulate_keystrokes("down up down");
+        input.read_with(cx, |i, _| {
+            assert_eq!(
+                MENU_ROWS[i.menu_cursor],
+                MenuRow::Paste,
+                "the only row that does something"
+            )
+        });
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        input.read_with(cx, |i, _| assert_eq!(i.content.as_ref(), "a b"));
+    }
+
+    #[test]
+    fn the_arrows_wrap_and_skip_disabled_rows() {
+        let all = [true; 4];
+        assert_eq!(step_row(3, 1, &all), 0);
+        assert_eq!(step_row(0, -1, &all), 3);
+        let sel_off = [false, false, true, true];
+        assert_eq!(step_row(3, 1, &sel_off), 2);
+        assert_eq!(step_row(2, -1, &sel_off), 3);
+        assert_eq!(step_row(2, 1, &[false, false, true, false]), 2);
     }
 }

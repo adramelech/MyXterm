@@ -3672,6 +3672,22 @@ acceptance = '''
 3. Cmd+Shift+M / Ctrl+Shift+M opens Commander for the current SSH tab. [all]
 '''
 
+
+[[feature]]
+id = "APP-121"
+name = "Right-click menu in text fields: Cut, Copy, Paste, Select all"
+area = "app"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "both"
+source = "GitHub issue #332 (Habr comment)"
+notes = "2026-12-19: every single-line text field (host, user, settings, search boxes, dialogs) opens a menu on a right click, or Shift+F10 on Windows and Linux: Cut and Copy (greyed without a selection), Paste, Select all, with their shortcuts. A right click inside the selection keeps it; elsewhere it moves the caret. Arrows/Tab walk the enabled rows, Enter or Space runs one, Escape closes; the field keeps its focused look and selection while the menu is open. Rows run the field's own Cut/Copy/Paste/Select all code, so Paste keeps the single-line rule. Password fields (SecureInput) have no menu, as before. Tests: text_input::menu_ui_tests::{a_right_click_on_a_selection_offers_copy, escape_closes_and_paste_skips_greyed_rows, the_arrows_wrap_and_skip_disabled_rows}. Not verified by hand; screen-reader names not checked with a real reader."
+acceptance = '''
+1. A right click in a text field opens Cut / Copy / Paste / Select all at the pointer; a right click on the selection keeps it. [all]
+2. Cut and Copy are greyed without a selection; Paste pastes one line; Escape closes and changes nothing. [all]
+3. Shift+F10 opens the menu from the keyboard on Windows and Linux; arrows, Enter and Escape work in it. [windows, linux]
+'''
 [[feature]]
 id = "TERM-140"
 name = "New-output mark on background tabs"

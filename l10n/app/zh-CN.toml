@@ -933,6 +933,12 @@ src = "Secret reference"
 tgt = "机密引用"
 draft = "machine"
 
+[msg.107279d1916f5622]
+ctx = "text field menu"
+src = "Select all"
+tgt = "全选"
+draft = "machine"
+
 [msg.10cce85cd2f2b07b]
 ctx = "field named in an error"
 src = "connect timeout"
@@ -1820,6 +1826,12 @@ draft = "machine"
 [msg.1f03301a89287701]
 src = "Built-in: not included in this build"
 tgt = "内置：此版本未包含"
+draft = "machine"
+
+[msg.1f1a31798ecdbeb0]
+ctx = "text field menu name"
+src = "Edit"
+tgt = "编辑"
 draft = "machine"
 
 [msg.1f366434d4af1552]
@@ -7508,6 +7520,12 @@ src = "Demo mode: workspaces aren't saved"
 tgt = "演示模式：不保存工作区"
 draft = "machine"
 
+[msg.83567960c50a5a53]
+ctx = "text field menu"
+src = "Cut"
+tgt = "剪切"
+draft = "machine"
+
 [msg.835dcfa781ca1ec5]
 src = "… truncated: the server sent more text than is shown"
 tgt = "… 已截断：服务器发送的文本多于此处显示的内容"
@@ -12513,6 +12531,12 @@ src = "Open a terminal tab first, then save its output."
 tgt = "请先打开一个终端标签页，再保存其输出。"
 draft = "machine"
 
+[msg.dbc1c0bf1718bbb8]
+ctx = "text field menu"
+src = "Paste"
+tgt = "粘贴"
+draft = "machine"
+
 [msg.dbc2f84b87b00d57]
 src = "remote command is too long (max {max} characters)"
 tgt = "远程命令过长（最多 {max} 个字符）"
@@ -12765,6 +12789,12 @@ draft = "machine"
 src_one = "Restart now and close {n} session ({p} {production})"
 src_other = "Restart now and close {n} sessions ({p} {production})"
 tgt_other = "立即重启并关闭 {n} 个会话（{p} {production}）"
+draft = "machine"
+
+[msg.dfb9d36e9f93df34]
+ctx = "text field menu"
+src = "Copy"
+tgt = "复制"
 draft = "machine"
 
 [msg.dfdff57ab21c5db8]

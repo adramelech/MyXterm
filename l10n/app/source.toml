@@ -924,6 +924,12 @@ kind = "plain"
 src = "Secret reference"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.107279d1916f5622]
+kind = "plain"
+ctx = "text field menu"
+src = "Select all"
+files = ["apps/desktop/src/text_input.rs"]
+
 [msg.10cce85cd2f2b07b]
 kind = "plain"
 ctx = "field named in an error"
@@ -1812,6 +1818,12 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Built-in: not included in this build"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.1f1a31798ecdbeb0]
+kind = "plain"
+ctx = "text field menu name"
+src = "Edit"
+files = ["apps/desktop/src/text_input.rs"]
 
 [msg.1f366434d4af1552]
 kind = "plain"
@@ -7502,6 +7514,12 @@ kind = "plain"
 src = "Demo mode: workspaces aren't saved"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.83567960c50a5a53]
+kind = "plain"
+ctx = "text field menu"
+src = "Cut"
+files = ["apps/desktop/src/text_input.rs"]
+
 [msg.835dcfa781ca1ec5]
 kind = "plain"
 src = "… truncated: the server sent more text than is shown"
@@ -12508,6 +12526,12 @@ kind = "plain"
 src = "Open a terminal tab first, then save its output."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.dbc1c0bf1718bbb8]
+kind = "plain"
+ctx = "text field menu"
+src = "Paste"
+files = ["apps/desktop/src/text_input.rs"]
+
 [msg.dbc2f84b87b00d57]
 kind = "plain"
 src = "remote command is too long (max {max} characters)"
@@ -12761,6 +12785,12 @@ kind = "safety"
 src_one = "Restart now and close {n} session ({p} {production})"
 src_other = "Restart now and close {n} sessions ({p} {production})"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.dfb9d36e9f93df34]
+kind = "plain"
+ctx = "text field menu"
+src = "Copy"
+files = ["apps/desktop/src/text_input.rs"]
 
 [msg.dfdff57ab21c5db8]
 kind = "plain"
