@@ -48,6 +48,8 @@ mod command_bar;
 mod edit_guard;
 #[path = "env_labels_page.rs"]
 mod env_labels_page;
+#[path = "hub_route.rs"]
+mod hub_route;
 #[path = "import_view.rs"]
 mod import_view;
 #[path = "pane_move.rs"]
@@ -679,6 +681,8 @@ pub struct Workspace {
     geometry: crate::window_geometry::Tracker,
     /// The end-of-run work ran (`shutdown`): once, from whichever comes first, the quit or the last window closing.
     shut_down: bool,
+    /// The main window: hub callbacks run there, never in whichever window drew the hub last (issue #342, M1).
+    main: gpui::AnyWindowHandle,
     _subs: Vec<Subscription>,
 }
 
@@ -1072,6 +1076,7 @@ impl Workspace {
             upd_sheet_focus: false,
             geometry: crate::window_geometry::Tracker::new(),
             shut_down: false,
+            main: Self::main_window(window),
             _subs: Vec::new(),
         };
         // Issue #212: the window comes back where it was (written once it has been still for a moment, and at quit).
@@ -1118,7 +1123,8 @@ impl Workspace {
         }
         // BUG-072: every change of the workspace is followed by a look at what the open panes' PROD state derives
         // from (two integers and a pointer); only a change there walks the panes.
-        let sub = cx.observe_self(|ws, cx| ws.sync_safety(cx));
+        // Issue #342 (M1, R4): what used to run while drawing runs after every change instead.
+        let sub = cx.observe_self(|ws, cx| ws.after_change(cx));
         ws._subs.push(sub);
         // An update notice from this start: warnings stay as a banner, "Updated to …" is a toast.
         if let Some(n) = ws.upd.notice.take() {
@@ -1872,7 +1878,7 @@ impl Workspace {
                 myxterm_vnc::engine_path().is_some(),
             ) {
                 VncOpen::Tab => self.open_vnc_tab(entry, window, cx),
-                VncOpen::SystemClient => self.open_in_system_client(entry, false, window, cx),
+                VncOpen::SystemClient => self.open_in_system_client(entry, false, cx),
             }
             return;
         }
@@ -1890,13 +1896,13 @@ impl Workspace {
             // client, which uses the tunnel, opens instead.
             if let Err(m) = crate::rdp_view::tab_supported(entry) {
                 self.info = Some(m);
-                self.open_in_system_client(entry, false, window, cx);
+                self.open_in_system_client(entry, false, cx);
                 return;
             }
             self.open_rdp_tab(entry, window, cx);
             return;
         }
-        self.open_in_system_client(entry, true, window, cx);
+        self.open_in_system_client(entry, true, cx);
     }
 
     /// Opens `entry` in the built-in RDP tab, at the end of the tab bar, and shows it.
@@ -1934,12 +1940,12 @@ impl Workspace {
         // The tunnel session, looked up now and again at every edit (its environment counts: review VNC-TUNNEL-R1 M8).
         let via = self.vnc_via(entry).cloned();
         let view = cx.new(|cx| crate::vnc_view::VncView::new(entry, via.as_ref(), window, cx));
-        let sub = cx.subscribe_in(
+        let sub = self.hub_subscribe(
             &view,
-            window,
+            cx,
             |ws, v, ev: &crate::vnc_view::VncEvent, window, cx| match ev {
                 crate::vnc_view::VncEvent::OpenInSystemClient(e) => {
-                    ws.open_in_system_client(e, false, window, cx)
+                    ws.open_in_system_client(e, false, cx)
                 }
                 crate::vnc_view::VncEvent::EditSession(id) => {
                     ws.open_editor(Some(id.clone()), Vec::new(), window, cx)
@@ -1992,13 +1998,13 @@ impl Workspace {
             self.credential_usage();
         }
         let view = cx.new(|cx| crate::rdp_view::RdpView::new(entry, saved, window, cx));
-        let sub = cx.subscribe_in(
+        let sub = self.hub_subscribe(
             &view,
-            window,
-            |ws, _, ev: &crate::rdp_view::RdpEvent, window, cx| match ev {
+            cx,
+            |ws, _, ev: &crate::rdp_view::RdpEvent, _, cx| match ev {
                 // Asked for from the tab itself: a missing client is reported, never answered with another tab.
                 crate::rdp_view::RdpEvent::OpenInSystemClient(e) => {
-                    ws.open_in_system_client(e, false, window, cx)
+                    ws.open_in_system_client(e, false, cx)
                 }
                 crate::rdp_view::RdpEvent::AssignCredential {
                     session,
@@ -2060,13 +2066,7 @@ impl Workspace {
 
     /// The system client launcher (SESS-111), also the "Open in system client" fallback of an RDP tab.
     /// `tab_fallback`: an RDP session no system client can open comes back as a MyXterm tab.
-    fn open_in_system_client(
-        &mut self,
-        entry: &Entry,
-        tab_fallback: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn open_in_system_client(&mut self, entry: &Entry, tab_fallback: bool, cx: &mut Context<Self>) {
         let via = entry
             .desktop
             .tunnel_via
@@ -2088,9 +2088,9 @@ impl Workspace {
                     cx.notify();
                 });
                 self._subs.push(sub);
-                let sub = cx.subscribe_in(
+                let sub = self.hub_subscribe(
                     &l,
-                    window,
+                    cx,
                     |ws, _, n: &crate::remote_desktop::NoSystemClient, window, cx| {
                         ws.on_no_system_client(n, window, cx)
                     },
@@ -2223,9 +2223,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Pane {
-        let sub = cx.subscribe_in(
+        let sub = self.hub_subscribe(
             &view,
-            window,
+            cx,
             |ws, view, ev: &TerminalEvent, window, cx| match ev {
                 TerminalEvent::TitleChanged => cx.notify(),
                 TerminalEvent::Output => ws.mark_output(view, cx),
@@ -2427,15 +2427,14 @@ impl Workspace {
                     if link.up().await
                         && let Some(view) = weak.upgrade()
                     {
-                        let _ = ws
-                            .update_in(cx, |ws, window, cx| ws.ensure_files_for(&view, window, cx));
+                        let _ = ws.update_in(cx, |ws, _, cx| ws.ensure_files_for(&view, cx));
                     }
                 })
                 .detach(),
             // System ssh: after the first frame; the engine itself waits for the signed-in control master.
-            None => cx.on_next_frame(window, move |ws, window, cx| {
+            None => cx.on_next_frame(window, move |ws, _, cx| {
                 if let Some(view) = weak.upgrade() {
-                    ws.ensure_files_for(&view, window, cx);
+                    ws.ensure_files_for(&view, cx);
                 }
             }),
         }
@@ -3535,7 +3534,7 @@ impl Workspace {
         // Coming to a tab is when the Files dock follows what SFTP answered meanwhile (BUG-075).
         self.settle_dock(cx);
         if self.dock_visible(cx) {
-            self.ensure_files(window, cx);
+            self.ensure_files(cx);
         }
         match &self.tabs[i] {
             Tab::Terminal(t) => window.focus(&t.pane().view.focus_handle(cx), cx),
@@ -3592,21 +3591,16 @@ impl Workspace {
     }
 
     /// Creates the active SSH tab's Files panel on first use (bound to that tab's host for its lifetime).
-    fn ensure_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn ensure_files(&mut self, cx: &mut Context<Self>) {
         if let Some(Tab::Terminal(t)) = self.tabs.get(self.active) {
             let view = t.pane().view.clone();
-            self.ensure_files_for(&view, window, cx);
+            self.ensure_files_for(&view, cx);
         }
     }
 
     /// Creates the Files panel of the pane showing `view` (any tab) if it has none yet. Built-in-engine panes open
     /// SFTP on their own connection (link), system ssh panes through the control master.
-    fn ensure_files_for(
-        &mut self,
-        view: &Entity<TerminalView>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn ensure_files_for(&mut self, view: &Entity<TerminalView>, cx: &mut Context<Self>) {
         let Some(ti) = self
             .tabs
             .iter()
@@ -3655,7 +3649,7 @@ impl Workspace {
             panel
         });
         pane.files = Some(panel.clone());
-        self.wire_files(view, &panel, window, cx);
+        self.wire_files(view, &panel, cx);
         cx.notify();
     }
 
@@ -3665,7 +3659,6 @@ impl Workspace {
         &mut self,
         view: &Entity<TerminalView>,
         panel: &Entity<FilesPanel>,
-        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let weak = panel.downgrade();
@@ -3681,9 +3674,9 @@ impl Workspace {
                 }
             }));
         let source = view.downgrade();
-        self._subs.push(cx.subscribe_in(
+        let sub = self.hub_subscribe(
             panel,
-            window,
+            cx,
             move |ws, _, ev: &FilesEvent, window, cx| match ev {
                 FilesEvent::OpenTerminalHere(dir) => {
                     if let Some(view) = source.upgrade() {
@@ -3698,7 +3691,8 @@ impl Workspace {
                     }
                 }
             },
-        ));
+        );
+        self._subs.push(sub);
     }
 
     /// "Open in Commander" (SFTP-005): a Commander tab over the SFTP connection of the SSH pane showing `view`, bound
@@ -5689,7 +5683,6 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.sync_output_watch(cx);
         static TRACED: std::sync::Once = std::sync::Once::new();
         TRACED.call_once(|| {
             if std::env::var_os("MYXTERM_TRACE_STARTUP").is_some()
@@ -5702,18 +5695,10 @@ impl Render for Workspace {
         if self.split_drag.is_some() && !cx.has_active_drag() {
             self.settle_split_drag(cx);
         }
-        if let Some(text) = self.info.take() {
-            self.push_toast(text, cx);
-        }
         self.updates_after_first_frame(cx);
         // Checks decided elsewhere (Settings, the Updates page): the "checks are on" toast has nothing left to say.
         if !self.upd.strip {
             self.toasts.retain(|t| !t.disclosure);
-        }
-        // The bulk-connect queue is driven by pane events and has no ticking timer (BUG-076). A place freed any
-        // other way, with tabs still waiting and nothing armed, is picked up after this frame.
-        if self.queue_stalled() {
-            cx.defer_in(window, |ws, window, cx| ws.queue_run(window, cx));
         }
         if std::mem::take(&mut self.upd_sheet_focus) && self.upd_sheet.is_some() {
             window.focus(&self.close_focus, cx);
@@ -5726,8 +5711,6 @@ impl Render for Workspace {
             self.refocus_active(window, cx);
         }
         self.refresh_tree();
-        // Whatever changed the sessions or the labels, nothing is drawn with a pane guarding by an older state.
-        self.sync_safety(cx);
         if self.tree.drag.is_some() && !cx.has_active_drag() {
             self.tree.drag = None; // dropped outside the tree
         }
@@ -5811,13 +5794,17 @@ impl Render for Workspace {
             .on_action(cx.listener(|ws, _: &ToggleMultiInput, _, cx| ws.toggle_broadcast(cx)))
             // A two-step include is cleared by any mouse press other than on its own control (MULTI_HOST_SPLIT.md
             // §2.4); key presses clear it through the keystroke observer (Workspace::new).
-            .capture_any_mouse_down(cx.listener(|ws, _: &MouseDownEvent, window, cx| {
+            .capture_any_mouse_down(cx.listener(|ws, _: &MouseDownEvent, _, cx| {
                 if ws.armed.is_some() {
                     ws.arm_press_claimed = false;
-                    cx.defer_in(window, |ws, _, cx| {
-                        if !ws.arm_press_claimed {
-                            ws.disarm(cx);
-                        }
+                    // After this press's own handlers ran; no window needed (issue #342, M1).
+                    let me = cx.weak_entity();
+                    cx.defer(move |cx| {
+                        let _ = me.update(cx, |ws, cx| {
+                            if !ws.arm_press_claimed {
+                                ws.disarm(cx);
+                            }
+                        });
                     });
                 }
             }))
@@ -5962,7 +5949,7 @@ impl Render for Workspace {
                 ws.save_settings();
                 cx.notify();
             }))
-            .on_action(cx.listener(|ws, _: &ToggleFiles, window, cx| {
+            .on_action(cx.listener(|ws, _: &ToggleFiles, _, cx| {
                 let open = !ws.dock_visible(cx);
                 let auto = ws.active_files_auto();
                 match ws.tabs.get_mut(ws.active) {
@@ -5979,7 +5966,7 @@ impl Render for Workspace {
                     _ => ws.files_open = open,
                 }
                 if open {
-                    ws.ensure_files(window, cx);
+                    ws.ensure_files(cx);
                 }
                 cx.notify();
             }))
@@ -7801,9 +7788,9 @@ impl Workspace {
             }
             ed
         });
-        let sub = cx.subscribe_in(
+        let sub = self.hub_subscribe(
             &editor,
-            window,
+            cx,
             |ws, _, ev: &EditorEvent, window, cx| match ev {
                 EditorEvent::Cancel => ws.close_editor(window, cx),
                 EditorEvent::CredentialsChanged => ws.credentials_changed(cx),
@@ -8339,9 +8326,9 @@ impl Workspace {
         let sheet = cx.new(|cx| {
             crate::password_change::PasswordSheet::new(cred, label, name, shared, window, cx)
         });
-        let sub = cx.subscribe_in(
+        let sub = self.hub_subscribe(
             &sheet,
-            window,
+            cx,
             |ws, _, ev: &crate::password_change::SheetEvent, window, cx| {
                 if let crate::password_change::SheetEvent::Saved { info } = ev {
                     ws.info = Some(info.clone());
@@ -8414,9 +8401,9 @@ impl Workspace {
         let target = view.downgrade();
         let sheet =
             cx.new(|cx| crate::cmd_history::HistorySheet::new(target, source, prod, window, cx));
-        let sub = cx.subscribe_in(
+        let sub = self.hub_subscribe(
             &sheet,
-            window,
+            cx,
             |ws, _, ev: &crate::cmd_history::SheetEvent, window, cx| {
                 let crate::cmd_history::SheetEvent::Closed { note } = ev;
                 if let Some(n) = note {
@@ -10459,8 +10446,11 @@ mod tests {
                 .unwrap_or_else(|| panic!("fn {name}"));
             &code[start..start + code[start..].find("\n    }\n").expect("end")]
         };
-        assert!(code.contains("cx.observe_self(|ws, cx| ws.sync_safety(cx))"));
-        assert!(body("render").contains("self.sync_safety(cx);"));
+        // Issue #342 (M1, R4): after every change of the workspace, not while drawing it.
+        assert!(code.contains("cx.observe_self(|ws, cx| ws.after_change(cx))"));
+        let hooks = include_str!("hub_route.rs");
+        let after = &hooks[hooks.find("fn after_change(").expect("after_change")..];
+        assert!(after[..after.find("\n    }\n").expect("end")].contains("self.sync_safety(cx);"));
         assert!(
             include_str!("env_labels_page.rs").contains("self.sync_safety(cx);"),
             "a label change reaches open panes at once"
@@ -13968,6 +13958,60 @@ mod multi_input_ui_tests {
             members(&ws, ti, cx)[0].is_in(),
             "the second deliberate click includes"
         );
+    }
+
+    #[test]
+    fn a_closed_second_window_loses_no_pane_event() {
+        in_profile("workspace::multi_input_ui_tests::second_window_child");
+    }
+
+    /// Draws the workspace in a window of its own, the way a detached tab's window will (issue #342).
+    struct HubReader(Entity<Workspace>);
+
+    impl Render for HubReader {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let n = self.0.read(cx).tabs.len();
+            div().child(format!("{n} tabs")) // l10n: not-ui test view
+        }
+    }
+
+    /// Issue #342, Fable M1 / F3: a second window that drew the hub becomes the hub's "current" window, and once it
+    /// closes GPUI has no window to run `subscribe_in` callbacks in, so it drops them. With the main window not
+    /// drawing (hidden, minimized), a multi-input keystroke and a pane's close request were lost. The hub routes
+    /// every pane event to the main window by its handle, so both still arrive.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_closed_second_window_loses_no_pane_event"]
+    fn second_window_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (a, v) = tab(&ws, &[false, false], cx);
+        ws.update(cx, |ws, cx| ws.toggle_broadcast(cx));
+        cx.run_until_parked();
+        assert_eq!(receiving(&ws, a, cx), [true, true]);
+
+        let hub = ws.clone();
+        let other = cx.update(|_, app| {
+            app.open_window(gpui::WindowOptions::default(), |_, cx| {
+                cx.new(|_| HubReader(hub))
+            })
+            .expect("second window")
+        });
+        cx.run_until_parked();
+        cx.update(|_, app| {
+            other
+                .update(app, |_, window, _| window.remove_window())
+                .expect("close the second window")
+        });
+        cx.run_until_parked();
+
+        typed(&v[0], b"x", cx);
+        assert_eq!(got(&v[1], cx), b"x", "multi-input still mirrors");
+        v[1].update(cx, |_, cx| cx.emit(TerminalEvent::CloseRequested));
+        cx.run_until_parked();
+        let panes = ws.read_with(cx, |ws, _| match ws.tabs.get(a) {
+            Some(Tab::Terminal(t)) => t.panes.len(),
+            _ => 0,
+        });
+        assert_eq!(panes, 1, "the close request reached the hub");
     }
 
     #[test]

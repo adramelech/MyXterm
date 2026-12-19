@@ -3578,9 +3578,9 @@ impl Workspace {
                 cx,
             )
         });
-        let sub = cx.subscribe_in(
+        let sub = self.hub_subscribe(
             &picker,
-            window,
+            cx,
             |ws, _, ev: &crate::list_picker::PickerEvent, window, cx| {
                 if let crate::list_picker::PickerEvent::Picked(id) = ev
                     && let Some(p) = ws.tree.icon_pick.as_ref()

@@ -509,7 +509,7 @@ impl Workspace {
                         _ => self.files_open = true,
                     }
                 }
-                self.ensure_files(window, cx);
+                self.ensure_files(cx);
             }
             (Action::SplitRight, Some(_)) => self.split(Layout::Columns, window, cx),
             (Action::ForwardInfo, Some(_)) => self.give_focus_back(window, cx),

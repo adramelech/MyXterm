@@ -971,7 +971,7 @@ impl Workspace {
         if cold::keyboard_follows(trigger, i == self.active, had_focus) {
             window.focus(&focus, cx);
             if self.dock_visible(cx) {
-                self.ensure_files(window, cx);
+                self.ensure_files(cx);
             }
         }
         if !self.tabs.iter().any(|t| matches!(t, Tab::Cold(_))) {

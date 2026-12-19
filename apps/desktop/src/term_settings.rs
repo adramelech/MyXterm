@@ -439,22 +439,18 @@ impl Workspace {
                 })
             }
         };
-        let sub = cx.subscribe_in(
-            &picker,
-            window,
-            move |ws, _, ev: &PickerEvent, window, cx| {
-                if let PickerEvent::Picked(id) = ev {
-                    match which {
-                        PickerFor::Font => {
-                            let family = (!id.is_empty()).then(|| id.to_string());
-                            ws.set_term_font(family, cx);
-                        }
-                        PickerFor::Scheme => ws.set_term_scheme(scheme_of_id(id), cx),
+        let sub = self.hub_subscribe(&picker, cx, move |ws, _, ev: &PickerEvent, window, cx| {
+            if let PickerEvent::Picked(id) = ev {
+                match which {
+                    PickerFor::Font => {
+                        let family = (!id.is_empty()).then(|| id.to_string());
+                        ws.set_term_font(family, cx);
                     }
+                    PickerFor::Scheme => ws.set_term_scheme(scheme_of_id(id), cx),
                 }
-                ws.close_term_picker(window, cx);
-            },
-        );
+            }
+            ws.close_term_picker(window, cx);
+        });
         self.term_ui.subs.push(sub);
         window.focus(&picker.read(cx).focus_handle(cx), cx);
         self.term_ui.picker = Some((which, picker));
