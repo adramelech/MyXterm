@@ -77,7 +77,7 @@
       <p data-i18n="fact" class="lede">MyXterm&nbsp;— безкоштовний SSH-клієнт і менеджер підключень з відкритим кодом для macOS, Linux і Windows. <data class="rel" value="v0.1.3">v0.1.3</data>, останній стабільний реліз, уже вийшов; його <a href="/uk/docs/changelog#v0.1.0-limitations">відомі обмеження</a> перелічено в примітках до релізу. Ця сторінка розповідає, що працює в поточних збірках, що зараз на рев’ю, про що просили перші користувачі і що буде далі. Дати в плані приблизні й можуть зсуватися, а всі функції безкоштовні.</p>
       <p data-i18n="fact">Стан на <time datetime="2026-12-07">07.12.2026</time>. Статус біля кожного пункту взято зі <a href="/uk/docs/features">списку функцій</a>; <q>частково</q> означає: працює, але ще не все, що описано в специфікації.</p>
 
-      <nav class="faq-index" aria-label="На цій сторінці"><h2>На цій сторінці</h2><ul><li><a href="#today">Що працює сьогодні</a></li><li><a href="#next-0-1-5">Буде в 0.1.5</a></li><li><a href="#done-0-1-3">Виконано (у 0.1.3)</a></li><li><a href="#done-0-1-2">Виконано (у 0.1.2)</a></li><li><a href="#done-0-1-1">Виконано (у 0.1.1)</a></li><li><a href="#done">Виконано (у 0.1.0)</a></li><li><a href="#review">Зараз на рев’ю</a></li><li><a href="#feedback">За відгуками користувачів</a></li><li><a href="#rc">Знайдено під час тестування реліз-кандидата</a></li><li><a href="#when">Що далі й коли</a></li><li><a href="#next">Далі</a></li><li><a href="#later">Пізніше (без дат)</a></li><li><a href="#wont">Чого ми робити не будемо</a></li></ul></nav>
+      <nav class="faq-index" aria-label="На цій сторінці"><h2>На цій сторінці</h2><ul><li><a href="#today">Що працює сьогодні</a></li><li><a href="#next-0-1-5">Буде в 0.1.5</a></li><li><a href="#next-0-1-6">0.1.6 (план, після 0.1.5)</a></li><li><a href="#done-0-1-3">Виконано (у 0.1.3)</a></li><li><a href="#done-0-1-2">Виконано (у 0.1.2)</a></li><li><a href="#done-0-1-1">Виконано (у 0.1.1)</a></li><li><a href="#done">Виконано (у 0.1.0)</a></li><li><a href="#review">Зараз на рев’ю</a></li><li><a href="#feedback">За відгуками користувачів</a></li><li><a href="#rc">Знайдено під час тестування реліз-кандидата</a></li><li><a href="#when">Що далі й коли</a></li><li><a href="#next">Далі</a></li><li><a href="#later">Пізніше (без дат)</a></li><li><a href="#wont">Чого ми робити не будемо</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -182,6 +182,24 @@
           <li><strong>На перевірці для 0.1.5:</strong> повноекранний режим (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>) і позначка на фонових вкладках із новим виводом (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>)</li>
           <li><strong>Поки що недоступно:</strong> основа, щоб локальний агент для програмування виконував команди через MCP (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>), до випускних збірок не входить</li>
         </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="next-0-1-6">
+        <h2 id="next-0-1-6">0.1.6 (план, після 0.1.5)</h2>
+        <p>Це план випуску після 0.1.5 станом на 19 грудня 2026 року. Нічого з цього ще не випущено, порядок і склад можуть змінитися, а проголосувати чи запропонувати зміни можна в <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> або в <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. Позначка «Є також у» називає продукти, у власній документації яких (прочитана 19 грудня 2026 року) є та сама ідея; це не означає, що вони працюють так само. «Перші» завжди означає «наскільки нам відомо, жоден інший перевірений нами інструмент цього не має».</p>
+        <ul>
+          <li><strong>Кроки під час входу:</strong> зміна користувача через su або sudo зі збереженими обліковими даними, кроки «запит і відповідь» під час входу, а смуга ідентифікації показує підвищеного користувача. Спочатку буде проєкт безпеки. Є також у: SecureCRT, Xshell, Ásbrú і Tabby (кроки «запит і відповідь»), XPipe (sudo зі збереженим паролем)</li>
+          <li><strong>Порти, що слухають на сервері:</strong> список портів, які слухає сервер, і прокидання будь-якого з них одним клацанням. Є також у: VS Code Remote-SSH (знаходить і прокидає порти)</li>
+          <li><strong>Terminfo на сервері:</strong> необов’язкове встановлення опису термінала на хост, де його немає; на PROD-хостах ніколи автоматично. Є також у: kitty і Ghostty (лише для їхніх власних терміналів)</li>
+          <li><strong>Синхронізація налаштувань сесій через Git:</strong> ваш власний git-репозиторій, лише TOML-файли без секретів; паролі й ключі залишаються у сховищі ключів ОС. Є також у: XPipe (синхронізація через git із шифруванням секретів), Electerm (синхронізація через gist), Tabby (плагін спільноти)</li>
+          <li><strong>Передавання файлів через trzsz:</strong> як ZMODEM, але працює й усередині tmux. Є також у: Electerm, Tabby (плагін), iTerm2 (доповнення)</li>
+          <li><strong>Вузли Tailscale</strong> як тека інвентарю в списку сесій. Є також у: XPipe</li>
+          <li><strong>Джерело інвентарю Proxmox:</strong> ваші віртуальні машини та їхні консолі в списку сесій. Є також у: XPipe, Devolutions Remote Desktop Manager</li>
+          <li><strong>Вбудований TFTP-сервер, потім NFSv3:</strong> TFTP є також у SecureCRT і MobaXterm. Вбудований NFS-сервер: були б першими</li>
+          <li><strong>Доопрацювання MCP-сервера:</strong> нотатки для агентів, швидкі стани блокування, відхилення некоректних викликів і цифри затримки для вбудованого MCP-сервера (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>; його стан описано вище, у розділі 0.1.5). Є також у: XPipe (вбудований MCP-сервер, нотатки для агентів), Electerm і Termius (власні функції помічника)</li>
+          <li><strong>«Open agent here»:</strong> запуск агента для програмування в контексті сесії. Є також у: XPipe (режим агента)</li>
+        </ul>
+        <p>Сторінки розробників, на яких ґрунтується кожна позначка «Є також у», наведено в <a href="/uk/news">новині</a> про цей план, яка вийде після 0.1.5. Продукти змінюються, тож звіряйтеся з їхньою документацією.</p>
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-3">
@@ -317,6 +335,7 @@
               <tr><th scope="row">12&nbsp;грудня 2026&nbsp;р. (виконано)</th><td>0.1.2: миша в mc, htop, vim і tmux, jump-хости з <code>~/.ssh/config</code>, Follow terminal folder без OSC 7, імпорт сесій RDP і VNC із MobaXterm, розмір і місце вікна та RDP до серверів з ліцензуванням віддалених робочих столів (<a href="/uk/docs/changelog#v0.1.2">примітки до релізу</a>)</td></tr>
               <tr><th scope="row">14 грудня 2026 року (виконано)</th><td>0.1.3: вікно у Windows 10 1809, запам’ятовані вигляд Hosts, панель Files і бічна панель, вибір шрифту й власні кольори термінала, Ctrl+C / Ctrl+V за бажанням, закриття без запитання, попередній перегляд вставлення, ручний порядок сесій, Become root after sign-in, Keep alive для RDP і VNC у вкладці MyXterm (<a href="/uk/docs/changelog#v0.1.3">примітки до релізу</a>)</td></tr>
               <tr><th scope="row">Кінець грудня 2026</th><td>0.1.5, до якої входить і все, що планували для 0.1.4 (окремої 0.1.4 не буде): інтерфейс сімома мовами, розмір інтерфейсу, двофакторний вхід, переадресація портів і застарілі алгоритми для окремої сесії, оболонка адміністратора у Windows, значки сесій і відтінок тла за середовищем; точний день буде оголошено в <a href="/uk/news">новинах</a></td></tr>
+              <tr><th scope="row">Після 0.1.5 (план)</th><td>0.1.6: кроки під час входу з su і sudo, порти, що слухають на сервері, синхронізація налаштувань через Git, trzsz, інвентарі Tailscale і Proxmox, TFTP-сервер, доопрацювання MCP та «Open agent here» (див. <a href="#next-0-1-6">план</a>)</td></tr>
               <tr><th scope="row">Грудень 2026</th><td>Сторінка в Microsoft Store: 0.1.0-rc.5 подано 4&nbsp;грудня, він чекає на сертифікацію (перевірка в Microsoft зазвичай триває від одного до трьох робочих днів); у Store MyXterm поки немає (<a href="/uk/news/store-submission-and-windows-11">новина</a>)</td></tr>
               <tr><th scope="row">Грудень 2026</th><td>Перевірка підписаних сповіщень про оновлення в самому застосунку: у кожен реліз-кандидат вбудовано ключі для підписування оновлень (<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>), тож він зможе дізнатися про новіший</td></tr>
               <tr><th scope="row">Грудень 2026 (виконано)</th><td>Окремий пакет для Mac з Intel (x86_64), доданий до релізу v0.1.0; поки його лише запускали в CI, вручну не пробували</td></tr>
@@ -452,7 +471,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated" data-content="1c0282452198">Оновлено <time datetime="2026-12-19">19.12.2026</time></p>
+      <p class="updated footer-updated" data-content="8d5bfea2ab94">Оновлено <time datetime="2026-12-19">19.12.2026</time></p>
     </div>
   </footer>
 </body>

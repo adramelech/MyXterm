@@ -4793,6 +4793,11 @@ pages = ["roadmap"]
 src = '''<a href="#next-0-1-5">Coming in 0.1.5</a>'''
 tgt = '''<a href="#next-0-1-5">0.1.5 即将带来</a>'''
 
+[segments.8f5d28276ccd]
+pages = ["roadmap"]
+src = '''<a href="#next-0-1-6">0.1.6 (planned, after 0.1.5)</a>'''
+tgt = '''<a href="#next-0-1-6">0.1.6（计划中，0.1.5 之后）</a>'''
+
 [segments.acc0d1d80bf4]
 pages = ["roadmap"]
 src = '''<a href="#done-0-1-3">Done (in 0.1.3)</a>'''
@@ -5243,6 +5248,84 @@ pages = ["roadmap"]
 fact = true
 src = '''<strong>Not usable yet:</strong> the groundwork for letting a local coding agent run commands over MCP (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>) is not in release builds'''
 tgt = '''<strong>暂不可用：</strong>让本地编程代理通过 MCP 执行命令的基础功能（<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>）不在正式发布版中'''
+
+[segments.30caec36f1e3]
+pages = ["roadmap"]
+fact = true
+src = "0.1.6 (planned, after 0.1.5)"
+tgt = "0.1.6（计划中，0.1.5 之后）"
+
+[segments.2dc4f9d8e776]
+pages = ["roadmap"]
+fact = true
+src = '''This is the plan for the release after 0.1.5, as of 19 December 2026. None of it is released yet, the order and the scope can change, and you can vote or suggest changes in a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. "Also in" names products whose own documentation, read on 19 December 2026, shows the same idea; it does not mean they work the same way. "First" always means "as far as we know, no other tool we checked has it".'''
+tgt = '''这是 0.1.5 之后那个版本的计划，截至 2026 年 12 月 19 日。其中的内容都还没有发布，顺序和范围可能调整，你可以在 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> 或 <a href="https://github.com/adramelech/MyXterm/issues">issue</a> 中投票或提出修改建议。“同类功能也见于”列出的是官方文档（2026 年 12 月 19 日查阅）里出现相同思路的产品，并不表示它们的做法完全一样。“首个”始终指“据我们所知，我们查过的其他工具都没有”。'''
+
+[segments.362873c05204]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Login steps:</strong> switch user with su or sudo using a saved credential, prompt and response steps at login, and the identity strip shows the elevated user. A security design comes first. Also in: SecureCRT, Xshell, Ásbrú and Tabby (prompt and response steps), XPipe (sudo with the saved password)"
+tgt = "<strong>登录步骤：</strong>用已保存的凭据通过 su 或 sudo 切换用户，登录时的“提示与应答”步骤，身份栏会显示提权后的用户。会先做安全设计。同类功能也见于：SecureCRT、Xshell、Ásbrú 和 Tabby（提示与应答步骤），XPipe（用已保存的密码执行 sudo）"
+
+[segments.86d67fd59004]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Remote listening ports:</strong> a list of the ports a server is listening on, and one click to forward any of them. Also in: VS Code Remote-SSH (detects and forwards ports)"
+tgt = "<strong>服务器上的监听端口：</strong>列出服务器正在监听的端口，一键转发其中任意一个。同类功能也见于：VS Code Remote-SSH（自动检测并转发端口）"
+
+[segments.2c7af4e1b3f4]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Terminfo on the server:</strong> an opt-in install of the terminal definition on a host that lacks it; never automatic on PROD hosts. Also in: kitty and Ghostty (their own terminals only)"
+tgt = "<strong>服务器上的 terminfo：</strong>可选择在缺少终端定义的主机上安装它；在 PROD 主机上绝不自动安装。同类功能也见于：kitty 和 Ghostty（仅限它们自己的终端）"
+
+[segments.2b3d475610cb]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Git-backed sync of session settings:</strong> your own git repository, non-secret TOML files only; passwords and keys stay in the keychain. Also in: XPipe (git sync with encrypted secrets), Electerm (gist sync), Tabby (community plugin)"
+tgt = "<strong>用 Git 同步会话设置：</strong>使用你自己的 git 仓库，只同步不含机密的 TOML 文件；密码和密钥仍留在系统钥匙串里。同类功能也见于：XPipe（git 同步，机密加密保存）、Electerm（gist 同步）、Tabby（社区插件）"
+
+[segments.cebc5abbef36]
+pages = ["roadmap"]
+fact = true
+src = "<strong>trzsz file transfers:</strong> like ZMODEM, but it also works inside tmux. Also in: Electerm, Tabby (plugin), iTerm2 (add-on)"
+tgt = "<strong>trzsz 文件传输：</strong>类似 ZMODEM，但在 tmux 里也能用。同类功能也见于：Electerm、Tabby（插件）、iTerm2（附加组件）"
+
+[segments.2d89fbf5e77c]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Tailscale peers</strong> as an inventory folder in the sessions list. Also in: XPipe"
+tgt = "<strong>Tailscale 设备</strong>作为会话列表中的清单文件夹。同类功能也见于：XPipe"
+
+[segments.7a0d785fda9f]
+pages = ["roadmap"]
+fact = true
+src = "<strong>A Proxmox inventory source:</strong> your VMs and their consoles in the sessions list. Also in: XPipe, Devolutions Remote Desktop Manager"
+tgt = "<strong>Proxmox 清单来源：</strong>在会话列表中显示你的虚拟机及其控制台。同类功能也见于：XPipe、Devolutions Remote Desktop Manager"
+
+[segments.7db88732519f]
+pages = ["roadmap"]
+fact = true
+src = "<strong>A built-in TFTP server, then NFSv3:</strong> TFTP is also in SecureCRT and MobaXterm. A built-in NFS server: first"
+tgt = "<strong>内置 TFTP 服务器，之后是 NFSv3：</strong>SecureCRT 和 MobaXterm 也有 TFTP。内置 NFS 服务器：据我们所知是首个"
+
+[segments.59f6c3810292]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>MCP server polish:</strong> agent notes, fast blocked states, rejecting malformed calls and latency numbers, for the built-in MCP server (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>; see 0.1.5 above for its state). Also in: XPipe (built-in MCP server, notes for agents), Electerm and Termius (their own assistant features)'''
+tgt = '''<strong>打磨 MCP 服务器：</strong>为内置 MCP 服务器（<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>；现状见上文 0.1.5）增加代理备注、快速的阻塞状态、拒绝格式错误的调用以及延迟数据。同类功能也见于：XPipe（内置 MCP 服务器，代理备注）、Electerm 和 Termius（它们自己的助手功能）'''
+
+[segments.2395ec7f19b1]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>"Open agent here":</strong> start a coding agent in the context of a session. Also in: XPipe (agent mode)'''
+tgt = "<strong>“Open agent here”：</strong>在某个会话的上下文中启动编程代理。同类功能也见于：XPipe（代理模式）"
+
+[segments.69bb4b921e63]
+pages = ["roadmap"]
+fact = true
+src = '''The vendor pages behind each "Also in" are linked in the <a href="/news">news</a> post about this plan, published after 0.1.5. Products change, so check their documentation.'''
+tgt = '''每一条“同类功能也见于”所依据的厂商页面，都附在关于这份计划的<a href="/news">新闻</a>里，该文章将在 0.1.5 之后发布。产品会变化，请以它们的文档为准。'''
 
 [segments.7403cb4934a4]
 pages = ["roadmap"]
@@ -5831,6 +5914,18 @@ pages = ["roadmap"]
 fact = true
 src = '''0.1.5, which also carries everything planned for 0.1.4 (there is no separate 0.1.4): the interface in seven languages, interface size, two-factor sign-in, port forwards and legacy algorithms per session, the administrator shell on Windows, session icons and the environment tint; the exact day will be announced in the <a href="/news">news</a>'''
 tgt = '''0.1.5，同时包含原本为 0.1.4 计划的全部内容（不再单独发布 0.1.4）：界面支持七种语言、界面大小、双因素登录、按会话配置端口转发和旧算法、Windows 上的管理员 Shell、会话图标以及按环境着色；具体日期将在<a href="/news">新闻</a>中公布'''
+
+[segments.ce946f12e495]
+pages = ["roadmap"]
+fact = true
+src = "After 0.1.5 (planned)"
+tgt = "0.1.5 之后（计划）"
+
+[segments.156ad7cae8c5]
+pages = ["roadmap"]
+fact = true
+src = '''0.1.6: login steps with su and sudo, remote listening ports, Git-backed settings sync, trzsz, Tailscale and Proxmox inventories, a TFTP server, MCP polish and "Open agent here" (see <a href="#next-0-1-6">the plan</a>)'''
+tgt = '''0.1.6：带 su 和 sudo 的登录步骤、服务器上的监听端口、用 Git 同步设置、trzsz、Tailscale 和 Proxmox 清单、TFTP 服务器、MCP 打磨以及“Open agent here”（见<a href="#next-0-1-6">计划</a>）'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
