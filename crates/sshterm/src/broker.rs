@@ -917,6 +917,10 @@ impl UiBroker {
                     "\"{label}\" matches {host} only through a wildcard; a jump host gets only a credential that lists it exactly. Type the password or edit the credential."
                 )))
             }
+            Err(myxterm_vault::Error::IdentityOnly { .. }) => {
+                refused(&mut self.state());
+                Err(Some(myxterm_vault::identity_only_text(label)))
+            }
             Err(e) => {
                 refused(&mut self.state());
                 Err(Some(format!("\"{label}\" couldn't be used: {e}.")))
@@ -1206,6 +1210,9 @@ impl UiBroker {
                     Err(myxterm_vault::Error::ScopeNotExact { .. }) => Err(format!(
                         "\"{label}\" matches the proxy host only through a wildcard; list the proxy host exactly in Credentials"
                     )),
+                    Err(myxterm_vault::Error::IdentityOnly { .. }) => {
+                        Err(myxterm_vault::identity_only_text(&label))
+                    }
                     Err(e) => Err(format!("\"{label}\" couldn't be used: {e}")),
                 }
             })

@@ -668,6 +668,9 @@ impl Core {
                     "\"{label}\" allows any host, so it isn't sent to a PROD session. Type the password, or give the credential an explicit host list."
                 ),
             ),
+            Err(myxterm_vault::Error::IdentityOnly { .. }) => {
+                refuse(self, myxterm_vault::identity_only_text(&label))
+            }
             Err(e) => refuse(self, format!("\"{label}\" couldn't be used: {e}.")),
         }
     }

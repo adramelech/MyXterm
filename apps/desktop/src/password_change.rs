@@ -80,13 +80,35 @@ fn stored_password_in<S: myxterm_vault::SecretStore>(
 }
 
 /// The store write of a password change (blocking: run it with [`run_job`]). The same credential gets the new
-/// secret; it may be released again (its rejected mark is cleared everywhere in this run).
+/// secret; it may be released again (its rejected mark is cleared everywhere in this run). Goes through the
+/// kind-checked [`myxterm_vault::remember::replace_password`], so a session's password never overwrites a VNC
+/// credential.
 pub(crate) fn rotate_blocking(id: &str, secret: &myxterm_vault::Secret) -> Result<(), String> {
     let _one_at_a_time = crate::vault_io::write_lock();
     let mut s = crate::credentials_view::open_store()?;
-    s.rotate(id, secret).map_err(|e| e.to_string())?;
+    replace_in(&mut s, id, secret)?;
     crate::ssh_tab::clear_rejected(id);
     Ok(())
+}
+
+/// The write of [`rotate_blocking`] into `store`: the kind-checked replace, never a plain `rotate`.
+fn replace_in<S: myxterm_vault::SecretStore>(
+    store: &mut myxterm_vault::CredentialStore<S>,
+    id: &str,
+    secret: &myxterm_vault::Secret,
+) -> Result<(), String> {
+    myxterm_vault::remember::replace_password(store, id, secret)
+        .map(|_| ())
+        .map_err(|e| match e {
+            myxterm_vault::Error::IdentityOnly { .. } => {
+                let label = store.get(id).map(|r| r.label.clone()).unwrap_or_default();
+                // Shown inside "Not changed: …. The old password is still stored".
+                format!(
+                    "\u{201c}{label}\u{201d} belongs to a VNC server and isn't changed from here"
+                )
+            }
+            e => e.to_string(),
+        })
 }
 
 /// After a successful change.
@@ -499,6 +521,56 @@ mod tests {
             t.contains("ops@db1") && t.contains("macOS Keychain") && t.contains("Every session")
         );
         assert!(not_saved_text("keychain locked").contains("old password is still stored"));
+    }
+
+    /// "Change saved password…" from an SSH or RDP session goes through the kind-checked replace: a VNC credential
+    /// assigned there keeps its secret; a login password is replaced in place.
+    #[test]
+    fn a_password_change_never_overwrites_a_vnc_credential() {
+        use myxterm_vault::{IdentityDestination, RememberIdentity, Secret};
+        let dir =
+            std::env::temp_dir().join(format!("myxterm-pw-change-{}-vnc", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut s = myxterm_vault::CredentialStore::load(
+            dir.join("c.toml"),
+            myxterm_vault::MemoryStore::new(),
+        )
+        .unwrap();
+        let ident = myxterm_vault::vnc_identity("desk.example", 5900, None).unwrap();
+        let vnc = s
+            .remember_identity(
+                &RememberIdentity {
+                    label: "VNC Desk",
+                    username: None,
+                    identity: &ident,
+                    allow_unencrypted: false,
+                },
+                &Secret::from_slice(b"vnc-pw"),
+            )
+            .unwrap();
+        let e = replace_in(&mut s, &vnc, &Secret::from_slice(b"ssh-pw")).unwrap_err();
+        assert!(e.contains("VNC Desk") && e.contains("VNC server"), "{e}");
+        assert!(!e.contains("desk.example"));
+        let to = IdentityDestination {
+            identity: &ident,
+            encrypted: true,
+            prod: false,
+        };
+        assert_eq!(
+            s.release_identity(&vnc, &to).unwrap().secret.expose(),
+            b"vnc-pw"
+        );
+        let pw = s
+            .add(
+                myxterm_vault::Credential::new("ops@db1", myxterm_vault::Kind::Password),
+                &Secret::from_slice(b"old"),
+            )
+            .unwrap();
+        replace_in(&mut s, &pw, &Secret::from_slice(b"new")).unwrap();
+        assert_eq!(
+            s.release_for_host(&pw, "db1").unwrap().secret.expose(),
+            b"new"
+        );
     }
 }
 

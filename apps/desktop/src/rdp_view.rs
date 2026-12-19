@@ -2402,7 +2402,7 @@ impl RdpView {
                 self.send_password(nonce, password, cx);
             }
             Source::Credential => {
-                let Some((id, _, _)) = self.credential.clone() else {
+                let Some((id, label, _)) = self.credential.clone() else {
                     return self.vault_failed("the saved credential is gone".into(), cx);
                 };
                 let host = self.host.clone();
@@ -2420,11 +2420,20 @@ impl RdpView {
                             exact_scope: false,
                         },
                     )
-                    .map_err(|e| e.to_string())
+                    .map_err(|e| match e {
+                        // A VNC password assigned to an RDP session by hand.
+                        myxterm_vault::Error::IdentityOnly { .. } => {
+                            myxterm_vault::identity_only_text(&label)
+                        }
+                        e => format!("The saved credential can't be used: {e}"),
+                    })
                     .and_then(|rel| {
                         String::from_utf8(rel.secret.expose().to_vec())
                             .map(Zeroizing::new)
-                            .map_err(|_| "the saved password isn't valid text".to_string())
+                            .map_err(|_| {
+                                "The saved credential can't be used: the saved password isn't valid text"
+                                    .to_string()
+                            })
                     })
                 });
                 self.vault_task = Some(cx.spawn(async move |this, cx| {
@@ -2442,10 +2451,7 @@ impl RdpView {
                                     cx,
                                 ),
                             Ok(password) => v.send_password(nonce, password, cx),
-                            Err(e) => v.vault_failed(
-                                format!("The saved credential can't be used: {e}"),
-                                cx,
-                            ),
+                            Err(e) => v.vault_failed(e, cx),
                         }
                     });
                 }));
