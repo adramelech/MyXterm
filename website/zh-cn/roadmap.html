@@ -77,7 +77,7 @@
       <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源 SSH 客户端和连接管理器。最新稳定版 <data class="rel" value="v0.1.3">v0.1.3</data> 已经发布，其<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>列在发行说明中。本页说明当前版本中已经可以使用的功能、正在审核的内容、首批用户提出的需求以及接下来的计划。计划中的日期只是大致估计，可能调整；所有功能都是免费的。</p>
       <p data-i18n="fact">状态更新于 <time datetime="2026-12-07">2026-12-07</time>。每个条目旁的状态来自<a href="/zh-cn/docs/features">功能列表</a>；<q>部分完成</q>表示它已能使用，但尚未满足其规格中的全部要求。</p>
 
-      <nav class="faq-index" aria-label="本页内容"><h2>本页内容</h2><ul><li><a href="#today">目前可用的功能</a></li><li><a href="#next-0-1-5">0.1.5 即将带来</a></li><li><a href="#done-0-1-3">已完成（0.1.3）</a></li><li><a href="#done-0-1-2">已完成（0.1.2）</a></li><li><a href="#done-0-1-1">已完成（0.1.1）</a></li><li><a href="#done">已完成（0.1.0）</a></li><li><a href="#review">正在审核</a></li><li><a href="#feedback">来自用户反馈</a></li><li><a href="#rc">候选版本测试中发现的问题</a></li><li><a href="#when">接下来做什么、何时做</a></li><li><a href="#next">下一步</a></li><li><a href="#later">以后（无日期）</a></li><li><a href="#wont">我们不会做的事</a></li></ul></nav>
+      <nav class="faq-index" aria-label="本页内容"><h2>本页内容</h2><ul><li><a href="#today">目前可用的功能</a></li><li><a href="#next-0-1-5">0.1.5 即将带来</a></li><li><a href="#next-0-1-6">0.1.6（计划中，0.1.5 之后）</a></li><li><a href="#done-0-1-3">已完成（0.1.3）</a></li><li><a href="#done-0-1-2">已完成（0.1.2）</a></li><li><a href="#done-0-1-1">已完成（0.1.1）</a></li><li><a href="#done">已完成（0.1.0）</a></li><li><a href="#review">正在审核</a></li><li><a href="#feedback">来自用户反馈</a></li><li><a href="#rc">候选版本测试中发现的问题</a></li><li><a href="#when">接下来做什么、何时做</a></li><li><a href="#next">下一步</a></li><li><a href="#later">以后（无日期）</a></li><li><a href="#wont">我们不会做的事</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -182,6 +182,24 @@
           <li><strong>正在审查，计划放进 0.1.5：</strong>全屏（<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>），以及后台标签页有新输出时显示标记（<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>）</li>
           <li><strong>暂不可用：</strong>让本地编程代理通过 MCP 执行命令的基础功能（<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>）不在正式发布版中</li>
         </ul>
+      </section>
+
+      <section data-i18n="fact" aria-labelledby="next-0-1-6">
+        <h2 id="next-0-1-6">0.1.6（计划中，0.1.5 之后）</h2>
+        <p>这是 0.1.5 之后那个版本的计划，截至 2026 年 12 月 19 日。其中的内容都还没有发布，顺序和范围可能调整，你可以在 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> 或 <a href="https://github.com/adramelech/MyXterm/issues">issue</a> 中投票或提出修改建议。“同类功能也见于”列出的是官方文档（2026 年 12 月 19 日查阅）里出现相同思路的产品，并不表示它们的做法完全一样。“首个”始终指“据我们所知，我们查过的其他工具都没有”。</p>
+        <ul>
+          <li><strong>登录步骤：</strong>用已保存的凭据通过 su 或 sudo 切换用户，登录时的“提示与应答”步骤，身份栏会显示提权后的用户。会先做安全设计。同类功能也见于：SecureCRT、Xshell、Ásbrú 和 Tabby（提示与应答步骤），XPipe（用已保存的密码执行 sudo）</li>
+          <li><strong>服务器上的监听端口：</strong>列出服务器正在监听的端口，一键转发其中任意一个。同类功能也见于：VS Code Remote-SSH（自动检测并转发端口）</li>
+          <li><strong>服务器上的 terminfo：</strong>可选择在缺少终端定义的主机上安装它；在 PROD 主机上绝不自动安装。同类功能也见于：kitty 和 Ghostty（仅限它们自己的终端）</li>
+          <li><strong>用 Git 同步会话设置：</strong>使用你自己的 git 仓库，只同步不含机密的 TOML 文件；密码和密钥仍留在系统钥匙串里。同类功能也见于：XPipe（git 同步，机密加密保存）、Electerm（gist 同步）、Tabby（社区插件）</li>
+          <li><strong>trzsz 文件传输：</strong>类似 ZMODEM，但在 tmux 里也能用。同类功能也见于：Electerm、Tabby（插件）、iTerm2（附加组件）</li>
+          <li><strong>Tailscale 设备</strong>作为会话列表中的清单文件夹。同类功能也见于：XPipe</li>
+          <li><strong>Proxmox 清单来源：</strong>在会话列表中显示你的虚拟机及其控制台。同类功能也见于：XPipe、Devolutions Remote Desktop Manager</li>
+          <li><strong>内置 TFTP 服务器，之后是 NFSv3：</strong>SecureCRT 和 MobaXterm 也有 TFTP。内置 NFS 服务器：据我们所知是首个</li>
+          <li><strong>打磨 MCP 服务器：</strong>为内置 MCP 服务器（<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>；现状见上文 0.1.5）增加代理备注、快速的阻塞状态、拒绝格式错误的调用以及延迟数据。同类功能也见于：XPipe（内置 MCP 服务器，代理备注）、Electerm 和 Termius（它们自己的助手功能）</li>
+          <li><strong>“Open agent here”：</strong>在某个会话的上下文中启动编程代理。同类功能也见于：XPipe（代理模式）</li>
+        </ul>
+        <p>每一条“同类功能也见于”所依据的厂商页面，都附在关于这份计划的<a href="/zh-cn/news">新闻</a>里，该文章将在 0.1.5 之后发布。产品会变化，请以它们的文档为准。</p>
       </section>
 
       <section data-i18n="fact" aria-labelledby="done-0-1-3">
@@ -317,6 +335,7 @@
               <tr><th scope="row">2026年12月12日（已完成）</th><td>0.1.2：在 mc、htop、vim 和 tmux 中使用鼠标，读取 <code>~/.ssh/config</code> 中的跳板机，无需 OSC 7 即可跟随终端文件夹，MobaXterm 导入 RDP 和 VNC 会话，记住窗口的大小和位置，以及连接启用了远程桌面授权的服务器的 RDP（<a href="/zh-cn/docs/changelog#v0.1.2">发行说明</a>）</td></tr>
               <tr><th scope="row">2026年12月14日（已完成）</th><td>0.1.3：Windows 10 1809 窗口、记住“主机”视图、“文件”面板和侧边栏、字体选择器和自定义终端配色、可选启用的 Ctrl+C / Ctrl+V、关闭时不再询问、粘贴预览、手动调整会话顺序、登录后切换为 root、RDP 保活，以及在 MyXterm 标签页中使用 VNC（<a href="/zh-cn/docs/changelog#v0.1.3">发行说明</a>）</td></tr>
               <tr><th scope="row">2026 年 12 月底</th><td>0.1.5，同时包含原本为 0.1.4 计划的全部内容（不再单独发布 0.1.4）：界面支持七种语言、界面大小、双因素登录、按会话配置端口转发和旧算法、Windows 上的管理员 Shell、会话图标以及按环境着色；具体日期将在<a href="/zh-cn/news">新闻</a>中公布</td></tr>
+              <tr><th scope="row">0.1.5 之后（计划）</th><td>0.1.6：带 su 和 sudo 的登录步骤、服务器上的监听端口、用 Git 同步设置、trzsz、Tailscale 和 Proxmox 清单、TFTP 服务器、MCP 打磨以及“Open agent here”（见<a href="#next-0-1-6">计划</a>）</td></tr>
               <tr><th scope="row">2026年12月</th><td>Microsoft Store 上架：0.1.0-rc.5 已于 12月4日提交，正在等待认证（Microsoft 的审核通常需要一到三个工作日）；MyXterm 目前尚未上架 Store（<a href="/zh-cn/news/store-submission-and-windows-11">新闻</a>）</td></tr>
               <tr><th scope="row">2026年12月</th><td>在应用内测试已签名的更新通知：每个候选版本都内置了更新签名密钥（<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>），因此可以通知你有更新的版本</td></tr>
               <tr><th scope="row">2026年12月（已完成）</th><td>面向 Intel Mac（x86_64）的单独软件包，已加入 v0.1.0 发布；目前只在 CI 中启动过，尚未手动试用</td></tr>
@@ -452,7 +471,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated" data-content="1c0282452198">最后更新于 <time datetime="2026-12-19">2026-12-19</time></p>
+      <p class="updated footer-updated" data-content="8d5bfea2ab94">最后更新于 <time datetime="2026-12-19">2026-12-19</time></p>
     </div>
   </footer>
 </body>

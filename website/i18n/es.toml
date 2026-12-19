@@ -4838,6 +4838,11 @@ pages = ["roadmap"]
 src = '''<a href="#next-0-1-5">Coming in 0.1.5</a>'''
 tgt = '''<a href="#next-0-1-5">Llega en 0.1.5</a>'''
 
+[segments.8f5d28276ccd]
+pages = ["roadmap"]
+src = '''<a href="#next-0-1-6">0.1.6 (planned, after 0.1.5)</a>'''
+tgt = '''<a href="#next-0-1-6">0.1.6 (prevista, después de 0.1.5)</a>'''
+
 [segments.acc0d1d80bf4]
 pages = ["roadmap"]
 src = '''<a href="#done-0-1-3">Done (in 0.1.3)</a>'''
@@ -5288,6 +5293,84 @@ pages = ["roadmap"]
 fact = true
 src = '''<strong>Not usable yet:</strong> the groundwork for letting a local coding agent run commands over MCP (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>) is not in release builds'''
 tgt = '''<strong>Aún no se puede usar:</strong> la base para que un agente de programación local ejecute comandos por MCP (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>) no va en las compilaciones publicadas'''
+
+[segments.30caec36f1e3]
+pages = ["roadmap"]
+fact = true
+src = "0.1.6 (planned, after 0.1.5)"
+tgt = "0.1.6 (prevista, después de 0.1.5)"
+
+[segments.2dc4f9d8e776]
+pages = ["roadmap"]
+fact = true
+src = '''This is the plan for the release after 0.1.5, as of 19 December 2026. None of it is released yet, the order and the scope can change, and you can vote or suggest changes in a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or an <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. "Also in" names products whose own documentation, read on 19 December 2026, shows the same idea; it does not mean they work the same way. "First" always means "as far as we know, no other tool we checked has it".'''
+tgt = '''Este es el plan para la versión posterior a 0.1.5, a 19 de diciembre de 2026. Nada de esto está publicado todavía, el orden y el alcance pueden cambiar, y puede votar o proponer cambios en una <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> o en un <a href="https://github.com/adramelech/MyXterm/issues">issue</a>. «También en» nombra productos cuya propia documentación, leída el 19 de diciembre de 2026, muestra la misma idea; no significa que funcionen igual. «Primera» siempre quiere decir «hasta donde sabemos, ninguna otra herramienta que hayamos revisado lo tiene».'''
+
+[segments.362873c05204]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Login steps:</strong> switch user with su or sudo using a saved credential, prompt and response steps at login, and the identity strip shows the elevated user. A security design comes first. Also in: SecureCRT, Xshell, Ásbrú and Tabby (prompt and response steps), XPipe (sudo with the saved password)"
+tgt = "<strong>Pasos de inicio de sesión:</strong> cambiar de usuario con su o sudo usando una credencial guardada, pasos de pregunta y respuesta al iniciar sesión, y la franja de identidad muestra el usuario elevado. Primero va un diseño de seguridad. También en: SecureCRT, Xshell, Ásbrú y Tabby (pasos de pregunta y respuesta), XPipe (sudo con la contraseña guardada)"
+
+[segments.86d67fd59004]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Remote listening ports:</strong> a list of the ports a server is listening on, and one click to forward any of them. Also in: VS Code Remote-SSH (detects and forwards ports)"
+tgt = "<strong>Puertos en escucha del servidor:</strong> una lista de los puertos en los que escucha un servidor y un clic para reenviar cualquiera de ellos. También en: VS Code Remote-SSH (detecta y reenvía puertos)"
+
+[segments.2c7af4e1b3f4]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Terminfo on the server:</strong> an opt-in install of the terminal definition on a host that lacks it; never automatic on PROD hosts. Also in: kitty and Ghostty (their own terminals only)"
+tgt = "<strong>Terminfo en el servidor:</strong> instalación opcional de la definición de terminal en un host que no la tiene; nunca automática en hosts PROD. También en: kitty y Ghostty (solo para sus propios terminales)"
+
+[segments.2b3d475610cb]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Git-backed sync of session settings:</strong> your own git repository, non-secret TOML files only; passwords and keys stay in the keychain. Also in: XPipe (git sync with encrypted secrets), Electerm (gist sync), Tabby (community plugin)"
+tgt = "<strong>Sincronización de la configuración de sesiones con Git:</strong> su propio repositorio git, solo archivos TOML sin secretos; las contraseñas y las claves se quedan en el llavero. También en: XPipe (sincronización con git y secretos cifrados), Electerm (sincronización con gist), Tabby (complemento de la comunidad)"
+
+[segments.cebc5abbef36]
+pages = ["roadmap"]
+fact = true
+src = "<strong>trzsz file transfers:</strong> like ZMODEM, but it also works inside tmux. Also in: Electerm, Tabby (plugin), iTerm2 (add-on)"
+tgt = "<strong>Transferencias de archivos con trzsz:</strong> como ZMODEM, pero también funciona dentro de tmux. También en: Electerm, Tabby (complemento), iTerm2 (extensión)"
+
+[segments.2d89fbf5e77c]
+pages = ["roadmap"]
+fact = true
+src = "<strong>Tailscale peers</strong> as an inventory folder in the sessions list. Also in: XPipe"
+tgt = "<strong>Equipos de Tailscale</strong> como carpeta de inventario en la lista de sesiones. También en: XPipe"
+
+[segments.7a0d785fda9f]
+pages = ["roadmap"]
+fact = true
+src = "<strong>A Proxmox inventory source:</strong> your VMs and their consoles in the sessions list. Also in: XPipe, Devolutions Remote Desktop Manager"
+tgt = "<strong>Una fuente de inventario de Proxmox:</strong> sus VM y sus consolas en la lista de sesiones. También en: XPipe, Devolutions Remote Desktop Manager"
+
+[segments.7db88732519f]
+pages = ["roadmap"]
+fact = true
+src = "<strong>A built-in TFTP server, then NFSv3:</strong> TFTP is also in SecureCRT and MobaXterm. A built-in NFS server: first"
+tgt = "<strong>Un servidor TFTP integrado y después NFSv3:</strong> TFTP también está en SecureCRT y MobaXterm. Un servidor NFS integrado: el primero"
+
+[segments.59f6c3810292]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>MCP server polish:</strong> agent notes, fast blocked states, rejecting malformed calls and latency numbers, for the built-in MCP server (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>; see 0.1.5 above for its state). Also in: XPipe (built-in MCP server, notes for agents), Electerm and Termius (their own assistant features)'''
+tgt = '''<strong>Pulido del servidor MCP:</strong> notas para agentes, estados de bloqueo rápidos, rechazo de llamadas mal formadas y cifras de latencia, para el servidor MCP integrado (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>; su estado figura arriba, en 0.1.5). También en: XPipe (servidor MCP integrado, notas para agentes), Electerm y Termius (sus propias funciones de asistente)'''
+
+[segments.2395ec7f19b1]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>"Open agent here":</strong> start a coding agent in the context of a session. Also in: XPipe (agent mode)'''
+tgt = "<strong>«Open agent here»:</strong> iniciar un agente de programación en el contexto de una sesión. También en: XPipe (modo agente)"
+
+[segments.69bb4b921e63]
+pages = ["roadmap"]
+fact = true
+src = '''The vendor pages behind each "Also in" are linked in the <a href="/news">news</a> post about this plan, published after 0.1.5. Products change, so check their documentation.'''
+tgt = '''Las páginas de los fabricantes que respaldan cada «También en» están enlazadas en la <a href="/news">noticia</a> sobre este plan, que se publicará después de 0.1.5. Los productos cambian, así que consulte su documentación.'''
 
 [segments.7403cb4934a4]
 pages = ["roadmap"]
@@ -5876,6 +5959,18 @@ pages = ["roadmap"]
 fact = true
 src = '''0.1.5, which also carries everything planned for 0.1.4 (there is no separate 0.1.4): the interface in seven languages, interface size, two-factor sign-in, port forwards and legacy algorithms per session, the administrator shell on Windows, session icons and the environment tint; the exact day will be announced in the <a href="/news">news</a>'''
 tgt = '''0.1.5, que también trae todo lo previsto para la 0.1.4 (no habrá una 0.1.4 aparte): la interfaz en siete idiomas, tamaño de la interfaz, inicio de sesión con segundo factor, reenvío de puertos y algoritmos heredados por sesión, el shell de administrador en Windows, iconos de sesión y el tinte por entorno; el día exacto se anunciará en las <a href="/news">noticias</a>'''
+
+[segments.ce946f12e495]
+pages = ["roadmap"]
+fact = true
+src = "After 0.1.5 (planned)"
+tgt = "Después de 0.1.5 (previsto)"
+
+[segments.156ad7cae8c5]
+pages = ["roadmap"]
+fact = true
+src = '''0.1.6: login steps with su and sudo, remote listening ports, Git-backed settings sync, trzsz, Tailscale and Proxmox inventories, a TFTP server, MCP polish and "Open agent here" (see <a href="#next-0-1-6">the plan</a>)'''
+tgt = '''0.1.6: pasos de inicio de sesión con su y sudo, puertos en escucha del servidor, sincronización de la configuración con Git, trzsz, inventarios de Tailscale y Proxmox, un servidor TFTP, pulido de MCP y «Open agent here» (véase <a href="#next-0-1-6">el plan</a>)'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
