@@ -1834,6 +1834,11 @@ src = "System"
 tgt = "Sistema"
 draft = "machine"
 
+[msg.1e76f3b3d63abcaf]
+src = "Click again to include this pane ({tag})"
+tgt = "Clique novamente para incluir este painel ({tag})"
+draft = "machine"
+
 [msg.1e91bb43c4ec9a64]
 src = "A serial port can only be open in one tab."
 tgt = "Uma porta serial só pode estar aberta em uma aba."
@@ -3484,11 +3489,6 @@ draft = "machine"
 [msg.3ab302ae3cc0f472]
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
 tgt = "A compressão está definida para esta sessão; o motor SSH integrado não a usa."
-draft = "machine"
-
-[msg.3abe6f6a44fa540f]
-src = "The new pane is PROD, so PROD panes are left out of multi-input again. Include them in the strip if you mean to type into all of them."
-tgt = "O novo painel é PROD, então os painéis PROD ficam novamente fora da entrada múltipla. Inclua-os na faixa se você realmente quiser digitar em todos."
 draft = "machine"
 
 [msg.3ad3e5062b24c023]
@@ -6132,6 +6132,11 @@ draft = "machine"
 [msg.66b3c5a46e337761]
 src = 'Every target is PROD or has no environment: pick the PROD canary with "Make PROD canary".'
 tgt = "Todos os destinos são PROD ou não têm ambiente: escolha o canário PROD com “Definir canário PROD”."
+draft = "machine"
+
+[msg.66bfdab9afc804d0]
+src = "Include this pane ({tag})…"
+tgt = "Incluir este painel ({tag})…"
 draft = "machine"
 
 [msg.66d0cd80e8685859]
@@ -11366,6 +11371,12 @@ tgt_many = "{n} já estavam abertas"
 tgt_other = "{n} já estavam abertas"
 draft = "machine"
 
+[msg.c35560e88e67df3d]
+ctx = "multi-input strip"
+src = "Include this pane"
+tgt = "Incluir este painel"
+draft = "machine"
+
 [msg.c37e15063f5fca58]
 ctx = "window control"
 src = "Minimize"
@@ -12632,6 +12643,12 @@ draft = "machine"
 [msg.d991a01f7621f4bd]
 src = "Not changed: {e}. The old password is still stored; nothing was saved anywhere else."
 tgt = "Não alterada: {e}. A senha antiga continua armazenada; nada foi salvo em outro lugar."
+draft = "machine"
+
+[msg.d9a3589eba786ee7]
+ctx = "multi-input strip"
+src = "Exclude this pane"
+tgt = "Excluir este painel"
 draft = "machine"
 
 [msg.d9ddad8e64b1129c]
@@ -14167,6 +14184,14 @@ src = "Couldn't start the session: {e}"
 tgt = "Não foi possível iniciar a sessão: {e}"
 draft = "machine"
 
+[msg.f15c9abcdc8ac13a]
+src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
+src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
+tgt_one = "ENTRADA MÚLTIPLA: a digitação neste painel fica aqui · {receiving} de {n} painel no grupo"
+tgt_many = "ENTRADA MÚLTIPLA: a digitação neste painel fica aqui · {receiving} de {n} painéis no grupo"
+tgt_other = "ENTRADA MÚLTIPLA: a digitação neste painel fica aqui · {receiving} de {n} painéis no grupo"
+draft = "machine"
+
 [msg.f18ec7e63bcdfa12]
 src = "Couldn't start ssh: {e}"
 tgt = "Não foi possível iniciar o ssh: {e}"
@@ -14978,6 +15003,11 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} será instalada ao sair"
+draft = "machine"
+
+[msg.fdd8ed90783fe79b]
+src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
+tgt = "Este painel não pode receber entrada agora (entrando, encerrado ou bloqueado), então fica fora da entrada múltipla."
 draft = "machine"
 
 [msg.fde472fb133f4916]

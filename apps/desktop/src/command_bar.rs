@@ -372,7 +372,7 @@ impl Workspace {
                 .filter(|p| self.pane_receives(t, p, cx))
                 .count()
         });
-        let broadcast = term.is_some_and(|t| t.broadcast);
+        let broadcast = term.is_some_and(|t| t.broadcast == crate::multi_input::Broadcast::On);
         let focused_label = term.map(|t| t.pane().view.read(cx).title().to_string());
         let focused_prod = term.is_some_and(|t| self.pane_is_prod(t.pane()));
 

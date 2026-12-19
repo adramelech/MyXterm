@@ -47,34 +47,9 @@ const ZONE_BELOW: f32 = 4.0;
 fn narrow_note() -> &'static str {
     tr!("A pane is now narrower than 80 columns: wide output (tables, show commands) may wrap.")
 }
-fn prod_excluded_again() -> &'static str {
-    tr!(
-        "The new pane is PROD, so PROD panes are left out of multi-input again. Include them in the strip if you mean to type into all of them."
-    )
-}
 
 /// Keys for the keyboard resize, for tooltips.
 const RESIZE_CAPS: &[&str] = crate::platform::keys(&["⌃", "⌘", "←→↑↓"], &["Alt", "Shift", "←→↑↓"]); // l10n: not-ui key caps
-
-/// Multi-input after a pane closes and `remaining` are left: with one pane it ends, and so does any PROD inclusion
-/// (a later split must ask again; UI_SPEC §5).
-pub(crate) fn multi_input_after_close(
-    remaining: usize,
-    broadcast: bool,
-    include_prod: bool,
-) -> (bool, bool) {
-    if remaining < 2 {
-        (false, false)
-    } else {
-        (broadcast, include_prod)
-    }
-}
-
-/// Whether PROD panes stay included in multi-input after a pane joins the tab: never when the new pane is PROD (it
-/// would receive typing the user never agreed to send it).
-pub(crate) fn prod_included_after_join(included: bool, joining_prod: bool) -> bool {
-    included && !joining_prod
-}
 
 /// The drag preview: nothing (the divider itself moves).
 struct NoPreview;
@@ -466,19 +441,19 @@ impl Workspace {
     }
 
     /// Adds `pane` to tab `ti` at `at` (after the pane it was split from), focused. Two panes take `layout` when
-    /// given; more make a grid. The split pane's space is shared with the new one, and a PROD pane never joins
-    /// multi-input on its own: a PROD inclusion ends and must be given again.
+    /// given; more make a grid. The split pane's space is shared with the new one. No pane joins multi-input by being
+    /// added (MULTI_HOST_SPLIT.md §2.2, Fable S1): while the tab's multi-input is on, the new pane is out ("new")
+    /// until the user includes it, PROD or not.
     pub(super) fn insert_pane(
         &mut self,
         ti: usize,
         at: usize,
-        pane: Pane,
+        mut pane: Pane,
         layout: Option<Layout>,
         cx: &mut Context<Self>,
     ) {
-        // A joining PROD or ADMIN pane (issue #360) ends an inclusion: it must be given again.
-        let joining_prod = self.pane_is_guarded(&pane, cx);
-        let mut excluded_again = false;
+        pane.member = Member::out(Why::New);
+        pane.guard = self.pane_guard(&pane, cx);
         if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
             t.fit_splits();
             let at = at.min(t.panes.len());
@@ -491,16 +466,10 @@ impl Workspace {
             }
             let (cols, n) = (t.cols(), t.panes.len());
             t.splits.split(at.saturating_sub(1), cols, n);
-            let included = prod_included_after_join(t.broadcast_prod, joining_prod);
-            excluded_again = t.broadcast && t.broadcast_prod && !included;
-            t.broadcast_prod = included;
         }
-        if excluded_again {
-            self.broadcast_armed = false;
-            self.info = Some(prod_excluded_again().into());
-        }
-        // New pane follows the tab's multi-input state (PROD excluded unless included).
-        self.sync_broadcast_of(ti, cx);
+        // The tab's panes changed: a two-step include armed before this no longer confirms (its facts differ too).
+        self.disarm(cx);
+        self.sync_member_flags(ti, cx);
     }
 
     /// A pane button on an identity strip: acts on that pane (it becomes the tab's focused pane first).
@@ -598,23 +567,19 @@ mod tests {
     }
 
     #[test]
-    fn closing_to_one_pane_ends_multi_input_and_any_prod_inclusion() {
-        assert_eq!(multi_input_after_close(1, true, true), (false, false));
-        assert_eq!(multi_input_after_close(0, true, false), (false, false));
-        assert_eq!(multi_input_after_close(2, true, true), (true, true));
-        assert_eq!(multi_input_after_close(3, false, false), (false, false));
-        assert!(body("close_pane_of").contains("multi_input_after_close("));
+    fn closing_to_one_pane_ends_multi_input() {
+        let close = body("close_pane_of");
+        assert!(close.contains("t.broadcast = multi_input::after_leave(n, t.broadcast);"));
+        assert!(close.contains("self.sync_member_flags(ti, cx);"));
     }
 
+    /// Fable S1 / M1: no pane joins multi-input by being added to a tab, PROD or not: it is out ("new") until the
+    /// user includes it. Every way a pane joins a tab goes through insert_pane.
     #[test]
-    fn a_new_prod_pane_never_joins_multi_input_by_itself() {
-        assert!(!prod_included_after_join(true, true));
-        assert!(prod_included_after_join(true, false));
-        assert!(!prod_included_after_join(false, false));
-        // Every way a pane joins a tab goes through insert_pane, which applies the rule and syncs the flags.
+    fn a_new_pane_never_joins_multi_input_by_itself() {
         let ins = body("insert_pane");
-        assert!(ins.contains("prod_included_after_join("));
-        assert!(ins.contains("sync_broadcast_of(ti"));
+        assert!(ins.contains("pane.member = Member::out(Why::New);"));
+        assert!(ins.contains("self.sync_member_flags(ti, cx);"));
         assert!(body("split").contains("self.insert_pane("));
         let src = include_str!("workspace.rs");
         let src = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
@@ -622,6 +587,84 @@ mod tests {
             !src.contains("panes.insert("),
             "panes join a tab only through insert_pane"
         );
+    }
+
+    /// M1, the source-structure half: a pane becomes a multi-input receiver only by Start, Include on that pane or
+    /// the confirmed "Include all". The three writers of `multi_input` (the only code that can make a member that
+    /// is in) are called from those three functions and nowhere else in the app (every source file is read, so a
+    /// new file can't slip by), and Include on one pane and Include all are reached only through the two-step press.
+    /// Gap, stated: `Member` is `Copy`, so a copy of an "in" member from one pane to another would not be caught here.
+    #[test]
+    fn only_start_include_and_include_all_make_a_receiver() {
+        let writers = [
+            ("at_start", "start_multi_input"),
+            ("included", "include_pane"),
+            ("included_all", "include_all"),
+        ];
+        for (call, owner) in writers {
+            assert!(
+                body(owner).contains(&format!("multi_input::{call}(")),
+                "{owner} calls {call}"
+            );
+        }
+        // A call of `name(` that is not part of a longer identifier and not its definition. The three writers are
+        // free functions, so `x.included(` is some other type's method; Include and Include all are workspace methods.
+        let calls = |src: &str, name: &str| -> usize {
+            let pat = format!("{name}(");
+            let method = name.starts_with("include_");
+            src.match_indices(&pat)
+                .filter(|(at, _)| {
+                    let before = src[..*at].chars().next_back();
+                    let ident = before.is_some_and(|c| c.is_alphanumeric() || c == '_');
+                    let dot = before == Some('.');
+                    !ident && (method || !dot) && !src[..*at].ends_with("fn ")
+                })
+                .count()
+        };
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut files = 0;
+        for entry in std::fs::read_dir(&dir).expect("src") {
+            let path = entry.expect("entry").path();
+            let name = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("")
+                .to_string();
+            if !name.ends_with(".rs") || name.starts_with("multi_input") {
+                continue;
+            }
+            files += 1;
+            let text = std::fs::read_to_string(&path).expect("read");
+            let src = text
+                .split("#[cfg(test)]\nmod tests")
+                .next()
+                .unwrap_or(&text);
+            for (call, owner) in writers.iter().copied().chain([
+                ("include_pane", "include_press"),
+                ("include_all", "include_press"),
+            ]) {
+                let n = calls(src, call);
+                let allowed = if name == "workspace.rs" {
+                    calls(body(owner), call)
+                } else {
+                    0
+                };
+                assert_eq!(n, allowed, "{call}( in {name}: only in {owner}");
+                assert!(
+                    !src.contains(&format!("multi_input::{{{call}"))
+                        && !src.contains(&format!("multi_input::{call};")),
+                    "{call} is never imported by name in {name}"
+                );
+            }
+        }
+        assert!(files > 50, "every source file was read: {files}");
+        // Include on a PROD or ADMIN pane, and Include all, go through the two-step press.
+        let press = body("include_press");
+        assert!(press.contains("multi_input::confirm("));
+        assert!(press.contains("Target::Pane(id) => self.include_pane(ti, id, cx)"));
+        assert!(press.contains("Target::AllGuarded => self.include_all(ti, cx)"));
+        // The only real guard rise (a session or label edited to PROD) reaches the members (Fable A1 review M2).
+        assert!(body("rebind_open").contains("self.refresh_all_members(cx);"));
     }
 
     #[test]

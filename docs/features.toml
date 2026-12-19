@@ -1534,6 +1534,24 @@ mobaxterm = "both"
 source = "M09 T9.3"
 
 [[feature]]
+id = "AUTO-110"
+name = "Multi-input membership per pane: receivers change only by an act (#342 item 3, part A1)"
+area = "automation"
+tier = "P1"
+status = "partial"
+test_status = "partial"
+mobaxterm = "none"
+source = "GitHub issue #342 item 3; docs/design/MULTI_HOST_SPLIT.md rev 2 (PR A1)"
+notes = "2026-12-19, PR A1 of #342 (feature/mi-members-342): multi-input state per tab is Broadcast {Off, Ready, On} and each pane has an explicit Member {In, Out(Prod|Admin|You|Joined|New|SigningIn|Ended|Locked)} (multi_input.rs, pure, never saved). Only three acts make a receiver: Start (unguarded panes that can take input at that instant), Include on one pane, the confirmed Include all PROD/ADMIN; a source-structure test checks the writers are called nowhere else. Background events only remove: a pane that becomes PROD/ADMIN (sync_safety), exits, shows a sign-in card or has its input locked (session log lock, ZMODEM owning the wire) goes out; a reconnect, a finished sign-in or a removed PROD tag brings nothing back; every pane added while on (split, duplicate) is Out(New). Liveness (TerminalView::can_take_input) is checked at the moment of use on the sending pane (before reporting a keystroke or paste) and on every receiver, so a locked source no longer mirrors its keys. Two-step include for PROD/ADMIN: per-tab arm (tab uid, target, panes/memberships/guards and focus at arm time), confirm ignored for 500 ms, for multi-clicks and held keys, cleared by any key press (keystroke observer, bound keys included), any other mouse press, a tab switch, the window losing focus and a 10 s one-shot timer (fixes BUG-200, the workspace-wide arm). A guard rise through a real session or label edit (sync_safety -> rebind_open -> refresh_all_members) is tested end to end. A mirrored paste waiting on a card is dropped when its pane leaves the group. The mirror finds receivers without allocating (SmallVec, stops at the source's tab; counting-allocator test tests/mi_mirror_alloc.rs); the event and each receiver's owned PTY write still allocate per keystroke. Minimal UI only: the strip counts receivers that can take input, shows Include this pane / Exclude this pane for the focused pane and Include all PROD/ADMIN, and says typing stays in the focused pane when that pane is not a receiving member; include/exclude are mouse-only until A2; plates say NOT RECEIVING / · PROD / · ADMIN (ADMIN hard-code fixed; plates still English). Ready is defined but not reachable until PR B. Automated tests only (macOS); not checked by hand; Windows/Linux only through CI. Next: A2 (identity-strip control, translated plates, strip wording, palette include/exclude), B (Open in split / with shared input), C (move panes), D (drag)."
+acceptance = '''
+1. While multi-input is on, a pane starts receiving only by Start, Include on that pane, or a confirmed Include all; no background event (PROD tag change, sign-in finished, reconnect, pane added) adds a receiver. [all]
+2. A pane that becomes PROD/ADMIN, ends, shows a sign-in card or has its input locked stops receiving at once and is not counted by the strip. [all]
+3. A pane whose own input is locked or ended sends nothing to the others. [all]
+4. Including a PROD/ADMIN pane needs two presses on the same tab and target, 500 ms to 10 s apart, never a double-click or a held key; any other key (bound or not) or mouse press, a tab switch or leaving the window clears the arm. [all]
+5. Finding the receivers of a keystroke allocates nothing (counting-allocator test). [all]
+'''
+
+[[feature]]
 id = "PROTO-001"
 name = "Telnet sessions"
 area = "protocols"

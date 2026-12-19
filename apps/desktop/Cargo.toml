@@ -75,6 +75,9 @@ getrandom = "0.3"
 tokio = { version = "1.47", features = ["sync"] }
 zeroize = "1.7"
 futures = "0.3"
+# Multi-input's receiver lists (at most 9 panes): inline, so the mirror path never allocates for them. Already in the
+# graph through GPUI.
+smallvec = "1"
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"
 unicode-width = "0.2"

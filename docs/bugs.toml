@@ -5381,6 +5381,25 @@ regression = "REG-206"
 # STATUS: fixed, Windows retest pending. macOS only.
 
 [[bug]]
+id = "BUG-200"
+title = "Multi-input: \"Include PROD\" armed in one tab was confirmed by one click in another tab"
+source = "Fable design review of issue #342 (docs/reviews/tabs/FABLE_MULTI_HOST_SPLIT_2026-12-19.md, M4)"
+report_date = "2026-12-19"
+affected_version = "0.1.4"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+regression = "REG-250"
+# Root cause: the two-step PROD/ADMIN include kept one workspace-wide `broadcast_armed` bool that never expired and
+# survived a tab switch, and the same control armed and confirmed, so a double-click was two presses. Arm "Include
+# PROD" in tab A, switch to tab B, one click there included B's PROD panes in multi-input. Fix (PR A1 of #342): the arm
+# is per tab and per target (`multi_input::Arm`: tab uid, target, the tab's panes / memberships / guards and focused
+# view at arm time) and is cleared by a tab switch, any key press (a keystroke observer, so keys bound to actions count
+# too), any other mouse press, the window losing focus and a 10 s one-shot timer;
+# the confirm is ignored for 500 ms, for a multi-click and for a held key.
+# STATUS: fixed, automated tests only (macOS); not checked by hand.
+
+[[bug]]
 id = "BUG-160"
 title = "A keyboard-interactive menu from the server showed on one line, clipped at the card's right edge"
 source = "QA batch B45 (Windows 11 100 % Files closed; macOS Files open; build 3bd3040), issue #359"
@@ -5445,6 +5464,7 @@ regression = "REG-240"
 # skip_escape is a loop. PageUp/PageDown (and Up/Down outside a field) scroll the body; Tab and a new card scroll the
 # focused field into view. Fields have accessible names (server text as description), frames are named groups.
 # STATUS: fixed, automated tests on macOS. Not verified: VoiceOver/NVDA/Orca; Windows and Linux rendering (Dot retest).
+
 [[regression]]
 id = "REG-204"
 title = "Setting rows keep their text readable and their controls inside the card; strip plates stay whole in a narrow pane at 125-200 %"
@@ -5465,6 +5485,13 @@ title = "The reconnect bar keeps its buttons inside the pane down to the splits'
 expected = "Exited PROD SSH pane in a 1760, 171, 240 and 160 px pane: bar inside the pane, Reconnect / Duplicate / Close inside the bar and not overlapping; one 28 px line when wide. Passing on macOS; Windows retest pending."
 status = "implemented"
 test = "myxterm-desktop: terminal_view::strip_ui_tests::the_reconnect_bar_keeps_its_buttons_inside_a_narrow_pane (Windows rendering: retest pending)"
+
+[[regression]]
+id = "REG-250"
+title = "A two-step multi-input include confirms only on its own tab and target, 500 ms to 10 s after arming, from a single deliberate press"
+expected = "Arm in tab A, switch to tab B (or change the active tab under the arm): one press in B only arms there. A second press within 500 ms, a double-click, a held key, another target, a changed set of panes, memberships or guards, a moved focus, any key press or another mouse press never confirms; a key bound to an action and the window losing focus clear the arm; the arm is gone after 10 s. Passing on macOS."
+status = "implemented"
+test = "myxterm-desktop: workspace::multi_input_ui_tests::an_arm_in_one_tab_never_includes_in_another; workspace::multi_input_ui_tests::including_admin_takes_two_deliberate_presses; workspace::multi_input_ui_tests::an_arm_expires_after_ten_seconds; workspace::multi_input_ui_tests::the_strip_control_arms_on_a_click_and_a_quick_second_click_does_not_include; multi_input_tests::an_arm_is_for_its_own_tab_and_target_only; multi_input_tests::a_confirm_in_the_first_500_ms_is_ignored; multi_input_tests::a_double_click_or_a_held_key_never_confirms; multi_input_tests::an_arm_expires_after_ten_seconds; multi_input_tests::any_change_to_the_tab_s_panes_cancels_the_arm"
 
 [[regression]]
 id = "REG-220"

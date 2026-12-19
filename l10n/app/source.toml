@@ -1787,6 +1787,11 @@ ctx = "theme menu"
 src = "System"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.1e76f3b3d63abcaf]
+kind = "safety"
+src = "Click again to include this pane ({tag})"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.1e91bb43c4ec9a64]
 kind = "plain"
 src = "A serial port can only be open in one tab."
@@ -3399,11 +3404,6 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
 files = ["apps/desktop/src/ssh_tab.rs"]
-
-[msg.3abe6f6a44fa540f]
-kind = "plain"
-src = "The new pane is PROD, so PROD panes are left out of multi-input again. Include them in the strip if you mean to type into all of them."
-files = ["apps/desktop/src/pane_split.rs"]
 
 [msg.3ad3e5062b24c023]
 kind = "safety"
@@ -5984,6 +5984,11 @@ files = ["apps/desktop/src/run_on_view.rs"]
 kind = "safety"
 src = 'Every target is PROD or has no environment: pick the PROD canary with "Make PROD canary".'
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.66bfdab9afc804d0]
+kind = "safety"
+src = "Include this pane ({tag})…"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.66d0cd80e8685859]
 kind = "button"
@@ -11129,6 +11134,12 @@ src_one = "{n} was already open"
 src_other = "{n} were already open"
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.c35560e88e67df3d]
+kind = "button"
+ctx = "multi-input strip"
+src = "Include this pane"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.c37e15063f5fca58]
 kind = "plain"
 ctx = "window control"
@@ -12370,6 +12381,12 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Not changed: {e}. The old password is still stored; nothing was saved anywhere else."
 files = ["apps/desktop/src/password_change.rs"]
+
+[msg.d9a3589eba786ee7]
+kind = "button"
+ctx = "multi-input strip"
+src = "Exclude this pane"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.d9ddad8e64b1129c]
 kind = "plain"
@@ -13872,6 +13889,12 @@ kind = "plain"
 src = "Couldn't start the session: {e}"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.f15c9abcdc8ac13a]
+kind = "safety"
+src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
+src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.f18ec7e63bcdfa12]
 kind = "plain"
 src = "Couldn't start ssh: {e}"
@@ -14666,6 +14689,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{v} installs when you quit"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.fdd8ed90783fe79b]
+kind = "safety"
+src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.fde472fb133f4916]
 kind = "plain"

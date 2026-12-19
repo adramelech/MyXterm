@@ -1796,6 +1796,11 @@ src = "System"
 tgt = "跟随系统"
 draft = "machine"
 
+[msg.1e76f3b3d63abcaf]
+src = "Click again to include this pane ({tag})"
+tgt = "再点一次以包含此窗格（{tag}）"
+draft = "machine"
+
 [msg.1e91bb43c4ec9a64]
 src = "A serial port can only be open in one tab."
 tgt = "一个串口只能在一个标签页中打开。"
@@ -3406,11 +3411,6 @@ draft = "machine"
 [msg.3ab302ae3cc0f472]
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
 tgt = "此会话已设置压缩；内置 SSH 引擎不使用压缩。"
-draft = "machine"
-
-[msg.3abe6f6a44fa540f]
-src = "The new pane is PROD, so PROD panes are left out of multi-input again. Include them in the strip if you mean to type into all of them."
-tgt = "新窗格是 PROD，因此 PROD 窗格再次被排除在多窗格输入之外。如果你确实要在所有窗格中输入，请在栏中将它们包含进来。"
 draft = "machine"
 
 [msg.3ad3e5062b24c023]
@@ -5990,6 +5990,11 @@ draft = "machine"
 [msg.66b3c5a46e337761]
 src = 'Every target is PROD or has no environment: pick the PROD canary with "Make PROD canary".'
 tgt = "所有目标都是 PROD 或未设置环境：请用“设为 PROD 金丝雀”选出 PROD 金丝雀。"
+draft = "machine"
+
+[msg.66bfdab9afc804d0]
+src = "Include this pane ({tag})…"
+tgt = "包含此窗格（{tag}）…"
 draft = "machine"
 
 [msg.66d0cd80e8685859]
@@ -11134,6 +11139,12 @@ src_other = "{n} were already open"
 tgt_other = "{n} 个已处于打开状态"
 draft = "machine"
 
+[msg.c35560e88e67df3d]
+ctx = "multi-input strip"
+src = "Include this pane"
+tgt = "包含此窗格"
+draft = "machine"
+
 [msg.c37e15063f5fca58]
 ctx = "window control"
 src = "Minimize"
@@ -12374,6 +12385,12 @@ draft = "machine"
 [msg.d991a01f7621f4bd]
 src = "Not changed: {e}. The old password is still stored; nothing was saved anywhere else."
 tgt = "未更改：{e}。旧密码仍在存储中；其他任何位置都没有保存。"
+draft = "machine"
+
+[msg.d9a3589eba786ee7]
+ctx = "multi-input strip"
+src = "Exclude this pane"
+tgt = "排除此窗格"
 draft = "machine"
 
 [msg.d9ddad8e64b1129c]
@@ -13877,6 +13894,12 @@ src = "Couldn't start the session: {e}"
 tgt = "无法启动会话：{e}"
 draft = "machine"
 
+[msg.f15c9abcdc8ac13a]
+src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
+src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
+tgt_other = "同步输入：在此窗格中的输入只留在这里 · {n} 个窗格中有 {receiving} 个在组内"
+draft = "machine"
+
 [msg.f18ec7e63bcdfa12]
 src = "Couldn't start ssh: {e}"
 tgt = "无法启动 ssh：{e}"
@@ -14670,6 +14693,11 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} 将在退出时安装"
+draft = "machine"
+
+[msg.fdd8ed90783fe79b]
+src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
+tgt = "此窗格现在无法接收输入（正在登录、已结束或已锁定），因此不加入同步输入。"
 draft = "machine"
 
 [msg.fde472fb133f4916]

@@ -36,6 +36,9 @@ mod keys;
 mod keys_view;
 mod lang;
 mod list_picker;
+mod multi_input;
+#[cfg(test)]
+mod multi_input_tests;
 mod nettools_view;
 mod page_scroll;
 mod palette;

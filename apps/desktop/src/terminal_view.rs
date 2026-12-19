@@ -369,9 +369,9 @@ pub enum TerminalEvent {
     TitleChanged,
     Exited,
     CloseRequested,
-    /// User input while broadcasting (multi-input): the workspace forwards it to the other panes.
+    /// User input in a pane that is a multi-input member: the workspace forwards it to the other members.
     Input(Vec<u8>),
-    /// A confirmed paste while broadcasting; each receiver applies its own bracketed-paste mode.
+    /// A confirmed paste in a multi-input member; each receiver applies its own bracketed-paste mode.
     Pasted(String),
     /// The shell reported a new working directory (OSC 7); read it with [`TerminalView::cwd`].
     CwdChanged,
@@ -517,8 +517,13 @@ pub struct TerminalView {
     /// Per painted frame: the grid size of the screen drawn and the session's grid size then (tests only).
     #[cfg(test)]
     drawn_frames: Vec<((u16, u16), (u16, u16))>,
-    /// Multi-input: report typed bytes and pastes as events so the workspace can mirror them.
-    broadcast: bool,
+    /// Multi-input: this pane is a member of its tab's group (pushed by the workspace whenever the tab's multi-input
+    /// or the pane's membership changes). Typed bytes and pastes are reported for the other members only while it is
+    /// set and the pane can take input ([`Self::can_take_input`], asked at each keystroke).
+    member: bool,
+    /// Tests: what reached this pane from multi-input (bytes, then pastes as UTF-8).
+    #[cfg(test)]
+    mirrored: Vec<u8>,
     /// Tests: the ADMIN class as a fake token would give it (the token is never read off Windows).
     #[cfg(test)]
     admin_override: Option<bool>,
@@ -1030,7 +1035,9 @@ impl TerminalView {
             last_cursor: None,
             #[cfg(test)]
             drawn_frames: Vec::new(),
-            broadcast: false,
+            member: false,
+            #[cfg(test)]
+            mirrored: Vec::new(),
             #[cfg(test)]
             admin_override: None,
             pad: (px(PAD_X), px(PAD_Y)),
@@ -1784,15 +1791,68 @@ impl TerminalView {
         self.session.child_pid()
     }
 
-    pub fn set_broadcast(&mut self, on: bool) {
-        self.broadcast = on;
+    /// Multi-input membership (MULTI_HOST_SPLIT.md §2.1): the only multi-input state the view keeps. A pane that
+    /// leaves the group drops a mirrored paste still waiting on its card: that text came from the group.
+    pub fn set_member(&mut self, member: bool, cx: &mut Context<Self>) {
+        self.member = member;
+        if !member && self.pending_paste.as_ref().is_some_and(|p| p.mirrored) {
+            self.pending_paste = None;
+            cx.notify();
+        }
     }
 
-    /// Input mirrored from another pane (multi-input). Never re-broadcast.
+    /// Whether this pane can take input now, and if not why (Fable M3): asked at the moment of use on the sending
+    /// pane (before reporting a keystroke for the others) and on every receiving one, and by the multi-input strip.
+    /// Not when the session ended, while a sign-in card holds input, or while input is dropped: the session log's
+    /// input lock (a failed log with "lock input on failure") or an in-band transfer that owns the wire.
+    pub fn liveness(&self, cx: &App) -> crate::multi_input::Live {
+        crate::multi_input::Live::of(
+            self.exited,
+            self.input_blocked(cx),
+            self.session.input_dropped(),
+        )
+    }
+
+    /// [`Self::liveness`] is `Yes`.
+    pub fn can_take_input(&self, cx: &App) -> bool {
+        self.liveness(cx) == crate::multi_input::Live::Yes
+    }
+
+    /// Tests: a keystroke as the keyboard gives it (IME commits and keys all go through `typed`).
+    #[cfg(test)]
+    pub(crate) fn type_for_test(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
+        self.typed(bytes.to_vec(), cx);
+    }
+
+    /// A paste from multi-input waits on this pane's card.
+    fn mirrored_paste_waits(&self) -> bool {
+        self.pending_paste.as_ref().is_some_and(|p| p.mirrored)
+    }
+
+    /// Tests: everything multi-input delivered here.
+    #[cfg(test)]
+    pub(crate) fn mirrored_for_test(&self) -> &[u8] {
+        &self.mirrored
+    }
+
+    /// Tests: the session log's input lock, as the logger sets it when a write fails.
+    #[cfg(test)]
+    pub(crate) fn lock_input_for_test(&self, on: bool) {
+        self.session
+            .input_lock()
+            .store(on, std::sync::atomic::Ordering::Release);
+    }
+
+    /// Input mirrored from another pane (multi-input). Never re-broadcast. Dropped when this pane can't take input
+    /// now (the workspace also takes it out of the group then).
     pub fn send_input(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
-        if self.exited || self.input_blocked(cx) {
+        // While a mirrored paste waits on this pane's card, later mirrored keys are dropped: they would run ahead of
+        // the paste (Fable A1 review S1).
+        if !self.can_take_input(cx) || self.mirrored_paste_waits() {
             return;
         }
+        #[cfg(test)]
+        self.mirrored.extend_from_slice(bytes);
         self.session.scroll_to_bottom();
         self.line_buf.poison();
         self.session.write(bytes.to_vec());
@@ -1803,7 +1863,8 @@ impl TerminalView {
     /// asks again for anything its own guard would ask for (BUG-021, issue #360): a plain source never asks for one
     /// line ending in Enter.
     pub fn send_paste(&mut self, text: &str, cx: &mut Context<Self>) {
-        if self.exited || self.input_blocked(cx) {
+        // A second mirrored paste never replaces the one on the card.
+        if !self.can_take_input(cx) || self.mirrored_paste_waits() {
             return;
         }
         let prod = self.link.prod();
@@ -1823,13 +1884,15 @@ impl TerminalView {
             cx.notify();
             return;
         }
+        #[cfg(test)]
+        self.mirrored.extend_from_slice(text.as_bytes());
         self.session.scroll_to_bottom();
         self.line_buf.poison();
         self.session.paste(text);
         cx.notify();
     }
 
-    /// Writes user input to this pane's PTY and, while broadcasting, reports it for the other panes.
+    /// Writes user input to this pane's PTY and, while it is a multi-input member, reports it for the other members.
     fn typed(&mut self, bytes: Vec<u8>, cx: &mut Context<Self>) {
         if self.input_blocked(cx) {
             if !self.hold_type_ahead(&bytes, cx) {
@@ -1839,7 +1902,8 @@ impl TerminalView {
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
         self.settle_type_ahead(cx);
-        if self.broadcast {
+        // A pane whose own input is dropped (locked, ended) sends nothing to the others either (Fable M3).
+        if self.member && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Input(bytes.clone()));
         }
         self.typed_at = Some(std::time::Instant::now());
@@ -1872,7 +1936,7 @@ impl TerminalView {
             return;
         }
         self.settle_type_ahead(cx);
-        if self.broadcast {
+        if self.member && self.can_take_input(cx) {
             cx.emit(TerminalEvent::Pasted(text.to_string()));
         }
         let session = &self.session;
@@ -2217,7 +2281,7 @@ impl TerminalView {
                     self.pending_paste = None;
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
-                        if !self.exited && !self.input_blocked(cx) {
+                        if self.can_take_input(cx) {
                             self.session.scroll_to_bottom();
                             self.line_buf.poison();
                             self.session.paste(&text);

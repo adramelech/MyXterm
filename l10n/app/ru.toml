@@ -1836,6 +1836,11 @@ src = "System"
 tgt = "Системная"
 draft = "machine"
 
+[msg.1e76f3b3d63abcaf]
+src = "Click again to include this pane ({tag})"
+tgt = "Нажмите ещё раз, чтобы включить эту панель ({tag})"
+draft = "machine"
+
 [msg.1e91bb43c4ec9a64]
 src = "A serial port can only be open in one tab."
 tgt = "Последовательный порт может быть открыт только в одной вкладке."
@@ -3486,11 +3491,6 @@ draft = "machine"
 [msg.3ab302ae3cc0f472]
 src = "Compression is set for this session; the built-in SSH engine doesn't use it."
 tgt = "Для этой сессии задано сжатие; встроенный движок SSH его не использует."
-draft = "machine"
-
-[msg.3abe6f6a44fa540f]
-src = "The new pane is PROD, so PROD panes are left out of multi-input again. Include them in the strip if you mean to type into all of them."
-tgt = "Новая панель — PROD, поэтому панели PROD снова исключены из группового ввода. Включите их в полосе, если действительно хотите вводить во все."
 draft = "machine"
 
 [msg.3ad3e5062b24c023]
@@ -6134,6 +6134,11 @@ draft = "machine"
 [msg.66b3c5a46e337761]
 src = 'Every target is PROD or has no environment: pick the PROD canary with "Make PROD canary".'
 tgt = "Все цели — PROD или без окружения: выберите PROD-канарейку через «Сделать PROD-канарейкой»."
+draft = "machine"
+
+[msg.66bfdab9afc804d0]
+src = "Include this pane ({tag})…"
+tgt = "Включить эту панель ({tag})…"
 draft = "machine"
 
 [msg.66d0cd80e8685859]
@@ -11368,6 +11373,12 @@ tgt_few = "{n} уже были открыты"
 tgt_many = "{n} уже было открыто"
 draft = "machine"
 
+[msg.c35560e88e67df3d]
+ctx = "multi-input strip"
+src = "Include this pane"
+tgt = "Включить эту панель"
+draft = "machine"
+
 [msg.c37e15063f5fca58]
 ctx = "window control"
 src = "Minimize"
@@ -12634,6 +12645,12 @@ draft = "machine"
 [msg.d991a01f7621f4bd]
 src = "Not changed: {e}. The old password is still stored; nothing was saved anywhere else."
 tgt = "Не изменено: {e}. Старый пароль по-прежнему сохранён; больше нигде ничего не записано."
+draft = "machine"
+
+[msg.d9a3589eba786ee7]
+ctx = "multi-input strip"
+src = "Exclude this pane"
+tgt = "Исключить эту панель"
 draft = "machine"
 
 [msg.d9ddad8e64b1129c]
@@ -14169,6 +14186,14 @@ src = "Couldn't start the session: {e}"
 tgt = "Не удалось запустить сессию: {e}"
 draft = "machine"
 
+[msg.f15c9abcdc8ac13a]
+src_one = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} pane in the group"
+src_other = "MULTI-INPUT: typing in this pane stays here · {receiving} of {n} panes in the group"
+tgt_one = "ГРУППОВОЙ ВВОД: набранное в этой панели остаётся здесь · в группе {receiving} из {n} панели"
+tgt_few = "ГРУППОВОЙ ВВОД: набранное в этой панели остаётся здесь · в группе {receiving} из {n} панелей"
+tgt_many = "ГРУППОВОЙ ВВОД: набранное в этой панели остаётся здесь · в группе {receiving} из {n} панелей"
+draft = "machine"
+
 [msg.f18ec7e63bcdfa12]
 src = "Couldn't start ssh: {e}"
 tgt = "Не удалось запустить ssh: {e}"
@@ -14980,6 +15005,11 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} установится при выходе"
+draft = "machine"
+
+[msg.fdd8ed90783fe79b]
+src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
+tgt = "Эта панель сейчас не может принимать ввод (идёт вход, сессия завершена или ввод заблокирован), поэтому остаётся вне группового ввода."
 draft = "machine"
 
 [msg.fde472fb133f4916]

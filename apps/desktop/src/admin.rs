@@ -11,7 +11,7 @@
 //! - **Paste** (M1, M2): the strict rule of PROD (any line break, a trailing one included, or a hidden character
 //!   waits for Enter) on every paste route; mouse and right-click paste follow the user's setting (refused for
 //!   PROD only); every mouse paste goes through `paste_text` with one clipboard read.
-//! - **Multi-input**: an ADMIN pane receives nothing unless included, like PROD.
+//! - **Multi-input**: an ADMIN pane receives nothing unless included, like PROD (`multi_input::Guard`).
 //! - **Close** (M5): the general local-tab rule; ADMIN adds no confirmation of its own.
 //! - **MyXterm itself elevated** (M6, M7): "Administrator:" in the window title, a mark in the status bar and a
 //!   one-time note; the drag-and-drop message filter is never widened.
@@ -62,11 +62,6 @@ pub fn strict_paste(prod: bool, admin: bool) -> bool {
 pub fn mouse_paste_refused(prod: bool, admin: bool) -> bool {
     let _ = admin;
     prod
-}
-
-/// Multi-input: a PROD or ADMIN pane receives nothing until the user includes it.
-pub fn guarded(prod: bool, admin: bool) -> bool {
-    prod || admin
 }
 
 /// S1: in an ADMIN pane, the click that brings the pane forward does not paste.
@@ -286,9 +281,11 @@ mod tests {
     /// T6: ADMIN panes are excluded from multi-input like PROD.
     #[test]
     fn admin_panes_are_guarded_from_multi_input() {
-        assert!(guarded(false, true));
-        assert!(guarded(true, false));
-        assert!(!guarded(false, false));
+        use crate::multi_input::Guard;
+        assert!(Guard::of(false, true).guarded());
+        assert!(Guard::of(true, false).guarded());
+        assert!(!Guard::of(false, false).guarded());
+        assert_eq!(Guard::of(true, true), Guard::Prod, "PROD is named first");
     }
 
     #[test]
