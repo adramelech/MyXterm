@@ -839,6 +839,11 @@ impl Workspace {
     }
 
     pub(super) fn ask(&mut self, confirm: Confirm, window: &mut Window, cx: &mut Context<Self>) {
+        // Issue #342 (Fable R-1): only the main window draws the sheet.
+        if self.asked_elsewhere(window) {
+            self.in_main(cx, move |ws, window, cx| ws.ask(confirm, window, cx));
+            return;
+        }
         self.menu = None;
         self.tree.confirm = Some(confirm);
         self.tree.confirm_original = None;
@@ -855,8 +860,17 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let m = myxterm_l10n::modal(build);
+        let original = m.original.map(|o| (o.title, o.lines));
+        if self.asked_elsewhere(window) {
+            let text = m.text;
+            self.in_main(cx, move |ws, window, cx| {
+                ws.ask(text, window, cx);
+                ws.tree.confirm_original = original;
+            });
+            return;
+        }
         self.ask(m.text, window, cx);
-        self.tree.confirm_original = m.original.map(|o| (o.title, o.lines));
+        self.tree.confirm_original = original;
     }
 
     fn close_confirm(&mut self, confirmed: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -1891,6 +1905,15 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Issue #342 (Fable R-1): the inline name field is in the main window's sidebar; its blur commits, so it
+        // must never have its keyboard taken back by another window's repair.
+        if self.asked_elsewhere(window) {
+            let text = text.to_owned();
+            self.in_main(cx, move |ws, window, cx| {
+                ws.begin_edit(target, &text, window, cx)
+            });
+            return;
+        }
         self.menu = None;
         let placeholder = match target {
             EditTarget::RenameSession(_) => tr!(ctx = "session tree", "Session name"),
@@ -3385,6 +3408,11 @@ impl Workspace {
 
     /// "Move to…": the keyboard and accessibility route for moves (R1 §2.6).
     pub(super) fn open_move_picker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Issue #342 (Fable R-1): a main-window picker.
+        if self.asked_elsewhere(window) {
+            self.in_main(cx, |ws, window, cx| ws.open_move_picker(window, cx));
+            return;
+        }
         if let Some(why) = self.arrangement_locked() {
             self.banner = Some(tr!("Can't move: {why}.", why = why));
             cx.notify();
@@ -3527,6 +3555,13 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Issue #342 (Fable R-1): a main-window picker.
+        if self.asked_elsewhere(window) {
+            self.in_main(cx, move |ws, window, cx| {
+                ws.open_icon_picker(folders, window, cx)
+            });
+            return;
+        }
         self.menu = None;
         if let Some(why) = self.tree_lock_reason() {
             self.banner = Some(tr!("Can't change the icon: {why}.", why = why));

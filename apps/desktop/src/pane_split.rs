@@ -533,7 +533,8 @@ impl Workspace {
             self.request_close(vec![ti], window, cx);
         } else if view.read(cx).exited() || idle_shell() || self.pane_closes_unasked(&view) {
             self.close_pane_of(&view, window, cx);
-        } else {
+        } else if !self.sheet_taken_elsewhere(window, cx) {
+            self.claim_sheet(window);
             self.menu = None;
             self.pending_pane = Some(view);
             self.pending_disconnect = false;

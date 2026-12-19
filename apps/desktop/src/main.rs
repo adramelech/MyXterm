@@ -119,6 +119,8 @@ actions!(
         SplitRight,
         SplitDown,
         MovePaneToTab,
+        MoveTabToNewWindow,
+        MoveTabToMainWindow,
         NextPane,
         PrevPane,
         CycleLayout,
@@ -337,6 +339,9 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
     }
     if mac {
         b.push(KeyBinding::new("cmd-m", Minimize, None));
+        // Issue #342: the active tab into a new window (design §8.6). Windows and Linux: the tab menu and the palette
+        // (no free Ctrl+Shift letter there).
+        b.push(KeyBinding::new("cmd-alt-n", MoveTabToNewWindow, None));
         // Keyboard resize of splits (APP_REVIEW_R1 #4): ⌃⌘ arrows move the focused pane's divider 5 %. Windows and Linux
         // have no chord for it (UI_SPEC §6 amendment, BUG-048): Alt+Shift+arrows switch the layout, Ctrl+Shift+arrows
         // select words in shells and editors, Ctrl+Alt+arrows switch workspaces on GNOME and Xfce, Alt+arrows move by
@@ -646,7 +651,8 @@ fn main() {
             bindings(cx);
             text_input::bind_keys(cx);
             menus(cx);
-            cx.on_action(|_: &Quit, cx| cx.quit());
+            // Quit that no workspace element handled (its window's focus isn't drawn) still asks first (#342 M-2).
+            cx.on_action(|_: &Quit, cx| workspace::quit_guarded(cx));
             // One main window: closing it (after the live-session guard) quits, on every OS.
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {

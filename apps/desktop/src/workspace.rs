@@ -64,6 +64,8 @@ mod sidebar_tree;
 pub(crate) mod strips;
 #[path = "tab_menu_view.rs"]
 mod tab_menu_view;
+#[path = "tab_window.rs"]
+pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
 #[path = "toasts.rs"]
@@ -443,6 +445,8 @@ impl ImportSource {
 struct ContextMenu {
     target: MenuTarget,
     at: gpui::Point<gpui::Pixels>,
+    /// The window it is drawn in (Fable M6).
+    win: strips::WinId,
 }
 
 /// An inline tab rename in progress (Enter commits, Esc cancels, leaving the field commits; empty restores the
@@ -454,7 +458,7 @@ struct TabRename {
 }
 
 pub struct Workspace {
-    tabs: Vec<Tab>,
+    tabs: strips::Tabs,
     editor: Option<Entity<SessionEditor>>,
     /// The first press of a two-step multi-input include (PROD / ADMIN), for one tab and one target only
     /// (MULTI_HOST_SPLIT.md §2.4). Replaces a workspace-wide flag that let an arm in one tab include in another.
@@ -466,6 +470,21 @@ pub struct Workspace {
     /// Tabs waiting for "close anyway?" because they hold live sessions, by key (TAB_MENU_R1 M1: resolved when the
     /// sheet is answered, so a tab opened or closed meanwhile never shifts the close onto another tab).
     pending_close: Option<Vec<u64>>,
+    /// Issue #342 (Fable M6): the window whose close sheet, palette or tab menu is open. These are single slots; a
+    /// request for one from another window while it is taken is refused, and the window holding it comes forward.
+    sheet_win: strips::WinId,
+    /// The close sheet asks about closing this detached window (three buttons: Cancel, Move tabs to main window,
+    /// Close), not about tabs.
+    pending_window: Option<strips::WinId>,
+    /// In that sheet, "Move tabs to main window" is the selected button.
+    close_on_move: bool,
+    /// The next detached window's `WinId`.
+    next_win: u64,
+    /// A dialog only the main window shows was open after the last change (`raise_main_for_sheet`).
+    main_sheet_open: bool,
+    /// Issue #342 (Fable M-1): the window the Command history sheet was asked in. It is drawn and has the keyboard
+    /// there, never in another window.
+    history_win: strips::WinId,
     /// The tunnel manager outlives its tab: closing the tab never stops running tunnels.
     tunnels: Option<Entity<TunnelsView>>,
     /// RDP/VNC launcher (SESS-111), created on first use; owns the tunnels it starts.
@@ -918,12 +937,15 @@ impl Workspace {
             (import.entries, note)
         };
         let mut ws = Workspace {
-            tabs: Vec::new(),
+            tabs: strips::Tabs::new(),
             editor: None,
             armed: None,
             arm_timer: None,
             arm_press_claimed: false,
             pending_close: None,
+            sheet_win: strips::WinId::MAIN,
+            pending_window: None,
+            close_on_move: false,
             pending_quit: false,
             close_refocus: false,
             tunnels: None,
@@ -990,8 +1012,11 @@ impl Workspace {
             term_ui: term_settings::TermUi::new(cx),
             strips: vec![strips::Strip::new(
                 strips::WinId::MAIN,
-                window.window_handle(),
+                Some(window.window_handle()),
             )],
+            next_win: 1,
+            main_sheet_open: false,
+            history_win: strips::WinId::MAIN,
             banner,
             data_notice: settings_notice,
             crash_notice: crate::CRASH_NOTICE.lock().ok().and_then(|mut n| n.take()),
@@ -1152,6 +1177,8 @@ impl Workspace {
                 None => note,
             });
         }
+        // The app-level Quit asks this workspace (issue #342, Fable M-2).
+        cx.set_global(HubGlobal(cx.weak_entity()));
         // Quit (menu, keys, the drawn close button, "Restart now"): the app's end-of-run work (`shutdown`). A close with
         // the window's own button runs it from the should-close handler below instead (BUG-111).
         let quit = cx.on_app_quit(|ws, cx| {
@@ -1206,8 +1233,8 @@ impl Workspace {
                 ws.closing_window = true;
                 let close = ws.request_quit(window, cx);
                 ws.closing_window = false;
-                if close && cx.windows().len() <= 1 {
-                    ws.shutdown(cx);
+                if close {
+                    ws.main_window_closes(cx);
                 }
                 close
             })
@@ -1429,7 +1456,10 @@ impl Workspace {
     ) {
         let store = crate::credentials_view::store_name();
         let rx = crate::vault_io::spawn(move || crate::vault_io::read_details_blocking(&ids));
-        cx.spawn_in(window, async move |this, cx| {
+        // Issue #342 (Fable M-5): the session opens in the window it was asked in, or in the main window if that one
+        // closed during the read.
+        let win = self.strips[self.strip_in(window)].win;
+        cx.spawn(async move |this, cx| {
             let timer = cx
                 .background_executor()
                 .timer(crate::vault_io::STORE_TIMEOUT);
@@ -1447,18 +1477,20 @@ impl Workspace {
                     rx.await.ok()
                 }
             };
-            let _ = this.update_in(cx, |ws, window, cx| {
-                ws.banner = match result {
-                    Some(Ok(())) => None,
-                    Some(Err(e)) => Some(tr!(
-                        "\"{name}\": {why}; signing in without it.",
-                        name = entry.name,
-                        why = e
-                    )),
-                    None => Some(format!("\"{}\": {}", entry.name, crate::vault_io::lost())),
-                };
-                open(ws, &entry, window, cx);
-                cx.notify();
+            let _ = this.update(cx, |ws, cx| {
+                ws.in_strip(win, cx, move |ws, window, cx| {
+                    ws.banner = match result {
+                        Some(Ok(())) => None,
+                        Some(Err(e)) => Some(tr!(
+                            "\"{name}\": {why}; signing in without it.",
+                            name = entry.name,
+                            why = e
+                        )),
+                        None => Some(format!("\"{}\": {}", entry.name, crate::vault_io::lost())),
+                    };
+                    open(ws, &entry, window, cx);
+                    cx.notify();
+                })
             });
         })
         .detach();
@@ -2441,21 +2473,25 @@ impl Workspace {
         let weak = view.downgrade();
         match link {
             // Built-in engine: right after the shell opens; nothing if the tab closes or the sign-in fails first.
+            // Not tied to a window (issue #342, Fable M-5): the pane may move, or its window close, meanwhile.
             Some(link) => cx
-                .spawn_in(window, async move |ws, cx| {
+                .spawn(async move |ws, cx| {
                     if link.up().await
                         && let Some(view) = weak.upgrade()
                     {
-                        let _ = ws.update_in(cx, |ws, _, cx| ws.ensure_files_for(&view, cx));
+                        let _ = ws.update(cx, |ws, cx| ws.ensure_files_for(&view, cx));
                     }
                 })
                 .detach(),
             // System ssh: after the first frame; the engine itself waits for the signed-in control master.
-            None => cx.on_next_frame(window, move |ws, _, cx| {
-                if let Some(view) = weak.upgrade() {
-                    ws.ensure_files_for(&view, cx);
-                }
-            }),
+            None => {
+                let ws = cx.weak_entity();
+                window.on_next_frame(move |_, cx| {
+                    if let Some(view) = weak.upgrade() {
+                        let _ = ws.update(cx, |ws, cx| ws.ensure_files_for(&view, cx));
+                    }
+                });
+            }
         }
     }
 
@@ -2966,6 +3002,7 @@ impl Workspace {
                 .justify_center()
                 .bg(theme::scrim())
                 .occlude()
+                .debug_selector(|| "close-sheet".into())
                 .child(
                     div()
                         .track_focus(&self.close_focus)
@@ -2973,11 +3010,11 @@ impl Workspace {
                         // which moved focus out of the sheet before its key handler saw them (RC1 S7.04: Tab never
                         // reached Close). The sheet takes the actions itself and moves between its two buttons.
                         .on_action(cx.listener(|ws, _: &FocusNextControl, _, cx| {
-                            ws.close_on_confirm = !ws.close_on_confirm;
+                            ws.close_sheet_step(false);
                             cx.notify();
                         }))
                         .on_action(cx.listener(|ws, _: &FocusPrevControl, _, cx| {
-                            ws.close_on_confirm = !ws.close_on_confirm;
+                            ws.close_sheet_step(true);
                             cx.notify();
                         }))
                         .on_key_down(cx.listener(move |ws, ev: &KeyDownEvent, window, cx| {
@@ -2989,20 +3026,27 @@ impl Workspace {
                                     ws.pending_disconnect = false;
                                     ws.pending_quit = false;
                                     ws.pending_pane = None;
+                                    ws.pending_window = None;
                                     ws.activate(ws.active_in(window), window, cx);
                                 }
                                 "tab" | "left" | "right" => {
-                                    ws.close_on_confirm = !ws.close_on_confirm;
+                                    let back = ev.keystroke.key == "left"
+                                        || (ev.keystroke.key == "tab"
+                                            && ev.keystroke.modifiers.shift);
+                                    ws.close_sheet_step(back);
                                     cx.notify();
                                 }
                                 "enter" | "space" => {
-                                    if ws.close_on_confirm {
+                                    if ws.close_on_move {
+                                        ws.close_sheet_move(window, cx);
+                                    } else if ws.close_on_confirm {
                                         ws.confirm_pending(window, cx);
                                     } else {
                                         ws.pending_close = None;
                                         ws.pending_disconnect = false;
                                         ws.pending_quit = false;
                                         ws.pending_pane = None;
+                                        ws.pending_window = None;
                                         ws.activate(ws.active_in(window), window, cx);
                                     }
                                 }
@@ -3150,17 +3194,38 @@ impl Workspace {
                                         crate::close_sheet::cancel_button(),
                                         false,
                                     )
-                                    .when(!self.close_on_confirm, |d| d.shadow(theme::focus_ring()))
+                                    .when(!self.close_on_confirm && !self.close_on_move, |d| {
+                                        d.shadow(theme::focus_ring())
+                                    })
                                     .on_click(cx.listener(
                                         |ws, _, window, cx| {
                                             ws.pending_close = None;
                                             ws.pending_disconnect = false;
                                             ws.pending_quit = false;
                                             ws.pending_pane = None;
+                                            ws.pending_window = None;
                                             ws.activate(ws.active_in(window), window, cx);
                                         },
                                     )),
                                 )
+                                // Issue #342: closing a detached window can also keep its sessions in the main window.
+                                .when(self.pending_window.is_some(), |d| {
+                                    d.child(
+                                        Self::button(
+                                            "close-move",
+                                            "desktop",
+                                            crate::close_sheet::move_to_main_button(),
+                                            false,
+                                        )
+                                        .debug_selector(|| "close-move".into())
+                                        .when(self.close_on_move, |d| d.shadow(theme::focus_ring()))
+                                        .on_click(
+                                            cx.listener(|ws, _, window, cx| {
+                                                ws.close_sheet_move(window, cx)
+                                            }),
+                                        ),
+                                    )
+                                })
                                 .child(
                                     Self::button_kind(
                                         "close-confirm",
@@ -3530,7 +3595,16 @@ impl Workspace {
             Some(Tab::Vnc(v)) => window.focus(&v.focus_handle(cx), cx),
             Some(Tab::Cold(t)) => window.focus(&t.default_focus(), cx),
             Some(Tab::Workspaces) => window.focus(&self.wsp.page_focus, cx),
-            _ => window.focus(&self.focus, cx),
+            _ => window.focus(&self.root_focus(window), cx),
+        }
+    }
+
+    /// Where `window`'s keyboard rests when no tab content has it: the main window's root, or a detached window's.
+    fn root_focus(&self, window: &Window) -> FocusHandle {
+        let s = self.strip_in(window);
+        match &self.strips[s].focus {
+            Some(f) if s != MAIN_STRIP => f.clone(),
+            _ => self.focus.clone(),
         }
     }
 
@@ -3538,12 +3612,38 @@ impl Workspace {
         if i >= self.tabs.len() {
             return;
         }
-        // Switching tabs dismisses floating UI: otherwise the palette could stay on screen with keyboard focus
-        // already on the new tab, so Esc no longer reached it (found in the phase A pass).
-        self.palette = None;
-        self.menu = None;
-        // A two-step include armed in one tab never confirms in another (MULTI_HOST_SPLIT.md §2.4).
+        // Issue #342: a tab shown by another window is activated in that window, which comes forward when the user
+        // acted in this one (the window in front). A window still opening shows it when it opens.
         let s = self.strip_of(i);
+        let here = self.strip_of_handle(window.window_handle());
+        if here.is_some_and(|h| h != s) || (here.is_none() && s != MAIN_STRIP) {
+            if self.strips[s].handle.is_none() {
+                self.set_active(s, i);
+                return;
+            }
+            let key = self.tabs[i].key();
+            let raise = window.is_window_active();
+            self.in_strip(self.strips[s].win, cx, move |ws, window, cx| {
+                if let Some(i) = ws.tab_index(key) {
+                    ws.activate(i, window, cx);
+                    if raise {
+                        window.activate_window();
+                    }
+                }
+            });
+            return;
+        }
+        // Switching tabs dismisses floating UI: otherwise the palette could stay on screen with keyboard focus
+        // already on the new tab, so Esc no longer reached it (found in the phase A pass). Only this window's: a
+        // palette or menu open in another window keeps that window's keyboard (issue #342, Fable M-2).
+        let here = self.strips[s].win;
+        if self.palette.as_ref().is_some_and(|p| p.win == here) {
+            self.palette = None;
+        }
+        if self.menu.as_ref().is_some_and(|m| m.win == here) {
+            self.menu = None;
+        }
+        // A two-step include armed in one tab never confirms in another (MULTI_HOST_SPLIT.md §2.4).
         if self.active_of(s) != i {
             self.disarm(cx);
         }
@@ -3776,9 +3876,14 @@ impl Workspace {
         }
         let weak = view.downgrade();
         let commander = cx.new(|cx| CommanderView::new(fc, weak, title, cx));
-        // Right after its SSH tab, so the pair stays together in the tab bar.
+        // Right after its SSH tab, so the pair stays together in the tab bar. A detached window holds terminal tabs
+        // only (issue #342 step 2b): from there Commander opens at the end of the main window's tabs.
         let s = self.strip_of(ti);
-        let at = self.insert_tab(s, ti + 1, Tab::Commander(commander));
+        let at = if s == MAIN_STRIP {
+            self.insert_tab(s, ti + 1, Tab::Commander(commander))
+        } else {
+            self.push_tab(MAIN_STRIP, Tab::Commander(commander))
+        };
         self.activate(at, window, cx);
     }
 
@@ -3972,7 +4077,8 @@ impl Workspace {
         }
         if !self.close_asks(&tabs, cx) {
             self.close_now(tabs, window, cx);
-        } else {
+        } else if !self.sheet_taken_elsewhere(window, cx) {
+            self.claim_sheet(window);
             self.menu = None;
             self.pending_disconnect = false;
             self.pending_close = Some(self.keys_of(&tabs));
@@ -4033,6 +4139,7 @@ impl Workspace {
         self.pending_disconnect = false;
         self.pending_quit = false;
         self.pending_pane = None;
+        self.pending_window = None;
     }
 
     fn close_now(&mut self, mut tabs: Vec<usize>, window: &mut Window, cx: &mut Context<Self>) {
@@ -4041,7 +4148,7 @@ impl Workspace {
             return;
         }
         if std::mem::take(&mut self.pending_quit) {
-            cx.quit();
+            quit_app(cx);
             return;
         }
         tabs.sort_unstable();
@@ -4061,13 +4168,15 @@ impl Workspace {
             }
         }
         if self.tabs.is_empty() {
-            cx.quit();
+            quit_app(cx);
             return;
         }
         let next = self.active_of(shown);
         self.activate(next, window, cx);
         // A closed tab may have held a place in the bulk-connect queue.
         self.queue_event(window, cx);
+        // The tab list changed (a detached window left without tabs closes after this change).
+        cx.notify();
     }
 
     /// A closed tab's custom title, pill position, rename and menu go with it.
@@ -4102,13 +4211,15 @@ impl Workspace {
         let gone = self.remove_tab(i);
         self.forget_tab(gone.key());
         if self.tabs.is_empty() {
-            cx.quit(); // last tab closed: quit, like closing the last window
+            quit_app(cx); // last tab closed: quit, like closing the last window
             return;
         }
         let next = self.active_of(s);
         self.activate(next, window, cx);
         // A closed tab may have held a place in the bulk-connect queue.
         self.queue_event(window, cx);
+        // The tab list changed (a detached window left without tabs closes after this change).
+        cx.notify();
     }
 
     /// credential id → number of saved sessions using it (shown in the Credentials tab).
@@ -5762,6 +5873,13 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &MovePaneToTab, window, cx| {
                 ws.pane_to_new_tab(ws.active_in(window), window, cx)
             }))
+            // Issue #342 step 2b: the active tab into a window of its own, and back.
+            .on_action(cx.listener(|ws, _: &MoveTabToNewWindow, window, cx| {
+                ws.move_tab_to_new_window(ws.active_in(window), window, cx)
+            }))
+            .on_action(cx.listener(|ws, _: &MoveTabToMainWindow, window, cx| {
+                ws.move_tab_to_main(ws.active_in(window), window, cx)
+            }))
             .on_action(cx.listener(|ws, _: &NextPane, window, cx| ws.focus_pane(1, window, cx)))
             .on_action(cx.listener(|ws, _: &PrevPane, window, cx| ws.focus_pane(-1, window, cx)))
             .on_action(cx.listener(|ws, _: &CycleLayout, window, cx| {
@@ -5883,7 +6001,7 @@ impl Workspace {
             }))
             .on_action(cx.listener(|ws, _: &Quit, window, cx| {
                 if ws.request_quit(window, cx) {
-                    cx.quit();
+                    quit_app(cx);
                 }
             }))
             .on_action(cx.listener(|ws, _: &ToggleCommandBar, window, cx| {
@@ -6040,6 +6158,17 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
+        // What follows is the main window's.
+        let here = window.window_handle();
+        if here != self.main {
+            return match self.strip_of_handle(here) {
+                Some(s) if s != MAIN_STRIP => self.render_detached(s, window, cx),
+                _ => div().into_any_element(),
+            };
+        }
+        #[cfg(test)]
+        tab_window::hooks::count_render(window);
         static TRACED: std::sync::Once = std::sync::Once::new();
         TRACED.call_once(|| {
             if std::env::var_os("MYXTERM_TRACE_STARTUP").is_some()
@@ -6156,20 +6285,72 @@ impl Render for Workspace {
             .when_some(self.pw_sheet.as_ref().map(|s| s.0.clone()), |d, s| {
                 d.child(s)
             })
-            .when_some(self.history_sheet.as_ref().map(|s| s.0.clone()), |d, s| {
+            .when_some(self.history_sheet_in(strips::WinId::MAIN), |d, s| {
                 d.child(s)
             })
-            .when_some(self.close_box(cx), |d, b| d.child(b))
-            .children(self.edits_guard_box(cx))
+            .when(self.sheet_win == strips::WinId::MAIN, |d| {
+                d.children(self.close_box(cx))
+            })
+            .children(self.edits_guard_box(strips::WinId::MAIN, cx))
             .children(self.updates_sheet(cx))
             .children(self.tree_confirm_box(cx))
             .children(self.name_sheet_box(cx))
             .children(self.move_picker_box(cx))
             .children(self.icon_picker_box())
-            .when_some(self.palette_box(window, cx), |d, b| d.child(b))
+            .when(
+                self.palette
+                    .as_ref()
+                    .is_none_or(|p| p.win == strips::WinId::MAIN),
+                |d| d.children(self.palette_box(window, cx)),
+            )
             .when_some(self.context_menu(strip, cx), |d, m| d.child(m))
             .children(self.toast_stack(cx))
+            .into_any_element()
     }
+}
+
+/// The app quits: GPUI's quit, which runs every `on_app_quit` handler. Only after the live-session guard let it
+/// (a confirmed sheet, or nothing live), and the only way the workspace quits.
+fn quit_app(cx: &mut App) {
+    #[cfg(test)]
+    quit_tests::QUITS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    cx.quit();
+}
+
+/// The workspace, for the app-level Quit (see [`quit_guarded`]).
+struct HubGlobal(gpui::WeakEntity<Workspace>);
+
+impl gpui::Global for HubGlobal {}
+
+/// Issue #342 (Fable M-2): Quit that no workspace element handled. GPUI sends an action to the window's root when the
+/// focused element isn't drawn, and the root of a detached window isn't the workspace's element, so the app-level
+/// handler must ask too: it goes through the same live-session guard, in the window in front when it draws the
+/// workspace (else the main window). Never a quit without the guard.
+pub(crate) fn quit_guarded(cx: &mut App) {
+    // The action is dispatched while its window is being updated: ask after that.
+    cx.defer(|cx| {
+        let Some(hub) = cx.try_global::<HubGlobal>().and_then(|h| h.0.upgrade()) else {
+            quit_app(cx);
+            return;
+        };
+        let (main, front) = {
+            let ws = hub.read(cx);
+            let front = cx
+                .active_window()
+                .filter(|h| ws.strip_of_handle(*h).is_some());
+            (ws.main, front.unwrap_or(ws.main))
+        };
+        let ask = |w: gpui::AnyWindowHandle, cx: &mut App| {
+            w.update(cx, |_, window, cx| {
+                hub.update(cx, |ws, cx| ws.request_quit(window, cx))
+            })
+        };
+        let asked = ask(front, cx).or_else(|_| ask(main, cx));
+        // No window left to ask in: nothing can be shown, the run ends as it would have.
+        if asked.unwrap_or(true) {
+            quit_app(cx);
+        }
+    });
 }
 
 fn demo_store() -> (Option<Store>, Option<String>) {
@@ -7809,6 +7990,14 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Issue #342 (Fable M-1): only the main window shows the editor, so it is made and given the keyboard there,
+        // with the main window's `Window` (the main window comes forward, `raise_main_for_sheet`).
+        if self.asked_elsewhere(window) {
+            self.in_main(cx, move |ws, window, cx| {
+                ws.open_editor(id, folder, window, cx)
+            });
+            return;
+        }
         self.menu = None;
         if self.store.is_none() {
             self.banner = Some(
@@ -8103,6 +8292,11 @@ impl Workspace {
             .into_iter()
             .filter(|&i| !matches!(self.tabs[i], Tab::Home))
             .collect();
+        // Fable M6: one quit sheet, in the window it was asked in; never a second one elsewhere.
+        if self.sheet_taken_elsewhere(window, cx) {
+            return false;
+        }
+        self.claim_sheet(window);
         self.menu = None;
         self.pending_disconnect = false;
         self.pending_pane = None;
@@ -8322,6 +8516,10 @@ impl Workspace {
             "a-files" if self.focused_ssh_target(s, cx).is_none() && !self.dock_visible(s, cx) => {
                 Some(command_bar::files_needs_ssh())
             }
+            // Issue #342 step 2b.
+            "a-tab-new-window" => self.new_window_blocked(self.active_of(s)),
+            "a-tab-main-window" if s == MAIN_STRIP => Some(tab_window::in_main_already()),
+            "a-tab-main-window" => self.window_move_blocked(self.active_of(s)),
             _ => None,
         }
     }
@@ -8358,7 +8556,14 @@ impl Workspace {
             MenuTarget::Session(id) => self.session_password(id).map(|_| id.clone()),
             _ => None,
         };
-        self.menu = Some(ContextMenu { target, at });
+        // The sidebar's and command bar's menus: the main window's.
+        // The sidebar's menu is the main window's (Fable M-2: one slot).
+        self.drop_floating_elsewhere(strips::WinId::MAIN, cx);
+        self.menu = Some(ContextMenu {
+            target,
+            at,
+            win: strips::WinId::MAIN,
+        });
         cx.notify();
     }
 
@@ -8381,6 +8586,14 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Issue #342 (Fable M-1): a main-window sheet, made and focused with the main window's `Window`.
+        if self.asked_elsewhere(window) {
+            let id = id.to_owned();
+            self.in_main(cx, move |ws, window, cx| {
+                ws.open_password_sheet(&id, window, cx)
+            });
+            return;
+        }
         self.menu = None;
         let Some((cred, label)) = self.session_password(id) else {
             self.banner = Some(
@@ -8473,6 +8686,9 @@ impl Workspace {
         };
         let (source, _, prod) = self.history_source(&view, cx);
         let ret = window.focused(cx).filter(|h| *h != self.menu_focus);
+        // Issue #342 (Fable M-1): drawn, and given the keyboard, in the window it was asked in; its close puts the
+        // keyboard back there (its events are handled in that window, `window_for`).
+        self.history_win = self.strips[self.strip_in(window)].win;
         let target = view.downgrade();
         let sheet =
             cx.new(|cx| crate::cmd_history::HistorySheet::new(target, source, prod, window, cx));
@@ -8558,6 +8774,10 @@ impl Workspace {
 
     fn context_menu(&self, s: usize, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let m = self.menu.as_ref()?;
+        // Drawn only by the window it was opened in (Fable M6).
+        if self.strips.get(s).map(|x| x.win) != Some(m.win) {
+            return None;
+        }
         // The tab and strip menus own the keyboard (TAB_MENU_R1 M3); the others keep their row-focus model.
         let owns_keys = matches!(
             m.target,
@@ -9436,6 +9656,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let here = self.strips[self.strip_in(window)].win;
+        self.drop_floating_elsewhere(here, cx);
         self.menu = None;
         // Saved workspaces are listed when typed (WS-001); a small file, read once, never while typing. An error
         // shows on the Workspaces page, not here.
@@ -9459,7 +9681,7 @@ impl Workspace {
                 cx.notify();
             },
         ));
-        let win = self.strips[self.strip_in(window)].win;
+        let win = here;
         self.palette = Some(PaletteState {
             input,
             selected: None,
@@ -12877,6 +13099,8 @@ pub(crate) mod quit_tests {
 
     /// How many times `shutdown` did its work in this process (each test runs in its own child process).
     pub(crate) static SHUTDOWNS: AtomicUsize = AtomicUsize::new(0);
+    /// How many times the workspace quit the app (`quit_app`; GPUI's quit does nothing in tests).
+    pub(crate) static QUITS: AtomicUsize = AtomicUsize::new(0);
 
     fn shutdowns() -> usize {
         SHUTDOWNS.load(Ordering::SeqCst)

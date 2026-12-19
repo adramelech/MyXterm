@@ -1818,6 +1818,56 @@ impl TerminalView {
         self.liveness(cx) == crate::multi_input::Live::Yes
     }
 
+    /// A held press must end even when its release never reaches this pane (review F2): on blur (another pane or
+    /// tab, a card) and when the window goes to the background. Bound to the window that shows the pane.
+    fn bind_mouse_subs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.mouse_subs.clear();
+        self.mouse_subs
+            .push(cx.on_blur(&self.focus, window, |v, _, cx| v.end_mouse_press(cx)));
+        self.mouse_subs
+            .push(cx.observe_window_activation(window, |v, window, cx| {
+                if !window.is_window_active() {
+                    v.end_mouse_press(cx);
+                }
+            }));
+    }
+
+    /// Issue #342 (Fable M5): the pane is about to be shown by another window. Runs while the old window still
+    /// shows it: a held mouse press ends, and nothing stays bound to the old window (the blur and activation
+    /// listeners, the find bar's events). The session is not touched.
+    pub(crate) fn leave_window(&mut self, cx: &mut Context<Self>) {
+        self.end_mouse_press(cx);
+        self.mouse_subs.clear();
+        self._find_events = None;
+    }
+
+    /// Issue #342 (Fable M5): the pane is now shown by `window`. Its listeners are bound to that window before the
+    /// first input there; an open find bar answers in it again.
+    pub(crate) fn enter_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.bind_mouse_subs(window, cx);
+        if let Some(bar) = self.find.clone() {
+            self._find_events = Some(cx.subscribe_in(&bar, window, Self::on_find_event));
+        }
+        cx.notify();
+    }
+
+    /// Tests: whether the pane's listeners are bound to a window (`leave_window` / `enter_window`).
+    #[cfg(test)]
+    pub(crate) fn window_bound_for_test(&self) -> bool {
+        !self.mouse_subs.is_empty()
+    }
+
+    /// Tests: the terminal's text (scrollback and screen), as Copy would give it.
+    #[cfg(test)]
+    pub(crate) fn text_for_test(&self) -> String {
+        self.session
+            .capture_source()
+            .capture(myxterm_terminal::export::Scope::Scrollback, &self.palette)
+            .text_lines()
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
     /// Tests: a keystroke as the keyboard gives it (IME commits and keys all go through `typed`).
     #[cfg(test)]
     pub(crate) fn type_for_test(&mut self, bytes: &[u8], cx: &mut Context<Self>) {
@@ -4899,16 +4949,7 @@ impl Render for TerminalView {
         let line_h = px(line_height(self.font_size, glyph_h, scale));
         self.take_frame_damage(cx);
         if self.mouse_subs.is_empty() {
-            // A held press must end even when its release never reaches this pane (review F2): on blur (another
-            // pane or tab, a card) and when the window goes to the background.
-            self.mouse_subs
-                .push(cx.on_blur(&self.focus, window, |v, _, cx| v.end_mouse_press(cx)));
-            self.mouse_subs
-                .push(cx.observe_window_activation(window, |v, window, cx| {
-                    if !window.is_window_active() {
-                        v.end_mouse_press(cx);
-                    }
-                }));
+            self.bind_mouse_subs(window, cx);
         }
         // Set again at prepaint while the link plate is drawn.
         self.plate_bounds.set(None);

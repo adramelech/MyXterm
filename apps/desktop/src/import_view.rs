@@ -121,7 +121,7 @@ impl Workspace {
     pub(super) fn import_sessions(
         &mut self,
         source: ImportSource,
-        window: &mut Window,
+        _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         self.menu = None;
@@ -144,7 +144,8 @@ impl Workspace {
             multiple: false,
             prompt: Some(gpui::SharedString::new_static(prompt)),
         });
-        cx.spawn_in(window, async move |this, cx| {
+        // The import's question is the main window's (issue #342, Fable M-5: not tied to the window that asked).
+        cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = rx.await else {
                 return;
             };
@@ -203,12 +204,14 @@ impl Workspace {
                         })
                 }
             };
-            let _ = this.update_in(cx, |ws, window, cx| match parsed {
-                Ok(p) => ws.ask_import(p, window, cx),
-                Err(e) => {
-                    ws.banner = Some(e);
-                    cx.notify();
-                }
+            let _ = this.update(cx, |ws, cx| {
+                ws.in_main(cx, move |ws, window, cx| match parsed {
+                    Ok(p) => ws.ask_import(p, window, cx),
+                    Err(e) => {
+                        ws.banner = Some(e);
+                        cx.notify();
+                    }
+                })
             });
         })
         .detach();

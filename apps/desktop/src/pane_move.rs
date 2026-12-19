@@ -46,11 +46,15 @@ impl Workspace {
         key: u64,
         cx: &App,
     ) -> Vec<(u64, String, Result<(), &'static str>)> {
-        let Some(Tab::Terminal(src)) = self.tab_index(key).map(|i| &self.tabs[i]) else {
+        let Some(si) = self.tab_index(key) else {
+            return Vec::new();
+        };
+        let Tab::Terminal(src) = &self.tabs[si] else {
             return Vec::new();
         };
         let n = src.panes.len();
-        self.tabs
+        // Joins stay within one window (issue #342 step 2b: a pane changes window only with its tab).
+        self.tabs[self.strip_range(self.strip_of(si))]
             .iter()
             .filter_map(|t| match t {
                 Tab::Terminal(dst) if dst.uid != key => Some((
@@ -154,7 +158,7 @@ impl Workspace {
         else {
             return;
         };
-        if si == di {
+        if si == di || self.strip_of(si) != self.strip_of(di) {
             return;
         }
         if !join_fits(d.panes.len(), s.panes.len()) {

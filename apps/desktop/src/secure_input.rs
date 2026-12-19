@@ -335,8 +335,10 @@ pub struct SecureInput {
     was_focused: bool,
     /// macOS Secure Keyboard Entry while this field has the keyboard (released on blur, window change and drop).
     secure: SecureEntry,
-    /// Focus, blur and window-activation listeners, registered at the first frame (they need the window).
-    watch: Option<[Subscription; 3]>,
+    /// Focus, blur and window-activation listeners, registered at the first frame (they need the window), and the
+    /// window they are bound to. A field drawn by another window (its tab moved, issue #342, audit row 6) binds them
+    /// again there, so Secure Keyboard Entry follows the window that shows it.
+    watch: Option<([Subscription; 3], gpui::AnyWindowHandle)>,
     /// Where the field was drawn in the last frame, for a form that scrolls its focused field into view.
     bounds: Rc<Cell<Option<Bounds<Pixels>>>>,
     /// An input method has pre-edit text for this field (never held here): shown as the keyboard hint, and a form
@@ -537,8 +539,9 @@ impl Render for SecureInput {
             self.probe_source();
         }
         self.was_focused = focused;
-        if self.watch.is_none() {
-            self.watch = Some(self.watch(window, cx));
+        let here = window.window_handle();
+        if self.watch.as_ref().is_none_or(|(_, w)| *w != here) {
+            self.watch = Some((self.watch(window, cx), here));
         }
         // A focused field being drawn is in the window; the listeners above cover the frames that don't come.
         self.secure.set(focused, window.is_window_active());
@@ -969,6 +972,7 @@ mod tests {
             "cx.on_blur(&focus, window",
             "cx.observe_window_activation(window",
             "self.secure.set(focused, window.is_window_active())",
+            "self.watch.as_ref().is_none_or(|(_, w)| *w != here)",
         ] {
             assert!(body.contains(needle), "{needle}");
         }

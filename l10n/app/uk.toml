@@ -81,6 +81,11 @@ src = "no cache folder"
 tgt = "немає папки кешу"
 draft = "machine"
 
+[msg.01819a054720106e]
+src = "Move tab to new window"
+tgt = "Перемістити вкладку в нове вікно"
+draft = "machine"
+
 [msg.018b7b17ada9a8a3]
 src = "AI agents are not available on Windows yet."
 tgt = "ШІ-агенти поки недоступні у Windows."
@@ -250,6 +255,11 @@ draft = "machine"
 [msg.0385d62283314e21]
 src = "Move Tab Right"
 tgt = "Перемістити вкладку праворуч"
+draft = "machine"
+
+[msg.0387774171413f52]
+src = "Move tabs to main window"
+tgt = "У головне вікно"
 draft = "machine"
 
 [msg.038cdda75f279882]
@@ -2838,6 +2848,12 @@ draft = "machine"
 [msg.2f02244c46ec6786]
 src = "Next pane"
 tgt = "Наступна панель"
+draft = "machine"
+
+[msg.2f06d4a8dc3163ac]
+ctx = "tab menu"
+src = "Move tab to new window"
+tgt = "Перемістити вкладку в нове вікно"
 draft = "machine"
 
 [msg.2f086dc3a72ae77b]
@@ -7054,6 +7070,12 @@ src = "{n}. {title} — {what}{env}  (focused)"
 tgt = "{n}. {title} — {what}{env}  (у фокусі)"
 draft = "machine"
 
+[msg.7707ad2791ca4ce5]
+ctx = "tab menu"
+src = "Move tab to main window"
+tgt = "Перемістити вкладку в головне вікно"
+draft = "machine"
+
 [msg.7710d868aa1d7c49]
 src = "Favorite (pinned at the top of Hosts)"
 tgt = "Вибране (закріплено вгорі розділу «Хости»)"
@@ -7699,6 +7721,12 @@ src = "Demo mode: workspaces aren't saved"
 tgt = "Демо-режим: робочі області не зберігаються"
 draft = "machine"
 
+[msg.83253551cadcfde8]
+ctx = "tab menu"
+src = "This tab already has a window of its own"
+tgt = "Ця вкладка вже має власне вікно"
+draft = "machine"
+
 [msg.835dcfa781ca1ec5]
 src = "… truncated: the server sent more text than is shown"
 tgt = "… обрізано: сервер надіслав більше тексту, ніж показано"
@@ -8010,6 +8038,11 @@ src = "Show the copy of {name} in the file manager"
 tgt = "Показати копію {name} у файловому менеджері"
 draft = "machine"
 
+[msg.89a62d7d1ec9f598]
+src = "Couldn't open a new window ({error}). The tab stayed where it was."
+tgt = "Не вдалося відкрити нове вікно ({error}). Вкладка залишилася на місці."
+draft = "machine"
+
 [msg.89b8ab2f7a0dc103]
 src = "PROD: press N again or click Duplicate to open {dest} in a new tab"
 tgt = "PROD: натисніть N ще раз або клацніть «Дублювати», щоб відкрити {dest} у новій вкладці"
@@ -8031,6 +8064,12 @@ draft = "machine"
 ctx = "run stage"
 src = "the rest"
 tgt = "решта"
+draft = "machine"
+
+[msg.8a1a874bc4c02e06]
+ctx = "tab menu"
+src = "Only terminal tabs can move to another window"
+tgt = "До іншого вікна можна перенести лише вкладки термінала"
 draft = "machine"
 
 [msg.8a9340a614055f3c]
@@ -8350,6 +8389,11 @@ draft = "machine"
 ctx = "security plate"
 src = "SSH tunnel"
 tgt = "Тунель SSH"
+draft = "machine"
+
+[msg.912a61d793ecb5ef]
+src = "Move tab to main window"
+tgt = "Перемістити вкладку в головне вікно"
 draft = "machine"
 
 [msg.91348a35609af325]
@@ -9564,6 +9608,12 @@ src_other = "{n} items"
 tgt_one = "{n} елемент"
 tgt_few = "{n} елементи"
 tgt_many = "{n} елементів"
+draft = "machine"
+
+[msg.a5ea5dcf2492ad47]
+ctx = "tab menu"
+src = "This tab is already in the main window"
+tgt = "Ця вкладка вже в головному вікні"
 draft = "machine"
 
 [msg.a5f5abdcc47c367a]

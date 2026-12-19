@@ -631,6 +631,14 @@ impl gpui::Render for HistorySheet {
 }
 
 #[cfg(test)]
+impl HistorySheet {
+    /// What the filter holds (UI tests: typing reached the sheet).
+    pub(crate) fn filter_for_test(&self, cx: &App) -> String {
+        self.filter.read(cx).text()
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

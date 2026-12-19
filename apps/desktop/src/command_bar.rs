@@ -726,7 +726,13 @@ impl Workspace {
     /// controls), so the tab bar knows how many tabs fit (APP_REVIEW_R1 #6).
     pub(super) fn tab_bar_tail_w(&self, window: &Window) -> f32 {
         let mut w = 8.0 + 4.0; // min width + right padding
-        if !self.bar_pinned {
+        if self.strip_in(window) != MAIN_STRIP {
+            // A detached window has no command bar: its tab bar is its title bar (issue #342, Fable M-6).
+            w += MIN_DRAG - 8.0;
+            if Self::csd(window) {
+                w += self.caption_count(window) as f32 * CAPTION_BTN;
+            }
+        } else if !self.bar_pinned {
             // Without the command bar the tab bar's empty end is the only place to grab the window (BUG-129).
             w += MIN_DRAG - 8.0 + ICON_BTN;
             if Self::csd(window) {
@@ -737,7 +743,11 @@ impl Workspace {
     }
 
     pub(super) fn tab_bar_tail(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let unpinned = !self.bar_pinned;
+        // A detached window has no command bar: the empty end of its tab bar moves the window, and with client-side
+        // decorations it draws the window controls (issue #342, Fable M-6). No ☰: the command bar is the main
+        // window's.
+        let detached = self.strip_in(window) != MAIN_STRIP;
+        let unpinned = !self.bar_pinned || detached;
         div()
             .flex_1()
             .min_w(px(8.0))
@@ -777,13 +787,15 @@ impl Workspace {
                 cx,
             ))
             .when(unpinned, |d| {
-                d.child(
-                    Self::bar_icon_button("tb-show-bar", "menu", tr!("Menus and commands"), cx)
-                        .when(self.bar_peek, |d| d.bg(c(color::SELECTED)))
-                        .on_click(cx.listener(|_, _, window, cx| {
-                            window.dispatch_action(Box::new(ShowCommandBar), cx)
-                        })),
-                )
+                d.when(!detached, |d| {
+                    d.child(
+                        Self::bar_icon_button("tb-show-bar", "menu", tr!("Menus and commands"), cx)
+                            .when(self.bar_peek, |d| d.bg(c(color::SELECTED)))
+                            .on_click(cx.listener(|_, _, window, cx| {
+                                window.dispatch_action(Box::new(ShowCommandBar), cx)
+                            })),
+                    )
+                })
                 .when(Self::csd(window), |d| {
                     d.child(self.caption_controls(window, cx))
                 })
@@ -852,9 +864,17 @@ impl Workspace {
                     tr!(ctx = "window control", "Close"),
                     true,
                 )
+                .debug_selector(|| "wc-close".into())
                 .on_click(cx.listener(|ws, _, window, cx| {
-                    if ws.request_quit(window, cx) {
-                        cx.quit();
+                    // A detached window's drawn close button is its close button (issue #342, Fable M-6).
+                    let s = ws.strip_in(window);
+                    if s != MAIN_STRIP {
+                        let win = ws.strips[s].win;
+                        if ws.detached_should_close(win, window, cx) {
+                            window.remove_window();
+                        }
+                    } else if ws.request_quit(window, cx) {
+                        quit_app(cx);
                     }
                 })),
             )

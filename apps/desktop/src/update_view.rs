@@ -354,7 +354,7 @@ impl Workspace {
         let work = self.quit_work(cx);
         if !crate::updates::restart_asks(live, self.editor.is_some(), &work) {
             self.upd.restart_after = true;
-            cx.quit();
+            quit_app(cx);
             return;
         }
         self.upd_sheet = Some(UpdateSheet {
@@ -394,7 +394,7 @@ impl Workspace {
                     self.upd.revert_on_quit = true;
                 }
                 self.upd_sheet = None;
-                cx.quit();
+                quit_app(cx);
             }
             SheetAction::Nothing => return,
         }

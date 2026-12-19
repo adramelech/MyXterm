@@ -33,6 +33,8 @@ pub(super) struct EditsGuard {
     selected: usize,
     armed: bool,
     focus: FocusHandle,
+    /// Issue #342 (Fable M-1): the window it was asked in, the only one that draws it (its keyboard is there).
+    win: super::strips::WinId,
 }
 
 /// The card's words (pure, tested).
@@ -202,7 +204,9 @@ impl Workspace {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         self.menu = None;
+        let win = self.strips[self.strip_in(window)].win;
         self.edits_guard = Some(EditsGuard {
+            win,
             conns,
             then,
             lines,
@@ -248,12 +252,10 @@ impl Workspace {
             GuardThen::Quit { window_close } => {
                 if self.request_quit(window, cx) {
                     if !window_close {
-                        cx.quit();
+                        quit_app(cx);
                     } else {
-                        // What the close button's handler does when nothing asks (workspace.rs).
-                        if cx.windows().len() <= 1 {
-                            self.shutdown(cx);
-                        }
+                        // What the main window's close handler does when nothing asks (Fable M-3: one function).
+                        self.main_window_closes(cx);
                         window.remove_window();
                     }
                 }
@@ -364,8 +366,18 @@ impl Workspace {
             .into_any_element()
     }
 
-    pub(super) fn edits_guard_box(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
-        let g = self.edits_guard.as_ref()?;
+    /// Whether the open card was asked in window `win`.
+    pub(super) fn edits_guard_in(&self, win: super::strips::WinId) -> bool {
+        self.edits_guard.as_ref().is_some_and(|g| g.win == win)
+    }
+
+    /// The card, in window `win` only (the one it was asked in).
+    pub(super) fn edits_guard_box(
+        &self,
+        win: super::strips::WinId,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement> {
+        let g = self.edits_guard.as_ref().filter(|g| g.win == win)?;
         let quit = matches!(
             g.then,
             GuardThen::Quit {
@@ -399,6 +411,7 @@ impl Workspace {
                 .child(
                     div()
                         .id("edits-guard")
+                        .debug_selector(|| "edits-guard".into())
                         .track_focus(&g.focus)
                         .on_action(cx.listener(|ws, _: &FocusNextControl, _, cx| {
                             if let Some(g) = ws.edits_guard.as_mut() {

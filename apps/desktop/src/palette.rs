@@ -447,6 +447,23 @@ pub fn commands() -> Vec<Cmd> {
             "",
             MovePaneToTab
         ),
+        // Issue #342: the tab menu has them too (Move tab ›).
+        p!(
+            "a-tab-new-window",
+            PANE,
+            "desktop",
+            tr!("Move tab to new window"),
+            crate::tab_menu::NEW_WINDOW_SHORTCUT,
+            MoveTabToNewWindow
+        ),
+        p!(
+            "a-tab-main-window",
+            PANE,
+            "desktop",
+            tr!("Move tab to main window"),
+            "",
+            MoveTabToMainWindow
+        ),
         c!(
             "a-layout",
             PANE,

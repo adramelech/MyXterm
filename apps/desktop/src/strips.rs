@@ -8,7 +8,9 @@
 //! There is no implicit strip: "the active tab" is always asked of a strip ([`Workspace::active_of`]), found from the
 //! window the user acts in ([`Workspace::strip_in`]) or from the tab an event is about ([`Workspace::strip_of`]).
 //! Adding and removing tabs goes through [`Workspace::push_tab`], [`Workspace::insert_tab`] and
-//! [`Workspace::remove_tab`], which keep the strips' lengths right.
+//! [`Workspace::remove_tab`], which keep the strips' lengths right. The list itself is a [`Tabs`]: outside this file
+//! it can be read and its tabs changed in place, but not grown, shrunk or reordered, so that rule is checked by the
+//! compiler (Fable S1).
 
 use super::*;
 use gpui::AnyWindowHandle;
@@ -25,24 +27,83 @@ impl WinId {
 /// The strip of the main window.
 pub(super) const MAIN_STRIP: usize = 0;
 
+/// Every open tab, grouped by window (see the module comment). Read access, and each tab's own state, everywhere;
+/// adding, removing and reordering only here.
+pub(super) struct Tabs(Vec<Tab>);
+
+impl Tabs {
+    pub(super) fn new() -> Self {
+        Self(Vec::new())
+    }
+
+    pub(super) fn get_mut(&mut self, i: usize) -> Option<&mut Tab> {
+        self.0.get_mut(i)
+    }
+
+    pub(super) fn iter_mut(&mut self) -> std::slice::IterMut<'_, Tab> {
+        self.0.iter_mut()
+    }
+}
+
+impl std::ops::Deref for Tabs {
+    type Target = [Tab];
+
+    fn deref(&self) -> &[Tab] {
+        &self.0
+    }
+}
+
+impl std::ops::IndexMut<usize> for Tabs {
+    fn index_mut(&mut self, i: usize) -> &mut Tab {
+        &mut self.0[i]
+    }
+}
+
+impl<I: std::slice::SliceIndex<[Tab]>> std::ops::Index<I> for Tabs {
+    type Output = I::Output;
+
+    fn index(&self, i: I) -> &I::Output {
+        &self.0[i]
+    }
+}
+
+impl<'a> IntoIterator for &'a Tabs {
+    type Item = &'a Tab;
+    type IntoIter = std::slice::Iter<'a, Tab>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
 /// One window's tabs (see the module comment).
 pub(super) struct Strip {
     pub(super) win: WinId,
-    /// The window that draws this strip.
-    pub(super) handle: AnyWindowHandle,
+    /// The window that draws this strip; `None` for a moment while a new window is being opened for it.
+    pub(super) handle: Option<AnyWindowHandle>,
     /// How many of `Workspace::tabs` belong to this strip.
     len: usize,
     /// The active tab, counted from the strip's first tab.
     active: usize,
+    /// A detached window's root focus (the main window's is `Workspace::focus`): where its keyboard rests when no
+    /// tab content has it, so the window's actions still reach the workspace.
+    pub(super) focus: Option<FocusHandle>,
+    /// The OS title last given to a detached window (set again only when it changes).
+    pub(super) title: String,
+    /// What had the detached window's keyboard when it last drew (Fable M-2, `watch_focus`).
+    pub(super) seen_focus: Option<gpui::WeakFocusHandle>,
 }
 
 impl Strip {
-    pub(super) fn new(win: WinId, handle: AnyWindowHandle) -> Self {
+    pub(super) fn new(win: WinId, handle: Option<AnyWindowHandle>) -> Self {
         Self {
             win,
             handle,
             len: 0,
             active: 0,
+            focus: None,
+            title: String::new(),
+            seen_focus: None,
         }
     }
 }
@@ -57,7 +118,7 @@ impl Workspace {
 
     /// The strip drawn by the window `handle`, if any.
     pub(super) fn strip_of_handle(&self, handle: AnyWindowHandle) -> Option<usize> {
-        self.strips.iter().position(|s| s.handle == handle)
+        self.strips.iter().position(|s| s.handle == Some(handle))
     }
 
     /// The strip of the window `win`, while it is open.
@@ -79,7 +140,8 @@ impl Workspace {
         start..start + self.strips.get(s).map_or(0, |s| s.len)
     }
 
-    /// The strip that holds tab `ti` (the last strip for an index past the end).
+    /// The strip that holds tab `ti`; the main window's for an index past the end (`usize::MAX` from an empty
+    /// strip never picks a detached window, Fable S2).
     pub(super) fn strip_of(&self, ti: usize) -> usize {
         let mut end = 0;
         for (s, strip) in self.strips.iter().enumerate() {
@@ -88,7 +150,7 @@ impl Workspace {
                 return s;
             }
         }
-        self.strips.len().saturating_sub(1)
+        MAIN_STRIP
     }
 
     /// The active tab of strip `s`, as an index into `tabs`; `usize::MAX` (no tab) when the strip is empty.
@@ -129,7 +191,7 @@ impl Workspace {
     pub(super) fn insert_tab(&mut self, s: usize, at: usize, tab: Tab) -> usize {
         let range = self.strip_range(s);
         let at = at.clamp(range.start, range.end);
-        self.tabs.insert(at, tab);
+        self.tabs.0.insert(at, tab);
         if let Some(strip) = self.strips.get_mut(s) {
             if strip.len > 0 {
                 // A position left past the end by a removal means the last tab.
@@ -147,7 +209,7 @@ impl Workspace {
     /// is shown next, as it did before strips.
     pub(super) fn remove_tab(&mut self, ti: usize) -> Tab {
         let s = self.strip_of(ti);
-        let tab = self.tabs.remove(ti);
+        let tab = self.tabs.0.remove(ti);
         if let Some(strip) = self.strips.get_mut(s) {
             strip.len -= 1;
         }
@@ -194,66 +256,7 @@ impl Workspace {
         }
         let to = to.clamp(range.start, range.end - 1);
         let active = self.active_of(s);
-        let active = crate::tab_menu::move_item(&mut self.tabs, from, to, active);
+        let active = crate::tab_menu::move_item(&mut self.tabs.0, from, to, active);
         self.set_active(s, active);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    /// Design 2a-2 / Fable: there is no implicit single strip. Nothing outside this file reads or writes the old
-    /// `active` field, and only this file changes the tab list's length (so a strip's length is never stale).
-    #[test]
-    fn every_tab_list_change_goes_through_the_strips() {
-        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
-        let mut bad = vec![];
-        for e in std::fs::read_dir(dir).expect("src") {
-            let p = e.expect("entry").path();
-            if p.extension().is_none_or(|x| x != "rs")
-                || p.file_name().is_some_and(|n| n == "strips.rs")
-            {
-                continue;
-            }
-            let src = std::fs::read_to_string(&p).expect("read");
-            // Production code only: up to the first test module.
-            let code = src
-                .find("#[cfg(test)]\nmod ")
-                .map_or(src.as_str(), |at| &src[..at]);
-            let mut owner = "";
-            for (n, line) in code.lines().enumerate() {
-                if line.starts_with("impl") {
-                    owner = line;
-                }
-                let l = line.trim_start();
-                // Other types have an `active` of their own; only the workspace's code is checked.
-                if l.starts_with("//") || !owner.contains(" Workspace {") {
-                    continue;
-                }
-                for banned in [
-                    "self.active ",
-                    "self.active;",
-                    "self.active)",
-                    "self.active,",
-                    "ws.active ",
-                    "ws.active)",
-                    "ws.active,",
-                    "self.tabs.push(",
-                    "self.tabs.insert(",
-                    "self.tabs.remove(",
-                    "ws.tabs.push(",
-                    "ws.tabs.remove(",
-                    "move_item(&mut self.tabs",
-                ] {
-                    if l.contains(banned) {
-                        bad.push(format!("{}:{}: {}", p.display(), n + 1, l));
-                    }
-                }
-            }
-        }
-        assert!(
-            bad.is_empty(),
-            "tab list changes outside the strips:\n{}",
-            bad.join("\n")
-        );
     }
 }

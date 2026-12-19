@@ -126,7 +126,9 @@ impl Workspace {
                 .filter(|id| self.session_password(id).is_some()),
             _ => None,
         };
-        self.menu = Some(ContextMenu { target, at });
+        let win = self.strips[self.strip_in(window)].win;
+        self.drop_floating_elsewhere(win, cx);
+        self.menu = Some(ContextMenu { target, at, win });
         window.focus(&self.menu_focus, cx);
         cx.notify();
     }
@@ -335,6 +337,9 @@ impl Workspace {
             panes: 0,
             join_targets: Vec::new(),
             moves: self.move_blocked().map_or(Ok(()), Err),
+            new_window: self.new_window_blocked(i).map_or(Ok(()), Err),
+            main_window: (self.strip_of(i) != MAIN_STRIP)
+                .then(|| self.window_move_blocked(i).map_or(Ok(()), Err)),
         };
         match tab {
             Tab::Home => return None,
@@ -570,6 +575,16 @@ impl Workspace {
                 // Focus goes to the moved pane, not back to what had it before the menu.
                 self.menu_return = None;
                 self.pane_to_new_tab(i, window, cx);
+            }
+            // Focus goes to the moved tab in its new window; this window's to its neighbour (never back to the
+            // moved tab, Fable M4).
+            (Action::ToNewWindow, Some(i)) => {
+                self.menu_return = None;
+                self.move_tab_to_new_window(i, window, cx);
+            }
+            (Action::ToMainWindow, Some(i)) => {
+                self.menu_return = None;
+                self.move_tab_to_main(i, window, cx);
             }
             (Action::JoinInto(n), Some(i)) => {
                 self.menu_return = None;
@@ -902,6 +917,10 @@ impl Workspace {
             return;
         }
         if crate::close_sheet::disconnect_asks(&live, &self.sharing_of(i, cx)) {
+            if self.sheet_taken_elsewhere(window, cx) {
+                return;
+            }
+            self.claim_sheet(window);
             self.menu = None;
             self.pending_pane = None;
             self.pending_quit = false;
@@ -980,6 +999,7 @@ impl Workspace {
             return;
         };
         self.pending_close = None;
+        self.pending_window = None;
         if std::mem::take(&mut self.pending_disconnect) {
             if let Some(&i) = tabs.first() {
                 self.disconnect_now(i, cx);

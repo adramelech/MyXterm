@@ -556,6 +556,11 @@ pub(crate) fn cancel_button() -> &'static str {
     tr!(button, "Cancel")
 }
 
+/// Issue #342: the middle button when closing a detached window with live sessions: they stay, in the main window.
+pub(crate) fn move_to_main_button() -> &'static str {
+    tr!(button, "Move tabs to main window")
+}
+
 /// The confirm button: Disconnect, Quit (nothing remote), or Close and disconnect.
 pub(crate) fn confirm_button(disconnect: bool, quit_nothing_remote: bool) -> &'static str {
     if disconnect {
