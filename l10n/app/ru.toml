@@ -8902,6 +8902,11 @@ src = "your file manager"
 tgt = "ваш файловый менеджер"
 draft = "machine"
 
+[msg.9a235e5df20e1978]
+src = "Text pointer over the terminal"
+tgt = "Текстовый указатель над терминалом"
+draft = "machine"
+
 [msg.9a4ef95860e7c702]
 src = "SSH tunnel failed"
 tgt = "SSH-туннель не удался"
@@ -13114,6 +13119,11 @@ src = "If your keyring is asking to be unlocked, answer it."
 tgt = "Если связка ключей просит разблокировки, ответьте на запрос."
 draft = "machine"
 
+[msg.e10d198c179cf166]
+src = "The mouse pointer over terminal text is the text (I-beam) pointer, as in MobaXterm and Linux terminals. It turns into the arrow while a program such as mc, htop or tmux uses the mouse, and into a hand over a link. Off: always the arrow."
+tgt = "Над текстом терминала указатель мыши — текстовый (I-образный), как в MobaXterm и терминалах Linux. Он становится стрелкой, пока мышью пользуется программа вроде mc, htop или tmux, и рукой над ссылкой. Выкл.: всегда стрелка."
+draft = "machine"
+
 [msg.e11eccd8adfba298]
 src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}: нажмите «Отправить» ещё раз, чтобы записать эти файлы на этот хост."
@@ -14167,6 +14177,12 @@ draft = "machine"
 [msg.f12d5ed63709f009]
 src = "Couldn't start the session: {e}"
 tgt = "Не удалось запустить сессию: {e}"
+draft = "machine"
+
+[msg.f139dd0f8084cc26]
+ctx = "setting search words"
+src = "mouse, pointer, cursor, i-beam, ibeam, arrow, text cursor, mouse cursor"
+tgt = "мышь, указатель, курсор, i-образный, ibeam, стрелка, текстовый курсор, курсор мыши, mouse, pointer"
 draft = "machine"
 
 [msg.f18ec7e63bcdfa12]

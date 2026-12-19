@@ -136,7 +136,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 49] = [
+pub(crate) const SETTINGS: [SettingDef; 50] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -491,6 +491,22 @@ pub(crate) const SETTINGS: [SettingDef; 49] = [
             tr!(
                 ctx = "setting search words",
                 "putty, copy, select, selection, clipboard, mouse, auto copy, highlight to copy"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // Issue #391: the I-beam pointer over terminal text.
+    SettingDef {
+        id: "text_pointer",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Text pointer over the terminal").into()),
+        help: Msg(|| {
+            tr!("The mouse pointer over terminal text is the text (I-beam) pointer, as in MobaXterm and Linux terminals. It turns into the arrow while a program such as mc, htop or tmux uses the mouse, and into a hand over a link. Off: always the arrow.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "mouse, pointer, cursor, i-beam, ibeam, arrow, text cursor, mouse cursor"
             )
         }),
         needs: Needs::Now,
@@ -1048,6 +1064,7 @@ impl Workspace {
             "highlight_output" => self.highlight != d.highlight_output,
             "highlight_rich" => self.highlight_rich != d.highlight_rich,
             "copy_on_select" => self.copy_on_select != d.copy_on_select,
+            "text_pointer" => self.text_pointer != d.text_pointer,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
@@ -1107,6 +1124,10 @@ impl Workspace {
             "copy_on_select" => {
                 self.copy_on_select = d.copy_on_select;
                 crate::terminal_view::set_copy_on_select(self.copy_on_select);
+            }
+            "text_pointer" => {
+                self.text_pointer = d.text_pointer;
+                crate::terminal_view::set_text_pointer(self.text_pointer);
             }
             "mouse_paste" => {
                 self.mouse_paste = d.mouse_paste;
@@ -1438,6 +1459,20 @@ impl Workspace {
                     |ws, _, cx| {
                         ws.copy_on_select = !ws.copy_on_select;
                         crate::terminal_view::set_copy_on_select(ws.copy_on_select);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "text_pointer" => self
+                .switch(
+                    "set-text-pointer",
+                    self.text_pointer,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.text_pointer = !ws.text_pointer;
+                        crate::terminal_view::set_text_pointer(ws.text_pointer);
                         ws.save_settings();
                         cx.notify();
                     },
@@ -2498,7 +2533,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 49] = [
+const SETTING_RESET_IDS: [&str; 50] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2523,6 +2558,7 @@ const SETTING_RESET_IDS: [&str; 49] = [
     "reset-highlight",
     "reset-highlight-rich",
     "reset-copy-on-select",
+    "reset-text-pointer",
     "reset-mouse-paste",
     "reset-ctrl-page-tabs",
     "reset-confirm-close",

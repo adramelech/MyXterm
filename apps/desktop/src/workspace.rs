@@ -368,7 +368,24 @@ enum MenuTarget {
     /// The "+" button's menu (issue #356): the strip's commands and these recent saved sessions (ids, captured when
     /// the menu opened, so a session opened meanwhile can't shift a row onto another host).
     Plus(Vec<String>),
+    /// Issue #391: a terminal pane's right-click menu, by the pane's entity (never "the focused pane": a click
+    /// elsewhere while the menu is up can't retarget it to another host).
+    Pane(gpui::EntityId),
 }
+
+/// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
+/// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
+const PANE_MENU: [Option<(&str, &str)>; 9] = [
+    Some(("a-copy", "pm-copy")),
+    Some(("a-paste", "pm-paste")),
+    None,
+    Some(("a-find", "pm-find")),
+    Some(("a-save-out", "pm-save")),
+    Some(("a-clear", "pm-clear")),
+    None,
+    Some(("a-split-r", "pm-split-r")),
+    Some(("a-split-d", "pm-split-d")),
+];
 
 /// DES-007 §5.1.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -579,6 +596,8 @@ pub struct Workspace {
     highlight_rich: bool,
     /// "Copy on select" and "Paste with the mouse" (TERM-124), app-wide, both off by default.
     copy_on_select: bool,
+    /// Issue #391: the I-beam pointer over terminal text.
+    text_pointer: bool,
     mouse_paste: crate::app_settings::MousePaste,
     /// "New tab button" (issue #356): what a click on "+" opens, and the saved session for `PlusOpens::Saved`.
     plus_opens: crate::app_settings::PlusOpens,
@@ -968,6 +987,10 @@ impl Workspace {
             copy_on_select: {
                 crate::terminal_view::set_copy_on_select(settings.copy_on_select);
                 settings.copy_on_select
+            },
+            text_pointer: {
+                crate::terminal_view::set_text_pointer(settings.text_pointer);
+                settings.text_pointer
             },
             mouse_paste: {
                 crate::terminal_view::set_mouse_paste(settings.mouse_paste);
@@ -2185,6 +2208,10 @@ impl Workspace {
                 TerminalEvent::Pasted(text) => ws.mirror(view, cx, |v, cx| v.send_paste(text, cx)),
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(view, req, cx),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
+                TerminalEvent::ContextMenu(at) => {
+                    ws.follow_pane_focus(view, window, cx);
+                    ws.open_menu(MenuTarget::Pane(view.entity_id()), *at, cx);
+                }
                 TerminalEvent::Log(t) => ws.tell_log(t.clone(), cx),
                 TerminalEvent::AssignCredential {
                     session,
@@ -7793,6 +7820,7 @@ impl Workspace {
             highlight_output: self.highlight,
             highlight_rich: self.highlight_rich,
             copy_on_select: self.copy_on_select,
+            text_pointer: self.text_pointer,
             mouse_paste: self.mouse_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
             confirm_close_live: self.confirm_close,
@@ -7904,6 +7932,38 @@ impl Workspace {
             "a-theme-hc" => self.theme_choice == T::HighContrast,
             _ => false,
         }
+    }
+
+    /// The pane with view entity `id` in any tab.
+    fn pane_view(&self, id: gpui::EntityId) -> Option<Entity<TerminalView>> {
+        self.tabs.iter().find_map(|t| match t {
+            Tab::Terminal(t) => t
+                .panes
+                .iter()
+                .find(|p| p.view.entity_id() == id)
+                .map(|p| p.view.clone()),
+            _ => None,
+        })
+    }
+
+    /// Runs a row of a pane's right-click menu on that pane (issue #391): the pane takes focus, then the row's
+    /// command goes to it the same way as its shortcut. A pane closed meanwhile gets nothing.
+    fn run_pane_menu(
+        &mut self,
+        pane: gpui::EntityId,
+        action: Box<dyn gpui::Action>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.menu = None;
+        let Some(view) = self.pane_view(pane) else {
+            cx.notify();
+            return;
+        };
+        window.focus(&view.focus_handle(cx), cx);
+        self.follow_pane_focus(&view, window, cx);
+        window.dispatch_action(action, cx);
+        cx.notify();
     }
 
     fn open_menu(
@@ -8534,6 +8594,37 @@ impl Workspace {
                                 cx.notify();
                             })),
                     );
+                }
+            }
+            MenuTarget::Pane(pane) => {
+                let pane = *pane;
+                let has_selection = self
+                    .pane_view(pane)
+                    .is_some_and(|v| v.read(cx).has_selection());
+                let cmds = crate::palette::commands();
+                for row in PANE_MENU {
+                    let Some((id, row_id)) = row else {
+                        items = items.child(sep());
+                        continue;
+                    };
+                    let Some(cmd) = cmds.iter().find(|c| c.id == id) else {
+                        continue;
+                    };
+                    let action = cmd.action;
+                    // Copy with nothing selected is greyed, not hidden: the menu keeps its shape.
+                    let enabled = id != "a-copy" || has_selection;
+                    let mut item = Self::menu_item(row_id, cmd.icon, cmd.label.to_string(), false)
+                        .when(!cmd.shortcut.is_empty(), |d| {
+                            d.child(Self::menu_shortcut(cmd.shortcut))
+                        });
+                    item = if enabled {
+                        item.on_click(cx.listener(move |ws, _, window, cx| {
+                            ws.run_pane_menu(pane, action(), window, cx)
+                        }))
+                    } else {
+                        item.opacity(0.45).cursor_default()
+                    };
+                    items = items.child(item);
                 }
             }
             MenuTarget::Theme => {
@@ -9893,6 +9984,25 @@ pub(crate) fn labels_test_lock() -> std::sync::MutexGuard<'static, ()> {
 
 #[cfg(test)]
 mod tests {
+    /// Issue #391: every row of a pane's right-click menu is a real command (label, icon and shortcut come from it),
+    /// the row ids are unique, and no separator is first, last or doubled.
+    #[test]
+    fn the_pane_menu_rows_are_real_commands() {
+        let cmds = crate::palette::commands();
+        let mut ids = std::collections::HashSet::new();
+        for (cmd, row) in PANE_MENU.iter().flatten() {
+            assert!(cmds.iter().any(|c| c.id == *cmd), "{cmd} is not a command");
+            assert!(ids.insert(*row), "{row} twice");
+        }
+        assert!(PANE_MENU.first().is_some_and(Option::is_some));
+        assert!(PANE_MENU.last().is_some_and(Option::is_some));
+        assert!(
+            PANE_MENU
+                .windows(2)
+                .all(|w| w[0].is_some() || w[1].is_some())
+        );
+    }
+
     /// BUG-089: every kind of saved session counts for the credential it signs in with (the report: a Telnet
     /// session), and a proxy password is a use too; a session counts once per credential.
     #[test]

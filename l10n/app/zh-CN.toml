@@ -8718,6 +8718,11 @@ src = "your file manager"
 tgt = "你的文件管理器"
 draft = "machine"
 
+[msg.9a235e5df20e1978]
+src = "Text pointer over the terminal"
+tgt = "终端上显示文本指针"
+draft = "machine"
+
 [msg.9a4ef95860e7c702]
 src = "SSH tunnel failed"
 tgt = "SSH 隧道失败"
@@ -12844,6 +12849,11 @@ src = "If your keyring is asking to be unlocked, answer it."
 tgt = "如果你的密钥环要求解锁，请予以响应。"
 draft = "machine"
 
+[msg.e10d198c179cf166]
+src = "The mouse pointer over terminal text is the text (I-beam) pointer, as in MobaXterm and Linux terminals. It turns into the arrow while a program such as mc, htop or tmux uses the mouse, and into a hand over a link. Off: always the arrow."
+tgt = "在终端文本上，鼠标指针显示为文本指针（I 形），与 MobaXterm 和 Linux 终端一致。当 mc、htop 或 tmux 等程序使用鼠标时变为箭头，悬停在链接上时变为手形。关闭：始终为箭头。"
+draft = "machine"
+
 [msg.e11eccd8adfba298]
 src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}：请再按一次“发送”，将这些文件写入此主机。"
@@ -13875,6 +13885,12 @@ draft = "machine"
 [msg.f12d5ed63709f009]
 src = "Couldn't start the session: {e}"
 tgt = "无法启动会话：{e}"
+draft = "machine"
+
+[msg.f139dd0f8084cc26]
+ctx = "setting search words"
+src = "mouse, pointer, cursor, i-beam, ibeam, arrow, text cursor, mouse cursor"
+tgt = "鼠标, 指针, 光标, I 形, ibeam, 箭头, 文本光标, 鼠标指针, mouse, pointer"
 draft = "machine"
 
 [msg.f18ec7e63bcdfa12]

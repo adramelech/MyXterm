@@ -113,11 +113,13 @@ pub fn telnet_spec(host: &str, port: u16, term: &str, size: (u16, u16)) -> Strea
     // UI tests open saved Telnet sessions on the documentation range 192.0.2.0/24 (RFC 5737). A real dial there ends
     // whenever the CI network decides (no route at once, or a SYN timeout tens of seconds later), and that thread
     // waking the GPUI test scheduler made `reopen_dropped_ui_tests` and `middle_click_ui_tests` fail as "not
-    // deterministic". In test builds such a stream never opens, like the parked streams of the other UI tests.
+    // deterministic". In test builds such a stream never opens, like the parked streams of the other UI tests, and
+    // shows no "Connecting…" line: the reader thread draws that line and wakes the view, which the test scheduler
+    // also counts as outside activity (BUG-197).
     #[cfg(test)]
     if cfg.host.starts_with("192.0.2.") {
         return StreamSpec {
-            connecting,
+            connecting: None,
             connect: Box::new(|| {
                 loop {
                     std::thread::park();

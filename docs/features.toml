@@ -3687,3 +3687,19 @@ acceptance = '''
 2. A split tab is marked once for output in any of its panes; a flood of output is one event. [all]
 3. The mark never changes the tab's width; it is also said in words in the tooltip. [all]
 '''
+[[feature]]
+id = "TERM-141"
+name = "Text (I-beam) pointer over terminal text and a right-click menu in terminal panes"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "both"
+source = "GitHub issue #391 (Ganesh-TNL)"
+notes = "2026-12-19: Settings > Terminal > \"Text pointer over the terminal\" (on by default): the I-beam over the text, the arrow while a program has the mouse, a hand over a link, the arrow over the scrollbar's grab zone. A right click opens the pane's menu (Copy, greyed without a selection; Paste; Find in scrollback; Save output to file; Clear scrollback; Split right; Split down) when \"Paste with the mouse\" gives the right button nothing and no program took the mouse; rows are the palette's commands and run on the pane that was clicked, Paste through the normal paste guard. Tests: terminal_view::mouse_report_tests::a_right_click_asks_for_the_menu_only_when_the_button_is_free, the_pointer_is_text_unless_a_link_a_program_or_the_setting_says_otherwise; workspace::tests::the_pane_menu_rows_are_real_commands. Not verified by hand; no keyboard way to open the menu (the palette has every row)."
+acceptance = '''
+1. Over terminal text the pointer is the I-beam; over a link a hand; while mc/htop/tmux has the mouse the arrow; the setting off gives the arrow. [all]
+2. With "Paste with the mouse" Off or Middle, a right click opens the menu at the pointer; its rows act on that pane. [all]
+3. With a right-click paste or copy setting, or a program that has the mouse, a right click does what it did before. [all]
+'''
+

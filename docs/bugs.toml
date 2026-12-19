@@ -2600,6 +2600,20 @@ notes = "Test: myxterm-sshterm: engine::a_mistyped_one_time_code_never_blames_th
 # the test's fake pane thread can record it just after `connect` returns; the test read the notes at once. Fix: wait for
 # the note before checking the notes. Product code unchanged.
 
+[[bug]]
+id = "BUG-197"
+title = "Flaky UI test `workspace::middle_click_ui_tests` still \"not deterministic\" after BUG-195 (activity on myxterm-stream-read)"
+source = "Local full desktop test runs under load, 2026-12-19 (about 1 in 3)"
+report_date = "2026-12-19"
+affected_version = "0.1.5-dev"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+notes = "Test: myxterm-desktop: workspace::middle_click_ui_tests::a_middle_click_on_a_saved_session_opens_a_new_tab"
+# Root cause: BUG-195 parked the test Telnet stream's dial, but the stream's reader thread still drew the
+# "Connecting to 192.0.2.7:23 (telnet)…" line before calling connect and woke the view from that thread; the GPUI test
+# scheduler panics on activity from another thread. Fix: the parked test stream has no connecting line. Test-only.
+
 # ---------- Found in the RC1 re-test (build 98805c1, report "MyXterm v0.1.0-rc.1 re-test report") ----------
 
 [[regression]]

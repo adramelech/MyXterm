@@ -8712,6 +8712,11 @@ kind = "plain"
 src = "your file manager"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.9a235e5df20e1978]
+kind = "plain"
+src = "Text pointer over the terminal"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.9a4ef95860e7c702]
 kind = "plain"
 src = "SSH tunnel failed"
@@ -12839,6 +12844,11 @@ kind = "plain"
 src = "If your keyring is asking to be unlocked, answer it."
 files = ["apps/desktop/src/vault_io.rs"]
 
+[msg.e10d198c179cf166]
+kind = "plain"
+src = "The mouse pointer over terminal text is the text (I-beam) pointer, as in MobaXterm and Linux terminals. It turns into the arrow while a program such as mc, htop or tmux uses the mouse, and into a hand over a link. Off: always the arrow."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.e11eccd8adfba298]
 kind = "safety"
 src = "PROD {host}: press Send again to write these files on this host."
@@ -13871,6 +13881,12 @@ files = ["apps/desktop/src/close_sheet.rs"]
 kind = "plain"
 src = "Couldn't start the session: {e}"
 files = ["apps/desktop/src/platform.rs"]
+
+[msg.f139dd0f8084cc26]
+kind = "plain"
+ctx = "setting search words"
+src = "mouse, pointer, cursor, i-beam, ibeam, arrow, text cursor, mouse cursor"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f18ec7e63bcdfa12]
 kind = "plain"

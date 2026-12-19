@@ -262,6 +262,10 @@ pub struct Settings {
     /// when the button is released. Off by default.
     #[serde(default)]
     pub copy_on_select: bool,
+    /// "Text pointer over the terminal" (issue #391): the I-beam pointer over terminal text, as MobaXterm and Linux
+    /// terminals show it. On by default; off keeps the arrow.
+    #[serde(default = "yes")]
+    pub text_pointer: bool,
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
@@ -580,6 +584,7 @@ impl Default for Settings {
             rdp_client: RdpClient::Builtin,
             vnc_client: VncClient::Builtin,
             copy_on_select: false,
+            text_pointer: true,
             mouse_paste: MousePaste::Off,
             ctrl_page_switches_tabs: true,
             confirm_close_live: true,

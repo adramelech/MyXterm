@@ -8900,6 +8900,11 @@ src = "your file manager"
 tgt = "seu gerenciador de arquivos"
 draft = "machine"
 
+[msg.9a235e5df20e1978]
+src = "Text pointer over the terminal"
+tgt = "Ponteiro de texto sobre o terminal"
+draft = "machine"
+
 [msg.9a4ef95860e7c702]
 src = "SSH tunnel failed"
 tgt = "O túnel SSH falhou"
@@ -13112,6 +13117,11 @@ src = "If your keyring is asking to be unlocked, answer it."
 tgt = "Se o seu chaveiro pedir para ser desbloqueado, responda."
 draft = "machine"
 
+[msg.e10d198c179cf166]
+src = "The mouse pointer over terminal text is the text (I-beam) pointer, as in MobaXterm and Linux terminals. It turns into the arrow while a program such as mc, htop or tmux uses the mouse, and into a hand over a link. Off: always the arrow."
+tgt = "Sobre o texto do terminal, o ponteiro do mouse é o de texto (barra em I), como no MobaXterm e nos terminais Linux. Ele vira uma seta enquanto um programa como mc, htop ou tmux usa o mouse, e uma mão sobre um link. Desligado: sempre a seta."
+draft = "machine"
+
 [msg.e11eccd8adfba298]
 src = "PROD {host}: press Send again to write these files on this host."
 tgt = "PROD {host}: pressione Enviar novamente para gravar estes arquivos neste host."
@@ -14165,6 +14175,12 @@ draft = "machine"
 [msg.f12d5ed63709f009]
 src = "Couldn't start the session: {e}"
 tgt = "Não foi possível iniciar a sessão: {e}"
+draft = "machine"
+
+[msg.f139dd0f8084cc26]
+ctx = "setting search words"
+src = "mouse, pointer, cursor, i-beam, ibeam, arrow, text cursor, mouse cursor"
+tgt = "mouse, ponteiro, cursor, barra em i, ibeam, seta, cursor de texto, cursor do mouse, pointer"
 draft = "machine"
 
 [msg.f18ec7e63bcdfa12]
