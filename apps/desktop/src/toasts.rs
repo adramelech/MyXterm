@@ -235,6 +235,7 @@ impl Workspace {
     /// activated or deactivated, pointer on or off it), and removes it as seen once its full time has counted. One
     /// one-shot timer at a time; nothing runs while it is paused.
     pub(crate) fn update_toast_clock(&mut self, cx: &mut Context<Self>) {
+        eprintln!("IDLEDBG update_toast_clock");
         // A stack held back over an agent card (MCP-001) is not on screen: its time doesn't count either.
         #[cfg(feature = "agents")]
         let active = self.win_active && !self.agents.toasts_held;
@@ -280,6 +281,7 @@ impl Workspace {
         cx.spawn(async move |ws, cx| {
             cx.background_executor().timer(after).await;
             let _ = ws.update(cx, |ws, cx| {
+                eprintln!("IDLEDBG expire_toast fired {id} hover={:?}", ws.toast_hover);
                 if ws.toast_hover == Some(id) {
                     Self::expire_toast(id, HOVER_RECHECK, cx);
                     return;
@@ -335,6 +337,7 @@ impl Workspace {
     }
 
     pub(crate) fn toast_stack(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+        eprintln!("IDLEDBG toast_stack n={} texts={:?}", self.toasts.len(), self.toasts.iter().map(|t| t.text.clone()).collect::<Vec<_>>());
         if self.toasts.is_empty() {
             return None;
         }
@@ -475,9 +478,12 @@ impl Workspace {
                     move |b, window, cx| {
                         height.set(Some(b.size.height));
                         // A new place asks for one more frame, so the agent card is judged against it (review M7).
-                        if cell.replace(Some(b)) != Some(b) {
+                        let old = cell.replace(Some(b));
+                        eprintln!("IDLEDBG toast canvas {:?} old={old:?} new={b:?}", window.window_handle().window_id());
+                        if old != Some(b) {
                             let handle = window.window_handle();
                             cx.defer(move |cx| {
+                                eprintln!("IDLEDBG toast canvas refresh {:?}", handle.window_id());
                                 let _ = handle.update(cx, |_, window, _| window.refresh());
                             });
                         }

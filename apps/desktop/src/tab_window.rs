@@ -132,6 +132,7 @@ pub(super) mod hooks {
     pub(crate) fn count_render(window: &gpui::Window) {
         let id = window.window_handle().window_id();
         RENDERS.with(|r| *r.borrow_mut().entry(id).or_default() += 1);
+        eprintln!("IDLEDBG render {id:?} size={:?}", window.bounds().size);
     }
 
     pub(crate) fn renders(id: gpui::WindowId) -> usize {
@@ -599,6 +600,15 @@ impl Workspace {
     ) -> gpui::AnyElement {
         #[cfg(test)]
         hooks::count_render(window);
+        #[cfg(all(test, feature = "agents"))]
+        eprintln!(
+            "IDLEDBG detached render: vp={:?} bounds={:?} active={} place={:?} cell={:?}",
+            window.viewport_size(),
+            window.bounds(),
+            window.is_window_active(),
+            self.agents.toast_place,
+            self.agents.toast_bounds.get()
+        );
         let win = self.strips[s].win;
         self.watch_focus(s, window, cx);
         let content: Option<gpui::AnyElement> = match self.tabs.get(self.active_of(s)) {
@@ -2171,15 +2181,18 @@ mod ui_tests {
             )
         };
         assert!(count().0 > 0 && count().1 > 0, "both windows drew");
+        eprintln!("IDLEDBG ---- step1 start {:?}", count());
         // A window just opened may still draw a settling frame (seen on Linux CI): idle is measured from the next
         // 10 s step on.
         cx.executor()
             .advance_clock(std::time::Duration::from_secs(10));
         cx.run_until_parked();
         let (m0, b0) = count();
+        eprintln!("IDLEDBG ---- step2 start {:?}", (m0, b0));
         cx.executor()
             .advance_clock(std::time::Duration::from_secs(10));
         cx.run_until_parked();
+        eprintln!("IDLEDBG ---- step2 end {:?}", count());
         assert_eq!(count(), (m0, b0), "idle: neither window draws");
         s.tx.send(b"out\r\n".to_vec()).expect("send");
         wait_for(&s.view, "out", cx);

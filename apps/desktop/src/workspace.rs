@@ -7024,6 +7024,18 @@ impl Render for Workspace {
         }
         #[cfg(test)]
         tab_window::hooks::count_render(window);
+        #[cfg(all(test, feature = "agents"))]
+        eprintln!(
+            "IDLEDBG main render: vp={:?} bounds={:?} active={} win_active={} toasts={} place={:?} held={} cell={:?}",
+            window.viewport_size(),
+            window.bounds(),
+            window.is_window_active(),
+            self.win_active,
+            self.toasts.len(),
+            self.agents.toast_place,
+            self.agents.toasts_held,
+            self.agents.toast_bounds.get()
+        );
         static TRACED: std::sync::Once = std::sync::Once::new();
         TRACED.call_once(|| {
             if std::env::var_os("MYXTERM_TRACE_STARTUP").is_some()
