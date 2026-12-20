@@ -5,17 +5,6 @@
 // keep the console for logs. `--version` still prints when stdout is redirected (CI, `myxterm --version > f`).
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-#[cfg(test)]
-thread_local! {
-    pub(crate) static IDLEDBG: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
-}
-macro_rules! idledbg {
-    ($($t:tt)*) => {
-        #[cfg(test)]
-        crate::IDLEDBG.with(|l| l.borrow_mut().push(format!($($t)*)));
-    };
-}
-
 mod about;
 mod admin;
 mod admin_launch;

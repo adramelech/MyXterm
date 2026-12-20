@@ -152,7 +152,6 @@ impl Workspace {
     ) {
         self.toast_seq += 1;
         let id = self.toast_seq;
-        idledbg!("push_toast {text:?}");
         self.toasts.push(Toast {
             id,
             text,
@@ -178,7 +177,6 @@ impl Workspace {
         t: crate::updates::UpdateToast,
         cx: &mut Context<Self>,
     ) {
-        idledbg!("push_update_toast");
         self.toasts.retain(|t| t.update.is_none());
         self.toast_seq += 1;
         let id = self.toast_seq;
@@ -237,7 +235,6 @@ impl Workspace {
     /// activated or deactivated, pointer on or off it), and removes it as seen once its full time has counted. One
     /// one-shot timer at a time; nothing runs while it is paused.
     pub(crate) fn update_toast_clock(&mut self, cx: &mut Context<Self>) {
-        idledbg!("update_toast_clock");
         // A stack held back over an agent card (MCP-001) is not on screen: its time doesn't count either.
         #[cfg(feature = "agents")]
         let active = self.win_active && !self.agents.toasts_held;
@@ -274,7 +271,6 @@ impl Workspace {
 
     /// The window became active or inactive (minimised included).
     pub(crate) fn toast_window_active(&mut self, active: bool, cx: &mut Context<Self>) {
-        idledbg!("toast_window_active {active}");
         self.win_active = active;
         self.update_toast_clock(cx);
     }
@@ -284,7 +280,6 @@ impl Workspace {
         cx.spawn(async move |ws, cx| {
             cx.background_executor().timer(after).await;
             let _ = ws.update(cx, |ws, cx| {
-                idledbg!("expire_toast fired {id} hover={:?}", ws.toast_hover);
                 if ws.toast_hover == Some(id) {
                     Self::expire_toast(id, HOVER_RECHECK, cx);
                     return;
@@ -340,14 +335,6 @@ impl Workspace {
     }
 
     pub(crate) fn toast_stack(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        idledbg!(
-            "toast_stack n={} texts={:?}",
-            self.toasts.len(),
-            self.toasts
-                .iter()
-                .map(|t| t.text.clone())
-                .collect::<Vec<_>>()
-        );
         if self.toasts.is_empty() {
             return None;
         }
@@ -488,15 +475,9 @@ impl Workspace {
                     move |b, window, cx| {
                         height.set(Some(b.size.height));
                         // A new place asks for one more frame, so the agent card is judged against it (review M7).
-                        let old = cell.replace(Some(b));
-                        idledbg!(
-                            "toast canvas {:?} old={old:?} new={b:?}",
-                            window.window_handle().window_id()
-                        );
-                        if old != Some(b) {
+                        if cell.replace(Some(b)) != Some(b) {
                             let handle = window.window_handle();
                             cx.defer(move |cx| {
-                                idledbg!("toast canvas refresh {:?}", handle.window_id());
                                 let _ = handle.update(cx, |_, window, _| window.refresh());
                             });
                         }
