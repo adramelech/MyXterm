@@ -1103,7 +1103,11 @@ impl Workspace {
                     i.update(cx, |i, cx| i.set_text(&d.vnc_viewer, cx));
                 }
             }
-            "agents_enabled" => self.agents_enabled = d.agents_enabled,
+            "agents_enabled" => {
+                self.agents_enabled = d.agents_enabled;
+                #[cfg(feature = "agents")]
+                self.agents_switch_changed(cx);
+            }
             "copy_on_select" => {
                 self.copy_on_select = d.copy_on_select;
                 crate::terminal_view::set_copy_on_select(self.copy_on_select);
@@ -1416,19 +1420,43 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
-            "agents_enabled" => self
-                .switch(
-                    "set-agents-enabled",
-                    self.agents_enabled,
-                    locked.is_none() && (self.agents_enabled || agents_switch_works(self.demo)),
-                    cx,
-                    |ws, _, cx| {
-                        ws.agents_enabled = !ws.agents_enabled;
-                        ws.save_settings();
-                        cx.notify();
-                    },
-                )
-                .into_any_element(),
+            "agents_enabled" => {
+                let switch = self
+                    .switch(
+                        "set-agents-enabled",
+                        self.agents_enabled,
+                        locked.is_none() && (self.agents_enabled || agents_switch_works(self.demo)),
+                        cx,
+                        |ws, _, cx| {
+                            ws.agents_enabled = !ws.agents_enabled;
+                            ws.save_settings();
+                            #[cfg(feature = "agents")]
+                            ws.agents_switch_changed(cx);
+                            cx.notify();
+                        },
+                    )
+                    .into_any_element();
+                // Why the switch is on but nothing is served (the ERROR / OTHER WINDOW / STOPPED plates point here).
+                #[cfg(feature = "agents")]
+                let why: Option<String> = self.agents_not_serving_text();
+                #[cfg(not(feature = "agents"))]
+                let why: Option<String> = None;
+                div()
+                    .flex()
+                    .flex_col()
+                    .items_end()
+                    .gap_1()
+                    .child(switch)
+                    .children(why.filter(|_| self.agents_enabled).map(|w| {
+                        div()
+                            .debug_selector(|| "agents-not-serving".into())
+                            .max_w(px(360.0))
+                            .text_size(px(size::UI_SECONDARY))
+                            .text_color(c(color::WARN))
+                            .child(w)
+                    }))
+                    .into_any_element()
+            }
             "copy_on_select" => self
                 .switch(
                     "set-copy-on-select",

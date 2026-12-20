@@ -16,12 +16,13 @@
 
 use crate::handshake::{self, NONCE_LEN, Role, TOKEN_LEN};
 use crate::tools::{self, ToolCall};
-use crate::wire::{self, ErrorCode, IPC_VERSION, Status, ToApp, ToBridge, ToolResult};
+use crate::wire::{self, ErrorCode, IPC_VERSION, Ran, Status, ToApp, ToBridge, ToolResult};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::{self, BufRead, Read, Write};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 use zeroize::Zeroizing;
 
 /// Longest stdin line.
@@ -51,6 +52,11 @@ pub struct Conn {
 }
 
 /// Opens a raw connection to the app's endpoint (Unix socket, Windows pipe; a test double in tests).
+///
+/// Contract (review 3b-3 recheck): an error from the writer means the frame's last byte was not delivered. The bridge
+/// shuts the connection on any write error before it writes again, so the app can never complete that frame, and a
+/// `run_command` whose write failed is answered `ran: no`. A writer that can fail after full delivery (a buffered
+/// writer that fails in `flush`, or a pipe that reports late) breaks this and must not be used here as is.
 pub trait Connector: Send + Sync + 'static {
     /// `Err(AppNotRunning)` when there is no endpoint or it is not trustworthy.
     fn open(&self) -> Result<Conn, ErrorCode>;
@@ -136,9 +142,68 @@ pub fn handshake(
     }
 }
 
+/// How long a write to the app may block (addendum 7.1, review S2).
+pub const IPC_WRITE_TIMEOUT: Duration = Duration::from_secs(5);
+/// How long past a call's own `wait_s` the bridge waits for the app before answering for it (addendum 7.1, S2): the
+/// app's answer normally comes within `wait_s`; this covers a slow audit sync, never a lost call.
+const WATCHDOG_GRACE: Duration = if cfg!(test) {
+    Duration::from_millis(300)
+} else {
+    Duration::from_secs(15)
+};
+
+/// What kind of call is waiting, for the answer the bridge gives itself when the app is lost (review 3b-3 M1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Kind {
+    List,
+    Run,
+    FollowUp,
+}
+
+impl Kind {
+    fn of(call: &ToolCall) -> Kind {
+        match call {
+            ToolCall::ListProfiles { .. } => Kind::List,
+            ToolCall::RunCommand { .. } => Kind::Run,
+            ToolCall::CommandStatus { .. } | ToolCall::CancelCommand { .. } => Kind::FollowUp,
+        }
+    }
+
+    /// The app went away (or did not answer in time) after the call was sent.
+    fn lost(self) -> ToolResult {
+        match self {
+            Kind::Run => {
+                let mut r = ToolResult::status(Status::OutcomeUnknown);
+                r.ran = Some(Ran::Unknown);
+                r
+            }
+            Kind::FollowUp => {
+                let mut r = ToolResult::error(ErrorCode::AppNotRunning);
+                r.ran = Some(Ran::Unknown);
+                r
+            }
+            Kind::List => ToolResult::error(ErrorCode::AppNotRunning),
+        }
+    }
+
+    /// The call never reached the app: the connection was closed before the app could read a whole frame, so no
+    /// card can exist for it (review 3b-3 M3).
+    fn not_sent(self) -> ToolResult {
+        let mut r = ToolResult::error(ErrorCode::AppNotRunning);
+        r.ran = match self {
+            Kind::Run => Some(Ran::No),
+            Kind::FollowUp => Some(Ran::Unknown),
+            Kind::List => None,
+        };
+        r
+    }
+}
+
 struct Pending {
     rpc_id: Value,
-    may_run: bool,
+    kind: Kind,
+    /// The connection the call was sent on: only its end answers the call (review 3b-3 recheck R1).
+    generation: u64,
     progress_token: Option<Value>,
     progress: u64,
 }
@@ -189,14 +254,28 @@ impl Shared {
                 *ipc = None;
             }
         }
-        let drained: Vec<Pending> = lock(&self.pending).drain().map(|(_, p)| p).collect();
+        // Only this connection's calls: after a cut write the next call may already wait on a new connection, and
+        // the old reader ending must not answer it (review 3b-3 recheck R1).
+        let drained: Vec<Pending> = {
+            let mut pending = lock(&self.pending);
+            let ids: Vec<u64> = pending
+                .iter()
+                .filter(|(_, p)| p.generation == generation)
+                .map(|(n, _)| *n)
+                .collect();
+            ids.into_iter().filter_map(|n| pending.remove(&n)).collect()
+        };
         for p in drained {
-            let r = if p.may_run {
-                ToolResult::status(Status::OutcomeUnknown)
-            } else {
-                ToolResult::error(ErrorCode::AppNotRunning)
-            };
-            self.respond(&p.rpc_id, r.to_mcp());
+            self.respond(&p.rpc_id, p.kind.lost().to_mcp());
+        }
+    }
+
+    /// A write to the app failed or timed out, possibly after part of a frame left: the framing can no longer be
+    /// trusted, so the connection ends now and the reader answers every call still waiting; the next call
+    /// reconnects (review 3b-3 M3).
+    fn drop_ipc(&self) {
+        if let Some(ipc) = lock(&self.ipc).take() {
+            (ipc.shutdown)();
         }
     }
 }
@@ -263,7 +342,9 @@ impl<C: Connector> Bridge<C> {
         if text.is_empty() {
             return;
         }
-        let msg: Value = match serde_json::from_str(text) {
+        // Addendum 7.2: a repeated key anywhere (a second `command`, `id` or `method`) refuses the whole line before
+        // anything is read from it; no id can be trusted then either.
+        let msg: Value = match wire::strict_value(text.as_bytes()) {
             Ok(v) => v,
             Err(_) => return shared.error(&Value::Null, -32700, "parse error"),
         };
@@ -280,9 +361,7 @@ impl<C: Connector> Bridge<C> {
         let params = obj.get("params");
         match obj.get("id") {
             None => self.notification(shared, method, params),
-            Some(id) if id.is_string() || id.is_number() => {
-                self.request(shared, id, method, params)
-            }
+            Some(id) if valid_id(id) => self.request(shared, id, method, params),
             Some(_) => shared.error(&Value::Null, -32600, "invalid id"),
         }
     }
@@ -291,17 +370,23 @@ impl<C: Connector> Bridge<C> {
         if method != "notifications/cancelled" {
             return; // notifications/initialized and anything else: no answer, ever
         }
-        let Some(rid) = params.and_then(|p| p.get("requestId")) else {
+        let Some(rid) = params
+            .and_then(|p| p.get("requestId"))
+            .filter(|r| valid_id(r))
+        else {
             return;
         };
         let call = lock(&shared.pending)
             .iter()
             .find(|(_, p)| &p.rpc_id == rid)
             .map(|(c, _)| *c);
-        if let Some(call) = call
-            && let Some(ipc) = lock(&shared.ipc).as_mut()
-        {
-            let _ = wire::write_frame(&mut ipc.writer, &ToApp::Cancel { call });
+        if let Some(call) = call {
+            let failed = lock(&shared.ipc).as_mut().is_some_and(|ipc| {
+                wire::write_frame(&mut ipc.writer, &ToApp::Cancel { call }).is_err()
+            });
+            if failed {
+                shared.drop_ipc();
+            }
         }
     }
 
@@ -345,23 +430,50 @@ impl<C: Connector> Bridge<C> {
         let call = match ToolCall::parse(name, params.and_then(|p| p.get("arguments"))) {
             Ok(c) => c,
             Err(_) => {
-                return shared.respond(id, ToolResult::error(ErrorCode::InvalidArguments).to_mcp());
+                // Nothing was sent (review 3b-3 recheck R2): a run did not run; a follow-up refused at call level
+                // says nothing about its command.
+                let mut r = ToolResult::error(ErrorCode::InvalidArguments);
+                r.ran = (name == "run_command").then_some(Ran::No);
+                return shared.respond(id, r.to_mcp());
             }
         };
         let progress_token = params
             .and_then(|p| p.get("_meta"))
             .and_then(|m| m.get("progressToken"))
-            .filter(|t| t.is_string() || t.is_number())
+            .filter(|t| valid_id(t))
             .cloned();
-        if let Err(code) = self.ensure_ipc(shared) {
-            return shared.respond(id, ToolResult::error(code).to_mcp());
+        // Addendum 7.2 (review M5): one in-flight call per id, so a cancel can never reach another call.
+        if lock(&shared.pending).values().any(|p| &p.rpc_id == id) {
+            return shared.error(
+                &Value::Null,
+                -32600,
+                "this id is already in use by a call in progress",
+            );
         }
+        if let Err(code) = self.ensure_ipc(shared) {
+            // No connection: nothing was sent (review 3b-3 recheck R2).
+            let mut r = ToolResult::error(code);
+            r.ran = match Kind::of(&call) {
+                Kind::Run => Some(Ran::No),
+                Kind::FollowUp if code == ErrorCode::AppNotRunning => Some(Ran::Unknown),
+                Kind::FollowUp | Kind::List => None,
+            };
+            return shared.respond(id, r.to_mcp());
+        }
+        let generation = lock(&shared.ipc).as_ref().map_or(0, |i| i.generation);
+        let wait = match &call {
+            ToolCall::RunCommand { wait_s, .. } | ToolCall::CommandStatus { wait_s, .. } => {
+                u64::from(*wait_s)
+            }
+            ToolCall::ListProfiles { .. } | ToolCall::CancelCommand { .. } => 0,
+        };
         let n = shared.next_call.fetch_add(1, Ordering::SeqCst);
         lock(&shared.pending).insert(
             n,
             Pending {
                 rpc_id: id.clone(),
-                may_run: call.may_run(),
+                kind: Kind::of(&call),
+                generation,
                 progress_token: progress_token.clone(),
                 progress: 0,
             },
@@ -378,13 +490,27 @@ impl<C: Connector> Bridge<C> {
             .is_ok(),
             None => false,
         };
-        if !sent && let Some(p) = lock(&shared.pending).remove(&n) {
-            // The frame did not leave: nothing can have started.
-            shared.respond(
-                &p.rpc_id,
-                ToolResult::error(ErrorCode::AppNotRunning).to_mcp(),
-            );
+        if !sent {
+            // Part of the frame may have left; the connection ends before any later frame could complete it, so the
+            // app never reads this call (review 3b-3 M3).
+            let p = lock(&shared.pending).remove(&n);
+            shared.drop_ipc();
+            if let Some(p) = p {
+                shared.respond(&p.rpc_id, p.kind.not_sent().to_mcp());
+            }
+            return;
         }
+        // Addendum 7.1 (review S2): the agent never waits past wait_s plus a grace for an app that does not answer.
+        // A late answer from the app finds no pending call and is dropped.
+        let s = shared.clone();
+        let _ = std::thread::Builder::new()
+            .name("mcp-bridge-watchdog".into())
+            .spawn(move || {
+                std::thread::sleep(Duration::from_secs(wait) + WATCHDOG_GRACE);
+                if let Some(p) = lock(&s.pending).remove(&n) {
+                    s.respond(&p.rpc_id, p.kind.lost().to_mcp());
+                }
+            });
     }
 
     fn ensure_ipc(&self, shared: &Arc<Shared>) -> Result<(), ErrorCode> {
@@ -460,12 +586,26 @@ enum Line {
 }
 
 /// Reads one line of at most [`LINE_MAX`] bytes; a longer one is consumed to its end and reported.
+/// A JSON-RPC id the bridge accepts (addendum 7.2, review M5): a string of at most 128 bytes, or an exact integer.
+/// Floats and integers beyond 64 bits are refused: two different ids must never compare equal.
+fn valid_id(id: &Value) -> bool {
+    match id {
+        Value::String(s) => s.len() <= 128,
+        Value::Number(n) => n.is_u64() || n.is_i64(),
+        _ => false,
+    }
+}
+
 fn read_line_bounded<R: BufRead>(r: &mut R, buf: &mut Vec<u8>) -> io::Result<Line> {
     let n = r
         .by_ref()
         .take((LINE_MAX + 1) as u64)
         .read_until(b'\n', buf)?;
     if n == 0 {
+        return Ok(Line::Eof);
+    }
+    // Addendum 7.2 (review S5): a last line cut off without its newline is dropped, never parsed.
+    if buf.len() <= LINE_MAX && buf.last() != Some(&b'\n') {
         return Ok(Line::Eof);
     }
     if buf.len() > LINE_MAX && buf.last() != Some(&b'\n') {
@@ -855,6 +995,486 @@ mod tests {
         assert_eq!(meta["status"], "outcome_unknown");
     }
 
+    /// The Windows pipe writer's rule (crates/agent-pipe `contract`): a write the OS fails after counting every byte is
+    /// reported written and the connection is ended. The app did get the call, so the answer must be `ran: unknown`,
+    /// never `ran: no`. That OS failure can't be provoked on a real pipe, so the writer here is a double that applies
+    /// the same `judge` verdict; the pipe writer's own branch is covered by reading only.
+    #[test]
+    fn a_write_failed_after_every_byte_went_in_is_ran_unknown() {
+        use myxterm_agent_pipe::contract::{WriteVerdict, judge};
+        struct Late {
+            got_call: Arc<AtomicBool>,
+        }
+        struct LateWrite {
+            inner: ChanWrite,
+            armed: Arc<AtomicBool>,
+            shut: Arc<Mutex<Option<mpsc::Sender<Vec<u8>>>>>,
+        }
+        impl Write for LateWrite {
+            fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+                let n = self.inner.write(b)?;
+                if !self.armed.load(Ordering::SeqCst) {
+                    return Ok(n);
+                }
+                // The OS counted every byte but reported an error.
+                match judge(b.len(), n, false) {
+                    WriteVerdict::DeliveredThenFailed => {
+                        // End the connection: the reader sees its end.
+                        lock(&self.shut).take();
+                        Ok(b.len())
+                    }
+                    WriteVerdict::Wrote(n) => Ok(n),
+                    WriteVerdict::NotDelivered => Err(io::Error::from(io::ErrorKind::BrokenPipe)),
+                }
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        impl Connector for Late {
+            fn open(&self) -> Result<Conn, ErrorCode> {
+                let (to_app, app_rx) = mpsc::channel::<Vec<u8>>();
+                let (app_tx, from_app) = mpsc::channel::<Vec<u8>>();
+                let got = self.got_call.clone();
+                // The bridge's reader is fed through this relay; taking its sender ends the reader.
+                let (relay_tx, relay_rx) = mpsc::channel::<Vec<u8>>();
+                let shut = Arc::new(Mutex::new(Some(relay_tx)));
+                let relay = shut.clone();
+                std::thread::spawn(move || {
+                    for b in from_app {
+                        match lock(&relay).as_ref() {
+                            Some(tx) => drop(tx.send(b)),
+                            None => break,
+                        }
+                    }
+                });
+                std::thread::spawn(move || {
+                    let mut r = ChanRead {
+                        rx: app_rx,
+                        buf: Vec::new(),
+                    };
+                    assert!(app_handshake(&mut r, &app_tx, None));
+                    if let Some(ToApp::Call { .. }) = app_read(&mut r) {
+                        got.store(true, Ordering::SeqCst);
+                    }
+                    // The app keeps the connection open and never answers.
+                    while app_read(&mut r).is_some() {}
+                    drop(app_tx);
+                });
+                let armed = Arc::new(AtomicBool::new(false));
+                let a = armed.clone();
+                let s2 = shut.clone();
+                Ok(Conn {
+                    reader: Box::new(ChanRead {
+                        rx: relay_rx,
+                        buf: Vec::new(),
+                    }),
+                    writer: Box::new(LateWrite {
+                        inner: ChanWrite(Some(to_app)),
+                        armed,
+                        shut,
+                    }),
+                    shutdown: Box::new(move || drop(lock(&s2).take())),
+                    ready: Some(Box::new(move || a.store(true, Ordering::SeqCst))),
+                })
+            }
+        }
+        let got_call = Arc::new(AtomicBool::new(false));
+        let late = Late {
+            got_call: got_call.clone(),
+        };
+        let input = format!(
+            "{INIT}\n{}\n",
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"run_command","arguments":{"profile_id":"p1","command":"reboot","wait_s":30}}}"#,
+        );
+        let out = Out::default();
+        let (line_tx, line_rx) = mpsc::channel::<Vec<u8>>();
+        line_tx.send(input.into_bytes()).unwrap();
+        let reader = io::BufReader::new(ChanRead {
+            rx: line_rx,
+            buf: Vec::new(),
+        });
+        let w = out.clone();
+        let t = std::thread::spawn(move || {
+            Bridge::new("opencode-7f3a".into(), late, None).run(reader, Box::new(w))
+        });
+        for _ in 0..200 {
+            if out.lines().len() >= 2 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        drop(line_tx);
+        t.join().unwrap().unwrap();
+        assert!(
+            got_call.load(Ordering::SeqCst),
+            "the app read the call whole"
+        );
+        let lines = out.lines();
+        let meta: Value =
+            serde_json::from_str(lines[1]["result"]["content"][0]["text"].as_str().unwrap())
+                .unwrap();
+        assert_eq!(meta["status"], "outcome_unknown", "{meta}");
+        assert_eq!(meta["ran"], "unknown", "{meta}");
+    }
+
+    /// Runs `line` against an app that reads the call and dies without answering; returns the answer's metadata.
+    fn lost_answer(line: &str) -> Value {
+        let fake = Fake {
+            script: Arc::new(|rx, tx| {
+                let mut r = ChanRead {
+                    rx,
+                    buf: Vec::new(),
+                };
+                assert!(app_handshake(&mut r, &tx, None));
+                let _ = app_read(&mut r);
+            }),
+        };
+        let out = Out::default();
+        let (line_tx, line_rx) = mpsc::channel::<Vec<u8>>();
+        line_tx
+            .send(format!("{INIT}\n{line}\n").into_bytes())
+            .unwrap();
+        let reader = io::BufReader::new(ChanRead {
+            rx: line_rx,
+            buf: Vec::new(),
+        });
+        let w = out.clone();
+        let t = std::thread::spawn(move || {
+            Bridge::new("opencode-7f3a".into(), fake, None).run(reader, Box::new(w))
+        });
+        for _ in 0..200 {
+            if out.lines().len() >= 2 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        drop(line_tx);
+        t.join().unwrap().unwrap();
+        let lines = out.lines();
+        serde_json::from_str(lines[1]["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
+    }
+
+    /// Review 3b-3 M1: a lost app is answered per kind of call: a follow-up may concern a command that ran; a list
+    /// says nothing about any command.
+    #[test]
+    fn a_lost_app_is_answered_per_kind_of_call() {
+        let m = lost_answer(
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"run_command","arguments":{"profile_id":"p1","command":"reboot"}}}"#,
+        );
+        assert_eq!(
+            (m["status"].as_str(), m["ran"].as_str()),
+            (Some("outcome_unknown"), Some("unknown"))
+        );
+        let m = lost_answer(
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"command_status","arguments":{"request_id":"r-1a"}}}"#,
+        );
+        assert_eq!(
+            (m["error"].as_str(), m["ran"].as_str()),
+            (Some("app_not_running"), Some("unknown"))
+        );
+        let m = lost_answer(
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"cancel_command","arguments":{"request_id":"r-1a"}}}"#,
+        );
+        assert_eq!(
+            (m["error"].as_str(), m["ran"].as_str()),
+            (Some("app_not_running"), Some("unknown"))
+        );
+        let m = lost_answer(
+            r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_profiles","arguments":{}}}"#,
+        );
+        assert_eq!(m["error"], "app_not_running");
+        assert!(m.get("ran").is_none(), "{m}");
+    }
+
+    /// The first connection's writer takes `k` bytes of the first frame after the handshake, then times out.
+    struct Cut {
+        k: usize,
+        opens: Arc<AtomicU64>,
+        shut: Arc<AtomicBool>,
+        writes_after_error: Arc<AtomicU64>,
+        answered: Arc<AtomicBool>,
+    }
+    struct CutWrite {
+        inner: ChanWrite,
+        armed: Arc<AtomicBool>,
+        budget: usize,
+        failed: bool,
+        writes_after_error: Arc<AtomicU64>,
+    }
+    impl Write for CutWrite {
+        fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+            if !self.armed.load(Ordering::SeqCst) {
+                return self.inner.write(b);
+            }
+            if self.failed {
+                self.writes_after_error.fetch_add(1, Ordering::SeqCst);
+            }
+            if self.budget == 0 {
+                self.failed = true;
+                return Err(io::Error::from(io::ErrorKind::WouldBlock));
+            }
+            let n = b.len().min(self.budget);
+            self.budget -= n;
+            self.inner.write(&b[..n])
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    impl Connector for Cut {
+        fn open(&self) -> Result<Conn, ErrorCode> {
+            let first = self.opens.fetch_add(1, Ordering::SeqCst) == 0;
+            let (to_app, app_rx) = mpsc::channel::<Vec<u8>>();
+            let (app_tx, from_app) = mpsc::channel::<Vec<u8>>();
+            let answered = self.answered.clone();
+            std::thread::spawn(move || {
+                let mut r = ChanRead {
+                    rx: app_rx,
+                    buf: Vec::new(),
+                };
+                assert!(app_handshake(&mut r, &app_tx, None));
+                if first {
+                    // A cut frame never parses as a call.
+                    assert!(app_read_raw(&mut r).is_none());
+                    return;
+                }
+                let Some(ToApp::Call { call, .. }) = app_read(&mut r) else {
+                    return;
+                };
+                let mut res = ToolResult::status(Status::PendingApproval);
+                res.request_id = Some("r-2b".into());
+                app_send(
+                    &app_tx,
+                    &ToBridge::Result {
+                        call,
+                        result: Box::new(res),
+                    },
+                );
+                answered.store(true, Ordering::SeqCst);
+                while app_read(&mut r).is_some() {}
+            });
+            let armed = Arc::new(AtomicBool::new(false));
+            let a = armed.clone();
+            let shut = self.shut.clone();
+            Ok(Conn {
+                reader: Box::new(ChanRead {
+                    rx: from_app,
+                    buf: Vec::new(),
+                }),
+                writer: Box::new(CutWrite {
+                    inner: ChanWrite(Some(to_app)),
+                    armed,
+                    budget: if first { self.k } else { usize::MAX },
+                    failed: false,
+                    writes_after_error: self.writes_after_error.clone(),
+                }),
+                shutdown: Box::new(move || shut.store(true, Ordering::SeqCst)),
+                ready: Some(Box::new(move || a.store(true, Ordering::SeqCst))),
+            })
+        }
+    }
+
+    /// A frame that may be cut: `None` when the stream ends first or the bytes are not a whole message.
+    fn app_read_raw(r: &mut ChanRead) -> Option<ToApp> {
+        wire::read_frame(r, wire::FRAME_MAX)
+            .ok()
+            .flatten()
+            .and_then(|b| wire::parse(&b).ok())
+    }
+
+    /// Review 3b-3 recheck R1: the cut connection's reader ends only after the next call went out on a new
+    /// connection; that call must still get the app's answer, not the old connection's "outcome unknown".
+    #[test]
+    fn the_old_connection_ending_late_never_answers_a_call_on_the_new_one() {
+        struct Race {
+            opens: Arc<AtomicU64>,
+            second_sent: Arc<(Mutex<bool>, std::sync::Condvar)>,
+            first_ended: Arc<(Mutex<bool>, std::sync::Condvar)>,
+        }
+        fn set(f: &(Mutex<bool>, std::sync::Condvar)) {
+            *lock(&f.0) = true;
+            f.1.notify_all();
+        }
+        fn wait(f: &(Mutex<bool>, std::sync::Condvar)) {
+            let mut g = lock(&f.0);
+            while !*g {
+                g = f.1.wait(g).unwrap();
+            }
+        }
+        impl Connector for Race {
+            fn open(&self) -> Result<Conn, ErrorCode> {
+                let first = self.opens.fetch_add(1, Ordering::SeqCst) == 0;
+                let (to_app, app_rx) = mpsc::channel::<Vec<u8>>();
+                let (app_tx, from_app) = mpsc::channel::<Vec<u8>>();
+                let (sent, ended) = (self.second_sent.clone(), self.first_ended.clone());
+                std::thread::spawn(move || {
+                    let mut r = ChanRead {
+                        rx: app_rx,
+                        buf: Vec::new(),
+                    };
+                    assert!(app_handshake(&mut r, &app_tx, None));
+                    if first {
+                        // Keep this connection's reader alive until the next call is on the new connection.
+                        wait(&sent);
+                        drop(app_tx);
+                        std::thread::sleep(Duration::from_millis(100));
+                        set(&ended);
+                        return;
+                    }
+                    let Some(ToApp::Call { call, .. }) = app_read(&mut r) else {
+                        return;
+                    };
+                    set(&sent);
+                    wait(&ended);
+                    let mut res = ToolResult::status(Status::PendingApproval);
+                    res.request_id = Some("r-2b".into());
+                    app_send(
+                        &app_tx,
+                        &ToBridge::Result {
+                            call,
+                            result: Box::new(res),
+                        },
+                    );
+                    while app_read(&mut r).is_some() {}
+                });
+                let armed = Arc::new(AtomicBool::new(false));
+                let a = armed.clone();
+                Ok(Conn {
+                    reader: Box::new(ChanRead {
+                        rx: from_app,
+                        buf: Vec::new(),
+                    }),
+                    writer: Box::new(CutWrite {
+                        inner: ChanWrite(Some(to_app)),
+                        armed,
+                        budget: if first { 3 } else { usize::MAX },
+                        failed: false,
+                        writes_after_error: Arc::default(),
+                    }),
+                    shutdown: Box::new(|| {}),
+                    ready: Some(Box::new(move || a.store(true, Ordering::SeqCst))),
+                })
+            }
+        }
+        let race = Race {
+            opens: Arc::default(),
+            second_sent: Arc::default(),
+            first_ended: Arc::default(),
+        };
+        let out = Out::default();
+        let (line_tx, line_rx) = mpsc::channel::<Vec<u8>>();
+        let run = r#"{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"run_command","arguments":{"profile_id":"p1","command":"uptime","wait_s":0}}}"#;
+        let second = run.replace(r#""id":7"#, r#""id":8"#);
+        line_tx
+            .send(format!("{INIT}\n{run}\n{second}\n").into_bytes())
+            .unwrap();
+        let reader = io::BufReader::new(ChanRead {
+            rx: line_rx,
+            buf: Vec::new(),
+        });
+        let w = out.clone();
+        let t = std::thread::spawn(move || {
+            Bridge::new("opencode-7f3a".into(), race, None).run(reader, Box::new(w))
+        });
+        for _ in 0..300 {
+            if out.lines().len() >= 3 {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        drop(line_tx);
+        t.join().unwrap().unwrap();
+        let answers: Vec<Value> = out
+            .lines()
+            .iter()
+            .filter(|l| l["id"] == 8)
+            .map(|l| {
+                serde_json::from_str(l["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
+            })
+            .collect();
+        assert_eq!(answers.len(), 1, "{answers:?}");
+        assert_eq!(answers[0]["status"], "pending_approval", "{answers:?}");
+    }
+
+    /// Review 3b-3 M3: a write that fails part-way (inside the length prefix or inside the body) ends that
+    /// connection: the call is answered once as not sent, nothing more is written to it, and the next call opens a
+    /// new connection.
+    #[test]
+    fn a_cut_write_ends_the_connection_and_the_next_call_reconnects() {
+        for k in [2usize, 4, 30] {
+            let cut = Cut {
+                k,
+                opens: Arc::default(),
+                shut: Arc::default(),
+                writes_after_error: Arc::default(),
+                answered: Arc::default(),
+            };
+            let (opens, shut, after, answered) = (
+                cut.opens.clone(),
+                cut.shut.clone(),
+                cut.writes_after_error.clone(),
+                cut.answered.clone(),
+            );
+            let out = Out::default();
+            let (line_tx, line_rx) = mpsc::channel::<Vec<u8>>();
+            let run = r#"{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"run_command","arguments":{"profile_id":"p1","command":"uptime","wait_s":0}}}"#;
+            let second = run.replace(r#""id":7"#, r#""id":8"#);
+            line_tx
+                .send(format!("{INIT}\n{run}\n{second}\n").into_bytes())
+                .unwrap();
+            let reader = io::BufReader::new(ChanRead {
+                rx: line_rx,
+                buf: Vec::new(),
+            });
+            let w = out.clone();
+            let t = std::thread::spawn(move || {
+                Bridge::new("opencode-7f3a".into(), cut, None).run(reader, Box::new(w))
+            });
+            for _ in 0..300 {
+                if out.lines().len() >= 3 {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            drop(line_tx);
+            t.join().unwrap().unwrap();
+            let lines = out.lines();
+            let of = |id: i64| -> Vec<Value> {
+                lines
+                    .iter()
+                    .filter(|l| l["id"] == id)
+                    .map(|l| {
+                        serde_json::from_str(l["result"]["content"][0]["text"].as_str().unwrap())
+                            .unwrap()
+                    })
+                    .collect()
+            };
+            let first = of(7);
+            assert_eq!(first.len(), 1, "k={k}: answered once");
+            assert_eq!(first[0]["error"], "app_not_running", "k={k}");
+            assert_eq!(first[0]["ran"], "no", "k={k}");
+            assert!(
+                shut.load(Ordering::SeqCst),
+                "k={k}: the cut connection is shut"
+            );
+            assert_eq!(
+                after.load(Ordering::SeqCst),
+                0,
+                "k={k}: nothing more written to it"
+            );
+            assert_eq!(
+                opens.load(Ordering::SeqCst),
+                2,
+                "k={k}: the next call reconnects"
+            );
+            assert!(answered.load(Ordering::SeqCst), "k={k}");
+            let second = of(8);
+            assert_eq!(second.len(), 1, "k={k}");
+            assert_eq!(second[0]["status"], "pending_approval", "k={k}");
+        }
+    }
+
     #[test]
     fn a_squatting_endpoint_without_the_token_gets_nothing() {
         let saw_call = Arc::new(AtomicBool::new(false));
@@ -929,5 +1549,465 @@ mod tests {
         let meta: Value =
             serde_json::from_str(out[1]["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
         assert_eq!(meta["error"], "app_restart_needed");
+    }
+}
+
+/// Addendum 7.2 (review M6): no call reaches the app from a malformed, partial or ambiguous line, and what does reach
+/// it is byte-equal to what a strict parser reads.
+#[cfg(test)]
+mod strict_input_tests {
+    use super::tests_support::*;
+    use super::*;
+
+    const RUN: &str = r#"{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"run_command","arguments":{"profile_id":"p1","command":"uptime","wait_s":0}}}"#;
+
+    fn calls_for(lines: &str) -> (Vec<ToolCall>, Vec<Value>) {
+        let rec = Recorder::default();
+        let out = run_lines(&rec, &format!("{INIT}\n{lines}"));
+        (rec.calls(), out)
+    }
+
+    #[test]
+    fn a_valid_call_goes_through_once() {
+        let (calls, _) = calls_for(&format!("{RUN}\n"));
+        assert_eq!(calls.len(), 1);
+    }
+
+    #[test]
+    fn no_proper_prefix_makes_a_call_with_or_without_a_newline() {
+        for cut in 1..RUN.len() {
+            let prefix = &RUN[..cut];
+            for tail in ["", "\n"] {
+                let (calls, _) = calls_for(&format!("{prefix}{tail}"));
+                assert!(calls.is_empty(), "prefix {cut}{tail:?}");
+            }
+        }
+        // The whole line without its newline at the end of input is dropped too.
+        assert!(calls_for(RUN).0.is_empty());
+    }
+
+    #[test]
+    fn a_line_arriving_one_byte_at_a_time_is_one_call() {
+        let rec = Recorder::default();
+        let input = format!("{INIT}\n{}\n", RUN.replace("uptime", "echo \\u00e9t\u{e9}"));
+        let out = Out::default();
+        Bridge::new("opencode-7f3a".into(), rec.clone(), None)
+            .run(
+                std::io::BufReader::with_capacity(1, OneByte(input.into_bytes(), 0)),
+                Box::new(out.clone()),
+            )
+            .unwrap();
+        let calls = rec.calls();
+        assert_eq!(calls.len(), 1);
+        let ToolCall::RunCommand { command, .. } = &calls[0] else {
+            panic!()
+        };
+        assert_eq!(command, "echo \u{e9}t\u{e9}");
+    }
+
+    #[test]
+    fn several_messages_batches_and_bare_values_make_no_call() {
+        for line in [
+            format!("{RUN} {RUN}"),
+            format!("[{RUN}]"),
+            format!("[{RUN},{RUN}]"),
+            "\"tools/call\"".to_string(),
+            "42".to_string(),
+            "null".to_string(),
+        ] {
+            let (calls, out) = calls_for(&format!("{line}\n"));
+            assert!(calls.is_empty(), "{line}");
+            assert!(
+                out.iter().any(|m| m.get("error").is_some()),
+                "{line}: {out:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_call_without_an_id_is_ignored() {
+        let line = RUN.replace(r#""id":7,"#, "");
+        let (calls, out) = calls_for(&format!("{line}\n"));
+        assert!(calls.is_empty());
+        assert_eq!(out.len(), 1, "only the initialize answer: {out:?}");
+    }
+
+    #[test]
+    fn ids_must_be_short_strings_or_exact_integers() {
+        let long = format!("\"{}\"", "x".repeat(200 * 1024));
+        for id in [
+            "null",
+            "true",
+            "{}",
+            "[]",
+            "1.5",
+            "1e400",
+            "18446744073709551616",
+            long.as_str(),
+        ] {
+            let line = RUN.replace(r#""id":7"#, &format!(r#""id":{id}"#));
+            let (calls, _) = calls_for(&format!("{line}\n"));
+            assert!(calls.is_empty(), "id {}", &id[..id.len().min(20)]);
+        }
+        for id in [r#""a-1""#, "-3", "18446744073709551615"] {
+            let line = RUN.replace(r#""id":7"#, &format!(r#""id":{id}"#));
+            assert_eq!(calls_for(&format!("{line}\n")).0.len(), 1, "id {id}");
+        }
+    }
+
+    #[test]
+    fn an_id_still_in_flight_is_refused() {
+        let rec = Recorder {
+            answer: false,
+            ..Recorder::default()
+        };
+        let out = run_lines(
+            &rec,
+            &format!("{INIT}\n{RUN}\n{}\n", RUN.replace("uptime", "id")),
+        );
+        assert_eq!(
+            rec.calls().len(),
+            1,
+            "the second call with the same id never left"
+        );
+        assert!(out.iter().any(|m| m["error"]["code"] == -32600), "{out:?}");
+    }
+
+    #[test]
+    fn repeated_keys_anywhere_refuse_the_line() {
+        for (key, value) in [
+            ("command", r#""rm -rf /tmp/x""#),
+            ("profile_id", r#""p2""#),
+            ("wait_s", "1"),
+        ] {
+            let line = RUN.replace(
+                r#""wait_s":0}"#,
+                &format!(r#""wait_s":0,"{key}":{value}}}"#),
+            );
+            assert!(calls_for(&format!("{line}\n")).0.is_empty(), "{key}");
+        }
+        for (find, extra) in [
+            (r#""arguments":{"#, r#""arguments":{},"#),
+            (r#""params":{"#, r#""params":{},"#),
+            (
+                r#""name":"run_command""#,
+                r#""name":"list_profiles","name":"run_command""#,
+            ),
+            (r#""id":7"#, r#""id":8,"id":7"#),
+            (
+                r#""method":"tools/call""#,
+                r#""method":"ping","method":"tools/call""#,
+            ),
+        ] {
+            let line = RUN.replacen(find, extra, 1);
+            assert_ne!(line, RUN);
+            assert!(calls_for(&format!("{line}\n")).0.is_empty(), "{extra}");
+        }
+    }
+
+    #[test]
+    fn arguments_and_numbers_of_the_wrong_shape_make_no_call() {
+        let args = r#""arguments":{"profile_id":"p1","command":"uptime","wait_s":0}"#;
+        for bad in [
+            r#""arguments":"{\"profile_id\":\"p1\",\"command\":\"uptime\"}""#,
+            r#""arguments":["p1","uptime"]"#,
+            r#""arguments":null"#,
+            r#""arguments":{"profile_id":"p1","command":"uptime","wait_s":-1}"#,
+            r#""arguments":{"profile_id":"p1","command":"uptime","wait_s":1.0}"#,
+            r#""arguments":{"profile_id":"p1","command":"uptime","wait_s":"5"}"#,
+            r#""arguments":{"profile_id":"p1","command":"uptime","wait_s":4294967296}"#,
+            r#""arguments":{"profile_id":"p1","command":"uptime","wait_s":1e3}"#,
+            r#""arguments":{"profile_id":"p1","command":"uptime","sudo":true}"#,
+        ] {
+            let line = RUN.replace(args, bad);
+            assert_ne!(line, RUN);
+            assert!(calls_for(&format!("{line}\n")).0.is_empty(), "{bad}");
+        }
+    }
+
+    /// Review S2: an app that takes a call and never answers still gives the agent a typed answer, after wait_s and
+    /// the grace; for run_command it says the outcome is unknown (never a made-up pending state).
+    #[test]
+    fn a_silent_app_never_leaves_the_agent_waiting() {
+        let rec = Recorder {
+            answer: false,
+            ..Recorder::default()
+        };
+        let out = Out::default();
+        let input = format!("{INIT}\n{RUN}\n");
+        let bridge = Bridge::new("opencode-7f3a".into(), rec.clone(), None);
+        let o = out.clone();
+        let t = std::thread::spawn(move || {
+            // Keep stdin open past the grace, as a real client does.
+            let r = std::io::Read::chain(
+                Cursor::new(input.into_bytes()),
+                Slow(Duration::from_millis(900)),
+            );
+            bridge.run(std::io::BufReader::new(r), Box::new(o)).unwrap();
+        });
+        t.join().unwrap();
+        let lines = out.lines();
+        let answer = lines
+            .iter()
+            .find(|m| m["id"] == 7)
+            .expect("an answer for the call");
+        let meta: Value =
+            serde_json::from_str(answer["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(meta["status"], "outcome_unknown", "{meta}");
+        assert_eq!(meta["ran"], "unknown");
+        assert!(meta.get("request_id").is_none());
+    }
+
+    /// A reader that blocks for a while and then ends.
+    struct Slow(Duration);
+    impl Read for Slow {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            std::thread::sleep(self.0);
+            Ok(0)
+        }
+    }
+
+    #[test]
+    fn deep_nesting_huge_lines_and_bad_bytes_make_no_call_and_the_next_line_still_works() {
+        let deep = format!(
+            r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"run_command","arguments":{}{}}}}}"#,
+            "[".repeat(200),
+            "]".repeat(200)
+        );
+        assert!(calls_for(&format!("{deep}\n")).0.is_empty());
+        let huge = "x".repeat(10 * 1024 * 1024);
+        assert_eq!(
+            calls_for(&format!("{huge}\n{RUN}\n")).0.len(),
+            1,
+            "after a 10 MiB line"
+        );
+        let rec = Recorder::default();
+        let mut input = format!("{INIT}\n").into_bytes();
+        input.extend_from_slice(b"\xff\xfe{}\n");
+        input.extend_from_slice("\u{feff}".as_bytes());
+        input.extend_from_slice(RUN.as_bytes());
+        input.extend_from_slice(b"\n");
+        let out = Out::default();
+        Bridge::new("opencode-7f3a".into(), rec.clone(), None)
+            .run(Cursor::new(input), Box::new(out.clone()))
+            .unwrap();
+        assert!(
+            rec.calls().is_empty(),
+            "not UTF-8, and a BOM before the object"
+        );
+        // CRLF line ends are fine.
+        assert_eq!(calls_for(&format!("{RUN}\r\n")).0.len(), 1);
+    }
+
+    #[test]
+    fn the_command_reaches_the_app_byte_for_byte() {
+        let cmd = r#"  printf 'a\tb'\r\nline two\n\u00a0end  "#;
+        let line = RUN.replace(r#""uptime""#, &format!("\"{cmd}\""));
+        let calls = calls_for(&format!("{line}\n")).0;
+        let ToolCall::RunCommand { command, .. } = &calls[0] else {
+            panic!()
+        };
+        let expected: Value = serde_json::from_str(&format!("\"{cmd}\"")).unwrap();
+        assert_eq!(command, expected.as_str().unwrap());
+    }
+
+    /// The invariant over random damage to a valid line: either no call, or its command is exactly what a strict
+    /// parser reads from the same bytes.
+    #[test]
+    fn random_damage_never_changes_what_runs() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        let base = RUN.replace("uptime", "ls -la /tmp");
+        for _ in 0..600 {
+            let mut b = base.clone().into_bytes();
+            for _ in 0..(next() % 3 + 1) {
+                let i = (next() as usize) % b.len();
+                match next() % 3 {
+                    0 => b[i] = b"{}[],:\"\\ a0"[(next() % 11) as usize],
+                    1 => {
+                        b.remove(i);
+                    }
+                    _ => b.insert(i, b",\"}"[(next() % 3) as usize]),
+                }
+            }
+            let Ok(text) = String::from_utf8(b) else {
+                continue;
+            };
+            let calls = calls_for(&format!("{text}\n")).0;
+            if let Some(ToolCall::RunCommand { command, .. }) = calls.first() {
+                let v = wire::strict_value(text.trim().as_bytes())
+                    .expect("a call came from a valid line");
+                assert_eq!(
+                    command,
+                    v["params"]["arguments"]["command"].as_str().unwrap(),
+                    "{text}"
+                );
+            }
+        }
+    }
+}
+
+/// Shared by the bridge's test modules: an in-memory app that records every call.
+#[cfg(test)]
+mod tests_support {
+    use super::*;
+    pub use std::io::Cursor;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    pub const INIT: &str = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}"#;
+
+    #[derive(Clone, Default)]
+    pub struct Out(pub Arc<Mutex<Vec<u8>>>);
+    impl Write for Out {
+        fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+            lock(&self.0).extend_from_slice(b);
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    impl Out {
+        pub fn lines(&self) -> Vec<Value> {
+            String::from_utf8(lock(&self.0).clone())
+                .unwrap()
+                .lines()
+                .map(|l| serde_json::from_str(l).unwrap())
+                .collect()
+        }
+    }
+
+    /// A reader that hands out one byte per call.
+    pub struct OneByte(pub Vec<u8>, pub usize);
+    impl Read for OneByte {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            if self.1 >= self.0.len() || out.is_empty() {
+                return Ok(0);
+            }
+            out[0] = self.0[self.1];
+            self.1 += 1;
+            Ok(1)
+        }
+    }
+
+    /// The app: completes the handshake (no token), records every call, and answers it with `ok` unless told not to.
+    #[derive(Clone)]
+    pub struct Recorder {
+        pub seen: Arc<Mutex<Vec<ToolCall>>>,
+        pub answer: bool,
+    }
+    impl Default for Recorder {
+        fn default() -> Recorder {
+            Recorder {
+                seen: Arc::default(),
+                answer: true,
+            }
+        }
+    }
+    impl Recorder {
+        pub fn calls(&self) -> Vec<ToolCall> {
+            // The app thread may still be writing down the last call.
+            std::thread::sleep(Duration::from_millis(5));
+            lock(&self.seen).clone()
+        }
+    }
+
+    struct Pipe(mpsc::Receiver<Vec<u8>>, Vec<u8>);
+    impl Read for Pipe {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            if self.1.is_empty() {
+                match self.0.recv() {
+                    Ok(b) => self.1 = b,
+                    Err(_) => return Ok(0),
+                }
+            }
+            let n = out.len().min(self.1.len());
+            out[..n].copy_from_slice(&self.1[..n]);
+            self.1.drain(..n);
+            Ok(n)
+        }
+    }
+    struct Send(mpsc::Sender<Vec<u8>>);
+    impl Write for Send {
+        fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+            self.0
+                .send(b.to_vec())
+                .map(|()| b.len())
+                .map_err(|_| io::Error::from(io::ErrorKind::BrokenPipe))
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl Connector for Recorder {
+        fn open(&self) -> Result<Conn, ErrorCode> {
+            let (to_app, app_rx) = mpsc::channel::<Vec<u8>>();
+            let (app_tx, from_app) = mpsc::channel::<Vec<u8>>();
+            let seen = self.seen.clone();
+            let answer = self.answer;
+            std::thread::spawn(move || {
+                let mut r = Pipe(app_rx, Vec::new());
+                let mut w = Send(app_tx);
+                let read = |r: &mut Pipe| {
+                    wire::read_frame(r, wire::FRAME_MAX)
+                        .ok()
+                        .flatten()
+                        .and_then(|b| wire::parse::<ToApp>(&b).ok())
+                };
+                let Some(ToApp::Hello { .. }) = read(&mut r) else {
+                    return;
+                };
+                let _ = wire::write_frame(
+                    &mut w,
+                    &ToBridge::Challenge {
+                        nonce_s: hex::encode([9u8; 32]),
+                        proof: None,
+                    },
+                );
+                let Some(ToApp::Proof { .. }) = read(&mut r) else {
+                    return;
+                };
+                let _ = wire::write_frame(&mut w, &ToBridge::Welcome);
+                while let Some(m) = read(&mut r) {
+                    if let ToApp::Call { call, request, .. } = m {
+                        lock(&seen).push(request);
+                        if answer {
+                            let _ = wire::write_frame(
+                                &mut w,
+                                &ToBridge::Result {
+                                    call,
+                                    result: Box::new(ToolResult::status(Status::Ok)),
+                                },
+                            );
+                        }
+                    }
+                }
+            });
+            Ok(Conn {
+                reader: Box::new(Pipe(from_app, Vec::new())),
+                writer: Box::new(Send(to_app)),
+                shutdown: Box::new(|| {}),
+                ready: None,
+            })
+        }
+    }
+
+    /// Runs the bridge over `input` with `app`, and returns what it wrote to stdout.
+    pub fn run_lines(app: &Recorder, input: &str) -> Vec<Value> {
+        let out = Out::default();
+        Bridge::new("opencode-7f3a".into(), app.clone(), None)
+            .run(
+                Cursor::new(input.as_bytes().to_vec()),
+                Box::new(out.clone()),
+            )
+            .unwrap();
+        out.lines()
     }
 }

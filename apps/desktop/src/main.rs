@@ -9,7 +9,23 @@ mod about;
 mod admin;
 mod admin_launch;
 #[cfg(feature = "agents")]
+mod agent_tab_view;
+#[cfg(feature = "agents")]
+mod agents_backend;
+#[cfg(feature = "agents")]
 mod agents_bridge;
+#[cfg(feature = "agents")]
+mod agents_card;
+#[cfg(feature = "agents")]
+mod agents_card_text;
+#[cfg(feature = "agents")]
+mod agents_config;
+#[cfg(feature = "agents")]
+mod agents_desk;
+#[cfg(feature = "agents")]
+mod agents_profiles;
+#[cfg(feature = "agents")]
+mod agents_review;
 #[cfg(feature = "agents")]
 mod agents_ui;
 mod app_settings;
@@ -40,6 +56,7 @@ mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
 mod nettools_view;
+mod open_split;
 mod page_scroll;
 mod palette;
 mod password_change;
@@ -118,6 +135,7 @@ actions!(
         SessionActions,
         SplitRight,
         SplitDown,
+        MovePaneToTab,
         NextPane,
         PrevPane,
         CycleLayout,
@@ -127,6 +145,11 @@ actions!(
         ResizePaneDown,
         EqualPaneSizes,
         ToggleMultiInput,
+        MultiInputIncludePane,
+        OpenSelectionSplit,
+        OpenSelectionShared,
+        MultiInputExcludePane,
+        MultiInputNotNow,
         Find,
         OpenCredentials,
         OpenPalette,
@@ -178,7 +201,11 @@ actions!(
         SaveWorkspace,
         SaveTemplate,
         OpenWorkspaces,
-        ConnectColdTabs
+        ConnectColdTabs,
+        // MCP-001: withdraws every card and cancels every agent command (builds with the `agents` feature).
+        StopAllAgents,
+        // MCP-001: the AI agents page (builds with the `agents` feature).
+        OpenAgentsPage
     ]
 );
 
@@ -244,7 +271,8 @@ fn key_bindings_for(mac: bool) -> Vec<KeyBinding> {
         KeyBinding::new(k("cmd-alt-i", "ctrl-shift-i"), ToggleMultiInput, None),
         // Not in a terminal: there Shift+F10 is the program's key (ESC [21;2~, S14.02); the tab's menu stays on the tab
         // itself, the tree and "Tab actions…" in the palette.
-        KeyBinding::new("shift-f10", SessionActions, Some("!Terminal")),
+        // Not in a text field: there Shift+F10 is the field's own menu (issue #332).
+        KeyBinding::new("shift-f10", SessionActions, Some("!Terminal && !TextInput")), // l10n: not-ui key context
         // Rename the active tab from anywhere (owner test 2026-12-01: F2 is brightness on a Mac keyboard and belongs to
         // the remote program inside a terminal). Shift-qualified, so a terminal never loses a chord (UI_SPEC §6).
         KeyBinding::new(k("cmd-shift-r", "ctrl-shift-f2"), RenameTab, None),

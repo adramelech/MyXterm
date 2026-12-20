@@ -23,11 +23,11 @@ and never quote a progress percentage that doesn't come from it.
 | Tier | Total | Planned | In progress | Partial | Implemented | Verified | Blocked | Deferred | Implemented or verified | Verified |
 |---|---|---|---|---|---|---|---|---|---|---|
 | P0 | 98 | 27 | 1 | 69 | 1 | 0 | 0 | 0 | 1.0 % | 0.0 % |
-| P1 | 89 | 60 | 0 | 21 | 7 | 0 | 1 | 0 | 7.9 % | 0.0 % |
+| P1 | 94 | 60 | 0 | 21 | 12 | 0 | 1 | 0 | 12.8 % | 0.0 % |
 | P2 | 62 | 52 | 2 | 5 | 3 | 0 | 0 | 0 | 4.8 % | 0.0 % |
-| **All** | 249 | 139 | 3 | 95 | 11 | 0 | 1 | 0 | 4.4 % | 0.0 % |
+| **All** | 254 | 139 | 3 | 95 | 16 | 0 | 1 | 0 | 6.3 % | 0.0 % |
 
-Verified per area: ai 0/1 · app 0/27 · appliances 0/1 · automation 0/9 · containers 0/2 · databases 0/1 · editor 0/4 · enterprise 0/10 · extensibility 0/3 · files 0/18 · incident 0/1 · mobile 0/1 · monitoring 0/1 · protocols 0/19 · release 0/2 · safety 0/5 · search 0/1 · serial 0/5 · servers 0/2 · sessions 0/33 · sftp 0/1 · ssh 0/30 · sync 0/1 · teams 0/1 · terminal 0/50 · toolbox 0/6 · transfers 0/1 · tunnels 0/4 · update 0/2 · vault 0/6 · workspaces 0/1.
+Verified per area: ai 0/1 · app 0/29 · appliances 0/1 · automation 0/11 · containers 0/2 · databases 0/1 · editor 0/4 · enterprise 0/10 · extensibility 0/3 · files 0/18 · incident 0/1 · mobile 0/1 · monitoring 0/1 · protocols 0/19 · release 0/2 · safety 0/5 · search 0/1 · serial 0/5 · servers 0/2 · sessions 0/33 · sftp 0/1 · ssh 0/30 · sync 0/1 · teams 0/1 · terminal 0/50 · toolbox 0/6 · transfers 0/1 · tunnels 0/5 · update 0/2 · vault 0/6 · workspaces 0/1.
 P0 delivery waves: wave 1: 0/32 verified · wave 2: 0/60 verified · wave 3: 0/6 verified.
 Verified features applicable per platform: macOS 0 · Windows 0 · Linux 0.
 
@@ -35,14 +35,14 @@ Verified features applicable per platform: macOS 0 · Windows 0 · Linux 0.
 
 | Total | Not implemented | Implemented | Passing | Failing | Not testable |
 |---|---|---|---|---|---|
-| 202 | 56 | 14 | 132 | 0 | 0 |
+| 203 | 56 | 15 | 132 | 0 | 0 |
 
 ### Defects (from `docs/bugs.toml`)
 
 | Source | Total | Confirmed | Open | Fixed | Critical/high open |
 |---|---|---|---|---|---|
 | MobaXterm research (MOBA-*) | 140 | 9 | 140 | 0 | 60 |
-| MyXterm (BUG-*) | 146 | 130 | 2 | 144 | 0 |
+| MyXterm (BUG-*) | 149 | 133 | 2 | 147 | 0 |
 <!-- status:end -->
 
 ## Test results

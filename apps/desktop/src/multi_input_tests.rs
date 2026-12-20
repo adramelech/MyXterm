@@ -344,3 +344,46 @@ fn body<'a>(src: &'a str, name: &str) -> &'a str {
     let end = src[at..].find("\n}\n").expect("end");
     &src[at..at + end]
 }
+
+/// PR A2: the identity-strip control shows only while multi-input is on, says receiving only for a member that can
+/// take input, and names the first reason otherwise (membership before liveness); an arm shows only on a pane that
+/// is out.
+#[test]
+fn the_pane_control_says_what_the_pane_gets() {
+    let out = Member::out;
+    assert_eq!(
+        shown(Broadcast::Off, in_(), Live::Yes, Guard::None, false),
+        None
+    );
+    let s = shown(Broadcast::On, in_(), Live::Yes, Guard::Prod, true).expect("on");
+    assert!(s.receiving && s.why.is_none() && !s.armed, "{s:?}");
+    // Demoted while signing in, signed in since: out, with no stale reason.
+    let s = shown(
+        Broadcast::On,
+        Member::out(Why::SigningIn),
+        Live::Yes,
+        Guard::None,
+        false,
+    )
+    .expect("on");
+    assert_eq!((s.member, s.receiving, s.why), (false, false, None));
+    let s = shown(Broadcast::On, in_(), Live::SigningIn, Guard::None, false).expect("on");
+    assert_eq!(
+        (s.member, s.receiving, s.why),
+        (true, false, Some(Why::SigningIn))
+    );
+    let s = shown(
+        Broadcast::On,
+        out(Why::Prod),
+        Live::Ended,
+        Guard::Prod,
+        true,
+    )
+    .expect("on");
+    assert_eq!(
+        (s.member, s.receiving, s.why, s.armed),
+        (false, false, Some(Why::Prod), true)
+    );
+    let s = shown(Broadcast::On, out(Why::You), Live::Yes, Guard::None, false).expect("on");
+    assert_eq!((s.receiving, s.why), (false, Some(Why::You)));
+}

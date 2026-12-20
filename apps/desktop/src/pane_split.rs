@@ -568,9 +568,14 @@ mod tests {
 
     #[test]
     fn closing_to_one_pane_ends_multi_input() {
+        // Closing a pane and moving it out leave the tab by one path (issue #342): `remove_pane`.
         let close = body("close_pane_of");
-        assert!(close.contains("t.broadcast = multi_input::after_leave(n, t.broadcast);"));
-        assert!(close.contains("self.sync_member_flags(ti, cx);"));
+        assert!(close.contains("drop(self.remove_pane(ti, pi, cx))"));
+        let moves = include_str!("pane_move.rs");
+        let at = moves.find("fn remove_pane(").expect("fn remove_pane");
+        let remove = &moves[at..at + moves[at..].find("\n    }\n").expect("end of fn")];
+        assert!(remove.contains("t.broadcast = multi_input::after_leave(n, t.broadcast);"));
+        assert!(remove.contains("self.sync_member_flags(ti, cx);"));
     }
 
     /// Fable S1 / M1: no pane joins multi-input by being added to a tab, PROD or not: it is out ("new") until the

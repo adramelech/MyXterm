@@ -633,6 +633,20 @@ struct State {
     /// Configured key files of a hop that couldn't be used (name, problem), shown with that hop's next password or
     /// keyboard-interactive question (BUG-056).
     key_files_unavailable: HashMap<usize, Vec<(String, KeyFileProblem)>>,
+    /// Unattended broker: the first question it refused to ask.
+    refusal: Option<Refusal>,
+    /// A card that asks for a credential (password, passphrase, keyboard-interactive, "send the stored password?")
+    /// went to the pane.
+    asked_for_credentials: bool,
+}
+
+/// What an unattended broker ([`UiBroker::unattended`]) refused to ask, so the owner can say what the user must do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Refusal {
+    /// A host key that isn't trusted yet (first use).
+    HostKey,
+    /// A password, passphrase, keyboard-interactive question (an MFA code) or "send the stored password?".
+    SignIn,
 }
 
 /// The broker of one connection attempt. Build a new one per connection: the once-per-connection rule lives here.
@@ -644,6 +658,8 @@ pub struct UiBroker {
     save_file: Option<PathBuf>,
     /// The session allows legacy algorithms on its target (#346): the connected note says whether they were needed.
     legacy_allowed: bool,
+    /// Nobody is there to answer (a standalone tunnel's automatic attempt, TUN-004): no card is ever queued.
+    unattended: bool,
     state: Mutex<State>,
 }
 
@@ -687,6 +703,16 @@ impl UiBroker {
         plan: SignIn,
         vault: Option<Arc<dyn Vault>>,
     ) -> (Arc<UiBroker>, mpsc::Receiver<Request>) {
+        let (b, rx) = Self::build(target, plan, vault, false);
+        (Arc::new(b), rx)
+    }
+
+    fn build(
+        target: &crate::Target,
+        plan: SignIn,
+        vault: Option<Arc<dyn Vault>>,
+        unattended: bool,
+    ) -> (UiBroker, mpsc::Receiver<Request>) {
         let (tx, rx) = mpsc::channel(REQUEST_QUEUE);
         let broker = UiBroker {
             tx,
@@ -699,9 +725,35 @@ impl UiBroker {
             vault,
             save_file: target.save_file().cloned(),
             legacy_allowed: target.legacy.any(),
+            unattended,
             state: Mutex::new(State::default()),
         };
-        (Arc::new(broker), rx)
+        (broker, rx)
+    }
+
+    /// [`UiBroker::with_sign_in`] for an attempt nobody started by hand (a standalone tunnel's autostart or
+    /// reconnect, TUN-004; Fable TUNNELS_SIGN_IN M1): every question (host key, password, passphrase,
+    /// keyboard-interactive, "send the stored password?") is answered Cancel at once, without anything being queued
+    /// for a pane, so a credential that asks before each release is never released and nothing waits for a user.
+    /// Stored credentials released without a question, keys and the agent still sign in. [`UiBroker::refusal`] says
+    /// what was refused. The receiver carries progress and notes only.
+    pub fn unattended(
+        target: &crate::Target,
+        plan: SignIn,
+        vault: Option<Arc<dyn Vault>>,
+    ) -> (Arc<UiBroker>, mpsc::Receiver<Request>) {
+        let (b, rx) = Self::build(target, plan, vault, true);
+        (Arc::new(b), rx)
+    }
+
+    /// Unattended broker: the first question it refused to ask (`None`: it asked none).
+    pub fn refusal(&self) -> Option<Refusal> {
+        self.state().refusal
+    }
+
+    /// A card asking for a credential (anything but a host key) went to the pane on this connection.
+    pub fn asked_for_credentials(&self) -> bool {
+        self.state().asked_for_credentials
     }
 
     fn state(&self) -> std::sync::MutexGuard<'_, State> {
@@ -772,6 +824,19 @@ impl UiBroker {
     }
 
     async fn ask(&self, ask: Ask, note: Option<String>, remember: RememberOffer) -> Reply {
+        let credential = !matches!(&ask, Ask::Ssh(p) if p.kind.tag() == PromptKindTag::HostKey);
+        {
+            let mut st = self.state();
+            if self.unattended {
+                st.refusal.get_or_insert(if credential {
+                    Refusal::SignIn
+                } else {
+                    Refusal::HostKey
+                });
+                return Reply::Answer(Answer::Cancel);
+            }
+            st.asked_for_credentials |= credential;
+        }
         let (reply, rx) = oneshot::channel();
         if self
             .tx

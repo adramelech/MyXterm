@@ -34,6 +34,10 @@ impl Connector for UnixConnector {
         let s = UnixStream::connect(&self.path).map_err(|_| ErrorCode::AppNotRunning)?;
         s.set_read_timeout(Some(HANDSHAKE_DEADLINE))
             .map_err(|_| ErrorCode::AppNotRunning)?;
+        // Addendum 7.1 (review S2): an app that stops reading never holds the bridge's stdin thread; the call then
+        // fails as not sent.
+        s.set_write_timeout(Some(crate::bridge::IPC_WRITE_TIMEOUT))
+            .map_err(|_| ErrorCode::AppNotRunning)?;
         let r = s.try_clone().map_err(|_| ErrorCode::AppNotRunning)?;
         let w = s.try_clone().map_err(|_| ErrorCode::AppNotRunning)?;
         let ctl = s.try_clone().map_err(|_| ErrorCode::AppNotRunning)?;

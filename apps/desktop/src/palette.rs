@@ -78,7 +78,8 @@ pub fn commands() -> Vec<Cmd> {
             }
         };
     }
-    vec![
+    #[cfg_attr(not(feature = "agents"), allow(unused_mut))]
+    let mut v = vec![
         c!(
             "a-new",
             SESSION,
@@ -118,6 +119,23 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Edit selected session…"),
             key("⌘E", "Ctrl+Shift+E"),
             EditSession
+        ),
+        // #342 item 3 (MULTI_HOST_SPLIT.md §3a): the tree's selection as one split tab.
+        p!(
+            "a-open-split",
+            SESSION,
+            "grid",
+            tr!("Open selected in split"),
+            "",
+            OpenSelectionSplit
+        ),
+        p!(
+            "a-open-shared",
+            SESSION,
+            "multi-input",
+            tr!("Open selected, shared input"),
+            "",
+            OpenSelectionShared
         ),
         c!(
             "a-dup",
@@ -438,6 +456,15 @@ pub fn commands() -> Vec<Cmd> {
             crate::tab_menu::SPLIT_DOWN_SHORTCUT,
             SplitDown
         ),
+        // Palette only (the Pane menu is at its 12-row cap); the tab menu has it under Move tab.
+        p!(
+            "a-pane-to-tab",
+            PANE,
+            "split-right",
+            tr!("Move pane to new tab"),
+            "",
+            MovePaneToTab
+        ),
         c!(
             "a-layout",
             PANE,
@@ -626,6 +653,34 @@ pub fn commands() -> Vec<Cmd> {
             key("⌘⌥I", "Ctrl+Shift+I"),
             ToggleMultiInput
         ),
+        // MULTI_HOST_SPLIT.md §3b: the focused pane, from the keyboard. No shortcut: including a PROD host is
+        // deliberate (for one, the keyboard goes to the pane's own control, where it takes two presses).
+        p!(
+            "a-mi-include",
+            TOOLS,
+            "multi-input",
+            tr!("Multi-input: include pane"),
+            "",
+            MultiInputIncludePane
+        ),
+        p!(
+            "a-mi-exclude",
+            TOOLS,
+            "multi-input",
+            tr!("Multi-input: exclude pane"),
+            "",
+            MultiInputExcludePane
+        ),
+        // The Ready strip's "Not now" from the keyboard (Fable MI-B S6): the strip's buttons are never in a
+        // terminal's Tab order.
+        p!(
+            "a-mi-not-now",
+            TOOLS,
+            "multi-input",
+            tr!("Multi-input: not now"),
+            "",
+            MultiInputNotNow
+        ),
         c!(
             "a-xquartz",
             TOOLS,
@@ -701,7 +756,38 @@ pub fn commands() -> Vec<Cmd> {
             CheckForUpdates
         ),
         c!("a-about", HELP, "info", tr!("About MyXterm"), "", OpenAbout),
-    ]
+    ];
+    // MCP-001 design 7.8 / step-3 review M10: in the palette, whatever is on screen.
+    #[cfg(feature = "agents")]
+    v.insert(
+        // Kept with the other Tools commands: each menu is one contiguous run (DES-006).
+        v.iter()
+            .rposition(|c| c.section == TOOLS)
+            .map_or(v.len(), |i| i + 1),
+        p!(
+            "a-agents-stop",
+            TOOLS,
+            "close",
+            tr!(ctx = "palette command", "Stop all agents"),
+            "",
+            StopAllAgents
+        ),
+    );
+    #[cfg(feature = "agents")]
+    v.insert(
+        v.iter()
+            .rposition(|c| c.section == TOOLS)
+            .map_or(v.len(), |i| i + 1),
+        p!(
+            "a-agents-page",
+            TOOLS,
+            "server",
+            tr!(ctx = "palette command", "AI agents"),
+            "",
+            OpenAgentsPage
+        ),
+    );
+    v
 }
 
 /// Fuzzy score of `query` against `text` (higher is better), or `None` when some query word does not match.

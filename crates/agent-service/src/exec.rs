@@ -53,6 +53,8 @@ pub struct ExecOutcome {
     /// The presented key differed from the pin: the grant must be suspended (only this cause suspends; a refusal from
     /// known_hosts does not, review R2-M4).
     pub pin_mismatch: bool,
+    /// With `pin_mismatch`: (hop, pinned fingerprint, presented fingerprint), for the suspension record (design 12).
+    pub mismatch: Option<(String, String, String)>,
     pub duration: Duration,
     /// The approval record this run was sent under.
     pub approval_seq: u64,
@@ -67,6 +69,7 @@ impl ExecOutcome {
             exit_signal: None,
             output: None,
             pin_mismatch: false,
+            mismatch: None,
             duration: Duration::ZERO,
             approval_seq: 0,
         }
@@ -150,9 +153,10 @@ async fn cancelled(mut rx: watch::Receiver<bool>) {
 
 fn connect_failure(e: &SshError, sign_in: bool) -> ExecOutcome {
     let code = match e {
-        SshError::HostKeyPinMismatch { .. } => {
+        SshError::HostKeyPinMismatch { hop, expected, got } => {
             let mut o = ExecOutcome::failed(Status::NotStarted, ErrorCode::HostKeyMismatch);
             o.pin_mismatch = true;
+            o.mismatch = Some((hop.to_string(), expected.clone(), got.clone()));
             return o;
         }
         // From known_hosts (writable by the agent): fails, never suspends.

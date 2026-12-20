@@ -52,6 +52,13 @@ pub(crate) fn record(hops: &[HopInfo]) {
     seen().record(hops);
 }
 
+/// UI tests only (the `test-cards` feature, never in a shipped build): as if a human's connection to `host:port` had
+/// verified `key`.
+#[cfg(feature = "test-cards")]
+pub fn seed_for_tests(host: &str, port: u16, key: HostKey) {
+    seen().keys.insert((host.to_ascii_lowercase(), port), key);
+}
+
 /// The key `host:port` presented in a human's connection in this run, if any. The last one seen wins.
 pub fn get(host: &str, port: u16) -> Option<HostKey> {
     seen().get(host, port)

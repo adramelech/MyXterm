@@ -425,7 +425,7 @@ pub fn prepare(
     ),
     String,
 > {
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions)?;
+    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, false)?;
     let spec = myxterm_sshterm::stream_spec_linked(&t, broker, size, link);
     Ok((target, spec, requests))
 }
@@ -443,7 +443,7 @@ pub fn open_duplicate(
 ) -> Result<(Entity<TerminalView>, EngineLink), String> {
     let link = EngineLink::default();
     let size = (100, 30);
-    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions)?;
+    let (target, t, broker, requests) = sign_in_parts(target, entry, sessions, false)?;
     let fallback = myxterm_sshterm::stream_spec_linked(&t, broker.clone(), size, link.clone());
     let spec =
         myxterm_sshterm::stream_spec_shared(shared, &t, broker, size, link.clone(), fallback);
@@ -453,11 +453,13 @@ pub fn open_duplicate(
 }
 
 /// The engine target, broker and sign-in request queue for a new connection to `target` (see [`prepare`]).
+/// `unattended`: nobody is there to answer (a tunnel's automatic attempt): the broker asks no question.
 #[allow(clippy::type_complexity)]
 fn sign_in_parts(
     target: &SshTarget,
     entry: Option<&Entry>,
     sessions: &[Entry],
+    unattended: bool,
 ) -> Result<
     (
         SshTarget,
@@ -476,7 +478,11 @@ fn sign_in_parts(
     let mut t = target.builtin(connect::local_user().as_deref())?;
     let vault: Arc<dyn Vault> = Arc::new(AppVault);
     let plan = sign_in(&t, entry, plan, sessions, is_prod(entry));
-    let (broker, requests) = UiBroker::with_sign_in(&t, plan, Some(vault));
+    let (broker, requests) = if unattended {
+        UiBroker::unattended(&t, plan, Some(vault))
+    } else {
+        UiBroker::with_sign_in(&t, plan, Some(vault))
+    };
     // Proxy sign-in with a stored credential goes through the broker's gates (SSH_PROXIES_R1 B6); any refusal stops
     // the connection here, before anything is sent.
     if let Some(p) = &target.options.proxy
@@ -494,6 +500,205 @@ fn sign_in_parts(
         );
     }
     Ok((target, t, broker, requests))
+}
+
+/// A standalone tunnel on the built-in engine (TUN-004, issue #335): how its attempts are made, and its PROD rule.
+/// No secret is read here; credentials are released only by each attempt's broker.
+pub struct TunnelPlan {
+    /// The carrier or any hop is a PROD saved session (Fable TUNNELS_SIGN_IN M3).
+    pub prod: bool,
+    /// The credentials it signs in with (carrier, proxy, jump sessions): their details are read before each plan.
+    credentials: Vec<String>,
+    make: Arc<dyn Fn(bool) -> Result<TunnelAttempt, String> + Send + Sync>,
+}
+
+/// One attempt and, for one the user started, the queue its sign-in card is drawn from.
+pub struct TunnelAttempt {
+    pub attempt: myxterm_sshterm::tunnel::Attempt,
+    pub requests: tokio::sync::mpsc::Receiver<myxterm_sshterm::Request>,
+}
+
+impl TunnelPlan {
+    /// The credentials whose details (login name, kind) aren't read yet: read them off the UI thread
+    /// ([`crate::vault_io::read_details_blocking`]) before [`Self::by_hand`], as a tab does (code review C1).
+    pub fn unread_credentials(&self) -> Vec<String> {
+        self.credentials
+            .iter()
+            .filter(|id| !crate::vault_io::is_cached(id))
+            .cloned()
+            .collect()
+    }
+
+    /// The attempt the user started: its cards go to the Tunnels page.
+    pub fn by_hand(&self) -> Result<TunnelAttempt, String> {
+        (self.make)(false)
+    }
+
+    /// Unattended attempts (autostart, reconnect): no card is ever asked. Each one first reads the details of the
+    /// credentials it signs in with (it runs on the blocking pool); if they can't be read it waits for the user
+    /// instead of signing in as someone else (code review C1).
+    pub fn automatic(&self) -> myxterm_sshterm::tunnel::MakeAttempt {
+        let make = self.make.clone();
+        let credentials = self.credentials.clone();
+        Arc::new(move || {
+            let unread: Vec<String> = credentials
+                .iter()
+                .filter(|id| !crate::vault_io::is_cached(id))
+                .cloned()
+                .collect();
+            if !unread.is_empty() {
+                crate::vault_io::read_details_blocking(&unread)
+                    .map_err(myxterm_sshterm::tunnel::Unprepared::SignIn)?;
+            }
+            make(true)
+                .map(|a| myxterm_sshterm::tunnel::Attempt {
+                    requests: Some(a.requests),
+                    ..a.attempt
+                })
+                .map_err(myxterm_sshterm::tunnel::Unprepared::Failed)
+        })
+    }
+}
+
+/// The SSH target a built-in tunnel connects to: its saved session's (forced to the built-in engine, with the
+/// session's own forwards, X11, remote command and agent forwarding left out: the tunnel carries its one forward), or
+/// its explicit `user@host[:port]`, jump chain and key file. A session's login name may come from its credential:
+/// built per attempt, after the credential's details were read.
+fn tunnel_ssh_target(
+    t: &myxterm_tunnels::Tunnel,
+    entry: Option<&Entry>,
+) -> Result<SshTarget, String> {
+    match (&t.via, entry) {
+        (myxterm_tunnels::Via::Session(_), Some(e)) => {
+            let mut e = e.clone();
+            // Fable M7: a built-in tunnel over a system-engine session is built for the built-in engine.
+            e.ssh.engine = myxterm_sessions::Engine::Builtin;
+            e.ssh.agent_forwarding = false;
+            e.ssh.x11 = false;
+            e.ssh.x11_trusted = false;
+            e.ssh.remote_command = None;
+            e.ssh.forwards.clear();
+            if e.user.is_none()
+                && let Some(user) = e
+                    .credential
+                    .as_deref()
+                    .and_then(crate::vault_io::cached)
+                    .and_then(|c| c.username)
+            {
+                e.user = Some(user);
+            }
+            connect::from_entry(&e)
+        }
+        (myxterm_tunnels::Via::Ssh(v), _) => {
+            let (user, host, port) = v.parts().map_err(|e| e.message)?;
+            Ok(SshTarget {
+                user,
+                host,
+                port,
+                jump: v.jump.clone(),
+                identity_file: v.identity_file.clone(),
+                options: myxterm_sessions::SshOptions {
+                    engine: myxterm_sessions::Engine::Builtin,
+                    ..Default::default()
+                },
+                term: None,
+            })
+        }
+        (myxterm_tunnels::Via::Session(_), None) => {
+            Err(tr!("the saved session for this tunnel no longer exists").into())
+        }
+    }
+}
+
+/// Whether a saved PROD SSH session is at this host and port. The login name isn't compared: it may live in the
+/// session's credential, and counting too much as PROD is the safe side (code review C2).
+fn hop_is_prod(host: &str, port: u16, sessions: &[Entry]) -> bool {
+    sessions.iter().any(|e| {
+        e.kind == Kind::Ssh
+            && is_prod(Some(e))
+            && e.host.trim().eq_ignore_ascii_case(host.trim())
+            && e.port.unwrap_or(22) == port
+    })
+}
+
+/// PROD rule of a built-in tunnel (Fable TUNNELS_SIGN_IN M3): its saved session is PROD, or the target or any jump
+/// hop is at a PROD saved session's host and port (an explicit `user@host` through a PROD bastion is PROD too).
+fn tunnel_prod(t: &myxterm_sshterm::Target, entry: Option<&Entry>, sessions: &[Entry]) -> bool {
+    is_prod(entry)
+        || std::iter::once(&t.hop)
+            .chain(t.jumps.iter())
+            .any(|h| hop_is_prod(&h.host, h.port, sessions))
+}
+
+/// Whether tunnel `t` is PROD by its carrier or any hop, for either engine (no autostart, no automatic reconnect,
+/// the two-step Start). A carrier that can't be resolved counts by its saved session only.
+pub fn tunnel_is_prod(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> bool {
+    let entry = t.via.session(sessions).ok().flatten();
+    // Any login name will do: PROD is decided by host and port.
+    let any_user = Some("prod-check");
+    match tunnel_ssh_target(t, entry).and_then(|st| st.builtin(any_user)) {
+        Ok(target) => tunnel_prod(&target, entry, sessions),
+        Err(_) => is_prod(entry),
+    }
+}
+
+/// The plan of a built-in tunnel: resolves its carrier now (errors are shown at once) and makes a fresh target and
+/// broker per attempt (the once-per-connection rules live in the broker). Only the carrier and the jump hosts' own
+/// saved sessions are kept for later attempts, never the whole list.
+pub fn tunnel_plan(t: &myxterm_tunnels::Tunnel, sessions: &[Entry]) -> Result<TunnelPlan, String> {
+    let entry = t.via.session(sessions).map_err(|e| e.message)?.cloned();
+    let probe = tunnel_ssh_target(t, entry.as_ref())?.builtin(Some("prod-check"))?;
+    let prod = tunnel_prod(&probe, entry.as_ref(), sessions);
+    let jumps: Vec<Entry> = sessions
+        .iter()
+        .filter(|e| {
+            e.kind == Kind::Ssh
+                && probe
+                    .jumps
+                    .iter()
+                    .any(|h| e.host.trim().eq_ignore_ascii_case(&h.host))
+        })
+        .cloned()
+        .collect();
+    let mut credentials: Vec<String> = Vec::new();
+    let mut add = |id: Option<&String>| {
+        if let Some(id) = id
+            && !id.is_empty()
+            && !credentials.contains(id)
+        {
+            credentials.push(id.clone());
+        }
+    };
+    if let Some(e) = &entry {
+        add(e.credential.as_ref());
+        add(e.ssh.proxy.as_ref().and_then(|p| p.credential.as_ref()));
+    }
+    for j in &jumps {
+        add(j.credential.as_ref());
+    }
+    let tunnel = t.clone();
+    let make = move |unattended: bool| -> Result<TunnelAttempt, String> {
+        // Built now, after the credentials' details were read: the login name may come from one (C1).
+        let target = tunnel_ssh_target(&tunnel, entry.as_ref())?;
+        let (_, mut engine, broker, requests) =
+            sign_in_parts(&target, entry.as_ref(), &jumps, unattended)?;
+        engine.forwards.clear();
+        engine.x11 = None;
+        engine.command = None;
+        Ok(TunnelAttempt {
+            attempt: myxterm_sshterm::tunnel::Attempt {
+                target: engine,
+                broker,
+                requests: None,
+            },
+            requests,
+        })
+    };
+    Ok(TunnelPlan {
+        prod,
+        credentials,
+        make: Arc::new(make),
+    })
 }
 
 #[cfg(test)]
@@ -614,5 +819,95 @@ mod tests {
         assert!(!super::restricts_hosts(&v(&[" ** ", ""])));
         assert!(super::restricts_hosts(&v(&["proxy.lab"])));
         assert!(super::restricts_hosts(&v(&["*", "*.corp.example"])));
+    }
+
+    fn tunnel_via(via: myxterm_tunnels::Via) -> myxterm_tunnels::Tunnel {
+        myxterm_tunnels::Tunnel {
+            id: "t".into(),
+            name: "t".into(),
+            kind: myxterm_tunnels::Kind::Local,
+            bind_port: 18080,
+            target_host: Some("localhost".into()),
+            target_port: Some(80),
+            engine: myxterm_tunnels::Engine::Builtin,
+            via,
+            ..Default::default()
+        }
+    }
+
+    fn prod(mut e: Entry) -> Entry {
+        e.environment = Some("PROD".into());
+        e
+    }
+
+    /// Fable TUNNELS_SIGN_IN M3 and code review C2: PROD by the carrier, by the target or by any jump hop, also
+    /// when the PROD session's login name lives in its credential (no user of its own).
+    #[test]
+    fn a_tunnel_is_prod_by_its_session_its_target_or_any_jump_host() {
+        let mut bastion = prod(ssh("bastion", "bastion.lab.example", None, None));
+        bastion.credential = Some("cred-admin".into());
+        let db = ssh("db", "db.lab.example", Some("ops"), None);
+        let mut via_bastion = db.clone();
+        via_bastion.id = "via".into();
+        via_bastion.jump = Some("admin@bastion.lab.example".into());
+        let sessions = vec![bastion.clone(), db.clone(), via_bastion.clone()];
+
+        let plain = tunnel_via(myxterm_tunnels::Via::Session("db".into()));
+        assert!(!tunnel_is_prod(&plain, &sessions));
+        assert!(!tunnel_plan(&plain, &sessions).expect("plan").prod);
+
+        let carried = tunnel_via(myxterm_tunnels::Via::Session("bastion".into()));
+        assert!(tunnel_is_prod(&carried, &sessions), "PROD carrier");
+
+        let jumped = tunnel_via(myxterm_tunnels::Via::Session("via".into()));
+        assert!(
+            tunnel_is_prod(&jumped, &sessions),
+            "through a PROD jump session"
+        );
+        assert!(tunnel_plan(&jumped, &sessions).expect("plan").prod);
+
+        let explicit = tunnel_via(myxterm_tunnels::Via::Ssh(myxterm_tunnels::SshVia {
+            destination: "ops@db.lab.example".into(),
+            jump: Some("someone@bastion.lab.example".into()),
+            ..Default::default()
+        }));
+        assert!(
+            tunnel_is_prod(&explicit, &sessions),
+            "an explicit user@host through a PROD bastion, whatever the login name"
+        );
+        let to_prod = tunnel_via(myxterm_tunnels::Via::Ssh(myxterm_tunnels::SshVia {
+            destination: "root@bastion.lab.example".into(),
+            ..Default::default()
+        }));
+        assert!(
+            tunnel_is_prod(&to_prod, &sessions),
+            "an explicit PROD target"
+        );
+        let other_port = tunnel_via(myxterm_tunnels::Via::Ssh(myxterm_tunnels::SshVia {
+            destination: "root@bastion.lab.example:2222".into(),
+            ..Default::default()
+        }));
+        assert!(
+            !tunnel_is_prod(&other_port, &sessions),
+            "another port is another server"
+        );
+    }
+
+    /// Code review C1: the plan lists every credential the tunnel signs in with (carrier, jump sessions), so their
+    /// details are read before an attempt is built.
+    #[test]
+    fn a_tunnel_plan_reads_the_credentials_it_signs_in_with() {
+        let mut bastion = ssh("bastion", "bastion.lab.example", None, None);
+        bastion.credential = Some("cred-jump".into());
+        let mut db = ssh("db", "db.lab.example", None, None);
+        db.credential = Some("cred-db".into());
+        db.jump = Some("admin@bastion.lab.example".into());
+        let sessions = vec![bastion, db];
+        let plan = tunnel_plan(
+            &tunnel_via(myxterm_tunnels::Via::Session("db".into())),
+            &sessions,
+        )
+        .expect("plan");
+        assert_eq!(plan.credentials, ["cred-db", "cred-jump"]);
     }
 }

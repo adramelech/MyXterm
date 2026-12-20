@@ -57,6 +57,9 @@ pub enum TypeAheadFate {
     Drop,
 }
 
+/// Height of an inline pane (Tunnels page): the card's body scrolls inside it.
+const MAX_INLINE: f32 = 460.0;
+
 /// Cards queued behind the visible one at most. The engine asks one question at a time, so this is only a bound.
 const MAX_QUEUED: usize = 4;
 
@@ -327,6 +330,8 @@ pub struct AuthPane {
     field_rows: Vec<usize>,
     /// A field to scroll into view at the next frame (the first field of a new card).
     scroll_field: Option<usize>,
+    /// Drawn in the page's flow (a tunnel row on the Tunnels page, TUN-004) instead of over a terminal.
+    inline: bool,
     _task: Task<()>,
 }
 
@@ -381,8 +386,21 @@ impl AuthPane {
             card_scroll: crate::page_scroll::PageScroll::new(),
             field_rows: Vec::new(),
             scroll_field: None,
+            inline: false,
             _task: task,
         }
+    }
+
+    /// Draws the pane in the page's flow, at most `MAX_INLINE` tall, instead of as an overlay over a terminal (the
+    /// Tunnels page, TUN-004).
+    pub fn inline(mut self) -> AuthPane {
+        self.inline = true;
+        self
+    }
+
+    /// The host-key hard stop is shown (changed, revoked, unverifiable, unsupported).
+    pub fn shows_hard_stop(&self) -> bool {
+        matches!(self.failure, Some(Failure::HostKey { .. }))
     }
 
     fn handle(&mut self, r: Request, cx: &mut Context<Self>) {
@@ -621,6 +639,12 @@ impl AuthPane {
             return self.active.is_some();
         }
         self.connected.is_none()
+    }
+
+    /// The built-in engine finished signing in. System OpenSSH signs in inside the terminal, so this never knows it
+    /// for that engine (Fable MI-B M1).
+    pub fn signed_in(&self) -> bool {
+        !self.pty && self.connected.is_some()
     }
 
     pub fn connected(&self) -> Option<&Connected> {
@@ -1860,21 +1884,25 @@ impl Render for AuthPane {
         } else {
             None
         };
-        div()
+        let pane = div()
             .id("auth-pane")
             // Drawn over the terminal: no pointer event on the card, its progress line or banner reaches the grid
             // (selection) or the program underneath (mouse reports). Nothing is drawn, nothing is blocked.
             .occlude()
-            .debug_selector(|| "auth-pane".into())
-            .absolute()
-            .top_0()
-            .pt(px(10.0))
-            .left(px(12.0))
-            .right(px(12.0))
-            // Never taller than the pane (BUG-160): the card shrinks into what is left, its body scrolls; its header
-            // and buttons stay (BUG-180).
-            .max_h(gpui::relative(1.0))
-            .flex()
+            .debug_selector(|| "auth-pane".into());
+        let pane = if self.inline {
+            pane.relative().w_full().pt(px(6.0)).max_h(px(MAX_INLINE))
+        } else {
+            pane.absolute()
+                .top_0()
+                .pt(px(10.0))
+                .left(px(12.0))
+                .right(px(12.0))
+                // Never taller than the pane (BUG-160): the card shrinks into what is left, its body scrolls; its
+                // header and buttons stay (BUG-180).
+                .max_h(gpui::relative(1.0))
+        };
+        pane.flex()
             .flex_col()
             .items_center()
             .gap_2()

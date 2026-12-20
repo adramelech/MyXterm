@@ -16,7 +16,7 @@ use myxterm_agent_service::{
     UserDecision,
 };
 use myxterm_mcp::tools::ToolCall;
-use myxterm_mcp::wire::{ErrorCode, Status, ToolResult};
+use myxterm_mcp::wire::{ErrorCode, Ran, Status, ToolResult};
 use myxterm_ssh::Secret;
 use russh::MethodKind;
 use std::path::PathBuf;
@@ -70,6 +70,7 @@ fn pin(server: &TestServer, class: EnvClass, host_key: String) -> ProfilePin {
         proxy: None,
         proxy_command: vec![],
         agent: AgentPin::Disabled,
+        notes: String::new(),
     }
 }
 
@@ -89,10 +90,12 @@ fn grant(p: ProfilePin) -> Grant {
     }
 }
 
-struct Live(Mutex<LiveProfile>);
+/// The app's resolver, with a count of lookups (an ungranted id must never reach it, addendum 7.1).
+struct Live(Mutex<LiveProfile>, std::sync::atomic::AtomicUsize);
 
 impl Profiles for Live {
     fn live(&self, id: &str) -> Option<LiveProfile> {
+        self.1.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let l = self.0.lock().unwrap().clone();
         (l.pin.profile_id == id).then_some(l)
     }
@@ -138,11 +141,14 @@ fn rig_with(class: EnvClass, pinned_key: Option<String>, exact: bool) -> Rig {
     let p = pin(&server, class, key);
     let mut live_pin = p.clone();
     live_pin.target.host_key.clear();
-    let live = Arc::new(Live(Mutex::new(LiveProfile {
-        pin: live_pin,
-        class,
-        folder: vec!["lab".into()],
-    })));
+    let live = Arc::new(Live(
+        Mutex::new(LiveProfile {
+            pin: live_pin,
+            class,
+            folder: vec!["lab".into()],
+        }),
+        std::sync::atomic::AtomicUsize::new(0),
+    ));
     let events: Arc<Mutex<Vec<Event>>> = Arc::default();
     let ev = events.clone();
     let audit =
@@ -359,7 +365,8 @@ async fn permission_pairing_and_pause_come_first() {
     );
     // A pause withdraws the client's waiting cards; status still works for a paused client (review S3, S4).
     let w = call(&r, status(&waiting, 0)).await;
-    assert_eq!(w.status, Status::Cancelled, "{w:?}");
+    // Addendum 7.1: nothing was sent, so `withdrawn`, not `cancelled` (which means "may have run").
+    assert_eq!(w.status, Status::Withdrawn, "{w:?}");
     assert_eq!(w.error, Some(ErrorCode::ClientPaused));
     r.service.resume_client(CLIENT);
     assert_eq!(call(&r, run("id", 0)).await.status, Status::PendingApproval);
@@ -386,6 +393,32 @@ async fn permission_pairing_and_pause_come_first() {
         Some(ErrorCode::ReviewNeeded),
         "per-run permission first"
     );
+    // Before Allow a malformed call gets the same answer as any other (step-3d review).
+    let bad = svc.call(2, CLIENT, run("", 0), |_| {}, |_| {}).await;
+    assert_eq!(bad.error, Some(ErrorCode::ReviewNeeded));
+    assert!(!svc.status().allowed);
+    // After Allow it is refused for what it is.
+    svc.allow_this_run(&svc.review().digest).unwrap();
+    let bad = svc.call(3, CLIENT, run("", 0), |_| {}, |_| {}).await;
+    assert_eq!(bad.error, Some(ErrorCode::InvalidArguments));
+    assert!(svc.status().allowed);
+    svc.stop_all();
+    let st = svc.status();
+    assert!(!st.allowed && st.stopped_by_user && !st.stopped);
+}
+
+/// The start-up review lists suspensions before anything is allowed (step-3d review S10).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_pin_recheck_suspends_before_any_call() {
+    let r = rig();
+    assert_eq!(r.service.status().suspended, 0);
+    r.live.0.lock().unwrap().pin.target.port += 1;
+    r.service.recheck_pins();
+    assert_eq!(r.service.status().suspended, 1);
+    assert_eq!(r.service.review().suspended.len(), 1);
+    // Rechecking again changes nothing.
+    r.service.recheck_pins();
+    assert_eq!(r.service.status().suspended, 1);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -407,15 +440,244 @@ async fn a_changed_profile_suspends_without_a_card() {
     let repinned = r.service.grants().get("g1").unwrap().profiles[0].clone();
     assert!(r.service.confirm_suspension("g1", "p1", repinned));
     assert_eq!(call(&r, run("id", 0)).await.status, Status::PendingApproval);
+    // Design 7.3: the suspension (with what changed) and the confirmation are both audited.
+    assert!(r.service.flush_audit(Duration::from_secs(5)));
+    let ev = audit_events(&r);
+    let at = |e: &str| ev.iter().position(|x| x == e);
+    assert!(
+        at("grant_suspended") < at("grant_confirmed") && at("grant_suspended").is_some(),
+        "{ev:?}"
+    );
+    assert!(
+        audit_text(&r).contains("\"changes\":[{"),
+        "the changed pins are recorded"
+    );
+}
+
+/// Review 3e S2: confirm_suspension holds the invariants itself: only the live profile, the pinned key for a
+/// host:port already pinned, and the notes the grant had.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn confirm_takes_only_the_live_profile_with_the_pinned_keys_and_notes() {
+    let r = rig();
+    r.live.0.lock().unwrap().pin.target.user = "other".into();
+    assert_eq!(
+        call(&r, run("id", 0)).await.error,
+        Some(ErrorCode::GrantSuspended)
+    );
+    let old = r.service.grants().get("g1").unwrap().profiles[0].clone();
+    let mut live = old.clone();
+    live.target.user = "other".into();
+    let mut not_live = live.clone();
+    not_live.target.user = "third".into();
+    assert!(!r.service.confirm_suspension("g1", "p1", not_live));
+    let mut other_key = live.clone();
+    other_key.target.host_key = r.server.host_key.to_openssh().replace('A', "B");
+    assert!(!r.service.confirm_suspension("g1", "p1", other_key));
+    let mut other_notes = live.clone();
+    other_notes.notes = "new advice".into();
+    assert!(!r.service.confirm_suspension("g1", "p1", other_notes));
+    assert!(r.service.confirm_suspension("g1", "p1", live));
+    assert_eq!(call(&r, run("id", 0)).await.status, Status::PendingApproval);
+}
+
+fn run_on(profile: &str, command: &str) -> ToolCall {
+    ToolCall::RunCommand {
+        profile_id: profile.into(),
+        command: command.into(),
+        timeout_s: 10,
+        max_output_bytes: 32 * 1024,
+        wait_s: 0,
+        reason: None,
+    }
+}
+
+/// Addendum 7.1 (review M3): for an id the client holds no grant for, the answer is byte-identical whether the
+/// profile is absent, LAB or PROD, and the app's resolver is never asked: no oracle for which profiles exist.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_ungranted_id_learns_nothing_about_the_profile() {
+    let r = rig();
+    r.service.set_grants(Grants::default());
+    let wire = |t: &ToolResult| t.to_mcp().to_string();
+    let absent = call(&r, run_on("no-such-profile", "id")).await;
+    let lab = call(&r, run_on("p1", "id")).await;
+    r.live.0.lock().unwrap().class = EnvClass::Prod;
+    let prod = call(&r, run_on("p1", "id")).await;
+    assert_eq!(absent.error, Some(ErrorCode::NotGranted));
+    assert_eq!(wire(&absent), wire(&lab));
+    assert_eq!(wire(&lab), wire(&prod));
+    assert_eq!(
+        r.live.1.load(std::sync::atomic::Ordering::SeqCst),
+        0,
+        "no lookup for an ungranted id"
+    );
+    assert!(cards(&r).is_empty());
+}
+
+/// Addendum 7.1 (review M8, S11): list_profiles keeps its "LAB or STG" promise after a granted profile became PROD,
+/// and an empty first page says why.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn list_profiles_lists_only_profiles_an_agent_could_use_now() {
+    let r = rig();
+    let list = ToolCall::ListProfiles {
+        filter: None,
+        limit: 50,
+        cursor: None,
+    };
+    let before = call(&r, list.clone()).await;
+    assert_eq!(before.profiles.as_ref().map(Vec::len), Some(1));
+    assert!(before.hint.is_none());
+    r.live.0.lock().unwrap().class = EnvClass::Prod;
+    let after = call(&r, list).await;
+    assert_eq!(after.profiles.as_ref().map(Vec::len), Some(0), "{after:?}");
+    assert!(
+        after
+            .hint
+            .as_deref()
+            .unwrap_or_default()
+            .contains("Agents page")
+    );
+}
+
+/// Fable 3d-2 Q8: list_profiles serves the grant's copy of the notes for agents in a block of its own; notes that
+/// hold a private key are left out with no sign to the agent, flagged for the human and audited once.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn list_profiles_serves_the_grants_notes_and_withholds_secrets() {
+    let r = rig();
+    let list = ToolCall::ListProfiles {
+        filter: None,
+        limit: 50,
+        cursor: None,
+    };
+    let plain = call(&r, list.clone()).await;
+    assert!(plain.agent_notes.is_empty());
+    let with_notes = |id: &str, text: &str| {
+        let mut g = r.service.grants().list()[0].clone();
+        g.id = id.into();
+        g.profiles[0].notes = text.into();
+        g
+    };
+    let old = r.service.grants().list()[0].id.clone();
+    r.service
+        .add_grant(
+            with_notes("g2", "restart with systemctl restart web"),
+            &[old],
+        )
+        .unwrap();
+    let served = call(&r, list.clone()).await;
+    assert_eq!(
+        served.agent_notes.get("p1").map(String::as_str),
+        Some("restart with systemctl restart web")
+    );
+    // The session's own notes changing later does not reach the agent: the live pin is not consulted for notes.
+    r.live.0.lock().unwrap().pin.notes = "something else".into();
+    let still = call(&r, list.clone()).await;
+    assert_eq!(still.agent_notes, served.agent_notes);
+    let key = concat!("-----BEGIN ", "OPENSSH PRIVATE KEY-----");
+    r.service
+        .add_grant(with_notes("g3", &format!("key: {key}")), &["g2".into()])
+        .unwrap();
+    let withheld = call(&r, list.clone()).await;
+    let _ = call(&r, list).await;
+    assert!(withheld.agent_notes.is_empty());
+    assert!(!withheld.notes_omitted, "no sign to the agent");
+    assert_eq!(withheld.profiles.as_ref().map(Vec::len), Some(1));
+    assert!(
+        r.service
+            .notes_withheld()
+            .contains(&("g3".to_string(), "p1".to_string()))
+    );
+    assert!(r.service.flush_audit(Duration::from_secs(5)));
+    let ev = audit_events(&r);
+    assert_eq!(
+        ev.iter().filter(|e| *e == "agent_notes_withheld").count(),
+        1,
+        "{ev:?}"
+    );
+    assert!(!audit_text(&r).contains("PRIVATE KEY"));
+}
+
+/// Addendum 7.1 (review S3): every way a waiting request can end reaches a waiting `command_status` at once, not at
+/// the end of its wait_s, and says nothing ran.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn every_end_reaches_the_waiting_call_at_once() {
+    for case in [
+        "reject",
+        "pause",
+        "revoke",
+        "stop",
+        "grants",
+        "connection",
+        "cancel",
+    ] {
+        let r = rig();
+        let id = call(&r, run("uptime", 0)).await.request_id.unwrap();
+        let waiting = call(&r, status(&id, 25));
+        let trigger = async {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            match case {
+                "reject" => {
+                    let render = present(&r, &id);
+                    r.service
+                        .decide(&id, render, UserDecision::Reject { note: None })
+                        .unwrap();
+                }
+                "pause" => r.service.pause_client(CLIENT),
+                "revoke" => r.service.revoke_client(CLIENT),
+                "stop" => r.service.stop_all(),
+                "grants" => r.service.set_grants(Grants::default()),
+                "connection" => r.service.end_connection(1),
+                _ => {
+                    let c = ToolCall::CancelCommand {
+                        request_id: id.clone(),
+                    };
+                    r.service.call(2, CLIENT, c, |_| {}, |_| {}).await;
+                }
+            }
+        };
+        let started = std::time::Instant::now();
+        let (res, ()) = tokio::time::timeout(Duration::from_secs(2), async {
+            tokio::join!(waiting, trigger)
+        })
+        .await
+        .unwrap_or_else(|_| panic!("{case}: still waiting after 2 s"));
+        assert!(started.elapsed() < Duration::from_secs(2), "{case}");
+        let expected = if case == "reject" {
+            Status::Rejected
+        } else {
+            Status::Withdrawn
+        };
+        assert_eq!(res.status, expected, "{case}: {res:?}");
+        assert_eq!(
+            res.status.ran(res.error),
+            myxterm_mcp::wire::Ran::No,
+            "{case}"
+        );
+    }
+}
+
+/// Addendum 7.1 (review S1): a pending result says when the card expires.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_pending_result_says_when_the_card_expires() {
+    let r = rig();
+    let res = call(&r, run("uptime", 0)).await;
+    assert_eq!(res.status, Status::PendingApproval);
+    let left = res.approval_expires_in_s.expect("expiry");
+    let wait = myxterm_agent_policy::rules::limits::APPROVAL_WAIT.as_secs();
+    assert!(left <= wait && left + 5 >= wait, "{left}");
+    let meta: serde_json::Value =
+        serde_json::from_str(res.to_mcp()["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(meta["ran"], "no");
+    assert_eq!(meta["next"], "wait");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_profile_that_became_prod_is_not_granted() {
     let r = rig();
     r.live.0.lock().unwrap().class = EnvClass::Prod;
+    // The client holds a grant naming it: it is told the profile can't be used any more (addendum 7.1).
     assert_eq!(
         call(&r, run("id", 0)).await.error,
-        Some(ErrorCode::NotGranted)
+        Some(ErrorCode::NotGrantable)
     );
     assert!(cards(&r).is_empty());
 }
@@ -473,7 +735,15 @@ async fn a_private_key_in_the_command_is_withheld_and_pauses() {
     let r = rig();
     let cmd = concat!("echo '-----BEGIN ", "OPENSSH PRIVATE KEY-----' > k");
     let res = call(&r, run(cmd, 0)).await;
-    assert_eq!(res.status, Status::Withheld);
+    // Review 3b-3 M1: nothing ran and there was no output, so not `withheld` (which reads as "ran").
+    assert_eq!(
+        (res.status, res.error, res.ran),
+        (
+            Status::Withdrawn,
+            Some(ErrorCode::ClientPaused),
+            Some(Ran::No)
+        )
+    );
     assert!(cards(&r).is_empty());
     assert!(r.events.lock().unwrap().iter().any(|e| matches!(
         e,
@@ -513,7 +783,7 @@ async fn duplicates_queue_limits_and_the_connection_bind_requests() {
     // The bridge goes away: every request of that connection ends.
     r.service.end_connection(1);
     let res = call(&r, status(&a, 1)).await;
-    assert_eq!(res.status, Status::Cancelled);
+    assert_eq!(res.status, Status::Withdrawn);
     // Another client can't read it.
     let foreign = r
         .service
@@ -573,7 +843,12 @@ async fn cancel_and_timeout_report_what_may_have_happened() {
         },
     )
     .await;
-    assert_eq!(c.status, Status::Ok);
+    // Review 3b-3 M1: the cancel answers with the command's state, never a bare "done": it was running.
+    assert_eq!(
+        (c.status, c.ran),
+        (Status::Running, Some(Ran::Unknown)),
+        "{c:?}"
+    );
     let res = call(&r, status(&id, 10)).await;
     assert_eq!(res.status, Status::Cancelled, "{res:?}");
 }
@@ -648,7 +923,12 @@ async fn a_cancel_right_after_the_approval_is_not_lost() {
         },
     )
     .await;
-    assert_eq!(c.status, Status::Ok);
+    // The approval is being written: the command is not on the host yet.
+    assert!(
+        matches!(c.status, Status::Connecting | Status::PendingApproval),
+        "{c:?}"
+    );
+    assert_ne!(c.ran, Some(Ran::Yes));
     drop(hold);
     let res = call(&r, status(&id, 10)).await;
     assert_eq!(res.status, Status::Cancelled, "{res:?}");
@@ -663,7 +943,15 @@ async fn a_secret_released_earlier_in_the_run_is_refused_in_a_later_command() {
     assert_eq!(call(&r, status(&id, 10)).await.status, Status::Completed);
     // The saved password was released for the first command; the agent now puts it in a command (review M3).
     let res = call(&r, run("echo pw-lab-1 | sudo -S id", 0)).await;
-    assert_eq!(res.status, Status::Withheld, "{res:?}");
+    assert_eq!(
+        (res.status, res.error, res.ran),
+        (
+            Status::Withdrawn,
+            Some(ErrorCode::ClientPaused),
+            Some(Ran::No)
+        ),
+        "{res:?}"
+    );
     assert_eq!(cards(&r).len(), 1, "no card for it");
     assert!(r.events.lock().unwrap().iter().any(|e| matches!(
         e,
@@ -681,7 +969,7 @@ async fn removing_a_grant_withdraws_its_cards() {
     let id = call(&r, run("uptime", 0)).await.request_id.unwrap();
     r.service.set_grants(Grants::default());
     let res = call(&r, status(&id, 0)).await;
-    assert_eq!(res.status, Status::Cancelled);
+    assert_eq!(res.status, Status::Withdrawn);
     assert_eq!(res.error, Some(ErrorCode::NotGranted));
     assert!(
         r.events
@@ -689,6 +977,46 @@ async fn removing_a_grant_withdraws_its_cards() {
             .unwrap()
             .iter()
             .any(|e| matches!(e, Event::RequestEnded { request_id } if *request_id == id))
+    );
+}
+
+/// Review 3b-3 M1: `ran` only where it describes a command: a pruned or unknown request may have run; a list and a
+/// follow-up refused at call level (agents turned off) say nothing about any command.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ran_is_said_only_about_a_command() {
+    let r = rig();
+    let list = call(
+        &r,
+        ToolCall::ListProfiles {
+            filter: None,
+            limit: 50,
+            cursor: None,
+        },
+    )
+    .await;
+    assert_eq!((list.status, list.ran), (Status::Ok, None), "{list:?}");
+    let unknown = call(&r, status("r-0000", 0)).await;
+    assert_eq!(
+        (unknown.error, unknown.ran),
+        (Some(ErrorCode::UnknownRequest), Some(Ran::Unknown))
+    );
+    let unknown = call(&r, cancel("r-0000")).await;
+    assert_eq!(
+        (unknown.error, unknown.ran),
+        (Some(ErrorCode::UnknownRequest), Some(Ran::Unknown))
+    );
+    let pending = call(&r, run("uptime", 0)).await;
+    assert_eq!(
+        (pending.status, pending.ran),
+        (Status::PendingApproval, Some(Ran::No))
+    );
+    let id = pending.request_id.unwrap();
+    r.service.stop_all();
+    let off = call(&r, status(&id, 0)).await;
+    assert_eq!(
+        (off.error, off.ran),
+        (Some(ErrorCode::AgentsOff), None),
+        "{off:?}"
     );
 }
 
@@ -763,14 +1091,14 @@ async fn an_agent_that_keeps_withdrawing_seen_cards_is_paused() {
     let r = rig();
     // Withdrawing a card nobody looked at does not count.
     let unseen = call(&r, run("uptime 0", 0)).await.request_id.unwrap();
-    assert_eq!(call(&r, cancel(&unseen)).await.status, Status::Ok);
+    assert_eq!(call(&r, cancel(&unseen)).await.status, Status::Withdrawn);
     for i in 1..=4 {
         let id = call(&r, run(&format!("uptime {i}"), 0))
             .await
             .request_id
             .unwrap();
         present(&r, &id);
-        assert_eq!(call(&r, cancel(&id)).await.status, Status::Ok);
+        assert_eq!(call(&r, cancel(&id)).await.status, Status::Withdrawn);
         let paused = r.service.paused_clients();
         if i <= 3 {
             assert!(paused.is_empty(), "paused after {i}: {paused:?}");
@@ -924,4 +1252,226 @@ async fn a_proxy_that_needs_a_password_gets_no_card() {
     assert_eq!(res.error, Some(ErrorCode::SignInNeeded), "{res:?}");
     assert!(cards(&r).is_empty());
     assert_eq!(r.server.count("auth:"), 0);
+}
+
+fn report(name: &str, mut d: Vec<Duration>) {
+    d.sort();
+    let at = |q: f64| d[((d.len() as f64 * q) as usize).min(d.len() - 1)];
+    println!(
+        "BENCH {name}: n={} p50={}us p95={}us max={}us",
+        d.len(),
+        at(0.5).as_micros(),
+        at(0.95).as_micros(),
+        d.last().unwrap().as_micros()
+    );
+}
+
+/// Seconds of CPU this process has used, from `ps` (macOS and Linux).
+fn cpu_seconds() -> f64 {
+    let out = std::process::Command::new("ps")
+        .args(["-o", "time=", "-p", &std::process::id().to_string()])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    // [[dd-]hh:]mm:ss[.cc]
+    text.trim()
+        .rsplit(['-', ':'])
+        .zip([1.0, 60.0, 3600.0, 86400.0])
+        .map(|(p, m)| p.parse::<f64>().unwrap_or(0.0) * m)
+        .sum()
+}
+
+/// Step-3 addendum 7.3, spans 4 to 6 (benchmark, not a gate; run with
+/// `cargo test --release -p myxterm-agent-service --test service -- --ignored --nocapture latency`):
+/// the human's approval to the result of `true` (each approved command opens its own SSH connection, so this includes
+/// connecting and signing in to the in-process server on loopback), `list_profiles` over a 500-profile grant among
+/// 10 000 known profiles, and the CPU an idle service uses while one card waits.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "benchmark"]
+async fn latency_of_approval_and_listing() {
+    use std::time::Instant;
+    // 4. Approve -> result. Ten approvals per rig stay under the velocity brake.
+    let mut approve = Vec::new();
+    for _ in 0..22 {
+        let r = rig();
+        for k in 0..10 {
+            let id = call(&r, run(&format!("true {k}"), 0))
+                .await
+                .request_id
+                .unwrap();
+            let render = present(&r, &id);
+            tokio::time::sleep(Duration::from_millis(650)).await;
+            let t0 = Mutex::new(None);
+            let (res, ()) = tokio::join!(call(&r, status(&id, 25)), async {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+                *t0.lock().unwrap() = Some(Instant::now());
+                r.service
+                    .decide(&id, render, UserDecision::Approve { repeat: None })
+                    .unwrap();
+            });
+            let took = t0.lock().unwrap().unwrap().elapsed();
+            assert_eq!(res.status, Status::Completed, "{res:?}");
+            approve.push(took);
+        }
+    }
+    report(
+        "approve -> result of `true` (incl. SSH connect + sign-in, loopback, in-process server)",
+        approve,
+    );
+
+    // 5. list_profiles: a 500-profile grant, 10 000 profiles known to the resolver.
+    struct Many(std::collections::HashMap<String, LiveProfile>);
+    impl Profiles for Many {
+        fn live(&self, id: &str) -> Option<LiveProfile> {
+            self.0.get(id).cloned()
+        }
+    }
+    let server = server();
+    let dir = tempfile::tempdir().unwrap();
+    let base = pin(&server, EnvClass::Lab, server.host_key.to_openssh());
+    let mut known = std::collections::HashMap::new();
+    let mut pins = Vec::new();
+    for i in 0..10_000 {
+        let mut p = base.clone();
+        p.profile_id = format!("p{i}");
+        p.name = format!("lab-host-{i}");
+        let mut live = p.clone();
+        live.target.host_key.clear();
+        known.insert(
+            p.profile_id.clone(),
+            LiveProfile {
+                pin: live,
+                class: EnvClass::Lab,
+                folder: vec!["lab".into(), format!("rack-{}", i / 100)],
+            },
+        );
+        if i % 20 == 0 {
+            pins.push(p);
+        }
+    }
+    let mut g = grant(base);
+    g.profiles = pins;
+    g.scope = Scope::FolderSnapshot {
+        folder: vec!["lab".into()],
+    };
+    let service = Service::new(
+        Config {
+            known_hosts: vec![],
+        },
+        Grants::new(vec![g]).unwrap(),
+        Arc::new(Many(known)),
+        Arc::new(Vault {
+            port: server.port(),
+            exact: true,
+        }),
+        AuditWriter::spawn(
+            AuditLog::open(&dir.path().join("audit"), Retention::default()).unwrap(),
+        )
+        .unwrap(),
+        |_| {},
+        tokio::runtime::Handle::current(),
+    );
+    service.allow_this_run(&service.review().digest).unwrap();
+    service.pair_client(CLIENT);
+    let mut list = Vec::new();
+    for i in 0..20 {
+        let c = ToolCall::ListProfiles {
+            filter: None,
+            limit: 100,
+            cursor: None,
+        };
+        let t0 = Instant::now();
+        let res = service.call(1, CLIENT, c, |_| {}, |_| {}).await;
+        if i >= 5 {
+            list.push(t0.elapsed());
+        }
+        assert_eq!(res.profiles.as_ref().map(Vec::len), Some(100));
+    }
+    report(
+        "list_profiles, first page of 100 (500 granted of 10 000)",
+        list,
+    );
+
+    // 6. Idle: one card waiting, nothing else; CPU used by the whole test process over 10 s.
+    let r = rig();
+    let _id = call(&r, run("uptime", 0)).await.request_id.unwrap();
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    let c0 = cpu_seconds();
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    println!(
+        "BENCH idle, one card waiting: {:.2} s of CPU in 10 s (whole test process, ps resolution 0.01 s)",
+        cpu_seconds() - c0
+    );
+}
+
+/// Step-3d review M4: what the human does on the Agents page is in the audit log (design 12), and a grant made to
+/// replace another for the same client and profile leaves one grant, not two (M2).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn page_actions_are_audited_and_a_replacing_grant_leaves_one() {
+    let r = rig();
+    r.service.add_client("codex-0a1b2c3d");
+    let old = r.service.grants().list()[0].clone();
+    let mut new = old.clone();
+    new.id = "g-new".into();
+    new.client = "codex-0a1b2c3d".into();
+    r.service
+        .add_grant(new.clone(), &[])
+        .expect("a second client's grant");
+    let mut mine = old.clone();
+    mine.id = "g-mine".into();
+    r.service
+        .add_grant(mine, std::slice::from_ref(&old.id))
+        .expect("replaces the old one");
+    let ids: Vec<String> = r
+        .service
+        .grants()
+        .list()
+        .iter()
+        .map(|g| g.id.clone())
+        .collect();
+    assert_eq!(ids, ["g-new", "g-mine"], "one grant per client and profile");
+    r.service.pause_client("codex-0a1b2c3d");
+    r.service.resume_client("codex-0a1b2c3d");
+    r.service.resume_client("codex-0a1b2c3d"); // not paused: nothing to record
+    assert!(r.service.revoke_grant("g-mine"));
+    assert!(!r.service.revoke_grant("g-mine"), "gone already");
+    r.service.remove_client("codex-0a1b2c3d");
+    assert!(
+        r.service.grants().list().is_empty(),
+        "its grant went with it"
+    );
+    assert!(!r.service.is_paired("codex-0a1b2c3d"));
+    assert!(r.service.flush_audit(Duration::from_secs(5)));
+    let ev: Vec<String> = audit_events(&r)
+        .into_iter()
+        .filter(|e| e.starts_with("client_") || e.starts_with("grant_"))
+        .collect();
+    assert_eq!(
+        ev,
+        [
+            "client_paired",
+            "grant_created",
+            "grant_revoked",
+            "grant_created",
+            "client_paused",
+            "client_resumed",
+            "grant_revoked",
+            "client_removed",
+        ]
+    );
+    let text = audit_text(&r);
+    assert!(text.contains("\"grants_revoked\":[\"g-new\"]"), "{text}");
+    assert!(
+        text.contains(&old.profiles[0].target.host_key),
+        "the pinned key is recorded"
+    );
+    assert!(
+        text.contains("\"grant_sha256\":\""),
+        "the whole grant is bound by a hash"
+    );
+    assert!(!text.contains("pw-lab-1"));
+    assert!(matches!(
+        verify(&r.audit_dir).unwrap().verdict,
+        Verdict::Consistent
+    ));
 }

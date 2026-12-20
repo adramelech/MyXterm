@@ -182,3 +182,99 @@ ways); **3b** adapters, `release_for_agent`, the wire-seen key registry, service
 withdrawal pause, card fields), step-2 test debts, no service start; **3c** agent tab and card against a fake event
 source with the M1–M3, M8, M9 tests; **3d** service start and stop, start-up review, clients and grants; **3e**
 suspended list, audit section, toasts.
+
+## 7. Addendum (2026-12-19): clear end states, strict input, measured speed, agent notes, client configs
+
+Source: competitor sweep `docs/research/GAP_ANALYSIS_2026-12-19.md` §3 (owner: "fast, precise and clear"). Reviewed
+by Fable (`docs/reviews/mcp/FABLE_MCP_ADDENDUM7_2026-12-19.md`, 9 MUST accepted); this text is the reviewed version.
+Not adopted: approval-free modes, an MCP server that sees every connection.
+
+### 7.1 End states the agent can act on (3b-3)
+
+- **No new vocabulary.** `status` (where the request stands) and `error` (why) stay. Every result's metadata block gets
+  three derived fields from one total function of (status, error, phase reached) in `wire.rs`, written as an
+  exhaustive match so a new variant does not compile without them:
+  - `ran`: `no` (ended before anything was sent, or an error before a request existed), `yes` (`completed`,
+    `withheld`), `unknown` (`outcome_unknown`, `timed_out`, `cancelled` after connecting);
+  - `next`: `wait`, `done`, `ask_user`, `retry_later`, `fix_call`;
+  - `message`: one constant sentence for every final status (errors already have one).
+- **`withdrawn`** is a new status for a request that ended before anything was sent (pause, revoke, suspension, stop,
+  grants changed, expiry of the grant, the agent's cancel while pending, a decision refused as no longer allowed).
+  `cancelled` then always means "the command may have run". `rejected` and `expired` keep their names (they are audit
+  event names too).
+- **`not_grantable`** is a new error, returned only when the calling client holds an unexpired grant that names the
+  profile and the profile can no longer be granted (its class or its engine changed). Without such a grant the answer
+  stays `not_granted`, byte for byte, from the grant lookup and before any profile or class lookup: an agent can't
+  probe which profiles exist or are PROD. Sentence: "This profile can no longer be used by agents; the user can see
+  why in MyXterm." The Agents page shows such a grant (3d).
+- **`approval_expires_in_s`** on every `pending_approval` result, from `APPROVAL_WAIT` and the request's start; the
+  description says "if you cannot wait, call cancel_command and tell the user". An unseen card does not expire sooner:
+  that would tell the agent whether the human is looking.
+- **Never hang**, for the whole path: `wait_s` bounds the wait; a bridge watchdog per call (`wait_s` plus a fixed
+  grace) answers a typed result (`ran: unknown` for `run_command`) if the app does not, and the bridge's socket has a
+  write timeout. Exception, stated: a stdin line that does not parse is answered with `id: null` (JSON-RPC), so the
+  client's own timeout ends that call.
+- Every end state reaches the waiting call without a timer or poll in between (tested without advancing the clock):
+  reject, approve then complete, expiry at `APPROVAL_WAIT`, pause, revoke, suspend, stop, grants change, connection
+  end, agent cancel. Expiry never overrides a decision being recorded.
+- `list_profiles` lists only profiles that are granted and still grantable (class and pin checked), so the tool's "LAB
+  or STG" promise holds after a profile became PROD. An empty first page carries a sentence ("paired, but no profiles
+  are granted to this client yet; the user grants them on the Agents page in MyXterm").
+- All of this is one `IPC_VERSION` bump (to 2), including the `ProfileInfo` notes field of 7.4 (empty until 3d). A v1
+  bridge against a v2 app is answered `app_restart_needed`.
+
+### 7.2 Strict input (3b-3)
+
+Per layer, each with its own answer: a stdin **line** that is not one well-formed JSON-RPC message gets `-32700` or
+`-32600` with `id: null`; bad **arguments** of a well-formed `tools/call` get the tool result `invalid_arguments`; a bad
+**IPC frame** closes the connection. Added rules:
+- Duplicate keys at any depth are refused on the raw line (and on IPC frames), before `method`, `id` or `arguments`
+  are read; today a repeated `command` is silently last-wins.
+- Request ids: a string of at most 128 bytes or an exact integer (`u64`/`i64`); floats, larger numbers and other types
+  are refused; an id equal to one still pending is refused, so a cancel can never reach the wrong call. Same rule for
+  `requestId` and `progressToken`.
+- An unterminated last line at end of input is dropped, not parsed.
+- The test list of the review (M6, 12 bridge groups plus the IPC half) is the acceptance list, then a property test:
+  for any input, either no request exists, or its command is byte-equal to the `command` string a strict parser reads.
+- What this cannot do: a well-formed call whose command was shortened by the model or the client before it was sent
+  is indistinguishable from an intended one. The claim is "MyXterm never runs what it did not parse whole, and never
+  without showing the exact text on the card".
+
+### 7.3 Speed, measured (3b-3)
+
+In `benchmarks/`, n ≥ 200 per span, p50/p95/max and the machine: (1) bridge process start to the `initialize` answer;
+(2) stdin line to `Event::Approval` through the real bridge and socket, with the audit sync and with a no-op sink;
+(3) `decide(Reject)`, expiry, pause and revoke to the stdout line; (4) `decide(Approve)` to the stdout line for `true`
+on a warm connection (cold reported, not budgeted: it is the SSH handshake); (5) `list_profiles` with 10 000 sessions
+and a 500-profile grant; (6) idle: one card pending for 60 s, wake-ups of bridge and service (target 0); (7) memory of
+one idle bridge and of 16. Results are not streamed, so there is no "first output byte". Budgets stay **proposed**
+until measured; then (1), (3) and (6) become CI gates with a threshold from the measured noise.
+
+### 7.4 Agent notes (3d)
+
+- A new per-profile field, "Notes for AI agents", separate from the session's `notes` (which importers fill). No
+  importer, merge or sync path writes it; a file that arrives with it set is shown "not reviewed" and not served.
+- The text is copied into the grant when the human creates, edits or confirms it, shown in that dialog and covered by
+  the start-up review digest. `list_profiles` serves the grant's copy, never the live field. An edited profile field
+  gives a non-blocking "notes changed: send the new text?" row; a per-grant switch withholds notes from one client.
+- Served in a content block of its own (not the metadata block), with a constant `source` saying the user wrote it as
+  advice and that it cannot approve anything or change MyXterm's rules; sanitised keeping newlines; at most 500
+  characters per profile and 16 KiB per page (then `notes_omitted`).
+- Secrets: the editor refuses to save notes that contain a known secret; at serve time such notes are omitted and the
+  grant row flagged, with no agent-visible difference from "no notes".
+- Audit: SHA-256 of the text with the grant event, `notes_served` the first time a connection receives it; never the
+  text. Shown as a "notes sent" marker on the grant row and the agent tab header, not on the card.
+
+### 7.5 Copy config per client (3d)
+
+- "Add client" asks which program (Claude Code, Codex CLI, OpenCode); one client id per program, so the audit log
+  names the agent. Other formats behind "other formats".
+- The command comes from a stable launcher per install type (`$APPIMAGE`, the Flatpak/Snap launcher, the MSIX
+  execution alias, the installed path); a translocated or mounted copy gets no snippet but "move MyXterm to
+  Applications first"; a path that is not valid UTF-8 gets no snippet.
+- Snippets never contain the Windows handshake token (tested). Each generator has a round-trip test (TOML and JSON
+  parsed back; POSIX, PowerShell and cmd commands run through a stub that prints its argv) with paths containing
+  spaces, quotes, `&`, `%`, `(`, `$`, backslashes and non-ASCII. Fragments say where they go ("add to the existing
+  file; do not replace it"); on Windows both PowerShell and cmd forms.
+- Until a real client of a stated version has listed the tools from a pasted snippet on that OS, the page says "not
+  verified with <client> on <OS>". MyXterm writes nothing into the clients' files.

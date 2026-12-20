@@ -1552,6 +1552,43 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "AUTO-111"
+name = "Multi-input control in each pane's identity strip, translated plates, strip wording, palette rows (#342 item 3, part A2)"
+area = "automation"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "GitHub issue #342 item 3; docs/design/MULTI_HOST_SPLIT.md rev 2 §3b (PR A2)"
+notes = "2026-12-19, PR A2 of #342 (feature/mi-strip-control-342). While multi-input is on, every pane's identity strip has its own control right after its plates (left-anchored, so a label that changes length never moves a button under the pointer, Fable A2 M1): '● Receiving' or '○ Not receiving · reason' (PROD/env label, ADMIN, excluded, joined, new pane, signing in, ended, input locked; a liveness reason only while it holds); a receiving PROD/ADMIN pane says '● Receiving · TAG' in the PROD colour; armed for a PROD/ADMIN pane it asks 'Include host (TAG)? Press again' (host cut at 24 characters). The reason is the first thing the strip gives away when narrow (strip_fit order), the mark and word never. A click (keeps the keyboard on that pane's terminal) or Enter/Space (one activation on release; a key repeat is no press) excludes a member with one press or includes another pane, two presses ≥ 500 ms apart for PROD/ADMIN (multi_input::shown is the view model; TerminalEvent::MultiInputPress). The tab-wide strip lost its focused-pane include/exclude and now says who is signing in, which PROD/ADMIN panes are left out and, while any are in, which PROD/ADMIN hosts receive ('incl. PROD: a, b +n', whole text on hover), with a PROD band and a 'Run as a command on these hosts instead…' link (opens Run on hosts with the receivers' saved sessions; runs nothing). Plates translated ('● MULTI-INPUT', '○ NOT RECEIVING · TAG'). Tab pill: multi-input glyph plus receiving count while on (tab_fit measures it); its tooltip repeats the strip's sentence for the active tab and says 'r of n panes are in the group' for a background tab (Fable A2 M2). Palette-only rows 'Multi-input: include pane' / 'exclude pane' (disabled with a reason when off); including a PROD/ADMIN pane from the palette moves the keyboard to that pane's control instead of including; it then reads 'Include host (TAG): press Enter' (Enter twice; design §2.4 updated). The keyboard returns to the terminal when the pane becomes a member or the control goes away. The arm is now cleared by a window-wide mouse listener (also over overlays, Fable A1 S2) that spares only a left press hit-testing on the armed target's own control (Fable A2 S1), and by the root key capture again besides the keystroke observer (BUG-201: a terminal stops the keys it takes, so typing never cleared an arm after A1). A mirrored paste dropped because its pane left the group is said in the strip (Fable A1 S5). Automated tests only (macOS); not checked by hand; Windows/Linux only through CI."
+acceptance = '''
+1. While multi-input is on, each pane's identity strip says whether it receives and, if not, why. [all]
+2. The control includes or excludes that pane by mouse and by keyboard; a PROD or ADMIN pane needs two deliberate presses. [all]
+3. Typing into any terminal, any other mouse press, or a press on an overlay cancels a pending two-step include. [all]
+4. The strip names who is signing in, which PROD/ADMIN panes are left out, and which PROD/ADMIN hosts receive. [all]
+5. The tab pill shows multi-input and how many panes receive, in words in its tooltip. [all]
+'''
+
+[[feature]]
+id = "AUTO-112"
+name = "Open several sessions in one split tab, optionally with shared input Ready (#342 item 3, part B)"
+area = "automation"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "GitHub issue #342 item 3; docs/design/MULTI_HOST_SPLIT.md rev 2 §3a, §2.6 (PR B)"
+notes = "2026-12-19, PR B of #342 (feature/open-in-split-342). The session tree's multi-selection menu has 'Open {n} in split' (L) and 'Open {n} with shared input' (H) under 'Open {n} selected'; the palette has 'Open selected in split' and 'Open selected, shared input' (disabled with a reason below two selected). The selection (folders give their sessions; duplicates dropped, order kept) becomes one cold tab of up to 9 panes (two side by side, more in a grid) that connects like any queued tab; RDP/VNC sessions open in their own tabs first; more than 9 terminal sessions opens nothing and says why (open_split::plan). 'With shared input' always asks first (binary sheet, keyboard on Cancel: the design's third button 'Move them here' waits for PR C): PROD hosts listed first, 'Multi-input will be ready, not on', PROD and ADMIN panes won't receive until included, which sessions sign in inside the terminal (system OpenSSH, Telnet, serial, Mosh), how many are already open elsewhere (second connection), remote desktops and missing sessions. Plain 'in split' asks only when some are already open. A shared-input tab becomes Ready (never On) only after every pane started and only from the queue run its open started, being shown, or the cold card's new 'Connect, shared input ready' button (a third stop in the card's Tab ring; Shift+Tab goes back); a plain Connect, a later 'Connect all' or a failed attempt leaves nothing behind (open_split::ready_after_connect; Fable MI-B S1/S2/S4). Ready shows a strip above the panes: 'Multi-input ready · s of n signed in · t sign in in the terminal: check each before Start · w waiting to sign in · p PROD/ADMIN (not included)', signed in counted only on a positive fact (local shell, built-in engine signed in; Fable MI-B M1), with Start (the existing start: nothing is mirrored until then) and Not now (Off). A test drives the real connect path (queue run, plain Connect, the card's button, Start leaving an ADMIN pane out) and a source guard keeps Broadcast::On out of the connect code (Fable MI-B M2). Tabs of several places are titled 'first +n' (terminal and cold). Automated tests only (macOS); not checked by hand; Windows/Linux only through CI. 2026-12-20, 'Move them here' (feature/move-them-here-342, §3a step 8): when sessions of the selection are open in connected panes elsewhere, the sheet has three buttons (Cancel, 'Open second connections', 'Move them here'; Tab/arrows go round, Shift+Tab back) and starts on 'Move them here' only with no PROD host in the set. The cold tab keeps session -> pane (memory only); at connect each move is checked again (pane_move::check: gone, not connected, close sheet/rename/split drag open, its tab holds a queue place, and for a queued background connect a pane of the tab on screen) and the pane moves as it is (pane_move::take_pane, same view and connection); a tab left empty is retired as Join does (not remembered as closed); a refused one connects anew and the info line names it with the reason. When every pane can move, nothing connects and they move at once. Moved panes arrive out of multi-input; a shared-input tab is Ready only. Test: workspace::open_split_ui_tests::move_here_child (same views, retire, focus and tab on screen unchanged in the background, refusal line, PROD keeps Cancel, Ready with nothing mirrored)."
+acceptance = '''
+1. Several selected sessions open as one split tab from the tree menu and the palette. [all]
+2. With shared input, a sheet says what will happen first; PROD hosts are listed first; nothing opens before the answer. [all]
+3. Shared input is Ready, never on, until Start; Start and Not now work; nothing is mirrored while Ready. [all]
+4. More than 9 terminal sessions open nothing and say why; remote desktops open in their own tabs. [all]
+5. A split tab of several places is titled by the first and how many others. [all]
+6. Sessions already open elsewhere can move into the new split without reconnecting; one that can't gets a second connection and the line says why; with PROD in the set the keyboard starts on Cancel. [all]
+'''
+
+[[feature]]
 id = "PROTO-001"
 name = "Telnet sessions"
 area = "protocols"
@@ -3491,7 +3528,7 @@ tier = "P2"
 status = "in_progress"
 test_status = "partial"
 source = "ROADMAP.md (2026-12-07); issue #357"
-notes = "Design docs/design/MCP_SERVER.md (rev 2 + rev-3 notes), ADR-0016, independent review 2026-12-19 (12 MUSTs accepted). Step 1 done (#378): crates/agent-policy (class LAB/STG/PROD with unset = PROD, grants and pins, approval state, sanitiser, head+tail capture, known-secret tripwire, hash-chained audit) and crates/mcp (stdio bridge, v1 tools, IPC frames, Windows HMAC handshake, endpoint checks). Step 2: pinned host keys in crates/ssh, crates/agent-service (owner lock, Unix endpoint with peer uid, request lifecycle, approvals, pinned agent connections with exact-scope secrets, audit), `myxterm mcp` behind the off-by-default `agents` cargo feature; integration tests against the in-process SSH server. Step 3 design reviewed 2026-12-19 (10 MUSTs accepted, docs/design/MCP_STEP3_UI.md); 3a: the master switch (Settings > AI agents, off by default) and the status plate, in builds with the feature. Not usable yet: rest of step 3 (app starts the service, Agents page, approval cards, 7-language strings) and the Windows pipe endpoint to do. Claude Code/OpenCode end to end, Windows and Linux not verified."
+notes = "Design docs/design/MCP_SERVER.md (rev 2 + rev-3 notes), ADR-0016, independent review 2026-12-19 (12 MUSTs accepted). Step 1 done (#378): crates/agent-policy (class LAB/STG/PROD with unset = PROD, grants and pins, approval state, sanitiser, head+tail capture, known-secret tripwire, hash-chained audit) and crates/mcp (stdio bridge, v1 tools, IPC frames, Windows HMAC handshake, endpoint checks). Step 2: pinned host keys in crates/ssh, crates/agent-service (owner lock, Unix endpoint with peer uid, request lifecycle, approvals, pinned agent connections with exact-scope secrets, audit), `myxterm mcp` behind the off-by-default `agents` cargo feature; integration tests against the in-process SSH server. Step 3 design reviewed 2026-12-19 (10 MUSTs accepted, docs/design/MCP_STEP3_UI.md); 3a: the master switch (Settings > AI agents, off by default) and the status plate, in builds with the feature. 3c: agent tabs (one per client and profile, opened in the background, at most 8) with the approval card (every character of the command drawn, presentation reported to the service, arming, read-to-end, keyboard rules, withdrawn-card notice), driven by a fake event source; unit and real-workspace UI tests. Not usable yet: the app does not start the service (3d), Agents page and start-up review (3d/3e), Windows pipe endpoint. Claude Code/OpenCode end to end, Windows and Linux not verified."
 
 [[feature]]
 id = "MOB-001"
@@ -3659,6 +3696,23 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "TUN-004"
+name = "Standalone tunnels sign in with password, keyboard-interactive and MFA (built-in engine)"
+area = "tunnels"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "both"
+source = "GitHub issue #335"
+notes = "2026-12-20: tunnels gain an engine (system OpenSSH default; built-in). Built-in runner in myxterm-sshterm::tunnel over Connection::forward_local/dynamic/remote; one UiBroker per connection; the sign-in card is an inline AuthPane in the tunnel row. Only user-started attempts prompt; autostart and reconnects use unattended brokers (no card, no host-key card, no presence-gated release) and wait with Sign in. No automatic reconnect after a typed sign-in; PROD by carrier or any hop: no autostart, no reconnect on either engine, two-step Start, once-per-run consent for network listeners. Design TUNNELS_SIGN_IN_335 with Fable gate (M1-M8). In-process server tests: password, kbd+OTP over SOCKS, wrong password not re-sent, cancel, changed host key, typed-drop waits, unattended never releases gated credential, key-only autostart/reconnect, refused -R closes the connection; GPUI focus test. Not verified by hand against a real server."
+acceptance = '''
+1. A built-in tunnel signs in with a password, keyboard-interactive or MFA from a card in its row; cancel sends nothing; a changed host key is a hard stop. [all]
+2. Autostart and reconnects never prompt; after a typed sign-in a drop waits for the user. [all]
+3. PROD (carrier or any hop) never autostarts or reconnects on either engine; Start needs a second press. [all]
+4. Existing tunnels stay system OpenSSH with byte-identical files. [all]
+'''
+
+[[feature]]
 id = "SESS-130"
 name = "Setting to hide the ~/.ssh/config group in the Sessions tree"
 area = "sessions"
@@ -3690,6 +3744,22 @@ acceptance = '''
 3. Cmd+Shift+M / Ctrl+Shift+M opens Commander for the current SSH tab. [all]
 '''
 
+
+[[feature]]
+id = "APP-121"
+name = "Right-click menu in text fields: Cut, Copy, Paste, Select all"
+area = "app"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "both"
+source = "GitHub issue #332 (Habr comment)"
+notes = "2026-12-19: every single-line text field (host, user, settings, search boxes, dialogs) opens a menu on a right click, or Shift+F10 on Windows and Linux: Cut and Copy (greyed without a selection), Paste, Select all, with their shortcuts. A right click inside the selection keeps it; elsewhere it moves the caret. Arrows/Tab walk the enabled rows, Enter or Space runs one, Escape or Shift+F10 closes; Shift+F10 and the Menu key open it on every OS. The keyboard never leaves the field (Fable M1: owners that commit on blur, such as renames, see nothing); while the menu is open the field's key context also names the menu, whose bindings win. Typing or a clipboard shortcut under the open menu closes it. Rows run the field's own Cut/Copy/Paste/Select all code, so Paste keeps the single-line rule. Password fields (SecureInput) have no menu, as before. Tests: text_input::menu_ui_tests::{a_right_click_on_a_selection_offers_copy, escape_closes_and_paste_skips_greyed_rows, the_menu_keeps_the_field_focused_and_shift_f10_is_the_fields, the_arrows_wrap_and_skip_disabled_rows}. Not verified by hand; screen-reader names not checked with a real reader."
+acceptance = '''
+1. A right click in a text field opens Cut / Copy / Paste / Select all at the pointer; a right click on the selection keeps it. [all]
+2. Cut and Copy are greyed without a selection; Paste pastes one line; Escape closes and changes nothing. [all]
+3. Shift+F10 or the Menu key opens the menu from the keyboard; arrows, Enter and Escape work in it; a rename field stays open under it. [all]
+'''
 [[feature]]
 id = "TERM-140"
 name = "New-output mark on background tabs"
@@ -3720,4 +3790,20 @@ acceptance = '''
 1. A .ttf in the fonts folder appears in the terminal font picker after a restart and can be chosen. [all]
 2. Open the fonts folder creates and opens it in the file manager. [all]
 3. A non-font, a link or an oversized file is left out; the app starts normally. [all]
+'''
+
+[[feature]]
+id = "APP-122"
+name = "Move a split pane to its own tab, and join a tab into another tab's split"
+area = "app"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "GitHub issue #342 item 4 (Linux Mint user); TAB_DETACH_342 step 1, Fable review FABLE_TAB_DETACH_342"
+notes = "2026-12-19: tab menu > Move tab > Move pane to new tab (the focused pane, also in the palette) and Join into “<tab>” (every pane of a terminal tab into another terminal tab's split, after its focused pane; up to 8 targets listed). The same terminal view, session, Files connection and engine link move: nothing reconnects. All panes or none: a join past 9 panes is refused. A moved-out pane leaves multi-input; a joined pane arrives out of the target's multi-input (Why::Joined) and a toast says so (Fable M3). Greyed while a close sheet, rename or split drag is open. Closing a pane goes through the same remove_pane path. Commands only: drag, detached windows and moving RDP/VNC/Commander tabs are the next steps (APP-001). Tests: workspace::multi_input_ui_tests::pane_move_child (same view, focus, multi-input, refusal, blocking); pane_move::tests. Not verified by hand yet."
+acceptance = '''
+1. Move pane to new tab: the pane's session keeps running (no reconnect, scrollback kept) in a new tab right after the old one, which keeps its other panes. [all]
+2. Join into: every pane of the tab joins the target's split; the source tab goes away; nothing reconnects; more than 9 panes is refused with no partial join. [all]
+3. A joined pane never receives multi-input until included; a moved-out pane receives nothing. [all]
 '''

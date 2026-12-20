@@ -1,8 +1,10 @@
 //! SSH tunnels (MobaXterm's MobaSSHTunnel, TUN-001): the tunnel model, validation and conflict detection, the
 //! `tunnels.toml` store, and a runner that drives the system OpenSSH client with structured arguments.
 //!
-//! Transport for now is `ssh -N` with key or agent authentication only (`BatchMode=yes`: no password or MFA
-//! prompts). Nothing here runs a shell. Listeners bind to loopback unless a tunnel explicitly allows the LAN.
+//! Two transports ([`Engine`]): the system OpenSSH client (`ssh -N`, key or agent sign-in only, `BatchMode=yes`; the
+//! runner here), and MyXterm's built-in engine with password, keyboard-interactive and MFA sign-in (TUN-004, issue
+//! #335; its runner is `myxterm_sshterm::tunnel`). Nothing here runs a shell. Listeners bind to loopback unless a
+//! tunnel explicitly allows the LAN.
 
 #![forbid(unsafe_code)]
 
@@ -13,7 +15,8 @@ mod store;
 
 pub use args::{command_line, control_dir, control_path, ssh_args};
 pub use runner::{
-    Event, Reconnect, RunOptions, StartError, State, Tunnels, backoff_delay, reap_orphans,
+    Event, Reconnect, RunOptions, StartError, State, Tunnels, Wait, backoff_delay, preflight,
+    reap_orphans,
 };
 pub use store::{Error, TunnelStore};
 
@@ -45,6 +48,25 @@ impl Kind {
     /// Whether the listening socket is on this machine (Local, Dynamic) rather than on the SSH server.
     pub fn listens_locally(self) -> bool {
         self != Kind::Remote
+    }
+}
+
+/// Which SSH client carries a tunnel (TUN-004).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Engine {
+    /// The system OpenSSH client: key or agent sign-in only, reads `~/.ssh/config`. Tunnels saved before TUN-004 have
+    /// no `engine` field and stay on it.
+    #[default]
+    System,
+    /// MyXterm's built-in engine: password, keyboard-interactive (MFA), key, agent; MyXterm's host-key checks and
+    /// stored credentials; does not read `~/.ssh/config`.
+    Builtin,
+}
+
+impl Engine {
+    fn is_system(&self) -> bool {
+        *self == Engine::System
     }
 }
 
@@ -146,6 +168,30 @@ impl Carrier {
 }
 
 impl Via {
+    /// The saved SSH session that carries the tunnel (`None` for an explicit destination). Unlike [`Via::resolve`]
+    /// a session with a proxy is allowed: the built-in engine carries its proxy.
+    pub fn session<'a>(
+        &self,
+        sessions: &'a [myxterm_sessions::Entry],
+    ) -> Result<Option<&'a myxterm_sessions::Entry>, ValidationError> {
+        let Via::Session(id) = self else {
+            return Ok(None);
+        };
+        let e = sessions.iter().find(|e| &e.id == id).ok_or_else(|| {
+            err(
+                Field::Via,
+                "the saved session for this tunnel no longer exists",
+            )
+        })?;
+        if e.kind != myxterm_sessions::Kind::Ssh {
+            return Err(err(
+                Field::Via,
+                format!("session `{}` isn't an SSH session", e.name),
+            ));
+        }
+        Ok(Some(e))
+    }
+
     /// The SSH carrier: explicit, or taken from the saved session with that id.
     pub fn resolve(
         &self,
@@ -156,26 +202,17 @@ impl Via {
                 ssh: s.clone(),
                 environment: None,
             }),
-            Via::Session(id) => {
-                let e = sessions.iter().find(|e| &e.id == id).ok_or_else(|| {
-                    err(
-                        Field::Via,
-                        "the saved session for this tunnel no longer exists",
-                    )
-                })?;
-                if e.kind != myxterm_sessions::Kind::Ssh {
-                    return Err(err(
-                        Field::Via,
-                        format!("session `{}` isn't an SSH session", e.name),
-                    ));
-                }
-                // The tunnel runner doesn't carry a session's proxy yet: refused rather than connecting directly
-                // to a host the session reaches only through its proxy (SSH_PROXIES_R1 B4).
+            Via::Session(_) => {
+                let e = self
+                    .session(sessions)?
+                    .ok_or_else(|| err(Field::Via, "no session"))?;
+                // The system runner doesn't carry a session's proxy: refused rather than connecting directly to a
+                // host the session reaches only through its proxy (SSH_PROXIES_R1 B4). The built-in one does.
                 if e.ssh.proxy.is_some() || !e.ssh.proxy_command.is_empty() {
                     return Err(err(
                         Field::Via,
                         format!(
-                            "session `{}` goes through a proxy, and tunnels can't use proxies yet",
+                            "session `{}` goes through a proxy, which only the built-in SSH engine can use for tunnels",
                             e.name
                         ),
                     ));
@@ -197,7 +234,8 @@ fn is_false(b: &bool) -> bool {
     !*b
 }
 
-/// One saved tunnel. Holds no secret: authentication is the carrier's key file or ssh-agent.
+/// One saved tunnel. Holds no secret: sign-in uses the carrier's keys or agent, a stored credential (OS keychain or
+/// vault) or answers typed into the sign-in card.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct Tunnel {
@@ -221,6 +259,9 @@ pub struct Tunnel {
     pub autostart: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
+    /// Written only when not the system client, so files saved before TUN-004 load and save unchanged.
+    #[serde(default, skip_serializing_if = "Engine::is_system")]
+    pub engine: Engine,
     pub via: Via,
 }
 

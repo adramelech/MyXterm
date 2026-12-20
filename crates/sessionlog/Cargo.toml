@@ -20,6 +20,11 @@ unicode-width = "0.2"
 # O_NOFOLLOW / O_NONBLOCK and the effective uid for appending to an existing log safely. Already in the graph.
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 
+[target.'cfg(windows)'.dependencies]
+# Whether a log is on a local disk whose share modes Windows enforces (issue #340): only there is the per-batch path
+# check skipped. Our own crate; its two OS calls are its only unsafe.
+myxterm-local-volume = { path = "../local-volume" }
+
 [dev-dependencies]
 myxterm-alloc-count = { path = "../alloc-count" }
 tempfile = "3"

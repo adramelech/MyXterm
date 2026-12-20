@@ -1014,7 +1014,8 @@ impl Launcher {
                     cx,
                 );
             }
-            State::Failed { .. } => {
+            // The system runner never waits for the user (that is the built-in engine's tunnels, TUN-004).
+            State::Failed { .. } | State::Waiting { .. } => {
                 runner.stop(&id);
             }
             State::Stopped => {}
@@ -1106,7 +1107,7 @@ impl Launcher {
                 State::Stopped => {
                     self.ports.remove(&id);
                 }
-                State::Starting { .. } => {}
+                State::Starting { .. } | State::Waiting { .. } => {}
             },
             Msg::Tunnel(TunnelEvent::Log { .. }) => {}
             Msg::Exit { tunnel, exit } => {

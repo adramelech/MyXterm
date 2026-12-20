@@ -408,6 +408,52 @@ fn two_sessions_with_the_same_name_get_two_files() {
     assert_eq!(std::fs::read(&a[0].0).expect("a"), b"a\n");
 }
 
+/// Windows (issue #340): while a log is open the system refuses to delete it, rename it, or remove or rename its
+/// folder, and logging goes on. (Elsewhere such a removal is a loud failure, below.)
+#[cfg(windows)]
+#[test]
+fn windows_refuses_to_remove_an_open_log_or_its_folder() {
+    let dir = tempfile::tempdir().expect("tmp");
+    let cfg = config(dir.path(), Format::Plain);
+    let (on, rx) = events();
+    let opener = file::RealOpener::new(&cfg.root, &cfg.template, names())
+        .expect("template")
+        .with(cfg.if_exists, cfg.resume.clone());
+    let logger = start_with(Box::new(opener), &cfg, on, header_label(&names())).expect("start");
+    let mut tap = logger.tap();
+    let (e, _) = wait_for(&rx, |e| matches!(e, Event::Opened { .. }));
+    let Event::Opened { path, .. } = e else {
+        unreachable!()
+    };
+    tap.observe(b"before\r\n");
+    std::thread::sleep(Duration::from_millis(100));
+    let folder = dir.path().join("Lab");
+    assert!(
+        std::fs::remove_file(&path).is_err(),
+        "the file can't be deleted"
+    );
+    assert!(
+        std::fs::rename(&path, path.with_extension("moved")).is_err(),
+        "the file can't be renamed"
+    );
+    assert!(
+        std::fs::remove_dir_all(&folder).is_err(),
+        "its folder can't be removed"
+    );
+    assert!(
+        std::fs::rename(&folder, dir.path().join("Lab-moved")).is_err(),
+        "its folder can't be renamed"
+    );
+    assert!(folder.is_dir() && path.is_file(), "nothing was removed");
+    tap.observe(b"after\r\n");
+    drop(tap);
+    // Joins the writer, so everything is in the file before it is read (Fable M2).
+    assert!(logger.close(WAIT), "the writer finished in time");
+    let text = std::fs::read_to_string(&path).expect("still there");
+    assert!(text.contains("before") && text.contains("after"), "{text}");
+}
+
+#[cfg(not(windows))]
 #[test]
 fn a_removed_folder_mid_session_is_a_loud_failure() {
     let dir = tempfile::tempdir().expect("tmp");

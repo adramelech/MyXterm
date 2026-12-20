@@ -235,6 +235,10 @@ impl Workspace {
     /// activated or deactivated, pointer on or off it), and removes it as seen once its full time has counted. One
     /// one-shot timer at a time; nothing runs while it is paused.
     pub(crate) fn update_toast_clock(&mut self, cx: &mut Context<Self>) {
+        // A stack held back over an agent card (MCP-001) is not on screen: its time doesn't count either.
+        #[cfg(feature = "agents")]
+        let active = self.win_active && !self.agents.toasts_held;
+        #[cfg(not(feature = "agents"))]
         let active = self.win_active;
         let hover = self.toast_hover;
         let now = Instant::now();
@@ -277,6 +281,12 @@ impl Workspace {
             cx.background_executor().timer(after).await;
             let _ = ws.update(cx, |ws, cx| {
                 if ws.toast_hover == Some(id) {
+                    Self::expire_toast(id, HOVER_RECHECK, cx);
+                    return;
+                }
+                // MCP-001 (3c recheck): a toast held back over an agent card has not been seen; it waits.
+                #[cfg(feature = "agents")]
+                if ws.agents.toasts_held {
                     Self::expire_toast(id, HOVER_RECHECK, cx);
                     return;
                 }
@@ -328,10 +338,25 @@ impl Workspace {
         if self.toasts.is_empty() {
             return None;
         }
+        // MCP-001 review M2: a toast is never drawn over an agent's approval card. With one on screen the stack sits
+        // at the top right, over the tab's log, and its bounds count as a cover if it still reaches the card.
+        #[cfg(feature = "agents")]
+        let top = match self
+            .agents
+            .toast_place
+            .unwrap_or_else(|| self.agent_toast_place(cx))
+        {
+            agents_ws::ToastPlace::Normal => None,
+            agents_ws::ToastPlace::Top(t) => Some(t),
+            agents_ws::ToastPlace::Held => return None,
+        };
+        #[cfg(not(feature = "agents"))]
+        let top: Option<gpui::Pixels> = None;
         let mut stack = div()
             .absolute()
             .right(px(16.0))
-            .bottom(px(size::STATUS_BAR + 12.0))
+            .when_some(top, |d, t| d.top(t))
+            .when(top.is_none(), |d| d.bottom(px(size::STATUS_BAR + 12.0)))
             .flex()
             .flex_col()
             .gap_2()
@@ -441,6 +466,30 @@ impl Workspace {
                     .child(body),
             );
         }
+        #[cfg(feature = "agents")]
+        let stack = {
+            let cell = self.agents.toast_bounds.clone();
+            let height = self.agents.toast_height.clone();
+            stack.child(
+                gpui::canvas(
+                    move |b, window, cx| {
+                        height.set(Some(b.size.height));
+                        // A new place asks for one more frame, so the agent card is judged against it (review M7).
+                        if cell.replace(Some(b)) != Some(b) {
+                            let handle = window.window_handle();
+                            cx.defer(move |cx| {
+                                let _ = handle.update(cx, |_, window, _| window.refresh());
+                            });
+                        }
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full(),
+            )
+        };
         Some(stack)
     }
 }

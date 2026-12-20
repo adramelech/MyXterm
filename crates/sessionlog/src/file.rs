@@ -262,6 +262,9 @@ fn open_append(path: &Path) -> io::Result<Append> {
 }
 
 /// `O_CREAT | O_EXCL` (a symlink at `path` fails with `AlreadyExists` instead of being followed), 0600 on Unix.
+/// On Windows shared for reading only, as an appended log is (issue #340): while it is open nobody can write it,
+/// delete it, rename it or remove or rename a folder it is in, so it can't go away under the writer (see
+/// [`RealFile::check`]).
 pub(crate) fn create_private(path: &Path) -> io::Result<File> {
     let mut o = OpenOptions::new();
     o.write(true).create_new(true);
@@ -269,6 +272,12 @@ pub(crate) fn create_private(path: &Path) -> io::Result<File> {
     {
         use std::os::unix::fs::OpenOptionsExt;
         o.mode(0o600);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // FILE_SHARE_READ only (no FILE_SHARE_WRITE, no FILE_SHARE_DELETE).
+        o.share_mode(0x0000_0001);
     }
     o.open(path)
 }
@@ -331,6 +340,9 @@ struct RealFile {
     path: PathBuf,
     #[cfg(unix)]
     id: (u64, u64),
+    /// Windows: on a local disk whose share modes hold (issue #340), so [`LogFile::check`] needn't look the path up.
+    #[cfg(windows)]
+    local: bool,
     needs_newline: bool,
     note: Option<String>,
     _held: Option<Held>,
@@ -358,11 +370,15 @@ impl RealFile {
             let m = file.metadata()?;
             (m.dev(), m.ino())
         };
+        #[cfg(windows)]
+        let local = myxterm_local_volume::share_modes_hold(&file);
         Ok(RealFile {
             file,
             path,
             #[cfg(unix)]
             id,
+            #[cfg(windows)]
+            local,
             needs_newline: false,
             note: None,
             _held: held,
@@ -385,6 +401,33 @@ impl LogFile for RealFile {
     }
 
     fn check(&self) -> io::Result<()> {
+        // Windows, on a local disk: the log is open without FILE_SHARE_DELETE (created or appended), so the system
+        // refuses to delete or rename it or a folder above it while it is open: there is nothing to look up (and
+        // looking the path up after every batch cost a UTF-16 copy of it each time, issue #340). On a network share
+        // or a user-mode file system the other side may not honour share modes: the path is still checked there.
+        #[cfg(windows)]
+        if self.local {
+            return Ok(());
+        }
+        self.check_path()
+    }
+
+    fn path(&self) -> &Path {
+        &self.path
+    }
+
+    fn needs_newline(&self) -> bool {
+        self.needs_newline
+    }
+
+    fn take_note(&mut self) -> Option<String> {
+        self.note.take()
+    }
+}
+
+impl RealFile {
+    /// The log's path still names this file: not removed (with its folder) and, on Unix, not replaced.
+    fn check_path(&self) -> io::Result<()> {
         let m = match std::fs::symlink_metadata(&self.path) {
             Ok(m) => m,
             Err(e) if e.kind() == ErrorKind::NotFound => {
@@ -408,17 +451,5 @@ impl LogFile for RealFile {
         #[cfg(not(unix))]
         let _ = m;
         Ok(())
-    }
-
-    fn path(&self) -> &Path {
-        &self.path
-    }
-
-    fn needs_newline(&self) -> bool {
-        self.needs_newline
-    }
-
-    fn take_note(&mut self) -> Option<String> {
-        self.note.take()
     }
 }

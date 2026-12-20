@@ -92,14 +92,9 @@ fn observing_allocates_nothing_in_steady_state() {
         n.this_thread, 0,
         "allocations on the observing thread: {n}; per window: {tries:?}"
     );
-    // Windows: the writer checks the log's path after every batch, and std converts the path to UTF-16 in a new
-    // buffer each time (issue #340). That is per batch (at most one per observed chunk), never per byte; the bound
-    // keeps it from growing. Everywhere else the writer allocates nothing either.
-    if cfg!(windows) {
-        assert!(n.other_threads <= 4 * 1500, "writer thread: {n}");
-    } else {
-        assert_eq!(n.other_threads, 0, "allocations on the writer thread: {n}");
-    }
+    // The writer allocates nothing either, Windows included: there the log can't be removed while it is open, so
+    // no path is looked up after a batch (issue #340).
+    assert_eq!(n.other_threads, 0, "allocations on the writer thread: {n}");
     assert!(!logger.is_failed());
     drop(logger);
 }

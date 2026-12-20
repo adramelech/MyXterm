@@ -1,0 +1,23 @@
+[package]
+name = "myxterm-agent-pipe"
+version = "0.1.0"
+publish = false
+description = "MyXterm AI agents (MCP-001): the Windows named pipe between the `myxterm mcp` bridge and the app (user-only DACL, first instance, no remote clients, owner and peer user checks, overlapped I/O with deadlines); its only unsafe is these OS calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# The windows-sys version crates/comport (and serialport) already use: no new crate in the build. The reviewed unsafe
+# surface is src/win.rs (the arrangement of myxterm-comport and myxterm-kbd-probe: the rest of the app stays
+# `#![forbid(unsafe_code)]`). On macOS and Linux this crate is only the platform-neutral write verdict.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52.0", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_Threading",
+] }

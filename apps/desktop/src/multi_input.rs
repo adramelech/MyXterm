@@ -47,8 +47,7 @@ pub(crate) enum Why {
     Admin,
     /// The user excluded it.
     You,
-    /// It came from another tab while multi-input was on (PR C).
-    #[allow(dead_code)]
+    /// It came from another tab (issue #342: "Join tab into").
     Joined,
     /// It was added to the tab (split, duplicate) while multi-input was on.
     New,
@@ -327,6 +326,52 @@ pub(crate) fn arm_stands(arm: &Arm, tab: u64, facts: &[Fact], focused: u64, now:
         && arm.facts[..] == *facts
         && arm.focused == focused
         && now.saturating_duration_since(arm.at) <= ARM_MAX
+}
+
+/// What a pane's own multi-input control in its identity strip shows (PR A2, MULTI_HOST_SPLIT.md §3b): only while
+/// the tab's multi-input is on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Shown {
+    /// The pane is a member: a press on its control excludes it (else includes it).
+    pub(crate) member: bool,
+    /// What the other members type reaches this pane now (a member that can take input).
+    pub(crate) receiving: bool,
+    /// Why not, when it doesn't: its membership's reason, else why it can't take input.
+    pub(crate) why: Option<Why>,
+    /// PROD or ADMIN: including it takes two presses.
+    pub(crate) guard: Guard,
+    /// The first press of a two-step include of this pane stands.
+    pub(crate) armed: bool,
+}
+
+/// The control a pane shows in a tab in state `b`; `None` hides it (multi-input is off).
+pub(crate) fn shown(
+    b: Broadcast,
+    m: Member,
+    live: Live,
+    guard: Guard,
+    armed: bool,
+) -> Option<Shown> {
+    if b != Broadcast::On {
+        return None;
+    }
+    let receiving = receives(b, m) && live == Live::Yes;
+    Some(Shown {
+        member: m.is_in(),
+        receiving,
+        // A liveness reason only while liveness says so: a pane that signed in or reconnected is out for no reason
+        // any more (it stays out until included, §2.1), not "signing in" (Fable A2 review S4).
+        why: if receiving {
+            None
+        } else {
+            match m.why() {
+                None | Some(Why::SigningIn | Why::Ended | Why::Locked) => live.why(),
+                class => class,
+            }
+        },
+        guard,
+        armed: armed && !m.is_in(),
+    })
 }
 
 /// Multi-input after a pane leaves and `remaining` are left: with one pane it ends.

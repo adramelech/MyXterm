@@ -21,7 +21,7 @@ update-checker = ["myxterm-update/checker"]
 # The built-in MCP server for AI agents (MCP-001, ADR-0016): the `myxterm mcp` bridge now, the service and UI later.
 # Off by default and in release builds until the UI step and prototypes 2, 5 and 7 are recorded (review R2-M11);
 # CI checks the build with it on.
-agents = ["dep:myxterm-mcp", "dep:myxterm-agent-policy"]
+agents = ["dep:myxterm-mcp", "dep:myxterm-agent-policy", "dep:myxterm-agent-service"]
 
 [dependencies]
 myxterm-terminal = { path = "../../crates/terminal" }
@@ -41,6 +41,7 @@ myxterm-nettools = { path = "../../crates/nettools" }
 myxterm-ssh = { path = "../../crates/ssh" }
 myxterm-mcp = { path = "../../crates/mcp", optional = true }
 myxterm-agent-policy = { path = "../../crates/agent-policy", optional = true }
+myxterm-agent-service = { path = "../../crates/agent-service", optional = true }
 myxterm-sshterm = { path = "../../crates/sshterm" }
 # Run on N hosts (AUTO-002): plan, flow, runner, audit.
 myxterm-runon = { path = "../../crates/runon" }

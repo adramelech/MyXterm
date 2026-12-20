@@ -328,11 +328,21 @@ impl Workspace {
             forwards: Vec::new(),
             forwards_waiting: false,
             admin: None,
+            panes: 0,
+            join_targets: Vec::new(),
+            moves: self.move_blocked().map_or(Ok(()), Err),
         };
         match tab {
             Tab::Home => return None,
             Tab::Terminal(t) => {
                 let v = t.pane().view.read(cx);
+                // Issue #342: pane and tab moves.
+                f.panes = t.panes.len();
+                f.join_targets = self
+                    .join_targets(key, cx)
+                    .into_iter()
+                    .map(|(_, label, fits)| (label, fits))
+                    .collect();
                 f.dropped = t.panes.iter().any(|p| p.view.read(cx).link().is_down());
                 f.live_remote = t.panes.iter().any(|p| {
                     let v = p.view.read(cx);
@@ -550,6 +560,20 @@ impl Workspace {
                 let n = self.tabs.len();
                 let set = tab_menu::others(n, i, |j| matches!(self.tabs.get(j), Some(Tab::Home)));
                 self.request_close(set, window, cx);
+            }
+            (Action::PaneToTab, Some(i)) => {
+                // Focus goes to the moved pane, not back to what had it before the menu.
+                self.menu_return = None;
+                self.pane_to_new_tab(i, window, cx);
+            }
+            (Action::JoinInto(n), Some(i)) => {
+                self.menu_return = None;
+                let src = self.tabs[i].key();
+                // Resolved now, by the same list the menu showed: a tab that went meanwhile does nothing.
+                if let Some((dst, _, _)) = self.join_targets(src, cx).get(usize::from(n)) {
+                    let dst = *dst;
+                    self.join_tab_into(src, dst, window, cx);
+                }
             }
             (Action::MoveLeft | Action::MoveRight, Some(i)) => {
                 self.give_focus_back(window, cx);

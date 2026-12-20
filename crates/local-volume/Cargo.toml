@@ -1,0 +1,14 @@
+[package]
+name = "myxterm-local-volume"
+version = "0.1.0"
+publish = false
+description = "MyXterm: whether an open file is on a local Windows disk whose share modes the system enforces (NTFS, ReFS, FAT, exFAT; not a network share or a user-mode file system); its only unsafe is these two OS calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# No dependencies: the two kernel32 functions are declared in src/lib.rs, so the reviewed unsafe surface is that one
+# file (the same arrangement as myxterm-title-bar and myxterm-elevation).
+
+[dev-dependencies]
+tempfile = "3"

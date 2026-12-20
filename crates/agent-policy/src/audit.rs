@@ -423,6 +423,50 @@ pub struct VerifyReport {
     pub starts_after_prune: bool,
 }
 
+/// The last `n` complete records in `dir`, oldest first, for the Agents page's viewer (review 3e S7). Reads at most
+/// `2 * RECORD_MAX + 1` bytes from the end of the newest file, so one record of any allowed length is whole, and the
+/// tail of the file before it when that holds fewer than `n` (just after a rotation). Opens regular files only, never
+/// a FIFO or a link put there.
+pub fn recent(dir: &Path, n: usize) -> io::Result<Vec<String>> {
+    let mut names = list_files(dir)?;
+    let mut out: Vec<String> = Vec::new();
+    while out.len() < n {
+        let Some(name) = names.pop() else {
+            break;
+        };
+        let mut lines = tail_lines(&dir.join(name))?;
+        lines.extend(out);
+        out = lines;
+    }
+    let skip = out.len().saturating_sub(n);
+    Ok(out.split_off(skip))
+}
+
+fn tail_lines(path: &Path) -> io::Result<Vec<String>> {
+    use std::io::{Read, Seek, SeekFrom};
+    if !std::fs::symlink_metadata(path)?.file_type().is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "not a regular file",
+        ));
+    }
+    let mut f = std::fs::File::open(path)?;
+    let len = f.metadata()?.len();
+    let window = (2 * RECORD_MAX + 1) as u64;
+    let from = len.saturating_sub(window);
+    f.seek(SeekFrom::Start(from))?;
+    let mut buf = Vec::new();
+    f.take(window).read_to_end(&mut buf)?;
+    let text = String::from_utf8_lossy(&buf);
+    let mut lines: Vec<&str> = text.split('\n').collect();
+    // A partial first line (the read began mid-record) and the torn or empty last one are not records.
+    if from > 0 && !lines.is_empty() {
+        lines.remove(0);
+    }
+    lines.pop();
+    Ok(lines.into_iter().map(str::to_string).collect())
+}
+
 /// Verifies the chain in `dir`. Reads each file line by line (bounded), never whole.
 pub fn verify(dir: &Path) -> io::Result<VerifyReport> {
     let files = list_files(dir)?;
@@ -819,6 +863,59 @@ mod tests {
             .unwrap();
         }
         log
+    }
+
+    /// The viewer reads only the tail: the last records, oldest first, whole lines only, even past 64 KiB.
+    #[test]
+    fn recent_reads_the_last_whole_records() {
+        let d = tempfile::tempdir().unwrap();
+        assert!(recent(d.path(), 5).unwrap().is_empty());
+        let mut log = AuditLog::open(d.path(), Retention::default()).unwrap();
+        let pad = "x".repeat(300);
+        for i in 0..400 {
+            log.append_at(
+                ts("2026-12-19T10:00:00Z"),
+                "command_requested",
+                &fields("command", &format!("echo {i} {pad}")),
+            )
+            .unwrap();
+        }
+        let r = recent(d.path(), 3).unwrap();
+        assert_eq!(r.len(), 3);
+        for (line, i) in r.iter().zip(397..400) {
+            let v: Value = serde_json::from_str(line).expect("a whole record");
+            assert!(
+                v["command"]
+                    .as_str()
+                    .unwrap()
+                    .starts_with(&format!("echo {i} "))
+            );
+        }
+        assert!(
+            recent(d.path(), 1000).unwrap().len() <= 401,
+            "at most what the files hold"
+        );
+    }
+
+    /// Review 3e S7: a record longer than 64 KiB is still read whole, and just after a rotation the records before it
+    /// come from the previous file.
+    #[test]
+    fn recent_reads_a_long_record_and_across_a_rotation() {
+        let d = tempfile::tempdir().unwrap();
+        let mut log = AuditLog::open(d.path(), Retention::default()).unwrap();
+        log.append_at(ts("2026-12-19T10:00:00Z"), "x", &fields("a", "1"))
+            .unwrap();
+        let long = "y".repeat(100 * 1024);
+        log.append_at(ts("2026-12-19T10:00:01Z"), "big", &fields("command", &long))
+            .unwrap();
+        let r = recent(d.path(), 1).unwrap();
+        assert_eq!(r.len(), 1);
+        assert!(r[0].contains(&long));
+        log.append_at(ts("2026-12-20T00:00:01Z"), "next_day", &Map::new())
+            .unwrap();
+        let r = recent(d.path(), 4).unwrap();
+        assert!(r.iter().any(|l| l.contains("\"big\"")), "{}", r.len());
+        assert!(r.last().unwrap().contains("next_day"));
     }
 
     #[test]

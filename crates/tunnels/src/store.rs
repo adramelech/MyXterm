@@ -363,6 +363,38 @@ mod tests {
         let _ = std::fs::remove_dir_all(p.parent().expect("dir"));
     }
 
+    /// TUN-004 (Fable TUNNELS_SIGN_IN Q7): a file saved before the engine choice loads as system OpenSSH tunnels and
+    /// saves byte for byte as it was; only a built-in-engine tunnel writes `engine`.
+    #[test]
+    fn files_without_an_engine_stay_system_openssh_and_unchanged() {
+        let p = tmp("engine");
+        let mut s = TunnelStore::load(&p).expect("empty");
+        for t in sample() {
+            s.add(t).expect("add");
+        }
+        let before = std::fs::read(&p).expect("written");
+        assert!(!String::from_utf8_lossy(&before).contains("engine"));
+        let mut back = TunnelStore::load(&p).expect("reload");
+        assert!(
+            back.tunnels()
+                .iter()
+                .all(|t| t.engine == crate::Engine::System)
+        );
+        back.save().expect("save");
+        assert_eq!(std::fs::read(&p).expect("saved"), before, "byte for byte");
+        let mut t = back.tunnels()[0].clone();
+        t.engine = crate::Engine::Builtin;
+        back.update(t.clone()).expect("update");
+        let text = std::fs::read_to_string(&p).expect("saved");
+        assert_eq!(text.matches("engine = \"builtin\"").count(), 1, "{text}");
+        let again = TunnelStore::load(&p).expect("reload");
+        assert_eq!(
+            again.get(&t.id).expect("tunnel").engine,
+            crate::Engine::Builtin
+        );
+        let _ = std::fs::remove_dir_all(p.parent().expect("dir"));
+    }
+
     #[test]
     fn invalid_tunnels_are_refused_and_damaged_files_are_errors() {
         let p = tmp("invalid");

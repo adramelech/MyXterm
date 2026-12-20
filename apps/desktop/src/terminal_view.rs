@@ -398,6 +398,9 @@ pub enum TerminalEvent {
     },
     /// A pane action from the identity strip (APP_REVIEW_R1 #5), acting on this pane.
     Pane(PaneAction),
+    /// A press on the pane's multi-input control (a click, or Enter / Space while it has the keyboard): include or
+    /// exclude this pane, two presses for a PROD or ADMIN one (the workspace decides).
+    MultiInputPress(crate::multi_input::Press),
     /// TERM-125: the user ran this command line here (echo-checked; see `cmd_history`). The workspace records it.
     Command(String),
 }
@@ -521,6 +524,14 @@ pub struct TerminalView {
     /// or the pane's membership changes). Typed bytes and pastes are reported for the other members only while it is
     /// set and the pane can take input ([`Self::can_take_input`], asked at each keystroke).
     member: bool,
+    /// Multi-input: this pane's own control in its identity strip (pushed by the workspace; `None` while the tab's
+    /// multi-input is off), its keyboard focus and where it was last drawn (the workspace asks both, so a press on
+    /// it is never taken for "another press" that clears a two-step include).
+    mi: Option<crate::multi_input::Shown>,
+    mi_focus: FocusHandle,
+    mi_hitbox: std::rc::Rc<std::cell::RefCell<Option<gpui::Hitbox>>>,
+    /// The last Enter / Space key-down on the control was a key repeat: its activation is not a press (§2.4).
+    mi_key_held: bool,
     /// Tests: what reached this pane from multi-input (bytes, then pastes as UTF-8).
     #[cfg(test)]
     mirrored: Vec<u8>,
@@ -689,6 +700,107 @@ impl From<(String, bool)> for StripNote {
         StripNote::new(text, err)
     }
 }
+
+/// The multi-input control's word and reason for a pane that is `m`, `host` and environment `env` (its armed
+/// question names the host and its tag; MULTI_HOST_SPLIT.md §2.4).
+pub(crate) fn mi_words(
+    m: crate::multi_input::Shown,
+    host: &str,
+    env: Option<&str>,
+    keyboard: bool,
+) -> (String, Option<String>) {
+    use crate::multi_input::{Guard, Why};
+    let tag = |g: Guard| match g {
+        Guard::Admin => crate::admin::TAG.to_string(),
+        _ => env.unwrap_or("PROD").to_string(), // l10n: not-ui the PROD plate's own word
+    };
+    if m.receiving {
+        // A PROD or ADMIN pane that receives says so, in its colour (the most dangerous state, review S5.5).
+        let why = m.guard.guarded().then(|| tag(m.guard));
+        return (crate::strip_fit::words::receiving().to_string(), why);
+    }
+    // The question names the host, cut to its floor: the strip shows it whole right after.
+    let host = mi_host(host);
+    if m.armed {
+        return (
+            crate::strip_fit::words::include_armed(&host, &tag(m.guard)),
+            None,
+        );
+    }
+    if keyboard
+        && !m.member
+        && m.guard.guarded()
+        && m.why.is_none_or(|w| matches!(w, Why::Prod | Why::Admin))
+    {
+        // The keyboard came here from the palette: what to do stays on screen until it is done (review S3.3).
+        return (
+            myxterm_l10n::tr!(
+                safety,
+                ctx = "identity strip: the keyboard is on a PROD pane's multi-input control",
+                "Include {host} ({tag}): press Enter",
+                host = host,
+                tag = tag(m.guard)
+            )
+            .to_string(),
+            None,
+        );
+    }
+    let why = m.why.map(|w| match w {
+        Why::Prod => tag(Guard::Prod),
+        Why::Admin => tag(Guard::Admin),
+        Why::You => myxterm_l10n::tr!(
+            safety,
+            ctx = "multi-input: why a pane does not receive",
+            "excluded"
+        )
+        .to_string(),
+        Why::Joined => myxterm_l10n::tr!(
+            safety,
+            ctx = "multi-input: why a pane does not receive (it came from another tab)",
+            "joined"
+        )
+        .to_string(),
+        Why::New => myxterm_l10n::tr!(
+            safety,
+            ctx = "multi-input: why a pane does not receive (it was added after Start)",
+            "new pane"
+        )
+        .to_string(),
+        Why::SigningIn => myxterm_l10n::tr!(
+            safety,
+            ctx = "multi-input: why a pane does not receive",
+            "signing in"
+        )
+        .to_string(),
+        Why::Ended => myxterm_l10n::tr!(
+            safety,
+            ctx = "multi-input: why a pane does not receive (its session ended)",
+            "ended"
+        )
+        .to_string(),
+        Why::Locked => myxterm_l10n::tr!(
+            safety,
+            ctx = "multi-input: why a pane does not receive",
+            "input locked"
+        )
+        .to_string(),
+    });
+    (crate::strip_fit::words::not_receiving().to_string(), why)
+}
+
+/// The host in the control's question: at most [`MI_HOST_MAX`] characters, an ellipsis for the rest.
+pub(crate) fn mi_host(host: &str) -> String {
+    if host.chars().count() <= MI_HOST_MAX {
+        host.to_string()
+    } else {
+        let mut h: String = host.chars().take(MI_HOST_MAX - 1).collect();
+        h.push('\u{2026}');
+        h
+    }
+}
+
+/// The longest host the multi-input control's question names whole.
+pub(crate) const MI_HOST_MAX: usize = 24;
 
 /// Right or middle click in a PROD pane (UI_SPEC §5): why nothing was pasted, and the key that pastes. The key, with
 /// "use", is never cut (BUG-084: on Windows the note ended at "Ctrl+Shift", on macOS without the final "V"); in a
@@ -1036,6 +1148,10 @@ impl TerminalView {
             #[cfg(test)]
             drawn_frames: Vec::new(),
             member: false,
+            mi: None,
+            mi_focus: cx.focus_handle(),
+            mi_hitbox: Default::default(),
+            mi_key_held: false,
             #[cfg(test)]
             mirrored: Vec::new(),
             #[cfg(test)]
@@ -1797,8 +1913,58 @@ impl TerminalView {
         self.member = member;
         if !member && self.pending_paste.as_ref().is_some_and(|p| p.mirrored) {
             self.pending_paste = None;
+            // Never silently (Fable A1 review S5): the card it waited on is gone, so say what happened to it.
+            self.break_note = Some(StripNote::new(
+                myxterm_l10n::tr!(
+                    safety,
+                    "A paste from multi-input was dropped, not sent: this pane left the group"
+                ),
+                true,
+            ));
             cx.notify();
         }
+    }
+
+    /// What this pane's multi-input control shows (MULTI_HOST_SPLIT.md §3b); `None` hides it.
+    pub fn set_multi_input(
+        &mut self,
+        shown: Option<crate::multi_input::Shown>,
+        cx: &mut Context<Self>,
+    ) {
+        if self.mi != shown {
+            self.mi = shown;
+            if shown.is_none() {
+                self.mi_hitbox.borrow_mut().take();
+            }
+            cx.notify();
+        }
+    }
+
+    /// Whether a press at `pos` (window coordinates) lands on this pane's multi-input control as drawn in the frame
+    /// on screen: hit-tested, so an overlay drawn over the control, or the part of it a narrow pane clips, doesn't
+    /// count (Fable A2 review S1).
+    pub fn multi_input_control_at(&self, pos: Point<Pixels>, window: &Window) -> bool {
+        self.mi.is_some()
+            && self
+                .mi_hitbox
+                .borrow()
+                .as_ref()
+                .is_some_and(|h| h.is_hovered_at(pos, window))
+    }
+
+    /// Whether this pane's multi-input control has the keyboard.
+    pub fn multi_input_control_focused(&self, window: &Window) -> bool {
+        self.mi.is_some() && self.mi_focus.is_focused(window)
+    }
+
+    /// Moves the keyboard to this pane's multi-input control (the palette's include for a PROD or ADMIN pane: the
+    /// two presses that include it are then Enter on the control). Only on the user's own act.
+    pub fn focus_multi_input_control(&self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.mi.is_none() {
+            return false;
+        }
+        window.focus(&self.mi_focus, cx);
+        true
     }
 
     /// Whether this pane can take input now, and if not why (Fable M3): asked at the moment of use on the sending
@@ -1811,6 +1977,21 @@ impl TerminalView {
             self.input_blocked(cx),
             self.session.input_dropped(),
         )
+    }
+
+    /// What the Ready strip may say about this pane's sign-in (Fable MI-B M1): signed in only on a positive fact.
+    pub fn sign_in(&self, cx: &App) -> crate::open_split::SignIn {
+        use crate::open_split::SignIn;
+        if self.liveness(cx) != crate::multi_input::Live::Yes {
+            return SignIn::Waiting;
+        }
+        match &self.identity {
+            Identity::Local { .. } => SignIn::Done,
+            Identity::Ssh(_) if self.auth.as_ref().is_some_and(|a| a.read(cx).signed_in()) => {
+                SignIn::Done
+            }
+            _ => SignIn::InTerminal,
+        }
     }
 
     /// [`Self::liveness`] is `Yes`.
@@ -1833,6 +2014,20 @@ impl TerminalView {
     #[cfg(test)]
     pub(crate) fn mirrored_for_test(&self) -> &[u8] {
         &self.mirrored
+    }
+
+    /// Tests: what this pane's multi-input control shows, and where it was drawn.
+    #[cfg(test)]
+    pub(crate) fn multi_input_for_test(
+        &self,
+    ) -> (Option<crate::multi_input::Shown>, Option<Bounds<Pixels>>) {
+        (self.mi, self.mi_hitbox.borrow().as_ref().map(|h| h.bounds))
+    }
+
+    /// Tests: the note the strip shows (a dropped mirrored paste, a break).
+    #[cfg(test)]
+    pub(crate) fn strip_note_for_test(&self) -> Option<String> {
+        self.break_note.as_ref().map(|n| n.text.to_string())
     }
 
     /// Tests: the session log's input lock, as the logger sets it when a write fails.
@@ -4022,6 +4217,11 @@ impl TerminalView {
             .map(|p| p.label.clone())
             .filter(|_| saved_live);
         let env_text = spec.env.as_deref().map(crate::workspace::env_label);
+        // Multi-input (MULTI_HOST_SPLIT.md §3b): the pane's own control, its word and its reason.
+        let mi_keyboard = self.mi_focus.is_focused(window);
+        let mi = self
+            .mi
+            .map(|m| mi_words(m, &text, env_text.as_deref(), mi_keyboard));
         let widths = crate::strip_fit::measure(
             &mut crate::strip_fit::Shaper { window },
             &crate::strip_fit::Parts {
@@ -4047,6 +4247,10 @@ impl TerminalView {
                 }),
                 serial: serial_live.then_some(serial_key),
                 saved: saved_label.as_deref().map(|l| (l, saved_key)),
+                mi: mi.as_ref().map(|(word, why)| crate::strip_fit::MiText {
+                    word,
+                    why: why.as_deref(),
+                }),
             },
         );
         let fit = match self.bounds {
@@ -4148,6 +4352,9 @@ impl TerminalView {
                                 ))
                                 .child(crate::workspace::admin_plate()),
                         )
+                    })
+                    .when_some(mi, |d, (word, why)| {
+                        d.child(self.mi_control(word, why.filter(|_| fit.mi_why), cx))
                     })
                     // Who and where: whole while anything else can give way; then (B45) cut with an ellipsis in
                     // what the plates, the kind and the note's key leave, so no plate is pushed out of the pane. The
@@ -4556,6 +4763,123 @@ impl TerminalView {
             ))
     }
 
+    /// The pane's multi-input control (MULTI_HOST_SPLIT.md §3b): right after the plates, so its left edge never moves
+    /// when its label changes length (armed, or the arm running out by itself); only the host text after it moves, and
+    /// no button ever slides under the pointer (Fable A2 review M1). A click, or Enter / Space while it has the
+    /// keyboard (one activation on release; a key repeat is no press), asks the workspace to include or exclude this
+    /// pane; including a PROD or ADMIN one takes two presses there. A click never takes the keyboard.
+    fn mi_control(
+        &self,
+        word: String,
+        why: Option<String>,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let m = self.mi.unwrap_or(crate::multi_input::Shown {
+            member: false,
+            receiving: false,
+            why: None,
+            guard: crate::multi_input::Guard::None,
+            armed: false,
+        });
+        let tint = if m.guard.guarded() && (m.receiving || !m.member) {
+            color::PROD
+        } else if m.receiving {
+            color::BROADCAST
+        } else if m.guard.guarded() {
+            color::PROD
+        } else {
+            color::TEXT_SECONDARY
+        };
+        let tip = if m.member {
+            myxterm_l10n::tr!(safety, "Stop sending multi-input to this pane")
+        } else if m.guard.guarded() {
+            myxterm_l10n::tr!(
+                safety,
+                "Include this pane in multi-input: press, then press again after half a second"
+            )
+        } else {
+            myxterm_l10n::tr!(safety, "Include this pane in multi-input")
+        };
+        let hitbox = self.mi_hitbox.clone();
+        div()
+            .id("strip-mi")
+            .debug_selector(|| "strip-mi".into())
+            .track_focus(&self.mi_focus)
+            .relative()
+            .h(px(18.0))
+            .px_2()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(px(4.0))
+            .rounded(px(size::R_SM))
+            .cursor_pointer()
+            .border_1()
+            .border_color(c(tint))
+            .when(m.armed, |d| {
+                d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
+            })
+            .when(!m.armed, |d| {
+                d.text_color(c(tint)).hover(|s| s.bg(c(color::HOVER)))
+            })
+            .focus(|s| s.shadow(theme::focus_ring()))
+            .text_size(px(11.0))
+            .font_weight(FontWeight::SEMIBOLD)
+            .whitespace_nowrap()
+            .tooltip(crate::files_panel::tip(tip, &[]))
+            .child(
+                canvas(
+                    |b, window, _| window.insert_hitbox(b, gpui::HitboxBehavior::Normal),
+                    move |_, h, _, _| {
+                        hitbox.replace(Some(h));
+                    },
+                )
+                .absolute()
+                .size_full(),
+            )
+            // A mouse press never moves the keyboard here (the pane would draw unfocused, and a press released off the
+            // control would leave the keyboard on it): it goes to this pane's terminal, as a press anywhere on a pane.
+            // Any button: GPUI focuses a focusable element on every press, so a right press used to give the control
+            // the keyboard, its label became the keyboard's ("… press Enter"), and the next click, landing where the
+            // longer label was, was released off the shorter one and lost (CI, Linux). A press while the keyboard is
+            // already here (from the palette) leaves it here, so the label doesn't change under the pointer.
+            .on_any_mouse_down(cx.listener(|v, _, window, cx| {
+                window.prevent_default();
+                if !v.mi_focus.is_focused(window) {
+                    window.focus(&v.focus, cx);
+                }
+            }))
+            // Escape gives the keyboard back to the terminal; a key repeat of Enter / Space is not a press.
+            .on_key_down(cx.listener(|v, ev: &KeyDownEvent, window, cx| {
+                match ev.keystroke.key.as_str() {
+                    "escape" => {
+                        window.focus(&v.focus, cx);
+                        cx.stop_propagation();
+                    }
+                    "enter" | "space" => v.mi_key_held = ev.is_held,
+                    _ => {}
+                }
+            }))
+            .on_click(cx.listener(|v, ev: &gpui::ClickEvent, _, cx| {
+                cx.emit(TerminalEvent::MultiInputPress(crate::multi_input::Press {
+                    clicks: if ev.is_keyboard() {
+                        1
+                    } else {
+                        ev.click_count()
+                    },
+                    repeat: ev.is_keyboard() && v.mi_key_held,
+                }));
+            }))
+            .child(word)
+            .when_some(why, |d, w| {
+                d.child(
+                    div()
+                        .debug_selector(|| "strip-mi-why".into())
+                        .child(crate::strip_fit::mi_why_text(&w)),
+                )
+            })
+    }
+
     /// A small bordered button in the identity strip.
     fn strip_button(id: &'static str, label: &'static str) -> gpui::Stateful<gpui::Div> {
         div()
@@ -4916,6 +5240,12 @@ impl Render for TerminalView {
         let palette = self.palette.clone();
         let roles = self.roles;
         let focused = self.focus.is_focused(window);
+        // The keyboard never stays on a multi-input control that went away or whose pane is now a member (a second
+        // Enter there would take the pane straight out again; typing there would go nowhere): back to the terminal.
+        if self.mi_focus.is_focused(window) && self.mi.is_none_or(|m| m.member) {
+            let to = self.focus.clone();
+            cx.defer_in(window, move |_, window, cx| window.focus(&to, cx));
+        }
         let entity = cx.entity();
         let input_entity = cx.entity();
         #[cfg(test)]

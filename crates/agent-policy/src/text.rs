@@ -296,9 +296,27 @@ pub fn sanitise_line(s: &str, max_chars: usize) -> String {
         .collect()
 }
 
+/// Notes for agents as stored in a grant and served (Fable 3d-2 Q8): sanitised, newlines kept, tabs as spaces, at
+/// most `max_chars`, trimmed.
+pub fn sanitise_notes(s: &str, max_chars: usize) -> String {
+    let t = sanitise(s.as_bytes()).text;
+    let t: String = t
+        .chars()
+        .map(|c| if c == '\t' { ' ' } else { c })
+        .take(max_chars)
+        .collect();
+    t.trim().to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn notes_keep_newlines_and_lose_escapes() {
+        assert_eq!(sanitise_notes(" a\tb\n\x1b[31mc ", 500), "a b\nc");
+        assert_eq!(sanitise_notes(&"x".repeat(600), 500).chars().count(), 500);
+    }
 
     fn s(raw: &[u8]) -> String {
         sanitise(raw).text

@@ -2,11 +2,11 @@
 //! skew, and a tool call end to end over the Unix socket.
 #![cfg(unix)]
 
-use myxterm_agent_policy::EnvClass;
+mod common;
+
+use common::*;
 use myxterm_agent_policy::audit::{AuditLog, AuditWriter, Retention};
-use myxterm_agent_policy::grants::{
-    AgentPin, Capability, Grant, Grants, HopPin, LabelPin, LegacyPin, MethodsPin, ProfilePin, Scope,
-};
+use myxterm_agent_policy::grants::{Grant, Grants};
 use myxterm_agent_service::connect::NoSecrets;
 use myxterm_agent_service::server::serve;
 use myxterm_agent_service::{Config, Event, LiveProfile, Profiles, Service};
@@ -18,87 +18,6 @@ use serde_json::Value;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
 
-fn pin() -> ProfilePin {
-    ProfilePin {
-        profile_id: "p1".into(),
-        name: "lab-web".into(),
-        class: "LAB".into(),
-        label: LabelPin {
-            tag: Some("lab".into()),
-            production_like: false,
-            lab_class: true,
-        },
-        engine: "builtin".into(),
-        target: HopPin {
-            host: "192.0.2.10".into(),
-            port: 22,
-            user: "ops".into(),
-            credential: None,
-            identity_files: vec![],
-            default_identities: false,
-            identity_fingerprints: vec![],
-            methods: MethodsPin {
-                agent: true,
-                ..MethodsPin::default()
-            },
-            legacy: LegacyPin::default(),
-            host_key:
-                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
-                    .into(),
-            password_to_port: false,
-        },
-        jumps: vec![],
-        proxy: None,
-        proxy_command: vec![],
-        agent: AgentPin::Disabled,
-    }
-}
-
-struct One;
-impl Profiles for One {
-    fn live(&self, id: &str) -> Option<LiveProfile> {
-        let mut p = pin();
-        p.target.host_key.clear();
-        (id == "p1").then_some(LiveProfile {
-            pin: p,
-            class: EnvClass::Lab,
-            folder: vec!["lab".into()],
-        })
-    }
-}
-
-#[derive(Clone, Default)]
-struct Out(Arc<Mutex<Vec<u8>>>);
-impl Write for Out {
-    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(b);
-        Ok(b.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-fn meta(v: &Value) -> Value {
-    serde_json::from_str(v["result"]["content"][0]["text"].as_str().unwrap()).unwrap()
-}
-
-fn grant() -> Grant {
-    let now = jiff::Timestamp::now();
-    Grant {
-        id: "g1".into(),
-        client: "opencode-7f3a".into(),
-        created: now.to_string(),
-        expires: (now + jiff::SignedDuration::from_hours(1)).to_string(),
-        scope: Scope::Profile,
-        capabilities: vec![Capability::Exec],
-        show_addresses: false,
-        max_output_bytes: None,
-        timeout_s: None,
-        profiles: vec![pin()],
-    }
-}
-
 /// [`One`], but every lookup first takes `gate`: a test that holds it stalls a `run_command` before its request exists.
 struct Gated(Arc<Mutex<()>>);
 impl Profiles for Gated {
@@ -106,34 +25,6 @@ impl Profiles for Gated {
         drop(self.0.lock());
         One.live(id)
     }
-}
-
-fn service(dir: &std::path::Path, events: Arc<Mutex<Vec<Event>>>) -> Arc<Service> {
-    service_with(dir, events, Arc::new(One))
-}
-
-fn service_with(
-    dir: &std::path::Path,
-    events: Arc<Mutex<Vec<Event>>>,
-    profiles: Arc<dyn Profiles>,
-) -> Arc<Service> {
-    let service = Arc::new(Service::new(
-        Config {
-            known_hosts: vec![],
-        },
-        Grants::new(vec![grant()]).unwrap(),
-        profiles,
-        Arc::new(NoSecrets),
-        AuditWriter::spawn(AuditLog::open(&dir.join("agents"), Retention::default()).unwrap())
-            .unwrap(),
-        move |e| events.lock().unwrap().push(e),
-        tokio::runtime::Handle::current(),
-    ));
-    service
-        .allow_this_run(&service.review().digest)
-        .expect("review unchanged");
-    service.pair_client("opencode-7f3a");
-    service
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -197,22 +88,26 @@ async fn a_bridge_reaches_the_service_over_the_socket() {
     let lines = run_bridge("claude-code-91c0").await.unwrap();
     assert_eq!(meta(&lines[1])["error"], "unknown_client");
 
-    // A newer bridge gets a typed refusal before anything else.
-    let mut s = std::os::unix::net::UnixStream::connect(&socket).unwrap();
-    wire::write_frame(
-        &mut s,
-        &serde_json::json!({"type": "hello", "ipc_version": 99, "client_id": "opencode-7f3a", "nonce_b": "00"}),
-    )
-    .unwrap();
-    let body = wire::read_frame(&mut s, wire::PRE_AUTH_MAX)
-        .unwrap()
+    // A bridge of another version, newer or older (review 3b-3 M2: the agent program kept its old MCP server across
+    // an update), gets a typed refusal before anything else, with a well-formed nonce so only the version differs.
+    for version in [99, IPC_VERSION - 1] {
+        let mut s = std::os::unix::net::UnixStream::connect(&socket).unwrap();
+        wire::write_frame(
+            &mut s,
+            &serde_json::json!({"type": "hello", "ipc_version": version, "client_id": "opencode-7f3a", "nonce_b": "00".repeat(32)}),
+        )
         .unwrap();
-    assert_eq!(
-        wire::parse::<ToBridge>(&body).unwrap(),
-        ToBridge::Refused {
-            code: ErrorCode::AppRestartNeeded
-        }
-    );
+        let body = wire::read_frame(&mut s, wire::PRE_AUTH_MAX)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            wire::parse::<ToBridge>(&body).unwrap(),
+            ToBridge::Refused {
+                code: ErrorCode::AppRestartNeeded
+            },
+            "version {version}"
+        );
+    }
 }
 
 fn read(s: &mut std::os::unix::net::UnixStream) -> ToBridge {
@@ -479,6 +374,212 @@ async fn a_bridge_that_stops_reading_is_disconnected() {
         )
         .unwrap();
         assert!(matches!(read(&mut other), ToBridge::Result { call: 1, .. }));
+    })
+    .await
+    .unwrap();
+}
+
+/// p50, p95 and max of `d`, in microseconds, as one line the benchmark notes copy.
+fn report(name: &str, mut d: Vec<std::time::Duration>) {
+    d.sort();
+    let us = |x: std::time::Duration| x.as_micros();
+    let at = |q: f64| d[((d.len() as f64 * q) as usize).min(d.len() - 1)];
+    println!(
+        "BENCH {name}: n={} p50={}us p95={}us max={}us",
+        d.len(),
+        us(at(0.5)),
+        us(at(0.95)),
+        us(*d.last().unwrap())
+    );
+}
+
+/// Step-3 addendum 7.3, spans 2 and 3 (benchmark, not a gate; run with
+/// `cargo test --release -p myxterm-agent-service --test endpoint -- --ignored --nocapture latency`):
+/// a stdin line to the card event through the real bridge and socket (audit sync included), and a rejection to the
+/// agent's answer line. 55 clients of 5 calls each: the service pauses a client after 5 rejections and allows 30
+/// requests per client per minute; the first call of each warms up its connection.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "benchmark"]
+async fn latency_through_the_bridge() {
+    use std::time::{Duration, Instant};
+    const CLIENTS: usize = 55;
+    let dir = tempfile::tempdir().unwrap();
+    let (etx, erx) = std::sync::mpsc::channel::<(Instant, Event)>();
+    let etx = Mutex::new(etx);
+    let clients: Vec<String> = (0..CLIENTS).map(|i| format!("bench-{i}")).collect();
+    let grants = clients
+        .iter()
+        .enumerate()
+        .map(|(i, c)| Grant {
+            id: format!("g{i}"),
+            client: c.clone(),
+            ..grant()
+        })
+        .collect();
+    let service = Arc::new(Service::new(
+        Config {
+            known_hosts: vec![],
+        },
+        Grants::new(grants).unwrap(),
+        Arc::new(One),
+        Arc::new(NoSecrets),
+        AuditWriter::spawn(
+            AuditLog::open(&dir.path().join("agents"), Retention::default()).unwrap(),
+        )
+        .unwrap(),
+        move |e| {
+            let _ = etx.lock().unwrap().send((Instant::now(), e));
+        },
+        tokio::runtime::Handle::current(),
+    ));
+    service.allow_this_run(&service.review().digest).unwrap();
+    for c in &clients {
+        service.pair_client(c);
+    }
+    let socket = dir.path().join("run").join("a.sock");
+    let _server = serve(
+        service.clone(),
+        socket.clone(),
+        tokio::runtime::Handle::current(),
+    )
+    .unwrap();
+    let svc = service.clone();
+    tokio::task::spawn_blocking(move || {
+        let (mut to_card, mut reject_to_answer) = (Vec::new(), Vec::new());
+        for client in clients {
+            let (mut feed, stdin) = std::os::unix::net::UnixStream::pair().unwrap();
+            let out = Out::default();
+            let out2 = out.clone();
+            let sock = socket.clone();
+            let t = std::thread::spawn(move || {
+                Bridge::new(client, UnixConnector::new(sock), None)
+                    .run(std::io::BufReader::new(stdin), Box::new(out2))
+                    .unwrap();
+            });
+            let line_with_id = |id: u64| -> Option<Instant> {
+                let text = String::from_utf8(out.0.lock().unwrap().clone()).unwrap();
+                text.lines()
+                    .any(|l| serde_json::from_str::<Value>(l).is_ok_and(|v| v["id"] == id))
+                    .then(Instant::now)
+            };
+            feed.write_all(concat!(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}"#, "\n").as_bytes()).unwrap();
+            for k in 0..5u64 {
+                let id = 100 + k;
+                let line = format!(
+                    r#"{{"jsonrpc":"2.0","id":{id},"method":"tools/call","params":{{"name":"run_command","arguments":{{"profile_id":"p1","command":"true {k}","wait_s":25}}}}}}"#
+                );
+                let t0 = Instant::now();
+                feed.write_all(format!("{line}\n").as_bytes()).unwrap();
+                let (at, c) = loop {
+                    let Ok((at, e)) = erx.recv_timeout(Duration::from_secs(5)) else {
+                        panic!(
+                            "no card; the bridge wrote: {}",
+                            String::from_utf8_lossy(&out.0.lock().unwrap())
+                        );
+                    };
+                    if let Event::Approval(c) = e {
+                        break (at, c);
+                    }
+                };
+                svc.card_presented(&c.request_id, c.render);
+                let t2 = Instant::now();
+                svc.decide(
+                    &c.request_id,
+                    c.render,
+                    myxterm_agent_service::UserDecision::Reject { note: None },
+                )
+                .unwrap();
+                let t3 = loop {
+                    if let Some(t) = line_with_id(id) {
+                        break t;
+                    }
+                    std::thread::yield_now();
+                };
+                if k >= 1 {
+                    to_card.push(at - t0);
+                    reject_to_answer.push(t3 - t2);
+                }
+            }
+            drop(feed);
+            t.join().unwrap();
+        }
+        report("stdin line -> card event (bridge, socket, audit sync)", to_card);
+        report("reject -> agent's answer line", reject_to_answer);
+    })
+    .await
+    .unwrap();
+}
+
+/// Turning agents off returns at once even when the socket file was deleted under the server, and closes the bridge
+/// connections it had accepted (step-3d review M1, S2).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn stopping_the_server_never_hangs_and_closes_its_bridges() {
+    let dir = tempfile::tempdir().unwrap();
+    let service = service(dir.path(), Arc::default());
+    let socket = dir.path().join("run").join("a.sock");
+    let server = serve(service, socket.clone(), tokio::runtime::Handle::current()).unwrap();
+    tokio::task::spawn_blocking(move || {
+        let mut bridge = connect(&socket);
+        std::fs::remove_file(&socket).unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            drop(server);
+            let _ = tx.send(());
+        });
+        rx.recv_timeout(std::time::Duration::from_secs(2))
+            .expect("dropping the server returned");
+        bridge
+            .set_read_timeout(Some(std::time::Duration::from_secs(2)))
+            .unwrap();
+        assert!(closed(&mut bridge), "the bridge connection was closed");
+        // Nothing listens any more.
+        assert!(std::os::unix::net::UnixStream::connect(&socket).is_err());
+    })
+    .await
+    .unwrap();
+}
+
+/// The connection ended: end of stream or a reset, never a read timeout on a connection that stayed open.
+fn closed(s: &mut std::os::unix::net::UnixStream) -> bool {
+    loop {
+        match wire::read_frame(s, 1 << 20) {
+            Ok(Some(_)) => continue,
+            Ok(None) => return true,
+            Err(e) => {
+                return !matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                );
+            }
+        }
+    }
+}
+
+/// A bridge still in its handshake when the server stops is closed once the handshake ends (step-3d recheck R2).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_bridge_mid_handshake_at_stop_is_closed_too() {
+    let dir = tempfile::tempdir().unwrap();
+    let service = service(dir.path(), Arc::default());
+    let socket = dir.path().join("run").join("a.sock");
+    let server = serve(service, socket.clone(), tokio::runtime::Handle::current()).unwrap();
+    tokio::task::spawn_blocking(move || {
+        let mut s = std::os::unix::net::UnixStream::connect(&socket).unwrap();
+        s.set_read_timeout(Some(std::time::Duration::from_secs(3)))
+            .unwrap();
+        // Accepted and in its handshake (waiting for the hello) when the server stops.
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        drop(server);
+        let _ = wire::write_frame(
+            &mut s,
+            &ToApp::Hello {
+                ipc_version: IPC_VERSION,
+                client_id: "opencode-7f3a".into(),
+                nonce_b: "ab".repeat(32),
+            },
+        );
+        let _ = wire::read_frame(&mut s, 1 << 20);
+        let _ = wire::write_frame(&mut s, &ToApp::Proof { proof: None });
+        assert!(closed(&mut s), "closed after its handshake");
     })
     .await
     .unwrap();

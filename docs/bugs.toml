@@ -5400,6 +5400,23 @@ regression = "REG-250"
 # STATUS: fixed, automated tests only (macOS); not checked by hand.
 
 [[bug]]
+id = "BUG-201"
+title = "Multi-input: typing into a terminal no longer cancelled a pending two-step PROD/ADMIN include"
+source = "Self-review of PR A2 of issue #342 (GPUI key dispatch)"
+report_date = "2026-12-19"
+affected_version = "0.1.5 candidate (release/batch-0.1.5 after PR #389)"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+regression = "REG-251"
+# Root cause: PR A1 replaced the root key-capture disarm with a keystroke observer, so keys bound to actions would
+# count. But GPUI skips keystroke observers when a listener stopped propagation, and the terminal's key handler stops
+# every key it takes: typed text in a focused terminal never reached the observer, and the arm stayed for up to 10 s.
+# Fix (PR A2): both, the root key capture (every key, before any view) and the observer (keys bound to actions);
+# Enter / Space on a pane's own multi-input control are that control's press and don't count.
+# STATUS: fixed, automated tests only (macOS); not checked by hand.
+
+[[bug]]
 id = "BUG-160"
 title = "A keyboard-interactive menu from the server showed on one line, clipped at the card's right edge"
 source = "QA batch B45 (Windows 11 100 % Files closed; macOS Files open; build 3bd3040), issue #359"
@@ -5492,6 +5509,13 @@ title = "A two-step multi-input include confirms only on its own tab and target,
 expected = "Arm in tab A, switch to tab B (or change the active tab under the arm): one press in B only arms there. A second press within 500 ms, a double-click, a held key, another target, a changed set of panes, memberships or guards, a moved focus, any key press or another mouse press never confirms; a key bound to an action and the window losing focus clear the arm; the arm is gone after 10 s. Passing on macOS."
 status = "implemented"
 test = "myxterm-desktop: workspace::multi_input_ui_tests::an_arm_in_one_tab_never_includes_in_another; workspace::multi_input_ui_tests::including_admin_takes_two_deliberate_presses; workspace::multi_input_ui_tests::an_arm_expires_after_ten_seconds; workspace::multi_input_ui_tests::the_strip_control_arms_on_a_click_and_a_quick_second_click_does_not_include; multi_input_tests::an_arm_is_for_its_own_tab_and_target_only; multi_input_tests::a_confirm_in_the_first_500_ms_is_ignored; multi_input_tests::a_double_click_or_a_held_key_never_confirms; multi_input_tests::an_arm_expires_after_ten_seconds; multi_input_tests::any_change_to_the_tab_s_panes_cancels_the_arm"
+
+[[regression]]
+id = "REG-251"
+title = "A key typed into a terminal cancels a pending two-step multi-input include; the control's own Enter does not"
+expected = "Arm an ADMIN pane's include, type a letter into a terminal: the arm is gone and the pane stays out. With the keyboard on the pane's control, Enter arms and a second Enter after 500 ms includes. Passing on macOS."
+status = "implemented"
+test = "myxterm-desktop: workspace::multi_input_ui_tests::each_pane_has_its_own_control_by_mouse_and_keyboard"
 
 [[regression]]
 id = "REG-220"
@@ -5632,3 +5656,25 @@ status = "fixed"
 # more full-suite runs. Hypothesis (not proven): another test's child process briefly shares the copy's lock file
 # descriptor between fork and exec, so try_lock answers WouldBlock and classify says InUse. Next step: print the
 # classify result in the assertion and look for fork-without-exec spawns in the desktop tests.
+
+[[bug]]
+id = "BUG-198"
+title = "Session log writer allocated per batch on Windows (path check after every batch)"
+source = "GitHub issue #340 (all-threads allocation counter, #338)"
+report_date = "2026-12-14"
+affected_version = "0.1.4-dev"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+notes = "2026-12-19: on Windows a log is now created, as well as appended, shared for reading only (no FILE_SHARE_DELETE). While it is open the system refuses to delete or rename it, and to remove or rename a folder it is in. On a local disk (NTFS, ReFS, FAT or exFAT with a drive-letter path, classified once at open by the new myxterm-local-volume crate), check() no longer looks the path up after every batch, which also cost a UTF-16 copy of the path each time. On a network share, a mapped drive, WSL, a VM shared folder or a user-mode file system the path check stays (Fable M1). Behaviour change on Windows: deleting a log that is being written says the file is in use, as for any open file. Elsewhere unchanged: a removed folder is a loud failure. Test: sessionlog tests::windows_refuses_to_remove_an_open_log_or_its_folder (Windows CI only); tap_alloc observing_allocates_nothing_in_steady_state now asserts 0 writer-thread allocations on every OS. Verified only by the Windows clippy cross-check locally; the Windows test runs in CI."
+
+[[bug]]
+id = "BUG-202"
+title = "Removing a pane before the focused one moved the split tab's keyboard to the next host"
+source = "Fable review FABLE_MOVE_THEM_HERE_2026-12-20 (M1), PR #425"
+report_date = "2026-12-20"
+affected_version = "0.1.5 development"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+notes = "remove_pane clamped the tab's focused index but never shifted it, so when a pane before the focused one left (Move them here taking it, or a pane closing by itself), the index pointed at the next pane and the keyboard went to another host on return. Fixed in remove_pane (shift when the removed pane is before the focused one). Test: workspace::open_split_ui_tests::a_move_keeps_the_source_tabs_keyboard_on_its_pane (fails without the fix, checked locally)."

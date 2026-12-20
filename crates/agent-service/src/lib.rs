@@ -6,14 +6,19 @@
 
 #![forbid(unsafe_code)]
 
+// The shared test helpers (tests/common) name this crate by its package name; the Windows unit tests in `server`
+// include them.
+#[cfg(all(test, windows))]
+extern crate self as myxterm_agent_service;
+
 pub mod connect;
 pub mod exec;
 pub mod lock;
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 pub mod server;
 pub mod service;
 
 pub use service::{
     ApprovalCard, CardKey, CardRelease, Config, DecideError, Event, LiveProfile, PauseReason,
-    Profiles, Review, ReviewChanged, Service, UserDecision,
+    Profiles, Review, ReviewChanged, Service, ServiceStatus, UserDecision,
 };

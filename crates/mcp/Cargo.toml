@@ -17,6 +17,8 @@ sha2 = "0.11"
 hex = "0.4"
 getrandom = "0.3"
 zeroize = "1.7"
+# The Windows named pipe (design 5.2); on macOS and Linux only its platform-neutral write verdict.
+myxterm-agent-pipe = { path = "../agent-pipe" }
 
 [target.'cfg(unix)'.dependencies]
 # Control-directory ownership checks and the socket's peer uid. Same version and features family crates/vault uses.

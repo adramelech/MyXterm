@@ -8,8 +8,10 @@
 //! **The order things give way**, narrowest last:
 //!
 //! 1. Never: the environment plate (PROD, STG, a label) and LOCAL / ADMIN / TELNET. They lead the strip; a pane
-//!    narrower than they and the host's floor clips the strip's right end.
-//! 2. The engine detail ("built-in SSH (verified)") shrinks with an ellipsis before anything else (BUG-081).
+//!    narrower than they and the host's floor clips the strip's right end. Nor, while multi-input is on, the pane's
+//!    own control's mark and word ("● Receiving" / "○ Not receiving", or its armed question): only its reason goes.
+//! 2. The reason after "Not receiving" ("· PROD", "· signing in") goes (MULTI_HOST_SPLIT.md §3b).
+//!    2a. The engine detail ("built-in SSH (verified)") shrinks with an ellipsis before anything else (BUG-081).
 //! 3. The pane buttons (split, close) go.
 //! 4. The note (PROD paste or Ctrl+C/V note) takes its short form: the reason on one line, the key on the next.
 //! 5. The "Send saved password" and "Send BREAK" buttons go (their shortcuts still work).
@@ -202,6 +204,31 @@ pub(crate) mod words {
             label = label
         )
     }
+    /// Multi-input (MULTI_HOST_SPLIT.md §3b): what the pane's own control says.
+    pub(crate) fn receiving() -> &'static str {
+        tr!(
+            safety,
+            ctx = "identity strip: this pane gets what is typed in the multi-input group",
+            "\u{25cf} Receiving"
+        )
+    }
+    pub(crate) fn not_receiving() -> &'static str {
+        tr!(
+            safety,
+            ctx = "identity strip: this pane does not get multi-input",
+            "\u{25cb} Not receiving"
+        )
+    }
+    /// The first press of a two-step include of a PROD or ADMIN pane stands: `host` and its tag, named.
+    pub(crate) fn include_armed(host: &str, tag: &str) -> String {
+        tr!(
+            safety,
+            ctx = "identity strip: second press of a two-step include",
+            "Include {host} ({tag})? Press again",
+            host = host,
+            tag = tag
+        )
+    }
 }
 
 /// What a strip shows, as strings.
@@ -235,6 +262,16 @@ pub(crate) struct Parts<'a> {
     pub serial: Option<&'a str>,
     /// The saved-password button: the credential's label and the key text.
     pub saved: Option<(&'a str, &'a str)>,
+    /// The pane's multi-input control, while the tab's multi-input is on.
+    pub mi: Option<MiText<'a>>,
+}
+
+/// The multi-input control's strings: its word (with its mark, or the armed question) is never dropped; its reason
+/// is.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct MiText<'a> {
+    pub word: &'a str,
+    pub why: Option<&'a str>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -269,6 +306,8 @@ pub(crate) struct Widths {
     pub log: f32,
     pub serial: f32,
     pub saved: f32,
+    /// The multi-input control's reason, with its separator (the control itself is in `base`).
+    pub mi_why: f32,
     pub note: Option<NoteWidths>,
 }
 
@@ -379,6 +418,13 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
             + m.width(key, Face::Ui, BUTTON_TEXT)
             + GAP
     });
+    let mut mi_why = 0.0;
+    if let Some(mi) = p.mi {
+        base += button(m, mi.word) + GAP;
+        mi_why = mi.why.map_or(0.0, |w| {
+            BUTTON_GAP + m.width(&mi_why_text(w), Face::Ui, BUTTON_TEXT)
+        });
+    }
     let note = p.note.map(|n| NoteWidths {
         long: m.width(n.long, Face::Ui, NOTE_TEXT),
         short: n.short.map(|s| m.width(s, Face::Ui, NOTE_TEXT)),
@@ -397,8 +443,14 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
         log,
         serial,
         saved,
+        mi_why,
         note,
     }
+}
+
+/// The multi-input control's reason as drawn after its word.
+pub(crate) fn mi_why_text(why: &str) -> String {
+    format!("\u{b7} {why}")
 }
 
 /// The host's floor (B45 review M1, S4): an IPv4 address whole (a cut one reads as another address), else its first
@@ -480,6 +532,8 @@ pub(crate) struct Fit {
     pub state: bool,
     pub note: NoteForm,
     pub text: TextForm,
+    /// The multi-input control's reason drawn.
+    pub mi_why: bool,
     /// LEGACY and LAN in their short forms, the connection kind not drawn.
     pub compact: bool,
 }
@@ -493,6 +547,7 @@ impl Fit {
         state: true,
         note: NoteForm::Long,
         text: TextForm::Whole,
+        mi_why: true,
         compact: false,
     };
 
@@ -514,6 +569,7 @@ impl Fit {
             + on(self.serial, w.serial)
             + on(self.log, w.log)
             + on(self.state, w.state)
+            + on(self.mi_why, w.mi_why)
     }
 
     /// Whether everything chosen fits in `width`, the note in its form.
@@ -563,6 +619,9 @@ fn steps(w: &Widths) -> impl Iterator<Item = Fit> + '_ {
         change(f);
         out.push(*f);
     };
+    if w.mi_why > 0.0 {
+        step(&mut f, |f| f.mi_why = false);
+    }
     step(&mut f, |f| f.buttons = false);
     if short {
         step(&mut f, |f| f.note = NoteForm::Short);
@@ -691,6 +750,56 @@ pub(crate) mod tests {
                 (false, N::Hidden, false, false, T::Cut, true),
             ]
         );
+    }
+
+    /// MULTI_HOST_SPLIT.md §3b: the multi-input control's reason goes first, before the pane buttons; its mark and
+    /// word stay at every width (they are in the width that never goes), and an armed question has no reason.
+    #[test]
+    fn the_multi_input_reason_goes_first_and_the_control_never_goes() {
+        let mi = MiText {
+            word: "\u{25cb} Not receiving",
+            why: Some("signing in"),
+        };
+        let w = measure(
+            &mut Fixed,
+            &Parts {
+                mi: Some(mi),
+                ..prod_ssh("ops@db-01.dc2.example.net", Some(NOTE))
+            },
+        );
+        let bare = measure(
+            &mut Fixed,
+            &prod_ssh("ops@db-01.dc2.example.net", Some(NOTE)),
+        );
+        assert!(w.mi_why > 0.0);
+        assert!(
+            w.base > bare.base,
+            "the control's word counts in the width that never goes"
+        );
+        let mut seen = Vec::new();
+        for width in (100..2400).rev() {
+            let f = fit(width as f32, &w);
+            if seen.last() != Some(&f) {
+                seen.push(f);
+            }
+        }
+        assert!(seen[0].mi_why && seen[0].buttons);
+        assert!(
+            !seen[1].mi_why && seen[1].buttons,
+            "the reason goes before the buttons"
+        );
+        assert!(seen[1..].iter().all(|f| !f.mi_why));
+        let armed = measure(
+            &mut Fixed,
+            &Parts {
+                mi: Some(MiText {
+                    word: "Include db-01 (PROD)? Press again",
+                    why: None,
+                }),
+                ..prod_ssh("ops@db-01.dc2.example.net", Some(NOTE))
+            },
+        );
+        assert_eq!(armed.mi_why, 0.0);
     }
 
     /// B45 review M3: a note without a key ("Link address copied", "BREAK failed: …") goes before who and where give

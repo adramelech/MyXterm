@@ -56,6 +56,15 @@ pub(super) type DragPayload = (Key, Vec<(String, Vec<String>)>, Vec<Vec<String>>
 pub(super) enum ConfirmAction {
     /// Open these sessions (ids), at most [`OPEN_ALL_MAX`].
     OpenAll(Vec<String>),
+    /// Open these terminal sessions as one split tab (and these remote desktops in their own tabs);
+    /// `shared`: multi-input Ready when it connects (MULTI_HOST_SPLIT.md §3a). `move_open`: the confirm button is
+    /// "Move them here" (sessions open in other tabs move into it); the second choice opens second connections.
+    OpenSplit {
+        terminals: Vec<String>,
+        desktops: Vec<String>,
+        shared: bool,
+        move_open: bool,
+    },
     /// Delete a saved workspace or template (WS-001), by id. Open tabs stay.
     DeleteWorkspace(String),
     /// Delete folders (with everything inside) and sessions, in one undoable write.
@@ -74,9 +83,34 @@ pub(super) struct Confirm {
     pub lines: Vec<String>,
     pub prod: usize,
     pub button: String,
+    /// A second choice between Cancel and the confirm button ("Open second connections", MULTI_HOST_SPLIT.md §3a
+    /// step 8).
+    pub alt: Option<String>,
     pub action: ConfirmAction,
-    /// The keyboard is on the confirm button (false = Cancel, the default).
-    pub on_confirm: bool,
+    /// Where the keyboard is (Cancel unless the sheet says otherwise).
+    pub at: Stop,
+}
+
+/// A button of a tree confirmation, left to right.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Stop {
+    Cancel,
+    /// The second choice, when there is one.
+    Alt,
+    Confirm,
+}
+
+/// Tab or → (Shift+Tab or ← with `back`) on a tree confirmation: Cancel, the second choice (`alt`), the confirm
+/// button, round. The keyboard never leaves the sheet.
+pub(super) fn next_stop(at: Stop, alt: bool, back: bool) -> Stop {
+    let ring: &[Stop] = if alt {
+        &[Stop::Cancel, Stop::Alt, Stop::Confirm]
+    } else {
+        &[Stop::Cancel, Stop::Confirm]
+    };
+    let i = ring.iter().position(|&s| s == at).unwrap_or(0);
+    let n = ring.len();
+    ring[if back { (i + n - 1) % n } else { (i + 1) % n }]
 }
 
 /// Sidebar tree state: the index, the visible rows, cursor, collapse set and focus.
@@ -737,8 +771,8 @@ impl Workspace {
         true
     }
 
-    /// Session menu by access key: **C**onnect, connect in a new **T**ab, **E**dit, **R**ename, change **I**con…,
-    /// **D**elete….
+    /// Session menu by access key: **O**pen selected, open in sp**L**it, with s**H**ared input, **C**onnect, connect
+    /// in a new **T**ab, **E**dit, **R**ename, change **I**con…, **D**elete….
     pub(super) fn session_menu_key(
         &mut self,
         id: &str,
@@ -753,6 +787,11 @@ impl Workspace {
             "o" if self.selection_size_with(id).is_some() => {
                 self.menu = None;
                 self.open_tree_selection(window, cx);
+            }
+            // MULTI_HOST_SPLIT.md §3a: in sp**l**it, with s**h**ared input.
+            "l" | "h" if self.selection_size_with(id).is_some() => {
+                self.menu = None;
+                self.open_tree_selection_split(key == "h", window, cx);
             }
             "c" | "t" => {
                 self.menu = None;
@@ -838,6 +877,23 @@ impl Workspace {
         self.request_open_many(ids, tr!("From the selection.").to_owned(), window, cx);
     }
 
+    /// "Open {n} in split" / "with shared input" on the tree's selection (folders give the sessions inside them).
+    pub(super) fn open_tree_selection_split(
+        &mut self,
+        shared: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (sessions, folders) = self.selection_payload();
+        let mut ids = sessions;
+        if let Some(store) = self.store.as_ref() {
+            for f in &folders {
+                ids.extend(store.in_folder(f));
+            }
+        }
+        self.request_open_split(ids, shared, window, cx);
+    }
+
     pub(super) fn ask(&mut self, confirm: Confirm, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
         self.tree.confirm = Some(confirm);
@@ -859,14 +915,32 @@ impl Workspace {
         self.tree.confirm_original = m.original.map(|o| (o.title, o.lines));
     }
 
-    fn close_confirm(&mut self, confirmed: bool, window: &mut Window, cx: &mut Context<Self>) {
+    /// The sheet's answer: Cancel does nothing, the confirm button runs its action, the second choice runs the
+    /// action's other way (only "Open second connections" has one).
+    fn close_confirm(&mut self, answer: Stop, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.tree.confirm.take() else {
             return;
         };
         window.focus(&self.tree.focus, cx);
-        if confirmed {
+        if answer == Stop::Alt {
+            if let ConfirmAction::OpenSplit {
+                terminals,
+                desktops,
+                shared,
+                ..
+            } = c.action
+            {
+                self.open_split_now(&terminals, &desktops, shared, false, window, cx);
+            }
+        } else if answer == Stop::Confirm {
             match c.action {
                 ConfirmAction::OpenAll(ids) => self.open_many(&ids, window, cx),
+                ConfirmAction::OpenSplit {
+                    terminals,
+                    desktops,
+                    shared,
+                    move_open,
+                } => self.open_split_now(&terminals, &desktops, shared, move_open, window, cx),
                 ConfirmAction::DeleteWorkspace(id) => self.delete_workspace(&id, window, cx),
                 a @ ConfirmAction::Delete { .. } => self.run_delete(a, cx),
                 ConfirmAction::Import(p) => self.finish_import(*p, cx),
@@ -883,7 +957,8 @@ impl Workspace {
         let conf = self.tree.confirm.as_ref()?;
         let original = self.tree.confirm_original.clone();
         let prod = conf.prod > 0;
-        let on = conf.on_confirm;
+        let at = conf.at;
+        let alt = conf.alt.clone();
         let mut body = div().flex().flex_col().gap_1();
         for l in &conf.lines {
             body = body.child(div().text_color(c(color::TEXT_SECONDARY)).child(l.clone()));
@@ -903,17 +978,22 @@ impl Workspace {
                         .track_focus(&self.tree.confirm_focus)
                         .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                             match ev.keystroke.key.as_str() {
-                                "escape" => ws.close_confirm(false, window, cx),
-                                "tab" | "left" | "right" => {
+                                "escape" => ws.close_confirm(Stop::Cancel, window, cx),
+                                k @ ("tab" | "left" | "right") => {
+                                    let back =
+                                        k == "left" || (k == "tab" && ev.keystroke.modifiers.shift);
                                     if let Some(c) = ws.tree.confirm.as_mut() {
-                                        c.on_confirm = !c.on_confirm;
+                                        c.at = next_stop(c.at, c.alt.is_some(), back);
                                     }
                                     cx.notify();
                                 }
+                                // A held key's repeats don't press: the Enter that opened the sheet, held a moment,
+                                // must not answer it (Fable MTH S6).
+                                "enter" | "space" if ev.is_held => {}
                                 "enter" | "space" => {
-                                    let yes =
-                                        ws.tree.confirm.as_ref().is_some_and(|c| c.on_confirm);
-                                    ws.close_confirm(yes, window, cx);
+                                    let at =
+                                        ws.tree.confirm.as_ref().map_or(Stop::Cancel, |c| c.at);
+                                    ws.close_confirm(at, window, cx);
                                 }
                                 _ => return,
                             }
@@ -959,7 +1039,11 @@ impl Workspace {
                             div()
                                 .text_size(px(size::CAPTION))
                                 .text_color(c(color::TEXT_TERTIARY))
-                                .child(tr!("tab to the other button, then ↩ · esc cancels")),
+                                .child(if alt.is_some() {
+                                    tr!("tab between the buttons, then ↩ · esc cancels")
+                                } else {
+                                    tr!("tab to the other button, then ↩ · esc cancels")
+                                }),
                         )
                         .child(
                             div()
@@ -975,11 +1059,34 @@ impl Workspace {
                                         tr!(button, ctx = "session tree", "Cancel"),
                                         false,
                                     )
-                                    .when(!on, |d| d.shadow(theme::focus_ring()))
+                                    .when(at == Stop::Cancel, |d| d.shadow(theme::focus_ring()))
                                     .on_click(cx.listener(
-                                        |ws, _, window, cx| ws.close_confirm(false, window, cx),
+                                        |ws, _, window, cx| {
+                                            ws.close_confirm(Stop::Cancel, window, cx)
+                                        },
                                     )),
                                 )
+                                .when_some(alt, |d, alt| {
+                                    d.child(
+                                        Self::button_kind(
+                                            "tree-confirm-alt",
+                                            "",
+                                            alt,
+                                            ButtonKind::Secondary,
+                                        )
+                                        // With PROD both answers act on it: both carry its colour (Fable MTH S7).
+                                        .when(prod, |d| {
+                                            d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
+                                        })
+                                        .debug_selector(|| "tree-confirm-alt".into())
+                                        .when(at == Stop::Alt, |d| d.shadow(theme::focus_ring()))
+                                        .on_click(
+                                            cx.listener(|ws, _, window, cx| {
+                                                ws.close_confirm(Stop::Alt, window, cx)
+                                            }),
+                                        ),
+                                    )
+                                })
                                 .child(
                                     Self::button_kind(
                                         "tree-confirm-ok",
@@ -991,9 +1098,12 @@ impl Workspace {
                                     .when(prod, |d| {
                                         d.bg(c(color::PROD)).text_color(c(color::ON_FILL))
                                     })
-                                    .when(on, |d| d.shadow(theme::focus_ring()))
+                                    .debug_selector(|| "tree-confirm-ok".into())
+                                    .when(at == Stop::Confirm, |d| d.shadow(theme::focus_ring()))
                                     .on_click(cx.listener(
-                                        |ws, _, window, cx| ws.close_confirm(true, window, cx),
+                                        |ws, _, window, cx| {
+                                            ws.close_confirm(Stop::Confirm, window, cx)
+                                        },
                                     )),
                                 ),
                         ),
@@ -2283,8 +2393,9 @@ impl Workspace {
                         one = "Delete {n} session",
                         other = "Delete {n} sessions"
                     ),
+                    alt: None,
                     action: sessions_for.clone(),
-                    on_confirm: false,
+                    at: Stop::Cancel,
                 }
             },
             window,
@@ -3913,6 +4024,21 @@ fn chip(v: &DraggedNodes, ws: &gpui::WeakEntity<Workspace>, cx: &mut App) -> Ent
 
 #[cfg(test)]
 mod tests {
+    /// The keyboard goes round the sheet's buttons and never leaves it; Shift+Tab and ← go back (§3a step 8: three
+    /// buttons when sessions can move here).
+    #[test]
+    fn a_confirmation_ring_has_two_or_three_stops() {
+        use super::{Stop, next_stop};
+        assert_eq!(next_stop(Stop::Cancel, false, false), Stop::Confirm);
+        assert_eq!(next_stop(Stop::Confirm, false, false), Stop::Cancel);
+        assert_eq!(next_stop(Stop::Cancel, false, true), Stop::Confirm);
+        assert_eq!(next_stop(Stop::Cancel, true, false), Stop::Alt);
+        assert_eq!(next_stop(Stop::Alt, true, false), Stop::Confirm);
+        assert_eq!(next_stop(Stop::Confirm, true, false), Stop::Cancel);
+        assert_eq!(next_stop(Stop::Cancel, true, true), Stop::Confirm);
+        assert_eq!(next_stop(Stop::Confirm, true, true), Stop::Alt);
+    }
+
     /// RC1 S12.02: F2 on a session goes through the tree's undo history (one `Op::RenameSession`), so ⌘Z right after
     /// it restores the old name instead of "Can't undo: the saved sessions changed since". Fails while the rename
     /// wrote with `Store::update`. The store side: myxterm-sessions `renaming_a_session_is_one_undoable_operation`.

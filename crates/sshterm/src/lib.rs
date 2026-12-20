@@ -32,11 +32,12 @@ pub mod shell;
 #[cfg(unix)]
 pub mod system;
 pub mod target;
+pub mod tunnel;
 
 pub use broker::{
     Ask, Card, Connected, CredentialPlan, Failure, HardStop, HopSummary, JumpCredential, Note,
-    NoteAction, NoteLevel, ProxyCredential, RememberOffer, RememberSlot, Reply, Request, SignIn,
-    Step, UiBroker, Vault,
+    NoteAction, NoteLevel, ProxyCredential, Refusal, RememberOffer, RememberSlot, Reply, Request,
+    SignIn, Step, UiBroker, Vault,
 };
 pub use files::{EngineLink, SharedConnection};
 pub use forwards::{ForwardRule, ForwardState, ForwardStatus, RuleKind};

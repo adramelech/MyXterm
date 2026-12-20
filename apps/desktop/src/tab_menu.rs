@@ -64,6 +64,12 @@ pub(crate) struct Facts {
     /// Issue #360: "Open as administrator" on a local tab. `None` hides it (not Windows), `Err` greys it with the
     /// reason (portable, Scoop, Store, a folder others can change).
     pub admin: Option<Result<(), &'static str>>,
+    /// Issue #342: a terminal tab with more than one pane can move its focused pane out ("Move pane to new tab").
+    pub panes: usize,
+    /// Issue #342: the other terminal tabs this one can join ("Join into"), in strip order; `Err` greys a full one.
+    pub join_targets: Vec<(String, Result<(), &'static str>)>,
+    /// Issue #342: a close sheet, rename or split drag is open: the moves are greyed with this reason.
+    pub moves: Result<(), &'static str>,
 }
 
 /// Which rows the open tab menu shows: its own, or one of its in-place sections (each with a Back row).
@@ -126,6 +132,10 @@ pub(crate) enum Action {
     ReopenClosed,
     /// The "+" menu (issue #356): the recent saved session at this place in the list the menu was opened with.
     OpenSaved(u8),
+    /// Issue #342: the focused pane becomes a tab of its own.
+    PaneToTab,
+    /// Issue #342: every pane of this tab joins the split of the terminal tab at this place in `Facts::join_targets`.
+    JoinInto(u8),
 }
 
 impl Action {
@@ -318,7 +328,7 @@ pub(crate) fn rows(f: &Facts) -> Vec<Row> {
             ..row(Action::Rename, tr!(ctx = "tab menu", "Rename tab…"), "n", 2)
         });
     }
-    if f.can_left || f.can_right {
+    if f.can_left || f.can_right || f.panes > 1 || !f.join_targets.is_empty() {
         out.push(row(
             Action::MoveMore,
             tr!(ctx = "tab menu", "Move tab \u{203a}"),
@@ -557,8 +567,46 @@ pub(crate) fn move_rows(f: &Facts) -> Vec<Row> {
             )
         });
     }
+    // Issue #342: the focused pane out into its own tab, and this tab into another tab's split. Nothing reconnects.
+    if f.panes > 1 {
+        out.push(Row {
+            enabled: f.moves,
+            ..row(
+                Action::PaneToTab,
+                tr!(ctx = "tab menu", "Move pane to new tab"),
+                "p",
+                2,
+            )
+        });
+    }
+    for (i, ((label, fits), k)) in f
+        .join_targets
+        .iter()
+        .zip(JOIN_KEYS)
+        .take(JOIN_ROWS)
+        .enumerate()
+    {
+        let n = u8::try_from(i).unwrap_or(u8::MAX);
+        out.push(Row {
+            enabled: f.moves.and(*fits),
+            ..row(
+                Action::JoinInto(n),
+                tr!(
+                    ctx = "tab menu",
+                    "Join into \u{201c}{tab}\u{201d}",
+                    tab = label
+                ),
+                k,
+                3,
+            )
+        });
+    }
     out
 }
+
+/// The most "Join into" rows the Move section shows (it stays within [`MAX_ROWS`]).
+pub(crate) const JOIN_ROWS: usize = 8;
+const JOIN_KEYS: [&str; JOIN_ROWS] = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
 /// The "Close other tabs" section: all others, to the left, to the right (each hidden when it closes nothing), and
 /// Back. Every one goes through the close guard.
@@ -935,6 +983,9 @@ mod tests {
             forwards: Vec::new(),
             forwards_waiting: false,
             admin: None,
+            panes: 1,
+            join_targets: Vec::new(),
+            moves: Ok(()),
         }
     }
 

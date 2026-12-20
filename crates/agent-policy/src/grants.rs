@@ -152,7 +152,15 @@ pub struct ProfilePin {
     #[serde(default)]
     pub proxy_command: Vec<String>,
     pub agent: AgentPin,
+    /// The session's notes for agents, copied at Save and shown in full there and in the start-up review (Fable
+    /// 3d-2 Q8). Only this copy is ever served. Not a pin: a later edit of the session's notes does not reach the
+    /// agent and does not suspend the grant; the human grants again.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notes: String,
 }
+
+/// Longest notes for agents, in characters.
+pub const MAX_AGENT_NOTES: usize = 500;
 
 impl ProfilePin {
     pub fn class(&self) -> Option<EnvClass> {
@@ -254,6 +262,7 @@ pub fn check_pin(pinned: &ProfilePin, live: &ProfilePin, live_class: EnvClass) -
         proxy,
         proxy_command,
         agent,
+        notes: _, // not a pin (Q8): a change does not reach the agent
     } = pinned;
     let mut changes = Vec::new();
     diff(&mut changes, "profile_id", profile_id, &live.profile_id);
@@ -428,6 +437,9 @@ impl Grant {
             }
             if p.hops().any(|h| h.host_key.trim().is_empty()) {
                 return Err(bad("a hop has no pinned host key"));
+            }
+            if p.notes != crate::text::sanitise_notes(&p.notes, MAX_AGENT_NOTES) {
+                return Err(bad("notes for agents not as saved"));
             }
         }
         let max = crate::rules::rules(class).max_lifetime;
@@ -621,6 +633,7 @@ pub(crate) mod tests {
             proxy: None,
             proxy_command: vec![],
             agent: AgentPin::Disabled,
+            notes: String::new(),
         }
     }
 
@@ -702,6 +715,22 @@ pub(crate) mod tests {
         let mut l = live(&p);
         l.name = "renamed".into();
         assert_eq!(check_pin(&p, &l, EnvClass::Lab), PinCheck::Unchanged);
+        // Nor does an edit of the notes for agents (Q8: it does not reach the agent; the human grants again).
+        let mut l = live(&p);
+        l.notes = "new advice".into();
+        assert_eq!(check_pin(&p, &l, EnvClass::Lab), PinCheck::Unchanged);
+    }
+
+    /// Q8: a grant holds its notes only as saved (sanitised, bounded); a hand-edited file with escapes is refused.
+    #[test]
+    fn notes_in_a_grant_must_be_as_saved() {
+        let mut g = grant("g1", "opencode-7f3a", EnvClass::Lab);
+        g.profiles[0].notes = "restart with systemctl".into();
+        assert!(g.validate().is_ok());
+        g.profiles[0].notes = "x\x1b]52;c;AAAA\x07".into();
+        assert!(g.validate().is_err());
+        g.profiles[0].notes = "y".repeat(MAX_AGENT_NOTES + 1);
+        assert!(g.validate().is_err());
     }
 
     #[test]

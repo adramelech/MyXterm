@@ -82,6 +82,17 @@ pub fn default_socket_path(data_dir: &Path) -> Option<PathBuf> {
     socket_path(&data, &candidates)
 }
 
+/// The pipe both the app and the bridge use for `data_dir` (canonicalised when it exists, so two spellings of one
+/// folder meet): this user's SID, this logon session and the data folder (design 4.2, 5.2). `None` when Windows does
+/// not tell the user or the session.
+#[cfg(windows)]
+pub fn default_pipe_name(data_dir: &Path) -> Option<String> {
+    let data = std::fs::canonicalize(data_dir).unwrap_or_else(|_| data_dir.to_path_buf());
+    let user = myxterm_agent_pipe::current_user_sid().ok()?;
+    let session = myxterm_agent_pipe::current_session_id().ok()?;
+    Some(pipe_name(&user, session, &data))
+}
+
 /// Why a control directory is refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DirProblem {

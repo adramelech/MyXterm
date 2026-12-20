@@ -31,6 +31,8 @@ const PLATE_BORDER: f32 = 4.0;
 const DOT: f32 = 8.0;
 const EXITED: f32 = 14.0;
 const SMALL_GLYPH: f32 = 12.0;
+/// Between the multi-input glyph and its count.
+pub(crate) const MULTI_GAP: f32 = 2.0;
 /// One px per shaped string: layout rounding must never cut a plate's last pixel.
 const SLACK: f32 = 1.0;
 
@@ -55,12 +57,14 @@ pub(crate) struct Parts {
     pub cold: bool,
     /// A sign-in card waits (the key glyph).
     pub waiting: bool,
+    /// Multi-input is on: its glyph and how many panes receive (MULTI_HOST_SPLIT.md §3b).
+    pub multi: Option<usize>,
 }
 
 /// The least width a pill with `p` is drawn in: padding, border, icon, the title's floor, every badge whole and the
 /// close button, with their gaps.
 pub(crate) fn floor(m: &mut impl Measure, p: &Parts) -> f32 {
-    let mut items: [f32; 9] = [0.0; 9];
+    let mut items: [f32; 10] = [0.0; 10];
     let mut n = 0;
     let mut push = |w: f32| {
         items[n] = w;
@@ -92,6 +96,9 @@ pub(crate) fn floor(m: &mut impl Measure, p: &Parts) -> f32 {
     if p.waiting {
         push(SMALL_GLYPH);
     }
+    if let Some(r) = p.multi {
+        push(SMALL_GLYPH + MULTI_GAP + m.width(&r.to_string(), Face::Mono, size::TAG) + SLACK);
+    }
     push(CLOSE);
     let parts: f32 = items[..n].iter().sum();
     PAD_LEFT + PAD_RIGHT + BORDER + parts + GAP * (n - 1) as f32
@@ -115,6 +122,7 @@ mod tests {
         exited: false,
         cold: false,
         waiting: false,
+        multi: None,
     };
 
     /// BUG-146 (QA, Windows 10 at 200 %): a split tab with an ADMIN shell needs more than the bar's 96 px minimum for
@@ -160,6 +168,7 @@ mod tests {
             exited: true,
             cold: true,
             waiting: true,
+            multi: Some(3),
         };
         let mut prev = base;
         for p in [
@@ -178,6 +187,13 @@ mod tests {
                 panes: 2,
                 prod: Prod::Plate,
                 admin: true,
+                ..PLAIN
+            },
+            Parts {
+                panes: 2,
+                prod: Prod::Plate,
+                admin: true,
+                multi: Some(2),
                 ..PLAIN
             },
             all,

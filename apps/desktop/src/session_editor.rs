@@ -170,6 +170,7 @@ enum Field {
     LogTemplate,
     Folder,
     Notes,
+    AgentNotes,
 }
 
 /// Segmented controls and chip groups: each is ONE Tab stop; the arrow keys pick inside it (S14.01).
@@ -364,10 +365,15 @@ struct Shape {
     tls_forget: bool,
     /// Terminal page: "Other…" is the terminal type, so its name field shows.
     term_other: bool,
+    /// SSH, with AI agents on: "Notes for AI agents" shows (MCP-001).
+    agent_notes: bool,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
 /// sign-in, name and environment, page tabs, the page, footer). Tab wraps from the last to the first.
+/// MCP-001: longest notes for AI agents (the grant's limit, `myxterm_agent_policy::grants::MAX_AGENT_NOTES`).
+pub(crate) const AGENT_NOTES_MAX: usize = 500;
+
 /// Issue #292: the remote commands "Become root" sets.
 const BECOME_SU: &str = "su -";
 const BECOME_SUDO: &str = "sudo -i";
@@ -533,7 +539,11 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             if s.folders {
                 o.push(G::Folders.into());
             }
-            o.extend([Stop::from(B::Icon), F::Notes.into(), C::Favorite.into()]);
+            o.extend([Stop::from(B::Icon), F::Notes.into()]);
+            if s.agent_notes {
+                o.push(F::AgentNotes.into());
+            }
+            o.push(C::Favorite.into());
         }
     }
     if s.copy_cmd {
@@ -771,6 +781,10 @@ pub struct SessionEditor {
     name: Entity<TextInput>,
     folder: Entity<TextInput>,
     notes: Entity<TextInput>,
+    /// MCP-001: notes for AI agents (never the `notes` above), shown only where [`Self::agent_notes_shown`].
+    agent_notes: Entity<TextInput>,
+    /// See [`Self::set_agent_notes_allowed`].
+    agent_notes_allowed: bool,
     workdir: Entity<TextInput>,
     serial_port: Entity<TextInput>,
     baud: Entity<TextInput>,
@@ -1315,6 +1329,13 @@ impl SessionEditor {
             1024,
             cx,
         );
+        let agent_notes = field(
+            tr!("advice for agents, e.g. how to restart the web service"),
+            opt(&e.agent_notes),
+            false,
+            AGENT_NOTES_MAX,
+            cx,
+        );
         let workdir = field(tr!("home folder"), opt(&e.working_dir), true, 1024, cx);
         let via_query = field(
             tr!("Tunnel through a saved SSH session…"),
@@ -1507,6 +1528,8 @@ impl SessionEditor {
             name,
             folder,
             notes,
+            agent_notes,
+            agent_notes_allowed: false,
             workdir,
             error: None,
             confirm: None,
@@ -1548,6 +1571,16 @@ impl SessionEditor {
 
     /// Settings > Remote desktop > VNC client is Built-in and the engine is installed: only then can a VNC session's
     /// "MyXterm tab" choice open a tab (review VNC-VIEW-R1 M5); otherwise the editor says so under Open in.
+    /// MCP-001: the app serves AI agents (built with them, and switched on), so SSH sessions show "Notes for AI
+    /// agents". Off, the field is not drawn and what is stored stays.
+    pub fn set_agent_notes_allowed(&mut self, allowed: bool) {
+        self.agent_notes_allowed = allowed;
+    }
+
+    fn agent_notes_shown(&self) -> bool {
+        self.agent_notes_allowed && self.kind == Kind::Ssh
+    }
+
     pub fn set_vnc_tab_possible(&mut self, possible: bool) {
         self.vnc_tab_possible = possible;
     }
@@ -1728,6 +1761,9 @@ impl SessionEditor {
         }
         e.look.set_icon(self.icon.as_deref());
         e.notes = none_if_empty(self.text(&self.notes, cx));
+        if self.agent_notes_shown() {
+            e.agent_notes = none_if_empty(self.text(&self.agent_notes, cx));
+        }
         e.folder = self
             .text(&self.folder, cx)
             .split('/')
@@ -2058,6 +2094,7 @@ impl SessionEditor {
             vnc_tls: self.vnc_security_shown(),
             tls_forget: self.tls_forget_shown(cx),
             term_other: self.term_pick == TermPick::Other,
+            agent_notes: self.agent_notes_shown(),
         }
     }
 
@@ -2300,6 +2337,7 @@ impl SessionEditor {
             Field::LogTemplate => &self.log_template,
             Field::Folder => &self.folder,
             Field::Notes => &self.notes,
+            Field::AgentNotes => &self.agent_notes,
         })
     }
 
@@ -3176,6 +3214,13 @@ impl SessionEditor {
                     .children(chips.map(|g| div().pl(px(162.0)).pt_1().child(g)))
                     .child(Self::row(tr!(ctx = "session editor", "Icon"), self.icon_button(cx), None))
                     .child(Self::row(tr!("Notes"), self.input(Field::Notes), None))
+                    .when(self.agent_notes_shown(), |d| {
+                        d.child(Self::row(
+                            tr!("Notes for AI agents"),
+                            self.input(Field::AgentNotes),
+                            Some(tr!("A grant keeps the copy it took; editing here does not change a grant already made. Up to 500 characters.")),
+                        ))
+                    })
                     .child(div().pl(px(162.0)).child(self.checkbox(
                         Check::Favorite,
                         self.favorite,
@@ -5810,6 +5855,7 @@ mod tests {
             vnc_tls: kind == Kind::Vnc,
             tls_forget: false,
             term_other: false,
+            agent_notes: false,
         }
     }
 
@@ -6197,6 +6243,8 @@ mod tests {
                             tls_forget: bit(2),
                             // Only the Terminal page reads it (RDP/VNC, which use bit 1, have no such page).
                             term_other: bit(1),
+                            // Only the Bookmark page of SSH reads it; pw_fields is not on that page.
+                            agent_notes: bit(3),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -6253,6 +6301,7 @@ mod tests {
             F::LogTemplate,
             F::Folder,
             F::Notes,
+            F::AgentNotes,
         ]
         .map(Stop::Field)
         .into_iter()
@@ -6718,6 +6767,58 @@ mod tests {
         );
         old.environment = None;
         assert!(risky_changes(&old, &new, false).is_empty());
+    }
+}
+
+/// MCP-001: "Notes for AI agents" shows only for SSH with agents on, sits after Notes in the Tab order, and Save
+/// writes it only where it shows (off, what is stored stays).
+#[cfg(test)]
+mod agent_notes_ui_tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    fn open(
+        cx: &mut TestAppContext,
+        allowed: bool,
+    ) -> (Entity<SessionEditor>, &mut VisualTestContext) {
+        let mut e = myxterm_sessions::entry("web", "192.0.2.1", Some("admin"), None);
+        e.agent_notes = Some("stored".into());
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            let mut ed =
+                SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx);
+            ed.set_agent_notes_allowed(allowed);
+            ed.page = Page::Bookmark;
+            ed
+        });
+        cx.run_until_parked();
+        (ed, cx)
+    }
+
+    #[gpui::test]
+    fn shown_with_agents_on_and_saved_from_the_field(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, true);
+        let order = ed.read_with(cx, |ed, cx| tab_order(&ed.shape(cx)));
+        let notes = order
+            .iter()
+            .position(|s| *s == Stop::from(Field::Notes))
+            .unwrap();
+        assert_eq!(order.get(notes + 1), Some(&Stop::from(Field::AgentNotes)));
+        ed.update(cx, |ed, cx| {
+            ed.agent_notes
+                .update(cx, |i, cx| i.set_text("restart with systemctl", cx))
+        });
+        let e = ed.read_with(cx, |ed, cx| ed.build(cx)).unwrap();
+        assert_eq!(e.agent_notes.as_deref(), Some("restart with systemctl"));
+        assert_eq!(e.notes, None, "never the ordinary notes");
+    }
+
+    #[gpui::test]
+    fn hidden_with_agents_off_and_what_is_stored_stays(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, false);
+        let order = ed.read_with(cx, |ed, cx| tab_order(&ed.shape(cx)));
+        assert!(!order.contains(&Stop::from(Field::AgentNotes)));
+        let e = ed.read_with(cx, |ed, cx| ed.build(cx)).unwrap();
+        assert_eq!(e.agent_notes.as_deref(), Some("stored"));
     }
 }
 

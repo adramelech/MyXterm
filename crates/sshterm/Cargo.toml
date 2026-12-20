@@ -18,6 +18,8 @@ myxterm-ssh = { path = "../ssh" }
 myxterm-files = { path = "../files" }
 myxterm-terminal = { path = "../terminal" }
 myxterm-vault = { path = "../vault" }
+# Standalone tunnels on the built-in engine (TUN-004): the tunnel model, its states and the system runner's policy.
+myxterm-tunnels = { path = "../tunnels" }
 bytes = "1.7"
 tokio = { version = "1.47", features = ["rt", "rt-multi-thread", "sync", "time", "macros"] }
 zeroize = "1.7"

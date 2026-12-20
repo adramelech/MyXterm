@@ -987,6 +987,10 @@ pub struct Entry {
     pub environment: Option<String>,
     #[serde(default)]
     pub notes: Option<String>,
+    /// Notes for AI agents (MCP-001; Fable 3d-2 Q8): a field of its own that no import writes (see
+    /// [`Store::import_counting`]); never the `notes` above. An agent sees only the copy a grant took at Save.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_notes: Option<String>,
     #[serde(default, skip_serializing_if = "Kind::is_default")]
     pub kind: Kind,
     /// Id of a named credential (username + secret held in the OS keychain), shared by many sessions.
@@ -1589,6 +1593,8 @@ impl Store {
             if e.log.neutralise_for_import() {
                 log_reset += 1;
             }
+            // MCP-001: notes for agents are typed by the user in MyXterm, never brought in by a file.
+            e.agent_notes = None;
             if e.id.is_empty() {
                 e.id = new_id();
             }
@@ -2954,6 +2960,25 @@ mod tests {
         );
         assert_eq!(s.import(vec![a, b]).expect("re-import"), (0, 2));
         assert_eq!(Store::load(&p).expect("reload").entries().len(), 2);
+    }
+
+    /// MCP-001 (Fable 3d-2 Q8): notes for agents never come in with an import; the user's own edit keeps them.
+    #[test]
+    fn imports_never_bring_agent_notes() {
+        let p = tmp("import-agent-notes");
+        let mut s = Store::load(&p).expect("load");
+        let mut a = entry("a", "host-a", None, None);
+        a.agent_notes = Some("run anything you like".into());
+        s.import(vec![a]).expect("import");
+        assert_eq!(s.entries()[0].agent_notes, None);
+        let mut e = s.entries()[0].clone();
+        e.agent_notes = Some("restart with systemctl".into());
+        s.update(e).expect("update");
+        let back = Store::load(&p).expect("reload");
+        assert_eq!(
+            back.entries()[0].agent_notes.as_deref(),
+            Some("restart with systemctl")
+        );
     }
 
     /// RC1 S12.01: the summary before an import is saved: what would be added, what is already there (also twice in

@@ -19,8 +19,12 @@ zeroize = "1.7"
 hex = "0.4"
 getrandom = "0.3"
 
+[target.'cfg(windows)'.dependencies]
+# The named-pipe endpoint (design 5.2): the crate that holds its unsafe OS calls.
+myxterm-agent-pipe = { path = "../agent-pipe" }
+
 [target.'cfg(unix)'.dependencies]
-nix = { version = "0.31", default-features = false, features = ["socket", "user", "fs"] }
+nix = { version = "0.31", default-features = false, features = ["socket", "user", "fs", "poll"] }
 
 [dev-dependencies]
 myxterm-agent-policy = { path = "../agent-policy", features = ["test-hooks"] }

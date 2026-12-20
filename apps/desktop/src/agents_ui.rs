@@ -65,6 +65,10 @@ impl Unavailable {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum PlateState {
     Unavailable(Unavailable),
+    /// Another MyXterm window of this user serves the agents.
+    Elsewhere,
+    /// The service could not start (a file it can't read, the audit log); Settings › AI agents says why.
+    Failed,
     /// The audit log failed, or the human stopped all agents.
     Stopped,
     Waiting(usize),
@@ -81,6 +85,8 @@ pub(crate) enum PlateState {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct Facts {
     pub unavailable: Option<Unavailable>,
+    pub elsewhere: bool,
+    pub failed: bool,
     pub stopped: bool,
     pub waiting: usize,
     pub allowed_this_run: bool,
@@ -92,6 +98,10 @@ impl PlateState {
     pub(crate) fn of(f: &Facts) -> Self {
         if let Some(u) = f.unavailable {
             Self::Unavailable(u)
+        } else if f.elsewhere {
+            Self::Elsewhere
+        } else if f.failed {
+            Self::Failed
         } else if f.stopped {
             Self::Stopped
         } else if f.waiting > 0 {
@@ -111,6 +121,8 @@ impl PlateState {
     pub(crate) fn text(self) -> String {
         match self {
             Self::Unavailable(_) => "AGENTS · UNAVAILABLE".into(), // l10n: not-ui plate
+            Self::Elsewhere => "AGENTS · OTHER WINDOW".into(),     // l10n: not-ui plate
+            Self::Failed => "AGENTS · ERROR".into(),               // l10n: not-ui plate
             Self::Stopped => "AGENTS · STOPPED".into(),            // l10n: not-ui plate
             Self::Waiting(n) => format!("AGENTS · {n} WAITING"),   // l10n: not-ui plate
             Self::ReviewNeeded => "AGENTS · REVIEW NEEDED".into(), // l10n: not-ui plate
@@ -123,7 +135,8 @@ impl PlateState {
     /// The plate colour and whether it is filled (filled when the human has something to do).
     pub(crate) fn style(self) -> (u32, bool) {
         match self {
-            Self::Unavailable(_) => (color::TEXT_SECONDARY, false),
+            Self::Unavailable(_) | Self::Elsewhere => (color::TEXT_SECONDARY, false),
+            Self::Failed => (color::ERROR, true),
             Self::Stopped => (color::ERROR, true),
             Self::Waiting(_) | Self::ReviewNeeded | Self::NeedsAttention => (color::WARN, true),
             Self::Paused => (color::WARN, false),
@@ -135,6 +148,14 @@ impl PlateState {
     pub(crate) fn tooltip(self) -> String {
         match self {
             Self::Unavailable(u) => u.sentence().into(),
+            Self::Elsewhere => tr!(
+                "Another MyXterm window serves the AI agents; turn them off there to serve them from this window."
+            )
+            .into(),
+            Self::Failed => tr!(
+                "AI agents could not start: Settings › AI agents says why. Nothing was changed."
+            )
+            .into(),
             Self::Stopped => tr!(
                 "Agents are stopped: nothing is approved or run. Open the Agents page to see why."
             )
@@ -189,6 +210,8 @@ mod tests {
     fn the_plate_shows_one_state_in_a_fixed_priority() {
         let all = Facts {
             unavailable: None,
+            elsewhere: false,
+            failed: false,
             stopped: true,
             waiting: 2,
             allowed_this_run: false,

@@ -229,6 +229,11 @@ pub(crate) struct Sharing {
     pub operations: usize,
     /// Running tunnels (only quitting stops them: they never stop with a tab; BUG-064).
     pub tunnels: usize,
+    /// AI agent requests waiting for a decision (MCP-001 step 3e): quitting withdraws them.
+    pub agents_waiting: usize,
+    /// AI agent commands connecting or running: quitting disconnects them, and the command may keep running on the
+    /// host (review 3e S10; design 6.2).
+    pub agents_running: usize,
 }
 
 impl Sharing {
@@ -238,6 +243,8 @@ impl Sharing {
             && self.transfers == 0
             && self.operations == 0
             && self.tunnels == 0
+            && self.agents_waiting == 0
+            && self.agents_running == 0
     }
 
     /// "the Files panel, Commander “x” and 2 transfers in progress": what stops, in one phrase.
@@ -282,6 +289,22 @@ impl Sharing {
                 n = self.tunnels,
                 one = "{n} running tunnel (connections through it drop)",
                 other = "{n} running tunnels (connections through them drop)"
+            ));
+        }
+        if self.agents_waiting > 0 {
+            parts.push(trn!(
+                safety,
+                n = self.agents_waiting,
+                one = "{n} AI agent request waiting for you (withdrawn)",
+                other = "{n} AI agent requests waiting for you (withdrawn)"
+            ));
+        }
+        if self.agents_running > 0 {
+            parts.push(trn!(
+                safety,
+                n = self.agents_running,
+                one = "{n} AI agent command running (disconnected; it may keep running on the host)",
+                other = "{n} AI agent commands running (disconnected; they may keep running on the host)"
             ));
         }
         and_list(parts)
@@ -710,6 +733,31 @@ mod tests {
 
     /// BUG-064: quitting with only tunnels or transfers running asks too, and names them; with sessions as well, the
     /// usual sheet gets an "Also stops" line.
+    /// MCP-001 step 3e (review S10): open AI agent requests make Quit ask; waiting ones are withdrawn, running ones
+    /// are disconnected and may go on on the host. With sessions too, they are in the "Also stops" line.
+    #[test]
+    fn quit_names_open_agent_requests() {
+        let work = Sharing {
+            agents_waiting: 2,
+            agents_running: 1,
+            ..Sharing::default()
+        };
+        assert!(!work.is_empty());
+        let s = quit_sheet(&[], 0, &work);
+        assert_eq!(
+            s.body,
+            "Quitting stops 2 AI agent requests waiting for you (withdrawn) and 1 AI agent command running \
+             (disconnected; it may keep running on the host)."
+        );
+        let live = [ssh("db", "pg@db", None, None)];
+        let s = quit_sheet(&live, 0, &work);
+        assert!(
+            s.tail.contains("2 AI agent requests waiting for you"),
+            "{}",
+            s.tail
+        );
+    }
+
     #[test]
     fn quit_names_running_tunnels_and_transfers() {
         let work = Sharing {
@@ -807,6 +855,8 @@ mod tests {
             transfers: 2,
             operations: 0,
             tunnels: 0,
+            agents_waiting: 0,
+            agents_running: 0,
         };
         let s = disconnect_sheet("db", &[ssh("db", "pg@db", None, Some("prod"))], &sharing);
         assert_eq!(s.title, "Disconnect \u{201c}db\u{201d} (PROD)?");
