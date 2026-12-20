@@ -6156,6 +6156,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "应用于本批次中其余 {rest} 项（{key}；新一批会再次询问）"
 draft = "machine"
 
+[msg.600463d866558e19]
+src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
+tgt = "MyXterm 字体文件夹中的字体文件（.ttf、.otf）会在下次启动时加载，无需安装。"
+draft = "machine"
+
 [msg.602730a00fbbe836]
 src = "Agents are stopped: nothing is approved or run. Open the Agents page to see why."
 tgt = "代理已停止：不会批准或运行任何内容。打开“代理”页面查看原因。"
@@ -9280,6 +9285,11 @@ draft = "machine"
 [msg.94a67fbb6cefb1f4]
 src = "Empty: Screen Sharing"
 tgt = "留空：使用“屏幕共享”"
+draft = "machine"
+
+[msg.94a829c3a493edf4]
+src = "Open the fonts folder"
+tgt = "打开字体文件夹"
 draft = "machine"
 
 [msg.94bafb3b7363cca4]
@@ -14909,6 +14919,12 @@ draft = "machine"
 [msg.e8c7f0e1c9c15ee0]
 src = "The grants file {file} could not be read; it was left as it is: {e}"
 tgt = "无法读取授权文件 {file}；文件保持原样：{e}"
+draft = "machine"
+
+[msg.e8d05aa88e8d3ee4]
+src_one = "{n} font file loaded from MyXterm's fonts folder."
+src_other = "{n} font files loaded from MyXterm's fonts folder."
+tgt_other = "已从 MyXterm 字体文件夹加载 {n} 个字体文件。"
 draft = "machine"
 
 [msg.e8d6097977355bb6]

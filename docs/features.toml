@@ -3777,6 +3777,22 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "TERM-143"
+name = "Fonts folder: font files loaded at start without installing them (portable)"
+area = "terminal"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "GitHub issue #391 (Ganesh-TNL), part 3"
+notes = "2026-12-19: .ttf/.otf/.ttc files in the fonts folder of MyXterm's data folder (next to a portable copy) are loaded at start, each on its own (a bad file costs only itself). Bounded: 32 files, 32 MB each, 128 MB in all; links and non-regular files are left out and logged; a missing folder costs one stat. They then appear in the terminal font picker like installed fonts (macOS lists fonts loaded at runtime; Linux and Windows not verified). Settings > Terminal > Font says how many loaded and has Open the fonts folder (created on first use). Decision on #391: a folder instead of bundling more fonts, so any Nerd Font works without a bigger download for everyone. Test: assets::user_font_tests::the_fonts_folder_reads_only_font_files. Not verified by hand."
+acceptance = '''
+1. A .ttf in the fonts folder appears in the terminal font picker after a restart and can be chosen. [all]
+2. Open the fonts folder creates and opens it in the file manager. [all]
+3. A non-font, a link or an oversized file is left out; the app starts normally. [all]
+'''
+
+[[feature]]
 id = "APP-122"
 name = "Move a split pane to its own tab, and join a tab into another tab's split"
 area = "app"

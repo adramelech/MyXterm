@@ -6156,6 +6156,11 @@ kind = "plain"
 src = "Apply to the other {rest} in this batch ({key}; asks again for a new batch)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.600463d866558e19]
+kind = "plain"
+src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
+files = ["apps/desktop/src/term_settings.rs"]
+
 [msg.602730a00fbbe836]
 kind = "plain"
 src = "Agents are stopped: nothing is approved or run. Open the Agents page to see why."
@@ -9285,6 +9290,11 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Empty: Screen Sharing"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.94a829c3a493edf4]
+kind = "plain"
+src = "Open the fonts folder"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.94bafb3b7363cca4]
 kind = "plain"
@@ -14921,6 +14931,12 @@ files = ["apps/desktop/src/file_list.rs"]
 kind = "plain"
 src = "The grants file {file} could not be read; it was left as it is: {e}"
 files = ["apps/desktop/src/agents_ws.rs"]
+
+[msg.e8d05aa88e8d3ee4]
+kind = "plain"
+src_one = "{n} font file loaded from MyXterm's fonts folder."
+src_other = "{n} font files loaded from MyXterm's fonts folder."
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.e8d6097977355bb6]
 kind = "safety"

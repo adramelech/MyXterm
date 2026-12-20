@@ -670,6 +670,25 @@ fn main() {
             if let Err(e) = cx.text_system().add_fonts(assets::fonts()) {
                 eprintln!("myxterm: couldn't load the bundled font, using the system mono: {e}"); // l10n: not-ui log text
             }
+            // Issue #391: font files from the `fonts` folder of the data folder (one stat when it doesn't exist),
+            // each on its own so one bad file costs only itself.
+            if let Some(dir) = assets::user_fonts_dir() {
+                let (files, skipped) = assets::read_user_fonts(&dir);
+                let mut loaded = 0;
+                for (name, bytes) in files {
+                    match cx
+                        .text_system()
+                        .add_fonts(vec![std::borrow::Cow::Owned(bytes)])
+                    {
+                        Ok(()) => loaded += 1,
+                        Err(e) => eprintln!("myxterm: font {name} not loaded: {e}"), // l10n: not-ui log text
+                    }
+                }
+                for s in skipped {
+                    eprintln!("myxterm: font left out: {s}"); // l10n: not-ui log text
+                }
+                assets::USER_FONTS_LOADED.store(loaded, std::sync::atomic::Ordering::Relaxed);
+            }
             bindings(cx);
             text_input::bind_keys(cx);
             menus(cx);

@@ -6233,6 +6233,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "Auf die übrigen {rest} dieses Stapels anwenden ({key}; fragt bei einem neuen Stapel erneut)"
 draft = "machine"
 
+[msg.600463d866558e19]
+src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
+tgt = "Schriftdateien (.ttf, .otf) im Schriftordner von MyXterm werden beim nächsten Start geladen, ohne sie zu installieren."
+draft = "machine"
+
 [msg.602730a00fbbe836]
 src = "Agents are stopped: nothing is approved or run. Open the Agents page to see why."
 tgt = "Agenten sind gestoppt: Nichts wird freigegeben oder ausgeführt. Öffnen Sie die Seite „Agenten“, um den Grund zu sehen."
@@ -9391,6 +9396,11 @@ draft = "machine"
 [msg.94a67fbb6cefb1f4]
 src = "Empty: Screen Sharing"
 tgt = "Leer: Bildschirmfreigabe"
+draft = "machine"
+
+[msg.94a829c3a493edf4]
+src = "Open the fonts folder"
+tgt = "Schriftordner öffnen"
 draft = "machine"
 
 [msg.94bafb3b7363cca4]
@@ -15083,6 +15093,13 @@ draft = "machine"
 [msg.e8c7f0e1c9c15ee0]
 src = "The grants file {file} could not be read; it was left as it is: {e}"
 tgt = "Die Freigabedatei {file} konnte nicht gelesen werden; sie wurde nicht verändert: {e}"
+draft = "machine"
+
+[msg.e8d05aa88e8d3ee4]
+src_one = "{n} font file loaded from MyXterm's fonts folder."
+src_other = "{n} font files loaded from MyXterm's fonts folder."
+tgt_one = "{n} Schriftdatei aus dem Schriftordner von MyXterm geladen."
+tgt_other = "{n} Schriftdateien aus dem Schriftordner von MyXterm geladen."
 draft = "machine"
 
 [msg.e8d6097977355bb6]

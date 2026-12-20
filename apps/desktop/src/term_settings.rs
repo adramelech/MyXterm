@@ -637,6 +637,42 @@ impl Workspace {
                         .child(n),
                 )
             })
+            .when_some(crate::assets::user_fonts_dir(), |d, dir| {
+                // Issue #391: fonts without installing them (a portable copy): the folder, created on first use.
+                let loaded = crate::assets::USER_FONTS_LOADED.load(std::sync::atomic::Ordering::Relaxed);
+                let text = if loaded == 0 {
+                    tr!("Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them.").to_string()
+                } else {
+                    trn!(
+                        n = loaded,
+                        one = "{n} font file loaded from MyXterm's fonts folder.",
+                        other = "{n} font files loaded from MyXterm's fonts folder."
+                    )
+                };
+                d.child(
+                    div()
+                        .max_w(px(crate::list_picker::WIDTH - 40.0))
+                        .flex()
+                        .flex_wrap()
+                        .gap_x_2()
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(text)
+                        .child(
+                            focusable(div().id("open-fonts-folder"))
+                                .role(gpui::Role::Link)
+                                .text_color(c(color::ACCENT))
+                                .cursor_pointer()
+                                .hover(|s| s.underline())
+                                .child(tr!("Open the fonts folder"))
+                                .on_click(move |_, _, cx| {
+                                    if std::fs::create_dir_all(&dir).is_ok() {
+                                        cx.open_with_system(&dir);
+                                    }
+                                }),
+                        ),
+                )
+            })
             .into_any_element()
     }
 

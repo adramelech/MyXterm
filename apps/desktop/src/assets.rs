@@ -19,6 +19,70 @@ pub fn fonts() -> Vec<Cow<'static, [u8]>> {
     ]
 }
 
+/// Issue #391: font files the user puts in the `fonts` folder of MyXterm's data folder (next to a portable copy, where
+/// installing fonts may not be allowed). Bounded: at most this many files, each and all together at most these sizes.
+pub const USER_FONTS_MAX_FILES: usize = 32;
+pub const USER_FONT_MAX_BYTES: u64 = 32 * 1024 * 1024;
+pub const USER_FONTS_MAX_TOTAL: u64 = 128 * 1024 * 1024;
+
+/// The `fonts` folder in MyXterm's data folder (it may not exist).
+pub fn user_fonts_dir() -> Option<std::path::PathBuf> {
+    myxterm_paths::config_dir().map(|d| d.join("fonts"))
+}
+
+/// How many user font files loaded at start (shown under the font setting).
+pub static USER_FONTS_LOADED: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+
+/// The font files in `dir`: regular files (no links) ending in .ttf, .otf or .ttc, sorted by name, within the bounds
+/// above. Returns the files read and, for the log, the ones left out and why. A missing folder is empty.
+pub fn read_user_fonts(dir: &std::path::Path) -> (Vec<(String, Vec<u8>)>, Vec<String>) {
+    let mut fonts = Vec::new();
+    let mut skipped = Vec::new();
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return (fonts, skipped);
+    };
+    let mut entries: Vec<_> = rd.filter_map(|e| e.ok()).collect();
+    entries.sort_by_key(|e| e.file_name());
+    let mut total = 0u64;
+    for e in entries {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let ext_ok = std::path::Path::new(&name)
+            .extension()
+            .and_then(|x| x.to_str())
+            .is_some_and(|x| matches!(x.to_ascii_lowercase().as_str(), "ttf" | "otf" | "ttc"));
+        if !ext_ok {
+            continue;
+        }
+        // symlink_metadata: a link is left out, never followed.
+        let Ok(m) = std::fs::symlink_metadata(e.path()) else {
+            continue;
+        };
+        if !m.is_file() {
+            skipped.push(format!("{name}: not a regular file"));
+            continue;
+        }
+        if fonts.len() >= USER_FONTS_MAX_FILES {
+            skipped.push(format!(
+                "{name}: more than {USER_FONTS_MAX_FILES} font files"
+            ));
+            continue;
+        }
+        if m.len() > USER_FONT_MAX_BYTES || total + m.len() > USER_FONTS_MAX_TOTAL {
+            skipped.push(format!("{name}: too large"));
+            continue;
+        }
+        match std::fs::read(e.path()) {
+            Ok(bytes) => {
+                total += bytes.len() as u64;
+                fonts.push((name, bytes));
+            }
+            Err(err) => skipped.push(format!("{name}: {err}")),
+        }
+    }
+    (fonts, skipped)
+}
+
 icons!(
     "arrow-down",
     "arrow-right",
@@ -182,5 +246,39 @@ mod tests {
         assert!(bytes.starts_with(b"\x89PNG\r\n\x1a\n"), "PNG signature");
         // IHDR: width and height, big-endian, at bytes 16..24.
         assert_eq!(&bytes[16..24], &[0, 0, 1, 0, 0, 0, 1, 0], "256 x 256");
+    }
+}
+
+#[cfg(test)]
+mod user_font_tests {
+    use super::*;
+
+    /// Issue #391: only .ttf/.otf/.ttc regular files are read, in name order; other files and a missing folder give
+    /// nothing; links are never followed.
+    #[test]
+    fn the_fonts_folder_reads_only_font_files() {
+        let dir = std::env::temp_dir().join(format!("myxterm-fonts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(read_user_fonts(&dir).0.is_empty(), "missing folder");
+        std::fs::create_dir_all(&dir).expect("dir");
+        std::fs::write(dir.join("b.TTF"), b"bb").expect("w");
+        std::fs::write(dir.join("a.otf"), b"a").expect("w");
+        std::fs::write(dir.join("readme.txt"), b"x").expect("w");
+        std::fs::create_dir(dir.join("sub.ttf")).expect("w");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(dir.join("a.otf"), dir.join("link.ttc")).expect("link");
+        let (fonts, skipped) = read_user_fonts(&dir);
+        let names: Vec<&str> = fonts.iter().map(|(n, _)| n.as_str()).collect();
+        assert_eq!(names, ["a.otf", "b.TTF"]);
+        assert!(
+            skipped.iter().any(|s| s.starts_with("sub.ttf")),
+            "{skipped:?}"
+        );
+        #[cfg(unix)]
+        assert!(
+            skipped.iter().any(|s| s.starts_with("link.ttc")),
+            "{skipped:?}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
