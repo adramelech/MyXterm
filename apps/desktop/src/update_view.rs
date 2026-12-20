@@ -169,13 +169,20 @@ impl Workspace {
 
     /// A check, if the schedule allows it (manual "Check now" included).
     pub(super) fn updates_run(&mut self, trigger: Trigger, cx: &mut Context<Self>) {
+        // Idle = no frames without damage: a check that starts (or is not due) changes only the Updates page (its
+        // "Checking…" line, a manual check's refusal). With that page closed, the launch and daily checks draw no
+        // frame of any window; their result still does when it shows something.
+        let shown =
+            trigger == Trigger::Manual || self.tabs.iter().any(|t| matches!(t, Tab::Updates));
         #[cfg(feature = "update-checker")]
         {
             let Some(rx) = self.upd.start_check(trigger) else {
                 if trigger != Trigger::Manual {
                     self.updates_arm_timer(cx);
                 }
-                cx.notify();
+                if shown {
+                    cx.notify();
+                }
                 return;
             };
             self.upd_job = Some(cx.spawn(async move |ws, cx| {
@@ -206,11 +213,12 @@ impl Workspace {
                     cx.notify();
                 });
             }));
-            cx.notify();
+            if shown {
+                cx.notify();
+            }
         }
         #[cfg(not(feature = "update-checker"))]
-        {
-            let _ = trigger;
+        if shown {
             cx.notify();
         }
     }

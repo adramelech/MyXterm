@@ -649,7 +649,7 @@ impl Workspace {
             })
             .children(self.context_menu(s, cx))
             .children(self.arm_clear_layer(cx))
-            .children(self.toast_stack(cx))
+            .children(self.toast_stack(false, cx))
             .into_any_element()
     }
 }
@@ -2157,6 +2157,10 @@ mod ui_tests {
     fn renders_child(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let (ws, cx) = open(cx, 0);
+        // The launch update check runs once, at a pid-seeded 10-60 s, and goes to the network; its result (an update
+        // toast for this 0.1.0 test build) draws whenever the network answers. Not what this test measures: its start
+        // draws nothing (an_automatic_update_check_draws_only_the_updates_page), and no test reaches the network.
+        ws.update(cx, |ws, _| ws.upd_timer = None);
         quiet_tab(&ws, cx);
         let s = scripted_tab(&ws, cx);
         let main = ws.read_with(cx, |ws, _| ws.main);
@@ -2183,12 +2187,69 @@ mod ui_tests {
         assert_eq!(count(), (m0, b0), "idle: neither window draws");
         s.tx.send(b"out\r\n".to_vec()).expect("send");
         wait_for(&s.view, "out", cx);
+        // The session parses on its own thread: its text can show before its notice reaches the window.
+        for _ in 0..300 {
+            if count().1 > b0 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            cx.run_until_parked();
+        }
         let (m1, b1) = count();
+        assert!(b1 > b0, "the detached window drew it");
         assert_eq!(
             m1, m0,
             "output in the detached window draws no frame of the main window"
         );
-        assert!(b1 > b0, "the detached window drew it");
+    }
+
+    #[cfg(feature = "agents")]
+    #[test]
+    fn a_toast_in_two_windows_of_different_sizes_draws_once_per_change() {
+        in_profile("workspace::tab_window::ui_tests::toast_sizes_child");
+    }
+
+    /// MCP-001 (review M7) with issue #342: both windows draw the toast stack, at their own sizes; only the main
+    /// window's is measured for the agent card (the cards live there). Both used to write one cell, so each window
+    /// found the other's bounds in it and asked for another frame: an endless redraw while a toast showed.
+    #[cfg(feature = "agents")]
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_toast_in_two_windows_of_different_sizes_draws_once_per_change"]
+    fn toast_sizes_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        ws.update(cx, |ws, _| ws.upd_timer = None);
+        quiet_tab(&ws, cx);
+        let (t, _) = quiet_tab(&ws, cx);
+        let main = ws.read_with(cx, |ws, _| ws.main);
+        let (b, _) = detach(&ws, t, cx);
+        ws.update(cx, |ws, cx| {
+            ws.push_disclosure_toast("Update checks are on.".into(), cx)
+        });
+        cx.run_until_parked();
+        let measured = ws.read_with(cx, |ws, _| ws.agents.toast_bounds.get());
+        assert!(measured.is_some(), "the main window's stack is measured");
+        let bcx = VisualTestContext::from_window(b, &cx.cx);
+        bcx.simulate_resize(gpui::size(px(900.0), px(650.0)));
+        cx.run_until_parked();
+        assert_eq!(
+            ws.read_with(cx, |ws, _| ws.agents.toast_bounds.get()),
+            measured,
+            "a detached window's stack, at its own size, is not"
+        );
+        let count = || {
+            (
+                hooks::renders(main.window_id()),
+                hooks::renders(b.window_id()),
+            )
+        };
+        let (m0, b0) = count();
+        ws.update(cx, |_, cx| cx.notify());
+        cx.run_until_parked();
+        assert_eq!(
+            count(),
+            (m0 + 1, b0 + 1),
+            "one change: one frame per window"
+        );
     }
 
     #[test]

@@ -7184,7 +7184,7 @@ impl Render for Workspace {
             .children(edges)
             .children(overlays)
             .children(self.arm_clear_layer(cx))
-            .children(self.toast_stack(cx))
+            .children(self.toast_stack(true, cx))
             .into_any_element()
     }
 }
@@ -13531,6 +13531,11 @@ mod update_disclosure_ui_tests {
         in_profile("workspace::update_disclosure_ui_tests::turn_off_child");
     }
 
+    #[test]
+    fn an_automatic_update_check_draws_only_the_updates_page() {
+        in_profile("workspace::update_disclosure_ui_tests::auto_check_frames_child");
+    }
+
     fn terminal_tab(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Entity<TerminalView> {
         let term = ws.update_in(cx, |ws, window, cx| {
             let spec = StreamSpec {
@@ -13659,6 +13664,31 @@ mod update_disclosure_ui_tests {
                 "the pending launch check is dropped"
             );
         });
+    }
+
+    /// Idle = no frames without damage: the launch or daily check, started or not due, changes only the Updates
+    /// page. With that page closed it draws no frame (it used to draw one at a pid-seeded 10-60 s after launch,
+    /// which made the two-window idle test fail at random); with the page open it redraws it. Checks are off here,
+    /// so nothing reaches the network.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_automatic_update_check_draws_only_the_updates_page"]
+    fn auto_check_frames_child(cx: &mut TestAppContext) {
+        use myxterm_update::schedule::Trigger;
+        let (ws, cx) = open(cx, 0);
+        let _term = terminal_tab(&ws, cx);
+        click(cx, "toast-action-Turn off");
+        let main = ws.read_with(cx, |ws, _| ws.main.window_id());
+        let frames = || super::tab_window::hooks::renders(main);
+        let before = frames();
+        ws.update(cx, |ws, cx| ws.updates_run(Trigger::Timer, cx));
+        cx.run_until_parked();
+        assert_eq!(frames(), before, "no frame: nothing on screen changed");
+        ws.update_in(cx, |ws, window, cx| ws.open_updates(window, cx));
+        cx.run_until_parked();
+        let before = frames();
+        ws.update(cx, |ws, cx| ws.updates_run(Trigger::Timer, cx));
+        cx.run_until_parked();
+        assert!(frames() > before, "the open Updates page is redrawn");
     }
 }
 

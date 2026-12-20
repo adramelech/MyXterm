@@ -334,7 +334,15 @@ impl Workspace {
         cx.notify();
     }
 
-    pub(crate) fn toast_stack(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
+    /// The toast stack of one window. `main`: the main window's stack, the only one measured for the agent card (the
+    /// cards live in the main window); a detached window's stack, at another size, never writes the shared bounds.
+    pub(crate) fn toast_stack(
+        &self,
+        main: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement + use<>> {
+        #[cfg(not(feature = "agents"))]
+        let _ = main;
         if self.toasts.is_empty() {
             return None;
         }
@@ -466,8 +474,12 @@ impl Workspace {
                     .child(body),
             );
         }
+        // Measured in the main window only: two windows of different sizes writing one cell would each find the
+        // other's bounds there and ask for another frame, for ever (an endless redraw while a toast shows).
         #[cfg(feature = "agents")]
-        let stack = {
+        let stack = if !main {
+            stack
+        } else {
             let cell = self.agents.toast_bounds.clone();
             let height = self.agents.toast_height.clone();
             stack.child(
