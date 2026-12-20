@@ -187,13 +187,18 @@ status = "not_implemented"
 id = "REG-027"
 title = "Host-key verification on every connection"
 expected = "Every transport (terminal, SFTP, tunnels, jump hops, reconnects) verifies the host key against the same store; unknown or changed keys block the connection and nothing is silently accepted."
-status = "not_implemented"
+status = "partial"
+# Built-in reconnect fails closed before authentication; generated OpenSSH Files and forwarding arguments are checked.
+# Does not verify every transport, jump hop, or real OpenSSH process against the same trust store.
+test = "crates/sshterm/tests/engine.rs::reconnect_reloads_known_hosts_and_stops_before_auth_on_mismatch; apps/desktop/src/connect.rs::tests::openssh_files_and_forwards_do_not_relax_host_key_checking"
 
 [[regression]]
 id = "REG-028"
 title = "Authentication cancel safety"
 expected = "Cancelling any credential prompt aborts that connection attempt cleanly and never sends a placeholder, cached or partial secret to the server."
-status = "not_implemented"
+status = "partial"
+# Built-in engine covered (password, passphrase, keyboard-interactive, closed card); system-OpenSSH askpass cancel not yet.
+test = "crates/ssh/tests/in_process.rs::cancel_at_password_aborts_with_nothing_sent; crates/ssh/tests/in_process.rs::cancel_at_key_passphrase_aborts_with_nothing_sent; crates/ssh/tests/in_process.rs::cancel_at_keyboard_interactive_aborts_with_nothing_sent; crates/sshterm/tests/engine.rs::closing_the_pane_while_a_card_waits_cancels_the_connect"
 
 [[regression]]
 id = "REG-029"
@@ -205,7 +210,9 @@ status = "not_implemented"
 id = "REG-030"
 title = "Agent and key-source consent"
 expected = "A disabled agent, Pageant bridge or agent-forwarding option is never queried or used; toggling it off takes effect for new and reconnected sessions."
-status = "not_implemented"
+status = "partial"
+# Disabled agent (also with SSH_AUTH_SOCK set) and an agent the hop doesn't allow are never opened; agent forwarding and the Pageant bridge not yet.
+test = "crates/ssh/tests/review_r1.rs::a_disabled_or_unallowed_agent_is_never_opened"
 
 [[regression]]
 id = "REG-031"
@@ -231,7 +238,9 @@ test = "crates/ssh/tests/proxy.rs::proxy_command_gets_literal_argv_and_dies_with
 id = "REG-034"
 title = "Embedded listeners secure by default"
 expected = "Built-in servers and forwarders (X11, TFTP/FTP/Telnet if any, gateway forwards) are off by default, bind loopback, require auth/access control and are root-jailed against path traversal."
-status = "not_implemented"
+status = "partial"
+# Only the built-in remote-forward bind request is covered, not other listeners, access control, or path confinement.
+test = "crates/ssh/tests/forwards.rs::remote_forward_requests_loopback_with_an_ephemeral_port_by_default"
 
 [[regression]]
 id = "REG-035"

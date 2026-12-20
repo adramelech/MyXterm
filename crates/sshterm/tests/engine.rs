@@ -506,6 +506,55 @@ fn changed_host_key_is_a_hard_stop_with_nothing_sent() {
     );
 }
 
+/// REG-027: a previous successful connection must not override an updated known_hosts pin.
+#[test]
+fn reconnect_reloads_known_hosts_and_stops_before_auth_on_mismatch() {
+    let server = password_server(RIGHT);
+    let dir = tempfile::tempdir().unwrap();
+    let kh = known_hosts(dir.path(), &server);
+    let t = target(&server, "alice", kh.clone());
+    let (broker, rx) = UiBroker::new(&t, None, None);
+    let _first_pane = pane(rx, type_password(RIGHT));
+    drop(connect(&t, broker).expect("initial connection with the original pin"));
+    assert_eq!(server.count("auth:password:alice:ok"), 1);
+    let prior_events = server.events().len();
+
+    let other = host_key_of(&ed25519(77));
+    std::fs::write(
+        &kh,
+        format!("[127.0.0.1]:{} {}\n", server.port(), other.to_openssh()),
+    )
+    .unwrap();
+
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, Some("alice"));
+    let (broker, rx) = UiBroker::new(&t, Some(plan(&id, Some("alice"))), Some(store));
+    let log = pane(rx, type_password(RIGHT));
+    let spec = myxterm_sshterm::stream_spec(&t, broker, (100, 30));
+    let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+    wait_for("reconnect hard stop", || session.exit_reason().is_some());
+    let reason = session.exit_reason().unwrap();
+    assert!(reason.contains("HOST KEY CHANGED"), "{reason}");
+    wait_for("reconnect failure request", || !log.failures().is_empty());
+    match &log.failures()[0] {
+        Failure::HostKey {
+            hop,
+            stop: HardStop::Changed { expected, got, .. },
+        } => {
+            assert!(hop.is_target());
+            assert_eq!(expected, &other.fingerprint());
+            assert_eq!(got, &server.host_key.fingerprint());
+        }
+        f => panic!("expected a host-key hard stop, got {f:?}"),
+    }
+    assert!(log.cards().is_empty(), "{:?}", log.cards());
+    let events = server.events();
+    let reconnect_events = &events[prior_events..];
+    assert!(
+        !reconnect_events.iter().any(|e| e.starts_with("auth:")),
+        "reconnect sent authentication: {reconnect_events:?}"
+    );
+}
+
 #[test]
 fn closing_the_pane_while_a_card_waits_cancels_the_connect() {
     let server = password_server(RIGHT);

@@ -1466,6 +1466,41 @@ mod tests {
         );
     }
 
+    /// REG-027: neither Files nor a terminal with forwards relaxes the host-key policy.
+    #[test]
+    fn openssh_files_and_forwards_do_not_relax_host_key_checking() {
+        let mut t = parse("ssh ops@gw.lab").expect("system OpenSSH target");
+        assert!(!t.is_builtin());
+        t.options.forwards =
+            myxterm_sessions::parse_forward_lines("L 8080 localhost:5432").unwrap();
+        let cmd = t.command();
+        assert!(
+            cmd.args
+                .windows(2)
+                .any(|w| w[0] == "-L" && w[1] == "127.0.0.1:8080:localhost:5432")
+        );
+
+        let assert_strict = |path: &str, args: &[String]| {
+            let normalized: String = args
+                .join(" ")
+                .chars()
+                .filter(|c| !c.is_ascii_whitespace())
+                .map(|c| c.to_ascii_lowercase())
+                .collect();
+            assert!(
+                !normalized.contains("stricthostkeychecking=no")
+                    && !normalized.contains("accept-new"),
+                "{path} relaxed host-key checking: {args:?}"
+            );
+        };
+        assert_strict("forwarding terminal", &cmd.args);
+        // Check the shared Files options even where a control socket directory isn't available.
+        assert_strict("Files shared options", &t.shared_options());
+        if let Some(remote) = t.files_remote() {
+            assert_strict("Files connection", &remote.options);
+        }
+    }
+
     /// #346: legacy switches reach both engines. Built-in: the target hop only. System OpenSSH: structured
     /// `-o KexAlgorithms=+…` arguments before `--` (command-line options apply to the destination, not to `-J` hops),
     /// and a master of its own so a modern tab never rides a legacy connection.
