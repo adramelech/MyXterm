@@ -169,6 +169,7 @@ impl Workspace {
 
     /// A check, if the schedule allows it (manual "Check now" included).
     pub(super) fn updates_run(&mut self, trigger: Trigger, cx: &mut Context<Self>) {
+        idledbg!("updates_run {trigger:?}");
         #[cfg(feature = "update-checker")]
         {
             let Some(rx) = self.upd.start_check(trigger) else {

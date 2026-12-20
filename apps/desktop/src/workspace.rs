@@ -7025,8 +7025,8 @@ impl Render for Workspace {
         #[cfg(test)]
         tab_window::hooks::count_render(window);
         #[cfg(all(test, feature = "agents"))]
-        eprintln!(
-            "IDLEDBG main render: vp={:?} bounds={:?} active={} win_active={} toasts={} place={:?} held={} cell={:?}",
+        idledbg!(
+            "main render: vp={:?} bounds={:?} active={} win_active={} toasts={} place={:?} held={} cell={:?}",
             window.viewport_size(),
             window.bounds(),
             window.is_window_active(),

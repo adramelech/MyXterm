@@ -37,6 +37,7 @@ impl TabWindow {
         // save is noticed (SFTP-006). A key press in this window ends a two-step include too.
         subs.push(cx.observe_window_activation(window, |this, window, cx| {
             let active = window.is_window_active();
+            idledbg!("detached activation {active}");
             this.hub.update(cx, |ws, cx| {
                 if active {
                     ws.check_all_edits(cx);
@@ -132,7 +133,8 @@ pub(super) mod hooks {
     pub(crate) fn count_render(window: &gpui::Window) {
         let id = window.window_handle().window_id();
         RENDERS.with(|r| *r.borrow_mut().entry(id).or_default() += 1);
-        eprintln!("IDLEDBG render {id:?} size={:?}", window.bounds().size);
+        idledbg!("render {id:?} size={:?}", window.bounds().size);
+        let _ = id;
     }
 
     pub(crate) fn renders(id: gpui::WindowId) -> usize {
@@ -601,8 +603,8 @@ impl Workspace {
         #[cfg(test)]
         hooks::count_render(window);
         #[cfg(all(test, feature = "agents"))]
-        eprintln!(
-            "IDLEDBG detached render: vp={:?} bounds={:?} active={} place={:?} cell={:?}",
+        idledbg!(
+            "detached render: vp={:?} bounds={:?} active={} place={:?} cell={:?}",
             window.viewport_size(),
             window.bounds(),
             window.is_window_active(),
@@ -2167,10 +2169,33 @@ mod ui_tests {
     fn renders_child(cx: &mut TestAppContext) {
         cx.executor().allow_parking();
         let (ws, cx) = open(cx, 0);
-        quiet_tab(&ws, cx);
+        let (_, qv) = quiet_tab(&ws, cx);
         let s = scripted_tab(&ws, cx);
         let main = ws.read_with(cx, |ws, _| ws.main);
         let (b, _) = detach(&ws, s.ti, cx);
+        let _obs2 = cx.update(|_, app| {
+            let t0 = app.background_executor().now();
+            let a = app.observe(&qv, move |_, app| {
+                idledbg!(
+                    "quiet view notify at {:?}",
+                    app.background_executor().now() - t0
+                );
+            });
+            let b = app.observe(&s.view, move |_, app| {
+                idledbg!(
+                    "scripted view notify at {:?}",
+                    app.background_executor().now() - t0
+                );
+            });
+            (a, b)
+        });
+        let _obs = cx.update(|_, app| {
+            let t0 = app.background_executor().now();
+            app.observe(&ws, move |_, app| {
+                idledbg!("ws notify at {:?}", app.background_executor().now() - t0);
+            })
+        });
+        let dump = || crate::IDLEDBG.with(|l| l.borrow().join("\n"));
         cx.executor()
             .advance_clock(std::time::Duration::from_secs(1));
         cx.run_until_parked();
@@ -2181,18 +2206,19 @@ mod ui_tests {
             )
         };
         assert!(count().0 > 0 && count().1 > 0, "both windows drew");
-        eprintln!("IDLEDBG ---- step1 start {:?}", count());
+        idledbg!("---- step1 start {:?}", count());
         // A window just opened may still draw a settling frame (seen on Linux CI): idle is measured from the next
         // 10 s step on.
         cx.executor()
             .advance_clock(std::time::Duration::from_secs(10));
         cx.run_until_parked();
         let (m0, b0) = count();
-        eprintln!("IDLEDBG ---- step2 start {:?}", (m0, b0));
+        idledbg!("---- step2 start {:?}", (m0, b0));
         cx.executor()
             .advance_clock(std::time::Duration::from_secs(10));
         cx.run_until_parked();
-        eprintln!("IDLEDBG ---- step2 end {:?}", count());
+        idledbg!("---- step2 end {:?}", count());
+        eprintln!("IDLEDBG DUMP\n{}", dump());
         assert_eq!(count(), (m0, b0), "idle: neither window draws");
         s.tx.send(b"out\r\n".to_vec()).expect("send");
         wait_for(&s.view, "out", cx);
@@ -2202,6 +2228,7 @@ mod ui_tests {
             "output in the detached window draws no frame of the main window"
         );
         assert!(b1 > b0, "the detached window drew it");
+        panic!("IDLEDBG forced failure to show the dump");
     }
 
     #[test]
