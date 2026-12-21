@@ -27,6 +27,7 @@ every system are on the [download page](https://myxterm.org/download) and
 |---|---|
 | macOS (Homebrew) | `brew install --cask adramelech/tap/myxterm` |
 | Windows (Scoop) | `scoop bucket add myxterm https://github.com/adramelech/scoop-bucket` then `scoop install myxterm/myxterm` |
+| Windows (Chocolatey) | `choco install myxterm` |
 | Arch Linux (AUR, community) | `yay -S myxterm` |
 
 - macOS builds are signed with Developer ID and notarized by Apple. Windows and Linux builds are not code-signed yet,
@@ -72,9 +73,32 @@ More screenshots, for every system, are on [myxterm.org](https://myxterm.org/dow
   from MobaXterm, PuTTY, SecureCRT and `~/.ssh/config`.
 - **More:** serial, Telnet, mosh, RDP and VNC in MyXterm tabs, SSH tunnels, run a command on many hosts, a network
   toolbox, dark / light / high-contrast themes.
+- **AI agents:** a built-in [MCP server](#mcp-server-model-context-protocol) for coding agents, with your approval of
+  every command (preview).
 
 Every feature and its state is tracked in [`docs/features.toml`](docs/features.toml). What's next is in the
 [roadmap](ROADMAP.md).
+
+## MCP server (Model Context Protocol)
+
+MyXterm includes an **MCP server** (Model Context Protocol), so AI assistants such as Claude Code and OpenCode can work
+with your saved SSH sessions. In v0.1.5 it is a preview on macOS and Linux; Windows follows in a later release.
+
+- **Tools:** `list_profiles` (the sessions you granted), `run_command`, `command_status` and `cancel_command`.
+- **You approve every command.** Every connection and every command waits for your explicit approval on a card in
+  MyXterm, showing the exact command, the host and the agent's reason. Agents can be granted LAB and STG sessions only,
+  never PROD; grants are pinned to host, user, jump hosts and host key, and expire.
+- **Secrets never reach the model.** The agent can't read your passwords or keys; output that contains a secret
+  MyXterm knows for that host is withheld. Every request and decision is written to a hash-chained audit log.
+- **Transport:** the MCP client starts `myxterm mcp --client <id>` and speaks MCP over stdio. That bridge talks to the
+  running app through a private per-user local socket; nothing listens on the network.
+- **Enable it:** Settings > AI agents > "Allow AI agents to use MyXterm" (off by default), then pair a tool on the
+  Agents page, which gives you its client id and the snippet to paste, for example
+  `claude mcp add myxterm -- myxterm mcp --client claude-code-91c0`.
+
+The code is in [`crates/mcp`](crates/mcp) (`myxterm-mcp`: the MCP protocol, tool schemas and the stdio bridge), with
+the rules in [`crates/agent-policy`](crates/agent-policy) and the approvals service in
+[`crates/agent-service`](crates/agent-service). Setup for each tool: [docs/user/AI_AGENTS.md](docs/user/AI_AGENTS.md).
 
 ## Build from source
 
