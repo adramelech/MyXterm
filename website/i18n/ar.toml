@@ -5932,6 +5932,18 @@ fact = true
 src = "<strong>Windows on ARM64 builds</strong>, and a Linux build for older systems (glibc 2.31, Ubuntu 20.04)."
 tgt = "<strong>إصدارات Windows لمعمارية ARM64</strong>، وإصدار Linux للأنظمة الأقدم (glibc 2.31 وUbuntu 20.04)."
 
+[segments.d12d0fb73ae0]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>RDP without thin lines or blur at 125 % and other fractional Windows scaling:</strong> the remote desktop is drawn at your real pixel size, one to one (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+tgt = '''<strong>RDP بلا خطوط رفيعة ولا ضبابية عند 125 % وغيرها من نسب التحجيم الكسرية في Windows:</strong> يُرسم سطح المكتب البعيد بحجم البكسلات الحقيقي لديك، واحدًا لواحد (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+
+[segments.dabd0f8e904d]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Local shell picker:</strong> every shell in <code>/etc/shells</code> under its own name, in a dropdown, with an option to type a custom shell path (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+tgt = '''<strong>اختيار الصدفة المحلية:</strong> كل صدفة من <code>/etc/shells</code> باسمها الخاص، في قائمة منسدلة، مع خيار لكتابة مسار صدفة مخصص (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+
 [segments.b5f42e11e34a]
 pages = ["roadmap"]
 fact = true

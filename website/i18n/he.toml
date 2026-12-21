@@ -5934,6 +5934,18 @@ fact = true
 src = "<strong>Windows on ARM64 builds</strong>, and a Linux build for older systems (glibc 2.31, Ubuntu 20.04)."
 tgt = "<strong>גרסאות Windows ל־ARM64</strong> וגרסת Linux למערכות ישנות יותר (glibc 2.31, Ubuntu 20.04)."
 
+[segments.d12d0fb73ae0]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>RDP without thin lines or blur at 125 % and other fractional Windows scaling:</strong> the remote desktop is drawn at your real pixel size, one to one (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+tgt = '''<strong>RDP בלי קווים דקים ובלי טשטוש ב־125 % ובקני מידה שבריים אחרים של Windows:</strong> שולחן העבודה המרוחק מצויר בגודל הפיקסלים האמיתי שלכם, אחד לאחד (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+
+[segments.dabd0f8e904d]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Local shell picker:</strong> every shell in <code>/etc/shells</code> under its own name, in a dropdown, with an option to type a custom shell path (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+tgt = '''<strong>בחירת מעטפת מקומית:</strong> כל מעטפת מתוך <code>/etc/shells</code> בשמה שלה, ברשימה נפתחת, עם אפשרות להקליד נתיב מעטפת משלכם (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+
 [segments.b5f42e11e34a]
 pages = ["roadmap"]
 fact = true

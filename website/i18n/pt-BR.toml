@@ -5933,6 +5933,18 @@ fact = true
 src = "<strong>Windows on ARM64 builds</strong>, and a Linux build for older systems (glibc 2.31, Ubuntu 20.04)."
 tgt = "<strong>Builds do Windows para ARM64</strong> e um build do Linux para sistemas mais antigos (glibc 2.31, Ubuntu 20.04)."
 
+[segments.d12d0fb73ae0]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>RDP without thin lines or blur at 125 % and other fractional Windows scaling:</strong> the remote desktop is drawn at your real pixel size, one to one (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+tgt = '''<strong>RDP sem linhas finas nem desfoque em 125 % e outras escalas fracionárias do Windows:</strong> a área de trabalho remota é desenhada no seu tamanho real em pixels, um para um (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+
+[segments.dabd0f8e904d]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Local shell picker:</strong> every shell in <code>/etc/shells</code> under its own name, in a dropdown, with an option to type a custom shell path (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+tgt = '''<strong>Seletor de shell local:</strong> todos os shells de <code>/etc/shells</code> com o próprio nome, em uma lista suspensa, com a opção de digitar um caminho de shell personalizado (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+
 [segments.b5f42e11e34a]
 pages = ["roadmap"]
 fact = true

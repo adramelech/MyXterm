@@ -5936,6 +5936,18 @@ fact = true
 src = "<strong>Windows on ARM64 builds</strong>, and a Linux build for older systems (glibc 2.31, Ubuntu 20.04)."
 tgt = "<strong>Збірки Windows для ARM64</strong> і збірка Linux для старіших систем (glibc 2.31, Ubuntu 20.04)."
 
+[segments.d12d0fb73ae0]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>RDP without thin lines or blur at 125 % and other fractional Windows scaling:</strong> the remote desktop is drawn at your real pixel size, one to one (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+tgt = '''<strong>RDP без тонких ліній і розмиття за масштабу 125 % та інших дробових масштабів Windows:</strong> віддалений робочий стіл малюється у вашому реальному розмірі в пікселях, один до одного (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).'''
+
+[segments.dabd0f8e904d]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Local shell picker:</strong> every shell in <code>/etc/shells</code> under its own name, in a dropdown, with an option to type a custom shell path (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+tgt = '''<strong>Вибір локальної оболонки:</strong> усі оболонки з <code>/etc/shells</code> під власними іменами, у випадному списку, з можливістю ввести власний шлях до оболонки (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
+
 [segments.b5f42e11e34a]
 pages = ["roadmap"]
 fact = true
