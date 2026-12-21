@@ -100,6 +100,11 @@ The code is in [`crates/mcp`](crates/mcp) (`myxterm-mcp`: the MCP protocol, tool
 the rules in [`crates/agent-policy`](crates/agent-policy) and the approvals service in
 [`crates/agent-service`](crates/agent-service). Setup for each tool: [docs/user/AI_AGENTS.md](docs/user/AI_AGENTS.md).
 
+Listed in the [Glama MCP directory](https://glama.ai/mcp/servers/adramelech/MyXterm), where you can browse the server's tools,
+check its quality score and try it online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
+[![MyXterm MCP server](https://glama.ai/mcp/servers/adramelech/MyXterm/badges/card.svg)](https://glama.ai/mcp/servers/adramelech/MyXterm)
+
 ## Build from source
 
 You need Rust **1.100** (`rustup` picks it up from `rust-toolchain.toml`).
