@@ -5,9 +5,56 @@
   <id>tag:myxterm.org,2026:news-fr</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/fr/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news"/>
-  <updated>2026-12-19T00:00:00Z</updated>
+  <updated>2026-12-20T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.5 : onglets dans leurs fenêtres, reconnexion automatique, tunnels et fichiers</title>
+    <id>tag:myxterm.org,2026-12-20:fr/news/myxterm-0-1-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/fr/news/myxterm-0-1-5"/>
+    <published>2026-12-20T00:00:00Z</published>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>MyXterm 0.1.5 met les onglets dans leurs fenêtres, reconnecte les sessions SSH perdues, authentifie les tunnels, ouvre le web en onglet et parle sept langues.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;MyXterm v0.1.5&lt;/a&gt; est publié sur GitHub. Il n&#x27;y a pas eu de 0.1.4 : ses éléments sont dans cette version, comme &lt;a href=&quot;https://myxterm.org/fr/news/no-0-1-4-everything-in-0-1-5&quot;&gt;annoncé&lt;/a&gt;. Merci à tous ceux dont les demandes sont livrées ici. Les numéros de ticket figurent à côté de chaque point.&lt;/p&gt;
+&lt;h2 id=&quot;ajouté&quot;&gt;Ajouté&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Des onglets dans des fenêtres à part, et le retour&lt;/strong&gt;, et un volet d&#x27;un onglet scindé dans son propre onglet (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Plusieurs sessions dans un onglet scindé&lt;/strong&gt;, avec une saisie partagée explicite : chaque volet indique s&#x27;il reçoit votre saisie, et sinon pourquoi (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Reconnexion automatique&lt;/strong&gt; des sessions SSH perdues. Désactivée par défaut, et jamais pour PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/327&quot;&gt;#327&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Les tunnels s&#x27;authentifient&lt;/strong&gt; par mot de passe, keyboard-interactive ou code à usage unique, et une session enregistrée peut porter ses propres redirections -L, -R et -D, avec un proxy SOCKS en un clic (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/335&quot;&gt;#335&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Sessions web dans un onglet MyXterm&lt;/strong&gt;, uniquement sous macOS dans cette version (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/301&quot;&gt;#301&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Panneau Files&lt;/strong&gt; : sélectionner plusieurs entrées, télécharger des dossiers, Download to..., faire glisser des fichiers dehors (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/369&quot;&gt;#369&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/326&quot;&gt;#326&lt;/a&gt;), modifier un fichier distant dans votre propre éditeur avec F4 et choisir le dossier de téléchargement (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/337&quot;&gt;#337&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Modifier un collage de plusieurs lignes&lt;/strong&gt; avant son envoi (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/302&quot;&gt;#302&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Menus contextuels&lt;/strong&gt; dans les champs de texte et dans le terminal, et polices chargées depuis un dossier sans installation (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/332&quot;&gt;#332&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/344&quot;&gt;#344&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/391&quot;&gt;#391&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Taille de l&#x27;interface&lt;/strong&gt; de 100 à 200 % (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/347&quot;&gt;#347&lt;/a&gt;), largeur des onglets et menu « + » (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/358&quot;&gt;#358&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/356&quot;&gt;#356&lt;/a&gt;), icônes pour les sessions et les dossiers (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/343&quot;&gt;#343&lt;/a&gt;), teinte d&#x27;arrière-plan selon l&#x27;environnement (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/330&quot;&gt;#330&lt;/a&gt;), historique des commandes et plein écran.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Sept langues d&#x27;interface&lt;/strong&gt; : russe, allemand, espagnol, français, portugais du Brésil, ukrainien et chinois simplifié. Ce sont des traductions automatiques, à choisir dans Settings &amp;gt; Language (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/305&quot;&gt;#305&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Anciens commutateurs et routeurs&lt;/strong&gt; : algorithmes SSH hérités par session, et keyboard-interactive avant le mot de passe (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/346&quot;&gt;#346&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/359&quot;&gt;#359&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows&lt;/strong&gt; : la classe ADMIN et « Open as administrator » pour les shells locaux (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/360&quot;&gt;#360&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Agents de programmation via MCP&lt;/strong&gt;, un aperçu sous macOS et Linux. Chaque connexion et chaque commande demande votre carte d&#x27;approbation. Windows attend une version ultérieure.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;corrigé&quot;&gt;Corrigé&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Les onglets RDP et VNC sous Windows n&#x27;ouvrent plus de fenêtre de console (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/324&quot;&gt;#324&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Un équipement qui refuse SFTP ne fait plus perdre son terminal (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/348&quot;&gt;#348&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Faire glisser une sélection vers le haut conserve son premier caractère (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/365&quot;&gt;#365&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Les journaux de session sous Windows peuvent être supprimés quand ils ne sont plus écrits (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/340&quot;&gt;#340&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;Plus de redessin sans fin avec deux fenêtres, et une vérification de mise à jour ne redessine plus chaque fenêtre.&lt;/li&gt;
+&lt;li&gt;Corrections de mise en page aux grandes tailles d&#x27;interface et plus de coutures entre les tuiles d&#x27;image RDP et VNC (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Les &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;notes de version&lt;/a&gt; contiennent chaque entrée.&lt;/p&gt;
+&lt;h2 id=&quot;pas-testé&quot;&gt;Pas testé&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Le glisser de fichiers hors du panneau Files n&#x27;a été confirmé à la main sur aucun système.&lt;/li&gt;
+&lt;li&gt;La plupart de ce lot n&#x27;a que des tests automatiques sous Windows et Linux, dont les transferts SFTP, les redirections, la saisie partagée et le déplacement d&#x27;onglets avec SSH.&lt;/li&gt;
+&lt;li&gt;Onglets web : une page publique s&#x27;est affichée sous macOS ; la connexion et la navigation n&#x27;ont pas été vérifiées, et l&#x27;application empaquetée n&#x27;a pas été lancée.&lt;/li&gt;
+&lt;li&gt;MCP : essayé à la main uniquement sous macOS ; OpenCode et Linux non.&lt;/li&gt;
+&lt;li&gt;Les langues d&#x27;interface autres que le russe, et les lecteurs d&#x27;écran.&lt;/li&gt;
+&lt;li&gt;Les anciennes versions ne peuvent pas lire un fichier de sessions enregistré avec des sessions web, des icônes ou une teinte.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;mise-à-jour&quot;&gt;Mise à jour&lt;/h2&gt;
+&lt;p&gt;Récupérez la 0.1.5 sur la &lt;a href=&quot;https://myxterm.org/fr/download&quot;&gt;page de téléchargement&lt;/a&gt;. Vérifiez chaque téléchargement avec &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/fr/articles/is-myxterm-safe-to-install&quot;&gt;comment&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;Un problème ou un manque ? Ouvrez une discussion dans &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; ou &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;signalez un problème&lt;/a&gt;. Nous corrigeons en général en quelques heures, au plus en quelques jours.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Pas de 0.1.4 à part : tout arrive ensemble dans la 0.1.5</title>
     <id>tag:myxterm.org,2026-12-19:fr/news/no-0-1-4-everything-in-0-1-5</id>

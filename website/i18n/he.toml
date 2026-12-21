@@ -2689,6 +2689,48 @@ fact = true
 src = '''<a href="https://github.com/adramelech/MyXterm/releases">All files on GitHub Releases</a> · Other systems: <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a>'''
 tgt = '''<a href="https://github.com/adramelech/MyXterm/releases">כל הקבצים ב־GitHub Releases</a> · מערכות אחרות: <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a>'''
 
+[segments.9b3215717c6e]
+pages = ["download-linux"]
+fact = true
+src = ".deb, .rpm, AppImage and .tar.gz, ARM64"
+tgt = ".deb, .rpm, AppImage ו־.tar.gz, ARM64"
+
+[segments.0d7eeb72aaec]
+pages = ["download-linux"]
+fact = true
+src = "<svg/>Linux ARM64 downloads"
+tgt = "<svg/>הורדות Linux ל־ARM64"
+
+[segments.758f82aaa123]
+pages = ["download-linux"]
+fact = true
+src = "64-bit ARM (aarch64), such as a Raspberry Pi 4 or 5 with a 64-bit system; Wayland or X11 and a Vulkan driver. Built and started in CI; not yet tested on real ARM hardware."
+tgt = "ARM של 64 ביט (aarch64), כמו Raspberry Pi 4 או 5 עם מערכת של 64 ביט; Wayland או X11 ודרייבר Vulkan. נבנה ומופעל ב־CI; עדיין לא נבדק על חומרת ARM אמיתית."
+
+[segments.21691ac1d498]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.deb, arm64 (Debian, Ubuntu)</span>'''
+tgt = '''<span class="dl-label">.deb, arm64 (Debian, Ubuntu)</span>'''
+
+[segments.cea4064faec3]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.rpm, aarch64 (Fedora, RHEL, openSUSE)</span>'''
+tgt = '''<span class="dl-label">.rpm, aarch64 (Fedora, RHEL, openSUSE)</span>'''
+
+[segments.09d2ee808c6c]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.AppImage, aarch64 (other distributions)</span>'''
+tgt = '''<span class="dl-label">.AppImage, aarch64 (הפצות אחרות)</span>'''
+
+[segments.608ff2a16a66]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.tar.gz, aarch64 (other distributions)</span>'''
+tgt = '''<span class="dl-label">.tar.gz, aarch64 (הפצות אחרות)</span>'''
+
 [segments.83f55ec80f8d]
 pages = ["download-linux"]
 fact = true
@@ -2721,11 +2763,11 @@ pages = ["download-linux"]
 src = '''<a href="#linux">On Linux</a>'''
 tgt = '''<a href="#linux">ב־Linux</a>'''
 
-[segments.5b5e1e5067ad]
+[segments.4ec9de45be19]
 pages = ["download-linux"]
 fact = true
-src = "<strong>x64 (x86_64).</strong> The packages are x64 only; ARM64 is a source-build target that is not built in CI."
-tgt = "<strong>x64 (x86_64).</strong> החבילות הן ל־x64 בלבד; ARM64 הוא יעד לבנייה מקוד המקור שלא נבנה ב־CI."
+src = "<strong>x64 (x86_64) or 64-bit ARM (aarch64).</strong> Every release has x64 packages. ARM64 packages are built and started in CI and appear in their own list above once a release includes them; they have not been tested on real ARM hardware yet. Until then, build from source on ARM64."
+tgt = "<strong>x64 (x86_64) או ARM של 64 ביט (aarch64).</strong> בכל גרסה יש חבילות x64. חבילות ARM64 נבנות ומופעלות ב־CI ויופיעו ברשימה משלהן למעלה ברגע שגרסה תכלול אותן; הן עדיין לא נבדקו על חומרת ARM אמיתית. עד אז, בנו מקוד המקור ב־ARM64."
 
 [segments.cd09877ee55d]
 pages = ["download-linux"]
@@ -4834,11 +4876,6 @@ fact = true
 src = '''<a href="#today">What works today</a>'''
 tgt = '''<a href="#today">מה עובד היום</a>'''
 
-[segments.130fc4ace926]
-pages = ["roadmap"]
-src = '''<a href="#next-0-1-5">Coming in 0.1.5</a>'''
-tgt = '''<a href="#next-0-1-5">מגיע ב־0.1.5</a>'''
-
 [segments.acc0d1d80bf4]
 pages = ["roadmap"]
 src = '''<a href="#done-0-1-3">Done (in 0.1.3)</a>'''
@@ -5236,60 +5273,6 @@ fact = true
 src = '''<a href="/docs/features">Full feature status, feature by feature</a>'''
 tgt = '''<a href="/docs/features">מצב היכולות המלא, יכולת אחר יכולת</a>'''
 
-[segments.cc957bc743e5]
-pages = ["roadmap"]
-fact = true
-src = "Coming in 0.1.5 (0.1.4 folded in)"
-tgt = "מגיע ב־0.1.5 (כולל 0.1.4)"
-
-[segments.d799a4b055a5]
-pages = ["roadmap"]
-fact = true
-src = '''There is no separate 0.1.4: everything planned for it ships together with the 0.1.5 work as 0.1.5, after one full test by hand on Windows, macOS and Linux instead of two. 0.1.5 is planned for the end of December 2026, and the exact day will be announced in the <a href="/news">news</a>. As of 19 December 2026 none of it is released, and most of it has automated tests only.'''
-tgt = '''לא תהיה 0.1.4 נפרדת: כל מה שתוכנן לה יוצא יחד עם העבודה על 0.1.5 בתור 0.1.5, אחרי בדיקה ידנית מלאה אחת ב־Windows, ב־macOS וב־Linux במקום שתיים. 0.1.5 מתוכננת לסוף דצמבר 2026, והיום המדויק יפורסם ב<a href="/news">חדשות</a>. נכון ל־19 בדצמבר 2026 שום דבר מזה לא שוחרר, ולרובו יש עד עכשיו רק בדיקות אוטומטיות.'''
-
-[segments.d3d842ae5a29]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Interface:</strong> Russian, German, Spanish, French, Brazilian Portuguese, Ukrainian and Simplified Chinese, as machine-translated drafts that native speakers can help correct (<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>); interface size from 100 to 200 % (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>); tab width (<a href="https://github.com/adramelech/MyXterm/issues/358">#358</a>) and a menu on the "+" button (<a href="https://github.com/adramelech/MyXterm/issues/356">#356</a>)'''
-tgt = '''<strong>ממשק:</strong> רוסית, גרמנית, ספרדית, צרפתית, פורטוגזית ברזילאית, אוקראינית וסינית מפושטת, כטיוטות מכונה שדוברי שפת אם יכולים לעזור לתקן (<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>); גודל ממשק מ־100 עד 200 % (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>); רוחב לשוניות (<a href="https://github.com/adramelech/MyXterm/issues/358">#358</a>) ותפריט על כפתור ה־"+" (<a href="https://github.com/adramelech/MyXterm/issues/356">#356</a>)'''
-
-[segments.cfd35adaff99]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>SSH:</strong> keyboard-interactive before the password, for two-factor sign-in (<a href="https://github.com/adramelech/MyXterm/issues/359">#359</a>); port forwards per session (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>); legacy algorithms per session for old switches and routers (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>); Files that opens by itself per session (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>)'''
-tgt = '''<strong>SSH:</strong> keyboard-interactive לפני הסיסמה, להתחברות עם גורם שני (<a href="https://github.com/adramelech/MyXterm/issues/359">#359</a>); הפניית פורטים לכל session (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>); אלגוריתמים ישנים לכל session, למתגים ונתבים ישנים (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>); Files שנפתח לבד לכל session (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>)'''
-
-[segments.33338c926dae]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Windows:</strong> a shell as administrator in its own marked window, and an ADMIN mark on elevated local shells (<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>); no extra console window with RDP and VNC tabs (<a href="https://github.com/adramelech/MyXterm/issues/324">#324</a>)'''
-tgt = '''<strong>Windows:</strong> shell כמנהל מערכת בחלון נפרד ומסומן, וסימון ADMIN על shells מקומיים עם הרשאות מוגבהות (<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>); בלי חלון קונסולה מיותר ליד לשוניות RDP ו־VNC (<a href="https://github.com/adramelech/MyXterm/issues/324">#324</a>)'''
-
-[segments.1ff3345581f3]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Sessions:</strong> icons for sessions and folders (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>); a background tint by environment, off by default (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>); saved local shells under Local (<a href="https://github.com/adramelech/MyXterm/issues/361">#361</a>); opening a dropped session again reconnects it (<a href="https://github.com/adramelech/MyXterm/issues/327">#327</a>)'''
-tgt = '''<strong>Sessions:</strong> אייקונים ל־sessions ולתיקיות (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>); גוון רקע לפי סביבה, כבוי כברירת מחדל (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>); shells מקומיים שמורים תחת Local (<a href="https://github.com/adramelech/MyXterm/issues/361">#361</a>); פתיחה חוזרת של session שהתנתק מחברת אותו מחדש (<a href="https://github.com/adramelech/MyXterm/issues/327">#327</a>)'''
-
-[segments.a79ca36605e0]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Terminal and files:</strong> command history (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>); right click copies or pastes (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>); several entries at once and whole folders in the Files panel (<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>, <a href="https://github.com/adramelech/MyXterm/issues/326">#326</a>); editing a remote file in your own editor'''
-tgt = '''<strong>מסוף וקבצים:</strong> היסטוריית פקודות (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>); קליק ימני מעתיק או מדביק (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>); כמה פריטים בבת אחת ותיקיות שלמות בפאנל Files (<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>, <a href="https://github.com/adramelech/MyXterm/issues/326">#326</a>); עריכת קובץ מרוחק בעורך שלכם'''
-
-[segments.e347c46b82f5]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>In review for 0.1.5:</strong> full screen (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>) and a mark on background tabs with new output (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>)'''
-tgt = '''<strong>בבדיקה עבור 0.1.5:</strong> מסך מלא (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>) וסימון על לשוניות ברקע עם פלט חדש (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>)'''
-
-[segments.3320dff8aa77]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Not usable yet:</strong> the groundwork for letting a local coding agent run commands over MCP (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>) is not in release builds'''
-tgt = '''<strong>עדיין לא שמיש:</strong> התשתית שתאפשר לסוכן תכנות מקומי להריץ פקודות דרך MCP (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>) לא נמצאת ב־builds של הגרסה'''
-
 [segments.7403cb4934a4]
 pages = ["roadmap"]
 fact = true
@@ -5638,11 +5621,11 @@ fact = true
 src = "After 0.1.0"
 tgt = "אחרי 0.1.0"
 
-[segments.e471f3927a79]
+[segments.fd37b31b9111]
 pages = ["roadmap"]
 fact = true
-src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 19 December 2026."
-tgt = "מה ביקשו משתמשים ב־GitHub issues ובתגובות לפוסטי ההשקה, עם מצב הבקשות ב־19 בדצמבר 2026."
+src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 14 December 2026."
+tgt = "מה ביקשו משתמשים ב־GitHub issues ובתגובות לפוסטי ההשקה, עם מצב הבקשות ב־14 בדצמבר 2026."
 
 [segments.0bce59b244dd]
 pages = ["roadmap"]
@@ -5668,11 +5651,11 @@ fact = true
 src = '''Rebind keyboard shortcuts in Settings, and let Ctrl+PgUp / Ctrl+PgDn reach programs such as vim instead of switching tabs (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn fixed in 0.1.3; rebinding shortcuts planned'''
 tgt = '''שינוי קיצורי מקלדת ב־Settings, והעברת Ctrl+PgUp / Ctrl+PgDn לתוכנות כמו vim במקום מעבר בין לשוניות (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn תוקנו ב־0.1.3; שינוי קיצורים מתוכנן'''
 
-[segments.599396eed2a4]
+[segments.05b9a1b474f4]
 pages = ["roadmap"]
 fact = true
-src = '''A command history panel with a filter, where a double-click pastes a command (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): built for 0.1.5, not released yet'''
-tgt = '''פאנל היסטוריית פקודות עם מסנן, שבו לחיצה כפולה מדביקה פקודה (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): נבנה ל־0.1.5, עוד לא שוחרר'''
+src = '''A command history panel with a filter, where a double-click pastes a command (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): planned'''
+tgt = '''פאנל היסטוריית פקודות עם מסנן, שבו לחיצה כפולה מדביקה פקודה (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): מתוכנן'''
 
 [segments.12255783c505]
 pages = ["roadmap"]
@@ -5865,18 +5848,6 @@ pages = ["roadmap"]
 fact = true
 src = '''0.1.3: the Windows 10 1809 window, a remembered Hosts view, Files panel and sidebar, a font picker and your own terminal colours, opt-in Ctrl+C / Ctrl+V, closing without the question, paste preview, manual session order, become root after sign-in, RDP keep-alive, and VNC in a MyXterm tab (<a href="/docs/changelog#v0.1.3">release notes</a>)'''
 tgt = '''0.1.3: חלון Windows 10 1809, תצוגת Hosts, פאנל Files וסרגל צד שנזכרים בהפעלה הבאה, בורר גופנים וצבעי מסוף משלכם, Ctrl+C / Ctrl+V אופציונליים, סגירה בלי שאלה, תצוגה מקדימה של הדבקה, סדר ידני של sessions, מעבר ל־root אחרי כניסה, RDP keep-alive, ו־VNC בלשונית של MyXterm (<a href="/docs/changelog#v0.1.3">הערות גרסה</a>)'''
-
-[segments.d4fab9b1c23d]
-pages = ["roadmap"]
-fact = true
-src = "End of December 2026"
-tgt = "סוף דצמבר 2026"
-
-[segments.d5badada5257]
-pages = ["roadmap"]
-fact = true
-src = '''0.1.5, which also carries everything planned for 0.1.4 (there is no separate 0.1.4): the interface in seven languages, interface size, two-factor sign-in, port forwards and legacy algorithms per session, the administrator shell on Windows, session icons and the environment tint; the exact day will be announced in the <a href="/news">news</a>'''
-tgt = '''0.1.5, שכוללת גם את כל מה שתוכנן ל־0.1.4 (לא תהיה 0.1.4 נפרדת): הממשק בשבע שפות, גודל הממשק, התחברות עם גורם שני, הפניית פורטים ואלגוריתמים ישנים לכל session, ה־shell כמנהל מערכת ב־Windows, אייקונים ל־sessions וגוון הרקע לפי סביבה; היום המדויק יפורסם ב<a href="/news">חדשות</a>'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
@@ -6196,11 +6167,11 @@ fact = true
 src = '''Session recording and audit for privileged access <span class="st st-planned">planned</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
 tgt = '''הקלטת sessions וביקורת (audit) לגישה מורשית <span class="st st-planned">מתוכנן</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
 
-[segments.3d9eac5dc31c]
+[segments.09d2f7fb702f]
 pages = ["roadmap"]
 fact = true
-src = '''The app in the languages of this site <span class="st st-planned">planned</span> <span class="id">APP-111</span>'''
-tgt = '''האפליקציה בשפות של האתר הזה <span class="st st-planned">מתוכנן</span> <span class="id">APP-111</span>'''
+src = '''The app in the languages of this site <span class="st st-partial">partial</span> <span class="id">APP-111</span>'''
+tgt = '''האפליקציה בשפות של האתר הזה <span class="st st-partial">חלקי</span> <span class="id">APP-111</span>'''
 
 [segments.e6fd0fb2af25]
 pages = ["roadmap"]
@@ -6362,6 +6333,12 @@ pages = ["privacy"]
 fact = true
 src = "Your sessions and settings stay in a local folder on your computer; secrets are stored only in the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)."
 tgt = "ה־sessions וההגדרות שלכם נשארים בתיקייה מקומית במחשב; סודות נשמרים רק במאגר הסיסמאות של מערכת ההפעלה (Keychain של macOS, מנהל האישורים של Windows, Secret Service של Linux)."
+
+[segments.f0ecd6692dd3]
+pages = ["privacy"]
+fact = true
+src = "<strong>Web sessions</strong> (macOS) show a device's page in a MyXterm tab with the system's web engine (WebKit), which connects only to the address you saved and to hosts you allow. Each page keeps its cookies and cache in memory only; nothing of it is written to disk. The engine's fraudulent-website check is off, so device pages are never looked up in Apple's or Google's lists, and a page you open from there gets no phishing warning either. The system may still check certificates online (revocation), as it does for every app."
+tgt = "<strong>Sessions של web</strong> (macOS) מציגים את הדף של התקן בלשונית של MyXterm באמצעות מנוע ה־web של המערכת (WebKit), שמתחבר רק לכתובת ששמרתם ול־hosts שאתם מתירים. כל דף שומר את ה־cookies וה־cache שלו בזיכרון בלבד; דבר מהם לא נכתב לדיסק. בדיקת האתרים המתחזים של המנוע כבויה, ולכן דפי ההתקנים אף פעם לא נבדקים מול הרשימות של Apple או של Google, ודף שפותחים משם גם לא מקבל אזהרת פישינג. המערכת עדיין עשויה לבדוק תעודות אונליין (ביטול תעודות), כמו בכל אפליקציה."
 
 [segments.9e201e799340]
 pages = ["privacy"]
@@ -10288,11 +10265,11 @@ fact = true
 src = "<strong>Remote desktop:</strong> RDP opens in a built-in tab by default, which is still partial; VNC opens in a built-in tab since 0.1.3, still in progress and tried by hand on macOS only; the system client remains an option."
 tgt = "<strong>שולחן עבודה מרוחק:</strong> RDP נפתח כברירת מחדל בלשונית מובנית, שעדיין חלקית; VNC נפתח בלשונית מובנית מאז 0.1.3, עדיין בתהליך ונבדק ידנית רק ב־macOS; הלקוח של המערכת נשאר אפשרות."
 
-[segments.830bfa69db2c]
+[segments.bdc928ace02e]
 pages = ["remmina-alternative"]
 fact = true
-src = "<strong>SPICE, X2Go and web sessions:</strong> SPICE and X2Go are planned through external clients; web sessions are not built."
-tgt = "<strong>SPICE, X2Go וסשנים של web:</strong> SPICE ו־X2Go מתוכננים דרך לקוחות חיצוניים; סשנים של web לא נבנו."
+src = "<strong>SPICE and X2Go:</strong> planned through external clients."
+tgt = "<strong>SPICE ו־X2Go:</strong> מתוכננים דרך לקוחות חיצוניים."
 
 [segments.5c091b6e4aec]
 pages = ["remmina-alternative"]
@@ -13694,11 +13671,11 @@ fact = true
 src = "<strong>Copy on select</strong>: text you select with the mouse goes to the clipboard when you release the button, as in PuTTY."
 tgt = "<strong>Copy on select</strong>: טקסט שבחרתם בעכבר מועתק ללוח ברגע שמשחררים את הכפתור, כמו ב־PuTTY."
 
-[segments.5bb67c874964]
+[segments.8e5662f98781]
 pages = ["docs/getting-started"]
 fact = true
-src = "<strong>Paste with the mouse</strong>: a right click, a middle click or either pastes the clipboard."
-tgt = "<strong>Paste with the mouse</strong>: לחיצה ימנית, לחיצה אמצעית או שתיהן מדביקות את תוכן הלוח."
+src = "<strong>Paste with the mouse</strong>: a right click, a middle click or either pastes the clipboard. <strong>Right: copy or paste</strong> works as in Windows Terminal: a right click copies the selected text and clears the selection, or pastes when nothing is selected. Selecting alone copies nothing."
+tgt = "<strong>הדבקה בעכבר</strong>: לחיצה ימנית, לחיצה באמצעית או כל אחת מהן מדביקה את הלוח. <strong>Right: copy or paste</strong> פועל כמו ב־Windows Terminal: לחיצה ימנית מעתיקה את הטקסט שנבחר ומנקה את הבחירה, או מדביקה כשלא נבחר דבר. בחירה בלבד לא מעתיקה דבר."
 
 [segments.fae3403ecfcc]
 pages = ["docs/getting-started"]
@@ -13712,11 +13689,11 @@ fact = true
 src = "<strong>Ctrl+V pastes</strong> (Windows and Linux): <kbd>Ctrl+V</kbd> pastes as <kbd>Ctrl+Shift+V</kbd> does, through the same Enter check. It is a separate option because programs use <kbd>Ctrl+V</kbd> too: vim for block selection, and shells to type the next key as it is. With it on, they no longer get it."
 tgt = "<strong>Ctrl+V pastes</strong> (Windows ו־Linux): <kbd>Ctrl+V</kbd> מדביק כמו <kbd>Ctrl+Shift+V</kbd>, דרך אותה בדיקת Enter. זו אפשרות נפרדת כי גם תוכניות משתמשות ב־<kbd>Ctrl+V</kbd>: vim לבחירת בלוק, ו־shell להקלדת המקש הבא כפי שהוא. כשהאפשרות פועלת, הן כבר לא מקבלות אותו."
 
-[segments.18ab0df71e84]
+[segments.d1c5a8d42a48]
 pages = ["docs/getting-started"]
 fact = true
-src = "In PROD sessions these options never apply. <kbd>Ctrl+C</kbd> always interrupts, <kbd>Ctrl+V</kbd> always goes to the program, and the mouse never pastes. The selection stays, and a note at the top of the pane names <kbd>Ctrl+Shift+C</kbd> or <kbd>Ctrl+Shift+V</kbd>."
-tgt = "ב־sessions של PROD האפשרויות האלה אף פעם לא חלות. <kbd>Ctrl+C</kbd> תמיד קוטע, <kbd>Ctrl+V</kbd> תמיד מגיע לתוכנית, והעכבר אף פעם לא מדביק. הבחירה נשארת, והודעה בראש החלונית מציינת את <kbd>Ctrl+Shift+C</kbd> או <kbd>Ctrl+Shift+V</kbd>."
+src = "In PROD sessions these options never apply. <kbd>Ctrl+C</kbd> always interrupts, <kbd>Ctrl+V</kbd> always goes to the program, and the mouse never pastes (a right click with <strong>Right: copy or paste</strong> still copies a selection). The selection stays, and a note at the top of the pane names <kbd>Ctrl+Shift+C</kbd> or <kbd>Ctrl+Shift+V</kbd>."
+tgt = "ב־sessions של PROD האפשרויות האלה אף פעם לא חלות. <kbd>Ctrl+C</kbd> תמיד קוטע, <kbd>Ctrl+V</kbd> תמיד מגיע לתוכנית, והעכבר אף פעם לא מדביק (לחיצה ימנית עם <strong>Right: copy or paste</strong> עדיין מעתיקה בחירה). הבחירה נשארת, והודעה בראש החלונית מציינת את <kbd>Ctrl+Shift+C</kbd> או <kbd>Ctrl+Shift+V</kbd>."
 
 [segments.23557a27dcea]
 pages = ["docs/getting-started"]
@@ -13735,6 +13712,42 @@ pages = ["docs/getting-started"]
 fact = true
 src = "RDP sessions open in a MyXterm tab by default. Settings &gt; Remote desktop &gt; <strong>RDP client</strong> chooses Built-in or System app, and each session can choose for itself in the editor under <strong>Open in</strong>. If the system app is chosen but none is installed, the tab opens; a session through an SSH tunnel opens in the system app. The tab signs in inside the pane, uses Network Level Authentication whenever the server offers it (and asks first before signing in without it), and runs in its own helper process, so a crash ends only that tab. Text and files can be copied and pasted both ways. Not there yet: drives, sound, several monitors, RD Gateway. Dictation and other synthetic typing reach Windows consoles (checked on a Windows Server 2022 lab machine on 30 November). Every Linux package carries the RDP helper."
 tgt = "sessions של RDP נפתחים כברירת מחדל בלשונית של MyXterm. ב־Settings &gt; Remote desktop &gt; <strong>RDP client</strong> בוחרים Built-in או System app, וכל session יכול לבחור בעצמו בעורך, תחת <strong>Open in</strong>. אם נבחרה אפליקציית המערכת ואף אחת לא מותקנת, נפתחת הלשונית. session שעובר דרך tunnel של SSH נפתח באפליקציית המערכת. הלשונית מבצעת כניסה בתוך החלונית, משתמשת ב־Network Level Authentication בכל פעם שהשרת מציע אותו (ושואלת לפני כניסה בלעדיו), ורצה בתהליך עזר משלה, כך שקריסה מסיימת רק את הלשונית הזו. אפשר להעתיק ולהדביק טקסט וקבצים לשני הכיוונים. עדיין לא נתמכים: כוננים, קול, כמה מסכים, RD Gateway. הקלדה סינתטית, כמו הקלדה בדיבור, מגיעה לקונסולות של Windows (נבדק על מכונת מעבדה עם Windows Server 2022 ב־30 בנובמבר). כל חבילת Linux כוללת את תהליך העזר של RDP."
+
+[segments.ef01bc673052]
+pages = ["docs/getting-started"]
+fact = true
+src = "VNC: your own viewer, and macOS Screen Sharing"
+tgt = "VNC: מציג משלכם, ו־Screen Sharing של macOS"
+
+[segments.1790e5260569]
+pages = ["docs/getting-started"]
+fact = true
+src = "VNC sessions that open in the system app use the first viewer MyXterm finds. To use another one, for example TigerVNC unpacked from its <code>.zip</code>, enter its full path in Settings &gt; Remote desktop &gt; <strong>VNC viewer program</strong> (on Windows an <code>.exe</code>; scripts and shortcuts are refused). It gets only the address, never a password, and the path is checked again every time it starts; the note after opening names the program."
+tgt = "sessions של VNC שנפתחים באפליקציית המערכת משתמשים במציג הראשון ש־MyXterm מוצא. כדי להשתמש באחר, למשל TigerVNC שחולץ מקובץ ה־<code>.zip</code> שלו, הזינו את הנתיב המלא שלו ב־Settings &gt; Remote desktop &gt; <strong>VNC viewer program</strong> (ב־Windows קובץ <code>.exe</code>; סקריפטים וקיצורי דרך נדחים). הוא מקבל רק את הכתובת, אף פעם לא סיסמה, והנתיב נבדק שוב בכל הפעלה; ההודעה אחרי הפתיחה מציינת את שם התוכנית."
+
+[segments.e8dd4a75fcd6]
+pages = ["docs/getting-started"]
+fact = true
+src = "Connecting to a Mac's Screen Sharing: if the built-in client reports that the security type is not supported, turn on <strong>VNC viewers may control screen with password</strong> on the Mac (System Settings &gt; General &gt; Sharing &gt; Screen Sharing, the <strong>i</strong> button) and set a password there, or use a viewer that supports Apple's own sign-in."
+tgt = "חיבור ל־Screen Sharing של Mac: אם הלקוח המובנה מדווח שסוג האבטחה אינו נתמך, הפעילו את <strong>VNC viewers may control screen with password</strong> ב־Mac (System Settings &gt; General &gt; Sharing &gt; Screen Sharing, הכפתור <strong>i</strong>) והגדירו שם סיסמה, או השתמשו במציג שתומך בהתחברות של Apple עצמה."
+
+[segments.e0a25caeb6dc]
+pages = ["docs/getting-started"]
+fact = true
+src = "Interface size"
+tgt = "גודל הממשק"
+
+[segments.1165131fe059]
+pages = ["docs/getting-started"]
+fact = true
+src = "Settings &gt; Appearance &gt; <strong>Interface size</strong> makes everything in the window larger: 100 % (as before), 110, 125, 150, 175 or 200 %. It is independent of the display scale your operating system uses, so a large monitor at 100 % can have larger menus, tabs and text. The sidebar, tabs, menus, dialogs, Settings, the Files panel and the terminal all grow; the terminal font size counts from the interface size, and <kbd>Ctrl+=</kbd> zoom still works on top. The change applies at once; the terminals reflow to the new size. Remote desktops keep their resolution and stay sharp."
+tgt = "Settings &gt; Appearance &gt; <strong>Interface size</strong> מגדיל את כל מה שבחלון: 100 % (כמו קודם), 110, 125, 150, 175 או 200 %. ההגדרה בלתי תלויה בקנה המידה של התצוגה שמערכת ההפעלה משתמשת בו, כך שבמסך גדול ב־100 % אפשר לקבל תפריטים, לשוניות וטקסט גדולים יותר. הסרגל הצדדי, הלשוניות, התפריטים, תיבות הדו־שיח, Settings, פאנל Files והמסוף גדלים כולם; גודל גופן המסוף נספר מגודל הממשק, וזום <kbd>Ctrl+=</kbd> עדיין פועל מעל זה. השינוי חל מיד; המסופים מסדרים את הטקסט מחדש לגודל החדש. שולחנות עבודה מרוחקים שומרים על הרזולוציה שלהם ונשארים חדים."
+
+[segments.dddc40c87ccf]
+pages = ["docs/getting-started"]
+fact = true
+src = "What the operating system draws keeps its size: the macOS menu bar, the Windows and Linux title bars, file dialogs, the mouse pointer. A window too small for the new size grows; the smallest size you can drag it to follows at the next start. For a quick try without changing the setting, start MyXterm with <code>MYXTERM_UI_SCALE=1.25</code> (1.0 to 2.0). Checked in automated tests; not yet checked on screen on every system."
+tgt = "מה שמערכת ההפעלה מציירת שומר על גודלו: שורת התפריטים של macOS, שורות הכותרת של Windows ו־Linux, דיאלוגים של קבצים, מצביע העכבר. חלון קטן מדי לגודל החדש גדל; הגודל המינימלי שאפשר לגרור אליו מתעדכן בהפעלה הבאה. לניסיון מהיר בלי לשנות את ההגדרה, הפעילו את MyXterm עם <code>MYXTERM_UI_SCALE=1.25</code> (1.0 עד 2.0). נבדק בבדיקות אוטומטיות; עדיין לא נבדק על המסך בכל מערכת."
 
 [segments.a090f2a4bfd3]
 pages = ["docs/getting-started"]
@@ -21812,11 +21825,11 @@ fact = true
 src = "Legacy algorithms per host, never silently"
 tgt = "אלגוריתמים ישנים לפי host, אף פעם לא בשקט"
 
-[segments.55ccc222cd9a]
+[segments.e27e3a4a03a9]
 pages = ["docs/guides/network-engineer-ssh-serial-telnet"]
 fact = true
-src = '''Per-session algorithm order <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; per-host legacy opt-in <span class="st st-planned">planned</span> <span class="id">SSH-015</span>'''
-tgt = '''סדר אלגוריתמים לכל session <span class="st st-partial">חלקי</span> <span class="id">SSH-106</span>; הסכמה מפורשת לאלגוריתמים ישנים לכל host <span class="st st-planned">מתוכנן</span> <span class="id">SSH-015</span>'''
+src = '''Per-session algorithm order <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; per-host legacy opt-in <span class="st st-partial">partial</span> <span class="id">SSH-015</span>'''
+tgt = '''סדר אלגוריתמים לכל session <span class="st st-partial">חלקי</span> <span class="id">SSH-106</span>; הסכמה מפורשת לאלגוריתמים ישנים לכל host <span class="st st-partial">חלקי</span> <span class="id">SSH-015</span>'''
 
 [segments.4468304b052d]
 pages = ["docs/guides/network-engineer-ssh-serial-telnet"]
@@ -29892,11 +29905,11 @@ fact = true
 src = "<strong>No button bar or Command Manager.</strong> Run command on hosts covers one-off commands, but there is no saved, clickable command list yet."
 tgt = "<strong>אין סרגל כפתורים או Command Manager.</strong> Run command on hosts מכסה פקודות חד־פעמיות, אבל עדיין אין רשימת פקודות שמורה שאפשר ללחוץ עליה."
 
-[segments.1f21181ba006]
+[segments.707e7b3b9ab6]
 pages = ["articles/securecrt-alternatives-network-engineers"]
 fact = true
-src = '''<strong>Old devices:</strong> no Telnet/TLS and no SSH-1. The order of SSH algorithms can be set per session <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; a per-host opt-in for legacy algorithms is <span class="st st-planned">planned</span> <span class="id">SSH-015</span>.'''
-tgt = '''<strong>התקנים ישנים:</strong> אין Telnet/TLS ואין SSH-1. אפשר להגדיר את סדר אלגוריתמי ה־SSH לכל session <span class="st st-partial">חלקי</span> <span class="id">SSH-106</span>; הסכמה פר־host לאלגוריתמים ישנים (legacy) <span class="st st-planned">מתוכנן</span> <span class="id">SSH-015</span>.'''
+src = '''<strong>Old devices:</strong> no Telnet/TLS and no SSH-1. The order of SSH algorithms can be set per session <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; a per-host opt-in for legacy algorithms is <span class="st st-partial">partial</span> <span class="id">SSH-015</span>.'''
+tgt = '''<strong>התקנים ישנים:</strong> אין Telnet/TLS ואין SSH-1. אפשר להגדיר את סדר אלגוריתמי ה־SSH לכל session <span class="st st-partial">חלקי</span> <span class="id">SSH-106</span>; הסכמה פר־host לאלגוריתמים ישנים (legacy) היא <span class="st st-partial">חלקית</span> <span class="id">SSH-015</span>.'''
 
 [segments.9060863f4dd9]
 pages = ["articles/securecrt-alternatives-network-engineers"]
@@ -31778,11 +31791,11 @@ fact = true
 src = '''<strong>System OpenSSH</strong> is the default on macOS and Linux. The tab runs your own <code>ssh</code>, which reads <code>~/.ssh/config</code>, so the <code>Host</code> block above works for MyXterm sessions as it is. MyXterm doesn't pass algorithm options of its own, so that your configuration stays in charge <a href="#s-features" class="src">[11]</a>. The DSA limit is the same as in a terminal.'''
 tgt = '''<strong>System OpenSSH</strong> הוא ברירת המחדל ב־macOS וב־Linux. הלשונית מריצה את ה־<code>ssh</code> שלכם, שקורא את <code>~/.ssh/config</code>, ולכן בלוק ה־<code>Host</code> שלמעלה עובד עבור sessions של MyXterm כמו שהוא. MyXterm לא מעביר אפשרויות אלגוריתמים משלו, כדי שההגדרות שלכם ימשיכו לשלוט <a href="#s-features" class="src">[11]</a>. מגבלת ה־DSA זהה לזו שבמסוף.'''
 
-[segments.89da1461b243]
+[segments.f4ebe379cec5]
 pages = ["articles/ssh-no-matching-host-key-type-ssh-rsa"]
 fact = true
-src = '''<strong>The built-in engine</strong> is the default on Windows and optional elsewhere. It offers no SHA-1 <code>ssh-rsa</code> host keys, no SHA-1 key exchange, no CBC ciphers and no DSA, and it has no switch for them yet <a href="#s-client" class="src">[12]</a>. A per-host opt-in for legacy algorithms is <span class="st st-planned">planned</span> <span class="id">SSH-015</span>. Until then, a device that offers only <code>ssh-rsa</code> can't be reached with this engine.'''
-tgt = '''<strong>המנוע המובנה</strong> הוא ברירת המחדל ב־Windows ואופציונלי במקומות אחרים. הוא לא מציע host keys מסוג <code>ssh-rsa</code> עם SHA-1, לא החלפת מפתחות עם SHA-1, לא ciphers מסוג CBC ולא DSA, ועדיין אין לו מתג להפעלתם <a href="#s-client" class="src">[12]</a>. הסכמה לאלגוריתמים ישנים לכל host <span class="st st-planned">planned</span> <span class="id">SSH-015</span>. עד אז, אי אפשר להגיע עם המנוע הזה להתקן שמציע רק <code>ssh-rsa</code>.'''
+src = '''<strong>The built-in engine</strong> is the default on Windows and optional elsewhere. It offers no SHA-1 <code>ssh-rsa</code> host keys, no SHA-1 key exchange, no CBC ciphers and no DSA, and it has no switch for them yet <a href="#s-client" class="src">[12]</a>. A per-host opt-in for legacy algorithms is <span class="st st-partial">partial</span> <span class="id">SSH-015</span>. Until then, a device that offers only <code>ssh-rsa</code> can't be reached with this engine.'''
+tgt = '''<strong>המנוע המובנה</strong> הוא ברירת המחדל ב־Windows ואופציונלי במקומות אחרים. הוא לא מציע host keys מסוג <code>ssh-rsa</code> עם SHA-1, לא החלפת מפתחות עם SHA-1, לא ciphers מסוג CBC ולא DSA, ועדיין אין לו מתג להפעלתם <a href="#s-client" class="src">[12]</a>. הסכמה לאלגוריתמים ישנים לכל host <span class="st st-partial">חלקי</span> <span class="id">SSH-015</span>. עד אז, אי אפשר להגיע עם המנוע הזה להתקן שמציע רק <code>ssh-rsa</code>.'''
 
 [segments.c7abe2cc71e2]
 pages = ["articles/ssh-no-matching-host-key-type-ssh-rsa"]

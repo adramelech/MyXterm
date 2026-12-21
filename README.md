@@ -11,7 +11,7 @@ natively on Mac and Linux.
 [![CI](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/ci.yml)
 [![Security](https://github.com/adramelech/MyXterm/actions/workflows/security.yml/badge.svg)](https://github.com/adramelech/MyXterm/actions/workflows/security.yml)
 [![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to/)
-![Status: stable release v0.1.3](https://img.shields.io/badge/status-stable%20v0.1.3-green.svg)
+![Status: stable release v0.1.5](https://img.shields.io/badge/status-stable%20v0.1.5-green.svg)
 
 ![MyXterm connection manager: the Hosts page with saved SSH hosts tagged PROD, STG and LAB, dark theme](docs/screenshots/hosts-dark.png)
 
@@ -19,7 +19,7 @@ natively on Mac and Linux.
 
 ## Install
 
-The latest stable release is **[v0.1.3](https://github.com/adramelech/MyXterm/releases/tag/v0.1.3)**. Packages for
+The latest stable release is **[v0.1.5](https://github.com/adramelech/MyXterm/releases/tag/v0.1.5)**. Packages for
 every system are on the [download page](https://myxterm.org/download) and
 [GitHub Releases](https://github.com/adramelech/MyXterm/releases).
 

@@ -265,7 +265,8 @@ impl Workspace {
             };
             self.upd.refresh_kind();
             let kind = self.upd.kind.clone();
-            let method = found.method(&kind);
+            // An elevated MyXterm downloads nothing it could not install (M2: the helper never runs elevated).
+            let method = crate::updates::method_when(found.method(&kind), self.upd.elevated);
             if !method.downloads() {
                 return;
             }
@@ -818,7 +819,15 @@ impl Workspace {
                                 )
                             },
                         ))
-                        .child(if armed {
+                        .child(if u.elevated {
+                            // M2: a revert runs in the helper, which never runs elevated.
+                            div()
+                                .text_color(c(color::TEXT_SECONDARY))
+                                .child(tr!(
+                                    "Reverting works the next time MyXterm starts normally (not as administrator)."
+                                ))
+                                .into_any_element()
+                        } else if armed {
                             Self::button_kind(
                                 "upd-revert-cancel",
                                 "",
@@ -829,6 +838,7 @@ impl Workspace {
                                 ws.upd.revert_on_quit = false;
                                 cx.notify();
                             }))
+                            .into_any_element()
                         } else {
                             Self::button_kind(
                                 "upd-revert",
@@ -846,6 +856,7 @@ impl Workspace {
                                     cx.notify();
                                 },
                             ))
+                            .into_any_element()
                         })
                         .into_any_element(),
                 ]),

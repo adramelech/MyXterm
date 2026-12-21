@@ -134,7 +134,7 @@ xclock               # or xeyes: a window should open on the Mac</code></pre>
       <p>给明年 macOS 的教训：系统升级后 X11 出问题时，先看 XQuartz 的 issue 跟踪页，再去改 SSH 设置。这两个 bug 都与 SSH 无关。</p>
 
       <h2 id="myxterm">macOS 上 MyXterm 的 X11 转发</h2>
-      <p data-i18n="fact">MyXterm 是我们开发的免费开源 SSH 客户端，最新稳定版是 <data class="rel" value="v0.1.3">v0.1.3</data>。它支持转发 X11 <span class="st st-partial">部分完成</span> <span class="id">SSH-018</span>，但内部没有 X 服务器：在 Mac 上需要 XQuartz，和终端里的 <code>ssh</code> 一样。绘制由 XQuartz 和 macOS 完成，所以上面两个 Tahoe bug 在任何 SSH 客户端里表现都一样，MyXterm 不会修复也不会绕过它们。</p>
+      <p data-i18n="fact">MyXterm 是我们开发的免费开源 SSH 客户端，最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。它支持转发 X11 <span class="st st-partial">部分完成</span> <span class="id">SSH-018</span>，但内部没有 X 服务器：在 Mac 上需要 XQuartz，和终端里的 <code>ssh</code> 一样。绘制由 XQuartz 和 macOS 完成，所以上面两个 Tahoe bug 在任何 SSH 客户端里表现都一样，MyXterm 不会修复也不会绕过它们。</p>
       <p data-i18n="fact">它额外提供的功能 <a class="src" href="#s-mx-doc">[8]</a>：</p>
       <ul data-i18n="fact">
         <li><strong>每个会话单独设置。</strong>会话高级设置中的 <strong>X11 转发</strong>，以及其下的<strong>受信任的 X11</strong>。默认是不受信任，并且绝不会在你不知情时变成受信任：没有 <code>xauth</code> 时，X11 不会被转发，窗格里会说明这一点。</li>

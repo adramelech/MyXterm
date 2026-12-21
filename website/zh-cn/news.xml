@@ -5,9 +5,56 @@
   <id>tag:myxterm.org,2026:news-zh-CN</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/zh-cn/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news"/>
-  <updated>2026-12-19T00:00:00Z</updated>
+  <updated>2026-12-20T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.5：标签页独立窗口、自动重连、隧道与文件</title>
+    <id>tag:myxterm.org,2026-12-20:zh-cn/news/myxterm-0-1-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/zh-cn/news/myxterm-0-1-5"/>
+    <published>2026-12-20T00:00:00Z</published>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>MyXterm 0.1.5 支持把标签页移到独立窗口、自动重连断开的 SSH 会话、隧道登录、在标签页中打开网页会话，并提供七种界面语言。</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;MyXterm v0.1.5&lt;/a&gt; 已发布在 GitHub 上。没有 0.1.4：它的内容都在这个版本里，正如&lt;a href=&quot;https://myxterm.org/zh-cn/news/no-0-1-4-everything-in-0-1-5&quot;&gt;之前宣布的&lt;/a&gt;。感谢所有提出需求、并在本版本中得到实现的人。每一项旁边都标有 Issue 编号。&lt;/p&gt;
+&lt;h2 id=&quot;新增&quot;&gt;新增&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;标签页可移到独立窗口并移回&lt;/strong&gt;，分屏中的窗格也可以移到自己的标签页（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;一个分屏标签页中可打开多个会话&lt;/strong&gt;，并明确共享输入：每个窗格都会显示是否接收你的输入，以及不接收的原因（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;自动重连&lt;/strong&gt;断开的 SSH 会话。默认关闭，且绝不用于 PROD（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/327&quot;&gt;#327&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;隧道可以登录&lt;/strong&gt;：密码、keyboard-interactive 或一次性验证码；已保存的会话可带有自己的 -L、-R 和 -D 转发，并可一键启用 SOCKS 代理（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/335&quot;&gt;#335&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;在 MyXterm 标签页中打开网页会话&lt;/strong&gt;，本版本仅限 macOS（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/301&quot;&gt;#301&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Files 面板&lt;/strong&gt;：多选条目、下载文件夹、Download to...、把文件拖出（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/369&quot;&gt;#369&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/326&quot;&gt;#326&lt;/a&gt;）、按 F4 用自己的编辑器修改远程文件，以及选择下载文件夹（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/337&quot;&gt;#337&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;发送前编辑多行粘贴内容&lt;/strong&gt;（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/302&quot;&gt;#302&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;右键菜单&lt;/strong&gt;：文本框和终端中均可使用；字体可从文件夹加载而无需安装（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/332&quot;&gt;#332&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/344&quot;&gt;#344&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/391&quot;&gt;#391&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;界面大小&lt;/strong&gt; 100% 至 200%（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/347&quot;&gt;#347&lt;/a&gt;）、标签页宽度和“+”菜单（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/358&quot;&gt;#358&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/356&quot;&gt;#356&lt;/a&gt;）、会话与文件夹图标（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/343&quot;&gt;#343&lt;/a&gt;）、按环境着色的背景（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/330&quot;&gt;#330&lt;/a&gt;）、命令历史和全屏。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;七种界面语言&lt;/strong&gt;：俄语、德语、西班牙语、法语、巴西葡萄牙语、乌克兰语和简体中文。它们是机器翻译，在 Settings &amp;gt; Language 中选择（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/305&quot;&gt;#305&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;老旧交换机和路由器&lt;/strong&gt;：按会话启用旧版 SSH 算法，并让 keyboard-interactive 先于密码（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/346&quot;&gt;#346&lt;/a&gt;、&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/359&quot;&gt;#359&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows&lt;/strong&gt;：本地 shell 的 ADMIN 类别和“Open as administrator”（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/360&quot;&gt;#360&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;通过 MCP 使用编码代理&lt;/strong&gt;，在 macOS 和 Linux 上为预览版。每次连接和每条命令都需要你的批准卡片。Windows 留待后续版本。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;已修复&quot;&gt;已修复&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows 上的 RDP 和 VNC 标签页不再弹出控制台窗口（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/324&quot;&gt;#324&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;拒绝 SFTP 的设备不再导致终端丢失（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/348&quot;&gt;#348&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;向上拖动选区时保留第一个字符（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/365&quot;&gt;#365&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;Windows 上不再写入的会话日志可以删除（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/340&quot;&gt;#340&lt;/a&gt;）。&lt;/li&gt;
+&lt;li&gt;两个窗口时不再无休止重绘，检查更新也不再重绘每个窗口。&lt;/li&gt;
+&lt;li&gt;修复大界面尺寸下的布局问题，RDP 和 VNC 图像块之间不再有接缝（&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;）。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;发行说明&lt;/a&gt;列出了每一条。&lt;/p&gt;
+&lt;h2 id=&quot;尚未测试&quot;&gt;尚未测试&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;从 Files 面板把文件拖出，尚未在任何系统上手动确认。&lt;/li&gt;
+&lt;li&gt;这一批改动在 Windows 和 Linux 上大多只有自动化测试，包括 SFTP 传输、转发、共享输入，以及带 SSH 的标签页移动。&lt;/li&gt;
+&lt;li&gt;网页标签页：在 macOS 上显示了一个公开网页；登录和导航未检查，打包后的应用未启动。&lt;/li&gt;
+&lt;li&gt;MCP：仅在 macOS 上手动试过；OpenCode 和 Linux 未试。&lt;/li&gt;
+&lt;li&gt;除俄语外的界面语言，以及屏幕阅读器。&lt;/li&gt;
+&lt;li&gt;旧版本无法读取包含网页会话、图标或背景着色的会话文件。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;更新&quot;&gt;更新&lt;/h2&gt;
+&lt;p&gt;请从&lt;a href=&quot;https://myxterm.org/zh-cn/download&quot;&gt;下载页面&lt;/a&gt;获取 0.1.5。请对照 &lt;code&gt;SHA256SUMS&lt;/code&gt; 校验每个下载文件（&lt;a href=&quot;https://myxterm.org/zh-cn/articles/is-myxterm-safe-to-install&quot;&gt;方法&lt;/a&gt;）。&lt;/p&gt;
+&lt;p&gt;仍有问题，或者缺少什么功能？请在 &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; 中发起讨论，或&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;提交 Issue&lt;/a&gt;。我们通常会在几小时内修复，最多不超过几天。&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>不再单独发布 0.1.4：所有内容一起放进 0.1.5</title>
     <id>tag:myxterm.org,2026-12-19:zh-cn/news/no-0-1-4-everything-in-0-1-5</id>

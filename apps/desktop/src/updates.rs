@@ -5,7 +5,9 @@
 //! Nothing here runs before the first frame except [`early_start`] (file reads only, no network): it finishes an
 //! interrupted swap and rolls back a version that failed to start twice, before the session store is read. On
 //! Windows every swap (install, rollback, revert) and the MSI install run from a helper after this process exits,
-//! because a running executable can't be replaced.
+//! because a running executable can't be replaced. That helper never runs elevated (Fable review of #438, M2): its
+//! job and the staged files live in a folder unelevated code can write, so an elevated MyXterm installs nothing and
+//! the helper refuses to run as administrator; the update waits for the next normal start.
 // The Flatpak build (no `update-checker`) keeps the page and the state but has no network or install path.
 #![cfg_attr(not(feature = "update-checker"), allow(dead_code, unused_imports))]
 
@@ -22,8 +24,8 @@ use myxterm_update::verify::KeyRecord;
 use myxterm_update::{Secs, now_secs, version};
 use std::path::{Path, PathBuf};
 
-/// `<data dir>/updates`. Portable mode (another branch) moves the data dir next to the exe; this follows it through
-/// `myxterm_sessions::data_dir()` (hook: once portable mode lands, the resolver there decides).
+/// `<data dir>/updates`: `<exe dir>/data/config/updates` in portable mode (`MyXterm.portable` next to the
+/// executable), otherwise the per-user folder; resolved by `myxterm-paths` through `myxterm_sessions::data_dir()`.
 pub fn dir() -> Option<PathBuf> {
     if std::env::var_os("MYXTERM_DEMO").is_some() {
         return None; // demo mode never persists anything and never checks
@@ -164,6 +166,7 @@ pub fn early_start() -> Early {
         return Early::Continue(None);
     };
     let _ = myxterm_update::swap::private_dir(&l.dir);
+    report_stale_job(&l);
     let now = now_secs();
     let mut notice = None;
     let (start, running) = boot::on_start(&l, about::version());
@@ -173,7 +176,17 @@ pub fn early_start() -> Early {
     match start {
         Start::Rollback(rec) => {
             let data = myxterm_sessions::data_dir().unwrap_or_default();
-            if cfg!(windows) {
+            if cfg!(windows) && myxterm_elevation::app_elevated() {
+                // M2: no helper runs elevated. This start goes on; if it fails too, the next normal start (or
+                // the one after it) returns to the previous version.
+                notice = Some(Notice::SwapFailed {
+                    reason: format!(
+                        // l10n: not-ui the reason is written into the update notice file, English in every language
+                        "{} failed to start twice, but MyXterm runs as administrator, so it did not return to {}; if it fails again, start MyXterm normally and it will",
+                        rec.to, rec.from
+                    ),
+                });
+            } else if cfg!(windows) {
                 // This executable is the one to replace: the helper does it after this process has exited.
                 if spawn_helper(
                     &l,
@@ -437,6 +450,29 @@ pub struct UpdateToast {
     pub sticky: bool,
 }
 
+/// Why an elevated MyXterm does not install updates (M2): the Updates page's line, the toast and the card.
+pub fn elevated_text() -> &'static str {
+    tr!(
+        safety,
+        "Updates install the next time MyXterm starts normally (not as administrator)."
+    )
+}
+
+/// The reason in the update notice file when an install, a revert or a way back was not started (or a helper
+/// refused) because MyXterm or the helper ran as administrator.
+// l10n: not-ui the reason is written into the update notice file, English in every language
+const ELEVATED_REASON: &str = "MyXterm was running as administrator, so nothing was changed; updates install the next time MyXterm starts normally (not as administrator)";
+
+/// M2: how this copy installs, when MyXterm itself runs elevated. A method that would hand the swap to the helper
+/// (or run the MSI from it) is blocked with [`elevated_text`]; the others (notify-only, managed) are unchanged.
+pub fn method_when(m: Method, elevated: bool) -> Method {
+    if elevated && m.downloads() {
+        Method::Blocked(elevated_text())
+    } else {
+        m
+    }
+}
+
 /// The card's primary install label.
 pub fn install_label() -> &'static str {
     tr!(button, "Download and install when I quit")
@@ -510,6 +546,9 @@ pub struct Updater {
     pub restart_after: bool,
     /// A revert to the previous version is armed for quit.
     pub revert_on_quit: bool,
+    /// MyXterm itself runs elevated (Windows; fail-closed, never true elsewhere): nothing is installed, reverted or
+    /// handed to the helper (M2).
+    pub elevated: bool,
     /// The running check was "Check now" (only those show their failure as the current state; automatic ones
     /// fail silently into "Last check").
     manual: bool,
@@ -553,6 +592,7 @@ impl Updater {
             prepared: None,
             restart_after: false,
             revert_on_quit: false,
+            elevated: myxterm_elevation::app_elevated(),
             manual: false,
             cancel: Default::default(),
             state,
@@ -793,9 +833,9 @@ impl Updater {
     pub fn method(&self) -> Method {
         #[cfg(feature = "update-checker")]
         if let Some(f) = &self.found {
-            return f.method(&self.kind);
+            return method_when(f.method(&self.kind), self.elevated);
         }
-        target::method(&self.kind, None)
+        method_when(target::method(&self.kind, None), self.elevated)
     }
 
     pub fn skip(&mut self) -> Option<decision::SkipOutcome> {
@@ -937,7 +977,7 @@ impl Updater {
     #[cfg(feature = "update-checker")]
     pub fn take_toast(&mut self) -> Option<UpdateToast> {
         let offer = self.offer()?;
-        let method = self.found.as_ref()?.method(&self.kind);
+        let method = method_when(self.found.as_ref()?.method(&self.kind), self.elevated);
         if !self.state.toast_due(&offer, now_secs()) {
             return None;
         }
@@ -974,15 +1014,39 @@ impl Updater {
         )
     }
 
+    /// M2: an elevated MyXterm starts no helper and swaps nothing (the job and the staged files are in a folder
+    /// unelevated code can write). An armed revert or a staged update is dropped with a notice and a helper-log line;
+    /// the next normal start checks again and offers it. Returns whether it stopped the quit-time work.
+    fn deferred_while_elevated(&mut self, l: &Layout) -> bool {
+        if !self.elevated || !(self.revert_on_quit || self.prepared.is_some()) {
+            return false;
+        }
+        self.revert_on_quit = false;
+        self.prepared = None;
+        // l10n: not-ui helper log line, English in every language
+        helper_log(l, "not started: MyXterm runs as administrator");
+        boot::set_notice(
+            l,
+            &Notice::SwapFailed {
+                reason: ELEVATED_REASON.into(),
+            },
+        );
+        true
+    }
+
     /// The staging folder for `version`.
     pub fn staging(&self, version: &str) -> Option<PathBuf> {
         self.layout.as_ref().map(|l| l.staging(version))
     }
 
-    /// Runs at quit: installs a staged update (or a revert), then relaunches if asked. Never elevates.
+    /// Runs at quit: installs a staged update (or a revert), then relaunches if asked. Never elevates, and does
+    /// nothing while MyXterm runs elevated ([`Updater::deferred_while_elevated`]).
     pub fn apply_at_quit(&mut self) {
         clean_exit();
         let Some(l) = self.layout.clone() else { return };
+        if self.deferred_while_elevated(&l) {
+            return;
+        }
         let data = myxterm_sessions::data_dir().unwrap_or_default();
         let now = now_secs();
         if self.revert_on_quit {
@@ -1220,14 +1284,16 @@ fn copy_locked(src: &Path, dst: &Path) -> std::io::Result<std::fs::File> {
 /// The helper's folder (fresh each time).
 #[cfg(windows)]
 fn helper_dir(l: &Layout) -> std::io::Result<PathBuf> {
-    let d = l.dir.join("helper");
+    let d = l.dir.join(HELPER_DIR);
     let _ = myxterm_update::swap::remove_tree(&d);
     myxterm_update::swap::private_dir(&d)?;
     Ok(d)
 }
 
-/// Windows: the swap (install, rollback or revert) runs after this process exits, unelevated, from a checked copy
-/// of an executable that knows the job: the new one for an install, this one for going back.
+/// Windows: the swap (install, rollback or revert) runs after this process exits, from a checked copy of an
+/// executable that knows the job: the new one for an install, this one for going back. Never called while MyXterm
+/// runs elevated (M2: [`Updater::deferred_while_elevated`], [`early_start`]), so the helper is never elevated;
+/// the helper refuses if it is anyway ([`run_helper`]).
 #[cfg(windows)]
 fn spawn_helper(l: &Layout, data: &Path, task: HelperTask, relaunch: bool) -> std::io::Result<()> {
     let exe = std::env::current_exe()?;
@@ -1241,7 +1307,7 @@ fn spawn_helper(l: &Layout, data: &Path, task: HelperTask, relaunch: bool) -> st
         HelperTask::GoBack { .. } => exe.clone(),
     };
     let dir = helper_dir(l)?;
-    let helper = dir.join("myxterm-update-helper.exe");
+    let helper = dir.join(HELPER_EXE);
     let held = copy_locked(&source, &helper)?;
     let job = HelperJob {
         layout: l.dir.clone(),
@@ -1250,7 +1316,7 @@ fn spawn_helper(l: &Layout, data: &Path, task: HelperTask, relaunch: bool) -> st
         wait_for: exe,
         relaunch,
     };
-    let job_path = dir.join("job.json");
+    let job_path = dir.join(JOB_FILE);
     let text = serde_json::to_vec_pretty(&job).map_err(std::io::Error::other)?;
     myxterm_update::swap::write_atomic(&job_path, &text)?;
     let spawned = std::process::Command::new(&helper)
@@ -1280,7 +1346,7 @@ fn spawn_msi_helper(
 ) -> std::io::Result<()> {
     let exe = std::env::current_exe()?;
     let dir = helper_dir(l)?;
-    let helper = dir.join("myxterm-update-helper.exe");
+    let helper = dir.join(HELPER_EXE);
     let held = copy_locked(&exe, &helper)?;
     let spawned = std::process::Command::new(&helper)
         .arg("--install-msi")
@@ -1308,71 +1374,500 @@ fn wait_exited(exe: &Path) -> bool {
     true
 }
 
-#[cfg_attr(not(windows), allow(dead_code))] // the helper side runs on Windows only (main.rs)
-/// The job file must be the one this install writes (`<data dir>/updates/helper/job.json`).
-fn job_allowed(job_path: &Path) -> Option<Layout> {
-    let l = layout()?;
-    let want = std::fs::canonicalize(l.dir.join("helper").join("job.json")).ok()?;
-    (std::fs::canonicalize(job_path).ok()? == want).then_some(l)
+/// The helper's folder name inside the updates folder, its executable and its job file.
+const HELPER_DIR: &str = "helper";
+const HELPER_EXE: &str = "myxterm-update-helper.exe";
+const JOB_FILE: &str = "job.json";
+/// The helper's log, `<updates>/helper.log`: beside the helper folder, which is recreated for every job, so the
+/// record of a failed run survives the retry. Restarted when it passes [`HELPER_LOG_MAX`].
+const HELPER_LOG: &str = "helper.log";
+const HELPER_LOG_MAX: u64 = 64 * 1024;
+/// A job file no helper has taken this long after it was written is reported at start ([`report_stale_job`]).
+const STALE_JOB_SECS: u64 = 120;
+
+// Helper exit codes: 0 done; 2 refused (not this install's job, or started as administrator; nothing touched, no
+// relaunch); 3 the app was still
+// running (nothing touched, no relaunch); 4 and 5 the install or the way back failed and the previous files are in
+// place (relaunched if asked). The MSI helper returns msiexec's own code once the installer ran.
+
+/// Whether two paths name the same existing folder or file: both resolved by the OS (links, `..`, 8.3 names, the
+/// `\\?\` prefix), then compared without case on Windows, whose file names are case-insensitive. A path that
+/// doesn't exist is never "the same".
+fn same_path(a: &Path, b: &Path) -> bool {
+    match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
+        (Ok(a), Ok(b)) if cfg!(windows) => {
+            a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase()
+        }
+        (Ok(a), Ok(b)) => a == b,
+        _ => false,
+    }
+}
+
+/// `a` starts with `b` (both already resolved), without case on Windows.
+fn starts_with_path(a: &Path, b: &Path) -> bool {
+    if cfg!(windows) {
+        PathBuf::from(a.to_string_lossy().to_lowercase())
+            .starts_with(PathBuf::from(b.to_string_lossy().to_lowercase()))
+    } else {
+        a.starts_with(b)
+    }
+}
+
+/// Whether `path` lies inside the existing folder `base`: absolute, no `..`, and its nearest existing ancestor,
+/// resolved by the OS, is `base` or below it. The rest of `path` may not exist yet (a kept copy, a new file).
+fn inside(path: &Path, base: &Path) -> bool {
+    use std::path::Component;
+    if !path.is_absolute()
+        || path
+            .components()
+            .any(|c| matches!(c, Component::ParentDir | Component::CurDir))
+    {
+        return false;
+    }
+    let Ok(base) = std::fs::canonicalize(base) else {
+        return false;
+    };
+    let mut probe = path;
+    loop {
+        if let Ok(real) = std::fs::canonicalize(probe) {
+            return starts_with_path(&real, &base);
+        }
+        match probe.parent() {
+            Some(p) => probe = p,
+            None => return false,
+        }
+    }
+}
+
+/// Whether `target` is a file of the install whose executable is `exe`: a plain name in `exe`'s folder (the
+/// Windows zip and portable installs are one flat folder; `stage` pairs only its top-level files).
+fn in_install(target: &Path, exe: &Path) -> bool {
+    use std::path::Component;
+    matches!(target.components().next_back(), Some(Component::Normal(_)))
+        && !target
+            .components()
+            .any(|c| matches!(c, Component::ParentDir | Component::CurDir))
+        && target
+            .parent()
+            .zip(exe.parent())
+            .is_some_and(|(t, e)| same_path(t, e))
+}
+
+/// A version from a job or a record: SemVer only, so no `.`, `..` or separator reaches a folder name.
+fn job_version(v: &str) -> Result<(), String> {
+    version::parse(v)
+        .map(|_| ())
+        // l10n: not-ui helper log line, English in every language
+        .map_err(|e| format!("{v:?} is not a version: {e}"))
+}
+
+/// What an install job writes, tied to the install it passed [`job_matches`] for (Fable review M1): every target is
+/// a file in `wait_for`'s folder, every new copy comes from `<updates>/staging`, and both versions are versions.
+/// Jobs written by 0.1.3 to 0.1.5 qualify: their pairs are `(<exe dir>/<name>, <updates>/staging/<ver>/x/<name>)`.
+fn install_ok(
+    updates: &Path,
+    wait_for: &Path,
+    pairs: &[(PathBuf, PathBuf)],
+    from: &str,
+    to: &str,
+) -> Result<(), String> {
+    job_version(from)?;
+    job_version(to)?;
+    if pairs.is_empty() {
+        // l10n: not-ui helper log line, English in every language
+        return Err("the job lists no files".into());
+    }
+    let staging = updates.join("staging");
+    for (target, staged) in pairs {
+        if !in_install(target, wait_for) {
+            return Err(format!(
+                // l10n: not-ui helper log line, English in every language
+                "{} is not in the folder of {}",
+                target.display(),
+                wait_for.display()
+            ));
+        }
+        if !inside(staged, &staging) {
+            return Err(format!(
+                // l10n: not-ui helper log line, English in every language
+                "{} is not in {}",
+                staged.display(),
+                staging.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// The same for going back: the record `installed.json` gives must restore files of `wait_for`'s install, from
+/// `<updates>/previous`, with its snapshot in `<updates>/snapshot`.
+fn go_back_ok(updates: &Path, wait_for: &Path, rec: &boot::Installed) -> Result<(), String> {
+    job_version(&rec.from)?;
+    job_version(&rec.to)?;
+    let previous = updates.join("previous");
+    for (install, kept, _) in &rec.items {
+        if !in_install(install, wait_for) {
+            return Err(format!(
+                // l10n: not-ui helper log line, English in every language
+                "{} is not in the folder of {}",
+                install.display(),
+                wait_for.display()
+            ));
+        }
+        if !inside(kept, &previous) {
+            return Err(format!(
+                // l10n: not-ui helper log line, English in every language
+                "{} is not in {}",
+                kept.display(),
+                previous.display()
+            ));
+        }
+    }
+    let snapshots = updates.join("snapshot");
+    if !inside(&rec.snapshot, &snapshots) {
+        return Err(format!(
+            // l10n: not-ui helper log line, English in every language
+            "{} is not in {}",
+            rec.snapshot.display(),
+            snapshots.display()
+        ));
+    }
+    Ok(())
+}
+
+/// The updates folder a helper serves, from the folder it runs from: `<updates>/helper` → `<updates>`. `None`
+/// when it runs from anywhere else (then there is no updates folder to report to, and it does nothing).
+fn helper_updates_dir(own_dir: &Path) -> Option<PathBuf> {
+    let name = own_dir.file_name()?.to_string_lossy();
+    let ok = if cfg!(windows) {
+        name.eq_ignore_ascii_case(HELPER_DIR)
+    } else {
+        name == HELPER_DIR
+    };
+    ok.then(|| own_dir.parent().map(Path::to_path_buf))
+        .flatten()
+        .filter(|p| !p.as_os_str().is_empty())
+}
+
+/// The updates folder of the install `exe` belongs to, resolved exactly as that install resolves its own
+/// ([`myxterm_paths::Layout::resolve`]): `<exe dir>/data/config/updates` when `MyXterm.portable` is next to it,
+/// otherwise the per-user folder. `None` for the Store copy (it never swaps its files, ADR-0012) and in demo mode.
+fn updates_dir_for(
+    os: myxterm_paths::Os,
+    exe: &Path,
+    var: &dyn Fn(&str) -> Option<std::ffi::OsString>,
+) -> Option<PathBuf> {
+    if var("MYXTERM_DEMO").is_some() {
+        return None;
+    }
+    let l = myxterm_paths::Layout::resolve(&myxterm_paths::Probe {
+        os,
+        exe: Some(exe.to_path_buf()),
+        var,
+        package: None,
+    });
+    if l.is_store_build() {
+        return None;
+    }
+    l.config_dir().map(|c| c.join("updates"))
+}
+
+/// [`updates_dir_for`] with this process's OS and environment.
+fn updates_dir_of(exe: &Path) -> Option<PathBuf> {
+    updates_dir_for(myxterm_paths::Os::current(), exe, &|k| std::env::var_os(k))
+}
+
+/// Ties a job to the install it serves, or says why it can't (for the log; English, never shown translated).
+///
+/// Why this much: the helper replaces executables. The job file is only data in a user-writable folder, so before
+/// acting on it the helper proves three things agree: (1) where it runs from (`<updates>/helper`, a private folder
+/// the app recreates for every job), (2) the updates folder the job names, and (3) the updates folder the install
+/// being replaced (`wait_for`) resolves for itself. A job that fails any of them (one copied from another copy of
+/// MyXterm, written for another portable folder, or planted next to a helper started from elsewhere) could otherwise
+/// swap files of an install it was never written for. The helper's *own* data folder doesn't count: a portable
+/// helper copy has no `MyXterm.portable` next to it, so it would always resolve the per-user folder (issue #435).
+/// This ties the job to an install; [`install_ok`] and [`go_back_ok`] then tie what it writes to that install.
+fn job_matches(
+    updates: &Path,
+    job: &HelperJob,
+    updates_of: &dyn Fn(&Path) -> Option<PathBuf>,
+) -> Result<(), String> {
+    if !same_path(&job.layout, updates) {
+        return Err(format!(
+            // l10n: not-ui helper log line, English in every language
+            "the job names the updates folder {}, not {}",
+            job.layout.display(),
+            updates.display()
+        ));
+    }
+    // The app writes `data` = its config folder = the parent of its updates folder (every version since 0.1.0).
+    if !updates
+        .parent()
+        .is_some_and(|data| same_path(&job.data, data))
+    {
+        return Err(format!(
+            // l10n: not-ui helper log line, English in every language
+            "the job's data folder {} is not the parent of {}",
+            job.data.display(),
+            updates.display()
+        ));
+    }
+    match updates_of(&job.wait_for) {
+        Some(theirs) if same_path(&theirs, updates) => Ok(()),
+        Some(theirs) => Err(format!(
+            // l10n: not-ui helper log line, English in every language
+            "{} keeps its updates in {}, not {}",
+            job.wait_for.display(),
+            theirs.display(),
+            updates.display()
+        )),
+        None => Err(format!(
+            // l10n: not-ui helper log line, English in every language
+            "{} has no updates folder (Store copy or demo mode)",
+            job.wait_for.display()
+        )),
+    }
+}
+
+/// Appends one line to `<updates>/helper.log` (restarted past [`HELPER_LOG_MAX`]). Best effort.
+fn helper_log(l: &Layout, line: &str) {
+    use std::io::Write;
+    let path = l.dir.join(HELPER_LOG);
+    if std::fs::metadata(&path).is_ok_and(|m| m.len() > HELPER_LOG_MAX) {
+        let _ = std::fs::remove_file(&path);
+    }
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+    {
+        let _ = writeln!(f, "{} {} {line}", now_secs(), about::version());
+    }
+}
+
+/// A helper that stopped: the line for the log and the notice the next start shows ("The update could not be
+/// installed: …"), then the exit code.
+fn helper_failed(l: &Layout, code: i32, reason: &str, detail: Option<&str>) -> i32 {
+    helper_log(
+        l,
+        &format!(
+            "exit {code}: {reason}{}",
+            detail.map(|d| format!(" ({d})")).unwrap_or_default()
+        ),
+    );
+    boot::set_notice(
+        l,
+        &Notice::SwapFailed {
+            reason: reason.into(),
+        },
+    );
+    code
 }
 
 #[cfg_attr(not(windows), allow(dead_code))] // the helper side runs on Windows only (main.rs)
 /// `myxterm --apply-update <job.json>` (Windows): waits until the app has exited, runs the job, relaunches if
-/// asked. Every failure leaves a notice for the next start. Returns the exit code.
+/// asked (also after a failed install, once the old files are back). Every failure after the helper knows its
+/// updates folder leaves a notice for the next start and a line in `<updates>/helper.log`. Returns the exit code.
 pub fn helper_main(job_path: &Path) -> i32 {
     if myxterm_paths::is_store_build() {
         return 2; // the Store package never replaces its own files (ADR-0012)
     }
-    let Some(l) = job_allowed(job_path) else {
+    let Ok(own) = std::env::current_exe() else {
         return 2;
     };
-    let Some(job) = std::fs::read(job_path)
-        .ok()
-        .and_then(|t| serde_json::from_slice::<HelperJob>(&t).ok())
+    run_helper(
+        &own,
+        job_path,
+        &updates_dir_of,
+        myxterm_elevation::app_elevated(),
+    )
+}
+
+/// [`helper_main`] for the helper at `own_exe`, with the install's updates folder resolved by `updates_of`.
+/// `elevated`: the helper's own token is elevated (or unreadable); it then refuses (M2).
+fn run_helper(
+    own_exe: &Path,
+    job_path: &Path,
+    updates_of: &dyn Fn(&Path) -> Option<PathBuf>,
+    elevated: bool,
+) -> i32 {
+    // Not in `<updates>/helper`: no updates folder this helper may write to, so not even a notice.
+    let Some((own_dir, updates)) = own_exe
+        .parent()
+        .and_then(|d| helper_updates_dir(d).map(|u| (d, u)))
     else {
         return 2;
     };
-    let fail = |reason: String, code: i32| {
-        boot::set_notice(&l, &Notice::SwapFailed { reason });
-        code
-    };
-    if !wait_exited(&job.wait_for) {
-        return fail(
+    let l = Layout::new(updates.clone());
+    if !same_path(job_path, &own_dir.join(JOB_FILE)) {
+        return helper_failed(
+            &l,
+            2,
             // l10n: not-ui the reason is written into the update notice file, English in every language
-            "MyXterm was still running a minute after it quit, so nothing was changed".into(),
-            3,
+            "the update job was not in the update helper's folder, so nothing was changed",
+            Some(&job_path.display().to_string()),
         );
     }
-    let now = now_secs();
-    match &job.task {
-        HelperTask::Install { pairs, from, to } => {
-            let plan = match boot::prepare(to, pairs) {
-                Ok(p) => p,
-                Err(e) => return fail(e.to_string(), 4),
-            };
-            // apply() leaves its own notice when the swap fails.
-            if boot::apply(&l, &job.data, from, to, plan, now, &mut |_| false).is_err() {
-                return 5;
+    // M2: the job and the staged files are writable by unelevated code; an elevated helper acts on neither. The job
+    // is this helper's own (checked above), so it is consumed: the refusal is the report.
+    if elevated {
+        let _ = std::fs::remove_file(job_path);
+        return helper_failed(
+            &l,
+            2,
+            ELEVATED_REASON,
+            // l10n: not-ui helper log line, English in every language
+            Some("the update helper was started as administrator"),
+        );
+    }
+    let job = match std::fs::read(job_path)
+        .map_err(|e| e.to_string())
+        .and_then(|t| serde_json::from_slice::<HelperJob>(&t).map_err(|e| e.to_string()))
+    {
+        Ok(j) => j,
+        Err(e) => {
+            let _ = std::fs::remove_file(job_path);
+            return helper_failed(
+                &l,
+                2,
+                // l10n: not-ui the reason is written into the update notice file, English in every language
+                "the update job could not be read, so nothing was changed",
+                Some(&e),
+            );
+        }
+    };
+    // Consumed: a job.json still here at the next start means no helper ever got this far (early_start reports it).
+    let _ = std::fs::remove_file(job_path);
+    if let Err(why) = job_matches(&updates, &job, updates_of) {
+        return helper_failed(
+            &l,
+            2,
+            // l10n: not-ui the reason is written into the update notice file, English in every language
+            "the update job did not match this copy of MyXterm, so nothing was changed",
+            Some(&why),
+        );
+    }
+    // The record a way back uses is read once, checked, and that copy is the one acted on.
+    let rec = match &job.task {
+        HelperTask::GoBack { .. } => boot::read_installed(&l),
+        HelperTask::Install { .. } => None,
+    };
+    let contents = match (&job.task, &rec) {
+        (HelperTask::Install { pairs, from, to }, _) => {
+            install_ok(&updates, &job.wait_for, pairs, from, to)
+        }
+        (HelperTask::GoBack { .. }, Some(rec)) => go_back_ok(&updates, &job.wait_for, rec),
+        (HelperTask::GoBack { .. }, None) => Ok(()),
+    };
+    if let Err(why) = contents {
+        return helper_failed(
+            &l,
+            2,
+            // l10n: not-ui the reason is written into the update notice file, English in every language
+            "the update job asked to change files outside this copy of MyXterm, so nothing was changed",
+            Some(&why),
+        );
+    }
+    if !wait_exited(&job.wait_for) {
+        return helper_failed(
+            &l,
+            3,
+            // l10n: not-ui the reason is written into the update notice file, English in every language
+            "MyXterm was still running a minute after it quit, so nothing was changed",
+            None,
+        );
+    }
+    // From here the app has exited and the job is this install's: whatever happens, the user asked for a restart,
+    // so the copy that is in place afterwards (new, or the old one put back) is started.
+    let finish = |code: i32| -> i32 {
+        if job.relaunch {
+            // l10n: not-ui helper log line, English in every language
+            helper_log(&l, &format!("starting {}", job.wait_for.display()));
+            if let Err(e) = std::process::Command::new(&job.wait_for).spawn() {
+                // l10n: not-ui helper log line, English in every language
+                helper_log(&l, &format!("relaunch failed: {e}"));
             }
         }
-        HelperTask::GoBack { why } => {
-            let Some(rec) = boot::read_installed(&l) else {
-                // l10n: not-ui the reason is written into the update notice file, English in every language
-                return fail("there is no previous version to return to".into(), 4);
+        code
+    };
+    // The data folder is derived, not taken from the job: `job_matches` proved they are the same folder.
+    let Some(data) = updates.parent().map(Path::to_path_buf) else {
+        return 2;
+    };
+    let now = now_secs();
+    match (&job.task, rec) {
+        (HelperTask::Install { pairs, from, to }, _) => {
+            let plan = match boot::prepare(to, pairs) {
+                Ok(p) => p,
+                Err(e) => return finish(helper_failed(&l, 4, &e.to_string(), None)),
             };
-            if let Err(e) = boot::go_back(&l, &job.data, &rec, *why, now) {
+            // apply() leaves its own notice when the swap fails, and puts the old files back.
+            if let Err(e) = boot::apply(&l, &data, from, to, plan, now, &mut |_| false) {
+                // l10n: not-ui helper log line, English in every language
+                helper_log(&l, &format!("exit 5: installing {to} failed: {e}"));
+                return finish(5);
+            }
+            // l10n: not-ui helper log line, English in every language
+            helper_log(&l, &format!("installed {to} over {from}"));
+        }
+        (HelperTask::GoBack { .. }, None) => {
+            return finish(helper_failed(
+                &l,
+                4,
                 // l10n: not-ui the reason is written into the update notice file, English in every language
-                return fail(format!("returning to {} failed: {e}", rec.from), 5);
+                "there is no previous version to return to",
+                None,
+            ));
+        }
+        (HelperTask::GoBack { why }, Some(rec)) => {
+            if let Err(e) = boot::go_back(&l, &data, &rec, *why, now) {
+                return finish(helper_failed(
+                    &l,
+                    5,
+                    // l10n: not-ui the reason is written into the update notice file, English in every language
+                    &format!("returning to {} failed: {e}", rec.from),
+                    None,
+                ));
             }
             if *why == boot::Back::Rollback {
                 mark_rolled_back(&l, &rec.to);
             }
+            // l10n: not-ui helper log line, English in every language
+            helper_log(&l, &format!("returned to {}", rec.from));
         }
     }
-    if job.relaunch {
-        let _ = std::process::Command::new(&job.wait_for).spawn();
+    finish(0)
+}
+
+/// At start: a helper job file that no helper consumed (the helper never started, or an older helper refused it
+/// without a word, issue #435) becomes the usual "could not be installed" notice, unless something was recorded.
+/// Only once it is [`STALE_JOB_SECS`] old and the helper isn't running: another MyXterm started while a helper is
+/// still starting (a fresh copy under a virus scan can take seconds) must not take its job away.
+fn report_stale_job(l: &Layout) {
+    let job = l.dir.join(HELPER_DIR).join(JOB_FILE);
+    let Ok(meta) = std::fs::metadata(&job) else {
+        return;
+    };
+    let old = meta
+        .modified()
+        .ok()
+        .and_then(|m| std::time::SystemTime::now().duration_since(m).ok())
+        .is_some_and(|age| age.as_secs() >= STALE_JOB_SECS);
+    let helper = l.dir.join(HELPER_DIR).join(HELPER_EXE);
+    let helper_running = helper.is_file() && !exited(&helper);
+    if !meta.is_file() || !old || helper_running {
+        return;
     }
-    0
+    if !l.notice().is_file() {
+        boot::set_notice(
+            l,
+            &Notice::SwapFailed {
+                // l10n: not-ui the reason is written into the update notice file, English in every language
+                reason: "the update helper did not run, so nothing was changed".into(),
+            },
+        );
+    }
+    let _ = std::fs::remove_file(&job);
 }
 
 #[cfg_attr(not(windows), allow(dead_code))] // the helper side runs on Windows only (main.rs)
@@ -1383,6 +1878,27 @@ pub fn msi_helper_main(args: &[std::ffi::OsString]) -> i32 {
     if myxterm_paths::is_store_build() {
         return 2; // the Store package never runs an installer (ADR-0012)
     }
+    let Ok(own) = std::env::current_exe() else {
+        return 2;
+    };
+    run_msi_helper(
+        &own,
+        args,
+        &updates_dir_of,
+        myxterm_elevation::app_elevated(),
+    )
+}
+
+/// [`msi_helper_main`] for the helper at `own_exe`. The same folder rule as [`run_helper`]: the helper runs from
+/// `<updates>/helper`, and that updates folder is the one the installed `exe` resolves for itself; the MSI must be
+/// in its `staging` folder. Started elevated, it refuses (M2): only `msiexec` may elevate, through Windows' own
+/// prompt.
+fn run_msi_helper(
+    own_exe: &Path,
+    args: &[std::ffi::OsString],
+    updates_of: &dyn Fn(&Path) -> Option<PathBuf>,
+    elevated: bool,
+) -> i32 {
     let (Some(msi), Some(sha), Some(size), Some(exe)) =
         (args.first(), args.get(1), args.get(2), args.get(3))
     else {
@@ -1394,24 +1910,73 @@ pub fn msi_helper_main(args: &[std::ffi::OsString]) -> i32 {
     ) else {
         return 2;
     };
-    let Some(l) = layout() else { return 2 };
+    let Some(updates) = own_exe.parent().and_then(helper_updates_dir) else {
+        return 2;
+    };
+    let l = Layout::new(updates.clone());
+    if elevated {
+        return helper_failed(
+            &l,
+            2,
+            ELEVATED_REASON,
+            // l10n: not-ui helper log line, English in every language
+            Some("the installer helper was started as administrator"),
+        );
+    }
+    let exe = Path::new(exe);
+    if !updates_of(exe).is_some_and(|theirs| same_path(&theirs, &updates)) {
+        return helper_failed(
+            &l,
+            2,
+            // l10n: not-ui the reason is written into the update notice file, English in every language
+            "the installer helper does not belong to this copy of MyXterm, so nothing was changed",
+            Some(&exe.display().to_string()),
+        );
+    }
     let msi = Path::new(msi);
     let inside = std::fs::canonicalize(msi)
         .ok()
-        .zip(std::fs::canonicalize(l.dir.join("staging")).ok())
+        .zip(std::fs::canonicalize(updates.join("staging")).ok())
         .is_some_and(|(m, s)| m.starts_with(s));
     if !inside {
-        return 2;
+        return helper_failed(
+            &l,
+            2,
+            // l10n: not-ui the reason is written into the update notice file, English in every language
+            "the installer was not in this copy's update folder, so nothing was changed",
+            Some(&msi.display().to_string()),
+        );
     }
-    let fail = |reason: String, code: i32| {
-        boot::set_notice(&l, &Notice::SwapFailed { reason });
-        code
-    };
-    if !wait_exited(Path::new(exe)) {
-        // l10n: not-ui the reason is written into the update notice file, English in every language
-        return fail("MyXterm was still running a minute after it quit".into(), 3);
+    if !wait_exited(exe) {
+        return helper_failed(
+            &l,
+            3,
+            // l10n: not-ui the reason is written into the update notice file, English in every language
+            "MyXterm was still running a minute after it quit",
+            None,
+        );
     }
-    run_msi(msi, size, &sha).unwrap_or_else(|e| fail(e, 4))
+    match run_msi(msi, size, &sha) {
+        Ok(code) => msi_outcome(&l, code),
+        Err(e) => helper_failed(&l, 4, &e, None),
+    }
+}
+
+/// msiexec's exit code: logged, and a failure the user didn't choose becomes the usual notice. 0, 3010 (restart
+/// needed) and 1641 (restart started) are success; 1602 is the user cancelling Windows' own prompt.
+fn msi_outcome(l: &Layout, code: i32) -> i32 {
+    // l10n: not-ui helper log line, English in every language
+    helper_log(l, &format!("msiexec exited with {code}"));
+    if !matches!(code, 0 | 1602 | 1641 | 3010) {
+        boot::set_notice(
+            l,
+            &Notice::SwapFailed {
+                // l10n: not-ui the reason is written into the update notice file, English in every language
+                reason: format!("Windows Installer stopped with error {code}"),
+            },
+        );
+    }
+    code
 }
 
 #[cfg(windows)]
@@ -1754,6 +2319,708 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         assert_eq!(helper_main(Path::new("/nonexistent/job.json")), 2);
         assert_eq!(msi_helper_main(&[]), 2);
+    }
+
+    /// A fake Windows machine in a temp folder (issue #435): a portable copy (`MyXterm.portable` next to
+    /// `myxterm.exe`, data in `data/`), an installed copy whose updates live in `%APPDATA%\MyXterm\updates`, and
+    /// each one's helper folder with a helper executable in it.
+    struct Machine {
+        root: PathBuf,
+        appdata: PathBuf,
+        portable_exe: PathBuf,
+        installed_exe: PathBuf,
+    }
+
+    impl Machine {
+        fn new(name: &str) -> Machine {
+            let root = std::env::temp_dir().join(format!(
+                "myxterm-helper-{name}-{}-{}",
+                std::process::id(),
+                now_secs()
+            ));
+            let _ = std::fs::remove_dir_all(&root);
+            let portable = root.join("USB").join("MyXterm");
+            let program = root.join("Program Files").join("MyXterm");
+            let appdata = root.join("AppData").join("Roaming");
+            for d in [&portable, &program, &appdata] {
+                std::fs::create_dir_all(d).expect("dir");
+            }
+            std::fs::write(portable.join("myxterm.exe"), "old").expect("exe");
+            std::fs::write(portable.join(myxterm_paths::MARKER), "").expect("marker");
+            std::fs::write(program.join("myxterm.exe"), "old").expect("exe");
+            let m = Machine {
+                portable_exe: portable.join("myxterm.exe"),
+                installed_exe: program.join("myxterm.exe"),
+                appdata,
+                root,
+            };
+            for u in [m.portable_updates(), m.installed_updates()] {
+                std::fs::create_dir_all(u.join(HELPER_DIR)).expect("helper dir");
+                std::fs::write(u.join(HELPER_DIR).join("myxterm-update-helper.exe"), "new")
+                    .expect("helper");
+            }
+            m
+        }
+        fn portable_updates(&self) -> PathBuf {
+            self.portable_exe
+                .parent()
+                .expect("p")
+                .join("data")
+                .join("config")
+                .join("updates")
+        }
+        fn installed_updates(&self) -> PathBuf {
+            self.appdata.join("MyXterm").join("updates")
+        }
+        /// What the helper started from `exe` would resolve: Windows rules and this machine's environment.
+        fn updates_of(&self, exe: &Path) -> Option<PathBuf> {
+            let appdata = self.appdata.clone().into_os_string();
+            let local = self.root.join("AppData").join("Local").into_os_string();
+            let home = self.root.join("Users").join("me").into_os_string();
+            let var = move |k: &str| match k {
+                "APPDATA" => Some(appdata.clone()),
+                "LOCALAPPDATA" => Some(local.clone()),
+                "USERPROFILE" => Some(home.clone()),
+                _ => None,
+            };
+            updates_dir_for(myxterm_paths::Os::Windows, exe, &var)
+        }
+        fn helper(updates: &Path) -> PathBuf {
+            updates.join(HELPER_DIR).join("myxterm-update-helper.exe")
+        }
+        /// The job the app at `exe` writes (`spawn_helper`) for an install of `to`, its new exe staged.
+        fn install_job(&self, exe: &Path, updates: &Path, to: &str) -> HelperJob {
+            let staged = updates.join("staging").join(to).join("x");
+            std::fs::create_dir_all(&staged).expect("staging");
+            std::fs::write(staged.join("myxterm.exe"), "new").expect("staged");
+            HelperJob {
+                layout: updates.to_path_buf(),
+                data: updates.parent().expect("data").to_path_buf(),
+                task: HelperTask::Install {
+                    pairs: vec![(exe.to_path_buf(), staged.join("myxterm.exe"))],
+                    from: "0.1.5".into(),
+                    to: to.into(),
+                },
+                wait_for: exe.to_path_buf(),
+                relaunch: false,
+            }
+        }
+        fn write_job(updates: &Path, job: &HelperJob) -> PathBuf {
+            let path = updates.join(HELPER_DIR).join(JOB_FILE);
+            std::fs::write(&path, serde_json::to_vec_pretty(job).expect("ser")).expect("job");
+            path
+        }
+        fn run(&self, updates: &Path, job_path: &Path) -> i32 {
+            run_helper(
+                &Machine::helper(updates),
+                job_path,
+                &|e| self.updates_of(e),
+                false,
+            )
+        }
+    }
+
+    impl Drop for Machine {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+
+    fn swap_failed(updates: &Path) -> bool {
+        matches!(
+            boot::take_notice(&Layout::new(updates)),
+            Some(Notice::SwapFailed { .. })
+        )
+    }
+
+    fn log_of(updates: &Path) -> String {
+        std::fs::read_to_string(updates.join(HELPER_LOG)).unwrap_or_default()
+    }
+
+    /// Makes `path` look `secs` old.
+    fn age(path: &Path, secs: u64) {
+        let f = std::fs::File::options()
+            .write(true)
+            .open(path)
+            .expect("open");
+        f.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(secs))
+            .expect("mtime");
+    }
+
+    #[test]
+    fn a_portable_copy_resolves_its_own_updates_folder_and_an_installed_one_the_profile() {
+        let m = Machine::new("resolve");
+        let p = m.updates_of(&m.portable_exe).expect("portable");
+        assert!(same_path(&p, &m.portable_updates()), "{}", p.display());
+        let i = m.updates_of(&m.installed_exe).expect("installed");
+        assert_eq!(i, m.installed_updates());
+        // The helper's own folder has no marker next to it: resolving from the helper itself (the bug in #435)
+        // gives the profile folder, never the portable one.
+        let own = m
+            .updates_of(&Machine::helper(&m.portable_updates()))
+            .expect("own");
+        assert_eq!(own, m.installed_updates());
+        assert_eq!(
+            helper_updates_dir(&m.portable_updates().join(HELPER_DIR)),
+            Some(m.portable_updates())
+        );
+        assert_eq!(helper_updates_dir(&m.portable_updates()), None);
+    }
+
+    #[test]
+    fn a_portable_update_is_installed_by_its_helper() {
+        let m = Machine::new("portable");
+        let u = m.portable_updates();
+        let job = m.install_job(&m.portable_exe, &u, "0.1.6");
+        assert_eq!(job_matches(&u, &job, &|e| m.updates_of(e)), Ok(()));
+        let path = Machine::write_job(&u, &job);
+        assert_eq!(m.run(&u, &path), 0, "log: {}", log_of(&u));
+        assert_eq!(
+            std::fs::read_to_string(&m.portable_exe).expect("exe"),
+            "new"
+        );
+        assert!(!path.exists(), "the job is consumed");
+        assert!(log_of(&u).contains("installed 0.1.6 over 0.1.5"));
+        assert!(
+            boot::read_pending(&Layout::new(&u)).is_some(),
+            "on probation"
+        );
+        assert!(!swap_failed(&u));
+    }
+
+    #[test]
+    fn an_installed_update_is_installed_by_its_helper() {
+        let m = Machine::new("installed");
+        let u = m.installed_updates();
+        let job = m.install_job(&m.installed_exe, &u, "0.1.6");
+        assert_eq!(job_matches(&u, &job, &|e| m.updates_of(e)), Ok(()));
+        let path = Machine::write_job(&u, &job);
+        assert_eq!(m.run(&u, &path), 0, "log: {}", log_of(&u));
+        assert_eq!(
+            std::fs::read_to_string(&m.installed_exe).expect("exe"),
+            "new"
+        );
+    }
+
+    #[test]
+    fn a_helper_refuses_a_job_it_cannot_tie_to_the_install_it_serves() {
+        let m = Machine::new("refuse");
+        let pu = m.portable_updates();
+        let iu = m.installed_updates();
+        let unchanged = |m: &Machine| {
+            std::fs::read_to_string(&m.portable_exe).expect("p") == "old"
+                && std::fs::read_to_string(&m.installed_exe).expect("i") == "old"
+        };
+
+        // The job file is not the one next to the helper: refused before it is read, and reported.
+        let job = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        let beside = pu.join(JOB_FILE);
+        std::fs::write(&beside, serde_json::to_vec(&job).expect("ser")).expect("w");
+        assert_eq!(m.run(&pu, &beside), 2);
+        assert!(
+            beside.exists(),
+            "a file the helper doesn't own is left alone"
+        );
+        assert!(swap_failed(&pu) && log_of(&pu).contains("exit 2"));
+        // The portable helper given the installed copy's job file.
+        let other = Machine::write_job(&iu, &m.install_job(&m.installed_exe, &iu, "0.1.6"));
+        assert_eq!(m.run(&pu, &other), 2);
+        assert!(other.exists() && swap_failed(&pu));
+
+        // The helper doesn't run from a folder named `helper`: no updates folder to report to, nothing written.
+        let stray = m.root.join("Downloads");
+        std::fs::create_dir_all(&stray).expect("d");
+        let stray_job = stray.join(JOB_FILE);
+        std::fs::write(&stray_job, serde_json::to_vec(&job).expect("ser")).expect("w");
+        assert_eq!(
+            run_helper(
+                &stray.join("myxterm-update-helper.exe"),
+                &stray_job,
+                &|e| m.updates_of(e),
+                false
+            ),
+            2
+        );
+        assert!(!m.root.join("notice.json").exists() && !stray.join("notice.json").exists());
+
+        // The job names another updates folder.
+        let mut wrong = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        wrong.layout = iu.clone();
+        assert!(job_matches(&pu, &wrong, &|e| m.updates_of(e)).is_err());
+        let path = Machine::write_job(&pu, &wrong);
+        assert_eq!(m.run(&pu, &path), 2);
+        assert!(!path.exists(), "a refused job is consumed and reported");
+        assert!(swap_failed(&pu) && log_of(&pu).contains("names the updates folder"));
+
+        // The job's data folder is not the one its updates folder is in.
+        let mut wrong = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        wrong.data = m.appdata.join("MyXterm");
+        std::fs::create_dir_all(&wrong.data).expect("d");
+        assert!(job_matches(&pu, &wrong, &|e| m.updates_of(e)).is_err());
+
+        // The executable to replace keeps its updates elsewhere: the portable folder's job may not replace the
+        // installed copy, and the installed copy's helper may not replace the portable one.
+        let mut wrong = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        wrong.wait_for = m.installed_exe.clone();
+        let path = Machine::write_job(&pu, &wrong);
+        assert_eq!(m.run(&pu, &path), 2);
+        assert!(log_of(&pu).contains("keeps its updates in"));
+        let mut wrong = m.install_job(&m.installed_exe, &iu, "0.1.6");
+        wrong.wait_for = m.portable_exe.clone();
+        let path = Machine::write_job(&iu, &wrong);
+        assert_eq!(m.run(&iu, &path), 2);
+        assert!(swap_failed(&iu));
+        // An unreadable job is reported too.
+        std::fs::write(pu.join(HELPER_DIR).join(JOB_FILE), "{").expect("w");
+        assert_eq!(m.run(&pu, &pu.join(HELPER_DIR).join(JOB_FILE)), 2);
+        assert!(swap_failed(&pu));
+
+        assert!(unchanged(&m), "nothing was swapped");
+    }
+
+    /// M2: a helper started as administrator acts on nothing, even on a job that is this install's own: the job is
+    /// consumed, the refusal is reported (notice + log) and nothing is relaunched.
+    #[test]
+    fn a_helper_started_as_administrator_refuses_every_job() {
+        let m = Machine::new("elevated");
+        for (exe, u) in [
+            (&m.portable_exe, m.portable_updates()),
+            (&m.installed_exe, m.installed_updates()),
+        ] {
+            let mut job = m.install_job(exe, &u, "0.1.6");
+            job.relaunch = true;
+            assert_eq!(job_matches(&u, &job, &|e| m.updates_of(e)), Ok(()));
+            let path = Machine::write_job(&u, &job);
+            assert_eq!(
+                run_helper(&Machine::helper(&u), &path, &|e| m.updates_of(e), true),
+                2
+            );
+            assert_eq!(std::fs::read_to_string(exe).expect("exe"), "old");
+            assert!(!path.exists(), "the job is consumed");
+            let log = log_of(&u);
+            assert!(log.contains("exit 2") && log.contains("started as administrator"));
+            assert!(!log.contains("starting "), "nothing is relaunched: {log}");
+            assert!(matches!(
+                boot::take_notice(&Layout::new(&u)),
+                Some(Notice::SwapFailed { reason }) if reason == ELEVATED_REASON
+            ));
+            assert!(boot::read_pending(&Layout::new(&u)).is_none());
+        }
+        // A way back is refused the same way.
+        let u = m.portable_updates();
+        let mut job = m.install_job(&m.portable_exe, &u, "0.1.6");
+        job.task = HelperTask::GoBack {
+            why: boot::Back::Revert,
+        };
+        let path = Machine::write_job(&u, &job);
+        assert_eq!(
+            run_helper(&Machine::helper(&u), &path, &|e| m.updates_of(e), true),
+            2
+        );
+        assert!(swap_failed(&u));
+    }
+
+    /// M2: an elevated MyXterm hands nothing to the helper at quit: a staged update and an armed revert are dropped
+    /// with the notice and a log line, no helper folder is made, and the Updates page says why it doesn't install.
+    #[test]
+    fn an_elevated_myxterm_starts_no_helper_at_quit_and_says_why() {
+        let m = Machine::new("elevated-quit");
+        let u = m.root.join("data").join("updates");
+        std::fs::create_dir_all(&u).expect("updates");
+        // Built here, not with `Updater::new`, which reads and writes this machine's real update state.
+        let mut upd = Updater {
+            unavailable: None,
+            anchors: None,
+            strip: false,
+            preset: false,
+            notes_expanded: false,
+            phase: Phase::Idle,
+            notice: None,
+            #[cfg(feature = "update-checker")]
+            found: None,
+            #[cfg(feature = "update-checker")]
+            ctx: None,
+            prepared: None,
+            restart_after: false,
+            revert_on_quit: false,
+            elevated: true,
+            manual: false,
+            cancel: Default::default(),
+            state: State::default(),
+            layout: Some(Layout::new(&u)),
+            kind: InstallKind::WindowsPortable {
+                dir: m.portable_exe.parent().expect("dir").to_path_buf(),
+            },
+            policy: Policy::default(),
+            policy_load: Loaded::None,
+        };
+        upd.restart_after = true;
+        upd.prepared = Some(Prepared::Swap {
+            pairs: vec![(m.portable_exe.clone(), u.join("staging").join("new.exe"))],
+        });
+        upd.phase = Phase::Ready {
+            version: "0.1.6".into(),
+        };
+        upd.apply_at_quit();
+        assert!(upd.prepared.is_none());
+        assert!(!u.join(HELPER_DIR).exists(), "no helper was prepared");
+        assert!(log_of(&u).contains("not started: MyXterm runs as administrator"));
+        assert!(matches!(
+            boot::take_notice(&Layout::new(&u)),
+            Some(Notice::SwapFailed { reason }) if reason == ELEVATED_REASON
+        ));
+        assert_eq!(
+            std::fs::read_to_string(&m.portable_exe).expect("exe"),
+            "old"
+        );
+
+        upd.revert_on_quit = true;
+        upd.apply_at_quit();
+        assert!(!upd.revert_on_quit && !u.join(HELPER_DIR).exists());
+        assert!(swap_failed(&u));
+
+        // Nothing staged, nothing armed: no notice.
+        upd.apply_at_quit();
+        assert!(boot::take_notice(&Layout::new(&u)).is_none());
+
+        // The methods that would use the helper are blocked with the reason; the others are unchanged.
+        for m in [Method::SelfReplace, Method::MsiAfterQuit] {
+            assert_eq!(method_when(m.clone(), false), m);
+            let blocked = method_when(m, true);
+            assert!(!blocked.downloads());
+            assert_eq!(blocked.describe(), elevated_text());
+        }
+        let notify = Method::NotifyOnly { how: "x".into() };
+        assert_eq!(method_when(notify.clone(), true), notify);
+        assert!(!upd.method().downloads());
+    }
+
+    #[test]
+    fn a_helper_refuses_a_job_whose_files_or_versions_are_not_this_installs() {
+        let m = Machine::new("contents");
+        let pu = m.portable_updates();
+        let refused = |job: &HelperJob, why: &str| {
+            assert!(
+                install_or_back_err(&pu, job).contains(why),
+                "{why}: {}",
+                install_or_back_err(&pu, job)
+            );
+            let path = Machine::write_job(&pu, job);
+            assert_eq!(m.run(&pu, &path), 2, "{why}");
+            assert!(swap_failed(&pu), "{why}");
+        };
+        // A pair whose target is another install (the installed copy), with everything else right.
+        let mut job = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        if let HelperTask::Install { pairs, .. } = &mut job.task {
+            pairs[0].0 = m.installed_exe.clone();
+        }
+        refused(&job, "is not in the folder of");
+        // A target that climbs out of the install's folder.
+        let mut job = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        if let HelperTask::Install { pairs, .. } = &mut job.task {
+            pairs[0].0 = m.portable_exe.parent().expect("p").join("..").join("x.exe");
+        }
+        refused(&job, "is not in the folder of");
+        // A new copy taken from outside the staging folder.
+        let loose = m.root.join("myxterm.exe");
+        std::fs::write(&loose, "evil").expect("w");
+        let mut job = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        if let HelperTask::Install { pairs, .. } = &mut job.task {
+            pairs[0].1 = loose.clone();
+        }
+        refused(&job, "is not in");
+        assert!(loose.exists(), "never moved");
+        // Versions that would name a folder outside `snapshot` / `previous`, and an empty list.
+        for (from, to) in [
+            ("0.1.5", ".."),
+            ("..", "0.1.6"),
+            ("0.1.5", "0.1.6/../.."),
+            ("0.1.5", ""),
+        ] {
+            let mut job = m.install_job(&m.portable_exe, &pu, "0.1.6");
+            if let HelperTask::Install { from: f, to: t, .. } = &mut job.task {
+                *f = from.into();
+                *t = to.into();
+            }
+            refused(&job, "is not a version");
+        }
+        let mut job = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        if let HelperTask::Install { pairs, .. } = &mut job.task {
+            pairs.clear();
+        }
+        refused(&job, "no files");
+        assert!(
+            pu.join("snapshot").read_dir().is_err(),
+            "no snapshot was made"
+        );
+        assert_eq!(std::fs::read_to_string(&m.portable_exe).expect("p"), "old");
+        assert_eq!(std::fs::read_to_string(&m.installed_exe).expect("i"), "old");
+    }
+
+    /// The check `run_helper` makes on a job's contents, as text ("" = accepted).
+    fn install_or_back_err(updates: &Path, job: &HelperJob) -> String {
+        match &job.task {
+            HelperTask::Install { pairs, from, to } => {
+                install_ok(updates, &job.wait_for, pairs, from, to)
+            }
+            HelperTask::GoBack { .. } => boot::read_installed(&Layout::new(updates))
+                .map_or(Ok(()), |r| go_back_ok(updates, &job.wait_for, &r)),
+        }
+        .err()
+        .unwrap_or_default()
+    }
+
+    #[test]
+    fn going_back_through_the_helper_restores_this_install_and_nothing_else() {
+        let m = Machine::new("goback");
+        let pu = m.portable_updates();
+        let path = Machine::write_job(&pu, &m.install_job(&m.portable_exe, &pu, "0.1.6"));
+        assert_eq!(m.run(&pu, &path), 0, "log: {}", log_of(&pu));
+        assert_eq!(std::fs::read_to_string(&m.portable_exe).expect("p"), "new");
+        let back = |m: &Machine| HelperJob {
+            layout: pu.clone(),
+            data: pu.parent().expect("d").to_path_buf(),
+            task: HelperTask::GoBack {
+                why: boot::Back::Revert,
+            },
+            wait_for: m.portable_exe.clone(),
+            relaunch: false,
+        };
+        // A record that points a restore at another install, at a kept copy or a snapshot outside the updates
+        // folder, or at a version that isn't one: refused before anything is touched.
+        let good = boot::read_installed(&Layout::new(&pu)).expect("installed.json");
+        let mut tampered = Vec::new();
+        let mut r = good.clone();
+        r.items[0].0 = m.installed_exe.clone();
+        tampered.push(r);
+        let mut r = good.clone();
+        r.items[0].1 = m.root.join("myxterm.exe");
+        tampered.push(r);
+        let mut r = good.clone();
+        r.snapshot = pu.clone();
+        tampered.push(r);
+        let mut r = good.clone();
+        r.from = "..".into();
+        tampered.push(r);
+        for r in tampered {
+            std::fs::write(
+                Layout::new(&pu).installed(),
+                serde_json::to_vec(&r).expect("ser"),
+            )
+            .expect("w");
+            assert!(!install_or_back_err(&pu, &back(&m)).is_empty());
+            let path = Machine::write_job(&pu, &back(&m));
+            assert_eq!(m.run(&pu, &path), 2, "{r:?}");
+            assert!(swap_failed(&pu));
+            assert_eq!(std::fs::read_to_string(&m.portable_exe).expect("p"), "new");
+            assert_eq!(std::fs::read_to_string(&m.installed_exe).expect("i"), "old");
+        }
+        assert!(pu.is_dir(), "the updates folder is intact");
+        // The record the install wrote is accepted and the previous version comes back.
+        std::fs::write(
+            Layout::new(&pu).installed(),
+            serde_json::to_vec(&good).expect("ser"),
+        )
+        .expect("w");
+        let path = Machine::write_job(&pu, &back(&m));
+        assert_eq!(m.run(&pu, &path), 0, "log: {}", log_of(&pu));
+        assert_eq!(std::fs::read_to_string(&m.portable_exe).expect("p"), "old");
+        assert!(log_of(&pu).contains("returned to 0.1.5"));
+    }
+
+    #[test]
+    fn after_a_failed_install_the_old_copy_is_restarted_but_never_after_a_refusal() {
+        let m = Machine::new("relaunch");
+        let pu = m.portable_updates();
+        // The staged copy is gone by the time the helper runs: the install fails, the old files stay, and the user
+        // who pressed "Restart now" gets the old copy back (here a text file, so starting it fails and is logged).
+        let mut job = m.install_job(&m.portable_exe, &pu, "0.1.6");
+        job.relaunch = true;
+        if let HelperTask::Install { pairs, .. } = &job.task {
+            std::fs::remove_file(&pairs[0].1).expect("rm");
+        }
+        let path = Machine::write_job(&pu, &job);
+        assert_eq!(m.run(&pu, &path), 4, "log: {}", log_of(&pu));
+        assert!(swap_failed(&pu));
+        assert!(log_of(&pu).contains("starting"), "log: {}", log_of(&pu));
+        assert_eq!(std::fs::read_to_string(&m.portable_exe).expect("p"), "old");
+        // A refused job never starts anything.
+        let iu = m.installed_updates();
+        let mut job = m.install_job(&m.installed_exe, &iu, "0.1.6");
+        job.relaunch = true;
+        job.layout = pu.clone();
+        let path = Machine::write_job(&iu, &job);
+        assert_eq!(m.run(&iu, &path), 2);
+        assert!(!log_of(&iu).contains("starting"), "log: {}", log_of(&iu));
+    }
+
+    #[test]
+    fn a_failed_msi_install_is_reported_but_a_cancelled_one_is_not() {
+        let m = Machine::new("msi-code");
+        let l = Layout::new(m.installed_updates());
+        for ok in [0, 1602, 1641, 3010] {
+            assert_eq!(msi_outcome(&l, ok), ok);
+            assert_eq!(boot::take_notice(&l), None, "{ok}");
+        }
+        assert_eq!(msi_outcome(&l, 1603), 1603);
+        assert!(matches!(
+            boot::take_notice(&l),
+            Some(Notice::SwapFailed { reason }) if reason.contains("1603")
+        ));
+        assert!(log_of(&m.installed_updates()).contains("msiexec exited with 1603"));
+    }
+
+    #[test]
+    fn the_helper_log_stays_bounded() {
+        let m = Machine::new("log");
+        let l = Layout::new(m.portable_updates());
+        let line = "x".repeat(1000);
+        for _ in 0..200 {
+            helper_log(&l, &line);
+        }
+        // Beside the helper folder (recreated for every job), not in it.
+        assert!(
+            !m.portable_updates()
+                .join(HELPER_DIR)
+                .join(HELPER_LOG)
+                .exists()
+        );
+        let len = std::fs::metadata(m.portable_updates().join(HELPER_LOG))
+            .expect("log")
+            .len();
+        assert!(len <= HELPER_LOG_MAX + 2048, "{len}");
+    }
+
+    #[test]
+    fn a_job_no_helper_consumed_is_reported_at_the_next_start() {
+        let m = Machine::new("stale");
+        let u = m.portable_updates();
+        let l = Layout::new(&u);
+        let path = Machine::write_job(&u, &m.install_job(&m.portable_exe, &u, "0.1.6"));
+        // Just written: a helper may still be starting, so it is left alone and nothing is said.
+        report_stale_job(&l);
+        assert!(path.exists());
+        assert_eq!(boot::take_notice(&l), None);
+        age(&path, STALE_JOB_SECS + 60);
+        report_stale_job(&l);
+        assert!(!path.exists());
+        assert!(matches!(
+            boot::take_notice(&l),
+            Some(Notice::SwapFailed { reason }) if reason.contains("did not run")
+        ));
+        // A result that was recorded wins; without a job file nothing is said.
+        let path = Machine::write_job(&u, &m.install_job(&m.portable_exe, &u, "0.1.6"));
+        age(&path, STALE_JOB_SECS + 60);
+        let told = Notice::SwapFailed {
+            reason: "the swap failed".into(),
+        };
+        boot::set_notice(&l, &told);
+        report_stale_job(&l);
+        assert!(!path.exists());
+        assert_eq!(boot::take_notice(&l), Some(told));
+        report_stale_job(&l);
+        assert_eq!(boot::take_notice(&l), None);
+    }
+
+    #[test]
+    fn job_files_written_by_0_1_3_to_0_1_5_still_load() {
+        // Byte for byte what `serde_json::to_vec_pretty(&HelperJob)` wrote in v0.1.3 and v0.1.5 (same struct).
+        let install = r#"{
+  "layout": "D:\\MyXterm\\data\\config\\updates",
+  "data": "D:\\MyXterm\\data\\config",
+  "task": {
+    "kind": "install",
+    "pairs": [
+      [
+        "D:\\MyXterm\\myxterm.exe",
+        "D:\\MyXterm\\data\\config\\updates\\staging\\0.1.6\\x\\myxterm.exe"
+      ]
+    ],
+    "from": "0.1.3",
+    "to": "0.1.6"
+  },
+  "wait_for": "D:\\MyXterm\\myxterm.exe",
+  "relaunch": true
+}"#;
+        let job: HelperJob = serde_json::from_str(install).expect("install job");
+        assert_eq!(job.wait_for, Path::new("D:\\MyXterm\\myxterm.exe"));
+        assert!(job.relaunch);
+        assert!(matches!(job.task, HelperTask::Install { ref to, .. } if to == "0.1.6"));
+        let back = r#"{"layout":"C:\\Users\\me\\AppData\\Roaming\\MyXterm\\updates","data":"C:\\Users\\me\\AppData\\Roaming\\MyXterm","task":{"kind":"go-back","why":"rollback"},"wait_for":"C:\\Program Files\\MyXterm\\myxterm.exe","relaunch":false}"#;
+        let job: HelperJob = serde_json::from_str(back).expect("go-back job");
+        assert_eq!(
+            job.task,
+            HelperTask::GoBack {
+                why: boot::Back::Rollback
+            }
+        );
+    }
+
+    #[test]
+    fn the_msi_helper_follows_the_same_folder_rule() {
+        let m = Machine::new("msi");
+        let iu = m.installed_updates();
+        let staging = iu.join("staging").join("0.1.6");
+        std::fs::create_dir_all(&staging).expect("s");
+        let msi = staging.join("MyXterm.msi");
+        std::fs::write(&msi, "not an msi").expect("msi");
+        let args = |msi: &Path, exe: &Path| -> Vec<std::ffi::OsString> {
+            vec![msi.into(), "00".repeat(32).into(), "10".into(), exe.into()]
+        };
+        let run_as = |updates: &Path, a: &[std::ffi::OsString], elevated: bool| {
+            run_msi_helper(&Machine::helper(updates), a, &|e| m.updates_of(e), elevated)
+        };
+        let run = |updates: &Path, a: &[std::ffi::OsString]| run_as(updates, a, false);
+        // Started as administrator (M2): refused before anything is checked or run, and reported.
+        assert_eq!(run_as(&iu, &args(&msi, &m.installed_exe), true), 2);
+        assert!(log_of(&iu).contains("started as administrator"));
+        assert!(matches!(
+            boot::take_notice(&Layout::new(&iu)),
+            Some(Notice::SwapFailed { reason }) if reason == ELEVATED_REASON
+        ));
+        // Past every folder check, then the MSI's checksum is wrong (so no installer ever runs in a test): 4.
+        assert_eq!(run(&iu, &args(&msi, &m.installed_exe)), 4);
+        assert!(swap_failed(&iu));
+        // The executable keeps its updates elsewhere (a portable copy), or the MSI isn't in this staging folder.
+        assert_eq!(run(&iu, &args(&msi, &m.portable_exe)), 2);
+        assert!(swap_failed(&iu));
+        let outside = m.root.join("MyXterm.msi");
+        std::fs::write(&outside, "x").expect("w");
+        assert_eq!(run(&iu, &args(&outside, &m.installed_exe)), 2);
+        // A helper outside `<updates>/helper`.
+        assert_eq!(
+            run_msi_helper(
+                &m.root.join("myxterm-update-helper.exe"),
+                &args(&msi, &m.installed_exe),
+                &|e| m.updates_of(e),
+                false
+            ),
+            2
+        );
+    }
+
+    /// Windows end to end (issue #435), with this process's real resolver and environment: a portable folder's
+    /// helper, started from `data\config\updates\helper`, installs the staged exe over the portable copy.
+    #[cfg(windows)]
+    #[test]
+    fn windows_portable_update_end_to_end_with_the_real_resolver() {
+        let m = Machine::new("win-e2e");
+        let u = m.portable_updates();
+        let job = m.install_job(&m.portable_exe, &u, "0.1.6");
+        let path = Machine::write_job(&u, &job);
+        assert_eq!(
+            run_helper(&Machine::helper(&u), &path, &updates_dir_of, false),
+            0,
+            "log: {}",
+            log_of(&u)
+        );
+        assert_eq!(
+            std::fs::read_to_string(&m.portable_exe).expect("exe"),
+            "new"
+        );
+        // Paths in another case are the same folder on Windows.
+        let upper = PathBuf::from(u.to_string_lossy().to_uppercase());
+        assert!(same_path(&upper, &u));
     }
 
     /// M8, process level, with checks on by default (owner decision 2026-12-12). CI runs this test binary alone under

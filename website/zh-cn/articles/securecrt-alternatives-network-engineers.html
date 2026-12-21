@@ -81,7 +81,7 @@
       <h1>面向网络工程师的免费 SecureCRT 替代品</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-04">2026-12-04</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答：</strong>在串口控制台、Telnet、标签页和会话日志方面，PuTTY、Tabby、WindTerm 和 MobaXterm Home 等免费工具能覆盖网络工程师使用 SecureCRT 的大部分场景。它们都无法替代的，是 SecureCRT 内置的 Python 脚本和 Command Manager。MyXterm 是我们提供的免费开源（Apache-2.0）选择，并在此基础上增加了生产环境安全保护：每个窗格都有 PROD 标签，对多行粘贴设有保护，还能以先在金丝雀主机上运行的方式，把一条命令发送到多台设备。它目前还没有脚本功能，最新稳定版为 <data class="rel" value="v0.1.3">v0.1.3</data>。</p>
+        <p data-i18n="fact"><strong>简短回答：</strong>在串口控制台、Telnet、标签页和会话日志方面，PuTTY、Tabby、WindTerm 和 MobaXterm Home 等免费工具能覆盖网络工程师使用 SecureCRT 的大部分场景。它们都无法替代的，是 SecureCRT 内置的 Python 脚本和 Command Manager。MyXterm 是我们提供的免费开源（Apache-2.0）选择，并在此基础上增加了生产环境安全保护：每个窗格都有 PROD 标签，对多行粘贴设有保护，还能以先在金丝雀主机上运行的方式，把一条命令发送到多台设备。它目前还没有脚本功能，最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。</p>
       </div>
 
       <p>我们开发 MyXterm，因此并不中立。关于 SecureCRT 的事实来自 VanDyke 自己的页面，关于免费工具的事实来自它们的网站或代码仓库，均读取于 2026年12月4日。MyXterm 的各项说明都标有我们<a href="/zh-cn/docs/features">功能列表</a>中的状态，尚未实现的内容一律标为<q>计划中</q>。</p>
@@ -116,7 +116,7 @@
             <tr><th scope="row"><a href="/zh-cn/windterm-alternative">WindTerm</a></th><td data-label="许可证">免费，商业用途也可使用；源代码部分开放 <a class="src" href="#s-windterm">[6]</a></td><td data-label="运行平台">Windows、macOS、Linux <a class="src" href="#s-windterm">[6]</a></td><td data-label="串口和 Telnet">两者都支持 <a class="src" href="#s-windterm">[6]</a></td><td data-label="向多个会话发送命令">Sync Input <a class="src" href="#s-windterm">[6]</a></td><td data-label="会话日志">手动和自动 <a class="src" href="#s-windterm">[6]</a></td></tr>
             <tr><th scope="row"><a href="/zh-cn/mobaxterm-alternative">MobaXterm</a> Home</th><td data-label="许可证">免费版最多 12 个会话；Professional 版每位用户 $69 / 49€ <a class="src" href="#s-moba-dl">[7]</a></td><td data-label="运行平台">Windows <a class="src" href="#s-moba">[8]</a></td><td data-label="串口和 Telnet">两者都支持 <a class="src" href="#s-moba">[8]</a></td><td data-label="向多个会话发送命令">Multi-execution <a class="src" href="#s-moba">[8]</a></td><td data-label="会话日志">未提及</td></tr>
             <tr><th scope="row"><a href="/zh-cn/electerm-alternative">electerm</a></th><td data-label="许可证">免费，MIT <a class="src" href="#s-electerm">[9]</a></td><td data-label="运行平台">Windows、macOS、Linux 和移动端 <a class="src" href="#s-electerm">[9]</a></td><td data-label="串口和 Telnet">两者都支持 <a class="src" href="#s-electerm">[9]</a></td><td data-label="向多个会话发送命令">未提及</td><td data-label="会话日志">未提及</td></tr>
-            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.3">v0.1.3</data>)</th><td data-label="许可证">免费，Apache-2.0，只有一个版本</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="串口和 Telnet">两者都有 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span></td><td data-label="向多个会话发送命令">先在金丝雀主机上运行的“在 N 台主机上运行” <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span>；向标签页的所有窗格输入 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span></td><td data-label="会话日志">模板、时间戳、轮转，失败时明确报错 <span class="st st-partial">部分完成</span> <span class="id">TERM-014</span></td></tr>
+            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.5">v0.1.5</data>)</th><td data-label="许可证">免费，Apache-2.0，只有一个版本</td><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="串口和 Telnet">两者都有 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span></td><td data-label="向多个会话发送命令">先在金丝雀主机上运行的“在 N 台主机上运行” <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span>；向标签页的所有窗格输入 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span></td><td data-label="会话日志">模板、时间戳、轮转，失败时明确报错 <span class="st st-partial">部分完成</span> <span class="id">TERM-014</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -141,9 +141,9 @@
       <ul data-i18n="fact">
         <li><strong>没有脚本功能。</strong>没有 Python 或其他脚本接口。命令行启动器 <span class="st st-planned">计划中</span> <span class="id">API-101</span>、片段和宏 <span class="st st-planned">计划中</span> <span class="id">AUTO-001</span>，以及等待提示符并发送分页命令的登录脚本 <span class="st st-partial">部分完成</span> <span class="id">AUTO-107</span>，都在路线图上，尚未实现。</li>
         <li><strong>没有按钮栏，也没有 Command Manager。</strong>“在主机上运行命令”可以处理一次性命令，但目前还没有可点击的已保存命令列表。</li>
-        <li><strong>老旧设备：</strong>不支持 Telnet/TLS，也不支持 SSH-1。可以按会话设置 SSH 算法的顺序 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；按主机选择性启用旧版算法 <span class="st st-planned">计划中</span> <span class="id">SSH-015</span>。</li>
+        <li><strong>老旧设备：</strong>不支持 Telnet/TLS，也不支持 SSH-1。可以按会话设置 SSH 算法的顺序 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；按主机选择性启用旧版算法 <span class="st st-partial">部分完成</span> <span class="id">SSH-015</span>。</li>
         <li><strong>通过跳板机使用 Telnet</strong> <span class="st st-planned">计划中</span> <span class="id">TUN-101</span>，针对慢速控制台的粘贴延迟也是如此 <span class="st st-planned">计划中</span> <span class="id">TERM-104</span>。不支持 XMODEM 和 YMODEM，只支持 ZMODEM。</li>
-        <li><strong>成熟度：</strong>MyXterm 的最新稳定版为 <data class="rel" value="v0.1.3">v0.1.3</data>。串口和 Telnet 尚未在真实的网络设备上测试过，Windows 和 Linux 版本没有代码签名，也没有厂商支持合同，只有 GitHub 上的 Issue。</li>
+        <li><strong>成熟度：</strong>MyXterm 的最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。串口和 Telnet 尚未在真实的网络设备上测试过，Windows 和 Linux 版本没有代码签名，也没有厂商支持合同，只有 GitHub 上的 Issue。</li>
       </ul>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/securecrt-alternative">SecureCRT 与 MyXterm 对比</a></p>
       <p>SecureCRT 的价格，以及 MyXterm 为什么不需要许可证密钥：<a href="/zh-cn/securecrt-license-key">在找 SecureCRT 许可证密钥？</a></p>

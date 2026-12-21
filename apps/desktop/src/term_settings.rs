@@ -649,11 +649,14 @@ impl Workspace {
                     div()
                         .max_w(px(crate::list_picker::WIDTH - 40.0))
                         .flex()
-                        .flex_wrap()
-                        .gap_x_2()
+                        .flex_col()
+                        .items_start()
+                        .gap(px(2.0))
                         .text_size(px(size::UI_SECONDARY))
                         .text_color(c(color::TEXT_SECONDARY))
-                        .child(text)
+                        // Its own block, so the hint wraps inside the card (issue #391 follow-up):
+                        // as a bare flex item it kept one line and ran past the card's edge.
+                        .child(div().w_full().child(text))
                         .child(
                             focusable(div().id("open-fonts-folder"))
                                 .role(gpui::Role::Link)

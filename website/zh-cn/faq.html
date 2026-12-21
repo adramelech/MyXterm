@@ -75,7 +75,7 @@
       <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
       <h1>常见问题</h1>
       
-      <p data-i18n="fact" class="lede">MyXterm 是一款适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH、SFTP 和终端应用，当前最新稳定版为 <data class="rel" value="v0.1.3">v0.1.3</data>。下面是简短、坦率的解答。如果没有找到你的问题，可以到 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> 提问，或<a href="https://github.com/adramelech/MyXterm/issues">提交 Issue</a>。</p>
+      <p data-i18n="fact" class="lede">MyXterm 是一款适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH、SFTP 和终端应用，当前最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。下面是简短、坦率的解答。如果没有找到你的问题，可以到 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> 提问，或<a href="https://github.com/adramelech/MyXterm/issues">提交 Issue</a>。</p>
 
 <nav class="faq-index" aria-label="问题"><h2>查找答案</h2><ul><li><a href="#free">MyXterm 免费吗？</a></li><li><a href="#platforms">支持哪些平台？</a></li><li><a href="#mobaxterm">能导入我的 MobaXterm 会话吗？</a></li><li><a href="#mac-linux">有适用于 Mac 或 Linux 的 MobaXterm 吗？</a></li><li><a href="#alternatives">它是 Termius、SecureCRT 或 PuTTY 的替代品吗？</a></li><li><a href="#passwords">我的密码和密钥存放在哪里？</a></li><li><a href="#telemetry">MyXterm 会收集遥测数据吗？</a></li><li><a href="#status">已经可以正式使用了吗？</a></li><li><a href="#download">在哪里下载？</a></li><li><a href="#production">它如何保护生产主机？</a></li><li><a href="#who">谁在开发它？</a></li></ul></nav>
 <div class="faq-group"><h2>价格与许可证</h2>
@@ -88,10 +88,10 @@
         <p>macOS、Windows 和 Linux，同一个原生应用。目前开发和日常使用都在搭载 Apple 芯片的 macOS 上进行。各版本在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试，Linux 安装包在 CI 中针对 10 个发行版做了安装测试。Intel Mac 有单独的安装包，已在 CI 的 Intel Mac 上构建并启动，但还没有人手动试用过。</p>
       </section>      <section data-i18n="fact" class="faq" aria-labelledby="status">
         <h3 id="status">已经可以正式使用了吗？</h3>
-        <p>可以，足以用于日常工作。MyXterm 的最新稳定版已经发布：<data class="rel" value="v0.1.3">v0.1.3</data>。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名，因此 Windows SmartScreen 会发出警告。Intel Mac 有单独的安装包，目前只在 CI 中启动过；尚未进行过人工或第三方安全审计。大多数功能可以使用，但相对其<a href="/zh-cn/docs/features">完整规格</a>仍属部分完成，每个对比页面也都列出了 MyXterm 落后的地方。发行说明列出了它的<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>。</p>
+        <p>可以，足以用于日常工作。MyXterm 的最新稳定版已经发布：<data class="rel" value="v0.1.5">v0.1.5</data>。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名，因此 Windows SmartScreen 会发出警告。Intel Mac 有单独的安装包，目前只在 CI 中启动过；尚未进行过人工或第三方安全审计。大多数功能可以使用，但相对其<a href="/zh-cn/docs/features">完整规格</a>仍属部分完成，每个对比页面也都列出了 MyXterm 落后的地方。发行说明列出了它的<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>。</p>
       </section>      <section data-i18n="fact" class="faq" aria-labelledby="download">
         <h3 id="download">在哪里下载？</h3>
-        <p>请前往<a href="/zh-cn/download">下载页面</a>，页面链接到 <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> 上的文件。目前提供最新稳定版 <data class="rel" value="v0.1.3">v0.1.3</data>，支持 Windows（x64）、macOS（Apple 芯片和 Intel）和 Linux（x64），仅 macOS 版本已签名并经公证；另有预览版，应用每合并一次改动就会重新构建。你也可以用 Rust 1.100 从源代码构建：<code>cargo run --release -p myxterm-desktop</code>。</p>
+        <p>请前往<a href="/zh-cn/download">下载页面</a>，页面链接到 <a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases</a> 上的文件。目前提供最新稳定版 <data class="rel" value="v0.1.5">v0.1.5</data>，支持 Windows（x64）、macOS（Apple 芯片和 Intel）和 Linux（x64），仅 macOS 版本已签名并经公证；另有预览版，应用每合并一次改动就会重新构建。你也可以用 Rust 1.100 从源代码构建：<code>cargo run --release -p myxterm-desktop</code>。</p>
       </section></div><div class="faq-group"><h2>安全与隐私</h2>
       <section data-i18n="fact" class="faq" aria-labelledby="passwords">
         <h3 id="passwords">我的密码和密钥存放在哪里？</h3>

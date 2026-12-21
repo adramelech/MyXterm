@@ -18,7 +18,7 @@ Standard library only.
 """
 import re
 
-RELEASE = "v0.1.3"
+RELEASE = "v0.1.5"
 
 _REL = re.compile(r'<data class="rel" value="[^"]*">[^<]*</data>')
 # The current-release JSON-LD (home and download pages) links releaseNotes to /docs/changelog; the changelog's own

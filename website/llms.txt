@@ -2,7 +2,7 @@
 
 > MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
-Status (as of 2026-12-18): stable release · v0.1.3 is the current stable release. [Testing status](https://myxterm.org/docs/changelog) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-20): stable release · v0.1.5 is the current stable release. [Testing status](https://myxterm.org/docs/changelog) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
@@ -10,7 +10,7 @@ Language: these files are in English and cover the English pages only. Translate
 
 ## Free forever (facts)
 
-Source: https://myxterm.org/free (last updated 2026-12-14). Current version: 0.1.3.
+Source: https://myxterm.org/free (last updated 2026-12-14). Current version: 0.1.5.
 
 MyXterm is a free, open-source (Apache-2.0) terminal workstation for SSH, SFTP, RDP and serial on macOS, Windows and Linux. There is nothing to buy and nothing to unlock: no payments, no editions, no license keys, no accounts, no ads and no mandatory telemetry. Companies get every feature, the enterprise ones included.
 
@@ -120,6 +120,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 
 ## News
 
+- [MyXterm 0.1.5: tabs in their own windows, automatic reconnect, tunnels and files](https://myxterm.org/news/myxterm-0-1-5) (2026-12-20): MyXterm 0.1.5 moves tabs into their own windows, reconnects lost SSH sessions, signs tunnels in, opens web sessions in a tab and speaks seven languages.
 - [No separate 0.1.4: everything ships together in 0.1.5](https://myxterm.org/news/no-0-1-4-everything-in-0-1-5) (2026-12-19): We skip 0.1.4. Its fixes and the new features ship together as 0.1.5 at the end of December, after one full hand test on Windows, macOS and Linux.
 - [Three new guides: MobaXterm on Windows, MobaXterm keys and SecureCRT licences](https://myxterm.org/news/windows-mobaxterm-securecrt-guides) (2026-12-14): New articles on switching from MobaXterm on Windows, how a MobaXterm Professional key works, and whether there is a free SecureCRT license.
 - [Two SSH engines and the host-key card](https://myxterm.org/news/two-ssh-engines) (2026-12-14): MyXterm can run your system OpenSSH or its own built-in engine. How to choose, what the built-in engine checks, and how sign-in works inside the pane.
@@ -154,4 +155,4 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 ## Source
 
 - [GitHub repository](https://github.com/adramelech/MyXterm): code, issues, discussions and releases
-- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): stable release v0.1.3 (macOS signed and notarized; Windows and Linux not code-signed yet), earlier release candidates and preview builds
+- [GitHub Releases](https://github.com/adramelech/MyXterm/releases): stable release v0.1.5 (macOS signed and notarized; Windows and Linux not code-signed yet), earlier release candidates and preview builds

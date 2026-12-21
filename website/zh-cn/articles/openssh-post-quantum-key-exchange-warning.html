@@ -132,7 +132,7 @@
       <p data-i18n="fact">我们以命令行选项（<code>-o</code>）的方式试过这个设置，连接随后使用了 <code>mlkem768x25519-sha256</code>。由于上述原因，警告仍然不会出现，所以请用 <code>ssh -v</code> 检查，而不要等着看有没有提示。</p>
 
       <h2 id="myxterm">MyXterm 提供什么</h2>
-      <p data-i18n="fact">MyXterm 是我们开发的免费开源 SSH 客户端；最新稳定版是 <data class="rel" value="v0.1.3">v0.1.3</data>。它有两个 SSH 引擎，在这一点上两者不同。</p>
+      <p data-i18n="fact">MyXterm 是我们开发的免费开源 SSH 客户端；最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。它有两个 SSH 引擎，在这一点上两者不同。</p>
       <ul data-i18n="fact">
         <li><strong>内置引擎</strong>（Windows 上的默认引擎）首先提供 <code>mlkem768x25519-sha256</code>，然后依次是 <code>curve25519-sha256</code>、NIST ECDH 曲线和 SHA-2 Diffie-Hellman 组；有一个单元测试固定了这个顺序 <a class="src" href="#s-client">[6]</a>。在我们2026年11月28日的互操作性测试中，它与 github.com 和 gitlab.com 协商出了混合算法 <a class="src" href="#s-interop">[7]</a>。它不提供 <code>sntrup761x25519-sha512</code>。服务器只支持经典密钥交换时，它自己不会输出任何警告，应用目前也不显示协商出的算法；连接诊断视图<span class="st st-planned">计划中</span> <span class="id">SSH-002</span>。</li>
         <li><strong>系统 OpenSSH</strong>（macOS 和 Linux 上的默认引擎）就是在标签页里运行你自己的 <code>ssh</code>。你看到的警告与在终端里完全一样，你写的 <code>WarnWeakCrypto</code> 行会生效，在 Mac 上，上面所说的 Apple 排序同样适用。MyXterm 不会覆盖它 <a class="src" href="#s-features">[8]</a>。</li>

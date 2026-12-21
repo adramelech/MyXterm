@@ -143,7 +143,7 @@ chmod 600 ~/.ssh/core</code></pre>
       <p><strong>串口和 Telnet 会话。</strong><code>~/.ssh/config</code> 里没有它们的位置。请记下端口、速率和线路设置，在你使用的终端里重新创建；串口方面可参阅 <a href="/zh-cn/articles/cisco-console-mac-usb-serial">在 Mac 上连接 Cisco 控制台</a>。</p>
 
       <h2 id="myxterm">把 PuTTY 会话导入 MyXterm</h2>
-      <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.3">v0.1.3</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
       <p data-i18n="fact">如果你更想保留一份带文件夹的会话列表，而不是配置文件，MyXterm 可以直接读取导出的文件 <span class="st st-partial">部分完成</span> <span class="id">SESS-006</span>。运行<q>从 PuTTY 导入…</q>（命令面板，或“主机”页面上的“导入”），然后选择 <code>.reg</code> 文件，在 Linux 上则选择 <code>~/.putty/sessions</code> 文件夹 <a class="src" href="#s-mx-putty">[6]</a>。</p>
       <ul data-i18n="fact">
         <li><strong>会导入：</strong>SSH 会话，包括主机、端口、用户、密钥文件路径、压缩、X11 和 agent 转发、keepalive 以及远程命令。名为 <code>Folder/Name</code> 的会话会放进该文件夹。重复导入同一个文件不会产生重复项。</li>

@@ -78,8 +78,8 @@
       <p data-i18n="fact" class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/alternatives">对比</a> / Remmina 替代品</p>
       <h1>适用于 Linux、Mac 和 Windows 的 SSH 工作 Remmina 替代品</h1>
 
-      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH 客户端和连接管理器，当前最新稳定版为 <data class="rel" value="v0.1.3">v0.1.3</data>。Remmina 是用 GTK 编写的免费 copyleft（GPLv2+）远程桌面客户端，支持 RDP、VNC、SPICE、X2Go、SSH、WWW 和 EXEC <a class="src" href="#s-remmina">[1]</a>。两者的重叠程度比<q>替代品</q>这个词暗示的要小：Remmina 围绕远程桌面构建，MyXterm 围绕终端构建。在 Linux 上，如果已安装 Remmina，MyXterm 甚至会用它来打开 RDP 会话。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.3">0.1.3</data> <span><strong><data class="rel" value="v0.1.3">v0.1.3</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）SSH 客户端和连接管理器，当前最新稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。Remmina 是用 GTK 编写的免费 copyleft（GPLv2+）远程桌面客户端，支持 RDP、VNC、SPICE、X2Go、SSH、WWW 和 EXEC <a class="src" href="#s-remmina">[1]</a>。两者的重叠程度比<q>替代品</q>这个词暗示的要小：Remmina 围绕远程桌面构建，MyXterm 围绕终端构建。在 Linux 上，如果已安装 Remmina，MyXterm 甚至会用它来打开 RDP 会话。</p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
 
       <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#glance">概览</a></li><li><a href="#stay">哪些人更适合继续用 Remmina</a></li><li><a href="#differs">MyXterm 的不同之处</a></li><li><a href="#behind">落后之处</a></li><li><a href="#move">迁移会话</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
 
@@ -91,7 +91,7 @@
           <tbody>
             <tr><th scope="row">许可证和价格</th><td data-label="Remmina">免费，GPLv2+ <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">免费，Apache-2.0，只有一个版本，无需账户</td></tr>
             <tr><th scope="row">运行平台</th><td data-label="Remmina">Linux：安装指南列出了 Flatpak、Snap 和适用于多种发行版的软件包，另有从源代码构建的 FreeBSD 版本；未列出 Windows 和 macOS <a class="src" href="#s-remmina-install">[2]</a></td><td data-label="MyXterm">macOS、Windows、Linux（仅桌面端）</td></tr>
-            <tr><th scope="row">发布状态</th><td data-label="Remmina">v1.4.44，发布于 2026 年 11 月 12 日 <a class="src" href="#s-remmina-rel">[3]</a></td><td data-label="MyXterm">稳定版 <data class="rel" value="v0.1.3">v0.1.3</data>；仅 macOS 版已签名</td></tr>
+            <tr><th scope="row">发布状态</th><td data-label="Remmina">v1.4.44，发布于 2026 年 11 月 12 日 <a class="src" href="#s-remmina-rel">[3]</a></td><td data-label="MyXterm">稳定版 <data class="rel" value="v0.1.5">v0.1.5</data>；仅 macOS 版已签名</td></tr>
             <tr><th scope="row">协议</th><td data-label="Remmina">RDP、VNC、SPICE、X2Go、SSH、WWW（HTTP）和 EXEC <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">SSH <span class="st st-partial">部分完成</span> <span class="id">SSH-001</span>，SFTP <span class="st st-partial">部分完成</span> <span class="id">SFTP-001</span>，串口 <span class="st st-partial">部分完成</span> <span class="id">SER-001</span>，Telnet <span class="st st-partial">部分完成</span> <span class="id">PROTO-001</span>，mosh <span class="st st-partial">部分完成</span> <span class="id">PROTO-002</span>；SPICE 和 X2Go <span class="st st-planned">计划中</span> <span class="id">PROTO-108</span></td></tr>
             <tr><th scope="row">远程桌面</th><td data-label="Remmina">应用内置 RDP、VNC 和 SPICE <a class="src" href="#s-remmina">[1]</a></td><td data-label="MyXterm">RDP 默认在内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；VNC 自 0.1.3 起默认在内置标签页中打开 <span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span>；你也可以选择改用系统客户端打开 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span>；在 Linux 上，系统客户端是 Remmina 或 FreeRDP</td></tr>
             <tr><th scope="row">终端工作</th><td data-label="Remmina">SSH 只是众多协议插件之一</td><td data-label="MyXterm">标签页和拆分窗格，可容纳数千台主机的会话树 <span class="st st-partial">部分完成</span> <span class="id">SESS-001</span> <span class="id">SESS-002</span>，跳板链 <span class="st st-partial">部分完成</span> <span class="id">SSH-009</span>，同时向多个窗格输入 <span class="st st-partial">部分完成</span> <span class="id">AUTO-003</span></td></tr>
@@ -120,7 +120,7 @@
       <h2 id="behind">MyXterm 目前落后的地方</h2>
       <ul data-i18n="fact">
         <li data-status-of="PROTO-003=partial PROTO-004=in_progress"><strong>远程桌面：</strong>RDP 默认在内置标签页中打开，该功能仍是部分完成；VNC 自 0.1.3 起在内置标签页中打开，仍在开发中，只在 macOS 上手动试过；系统客户端仍可选用。</li>
-        <li data-status-of="PROTO-108=planned PROTO-008=planned"><strong>SPICE、X2Go 和 Web 会话：</strong>SPICE 和 X2Go 计划通过外部客户端支持；Web 会话尚未实现。</li>
+        <li data-status-of="PROTO-108=planned"><strong>SPICE 和 X2Go：</strong>计划通过外部客户端支持。</li>
         <li><strong>打包：</strong>不在任何发行版的软件源中，也还没有 Flatpak；预览版的 .deb、.rpm、AppImage 和 .tar.gz 安装包均未签名。</li>
         <li><strong>成熟度：</strong>Linux 版主要在 CI 中检查；没有第三方安全审计。</li>
       </ul>

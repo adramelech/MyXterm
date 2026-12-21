@@ -5,9 +5,56 @@
   <id>tag:myxterm.org,2026:news-ar</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/ar/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news"/>
-  <updated>2026-12-19T00:00:00Z</updated>
+  <updated>2026-12-20T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.5: علامات تبويب في نوافذ مستقلة وإعادة اتصال تلقائية وأنفاق وملفات</title>
+    <id>tag:myxterm.org,2026-12-20:ar/news/myxterm-0-1-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/ar/news/myxterm-0-1-5"/>
+    <published>2026-12-20T00:00:00Z</published>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>ينقل MyXterm 0.1.5 علامات التبويب إلى نوافذ مستقلة، ويعيد وصل جلسات SSH المنقطعة، ويسجّل دخول الأنفاق، ويفتح جلسات الويب في علامة تبويب، ويدعم سبع لغات.</summary>
+    <content type="html">&lt;p&gt;صدر &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;MyXterm v0.1.5&lt;/a&gt; على GitHub. لم يكن هناك 0.1.4: عناصره في هذا الإصدار، كما &lt;a href=&quot;https://myxterm.org/ar/news/no-0-1-4-everything-in-0-1-5&quot;&gt;أعلنّا&lt;/a&gt;. شكرًا لكل من وصلت طلباته إلى هذا الإصدار. أرقام البلاغات بجانب كل عنصر.&lt;/p&gt;
+&lt;h2 id=&quot;ما-أ-ضيف&quot;&gt;ما أُضيف&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;علامات تبويب في نوافذ مستقلة والعودة منها&lt;/strong&gt;، ونقل جزء من علامة مقسّمة إلى علامة تبويب خاصة به (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;عدة جلسات في علامة تبويب مقسّمة واحدة&lt;/strong&gt;، مع إدخال مشترك صريح: يوضّح كل جزء هل يستقبل ما تكتبه، وإن لم يستقبل فلماذا (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;إعادة اتصال تلقائية&lt;/strong&gt; لجلسات SSH المنقطعة. معطّلة افتراضيًا، ولا تعمل أبدًا مع PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/327&quot;&gt;#327&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;الأنفاق تسجّل الدخول&lt;/strong&gt; بكلمة مرور أو keyboard-interactive أو رمز لمرة واحدة، ويمكن للجلسة المحفوظة أن تحمل تحويلات -L و-R و-D الخاصة بها، مع وكيل SOCKS بنقرة واحدة (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/335&quot;&gt;#335&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;جلسات الويب في علامة تبويب MyXterm&lt;/strong&gt;، على macOS فقط في هذا الإصدار (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/301&quot;&gt;#301&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;لوحة Files&lt;/strong&gt;: تحديد عدة عناصر، وتنزيل المجلدات، وDownload to...، وسحب الملفات إلى الخارج (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/369&quot;&gt;#369&lt;/a&gt;، &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/326&quot;&gt;#326&lt;/a&gt;)، وتحرير ملف بعيد في محررك الخاص بالضغط على F4، واختيار مجلد التنزيل (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/337&quot;&gt;#337&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;تحرير لصق متعدد الأسطر&lt;/strong&gt; قبل إرساله (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/302&quot;&gt;#302&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;قوائم النقر الأيمن&lt;/strong&gt; في حقول النص وفي الطرفية، وخطوط تُحمَّل من مجلد دون تثبيتها (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/332&quot;&gt;#332&lt;/a&gt;، &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/344&quot;&gt;#344&lt;/a&gt;، &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/391&quot;&gt;#391&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;حجم الواجهة&lt;/strong&gt; من 100 إلى 200 % (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/347&quot;&gt;#347&lt;/a&gt;)، وعرض علامات التبويب وقائمة «+» (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/358&quot;&gt;#358&lt;/a&gt;، &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/356&quot;&gt;#356&lt;/a&gt;)، وأيقونات للجلسات والمجلدات (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/343&quot;&gt;#343&lt;/a&gt;)، وتلوين الخلفية حسب البيئة (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/330&quot;&gt;#330&lt;/a&gt;)، وسجل الأوامر وملء الشاشة.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;سبع لغات للواجهة&lt;/strong&gt;: الروسية والألمانية والإسبانية والفرنسية والبرتغالية البرازيلية والأوكرانية والصينية المبسطة. وهي ترجمات آلية، تُختار من Settings &amp;gt; Language (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/305&quot;&gt;#305&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;المحوّلات والموجّهات القديمة&lt;/strong&gt;: خوارزميات SSH القديمة لكل جلسة، وkeyboard-interactive قبل كلمة المرور (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/346&quot;&gt;#346&lt;/a&gt;، &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/359&quot;&gt;#359&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows&lt;/strong&gt;: الفئة ADMIN وخيار «Open as administrator» للأصداف المحلية (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/360&quot;&gt;#360&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;وكلاء البرمجة عبر MCP&lt;/strong&gt;، معاينة على macOS وLinux. يحتاج كل اتصال وكل أمر إلى بطاقة موافقة منك. ينتظر Windows إصدارًا لاحقًا.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;ما-أ-صلح&quot;&gt;ما أُصلح&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;علامات RDP وVNC على Windows لم تعد تفتح نافذة وحدة تحكم (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/324&quot;&gt;#324&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;الجهاز الذي يرفض SFTP لم يعد يُفقد طرفيته (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/348&quot;&gt;#348&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;سحب التحديد إلى الأعلى يحتفظ بحرفه الأول (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/365&quot;&gt;#365&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;يمكن حذف سجلات الجلسات على Windows عندما لا يُكتب فيها بعد الآن (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/340&quot;&gt;#340&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;لا إعادة رسم لا نهائية مع نافذتين، وفحص التحديث لم يعد يعيد رسم كل نافذة.&lt;/li&gt;
+&lt;li&gt;إصلاحات في التخطيط مع أحجام الواجهة الكبيرة، ولا فواصل بين مربعات صورة RDP وVNC (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;في &lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;ملاحظات الإصدار&lt;/a&gt; كل بند.&lt;/p&gt;
+&lt;h2 id=&quot;لم-ي-ختبر&quot;&gt;لم يُختبر&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;لم يُؤكَّد سحب الملفات خارج لوحة Files يدويًا على أي نظام.&lt;/li&gt;
+&lt;li&gt;معظم هذه الدفعة لها اختبارات آلية فقط على Windows وLinux، ومنها نقل SFTP والتحويلات والإدخال المشترك ونقل علامات التبويب مع SSH.&lt;/li&gt;
+&lt;li&gt;علامات الويب: ظهرت صفحة عامة على macOS؛ لم يُفحص تسجيل الدخول ولا التنقل، ولم يُشغَّل التطبيق المعبأ.&lt;/li&gt;
+&lt;li&gt;MCP: جُرّب يدويًا على macOS فقط؛ لم يُجرَّب OpenCode ولا Linux.&lt;/li&gt;
+&lt;li&gt;لغات الواجهة غير الروسية، وقارئات الشاشة.&lt;/li&gt;
+&lt;li&gt;لا تستطيع الإصدارات الأقدم قراءة ملف جلسات حُفظ مع جلسات ويب أو أيقونات أو تلوين.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;التحديث&quot;&gt;التحديث&lt;/h2&gt;
+&lt;p&gt;نزّل 0.1.5 من &lt;a href=&quot;https://myxterm.org/ar/download&quot;&gt;صفحة التنزيل&lt;/a&gt;. تحقق من كل ملف منزَّل مقابل &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/ar/articles/is-myxterm-safe-to-install&quot;&gt;الطريقة&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;ما زال هناك خطأ أو نقص؟ ابدأ نقاشًا في &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; أو &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;افتح Issue&lt;/a&gt;. نصلح عادةً خلال ساعات، وفي أبعد الحالات خلال بضعة أيام.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>لا إصدار 0.1.4 منفصلًا: كل شيء يصل معًا في 0.1.5</title>
     <id>tag:myxterm.org,2026-12-19:ar/news/no-0-1-4-everything-in-0-1-5</id>

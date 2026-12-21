@@ -81,7 +81,7 @@
       <h1>快速入门：从源代码构建</h1>
       
       <p data-i18n="fact" class="doc-meta">来源：<a href="https://github.com/adramelech/MyXterm/blob/main/docs/BUILD_GUIDE.md">docs/BUILD_GUIDE.md</a>、README 和 <a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a>，渲染自提交 <code>d3c5c87</code>。</p>
-      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v0.1.3">v0.1.3</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。Windows 和 Linux 版本在 CI 中编译；Windows 版本曾在干净的 Windows Server 2022 上手动启动，并通过了自检；Linux 软件包在 CI 中于 10 个发行版上做过安装测试，但尚未在桌面环境中手动测试。请阅读此版本的<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>。</p>
+      <p data-i18n="fact" class="callout" role="note"><data class="rel" value="v0.1.5">v0.1.5</data> 是当前的稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。Windows 和 Linux 版本在 CI 中编译；Windows 版本曾在干净的 Windows Server 2022 上手动启动，并通过了自检；Linux 软件包在 CI 中于 10 个发行版上做过安装测试，但尚未在桌面环境中手动测试。请阅读此版本的<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>。</p>
 
       <p data-i18n="fact" class="lede">MyXterm 可在 macOS、Linux 和 Windows 上用 Rust 1.100 和 Cargo 从源代码构建：克隆仓库，然后运行 <code>cargo run --release -p myxterm-desktop</code>。</p>
 
@@ -165,15 +165,23 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p data-i18n="fact">“设置 &gt; 终端”中还有四个选项，默认都是关闭的 <span class="st st-partial">部分完成</span> <span class="id">TERM-124</span> <span class="st st-partial">部分完成</span> <span class="id">TERM-127</span>：</p>
       <ul data-i18n="fact">
         <li><strong>选中即复制</strong>：用鼠标选中的文本会在松开按键时进入剪贴板，与 PuTTY 一样。</li>
-        <li><strong>用鼠标粘贴</strong>：右键单击、中键单击或两者都可粘贴剪贴板内容。</li>
+        <li><strong>用鼠标粘贴</strong>：右键、中键或两者都会粘贴剪贴板内容。<strong>右键：复制或粘贴</strong>的行为与 Windows Terminal 相同：右键会复制所选文本并清除选区，没有选区时则粘贴。仅选中不会复制任何内容。</li>
         <li><strong>Ctrl+C 复制所选内容</strong>（Windows 和 Linux）：选中文本时，<kbd>Ctrl+C</kbd> 执行复制而不是中断，选区随之消失。没有选中内容时，<kbd>Ctrl+C</kbd> 照常中断。因此，选中了文本又需要停止命令时，请按两次 <kbd>Ctrl+C</kbd>：第一次复制，第二次中断。</li>
         <li><strong>Ctrl+V 粘贴</strong>（Windows 和 Linux）：<kbd>Ctrl+V</kbd> 的粘贴效果与 <kbd>Ctrl+Shift+V</kbd> 相同，同样要经过 Enter 确认检查。它是单独的选项，因为程序也会用到 <kbd>Ctrl+V</kbd>：vim 用它做块选择，Shell 用它把下一个按键原样输入。开启后，它们就收不到这个按键了。</li>
       </ul>
-      <p data-i18n="fact">在 PROD 会话中，这些选项永远不生效。<kbd>Ctrl+C</kbd> 始终中断，<kbd>Ctrl+V</kbd> 始终交给程序，鼠标也不会粘贴。选区会保留，窗格顶部的提示会指出该用 <kbd>Ctrl+Shift+C</kbd> 或 <kbd>Ctrl+Shift+V</kbd>。</p>
+      <p data-i18n="fact">在 PROD 会话中，这些选项永远不生效。<kbd>Ctrl+C</kbd> 始终中断，<kbd>Ctrl+V</kbd> 始终交给程序，鼠标也不会粘贴（启用<strong>右键：复制或粘贴</strong>时，右键仍会复制选区）。选区会保留，窗格顶部的提示会指出该用 <kbd>Ctrl+Shift+C</kbd> 或 <kbd>Ctrl+Shift+V</kbd>。</p>
 
       <h3 id="remote-desktop">远程桌面：rdp:// 和 vnc://，标签页中的 RDP</h3>
       <p data-i18n="fact">在“连接”框中（⌘K 或 Ctrl+Shift+K），输入 <code>rdp://user@host</code> 或 <code>vnc://host</code> 即可打开一个未保存的 RDP 或 VNC 会话：RDP 按已保存会话的方式打开，VNC 则用系统客户端打开。</p>
       <p data-i18n="fact">RDP 会话默认在 MyXterm 标签页中打开。“设置 &gt; 远程桌面 &gt; <strong>RDP 客户端</strong>”可选择“内置”或“系统应用”，每个会话也可以在编辑器的<strong>打开方式</strong>中单独选择。如果选了系统应用但没有安装，则在标签页中打开；经 SSH 隧道的会话则用系统应用打开。标签页在窗格内完成登录，只要服务器提供就使用网络级别身份验证（NLA）（不用 NLA 登录前会先询问），并运行在独立的辅助进程中，因此崩溃只会终止该标签页。文本和文件可双向复制粘贴。目前还没有：驱动器重定向、声音、多显示器、RD Gateway。听写和其他合成输入可以送达 Windows 控制台（11月30日已在 Windows Server 2022 实验机上验证）。每个 Linux 软件包都带有 RDP 辅助程序。</p>
+
+      <h3 id="vnc-viewer">VNC：自选查看器，以及 macOS 屏幕共享</h3>
+      <p data-i18n="fact">在系统应用中打开的 VNC 会话会使用 MyXterm 找到的第一个查看器。要使用其他查看器，例如从 <code>.zip</code> 解压出来的 TigerVNC，请在“设置 &gt; 远程桌面 &gt; <strong>VNC 查看器程序</strong>”中填入它的完整路径（Windows 上为 <code>.exe</code>；脚本和快捷方式会被拒绝）。它只会收到地址，绝不会收到密码，每次启动时都会重新检查该路径；打开后的提示会指出所用的程序。</p>
+      <p data-i18n="fact">连接 Mac 的屏幕共享：如果内置客户端提示不支持该安全类型，请在 Mac 上（系统设置 &gt; 通用 &gt; 共享 &gt; 屏幕共享，点按 <strong>i</strong> 按钮）开启<strong>VNC 查看器可使用密码控制屏幕</strong>并在那里设置密码，或使用支持 Apple 自有登录方式的查看器。</p>
+
+      <h3 id="interface-size">界面大小</h3>
+      <p data-i18n="fact">“设置 &gt; 外观 &gt; <strong>界面大小</strong>”会放大窗口里的一切：100 %（与之前相同）、110、125、150、175 或 200 %。它与操作系统使用的显示缩放无关，因此 100 % 缩放的大显示器也可以使用更大的菜单、标签页和文字。侧边栏、标签页、菜单、对话框、设置、文件面板和终端都会变大；终端字号以界面大小为基准，<kbd>Ctrl+=</kbd> 缩放仍可叠加使用。更改立即生效；终端会按新尺寸重新排版。远程桌面保持其分辨率，依然清晰。</p>
+      <p data-i18n="fact">由操作系统绘制的部分保持原有大小：macOS 菜单栏、Windows 和 Linux 的标题栏、文件对话框、鼠标指针。对新尺寸来说过小的窗口会自动放大；可拖到的最小尺寸在下次启动时随之更新。如果想在不更改设置的情况下快速试用，请用 <code>MYXTERM_UI_SCALE=1.25</code>（1.0 到 2.0）启动 MyXterm。已在自动化测试中检查；尚未在每个系统的屏幕上检查。</p>
 
       <h3 id="portable">便携模式（Windows .zip，Linux .tar.gz）</h3>
       <p data-i18n="fact">Windows 的 <code>.zip</code> 和 Linux 的 <code>.tar.gz</code> 自带一个 <code>MyXterm.portable</code> 文件，因此它们把设置、已保存的会话、日志和受信任的 SSH 主机保存在程序旁边的 <code>data</code> 文件夹中，不会向计算机的用户配置文件写入任何内容。已保存的密码仍留在保存它们的那台计算机的钥匙串里。<code>myxterm --paths</code> 会显示数据所在位置。安装程序从不会开启该模式。已在 CI 中验证；尚未在真实的 U 盘上验证。</p>

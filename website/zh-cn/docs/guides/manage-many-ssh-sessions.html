@@ -247,7 +247,7 @@ Host ams1-*
       <p data-i18n="fact">有两个规律值得注意。团队工具（Royal TS、Remote Desktop Manager，以及 Termius 的付费套餐）把清单放在服务器或共享文件上，以此解决“唯一可信来源”的问题；单用户工具则把这件事留给你。在机密方面，这些工具分得很清楚：有的什么都不存（PuTTY），有的自带加密存储，有的把这件事交给密码管理器。无论你用哪一种，都要确认迁移清单时是否连同密码一起带走。通常不应该这样。平台、价格和许可证请<a href="/zh-cn/alternatives">查看完整对比</a>。</p>
 
       <h2 id="myxterm">MyXterm 如何处理这些问题</h2>
-      <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong>当前稳定版为 <data class="rel" value="v0.1.3">v0.1.3</data>。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未进行代码签名。</strong>针对上述思路，现有的功能如下：</p>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong>当前稳定版为 <data class="rel" value="v0.1.5">v0.1.5</data>。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未进行代码签名。</strong>针对上述思路，现有的功能如下：</p>
       <ul data-i18n="fact">
         <li>带文件夹、收藏和环境标签的会话树；批量编辑和文件夹默认值尚未完成 <span class="st st-partial">部分完成</span> <span class="id">SESS-002</span>。</li>
         <li>导入 <code>~/.ssh/config</code>（Host、Match、HostName、User、Port、ProxyJump、ProxyCommand、IdentityFile、Include），按 <code>ssh</code> 的方式逐主机解析；无法确定路由的主机会被略过并列出名称，绝不会在缺少其跳板机的情况下导入 <span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>；还支持导入 MobaXterm、PuTTY 和 SecureCRT 的会话 <span class="st st-partial">部分完成</span> <span class="id">SESS-005</span> <span class="id">SESS-006</span> <span class="id">SESS-008</span>。</li>

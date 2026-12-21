@@ -695,6 +695,11 @@ kind = "plain"
 src = "Allow AI agents to use MyXterm"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.09aa8080204fc93c]
+kind = "plain"
+src = '''couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like "C:\Program Files\Editor\editor.exe" or "/Applications/My Editor.app/Contents/MacOS/editor"'''
+files = ["apps/desktop/src/platform.rs"]
+
 [msg.09e102d953c6f99a]
 kind = "plain"
 src = "this computer has no folder for MyXterm's data"
@@ -4145,6 +4150,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "safety"
 src = "{expected}  (known_hosts line {line})"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.3d084420ed5691e9]
+kind = "safety"
+src = "Updates install the next time MyXterm starts normally (not as administrator)."
+files = ["apps/desktop/src/updates.rs"]
 
 [msg.3d331da344262456]
 kind = "plain"
@@ -14849,6 +14859,11 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Can't copy the ssh command: {why}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.da0aeb49ac8cf7bc]
+kind = "plain"
+src = "Reverting works the next time MyXterm starts normally (not as administrator)."
+files = ["apps/desktop/src/update_view.rs"]
 
 [msg.da1c2d05961cccb2]
 kind = "plain"

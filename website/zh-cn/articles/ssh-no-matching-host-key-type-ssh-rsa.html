@@ -146,10 +146,10 @@ ssh -G old-switch | grep -i -E 'kexalgorithms|hostkeyalgorithms|ciphers'</code><
       <p data-i18n="fact">2026年12月4日，在装有系统自带 <code>OpenSSH_10.3p1</code> 的 macOS 26.6 上，我们用 <code>ssh</code> 连接一台只允许旧算法的本地测试服务器。只带 <code>ssh-rsa</code> 主机密钥、只支持 SHA-1 密钥交换、只支持 CBC 加密算法的服务器各自产生了表中的报错信息，对应的配置行也各自解决了自己的错误。RSA 密钥只有在加上 <code>PubkeyAcceptedAlgorithms +ssh-rsa</code> 之后才被接受。<code>diffie-hellman-group14-sha1</code> 和 <code>diffie-hellman-group1-sha1</code> 仍在 <code>ssh -Q kex</code> 的输出里；<code>ssh-dss</code> 不在 <code>ssh -Q key</code> 的输出里。我们没有在真实的 Cisco 或其他网络设备上测试，所以你的设备上 <q>Their offer</q> 的具体措辞会有所不同。</p>
 
       <h2 id="myxterm">MyXterm 如何处理旧算法</h2>
-      <p data-i18n="fact">我们开发 MyXterm，一款免费开源的 SSH 客户端和连接管理器；最新稳定版是 <data class="rel" value="v0.1.3">v0.1.3</data>。下面如实说明它目前如何对待这类设备。它有两个 SSH 引擎，可在“高级 SSH”中按会话选择。</p>
+      <p data-i18n="fact">我们开发 MyXterm，一款免费开源的 SSH 客户端和连接管理器；最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。下面如实说明它目前如何对待这类设备。它有两个 SSH 引擎，可在“高级 SSH”中按会话选择。</p>
       <ul data-i18n="fact">
         <li><strong>系统 OpenSSH</strong> 是 macOS 和 Linux 上的默认引擎。标签页运行的是你自己的 <code>ssh</code>，它会读取 <code>~/.ssh/config</code>，所以上面的 <code>Host</code> 块对 MyXterm 会话原样生效。MyXterm 不会自行传入算法选项，以便由你的配置说了算 <a class="src" href="#s-features">[11]</a>。DSA 的限制与在终端里相同。</li>
-        <li><strong>内置引擎</strong>是 Windows 上的默认引擎，在其他系统上可选。它不提供 SHA-1 的 <code>ssh-rsa</code> 主机密钥、SHA-1 密钥交换、CBC 加密算法和 DSA，目前也没有开关可以打开它们 <a class="src" href="#s-client">[12]</a>。为旧算法提供按主机的手动启用选项<span class="st st-planned">计划中</span> <span class="id">SSH-015</span>。在此之前，只提供 <code>ssh-rsa</code> 的设备无法用这个引擎连接。</li>
+        <li><strong>内置引擎</strong>是 Windows 上的默认引擎，在其他系统上可选。它不提供 SHA-1 的 <code>ssh-rsa</code> 主机密钥、SHA-1 密钥交换、CBC 加密算法和 DSA，目前也没有开关可以打开它们 <a class="src" href="#s-client">[12]</a>。为旧算法提供按主机的手动启用选项<span class="st st-partial">部分完成</span> <span class="id">SSH-015</span>。在此之前，只提供 <code>ssh-rsa</code> 的设备无法用这个引擎连接。</li>
       </ul>
       <p data-i18n="fact">我们没有在真实的旧网络设备上测试过 MyXterm。关于网络工程师的其他工具（串口控制台、Telnet、向不支持 SFTP 的设备使用 SCP），请参阅<a href="/zh-cn/docs/guides/network-engineer-ssh-serial-telnet">网络工程师指南</a>。</p>
 

@@ -82,7 +82,7 @@
       <h1>安全模型</h1>
       
       <p data-i18n="fact" class="doc-meta">来源：项目工程指南（§2、§3、§5）、<a href="https://github.com/adramelech/MyXterm/blob/main/docs/design/UI_SPEC.md">docs/design/UI_SPEC.md</a> §3 和 §5、<a href="https://github.com/adramelech/MyXterm/blob/main/SECURITY.md">SECURITY.md</a> 以及<a href="/zh-cn/docs/changelog">变更日志</a>，渲染自提交 <code>d3c5c87</code>。</p>
-      <p data-i18n="fact" class="lede">MyXterm 只在系统钥匙串中保存机密，绝不静默接受变更后的主机密钥，监听器默认绑定到回环地址，并用文字标明生产主机。它的最新稳定版是 <data class="rel" value="v0.1.3">v0.1.3</data>，尚未经过人工或第三方安全审计。</p>
+      <p data-i18n="fact" class="lede">MyXterm 只在系统钥匙串中保存机密，绝不静默接受变更后的主机密钥，监听器默认绑定到回环地址，并用文字标明生产主机。它的最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>，尚未经过人工或第三方安全审计。</p>
       <p data-i18n="fact" class="callout" role="note">MyXterm 尚未经过安全审计（计划在里程碑 M13 进行）；请参阅发行说明中的<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>。本页区分每个功能都必须遵守的<strong>规则</strong>与<strong>应用目前已有的保护</strong>。生产环境安全被定义为一套作为发布门槛的测试；该测试套件仍在计划中（<span class="id">SAFE-001</span>），因此目前的保护只是部分到位。</p>
 
       <h2 id="priorities">优先级</h2>
@@ -144,7 +144,7 @@
         <li><strong>备选：</strong>发送邮件到 <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a>，主题为 <code>SECURITY: &lt;short summary&gt;</code>。</li>
         <li>请不要为安全问题公开提交 Issue。切勿发送真实的凭据、私钥或客户数据；请使用虚构的值。</li>
       </ul>
-      <p data-i18n="fact"><strong>3 个工作日</strong>内确认收到，<strong>10 个工作日</strong>内给出初步评估，通过 GitHub Security Advisory 协调披露（通常不超过 90 天），并为每个修复添加永久的回归测试。受支持的版本：最新稳定版和上一个次版本会获得安全修复。最新稳定版是 <data class="rel" value="v0.1.3">v0.1.3</data>。</p>
+      <p data-i18n="fact"><strong>3 个工作日</strong>内确认收到，<strong>10 个工作日</strong>内给出初步评估，通过 GitHub Security Advisory 协调披露（通常不超过 90 天），并为每个修复添加永久的回归测试。受支持的版本：最新稳定版和上一个次版本会获得安全修复。最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。</p>
       </article>
       </div>
 

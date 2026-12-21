@@ -5,9 +5,56 @@
   <id>tag:myxterm.org,2026:news-he</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/he/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/he/news"/>
-  <updated>2026-12-19T00:00:00Z</updated>
+  <updated>2026-12-20T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm 0.1.5: לשוניות בחלונות משלהן, חיבור מחדש אוטומטי, tunnels וקבצים</title>
+    <id>tag:myxterm.org,2026-12-20:he/news/myxterm-0-1-5</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-0-1-5"/>
+    <published>2026-12-20T00:00:00Z</published>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>MyXterm 0.1.5 מעביר לשוניות לחלונות משלהן, מחבר מחדש sessions של SSH שנותקו, מאפשר התחברות ב־tunnels, פותח sessions של אתרים בלשונית ותומך בשבע שפות.</summary>
+    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;MyXterm v0.1.5&lt;/a&gt; פורסם ב־GitHub. לא הייתה גרסת 0.1.4: הפריטים שלה נמצאים בגרסה הזו, כפי ש־&lt;a href=&quot;https://myxterm.org/he/news/no-0-1-4-everything-in-0-1-5&quot;&gt;הודענו&lt;/a&gt;. תודה לכל מי שהבקשות שלהם הגיעו לכאן. מספרי ה־issues מופיעים ליד כל פריט.&lt;/p&gt;
+&lt;h2 id=&quot;added&quot;&gt;Added&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;לשוניות בחלונות משלהן וחזרה&lt;/strong&gt;, וחלונית של לשונית מפוצלת בלשונית משלה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;כמה sessions בלשונית מפוצלת אחת&lt;/strong&gt;, עם קלט משותף מפורש: כל חלונית מראה אם היא מקבלת את ההקלדה שלכם, ואם לא, למה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/342&quot;&gt;#342&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;חיבור מחדש אוטומטי&lt;/strong&gt; של sessions של SSH שנותקו. כבוי כברירת מחדל, ולעולם לא עבור PROD (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/327&quot;&gt;#327&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tunnels מתחברים&lt;/strong&gt; עם סיסמה, keyboard-interactive או קוד חד־פעמי, ו־session שמור יכול לשאת העברות -L, ‏-R ו־-D משלו, עם proxy מסוג SOCKS בקליק אחד (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/335&quot;&gt;#335&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Sessions של אתרים בלשונית של MyXterm&lt;/strong&gt;, ב־macOS בלבד בגרסה הזו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/301&quot;&gt;#301&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;פאנל Files&lt;/strong&gt;: בחירת כמה פריטים, הורדת תיקיות, Download to..., גרירת קבצים החוצה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/369&quot;&gt;#369&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/326&quot;&gt;#326&lt;/a&gt;), עריכת קובץ מרוחק בעורך שלכם עם F4 ובחירת תיקיית ההורדות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/337&quot;&gt;#337&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;עריכת הדבקה מרובת שורות&lt;/strong&gt; לפני שליחתה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/302&quot;&gt;#302&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;תפריטי קליק ימני&lt;/strong&gt; בשדות טקסט ובמסוף, ופונטים מתיקייה בלי להתקין אותם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/332&quot;&gt;#332&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/344&quot;&gt;#344&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/391&quot;&gt;#391&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;גודל ממשק&lt;/strong&gt; מ־100 עד 200 % (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/347&quot;&gt;#347&lt;/a&gt;), רוחב לשוניות ותפריט „+“ (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/358&quot;&gt;#358&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/356&quot;&gt;#356&lt;/a&gt;), אייקונים ל־sessions ולתיקיות (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/343&quot;&gt;#343&lt;/a&gt;), גוון רקע לפי סביבה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/330&quot;&gt;#330&lt;/a&gt;), היסטוריית פקודות ומסך מלא.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;שבע שפות ממשק&lt;/strong&gt;: רוסית, גרמנית, ספרדית, צרפתית, פורטוגזית ברזילאית, אוקראינית וסינית מפושטת. אלה תרגומי מכונה, ונבחרות ב־Settings &amp;gt; Language (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/305&quot;&gt;#305&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;מתגים וראוטרים ישנים&lt;/strong&gt;: אלגוריתמי SSH ישנים לכל session, ו־keyboard-interactive לפני סיסמה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/346&quot;&gt;#346&lt;/a&gt;, ‏&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/359&quot;&gt;#359&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows&lt;/strong&gt;: המחלקה ADMIN ו־„Open as administrator“ ל־shells מקומיים (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/360&quot;&gt;#360&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סוכני תכנות דרך MCP&lt;/strong&gt;, תצוגה מקדימה ב־macOS וב־Linux. כל חיבור וכל פקודה דורשים את כרטיס האישור שלכם. Windows ימתין לגרסה מאוחרת יותר.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;fixed&quot;&gt;Fixed&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;לשוניות RDP ו־VNC ב־Windows כבר לא פותחות חלון קונסולה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/324&quot;&gt;#324&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;מכשיר שדוחה SFTP כבר לא גורם לאובדן המסוף שלו (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/348&quot;&gt;#348&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;גרירת בחירה כלפי מעלה שומרת על התו הראשון שלה (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/365&quot;&gt;#365&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;אפשר למחוק לוגים של sessions ב־Windows כשכבר לא כותבים אליהם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/340&quot;&gt;#340&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;אין עוד ציור מחדש אינסופי עם שני חלונות, ובדיקת עדכון כבר לא מציירת מחדש כל חלון.&lt;/li&gt;
+&lt;li&gt;תיקוני פריסה בגדלי ממשק גדולים, וללא תפרים בין אריחי התמונה של RDP ו־VNC (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/354&quot;&gt;#354&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/releases/tag/v0.1.5&quot;&gt;הערות הגרסה&lt;/a&gt; יש כל רשומה.&lt;/p&gt;
+&lt;h2 id=&quot;not-tested&quot;&gt;Not tested&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;גרירת קבצים החוצה מפאנל Files לא אושרה ידנית באף מערכת.&lt;/li&gt;
+&lt;li&gt;רוב החבילה הזו כוללת ב־Windows וב־Linux בדיקות אוטומטיות בלבד, ובהן העברות SFTP, העברות פורטים, קלט משותף והעברת לשוניות עם SSH.&lt;/li&gt;
+&lt;li&gt;לשוניות אינטרנט: דף ציבורי הוצג ב־macOS; התחברות וניווט לא נבדקו, והאפליקציה הארוזה לא הופעלה.&lt;/li&gt;
+&lt;li&gt;MCP: נוסה ידנית רק ב־macOS; OpenCode ו־Linux לא.&lt;/li&gt;
+&lt;li&gt;שפות ממשק מלבד רוסית, וקוראי מסך.&lt;/li&gt;
+&lt;li&gt;גרסאות ישנות לא יכולות לקרוא קובץ sessions ששמור עם sessions של אתרים, אייקונים או גוון רקע.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;update&quot;&gt;Update&lt;/h2&gt;
+&lt;p&gt;הורידו את 0.1.5 מ־&lt;a href=&quot;https://myxterm.org/he/download&quot;&gt;דף ההורדה&lt;/a&gt;. בדקו כל קובץ מול &lt;code&gt;SHA256SUMS&lt;/code&gt; (&lt;a href=&quot;https://myxterm.org/he/articles/is-myxterm-safe-to-install&quot;&gt;איך&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;משהו עדיין לא עובד או חסר? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. בדרך כלל אנחנו מתקנים תוך שעות, ולכל היותר תוך כמה ימים.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>אין 0.1.4 נפרדת: הכול יוצא יחד ב־0.1.5</title>
     <id>tag:myxterm.org,2026-12-19:he/news/no-0-1-4-everything-in-0-1-5</id>

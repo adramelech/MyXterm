@@ -19,6 +19,22 @@ REPO = "https://github.com/adramelech/MyXterm"
 SCHEMA = "1.6.0"
 
 
+def check_plain_scalars(name: str, text: str) -> None:
+    """Refuse a value that YAML would misread: an unquoted ": " or " #" inside it.
+
+    winget validation rejected the 0.1.5 manifest for an unquoted colon in Description.
+    """
+    for n, line in enumerate(text.splitlines(), 1):
+        m = re.match(r"^\s*(?:- )?[A-Za-z][A-Za-z0-9]*: (.*)$", line)
+        if not m:
+            continue
+        value = m.group(1)
+        if value.startswith(('"', "'")):
+            continue
+        if ": " in value or " #" in value or value.endswith(":"):
+            raise SystemExit(f"{name}:{n}: quote this value, YAML would misread it: {value!r}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True, help="package version, e.g. 0.4.0")
@@ -66,8 +82,8 @@ PackageName: MyXterm
 PackageUrl: https://myxterm.org
 License: Apache-2.0
 LicenseUrl: {REPO}/blob/main/LICENSE
-ShortDescription: Free, open-source terminal, SSH and SFTP workstation for network and systems engineers.
-Description: MyXterm is a free, open-source (Apache-2.0) remote-infrastructure workstation for macOS, Windows and Linux: terminals, SSH, SFTP, tunnels, serial consoles, Telnet, RDP/VNC launchers and network tools, showing which host your keystrokes go to. No accounts, no telemetry.
+ShortDescription: "Free, open-source terminal, SSH and SFTP workstation for network and systems engineers."
+Description: "MyXterm is a free, open-source (Apache-2.0) remote-infrastructure workstation for macOS, Windows and Linux: terminals, SSH, SFTP, tunnels, serial consoles, Telnet, RDP/VNC launchers and network tools, showing which host your keystrokes go to. No accounts, no telemetry."
 Moniker: myxterm
 Tags:
   - ssh
@@ -84,6 +100,7 @@ ManifestVersion: {SCHEMA}
     out = pathlib.Path(a.out) / "manifests" / "a" / "adramelech" / "MyXterm" / a.version
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
+        check_plain_scalars(name, text)
         (out / name).write_text(text, encoding="utf-8")
         print(out / name)
     return 0

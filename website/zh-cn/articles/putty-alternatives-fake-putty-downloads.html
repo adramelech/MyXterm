@@ -134,7 +134,7 @@
             <tr><th scope="row"><a href="/zh-cn/windterm-alternative">WindTerm</a></th><td data-label="运行平台">Windows、macOS、Linux <a class="src" href="#s-windterm">[11]</a></td><td data-label="许可证">免费，商业使用也免费；部分开源 <a class="src" href="#s-windterm">[11]</a></td><td data-label="只从这里获取">github.com/kingToolbox/WindTerm，Releases</td></tr>
             <tr><th scope="row"><a href="/zh-cn/mobaxterm-alternative">MobaXterm</a> Home</th><td data-label="运行平台">Windows <a class="src" href="#s-moba">[12]</a></td><td data-label="许可证">免费的 Home 版有限制（12 个会话、2 条 SSH 隧道、4 个宏）；付费的 Professional 版 <a class="src" href="#s-moba">[12]</a></td><td data-label="只从这里获取">mobaxterm.mobatek.net</td></tr>
             <tr><th scope="row"><a href="/zh-cn/termius-alternative">Termius</a></th><td data-label="运行平台">Mac、Windows、Linux、iOS、Android <a class="src" href="#s-termius">[13]</a></td><td data-label="许可证">免费的 Starter 方案；付费方案 <a class="src" href="#s-termius">[13]</a></td><td data-label="只从这里获取">termius.com 以及从那里链接的应用商店</td></tr>
-            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.3">v0.1.3</data>)</th><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="许可证">免费，Apache-2.0，只有一个版本</td><td data-label="只从这里获取">myxterm.org/download，它链接到 github.com/adramelech/MyXterm，Releases</td></tr>
+            <tr><th scope="row">MyXterm (<data class="rel" value="v0.1.5">v0.1.5</data>)</th><td data-label="运行平台">macOS、Windows、Linux</td><td data-label="许可证">免费，Apache-2.0，只有一个版本</td><td data-label="只从这里获取">myxterm.org/download，它链接到 github.com/adramelech/MyXterm，Releases</td></tr>
           </tbody>
         </table>
       </div>
@@ -142,7 +142,7 @@
 
       <h2 id="myxterm">按同样的标准看 MyXterm</h2>
       <p data-i18n="fact">MyXterm 是我们开发的，所以它应该通过本文为 PuTTY 设定的检验。它只是部分通过，你应该知道是哪一部分。</p>
-      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.3">0.1.3</data> <span><strong><data class="rel" value="v0.1.3">v0.1.3</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
+      <p data-i18n="fact" class="strip" role="note"><data class="plate plate-ok rel-plate" value="v0.1.5">0.1.5</data> <span><strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></span> <span>各版本已在 macOS（Apple 芯片）、Windows 11 和 Ubuntu Linux 上测试；Linux 安装包还在 10 个发行版上做过安装测试</span> <span><a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a></span></p>
       <ul data-i18n="fact">
         <li><strong>macOS：已签名并经公证。</strong>构建带有开发者的 Apple Developer ID 签名和 Apple 的公证，你可以用 <code>spctl -a -vv /Applications/MyXterm.app</code> 检查这两点。<a href="/zh-cn/articles/is-myxterm-safe-to-install">MyXterm 安装安全吗？</a>给出了预期的输出。</li>
         <li><strong>Store 之外的 Windows 版本：未代码签名。</strong>GitHub Releases 上的 <code>.msi</code> 和 <code>.zip</code> 没有发布者签名，所以 SmartScreen 会发出警告，你也无法像对 PuTTY 那样确认是谁构建了这个文件。你能检查的是 SHA-256。</li>

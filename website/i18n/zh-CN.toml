@@ -2643,6 +2643,48 @@ fact = true
 src = '''<a href="https://github.com/adramelech/MyXterm/releases">All files on GitHub Releases</a> · Other systems: <a href="/download-windows">Windows</a>, <a href="/download-macos">macOS</a>'''
 tgt = '''<a href="https://github.com/adramelech/MyXterm/releases">GitHub Releases 上的所有文件</a> · 其他系统：<a href="/download-windows">Windows</a>、<a href="/download-macos">macOS</a>'''
 
+[segments.9b3215717c6e]
+pages = ["download-linux"]
+fact = true
+src = ".deb, .rpm, AppImage and .tar.gz, ARM64"
+tgt = ".deb、.rpm、AppImage 和 .tar.gz，ARM64"
+
+[segments.0d7eeb72aaec]
+pages = ["download-linux"]
+fact = true
+src = "<svg/>Linux ARM64 downloads"
+tgt = "<svg/>Linux ARM64 下载"
+
+[segments.758f82aaa123]
+pages = ["download-linux"]
+fact = true
+src = "64-bit ARM (aarch64), such as a Raspberry Pi 4 or 5 with a 64-bit system; Wayland or X11 and a Vulkan driver. Built and started in CI; not yet tested on real ARM hardware."
+tgt = "64 位 ARM（aarch64），例如运行 64 位系统的 Raspberry Pi 4 或 5；Wayland 或 X11，以及 Vulkan 驱动。已在 CI 中构建并启动；尚未在真实 ARM 硬件上测试。"
+
+[segments.21691ac1d498]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.deb, arm64 (Debian, Ubuntu)</span>'''
+tgt = '''<span class="dl-label">.deb, arm64（Debian、Ubuntu）</span>'''
+
+[segments.cea4064faec3]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.rpm, aarch64 (Fedora, RHEL, openSUSE)</span>'''
+tgt = '''<span class="dl-label">.rpm, aarch64（Fedora、RHEL、openSUSE）</span>'''
+
+[segments.09d2ee808c6c]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.AppImage, aarch64 (other distributions)</span>'''
+tgt = '''<span class="dl-label">.AppImage, aarch64（其他发行版）</span>'''
+
+[segments.608ff2a16a66]
+pages = ["download-linux"]
+fact = true
+src = '''<span class="dl-label">.tar.gz, aarch64 (other distributions)</span>'''
+tgt = '''<span class="dl-label">.tar.gz, aarch64（其他发行版）</span>'''
+
 [segments.83f55ec80f8d]
 pages = ["download-linux"]
 fact = true
@@ -2675,11 +2717,11 @@ pages = ["download-linux"]
 src = '''<a href="#linux">On Linux</a>'''
 tgt = '''<a href="#linux">在 Linux 上</a>'''
 
-[segments.5b5e1e5067ad]
+[segments.4ec9de45be19]
 pages = ["download-linux"]
 fact = true
-src = "<strong>x64 (x86_64).</strong> The packages are x64 only; ARM64 is a source-build target that is not built in CI."
-tgt = "<strong>x64（x86_64）。</strong>安装包仅提供 x64；ARM64 是从源代码构建的目标，CI 中不构建。"
+src = "<strong>x64 (x86_64) or 64-bit ARM (aarch64).</strong> Every release has x64 packages. ARM64 packages are built and started in CI and appear in their own list above once a release includes them; they have not been tested on real ARM hardware yet. Until then, build from source on ARM64."
+tgt = "<strong>x64（x86_64）或 64 位 ARM（aarch64）。</strong>每个版本都有 x64 安装包。ARM64 安装包在 CI 中构建并启动，一旦某个版本包含它们，就会出现在上方各自的列表中；它们尚未在真实 ARM 硬件上测试。在此之前，请在 ARM64 上从源码构建。"
 
 [segments.cd09877ee55d]
 pages = ["download-linux"]
@@ -4788,11 +4830,6 @@ fact = true
 src = '''<a href="#today">What works today</a>'''
 tgt = '''<a href="#today">目前可用的功能</a>'''
 
-[segments.130fc4ace926]
-pages = ["roadmap"]
-src = '''<a href="#next-0-1-5">Coming in 0.1.5</a>'''
-tgt = '''<a href="#next-0-1-5">0.1.5 即将带来</a>'''
-
 [segments.acc0d1d80bf4]
 pages = ["roadmap"]
 src = '''<a href="#done-0-1-3">Done (in 0.1.3)</a>'''
@@ -5190,60 +5227,6 @@ fact = true
 src = '''<a href="/docs/features">Full feature status, feature by feature</a>'''
 tgt = '''<a href="/docs/features">完整的功能状态，逐项列出</a>'''
 
-[segments.cc957bc743e5]
-pages = ["roadmap"]
-fact = true
-src = "Coming in 0.1.5 (0.1.4 folded in)"
-tgt = "0.1.5 即将带来（并入 0.1.4）"
-
-[segments.d799a4b055a5]
-pages = ["roadmap"]
-fact = true
-src = '''There is no separate 0.1.4: everything planned for it ships together with the 0.1.5 work as 0.1.5, after one full test by hand on Windows, macOS and Linux instead of two. 0.1.5 is planned for the end of December 2026, and the exact day will be announced in the <a href="/news">news</a>. As of 19 December 2026 none of it is released, and most of it has automated tests only.'''
-tgt = '''不再单独发布 0.1.4：原本为它计划的内容将与 0.1.5 的工作一起作为 0.1.5 发布，发布前在 Windows、macOS 和 Linux 上只做一轮完整的手动测试，而不是两轮。0.1.5 计划在 2026 年 12 月底发布，具体日期将在<a href="/news">新闻</a>中公布。截至 2026 年 12 月 19 日，这些内容都还没有发布，大部分目前只有自动化测试。'''
-
-[segments.d3d842ae5a29]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Interface:</strong> Russian, German, Spanish, French, Brazilian Portuguese, Ukrainian and Simplified Chinese, as machine-translated drafts that native speakers can help correct (<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>); interface size from 100 to 200 % (<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>); tab width (<a href="https://github.com/adramelech/MyXterm/issues/358">#358</a>) and a menu on the "+" button (<a href="https://github.com/adramelech/MyXterm/issues/356">#356</a>)'''
-tgt = '''<strong>界面：</strong>俄语、德语、西班牙语、法语、巴西葡萄牙语、乌克兰语和简体中文，目前是机器生成的草稿，欢迎母语者帮忙修正（<a href="https://github.com/adramelech/MyXterm/issues/305">#305</a>）；界面大小可在 100% 到 200% 之间调整（<a href="https://github.com/adramelech/MyXterm/issues/347">#347</a>）；标签页宽度（<a href="https://github.com/adramelech/MyXterm/issues/358">#358</a>）以及“+”按钮上的菜单（<a href="https://github.com/adramelech/MyXterm/issues/356">#356</a>）'''
-
-[segments.cfd35adaff99]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>SSH:</strong> keyboard-interactive before the password, for two-factor sign-in (<a href="https://github.com/adramelech/MyXterm/issues/359">#359</a>); port forwards per session (<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>); legacy algorithms per session for old switches and routers (<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>); Files that opens by itself per session (<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>)'''
-tgt = '''<strong>SSH：</strong>先尝试 keyboard-interactive 再尝试密码，用于双因素登录（<a href="https://github.com/adramelech/MyXterm/issues/359">#359</a>）；按会话配置端口转发（<a href="https://github.com/adramelech/MyXterm/issues/335">#335</a>）；按会话为老旧交换机和路由器启用旧算法（<a href="https://github.com/adramelech/MyXterm/issues/346">#346</a>）；按会话自动打开 Files（<a href="https://github.com/adramelech/MyXterm/issues/348">#348</a>）'''
-
-[segments.33338c926dae]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Windows:</strong> a shell as administrator in its own marked window, and an ADMIN mark on elevated local shells (<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>); no extra console window with RDP and VNC tabs (<a href="https://github.com/adramelech/MyXterm/issues/324">#324</a>)'''
-tgt = '''<strong>Windows：</strong>以管理员身份在单独的带标记窗口中打开 Shell，提权的本地 Shell 显示 ADMIN 标记（<a href="https://github.com/adramelech/MyXterm/issues/360">#360</a>）；RDP 和 VNC 标签页不再多出控制台窗口（<a href="https://github.com/adramelech/MyXterm/issues/324">#324</a>）'''
-
-[segments.1ff3345581f3]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Sessions:</strong> icons for sessions and folders (<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>); a background tint by environment, off by default (<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>); saved local shells under Local (<a href="https://github.com/adramelech/MyXterm/issues/361">#361</a>); opening a dropped session again reconnects it (<a href="https://github.com/adramelech/MyXterm/issues/327">#327</a>)'''
-tgt = '''<strong>会话：</strong>会话和文件夹图标（<a href="https://github.com/adramelech/MyXterm/issues/343">#343</a>）；按环境给背景着色，默认关闭（<a href="https://github.com/adramelech/MyXterm/issues/330">#330</a>）；已保存的本地 Shell 显示在 Local 下（<a href="https://github.com/adramelech/MyXterm/issues/361">#361</a>）；再次打开已断开的会话会重新连接（<a href="https://github.com/adramelech/MyXterm/issues/327">#327</a>）'''
-
-[segments.a79ca36605e0]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Terminal and files:</strong> command history (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>); right click copies or pastes (<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>); several entries at once and whole folders in the Files panel (<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>, <a href="https://github.com/adramelech/MyXterm/issues/326">#326</a>); editing a remote file in your own editor'''
-tgt = '''<strong>终端和文件：</strong>命令历史（<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>）；右键复制或粘贴（<a href="https://github.com/adramelech/MyXterm/issues/344">#344</a>）；在 Files 面板中一次处理多个条目和整个文件夹（<a href="https://github.com/adramelech/MyXterm/issues/369">#369</a>、<a href="https://github.com/adramelech/MyXterm/issues/326">#326</a>）；用你自己的编辑器编辑远程文件'''
-
-[segments.e347c46b82f5]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>In review for 0.1.5:</strong> full screen (<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>) and a mark on background tabs with new output (<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>)'''
-tgt = '''<strong>正在审查，计划放进 0.1.5：</strong>全屏（<a href="https://github.com/adramelech/MyXterm/issues/337">#337</a>），以及后台标签页有新输出时显示标记（<a href="https://github.com/adramelech/MyXterm/issues/322">#322</a>）'''
-
-[segments.3320dff8aa77]
-pages = ["roadmap"]
-fact = true
-src = '''<strong>Not usable yet:</strong> the groundwork for letting a local coding agent run commands over MCP (<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>) is not in release builds'''
-tgt = '''<strong>暂不可用：</strong>让本地编程代理通过 MCP 执行命令的基础功能（<a href="https://github.com/adramelech/MyXterm/issues/357">#357</a>）不在正式发布版中'''
-
 [segments.7403cb4934a4]
 pages = ["roadmap"]
 fact = true
@@ -5592,11 +5575,11 @@ fact = true
 src = "After 0.1.0"
 tgt = "0.1.0 之后"
 
-[segments.e471f3927a79]
+[segments.fd37b31b9111]
 pages = ["roadmap"]
 fact = true
-src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 19 December 2026."
-tgt = "用户在 GitHub Issues 和发布文章评论中提出的需求，状态截至 2026年12月19日。"
+src = "What users asked for in GitHub issues and in comments on the launch posts, with its state on 14 December 2026."
+tgt = "用户在 GitHub Issues 和发布文章评论中提出的需求，状态截至 2026年12月14日。"
 
 [segments.0bce59b244dd]
 pages = ["roadmap"]
@@ -5622,11 +5605,11 @@ fact = true
 src = '''Rebind keyboard shortcuts in Settings, and let Ctrl+PgUp / Ctrl+PgDn reach programs such as vim instead of switching tabs (<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>): Ctrl+PgUp / Ctrl+PgDn fixed in 0.1.3; rebinding shortcuts planned'''
 tgt = '''在“设置”中重新绑定键盘快捷键，并让 Ctrl+PgUp / Ctrl+PgDn 传给 vim 等程序，而不是切换标签页（<a href="https://github.com/adramelech/MyXterm/issues/201">#201</a>）：Ctrl+PgUp / Ctrl+PgDn 已在 0.1.3 中修复；重新绑定快捷键计划中'''
 
-[segments.599396eed2a4]
+[segments.05b9a1b474f4]
 pages = ["roadmap"]
 fact = true
-src = '''A command history panel with a filter, where a double-click pastes a command (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): built for 0.1.5, not released yet'''
-tgt = '''带过滤功能的命令历史面板，双击即可粘贴命令（<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>）：已为 0.1.5 完成，尚未发布'''
+src = '''A command history panel with a filter, where a double-click pastes a command (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>): planned'''
+tgt = '''带过滤功能的命令历史面板，双击即可粘贴命令（<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>）：计划中'''
 
 [segments.12255783c505]
 pages = ["roadmap"]
@@ -5819,18 +5802,6 @@ pages = ["roadmap"]
 fact = true
 src = '''0.1.3: the Windows 10 1809 window, a remembered Hosts view, Files panel and sidebar, a font picker and your own terminal colours, opt-in Ctrl+C / Ctrl+V, closing without the question, paste preview, manual session order, become root after sign-in, RDP keep-alive, and VNC in a MyXterm tab (<a href="/docs/changelog#v0.1.3">release notes</a>)'''
 tgt = '''0.1.3：Windows 10 1809 窗口、记住“主机”视图、“文件”面板和侧边栏、字体选择器和自定义终端配色、可选启用的 Ctrl+C / Ctrl+V、关闭时不再询问、粘贴预览、手动调整会话顺序、登录后切换为 root、RDP 保活，以及在 MyXterm 标签页中使用 VNC（<a href="/docs/changelog#v0.1.3">发行说明</a>）'''
-
-[segments.d4fab9b1c23d]
-pages = ["roadmap"]
-fact = true
-src = "End of December 2026"
-tgt = "2026 年 12 月底"
-
-[segments.d5badada5257]
-pages = ["roadmap"]
-fact = true
-src = '''0.1.5, which also carries everything planned for 0.1.4 (there is no separate 0.1.4): the interface in seven languages, interface size, two-factor sign-in, port forwards and legacy algorithms per session, the administrator shell on Windows, session icons and the environment tint; the exact day will be announced in the <a href="/news">news</a>'''
-tgt = '''0.1.5，同时包含原本为 0.1.4 计划的全部内容（不再单独发布 0.1.4）：界面支持七种语言、界面大小、双因素登录、按会话配置端口转发和旧算法、Windows 上的管理员 Shell、会话图标以及按环境着色；具体日期将在<a href="/news">新闻</a>中公布'''
 
 [segments.7c05274264fb]
 pages = ["roadmap"]
@@ -6150,11 +6121,11 @@ fact = true
 src = '''Session recording and audit for privileged access <span class="st st-planned">planned</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
 tgt = '''特权访问的会话录制和审计 <span class="st st-planned">计划中</span> <span class="id">REC-001</span> <span class="id">ENT-104</span>'''
 
-[segments.3d9eac5dc31c]
+[segments.09d2f7fb702f]
 pages = ["roadmap"]
 fact = true
-src = '''The app in the languages of this site <span class="st st-planned">planned</span> <span class="id">APP-111</span>'''
-tgt = '''应用提供本站所列的各种语言 <span class="st st-planned">计划中</span> <span class="id">APP-111</span>'''
+src = '''The app in the languages of this site <span class="st st-partial">partial</span> <span class="id">APP-111</span>'''
+tgt = '''应用提供本站所列的各种语言 <span class="st st-partial">部分完成</span> <span class="id">APP-111</span>'''
 
 [segments.e6fd0fb2af25]
 pages = ["roadmap"]
@@ -6316,6 +6287,12 @@ pages = ["privacy"]
 fact = true
 src = "Your sessions and settings stay in a local folder on your computer; secrets are stored only in the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)."
 tgt = "你的会话和设置保存在电脑上的本地文件夹中；机密只存放在系统钥匙串中（macOS 钥匙串、Windows 凭据管理器、Linux Secret Service）。"
+
+[segments.f0ecd6692dd3]
+pages = ["privacy"]
+fact = true
+src = "<strong>Web sessions</strong> (macOS) show a device's page in a MyXterm tab with the system's web engine (WebKit), which connects only to the address you saved and to hosts you allow. Each page keeps its cookies and cache in memory only; nothing of it is written to disk. The engine's fraudulent-website check is off, so device pages are never looked up in Apple's or Google's lists, and a page you open from there gets no phishing warning either. The system may still check certificates online (revocation), as it does for every app."
+tgt = "<strong>Web 会话</strong>（macOS）在 MyXterm 标签页中用系统的网页引擎（WebKit）显示设备的页面，它只连接你保存的地址和你允许的主机。每个页面的 Cookie 和缓存只保存在内存中，不会写入磁盘。引擎的欺诈网站检查已关闭，因此设备页面不会在 Apple 或 Google 的名单中被查询，从那里打开的页面也不会收到钓鱼警告。系统仍可能在线检查证书（吊销），对所有应用都是如此。"
 
 [segments.9e201e799340]
 pages = ["privacy"]
@@ -10242,11 +10219,11 @@ fact = true
 src = "<strong>Remote desktop:</strong> RDP opens in a built-in tab by default, which is still partial; VNC opens in a built-in tab since 0.1.3, still in progress and tried by hand on macOS only; the system client remains an option."
 tgt = "<strong>远程桌面：</strong>RDP 默认在内置标签页中打开，该功能仍是部分完成；VNC 自 0.1.3 起在内置标签页中打开，仍在开发中，只在 macOS 上手动试过；系统客户端仍可选用。"
 
-[segments.830bfa69db2c]
+[segments.bdc928ace02e]
 pages = ["remmina-alternative"]
 fact = true
-src = "<strong>SPICE, X2Go and web sessions:</strong> SPICE and X2Go are planned through external clients; web sessions are not built."
-tgt = "<strong>SPICE、X2Go 和 Web 会话：</strong>SPICE 和 X2Go 计划通过外部客户端支持；Web 会话尚未实现。"
+src = "<strong>SPICE and X2Go:</strong> planned through external clients."
+tgt = "<strong>SPICE 和 X2Go：</strong>计划通过外部客户端支持。"
 
 [segments.5c091b6e4aec]
 pages = ["remmina-alternative"]
@@ -13648,11 +13625,11 @@ fact = true
 src = "<strong>Copy on select</strong>: text you select with the mouse goes to the clipboard when you release the button, as in PuTTY."
 tgt = "<strong>选中即复制</strong>：用鼠标选中的文本会在松开按键时进入剪贴板，与 PuTTY 一样。"
 
-[segments.5bb67c874964]
+[segments.8e5662f98781]
 pages = ["docs/getting-started"]
 fact = true
-src = "<strong>Paste with the mouse</strong>: a right click, a middle click or either pastes the clipboard."
-tgt = "<strong>用鼠标粘贴</strong>：右键单击、中键单击或两者都可粘贴剪贴板内容。"
+src = "<strong>Paste with the mouse</strong>: a right click, a middle click or either pastes the clipboard. <strong>Right: copy or paste</strong> works as in Windows Terminal: a right click copies the selected text and clears the selection, or pastes when nothing is selected. Selecting alone copies nothing."
+tgt = "<strong>用鼠标粘贴</strong>：右键、中键或两者都会粘贴剪贴板内容。<strong>右键：复制或粘贴</strong>的行为与 Windows Terminal 相同：右键会复制所选文本并清除选区，没有选区时则粘贴。仅选中不会复制任何内容。"
 
 [segments.fae3403ecfcc]
 pages = ["docs/getting-started"]
@@ -13666,11 +13643,11 @@ fact = true
 src = "<strong>Ctrl+V pastes</strong> (Windows and Linux): <kbd>Ctrl+V</kbd> pastes as <kbd>Ctrl+Shift+V</kbd> does, through the same Enter check. It is a separate option because programs use <kbd>Ctrl+V</kbd> too: vim for block selection, and shells to type the next key as it is. With it on, they no longer get it."
 tgt = "<strong>Ctrl+V 粘贴</strong>（Windows 和 Linux）：<kbd>Ctrl+V</kbd> 的粘贴效果与 <kbd>Ctrl+Shift+V</kbd> 相同，同样要经过 Enter 确认检查。它是单独的选项，因为程序也会用到 <kbd>Ctrl+V</kbd>：vim 用它做块选择，Shell 用它把下一个按键原样输入。开启后，它们就收不到这个按键了。"
 
-[segments.18ab0df71e84]
+[segments.d1c5a8d42a48]
 pages = ["docs/getting-started"]
 fact = true
-src = "In PROD sessions these options never apply. <kbd>Ctrl+C</kbd> always interrupts, <kbd>Ctrl+V</kbd> always goes to the program, and the mouse never pastes. The selection stays, and a note at the top of the pane names <kbd>Ctrl+Shift+C</kbd> or <kbd>Ctrl+Shift+V</kbd>."
-tgt = "在 PROD 会话中，这些选项永远不生效。<kbd>Ctrl+C</kbd> 始终中断，<kbd>Ctrl+V</kbd> 始终交给程序，鼠标也不会粘贴。选区会保留，窗格顶部的提示会指出该用 <kbd>Ctrl+Shift+C</kbd> 或 <kbd>Ctrl+Shift+V</kbd>。"
+src = "In PROD sessions these options never apply. <kbd>Ctrl+C</kbd> always interrupts, <kbd>Ctrl+V</kbd> always goes to the program, and the mouse never pastes (a right click with <strong>Right: copy or paste</strong> still copies a selection). The selection stays, and a note at the top of the pane names <kbd>Ctrl+Shift+C</kbd> or <kbd>Ctrl+Shift+V</kbd>."
+tgt = "在 PROD 会话中，这些选项永远不生效。<kbd>Ctrl+C</kbd> 始终中断，<kbd>Ctrl+V</kbd> 始终交给程序，鼠标也不会粘贴（启用<strong>右键：复制或粘贴</strong>时，右键仍会复制选区）。选区会保留，窗格顶部的提示会指出该用 <kbd>Ctrl+Shift+C</kbd> 或 <kbd>Ctrl+Shift+V</kbd>。"
 
 [segments.23557a27dcea]
 pages = ["docs/getting-started"]
@@ -13689,6 +13666,42 @@ pages = ["docs/getting-started"]
 fact = true
 src = "RDP sessions open in a MyXterm tab by default. Settings &gt; Remote desktop &gt; <strong>RDP client</strong> chooses Built-in or System app, and each session can choose for itself in the editor under <strong>Open in</strong>. If the system app is chosen but none is installed, the tab opens; a session through an SSH tunnel opens in the system app. The tab signs in inside the pane, uses Network Level Authentication whenever the server offers it (and asks first before signing in without it), and runs in its own helper process, so a crash ends only that tab. Text and files can be copied and pasted both ways. Not there yet: drives, sound, several monitors, RD Gateway. Dictation and other synthetic typing reach Windows consoles (checked on a Windows Server 2022 lab machine on 30 November). Every Linux package carries the RDP helper."
 tgt = "RDP 会话默认在 MyXterm 标签页中打开。“设置 &gt; 远程桌面 &gt; <strong>RDP 客户端</strong>”可选择“内置”或“系统应用”，每个会话也可以在编辑器的<strong>打开方式</strong>中单独选择。如果选了系统应用但没有安装，则在标签页中打开；经 SSH 隧道的会话则用系统应用打开。标签页在窗格内完成登录，只要服务器提供就使用网络级别身份验证（NLA）（不用 NLA 登录前会先询问），并运行在独立的辅助进程中，因此崩溃只会终止该标签页。文本和文件可双向复制粘贴。目前还没有：驱动器重定向、声音、多显示器、RD Gateway。听写和其他合成输入可以送达 Windows 控制台（11月30日已在 Windows Server 2022 实验机上验证）。每个 Linux 软件包都带有 RDP 辅助程序。"
+
+[segments.ef01bc673052]
+pages = ["docs/getting-started"]
+fact = true
+src = "VNC: your own viewer, and macOS Screen Sharing"
+tgt = "VNC：自选查看器，以及 macOS 屏幕共享"
+
+[segments.1790e5260569]
+pages = ["docs/getting-started"]
+fact = true
+src = "VNC sessions that open in the system app use the first viewer MyXterm finds. To use another one, for example TigerVNC unpacked from its <code>.zip</code>, enter its full path in Settings &gt; Remote desktop &gt; <strong>VNC viewer program</strong> (on Windows an <code>.exe</code>; scripts and shortcuts are refused). It gets only the address, never a password, and the path is checked again every time it starts; the note after opening names the program."
+tgt = "在系统应用中打开的 VNC 会话会使用 MyXterm 找到的第一个查看器。要使用其他查看器，例如从 <code>.zip</code> 解压出来的 TigerVNC，请在“设置 &gt; 远程桌面 &gt; <strong>VNC 查看器程序</strong>”中填入它的完整路径（Windows 上为 <code>.exe</code>；脚本和快捷方式会被拒绝）。它只会收到地址，绝不会收到密码，每次启动时都会重新检查该路径；打开后的提示会指出所用的程序。"
+
+[segments.e8dd4a75fcd6]
+pages = ["docs/getting-started"]
+fact = true
+src = "Connecting to a Mac's Screen Sharing: if the built-in client reports that the security type is not supported, turn on <strong>VNC viewers may control screen with password</strong> on the Mac (System Settings &gt; General &gt; Sharing &gt; Screen Sharing, the <strong>i</strong> button) and set a password there, or use a viewer that supports Apple's own sign-in."
+tgt = "连接 Mac 的屏幕共享：如果内置客户端提示不支持该安全类型，请在 Mac 上（系统设置 &gt; 通用 &gt; 共享 &gt; 屏幕共享，点按 <strong>i</strong> 按钮）开启<strong>VNC 查看器可使用密码控制屏幕</strong>并在那里设置密码，或使用支持 Apple 自有登录方式的查看器。"
+
+[segments.e0a25caeb6dc]
+pages = ["docs/getting-started"]
+fact = true
+src = "Interface size"
+tgt = "界面大小"
+
+[segments.1165131fe059]
+pages = ["docs/getting-started"]
+fact = true
+src = "Settings &gt; Appearance &gt; <strong>Interface size</strong> makes everything in the window larger: 100 % (as before), 110, 125, 150, 175 or 200 %. It is independent of the display scale your operating system uses, so a large monitor at 100 % can have larger menus, tabs and text. The sidebar, tabs, menus, dialogs, Settings, the Files panel and the terminal all grow; the terminal font size counts from the interface size, and <kbd>Ctrl+=</kbd> zoom still works on top. The change applies at once; the terminals reflow to the new size. Remote desktops keep their resolution and stay sharp."
+tgt = "“设置 &gt; 外观 &gt; <strong>界面大小</strong>”会放大窗口里的一切：100 %（与之前相同）、110、125、150、175 或 200 %。它与操作系统使用的显示缩放无关，因此 100 % 缩放的大显示器也可以使用更大的菜单、标签页和文字。侧边栏、标签页、菜单、对话框、设置、文件面板和终端都会变大；终端字号以界面大小为基准，<kbd>Ctrl+=</kbd> 缩放仍可叠加使用。更改立即生效；终端会按新尺寸重新排版。远程桌面保持其分辨率，依然清晰。"
+
+[segments.dddc40c87ccf]
+pages = ["docs/getting-started"]
+fact = true
+src = "What the operating system draws keeps its size: the macOS menu bar, the Windows and Linux title bars, file dialogs, the mouse pointer. A window too small for the new size grows; the smallest size you can drag it to follows at the next start. For a quick try without changing the setting, start MyXterm with <code>MYXTERM_UI_SCALE=1.25</code> (1.0 to 2.0). Checked in automated tests; not yet checked on screen on every system."
+tgt = "由操作系统绘制的部分保持原有大小：macOS 菜单栏、Windows 和 Linux 的标题栏、文件对话框、鼠标指针。对新尺寸来说过小的窗口会自动放大；可拖到的最小尺寸在下次启动时随之更新。如果想在不更改设置的情况下快速试用，请用 <code>MYXTERM_UI_SCALE=1.25</code>（1.0 到 2.0）启动 MyXterm。已在自动化测试中检查；尚未在每个系统的屏幕上检查。"
 
 [segments.a090f2a4bfd3]
 pages = ["docs/getting-started"]
@@ -21766,11 +21779,11 @@ fact = true
 src = "Legacy algorithms per host, never silently"
 tgt = "按主机启用旧算法，绝不静默启用"
 
-[segments.55ccc222cd9a]
+[segments.e27e3a4a03a9]
 pages = ["docs/guides/network-engineer-ssh-serial-telnet"]
 fact = true
-src = '''Per-session algorithm order <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; per-host legacy opt-in <span class="st st-planned">planned</span> <span class="id">SSH-015</span>'''
-tgt = '''按会话设置算法顺序 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；按主机选择启用旧算法 <span class="st st-planned">计划中</span> <span class="id">SSH-015</span>'''
+src = '''Per-session algorithm order <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; per-host legacy opt-in <span class="st st-partial">partial</span> <span class="id">SSH-015</span>'''
+tgt = '''按会话设置算法顺序 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；按主机选择启用旧算法 <span class="st st-partial">部分完成</span> <span class="id">SSH-015</span>'''
 
 [segments.4468304b052d]
 pages = ["docs/guides/network-engineer-ssh-serial-telnet"]
@@ -29846,11 +29859,11 @@ fact = true
 src = "<strong>No button bar or Command Manager.</strong> Run command on hosts covers one-off commands, but there is no saved, clickable command list yet."
 tgt = "<strong>没有按钮栏，也没有 Command Manager。</strong>“在主机上运行命令”可以处理一次性命令，但目前还没有可点击的已保存命令列表。"
 
-[segments.1f21181ba006]
+[segments.707e7b3b9ab6]
 pages = ["articles/securecrt-alternatives-network-engineers"]
 fact = true
-src = '''<strong>Old devices:</strong> no Telnet/TLS and no SSH-1. The order of SSH algorithms can be set per session <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; a per-host opt-in for legacy algorithms is <span class="st st-planned">planned</span> <span class="id">SSH-015</span>.'''
-tgt = '''<strong>老旧设备：</strong>不支持 Telnet/TLS，也不支持 SSH-1。可以按会话设置 SSH 算法的顺序 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；按主机选择性启用旧版算法 <span class="st st-planned">计划中</span> <span class="id">SSH-015</span>。'''
+src = '''<strong>Old devices:</strong> no Telnet/TLS and no SSH-1. The order of SSH algorithms can be set per session <span class="st st-partial">partial</span> <span class="id">SSH-106</span>; a per-host opt-in for legacy algorithms is <span class="st st-partial">partial</span> <span class="id">SSH-015</span>.'''
+tgt = '''<strong>老旧设备：</strong>不支持 Telnet/TLS，也不支持 SSH-1。可以按会话设置 SSH 算法的顺序 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；按主机选择性启用旧版算法 <span class="st st-partial">部分完成</span> <span class="id">SSH-015</span>。'''
 
 [segments.9060863f4dd9]
 pages = ["articles/securecrt-alternatives-network-engineers"]
@@ -31732,11 +31745,11 @@ fact = true
 src = '''<strong>System OpenSSH</strong> is the default on macOS and Linux. The tab runs your own <code>ssh</code>, which reads <code>~/.ssh/config</code>, so the <code>Host</code> block above works for MyXterm sessions as it is. MyXterm doesn't pass algorithm options of its own, so that your configuration stays in charge <a href="#s-features" class="src">[11]</a>. The DSA limit is the same as in a terminal.'''
 tgt = '''<strong>系统 OpenSSH</strong> 是 macOS 和 Linux 上的默认引擎。标签页运行的是你自己的 <code>ssh</code>，它会读取 <code>~/.ssh/config</code>，所以上面的 <code>Host</code> 块对 MyXterm 会话原样生效。MyXterm 不会自行传入算法选项，以便由你的配置说了算 <a href="#s-features" class="src">[11]</a>。DSA 的限制与在终端里相同。'''
 
-[segments.89da1461b243]
+[segments.f4ebe379cec5]
 pages = ["articles/ssh-no-matching-host-key-type-ssh-rsa"]
 fact = true
-src = '''<strong>The built-in engine</strong> is the default on Windows and optional elsewhere. It offers no SHA-1 <code>ssh-rsa</code> host keys, no SHA-1 key exchange, no CBC ciphers and no DSA, and it has no switch for them yet <a href="#s-client" class="src">[12]</a>. A per-host opt-in for legacy algorithms is <span class="st st-planned">planned</span> <span class="id">SSH-015</span>. Until then, a device that offers only <code>ssh-rsa</code> can't be reached with this engine.'''
-tgt = '''<strong>内置引擎</strong>是 Windows 上的默认引擎，在其他系统上可选。它不提供 SHA-1 的 <code>ssh-rsa</code> 主机密钥、SHA-1 密钥交换、CBC 加密算法和 DSA，目前也没有开关可以打开它们 <a href="#s-client" class="src">[12]</a>。为旧算法提供按主机的手动启用选项<span class="st st-planned">计划中</span> <span class="id">SSH-015</span>。在此之前，只提供 <code>ssh-rsa</code> 的设备无法用这个引擎连接。'''
+src = '''<strong>The built-in engine</strong> is the default on Windows and optional elsewhere. It offers no SHA-1 <code>ssh-rsa</code> host keys, no SHA-1 key exchange, no CBC ciphers and no DSA, and it has no switch for them yet <a href="#s-client" class="src">[12]</a>. A per-host opt-in for legacy algorithms is <span class="st st-partial">partial</span> <span class="id">SSH-015</span>. Until then, a device that offers only <code>ssh-rsa</code> can't be reached with this engine.'''
+tgt = '''<strong>内置引擎</strong>是 Windows 上的默认引擎，在其他系统上可选。它不提供 SHA-1 的 <code>ssh-rsa</code> 主机密钥、SHA-1 密钥交换、CBC 加密算法和 DSA，目前也没有开关可以打开它们 <a href="#s-client" class="src">[12]</a>。为旧算法提供按主机的手动启用选项<span class="st st-partial">部分完成</span> <span class="id">SSH-015</span>。在此之前，只提供 <code>ssh-rsa</code> 的设备无法用这个引擎连接。'''
 
 [segments.c7abe2cc71e2]
 pages = ["articles/ssh-no-matching-host-key-type-ssh-rsa"]

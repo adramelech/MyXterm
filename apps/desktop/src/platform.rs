@@ -564,6 +564,27 @@ pub fn split_command(line: &str, windows: bool) -> Result<Vec<String>, String> {
     Ok(words)
 }
 
+/// The words of the Edit with setting: when the whole trimmed text has no quotes and names an existing file, it is the
+/// program, spaces and all (`C:\Program Files\Sublime Text\sublime_text.exe`, issue #436; no arguments); otherwise
+/// [`split_command`]. Never run through a shell.
+pub fn editor_words(setting: &str, windows: bool) -> Result<Vec<String>, String> {
+    let line = setting.trim();
+    if !line.is_empty()
+        && !line.contains(['"', '\''])
+        && line.contains(char::is_whitespace)
+        && std::path::Path::new(line).is_file()
+    {
+        return Ok(vec![line.to_string()]);
+    }
+    split_command(line, windows)
+}
+
+/// Whether a program that failed to start may be a path with spaces that was typed without quotes.
+fn may_need_quotes(setting: &str) -> bool {
+    let line = setting.trim();
+    !line.contains(['"', '\'']) && line.contains(char::is_whitespace)
+}
+
 /// Programs that open a file with whatever the system associates with its type (so a remote `.command`, `.bat`,
 /// `.js` or `.desktop` would run, R1 B1). "Edit with" refuses them; `open` is allowed only with `-t`, `-e`, `-a` or
 /// `-b` (an editor named).
@@ -600,7 +621,7 @@ pub fn editor_argv(
     use std::ffi::OsString;
     let setting = setting.trim();
     if !setting.is_empty() {
-        let words = split_command(setting, os == EditorOs::Windows).map_err(|e| {
+        let words = editor_words(setting, os == EditorOs::Windows).map_err(|e| {
             tr!(
                 ctx = "edit with setting",
                 "{setting}: {why}",
@@ -707,6 +728,12 @@ pub fn open_in_editor(setting: &str, file: &std::path::Path) -> Result<(), Strin
             });
             Ok(())
         }
+        Err(e) if may_need_quotes(setting) => Err(tr!(
+            "couldn't start “{program}” ({e}); set {setting}. If the program's path has spaces, put it in double quotes, like \"C:\\Program Files\\Editor\\editor.exe\" or \"/Applications/My Editor.app/Contents/MacOS/editor\"",
+            program = argv[0].to_string_lossy(),
+            e = e,
+            setting = edit_with_setting()
+        )),
         Err(e) => Err(tr!(
             "couldn't start “{program}” ({e}); set {setting}",
             program = argv[0].to_string_lossy(),
@@ -719,6 +746,51 @@ pub fn open_in_editor(setting: &str, file: &std::path::Path) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Issue #436: an unquoted program path with spaces that names an existing file is one word; quotes, arguments
+    /// and a missing file keep the command-line rules (and a failed start suggests quoting).
+    #[test]
+    fn edit_with_accepts_an_unquoted_path_with_spaces() {
+        let dir = std::env::temp_dir().join(format!("myxterm ed test {}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let prog = dir.join("sub lime text.exe");
+        std::fs::write(&prog, b"x").expect("file");
+        let p = prog.to_string_lossy().to_string();
+        for windows in [false, true] {
+            assert_eq!(editor_words(&p, windows), Ok(vec![p.clone()]));
+            assert_eq!(
+                editor_words(&format!("  {p}  "), windows),
+                Ok(vec![p.clone()])
+            );
+        }
+        // Quoted still works, with and without arguments.
+        assert_eq!(editor_words(&format!("\"{p}\""), true), Ok(vec![p.clone()]));
+        assert_eq!(
+            editor_words(&format!("\"{p}\" --wait"), true),
+            Ok(vec![p.clone(), "--wait".into()])
+        );
+        // A file plus arguments is not a file: split as before.
+        let with_args = format!("{p} --wait");
+        assert!(editor_words(&with_args, true).expect("split").len() > 1);
+        // The whole path through editor_argv: one program word, the file appended.
+        let argv =
+            editor_argv(&p, std::path::Path::new("a.txt"), EditorOs::Linux, None).expect("argv");
+        assert_eq!(argv.len(), 2);
+        assert_eq!(argv[0], std::ffi::OsString::from(&p));
+        // A path that doesn't exist is split into words; a failed start says to quote.
+        let missing = dir
+            .join("no such dir")
+            .join("ed.exe")
+            .to_string_lossy()
+            .to_string();
+        assert!(editor_words(&missing, true).expect("split").len() > 1);
+        assert!(may_need_quotes(&missing));
+        assert!(!may_need_quotes("\"C:\\a b\\x.exe\""));
+        assert!(!may_need_quotes("gedit"));
+        let err = open_in_editor(&missing, std::path::Path::new("a.txt")).expect_err("not found");
+        assert!(err.contains("double quotes"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// Issue #337: a download folder that doesn't exist (`~/Downloads` on a localised Linux desktop before the fix,
     /// or a moved one) is created before the first download writes into it, instead of failing with "No such file

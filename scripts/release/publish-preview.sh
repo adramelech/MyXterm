@@ -92,7 +92,8 @@ while IFS=$'\t' read -r _ t _; do
 done <<< "$list"
 if [[ -n "$prev" ]]; then
   range="${prev}..${sha}"; since="Changes since \`${prev}\`"
-  log=$(git log --no-merges --format='- %h %s' "$range" | head -n 200)
+  # -n, not | head: head closing the pipe kills git log with SIGPIPE (exit 141 under pipefail) past 200 commits.
+  log=$(git log --no-merges -n 200 --format='- %h %s' "$range")
 else
   since="Latest changes (no earlier preview of \`main\` found)"
   log=$(git log --no-merges --format='- %h %s' -n 30 "$sha")

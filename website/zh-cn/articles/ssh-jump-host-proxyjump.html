@@ -144,7 +144,7 @@ rsync -av -e "ssh -J admin@bastion.example.com" ./site/ ops@10.20.0.15:/srv/site
       <p>请保留堡垒机自己的 SSH 日志：使用 ProxyJump 时，日志会显示谁连接过，以及他们接着去了哪个内部地址。</p>
 
       <h2 id="myxterm">MyXterm 中的跳板机</h2>
-      <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.3">v0.1.3</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
       <p data-i18n="fact">跳板机是每个已保存 SSH 会话的一项设置 <span class="st st-partial">部分完成</span> <span class="id">SSH-009</span> <a class="src" href="#s-mx">[6]</a>：</p>
       <ul data-i18n="fact">
         <li><strong>一个字段。</strong>会话编辑器的“网络”页面有一个<q>跳板机</q>字段，按顺序填写 ProxyJump 链，例如 <code>admin@bastion.example.com,netops@192.0.2.10:2222</code>。保存时会检查每一跳。</li>
