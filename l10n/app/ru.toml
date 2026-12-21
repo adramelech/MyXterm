@@ -7752,7 +7752,7 @@ draft = "machine"
 
 [msg.6e85ceb69365af19]
 src = "When an SSH session's server offers SFTP, the Files panel connects and opens by itself. A session can turn it off or on for itself in Edit session > Advanced SSH."
-tgt = "Если сервер SSH-сессии поддерживает SFTP, панель „Файлы“ подключается и открывается автоматически. Для отдельной сессии это можно отключить или включить в разделе «Правка сессии» > «Дополнительно SSH»."
+tgt = "Если сервер SSH-сессии поддерживает SFTP, панель «Файлы» подключается и открывается автоматически. Для отдельной сессии это можно отключить или включить в разделе «Изменить сессию» > «Расширенные настройки SSH»."
 draft = "machine"
 
 [msg.6e91c75c171d23eb]
@@ -11515,7 +11515,7 @@ draft = "machine"
 
 [msg.a68e5834c3d4bf83]
 src = "Header and footer lines"
-tgt = "Строки верхнего и нижнего колонтитула"
+tgt = "Строки начала и конца журнала"
 draft = "machine"
 
 [msg.a69283494dabd92e]
