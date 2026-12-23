@@ -143,6 +143,7 @@
         <li>Сессии SSH2 переносятся вместе с папками, хостом, портом и пользователем. Сессии Telnet, serial, RLogin и других типов пропускаются и подсчитываются; сессии SSH-1 пропускаются с указанием причины.</li>
         <li>Сохранённые пароли подсчитываются, но никогда не расшифровываются: сводка показывает, сколько паролей нужно ввести заново, и они попадут в хранилище ключей ОС. Настройки Firewall (jump) и пути к ключам показываются для проверки, а не применяются молча.</li>
       </ol>
+      <p>Пошагово, со скриптом для <code>~/.ssh/config</code>: <a href="/ru/articles/move-securecrt-sessions">как экспортировать сессии SecureCRT</a>.</p>
       <p data-i18n="fact" class="small muted">Импорт из SecureCRT проверен на модульных тестовых данных, но ещё не на большом реальном экспорте. Пожалуйста, <a href="https://github.com/adramelech/MyXterm/issues">сообщите</a>, если что-то не перенеслось, без имён хостов.</p>
 
       <h2 id="faq">Вопросы и ответы</h2>
@@ -227,7 +228,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>SecureCRT, SecureFX и VanDyke&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-23">23.12.2026</time></p>
     </div>
   </footer>
 </body>
