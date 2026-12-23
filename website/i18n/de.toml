@@ -1899,11 +1899,11 @@ pages = ["download-windows"]
 src = "First run: the SmartScreen warning"
 tgt = "Erster Start: die SmartScreen-Warnung"
 
-[segments.504484042bda]
+[segments.718e6434403b]
 pages = ["download-windows"]
 fact = true
-src = "<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. <strong>Signed builds are coming</strong>; once they are, this step goes away."
-tgt = "<strong>Releases und Vorschau-Builds.</strong> Die Windows-Builds von MyXterm sind noch nicht codesigniert, daher zeigt Windows SmartScreen <q>Der Computer wurde durch Windows geschützt</q> (Windows protected your PC) mit <q>Unbekannter Herausgeber</q> (Unknown publisher). Das ist bei einem unsignierten Build zu erwarten. <strong>Signierte Builds kommen</strong>; dann entfällt dieser Schritt."
+src = '''<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. On Windows 11 you can avoid the warning with the <a href="#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''<strong>Releases und Vorschau-Builds.</strong> Die Windows-Builds von MyXterm sind noch nicht codesigniert, daher zeigt Windows SmartScreen <q>Der Computer wurde durch Windows geschützt</q> (Windows protected your PC) mit <q>Unbekannter Herausgeber</q> (Unknown publisher). Das ist bei einem unsignierten Build zu erwarten. Unter Windows 11 vermeiden Sie die Warnung mit der Version aus dem <a href="#store">Microsoft Store</a>: Sie ist von Microsoft signiert.'''
 
 [segments.58104a57d96f]
 pages = ["download-windows", "download-macos"]
@@ -2128,11 +2128,11 @@ fact = true
 src = "Why does Windows SmartScreen warn about MyXterm?"
 tgt = "Warum warnt Windows SmartScreen vor MyXterm?"
 
-[segments.058ce2138534]
+[segments.17e636a8d5eb]
 pages = ["download-windows"]
 fact = true
-src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Signed builds are coming; don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
-tgt = "Weil die Windows-Builds, auch das stabile Release, noch nicht codesigniert sind; Windows zeigt daher „Unbekannter Herausgeber“. Bei einem Build, dessen SHA-256 Sie geprüft haben, wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“. Signierte Builds kommen; schalten Sie SmartScreen nicht ab. Die Version im Microsoft Store ist von Microsoft signiert."
+src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
+tgt = "Weil die Windows-Builds, auch das stabile Release, noch nicht codesigniert sind; Windows zeigt daher „Unbekannter Herausgeber“. Bei einem Build, dessen SHA-256 Sie geprüft haben, wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“. Schalten Sie SmartScreen nicht ab. Die Version im Microsoft Store ist von Microsoft signiert."
 
 [segments.742a9543a50a]
 pages = ["download-windows"]
@@ -33806,11 +33806,11 @@ fact = true
 src = '''Check the download first. In PowerShell, in the folder with the file: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; the result must equal the value on the download page or the file's line in <code>SHA256SUMS</code>.'''
 tgt = '''Prüfen Sie zuerst den Download. In PowerShell, im Ordner mit der Datei: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; das Ergebnis muss dem Wert auf der Download-Seite oder der Zeile der Datei in <code>SHA256SUMS</code> entsprechen.'''
 
-[segments.4553997895f3]
+[segments.021de8bb8693]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. Signed builds are coming; then this step goes away."
-tgt = "Weil die Windows-Dateien noch nicht code-signiert sind, zeigt SmartScreen <strong>Der Computer wurde durch Windows geschützt</strong> (Windows protected your PC) mit <strong>Unbekannter Herausgeber</strong> (Unknown publisher). Klicken Sie auf <strong>Weitere Informationen</strong> (More info), prüfen Sie, dass der Name <code>myxterm.exe</code> oder die heruntergeladene <code>.msi</code> ist, und dann auf <strong>Trotzdem ausführen</strong> (Run anyway). Schalten Sie SmartScreen nicht aus. Signierte Builds kommen; dann entfällt dieser Schritt."
+src = '''Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. On Windows 11 you can avoid the warning with the <a href="/download-windows#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''Weil die Windows-Dateien noch nicht code-signiert sind, zeigt SmartScreen <strong>Der Computer wurde durch Windows geschützt</strong> (Windows protected your PC) mit <strong>Unbekannter Herausgeber</strong> (Unknown publisher). Klicken Sie auf <strong>Weitere Informationen</strong> (More info), prüfen Sie, dass der Name <code>myxterm.exe</code> oder die heruntergeladene <code>.msi</code> ist, und dann auf <strong>Trotzdem ausführen</strong> (Run anyway). Schalten Sie SmartScreen nicht aus. Unter Windows 11 vermeiden Sie die Warnung mit der Version aus dem <a href="/download-windows#store">Microsoft Store</a>: Sie ist von Microsoft signiert.'''
 
 [segments.1ba0216b55cf]
 pages = ["articles/myxterm-on-windows"]

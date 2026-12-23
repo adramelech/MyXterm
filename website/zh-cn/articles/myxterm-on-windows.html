@@ -115,7 +115,7 @@ scoop install myxterm/myxterm</code></pre>
 
       <h2 id="first-run">首次运行：SmartScreen 警告和你原有的会话</h2>
       <p data-i18n="fact">先校验下载的文件。在 PowerShell 中，进入文件所在的文件夹：<code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>；结果必须与下载页面上的值，或 <code>SHA256SUMS</code> 中该文件那一行相同。</p>
-      <p data-i18n="fact">由于 Windows 文件尚未代码签名，SmartScreen 会显示<strong>“Windows 已保护你的电脑”</strong>（Windows protected your PC）和<strong>“未知发布者”</strong>（Unknown publisher）。点击<strong>“更多信息”</strong>（More info），确认名称是 <code>myxterm.exe</code> 或你下载的 <code>.msi</code>，然后点击<strong>“仍要运行”</strong>（Run anyway）。不要关闭 SmartScreen。签名版本即将推出，到时这一步就不需要了。</p>
+      <p data-i18n="fact">由于 Windows 文件尚未代码签名，SmartScreen 会显示<strong>“Windows 已保护你的电脑”</strong>（Windows protected your PC）和<strong>“未知发布者”</strong>（Unknown publisher）。点击<strong>“更多信息”</strong>（More info），确认名称是 <code>myxterm.exe</code> 或你下载的 <code>.msi</code>，然后点击<strong>“仍要运行”</strong>（Run anyway）。不要关闭 SmartScreen。在 Windows 11 上，可以改用 <a href="/zh-cn/download-windows#store">Microsoft Store</a> 版本来避免这个警告：该版本由 Microsoft 签名。</p>
       <p data-i18n="fact">MyXterm 打开时显示“主机”页面。如果想在不触及自己数据的情况下随便看看，可以用虚构的演示主机启动一次，这些主机不会被保存：<code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>。要带上你原有的会话，请使用“主机”页面上的<strong>导入</strong>，或命令面板：它能读取 MobaXterm 的 <code>.mxtsessions</code> 导出文件或 <code>MobaXterm.ini</code>、PuTTY 的会话 <code>.reg</code> 导出文件，以及 SecureCRT 的 XML 导出文件或 <code>Config</code> 文件夹。保存的密码绝不会被导入。</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="“主机”页面，已保存的会话带有 PROD、STG 和 LAB 标签，深色主题。"></a><figcaption>Windows 11 上的“主机”页面。演示主机使用文档专用地址。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
@@ -247,7 +247,7 @@ scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
     </div>
   </footer>
 </body>
