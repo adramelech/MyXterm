@@ -306,6 +306,14 @@
           <li><strong>Збірки Windows для ARM64</strong> і збірка Linux для старіших систем (glibc 2.31, Ubuntu 20.04).</li>
           <li><strong>RDP без тонких ліній і розмиття за масштабу 125 % та інших дробових масштабів Windows:</strong> віддалений робочий стіл малюється у вашому реальному розмірі в пікселях, один до одного (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).</li>
           <li><strong>Вибір локальної оболонки:</strong> усі оболонки з <code>/etc/shells</code> під власними іменами, у випадному списку, з можливістю ввести власний шлях до оболонки (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).</li>
+          <li><strong>Облікові записи RDP без пароля:</strong> налаштування, яке каже, що порожній пароль задано навмисно (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>). <strong>Комбінації з клавішею Windows</strong>, наприклад Win+R, ідуть на віддалений робочий стіл, поки його вкладка у фокусі, а Ctrl+Alt+Del надсилається пунктом меню (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>).</li>
+          <li><strong>Ключі PuTTY з паролем (.ppk):</strong> MyXterm запитає пароль; зараз він такий ключ пропускає.</li>
+          <li><strong>Запит облікових даних:</strong> під час підключення лише за іменем хоста MyXterm запитає ім’я користувача й пароль, а збережена SSH-сесія зможе запитувати їх щоразу (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).</li>
+          <li><strong>Одне клацання в бічній панелі сесій</strong> переходить на вже відкриту вкладку цього хоста, подвійне відкриває нову (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>).</li>
+          <li><strong>Вставлення правою кнопкою у вкладках PROD</strong> як налаштування, типово вимкнене. Перевірка вставленого тексту на PROD залишається (<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>).</li>
+          <li><strong>Відкриття сесії або робочого простору з командного рядка</strong>, робочі простори на головній сторінці та налаштування кількості недавніх елементів (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>).</li>
+          <li><strong>Панель команд</strong> під деревом сесій, типово вимкнена: історія команд поточної вкладки з фільтром (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>).</li>
+          <li><strong>Виправлення:</strong> два й більше проміжних хостів із системним SSH-клієнтом (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), комбінації Alt+Shift у nano на Windows (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>) і кнопка закриття за п’яти й більше панелей (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>).</li>
           <li>Виправлення VNC для TurboVNC (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>, <a href="https://github.com/adramelech/MyXterm/issues/422">#422</a>) та дрібніші виправлення за повідомленнями з GitHub.</li>
         </ol>
         <p>Пізніше, у 0.1.7: панель Docker, зашифрована синхронізація з вашим WebDAV або S3, блокування застосунку, значок у треї та нотатки до сесій. Щоб про щось попросити або повідомити про помилку, почніть обговорення в <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> або <a href="https://github.com/adramelech/MyXterm/issues">створіть задачу (issue)</a>.</p>
@@ -459,7 +467,7 @@
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated" data-content="031f2e799c73">Оновлено <time datetime="2026-12-22">22.12.2026</time></p>
+      <p class="updated footer-updated" data-content="9cb88fc9a5ba">Оновлено <time datetime="2026-12-23">23.12.2026</time></p>
     </div>
   </footer>
 </body>
