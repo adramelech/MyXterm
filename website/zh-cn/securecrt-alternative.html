@@ -143,6 +143,7 @@
         <li>SSH2 会话会连同文件夹、主机、端口和用户一起导入。Telnet、串口、RLogin 等其他会话类型会被跳过并计数；SSH-1 会话会被跳过并注明原因。</li>
         <li>已保存的密码只计数，从不解码：摘要会告诉你有多少个需要重新输入，输入后会存入系统钥匙串。防火墙（跳板）设置和密钥路径只会列出供你核对，不会悄悄应用。</li>
       </ol>
+      <p>分步说明，附带生成 <code>~/.ssh/config</code> 的脚本：<a href="/zh-cn/articles/move-securecrt-sessions">如何导出 SecureCRT 会话</a>。</p>
       <p data-i18n="fact" class="small muted">SecureCRT 导入器目前只用单元测试的样例做过测试，还没有用大型的真实导出文件验证过。如果有内容没能导入，请<a href="https://github.com/adramelech/MyXterm/issues">报告</a>，注意不要附上主机名。</p>
 
       <h2 id="faq">常见问题</h2>
@@ -227,7 +228,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>SecureCRT、SecureFX 和 VanDyke 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得它们的认可或赞助。文中提到它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
     </div>
   </footer>
 </body>

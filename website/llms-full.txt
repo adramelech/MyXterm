@@ -918,6 +918,8 @@ For a wider look at free tools for serial consoles, Telnet and bulk commands, se
 3. SSH2 sessions come across with their folders, host, port and user. Telnet, serial, RLogin and other session types are skipped and counted; SSH-1 sessions are skipped with the reason.
 4. Saved passwords are counted, never decoded: the summary tells you how many to enter again, and they go into the OS keychain. Firewall (jump) settings and key paths are reported for you to check, not applied silently.
 
+Step by step, with a script for `~/.ssh/config`: [how to export SecureCRT sessions](https://myxterm.org/articles/move-securecrt-sessions).
+
 The SecureCRT importer is tested on unit fixtures, not yet against a large real export. Please [report](https://github.com/adramelech/MyXterm/issues) anything that doesn't come across, without hostnames.
 
 ### FAQ
@@ -6968,6 +6970,114 @@ Read on 21 December 2026. MyXterm statuses are from [features.toml](https://gith
 
 1. OpenBSD manual, sftp(1): [man.openbsd.org/sftp.1](https://man.openbsd.org/sftp.1)
 2. MyXterm: SFTP-002 to SFTP-108, XFER-001, XFER-002 and XFER-102 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml); pull requests [#318](https://github.com/adramelech/MyXterm/pull/318), [#400](https://github.com/adramelech/MyXterm/pull/400) and [#420](https://github.com/adramelech/MyXterm/pull/420)
+
+## How to export SecureCRT sessions and move them to OpenSSH or another client: How to export SecureCRT sessions and move them to another SSH client
+
+URL: https://myxterm.org/articles/move-securecrt-sessions · Last updated: 2026-12-23
+
+By Pavel Stegnii · Published 2026-12-23 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** In SecureCRT 7.3 or newer, choose Tools, Export Settings and save the XML file, or copy the `Config` folder, which holds one `.ini` file per session. From there, turn the SSH2 sessions into `~/.ssh/config` blocks with the script below, or import them into a client that reads SecureCRT files. Host, port, user and folders move cleanly. Passwords, keys and jump hosts need your attention.
+
+A SecureCRT session list is often the only complete inventory of a network: years of switches, routers and servers, sorted into folders. If you are staying with SecureCRT and only changing computers, use its own Import Settings command on the new machine [1] and you are done. This article is for the other case: you want the same list in OpenSSH or in a different client.
+
+### Where SecureCRT keeps its sessions
+
+Each session is a text file ending in `.ini`, in the `Sessions` subfolder of the configuration folder [2]. Folders in the session list are folders on disk. To find the place on your computer, open Options, Global Options and look at Configuration Paths [2]. The lines that matter look like this:
+
+```
+S:"Protocol Name"=SSH2
+S:"Hostname"=192.0.2.10
+S:"Username"=netops
+D:"[SSH2] Port"=00000016
+```
+
+Numbers are hexadecimal: `00000016` is port 22. Two kinds of file are not sessions: `Default.ini` holds the default settings, and `__FolderData__.ini` describes a folder.
+
+### Export SecureCRT sessions
+
+- **As XML.** Choose Export Settings from the Tools menu and pick a name for the file. The command exists in version 7.3 and newer, on Windows, macOS and Linux [1].
+- **As a folder.** Close SecureCRT and copy the whole `Config` folder. This also works when you have only a backup of the disk.
+
+**Mind the personal data.** SecureCRT can keep user names, passwords and logon information in a separate personal data folder. The export then has an option, Include Personal Configuration Data, that adds them to the XML file [1]. Leave it off unless you need the user names, and expect sessions without a user name if you do. Either way the file is a map of your network: move it over a channel you trust and delete the copies afterwards.
+
+### Convert the sessions to ~/.ssh/config
+
+For OpenSSH, each SSH2 session becomes a `Host` block [3]. This shell script reads a copy of the `Config` folder on macOS or Linux and writes a file called `securecrt-hosts`. It changes nothing in the folder:
+
+```
+cd Config    # your copy of the SecureCRT Config folder
+find Sessions -name '*.ini' ! -name '__FolderData__.ini' ! -name 'Default.ini' |
+while IFS= read -r f; do
+  get() { LC_ALL=C sed -n "s/^[SD]:\"$1\"=//p" "$f" | tr -d '\r' | head -n 1; }
+  [ "$(get 'Protocol Name')" = SSH2 ] || continue
+  name=${f#Sessions/}; name=${name%.ini}
+  port=$(get '\[SSH2\] Port'); user=$(get Username)
+  printf 'Host %s\n' "$(printf %s "$name" | tr '/ ' '--')"
+  printf '    HostName %s\n    Port %d\n' "$(get Hostname)" "0x${port:-16}"
+  [ -z "$user" ] || printf '    User %s\n' "$user"
+done > ../securecrt-hosts
+```
+
+A session `core sw1` in the folder `Site A` becomes `Host Site-A-core-sw1`. Read the file through, move it to `~/.ssh/`, and add `Include securecrt-hosts` at the top of `~/.ssh/config`. Then `ssh -G Site-A-core-sw1` prints the settings `ssh` would use, without connecting.
+
+We ran the script in sh, bash and zsh on a Mac, on small sample files, not on a real export. For a long list, the guide on [managing many SSH sessions](https://myxterm.org/docs/guides/manage-many-ssh-sessions) shows how to split the config by site.
+
+### What stays behind
+
+- **Passwords.** SecureCRT stores them encrypted. Don't look for a tool that decrypts them: enter each one again, or use the move to switch to keys.
+- **Private keys.** A session holds only the path to a key file. Copy the keys separately and set `IdentityFile` or the key in the new client.
+- **Jump hosts.** A session that goes through another machine names it in its Firewall setting. In OpenSSH the equivalent is `ProxyJump`; see [SSH jump hosts and ProxyJump explained](https://myxterm.org/articles/ssh-jump-host-proxyjump).
+- **Telnet and serial sessions.** `~/.ssh/config` has no place for them. List them before you retire the old computer and create them again in the new client.
+- **Host keys.** The new client asks about every host once. Compare the fingerprint with the one the device reports instead of accepting it blindly.
+- **Scripts, button bars and logging settings.** These belong to SecureCRT and have no common format.
+
+### Importing SecureCRT sessions into MyXterm
+
+MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. **v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.**
+
+MyXterm reads both forms, the XML export and the `Config` folder [partial] `SESS-008`. Run “Import from SecureCRT…” (command palette, or Import on the Hosts page). On a Mac, pick the XML file or the folder. On Windows and Linux, use the `Config` folder: from the source code, the dialog there selects folders only, so the XML file can't be picked in v0.1.5 [4].
+
+- **Imported:** SSH2 sessions with their folders, name, host, port and user. A summary comes first, with Import and Cancel, and importing the same sessions again creates no duplicates.
+- **Reported, not applied:** firewall (jump host) settings and private key paths. Set them again in the session.
+- **Skipped and counted:** Telnet, serial, RLogin, raw and SSH1 sessions. MyXterm has its own Telnet and serial sessions, but you create those by hand.
+- **Never read:** passwords. The summary says how many sessions had one, so you know what to enter again.
+
+**Not tested yet.** The importer is tested on sample files we wrote, including broken and hostile ones, not on a large real SecureCRT export. If something doesn't come across, please [open an issue](https://github.com/adramelech/MyXterm/issues) without host names; we aim to fix import problems quickly.
+
+### Check the result before you delete anything
+
+1. Compare the counts: SSH2 sessions in SecureCRT against entries in the new list, plus the ones you know were skipped.
+2. Open one session from each folder, including one with a non-standard port and one behind a jump host.
+3. Mark production hosts before the first working day, while you still remember which they are. [Avoiding commands on the wrong production server](https://myxterm.org/articles/wrong-production-server-ssh) explains why.
+4. Keep the old `Config` folder in an encrypted backup for a few weeks, then delete it together with the export.
+
+### FAQ
+
+#### Where does SecureCRT store its sessions?
+
+In .ini files, one per session, in the Sessions subfolder of its configuration folder. Options, Global Options, Configuration Paths shows where that folder is on your computer.
+
+#### How do I export SecureCRT sessions?
+
+In SecureCRT 7.3 or newer, choose Export Settings from the Tools menu and save the XML file. You can also close SecureCRT and copy the Config folder.
+
+#### Are my saved passwords exported?
+
+They can be: VanDyke says a backup made with personal configuration data includes user names, passwords and logon information. MyXterm never reads them, so you enter each password once more.
+
+#### Can I turn SecureCRT sessions into an OpenSSH config file?
+
+Yes, for SSH2 sessions. Host name, port and user name map directly to HostName, Port and User. Keys and jump hosts need a manual check.
+
+### Sources
+
+All read on 23 December 2026. MyXterm statuses are from [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) on the same day; “partial” means it works in the app but does not meet its full acceptance criteria yet.
+
+1. VanDyke, backing up and restoring settings (versions 7.3 and newer): [vandyke.com/support/tips/backupsessions.html](https://www.vandyke.com/support/tips/backupsessions.html)
+2. VanDyke, SecureCRT FAQ (configuration folder, session files): [vandyke.com/products/securecrt/faq](https://www.vandyke.com/products/securecrt/faq/index.html)
+3. OpenSSH, `ssh_config` manual page: [man.openbsd.org/ssh_config](https://man.openbsd.org/ssh_config)
+4. MyXterm SecureCRT importer: [crates/sessions/src/securecrt.rs](https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/securecrt.rs), its dialog in [import_view.rs](https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/import_view.rs), and SESS-008 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
 
 ## MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm and MyXterm 0.1.5 compared (December 2026)
 
