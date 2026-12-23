@@ -2382,7 +2382,7 @@ In releases after 0.1.0-rc.5, a copy installed with Scoop never replaces its own
 
 ### First run: the SmartScreen warning
 
-**Releases and preview builds.** The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows “Windows protected your PC” with “Unknown publisher”. That is expected for an unsigned build. **Signed builds are coming**; once they are, this step goes away.
+**Releases and preview builds.** The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows “Windows protected your PC” with “Unknown publisher”. That is expected for an unsigned build. On Windows 11 you can avoid the warning with the Microsoft Store version: Microsoft signs it.
 
 1. Check the file's SHA-256 first.
 2. In the SmartScreen window, click **More info**.
@@ -2451,7 +2451,7 @@ Yes. MyXterm is free and open source under the Apache License 2.0, with no paid 
 
 #### Why does Windows SmartScreen warn about MyXterm?
 
-Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Signed builds are coming; don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft.
+Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft.
 
 #### Do I need administrator rights?
 
@@ -5977,7 +5977,7 @@ MyXterm has been available in the [Microsoft Store](https://apps.microsoft.com/d
 
 Check the download first. In PowerShell, in the folder with the file: `(Get-FileHash .\<file> -Algorithm SHA256).Hash.ToLower()`; the result must equal the value on the download page or the file's line in `SHA256SUMS`.
 
-Because the Windows files are not code-signed yet, SmartScreen shows **Windows protected your PC** with **Unknown publisher**. Click **More info**, check that the name is `myxterm.exe` or the `.msi` you downloaded, then **Run anyway**. Don't turn SmartScreen off. Signed builds are coming; then this step goes away.
+Because the Windows files are not code-signed yet, SmartScreen shows **Windows protected your PC** with **Unknown publisher**. Click **More info**, check that the name is `myxterm.exe` or the `.msi` you downloaded, then **Run anyway**. Don't turn SmartScreen off. On Windows 11 you can avoid the warning with the [Microsoft Store](https://myxterm.org/download-windows#store) version: Microsoft signs it.
 
 MyXterm opens on the Hosts page. To look around without touching your own data, start it once with synthetic demo hosts that are never saved: `$env:MYXTERM_DEMO = "1"; .\myxterm.exe`. To bring your sessions along, **Import** on the Hosts page, or the command palette, reads a MobaXterm `.mxtsessions` export or `MobaXterm.ini`, a PuTTY `.reg` export of its sessions, and a SecureCRT XML export or `Config` folder. Saved passwords are never imported.
 

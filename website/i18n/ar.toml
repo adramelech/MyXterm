@@ -1896,11 +1896,11 @@ pages = ["download-windows"]
 src = "First run: the SmartScreen warning"
 tgt = "التشغيل الأول: تحذير SmartScreen"
 
-[segments.504484042bda]
+[segments.718e6434403b]
 pages = ["download-windows"]
 fact = true
-src = "<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. <strong>Signed builds are coming</strong>; once they are, this step goes away."
-tgt = "<strong>الإصدارات وبنى المعاينة.</strong> إصدارات MyXterm لنظام Windows غير موقّعة رقميًا بعد، لذا يعرض Windows SmartScreen الرسالة <q>Windows protected your PC</q> مع <q>Unknown publisher</q>. وهذا متوقع لبنية غير موقّعة. <strong>البنى الموقّعة قادمة</strong>؛ وحين تتوفر ستزول هذه الخطوة."
+src = '''<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. On Windows 11 you can avoid the warning with the <a href="#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''<strong>الإصدارات وبنى المعاينة.</strong> إصدارات MyXterm لنظام Windows غير موقّعة رقميًا بعد، لذا يعرض Windows SmartScreen الرسالة <q>Windows protected your PC</q> مع <q>Unknown publisher</q>. وهذا متوقع لبنية غير موقّعة. على Windows 11 يمكنك تجنّب هذا التحذير باستخدام إصدار <a href="#store">Microsoft Store</a>: فهو موقّع من Microsoft.'''
 
 [segments.58104a57d96f]
 pages = ["download-windows", "download-macos"]
@@ -2125,11 +2125,11 @@ fact = true
 src = "Why does Windows SmartScreen warn about MyXterm?"
 tgt = "لماذا يحذّر Windows SmartScreen من MyXterm؟"
 
-[segments.058ce2138534]
+[segments.17e636a8d5eb]
 pages = ["download-windows"]
 fact = true
-src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Signed builds are coming; don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
-tgt = "لأن بنيات Windows، ومنها الإصدار المستقر، غير موقّعة رقميًا حتى الآن، فيعرض Windows عبارة Unknown publisher. وبالنسبة إلى بنية تحققت منها بمقارنة SHA-256، اختر More info ثم Run anyway. ستصدر بنيات موقّعة لاحقًا؛ لا تعطّل SmartScreen. إصدار Microsoft Store موقّع من Microsoft."
+src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
+tgt = "لأن بنيات Windows، ومنها الإصدار المستقر، غير موقّعة رقميًا حتى الآن، فيعرض Windows عبارة Unknown publisher. وبالنسبة إلى بنية تحققت منها بمقارنة SHA-256، اختر More info ثم Run anyway. لا تعطّل SmartScreen. إصدار Microsoft Store موقّع من Microsoft."
 
 [segments.742a9543a50a]
 pages = ["download-windows"]
@@ -33803,11 +33803,11 @@ fact = true
 src = '''Check the download first. In PowerShell, in the folder with the file: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; the result must equal the value on the download page or the file's line in <code>SHA256SUMS</code>.'''
 tgt = '''تحقق من الملف المنزَّل أولًا. في PowerShell، داخل المجلد الذي فيه الملف: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>؛ ويجب أن تساوي النتيجة القيمة الظاهرة في صفحة التنزيل أو سطر الملف في <code>SHA256SUMS</code>.'''
 
-[segments.4553997895f3]
+[segments.021de8bb8693]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. Signed builds are coming; then this step goes away."
-tgt = "لأن ملفات Windows غير موقّعة رقميًا بعد، يعرض SmartScreen الرسالة <strong>Windows protected your PC</strong> مع <strong>Unknown publisher</strong>. انقر <strong>مزيد من المعلومات</strong> (More info)، وتأكد أن الاسم هو <code>myxterm.exe</code> أو ملف <code>.msi</code> الذي نزّلته، ثم <strong>تشغيل على أي حال</strong> (Run anyway). لا تعطّل SmartScreen. الإصدارات الموقّعة قادمة؛ وعندها تزول هذه الخطوة."
+src = '''Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. On Windows 11 you can avoid the warning with the <a href="/download-windows#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''لأن ملفات Windows غير موقّعة رقميًا بعد، يعرض SmartScreen الرسالة <strong>Windows protected your PC</strong> مع <strong>Unknown publisher</strong>. انقر <strong>مزيد من المعلومات</strong> (More info)، وتأكد أن الاسم هو <code>myxterm.exe</code> أو ملف <code>.msi</code> الذي نزّلته، ثم <strong>تشغيل على أي حال</strong> (Run anyway). لا تعطّل SmartScreen. على Windows 11 يمكنك تجنّب هذا التحذير باستخدام إصدار <a href="/download-windows#store">Microsoft Store</a>: فهو موقّع من Microsoft.'''
 
 [segments.1ba0216b55cf]
 pages = ["articles/myxterm-on-windows"]

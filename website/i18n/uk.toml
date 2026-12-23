@@ -1900,11 +1900,11 @@ pages = ["download-windows"]
 src = "First run: the SmartScreen warning"
 tgt = "Перший запуск: попередження SmartScreen"
 
-[segments.504484042bda]
+[segments.718e6434403b]
 pages = ["download-windows"]
 fact = true
-src = "<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. <strong>Signed builds are coming</strong>; once they are, this step goes away."
-tgt = "<strong>Релізи й попередні збірки.</strong> Збірки MyXterm для Windows поки не мають цифрового підпису коду, тому Windows SmartScreen показує <q>Windows захистив ваш ПК</q> (Windows protected your PC) і <q>Невідомий видавець</q> (Unknown publisher). Для непідписаної збірки це очікувано. <strong>Підписані збірки готуються</strong>; щойно вони з’являться, цей крок зникне."
+src = '''<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. On Windows 11 you can avoid the warning with the <a href="#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''<strong>Релізи й попередні збірки.</strong> Збірки MyXterm для Windows поки не мають цифрового підпису коду, тому Windows SmartScreen показує <q>Windows захистив ваш ПК</q> (Windows protected your PC) і <q>Невідомий видавець</q> (Unknown publisher). Для непідписаної збірки це очікувано. У Windows 11 попередження можна уникнути, якщо встановити версію з <a href="#store">Microsoft Store</a>: її підписує Microsoft.'''
 
 [segments.58104a57d96f]
 pages = ["download-windows", "download-macos"]
@@ -2129,11 +2129,11 @@ fact = true
 src = "Why does Windows SmartScreen warn about MyXterm?"
 tgt = "Чому Windows SmartScreen попереджає про MyXterm?"
 
-[segments.058ce2138534]
+[segments.17e636a8d5eb]
 pages = ["download-windows"]
 fact = true
-src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Signed builds are coming; don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
-tgt = "Бо збірки для Windows, зокрема й стабільний реліз, поки не мають цифрового підпису коду, тож Windows показує «Невідомий видавець» (Unknown publisher). Для збірки, яку ви звірили з її SHA-256, виберіть «Докладніше» (More info), потім «Усе одно запустити» (Run anyway). Підписані збірки готуються; не вимикайте SmartScreen. Версія з Microsoft Store підписана Microsoft."
+src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
+tgt = "Бо збірки для Windows, зокрема й стабільний реліз, поки не мають цифрового підпису коду, тож Windows показує «Невідомий видавець» (Unknown publisher). Для збірки, яку ви звірили з її SHA-256, виберіть «Докладніше» (More info), потім «Усе одно запустити» (Run anyway). Не вимикайте SmartScreen. Версія з Microsoft Store підписана Microsoft."
 
 [segments.742a9543a50a]
 pages = ["download-windows"]
@@ -33807,11 +33807,11 @@ fact = true
 src = '''Check the download first. In PowerShell, in the folder with the file: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; the result must equal the value on the download page or the file's line in <code>SHA256SUMS</code>.'''
 tgt = '''Спершу перевірте завантажений файл. У PowerShell, у теці з файлом: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; результат має збігатися зі значенням на сторінці завантаження або з рядком цього файлу в <code>SHA256SUMS</code>.'''
 
-[segments.4553997895f3]
+[segments.021de8bb8693]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. Signed builds are coming; then this step goes away."
-tgt = "Оскільки файли для Windows поки не підписані цифровим підписом коду, SmartScreen показує <strong>Windows захистив ваш ПК</strong> (Windows protected your PC) з <strong>Невідомий видавець</strong> (Unknown publisher). Натисніть <strong>«Докладніше»</strong> (More info), переконайтеся, що назва&nbsp;— <code>myxterm.exe</code> або завантажений вами <code>.msi</code>, потім <strong>«Усе одно запустити»</strong> (Run anyway). Не вимикайте SmartScreen. Підписані збірки готуються; тоді цей крок зникне."
+src = '''Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. On Windows 11 you can avoid the warning with the <a href="/download-windows#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''Оскільки файли для Windows поки не підписані цифровим підписом коду, SmartScreen показує <strong>Windows захистив ваш ПК</strong> (Windows protected your PC) з <strong>Невідомий видавець</strong> (Unknown publisher). Натисніть <strong>«Докладніше»</strong> (More info), переконайтеся, що назва&nbsp;— <code>myxterm.exe</code> або завантажений вами <code>.msi</code>, потім <strong>«Усе одно запустити»</strong> (Run anyway). Не вимикайте SmartScreen. У Windows 11 попередження можна уникнути, якщо встановити версію з <a href="/download-windows#store">Microsoft Store</a>: її підписує Microsoft.'''
 
 [segments.1ba0216b55cf]
 pages = ["articles/myxterm-on-windows"]

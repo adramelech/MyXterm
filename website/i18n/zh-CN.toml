@@ -1852,11 +1852,11 @@ pages = ["download-windows"]
 src = "First run: the SmartScreen warning"
 tgt = "首次运行：SmartScreen 警告"
 
-[segments.504484042bda]
+[segments.718e6434403b]
 pages = ["download-windows"]
 fact = true
-src = "<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. <strong>Signed builds are coming</strong>; once they are, this step goes away."
-tgt = "<strong>适用于正式版和预览版。</strong>MyXterm 的 Windows 版本尚未代码签名，所以 Windows SmartScreen 会显示 <q>Windows 已保护你的电脑</q> 和 <q>未知发布者</q>。对未签名的构建来说，这是正常现象。<strong>已签名的构建即将推出</strong>；届时这一步就不再需要了。"
+src = '''<strong>Releases and preview builds.</strong> The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows <q>Windows protected your PC</q> with <q>Unknown publisher</q>. That is expected for an unsigned build. On Windows 11 you can avoid the warning with the <a href="#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''<strong>适用于正式版和预览版。</strong>MyXterm 的 Windows 版本尚未代码签名，所以 Windows SmartScreen 会显示 <q>Windows 已保护你的电脑</q> 和 <q>未知发布者</q>。对未签名的构建来说，这是正常现象。在 Windows 11 上，可以改用 <a href="#store">Microsoft Store</a> 版本来避免这个警告：该版本由 Microsoft 签名。'''
 
 [segments.58104a57d96f]
 pages = ["download-windows", "download-macos"]
@@ -2081,11 +2081,11 @@ fact = true
 src = "Why does Windows SmartScreen warn about MyXterm?"
 tgt = "为什么 Windows SmartScreen 会对 MyXterm 发出警告？"
 
-[segments.058ce2138534]
+[segments.17e636a8d5eb]
 pages = ["download-windows"]
 fact = true
-src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Signed builds are coming; don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
-tgt = "因为 Windows 版本（包括稳定版）尚未经过代码签名，所以 Windows 会显示“未知发布者”。对于已用 SHA-256 核对过的版本，选择“更多信息”（More info），再选择“仍要运行”（Run anyway）。已签名的版本即将推出；不要关闭 SmartScreen。Microsoft Store 版本由 Microsoft 签名。"
+src = "Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft."
+tgt = "因为 Windows 版本（包括稳定版）尚未经过代码签名，所以 Windows 会显示“未知发布者”。对于已用 SHA-256 核对过的版本，选择“更多信息”（More info），再选择“仍要运行”（Run anyway）。不要关闭 SmartScreen。Microsoft Store 版本由 Microsoft 签名。"
 
 [segments.742a9543a50a]
 pages = ["download-windows"]
@@ -33759,11 +33759,11 @@ fact = true
 src = '''Check the download first. In PowerShell, in the folder with the file: <code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>; the result must equal the value on the download page or the file's line in <code>SHA256SUMS</code>.'''
 tgt = '''先校验下载的文件。在 PowerShell 中，进入文件所在的文件夹：<code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>；结果必须与下载页面上的值，或 <code>SHA256SUMS</code> 中该文件那一行相同。'''
 
-[segments.4553997895f3]
+[segments.021de8bb8693]
 pages = ["articles/myxterm-on-windows"]
 fact = true
-src = "Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. Signed builds are coming; then this step goes away."
-tgt = "由于 Windows 文件尚未代码签名，SmartScreen 会显示<strong>“Windows 已保护你的电脑”</strong>（Windows protected your PC）和<strong>“未知发布者”</strong>（Unknown publisher）。点击<strong>“更多信息”</strong>（More info），确认名称是 <code>myxterm.exe</code> 或你下载的 <code>.msi</code>，然后点击<strong>“仍要运行”</strong>（Run anyway）。不要关闭 SmartScreen。签名版本即将推出，到时这一步就不需要了。"
+src = '''Because the Windows files are not code-signed yet, SmartScreen shows <strong>Windows protected your PC</strong> with <strong>Unknown publisher</strong>. Click <strong>More info</strong>, check that the name is <code>myxterm.exe</code> or the <code>.msi</code> you downloaded, then <strong>Run anyway</strong>. Don't turn SmartScreen off. On Windows 11 you can avoid the warning with the <a href="/download-windows#store">Microsoft Store</a> version: Microsoft signs it.'''
+tgt = '''由于 Windows 文件尚未代码签名，SmartScreen 会显示<strong>“Windows 已保护你的电脑”</strong>（Windows protected your PC）和<strong>“未知发布者”</strong>（Unknown publisher）。点击<strong>“更多信息”</strong>（More info），确认名称是 <code>myxterm.exe</code> 或你下载的 <code>.msi</code>，然后点击<strong>“仍要运行”</strong>（Run anyway）。不要关闭 SmartScreen。在 Windows 11 上，可以改用 <a href="/download-windows#store">Microsoft Store</a> 版本来避免这个警告：该版本由 Microsoft 签名。'''
 
 [segments.1ba0216b55cf]
 pages = ["articles/myxterm-on-windows"]
