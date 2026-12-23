@@ -655,7 +655,7 @@ class RealSite(unittest.TestCase):
     def test_app_language_note_titles_and_descriptions(self):
         for pid in RU_PAGES:
             text = (i18n.SITE / "ru" / i18n.TEMPLATES[pid][1]).read_text(encoding="utf-8")
-            self.assertIn('<p class="i18n-note" role="note">Интерфейс приложения и трекер задач', text, pid)
+            self.assertIn('<p class="i18n-note" role="note">Трекер задач на GitHub', text, pid)
             title = re.search(r"<title>(.*?)</title>", text).group(1)
             self.assertLessEqual(len(i18n.plain(title)), i18n.TITLE_MAX, title)
             desc = re.search(r'<meta (?:data-i18n="fact" )?name="description" content="([^"]*)"', text).group(1)

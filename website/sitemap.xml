@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://myxterm.org/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/ar/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/de/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/es/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/fr/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/he/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/ru/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/uk/</loc><lastmod>2026-12-21</lastmod></url>
-  <url><loc>https://myxterm.org/zh-cn/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://myxterm.org/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/ar/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/de/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/es/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/fr/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/he/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/ru/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/uk/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/zh-cn/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://myxterm.org/download</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://myxterm.org/ar/download</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://myxterm.org/de/download</loc><lastmod>2026-12-22</lastmod></url>
@@ -20,16 +20,16 @@
   <url><loc>https://myxterm.org/ru/download</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://myxterm.org/uk/download</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://myxterm.org/zh-cn/download</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/ar/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/de/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/es/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/fr/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/he/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/pt-br/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/ru/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/uk/download-windows</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://myxterm.org/zh-cn/download-windows</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://myxterm.org/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/ar/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/de/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/es/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/fr/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/he/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/pt-br/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/ru/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/uk/download-windows</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://myxterm.org/zh-cn/download-windows</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://myxterm.org/download-macos</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/ar/download-macos</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://myxterm.org/de/download-macos</loc><lastmod>2026-12-06</lastmod></url>
