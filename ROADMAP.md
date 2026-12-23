@@ -124,6 +124,14 @@ Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). D
 macOS package, added to v0.1.0. Done in 0.1.3: a built-in VNC client in a tab (PROTO-004), the default; the VNC clipboard, file transfer and a remembered
 VNC password are not there yet. 2027: the plugin system (PLUG-001) with Git, an encrypted vault UI. Dates are targets, not promises.
 
+**Planned for 0.1.6 (state on 2026-12-23; nothing here is done unless it says so):** the full list is on
+[myxterm.org/roadmap](https://myxterm.org/roadmap#planned-0-1-6). Added from user requests: RDP accounts without a password
+(#471); Windows key combinations and Ctrl+Alt+Del in RDP (#462); PuTTY keys with a passphrase (.ppk); asking for the user
+name and password when only a host is given (#465); one click in the sidebar goes to the open tab (#466); opt-in right-click
+paste in PROD tabs (#467); sessions and workspaces from the command line, workspaces on the home page (Discussion #464); a
+commands panel under the Sessions tree (#202); fixes for two or more jump hosts with system OpenSSH (#460), Alt+Shift keys
+in nano on Windows (#463) and the close button in splits with five or more panes (#457).
+
 **Toward 1.0 (after 0.1.0; no date yet):** 0.1.x and 0.2 releases fix what users report. 1.0 needs: code-signed Windows
 packages (Authenticode; the Store version is signed by Microsoft) and signed Linux packages or repositories; an external
 security review of the SSH engine, the update system and secret handling (M13); performance and soak results that meet

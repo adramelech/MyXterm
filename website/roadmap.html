@@ -302,6 +302,14 @@
           <li><strong>Windows on ARM64 builds</strong>, and a Linux build for older systems (glibc 2.31, Ubuntu 20.04).</li>
           <li><strong>RDP without thin lines or blur at 125 % and other fractional Windows scaling:</strong> the remote desktop is drawn at your real pixel size, one to one (<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>).</li>
           <li><strong>Local shell picker:</strong> every shell in <code>/etc/shells</code> under its own name, in a dropdown, with an option to type a custom shell path (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).</li>
+          <li><strong>RDP accounts without a password:</strong> an option that says the blank password is intentional (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>). <strong>Windows key combinations</strong> such as Win+R go to the remote desktop while its tab has focus, and a menu item sends Ctrl+Alt+Del (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>).</li>
+          <li><strong>PuTTY keys with a passphrase (.ppk):</strong> MyXterm asks for the passphrase; today it skips such a key.</li>
+          <li><strong>Asking for credentials:</strong> connecting with only a host name asks for the user name and password, and a saved SSH session can ask every time (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).</li>
+          <li><strong>One click in the Sessions sidebar</strong> goes to the tab that is already open for that host; a double-click opens a new one (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>).</li>
+          <li><strong>Right-click paste in PROD tabs</strong> as an option, off by default. The PROD check of what you paste stays (<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>).</li>
+          <li><strong>Open a session or workspace from the command line</strong>, workspaces on the home page, and a setting for the number of recent items (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>).</li>
+          <li><strong>Commands panel</strong> under the Sessions tree, off by default: the command history of the current tab with a filter (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>).</li>
+          <li><strong>Fixes:</strong> two or more jump hosts with the system SSH client (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), Alt+Shift shortcuts in nano on Windows (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), and the close button in splits with five or more panes (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>).</li>
           <li>VNC fixes for TurboVNC (<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>, <a href="https://github.com/adramelech/MyXterm/issues/422">#422</a>) and smaller fixes reported on GitHub.</li>
         </ol>
         <p>Later, in 0.1.7: Docker panel, encrypted sync to your own WebDAV or S3, app lock, tray icon and per-session notes. To ask for something or report a bug, start a <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussion</a> or <a href="https://github.com/adramelech/MyXterm/issues">open an issue</a>.</p>
@@ -454,7 +462,7 @@
       <p>&copy; 2026 Pavel Stegnii and MyXterm contributors &middot; Licensed under <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> &middot; Developed by Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm. MobaXterm is a trademark of Mobatek. This site uses Google Analytics, which sets cookies, to count visits (<a href="/privacy#analytics">privacy and opt-out</a>); the download and releases pages also ask the public GitHub API for the release list.</p>
       <p>Apple and macOS are trademarks of Apple Inc. Windows is a trademark of Microsoft Corporation. Linux is a registered trademark of Linus Torvalds. Apple and Linux icons from <a href="https://simpleicons.org/">Simple Icons</a> (CC0); the Windows icon is a generic window drawn for this site.</p>
-      <p class="updated footer-updated" data-content="031f2e799c73">Last updated <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="updated footer-updated" data-content="9cb88fc9a5ba">Last updated <time datetime="2026-12-23">2026-12-23</time></p>
     </div>
   </footer>
 </body>

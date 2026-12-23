@@ -5969,6 +5969,54 @@ fact = true
 src = '''<strong>Local shell picker:</strong> every shell in <code>/etc/shells</code> under its own name, in a dropdown, with an option to type a custom shell path (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
 tgt = '''<strong>Selector de shell local:</strong> todas las shells de <code>/etc/shells</code> con su propio nombre, en una lista desplegable, con la opción de escribir una ruta de shell propia (<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>).'''
 
+[segments.ddc4fd056d67]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>RDP accounts without a password:</strong> an option that says the blank password is intentional (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>). <strong>Windows key combinations</strong> such as Win+R go to the remote desktop while its tab has focus, and a menu item sends Ctrl+Alt+Del (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>).'''
+tgt = '''<strong>Cuentas RDP sin contraseña:</strong> una opción que indica que la contraseña vacía es intencionada (<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>). <strong>Las combinaciones con la tecla Windows</strong>, como Win+R, van al escritorio remoto mientras su pestaña tiene el foco, y una opción de menú envía Ctrl+Alt+Del (<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>).'''
+
+[segments.0bfe1f1256ec]
+pages = ["roadmap"]
+fact = true
+src = "<strong>PuTTY keys with a passphrase (.ppk):</strong> MyXterm asks for the passphrase; today it skips such a key."
+tgt = "<strong>Claves de PuTTY con frase de contraseña (.ppk):</strong> MyXterm pide la frase; hoy omite esas claves."
+
+[segments.b19d883d25c1]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Asking for credentials:</strong> connecting with only a host name asks for the user name and password, and a saved SSH session can ask every time (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).'''
+tgt = '''<strong>Petición de credenciales:</strong> al conectar solo con un nombre de host, MyXterm pide el usuario y la contraseña, y una sesión SSH guardada puede pedirlos cada vez (<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>).'''
+
+[segments.c942a23d3ba0]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>One click in the Sessions sidebar</strong> goes to the tab that is already open for that host; a double-click opens a new one (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>).'''
+tgt = '''<strong>Un clic en la barra lateral Sessions</strong> lleva a la pestaña ya abierta de ese host; un doble clic abre una nueva (<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>).'''
+
+[segments.45bcc56312be]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Right-click paste in PROD tabs</strong> as an option, off by default. The PROD check of what you paste stays (<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>).'''
+tgt = '''<strong>Pegar con el botón derecho en pestañas PROD</strong> como opción, desactivada de forma predeterminada. La comprobación de PROD sobre lo que se pega se mantiene (<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>).'''
+
+[segments.3723c11f57e4]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Open a session or workspace from the command line</strong>, workspaces on the home page, and a setting for the number of recent items (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>).'''
+tgt = '''<strong>Abrir una sesión o un espacio de trabajo desde la línea de comandos</strong>, espacios de trabajo en la página de inicio y un ajuste para el número de elementos recientes (<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>).'''
+
+[segments.55c66d25f637]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Commands panel</strong> under the Sessions tree, off by default: the command history of the current tab with a filter (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>).'''
+tgt = '''<strong>Panel de comandos</strong> bajo el árbol de sesiones, desactivado de forma predeterminada: el historial de comandos de la pestaña actual con filtro (<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>).'''
+
+[segments.08c2da2faa08]
+pages = ["roadmap"]
+fact = true
+src = '''<strong>Fixes:</strong> two or more jump hosts with the system SSH client (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), Alt+Shift shortcuts in nano on Windows (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>), and the close button in splits with five or more panes (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>).'''
+tgt = '''<strong>Correcciones:</strong> dos o más hosts de salto con el cliente SSH del sistema (<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>), los atajos Alt+Shift en nano en Windows (<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>) y el botón de cierre con cinco o más paneles (<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>).'''
+
 [segments.b5f42e11e34a]
 pages = ["roadmap"]
 fact = true

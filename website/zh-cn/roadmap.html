@@ -306,6 +306,14 @@
           <li><strong>Windows ARM64 版本</strong>，以及面向较旧系统的 Linux 版本（glibc 2.31，Ubuntu 20.04）。</li>
           <li><strong>RDP 在 125% 及其他非整数 Windows 缩放下不再出现细线和模糊：</strong>远程桌面按您屏幕的实际像素尺寸一比一绘制（<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>）。</li>
           <li><strong>本地 Shell 选择器：</strong><code>/etc/shells</code> 中的每个 Shell 都以自己的名称列出，以下拉列表显示，并可输入自定义 Shell 路径（<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>）。</li>
+          <li><strong>没有密码的 RDP 账户：</strong>新增一个选项，表明空密码是有意设置的（<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>）。远程桌面标签页处于焦点时，Win+R 等 <strong>Windows 键组合</strong>会发送到远程桌面，并可通过菜单项发送 Ctrl+Alt+Del（<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>）。</li>
+          <li><strong>带密码的 PuTTY 密钥（.ppk）：</strong>MyXterm 会询问密钥密码；目前会跳过这类密钥。</li>
+          <li><strong>询问登录凭据：</strong>仅用主机名连接时会询问用户名和密码，已保存的 SSH 会话也可以设为每次都询问（<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>）。</li>
+          <li><strong>在会话侧边栏中单击</strong>主机会切换到该主机已打开的标签页，双击则打开新标签页（<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>）。</li>
+          <li><strong>在 PROD 标签页中右键粘贴</strong>将成为可选项，默认关闭。PROD 对粘贴内容的检查保持不变（<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>）。</li>
+          <li><strong>从命令行打开会话或工作区</strong>，在主页显示工作区，并可设置最近项目的数量（<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>）。</li>
+          <li><strong>命令面板区</strong>位于会话树下方，默认关闭：显示当前标签页的命令历史，并支持筛选（<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>）。</li>
+          <li><strong>修复：</strong>使用系统 SSH 客户端时的两个或更多跳板主机（<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>）、Windows 上 nano 中的 Alt+Shift 快捷键（<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>），以及五个或更多窗格时的关闭按钮（<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>）。</li>
           <li>针对 TurboVNC 的 VNC 修复（<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>、<a href="https://github.com/adramelech/MyXterm/issues/422">#422</a>），以及 GitHub 上反馈的一些较小修复。</li>
         </ol>
         <p>稍后，在 0.1.7：Docker 面板、加密同步到您自己的 WebDAV 或 S3、应用锁、托盘图标，以及每个会话的备注。如需提出需求或报告 bug，请在 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> 发起讨论，或<a href="https://github.com/adramelech/MyXterm/issues">提交 issue</a>。</p>
@@ -459,7 +467,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated" data-content="031f2e799c73">最后更新于 <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="updated footer-updated" data-content="9cb88fc9a5ba">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
     </div>
   </footer>
 </body>
