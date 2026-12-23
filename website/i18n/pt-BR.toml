@@ -145,7 +145,7 @@ banned = [
 reviewers = []
 
 [language.strings]
-app_note = "A interface do aplicativo e o rastreador de issues no GitHub estão em inglês. As issues são lidas em inglês (em russo também são aceitas)."
+app_note = "O rastreador de issues no GitHub está em inglês. As issues são lidas em inglês (em russo também são aceitas)."
 partial_note = "Parte do texto desta página ainda não foi traduzida e aparece em inglês."
 partial_link = "Versão em inglês"
 en_marker = "(em inglês)"
@@ -319,6 +319,12 @@ pages = ["index"]
 fact = true
 src = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">Download for Windows<span class="os-formats">Windows 10/11 x64 · .zip, .msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">Download for macOS<span class="os-formats">Apple silicon · .dmg, .zip</span></span></a><a href="/download-macos#platforms" class="btn btn-os"><svg/><span class="os-label">Download for macOS<span class="os-formats">Intel · .dmg, .zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">Download for Linux<span class="os-formats">x64 · .deb, .rpm, AppImage</span></span></a>'''
 tgt = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">Baixar para Windows<span class="os-formats">Windows 10/11 x64 · .zip, .msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">Baixar para macOS<span class="os-formats">Apple silicon · .dmg, .zip</span></span></a><a href="/download-macos#platforms" class="btn btn-os"><svg/><span class="os-label">Baixar para macOS<span class="os-formats">Intel · .dmg, .zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">Baixar para Linux<span class="os-formats">x64 · .deb, .rpm, AppImage</span></span></a>'''
+
+[segments.ea6dbe404d29]
+pages = ["index", "download", "download-windows"]
+fact = true
+src = "Get MyXterm from the Microsoft Store"
+tgt = "Baixar o MyXterm na Microsoft Store"
 
 [segments.b205635c8d1b]
 pages = ["index"]
@@ -1254,12 +1260,6 @@ pages = ["download", "download-windows"]
 fact = true
 src = '''<span class="dl-label">Installer .msi</span>'''
 tgt = '''<span class="dl-label">Instalador .msi</span>'''
-
-[segments.ea6dbe404d29]
-pages = ["download", "download-windows"]
-fact = true
-src = "Get MyXterm from the Microsoft Store"
-tgt = "Baixar o MyXterm na Microsoft Store"
 
 [segments.090ee8987948]
 pages = ["download"]
@@ -18284,10 +18284,10 @@ pages = ["docs/contributing"]
 src = "Translating and reviewing the website"
 tgt = "Como traduzir e revisar o site"
 
-[segments.79bdae496b08]
+[segments.3b581f1254c2]
 pages = ["docs/contributing"]
-src = "This website has translated pages under <code>/&lt;lang&gt;/</code>; the app itself and the issue tracker are in English (issues are also accepted in Russian). Translations are reviewed like code."
-tgt = "Este site tem páginas traduzidas em <code>/&lt;lang&gt;/</code>; o aplicativo em si e o rastreador de issues estão em inglês (issues também são aceitas em russo). As traduções são revisadas como código."
+src = "This website has translated pages under <code>/&lt;lang&gt;/</code>; the app's interface is translated too, while the issue tracker is in English (issues are also accepted in Russian). Translations are reviewed like code."
+tgt = "Este site tem páginas traduzidas em <code>/&lt;lang&gt;/</code>; a interface do aplicativo também está traduzida, e o rastreador de issues está em inglês (issues também são aceitas em russo). As traduções são revisadas como código."
 
 [segments.6c73d07f5e01]
 pages = ["docs/contributing"]

@@ -275,6 +275,12 @@ fact = true
 src = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">Download for Windows<span class="os-formats">Windows 10/11 x64 · .zip, .msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">Download for macOS<span class="os-formats">Apple silicon · .dmg, .zip</span></span></a><a href="/download-macos#platforms" class="btn btn-os"><svg/><span class="os-label">Download for macOS<span class="os-formats">Intel · .dmg, .zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">Download for Linux<span class="os-formats">x64 · .deb, .rpm, AppImage</span></span></a>'''
 tgt = '''<a href="/download-windows" class="btn btn-os"><svg/><span class="os-label">下载 Windows 版<span class="os-formats">Windows 10/11 x64 · .zip、.msi</span></span></a><a href="/download-macos" class="btn btn-os"><svg/><span class="os-label">下载 macOS 版<span class="os-formats">Apple 芯片 · .dmg、.zip</span></span></a><a href="/download-macos#platforms" class="btn btn-os"><svg/><span class="os-label">下载 macOS 版<span class="os-formats">Intel · .dmg、.zip</span></span></a><a href="/download-linux" class="btn btn-os"><svg/><span class="os-label">下载 Linux 版<span class="os-formats">x64 · .deb、.rpm、AppImage</span></span></a>'''
 
+[segments.ea6dbe404d29]
+pages = ["index", "download", "download-windows"]
+fact = true
+src = "Get MyXterm from the Microsoft Store"
+tgt = "从 Microsoft Store 获取 MyXterm"
+
 [segments.b205635c8d1b]
 pages = ["index"]
 src = '''<a href="https://github.com/adramelech/MyXterm" class="text-action">View on GitHub</a> · <a href="/download#build">Build from source</a>'''
@@ -1209,12 +1215,6 @@ pages = ["download", "download-windows"]
 fact = true
 src = '''<span class="dl-label">Installer .msi</span>'''
 tgt = '''<span class="dl-label">安装程序 .msi</span>'''
-
-[segments.ea6dbe404d29]
-pages = ["download", "download-windows"]
-fact = true
-src = "Get MyXterm from the Microsoft Store"
-tgt = "从 Microsoft Store 获取 MyXterm"
 
 [segments.090ee8987948]
 pages = ["download"]
@@ -18239,10 +18239,10 @@ pages = ["docs/contributing"]
 src = "Translating and reviewing the website"
 tgt = "翻译和审阅网站"
 
-[segments.79bdae496b08]
+[segments.3b581f1254c2]
 pages = ["docs/contributing"]
-src = "This website has translated pages under <code>/&lt;lang&gt;/</code>; the app itself and the issue tracker are in English (issues are also accepted in Russian). Translations are reviewed like code."
-tgt = "本网站的翻译页面位于 <code>/&lt;lang&gt;/</code> 下；应用本身和 Issue 跟踪器使用英文（也接受俄语的 Issue）。翻译像代码一样接受审阅。"
+src = "This website has translated pages under <code>/&lt;lang&gt;/</code>; the app's interface is translated too, while the issue tracker is in English (issues are also accepted in Russian). Translations are reviewed like code."
+tgt = "本网站的翻译页面位于 <code>/&lt;lang&gt;/</code> 下；应用界面也已翻译，Issue 跟踪器使用英文（也接受俄语的 Issue）。翻译像代码一样接受审阅。"
 
 [segments.6c73d07f5e01]
 pages = ["docs/contributing"]

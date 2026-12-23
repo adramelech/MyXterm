@@ -14,6 +14,8 @@ The open-source workstation for network and infrastructure engineers.
 
 MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
+[](https://apps.microsoft.com/detail/9P17PJMVCL8P)
+
 [View on GitHub](https://github.com/adramelech/MyXterm) · [Build from source](https://myxterm.org/download#build)
 
 0.1.5 v0.1.5 is the current stable release. [Testing status](https://myxterm.org/docs/changelog)
@@ -107,6 +109,8 @@ An SSH client and connection manager for engineers who work across hundreds or t
 ### Get the latest stable release
 
 MyXterm v0.1.5 is ready for macOS, Windows and Linux. Each download page links the files on GitHub Releases and shows how to check them with SHA-256.
+
+[](https://apps.microsoft.com/detail/9P17PJMVCL8P)
 
 [Build from source](https://myxterm.org/download#build) · [All files on GitHub Releases](https://github.com/adramelech/MyXterm/releases)
 
