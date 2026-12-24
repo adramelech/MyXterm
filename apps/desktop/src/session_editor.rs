@@ -2451,13 +2451,28 @@ impl SessionEditor {
             Some(h) => e.track_focus(&h),
             None => e,
         };
-        let ring = theme::focus_ring_for(&mut e);
-        e.focus_visible(|s| s.shadow(ring)).relative().child(
+        // A group's chips and tabs have fills of their own, painted over a ring that is part of the row: its ring is
+        // drawn last instead, on top of them (BUG-212: it showed only between and after the chips).
+        let on_top = match stop {
+            Stop::Group(_) if e.style().background.is_none() => self.stop_handle(stop, cx),
+            _ => {
+                let ring = theme::focus_ring_for(&mut e);
+                e = e.focus_visible(|s| s.shadow(ring));
+                None
+            }
+        };
+        e.relative().child(
             gpui::canvas(
                 move |b, _, _| {
                     bounds.borrow_mut().insert(stop, b);
                 },
-                |_, _, _, _| {},
+                move |b, _, window, _| {
+                    if on_top
+                        .is_some_and(|h| h.is_focused(window) && window.last_input_was_keyboard())
+                    {
+                        window.paint_quad(theme::focus_outline(b));
+                    }
+                },
             )
             .absolute()
             .inset_0(),

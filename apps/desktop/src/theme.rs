@@ -268,6 +268,16 @@ pub fn focus_ring_for<E: gpui::Styled>(e: &mut E) -> Vec<gpui::BoxShadow> {
     }
 }
 
+/// The inner focus ring as a frame painted last, for a focused row whose children have fills of their own: they are
+/// painted over [`focus_ring_inside`].
+pub fn focus_outline(bounds: gpui::Bounds<gpui::Pixels>) -> gpui::PaintQuad {
+    let color = focus_ring()[0].color;
+    let mut q = gpui::outline(bounds, color, gpui::BorderStyle::Solid);
+    q.border_widths = gpui::px(2.0).into();
+    q.corner_radii = gpui::px(size::R_SM).into();
+    q
+}
+
 /// Role → colour for a theme. Dark is the identity; unknown values pass through unchanged.
 pub fn resolve(t: Theme, role: u32) -> u32 {
     use color::*;
