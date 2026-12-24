@@ -78,14 +78,17 @@ Until then, docs state that safety defaults are per-user.
 Disconnect. For a changed key the engine received itself, never a pinned, revoked, unreadable or unsupported one, the card also has a plain
 "Replace key…". Three acts, none by a key pressed out of habit: (1) "Replace key…"; (2) the confirm step: type the last 6 characters of the
 presented fingerprint (exact) when the host is PROD, tick "I know why this host's key changed" when it isn't; (3) the danger button "Replace key
-and connect", which is also the consent to reconnect. Not before 5 s from the moment the step is visible in a focused window; Enter and Space
-do nothing unless Tab put focus on the button; Enter in the field never submits; key repeat and the second click of a double-click are ignored;
-Esc goes back; Disconnect stays visible. **PROD is per host here**: the tab's session is PROD, or any saved session with this host and port as its
+and connect", which is also the consent to reconnect. Not before 5 s from the moment the step is first visible in a focused window; the 5 s
+then keep running while the card's tab is in the background or the window loses focus. Enter and Space do nothing unless Tab put focus on the
+button; Enter in the field never submits; key repeat and the second click of a double-click are ignored; so is a mouse click in a step's first
+0.5 s, except on Disconnect and Back, which always act. Esc goes back; Disconnect stays visible. **PROD is per host here**: the tab's session is PROD, or any saved session with this host and port as its
 target or jump is; the card's plate and band follow that. "Always type the fingerprint" (Settings > Security, off by default, lockable; a lock
 turns it on) asks for typing on every host. The card names the hop, both fingerprints with their key types, and every known_hosts line that
 goes, is rewritten or stays. Certificate-authority and pattern lines, a read-only file and a file that changed meanwhile are refused on the card with the reason.
-Another failure under the open step discards it. The first connection after a replace counts as a first use: no saved password, no command
-that runs by itself; the strip says "host key replaced HH:MM" for it. Agent grants and run-on pins are not updated: they keep failing closed.
+Another failure under the open step discards it. After a replace the host counts as just trusted until a person answered a credential card for
+that hop on a connection that got through (memory only: at most until the app exits): no saved password goes to it by itself. The first
+attended connection to it runs no remote command, sets up no X11 and starts no remote forward, unless such a card was answered for it; a note says
+so, and the next connection does them. The strip says "host key replaced HH:MM". Agent grants and run-on pins are not updated: they keep failing closed.
 Removing lines on "SSH keys and known hosts" follows the same rule: typed for a PROD host's line and for lines with a wildcard or a negation, otherwise the button
 after 5 s; Enter never confirms. A system-OpenSSH tab that ended with OpenSSH's changed-key warning gets one plain sentence naming that page, no button.
 **Identity strip in a narrow pane** (amendment 2026-12-17, APP-111 review M6; `apps/desktop/src/strip_fit.rs`): every width is the shaped width
