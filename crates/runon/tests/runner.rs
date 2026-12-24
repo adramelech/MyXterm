@@ -177,6 +177,76 @@ async fn an_unknown_host_key_fails_that_host_and_nothing_is_sent() {
     );
 }
 
+/// [`FixedSecret`] for a vault that knows the replaced keys of these ports.
+struct Replaced(FixedSecret, Vec<u16>);
+impl Secrets for Replaced {
+    fn password(&self, credential: &str, host: &str, user: &str, prod: bool) -> Option<Secret> {
+        self.0.password(credential, host, user, prod)
+    }
+    fn host_key_replaced(&self, host: &str, port: u16) -> bool {
+        host == "127.0.0.1" && self.1.contains(&port)
+    }
+}
+
+/// HOST_KEY_REPLACE_R3: known_hosts has the replaced key, but nobody signed in to the host since. Its rows fail with
+/// the reason, the vault isn't read for them and nothing is sent; more of them than the sign-in stop allows don't keep
+/// the next host from running.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_replaced_host_key_gets_no_saved_password_and_the_other_hosts_run() {
+    let (held, _d, kh, _key) = key_server();
+    let (fine, _d2, kh2, _key2) = key_server();
+    trust(&kh, &held);
+    trust(&kh2, &fine);
+    let both = [&kh, &kh2].map(|p| std::fs::read_to_string(p).unwrap());
+    std::fs::write(&kh, both.concat()).unwrap();
+    let pw = || AuthPlan::StoredPassword {
+        credential: "cred-1".into(),
+        label: "ops".into(),
+    };
+    let mut targets: Vec<_> = (0..4)
+        .map(|i| target(i, &held, &format!("user{i}"), pw()))
+        .collect();
+    targets.push(target(4, &fine, "tester", pw()));
+    let secrets = Arc::new(Replaced(
+        FixedSecret("pw", Mutex::default()),
+        vec![held.port()],
+    ));
+    let mut s = settings(&kh);
+    s.concurrency = 1;
+    let rule = StopRule {
+        first_failure: false,
+        max_failures: None,
+    };
+    let (r, _) = run(targets, "uptime", s, secrets.clone(), rule, None).await;
+    assert_eq!(r.len(), 5);
+    for (_, x) in &r[..4] {
+        let HostState::NotStarted {
+            failure: f @ Failure::HostKey(_),
+        } = &x.state
+        else {
+            panic!("{:?}", x.state);
+        };
+        let text = f.text();
+        assert!(
+            text.contains("key was replaced") && text.contains("from a tab first"),
+            "{text}"
+        );
+    }
+    assert_eq!(
+        r[4].1.state,
+        HostState::Finished {
+            exit: Some(7),
+            signal: None
+        }
+    );
+    assert_eq!(held.count("auth:password"), 0);
+    assert_eq!(
+        *secrets.0.1.lock().unwrap(),
+        vec!["cred-1:127.0.0.1:tester:false".to_string()],
+        "the vault was read for the other host only"
+    );
+}
+
 struct FixedSecret(&'static str, Mutex<Vec<String>>);
 impl Secrets for FixedSecret {
     fn password(&self, credential: &str, host: &str, user: &str, prod: bool) -> Option<Secret> {
@@ -185,6 +255,9 @@ impl Secrets for FixedSecret {
             .unwrap()
             .push(format!("{credential}:{host}:{user}:{prod}"));
         Some(Secret::new(self.0))
+    }
+    fn host_key_replaced(&self, _: &str, _: u16) -> bool {
+        false
     }
 }
 
