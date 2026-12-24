@@ -7,10 +7,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
-# Unix only: on Windows the crate is empty (the ConPTY reader can't be duplicated), so it needs nothing there.
-[target.'cfg(unix)'.dependencies]
+[dependencies]
 # Pinned: the tap relies on how 0.26 reads from `Pty::reader()` and registers the master descriptor
-# (tty/unix.rs, event_loop.rs). Re-read both before any bump.
+# (tty/unix.rs, event_loop.rs), and on Windows on when it asks for child events (tty/windows). Re-read them before
+# any bump.
 alacritty_terminal = "=0.26.0"
 # The polling types in alacritty's EventedReadWrite trait (same major).
 polling = "3.8"

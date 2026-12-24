@@ -15,10 +15,11 @@ alacritty_terminal = "=0.26.0"
 # Issue #360: whether the local shell this session started runs elevated (the ADMIN class). Its own crate: the only
 # unsafe is that token read.
 myxterm-elevation = { path = "../elevation" }
+# The PTY wrappers: on Unix the tap that lets the OSC 7 watcher see output before the parser, on Windows the one that
+# reads a child's last output before its exit is handled. Their own crate, the only unsafe forwarding.
+myxterm-pty-tap = { path = "../pty-tap" }
 
 [target.'cfg(unix)'.dependencies]
-# The PTY tap that lets the OSC 7 watcher see output before the parser: its own crate, the only unsafe forwarding.
-myxterm-pty-tap = { path = "../pty-tap" }
 # The open-file limit (BUG-045): safe getrlimit/setrlimit and errno values. Already in the graph (alacritty's PTY).
 rustix = { version = "1.1", default-features = false, features = ["process", "std"] }
 

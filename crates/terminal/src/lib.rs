@@ -400,7 +400,7 @@ fn own_pty_parser() -> bool {
 #[cfg(unix)]
 type LoopPty = myxterm_pty_tap::TapPty<PtyObserver>;
 #[cfg(not(unix))]
-type LoopPty = tty::Pty;
+type LoopPty = myxterm_pty_tap::SettlePty;
 
 type PtyThread = std::thread::JoinHandle<(
     EventLoop<LoopPty, Listener>,
@@ -590,6 +590,9 @@ impl Session {
             };
             myxterm_pty_tap::TapPty::new(pty, observer)?
         };
+        // Windows: the child's exit waits for its last output (see SettlePty).
+        #[cfg(windows)]
+        let pty = myxterm_pty_tap::SettlePty::new(pty);
         // Windows: the ConPTY reader can't be wrapped (see myxterm-pty-tap), so its output can't be observed yet.
         #[cfg(unix)]
         let (tee, filter_slot) = (Some(tee), Some(filter_slot));
