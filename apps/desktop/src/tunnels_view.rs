@@ -783,7 +783,7 @@ impl TunnelsView {
         on: bool,
         label: impl Into<gpui::SharedString>,
     ) -> gpui::Stateful<gpui::Div> {
-        crate::workspace::focusable(div().id(id))
+        crate::workspace::focusable_flat(div().id(id))
             .h(px(26.0))
             .px_2()
             .flex()
@@ -864,7 +864,7 @@ impl TunnelsView {
         for (row, (_, e)) in ranked.iter().take(6).enumerate() {
             let id = e.id.clone();
             list = list.child(
-                crate::workspace::focusable(div().id(("via", row)))
+                crate::workspace::focusable_flat(div().id(("via", row)))
                     .h(px(28.0))
                     .px_2()
                     .flex()

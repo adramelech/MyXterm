@@ -950,20 +950,14 @@ impl AuthPane {
             parts = parts.body(crate::lang::original_block(Some(title.into()), all));
         }
         parts = match &confirm.typed {
-            Some(t) => parts.body(div().child(prompt)).field(Some(
-                crate::text_input::field_box(
+            Some(t) => parts
+                .body(div().child(super::mono_part(prompt, &expected)))
+                .field(Some(
                     div()
-                        .h(px(30.0))
-                        .px_2()
-                        .flex()
-                        .items_center()
-                        .child(t.clone()),
-                    false,
-                    true,
-                )
-                .debug_selector(|| "hk-typed".into())
-                .into_any_element(),
-            )),
+                        .child(t.clone())
+                        .debug_selector(|| "hk-typed".into())
+                        .into_any_element(),
+                )),
             None => parts.field(Some(self.tick_row(confirm.ticked, prompt, cx))),
         };
         let ready = self.check_confirm(cx).is_ok();
@@ -1018,7 +1012,7 @@ impl AuthPane {
 
     /// Act 2 outside PROD: a real checkbox, never ticked by itself.
     fn tick_row(&self, on: bool, label: String, cx: &mut Context<Self>) -> gpui::AnyElement {
-        crate::workspace::focusable(div().id("hk-tick"))
+        crate::workspace::focusable_flat(div().id("hk-tick"))
             .debug_selector(|| "hk-tick".into())
             .track_focus(&self.stop.tick_focus)
             .role(Role::CheckBox)

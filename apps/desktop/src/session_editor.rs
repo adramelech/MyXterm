@@ -2447,22 +2447,36 @@ impl SessionEditor {
     {
         self.rendered.borrow_mut().push(stop);
         let bounds = self.stop_bounds.clone();
-        let e = match self.stop_handle(stop, cx) {
+        let mut e = match self.stop_handle(stop, cx) {
             Some(h) => e.track_focus(&h),
             None => e,
         };
-        e.focus_visible(|s| s.shadow(theme::focus_ring()))
-            .relative()
-            .child(
-                gpui::canvas(
-                    move |b, _, _| {
-                        bounds.borrow_mut().insert(stop, b);
-                    },
-                    |_, _, _, _| {},
-                )
-                .absolute()
-                .inset_0(),
+        // A group's chips and tabs have fills of their own, painted over a ring that is part of the row: its ring is
+        // drawn last instead, on top of them (BUG-212: it showed only between and after the chips).
+        let on_top = match stop {
+            Stop::Group(_) if e.style().background.is_none() => self.stop_handle(stop, cx),
+            _ => {
+                let ring = theme::focus_ring_for(&mut e);
+                e = e.focus_visible(|s| s.shadow(ring));
+                None
+            }
+        };
+        e.relative().child(
+            gpui::canvas(
+                move |b, _, _| {
+                    bounds.borrow_mut().insert(stop, b);
+                },
+                move |b, _, window, _| {
+                    if on_top
+                        .is_some_and(|h| h.is_focused(window) && window.last_input_was_keyboard())
+                    {
+                        window.paint_quad(theme::focus_outline(b));
+                    }
+                },
             )
+            .absolute()
+            .inset_0(),
+        )
     }
 
     /// A text field, recorded as drawn (its stop is reachable with Tab).

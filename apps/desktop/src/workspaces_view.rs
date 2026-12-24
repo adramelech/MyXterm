@@ -2382,7 +2382,7 @@ impl Workspace {
         }
         Some(
             bar.child(
-                focusable(div().id("cold-bar-close"))
+                focusable_flat(div().id("cold-bar-close"))
                     .size(px(22.0))
                     .flex()
                     .flex_none()

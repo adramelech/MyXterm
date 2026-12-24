@@ -2570,7 +2570,7 @@ fn checkbox(
     toggle: impl Fn(&mut VncView, &mut Context<VncView>) + 'static,
     cx: &mut Context<VncView>,
 ) -> gpui::AnyElement {
-    crate::workspace::focusable(div().id(id))
+    crate::workspace::focusable_flat(div().id(id))
         .track_focus(focus)
         .role(Role::CheckBox)
         .aria_label(text.clone())
@@ -2656,7 +2656,9 @@ impl VncView {
             let open = self.details_open;
             body = body
                 .child(
-                    crate::workspace::focusable(div().id("vnc-details"))
+                    crate::workspace::focusable_flat(div().id("vnc-details"))
+                        .px(px(4.0))
+                        .mx(px(-4.0))
                         .track_focus(&self.stops[DETAILS])
                         .role(Role::Button)
                         .aria_label(if open {
@@ -3423,7 +3425,7 @@ impl VncView {
 
     fn menu(&self, which: Menu, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let item = |i: usize, id: &'static str, label: String| {
-            crate::workspace::focusable(div().id(id))
+            crate::workspace::focusable_flat(div().id(id))
                 .track_focus(&self.menu_stops[i])
                 .role(Role::MenuItem)
                 .aria_label(label.clone())

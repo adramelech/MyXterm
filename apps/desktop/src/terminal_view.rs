@@ -4326,7 +4326,7 @@ impl TerminalView {
                     )
                     .when(n.action == Some(NoteAction::StartXQuartz), |d| {
                         d.child(
-                            crate::workspace::focusable(Self::strip_button(
+                            crate::workspace::focusable_flat(Self::strip_button(
                                 "note-start-xquartz",
                                 myxterm_l10n::tr!(button, "Start XQuartz"),
                             ))
@@ -4337,7 +4337,7 @@ impl TerminalView {
                         )
                     })
                     .child(
-                        crate::workspace::focusable(div().id(("pane-note-close", i)))
+                        crate::workspace::focusable_flat(div().id(("pane-note-close", i)))
                             .size(px(22.0))
                             .flex()
                             .flex_none()
@@ -4570,7 +4570,7 @@ impl TerminalView {
                             .child(row.clone()),
                     )
                     .child(
-                        crate::workspace::focusable(div().id(("paste-row-remove", i)))
+                        crate::workspace::focusable_flat(div().id(("paste-row-remove", i)))
                             .role(gpui::Role::Button)
                             .aria_label(myxterm_l10n::tr!("Remove line {n}", n = n))
                             .flex_none()
@@ -5598,7 +5598,13 @@ impl TerminalView {
             .when(!m.armed, |d| {
                 d.text_color(c(tint)).hover(|s| s.bg(c(color::HOVER)))
             })
-            .focus(|s| s.shadow(theme::focus_ring()))
+            .focus(|s| {
+                s.shadow(if m.armed {
+                    theme::focus_ring()
+                } else {
+                    theme::focus_ring_inside()
+                })
+            })
             .text_size(px(11.0))
             .font_weight(FontWeight::SEMIBOLD)
             .whitespace_nowrap()
@@ -6304,7 +6310,7 @@ impl TerminalView {
                     .child(crate::auto_reconnect::held_text(&at)),
             )
             .child(
-                crate::workspace::focusable(div().id("auto-held-continue"))
+                crate::workspace::focusable_flat(div().id("auto-held-continue"))
                     .debug_selector(|| "auto-held-continue".into())
                     .role(gpui::Role::Button)
                     .aria_label(label)
@@ -6392,7 +6398,7 @@ impl TerminalView {
                       ask: Ask,
                       focus: &FocusHandle,
                       cx: &mut Context<Self>| {
-            crate::workspace::focusable(div().id(id))
+            crate::workspace::focusable_flat(div().id(id))
                 .debug_selector(move || id.into())
                 .track_focus(focus)
                 .role(gpui::Role::Button)
@@ -6498,7 +6504,7 @@ impl TerminalView {
             .when(waiting, |d| {
                 let label = myxterm_l10n::tr!(button, ctx = "reconnect bar", "Stop");
                 d.child(
-                    crate::workspace::focusable(div().id("rc-auto-stop"))
+                    crate::workspace::focusable_flat(div().id("rc-auto-stop"))
                         .debug_selector(|| "rc-auto-stop".into())
                         .track_focus(&self.stop_focus)
                         .role(gpui::Role::Button)

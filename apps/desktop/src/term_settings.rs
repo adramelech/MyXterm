@@ -658,7 +658,9 @@ impl Workspace {
                         // as a bare flex item it kept one line and ran past the card's edge.
                         .child(div().w_full().child(text))
                         .child(
-                            focusable(div().id("open-fonts-folder"))
+                            focusable_flat(div().id("open-fonts-folder"))
+.px(px(4.0))
+.mx(px(-4.0))
                                 .role(gpui::Role::Link)
                                 .text_color(c(color::ACCENT))
                                 .cursor_pointer()

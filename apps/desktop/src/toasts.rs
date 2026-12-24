@@ -394,7 +394,7 @@ impl Workspace {
                     }))
                     .child(label)
             };
-            let close = focusable(div().id(("toast-close", id as usize)))
+            let close = focusable_flat(div().id(("toast-close", id as usize)))
                 .size(px(20.0))
                 .flex()
                 .flex_none()

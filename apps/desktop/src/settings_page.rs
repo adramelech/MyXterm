@@ -2355,7 +2355,7 @@ impl Workspace {
         ] {
             let on = self.theme_choice == choice;
             track = track.child(
-                focusable(div().id(sid))
+                focusable_flat(div().id(sid))
                     .debug_selector(move || format!("segment-{sid}"))
                     .h(px(26.0))
                     .px(px(10.0))
@@ -2635,7 +2635,7 @@ impl Workspace {
         for (i, label) in labels.into_iter().enumerate() {
             let on = i == selected;
             track = track.child(
-                focusable(div().id((group, i)))
+                focusable_flat(div().id((group, i)))
                     .debug_selector(move || format!("segment-{group}-{i}"))
                     .h(px(26.0))
                     // A label longer than the row (a language name with its draft note at 200 %) is cut with an
@@ -2698,12 +2698,9 @@ impl Workspace {
             .rounded_full()
             .p(px(2.0))
             .flex()
-            .when(on, |d| d.justify_end().bg(c(color::ACCENT_FILL)))
-            .when(!on, |d| {
-                d.bg(c(color::HOVER))
-                    .border_1()
-                    .border_color(c(color::CONTROL_BORDER))
-            })
+            .bg(c(if on { color::ACCENT_FILL } else { color::HOVER }))
+            .when(on, |d| d.justify_end())
+            .when(!on, |d| d.border_1().border_color(c(color::CONTROL_BORDER)))
             .when(!enabled, |d| d.opacity(0.45))
             .when(enabled, |d| {
                 d.cursor_pointer()
