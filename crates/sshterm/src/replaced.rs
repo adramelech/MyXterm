@@ -5,7 +5,8 @@
 //! - **Stored secrets**: none goes to the host by itself until a person's answer was sent to that very hop (a password,
 //!   keyboard-interactive answers, "send the stored password: yes") on a connection that got through. A server that
 //!   lets anyone in (`none`, any key) never ends it, nor does a key file's passphrase, which stays on this machine: for
-//!   a session that only uses keys it lasts until the app exits. AI agents' connections ask [`holds_secrets`].
+//!   a session that only uses keys it lasts until the app exits. Connections that don't go through the engine's broker (AI
+//!   agents, "Run on hosts", tabs on the system OpenSSH) ask [`holds_secrets`]; none of them ends it.
 //! - **What the session does by itself** (remote command, X11, remote forwards): withheld on the first connection
 //!   somebody was there for that got through, unless such an answer went to the target; the next one does it.
 //!
@@ -69,8 +70,9 @@ pub fn pending_for(t: &Target) -> Vec<ReplacedHost> {
         .collect()
 }
 
-/// Whether no stored secret may go to `host:port` yet. For connections that don't take the replaced key as trusted just
-/// now: an AI agent's, which verifies it against the grant's pin (HOST_KEY_REPLACE_R3 N2).
+/// Whether no stored secret may go to `host:port` yet. For connections that take the replaced key as a known one: an AI
+/// agent's, which verifies it against the grant's pin (HOST_KEY_REPLACE_R3 N2), a "Run on hosts" job's and the system
+/// OpenSSH's, which read it from known_hosts.
 pub fn holds_secrets(host: &str, port: u16) -> bool {
     pending().iter().any(|e| e.host.is(host, port))
 }
