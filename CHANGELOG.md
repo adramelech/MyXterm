@@ -6,6 +6,14 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+- **Replace a changed host key from the card (SSH-004)**: when a server's key changed for a reason you know (reinstalled server, new hardware), the hard-stop card of a built-in SSH session now has **Replace key…** next to Disconnect. It shows the old and the new fingerprint and every known_hosts line that goes, is rewritten or stays. Then you tick "I know why this host's key changed" or, for a PROD host, type the last 6 characters of the new fingerprint. **Replace key and connect** works 5 seconds after the step opens at the earliest. The previous file is kept as known_hosts.old. The first connection after a replace gets no saved password and runs no saved command. Hosts with a certificate-authority or wildcard line, and read-only files, are refused with the reason.
+- Settings > Security > **Always type the fingerprint** (off by default, a policy can lock it on): asks for the typed characters on every host.
+
+### Changed
+- Tools > "SSH keys and known hosts": removing a line asks for typed characters only when the line is for a PROD host or has a wildcard or a negation. Other lines are removed with the button, still 5 seconds after the card opens and never with Enter.
+- When a session that uses the system's OpenSSH ends because the host's key changed, the bar says where to handle a confirmed change.
+
 ### Fixed
 - Settings > Terminal: the note about MyXterm's fonts folder now wraps inside the card instead of running past its edge (issue #391).
 - **Windows portable: the in-app update closed the app and changed nothing (issue #435)**: the update helper decided which install a job belonged to from its own folder, where portable mode (`MyXterm.portable` next to the program) can't be seen, so it refused every portable update without a word. It now ties the job to the install it serves: it must run from that install's `updates\helper` folder, the job and the program being replaced must both point to the same updates folder, and every file it replaces must be in that program's folder. After a failed install the old version is started again if you chose Restart now, and a failed MSI install is reported too. Every refusal or failure now shows "The update could not be installed: …" at the next start and is written to `updates\helper.log`; a job no helper picked up is reported the same way. Updating from portable 0.1.3–0.1.5 to the next release works too, because the old version starts the new version's helper. Not verified on a real Windows machine yet.
