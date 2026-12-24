@@ -5721,6 +5721,4 @@ status = "fixed"
 # Root cause: the exit (a wait on the process handle) and the text (ConPTY, up to a frame later) arrive by different
 # routes. alacritty's event loop reads the PTY once more at the exit and stops, so later text was never read.
 # Fix: myxterm-pty-tap `SettlePty` holds the exit back until the output was quiet for 120 ms, at most 1 s.
-expected = "Every line a short-lived program printed is on screen when the tab shows it as ended"
-actual = "1 of 15 lines shown, in 40 of 40 runs on windows-latest"
-test = "myxterm-terminal: windows_tests::a_program_that_exits_at_once_keeps_its_last_lines (Windows CI); myxterm-pty-tap: settle::tests"
+notes = "Before the fix 1 of 15 lines was shown in 40 of 40 runs on windows-latest; after it all 15, in every run. Tests: myxterm-terminal windows_tests::a_program_that_exits_at_once_keeps_its_last_lines (Windows CI) and myxterm-pty-tap settle::tests. Not checked by hand on a Windows PC."
