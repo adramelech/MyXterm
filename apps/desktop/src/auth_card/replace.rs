@@ -143,6 +143,16 @@ fn refusal_text(e: &ReplaceError) -> String {
     }
 }
 
+/// The recorded key in step 1: its type, fingerprint and line.
+fn recorded_key(algorithm: &str, fingerprint: &str, line: usize) -> String {
+    tr!(
+        safety,
+        "{expected}  (known_hosts line {line})",
+        expected = format!("{algorithm} {fingerprint}"),
+        line = line
+    )
+}
+
 /// The last characters of a fingerprint, as typed in act 2.
 fn end_of(fingerprint: &str) -> String {
     let n = fingerprint.chars().count();
@@ -615,10 +625,12 @@ impl AuthPane {
     }
 
     /// Whether a click may act: not the card's first moment, not the second click of a double-click, and from the
-    /// keyboard only a press that passed the guard.
-    fn stop_click(&mut self, ev: &ClickEvent, cx: &mut Context<Self>) -> bool {
+    /// keyboard only a press that passed the guard. `safe` (Disconnect, Back): a mouse click acts from the first moment
+    /// (HOST_KEY_REPLACE_R2 F3).
+    fn stop_click(&mut self, ev: &ClickEvent, safe: bool, cx: &mut Context<Self>) -> bool {
         let now = cx.background_executor().now();
-        ev.click_count() <= 1 && self.stop.guard.click(now, ev.is_keyboard())
+        let keyboard = ev.is_keyboard();
+        ev.click_count() <= 1 && ((safe && !keyboard) || self.stop.guard.click(now, keyboard))
     }
 
     // ---- drawing ----------------------------------------------------------------------------------------------------
@@ -655,6 +667,7 @@ impl AuthPane {
         cx: &mut Context<Self>,
         f: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
     ) -> gpui::Stateful<gpui::Div> {
+        let safe = matches!(id, "hk-disconnect" | "hk-back");
         Workspace::button_kind(id, "", label, kind)
             .h(px(26.0))
             .role(Role::Button)
@@ -662,7 +675,7 @@ impl AuthPane {
             .track_focus(&self.button_focus[i])
             .debug_selector(move || id.to_string())
             .on_click(cx.listener(move |p, ev: &ClickEvent, window, cx| {
-                if p.stop_click(ev, cx) {
+                if p.stop_click(ev, safe, cx) {
                     f(p, window, cx)
                 }
             }))
@@ -720,6 +733,7 @@ impl AuthPane {
         let (title, lead, rows): (&str, String, Vec<gpui::Div>) = match stop {
             HardStop::Changed {
                 expected,
+                algorithm,
                 got,
                 line,
                 presented: key,
@@ -730,12 +744,7 @@ impl AuthPane {
                 vec![
                     kv(
                         tr!(ctx = "host key card", "Expected"),
-                        tr!(
-                            safety,
-                            "{expected}  (known_hosts line {line})",
-                            expected = expected,
-                            line = line
-                        ),
+                        recorded_key(algorithm, expected, *line),
                         color::TEXT,
                     ),
                     presented(match key {
@@ -852,7 +861,8 @@ impl AuthPane {
                     tr!(safety, "What changes in {path}:", path = path.as_str()),
                     tr!(
                         safety,
-                        "One line is added for the presented key. The previous file is kept next to it as {name}. The first connection after this sends no saved password by itself.",
+                        "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
+,
                         name = kept_as.as_str()
                     ),
                     if typing {
@@ -1028,7 +1038,7 @@ impl AuthPane {
                 {
                     return;
                 }
-                if p.stop_click(ev, cx) {
+                if p.stop_click(ev, false, cx) {
                     p.toggle_tick(cx);
                 }
             }))
@@ -1108,6 +1118,7 @@ mod tests {
             hop,
             stop: HardStop::Changed {
                 expected: key(OLD).fingerprint(),
+                algorithm: key(OLD).algorithm(),
                 got: key(NEW).fingerprint(),
                 line: 1,
                 presented: presented.map(|k| Box::new(key(k))),
@@ -1401,6 +1412,42 @@ mod tests {
         s.press("enter");
         assert_eq!(s.said(), ["close"], "Disconnect is step 1's default");
         s.untouched("all of it");
+    }
+
+    /// HOST_KEY_REPLACE_R2 F3: a mouse click on Disconnect or Back acts from a step's first moment; the ones that lead to
+    /// the replace don't, and neither does a key.
+    #[gpui::test]
+    fn the_safe_buttons_take_a_click_at_once(cx: &mut TestAppContext) {
+        rule(cx, &[], false);
+        let mut s = stopped(cx, false, &plain_line(), |f| changed(hop(), f, Some(NEW)));
+        s.click("hk-replace");
+        assert_eq!(s.stage(), "stop", "too early for Replace key…");
+        s.wait(600);
+        s.click("hk-replace");
+        s.click("hk-tick");
+        assert!(
+            s.pane
+                .read_with(s.cx, |p, _| !p.stop.confirm().expect("step").ticked)
+        );
+        s.press("tab");
+        s.press("enter");
+        assert_eq!(s.stage(), "confirm");
+        s.click("hk-back");
+        assert_eq!(s.stage(), "stop", "Back at once");
+        // The second click of a double-click on Back isn't a click on Disconnect.
+        s.click_nth("hk-disconnect", 2);
+        assert!(s.said().is_empty());
+        s.click("hk-disconnect");
+        assert_eq!(s.said(), ["close"], "Disconnect at once");
+        s.untouched("clicks in the first moment");
+    }
+
+    /// HOST_KEY_REPLACE_R2 F6: step 1 names the type of the recorded key, as it does for the presented one.
+    #[test]
+    fn the_recorded_key_is_shown_with_its_type() {
+        let text = recorded_key(&key(OLD).algorithm(), &key(OLD).fingerprint(), 7);
+        assert!(text.starts_with("ssh-ed25519 SHA256:"), "{text}");
+        assert!(text.contains('7'), "{text}");
     }
 
     /// A keyboard user can do it: Tab to the tick (Space), Tab to the button, Enter after a pause; Enter at once after

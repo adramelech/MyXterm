@@ -748,7 +748,7 @@ impl KeysView {
             return;
         }
         if let Some(typed) = &card.typed
-            && typed.read(cx).text().trim() != card.expected
+            && typed.read(cx).text() != card.expected
         {
             card.error = Some(CardError::Mismatch);
             cx.notify();
@@ -2357,15 +2357,22 @@ mod remove_tests {
             if typed {
                 click_remove(cx);
                 assert_eq!(page.now(), page.before, "line {line}: nothing typed");
-                page.view.update(cx, |v, cx| {
-                    let card = v.card.as_ref().expect("card");
-                    let end = card.expected.clone();
-                    card.typed
-                        .as_ref()
-                        .expect("field")
-                        .update(cx, |t, cx| t.set_text(&end, cx));
-                });
-                cx.run_until_parked();
+                let type_it = |text: &dyn Fn(&str) -> String, cx: &mut VisualTestContext| {
+                    page.view.update(cx, |v, cx| {
+                        let card = v.card.as_ref().expect("card");
+                        let text = text(&card.expected);
+                        card.typed
+                            .as_ref()
+                            .expect("field")
+                            .update(cx, |t, cx| t.set_text(&text, cx));
+                    });
+                    cx.run_until_parked();
+                };
+                // Exactly, as on the sign-in card: no space around it is forgiven (HOST_KEY_REPLACE_R2 F11).
+                type_it(&|end| format!("{end} "), cx);
+                click_remove(cx);
+                assert_eq!(page.now(), page.before, "line {line}: a space too much");
+                type_it(&|end| end.to_string(), cx);
             }
             // Enter where the card put the keyboard, then on every stop of the card, its button included.
             for _ in 0..4 {

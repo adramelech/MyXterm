@@ -9476,6 +9476,7 @@ mod type_ahead_tests {
             },
             stop: myxterm_sshterm::HardStop::Changed {
                 expected: HostKey::from_openssh(KEY).expect("key").fingerprint(),
+                algorithm: "ssh-ed25519".into(),
                 got: new.fingerprint(),
                 line: 1,
                 presented: Some(Box::new(new)),

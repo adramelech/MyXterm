@@ -36,6 +36,8 @@ pub enum Error {
     HostKeyChanged {
         hop: Box<HopLabel>,
         expected: String,
+        /// Type of the recorded key (`ssh-ed25519`).
+        algorithm: String,
         got: String,
         line: usize,
         /// The key the server presented: what [`crate::KnownHosts::replace`] may record after the user confirmed it.

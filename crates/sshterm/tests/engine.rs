@@ -709,6 +709,7 @@ fn changed_host_key_is_a_hard_stop_with_nothing_sent() {
             stop:
                 HardStop::Changed {
                     expected,
+                    algorithm,
                     got,
                     presented,
                     files,
@@ -717,6 +718,7 @@ fn changed_host_key_is_a_hard_stop_with_nothing_sent() {
         } => {
             assert!(hop.is_target());
             assert_eq!(expected, &other.fingerprint());
+            assert_eq!(algorithm, "ssh-ed25519");
             assert_eq!(got, &server.host_key.fingerprint());
             // What a replace needs: the very key of this handshake and the files it was checked against.
             assert_eq!(presented.as_deref(), Some(&server.host_key));

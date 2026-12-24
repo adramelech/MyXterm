@@ -437,6 +437,8 @@ pub struct Connected {
 pub enum HardStop {
     Changed {
         expected: String,
+        /// Type of the recorded key (`ssh-ed25519`).
+        algorithm: String,
         got: String,
         line: usize,
         /// The presented key itself, for [`myxterm_ssh::KnownHosts::replace`]. `None`: no way to replace it (pinned
@@ -488,6 +490,7 @@ impl Failure {
             SshError::HostKeyChanged {
                 hop,
                 expected,
+                algorithm,
                 got,
                 line,
                 presented,
@@ -495,6 +498,7 @@ impl Failure {
                 hop,
                 HardStop::Changed {
                     expected: expected.clone(),
+                    algorithm: algorithm.clone(),
                     got: got.clone(),
                     line: *line,
                     presented: presented.clone(),

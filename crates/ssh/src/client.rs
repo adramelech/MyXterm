@@ -240,12 +240,14 @@ impl ClientHandler {
         match self.known.check(&hop.host, hop.port, &key) {
             HostKeyCheck::Changed {
                 expected,
+                algorithm,
                 got,
                 line,
             } => {
                 self.refuse(Error::HostKeyChanged {
                     hop,
                     expected,
+                    algorithm,
                     got,
                     line,
                     // Never the key: a pinned connection must have no way to a replace (HOST_KEY_REPLACE_R1 M2).
@@ -553,12 +555,14 @@ impl client::Handler for ClientHandler {
             }
             HostKeyCheck::Changed {
                 expected,
+                algorithm,
                 got,
                 line,
             } => {
                 self.refuse(Error::HostKeyChanged {
                     hop,
                     expected,
+                    algorithm,
                     got,
                     line,
                     presented: Some(Box::new(key)),
