@@ -5,7 +5,7 @@
 //! answered from the store; host-key prompts are unreachable (pinned mode) and refused if one came. The known-secret
 //! tripwire scans the raw bytes of both streams, the dropped middle included; a hit withholds the whole result.
 
-use crate::connect::{Releaser, SecretUse, release};
+use crate::connect::{Refused, Releaser, SecretUse, release};
 use myxterm_agent_policy::audit::DecisionRecorded;
 use myxterm_agent_policy::capture::{Capture, Captured, Drain, Stream};
 use myxterm_mcp::wire::{ErrorCode, Status};
@@ -88,6 +88,21 @@ struct AgentBroker {
     rel: Releaser,
     released: Vec<AtomicBool>,
     sign_in_needed: AtomicBool,
+    /// A hop asked for the saved password while its replaced host key holds it back.
+    key_replaced: AtomicBool,
+}
+
+impl AgentBroker {
+    /// What a failed sign-in means, when a question was left unanswered.
+    fn unanswered(&self) -> Option<ErrorCode> {
+        if self.key_replaced.load(Ordering::SeqCst) {
+            Some(ErrorCode::HostKeyReplaced)
+        } else {
+            self.sign_in_needed
+                .load(Ordering::SeqCst)
+                .then_some(ErrorCode::SignInNeeded)
+        }
+    }
 }
 
 impl Broker for AgentBroker {
@@ -122,8 +137,12 @@ impl Broker for AgentBroker {
                 )
                 .await
                 {
-                    Some(s) => Answer::Secret(s),
-                    None => {
+                    Ok(s) => Answer::Secret(s),
+                    Err(Refused::HostKeyReplaced) => {
+                        self.key_replaced.store(true, Ordering::SeqCst);
+                        Answer::Cancel
+                    }
+                    Err(Refused::NotAvailable) => {
                         self.sign_in_needed.store(true, Ordering::SeqCst);
                         Answer::Cancel
                     }
@@ -151,7 +170,7 @@ async fn cancelled(mut rx: watch::Receiver<bool>) {
     let _ = rx.wait_for(|c| *c).await;
 }
 
-fn connect_failure(e: &SshError, sign_in: bool) -> ExecOutcome {
+fn connect_failure(e: &SshError, unanswered: Option<ErrorCode>) -> ExecOutcome {
     let code = match e {
         SshError::HostKeyPinMismatch { hop, expected, got } => {
             let mut o = ExecOutcome::failed(Status::NotStarted, ErrorCode::HostKeyMismatch);
@@ -166,10 +185,9 @@ fn connect_failure(e: &SshError, sign_in: bool) -> ExecOutcome {
         | SshError::HostKeyUnverifiable { .. }
         | SshError::HostKeyNotAccepted { .. }
         | SshError::KnownHosts { .. } => ErrorCode::HostKeyMismatch,
-        SshError::AuthFailed { .. } | SshError::Cancelled { .. } if sign_in => {
-            ErrorCode::SignInNeeded
-        }
-        SshError::AuthFailed { .. } | SshError::WrongPassphrase { .. } => ErrorCode::SignInFailed,
+        SshError::AuthFailed { .. } => unanswered.unwrap_or(ErrorCode::SignInFailed),
+        SshError::Cancelled { .. } => unanswered.unwrap_or(ErrorCode::Internal),
+        SshError::WrongPassphrase { .. } => ErrorCode::SignInFailed,
         // Down, refused, timed out, a jump or proxy refused: not MyXterm's fault (review S6).
         SshError::Timeout { .. }
         | SshError::Network { .. }
@@ -221,6 +239,7 @@ async fn run_inner(
         rel: rel.clone(),
         released,
         sign_in_needed: AtomicBool::new(false),
+        key_replaced: AtomicBool::new(false),
     });
     let conn = tokio::select! {
         r = connect(cfg, broker.clone()) => r,
@@ -228,7 +247,7 @@ async fn run_inner(
     };
     let conn = match conn {
         Ok(c) => c,
-        Err(e) => return connect_failure(&e, broker.sign_in_needed.load(Ordering::SeqCst)),
+        Err(e) => return connect_failure(&e, broker.unanswered()),
     };
     // Signed in: no more secrets can be released on this connection. Scan for all the run's known secrets.
     let snapshot = rel.needles.lock().map(|n| n.clone()).ok();
