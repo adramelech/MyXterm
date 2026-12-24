@@ -144,7 +144,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 54] = [
+pub(crate) const SETTINGS: [SettingDef; 55] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -709,6 +709,22 @@ pub(crate) const SETTINGS: [SettingDef; 54] = [
         synonyms: Syns(|| tr!(ctx = "setting search words", "history, recent, last used")),
         needs: Needs::Now,
     },
+    // Issue #466.
+    SettingDef {
+        id: "click_goes_to_tab",
+        section: "Hosts", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Click an open session to go to its tab").into()),
+        help: Msg(|| {
+            tr!("On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+            )
+        }),
+        needs: Needs::Now,
+    },
     SettingDef {
         id: "lock_arrangement",
         section: "Hosts", // l10n: not-ui section key; shown through section_title()
@@ -1144,6 +1160,7 @@ impl Workspace {
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
             "confirm_close" => self.confirm_close != d.confirm_close_live,
+            "click_goes_to_tab" => self.click_goes_to_tab != d.click_goes_to_tab,
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
             "ctrl_v_pastes" => self.ctrl_v_pastes != d.ctrl_v_pastes,
             "recent" => !self.recent.is_empty(),
@@ -1222,6 +1239,7 @@ impl Workspace {
                 window.refresh();
             }
             "confirm_close" => self.confirm_close = d.confirm_close_live,
+            "click_goes_to_tab" => self.click_goes_to_tab = d.click_goes_to_tab,
             "ctrl_c_copies" => {
                 self.ctrl_c_copies = d.ctrl_c_copies;
                 crate::terminal_view::set_ctrl_c_copies(self.ctrl_c_copies);
@@ -1638,6 +1656,19 @@ impl Workspace {
                     cx,
                     |ws, _, cx| {
                         ws.confirm_close = !ws.confirm_close;
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "click_goes_to_tab" => self
+                .switch(
+                    "set-click-goes-to-tab",
+                    self.click_goes_to_tab,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.click_goes_to_tab = !ws.click_goes_to_tab;
                         ws.save_settings();
                         cx.notify();
                     },
@@ -2679,7 +2710,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 54] = [
+const SETTING_RESET_IDS: [&str; 55] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2717,6 +2748,7 @@ const SETTING_RESET_IDS: [&str; 54] = [
     "reset-download-ask",
     "reset-env-labels",
     "reset-recent",
+    "reset-click-goes-to-tab",
     "reset-tree-lock",
     "reset-ssh-config",
     "reset-prod-socks",

@@ -1011,6 +1011,11 @@ src = "Saved sessions are unavailable right now"
 tgt = "As sessões salvas não estão disponíveis no momento"
 draft = "machine"
 
+[msg.0e371591672fa0c5]
+src = "On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way."
+tgt = "Ativado: um clique na barra lateral Sessões em uma sessão já aberta mostra a aba dela, a última usada se houver várias. Ele nunca conecta, e o teclado fica na barra lateral (Enter vai para o terminal). Desativado: um clique apenas seleciona. Um clique duplo em uma sessão de terminal conectada abre outra aba nos dois casos."
+draft = "machine"
+
 [msg.0e3ed3d714e11aec]
 src = "A remote desktop can't share a tab"
 tgt = "Uma área de trabalho remota não pode dividir uma aba"
@@ -2223,6 +2228,11 @@ draft = "machine"
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "Ainda não aceito: outro comando deste agente ainda está em execução. O cartão permanece."
+draft = "machine"
+
+[msg.1ebb2c2a43d3c341]
+src = "Click an open session to go to its tab"
+tgt = "Clicar em uma sessão aberta para ir à sua aba"
 draft = "machine"
 
 [msg.1ed9e9a0ea5370b8]
@@ -9038,6 +9048,12 @@ draft = "machine"
 [msg.81c5b26a977e6081]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 tgt = "Abre em uma aba do MyXterm, a menos que “Abrir em” ou Configurações > Cliente RDP indique o aplicativo do sistema: Conexão de Área de Trabalho Remota (mstsc), que pede a senha por conta própria."
+draft = "machine"
+
+[msg.81c6849c8e89b9a7]
+ctx = "setting search words"
+src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+tgt = "clique simples, clique duplo, barra lateral, aba aberta, trocar de aba, foco, nova aba, duplicar"
 draft = "machine"
 
 [msg.81e5596a59c0fe36]

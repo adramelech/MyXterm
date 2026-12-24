@@ -975,6 +975,11 @@ src = "Saved sessions are unavailable right now"
 tgt = "已保存的会话暂时不可用"
 draft = "machine"
 
+[msg.0e371591672fa0c5]
+src = "On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way."
+tgt = "开：在“会话”侧边栏中单击已打开的会话会显示其标签页；如果有多个，则显示最近使用的那个。单击绝不会建立连接，键盘焦点留在侧边栏（按 Enter 进入终端）。关：单击仅选中。无论开关，双击已连接的终端会话都会打开另一个标签页。"
+draft = "machine"
+
 [msg.0e3ed3d714e11aec]
 src = "A remote desktop can't share a tab"
 tgt = "远程桌面不能共用标签页"
@@ -2167,6 +2172,11 @@ draft = "machine"
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "暂未接受：此代理的另一条命令仍在运行。卡片保留。"
+draft = "machine"
+
+[msg.1ebb2c2a43d3c341]
+src = "Click an open session to go to its tab"
+tgt = "单击已打开的会话可转到其标签页"
 draft = "machine"
 
 [msg.1ed9e9a0ea5370b8]
@@ -8828,6 +8838,12 @@ draft = "machine"
 [msg.81c5b26a977e6081]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > RDP 客户端”指定为系统应用：远程桌面连接（mstsc），由其自行询问密码。"
+draft = "machine"
+
+[msg.81c6849c8e89b9a7]
+ctx = "setting search words"
+src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+tgt = "单击，双击，侧边栏，打开的标签页，切换标签页，焦点，新标签页，复制"
 draft = "machine"
 
 [msg.81e5596a59c0fe36]

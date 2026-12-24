@@ -993,6 +993,11 @@ src = "Saved sessions are unavailable right now"
 tgt = "Gespeicherte Sitzungen sind derzeit nicht verfügbar"
 draft = "machine"
 
+[msg.0e371591672fa0c5]
+src = "On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way."
+tgt = "Ein: Ein Klick in der Seitenleiste „Sitzungen“ auf eine bereits geöffnete Sitzung zeigt ihren Tab, bei mehreren den zuletzt benutzten. Er stellt nie eine Verbindung her, und die Tastatur bleibt in der Seitenleiste (Enter wechselt ins Terminal). Aus: Ein Klick wählt nur aus. Ein Doppelklick auf eine verbundene Terminalsitzung öffnet in jedem Fall einen weiteren Tab."
+draft = "machine"
+
 [msg.0e3ed3d714e11aec]
 src = "A remote desktop can't share a tab"
 tgt = "Ein Remotedesktop kann sich keinen Tab teilen"
@@ -2195,6 +2200,11 @@ draft = "machine"
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "Noch nicht angenommen: Ein anderer Befehl dieses Agenten läuft noch. Die Karte bleibt."
+draft = "machine"
+
+[msg.1ebb2c2a43d3c341]
+src = "Click an open session to go to its tab"
+tgt = "Klick auf eine geöffnete Sitzung wechselt zu ihrem Tab"
 draft = "machine"
 
 [msg.1ed9e9a0ea5370b8]
@@ -8933,6 +8943,12 @@ draft = "machine"
 [msg.81c5b26a977e6081]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 tgt = "Öffnet sich in einem MyXterm-Tab, außer „Öffnen in“ oder Einstellungen > RDP-Client legen die System-App fest: Remotedesktopverbindung (mstsc), die selbst nach dem Passwort fragt."
+draft = "machine"
+
+[msg.81c6849c8e89b9a7]
+ctx = "setting search words"
+src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+tgt = "einfacher klick, doppelklick, seitenleiste, offener tab, tab wechseln, fokus, neuer tab, duplizieren"
 draft = "machine"
 
 [msg.81e5596a59c0fe36]

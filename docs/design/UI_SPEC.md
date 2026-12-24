@@ -189,7 +189,7 @@ A step = one chord, key, click or continuous text entry; auth input excluded. A 
 | Flow | Ceiling | Floor / other |
 |---|---|---|
 | Quick-connect new host | 3 | first-use host key +1 deliberate key; no dialog before connecting |
-| Find & open 1 of 10k sessions | 3 | median ≤ 6 chars to rank first; ≤ 3 s; open session focused not duplicated |
+| Find & open 1 of 10k sessions | 3 | median ≤ 6 chars to rank first; ≤ 3 s; open session focused not duplicated (amendment 2026-12-24, issue #466: from the box and with Enter. In the sidebar one click shows the open tab and leaves the keyboard in the list; a double-click, there or on a Hosts card, opens another tab for a live terminal session, never for RDP, VNC or serial) |
 | Open Files for current pane | 1 | 0 extra auth prompts; bound host named before listing; first listing ≤ 500 ms LAN |
 | Start saved tunnel | 3 (palette) / 4 (view) | cold carrier session connects in the same action |
 | Run-on-N, 3 hosts, canary | 6 | **floor 3 advances** (preview, canary, continue); +1 tick per PROD host; plain Enter never executes |
