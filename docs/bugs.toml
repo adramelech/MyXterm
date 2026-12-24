@@ -5708,3 +5708,17 @@ status = "fixed"
 # ("CON .txt" is the console). A remote file with such a name would be opened as the device instead of created.
 # Fix: one shared `myxterm_files::windows_device_name`, used by both; such names get a leading `_`.
 # STATUS: fixed, unit tests on every platform (the rules are pure); not checked on Windows by hand.
+
+[[bug]]
+id = "BUG-211"
+title = "Windows: the last output of a program that exits at once was cut off"
+source = "User report (2026-12-24): a system OpenSSH tab showed one row of @@@@ and EXITED"
+report_date = "2026-12-24"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the exit (a wait on the process handle) and the text (ConPTY, up to a frame later) arrive by different
+# routes. alacritty's event loop reads the PTY once more at the exit and stops, so later text was never read.
+# Fix: myxterm-pty-tap `SettlePty` holds the exit back until the output was quiet for 120 ms, at most 1 s.
+notes = "Before the fix 1 of 15 lines was shown in 40 of 40 runs on windows-latest; after it all 15, in every run. Tests: myxterm-terminal windows_tests::a_program_that_exits_at_once_keeps_its_last_lines (Windows CI) and myxterm-pty-tap settle::tests. Not checked by hand on a Windows PC."

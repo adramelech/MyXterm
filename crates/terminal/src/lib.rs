@@ -400,7 +400,7 @@ fn own_pty_parser() -> bool {
 #[cfg(unix)]
 type LoopPty = myxterm_pty_tap::TapPty<PtyObserver>;
 #[cfg(not(unix))]
-type LoopPty = tty::Pty;
+type LoopPty = myxterm_pty_tap::SettlePty;
 
 type PtyThread = std::thread::JoinHandle<(
     EventLoop<LoopPty, Listener>,
@@ -590,6 +590,9 @@ impl Session {
             };
             myxterm_pty_tap::TapPty::new(pty, observer)?
         };
+        // Windows: the child's exit waits for its last output (see SettlePty).
+        #[cfg(windows)]
+        let pty = myxterm_pty_tap::SettlePty::new(pty);
         // Windows: the ConPTY reader can't be wrapped (see myxterm-pty-tap), so its output can't be observed yet.
         #[cfg(unix)]
         let (tee, filter_slot) = (Some(tee), Some(filter_slot));
@@ -2727,6 +2730,50 @@ mod windows_tests {
             );
         }
     }
+    /// A program that prints and exits at once keeps its last lines. ConPTY passes text on a moment after the program
+    /// ended, so the exit used to be handled first: system `ssh` refusing a changed host key left one line of its
+    /// warning on screen.
+    #[test]
+    fn a_program_that_exits_at_once_keeps_its_last_lines() {
+        let mut cut = Vec::new();
+        for run in 0..40 {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let cmd = Command {
+                program: Some("cmd.exe".into()),
+                args: vec![
+                    "/q".into(),
+                    "/c".into(),
+                    "for /l %i in (1,1,15) do @echo line-%i-end".into(),
+                ],
+                ..Default::default()
+            };
+            let s = Session::spawn(&cmd, size(100, 30), move |n| {
+                let _ = tx.send(n);
+            })
+            .expect("spawn");
+            let deadline = Instant::now() + Duration::from_secs(20);
+            loop {
+                match rx.recv_timeout(Duration::from_millis(200)) {
+                    Ok(Notice::Exited) => break,
+                    _ => assert!(Instant::now() < deadline, "run {run}: no exit notice"),
+                }
+            }
+            // Nothing is read after the exit notice; this only lets the loop's last lines be parsed.
+            std::thread::sleep(Duration::from_millis(50));
+            let shown = s.snapshot(&Palette::default());
+            let lines = (1..=15)
+                .filter(|i| {
+                    let want = format!("line-{i}-end");
+                    shown.lines.iter().any(|l| l.text.trim_end() == want)
+                })
+                .count();
+            if lines != 15 {
+                cut.push((run, lines));
+            }
+        }
+        assert!(cut.is_empty(), "(run, lines shown of 15): {cut:?}");
+    }
+
     /// Issue #360 T13 (Windows CI): a local shell's token is read from its own handle when it starts, and it says
     /// what this process is (a shell MyXterm starts with CreateProcess has MyXterm's elevation).
     #[test]
