@@ -555,7 +555,7 @@ fn checkbox(
     toggle: impl Fn(&mut RdpView, &mut Context<RdpView>) + 'static,
     cx: &mut Context<RdpView>,
 ) -> gpui::AnyElement {
-    crate::workspace::focusable(div().id(id))
+    crate::workspace::focusable_flat(div().id(id))
         .track_focus(focus)
         .role(Role::CheckBox)
         .aria_label(text.clone())
@@ -3981,7 +3981,7 @@ impl RdpView {
                 let open = self.details_open;
                 body.child(Self::note(s.to_string(), col))
                     .child(
-                        crate::workspace::focusable(div().id("rdp-details"))
+                        crate::workspace::focusable_flat(div().id("rdp-details"))
                             .role(Role::Button)
                             .aria_label(if open {
                                 tr!(ctx = "details toggle", "Hide details")

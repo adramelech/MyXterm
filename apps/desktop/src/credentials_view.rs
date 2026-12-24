@@ -1469,7 +1469,7 @@ impl CredentialsView {
                 if let Some(t) = &e.cli_text {
                     let open = form.show_cli;
                     col = col.child(
-                        crate::workspace::focusable(div().id("cred-cli-text"))
+                        crate::workspace::focusable_flat(div().id("cred-cli-text"))
                             .track_focus(&form.stop_handle(CredStop::CliText, cx))
                             .cursor_pointer()
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -1538,7 +1538,7 @@ impl CredentialsView {
         // Every chip, checkbox and button has the form's own stop handle, so Tab follows `cred_tab_order` (BUG-077).
         let kind_chip = |k: Kind, id: &'static str, text: &'static str, cx: &mut Context<Self>| {
             let on = form.kind == k;
-            crate::workspace::focusable(div().id(id))
+            crate::workspace::focusable_flat(div().id(id))
                 .track_focus(&form.stop_handle(CredStop::Kind(k), cx))
                 .h(px(26.0))
                 .px_2()
@@ -1567,7 +1567,7 @@ impl CredentialsView {
                            text: &'static str,
                            cx: &mut Context<Self>| {
             let on = form.source == src;
-            crate::workspace::focusable(div().id(id))
+            crate::workspace::focusable_flat(div().id(id))
                 .track_focus(&form.stop_handle(CredStop::Source(src), cx))
                 .h(px(26.0))
                 .px_2()
@@ -1758,7 +1758,7 @@ impl CredentialsView {
             let on = form.presence;
             d = d.child(row(
                 "",
-                crate::workspace::focusable(div().id("presence"))
+                crate::workspace::focusable_flat(div().id("presence"))
                     .track_focus(&form.stop_handle(CredStop::Presence, cx))
                     .flex()
                     .items_center()
@@ -1874,7 +1874,7 @@ impl CredentialsView {
         stop: &FocusHandle,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        crate::workspace::focusable(div().id("unencrypted"))
+        crate::workspace::focusable_flat(div().id("unencrypted"))
             .track_focus(stop)
             .role(gpui::Role::CheckBox)
             .aria_label(tr!("May be sent unencrypted (plain FTP, Telnet, serial consoles)"))

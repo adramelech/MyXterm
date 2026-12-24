@@ -169,7 +169,7 @@ fn row(label: &'static str, value: impl IntoElement, last: bool) -> impl IntoEle
 }
 
 fn link(id: &'static str, text: &'static str, url: &'static str) -> impl IntoElement {
-    crate::workspace::focusable(div().id(id))
+    crate::workspace::focusable_flat(div().id(id))
         .rounded(px(size::R_SM))
         .text_color(c(color::ACCENT))
         .cursor_pointer()

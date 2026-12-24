@@ -1688,7 +1688,7 @@ impl AuthPane {
                         .flex_col()
                         .gap(px(2.0))
                         .child(
-                            crate::workspace::focusable(div().id("auth-remember"))
+                            crate::workspace::focusable_flat(div().id("auth-remember"))
                                 .track_focus(&self.remember_focus)
                                 .role(Role::CheckBox)
                                 .aria_label(text.clone())
@@ -1738,6 +1738,22 @@ impl AuthPane {
             }
         }
     }
+}
+
+/// `text` with `part` in the terminal font: characters to copy by eye (`I`, `l`, `1`) look alike in the UI font.
+pub(crate) fn mono_part(text: String, part: &str) -> gpui::StyledText {
+    let range = text
+        .find(part)
+        .filter(|_| !part.is_empty())
+        .map(|at| at..at + part.len());
+    // The highlight also gives the range a run of its own; the font override applies to whole runs only.
+    let bold = gpui::HighlightStyle {
+        font_weight: Some(FontWeight::SEMIBOLD),
+        ..Default::default()
+    };
+    gpui::StyledText::new(text)
+        .with_highlights(range.clone().map(|r| (r, bold)))
+        .with_font_family_overrides(range.map(|r| (r, theme::MONO_FONT.into())))
 }
 
 /// The box of a card's checkbox.

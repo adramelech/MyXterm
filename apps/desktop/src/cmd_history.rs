@@ -561,7 +561,7 @@ impl gpui::Render for HistorySheet {
                                 }),
                             )),
                     )
-                    .child(crate::text_input::field_box(div(), false, false).child(self.filter.clone()))
+                    .child(self.filter.clone())
                     .child(list)
                     .when_some(self.note.clone(), |d, note| {
                         d.child(

@@ -5722,3 +5722,16 @@ status = "fixed"
 # routes. alacritty's event loop reads the PTY once more at the exit and stops, so later text was never read.
 # Fix: myxterm-pty-tap `SettlePty` holds the exit back until the output was quiet for 120 ms, at most 1 s.
 notes = "Before the fix 1 of 15 lines was shown in 40 of 40 runs on windows-latest; after it all 15, in every run. Tests: myxterm-terminal windows_tests::a_program_that_exits_at_once_keeps_its_last_lines (Windows CI) and myxterm-pty-tap settle::tests. Not checked by hand on a Windows PC."
+
+[[bug]]
+id = "BUG-212"
+title = "A row or checkbox reached with the keyboard was filled with the accent colour and its text could not be read"
+source = "Manual check of the replace-key card on Linux (2026-12-24): dark text on blue in the Light theme"
+report_date = "2026-12-24"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the focus ring is an outer shadow, which GPUI paints under the whole element; a control without a
+# background of its own showed it as a fill. Fix: `focusable_flat` draws the ring inside the edge for those controls.
+notes = "Rows, checkboxes, links, menu items, ghost and icon buttons. The same check found a second box around three input fields (known hosts filter, key form, typed confirmation) and the characters to type shown in a font where I and l look alike. Test: workspace::tests::the_focus_ring_never_fills_a_control_without_a_background."

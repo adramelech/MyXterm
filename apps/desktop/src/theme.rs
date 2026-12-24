@@ -244,6 +244,14 @@ pub fn focus_ring() -> Vec<gpui::BoxShadow> {
     }]
 }
 
+/// [`focus_ring`] drawn inside the element's edge: for controls with no background, where the outer one fills them.
+pub fn focus_ring_inside() -> Vec<gpui::BoxShadow> {
+    focus_ring()
+        .into_iter()
+        .map(|s| gpui::BoxShadow { inset: true, ..s })
+        .collect()
+}
+
 /// Role → colour for a theme. Dark is the identity; unknown values pass through unchanged.
 pub fn resolve(t: Theme, role: u32) -> u32 {
     use color::*;

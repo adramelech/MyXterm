@@ -12,7 +12,7 @@ use crate::assets::icon;
 use crate::run_on::{self, AuthEnv};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
-use crate::workspace::{ButtonKind, Workspace, env_plate, focusable, keycap, plate};
+use crate::workspace::{ButtonKind, Workspace, env_plate, focusable_flat, keycap, plate};
 use futures::StreamExt;
 use gpui::{
     AnyElement, App, ClickEvent, Context, Entity, FocusHandle, Focusable, FontWeight, KeyDownEvent,
@@ -658,7 +658,7 @@ impl RunOnView {
         on: bool,
         label: impl Into<String>,
     ) -> gpui::Stateful<gpui::Div> {
-        focusable(div().id(id))
+        focusable_flat(div().id(id))
             .flex()
             .items_center()
             .gap_2()
@@ -771,7 +771,7 @@ impl RunOnView {
             shown += 1;
             let id = e.id.clone();
             picker = picker.child(
-                focusable(div().id(gpui::ElementId::Name(format!("ro-pick-{id}").into())))
+                focusable_flat(div().id(gpui::ElementId::Name(format!("ro-pick-{id}").into())))
                     .flex()
                     .items_center()
                     .gap_2()
@@ -1175,7 +1175,7 @@ impl RunOnView {
             Knowledge::NeverStarted => ("minus", color::TEXT_TERTIARY),
         };
         let open = self.open_row == Some(id);
-        focusable(div().id(("ro-row", id)))
+        focusable_flat(div().id(("ro-row", id)))
             .h(px(RESULT_ROW_H))
             .flex()
             .items_center()
@@ -1572,7 +1572,7 @@ impl RunOnView {
 
 /// A small text-only ghost button with its own id (rows repeat it).
 fn ghost(id: impl Into<gpui::ElementId>, label: &'static str) -> gpui::Stateful<gpui::Div> {
-    focusable(div().id(id))
+    focusable_flat(div().id(id))
         .h(px(24.0))
         .px_2()
         .flex_none()

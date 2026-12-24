@@ -467,7 +467,7 @@ impl Workspace {
                             .children(self.download_folder_input.clone()),
                     )
                     .child(
-                        crate::workspace::focusable(div().id("choose-download-folder"))
+                        crate::workspace::focusable_flat(div().id("choose-download-folder"))
                             .role(gpui::Role::Button)
                             .flex_none()
                             .px_2()

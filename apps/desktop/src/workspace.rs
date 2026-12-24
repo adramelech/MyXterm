@@ -6137,7 +6137,7 @@ impl Workspace {
             let bounds = self.tab_bounds.clone();
             let is_renaming = renaming.is_some();
             let custom_title_for_drag = custom.clone().unwrap_or_else(|| self.tab_title(tab, cx));
-            let mut t = focusable(div().id(("tab", i)))
+            let mut t = focusable_flat(div().id(("tab", i)))
                 .debug_selector(move || format!("tab-pill-{i}"))
                 .group(group.clone())
                 .relative()
@@ -6430,7 +6430,7 @@ impl Workspace {
         if overflow {
             let listing = self.palette.as_ref().is_some_and(|p| p.tabs_only);
             bar = bar.child(
-                focusable(div().id("tab-overflow"))
+                focusable_flat(div().id("tab-overflow"))
                     .flex_none()
                     .h(px(28.0))
                     .px(px(8.0))
@@ -6458,7 +6458,7 @@ impl Workspace {
         }
         let (plus_tip, plus_keys) = self.plus_tooltip();
         bar.child(
-            focusable(div().id("new-tab").debug_selector(|| "new-tab".into()))
+            focusable_flat(div().id("new-tab").debug_selector(|| "new-tab".into()))
                 .flex_none()
                 .size(px(crate::tab_overflow::NEW_TAB_W))
                 .flex()
@@ -7615,6 +7615,16 @@ pub(crate) fn focusable<E: InteractiveElement + StatefulInteractiveElement + Sty
         .focus_visible(|s| s.shadow(theme::focus_ring()))
 }
 
+/// [`focusable`] for a control without a background of its own in some state (rows, checkboxes, links, ghost and icon
+/// buttons): the same ring, drawn inside the edge. GPUI paints an outer shadow under the whole element, so with nothing
+/// over it the "ring" filled the row with the accent and its text could not be read (BUG-212).
+pub(crate) fn focusable_flat<E: InteractiveElement + StatefulInteractiveElement + Styled>(
+    e: E,
+) -> E {
+    e.tab_index(0)
+        .focus_visible(|s| s.shadow(theme::focus_ring_inside()))
+}
+
 /// The one plate component for every tag (DES-007 §2.3): **filled** where a keystroke can hurt (identity strips,
 /// palette rows, confirmations), **tinted** for PROD in lists and for status chips. Lists draw STG / LAB / custom
 /// tags with [`env_marker`] instead (ENV_COLOUR_R1 §2.1). High contrast has no tints: the tinted plate becomes a
@@ -7976,8 +7986,14 @@ impl Workspace {
             ButtonKind::Ghost => (color::TEXT_TERTIARY, color::TEXT_SECONDARY),
             ButtonKind::Danger => (color::PROD_TEXT, color::PROD_TEXT),
         };
-        focusable(div().id(id))
-            .h(px(28.0))
+        let base = div().id(id);
+        // A ghost button has no fill: the outer ring would become one (BUG-212).
+        let base = if kind == ButtonKind::Ghost {
+            focusable_flat(base)
+        } else {
+            focusable(base)
+        };
+        base.h(px(28.0))
             .px_3()
             .flex_none()
             .flex()
@@ -8752,7 +8768,7 @@ impl Workspace {
                                    on: bool,
                                    value: bool,
                                    cx: &mut Context<Self>| {
-                            focusable(div().id(id))
+                            focusable_flat(div().id(id))
                                 .debug_selector(move || id.into())
                                 .size(px(28.0))
                                 .flex()
@@ -8867,7 +8883,7 @@ impl Workspace {
                 let open = self.is_open(&e.id);
                 let (glyph, mark) = crate::session_icons::row_glyph(&e);
                 let (e1, id2, id3) = (e.clone(), e.id.clone(), e.id.clone());
-                focusable(div().id(("home-row", i)))
+                focusable_flat(div().id(("home-row", i)))
                     .debug_selector(move || format!("home-row-{i}"))
                     .w_full()
                     .h(px(32.0))
@@ -9164,7 +9180,7 @@ impl Workspace {
                     .child(text),
             )
             .child(
-                focusable(div().id(if data {
+                focusable_flat(div().id(if data {
                     "data-notice-close"
                 } else {
                     "banner-close"
@@ -9221,7 +9237,7 @@ impl Workspace {
                 .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&report))),
             )
             .child(
-                focusable(div().id("crash-close"))
+                focusable_flat(div().id("crash-close"))
                     .size(px(22.0))
                     .flex()
                     .flex_none()
@@ -9900,7 +9916,7 @@ impl Workspace {
         } else {
             color::TEXT_TERTIARY
         };
-        focusable(div().id(id))
+        focusable_flat(div().id(id))
             .h(px(28.0))
             .px_2()
             .mx_1()
@@ -10506,7 +10522,7 @@ impl Workspace {
                     let action = cmd.action;
                     let checked = self.command_checked(s, id, cx);
                     items = items.child(
-                        focusable(div().id(id))
+                        focusable_flat(div().id(id))
                             .h(px(28.0))
                             .px_2()
                             .mx_1()
@@ -12754,6 +12770,61 @@ mod tests {
     /// A source file without its test module (so a needle in a test never matches itself).
     fn code(src: &'static str) -> &'static str {
         src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src)
+    }
+
+    /// BUG-212: GPUI paints an outer shadow under the whole element, so the keyboard focus ring filled every control
+    /// that has no background of its own (the tick row of the replace-key card: dark text on the accent). A control
+    /// built with `focusable` sets its background in every state; all others use `focusable_flat`.
+    #[test]
+    fn the_focus_ring_never_fills_a_control_without_a_background() {
+        assert!(crate::theme::focus_ring().iter().all(|s| !s.inset));
+        assert!(crate::theme::focus_ring_inside().iter().all(|s| s.inset));
+
+        fn files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for e in std::fs::read_dir(dir).unwrap().flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    files(&p, out);
+                } else if p.extension().is_some_and(|x| x == "rs") {
+                    out.push(p);
+                }
+            }
+        }
+        let mut all = Vec::new();
+        files(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+            &mut all,
+        );
+        // Their background is in both arms of an `if` or a `map`, which the text check below can't see.
+        const ALWAYS_FILLED: [&str; 3] = ["settings_page.rs", "env_labels_page.rs", "host-card"];
+        let indent = |l: &str| l.len() - l.trim_start().len();
+        let (mut seen, mut bad) = (0, Vec::new());
+        for p in all {
+            let src = std::fs::read_to_string(&p).unwrap();
+            let lines: Vec<&str> = src.lines().collect();
+            for (i, l) in lines.iter().enumerate() {
+                // Built in two parts, so this test doesn't find itself.
+                if l.contains(concat!("focusable_", "flat(div()")) {
+                    seen += 1;
+                }
+                if !l.contains(concat!("focusable", "(div()")) {
+                    continue;
+                }
+                let filled = lines[i + 1..]
+                    .iter()
+                    .take_while(|m| {
+                        m.trim().is_empty()
+                            || (indent(m) >= indent(l) && !m.trim_start().starts_with(".child"))
+                    })
+                    .any(|m| m.trim_start().starts_with(".bg("));
+                let at = format!("{}:{}: {}", p.display(), i + 1, l.trim());
+                if !filled && !ALWAYS_FILLED.iter().any(|k| at.contains(k)) {
+                    bad.push(at);
+                }
+            }
+        }
+        assert!(seen > 40, "the check still finds the controls: {seen}");
+        assert!(bad.is_empty(), "use focusable_flat: {bad:#?}");
     }
 
     /// Issue #219 (BUG-104): GPUI draws text that sets no colour of its own in black, which vanished on the Dark and
