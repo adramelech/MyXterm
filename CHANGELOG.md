@@ -13,6 +13,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ### Changed
 - Tools > "SSH keys and known hosts": removing a line asks for typed characters only when the line is for a PROD host or has a wildcard or a negation. Other lines are removed with the button, still 5 seconds after the card opens and never with Enter.
 - When a session that uses the system's OpenSSH ends because the host's key changed, the bar says where to handle a confirmed change.
+- **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
 - **Windows: a program that ended at once lost most of its text (BUG-211)**: a tab showed the first line only, for example one row of `@@@@` instead of ssh's whole "REMOTE HOST IDENTIFICATION HAS CHANGED" warning. MyXterm now reads the program's last output before it marks the tab as ended.

@@ -1011,6 +1011,11 @@ src = "Saved sessions are unavailable right now"
 tgt = "Сохранённые сессии сейчас недоступны"
 draft = "machine"
 
+[msg.0e371591672fa0c5]
+src = "On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way."
+tgt = "Вкл.: один щелчок в боковой панели «Сессии» по уже открытой сессии показывает её вкладку, а если их несколько, то последнюю использованную. Щелчок никогда не подключает, и клавиатура остаётся в боковой панели (Enter переходит в терминал). Выкл.: один щелчок только выделяет. Двойной щелчок по подключённой терминальной сессии в любом случае открывает ещё одну вкладку."
+draft = "machine"
+
 [msg.0e3ed3d714e11aec]
 src = "A remote desktop can't share a tab"
 tgt = "Удалённый рабочий стол не может делить вкладку с другим"
@@ -2240,6 +2245,11 @@ draft = "machine"
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "Пока не принято: другая команда этого агента ещё выполняется. Карточка остаётся."
+draft = "machine"
+
+[msg.1ebb2c2a43d3c341]
+src = "Click an open session to go to its tab"
+tgt = "Щелчок по открытой сессии переходит на её вкладку"
 draft = "machine"
 
 [msg.1ed9e9a0ea5370b8]
@@ -9117,6 +9127,12 @@ draft = "machine"
 [msg.81c5b26a977e6081]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 tgt = "Открывается во вкладке MyXterm, пока «Открыть в» или «Настройки» > «Клиент RDP» не указывают системное приложение: «Подключение к удалённому рабочему столу» (mstsc), которое само спрашивает пароль."
+draft = "machine"
+
+[msg.81c6849c8e89b9a7]
+ctx = "setting search words"
+src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+tgt = "один щелчок, двойной щелчок, клик, боковая панель, открытая вкладка, переключить вкладку, фокус, новая вкладка, дублировать"
 draft = "machine"
 
 [msg.81e5596a59c0fe36]

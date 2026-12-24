@@ -986,6 +986,11 @@ kind = "plain"
 src = "Saved sessions are unavailable right now"
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.0e371591672fa0c5]
+kind = "plain"
+src = "On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.0e3ed3d714e11aec]
 kind = "plain"
 src = "A remote desktop can't share a tab"
@@ -2199,6 +2204,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.1ebb2c2a43d3c341]
+kind = "plain"
+src = "Click an open session to go to its tab"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.1ed9e9a0ea5370b8]
 kind = "plain"
@@ -8933,6 +8943,12 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.81c6849c8e89b9a7]
+kind = "plain"
+ctx = "setting search words"
+src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.81e5596a59c0fe36]
 kind = "safety"

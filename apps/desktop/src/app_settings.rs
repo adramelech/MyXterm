@@ -278,6 +278,10 @@ pub struct Settings {
     /// still ask (UI_SPEC §5).
     #[serde(default = "yes")]
     pub confirm_close_live: bool,
+    /// "Click a connected session to go to its tab" (issue #466). On by default. A single click in the Sessions sidebar
+    /// never connects; off: it only selects.
+    #[serde(default = "yes")]
+    pub click_goes_to_tab: bool,
     /// "Ctrl+C copies the selection" (TERM-127, Windows Terminal style; Windows and Linux). Off by default. On: Ctrl+C
     /// with a selection copies it and sends nothing, so the next Ctrl+C interrupts; never in a PROD pane.
     #[serde(default)]
@@ -607,6 +611,7 @@ impl Default for Settings {
             mouse_paste: MousePaste::Off,
             ctrl_page_switches_tabs: true,
             confirm_close_live: true,
+            click_goes_to_tab: true,
             ctrl_c_copies: false,
             ctrl_v_pastes: false,
             rdp_clipboard: true,
