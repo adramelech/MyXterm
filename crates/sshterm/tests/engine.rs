@@ -610,6 +610,311 @@ fn the_first_connection_after_a_replace_sends_no_stored_password() {
     assert!(log.cards().is_empty(), "{:?}", log.cards());
 }
 
+/// The app's way to a target: the hosts whose replaced key is still pending are taken at each connection.
+fn pending(t: &Target) -> Target {
+    let mut t = t.clone();
+    t.replaced = myxterm_sshterm::replaced::pending_for(&t);
+    t
+}
+
+/// Whether a connection to `t` would take its host key as trusted just now.
+fn is_pending(t: &Target) -> bool {
+    !pending(t).replaced.is_empty()
+}
+
+/// [`session_text`] with the banner's wrapped lines joined.
+fn unwrapped(s: &Session) -> String {
+    session_text(s).replace('\n', "")
+}
+
+/// A tab on `t` as the app opens it, once its connection is reported.
+fn open_tab(
+    t: &Target,
+    credential: Option<(&str, Arc<Counting>)>,
+) -> (Session, myxterm_sshterm::EngineLink, PaneLog) {
+    let link = myxterm_sshterm::EngineLink::default();
+    let (plan, vault) = match credential {
+        Some((id, v)) => (Some(plan(id, None)), Some(v as Arc<dyn Vault>)),
+        None => (None, None),
+    };
+    let (broker, rx) = UiBroker::new(t, plan, vault);
+    let log = pane(rx, type_password(RIGHT));
+    let spec = myxterm_sshterm::stream_spec_linked(t, broker, (100, 30), link.clone());
+    let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+    wait_for("connected", || *log.connected.lock().unwrap() == 1);
+    wait_for("the link", || link.is_up());
+    (session, link, log)
+}
+
+/// HOST_KEY_REPLACE_R2 MF1: an interceptor lets the first connection in with `none` (no card), drops it and asks the
+/// next one for the password. Nobody typed anything for this host yet, so the key still counts as trusted just now:
+/// the vault isn't read and the card says why. The same when nobody was at the pane for the first connection. A
+/// typed password ends it: the connection after that reads the vault once.
+#[test]
+fn a_connection_let_in_without_a_card_never_frees_the_stored_password() {
+    for nobody_at_pane in [false, true] {
+        let open_door = TestServer::start(
+            1,
+            ServerOpts {
+                accept_none: true,
+                ..Default::default()
+            },
+        );
+        let port = open_door.port();
+        let dir = tempfile::tempdir().unwrap();
+        let t = target(&open_door, "alice", known_hosts(dir.path(), &open_door));
+        let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, None);
+        let counting = Arc::new(Counting {
+            inner: store,
+            reads: AtomicUsize::new(0),
+        });
+        let credential = || Some((id.as_str(), counting.clone()));
+        assert!(myxterm_sshterm::replaced::note("127.0.0.1", port));
+
+        let mut first = pending(&t);
+        first.unattended = nobody_at_pane;
+        let (s, _, log) = open_tab(&first, credential());
+        assert!(log.cards().is_empty(), "{:?}", log.cards());
+        wait_for("the banner", || {
+            unwrapped(&s).contains("signed in with none")
+        });
+        drop(s);
+        assert!(is_pending(&t), "nobody answered a card");
+        wait_for("the first connection's end", || {
+            open_door.count("session:end") == 1
+        });
+        drop(open_door);
+
+        // The same host, key and port: now it asks for a password.
+        let server = TestServer::start(
+            1,
+            ServerOpts {
+                methods: vec![MethodKind::Password],
+                password: Some(RIGHT.into()),
+                port: Some(port),
+                ..Default::default()
+            },
+        );
+        let (s, _, log) = open_tab(&pending(&t), credential());
+        wait_for("the banner", || {
+            unwrapped(&s).contains("host key replaced just now")
+        });
+        assert_eq!(counting.reads.load(Ordering::SeqCst), 0);
+        let cards = log.cards();
+        assert_eq!(cards.len(), 1, "{cards:?}");
+        assert!(cards[0].contains("trusted just now"), "{cards:?}");
+        drop(s);
+        assert!(!is_pending(&t), "the typed password ended it");
+
+        let (s, _, log) = open_tab(&pending(&t), credential());
+        assert_eq!(counting.reads.load(Ordering::SeqCst), 1);
+        assert!(log.cards().is_empty(), "{:?}", log.cards());
+        assert_eq!(server.count("auth:password:alice:ok"), 2);
+        drop(s);
+    }
+}
+
+/// HOST_KEY_REPLACE_R2 MF1: a card answered for another hop ends nothing for this one, nor does a tab that opens on
+/// another tab's connection after the host was replaced again.
+#[test]
+fn another_hops_card_or_a_shared_tab_never_ends_the_hold() {
+    let key = ed25519(33);
+    let jump = password_server(RIGHT);
+    let server = TestServer::start(
+        2,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey],
+            accepted_key: Some(key.public_key().clone()),
+            ..Default::default()
+        },
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let kh = known_hosts(dir.path(), &server);
+    let mut text = std::fs::read_to_string(&kh).unwrap();
+    text.push_str(&format!(
+        "[127.0.0.1]:{} {}\n",
+        jump.port(),
+        jump.host_key.to_openssh()
+    ));
+    std::fs::write(&kh, text).unwrap();
+    let mut t = target(&server, "alice", kh.clone());
+    t.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
+    t.jumps = vec![Hop::new("127.0.0.1", jump.port(), "ops")];
+    assert!(myxterm_sshterm::replaced::note("127.0.0.1", server.port()));
+    let (s, _, log) = open_tab(&pending(&t), None);
+    assert_eq!(log.cards(), vec!["password hop0 attempt1 | ".to_string()]);
+    assert!(is_pending(&t), "the card was the jump host's");
+    drop(s);
+    myxterm_sshterm::replaced::withdraw("127.0.0.1", server.port());
+
+    let direct = target(&jump, "ops", kh);
+    assert!(myxterm_sshterm::replaced::note("127.0.0.1", jump.port()));
+    let (_a, link, _) = open_tab(&pending(&direct), None);
+    assert!(!is_pending(&direct), "typed for this hop");
+    assert!(myxterm_sshterm::replaced::note("127.0.0.1", jump.port()));
+    let (_b, _, b_log) = tab_b(&direct, &link);
+    wait_for("B connected", || *b_log.connected.lock().unwrap() == 1);
+    assert!(is_pending(&direct), "B signed nothing in");
+    myxterm_sshterm::replaced::withdraw("127.0.0.1", jump.port());
+}
+
+/// HOST_KEY_REPLACE_R2 MF1.3, MF2, F2: signed in with a key, the first connection after a replace runs no remote
+/// command, sets up no X11 and starts no remote forward, and says so; the next one does all three although the key
+/// still counts as trusted just now for stored passwords. An attempt nobody was there for isn't the first.
+#[test]
+fn the_first_connection_after_a_replace_does_nothing_by_itself_and_the_next_one_does() {
+    use myxterm_sshterm::{ForwardRule, ForwardState, RuleKind};
+    let key = ed25519(34);
+    let server = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey, MethodKind::Password],
+            password: Some(RIGHT.into()),
+            accepted_key: Some(key.public_key().clone()),
+            remote_forward: true,
+            ..Default::default()
+        },
+    );
+    *myxterm_sshterm::TEST_X11.lock().unwrap() = Some(myxterm_ssh::X11Status::Available {
+        kind: myxterm_ssh::x11::detect::ServerKind::Unknown,
+        display: myxterm_ssh::XDisplay::parse(
+            "localhost:77",
+            myxterm_ssh::x11::display::Os::current(),
+        )
+        .unwrap(),
+        on_demand: false,
+        assumed: true,
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+    t.x11 = Some(myxterm_ssh::X11Mode::Trusted);
+    let rule = |kind, port, label: &str| ForwardRule {
+        kind,
+        bind: "127.0.0.1".into(),
+        port,
+        to_host: "127.0.0.1".into(),
+        to_port: 9,
+        label: label.into(),
+    };
+    t.forwards = vec![
+        rule(RuleKind::Remote, 0, "R"),
+        rule(RuleKind::Local, 0, "L"),
+    ];
+    let mut with_key = t.clone();
+    with_key.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
+    let states = |log: &PaneLog| -> Vec<ForwardState> {
+        log.forwards
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|f| f.state.clone())
+            .collect()
+    };
+    let up = |s: &ForwardState| matches!(s, ForwardState::Listening(_));
+
+    assert!(myxterm_sshterm::replaced::note("127.0.0.1", server.port()));
+    for (nobody_at_pane, says) in [(true, "nobody was here"), (false, "Reconnect")] {
+        let mut first = pending(&with_key);
+        first.unattended = nobody_at_pane;
+        let (s, _, log) = open_tab(&first, None);
+        wait_for("the local forward", || states(&log).get(1).is_some_and(up));
+        assert!(
+            matches!(&states(&log)[0], ForwardState::Failed(why) if why.contains("replaced just now")),
+            "{:?}",
+            states(&log)
+        );
+        for what in [
+            "X11 forwarding wasn't set up",
+            "Remote forward R wasn't started",
+        ] {
+            let notes = log.notes();
+            assert!(
+                notes.iter().any(|n| n.contains(what) && n.contains(says)),
+                "{what}: {notes:?}"
+            );
+        }
+        assert_eq!(server.count("x11-req"), 0, "{:?}", server.events());
+        assert_eq!(server.count("tcpip-forward"), 0);
+        // The user may still start it: that is an act.
+        if !nobody_at_pane {
+            let row = log.forwards.lock().unwrap()[0].id;
+            let f = log.forwards_full.lock().unwrap().clone().unwrap();
+            assert!(f.control.start(row));
+            wait_for("the forward started by hand", || up(&states(&log)[0]));
+            assert_eq!(server.count("tcpip-forward"), 1);
+        }
+        drop(s);
+    }
+
+    // The next one, still without a card.
+    assert!(is_pending(&with_key));
+    let (s, _, log) = open_tab(&pending(&with_key), None);
+    wait_for("both forwards", || {
+        let st = states(&log);
+        st.len() == 2 && st.iter().all(up)
+    });
+    assert_eq!(server.count("x11-req"), 1, "{:?}", server.events());
+    assert!(log.cards().is_empty());
+    drop(s);
+
+    // A typed password on the first connection of another replace.
+    myxterm_sshterm::replaced::withdraw("127.0.0.1", server.port());
+    assert!(myxterm_sshterm::replaced::note("127.0.0.1", server.port()));
+    let (s, _, log) = open_tab(&pending(&t), None);
+    wait_for("both forwards", || {
+        let st = states(&log);
+        st.len() == 2 && st.iter().all(up)
+    });
+    assert_eq!(log.cards().len(), 1);
+    assert_eq!(server.count("x11-req"), 2, "{:?}", server.events());
+    drop(s);
+    *myxterm_sshterm::TEST_X11.lock().unwrap() = None;
+    myxterm_sshterm::replaced::withdraw("127.0.0.1", server.port());
+}
+
+/// HOST_KEY_REPLACE_R2 F4: a tab duplicated on a connection follows what happened there. After a typed password its
+/// remote command runs; after a sign-in with a key it doesn't, until the user reconnects.
+#[test]
+fn a_duplicate_runs_the_remote_command_if_the_password_was_typed_in_the_first_tab() {
+    let key = ed25519(35);
+    let server = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey, MethodKind::Password],
+            password: Some(RIGHT.into()),
+            accepted_key: Some(key.public_key().clone()),
+            ..Default::default()
+        },
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let mut with_key = t.clone();
+    with_key.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
+    for (t, nobody_at_pane, runs) in [(&with_key, false, 0), (&with_key, true, 0), (&t, false, 1)] {
+        let mut first = just_replaced(t);
+        first.unattended = nobody_at_pane;
+        let (_a, link, _) = open_tab(&first, None);
+        let mut with_command = t.clone();
+        with_command.command = Some("sudo -i".into());
+        let (_b, _, log) = tab_b(&with_command, &link);
+        wait_for("B connected", || *log.connected.lock().unwrap() == 1);
+        assert_eq!(server.count("exec:sudo -i"), runs, "{:?}", server.events());
+        if runs == 0 {
+            // "Reconnect to run it" only where that is true.
+            let says = if nobody_at_pane {
+                "nobody was here"
+            } else {
+                "Reconnect to run it"
+            };
+            wait_for("the note", || {
+                log.notes()
+                    .iter()
+                    .any(|n| n.contains("wasn't run") && n.contains(says))
+            });
+        }
+    }
+}
+
 /// HOST_KEY_REPLACE_R1 M3: signed in with a key (nothing typed in the pane), the session's remote command isn't run on
 /// the first connection after a replace; after a typed password, or on the next connection, it is.
 #[test]

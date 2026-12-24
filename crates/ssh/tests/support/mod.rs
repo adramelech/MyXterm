@@ -40,6 +40,8 @@ pub struct ServerOpts {
     pub methods: Vec<MethodKind>,
     pub password: Option<String>,
     pub accepted_key: Option<PublicKey>,
+    /// Let anyone in with `none`, as an interceptor would.
+    pub accept_none: bool,
     /// One prompt per keyboard-interactive round: (prompt text, expected answer). Empty: every keyboard-interactive
     /// attempt fails at once, before any question.
     pub kbd_rounds: Vec<(String, String)>,
@@ -291,6 +293,9 @@ impl server::Handler for Handler {
 
     async fn auth_none(&mut self, _user: &str) -> Result<Auth, Self::Error> {
         self.log("auth:none");
+        if self.opts.accept_none {
+            return Ok(Auth::Accept);
+        }
         Ok(self.reject())
     }
 

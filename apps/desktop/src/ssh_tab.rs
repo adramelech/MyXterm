@@ -481,8 +481,9 @@ fn sign_in_parts(
     // Issue #327 (Fable M4, M5): an automatic reconnect signs in with keys and the agent only, asks nothing and
     // releases no stored secret; the broker reads this from the target.
     t.unattended = unattended;
-    // HOST_KEY_REPLACE_R1 M3: a host whose key was replaced a moment ago is no known host for this connection, so no
-    // stored password and no remote command go to it by themselves.
+    // HOST_KEY_REPLACE_R1 M3, R2 MF1: a host whose key was replaced is no known host until a person typed a secret for
+    // it, so no stored password goes to it by itself (nor, on the first connection, a remote command, X11 or a remote
+    // forward).
     t.replaced = myxterm_sshterm::replaced::pending_for(&t);
     if unattended
         && target
@@ -784,6 +785,59 @@ mod tests {
         let s = sign_in(&t, None, None, &[], true);
         assert!(s.remember.is_empty());
         assert!(s.prod);
+    }
+
+    /// HOST_KEY_REPLACE_R2 MF3: after "Replace key and connect", every way the app builds a connection says so to the
+    /// engine and the broker (else the stored password goes to the new key by itself): a tab to the host, one through
+    /// it as a jump host, and a tunnel's attempts, by hand and automatic.
+    #[test]
+    fn a_replaced_host_key_reaches_every_new_connection() {
+        const HOST: &str = "replaced-mf3.lab.example";
+        let direct = ssh("t", HOST, Some("root"), Some(2222));
+        // Host names of this test only: the list is the process's, and the card's tests use it at the same time.
+        let mut via = ssh("v", "behind-mf3.lab.example", Some("root"), None);
+        via.jump = Some(format!("ops@{HOST}:2222"));
+        let sessions = [direct.clone(), via.clone()];
+        let replaced = |e: &Entry, unattended| {
+            let target = connect::from_entry(e).expect("target");
+            let (_, t, _, _) =
+                sign_in_parts(&target, Some(e), &sessions, unattended).expect("sign-in parts");
+            t.replaced
+        };
+        let tunnel = |e: &Entry, unattended| {
+            let tunnel = myxterm_tunnels::Tunnel::new(
+                "t",
+                myxterm_tunnels::Kind::Local,
+                8080,
+                myxterm_tunnels::Via::Session(e.id.clone()),
+            );
+            let plan = tunnel_plan(&tunnel, &sessions).expect("plan");
+            (plan.make)(unattended)
+                .expect("attempt")
+                .attempt
+                .target
+                .replaced
+        };
+        for e in [&direct, &via] {
+            assert!(replaced(e, false).is_empty(), "{}", e.id);
+        }
+        assert!(myxterm_sshterm::replaced::note(HOST, 2222));
+        for e in [&direct, &via] {
+            for unattended in [false, true] {
+                for (what, r) in [
+                    ("tab", replaced(e, unattended)),
+                    ("tunnel", tunnel(e, unattended)),
+                ] {
+                    assert!(
+                        r.len() == 1 && r[0].is(HOST, 2222),
+                        "{what} on {}, unattended {unattended}: {r:?}",
+                        e.id
+                    );
+                }
+            }
+        }
+        myxterm_sshterm::replaced::withdraw(HOST, 2222);
+        assert!(replaced(&direct, false).is_empty());
     }
 
     /// VAULT-101: a system-OpenSSH pane's ssh gets the askpass variables (the helper is MyXterm itself, forced so

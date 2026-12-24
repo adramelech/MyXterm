@@ -48,6 +48,7 @@
 //!
 //! Secrets typed into cards arrive as [`Secret`]s; nothing in this module formats a secret.
 
+use crate::replaced::Withheld;
 use myxterm_ssh::{
     Answer, AuthOutcome, Broker, ConnectPhase, Connection, Error as SshError, HopLabel, HostKey,
     HostKeyStatus, KeyFileProblem, KnownHosts, MAX_ATTEMPTS, Notice, Prompt, PromptKind,
@@ -664,6 +665,9 @@ struct State {
     /// A card that asks for a credential (password, passphrase, keyboard-interactive, "send the stored password?")
     /// went to the pane.
     asked_for_credentials: bool,
+    /// Hops for which a person answered such a card (not cancelled, not skipped): what ends the holds after a replaced
+    /// host key (HOST_KEY_REPLACE_R2 MF1).
+    answered: HashSet<usize>,
 }
 
 /// What an unattended broker ([`UiBroker::unattended`]) refused to ask, so the owner can say what the user must do.
@@ -831,8 +835,17 @@ impl UiBroker {
         self.send(Request::Progress { hop, step });
     }
 
-    /// The engine connected; reports the hops for the identity strip.
+    /// The engine connected with this broker's sign-in; reports the hops for the identity strip.
     pub fn connected(&self, conn: &Connection) {
+        if !self.unattended && !self.nobody_at_pane {
+            crate::replaced::connected(conn.hops(), &self.state().answered);
+        }
+        self.connected_shared(conn);
+    }
+
+    /// [`UiBroker::connected`] for a tab on another tab's connection: this broker signed nothing in, so a replaced
+    /// host key's holds don't end here (HOST_KEY_REPLACE_R2 MF1).
+    pub(crate) fn connected_shared(&self, conn: &Connection) {
         let hops = conn
             .hops()
             .iter()
@@ -848,10 +861,38 @@ impl UiBroker {
         if let Some(text) = legacy_note(self.legacy_allowed, hops.last().map(|h| &h.legacy[..])) {
             self.note(NoteLevel::Warn, text);
         }
-        if !self.unattended {
-            crate::replaced::connected(conn.hops());
-        }
         self.send(Request::Connected(Connected { hops }));
+    }
+
+    /// Nobody typed anything for the target since its changed host key was replaced, and this is the first connection
+    /// to it (HOST_KEY_REPLACE_R1 M3, R2 MF2): the session's remote command, X11 and remote forwards wait. Ask before
+    /// [`UiBroker::connected`], which ends the first use.
+    pub(crate) fn withholds_acts(&self, conn: &Connection) -> Withheld {
+        let held = conn.hops().last().is_some_and(|h| {
+            h.host_key_status == HostKeyStatus::JustReplaced
+                && !self.state().answered.contains(&h.label.index)
+                && !crate::replaced::used(&h.label.host, h.label.port)
+        });
+        match held {
+            false => Withheld::No,
+            true if self.unattended || self.nobody_at_pane => Withheld::NobodyHere,
+            true => Withheld::UntilReconnect,
+        }
+    }
+
+    /// If acts are withheld, says why `what` (a sentence start) is, and what does it (`again`) when that is true; returns
+    /// what it said.
+    pub(crate) fn note_withheld(&self, held: Withheld, what: &str, again: &str) -> Option<String> {
+        let why = "this host's key was replaced just now";
+        let text = match held {
+            Withheld::No => return None,
+            Withheld::UntilReconnect => format!("{what}: {why}. {again}"),
+            Withheld::NobodyHere => {
+                format!("{what}: {why} and nobody was here for this connection.")
+            }
+        };
+        self.note(NoteLevel::Warn, text.clone());
+        Some(text)
     }
 
     pub fn failed(&self, e: &SshError) {
@@ -875,6 +916,11 @@ impl UiBroker {
 
     async fn ask(&self, ask: Ask, note: Option<String>, remember: RememberOffer) -> Reply {
         let credential = !matches!(&ask, Ask::Ssh(p) if p.kind.tag() == PromptKindTag::HostKey);
+        let hop = match &ask {
+            Ask::Ssh(p) if credential => Some(p.hop.index),
+            Ask::ConfirmRelease { hop, .. } => Some(hop.index),
+            _ => None,
+        };
         {
             let mut st = self.state();
             if self.unattended {
@@ -901,7 +947,18 @@ impl UiBroker {
         {
             return Reply::Answer(Answer::Cancel);
         }
-        rx.await.unwrap_or(Reply::Answer(Answer::Cancel))
+        let reply = rx.await.unwrap_or(Reply::Answer(Answer::Cancel));
+        if let Some(hop) = hop
+            && matches!(
+                &reply,
+                Reply::Answer(Answer::Secret(_) | Answer::Responses(_))
+                    | Reply::AnswerAndRemember(Answer::Secret(_) | Answer::Responses(_))
+                    | Reply::Confirm(true)
+            )
+        {
+            self.state().answered.insert(hop);
+        }
+        reply
     }
 
     /// The credential planned for this hop: the target's for the target, a jump host's own for a jump hop.

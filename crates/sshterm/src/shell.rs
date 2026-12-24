@@ -7,6 +7,7 @@
 use crate::Target;
 use crate::broker::{NoteAction, NoteLevel, Step, UiBroker};
 use crate::files::{EngineLink, SharedConnection};
+use crate::replaced::Withheld;
 use bytes::Bytes;
 use myxterm_ssh::TransportEnd;
 use myxterm_ssh::{
@@ -72,11 +73,9 @@ pub fn stream_spec_linked(
                     }
                 };
                 b.progress(target_label, Step::OpeningShell);
-                let command = if withholds_command(&conn, command.is_some(), &b) {
-                    None
-                } else {
-                    command
-                };
+                let withheld = b.withholds_acts(&conn);
+                let command = command.filter(|_| note_command(&b, withheld));
+                let x11 = x11.filter(|_| note_x11(&b, withheld));
                 let runs_command = command.is_some();
                 let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1));
                 let shell = tokio::select! {
@@ -84,20 +83,27 @@ pub fn stream_spec_linked(
                     () = b.pane_closed() => return Err(io::Error::new(ErrorKind::Interrupted, "cancelled: the tab was closed")),
                 };
                 match shell {
-                    Ok(s) => Ok((conn, s, runs_command)),
+                    Ok(s) => Ok((conn, s, runs_command, withheld)),
                     Err(e) => {
                         b.failed(&e);
                         Err(io::Error::other(open_failed(runs_command, &e)))
                     }
                 }
             })?;
-            let (conn, shell, runs_command) = opened;
+            let (conn, shell, runs_command, withheld) = opened;
             let conn = Arc::new(conn);
             // MCP-001: the keys this human connection verified are the only source of an agent grant's pins.
             crate::seen_keys::record(conn.hops());
             broker.connected(&conn);
             // Issue #335: in the background, after the shell; never delays or ends the terminal.
-            crate::forwards::start(&conn, forwards, broker.clone(), rt.handle(), link.ended());
+            crate::forwards::start(
+                &conn,
+                forwards,
+                withheld,
+                broker.clone(),
+                rt.handle(),
+                link.ended(),
+            );
             let banner = connected_line(&conn);
             let stream = into_stream(
                 rt.handle(),
@@ -105,6 +111,7 @@ pub fn stream_spec_linked(
                 shell,
                 &link,
                 Arc::new(AtomicUsize::new(1)), // this tab's slot
+                withheld,
                 runs_command,
                 banner,
             );
@@ -116,12 +123,14 @@ pub fn stream_spec_linked(
 
 /// The open shell as the tab's stream: its control holds this tab's reference to `conn` and this tab's slot in
 /// `shells` (already reserved); `link` goes up on `conn`.
+#[allow(clippy::too_many_arguments)]
 fn into_stream(
     rt: &Handle,
     conn: Arc<Connection>,
     shell: myxterm_ssh::Shell,
     link: &EngineLink,
     shells: Arc<AtomicUsize>,
+    withheld: Withheld,
     command: bool,
     banner: String,
 ) -> Stream {
@@ -136,7 +145,7 @@ fn into_stream(
         link.clone(),
         shells.clone(),
     ));
-    link.set_up_counted(&conn, rt.clone(), shells);
+    link.set_up_counted(&conn, rt.clone(), shells, withheld);
     drop(conn); // the control holds this tab's strong reference
     Stream {
         reader: Box::new(ShellRead {
@@ -238,12 +247,17 @@ pub fn stream_spec_shared(
                 broker.note(NoteLevel::Info, why);
                 return fallback();
             }
-            let SharedConnection { conn, rt, shells } = shared;
+            let SharedConnection {
+                conn,
+                rt,
+                shells,
+                withheld,
+            } = shared;
             let unreserve = |shells: &AtomicUsize| shells.fetch_sub(1, Ordering::AcqRel);
             let guard = EndOnDrop(Some(link.clone()));
             let b = broker.clone();
             let c = conn.clone();
-            let command = command.filter(|_| !withholds_command(&conn, true, &broker));
+            let command = command.filter(|_| note_command(&broker, withheld));
             let runs_command = command.is_some();
             let opened = rt.block_on(async move {
                 b.progress(target_label, Step::OpeningShell);
@@ -285,7 +299,7 @@ pub fn stream_spec_shared(
                     return Err(io::Error::other(open_failed(runs_command, &e)));
                 }
             };
-            broker.connected(&conn);
+            broker.connected_shared(&conn);
             if x11 {
                 broker.note(
                     NoteLevel::Info,
@@ -294,7 +308,7 @@ pub fn stream_spec_shared(
                 );
             }
             // The session's forwards, if this tab owns them (the owner tab closed before this duplicate opened).
-            crate::forwards::start(&conn, forwards, broker.clone(), &rt, link.ended());
+            crate::forwards::start(&conn, forwards, withheld, broker.clone(), &rt, link.ended());
             let banner = format!(
                 "{} New shell on the existing connection: no new sign-in.",
                 connected_line(&conn)
@@ -306,6 +320,7 @@ pub fn stream_spec_shared(
                 shell,
                 &link,
                 shells,
+                withheld,
                 runs_command,
                 banner,
             ))
@@ -313,22 +328,25 @@ pub fn stream_spec_shared(
     }
 }
 
-/// The first connection after the user replaced the target's changed host key (HOST_KEY_REPLACE_R1 M3): the session's
-/// remote command isn't run by itself. Nobody typed anything in the pane since (keys or the agent signed in), so the
-/// login shell opens instead and a note says why.
-fn withholds_command(conn: &Connection, command: bool, b: &UiBroker) -> bool {
-    let replaced = conn
-        .hops()
-        .last()
-        .is_some_and(|h| h.host_key_status == myxterm_ssh::HostKeyStatus::JustReplaced);
-    let withhold = command && replaced && !b.asked_for_credentials();
-    if withhold {
-        b.note(
-            NoteLevel::Warn,
-            "The session's remote command wasn't run: this host's key was replaced just now. Reconnect to run it.",
-        );
-    }
-    withhold
+/// The session's remote command isn't run by itself right after a replaced host key ([`UiBroker::withholds_acts`]): the
+/// login shell opens instead and a note says why. Returns whether it may run.
+fn note_command(b: &UiBroker, held: Withheld) -> bool {
+    b.note_withheld(
+        held,
+        "The session's remote command wasn't run",
+        "Reconnect to run it.",
+    )
+    .is_none()
+}
+
+/// As [`note_command`], for X11: a server that isn't who it says would reach this computer's screen and keyboard.
+fn note_x11(b: &UiBroker, held: Withheld) -> bool {
+    b.note_withheld(
+        held,
+        "X11 forwarding wasn't set up",
+        "Reconnect to use X11 programs.",
+    )
+    .is_none()
 }
 
 /// Why X11 forwarding can't be used, and whether starting XQuartz would fix it.
@@ -337,9 +355,22 @@ struct X11Unavailable {
     start_xquartz: bool,
 }
 
+/// Tests: the X server [`stream_spec`] uses instead of looking for one (a test machine may have none).
+#[cfg(feature = "test-hooks")]
+#[doc(hidden)]
+pub static TEST_X11: Mutex<Option<X11Status>> = Mutex::new(None);
+
+fn x11_status() -> X11Status {
+    #[cfg(feature = "test-hooks")]
+    if let Some(s) = TEST_X11.lock().unwrap_or_else(|p| p.into_inner()).clone() {
+        return s;
+    }
+    myxterm_ssh::x11::detect::detect(true)
+}
+
 /// What X11 forwarding will use, or why it can't (reported as a note; the session connects anyway).
 fn x11_forwarding(mode: X11Mode, broker: &Arc<UiBroker>) -> Result<X11Forwarding, X11Unavailable> {
-    match myxterm_ssh::x11::detect::detect(true) {
+    match x11_status() {
         X11Status::Available { display, .. } => {
             let mut f = X11Forwarding::new(mode, display);
             let weak = Arc::downgrade(broker);
