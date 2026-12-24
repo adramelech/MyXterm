@@ -378,7 +378,11 @@ pub enum TerminalEvent {
     /// User input in a pane that is a multi-input member: the workspace forwards it to the other members.
     Input(Vec<u8>),
     /// A confirmed paste in a multi-input member; each receiver applies its own bracketed-paste mode.
-    Pasted(String),
+    Pasted {
+        text: String,
+        /// It came from a mouse button: a PROD or ADMIN receiver shows it first, whatever is in it (issue #467).
+        mouse: bool,
+    },
     /// The shell reported a new working directory (OSC 7); read it with [`TerminalView::cwd`].
     CwdChanged,
     /// The user pressed Enter in this pane (the Files panel asks where the terminal is now, for shells without OSC 7).
@@ -545,6 +549,11 @@ pub struct TerminalView {
     /// or the pane's membership changes). Typed bytes and pastes are reported for the other members only while it is
     /// set and the pane can take input ([`Self::can_take_input`], asked at each keystroke).
     member: bool,
+    /// When the window last came to the front, until a paste button is pressed: that press may be the one that raised
+    /// it, whichever of the two the system reports first (issue #467, review M3).
+    raised_at: Option<std::time::Instant>,
+    /// When a right click last copied the selection ("Right: copy or paste").
+    right_copied_at: Option<std::time::Instant>,
     /// Multi-input: this pane's own control in its identity strip (pushed by the workspace; `None` while the tab's
     /// multi-input is off), its keyboard focus and where it was last drawn (the workspace asks both, so a press on
     /// it is never taken for "another press" that clears a two-step include).
@@ -870,6 +879,18 @@ pub(crate) fn prod_paste_note(mac: bool) -> StripNote {
     }
 }
 
+/// [`prod_paste_note`] for a middle click while right clicks may paste there (issue #467).
+pub(crate) fn prod_middle_note(mac: bool) -> StripNote {
+    let tail = use_key(if mac { "⌘V" } else { "Ctrl+Shift+V" });
+    let reason = myxterm_l10n::tr!(safety, "Middle-click paste is off in PROD sessions:");
+    StripNote {
+        text: format!("{reason} {tail}"),
+        err: true,
+        keep: tail.len(),
+        short: Some(myxterm_l10n::tr!(safety, "Middle click off in PROD:").to_owned()),
+    }
+}
+
 /// The end of a PROD note that is never cut: "use ⌘V".
 fn use_key(key: &str) -> String {
     myxterm_l10n::tr!(
@@ -1028,6 +1049,8 @@ struct PendingPaste {
     admin: bool,
     /// Mirrored here by multi-input from another pane.
     mirrored: bool,
+    /// Asked for with a mouse button.
+    mouse: bool,
     /// Issue #302: the lines E lets the user edit (`None`: not editable: hidden characters, other line breaks, too
     /// long, or mirrored from another pane, where that pane's card decides).
     editable: Option<(Vec<String>, bool)>,
@@ -1220,6 +1243,8 @@ impl TerminalView {
             #[cfg(test)]
             drawn_frames: Vec::new(),
             member: false,
+            raised_at: None,
+            right_copied_at: None,
             mi: None,
             mi_focus: cx.focus_handle(),
             mi_hitbox: Default::default(),
@@ -2413,7 +2438,9 @@ impl TerminalView {
             .push(cx.on_blur(&self.focus, window, |v, _, cx| v.end_mouse_press(cx)));
         self.mouse_subs
             .push(cx.observe_window_activation(window, |v, window, cx| {
-                if !window.is_window_active() {
+                if window.is_window_active() {
+                    v.raised_at = Some(cx.background_executor().now());
+                } else {
                     v.end_mouse_press(cx);
                 }
             }));
@@ -2519,7 +2546,8 @@ impl TerminalView {
     /// A paste mirrored from another pane (multi-input), confirmed there by that pane's rules. A PROD or ADMIN pane
     /// asks again for anything its own guard would ask for (BUG-021, issue #360): a plain source never asks for one
     /// line ending in Enter.
-    pub fn send_paste(&mut self, text: &str, cx: &mut Context<Self>) {
+    /// With the mouse (`mouse`) nothing gets in unseen: one click must not type into several such hosts (issue #467).
+    pub fn send_paste(&mut self, text: &str, mouse: bool, cx: &mut Context<Self>) {
         // A paste waiting on this pane's card (issue #302 M4), typed or mirrored, isn't overtaken by a mirrored one.
         if !self.can_take_input(cx) || self.pending_paste.is_some() {
             return;
@@ -2528,7 +2556,7 @@ impl TerminalView {
         let admin = self.admin();
         let strict = crate::admin::strict_paste(prod, admin);
         let check = crate::paste_guard::check(text);
-        if strict && check.needs_confirm(strict) {
+        if strict && (mouse || check.needs_confirm(strict)) {
             self.pending_paste = Some(PendingPaste {
                 text: text.to_string(),
                 preview: crate::paste_guard::preview(text),
@@ -2536,6 +2564,7 @@ impl TerminalView {
                 prod,
                 admin,
                 mirrored: true,
+                mouse,
                 // The pane it came from had the card (and its E); here it is pasted as sent or cancelled.
                 editable: None,
                 edit: None,
@@ -2616,7 +2645,7 @@ impl TerminalView {
         }
     }
 
-    fn pasted(&mut self, text: &str, cx: &mut Context<Self>) {
+    fn pasted(&mut self, text: &str, mouse: bool, cx: &mut Context<Self>) {
         if self.input_blocked(cx) {
             // A paste isn't kept (how it is framed depends on the remote shell's mode); keys typed around it would
             // then arrive without it, so they go too (BUG-083).
@@ -2626,7 +2655,10 @@ impl TerminalView {
         }
         self.settle_type_ahead(cx);
         if self.member && self.can_take_input(cx) {
-            cx.emit(TerminalEvent::Pasted(text.to_string()));
+            cx.emit(TerminalEvent::Pasted {
+                text: text.to_string(),
+                mouse,
+            });
         }
         let session = &self.session;
         self.line_buf.paste(text, || session.cursor_point());
@@ -3012,7 +3044,7 @@ impl TerminalView {
             let can_edit = p.editable.is_some() && !k.modifiers.modified() && !ev.is_held;
             match k.key.as_str() {
                 "enter" => {
-                    let (text, mirrored) = (p.text.clone(), p.mirrored);
+                    let (text, mirrored, mouse) = (p.text.clone(), p.mirrored, p.mouse);
                     self.pending_paste = None;
                     if mirrored {
                         // Already sent to the other panes by the one it came from: this pane only.
@@ -3022,7 +3054,7 @@ impl TerminalView {
                             self.session.paste(&text);
                         }
                     } else {
-                        self.pasted(&text, cx);
+                        self.pasted(&text, mouse, cx);
                     }
                 }
                 "e" if can_edit => self.start_paste_edit(window, cx),
@@ -3894,8 +3926,9 @@ impl TerminalView {
         }
     }
 
-    /// Right or middle click: "Paste with the mouse" (TERM-124), when Settings turns that button on. Never in a PROD
-    /// pane (UI_SPEC §5: right-click paste off); the paste itself takes the same path as ⌘V / Ctrl+Shift+V, so a
+    /// Right or middle click: "Paste with the mouse" (TERM-124), when Settings turns that button on. In a PROD pane
+    /// (UI_SPEC §5: right-click paste off) only a right click, and only with "Allow right-click paste in PROD tabs"
+    /// (issue #467); the paste itself takes the same path as ⌘V / Ctrl+Shift+V, so a
     /// multi-line or hidden-character paste still waits for Enter. With "Right: copy or paste" (issue #344) a right
     /// click on a selection copies it and clears it instead, in every pane (nothing reaches the session).
     fn mouse_paste(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -3912,18 +3945,30 @@ impl TerminalView {
             return;
         }
         let was_focused = self.mouse_focused(window, cx);
+        let now = cx.background_executor().now();
+        let lately =
+            |t: Option<std::time::Instant>| t.is_some_and(|t| now.duration_since(t) < SAME_GESTURE);
+        // The keyboard was in the terminal itself (not in its find bar), and this press didn't raise the window.
+        let raised = lately(self.raised_at.take());
+        let in_front = was_focused && self.focus.is_focused(window) && !raised;
         // A program that asked for the mouse gets the button instead (mc's menus, tmux); Shift pastes as before.
         let button = if right {
             mouse::Button::Right
         } else {
             mouse::Button::Middle
         };
-        if self.mouse_press(button, ev, was_focused, window, cx) {
+        if self.mouse_press(button, ev, in_front, window, cx) {
             return;
         }
         // The same PROD state as every other guard of the pane (kept current by `rebind_safety`). Refused for PROD
-        // only: an ADMIN pane follows the setting, and its paste takes the strict rule in `paste_text` (issue #360 M1).
-        let refused = crate::admin::mouse_paste_refused(self.link.prod(), self.admin());
+        // only: an ADMIN pane follows the setting. Both take the strict rule in `paste_text` (issue #360 M1).
+        let prod = self.link.prod();
+        let admin = self.admin();
+        let refused =
+            crate::admin::mouse_paste_refused(prod, admin, right && right_paste_in_prod());
+        // The second click of a double click, or the one after a copy, is not a paste of its own (review S7).
+        let bounce = crate::admin::strict_paste(prod, admin)
+            && (ev.click_count > 1 || lately(self.right_copied_at.take()));
         let setting = mouse_paste_setting();
         // Only a selection with something in it is copied: a press that never moved selected nothing, so that right
         // click pastes (an empty copy would wipe the clipboard and paste nothing; Fable M3.10).
@@ -3946,16 +3991,22 @@ impl TerminalView {
                     cx.write_to_clipboard(ClipboardItem::new_string(text));
                 }
                 self.session.selection_clear();
+                self.right_copied_at = Some(now);
                 cx.notify();
             }
             ClickPaste::RefusedProd => {
                 window.focus(&self.focus, cx);
-                self.break_note = Some(prod_paste_note(cfg!(target_os = "macos")));
+                let mac = cfg!(target_os = "macos");
+                self.break_note = Some(if right_paste_in_prod() {
+                    prod_middle_note(mac)
+                } else {
+                    prod_paste_note(mac)
+                });
                 cx.notify();
             }
-            // Issue #360 S1: the click that brings an ADMIN pane forward only focuses it.
+            // Issue #360 S1: the click that brings an ADMIN or PROD pane forward only focuses it.
             ClickPaste::Paste
-                if !crate::admin::activation_click_pastes(self.admin(), was_focused) =>
+                if bounce || !crate::admin::activation_click_pastes(prod, admin, in_front) =>
             {
                 window.focus(&self.focus, cx);
                 cx.notify();
@@ -3963,8 +4014,18 @@ impl TerminalView {
             // M2: one clipboard read, and the text read is the text checked, shown and sent (`paste_text`).
             ClickPaste::Paste => {
                 window.focus(&self.focus, cx);
+                if prod && !PROD_RIGHT_SAID.swap(true, std::sync::atomic::Ordering::Relaxed) {
+                    // Once per run: a copied or edited settings file turns this on without the question (review S5).
+                    self.break_note = Some(StripNote::new(
+                        myxterm_l10n::tr!(
+                            safety,
+                            "Right-click paste is allowed in PROD (Settings > Terminal)"
+                        ),
+                        false,
+                    ));
+                }
                 let text = cx.read_from_clipboard().and_then(|i| i.text());
-                self.paste_text(text, cx);
+                self.paste_from(text, true, cx);
             }
         }
     }
@@ -4511,7 +4572,7 @@ impl TerminalView {
             return;
         }
         if !text.is_empty() {
-            self.pasted(&text, cx);
+            self.pasted(&text, p.mouse, cx);
         }
         cx.notify();
     }
@@ -4608,6 +4669,12 @@ impl TerminalView {
     }
 
     fn paste_text(&mut self, text: Option<String>, cx: &mut Context<Self>) {
+        self.paste_from(text, false, cx);
+    }
+
+    /// `mouse`: a mouse button asked for it. In a PROD or ADMIN pane of a multi-input group such a paste always waits
+    /// on the card: it goes to the other panes too (issue #467, review M2).
+    fn paste_from(&mut self, text: Option<String>, mouse: bool, cx: &mut Context<Self>) {
         let Some(text) = text else {
             return;
         };
@@ -4627,7 +4694,7 @@ impl TerminalView {
         let prod = self.link.prod();
         let admin = self.admin();
         let strict = crate::admin::strict_paste(prod, admin);
-        if check.needs_confirm(strict) {
+        if check.needs_confirm(strict) || (mouse && strict && self.member) {
             self.pending_paste = Some(PendingPaste {
                 preview: crate::paste_guard::preview(&text),
                 editable: crate::paste_guard::editable_lines(&text),
@@ -4636,11 +4703,12 @@ impl TerminalView {
                 prod,
                 admin,
                 mirrored: false,
+                mouse,
                 edit: None,
             });
         } else {
             self.session.scroll_to_bottom();
-            self.pasted(&text, cx);
+            self.pasted(&text, mouse, cx);
         }
         cx.notify();
     }
@@ -5034,6 +5102,7 @@ impl TerminalView {
             // Before the first layout: no pane buttons yet, everything else as if wide.
             None => crate::strip_fit::Fit {
                 buttons: false,
+                close: false,
                 ..crate::strip_fit::fit(f32::MAX, &widths)
             },
         };
@@ -5429,21 +5498,21 @@ impl TerminalView {
                                 ),
                         )
                     })
-                    .when(fit.buttons, |d| {
+                    .when(fit.close, |d| {
                         d.child(
                             div()
                                 .flex()
                                 .flex_none()
                                 .items_center()
                                 .gap(px(2.0))
-                                .when(can_split, |d| {
+                                .when(can_split && fit.buttons, |d| {
                                     d.child(
                                         Self::pane_button("pane-split-r", "split-right", focused)
                                             .tooltip(crate::files_panel::tip(
                                                 myxterm_l10n::tr!(ctx = "pane", "Split right"),
                                                 crate::platform::keys(
                                                     &["⌘", "D"],
-                                                    &["Alt", "Shift", "="], // l10n: not-ui key names
+                                                    &["Ctrl", "Shift", "D"], // l10n: not-ui key names
                                                 ),
                                             ))
                                             .on_click(cx.listener(|_, _, _, cx| {
@@ -5456,7 +5525,7 @@ impl TerminalView {
                                                 myxterm_l10n::tr!(ctx = "pane", "Split down"),
                                                 crate::platform::keys(
                                                     &["⇧", "⌘", "D"],
-                                                    &["Alt", "Shift", "-"], // l10n: not-ui key names
+                                                    &["Ctrl", "Shift", "S"], // l10n: not-ui key names
                                                 ),
                                             ))
                                             .on_click(cx.listener(|_, _, _, cx| {
@@ -5785,7 +5854,11 @@ impl TerminalView {
                 p.check.breaks > 0,
                 p.prod,
                 p.admin,
-                p.mirrored,
+                match (p.mirrored, self.member) {
+                    (true, _) => crate::admin::PasteGroup::From,
+                    (false, true) => crate::admin::PasteGroup::To,
+                    (false, false) => crate::admin::PasteGroup::No,
+                },
                 p.check.hidden,
                 p.editable.is_some(),
             );
@@ -6083,7 +6156,7 @@ impl Render for TerminalView {
                     .overflow_hidden()
                     .bg(lit(palette.background))
                     .track_focus(&self.focus)
-                    .key_context(terminal_key_context(ctrl_page_tabs()))
+                    .key_context(terminal_key_context(ctrl_page_tabs(), alt_digit_tabs()))
                     .on_key_down(cx.listener(Self::key_down))
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
                     .on_mouse_move(cx.listener(Self::mouse_move))
@@ -6674,12 +6747,31 @@ fn ctrl_page_tabs() -> bool {
     CTRL_PAGE_TABS.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// The terminal's key context: `Terminal`, plus [`CTRL_PAGE_TO_PROGRAM`] while the tab keys are turned off.
-fn terminal_key_context(ctrl_page_tabs: bool) -> gpui::KeyContext {
+/// "Alt+1 to Alt+9 switch tabs" (issue #463; Windows and Linux), app-wide, on by default. Off: a focused terminal's
+/// key context carries [`ALT_DIGITS_TO_PROGRAM`] and the program gets ESC 1 … ESC 9 (nano's Alt+3, readline's counts).
+static ALT_DIGIT_TABS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// The key-context flag a terminal sets while Alt+1…Alt+9 belong to its program.
+pub(crate) const ALT_DIGITS_TO_PROGRAM: &str = "alt_digits_to_program";
+
+pub(crate) fn set_alt_digit_tabs(on: bool) {
+    ALT_DIGIT_TABS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn alt_digit_tabs() -> bool {
+    ALT_DIGIT_TABS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The terminal's key context: `Terminal`, plus [`CTRL_PAGE_TO_PROGRAM`] and [`ALT_DIGITS_TO_PROGRAM`] while those tab
+/// keys are turned off.
+fn terminal_key_context(ctrl_page_tabs: bool, alt_digit_tabs: bool) -> gpui::KeyContext {
     let mut kc = gpui::KeyContext::default();
     kc.add("Terminal"); // l10n: not-ui key context name
     if !ctrl_page_tabs {
         kc.add(CTRL_PAGE_TO_PROGRAM);
+    }
+    if !alt_digit_tabs {
+        kc.add(ALT_DIGITS_TO_PROGRAM);
     }
     kc
 }
@@ -6711,6 +6803,28 @@ thread_local! {
     /// A "Paste with the mouse" choice for one test's thread only, so tests running at once never see each other's.
     static MOUSE_PASTE_IN_TEST: std::cell::Cell<Option<crate::app_settings::MousePaste>> =
         const { std::cell::Cell::new(None) };
+    /// "Allow right-click paste in PROD tabs" for one test's thread only.
+    static RIGHT_PASTE_IN_PROD_IN_TEST: std::cell::Cell<Option<bool>> =
+        const { std::cell::Cell::new(None) };
+}
+
+/// Sets "Allow right-click paste in PROD tabs" for the current test's thread until dropped.
+#[cfg(test)]
+pub(crate) struct RightPasteInProdInTest;
+
+#[cfg(test)]
+impl RightPasteInProdInTest {
+    pub(crate) fn set(on: bool) -> RightPasteInProdInTest {
+        RIGHT_PASTE_IN_PROD_IN_TEST.with(|c| c.set(Some(on)));
+        RightPasteInProdInTest
+    }
+}
+
+#[cfg(test)]
+impl Drop for RightPasteInProdInTest {
+    fn drop(&mut self) {
+        RIGHT_PASTE_IN_PROD_IN_TEST.with(|c| c.set(None));
+    }
 }
 
 /// Sets "Paste with the mouse" for the current test (its thread) until dropped, also when the test fails.
@@ -6817,6 +6931,29 @@ fn mouse_paste_setting() -> crate::app_settings::MousePaste {
         .get(i)
         .copied()
         .unwrap_or_default()
+}
+
+/// Two presses, or a window coming to the front and a press, this close together are one gesture (issue #467).
+const SAME_GESTURE: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// The first right-click paste into a PROD pane of this run has said that the setting is on.
+static PROD_RIGHT_SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// "Allow right-click paste in PROD tabs" (issue #467), off by default; turning it on asks first (Settings). One per
+/// process, as there is one [`crate::workspace::Workspace`]; a policy lock already counts as off here.
+static RIGHT_PASTE_IN_PROD: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn set_right_paste_in_prod(on: bool) {
+    RIGHT_PASTE_IN_PROD.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn right_paste_in_prod() -> bool {
+    #[cfg(test)]
+    if let Some(on) = RIGHT_PASTE_IN_PROD_IN_TEST.with(|c| c.get()) {
+        return on;
+    }
+    RIGHT_PASTE_IN_PROD.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// Whether releasing the mouse button copies the selection: only at the end of a mouse selection, with the setting on.
@@ -8033,14 +8170,22 @@ mod tests {
             for right in [false, true] {
                 for selected in [false, true] {
                     let plain = click_paste(setting, right, false, selected);
-                    let admin =
-                        click_paste(setting, right, mouse_paste_refused(false, true), selected);
+                    let admin = click_paste(
+                        setting,
+                        right,
+                        mouse_paste_refused(false, true, false),
+                        selected,
+                    );
                     assert_eq!(
                         admin, plain,
                         "{setting:?} right={right} selected={selected}"
                     );
-                    let prod =
-                        click_paste(setting, right, mouse_paste_refused(true, true), selected);
+                    let prod = click_paste(
+                        setting,
+                        right,
+                        mouse_paste_refused(true, true, false),
+                        selected,
+                    );
                     if plain == ClickPaste::Paste {
                         assert_eq!(prod, ClickPaste::RefusedProd, "{setting:?}");
                     }
@@ -8061,8 +8206,13 @@ mod tests {
             .and_then(|b| b.split("\n    fn ").next())
             .expect("fn mouse_paste");
         assert_eq!(body.matches("read_from_clipboard").count(), 1);
-        assert_eq!(body.matches("self.paste_text(").count(), 1);
-        assert!(body.contains("crate::admin::mouse_paste_refused(self.link.prod(), self.admin())"));
+        assert_eq!(body.matches("self.paste_from(").count(), 1);
+        assert!(body.contains("let prod = self.link.prod();"));
+        assert_eq!(
+            body.matches("crate::admin::mouse_paste_refused(").count(),
+            1
+        );
+        assert!(body.contains("right && right_paste_in_prod()"));
         assert!(
             !body.contains("self.session.paste("),
             "a paste around the guard"
@@ -8233,7 +8383,7 @@ mod tests {
         };
         for guard in [
             "mouse_paste",
-            "paste_text",
+            "paste_from",
             "send_paste",
             "send_saved_password",
         ] {
@@ -8253,7 +8403,7 @@ mod tests {
         let code = src.split("#[cfg(test)]\nmod tests").next().unwrap_or(src);
         let start = code.find("fn mouse_paste(").expect("mouse_paste");
         let body = &code[start..start + code[start..].find("\n    }\n").expect("end")];
-        assert!(body.contains("self.paste_text("));
+        assert!(body.contains("self.paste_from("));
         assert!(!body.contains("self.session.paste(") && !body.contains("self.pasted("));
         assert!(!body.contains("self.session.write("));
         // PROD is refused before the clipboard is read.
@@ -11400,6 +11550,7 @@ mod ctrl_page_tests {
         term: Entity<TerminalView>,
         prev: usize,
         next: usize,
+        third: usize,
     }
     impl Render for TabHost {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -11408,6 +11559,7 @@ mod ctrl_page_tests {
                 .key_context("Workspace")
                 .on_action(cx.listener(|h, _: &crate::PrevTab, _, _| h.prev += 1))
                 .on_action(cx.listener(|h, _: &crate::NextTab, _, _| h.next += 1))
+                .on_action(cx.listener(|h, _: &crate::SelectTab3, _, _| h.third += 1))
                 .child(self.term.clone())
         }
     }
@@ -11431,6 +11583,7 @@ mod ctrl_page_tests {
                 term,
                 prev: 0,
                 next: 0,
+                third: 0,
             }
         });
         cx.simulate_resize(gpui::size(px(800.0), px(600.0)));
@@ -11473,12 +11626,39 @@ mod ctrl_page_tests {
         );
     }
 
+    /// Issue #463: on (the default) Alt+3 goes to the third tab and sends nothing; off, the program gets ESC 3 and no
+    /// tab moves.
+    #[gpui::test]
+    fn alt_digits_switch_tabs_or_reach_the_program(cx: &mut TestAppContext) {
+        let (host, wire, cx) = host(cx);
+        let (meta, tabs) = (option_as_meta(), alt_digit_tabs());
+        set_option_as_meta(OptionAsMeta::Both);
+        set_alt_digit_tabs(true);
+        cx.update(|window, _| window.refresh());
+        cx.simulate_keystrokes("alt-3");
+        settle(cx);
+        let on = (host.read_with(cx, |h, _| h.third), take(&wire));
+
+        set_alt_digit_tabs(false);
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        cx.simulate_keystrokes("alt-3");
+        settle(cx);
+        let off = (host.read_with(cx, |h, _| h.third), take(&wire));
+        set_option_as_meta(meta);
+        set_alt_digit_tabs(tabs);
+        assert_eq!(on, (1, String::new()));
+        assert_eq!(off, (1, "\x1b3".to_string()));
+    }
+
     #[test]
     fn the_flag_joins_the_terminal_context_only_when_turned_off() {
-        let on = terminal_key_context(true);
-        let off = terminal_key_context(false);
+        let on = terminal_key_context(true, true);
+        let off = terminal_key_context(false, true);
         assert!(on.contains("Terminal") && !on.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(off.contains("Terminal") && off.contains(CTRL_PAGE_TO_PROGRAM));
+        assert!(!off.contains(ALT_DIGITS_TO_PROGRAM));
+        assert!(terminal_key_context(true, false).contains(ALT_DIGITS_TO_PROGRAM));
     }
 }
 
@@ -12154,6 +12334,123 @@ mod ctrl_clip_tests {
             Some(prod_paste_note(cfg!(target_os = "macos")))
         );
         assert_eq!(clipboard(cx).as_deref(), Some("echo hi"));
+    }
+
+    /// Issue #467, review M2: while multi-input is on, a mouse paste is shown first in the PROD pane it was clicked in
+    /// and in every PROD pane it is sent to, whatever the text; a keyboard paste of one line isn't.
+    #[gpui::test]
+    fn a_mouse_paste_in_a_group_waits_in_every_prod_pane(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx);
+        let _setting = MousePasteInTest::set(crate::app_settings::MousePaste::RightClick);
+        let _allowed = RightPasteInProdInTest::set(true);
+        cx.update(|window, _| window.activate_window());
+        term.update(cx, |t, cx| {
+            t.link.set_prod(true);
+            t.set_member(true, cx);
+        });
+        settle(cx);
+        cx.executor().advance_clock(SAME_GESTURE);
+        take(&wire);
+        set_clipboard(cx, "echo hi");
+        let card = |cx: &mut VisualTestContext| {
+            term.update(cx, |t, _| t.pending_paste.take())
+                .map(|p| (p.mirrored, p.mouse))
+        };
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "", "the pane that was clicked");
+        assert_eq!(card(cx), Some((false, true)));
+        term.update(cx, |t, cx| t.send_paste("echo hi", true, cx));
+        settle(cx);
+        assert_eq!(take(&wire), "", "a pane it is sent to");
+        assert_eq!(card(cx), Some((true, true)));
+        term.update(cx, |t, cx| t.send_paste("echo hi", false, cx));
+        settle(cx);
+        assert_eq!(take(&wire), "echo hi", "pasted with the keyboard elsewhere");
+        assert_eq!(card(cx), None);
+        // Alone, the right click pastes one line at once.
+        term.update(cx, |t, cx| t.set_member(false, cx));
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "echo hi");
+    }
+
+    /// Issue #467: with "Allow right-click paste in PROD tabs" on, a right click pastes one line in a PROD pane; a line
+    /// break waits on the card; the click that brings the pane forward pastes nothing; the middle button stays off.
+    #[gpui::test]
+    fn right_click_pastes_in_prod_only_when_allowed(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx);
+        let _setting = MousePasteInTest::set(crate::app_settings::MousePaste::RightClick);
+        let _allowed = RightPasteInProdInTest::set(true);
+        term.update(cx, |t, _| t.link.set_prod(true));
+        settle(cx);
+        take(&wire);
+        set_clipboard(cx, "echo hi");
+        // Forward first: the terminal has no keyboard.
+        cx.update(|window, cx| {
+            window.activate_window();
+            window.blur(cx);
+        });
+        settle(cx);
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "", "this click only brings the pane forward");
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "echo hi");
+        let said = note(&term, cx).expect("the first one of a run says that this is on");
+        assert!(said.text.contains("allowed in PROD"), "{said:?}");
+        term.update(cx, |t, _| t.break_note = None);
+        // The second press of a double click.
+        let p = at(&term, cx, 8.0, 0.0);
+        cx.simulate_event(MouseDownEvent {
+            position: p,
+            modifiers: Modifiers::none(),
+            button: MouseButton::Right,
+            click_count: 2,
+            first_mouse: false,
+        });
+        cx.simulate_mouse_up(p, MouseButton::Right, Modifiers::none());
+        settle(cx);
+        assert_eq!(take(&wire), "", "a double click pastes once");
+        // Coming back from another program: the terminal kept its keyboard focus, and the window is reported active
+        // before the press that raised it.
+        cx.deactivate_window();
+        settle(cx);
+        cx.update(|window, _| window.activate_window());
+        settle(cx);
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "", "this click only raises the window");
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "echo hi");
+        assert_eq!(note(&term, cx), None, "said once");
+        // "Right: copy or paste": the click right after the copy is part of it.
+        {
+            let _copy = MousePasteInTest::set(crate::app_settings::MousePaste::RightCopyPaste);
+            let text = select(&term, cx);
+            right_click(&term, cx, 8.0, 0.0);
+            assert_eq!(clipboard(cx).as_deref(), Some(text.as_str()));
+            right_click(&term, cx, 8.0, 0.0);
+            assert_eq!(take(&wire), "", "copied a moment ago");
+            right_click(&term, cx, 8.0, 0.0);
+            assert_eq!(take(&wire), text);
+        }
+        let _setting = MousePasteInTest::set(crate::app_settings::MousePaste::RightClick);
+        for text in ["one\ntwo", "one\n", "a\u{200b}b"] {
+            set_clipboard(cx, text);
+            right_click(&term, cx, 8.0, 0.0);
+            assert_eq!(take(&wire), "", "{text:?} is shown first");
+            assert!(term.read_with(cx, |t, _| t.pending_paste.is_some()));
+            term.update(cx, |t, _| t.pending_paste = None);
+            settle(cx);
+        }
+        set_clipboard(cx, "echo hi");
+        let _both = MousePasteInTest::set(crate::app_settings::MousePaste::Both);
+        let p = at(&term, cx, 2.0, 0.0);
+        cx.simulate_mouse_down(p, MouseButton::Middle, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Middle, Modifiers::none());
+        settle(cx);
+        assert_eq!(take(&wire), "", "the wheel's button never pastes in PROD");
+        assert_eq!(
+            note(&term, cx),
+            Some(prod_middle_note(cfg!(target_os = "macos")))
+        );
     }
 }
 

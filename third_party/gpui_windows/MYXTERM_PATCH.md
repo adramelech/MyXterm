@@ -69,6 +69,14 @@ MyXterm project" line (Apache-2.0 section 4(b)).
    than 19041 (Windows 10 2004), and `0`/`false` keeps it on. Windows 10 22H2, Server 2022 and Windows 11 are
    unchanged. Unit test (`myxterm_caption_tests`, Windows CI): the decision by variable and build. Drop it once
    upstream handles old Windows 10 builds itself.
+5. **`src/events.rs`: Alt codes from the numeric keypad stay Windows' own** (issue
+   [#463](https://github.com/adramelech/MyXterm/issues/463), BUG-215). Upstream hands every key press to the
+   application first, and Windows assembles an Alt code (Alt+0233 = é) only from presses the application left alone. A
+   terminal takes Alt+key as ESC and the key, and Alt+1…Alt+9 are tab shortcuts, so the codes never worked. The patch
+   reports a keypad digit with Alt alone as not handled before the application sees it. Num Lock must be on, and the
+   hexadecimal form (Alt and the keypad's +) is not covered. In an RDP or VNC tab the remote gets the character, not the
+   digits. Unit test
+   (`myxterm_alt_code_tests`, Windows CI): which presses count.
 
 ## Re-vendoring
 

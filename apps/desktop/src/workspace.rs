@@ -605,7 +605,7 @@ enum MenuTarget {
 
 /// Issue #391: a terminal pane's right-click menu: (palette command, row id), `None` for a separator. Labels,
 /// icons and shortcuts come from the command itself, so the menu and the palette can't disagree.
-const PANE_MENU: [Option<(&str, &str)>; 10] = [
+const PANE_MENU: [Option<(&str, &str)>; 13] = [
     Some(("a-copy", "pm-copy")),
     Some(("a-paste", "pm-paste")),
     None,
@@ -617,6 +617,10 @@ const PANE_MENU: [Option<(&str, &str)>; 10] = [
     None,
     Some(("a-split-r", "pm-split-r")),
     Some(("a-split-d", "pm-split-d")),
+    // Issue #457: also with the strip's own buttons gone in a narrow pane.
+    Some(("a-pane-to-tab", "pm-to-tab")),
+    None,
+    Some(("a-close", "pm-close")),
 ];
 
 /// DES-007 §5.1.
@@ -890,6 +894,11 @@ pub struct Workspace {
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
     mouse_paste: crate::app_settings::MousePaste,
+    /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
+    prod_right_paste: bool,
+    prod_right_paste_ask: Option<std::time::Instant>,
+    /// The keyboard of that row: its switch, then the question's Cancel.
+    prod_right_paste_focus: gpui::FocusHandle,
     /// "New tab button" (issue #356): what a click on "+" opens, and the saved session for `PlusOpens::Saved`.
     plus_opens: crate::app_settings::PlusOpens,
     plus_session: Option<String>,
@@ -913,6 +922,8 @@ pub struct Workspace {
     vnc_viewer_input: Option<Entity<TextInput>>,
     /// "Ctrl+PgUp / Ctrl+PgDn switch tabs" (issue #201), on by default.
     ctrl_page_tabs: bool,
+    /// "Alt+1 to Alt+9 switch tabs" (issue #463), on by default.
+    alt_digit_tabs: bool,
     /// "Confirm closing live sessions" (issue #227), on by default. Off: non-PROD live sessions close without the
     /// close sheet (see [`Self::close_asks`]).
     confirm_close: bool,
@@ -1318,6 +1329,12 @@ impl Workspace {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
                 settings.text_pointer
             },
+            prod_right_paste: {
+                settings_page::apply_prod_right_paste(settings.prod_right_paste);
+                settings.prod_right_paste
+            },
+            prod_right_paste_ask: None,
+            prod_right_paste_focus: cx.focus_handle().tab_stop(true).tab_index(0),
             mouse_paste: {
                 crate::terminal_view::set_mouse_paste(settings.mouse_paste);
                 settings.mouse_paste
@@ -1348,6 +1365,10 @@ impl Workspace {
             ctrl_page_tabs: {
                 crate::terminal_view::set_ctrl_page_tabs(settings.ctrl_page_switches_tabs);
                 settings.ctrl_page_switches_tabs
+            },
+            alt_digit_tabs: {
+                crate::terminal_view::set_alt_digit_tabs(settings.alt_digits_switch_tabs);
+                settings.alt_digits_switch_tabs
             },
             confirm_close: settings.confirm_close_live,
             click_goes_to_tab: settings.click_goes_to_tab,
@@ -2828,7 +2849,9 @@ impl Workspace {
                 TerminalEvent::CwdChanged | TerminalEvent::Submitted => {}
                 TerminalEvent::CloseRequested => ws.close_pane_of(view, window, cx),
                 TerminalEvent::Input(bytes) => ws.mirror(view, cx, |v, cx| v.send_input(bytes, cx)),
-                TerminalEvent::Pasted(text) => ws.mirror(view, cx, |v, cx| v.send_paste(text, cx)),
+                TerminalEvent::Pasted { text, mouse } => {
+                    ws.mirror(view, cx, |v, cx| v.send_paste(text, *mouse, cx))
+                }
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(view, req, cx),
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
@@ -7124,6 +7147,17 @@ impl Workspace {
     }
 }
 
+/// A window's root key context: `Workspace`, plus [`crate::SPLIT_TAB`] while the tab it shows is split (only then are
+/// Alt+[ and Alt+] the app's, issue #463).
+fn workspace_key_context(shown: Option<&Tab>) -> gpui::KeyContext {
+    let mut kc = gpui::KeyContext::default();
+    kc.add("Workspace"); // l10n: not-ui key context name
+    if matches!(shown, Some(Tab::Terminal(t)) if t.panes.len() > 1) {
+        kc.add(crate::SPLIT_TAB);
+    }
+    kc
+}
+
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Issue #342: a detached window draws its own strip; a window that draws none (being closed) draws nothing.
@@ -7246,7 +7280,7 @@ impl Render for Workspace {
             // Inherited by every text below: no ligatures anywhere (hosts, ports and commands are facts).
             .font_features(theme::no_ligatures())
             .track_focus(&self.focus)
-            .key_context("Workspace");
+            .key_context(workspace_key_context(self.tabs.get(self.active_in(window))));
         Self::bind_actions(root, cx)
             .children(bar)
             .child(
@@ -9455,7 +9489,9 @@ impl Workspace {
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
             mouse_paste: self.mouse_paste,
+            prod_right_paste: self.prod_right_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
+            alt_digits_switch_tabs: self.alt_digit_tabs,
             confirm_close_live: self.confirm_close,
             click_goes_to_tab: self.click_goes_to_tab,
             ctrl_c_copies: self.ctrl_c_copies,
@@ -9636,14 +9672,20 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Which rows of a pane's menu do something: Copy needs a selection; separators never.
+    /// Which rows of a pane's menu do something: Copy needs a selection, Move pane to new tab a split; separators
+    /// never.
     fn pane_menu_enabled(&self, pane: gpui::EntityId, cx: &App) -> [bool; PANE_MENU.len()] {
         let selected = self
             .pane_view(pane)
             .is_some_and(|v| v.read(cx).has_selection());
+        let split = self.tabs.iter().any(|t| {
+            matches!(t, Tab::Terminal(t) if t.panes.len() > 1
+                && t.panes.iter().any(|p| p.view.entity_id() == pane))
+        });
         PANE_MENU.map(|row| match row {
             None => false,
             Some(("a-copy", _)) => selected,
+            Some(("a-pane-to-tab", _)) => split,
             Some(_) => true,
         })
     }
@@ -9727,7 +9769,14 @@ impl Workspace {
         self.menu_return = None;
         window.focus(&view.focus_handle(cx), cx);
         self.follow_pane_focus(&view, window, cx);
-        window.dispatch_action(action, cx);
+        // These two act on the clicked pane by name, never on whichever pane has the focus (ALT_KEYS_463_R1 2).
+        if action.partial_eq(&CloseTab) {
+            self.request_close_pane(view, window, cx);
+        } else if action.partial_eq(&MovePaneToTab) {
+            self.move_pane_out(&view, window, cx);
+        } else {
+            window.dispatch_action(action, cx);
+        }
         cx.notify();
     }
 
@@ -14558,6 +14607,91 @@ mod settings_scroll_ui_tests {
     }
 
     #[test]
+    fn right_click_paste_in_prod_is_allowed_only_after_the_question() {
+        in_profile("workspace::settings_scroll_ui_tests::prod_right_paste_child");
+    }
+
+    /// Issue #467: the switch only asks; "Allow" turns the setting on and saves it, Cancel and leaving the page don't.
+    /// Turning it off asks nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by right_click_paste_in_prod_is_allowed_only_after_the_question"]
+    fn prod_right_paste_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1280.0), px(1000.0)));
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        // Only this row, so it is on screen.
+        ws.update(cx, |ws, cx| {
+            let search = ws.settings_search.clone().expect("the search field");
+            search.update(cx, |i, cx| i.set_text("right-click paste in PROD", cx));
+            cx.notify();
+        });
+        cx.run_until_parked();
+        // Where the switch is (and then Cancel), or on Allow.
+        let click = |allow: bool, cx: &mut VisualTestContext| {
+            let at = if allow {
+                cx.debug_bounds("prod-right-paste-allow")
+                    .expect("Allow")
+                    .center()
+            } else {
+                let b = cx
+                    .debug_bounds("setting-control-prod_right_paste")
+                    .expect("the row");
+                gpui::point(b.right() - px(16.0), b.center().y)
+            };
+            cx.simulate_click(at, Modifiers::none());
+            cx.run_until_parked();
+        };
+        let wait = |ms: u64, cx: &mut VisualTestContext| {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_millis(ms));
+            cx.run_until_parked();
+        };
+        let state = |cx: &mut VisualTestContext| {
+            let (on, ask) = ws.read_with(cx, |ws, _| {
+                (ws.prod_right_paste, ws.prod_right_paste_ask.is_some())
+            });
+            (on, ask, crate::app_settings::load().0.prod_right_paste)
+        };
+        assert_eq!(state(cx), (false, false, false));
+        click(false, cx);
+        assert_eq!(state(cx), (false, true, false), "asks first");
+        assert!(
+            cx.update(|window, cx| ws.read(cx).prod_right_paste_focus.is_focused(window)),
+            "the keyboard is on Cancel"
+        );
+        click(false, cx);
+        assert_eq!(
+            state(cx),
+            (false, false, false),
+            "a double click asks and cancels"
+        );
+        click(false, cx);
+        click(true, cx);
+        assert_eq!(
+            state(cx),
+            (false, true, false),
+            "too soon after the question to be an answer"
+        );
+        wait(31_000, cx);
+        assert_eq!(
+            state(cx),
+            (false, false, false),
+            "the question doesn't wait for a stray click"
+        );
+        click(false, cx);
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        assert_eq!(state(cx), (false, false, false), "a new visit starts over");
+        click(false, cx);
+        wait(600, cx);
+        click(true, cx);
+        assert_eq!(state(cx), (true, false, true), "Allow");
+        click(false, cx);
+        assert_eq!(state(cx), (false, false, false), "off at once");
+    }
+
+    #[test]
     fn custom_terminal_colours_apply_from_the_settings_field() {
         in_profile("workspace::settings_scroll_ui_tests::custom_colours_child");
     }
@@ -17633,7 +17767,7 @@ mod pane_menu_ui_tests {
         cx.simulate_keystrokes("up");
         assert_eq!(
             cursor_row(&ws, cx),
-            Some("a-split-d"),
+            Some("a-close"),
             "wraps past greyed Copy"
         );
         // Copy with nothing selected never runs, even from the keyboard.
@@ -17660,6 +17794,50 @@ mod pane_menu_ui_tests {
         cx.run_until_parked();
         assert!(!has_history(&b, cx), "B was cleared");
         assert!(has_history(&a, cx), "A was not");
+
+        // Close and "Move pane to new tab" act on the clicked pane C while A has the focus.
+        let c = ws.update_in(cx, |ws, window, cx| {
+            let c = parked(&out, cx);
+            let pc = ws.wire_pane(c.clone(), None, window, cx);
+            let i = ws.active_of(MAIN_STRIP);
+            if let Some(Tab::Terminal(t)) = ws.tabs.get_mut(i) {
+                t.panes.push(pc);
+                t.focused = 0;
+            }
+            window.focus(&a.focus_handle(cx), cx);
+            cx.notify();
+            c
+        });
+        cx.run_until_parked();
+        let panes = |ws: &Workspace| -> Vec<Vec<gpui::EntityId>> {
+            ws.tabs
+                .iter()
+                .filter_map(|t| match t {
+                    Tab::Terminal(t) => Some(t.panes.iter().map(|p| p.view.entity_id()).collect()),
+                    _ => None,
+                })
+                .collect()
+        };
+        let (ia, ib, ic) = (a.entity_id(), b.entity_id(), c.entity_id());
+        ws.update_in(cx, |ws, window, cx| {
+            ws.run_pane_menu(ic, Box::new(CloseTab), window, cx);
+            // Its session is live, so the sheet asks: about C.
+            assert_eq!(ws.pending_pane.as_ref().map(Entity::entity_id), Some(ic));
+            assert_eq!(panes(ws), [vec![ia, ib, ic]]);
+            ws.drop_pending_close();
+            window.focus(&a.focus_handle(cx), cx);
+        });
+        cx.run_until_parked();
+        ws.update_in(cx, |ws, window, cx| {
+            ws.run_pane_menu(ic, Box::new(MovePaneToTab), window, cx);
+            assert_eq!(panes(ws), [vec![ia, ib], vec![ic]], "C moved out");
+            let split = ws
+                .tabs
+                .iter()
+                .position(|t| matches!(t, Tab::Terminal(t) if t.panes.len() == 2));
+            ws.activate(split.expect("the split tab"), window, cx);
+        });
+        cx.run_until_parked();
 
         // A pane closed while its menu is open: the row runs nowhere.
         cx.update(|w, cx| w.focus(&a.focus_handle(cx), cx));

@@ -4940,7 +4940,6 @@ expected = "Pinned: the command bar's drag space is present and at least 48 px w
 status = "passing"
 test = "myxterm-desktop: workspace::window_drag_ui_tests::the_window_can_be_grabbed_with_the_command_bar_unpinned"
 
-
 [[bug]]
 id = "BUG-130"
 title = "Windows: the window could not be moved by MyXterm's own top row (command bar, tab bar end)"
@@ -5735,3 +5734,46 @@ status = "fixed"
 # Root cause: the focus ring is an outer shadow, which GPUI paints under the whole element; a control without a
 # background of its own showed it as a fill. Fix: `focusable_flat` draws the ring inside the edge for those controls.
 notes = "Rows, checkboxes, links, menu items, ghost and icon buttons. The same check found a second box around three input fields (known hosts filter, key form, typed confirmation) and the characters to type shown in a font where I and l look alike. Test: workspace::tests::the_focus_ring_never_fills_a_control_without_a_background."
+
+[[bug]]
+id = "BUG-213"
+title = "Local shell sessions: shells that are links to another listed shell were missing"
+source = "Issue #456 (RHEL 8.10: tcsh and rksh missing)"
+source_url = "https://github.com/adramelech/MyXterm/issues/456"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: `shells::detect` compared resolved paths only, so csh (a link to tcsh) hid tcsh and ksh hid rksh. Shells
+# act on the name they are started with, so another name is another shell.
+notes = "Fixed in shells::same_shell: one entry per name and program. Test: shells::tests::a_link_with_another_name_is_a_shell_of_its_own. Not checked by hand on RHEL 8."
+
+[[bug]]
+id = "BUG-214"
+title = "No visible way to close one pane in a split of five or more"
+source = "Issue #457 (reported on macOS with 0.1.5)"
+source_url = "https://github.com/adramelech/MyXterm/issues/457"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the identity strip dropped its split and close buttons together, first of all its parts.
+notes = "The close button now gives way after the split buttons, the plates and the note's text, and the pane's right-click menu has Move pane to new tab and Close at every width. Tests: strip_fit::tests::a_dense_split_keeps_its_close_buttons, workspace pane menu tests. Not looked at in the running app yet."
+
+[[bug]]
+id = "BUG-215"
+title = "Windows and Linux: Alt shortcuts of nano and shells typed the plain character"
+source = "Issue #463 (nano's Alt+Shift+3 over SSH from Windows)"
+source_url = "https://github.com/adramelech/MyXterm/issues/463"
+report_date = "2026-12-22"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: "Alt as Meta" was off by default on every OS (a macOS rule: Option types characters there), so Alt+key went
+# to the input system as text. Alt+1..9 are tab shortcuts and never reached a program.
+# Fix: on by default off macOS; Alt+Space is left to Windows; a keypad digit with Alt is Windows' own (gpui_windows patch,
+# item 5); a setting gives Alt+1..9 to the program.
+notes = "Tests: myxterm-terminal keys::tests::alt_keys_reach_the_program_as_escape_and_the_key, app_settings and terminal_view alt tests, gpui_windows myxterm_alt_code_tests (Windows CI). With the setting turned on by hand, nano's Alt shortcuts were seen working on Windows (2026-12-25); the new default and Alt codes were not checked by hand yet."

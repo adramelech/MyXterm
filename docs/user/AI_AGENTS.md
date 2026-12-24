@@ -1,15 +1,14 @@
 # AI agents (MCP): let a coding agent run commands through MyXterm
 
-> **Status: in development (issue #357, MCP-001).** The pieces described here are being built in steps. Release builds
-> do not contain the feature yet: the `myxterm mcp` command and the Agents page arrive with steps 2 and 3, and until
-> then the setup below does not work. This page describes the design so you can follow along and comment on the issue.
+> **Status: preview (issue #357, MCP-001), in the macOS and Linux release builds since 0.1.5.** It is off until you turn
+> it on in Settings. Windows builds don't have it yet. Tell us what works and what doesn't in the issue.
 
 MyXterm can act as an MCP server (Model Context Protocol) for AI tools on your own computer, such as OpenCode and
 Claude Code. The agent asks; **you approve every connection and every command inside MyXterm**. Nothing listens on the
 network: the agent starts a small helper, `myxterm mcp`, that talks to the running MyXterm app through a private
 channel on this computer.
 
-## What an agent can do (first version)
+## What an agent can do
 
 - `list_profiles`: see the saved SSH sessions you granted to it, with their environment class.
 - `run_command`: run one command on a granted session. You see the exact command, the host and the agent's stated
@@ -37,7 +36,7 @@ sessions: an agent can't be granted a PROD session at all, and a session without
 - The agent runs as you on your computer. These rules protect your servers from a confused or misled agent; they do
   not protect MyXterm's files from a program that is already running as you.
 
-## Setup (when the feature is available)
+## Setup
 
 Pairing a tool in MyXterm's Agents page gives it a client id such as `opencode-7f3a` and shows the snippet to paste.
 The path to the program is:
@@ -45,7 +44,6 @@ The path to the program is:
 | System | Path |
 | --- | --- |
 | macOS | `/Applications/MyXterm.app/Contents/MacOS/MyXterm` |
-| Windows | `C:\Program Files\MyXterm\myxterm.exe` (or `myxterm.exe` if it is on your PATH) |
 | Linux | `myxterm` (or the full path of the binary) |
 
 ### OpenCode
@@ -96,5 +94,5 @@ Statuses: `completed` (any exit code), `rejected`, `expired`, `timed_out`, `canc
 
 ## Not verified yet
 
-Claude Code and OpenCode end to end, Windows and Linux, and how each tool's own call timeout interacts with the wait
-for your approval. See `docs/design/MCP_SERVER.md` (sections 15, 16 and 20) for the full design and the test plan.
+Claude Code was tried by hand on macOS (a command approved, another rejected). Not tried: OpenCode, Linux, and how each
+tool's own call timeout interacts with the wait for your approval. See `docs/design/MCP_SERVER.md` (sections 15, 16 and 20) for the full design and the test plan.

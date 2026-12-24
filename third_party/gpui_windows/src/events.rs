@@ -1,4 +1,5 @@
-// Modified by the MyXterm project: title-bar presses keep Windows' activation (BUG-136), see MYXTERM_PATCH.md.
+// Modified by the MyXterm project: title-bar presses keep Windows' activation (BUG-136), Alt codes stay
+// Windows' own (BUG-215), see MYXTERM_PATCH.md.
 use std::{cell::Cell, rc::Rc, sync::atomic::Ordering};
 
 use anyhow::Context as _;
@@ -433,6 +434,11 @@ impl WindowsWindowInner {
     // It's a known bug that you can't trigger `ctrl-shift-0`. See:
     // https://superuser.com/questions/1455762/ctrl-shift-number-key-combination-has-stopped-working-for-a-few-numbers
     pub(crate) fn handle_keydown_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
+        // MyXterm: Alt with the numeric keypad types a character by its code; Windows collects the digits itself, and
+        // only for keys the application leaves alone.
+        if is_alt_code_digit(VIRTUAL_KEY(wparam.loword()), current_modifiers()) {
+            return Some(1);
+        }
         let Some(input) = handle_key_event(
             wparam,
             lparam,
@@ -1552,6 +1558,15 @@ impl Drop for ImeContext {
     }
 }
 
+/// A digit of an Alt code (Alt held alone, a keypad digit). MyXterm patch, item 5.
+fn is_alt_code_digit(vkey: VIRTUAL_KEY, m: Modifiers) -> bool {
+    (VK_NUMPAD0.0..=VK_NUMPAD9.0).contains(&vkey.0)
+        && m.alt
+        && !m.control
+        && !m.shift
+        && !m.platform
+}
+
 fn handle_key_event<F>(
     wparam: WPARAM,
     lparam: LPARAM,
@@ -1865,5 +1880,29 @@ fn notify_frame_changed(handle: HWND) {
                 | SWP_NOZORDER,
         )
         .log_err();
+    }
+}
+
+#[cfg(test)]
+mod myxterm_alt_code_tests {
+    use super::*;
+
+    /// Issue #463: only a keypad digit with Alt alone is part of an Alt code; Alt+3 of the main row is the application's.
+    #[test]
+    fn a_keypad_digit_with_alt_alone_is_an_alt_code() {
+        let alt = Modifiers {
+            alt: true,
+            ..Modifiers::default()
+        };
+        let ctrl_alt = Modifiers {
+            control: true,
+            ..alt
+        };
+        assert!(is_alt_code_digit(VK_NUMPAD0, alt));
+        assert!(is_alt_code_digit(VK_NUMPAD9, alt));
+        assert!(!is_alt_code_digit(VK_3, alt));
+        assert!(!is_alt_code_digit(VK_ADD, alt));
+        assert!(!is_alt_code_digit(VK_NUMPAD3, Modifiers::default()));
+        assert!(!is_alt_code_digit(VK_NUMPAD3, ctrl_alt));
     }
 }

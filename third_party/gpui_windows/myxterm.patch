@@ -332,15 +332,16 @@ index fcefdfb..ac4ec1e 100644
 +    }
 +}
 diff --git a/src/events.rs b/src/events.rs
-index d7511dc..74865ff 100644
+index d7511dc..24c5441 100644
 --- a/src/events.rs
 +++ b/src/events.rs
-@@ -1,3 +1,4 @@
-+// Modified by the MyXterm project: title-bar presses keep Windows' activation (BUG-136), see MYXTERM_PATCH.md.
+@@ -1,3 +1,5 @@
++// Modified by the MyXterm project: title-bar presses keep Windows' activation (BUG-136), Alt codes stay
++// Windows' own (BUG-215), see MYXTERM_PATCH.md.
  use std::{cell::Cell, rc::Rc, sync::atomic::Ordering};
  
  use anyhow::Context as _;
-@@ -86,6 +87,7 @@ impl WindowsWindowInner {
+@@ -86,6 +88,7 @@ impl WindowsWindowInner {
          wparam: WPARAM,
          lparam: LPARAM,
      ) -> LRESULT {
@@ -348,7 +349,7 @@ index d7511dc..74865ff 100644
          let handled = match msg {
              // `DefWindowProc` answers `MA_NOACTIVATE` for a left click on `HTCAPTION`.
              // The activation is only triggered when `DefWindowProc` handles the following `WM_NCLBUTTONDOWN`.
-@@ -93,7 +95,12 @@ impl WindowsWindowInner {
+@@ -93,7 +96,12 @@ impl WindowsWindowInner {
              // whichever window was active before the click. If that handler consumes the
              // press, `DefWindowProc` never sees it, so the window is never activated at all.
              // So, let's eagerly activate the window.
@@ -362,7 +363,19 @@ index d7511dc..74865ff 100644
              WM_ACTIVATE => self.handle_activate_msg(wparam),
              WM_CREATE => self.handle_create_msg(handle),
              WM_MOVE => self.handle_move_msg(handle, lparam),
-@@ -1071,6 +1078,11 @@ impl WindowsWindowInner {
+@@ -426,6 +434,11 @@ impl WindowsWindowInner {
+     // It's a known bug that you can't trigger `ctrl-shift-0`. See:
+     // https://superuser.com/questions/1455762/ctrl-shift-number-key-combination-has-stopped-working-for-a-few-numbers
+     pub(crate) fn handle_keydown_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
++        // MyXterm: Alt with the numeric keypad types a character by its code; Windows collects the digits itself, and
++        // only for keys the application leaves alone.
++        if is_alt_code_digit(VIRTUAL_KEY(wparam.loword()), current_modifiers()) {
++            return Some(1);
++        }
+         let Some(input) = handle_key_event(
+             wparam,
+             lparam,
+@@ -1071,6 +1084,11 @@ impl WindowsWindowInner {
          wparam: WPARAM,
          lparam: LPARAM,
      ) -> Option<isize> {
@@ -374,6 +387,50 @@ index d7511dc..74865ff 100644
          if let Some(mut func) = self.state.callbacks.input.take() {
              let scale_factor = self.state.scale_factor.get();
              let mut cursor_point = POINT {
+@@ -1540,6 +1558,15 @@ impl Drop for ImeContext {
+     }
+ }
+ 
++/// A digit of an Alt code (Alt held alone, a keypad digit). MyXterm patch, item 5.
++fn is_alt_code_digit(vkey: VIRTUAL_KEY, m: Modifiers) -> bool {
++    (VK_NUMPAD0.0..=VK_NUMPAD9.0).contains(&vkey.0)
++        && m.alt
++        && !m.control
++        && !m.shift
++        && !m.platform
++}
++
+ fn handle_key_event<F>(
+     wparam: WPARAM,
+     lparam: LPARAM,
+@@ -1855,3 +1882,27 @@ fn notify_frame_changed(handle: HWND) {
+         .log_err();
+     }
+ }
++
++#[cfg(test)]
++mod myxterm_alt_code_tests {
++    use super::*;
++
++    /// Issue #463: only a keypad digit with Alt alone is part of an Alt code; Alt+3 of the main row is the application's.
++    #[test]
++    fn a_keypad_digit_with_alt_alone_is_an_alt_code() {
++        let alt = Modifiers {
++            alt: true,
++            ..Modifiers::default()
++        };
++        let ctrl_alt = Modifiers {
++            control: true,
++            ..alt
++        };
++        assert!(is_alt_code_digit(VK_NUMPAD0, alt));
++        assert!(is_alt_code_digit(VK_NUMPAD9, alt));
++        assert!(!is_alt_code_digit(VK_3, alt));
++        assert!(!is_alt_code_digit(VK_ADD, alt));
++        assert!(!is_alt_code_digit(VK_NUMPAD3, Modifiers::default()));
++        assert!(!is_alt_code_digit(VK_NUMPAD3, ctrl_alt));
++    }
++}
 diff --git a/src/gpui_windows.rs b/src/gpui_windows.rs
 index e7a45a0..2acf675 100644
 --- a/src/gpui_windows.rs

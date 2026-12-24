@@ -144,7 +144,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 56] = [
+pub(crate) const SETTINGS: [SettingDef; 58] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -524,12 +524,28 @@ pub(crate) const SETTINGS: [SettingDef; 56] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Paste with the mouse").into()),
         help: Msg(|| {
-            tr!("A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. \"Right: copy or paste\" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. Never pastes in PROD sessions (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).").into()
+            tr!("A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. \"Right: copy or paste\" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with \"Allow right-click paste in PROD tabs\" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
                 "putty, paste, copy, right click, middle click, mouse, clipboard, button, windows terminal"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // Issue #467 (UI_SPEC §5): off by default, and turning it on asks first.
+    SettingDef {
+        id: "prod_right_paste",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Allow right-click paste in PROD tabs").into()),
+        help: Msg(|| {
+            tr!(safety, "Off: a right click never pastes in a PROD session. On: it does what \"Paste with the mouse\" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "prod, production, paste, right click, mouse, clipboard, safety"
             )
         }),
         needs: Needs::Now,
@@ -546,6 +562,22 @@ pub(crate) const SETTINGS: [SettingDef; 56] = [
             tr!(
                 ctx = "setting search words",
                 "page up, page down, pgup, pgdn, tabs, next tab, previous tab, vim, shortcut, keyboard"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // Issue #463. Not on macOS (⌘1…⌘9 there).
+    SettingDef {
+        id: "alt_digit_tabs",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Alt+1 to Alt+9 switch tabs").into()),
+        help: Msg(|| {
+            tr!("On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
             )
         }),
         needs: Needs::Now,
@@ -612,7 +644,7 @@ pub(crate) const SETTINGS: [SettingDef; 56] = [
             if crate::platform::IS_MAC {
                 tr!("Option+key sends ESC and the key (Option+B: ESC b, word back in a shell), as the remote program expects, instead of the character the layout gives (∫). Choose one side to keep the other for characters like @ or €. Off by default.").into()
             } else {
-                tr!("Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default.").into()
+                tr!("Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default.").into()
             }
         }),
         synonyms: Syns(|| {
@@ -1086,9 +1118,18 @@ impl Policy {
     }
 }
 
+/// Issue #467: what the panes follow, with a policy lock counted as off.
+pub(super) fn apply_prod_right_paste(setting: bool) {
+    let locked = Policy::current().lock_of("prod_right_paste").is_some();
+    crate::terminal_view::set_right_paste_in_prod(crate::admin::prod_right_paste_allowed(
+        setting, locked,
+    ));
+}
+
 impl Workspace {
     pub(super) fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
+        self.prod_right_paste_ask = None;
         self.env_labels_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1174,7 +1215,9 @@ impl Workspace {
             "text_pointer" => self.text_pointer != d.text_pointer,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
+            "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
+            "alt_digit_tabs" => self.alt_digit_tabs != d.alt_digits_switch_tabs,
             "confirm_close" => self.confirm_close != d.confirm_close_live,
             "click_goes_to_tab" => self.click_goes_to_tab != d.click_goes_to_tab,
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
@@ -1248,6 +1291,7 @@ impl Workspace {
                 self.text_pointer = d.text_pointer;
                 crate::terminal_view::set_text_pointer(self.text_pointer);
             }
+            "prod_right_paste" => self.set_prod_right_paste(d.prod_right_paste),
             "mouse_paste" => {
                 self.mouse_paste = d.mouse_paste;
                 crate::terminal_view::set_mouse_paste(self.mouse_paste);
@@ -1255,6 +1299,11 @@ impl Workspace {
             "ctrl_page_tabs" => {
                 self.ctrl_page_tabs = d.ctrl_page_switches_tabs;
                 crate::terminal_view::set_ctrl_page_tabs(self.ctrl_page_tabs);
+                window.refresh();
+            }
+            "alt_digit_tabs" => {
+                self.alt_digit_tabs = d.alt_digits_switch_tabs;
+                crate::terminal_view::set_alt_digit_tabs(self.alt_digit_tabs);
                 window.refresh();
             }
             "confirm_close" => self.confirm_close = d.confirm_close_live,
@@ -1453,6 +1502,32 @@ impl Workspace {
                 .text_size(px(size::UI_TEXT))
                 .child(page),
         )
+    }
+
+    /// Issue #467. Turning it on is the "Allow" button's alone.
+    fn set_prod_right_paste(&mut self, on: bool) {
+        self.prod_right_paste = on;
+        self.prod_right_paste_ask = None;
+        apply_prod_right_paste(on);
+    }
+
+    /// The switch only asks (issue #467); the question goes away by itself, so no stray click answers it later.
+    fn ask_prod_right_paste(&mut self, cx: &mut Context<Self>) {
+        let asked = cx.background_executor().now();
+        self.prod_right_paste_ask = Some(asked);
+        cx.spawn(async move |ws, cx| {
+            cx.background_executor()
+                .timer(std::time::Duration::from_secs(30))
+                .await;
+            let _ = ws.update(cx, |ws, cx| {
+                if ws.prod_right_paste_ask == Some(asked) {
+                    ws.prod_right_paste_ask = None;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+        cx.notify();
     }
 
     fn setting_row(
@@ -1671,6 +1746,21 @@ impl Workspace {
                     },
                 )
                 .into_any_element(),
+            "alt_digit_tabs" => self
+                .switch(
+                    "set-alt-digit-tabs",
+                    self.alt_digit_tabs,
+                    locked.is_none(),
+                    cx,
+                    |ws, w, cx| {
+                        ws.alt_digit_tabs = !ws.alt_digit_tabs;
+                        crate::terminal_view::set_alt_digit_tabs(ws.alt_digit_tabs);
+                        ws.save_settings();
+                        w.refresh();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "confirm_close" => self
                 .switch(
                     "set-confirm-close",
@@ -1715,6 +1805,76 @@ impl Workspace {
                         crate::terminal_view::set_mouse_paste(ws.mouse_paste);
                     },
                 )
+                .into_any_element(),
+            "prod_right_paste" if self.prod_right_paste_ask.is_some() && locked.is_none() => div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_2()
+                .child(
+                    div()
+                        .text_color(c(color::WARN))
+                        .child(tr!(safety, "Let a right click type into production?")),
+                )
+                .child(
+                    Self::button_kind(
+                        "prod-right-paste-allow",
+                        "check",
+                        tr!(button, ctx = "settings", "Allow"),
+                        ButtonKind::Ghost,
+                    )
+                    .debug_selector(|| "prod-right-paste-allow".into())
+                    .on_click(cx.listener(
+                        |ws, ev: &gpui::ClickEvent, window, cx| {
+                            let now = cx.background_executor().now();
+                            let settled = ws.prod_right_paste_ask.is_some_and(|t| {
+                                now.duration_since(t) >= std::time::Duration::from_millis(500)
+                            });
+                            if ev.click_count() > 1 || !settled {
+                                return; // still the gesture that opened the question
+                            }
+                            ws.set_prod_right_paste(true);
+                            ws.save_settings();
+                            window.focus(&ws.prod_right_paste_focus, cx);
+                            cx.notify();
+                        },
+                    )),
+                )
+                // Last, where the switch was: a double click on the switch cancels.
+                .child(
+                    Self::button_kind(
+                        "prod-right-paste-cancel",
+                        "close",
+                        tr!(button, ctx = "settings", "Cancel"),
+                        ButtonKind::Ghost,
+                    )
+                    .track_focus(&self.prod_right_paste_focus)
+                    .debug_selector(|| "prod-right-paste-cancel".into())
+                    .on_click(cx.listener(|ws, _, _, cx| {
+                        ws.prod_right_paste_ask = None;
+                        cx.notify();
+                    })),
+                )
+                .into_any_element(),
+            "prod_right_paste" => self
+                .switch(
+                    "set-prod-right-paste",
+                    crate::admin::prod_right_paste_allowed(self.prod_right_paste, locked.is_some()),
+                    locked.is_none(),
+                    cx,
+                    |ws, window, cx| {
+                        window.focus(&ws.prod_right_paste_focus, cx);
+                        if ws.prod_right_paste {
+                            ws.set_prod_right_paste(false);
+                            ws.save_settings();
+                        } else {
+                            // Only "Allow" turns it on (issue #467).
+                            ws.ask_prod_right_paste(cx);
+                        }
+                        cx.notify();
+                    },
+                )
+                .track_focus(&self.prod_right_paste_focus)
                 .into_any_element(),
             "files_auto_open" => self
                 .switch(
@@ -2690,7 +2850,7 @@ impl Workspace {
         enabled: bool,
         cx: &mut Context<Self>,
         toggle: fn(&mut Workspace, &mut Window, &mut Context<Workspace>),
-    ) -> impl IntoElement {
+    ) -> gpui::Stateful<gpui::Div> {
         focusable(div().id(id))
             .w(px(36.0))
             .h(px(20.0))
@@ -2729,7 +2889,10 @@ fn shown_here(d: &SettingDef) -> bool {
         return crate::lang::row_shown(myxterm_l10n::catalog);
     }
     !(crate::platform::IS_MAC
-        && matches!(d.id, "ctrl_page_tabs" | "ctrl_c_copies" | "ctrl_v_pastes"))
+        && matches!(
+            d.id,
+            "ctrl_page_tabs" | "alt_digit_tabs" | "ctrl_c_copies" | "ctrl_v_pastes"
+        ))
 }
 
 /// Whether the agents switch can be turned on in this run (it can always be turned off). Without the `agents` feature
@@ -2747,7 +2910,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 56] = [
+const SETTING_RESET_IDS: [&str; 58] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2774,7 +2937,9 @@ const SETTING_RESET_IDS: [&str; 56] = [
     "reset-copy-on-select",
     "reset-text-pointer",
     "reset-mouse-paste",
+    "reset-prod-right-paste",
     "reset-ctrl-page-tabs",
+    "reset-alt-digit-tabs",
     "reset-confirm-close",
     "reset-ctrl-c-copies",
     "reset-ctrl-v-pastes",

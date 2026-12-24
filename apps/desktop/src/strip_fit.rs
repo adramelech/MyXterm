@@ -12,7 +12,7 @@
 //!    own control's mark and word ("● Receiving" / "○ Not receiving", or its armed question): only its reason goes.
 //! 2. The reason after "Not receiving" ("· PROD", "· signing in") goes (MULTI_HOST_SPLIT.md §3b).
 //!    2a. The engine detail ("built-in SSH (verified)") shrinks with an ellipsis before anything else (BUG-081).
-//! 3. The pane buttons (split, close) go.
+//! 3. The pane's split buttons go.
 //! 4. The note (PROD paste or Ctrl+C/V note) takes its short form: the reason on one line, the key on the next.
 //! 5. The "Send saved password" and "Send BREAK" buttons go (their shortcuts still work).
 //! 6. The LOG plate (and a failed log's buttons) goes.
@@ -21,6 +21,9 @@
 //!    address copied", "BREAK failed: …") goes here: a passing message never costs the host anything (B45 review M3).
 //!    A note whose words have gone leaves a small mark ([`NOTE_MARK`]) with the whole note on hover, so a refused
 //!    paste is never silent (B45 review S2).
+//!    8a. The close button goes (issue #457): a dense split keeps it, but it never costs the host anything. While a
+//!    note with a key shows (a refused PROD paste) it goes with the split buttons, in step 3. Close is also in the pane's
+//!    right-click menu, at every width.
 //! 9. Who and where give way by their parts (B45 review M1): "via jump" goes, then "user@", then the host is cut from
 //!    its end with an ellipsis, never below its floor ([`Widths::floor`]: its first label, or about 12 characters,
 //!    whichever is shorter, never wider than 12 cells of the terminal font; an IPv4 address whole). The whole text is
@@ -133,8 +136,13 @@ const BUTTON_PAD: f32 = 16.0 + 2.0;
 /// The icon in the BREAK and saved-password buttons, and their inner gap.
 const BUTTON_ICON: f32 = 11.0;
 const BUTTON_GAP: f32 = 4.0;
-/// The split and close buttons with their gaps (three 20 px buttons).
-pub(crate) const PANE_BUTTONS: f32 = 3.0 * 20.0 + 2.0 * 2.0 + GAP;
+/// The close button (20 px) with the gap before it.
+pub(crate) const CLOSE_BUTTON: f32 = 20.0 + GAP;
+/// The two split buttons with their gaps.
+pub(crate) const SPLIT_BUTTONS: f32 = 2.0 * 20.0 + 2.0 * 2.0;
+/// All three.
+#[cfg(test)]
+pub(crate) const PANE_BUTTONS: f32 = SPLIT_BUTTONS + CLOSE_BUTTON;
 
 /// Characters of the host kept at most by its floor (with the ellipsis), when its first label is longer.
 pub(crate) const FLOOR_CHARS: usize = 12;
@@ -525,7 +533,9 @@ impl TextForm {
 /// What a strip shows at a width.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Fit {
+    /// The split buttons.
     pub buttons: bool,
+    pub close: bool,
     pub saved: bool,
     pub serial: bool,
     pub log: bool,
@@ -541,6 +551,7 @@ pub(crate) struct Fit {
 impl Fit {
     const ALL: Fit = Fit {
         buttons: true,
+        close: true,
         saved: true,
         serial: true,
         log: true,
@@ -564,7 +575,8 @@ impl Fit {
     fn used(&self, w: &Widths) -> f32 {
         let on = |b: bool, x: f32| if b { x } else { 0.0 };
         w.base - w.text + self.text_used(w) - on(self.compact, w.compact)
-            + on(self.buttons, PANE_BUTTONS)
+            + on(self.buttons, SPLIT_BUTTONS)
+            + on(self.close, CLOSE_BUTTON)
             + on(self.saved, w.saved)
             + on(self.serial, w.serial)
             + on(self.log, w.log)
@@ -622,7 +634,12 @@ fn steps(w: &Widths) -> impl Iterator<Item = Fit> + '_ {
     if w.mi_why > 0.0 {
         step(&mut f, |f| f.mi_why = false);
     }
-    step(&mut f, |f| f.buttons = false);
+    if key {
+        // For as long as a refused PROD paste says why, its words need the room (the pane menu has Close too).
+        step(&mut f, |f| (f.buttons, f.close) = (false, false));
+    } else {
+        step(&mut f, |f| f.buttons = false);
+    }
     if short {
         step(&mut f, |f| f.note = NoteForm::Short);
     }
@@ -635,6 +652,9 @@ fn steps(w: &Widths) -> impl Iterator<Item = Fit> + '_ {
     } else if w.note.is_some() {
         // A note without a key is a passing message: it goes before who and where give anything (review M3).
         step(&mut f, |f| f.note = NoteForm::Hidden);
+    }
+    if !key {
+        step(&mut f, |f| f.close = false);
     }
     if w.via > 0.0 {
         step(&mut f, |f| f.text = TextForm::NoVia);
@@ -729,6 +749,8 @@ pub(crate) mod tests {
                 seen.push(f);
             }
         }
+        // While a note with a key shows, the close button goes with the split buttons (issue #457).
+        assert!(seen.iter().all(|f| f.close == f.buttons));
         let forms: Vec<(bool, NoteForm, bool, bool, TextForm, bool)> = seen
             .iter()
             .map(|f| (f.buttons, f.note, f.saved, f.log, f.text, f.compact))
@@ -971,6 +993,29 @@ pub(crate) mod tests {
             fit(plates + w.account + w.floor - 1.0, &w).text,
             TextForm::CutAll
         );
+    }
+
+    /// Issue #457: five panes side by side in a 1440 px window (about 280 px each) had no close button.
+    #[test]
+    fn a_dense_split_keeps_its_close_buttons() {
+        for (host, env) in [("root@db-01", None), ("ops@db-01", Some("PROD"))] {
+            let w = measure(
+                &mut Fixed,
+                &Parts {
+                    env,
+                    ..prod_ssh(host, None)
+                },
+            );
+            let f = fit(280.0, &w);
+            assert!(f.close, "{host}: {f:?}");
+            assert_eq!(f.text, TextForm::Whole, "{host}: who and where stay whole");
+            // Narrower still, the split buttons go first and close stays until the host would have to give.
+            let last = (100..280)
+                .map(|x| fit(x as f32, &w))
+                .find(|f| f.close)
+                .expect("close fits");
+            assert!(!last.buttons && last.text == TextForm::Whole, "{last:?}");
+        }
     }
 
     #[test]

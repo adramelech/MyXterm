@@ -389,7 +389,7 @@ impl AdminView {
             k.key_char.as_deref(),
             mods,
             self.session.app_cursor(),
-            false,
+            true, // Alt is Meta here as in the app's terminals by default (issue #463)
             cfg!(windows),
         ) {
             self.write(bytes, cx);

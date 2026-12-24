@@ -319,8 +319,34 @@ impl Workspace {
             cx.notify();
             return;
         }
-        let Some(pi) = (match self.tabs.get(ti) {
-            Some(Tab::Terminal(t)) if t.panes.len() > 1 => Some(t.focused.min(t.panes.len() - 1)),
+        let Some(view) = (match self.tabs.get(ti) {
+            Some(Tab::Terminal(t)) => t
+                .panes
+                .get(t.focused.min(t.panes.len().saturating_sub(1)))
+                .map(|p| p.view.clone()),
+            _ => None,
+        }) else {
+            return;
+        };
+        self.move_pane_out(&view, window, cx);
+    }
+
+    /// Moves the pane that shows `view` out of its split into a tab of its own; the only pane of a tab stays.
+    pub(super) fn move_pane_out(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(why) = self.move_blocked() {
+            self.banner = Some(why.to_owned());
+            cx.notify();
+            return;
+        }
+        let Some((ti, pi)) = self.tabs.iter().enumerate().find_map(|(ti, t)| match t {
+            Tab::Terminal(t) if t.panes.len() > 1 => {
+                Some((ti, t.panes.iter().position(|p| &p.view == view)?))
+            }
             _ => None,
         }) else {
             return;
@@ -502,10 +528,10 @@ mod tests {
         assert!(join.contains("p.member = Member::out(Why::Joined);"));
         assert!(!join.contains("is_in") && !join.contains("included"));
         let out = me
-            .split("fn pane_to_new_tab(")
+            .split("fn move_pane_out(")
             .nth(1)
             .and_then(|s| s.split("\n    pub(super) fn ").next())
-            .expect("fn pane_to_new_tab");
+            .expect("fn move_pane_out");
         assert!(out.contains("pane.member = Member::IDLE;"));
     }
 }
