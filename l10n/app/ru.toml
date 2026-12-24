@@ -1114,7 +1114,7 @@ draft = "machine"
 
 [msg.0fb84602df76a021]
 src = "Alt as Meta"
-tgt = "Alt как Meta"
+tgt = "Использовать Alt как Meta"
 draft = "machine"
 
 [msg.0fb9b824adac455b]
@@ -4237,7 +4237,7 @@ draft = "machine"
 
 [msg.3c20302795ef4913]
 src = "Edit with"
-tgt = "Править в"
+tgt = "Редактировать с помощью"
 draft = "machine"
 
 [msg.3c27c40ccbadbdc3]
@@ -4411,7 +4411,7 @@ draft = "machine"
 
 [msg.3e1459a536632083]
 src = "The new installer runs after you quit. Windows then asks for permission to run msiexec with the MyXterm installer, which is not code-signed yet, so the prompt shows an unknown publisher. MyXterm never elevates itself."
-tgt = "Новый установщик запустится после выхода. Затем Windows запросит разрешение на запуск msiexec с установщиком MyXterm, который пока не подписан кодом, поэтому в запросе будет указан неизвестный издатель. MyXterm сам никогда не повышает права."
+tgt = "Новый установщик запускается после выхода из программы. Затем Windows запрашивает разрешение на запуск msiexec с установщиком MyXterm. Он ещё не подписан цифровой подписью, поэтому в запросе указан неизвестный издатель. MyXterm никогда не запрашивает повышение прав сам."
 draft = "machine"
 
 [msg.3e285d73e4b69abd]
@@ -4551,7 +4551,7 @@ draft = "machine"
 
 [msg.3f92f34bab909144]
 src = "Colours errors, warnings and state changes (a link going down or up), and dims timestamps. Only text the server left uncoloured; off in full-screen apps; copied text and logs are unchanged."
-tgt = "Раскрашивает ошибки, предупреждения и смену состояния (обрыв или восстановление связи) и притушает метки времени. Только текст, который сервер оставил без цвета; выключено в полноэкранных программах; скопированный текст и журналы не меняются."
+tgt = "Раскрашивает ошибки, предупреждения и изменения состояния (обрыв или восстановление соединения) и приглушает метки времени. Только текст, который сервер оставил неокрашенным; отключено в полноэкранных приложениях; скопированный текст и журналы не изменяются."
 draft = "machine"
 
 [msg.3fadd5abb8758819]
@@ -4650,7 +4650,7 @@ draft = "machine"
 
 [msg.40d10221b2176ee3]
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
-tgt = "Также раскрашивает IP- и MAC-адреса, имена интерфейсов, URL и слова вроде ok или running, как MobaXterm. Пестрее: каждая строка сетевого вывода получает несколько цветов."
+tgt = "Также раскрашивает IP- и MAC-адреса, имена интерфейсов, URL и слова вроде ok или running — как это делает MobaXterm. В более пёстром режиме каждая строка сетевого вывода получает несколько цветов."
 draft = "machine"
 
 [msg.40d755fef2986ace]
@@ -5294,7 +5294,7 @@ draft = "machine"
 
 [msg.496a5a404949b8e6]
 src = "On: Ctrl+PgUp and Ctrl+PgDn go to the previous and next tab. Off: in a terminal they go to the program (vim -p, tmux, mc), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab."
-tgt = "Вкл.: Ctrl+PgUp и Ctrl+PgDn переключают на предыдущую и следующую вкладку. Выкл.: в терминале они уходят программе (vim -p, tmux, mc), а вкладки переключаются через Ctrl+Tab и Ctrl+Shift+Tab."
+tgt = "Вкл.: Ctrl+PgUp и Ctrl+PgDn переходят на предыдущую и следующую вкладку. Выкл.: в терминале они передаются программе (vim -p, tmux, mc), а вкладки переключаются сочетаниями Ctrl+Tab и Ctrl+Shift+Tab."
 draft = "machine"
 
 [msg.49717aa3afbfd803]
@@ -5667,7 +5667,7 @@ draft = "machine"
 
 [msg.4f2dc74c15bff728]
 src = "A faint wash of the environment's colour behind the text of saved sessions: PROD red, STAGE amber, LAB teal, your own labels in their colour. Only where the text keeps its contrast; never in high contrast. Programs that paint their own background hide it, so the PROD plate and band are what mark production."
-tgt = "Лёгкий оттенок цвета окружения за текстом сохранённых сессий: PROD красный, STAGE янтарный, LAB бирюзовый, ваши метки — своим цветом. Только там, где текст сохраняет контраст; никогда в режиме высокой контрастности. Программы, рисующие свой фон, скрывают его, поэтому продакшн обозначают плашка PROD и полоса."
+tgt = "Лёгкая подсветка цветом окружения за текстом сохранённых сессий: PROD — красный, STAGE — янтарный, LAB — бирюзовый, ваши собственные метки — своим цветом. Только там, где текст сохраняет контрастность; никогда в высококонтрастном режиме. Программы, которые рисуют собственный фон, скрывают её, поэтому именно плашка PROD и полоса обозначают продакшн."
 draft = "machine"
 
 [msg.4f509fb02ea4dbb9]
@@ -5801,7 +5801,7 @@ draft = "machine"
 
 [msg.526eb4b321b5b9b0]
 src = "With text selected, Ctrl+C copies it instead of interrupting the program, and the selection goes away, so pressing Ctrl+C again interrupts. Never in PROD sessions: there Ctrl+C always interrupts; copy with Ctrl+Shift+C."
-tgt = "Если текст выделен, Ctrl+C копирует его, а не прерывает программу, и выделение снимается, поэтому повторное Ctrl+C прерывает. Никогда в сессиях PROD: там Ctrl+C всегда прерывает; копируйте через Ctrl+Shift+C."
+tgt = "При выделенном тексте Ctrl+C копирует его, а не прерывает программу, а выделение снимается — поэтому повторное нажатие Ctrl+C прерывает. В сессиях PROD — никогда: там Ctrl+C всегда прерывает; копирование — Ctrl+Shift+C."
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -7200,7 +7200,7 @@ draft = "machine"
 
 [msg.6513b6788dea52d0]
 src = "Your own 16 ANSI colours over the scheme, for programs such as Midnight Commander. Paste #RRGGBB colours (16, then optionally foreground, background and cursor), or a script that sets them, and press Enter. Empty: the scheme's colours."
-tgt = "Ваши 16 цветов ANSI поверх схемы, для программ вроде Midnight Commander. Вставьте цвета #RRGGBB (16, затем по желанию цвет текста, фона и курсора) или скрипт, который их задаёт, и нажмите Enter. Пусто: цвета схемы."
+tgt = "Свои 16 цветов ANSI поверх схемы — для таких программ, как Midnight Commander. Вставьте цвета в формате #RRGGBB (16 цветов, затем при желании — цвет текста, фона и курсора) или скрипт, который их задаёт, и нажмите Enter. Если пусто: используются цвета схемы."
 draft = "machine"
 
 [msg.651dfac7fe6d8e19]
@@ -7844,7 +7844,7 @@ draft = "machine"
 
 [msg.6e85ceb69365af19]
 src = "When an SSH session's server offers SFTP, the Files panel connects and opens by itself. A session can turn it off or on for itself in Edit session > Advanced SSH."
-tgt = "Если сервер SSH-сессии предлагает SFTP, панель «Файлы» подключается и открывается сама. Сессия может включить или выключить это для себя в «Правка сессии» > «Расширенные настройки SSH»."
+tgt = "Если сервер SSH-сессии поддерживает SFTP, панель «Файлы» подключается и открывается автоматически. Для отдельной сессии это можно отключить или включить в разделе «Изменить сессию» > «Расширенные настройки SSH»."
 draft = "machine"
 
 [msg.6e91c75c171d23eb]
@@ -8702,7 +8702,7 @@ draft = "machine"
 
 [msg.7b7dacea41152ac6]
 src = "Plain logs: a line with the session, host and start time, and one with the end time, in new and appended logs. On by default; always on when appending. The remote host can print look-alike lines, so a log is a record, not evidence."
-tgt = "Простые журналы: строка с сессией, хостом и временем начала и строка со временем окончания, в новых и дописываемых журналах. По умолчанию включено; при дописывании всегда включено. Удалённый хост может напечатать похожие строки, поэтому журнал — это запись, а не доказательство."
+tgt = "Простые журналы: строка с данными сессии, хоста и времени начала и строка со временем окончания — в новых и дописываемых журналах. Включено по умолчанию; при дописывании всегда включено. Удалённый хост может напечатать похожие строки, поэтому журнал — это запись, а не доказательство."
 draft = "machine"
 
 [msg.7bb804bdad5e1b5a]
@@ -10758,7 +10758,7 @@ draft = "machine"
 
 [msg.9a235e5df20e1978]
 src = "Text pointer over the terminal"
-tgt = "Текстовый указатель над терминалом"
+tgt = "Текстовый указатель в терминале"
 draft = "machine"
 
 [msg.9a4ef95860e7c702]
@@ -10793,7 +10793,7 @@ draft = "machine"
 
 [msg.9a90fb0b89ece94d]
 src = "Ctrl+PgUp / Ctrl+PgDn switch tabs"
-tgt = "Ctrl+PgUp / Ctrl+PgDn переключают вкладки"
+tgt = "Ctrl+PgUp / Ctrl+PgDn — переключение вкладок"
 draft = "machine"
 
 [msg.9a9d0e9562e95d45]
@@ -11600,7 +11600,7 @@ draft = "machine"
 
 [msg.a61b321d02ee39bb]
 src = "Tint the background by environment"
-tgt = "Окрашивать фон по окружению"
+tgt = "Окрашивать фон в зависимости от окружения"
 draft = "machine"
 
 [msg.a627d3560fd94d5c]
@@ -11654,12 +11654,12 @@ draft = "machine"
 
 [msg.a68e5834c3d4bf83]
 src = "Header and footer lines"
-tgt = "Строки заголовка и итога"
+tgt = "Строки начала и конца журнала"
 draft = "machine"
 
 [msg.a69283494dabd92e]
 src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default."
-tgt = "Alt+клавиша отправляет ESC и клавишу (Alt+B: ESC b, слово назад в оболочке) вместо символа, который даёт система ввода. По умолчанию выключено."
+tgt = "Сочетание Alt+клавиша отправляет ESC и саму клавишу (Alt+B: ESC b — переход на слово назад в оболочке) вместо символа, который выдаёт система ввода. По умолчанию выключено."
 draft = "machine"
 
 [msg.a69836c4922d4f45]
@@ -12609,7 +12609,7 @@ draft = "machine"
 
 [msg.b459532412833f06]
 src = "Unpinned, it takes no space; ☰ in the tab bar shows it."
-tgt = "Если не закреплена, не занимает места; ☰ на панели вкладок показывает её."
+tgt = "Если не закреплена, места не занимает; кнопка ☰ на панели вкладок показывает её."
 draft = "machine"
 
 [msg.b4700f5e652febd6]
@@ -14063,7 +14063,7 @@ draft = "machine"
 
 [msg.c85a0cc9353cd679]
 src = "Follow the system, or always dark, light or high contrast."
-tgt = "Следовать системе или всегда тёмная, светлая либо высококонтрастная."
+tgt = "Как в системе — или всегда тёмная, светлая либо высококонтрастная тема."
 draft = "machine"
 
 [msg.c86eeb7d9f3b48d3]
@@ -15792,7 +15792,7 @@ draft = "machine"
 
 [msg.dfdbac7a1eaa7af2]
 src = "Where downloads from the Files panel go: the full path of a folder. Empty: your Downloads folder (on Linux the one your desktop names, such as ~/Загрузки). A tab can still choose its own folder with Download to… in the panel. If the folder is missing when a download starts (an unplugged drive), nothing is downloaded and the panel says so."
-tgt = "Куда идут загрузки из панели «Файлы»: полный путь к папке. Пусто: ваша папка «Загрузки» (в Linux та, что задана рабочим столом, например ~/Загрузки). Вкладка по-прежнему может выбрать свою папку через «Скачать в…» в панели. Если папки нет в момент начала загрузки (отключённый диск), ничего не скачивается, и панель об этом сообщает."
+tgt = "Куда сохраняются загрузки из панели «Файлы»: полный путь к папке. Если пусто: папка «Загрузки» (в Linux — та, которую задаёт рабочий стол, например ~/Загрузки). Вкладка при этом может выбрать собственную папку командой «Скачать в…» в панели. Если к началу загрузки папка отсутствует (например, диск отсоединён), загрузка не выполняется, и панель сообщает об этом."
 draft = "machine"
 
 [msg.dfdff57ab21c5db8]
@@ -15846,7 +15846,7 @@ draft = "machine"
 
 [msg.e09c3bd910911fe3]
 src = "Ctrl+V pastes the clipboard as Ctrl+Shift+V does; several lines or hidden characters still wait for Enter. Off by default: vim uses Ctrl+V for block selection and the shell for typing the next key as is. Never in PROD sessions: there Ctrl+V goes to the program; paste with Ctrl+Shift+V."
-tgt = "Ctrl+V вставляет буфер обмена так же, как Ctrl+Shift+V; несколько строк или скрытые символы по-прежнему ждут Enter. По умолчанию выключено: vim использует Ctrl+V для блочного выделения, а оболочка — для ввода следующей клавиши как есть. Никогда в сессиях PROD: там Ctrl+V уходит программе; вставляйте через Ctrl+Shift+V."
+tgt = "Ctrl+V вставляет содержимое буфера обмена так же, как Ctrl+Shift+V; многострочный текст или скрытые символы по-прежнему требуют нажатия Enter. По умолчанию выключено: vim использует Ctrl+V для блочного выделения, а оболочка — для буквального ввода следующей клавиши. В сессиях PROD — никогда: там Ctrl+V передаётся программе; для вставки используйте Ctrl+Shift+V."
 draft = "machine"
 
 [msg.e0a826ae6c6b9533]
@@ -15876,7 +15876,7 @@ draft = "machine"
 
 [msg.e10d198c179cf166]
 src = "The mouse pointer over terminal text is the text (I-beam) pointer, as in MobaXterm and Linux terminals. It turns into the arrow while a program such as mc, htop or tmux uses the mouse, and into a hand over a link. Off: always the arrow."
-tgt = "Над текстом терминала указатель мыши — текстовый (I-образный), как в MobaXterm и терминалах Linux. Он становится стрелкой, пока мышью пользуется программа вроде mc, htop или tmux, и рукой над ссылкой. Выкл.: всегда стрелка."
+tgt = "При наведении на текст терминала указатель мыши принимает вид текстового (I-образного), как в MobaXterm и терминалах Linux. Он становится стрелкой, пока программа вроде mc, htop или tmux использует мышь, а над ссылкой — рукой. Если выключено: всегда стрелка."
 draft = "machine"
 
 [msg.e11eccd8adfba298]
@@ -16424,7 +16424,7 @@ draft = "machine"
 
 [msg.e79382099985ebca]
 src = "The text editor that F4 (Edit) in the Files panel opens remote files in: a command, with {file} where the file goes (else it is added at the end), run without a shell. Empty: the default text editor (open -t) on macOS, Notepad on Windows, the plain-text editor on Linux. Programs that open files by type (open, xdg-open, start) are refused."
-tgt = "Текстовый редактор, в котором F4 («Правка») в панели «Файлы» открывает удалённые файлы: команда, где {file} — место для файла (иначе он добавляется в конец), запускается без оболочки. Пусто: текстовый редактор по умолчанию (open -t) в macOS, «Блокнот» в Windows, простой текстовый редактор в Linux. Программы, открывающие файлы по типу (open, xdg-open, start), отклоняются."
+tgt = "Текстовый редактор, которым F4 («Правка») в панели «Файлы» открывает удалённые файлы: команда; {file} — место, куда подставляется файл (иначе он добавляется в конец); запускается без оболочки. Если пусто: текстовый редактор по умолчанию (open -t) в macOS, «Блокнот» в Windows, простой текстовый редактор в Linux. Программы, открывающие файлы по типу (open, xdg-open, start), не допускаются."
 draft = "machine"
 
 [msg.e7ad653f3b15e6c7]
@@ -16712,7 +16712,7 @@ draft = "machine"
 
 [msg.eaccbcf7886ed39f]
 src = "Text you select with the mouse in a terminal goes to the clipboard as soon as you release the button, as in PuTTY. It replaces what the clipboard held. Off: copy with ⌘C (Ctrl+Shift+C on Windows and Linux)."
-tgt = "Текст, выделенный мышью в терминале, попадает в буфер обмена, как только вы отпускаете кнопку, как в PuTTY. Он заменяет то, что было в буфере. Выкл.: копируйте через ⌘C (Ctrl+Shift+C в Windows и Linux)."
+tgt = "Текст, выделенный мышью в терминале, помещается в буфер обмена сразу после отпускания кнопки мыши — как в PuTTY. Он заменяет содержимое буфера обмена. Если выключено: копирование через ⌘C (Ctrl+Shift+C в Windows и Linux)."
 draft = "machine"
 
 [msg.ead658c5dcf0155d]
@@ -16733,7 +16733,7 @@ draft = "machine"
 
 [msg.eaec822438fdfe47]
 src = "New file after"
-tgt = "Новый файл после"
+tgt = "Создавать новый файл после"
 draft = "machine"
 
 [msg.eaf08f95c81ab23a]
@@ -17774,7 +17774,7 @@ draft = "machine"
 
 [msg.fa076cd4618fd8ed]
 src = "Rotation never splits a line: a file ends at the first line end after the size."
-tgt = "Ротация никогда не разрезает строку: файл заканчивается на первом конце строки после этого размера."
+tgt = "Ротация никогда не разрывает строку: файл завершается на первом переводе строки после достижения заданного размера."
 draft = "machine"
 
 [msg.fa1ad2f4a5a61e9a]
