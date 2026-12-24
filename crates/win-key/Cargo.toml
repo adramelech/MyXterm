@@ -1,0 +1,11 @@
+[package]
+name = "myxterm-win-key"
+version = "0.1.0"
+publish = false
+description = "MyXterm: while a remote desktop has the keyboard on Windows, takes the Windows key and the keys pressed with it (a low-level keyboard hook) so they reach the remote instead of the local Start menu; its only unsafe is these OS calls"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# No dependencies: the few user32 / kernel32 functions are declared in src/win.rs, the reviewed unsafe surface (the same
+# arrangement as myxterm-kbd-probe). Off Windows the crate has no unsafe and `Grab::start` returns None.

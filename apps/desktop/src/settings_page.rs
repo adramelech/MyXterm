@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 59] = [
+pub(crate) const SETTINGS: [SettingDef; 60] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -874,6 +874,22 @@ pub(crate) const SETTINGS: [SettingDef; 59] = [
         }),
         needs: Needs::Reconnect,
     },
+    // Issue #462.
+    SettingDef {
+        id: "rdp_win_key",
+        section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Windows key in RDP tabs").into()),
+        help: Msg(|| {
+            tr!("On: while a remote desktop has the keyboard, the Windows key and shortcuts such as Win+R and Win+E work on the remote computer. Off: they work on this one. Win+L always locks this computer, and Win+Space always switches its input language. Applies the next time you click into a desktop.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "rdp, remote desktop, windows key, win, start menu, win+r, shortcut, keyboard"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #354.
     SettingDef {
         id: "rdp_sharp",
@@ -1265,6 +1281,7 @@ impl Workspace {
             "vnc_client" => self.vnc_client != d.vnc_client,
             "vnc_viewer" => crate::remote_desktop::vnc_viewer() != d.vnc_viewer,
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
+            "rdp_win_key" => self.rdp_win_key != d.rdp_win_key,
             "rdp_sharp" => self.rdp_sharp != d.rdp_sharp,
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
@@ -1346,6 +1363,10 @@ impl Workspace {
             "rdp_clipboard" => {
                 self.rdp_clipboard = d.rdp_clipboard;
                 crate::rdp_view::set_clipboard_allowed(self.rdp_clipboard);
+            }
+            "rdp_win_key" => {
+                self.rdp_win_key = d.rdp_win_key;
+                crate::rdp_view::set_win_key(self.rdp_win_key);
             }
             "rdp_sharp" => {
                 self.rdp_sharp = d.rdp_sharp;
@@ -2003,6 +2024,20 @@ impl Workspace {
                 )
                 .into_any_element()
             }
+            "rdp_win_key" => self
+                .switch(
+                    "set-rdp-win-key",
+                    self.rdp_win_key,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.rdp_win_key = !ws.rdp_win_key;
+                        crate::rdp_view::set_win_key(ws.rdp_win_key);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
             "rdp_sharp" => self
                 .segments(
                     "set-rdp-sharp",
@@ -2935,6 +2970,9 @@ fn shown_here(d: &SettingDef) -> bool {
     if d.id == "agents_enabled" {
         return cfg!(feature = "agents");
     }
+    if d.id == "rdp_win_key" {
+        return myxterm_win_key::SUPPORTED;
+    }
     if d.id == "ui_language" {
         return crate::lang::row_shown(myxterm_l10n::catalog);
     }
@@ -2960,7 +2998,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 59] = [
+const SETTING_RESET_IDS: [&str; 60] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3008,6 +3046,7 @@ const SETTING_RESET_IDS: [&str; 59] = [
     "reset-vnc-client",
     "reset-vnc-viewer",
     "reset-rdp-clipboard",
+    "reset-rdp-win-key",
     "reset-rdp-sharp",
     "reset-plus",
     "reset-tab-width",

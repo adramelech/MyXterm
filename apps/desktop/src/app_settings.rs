@@ -328,6 +328,9 @@ pub struct Settings {
     /// "Clipboard in RDP tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
     #[serde(default = "yes")]
     pub rdp_clipboard: bool,
+    /// "Windows key in RDP tabs" (issue #462, Windows only): the key goes to the remote desktop. On by default.
+    #[serde(default = "yes")]
+    pub rdp_win_key: bool,
     /// "Sharp RDP picture on scaled displays" (issue #354).
     #[serde(default)]
     pub rdp_sharp: RdpSharp,
@@ -655,6 +658,7 @@ impl Default for Settings {
             ctrl_c_copies: false,
             ctrl_v_pastes: false,
             rdp_clipboard: true,
+            rdp_win_key: true,
             rdp_sharp: RdpSharp::Auto,
             restore_last_session: false,
             option_as_meta: default_option_as_meta(),

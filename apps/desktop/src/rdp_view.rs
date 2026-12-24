@@ -49,8 +49,8 @@ use myxterm_tlstrust::{CertInfo, CertPin, fingerprint_hex};
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use zeroize::Zeroizing;
 
@@ -130,6 +130,42 @@ fn sharp() -> RdpSharp {
         .get(usize::from(SHARP.load(Ordering::Relaxed)))
         .copied()
         .unwrap_or_default()
+}
+
+/// A key the Windows-key hook took: which grab's, and when.
+struct WinKey {
+    grab: u64,
+    key: myxterm_win_key::Key,
+    at: Instant,
+}
+
+/// What the hook took and the view has not sent yet, in order.
+#[derive(Default)]
+struct WinKeys {
+    keys: Vec<WinKey>,
+    /// More came than [`WIN_KEYS_MAX`]: all before `keys` was dropped.
+    lost: bool,
+}
+
+impl WinKeys {
+    fn push(&mut self, key: WinKey) {
+        if self.keys.len() >= WIN_KEYS_MAX {
+            self.keys.clear();
+            self.lost = true;
+        }
+        self.keys.push(key);
+    }
+}
+
+/// Keys the hook may have waiting for the UI at most, and for how long.
+const WIN_KEYS_MAX: usize = 64;
+const WIN_KEY_STALE: Duration = Duration::from_secs(1);
+
+/// Settings > Remote desktop > "Windows key in RDP tabs" (issue #462), read when a desktop takes the keyboard.
+static WIN_KEY: AtomicBool = AtomicBool::new(true);
+
+pub fn set_win_key(on: bool) {
+    WIN_KEY.store(on, Ordering::Relaxed);
 }
 
 /// Settings > Remote desktop > "Clipboard in RDP tabs" (RDP_CLIPBOARD.md §6). Off: the channel isn't even registered.
@@ -953,6 +989,14 @@ pub struct RdpView {
     tiles: Vec<Tile>,
     retired: Vec<Arc<RenderImage>>,
     bounds: Rc<Cell<Bounds<Pixels>>>,
+    /// Takes the Windows key while the desktop has the keyboard (issue #462, Windows only).
+    win_grab: Option<myxterm_win_key::Grab>,
+    win_keys: Arc<Mutex<WinKeys>>,
+    /// Wakes the view for `win_keys`.
+    win_wake: futures::channel::mpsc::Sender<()>,
+    /// Numbers the grabs: a key of an earlier one that arrives late is dropped.
+    win_grab_no: u64,
+    _win_keys_task: Task<()>,
     /// The window's device pixels per layout px when the pane was last laid out (0 before that).
     device: Rc<Cell<f32>>,
     /// [`SHARP`] when this session connected.
@@ -1074,6 +1118,15 @@ impl RdpView {
                 }
             }
         });
+        let (win_wake, mut win_rx) = futures::channel::mpsc::channel::<()>(1);
+        let win_keys_task = cx.spawn(async move |this, cx| {
+            use futures::StreamExt;
+            while win_rx.next().await.is_some() {
+                if this.update(cx, |v, _| v.send_win_keys()).is_err() {
+                    break;
+                }
+            }
+        });
         // Drains the input outbox while the helper's queue is full; waits on the channel otherwise (no polling).
         let (drain_tx, mut drain_rx) = futures::channel::mpsc::unbounded::<()>();
         let drain_task = cx.spawn(async move |this, cx| {
@@ -1189,6 +1242,11 @@ impl RdpView {
             tiles: Vec::new(),
             retired: Vec::new(),
             bounds: Rc::new(Cell::new(Bounds::default())),
+            win_grab: None,
+            win_keys: Arc::default(),
+            win_wake,
+            win_grab_no: 0,
+            _win_keys_task: win_keys_task,
             device: Rc::new(Cell::new(0.0)),
             sharp: RdpSharp::Auto,
             requested: (0, 0, 100),
@@ -1391,6 +1449,7 @@ impl RdpView {
             self.captured = false;
             cx.notify();
         }
+        self.win_grab = None;
     }
 
     /// The keystroke interceptor: returns true when the keystroke went to the remote (the keymap never sees it).
@@ -1404,6 +1463,7 @@ impl RdpView {
         if self.marked.is_some() {
             return false; // An IME composition is in progress: every key belongs to the input method.
         }
+        self.send_win_keys();
         self.keyboard.note_down(&k.key);
         if is_release_chord(k) {
             self.release_keyboard(cx);
@@ -1415,10 +1475,16 @@ impl RdpView {
         // Text goes through the OS text-input system: it knows the real characters, GPUI's keystroke may not
         // (macOS reads a synthetic key event's key code 0 as "a"). The committed text arrives in
         // `replace_text_in_range`. No keymap binding matches an unmodified printable key in this pane.
-        if is_text_key(&k.key, k.key_char.as_deref(), mods(&k.modifiers)) {
+        // Ctrl, Shift or Alt pressed while the hook had the Windows key: the platform doesn't report them.
+        let held = self.keyboard.with_raw(mods(&k.modifiers));
+        let held = Mods {
+            platform: k.modifiers.platform,
+            ..held
+        };
+        if is_text_key(&k.key, k.key_char.as_deref(), held) {
             return false;
         }
-        let m = clipboard_chord(&k.key, mods(&k.modifiers), cfg!(target_os = "macos"));
+        let m = clipboard_chord(&k.key, held, cfg!(target_os = "macos"));
         if is_paste(&k.key, m) && !self.before_paste(cx) {
             return true; // a PROD multi-line paste waits for its confirming second press
         }
@@ -2135,8 +2201,60 @@ impl RdpView {
             // The remote starts from what is held now (BUG-118).
             let out = self.keyboard.modifiers_changed(mods(&window.modifiers()));
             self.send(&out);
+            self.grab_win_key(crate::platform::window_hwnd(window));
             self.offer_clipboard(false, cx);
             cx.notify();
+        }
+    }
+
+    /// From now on the Windows key and what is pressed with it reach [`Self::win_key`] instead of this computer's Start
+    /// menu, while this window is in front and until the desktop lets go of the keyboard.
+    fn grab_win_key(&mut self, window: isize) {
+        if !WIN_KEY.load(Ordering::Relaxed) {
+            return;
+        }
+        self.win_grab_no += 1;
+        let grab = self.win_grab_no;
+        let (keys, mut wake) = (self.win_keys.clone(), self.win_wake.clone());
+        self.win_grab = myxterm_win_key::Grab::start(window, move |key| {
+            let at = Instant::now();
+            if let Ok(mut keys) = keys.lock() {
+                keys.push(WinKey { grab, key, at });
+            }
+            // Full: the view is awake already and takes everything.
+            let _ = wake.try_send(());
+        });
+    }
+
+    /// Sends what the hook took. Also called before anything that reaches the view the normal way: those events and the
+    /// hook's have no common order, and text typed after Win+R belongs into the Run box, not into the window before it.
+    fn send_win_keys(&mut self) {
+        let Ok(WinKeys { keys, lost }) = self.win_keys.lock().map(|mut q| std::mem::take(&mut *q))
+        else {
+            return;
+        };
+        let live = self.captured && matches!(self.phase, Phase::Connected);
+        let mut stale = lost && live;
+        for WinKey { grab, key, at } in keys {
+            if grab != self.win_grab_no || !live {
+                continue;
+            }
+            // MyXterm stood still meanwhile: a chord is never replayed late (Win+R and what is typed next, seconds
+            // after). The rest of it does nothing without its Windows key ([`Keyboard::raw`]).
+            if at.elapsed() > WIN_KEY_STALE {
+                stale = true;
+                continue;
+            }
+            if std::mem::take(&mut stale) {
+                let out = self.keyboard.release_all();
+                self.send(&out);
+            }
+            let out = self.keyboard.raw(key.scancode, key.down, key.quiet);
+            self.send(&out);
+        }
+        if stale {
+            let out = self.keyboard.release_all();
+            self.send(&out);
         }
     }
 
@@ -3035,6 +3153,8 @@ impl RdpView {
                     }
                     self.client = None;
                     self.captured = false;
+                    self.win_grab = None;
+                    self.keyboard = Keyboard::new();
                     self.prod_paste = None;
                     self.forget_clipboard();
                     self.saving = None;
@@ -3109,6 +3229,7 @@ impl RdpView {
     /// click or wheel turn never carries one nobody holds (BUG-118: Shift a synthesized character pressed) and
     /// Shift+click or Ctrl+drag work. Only while the pane has the keyboard: otherwise the remote holds none.
     fn pointer_modifiers(&mut self, m: &gpui::Modifiers) {
+        self.send_win_keys();
         if self.captured && matches!(self.phase, Phase::Connected) {
             let out = self.keyboard.pointer(mods(m));
             self.send(&out);
@@ -3228,6 +3349,7 @@ impl RdpView {
     }
 
     fn key_up(&mut self, ev: &KeyUpEvent, window: &mut Window, _: &mut Context<Self>) {
+        self.send_win_keys();
         if !self.captured
             || self.marked.is_some()
             || !matches!(self.phase, Phase::Connected)
@@ -3252,6 +3374,7 @@ impl RdpView {
         _: &mut Window,
         _: &mut Context<Self>,
     ) {
+        self.send_win_keys();
         if self.captured && matches!(self.phase, Phase::Connected) {
             let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
             self.send(&out);
@@ -3301,6 +3424,11 @@ impl RdpView {
         let connected = matches!(self.phase, Phase::Connected);
         let kb = if !connected {
             None
+        } else if self.captured && self.win_grab.is_some() {
+            Some(tr!(
+                "keyboard and Windows key captured · {chord} releases",
+                chord = RELEASE_CHORD
+            ))
         } else if self.captured {
             Some(tr!(
                 "keyboard captured · {chord} releases",
@@ -4339,6 +4467,7 @@ impl EntityInputHandler for RdpView {
         if !self.takes_text() || !self.focus.is_focused(window) {
             return;
         }
+        self.send_win_keys();
         let out = self.keyboard.text(text);
         if !out.is_empty() {
             self.last_input = Some(Instant::now());
@@ -5763,6 +5892,122 @@ mod pane_ui_tests {
         cx.update(|_, cx| rdp.update(cx, |v, _| v.prod = false));
         set("other", cx);
         assert!(ask(cx).contains("text: Some"));
+    }
+
+    /// Review RDP_WIN_KEY_462_R1 B1: Win down, Ctrl down, Win up, V. The platform reports a plain v, the remote would see
+    /// Ctrl+V: a PROD desktop asks for several lines first, as for any paste.
+    #[gpui::test]
+    fn a_paste_chord_begun_with_the_windows_key_is_still_a_paste(cx: &mut TestAppContext) {
+        use myxterm_win_key::{Key, LWIN};
+        let (rdp, _, cx) = connected(cx);
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                v.prod = true;
+                v.clip_ready = true;
+            });
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string("one\ntwo".into()));
+        });
+        click_desktop(&rdp, cx);
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                for (scancode, down) in [(LWIN, true), (0x1D, true), (LWIN, false)] {
+                    v.win_keys.lock().unwrap().push(WinKey {
+                        grab: v.win_grab_no,
+                        key: Key {
+                            scancode,
+                            down,
+                            quiet: false,
+                        },
+                        at: Instant::now(),
+                    });
+                }
+                v.send_win_keys();
+            })
+        });
+        sent(&rdp, cx);
+        cx.simulate_keystrokes("v");
+        assert!(sent(&rdp, cx).is_empty(), "asks first");
+        cx.simulate_keystrokes("v");
+        let out = sent(&rdp, cx).join(" ");
+        assert!(out.contains("scancode: 47"), "confirmed: {out}");
+    }
+
+    /// Issue #462: what the hook reports reaches the remote only while the desktop has the keyboard, and never from a
+    /// grab that ended.
+    #[gpui::test]
+    fn the_windows_key_goes_to_a_captured_desktop_only(cx: &mut TestAppContext) {
+        use myxterm_win_key::{Key, LWIN};
+        let (rdp, _, cx) = connected(cx);
+        let late = |rdp: &Entity<RdpView>, cx: &mut VisualTestContext, grab: u64, at: Instant| {
+            cx.update(|_, cx| {
+                rdp.update(cx, |v, _| {
+                    for down in [true, false] {
+                        v.win_keys.lock().unwrap().push(WinKey {
+                            grab,
+                            key: Key {
+                                scancode: LWIN,
+                                down,
+                                quiet: false,
+                            },
+                            at,
+                        });
+                    }
+                    v.send_win_keys();
+                })
+            });
+            sent(rdp, cx).iter().filter(|c| c.contains("57435")).count()
+        };
+        let press = |rdp: &Entity<RdpView>, cx: &mut VisualTestContext, grab: u64| {
+            late(rdp, cx, grab, Instant::now())
+        };
+        sent(&rdp, cx);
+        assert_eq!(press(&rdp, cx, 0), 0, "not captured");
+        click_desktop(&rdp, cx);
+        sent(&rdp, cx);
+        let now = cx.update(|_, cx| rdp.read(cx).win_grab_no);
+        assert_eq!(now, 1);
+        assert_eq!(press(&rdp, cx, 1), 2, "down and up");
+        assert_eq!(press(&rdp, cx, 0), 0, "an earlier grab's");
+        if let Some(old) = Instant::now().checked_sub(Duration::from_secs(2)) {
+            assert_eq!(late(&rdp, cx, 1, old), 0, "a chord from two seconds ago");
+        }
+        // More keys than the queue holds: the shortcut begun in the lost part is not finished with what is left.
+        let queue = |cx: &mut VisualTestContext, keys: &[(u16, bool)]| {
+            cx.update(|_, cx| {
+                let v = rdp.read(cx);
+                for &(scancode, down) in keys {
+                    v.win_keys.lock().unwrap().push(WinKey {
+                        grab: 1,
+                        key: Key {
+                            scancode,
+                            down,
+                            quiet: false,
+                        },
+                        at: Instant::now(),
+                    });
+                }
+            })
+        };
+        queue(cx, &[(LWIN, true)]);
+        for _ in 0..WIN_KEYS_MAX {
+            queue(cx, &[(0x13, true), (0x13, false)]);
+        }
+        cx.update(|_, cx| rdp.update(cx, |v, _| v.send_win_keys()));
+        let out = sent(&rdp, cx).join(" ");
+        assert!(!out.contains("down: true"), "{out}");
+        assert_eq!(press(&rdp, cx, 1), 2, "and on it goes");
+        // Win+R, then typing that reaches the view before its wake-up for the shortcut: the shortcut goes first.
+        queue(
+            cx,
+            &[(LWIN, true), (0x13, true), (0x13, false), (LWIN, false)],
+        );
+        cx.simulate_input("c");
+        let out = sent(&rdp, cx).join(" ");
+        let (win, c) = (out.find("57435"), out.find("scancode: 46"));
+        assert!(win.is_some() && win < c, "{out}");
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.release_keyboard(cx)));
+        assert!(cx.update(|_, cx| rdp.read(cx).win_grab.is_none()));
+        assert_eq!(press(&rdp, cx, 1), 0, "let go");
     }
 
     /// Issue #475: Reconnect on a connected desktop shows the sign-in card at once, lets go of the keyboard and sends

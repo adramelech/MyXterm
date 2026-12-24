@@ -4114,6 +4114,7 @@ dependencies = [
  "myxterm-vault",
  "myxterm-vnc",
  "myxterm-webview",
+ "myxterm-win-key",
  "myxterm-zmodem",
  "proptest",
  "raw-window-handle",
@@ -4540,6 +4541,10 @@ dependencies = [
  "rustls",
  "sha2 0.10.9",
 ]
+
+[[package]]
+name = "myxterm-win-key"
+version = "0.1.0"
 
 [[package]]
 name = "myxterm-zmodem"
