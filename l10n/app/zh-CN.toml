@@ -5077,6 +5077,11 @@ src = "HTTP · not encrypted"
 tgt = "HTTP · 未加密"
 draft = "machine"
 
+[msg.482aa01830d345b8]
+src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
+tgt = "将为出示的密钥添加一行。之前的文件保留在原文件旁，名为 {name}。在您为此主机回答过登录提问之前，不会自动向其发送已保存的密码。"
+draft = "machine"
+
 [msg.483ad28779fcccc9]
 ctx = "identity strip"
 src = "via {jump}"
@@ -10568,11 +10573,6 @@ draft = "machine"
 [msg.9ab1c95b0fe1c2d7]
 src = "{label}: {size} · {when}"
 tgt = "{label}：{size} · {when}"
-draft = "machine"
-
-[msg.9ac198d71d3c5913]
-src = "One line is added for the presented key. The previous file is kept next to it as {name}. The first connection after this sends no saved password by itself."
-tgt = "将为出示的密钥添加一行。之前的文件保留在原文件旁，名为 {name}。此后的首次连接不会自动发送已保存的密码。"
 draft = "machine"
 
 [msg.9ac62a5afd3470e1]

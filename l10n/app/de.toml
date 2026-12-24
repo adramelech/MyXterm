@@ -5142,6 +5142,11 @@ src = "HTTP · not encrypted"
 tgt = "HTTP · unverschlüsselt"
 draft = "machine"
 
+[msg.482aa01830d345b8]
+src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
+tgt = "Für den vorgelegten Schlüssel kommt eine Zeile hinzu. Die vorherige Datei bleibt daneben als {name} erhalten. An diesen Host wird kein gespeichertes Passwort von selbst gesendet, bis Sie eine Anmeldefrage für ihn beantwortet haben."
+draft = "machine"
+
 [msg.483ad28779fcccc9]
 ctx = "identity strip"
 src = "via {jump}"
@@ -10688,11 +10693,6 @@ draft = "machine"
 [msg.9ab1c95b0fe1c2d7]
 src = "{label}: {size} · {when}"
 tgt = "{label}: {size} · {when}"
-draft = "machine"
-
-[msg.9ac198d71d3c5913]
-src = "One line is added for the presented key. The previous file is kept next to it as {name}. The first connection after this sends no saved password by itself."
-tgt = "Für den vorgelegten Schlüssel kommt eine Zeile hinzu. Die vorherige Datei bleibt daneben als {name} erhalten. Die erste Verbindung danach sendet kein gespeichertes Passwort von selbst."
 draft = "machine"
 
 [msg.9ac62a5afd3470e1]

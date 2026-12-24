@@ -5080,6 +5080,11 @@ kind = "plain"
 src = "HTTP · not encrypted"
 files = ["apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/web_tab.rs"]
 
+[msg.482aa01830d345b8]
+kind = "safety"
+src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.483ad28779fcccc9]
 kind = "plain"
 ctx = "identity strip"
@@ -10577,11 +10582,6 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "plain"
 src = "{label}: {size} · {when}"
 files = ["apps/desktop/src/files_panel.rs"]
-
-[msg.9ac198d71d3c5913]
-kind = "safety"
-src = "One line is added for the presented key. The previous file is kept next to it as {name}. The first connection after this sends no saved password by itself."
-files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.9ac62a5afd3470e1]
 kind = "plain"
