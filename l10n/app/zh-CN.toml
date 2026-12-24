@@ -6350,6 +6350,11 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "管理员 Shell 需要使用 MSI 安装程序安装 MyXterm。此副本所在的文件夹无需管理员权限即可修改，放入其中的文件可能会以管理员身份运行。"
 draft = "machine"
 
+[msg.5b183381c963b60b]
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
+tgt = "开：Alt+1 至 Alt+8 转到对应的标签页，Alt+9 转到最后一个。关：在终端中它们会传给程序（nano、readline），标签页用 Ctrl+Tab 和 Ctrl+Shift+Tab 切换。在 Windows 上，Alt 加数字小键盘始终按代码输入字符。"
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "会话已经结束。"
@@ -7167,6 +7172,11 @@ src = "Not used: {why}. Downloads go to your Downloads folder."
 tgt = "未使用：{why}。下载将保存到您的“下载”文件夹。"
 draft = "machine"
 
+[msg.66f33713b2c1eb97]
+src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default."
+tgt = "Alt+键 发送 ESC 和该键（Alt+B：ESC b，在 Shell 中按词后退），符合 nano、emacs 和 Shell 的预期。AltGr 仍输入键盘布局的字符。默认开启。"
+draft = "machine"
+
 [msg.66fb3949c82427d5]
 ctx = "palette row: the host is already open"
 src = "open"
@@ -7459,6 +7469,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Settings"
 tgt = "设置"
+draft = "machine"
+
+[msg.6b3f9ac23f21aef5]
+ctx = "setting search words"
+src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+tgt = "alt, 数字, 标签页, 转到标签页, nano, emacs, 快捷键, 键盘"
 draft = "machine"
 
 [msg.6b4341e28d9735b5]
@@ -10257,6 +10273,11 @@ src = "incl. {tag}: {hosts}"
 tgt = "含 {tag}：{hosts}"
 draft = "machine"
 
+[msg.961864a299033a4a]
+src = "Alt+1 to Alt+9 switch tabs"
+tgt = "Alt+1 至 Alt+9 切换标签页"
+draft = "machine"
+
 [msg.961883df83bf785e]
 src = "is a link"
 tgt = "是链接"
@@ -11412,11 +11433,6 @@ draft = "machine"
 [msg.a68e5834c3d4bf83]
 src = "Header and footer lines"
 tgt = "页眉和页脚行"
-draft = "machine"
-
-[msg.a69283494dabd92e]
-src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default."
-tgt = "Alt+键 发送 ESC 和该键（Alt+B：ESC b，在 Shell 中按词后退），而不是输入法给出的字符。默认关闭。"
 draft = "machine"
 
 [msg.a69836c4922d4f45]

@@ -6504,6 +6504,11 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "Les shells administrateur nécessitent d’installer MyXterm avec le programme d’installation MSI. Le dossier de cette copie peut être modifié sans droits d’administrateur : un fichier déposé là pourrait s’exécuter en tant qu’administrateur."
 draft = "machine"
 
+[msg.5b183381c963b60b]
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
+tgt = "Activé : Alt+1 à Alt+8 vont à cet onglet, Alt+9 au dernier. Désactivé : dans un terminal, ils vont au programme (nano, readline), et les onglets changent avec Ctrl+Tab et Ctrl+Shift+Tab. Sous Windows, Alt avec le pavé numérique saisit un caractère par son code dans les deux cas."
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "La session est déjà terminée."
@@ -7339,6 +7344,11 @@ src = "Not used: {why}. Downloads go to your Downloads folder."
 tgt = "Non utilisé : {why}. Les téléchargements vont dans votre dossier Téléchargements."
 draft = "machine"
 
+[msg.66f33713b2c1eb97]
+src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default."
+tgt = "Alt+touche envoie ESC et la touche (Alt+B : ESC b, un mot en arrière dans un shell), comme l’attendent nano, emacs et les shells. AltGr saisit toujours les caractères de la disposition. Activé par défaut."
+draft = "machine"
+
 [msg.66fb3949c82427d5]
 ctx = "palette row: the host is already open"
 src = "open"
@@ -7635,6 +7645,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Settings"
 tgt = "Paramètres"
+draft = "machine"
+
+[msg.6b3f9ac23f21aef5]
+ctx = "setting search words"
+src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+tgt = "alt, numéro, chiffre, onglets, aller à l’onglet, nano, emacs, raccourci, clavier"
 draft = "machine"
 
 [msg.6b4341e28d9735b5]
@@ -10487,6 +10503,11 @@ src = "incl. {tag}: {hosts}"
 tgt = "incl. {tag} : {hosts}"
 draft = "machine"
 
+[msg.961864a299033a4a]
+src = "Alt+1 to Alt+9 switch tabs"
+tgt = "Alt+1 à Alt+9 changent d’onglet"
+draft = "machine"
+
 [msg.961883df83bf785e]
 src = "is a link"
 tgt = "est un lien"
@@ -11674,11 +11695,6 @@ draft = "machine"
 [msg.a68e5834c3d4bf83]
 src = "Header and footer lines"
 tgt = "Lignes d’en-tête et de pied"
-draft = "machine"
-
-[msg.a69283494dabd92e]
-src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default."
-tgt = "Alt+touche envoie ESC puis la touche (Alt+B : ESC b, mot précédent dans un shell) au lieu du caractère fourni par le système de saisie. Désactivé par défaut."
 draft = "machine"
 
 [msg.a69836c4922d4f45]

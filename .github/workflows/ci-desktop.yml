@@ -117,13 +117,13 @@ jobs:
         run: cargo nextest run -p myxterm-vault --locked --no-fail-fast -E 'test(real_)'
       - name: Vendored gpui_windows tests (Windows)
         # third_party/gpui_windows is a path dependency outside the workspace, so nextest above skips it. Only the
-        # MyXterm patch's tests (issues #277, #287); upstream's own tests are Zed's to run.
+        # MyXterm patch's tests (issues #277, #287, #463); upstream's own tests are Zed's to run.
         if: runner.os == 'Windows'
         shell: bash
         run: |
           cargo test -p gpui_windows --lib --locked -- myxterm_ 2>&1 | tee gpui-windows-tests.txt
-          # A filter that matches nothing would pass silently: the patch has 6 tests.
-          grep -q "test result: ok. 8 passed" gpui-windows-tests.txt
+          # A filter that matches nothing would pass silently: the patch has 9 tests.
+          grep -q "test result: ok. 9 passed" gpui-windows-tests.txt
       - name: Status page is current
         run: cargo xtask status --check
       # APP-111: the translations' source index is current, every catalog passes the build's checks, only the desktop

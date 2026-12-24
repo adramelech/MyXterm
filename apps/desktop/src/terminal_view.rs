@@ -5034,6 +5034,7 @@ impl TerminalView {
             // Before the first layout: no pane buttons yet, everything else as if wide.
             None => crate::strip_fit::Fit {
                 buttons: false,
+                close: false,
                 ..crate::strip_fit::fit(f32::MAX, &widths)
             },
         };
@@ -5429,21 +5430,21 @@ impl TerminalView {
                                 ),
                         )
                     })
-                    .when(fit.buttons, |d| {
+                    .when(fit.close, |d| {
                         d.child(
                             div()
                                 .flex()
                                 .flex_none()
                                 .items_center()
                                 .gap(px(2.0))
-                                .when(can_split, |d| {
+                                .when(can_split && fit.buttons, |d| {
                                     d.child(
                                         Self::pane_button("pane-split-r", "split-right", focused)
                                             .tooltip(crate::files_panel::tip(
                                                 myxterm_l10n::tr!(ctx = "pane", "Split right"),
                                                 crate::platform::keys(
                                                     &["⌘", "D"],
-                                                    &["Alt", "Shift", "="], // l10n: not-ui key names
+                                                    &["Ctrl", "Shift", "D"], // l10n: not-ui key names
                                                 ),
                                             ))
                                             .on_click(cx.listener(|_, _, _, cx| {
@@ -5456,7 +5457,7 @@ impl TerminalView {
                                                 myxterm_l10n::tr!(ctx = "pane", "Split down"),
                                                 crate::platform::keys(
                                                     &["⇧", "⌘", "D"],
-                                                    &["Alt", "Shift", "-"], // l10n: not-ui key names
+                                                    &["Ctrl", "Shift", "S"], // l10n: not-ui key names
                                                 ),
                                             ))
                                             .on_click(cx.listener(|_, _, _, cx| {
@@ -6077,7 +6078,7 @@ impl Render for TerminalView {
                     .overflow_hidden()
                     .bg(lit(palette.background))
                     .track_focus(&self.focus)
-                    .key_context(terminal_key_context(ctrl_page_tabs()))
+                    .key_context(terminal_key_context(ctrl_page_tabs(), alt_digit_tabs()))
                     .on_key_down(cx.listener(Self::key_down))
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
                     .on_mouse_move(cx.listener(Self::mouse_move))
@@ -6668,12 +6669,31 @@ fn ctrl_page_tabs() -> bool {
     CTRL_PAGE_TABS.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// The terminal's key context: `Terminal`, plus [`CTRL_PAGE_TO_PROGRAM`] while the tab keys are turned off.
-fn terminal_key_context(ctrl_page_tabs: bool) -> gpui::KeyContext {
+/// "Alt+1 to Alt+9 switch tabs" (issue #463; Windows and Linux), app-wide, on by default. Off: a focused terminal's
+/// key context carries [`ALT_DIGITS_TO_PROGRAM`] and the program gets ESC 1 … ESC 9 (nano's Alt+3, readline's counts).
+static ALT_DIGIT_TABS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// The key-context flag a terminal sets while Alt+1…Alt+9 belong to its program.
+pub(crate) const ALT_DIGITS_TO_PROGRAM: &str = "alt_digits_to_program";
+
+pub(crate) fn set_alt_digit_tabs(on: bool) {
+    ALT_DIGIT_TABS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn alt_digit_tabs() -> bool {
+    ALT_DIGIT_TABS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The terminal's key context: `Terminal`, plus [`CTRL_PAGE_TO_PROGRAM`] and [`ALT_DIGITS_TO_PROGRAM`] while those tab
+/// keys are turned off.
+fn terminal_key_context(ctrl_page_tabs: bool, alt_digit_tabs: bool) -> gpui::KeyContext {
     let mut kc = gpui::KeyContext::default();
     kc.add("Terminal"); // l10n: not-ui key context name
     if !ctrl_page_tabs {
         kc.add(CTRL_PAGE_TO_PROGRAM);
+    }
+    if !alt_digit_tabs {
+        kc.add(ALT_DIGITS_TO_PROGRAM);
     }
     kc
 }
@@ -11394,6 +11414,7 @@ mod ctrl_page_tests {
         term: Entity<TerminalView>,
         prev: usize,
         next: usize,
+        third: usize,
     }
     impl Render for TabHost {
         fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -11402,6 +11423,7 @@ mod ctrl_page_tests {
                 .key_context("Workspace")
                 .on_action(cx.listener(|h, _: &crate::PrevTab, _, _| h.prev += 1))
                 .on_action(cx.listener(|h, _: &crate::NextTab, _, _| h.next += 1))
+                .on_action(cx.listener(|h, _: &crate::SelectTab3, _, _| h.third += 1))
                 .child(self.term.clone())
         }
     }
@@ -11425,6 +11447,7 @@ mod ctrl_page_tests {
                 term,
                 prev: 0,
                 next: 0,
+                third: 0,
             }
         });
         cx.simulate_resize(gpui::size(px(800.0), px(600.0)));
@@ -11467,12 +11490,39 @@ mod ctrl_page_tests {
         );
     }
 
+    /// Issue #463: on (the default) Alt+3 goes to the third tab and sends nothing; off, the program gets ESC 3 and no
+    /// tab moves.
+    #[gpui::test]
+    fn alt_digits_switch_tabs_or_reach_the_program(cx: &mut TestAppContext) {
+        let (host, wire, cx) = host(cx);
+        let (meta, tabs) = (option_as_meta(), alt_digit_tabs());
+        set_option_as_meta(OptionAsMeta::Both);
+        set_alt_digit_tabs(true);
+        cx.update(|window, _| window.refresh());
+        cx.simulate_keystrokes("alt-3");
+        settle(cx);
+        let on = (host.read_with(cx, |h, _| h.third), take(&wire));
+
+        set_alt_digit_tabs(false);
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        cx.simulate_keystrokes("alt-3");
+        settle(cx);
+        let off = (host.read_with(cx, |h, _| h.third), take(&wire));
+        set_option_as_meta(meta);
+        set_alt_digit_tabs(tabs);
+        assert_eq!(on, (1, String::new()));
+        assert_eq!(off, (1, "\x1b3".to_string()));
+    }
+
     #[test]
     fn the_flag_joins_the_terminal_context_only_when_turned_off() {
-        let on = terminal_key_context(true);
-        let off = terminal_key_context(false);
+        let on = terminal_key_context(true, true);
+        let off = terminal_key_context(false, true);
         assert!(on.contains("Terminal") && !on.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(off.contains("Terminal") && off.contains(CTRL_PAGE_TO_PROGRAM));
+        assert!(!off.contains(ALT_DIGITS_TO_PROGRAM));
+        assert!(terminal_key_context(true, false).contains(ALT_DIGITS_TO_PROGRAM));
     }
 }
 

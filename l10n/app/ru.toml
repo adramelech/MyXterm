@@ -6485,6 +6485,11 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "Для оболочек администратора MyXterm нужно установить через установщик MSI. Папку этой копии можно изменить без прав администратора, поэтому подброшенный туда файл мог бы запуститься от имени администратора."
 draft = "machine"
 
+[msg.5b183381c963b60b]
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
+tgt = "Вкл.: Alt+1 … Alt+8 переходят к этой вкладке, Alt+9 к последней. Выкл.: в терминале они уходят программе (nano, readline), а вкладки переключаются через Ctrl+Tab и Ctrl+Shift+Tab. В Windows Alt с цифровым блоком в любом случае вводит символ по коду."
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "Сессия уже завершена."
@@ -7320,6 +7325,11 @@ src = "Not used: {why}. Downloads go to your Downloads folder."
 tgt = "Не используется: {why}. Загрузки идут в вашу папку «Загрузки»."
 draft = "machine"
 
+[msg.66f33713b2c1eb97]
+src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default."
+tgt = "Alt+клавиша отправляет ESC и клавишу (Alt+B: ESC b, слово назад в оболочке), как ожидают nano, emacs и оболочки. AltGr по-прежнему вводит символы раскладки. По умолчанию включено."
+draft = "machine"
+
 [msg.66fb3949c82427d5]
 ctx = "palette row: the host is already open"
 src = "open"
@@ -7616,6 +7626,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Settings"
 tgt = "Настройки"
+draft = "machine"
+
+[msg.6b3f9ac23f21aef5]
+ctx = "setting search words"
+src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+tgt = "alt, номер, цифра, вкладки, перейти к вкладке, nano, emacs, сочетание, клавиатура"
 draft = "machine"
 
 [msg.6b4341e28d9735b5]
@@ -10468,6 +10484,11 @@ src = "incl. {tag}: {hosts}"
 tgt = "вкл. {tag}: {hosts}"
 draft = "machine"
 
+[msg.961864a299033a4a]
+src = "Alt+1 to Alt+9 switch tabs"
+tgt = "Alt+1 … Alt+9 переключают вкладки"
+draft = "machine"
+
 [msg.961883df83bf785e]
 src = "is a link"
 tgt = "это ссылка"
@@ -11655,11 +11676,6 @@ draft = "machine"
 [msg.a68e5834c3d4bf83]
 src = "Header and footer lines"
 tgt = "Строки заголовка и итога"
-draft = "machine"
-
-[msg.a69283494dabd92e]
-src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default."
-tgt = "Alt+клавиша отправляет ESC и клавишу (Alt+B: ESC b, слово назад в оболочке) вместо символа, который даёт система ввода. По умолчанию выключено."
 draft = "machine"
 
 [msg.a69836c4922d4f45]

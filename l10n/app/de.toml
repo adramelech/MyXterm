@@ -6427,6 +6427,11 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "Administrator-Shells erfordern eine Installation von MyXterm mit dem MSI-Installer. Der Ordner dieser Kopie kann ohne Administratorrechte geändert werden, sodass eine dort abgelegte Datei als Administrator ausgeführt werden könnte."
 draft = "machine"
 
+[msg.5b183381c963b60b]
+src = "On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way."
+tgt = "An: Alt+1 bis Alt+8 wechseln zum jeweiligen Tab, Alt+9 zum letzten. Aus: Im Terminal gehen sie an das Programm (nano, readline), und Tabs wechseln mit Ctrl+Tab und Ctrl+Shift+Tab. Unter Windows gibt Alt mit dem Ziffernblock in jedem Fall ein Zeichen über seinen Code ein."
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "Die Sitzung ist bereits beendet."
@@ -7253,6 +7258,11 @@ src = "Not used: {why}. Downloads go to your Downloads folder."
 tgt = "Nicht verwendet: {why}. Downloads landen in Ihrem Downloads-Ordner."
 draft = "machine"
 
+[msg.66f33713b2c1eb97]
+src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default."
+tgt = "Alt+Taste sendet ESC und die Taste (Alt+B: ESC b, ein Wort zurück in einer Shell), wie nano, emacs und Shells es erwarten. AltGr gibt weiter die Zeichen der Tastaturbelegung ein. Standardmäßig an."
+draft = "machine"
+
 [msg.66fb3949c82427d5]
 ctx = "palette row: the host is already open"
 src = "open"
@@ -7547,6 +7557,12 @@ draft = "machine"
 ctx = "updates page"
 src = "Settings"
 tgt = "Einstellungen"
+draft = "machine"
+
+[msg.6b3f9ac23f21aef5]
+ctx = "setting search words"
+src = "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+tgt = "alt, nummer, ziffer, tabs, zum tab wechseln, nano, emacs, tastenkürzel, tastatur"
 draft = "machine"
 
 [msg.6b4341e28d9735b5]
@@ -10372,6 +10388,11 @@ src = "incl. {tag}: {hosts}"
 tgt = "inkl. {tag}: {hosts}"
 draft = "machine"
 
+[msg.961864a299033a4a]
+src = "Alt+1 to Alt+9 switch tabs"
+tgt = "Alt+1 bis Alt+9 wechseln die Tabs"
+draft = "machine"
+
 [msg.961883df83bf785e]
 src = "is a link"
 tgt = "ist ein Link"
@@ -11543,11 +11564,6 @@ draft = "machine"
 [msg.a68e5834c3d4bf83]
 src = "Header and footer lines"
 tgt = "Kopf- und Fußzeilen"
-draft = "machine"
-
-[msg.a69283494dabd92e]
-src = "Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default."
-tgt = "Alt+Taste sendet ESC und die Taste (Alt+B: ESC b, ein Wort zurück in einer Shell), statt des Zeichens, das das Eingabesystem liefert. Standardmäßig aus."
 draft = "machine"
 
 [msg.a69836c4922d4f45]

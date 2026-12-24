@@ -144,7 +144,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 56] = [
+pub(crate) const SETTINGS: [SettingDef; 57] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -550,6 +550,22 @@ pub(crate) const SETTINGS: [SettingDef; 56] = [
         }),
         needs: Needs::Now,
     },
+    // Issue #463. Not on macOS (⌘1…⌘9 there).
+    SettingDef {
+        id: "alt_digit_tabs",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Alt+1 to Alt+9 switch tabs").into()),
+        help: Msg(|| {
+            tr!("On: Alt+1 to Alt+8 go to that tab, Alt+9 to the last one. Off: in a terminal they go to the program (nano, readline), and tabs switch with Ctrl+Tab and Ctrl+Shift+Tab. On Windows, Alt with the numeric keypad types a character by its code either way.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "alt, number, digit, tabs, go to tab, nano, emacs, shortcut, keyboard"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // Issue #227. PROD sessions always ask (UI_SPEC §5), whatever this says.
     SettingDef {
         id: "confirm_close",
@@ -612,7 +628,7 @@ pub(crate) const SETTINGS: [SettingDef; 56] = [
             if crate::platform::IS_MAC {
                 tr!("Option+key sends ESC and the key (Option+B: ESC b, word back in a shell), as the remote program expects, instead of the character the layout gives (∫). Choose one side to keep the other for characters like @ or €. Off by default.").into()
             } else {
-                tr!("Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell) instead of the character the input system gives. Off by default.").into()
+                tr!("Alt+key sends ESC and the key (Alt+B: ESC b, word back in a shell), as nano, emacs and shells expect. AltGr still types the layout's characters. On by default.").into()
             }
         }),
         synonyms: Syns(|| {
@@ -1175,6 +1191,7 @@ impl Workspace {
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
+            "alt_digit_tabs" => self.alt_digit_tabs != d.alt_digits_switch_tabs,
             "confirm_close" => self.confirm_close != d.confirm_close_live,
             "click_goes_to_tab" => self.click_goes_to_tab != d.click_goes_to_tab,
             "ctrl_c_copies" => self.ctrl_c_copies != d.ctrl_c_copies,
@@ -1255,6 +1272,11 @@ impl Workspace {
             "ctrl_page_tabs" => {
                 self.ctrl_page_tabs = d.ctrl_page_switches_tabs;
                 crate::terminal_view::set_ctrl_page_tabs(self.ctrl_page_tabs);
+                window.refresh();
+            }
+            "alt_digit_tabs" => {
+                self.alt_digit_tabs = d.alt_digits_switch_tabs;
+                crate::terminal_view::set_alt_digit_tabs(self.alt_digit_tabs);
                 window.refresh();
             }
             "confirm_close" => self.confirm_close = d.confirm_close_live,
@@ -1665,6 +1687,21 @@ impl Workspace {
                     |ws, w, cx| {
                         ws.ctrl_page_tabs = !ws.ctrl_page_tabs;
                         crate::terminal_view::set_ctrl_page_tabs(ws.ctrl_page_tabs);
+                        ws.save_settings();
+                        w.refresh();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            "alt_digit_tabs" => self
+                .switch(
+                    "set-alt-digit-tabs",
+                    self.alt_digit_tabs,
+                    locked.is_none(),
+                    cx,
+                    |ws, w, cx| {
+                        ws.alt_digit_tabs = !ws.alt_digit_tabs;
+                        crate::terminal_view::set_alt_digit_tabs(ws.alt_digit_tabs);
                         ws.save_settings();
                         w.refresh();
                         cx.notify();
@@ -2732,7 +2769,10 @@ fn shown_here(d: &SettingDef) -> bool {
         return crate::lang::row_shown(myxterm_l10n::catalog);
     }
     !(crate::platform::IS_MAC
-        && matches!(d.id, "ctrl_page_tabs" | "ctrl_c_copies" | "ctrl_v_pastes"))
+        && matches!(
+            d.id,
+            "ctrl_page_tabs" | "alt_digit_tabs" | "ctrl_c_copies" | "ctrl_v_pastes"
+        ))
 }
 
 /// Whether the agents switch can be turned on in this run (it can always be turned off). Without the `agents` feature
@@ -2750,7 +2790,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 56] = [
+const SETTING_RESET_IDS: [&str; 57] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2778,6 +2818,7 @@ const SETTING_RESET_IDS: [&str; 56] = [
     "reset-text-pointer",
     "reset-mouse-paste",
     "reset-ctrl-page-tabs",
+    "reset-alt-digit-tabs",
     "reset-confirm-close",
     "reset-ctrl-c-copies",
     "reset-ctrl-v-pastes",

@@ -96,7 +96,9 @@ pub enum VncClient {
 }
 
 /// "Option as Meta" (S14.02): which Option (Alt) key sends ESC + key in a terminal instead of its composed character
-/// (Option+B: ESC b, not ∫). Off by default: Option then types the layout's characters (@, €, [ on many layouts).
+/// (Option+B: ESC b, not ∫). Off by default on macOS: Option then types the layout's characters (@, €, [ on many
+/// layouts). On by default on Windows and Linux (issue #463), where those characters are AltGr's: see
+/// [`default_option_as_meta`].
 /// Left and Right are macOS only (the app can tell the sides apart there); elsewhere the setting is Off or Both.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "kebab-case")]
@@ -106,6 +108,16 @@ pub enum OptionAsMeta {
     Left,
     Right,
     Both,
+}
+
+/// Off on macOS; both Alt keys on Windows and Linux, as in every terminal there (nano, readline, emacs, mc; issue #463).
+/// AltGr is not Alt: Linux reports it without Alt, and Windows' Ctrl+Alt text is recognised first (BUG-067).
+fn default_option_as_meta() -> OptionAsMeta {
+    if crate::platform::IS_MAC {
+        OptionAsMeta::Off
+    } else {
+        OptionAsMeta::Both
+    }
 }
 
 /// "Paste with the mouse" (TERM-124): which mouse button pastes the clipboard into a terminal, as PuTTY's right
@@ -273,6 +285,10 @@ pub struct Settings {
     /// go to the program (ESC [5;5~ / ESC [6;5~, vim -p tabs), and tabs switch with Ctrl+Tab / Ctrl+Shift+Tab.
     #[serde(default = "yes")]
     pub ctrl_page_switches_tabs: bool,
+    /// "Alt+1 to Alt+9 switch tabs" (Windows and Linux, issue #463). On by default. Off: in a terminal the keys go to
+    /// the program (ESC 1 … ESC 9).
+    #[serde(default = "yes")]
+    pub alt_digits_switch_tabs: bool,
     /// "Confirm closing live sessions" (TERM-105, issue #227). On by default. Off: a tab or split pane whose live
     /// sessions are all non-PROD closes without the close sheet. PROD sessions, a running Run on hosts and quitting
     /// still ask (UI_SPEC §5).
@@ -297,8 +313,8 @@ pub struct Settings {
     /// off deletes `last-session.toml`.
     #[serde(default)]
     pub restore_last_session: bool,
-    /// "Option as Meta" (macOS) / "Alt as Meta" (Windows, Linux) in terminals. Off by default.
-    #[serde(default)]
+    /// "Option as Meta" (macOS, off by default) / "Alt as Meta" (Windows, Linux, on by default) in terminals.
+    #[serde(default = "default_option_as_meta")]
     pub option_as_meta: OptionAsMeta,
     /// Restored and bulk-opened cold tabs that are eligible (no PROD, no startup command, saved sessions only) connect
     /// by themselves, a few at a time. Off by default; PROD never connects by itself.
@@ -610,13 +626,14 @@ impl Default for Settings {
             text_pointer: true,
             mouse_paste: MousePaste::Off,
             ctrl_page_switches_tabs: true,
+            alt_digits_switch_tabs: true,
             confirm_close_live: true,
             click_goes_to_tab: true,
             ctrl_c_copies: false,
             ctrl_v_pastes: false,
             rdp_clipboard: true,
             restore_last_session: false,
-            option_as_meta: OptionAsMeta::Off,
+            option_as_meta: default_option_as_meta(),
             connect_restored: false,
             open_many_cold: false,
             prod_socks_proxy: true,
@@ -1088,6 +1105,27 @@ mod tests {
         assert!(!s.ctrl_page_switches_tabs);
         let back: Settings = toml::from_str(&toml::to_string(&s).expect("ser")).expect("de");
         assert!(!back.ctrl_page_switches_tabs);
+    }
+
+    /// Issue #463: Alt reaches the program on Windows and Linux unless someone turned it off, and an older file without
+    /// the keys gets the new defaults.
+    #[test]
+    fn alt_is_meta_off_macos_and_a_saved_choice_stays() {
+        let old: Settings = toml::from_str("theme = \"dark\"").expect("old file");
+        let want = if crate::platform::IS_MAC {
+            OptionAsMeta::Off
+        } else {
+            OptionAsMeta::Both
+        };
+        assert_eq!(old.option_as_meta, want);
+        assert_eq!(Settings::default().option_as_meta, want);
+        assert!(old.alt_digits_switch_tabs && Settings::default().alt_digits_switch_tabs);
+        let s: Settings =
+            toml::from_str("option_as_meta = \"off\"\nalt_digits_switch_tabs = false")
+                .expect("off");
+        let back: Settings = toml::from_str(&toml::to_string(&s).expect("ser")).expect("de");
+        assert_eq!(back.option_as_meta, OptionAsMeta::Off);
+        assert!(!back.alt_digits_switch_tabs);
     }
 
     /// Issue #227: closing a live session asks unless turned off; an older file keeps asking.

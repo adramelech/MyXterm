@@ -5722,3 +5722,46 @@ status = "fixed"
 # routes. alacritty's event loop reads the PTY once more at the exit and stops, so later text was never read.
 # Fix: myxterm-pty-tap `SettlePty` holds the exit back until the output was quiet for 120 ms, at most 1 s.
 notes = "Before the fix 1 of 15 lines was shown in 40 of 40 runs on windows-latest; after it all 15, in every run. Tests: myxterm-terminal windows_tests::a_program_that_exits_at_once_keeps_its_last_lines (Windows CI) and myxterm-pty-tap settle::tests. Not checked by hand on a Windows PC."
+
+[[bug]]
+id = "BUG-213"
+title = "Local shell sessions: shells that are links to another listed shell were missing"
+source = "Issue #456 (RHEL 8.10: tcsh and rksh missing)"
+source_url = "https://github.com/adramelech/MyXterm/issues/456"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: `shells::detect` compared resolved paths only, so csh (a link to tcsh) hid tcsh and ksh hid rksh. Shells
+# act on the name they are started with, so another name is another shell.
+notes = "Fixed in shells::same_shell: one entry per name and program. Test: shells::tests::a_link_with_another_name_is_a_shell_of_its_own. Not checked by hand on RHEL 8."
+
+[[bug]]
+id = "BUG-214"
+title = "No visible way to close one pane in a split of five or more"
+source = "Issue #457 (reported on macOS with 0.1.5)"
+source_url = "https://github.com/adramelech/MyXterm/issues/457"
+report_date = "2026-12-21"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the identity strip dropped its split and close buttons together, first of all its parts.
+notes = "The close button now gives way after the split buttons, the plates and the note's text, and the pane's right-click menu has Move pane to new tab and Close at every width. Tests: strip_fit::tests::a_dense_split_keeps_its_close_buttons, workspace pane menu tests. Not looked at in the running app yet."
+
+[[bug]]
+id = "BUG-215"
+title = "Windows and Linux: Alt shortcuts of nano and shells typed the plain character"
+source = "Issue #463 (nano's Alt+Shift+3 over SSH from Windows)"
+source_url = "https://github.com/adramelech/MyXterm/issues/463"
+report_date = "2026-12-22"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: "Alt as Meta" was off by default on every OS (a macOS rule: Option types characters there), so Alt+key went
+# to the input system as text. Alt+1..9 are tab shortcuts and never reached a program.
+# Fix: on by default off macOS; Alt+Space is left to Windows; a keypad digit with Alt is Windows' own (gpui_windows patch,
+# item 5); a setting gives Alt+1..9 to the program.
+notes = "Tests: myxterm-terminal keys::tests::alt_keys_reach_the_program_as_escape_and_the_key, app_settings and terminal_view alt tests, gpui_windows myxterm_alt_code_tests (Windows CI). With the setting turned on by hand, nano's Alt shortcuts were seen working on Windows (2026-12-25); the new default and Alt codes were not checked by hand yet."

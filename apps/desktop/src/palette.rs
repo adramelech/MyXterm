@@ -456,7 +456,7 @@ pub fn commands() -> Vec<Cmd> {
             crate::tab_menu::SPLIT_DOWN_SHORTCUT,
             SplitDown
         ),
-        // Palette only (the Pane menu is at its 12-row cap); the tab menu has it under Move tab.
+        // Also in the pane's right-click menu, and under Move tab in the tab menu (the menu bar's Pane menu is full).
         p!(
             "a-pane-to-tab",
             PANE,
