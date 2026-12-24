@@ -529,9 +529,15 @@ impl Workspace {
                 (true, false, true) => color::ACCENT,
                 (true, false, false) => color::TEXT_SECONDARY,
             };
+            // The accent ring is invisible on the multi-input fill (1.1:1): outside it while that is on.
+            let base = div().id(b.id);
+            let base = if multi_on {
+                focusable(base)
+            } else {
+                focusable_flat(base)
+            };
             row = row.child(
-                focusable_flat(div().id(b.id))
-                    .h(px(26.0))
+                base.h(px(26.0))
                     .px(px(7.0))
                     .flex()
                     .flex_none()

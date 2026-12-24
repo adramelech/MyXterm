@@ -659,6 +659,8 @@ impl Workspace {
                         .child(div().w_full().child(text))
                         .child(
                             focusable_flat(div().id("open-fonts-folder"))
+.px(px(4.0))
+.mx(px(-4.0))
                                 .role(gpui::Role::Link)
                                 .text_color(c(color::ACCENT))
                                 .cursor_pointer()

@@ -2698,12 +2698,9 @@ impl Workspace {
             .rounded_full()
             .p(px(2.0))
             .flex()
-            .when(on, |d| d.justify_end().bg(c(color::ACCENT_FILL)))
-            .when(!on, |d| {
-                d.bg(c(color::HOVER))
-                    .border_1()
-                    .border_color(c(color::CONTROL_BORDER))
-            })
+            .bg(c(if on { color::ACCENT_FILL } else { color::HOVER }))
+            .when(on, |d| d.justify_end())
+            .when(!on, |d| d.border_1().border_color(c(color::CONTROL_BORDER)))
             .when(!enabled, |d| d.opacity(0.45))
             .when(enabled, |d| {
                 d.cursor_pointer()

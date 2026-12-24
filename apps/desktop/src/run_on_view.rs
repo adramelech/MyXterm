@@ -659,6 +659,10 @@ impl RunOnView {
         label: impl Into<String>,
     ) -> gpui::Stateful<gpui::Div> {
         focusable_flat(div().id(id))
+            .px_1()
+            .mx(px(-4.0))
+            .min_h(px(24.0))
+            .rounded(px(size::R_SM))
             .flex()
             .items_center()
             .gap_2()

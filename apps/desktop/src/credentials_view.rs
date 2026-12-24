@@ -1470,6 +1470,8 @@ impl CredentialsView {
                     let open = form.show_cli;
                     col = col.child(
                         crate::workspace::focusable_flat(div().id("cred-cli-text"))
+.px(px(4.0))
+.mx(px(-4.0))
                             .track_focus(&form.stop_handle(CredStop::CliText, cx))
                             .cursor_pointer()
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -1759,6 +1761,10 @@ impl CredentialsView {
             d = d.child(row(
                 "",
                 crate::workspace::focusable_flat(div().id("presence"))
+.px_1()
+.mx(px(-4.0))
+.min_h(px(24.0))
+.rounded(px(size::R_SM))
                     .track_focus(&form.stop_handle(CredStop::Presence, cx))
                     .flex()
                     .items_center()
@@ -1875,6 +1881,10 @@ impl CredentialsView {
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         crate::workspace::focusable_flat(div().id("unencrypted"))
+.px_1()
+.mx(px(-4.0))
+.min_h(px(24.0))
+.rounded(px(size::R_SM))
             .track_focus(stop)
             .role(gpui::Role::CheckBox)
             .aria_label(tr!("May be sent unencrypted (plain FTP, Telnet, serial consoles)"))

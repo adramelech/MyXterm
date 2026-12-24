@@ -2447,22 +2447,21 @@ impl SessionEditor {
     {
         self.rendered.borrow_mut().push(stop);
         let bounds = self.stop_bounds.clone();
-        let e = match self.stop_handle(stop, cx) {
+        let mut e = match self.stop_handle(stop, cx) {
             Some(h) => e.track_focus(&h),
             None => e,
         };
-        e.focus_visible(|s| s.shadow(theme::focus_ring()))
-            .relative()
-            .child(
-                gpui::canvas(
-                    move |b, _, _| {
-                        bounds.borrow_mut().insert(stop, b);
-                    },
-                    |_, _, _, _| {},
-                )
-                .absolute()
-                .inset_0(),
+        let ring = theme::focus_ring_for(&mut e);
+        e.focus_visible(|s| s.shadow(ring)).relative().child(
+            gpui::canvas(
+                move |b, _, _| {
+                    bounds.borrow_mut().insert(stop, b);
+                },
+                |_, _, _, _| {},
             )
+            .absolute()
+            .inset_0(),
+        )
     }
 
     /// A text field, recorded as drawn (its stop is reachable with Tab).

@@ -3982,6 +3982,8 @@ impl RdpView {
                 body.child(Self::note(s.to_string(), col))
                     .child(
                         crate::workspace::focusable_flat(div().id("rdp-details"))
+                            .px(px(4.0))
+                            .mx(px(-4.0))
                             .role(Role::Button)
                             .aria_label(if open {
                                 tr!(ctx = "details toggle", "Hide details")

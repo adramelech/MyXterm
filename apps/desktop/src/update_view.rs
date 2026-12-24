@@ -1078,6 +1078,8 @@ impl Workspace {
                     let url = r.notes_url.as_ref().map(|u| u.to_string()).unwrap_or_default();
                     let s = url.clone();
                     focusable_flat(div().id("upd-notes-url"))
+.px(px(4.0))
+.mx(px(-4.0))
                         .cursor_pointer()
                         .text_color(c(color::ACCENT))
                         .on_click(cx.listener(move |_, _, _, cx| cx.open_url(&s)))

@@ -4326,7 +4326,7 @@ impl TerminalView {
                     )
                     .when(n.action == Some(NoteAction::StartXQuartz), |d| {
                         d.child(
-                            crate::workspace::focusable(Self::strip_button(
+                            crate::workspace::focusable_flat(Self::strip_button(
                                 "note-start-xquartz",
                                 myxterm_l10n::tr!(button, "Start XQuartz"),
                             ))
@@ -5598,7 +5598,13 @@ impl TerminalView {
             .when(!m.armed, |d| {
                 d.text_color(c(tint)).hover(|s| s.bg(c(color::HOVER)))
             })
-            .focus(|s| s.shadow(theme::focus_ring()))
+            .focus(|s| {
+                s.shadow(if m.armed {
+                    theme::focus_ring()
+                } else {
+                    theme::focus_ring_inside()
+                })
+            })
             .text_size(px(11.0))
             .font_weight(FontWeight::SEMIBOLD)
             .whitespace_nowrap()

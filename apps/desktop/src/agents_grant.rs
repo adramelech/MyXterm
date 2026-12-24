@@ -683,7 +683,7 @@ impl Workspace {
                     .items_center()
                     .rounded(px(size::R_SM))
                     .when(on, |e| e.bg(c(color::SELECTED)))
-                    .when(ring && r == d.row, |e| e.shadow(theme::focus_ring()))
+                    .when(ring && r == d.row, |e| e.shadow(theme::focus_ring_inside()))
                     .child(plate(
                         cand.class.as_str().into(),
                         class_colour(Some(cand.class)),
@@ -734,8 +734,9 @@ impl Workspace {
                 window.focus(&d.focus, cx);
             }
         }
-        let ring = |e: gpui::Stateful<gpui::Div>, on: bool| {
-            if on { e.shadow(theme::focus_ring()) } else { e }
+        let ring = |mut e: gpui::Stateful<gpui::Div>, on: bool| {
+            let ring = theme::focus_ring_for(&mut e);
+            if on { e.shadow(ring) } else { e }
         };
         let choice = |id: String, label: String, on: bool, at: bool| {
             ring(

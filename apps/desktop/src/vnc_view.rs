@@ -2657,6 +2657,8 @@ impl VncView {
             body = body
                 .child(
                     crate::workspace::focusable_flat(div().id("vnc-details"))
+                        .px(px(4.0))
+                        .mx(px(-4.0))
                         .track_focus(&self.stops[DETAILS])
                         .role(Role::Button)
                         .aria_label(if open {

@@ -6481,7 +6481,7 @@ impl Workspace {
                 .child(icon("plus", 16.0, color::TEXT_SECONDARY)),
         )
         .child(
-            focusable(
+            focusable_flat(
                 div()
                     .id("new-tab-menu")
                     .debug_selector(|| "new-tab-menu".into()),
@@ -12795,19 +12795,39 @@ mod tests {
             &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
             &mut all,
         );
-        // Their background is in both arms of an `if` or a `map`, which the text check below can't see.
-        const ALWAYS_FILLED: [&str; 3] = ["settings_page.rs", "env_labels_page.rs", "host-card"];
+        // Where the outer ring is set by hand: on filled buttons, cards and selected rows only.
+        const OUTER_BY_HAND: [(&str, usize); 8] = [
+            ("theme.rs", 0),
+            ("update_view.rs", 1),
+            ("commander.rs", 1),
+            ("sidebar_tree.rs", 5),
+            ("workspace.rs", 5),
+            ("workspaces_view.rs", 5),
+            ("agents_grant.rs", 1),
+            ("terminal_view.rs", 1),
+        ];
         let indent = |l: &str| l.len() - l.trim_start().len();
         let (mut seen, mut bad) = (0, Vec::new());
         for p in all {
             let src = std::fs::read_to_string(&p).unwrap();
+            let name = p.file_name().unwrap().to_str().unwrap();
+            // The words are built in two parts, so this test doesn't find itself.
+            let by_hand = src
+                .matches(concat!("shadow(theme::focus_", "ring())"))
+                .count()
+                + src.matches(concat!("  theme::focus_", "ring()\n")).count();
+            let known = OUTER_BY_HAND.iter().find(|(f, _)| *f == name);
+            if name != "theme.rs" && by_hand > known.map_or(0, |(_, n)| *n) {
+                bad.push(format!("{name}: {by_hand} outer rings set by hand"));
+            }
             let lines: Vec<&str> = src.lines().collect();
             for (i, l) in lines.iter().enumerate() {
-                // Built in two parts, so this test doesn't find itself.
-                if l.contains(concat!("focusable_", "flat(div()")) {
+                if l.contains(concat!("focusable_", "flat(")) {
                     seen += 1;
                 }
-                if !l.contains(concat!("focusable", "(div()")) {
+                // `focusable(base)`: button_kind and the command bar choose by the fill of that state.
+                let call = concat!("focusable", "(");
+                if !l.contains(call) || l.contains("(base)") || l.contains("contains(") {
                     continue;
                 }
                 let filled = lines[i + 1..]
@@ -12816,10 +12836,10 @@ mod tests {
                         m.trim().is_empty()
                             || (indent(m) >= indent(l) && !m.trim_start().starts_with(".child"))
                     })
-                    .any(|m| m.trim_start().starts_with(".bg("));
-                let at = format!("{}:{}: {}", p.display(), i + 1, l.trim());
-                if !filled && !ALWAYS_FILLED.iter().any(|k| at.contains(k)) {
-                    bad.push(at);
+                    // The control's own chain, not a `.when` block inside it.
+                    .any(|m| m.trim_start().starts_with(".bg(") && indent(m) <= indent(l) + 4);
+                if !filled {
+                    bad.push(format!("{}:{}: {}", p.display(), i + 1, l.trim()));
                 }
             }
         }
