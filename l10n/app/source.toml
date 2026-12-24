@@ -1833,6 +1833,11 @@ kind = "plain"
 src = "Credentials"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.1abb657eb166b2f9]
+kind = "plain"
+src = "Sharp RDP picture on scaled displays"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.1ac73c9209536239]
 kind = "plain"
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
@@ -3253,6 +3258,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Include preview builds"
 files = ["apps/desktop/src/update_view.rs"]
+
+[msg.2e1bff5a01be0aa8]
+kind = "plain"
+src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.2e21f99436622baa]
 kind = "safety"
@@ -13867,6 +13877,12 @@ kind = "safety"
 src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.c94df73bb0c7365b]
+kind = "plain"
+ctx = "setting search words"
+src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.c95f161ed777ffed]
 kind = "button"
 src = "Clear all"
@@ -14543,6 +14559,11 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "safety"
 src = "Host key changed: not connecting"
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.d2ef081c1c8cd97d]
+kind = "plain"
+src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.d2f7f4a507d2dbf4]
 kind = "button"
@@ -17377,6 +17398,12 @@ ctx = "palette hint"
 src = "Open"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.f994303bf6dc6d3a]
+kind = "plain"
+ctx = "sharp rdp picture"
+src = "Always"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f9ae87c52350a12e]
 kind = "plain"
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
@@ -17397,6 +17424,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Multi-input needs two or more panes: split the tab first."
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.f9e57b14cc761baf]
+kind = "plain"
+ctx = "sharp rdp picture"
+src = "Never"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f9e9c235944feab9]
 kind = "plain"
@@ -17548,6 +17581,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "written, not verified: {reason}"
 files = ["apps/desktop/src/file_conn.rs"]
+
+[msg.fc0828e3cc0ee9d6]
+kind = "plain"
+ctx = "sharp rdp picture"
+src = "Automatic"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.fc2401c117bcd7fd]
 kind = "plain"

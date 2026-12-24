@@ -1891,6 +1891,11 @@ src = "Credentials"
 tgt = "Identifiants"
 draft = "machine"
 
+[msg.1abb657eb166b2f9]
+src = "Sharp RDP picture on scaled displays"
+tgt = "Image RDP nette sur les écrans mis à l’échelle"
+draft = "machine"
+
 [msg.1ac73c9209536239]
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
 tgt = "le nom d’hôte ne peut contenir que des lettres a-z, des chiffres, des points, des tirets et des tirets bas"
@@ -3345,6 +3350,11 @@ draft = "machine"
 [msg.2df72a550337db48]
 src = "Include preview builds"
 tgt = "Inclure les versions préliminaires"
+draft = "machine"
+
+[msg.2e1bff5a01be0aa8]
+src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
+tgt = "Quitte le bureau distant et affiche la carte de connexion, où vous pouvez coller un mot de passe. Les programmes de l’ordinateur distant continuent de tourner."
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -14170,6 +14180,12 @@ src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD : MyXterm se connecte uniquement avec TLS, et le bureau s’ouvre en lecture seule."
 draft = "machine"
 
+[msg.c94df73bb0c7365b]
+ctx = "setting search words"
+src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+tgt = "rdp, bureau à distance, dpi, échelle, flou, net, retina, hidpi, résolution"
+draft = "machine"
+
 [msg.c95f161ed777ffed]
 src = "Clear all"
 tgt = "Tout effacer"
@@ -14859,6 +14875,11 @@ draft = "machine"
 [msg.d2d25a1bcb6e1817]
 src = "Host key changed: not connecting"
 tgt = "Clé d’hôte modifiée : pas de connexion"
+draft = "machine"
+
+[msg.d2ef081c1c8cd97d]
+src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
+tgt = "Si votre écran est mis à l’échelle, le bureau distant peut recevoir tous ses pixels et la même échelle, et le texte est aussi net que le texte local ; sinon, un bureau plus petit est étiré. Automatique le fait à des échelles comme 125 % et 150 %, Toujours aussi à 200 % (Retina), ce qui demande plus de mémoire et de réseau. Choisissez Jamais si le texte d’un ancien serveur est trop petit. Après le déplacement de la fenêtre vers un écran d’une autre échelle, certains programmes distants restent flous jusqu’à la prochaine ouverture de session."
 draft = "machine"
 
 [msg.d2f7f4a507d2dbf4]
@@ -17754,6 +17775,12 @@ src = "Open"
 tgt = "Ouvrir"
 draft = "machine"
 
+[msg.f994303bf6dc6d3a]
+ctx = "sharp rdp picture"
+src = "Always"
+tgt = "Toujours"
+draft = "machine"
+
 [msg.f9ae87c52350a12e]
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 tgt = "Connecté, mais MyXterm n’a pas pu noter que {address} utilise TLS : {e}"
@@ -17773,6 +17800,12 @@ draft = "machine"
 [msg.f9d6ebc17bb18313]
 src = "Multi-input needs two or more panes: split the tab first."
 tgt = "La saisie multiple nécessite au moins deux volets : fractionnez d’abord l’onglet."
+draft = "machine"
+
+[msg.f9e57b14cc761baf]
+ctx = "sharp rdp picture"
+src = "Never"
+tgt = "Jamais"
 draft = "machine"
 
 [msg.f9e9c235944feab9]
@@ -17926,6 +17959,12 @@ draft = "machine"
 [msg.fbc04d4be6be7ab5]
 src = "written, not verified: {reason}"
 tgt = "écrit, non vérifié : {reason}"
+draft = "machine"
+
+[msg.fc0828e3cc0ee9d6]
+ctx = "sharp rdp picture"
+src = "Automatic"
+tgt = "Automatique"
 draft = "machine"
 
 [msg.fc2401c117bcd7fd]

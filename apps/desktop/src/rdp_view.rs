@@ -16,13 +16,14 @@
 //!   are left to the OS text-input system and what it commits is sent as Unicode (the pane is an
 //!   [`EntityInputHandler`]), so synthetic typing, IME, dead keys, dictation and the character viewer type the
 //!   right characters; key-ups recover a named key's press the platform dropped (`myxterm_rdp::input`).
-//! - **Drawing**: the framebuffer is cut into 256 px tiles; only damaged tiles are re-uploaded, at most once per
+//! - **Drawing**: the framebuffer is cut into 254 px tiles; only damaged tiles are re-uploaded, at most once per
 //!   rendered frame, nothing while the tab is hidden (the helper is told to stop sending and the server to suppress
 //!   output). Unpatched GPUI has no sub-rect texture update (B3), so each damaged tile is a new image: allocation and
 //!   upload per damaged tile, not zero (P-7 is not met yet).
 //! - **Resize**: a settled pane size (debounced) asks the server over Display Control; servers without it are scaled
 //!   to fit, aspect kept.
 
+use crate::app_settings::RdpSharp;
 use crate::rdp_files::{Download, Next, Offer, OfferedFile, Sending};
 use crate::secure_input::SecureInput;
 use crate::text_input::TextInput;
@@ -37,7 +38,7 @@ use gpui::{
 use myxterm_l10n::{tr, trn};
 use myxterm_rdp::client::{Flush, Outbox};
 use myxterm_rdp::host_security::{HostSecurity, TlsGate};
-use myxterm_rdp::input::{Fit, Keyboard, Mods, Wheel, is_text_key};
+use myxterm_rdp::input::{Keyboard, Mods, Wheel, is_text_key};
 use myxterm_rdp::proto::{
     ClipboardMode, Command, ConnectRequest, Event, NlaPolicy, RemoteFile, SecretText, Stage,
     clipboard_text_fits,
@@ -81,17 +82,54 @@ const RESIZE_DEBOUNCE: Duration = Duration::from_millis(300);
 /// Desktop size before the pane has been measured.
 const DEFAULT_SIZE: (u16, u16) = (1280, 800);
 
-/// The remote desktop's size for a pane of `w` x `h` layout px at interface size `u` (issue #347): the pane's size in
-/// OS px, so one remote pixel is one OS px (S device px) at every interface size and the image stays sharp, as at
-/// 100 %. Review M3: the layout size came from a division by `u`, so it is turned back with
-/// [`myxterm_ui_scale::os_px_floor`], never a plain `floor` (one pixel short, and the whole image resampled). A pane
-/// below 50 layout px (not laid out yet) asks for the default size.
+/// The remote desktop's size for a pane of `w` x `h` layout px (issue #347), `u` pixels to one layout px, made valid as
+/// the helper will ([`myxterm_rdp::proto::valid_size`]). Review M3: the layout size came from a division by `u`, so it is
+/// turned back with [`myxterm_ui_scale::os_px_floor`], never a plain `floor` (one pixel short, and the whole image
+/// resampled). A pane below 50 layout px (not laid out yet) asks for the default size.
 fn pane_pixels(w: f32, h: f32, u: f32) -> (u16, u16) {
     if w < 50.0 || h < 50.0 {
         return DEFAULT_SIZE;
     }
-    let side = |v: f32| myxterm_ui_scale::os_px_floor(v, u) as u16;
-    (side(w), side(h))
+    let side = |v: f32| myxterm_ui_scale::os_px_floor(v, u).min(8192.0) as u16;
+    myxterm_rdp::proto::valid_size(side(w), side(h))
+}
+
+/// The desktop to ask for: width, height and the scale the remote draws at, in percent (issue #354). `u` is the
+/// interface size, `device` the window's device pixels per layout px (the OS display scale times `u`).
+///
+/// Sharp: the pane's own device pixels, one remote pixel each, and the OS display scale goes to the remote, which draws
+/// text and windows at that scale, as Microsoft's client does. MyXterm's interface size stays its own. Otherwise: the
+/// pane's OS pixels at 100 %, stretched here (servers that ignore the scale would show tiny text). Automatic is sharp
+/// where the stretching blurs, at 125 %, 150 % or 175 %; at 200 % every pixel is doubled cleanly, and four times the
+/// pixels cost time and memory nobody measured yet (review RDP_SCALED_DPI_354_R1 F2).
+fn desktop_for(w: f32, h: f32, u: f32, device: f32, sharp: RdpSharp) -> (u16, u16, u16) {
+    let os = device / u;
+    let sharp = match sharp {
+        RdpSharp::Always => true,
+        RdpSharp::Never => false,
+        RdpSharp::Auto => (os - os.round()).abs() > 0.01,
+    };
+    if !sharp || !os.is_finite() || os <= 1.0 {
+        let (w, h) = pane_pixels(w, h, u);
+        return (w, h, 100);
+    }
+    let (w, h) = pane_pixels(w, h, device);
+    (w, h, (os * 100.0).round().clamp(100.0, 500.0) as u16)
+}
+
+/// Settings > Remote desktop > "Sharp RDP picture on scaled displays" (issue #354), for sessions connected from now on:
+/// the place in [`RdpSharp::ALL`].
+static SHARP: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+pub fn set_sharp(choice: RdpSharp) {
+    SHARP.store(choice as u8, Ordering::Relaxed);
+}
+
+fn sharp() -> RdpSharp {
+    RdpSharp::ALL
+        .get(usize::from(SHARP.load(Ordering::Relaxed)))
+        .copied()
+        .unwrap_or_default()
 }
 
 /// Settings > Remote desktop > "Clipboard in RDP tabs" (RDP_CLIPBOARD.md §6). Off: the channel isn't even registered.
@@ -911,11 +949,16 @@ pub struct RdpView {
     /// What [`Self::send`] was asked to send (tests: there is no helper).
     #[cfg(test)]
     sent_for_test: Vec<String>,
-    generation: u64,
+    uploaded: tiles::Uploaded,
     tiles: Vec<Tile>,
     retired: Vec<Arc<RenderImage>>,
     bounds: Rc<Cell<Bounds<Pixels>>>,
-    requested: (u16, u16),
+    /// The window's device pixels per layout px when the pane was last laid out (0 before that).
+    device: Rc<Cell<f32>>,
+    /// [`SHARP`] when this session connected.
+    sharp: RdpSharp,
+    /// Width, height and scale last asked for ([`desktop_for`]).
+    requested: (u16, u16, u16),
     resize_task: Option<Task<()>>,
     resize_unavailable: bool,
     /// The cursor shown over the remote desktop: the remote pointer's shape as the helper named it (issue #324).
@@ -1142,11 +1185,13 @@ impl RdpView {
             #[cfg(test)]
             sent_for_test: Vec::new(),
             remote: (0, 0),
-            generation: 0,
+            uploaded: tiles::Uploaded::default(),
             tiles: Vec::new(),
             retired: Vec::new(),
             bounds: Rc::new(Cell::new(Bounds::default())),
-            requested: (0, 0),
+            device: Rc::new(Cell::new(0.0)),
+            sharp: RdpSharp::Auto,
+            requested: (0, 0, 100),
             resize_task: None,
             resize_unavailable: false,
             pointer: CursorStyle::Arrow,
@@ -2090,10 +2135,11 @@ impl RdpView {
         }
     }
 
-    /// The remote desktop's size for the pane at interface size `u` ([`pane_pixels`]).
-    fn pane_size(&self, u: f32) -> (u16, u16) {
+    /// The remote desktop to ask for in this pane at interface size `u` ([`desktop_for`]).
+    fn pane_desktop(&self, u: f32) -> (u16, u16, u16) {
         let b = self.bounds.get();
-        pane_pixels(f32::from(b.size.width), f32::from(b.size.height), u)
+        let (w, h) = (f32::from(b.size.width), f32::from(b.size.height));
+        desktop_for(w, h, u, self.device.get(), self.sharp)
     }
 
     /// Connect pressed (or Reconnect).
@@ -2189,8 +2235,9 @@ impl RdpView {
         });
         self.connect_user = user.clone();
         let (domain, username) = split_domain(&user);
-        let (width, height) = self.pane_size(myxterm_ui_scale::current(cx));
-        self.requested = (width, height);
+        self.sharp = sharp();
+        self.requested = self.pane_desktop(myxterm_ui_scale::current(cx));
+        let (width, height, scale) = self.requested;
         self.sequence = Some(myxterm_rdp::Sequence::new(policy, pin));
         let legacy_graphics = self.legacy_graphics || std::mem::take(&mut self.legacy_once);
         let request = ConnectRequest {
@@ -2199,7 +2246,7 @@ impl RdpView {
             server_name: self.host.clone(),
             width,
             height,
-            scale: 100,
+            scale,
             policy,
             pin,
             username,
@@ -2660,6 +2707,23 @@ impl RdpView {
         cx.notify();
     }
 
+    /// Strip button and tab menu Reconnect (issue #475): lets go of the desktop and shows the sign-in card at once, so
+    /// a password can be pasted there (a locked Windows takes no paste). The remote keeps the session and its programs,
+    /// as after Disconnect. Nothing is sent until Connect is pressed; PROD arms there as always.
+    pub(crate) fn reconnect(&mut self, cx: &mut Context<Self>) {
+        if !self.is_live() {
+            return;
+        }
+        self.outbox.clear();
+        self.release_keyboard(cx);
+        self.pending_remember = None;
+        self.captured = false;
+        self.prod_paste = None;
+        self.forget_clipboard();
+        self.saving = None;
+        self.back_to_card(None, cx);
+    }
+
     /// Ends the connection (strip button, tab menu Disconnect); the ended card offers Reconnect.
     ///
     /// Disconnect wins over anything still waiting to be typed (BUG-070): the outbox is dropped before anything
@@ -3005,13 +3069,13 @@ impl RdpView {
         self.resize_task = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(RESIZE_DEBOUNCE).await;
             let _ = this.update(cx, |v, cx| {
-                let want = v.pane_size(myxterm_ui_scale::current(cx));
+                let want = v.pane_desktop(myxterm_ui_scale::current(cx));
                 if v.requested != want && matches!(v.phase, Phase::Connected) {
                     v.requested = want;
                     v.send(&[Command::Resize {
                         width: want.0,
                         height: want.1,
-                        scale: 100,
+                        scale: want.2,
                     }]);
                 }
             });
@@ -3024,22 +3088,16 @@ impl RdpView {
         let Some(cl) = &self.client else { return };
         let tiles = &mut self.tiles;
         let retired = &mut self.retired;
-        let generation = &mut self.generation;
-        cl.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, generation));
+        let uploaded = &mut self.uploaded;
+        let exact = tiles::place(self.bounds.get(), self.remote, self.device.get()).exact;
+        cl.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, uploaded, exact));
     }
 
     fn remote_point(&self, pos: gpui::Point<Pixels>) -> Option<(u16, u16)> {
         if !matches!(self.phase, Phase::Connected) || self.remote.0 == 0 {
             return None;
         }
-        let b = self.bounds.get();
-        let fit = Fit::new(
-            f32::from(b.size.width),
-            f32::from(b.size.height),
-            self.remote.0,
-            self.remote.1,
-        );
-        Some(fit.to_remote(f32::from(pos.x - b.origin.x), f32::from(pos.y - b.origin.y)))
+        Some(tiles::place(self.bounds.get(), self.remote, self.device.get()).to_remote(pos))
     }
 
     /// Before a mouse or wheel event goes to the remote: it holds exactly the modifiers the event reports, so a
@@ -3435,6 +3493,14 @@ impl RdpView {
                                     window.focus(&this.focus, cx);
                                 },
                             )),
+                        )
+                        .child(
+                            strip_button("rdp-reconnect-live", tr!(button, ctx = "card button", "Reconnect"))
+                                .tooltip(crate::files_panel::tip(
+                                    tr!("Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."),
+                                    &[],
+                                ))
+                                .on_click(cx.listener(|this, _, _, cx| this.reconnect(cx))),
                         )
                         .child(
                             strip_button("rdp-disconnect", tr!(button, ctx = "remote desktop", "Disconnect"))
@@ -4092,13 +4158,17 @@ impl Render for RdpView {
         };
         let remote = self.remote;
         let bounds_cell = self.bounds.clone();
+        let device_cell = self.device.clone();
         let weak = cx.weak_entity();
         let input_entity = cx.entity();
         let input_focus = self.focus.clone();
         let surface = canvas(
-            move |bounds, _window, cx| {
+            move |bounds, window, cx| {
                 let old = bounds_cell.replace(bounds);
-                if old.size != bounds.size {
+                // Another display scale (the window moved to another screen) needs another desktop too (#354).
+                let device = window.scale_factor();
+                let moved = device_cell.replace(device) != device;
+                if old.size != bounds.size || moved {
                     let weak = weak.clone();
                     cx.defer(move |cx| {
                         let _ = weak.update(cx, |v, cx| v.pane_resized(cx));
@@ -4307,7 +4377,30 @@ impl EntityInputHandler for RdpView {
 
 #[cfg(test)]
 mod pane_size_tests {
-    use super::{DEFAULT_SIZE, pane_pixels};
+    use super::{DEFAULT_SIZE, RdpSharp, desktop_for, pane_pixels};
+
+    /// Issue #354: on a scaled display the remote desktop has the pane's device pixels and is told the OS scale; the
+    /// interface size is not part of that scale. Automatic leaves whole scales (Retina) as they were.
+    #[test]
+    fn a_scaled_display_gets_a_desktop_in_its_own_pixels_and_scale() {
+        use RdpSharp::{Always, Auto, Never};
+        let d = |w, h, u, device, sharp| desktop_for(w, h, u, device, sharp);
+        for sharp in [Auto, Always] {
+            assert_eq!(d(1000.0, 600.0, 1.0, 1.25, sharp), (1250, 750, 125));
+            assert_eq!(d(1000.0, 600.0, 1.0, 1.0, sharp), (1000, 600, 100));
+            // Interface size 150 % on a display at 125 %: 1.875 device px to a layout px.
+            assert_eq!(d(800.0, 400.0, 1.5, 1.875, sharp), (1500, 750, 125));
+            assert_eq!(d(800.0, 400.0, 1.5, 1.5, sharp), (1200, 600, 100));
+            // Before the pane was laid out.
+            assert_eq!(d(0.0, 0.0, 1.0, 0.0, sharp), (1280, 800, 100));
+        }
+        assert_eq!(d(1000.0, 600.0, 1.0, 1.25, Never), (1000, 600, 100));
+        assert_eq!(d(1000.0, 600.0, 1.0, 2.0, Always), (2000, 1200, 200));
+        assert_eq!(d(1000.0, 600.0, 1.0, 2.0, Auto), (1000, 600, 100));
+        // Never above what the protocol takes, and never a width the helper would change.
+        assert_eq!(d(5000.0, 2000.0, 1.0, 2.0, Always), (8192, 4000, 200));
+        assert_eq!(d(1001.2, 600.0, 1.0, 1.25, Auto), (1250, 750, 125));
+    }
 
     /// Issue #347, design review M3 / required test 3: a pane whose OS size is k px reports k / U layout px; the
     /// remote desktop is then asked for exactly k at every interface size and at the odd factors the review
@@ -4318,15 +4411,15 @@ mod pane_size_tests {
         for u in factors {
             for k in 101..=8000u32 {
                 let layout = f32::from(myxterm_ui_scale::to_layout(gpui::px(k as f32), u));
-                let want = k as u16;
-                assert_eq!(pane_pixels(layout, layout, u), (want, want), "{k} at {u}");
+                let want = myxterm_rdp::proto::valid_size(k as u16, k as u16);
+                assert_eq!(pane_pixels(layout, layout, u), want, "{k} at {u}");
             }
         }
-        // At 100 % exactly the old rule: whole layout px, rounded down.
-        assert_eq!(pane_pixels(1023.9, 700.2, 1.0), (1023, 700));
+        // At 100 %: whole layout px, rounded down, the width even.
+        assert_eq!(pane_pixels(1023.9, 700.2, 1.0), (1022, 700));
         assert_eq!(pane_pixels(49.0, 700.0, 1.25), DEFAULT_SIZE);
-        // 812.5 layout px at 125 % is 1015.6 OS px: 1015.
-        assert_eq!(pane_pixels(812.5, 600.0, 1.25), (1015, 750));
+        // 812.5 layout px at 125 % is 1015.6 OS px: 1015, even 1014.
+        assert_eq!(pane_pixels(812.5, 600.0, 1.25), (1014, 750));
     }
 }
 
@@ -5384,7 +5477,7 @@ mod pane_tests {
     }
 
     #[test]
-    fn tiles_cover_the_desktop_exactly_in_rows_of_256() {
+    fn tiles_cover_the_desktop_exactly_in_rows() {
         assert!(tiles_for(0, 100).is_empty());
         assert_eq!(
             tiles_for(100, 50),
@@ -5402,41 +5495,41 @@ mod pane_tests {
             Rect {
                 x: 0,
                 y: 0,
-                w: 256,
-                h: 256
+                w: 254,
+                h: 254
             }
         );
         assert_eq!(
             t[2],
             Rect {
-                x: 512,
+                x: 508,
                 y: 0,
-                w: 88,
-                h: 256
+                w: 92,
+                h: 254
             }
         );
         assert_eq!(
             t[3],
             Rect {
                 x: 0,
-                y: 256,
-                w: 256,
-                h: 44
+                y: 254,
+                w: 254,
+                h: 46
             }
         );
         assert_eq!(
             t[5],
             Rect {
-                x: 512,
-                y: 256,
-                w: 88,
-                h: 44
+                x: 508,
+                y: 254,
+                w: 92,
+                h: 46
             }
         );
         let area: u32 = t.iter().map(|r| u32::from(r.w) * u32::from(r.h)).sum();
         assert_eq!(area, 600 * 300);
         assert_eq!(
-            tiles_for(512, 256).len(),
+            tiles_for(508, 254).len(),
             2,
             "an exact multiple has no sliver"
         );
@@ -5494,8 +5587,11 @@ mod pane_tests {
             },
         )
         .expect("image");
+        // The middle row of three: the tile's two pixels between its border's (blank desktop here).
         let bytes = img.as_bytes(0).expect("frame").to_vec();
-        assert_eq!(bytes, [1, 2, 3, 255, 4, 5, 6, 255]);
+        assert_eq!(bytes.len(), 4 * 3 * 4);
+        assert_eq!(bytes[4 * 4 + 4..][..8], [1, 2, 3, 255, 4, 5, 6, 255]);
+        assert!(bytes.chunks(4).all(|p| p[3] == 255));
     }
 
     #[test]
@@ -5617,6 +5713,32 @@ mod pane_ui_tests {
         cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
         cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
         cx.run_until_parked();
+    }
+
+    /// Issue #475: Reconnect on a connected desktop shows the sign-in card at once, lets go of the keyboard and sends
+    /// nothing; on the card itself it does nothing.
+    #[gpui::test]
+    fn reconnect_goes_straight_to_the_sign_in_card(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        click_desktop(&rdp, cx);
+        assert!(captured(&rdp, cx));
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
+        cx.update(|_, cx| {
+            let v = rdp.read(cx);
+            assert!(matches!(v.phase, Phase::Card));
+            assert!(!v.captured && v.outbox.is_empty() && v.client.is_none());
+            assert!(v.card_error.is_none());
+        });
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            assert!(
+                rdp.read(cx).card_focus_for_test(window, cx).is_some(),
+                "the cursor is on the card"
+            );
+        });
+        sent(&rdp, cx);
+        cx.update(|_, cx| rdp.update(cx, |v, cx| v.reconnect(cx)));
+        assert!(sent(&rdp, cx).is_empty());
     }
 
     /// Issue #288: a session with keep-alive nudges an idle desktop once per wake, and leaves it alone right after

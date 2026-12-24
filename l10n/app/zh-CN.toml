@@ -1837,6 +1837,11 @@ src = "Credentials"
 tgt = "凭据"
 draft = "machine"
 
+[msg.1abb657eb166b2f9]
+src = "Sharp RDP picture on scaled displays"
+tgt = "在缩放显示器上显示清晰的 RDP 画面"
+draft = "machine"
+
 [msg.1ac73c9209536239]
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
 tgt = "主机名只能包含字母 a-z、数字、点、连字符和下划线"
@@ -3255,6 +3260,11 @@ draft = "machine"
 [msg.2df72a550337db48]
 src = "Include preview builds"
 tgt = "包括预览版"
+draft = "machine"
+
+[msg.2e1bff5a01be0aa8]
+src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
+tgt = "离开远程桌面并显示登录卡片，你可以在其中粘贴密码。远程计算机上的程序会继续运行。"
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -13858,6 +13868,12 @@ src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD：MyXterm 只通过 TLS 连接，且桌面以仅查看模式打开。"
 draft = "machine"
 
+[msg.c94df73bb0c7365b]
+ctx = "setting search words"
+src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+tgt = "rdp, 远程桌面, dpi, 缩放, 模糊, 清晰, retina, hidpi, 分辨率"
+draft = "machine"
+
 [msg.c95f161ed777ffed]
 src = "Clear all"
 tgt = "全部清除"
@@ -14533,6 +14549,11 @@ draft = "machine"
 [msg.d2d25a1bcb6e1817]
 src = "Host key changed: not connecting"
 tgt = "主机密钥已更改：未连接"
+draft = "machine"
+
+[msg.d2ef081c1c8cd97d]
+src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
+tgt = "当你的显示器使用缩放时，远程桌面可以获得显示器的全部像素和相同的缩放比例，文字与本地文字一样清晰；否则会拉伸较小的桌面。“自动”在 125 %、150 % 等比例下这样做，“始终”在 200 %（Retina）下也这样做，会占用更多内存和网络。如果旧服务器上的文字太小，请选择“从不”。将窗口移到缩放比例不同的显示器后，某些远程程序会保持模糊，直到你重新登录。"
 draft = "machine"
 
 [msg.d2f7f4a507d2dbf4]
@@ -17362,6 +17383,12 @@ src = "Open"
 tgt = "打开"
 draft = "machine"
 
+[msg.f994303bf6dc6d3a]
+ctx = "sharp rdp picture"
+src = "Always"
+tgt = "始终"
+draft = "machine"
+
 [msg.f9ae87c52350a12e]
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 tgt = "已连接，但 MyXterm 无法记录 {address} 使用 TLS：{e}"
@@ -17381,6 +17408,12 @@ draft = "machine"
 [msg.f9d6ebc17bb18313]
 src = "Multi-input needs two or more panes: split the tab first."
 tgt = "同步输入需要两个或更多窗格：请先拆分标签页。"
+draft = "machine"
+
+[msg.f9e57b14cc761baf]
+ctx = "sharp rdp picture"
+src = "Never"
+tgt = "从不"
 draft = "machine"
 
 [msg.f9e9c235944feab9]
@@ -17532,6 +17565,12 @@ draft = "machine"
 [msg.fbc04d4be6be7ab5]
 src = "written, not verified: {reason}"
 tgt = "已写入，未校验：{reason}"
+draft = "machine"
+
+[msg.fc0828e3cc0ee9d6]
+ctx = "sharp rdp picture"
+src = "Automatic"
+tgt = "自动"
 draft = "machine"
 
 [msg.fc2401c117bcd7fd]
