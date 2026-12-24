@@ -215,6 +215,8 @@ pub(crate) struct ClientHandler {
     inbound: Option<Arc<InboundGate>>,
     /// Pinned mode: the only key this hop may present (review R2-M4).
     pin: Option<HostKeyPin>,
+    /// The user replaced this hop's changed key just before this connection (HOST_KEY_REPLACE_R1 M3).
+    just_replaced: bool,
 }
 
 impl ClientHandler {
@@ -246,6 +248,8 @@ impl ClientHandler {
                     expected,
                     got,
                     line,
+                    // Never the key: a pinned connection must have no way to a replace (HOST_KEY_REPLACE_R1 M2).
+                    presented: None,
                 });
                 false
             }
@@ -502,8 +506,13 @@ impl client::Handler for ClientHandler {
         }
         match self.known.check(&hop.host, hop.port, &key) {
             HostKeyCheck::Known => {
+                let status = if self.just_replaced {
+                    HostKeyStatus::JustReplaced
+                } else {
+                    HostKeyStatus::Known
+                };
                 if let Ok(mut s) = self.shared.lock() {
-                    s.host_key = Some((key, HostKeyStatus::Known));
+                    s.host_key = Some((key, status));
                 }
                 Ok(true)
             }
@@ -552,6 +561,7 @@ impl client::Handler for ClientHandler {
                     expected,
                     got,
                     line,
+                    presented: Some(Box::new(key)),
                 });
                 Ok(false)
             }
@@ -927,6 +937,10 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
         ended: ended_tx,
         inbound,
         pin: pin.clone(),
+        just_replaced: cfg
+            .replaced_host_keys
+            .iter()
+            .any(|r| r.is(&hop_cfg.host, hop_cfg.port)),
     };
     let rcfg = russh_config(
         cfg,
@@ -1156,7 +1170,7 @@ impl Asker {
             attempt: *n,
             host_key: self.host_key.clone(),
             host_key_status: Some(self.host_key_status),
-            host_key_first_use: self.host_key_status == HostKeyStatus::AcceptedFirstUse,
+            host_key_first_use: !self.host_key_status.verified_before(),
             after_partial_success: self.after_partial_success,
         };
         self.gate.ask(&*self.broker, prompt).await

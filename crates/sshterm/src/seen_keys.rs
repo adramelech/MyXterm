@@ -23,7 +23,9 @@ impl Seen {
             // Pinned is an agent connection's status: never a source.
             if !matches!(
                 h.host_key_status,
-                HostKeyStatus::Known | HostKeyStatus::AcceptedFirstUse
+                HostKeyStatus::Known
+                    | HostKeyStatus::AcceptedFirstUse
+                    | HostKeyStatus::JustReplaced
             ) {
                 continue;
             }

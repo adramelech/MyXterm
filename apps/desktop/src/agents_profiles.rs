@@ -57,6 +57,8 @@ pub(crate) fn live_profile(
         // Whether a person is there to answer sign-in questions: how the broker asks, not where or how strongly the
         // connection is checked.
         unattended: _,
+        // Hosts whose key the human replaced for one tab's next connection; never set on a resolved session.
+        replaced: _,
         // Read from the session below (the resolved proxy drops the user name and credential on purpose), after a
         // check that both say the same (step-3d review S11).
         proxy: resolved_proxy,

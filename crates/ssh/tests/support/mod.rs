@@ -78,6 +78,8 @@ pub struct ServerOpts {
     pub remote_forward: bool,
     /// Refuse session channels beyond this many open at once on one connection (sshd `MaxSessions`, SESS-106).
     pub max_sessions: Option<usize>,
+    /// Listen on this port (default: a free one): the same host after its key was changed.
+    pub port: Option<u16>,
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -144,7 +146,10 @@ impl TestServer {
                 .build()
                 .unwrap();
             rt.block_on(async move {
-                let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+                let port = opts.port.unwrap_or(0);
+                let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
+                    .await
+                    .unwrap();
                 addr_tx.send(listener.local_addr().unwrap()).unwrap();
                 let mut config = server::Config {
                     methods: MethodSet::from(&opts.methods[..]),

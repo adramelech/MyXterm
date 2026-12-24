@@ -12,7 +12,8 @@
 //!   credential of that jump host's own saved session ([`JumpCredential`]); the target's secret never goes to a jump
 //!   hop and a jump host's never to another hop;
 //! - only the client-generated **password** prompt, or a **keyboard-interactive** round that is the attempt's first
-//!   question and asks exactly one no-echo question; first attempt, host key already known;
+//!   question and asks exactly one no-echo question; first attempt, host key already known (a key that replaced a
+//!   changed one just before this connection is not: HOST_KEY_REPLACE_R1 M3);
 //! - only to the hop the credential was planned for (host, port and user equal) and only inside the credential's
 //!   scope, which the vault reads from the keychain record; for a PROD session never an any-host credential;
 //! - **at most once per hop per connection**, decided before the vault is read, so a failed read never leads to a
@@ -416,7 +417,8 @@ pub struct HopSummary {
     pub label: HopLabel,
     pub algorithm: String,
     pub fingerprint: String,
-    /// True when the key was in known_hosts; false when the user trusted it on this connection.
+    /// True when the key was in known_hosts; false when the user trusted it on this connection, or replaced the
+    /// host's changed key by it just before.
     pub known: bool,
     pub method: &'static str,
     /// Legacy algorithms this hop actually used (#346), in words: "key exchange diffie-hellman-group14-sha1".
@@ -429,14 +431,19 @@ pub struct Connected {
     pub hops: Vec<HopSummary>,
 }
 
-/// Host-key hard stops: always refused before any credential is sent. Disconnect is the only action (UI_SPEC §5,
-/// P0 has no replace path).
+/// Host-key hard stops: always refused before any credential is sent. Disconnect is the default action; only a changed
+/// key can be replaced, and only the very key the failed handshake presented (UI_SPEC §5, §11; HOST_KEY_REPLACE_R1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HardStop {
     Changed {
         expected: String,
         got: String,
         line: usize,
+        /// The presented key itself, for [`myxterm_ssh::KnownHosts::replace`]. `None`: no way to replace it (pinned
+        /// connections never carry it: the engine decides, not the UI).
+        presented: Option<Box<HostKey>>,
+        /// The known_hosts files this connection consulted, the one MyXterm writes first.
+        files: Vec<PathBuf>,
     },
     Revoked {
         fingerprint: String,
@@ -483,12 +490,15 @@ impl Failure {
                 expected,
                 got,
                 line,
+                presented,
             } => host_key(
                 hop,
                 HardStop::Changed {
                     expected: expected.clone(),
                     got: got.clone(),
                     line: *line,
+                    presented: presented.clone(),
+                    files: Vec::new(),
                 },
             ),
             SshError::HostKeyRevoked { hop, fingerprint } => host_key(
@@ -668,6 +678,8 @@ pub struct UiBroker {
     plan: SignIn,
     vault: Option<Arc<dyn Vault>>,
     save_file: Option<PathBuf>,
+    /// The known_hosts files the connection consults, for a changed key's card.
+    known_hosts: Vec<PathBuf>,
     /// The session allows legacy algorithms on its target (#346): the connected note says whether they were needed.
     legacy_allowed: bool,
     /// Nobody is there to answer (a standalone tunnel's automatic attempt, TUN-004): no card is ever queued.
@@ -745,6 +757,7 @@ impl UiBroker {
             plan,
             vault,
             save_file: target.save_file().cloned(),
+            known_hosts: target.known_hosts.clone(),
             legacy_allowed: target.legacy.any(),
             unattended,
             nobody_at_pane: target.unattended,
@@ -831,6 +844,9 @@ impl UiBroker {
         if let Some(text) = legacy_note(self.legacy_allowed, hops.last().map(|h| &h.legacy[..])) {
             self.note(NoteLevel::Warn, text);
         }
+        if !self.unattended {
+            crate::replaced::connected(conn.hops());
+        }
         self.send(Request::Connected(Connected { hops }));
     }
 
@@ -842,7 +858,15 @@ impl UiBroker {
             st.probe = None;
             st.in_flight = None;
         }
-        self.send(Request::Failed(Failure::from_error(e)));
+        let mut failure = Failure::from_error(e);
+        if let Failure::HostKey {
+            stop: HardStop::Changed { files, .. },
+            ..
+        } = &mut failure
+        {
+            *files = self.known_hosts.clone();
+        }
+        self.send(Request::Failed(failure));
     }
 
     async fn ask(&self, ask: Ask, note: Option<String>, remember: RememberOffer) -> Reply {

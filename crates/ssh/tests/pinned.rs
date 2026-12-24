@@ -121,6 +121,10 @@ async fn known_hosts_can_still_refuse_a_pinned_key() {
             ),
             "{line}: {err}"
         );
+        // HOST_KEY_REPLACE_R1 M2: no key to replace anything with, so no way from a pinned connection to a replace.
+        if let Error::HostKeyChanged { presented, .. } = &err {
+            assert!(presented.is_none(), "{err}");
+        }
         assert!(broker.seen().is_empty());
         assert_eq!(server.count("auth:"), 0);
     }

@@ -42,7 +42,6 @@ pub fn stream_spec_linked(
     let x11 = target.x11;
     let command = target.command.clone();
     let forwards = target.forwards.clone();
-    let runs_command = command.is_some();
     let hop_count = target.jumps.len() + 1;
     let target_label = HopLabel {
         index: hop_count - 1,
@@ -73,20 +72,26 @@ pub fn stream_spec_linked(
                     }
                 };
                 b.progress(target_label, Step::OpeningShell);
+                let command = if withholds_command(&conn, command.is_some(), &b) {
+                    None
+                } else {
+                    command
+                };
+                let runs_command = command.is_some();
                 let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1));
                 let shell = tokio::select! {
                     r = open_shell(&conn, pty, x11, command.as_deref(), &b) => r,
                     () = b.pane_closed() => return Err(io::Error::new(ErrorKind::Interrupted, "cancelled: the tab was closed")),
                 };
                 match shell {
-                    Ok(s) => Ok((conn, s)),
+                    Ok(s) => Ok((conn, s, runs_command)),
                     Err(e) => {
                         b.failed(&e);
                         Err(io::Error::other(open_failed(runs_command, &e)))
                     }
                 }
             })?;
-            let (conn, shell) = opened;
+            let (conn, shell, runs_command) = opened;
             let conn = Arc::new(conn);
             // MCP-001: the keys this human connection verified are the only source of an agent grant's pins.
             crate::seen_keys::record(conn.hops());
@@ -198,7 +203,6 @@ pub fn stream_spec_shared(
     let term = target.term.clone();
     let x11 = target.x11.is_some();
     let command = target.command.clone();
-    let runs_command = command.is_some();
     let forwards = target.forwards.clone();
     let same = same_hops(&shared.conn, target);
     let hop_count = target.jumps.len() + 1;
@@ -239,6 +243,8 @@ pub fn stream_spec_shared(
             let guard = EndOnDrop(Some(link.clone()));
             let b = broker.clone();
             let c = conn.clone();
+            let command = command.filter(|_| !withholds_command(&conn, true, &broker));
+            let runs_command = command.is_some();
             let opened = rt.block_on(async move {
                 b.progress(target_label, Step::OpeningShell);
                 let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1));
@@ -305,6 +311,24 @@ pub fn stream_spec_shared(
             ))
         }),
     }
+}
+
+/// The first connection after the user replaced the target's changed host key (HOST_KEY_REPLACE_R1 M3): the session's
+/// remote command isn't run by itself. Nobody typed anything in the pane since (keys or the agent signed in), so the
+/// login shell opens instead and a note says why.
+fn withholds_command(conn: &Connection, command: bool, b: &UiBroker) -> bool {
+    let replaced = conn
+        .hops()
+        .last()
+        .is_some_and(|h| h.host_key_status == myxterm_ssh::HostKeyStatus::JustReplaced);
+    let withhold = command && replaced && !b.asked_for_credentials();
+    if withhold {
+        b.note(
+            NoteLevel::Warn,
+            "The session's remote command wasn't run: this host's key was replaced just now. Reconnect to run it.",
+        );
+    }
+    withhold
 }
 
 /// Why X11 forwarding can't be used, and whether starting XQuartz would fix it.
@@ -408,10 +432,10 @@ fn connected_line(conn: &Connection) -> String {
     let Some(t) = conn.hops().last() else {
         return "Connected.".into();
     };
-    let trust = if t.host_key_status == myxterm_ssh::HostKeyStatus::Known {
-        "known host"
-    } else {
-        "trusted on this connection"
+    let trust = match t.host_key_status {
+        myxterm_ssh::HostKeyStatus::Known => "known host",
+        myxterm_ssh::HostKeyStatus::JustReplaced => "host key replaced just now",
+        _ => "trusted on this connection",
     };
     let via = if conn.hops().len() > 1 {
         format!(" through {} jump host(s)", conn.hops().len() - 1)

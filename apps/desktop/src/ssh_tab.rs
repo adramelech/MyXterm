@@ -481,6 +481,9 @@ fn sign_in_parts(
     // Issue #327 (Fable M4, M5): an automatic reconnect signs in with keys and the agent only, asks nothing and
     // releases no stored secret; the broker reads this from the target.
     t.unattended = unattended;
+    // HOST_KEY_REPLACE_R1 M3: a host whose key was replaced a moment ago is no known host for this connection, so no
+    // stored password and no remote command go to it by themselves.
+    t.replaced = myxterm_sshterm::replaced::pending_for(&t);
     if unattended
         && target
             .options

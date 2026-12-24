@@ -74,6 +74,10 @@ pub struct Target {
     /// Nobody is at the pane: an automatic reconnect (issue #327, Fable M4/M5). Keys and the agent only; no card,
     /// no prompt and no stored secret: anything that would ask stops the attempt ([`crate::Request::NeedsUser`]).
     pub unattended: bool,
+    /// Hosts of this chain whose changed key the user replaced on the card just before this connection: for this
+    /// connection their key isn't "verified before", so no stored password goes to them and the session's remote
+    /// command waits for an act in the pane (HOST_KEY_REPLACE_R1 M3).
+    pub replaced: Vec<myxterm_ssh::ReplacedHost>,
 }
 
 impl Target {
@@ -92,6 +96,7 @@ impl Target {
             legacy: LegacyAlgorithms::default(),
             forwards: Vec::new(),
             unattended: false,
+            replaced: Vec::new(),
         }
     }
 
@@ -126,6 +131,7 @@ impl Target {
         c.agent = self.agent.clone();
         c.proxy = self.proxy.clone();
         c.unattended = self.unattended;
+        c.replaced_host_keys = self.replaced.clone();
         if let Some(t) = self.timeout {
             c.timeout = t;
         }

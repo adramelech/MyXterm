@@ -573,6 +573,89 @@ fn a_remote_command_replaces_the_login_shell() {
     );
 }
 
+fn just_replaced(t: &Target) -> Target {
+    let mut t = t.clone();
+    t.replaced = vec![myxterm_ssh::ReplacedHost {
+        host: t.hop.host.clone(),
+        port: t.hop.port,
+    }];
+    t
+}
+
+/// HOST_KEY_REPLACE_R1 M3, test 10: the first connection after a replace asks for the password (the vault isn't even
+/// read), also for a keyboard-interactive question; the next connection sends the stored one.
+#[test]
+fn the_first_connection_after_a_replace_sends_no_stored_password() {
+    let server = password_server(RIGHT);
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(&server, "alice", known_hosts(dir.path(), &server));
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, None);
+    let counting = Arc::new(Counting {
+        inner: store,
+        reads: AtomicUsize::new(0),
+    });
+    let first = just_replaced(&t);
+    let (broker, rx) = UiBroker::new(&first, Some(plan(&id, None)), Some(counting.clone()));
+    let log = pane(rx, type_password(RIGHT));
+    drop(connect(&first, broker).unwrap());
+    assert_eq!(counting.reads.load(Ordering::SeqCst), 0);
+    let cards = log.cards();
+    assert_eq!(cards.len(), 1, "{cards:?}");
+    assert!(cards[0].contains("trusted just now"), "{cards:?}");
+
+    let (broker, rx) = UiBroker::new(&t, Some(plan(&id, None)), Some(counting.clone()));
+    let log = pane(rx, type_password("not used"));
+    drop(connect(&t, broker).unwrap());
+    assert_eq!(counting.reads.load(Ordering::SeqCst), 1);
+    assert!(log.cards().is_empty(), "{:?}", log.cards());
+}
+
+/// HOST_KEY_REPLACE_R1 M3: signed in with a key (nothing typed in the pane), the session's remote command isn't run on
+/// the first connection after a replace; after a typed password, or on the next connection, it is.
+#[test]
+fn the_first_connection_after_a_replace_runs_no_remote_command_by_itself() {
+    let key = ed25519(31);
+    let server = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey, MethodKind::Password],
+            password: Some(RIGHT.into()),
+            accepted_key: Some(key.public_key().clone()),
+            ..Default::default()
+        },
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut t = target(&server, "alice", known_hosts(dir.path(), &server));
+    t.command = Some("sudo -i".into());
+    let mut with_key = t.clone();
+    with_key.hop.identity_files = vec![support::write_key(dir.path(), "id", &key)];
+    let run = |t: &Target| {
+        let (broker, rx) = UiBroker::new(t, None, None);
+        let log = pane(rx, type_password(RIGHT));
+        let spec = myxterm_sshterm::stream_spec(t, broker, (100, 30));
+        let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("connected", || *log.connected.lock().unwrap() == 1);
+        (session, log)
+    };
+    let (s, log) = run(&just_replaced(&with_key));
+    assert_eq!(server.count("shell"), 1, "{:?}", server.events());
+    assert_eq!(server.count("exec:sudo -i"), 0);
+    assert!(log.cards().is_empty());
+    wait_for("the note", || {
+        log.notes().iter().any(|n| n.contains("wasn't run"))
+    });
+    drop(s);
+    let (s, _) = run(&with_key);
+    wait_for("the command", || server.count("exec:sudo -i") == 1);
+    drop(s);
+    let (_s, log) = run(&just_replaced(&t));
+    wait_for("the command after a typed password", || {
+        server.count("exec:sudo -i") == 2
+    });
+    assert_eq!(log.cards().len(), 1);
+    assert_eq!(server.count("shell"), 1);
+}
+
 /// A server that refuses the session's remote command: the pane names the command and how to get the shell back.
 #[test]
 fn a_refused_remote_command_says_how_to_get_the_shell() {
@@ -623,11 +706,21 @@ fn changed_host_key_is_a_hard_stop_with_nothing_sent() {
     match &log.failures()[0] {
         Failure::HostKey {
             hop,
-            stop: HardStop::Changed { expected, got, .. },
+            stop:
+                HardStop::Changed {
+                    expected,
+                    got,
+                    presented,
+                    files,
+                    ..
+                },
         } => {
             assert!(hop.is_target());
             assert_eq!(expected, &other.fingerprint());
             assert_eq!(got, &server.host_key.fingerprint());
+            // What a replace needs: the very key of this handshake and the files it was checked against.
+            assert_eq!(presented.as_deref(), Some(&server.host_key));
+            assert_eq!(files, &t.known_hosts);
         }
         f => panic!("expected a host-key hard stop, got {f:?}"),
     }

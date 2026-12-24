@@ -1564,6 +1564,7 @@ impl AuthPane {
                 expected,
                 got,
                 line,
+                ..
             } => (
                 tr!(safety, "Host key changed: not connecting"),
                 tr!(safety, "This host's key changed. This can mean an attack. Verify with the host owner.").into(),

@@ -257,6 +257,19 @@ pub struct AgentConnectSpec {
     pub pinned_host_keys: Vec<HostKeyPin>,
 }
 
+/// A host whose changed key was just replaced (see [`ConnectConfig::replaced_host_keys`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReplacedHost {
+    pub host: String,
+    pub port: u16,
+}
+
+impl ReplacedHost {
+    pub fn is(&self, host: &str, port: u16) -> bool {
+        self.port == port && self.host.eq_ignore_ascii_case(host)
+    }
+}
+
 /// Everything [`crate::connect`] needs.
 #[derive(Debug, Clone)]
 pub struct ConnectConfig {
@@ -296,6 +309,11 @@ pub struct ConnectConfig {
     /// alone; known_hosts can only refuse (revoked, changed), never accept or prompt; nothing is written anywhere. `None`
     /// = the normal known_hosts and broker flow.
     pub pinned_host_keys: Option<Vec<HostKeyPin>>,
+    /// Hosts whose changed key the user replaced just before this connection ([`crate::KnownHosts::replace`]). Their key
+    /// is in known_hosts now, but this one connection reports it as [`crate::HostKeyStatus::JustReplaced`], which is not
+    /// "verified before": no stored secret goes to it (HOST_KEY_REPLACE_R1 M3). Set by the reconnect that follows the
+    /// replace, never remembered here.
+    pub replaced_host_keys: Vec<ReplacedHost>,
     /// Nobody is at the pane: an automatic reconnect (issue #327, Fable M4). Only what needs no person is tried: the
     /// agent and key files, never password or keyboard-interactive (a server may push an MFA request to a phone as
     /// soon as that method starts, before any answer), and never a security key (`sk-*`), which waits for a touch.
@@ -331,6 +349,7 @@ impl ConnectConfig {
             unattended_agent_sign_timeout: crate::client::UNATTENDED_AGENT_SIGN,
             proxy: None,
             pinned_host_keys: None,
+            replaced_host_keys: Vec::new(),
             unattended: false,
             #[cfg(feature = "test-fixture")]
             test_assumed_window: None,
@@ -407,6 +426,7 @@ impl ConnectConfig {
             unattended_agent_sign_timeout: crate::client::UNATTENDED_AGENT_SIGN,
             proxy,
             pinned_host_keys: Some(pinned_host_keys),
+            replaced_host_keys: Vec::new(),
             unattended: false,
             #[cfg(feature = "test-fixture")]
             test_assumed_window: None,
