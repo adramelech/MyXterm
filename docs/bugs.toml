@@ -5810,3 +5810,18 @@ status = "fixed"
 # Fix: `ssh_tab::add_jump_keys` offers each jump host the key file of the one saved session that is exactly that host,
 # port and user; two such sessions are ambiguous and neither is used. Tabs and tunnels of the built-in engine.
 notes = "Confirmed on Windows and Linux with v0.1.5 (a chain of key-only servers whose keys were named only in their sessions). Not changed: the system OpenSSH engine and Run on several hosts, where a jump host uses the agent, the default keys and ~/.ssh/config. This isn't the cause of issue #460 itself (there the built-in engine works). Test: ssh_tab::tests::a_jump_host_uses_the_key_of_its_own_saved_session. Not checked by hand after the fix."
+
+[[bug]]
+id = "BUG-218"
+title = "An encrypted PuTTY key (.ppk) was skipped as an unsupported format"
+source = "Comment on Habr 1119258 (2026-12-23)"
+report_date = "2026-12-23"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: russh answers an encrypted .ppk read without a passphrase with ssh-key's own parse error, not with
+# `KeyIsEncrypted`, the only answer `auth_key_file` asked for a passphrase on.
+# Fix: the file's header says whether it is locked (`keys::locked_ppk`), with a limit on the memory and work it may ask of
+# Argon2. An encrypted PEM key with an unsupported cipher names the cipher.
+notes = "Tests: in_process::encrypted_ppk_keys_ask_for_their_passphrase (formats 2 and 3, Ed25519 and RSA, against the in-process server), keys::tests::ppk_costs_are_bounded_and_pem_ciphers_named. Not tried by hand with a key of one's own."
