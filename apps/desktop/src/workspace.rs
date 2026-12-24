@@ -831,6 +831,8 @@ pub struct Workspace {
     /// Settings → Workspaces → "Reconnect lost sessions automatically" (issue #327). Off by default; a policy can only
     /// keep it off.
     auto_reconnect: bool,
+    /// "Always type the fingerprint" (host_key_rule.rs).
+    always_type_fingerprint: bool,
     /// The automatic reconnect's scheduler and its one timer (workspace_auto.rs).
     auto: workspace_auto::AutoState,
     /// Settings → Terminal (TERM-126): the stored font, size and scheme, and the page's controls.
@@ -914,6 +916,8 @@ pub struct Workspace {
     /// "Confirm closing live sessions" (issue #227), on by default. Off: non-PROD live sessions close without the
     /// close sheet (see [`Self::close_asks`]).
     confirm_close: bool,
+    /// A single click on an open session in the sidebar goes to its tab (issue #466).
+    click_goes_to_tab: bool,
     /// "Ctrl+C copies the selection" and "Ctrl+V pastes" (TERM-127), app-wide, both off by default.
     ctrl_c_copies: bool,
     ctrl_v_pastes: bool,
@@ -1265,6 +1269,7 @@ impl Workspace {
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
+            always_type_fingerprint: settings.always_type_fingerprint,
             auto: Default::default(),
             term_look: term_settings::TermLook::from_settings(&settings),
             term_ui: term_settings::TermUi::new(cx),
@@ -1345,6 +1350,7 @@ impl Workspace {
                 settings.ctrl_page_switches_tabs
             },
             confirm_close: settings.confirm_close_live,
+            click_goes_to_tab: settings.click_goes_to_tab,
             ctrl_c_copies: {
                 crate::terminal_view::set_ctrl_c_copies(settings.ctrl_c_copies);
                 settings.ctrl_c_copies
@@ -1705,6 +1711,100 @@ impl Workspace {
             }
         }
         first
+    }
+
+    /// Whether a double-click on `entry` opens another tab (issue #466): the session already has a live terminal pane.
+    /// A dropped one is reconnected in place instead (issue #327). RDP, VNC and serial sessions are never doubled: a
+    /// second desktop sign-in ends the first one on most Windows hosts, and a serial port can't be shared.
+    fn doubles(&self, entry: &Entry, cx: &App) -> bool {
+        matches!(
+            entry.kind,
+            Kind::Ssh | Kind::Telnet | Kind::Mosh | Kind::Local
+        ) && self.open_pane_of(&entry.id, cx).is_some_and(|(i, pi)| {
+            let Some(Tab::Terminal(t)) = self.tabs.get(i) else {
+                return false;
+            };
+            let v = t.panes[pi].view.read(cx);
+            !v.link().is_down() && !v.exited()
+        })
+    }
+
+    /// A double-click on a saved session (sidebar, Hosts card or list row): connects it, in another tab when it is
+    /// already connected (issue #466). Enter keeps going to the open tab.
+    pub(crate) fn open_by_double_click(
+        &mut self,
+        entry: &Entry,
+        shift: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let new = shift || self.doubles(entry, cx);
+        self.open_entry(entry, new, window, cx);
+    }
+
+    /// The tab (and pane) a single click on session `id` goes to: a live pane before an ended one, then the most
+    /// recently used tab.
+    fn tab_to_show(&self, id: &str, cx: &App) -> Option<(usize, Option<usize>)> {
+        let mut best: Option<((bool, usize), usize, Option<usize>)> = None;
+        for (i, t) in self.tabs.iter().enumerate() {
+            let (down, pane) = match t {
+                Tab::Terminal(tt) => {
+                    let down = |p: &Pane| {
+                        let v = p.view.read(cx);
+                        v.link().is_down() || v.exited()
+                    };
+                    // The tab's own focused pane wins over another live pane of the same session.
+                    let Some((d, _, pi)) = tt
+                        .panes
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, p)| p.session.as_deref() == Some(id))
+                        .map(|(pi, p)| (down(p), pi != tt.focused, pi))
+                        .min()
+                    else {
+                        continue;
+                    };
+                    (d, Some(pi))
+                }
+                Tab::Rdp(v) if self.rdp_session_is(v, id) => (false, None),
+                Tab::Vnc(v) if self.vnc_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
+                    (false, None)
+                }
+                Tab::Web(v) if self.web_ids.get(&v.entity_id()).is_some_and(|s| s == id) => {
+                    (false, None)
+                }
+                Tab::Cold(c) if c.has_session(id) => (true, None),
+                _ => continue,
+            };
+            let used = self
+                .tab_mru
+                .iter()
+                .position(|k| *k == t.key())
+                .unwrap_or(usize::MAX);
+            if best.as_ref().is_none_or(|(b, _, _)| (down, used) < *b) {
+                best = Some(((down, used), i, pane));
+            }
+        }
+        best.map(|(_, i, pane)| (i, pane))
+    }
+
+    /// A single click on session `id` in the sidebar (issue #466): shows the tab it is open in. It never connects or
+    /// reconnects anything (owner decision D2); a session with no tab is only selected, as before.
+    pub(crate) fn show_open_tab(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.click_goes_to_tab {
+            return;
+        }
+        let Some((i, pane)) = self.tab_to_show(id, cx) else {
+            return;
+        };
+        if let (Some(Tab::Terminal(t)), Some(pi)) = (self.tabs.get_mut(i), pane) {
+            t.focused = pi;
+        }
+        self.activate(i, window, cx);
+        // The keyboard stays in the list (HOST_KEY_REPLACE_R1 M9): a click that only looks must never send the next
+        // keys (F2, Delete, a filter word) into a live, maybe PROD, terminal. Enter goes to the pane.
+        window.focus(&self.tree.focus, cx);
+        cx.notify();
     }
 
     /// Session `name` was opened again while its pane `pi` of tab `ti` is dropped: reconnect that pane, as its
@@ -5200,13 +5300,26 @@ impl Workspace {
             self.open_local(window, cx);
             return;
         }
-        let entry = self
-            .store
-            .as_ref()
-            .and_then(|s| s.entries().iter().find(|e| e.id == id).cloned())
-            .or_else(|| self.imported.iter().find(|e| e.id == id).cloned());
-        if let Some(e) = entry {
+        if let Some(e) = self.entry_by_id(&id).cloned() {
             self.open_entry(&e, force_new, window, cx);
+        }
+    }
+
+    /// A double-click on the selected sidebar row ([`Self::open_by_double_click`]); "Local" opens a local shell.
+    pub(crate) fn double_click_selected(
+        &mut self,
+        shift: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match self
+            .selected
+            .as_deref()
+            .and_then(|id| self.entry_by_id(id))
+            .cloned()
+        {
+            Some(e) => self.open_by_double_click(&e, shift, window, cx),
+            None => self.open_selected(shift, window, cx),
         }
     }
 
@@ -7950,9 +8063,11 @@ impl Workspace {
             .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
                 ws.selected = Some(entry.id.clone());
                 let keyboard = matches!(ev, gpui::ClickEvent::Keyboard(_));
-                if keyboard || ev.click_count() >= 2 {
+                if keyboard {
                     ws.open_entry(&entry, ev.modifiers().shift, window, cx);
-                } else {
+                } else if ev.click_count() == 2 {
+                    ws.open_by_double_click(&entry, ev.modifiers().shift, window, cx);
+                } else if ev.click_count() < 2 {
                     window.focus(&ws.home_focus, cx);
                 }
                 cx.notify();
@@ -8767,9 +8882,11 @@ impl Workspace {
                     // Same rule as the cards (owner decision D2): click selects, double-click / Enter connects.
                     .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
                         ws.selected = Some(e1.id.clone());
-                        if matches!(ev, gpui::ClickEvent::Keyboard(_)) || ev.click_count() >= 2 {
+                        if matches!(ev, gpui::ClickEvent::Keyboard(_)) {
                             ws.open_entry(&e1, ev.modifiers().shift, window, cx);
-                        } else {
+                        } else if ev.click_count() == 2 {
+                            ws.open_by_double_click(&e1, ev.modifiers().shift, window, cx);
+                        } else if ev.click_count() < 2 {
                             window.focus(&ws.home_focus, cx);
                         }
                         cx.notify();
@@ -9324,6 +9441,7 @@ impl Workspace {
             mouse_paste: self.mouse_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
             confirm_close_live: self.confirm_close,
+            click_goes_to_tab: self.click_goes_to_tab,
             ctrl_c_copies: self.ctrl_c_copies,
             ctrl_v_pastes: self.ctrl_v_pastes,
             recent: self.recent.clone(),
@@ -9340,6 +9458,7 @@ impl Workspace {
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,
+            always_type_fingerprint: self.always_type_fingerprint,
             terminal_font: self.term_look.font.clone(),
             terminal_font_size: self.term_look.size,
             terminal_scheme: self.term_look.scheme,
@@ -11618,6 +11737,7 @@ impl Workspace {
             labels,
         });
         self.rebind_open(cx);
+        self.sync_host_key_rule(cx);
         // TUN-004 (code review C3): the Tunnels page plans sign-ins and its PROD rules from the same sessions.
         if let Some(t) = self.tunnels.clone() {
             let sessions = self.session_snapshot();
@@ -11626,6 +11746,25 @@ impl Workspace {
         // MCP-001: the profiles the agent service may ask about follow the same changes.
         #[cfg(feature = "agents")]
         self.agents_sync_profiles(cx);
+    }
+
+    /// Which hosts need their fingerprint typed to replace or remove their key (HOST_KEY_REPLACE_R1 M5, M6): follows
+    /// the saved sessions, the environment labels and the setting. No readable sessions file: every host.
+    pub(super) fn sync_host_key_rule(&self, cx: &mut Context<Self>) {
+        let sessions: Option<Vec<&Entry>> = self
+            .store
+            .as_ref()
+            .map(|s| s.entries().iter().chain(self.imported.iter()).collect());
+        let always = crate::host_key_rule::always_types(
+            self.always_type_fingerprint,
+            settings_page::Policy::current()
+                .lock_of(crate::host_key_rule::SETTING)
+                .is_some(),
+        );
+        cx.set_global(crate::host_key_rule::HostKeyRule::new(
+            sessions.as_deref(),
+            always,
+        ));
     }
 
     /// Re-derives the PROD state and environment of every open terminal pane (with its Files dock and Commander)
@@ -13796,6 +13935,202 @@ mod scrollbar_ui_tests {
     }
 }
 
+/// Issue #466: clicks on a session that is already open.
+#[cfg(test)]
+mod open_session_click_ui_tests {
+    use super::close_guard_ui_tests::live_tab;
+    use super::hosts_ui_tests::{in_profile, open};
+    use super::*;
+    use gpui::{Modifiers, MouseUpEvent, TestAppContext, VisualTestContext};
+
+    fn id_of(ws: &Entity<Workspace>, name: &str, cx: &mut VisualTestContext) -> String {
+        ws.read_with(cx, |ws, _| {
+            let all = ws.saved_entries();
+            all.iter()
+                .find(|e| e.name == name)
+                .expect("saved")
+                .id
+                .clone()
+        })
+    }
+
+    /// `n` quick clicks on the sidebar row of session `name`.
+    fn click(
+        ws: &Entity<Workspace>,
+        name: &str,
+        n: usize,
+        m: Modifiers,
+        cx: &mut VisualTestContext,
+    ) {
+        let row = ws.update(cx, |ws, cx| {
+            ws.refresh_tree();
+            // Saved straight to the store above: draw the new rows.
+            cx.notify();
+            (0..ws.tree.rows.len())
+                .find(|i| {
+                    matches!(ws.tree.rows[*i], crate::session_tree::Row::Session { entry, .. }
+                        if ws.saved_entries()[entry as usize].name == name)
+                })
+                .expect("a row")
+        });
+        cx.run_until_parked();
+        let selector: &'static str = Box::leak(format!("session-row-{row}").into_boxed_str());
+        let at = cx.debug_bounds(selector).expect(selector).center();
+        for k in 1..=n {
+            cx.simulate_event(MouseDownEvent {
+                button: MouseButton::Left,
+                position: at,
+                modifiers: m,
+                click_count: k,
+                first_mouse: false,
+            });
+            cx.simulate_event(MouseUpEvent {
+                button: MouseButton::Left,
+                position: at,
+                modifiers: m,
+                click_count: k,
+            });
+        }
+        cx.run_until_parked();
+    }
+
+    fn active_key(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> u64 {
+        ws.read_with(cx, |ws, _| ws.tabs[ws.active_of(MAIN_STRIP)].key())
+    }
+
+    #[test]
+    fn one_click_shows_the_open_tab_and_never_connects() {
+        in_profile("workspace::open_session_click_ui_tests::one_click_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by one_click_shows_the_open_tab_and_never_connects"]
+    fn one_click_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (a, b) = ws.update(cx, |ws, cx| {
+            let a = live_tab(ws, "alpha", None, cx);
+            let b = live_tab(ws, "beta", Some("prod"), cx);
+            let idle = Entry {
+                name: "idle".into(),
+                host: "idle.example.test".into(),
+                ..Entry::default()
+            };
+            ws.store.as_mut().expect("store").add(idle).expect("add");
+            (a, b)
+        });
+        let tabs = ws.read_with(cx, |ws, _| ws.tabs.len());
+        click(&ws, "alpha", 1, Modifiers::none(), cx);
+        assert_eq!(active_key(&ws, cx), a);
+        click(&ws, "beta", 1, Modifiers::none(), cx);
+        assert_eq!(active_key(&ws, cx), b);
+        assert!(
+            ws.update_in(cx, |ws, window, _| ws.tree.focus.is_focused(window)),
+            "the keyboard stays in the list, not in the PROD terminal"
+        );
+        // Not open: selected only, nothing opens.
+        click(&ws, "idle", 1, Modifiers::none(), cx);
+        assert_eq!(active_key(&ws, cx), b);
+        assert_eq!(
+            ws.read_with(cx, |ws, _| ws.selected.clone()),
+            Some(id_of(&ws, "idle", cx))
+        );
+        // A selecting click only selects.
+        click(&ws, "alpha", 1, Modifiers::shift(), cx);
+        assert_eq!(active_key(&ws, cx), b);
+        // Off: a click only selects, as before.
+        ws.update(cx, |ws, _| {
+            ws.click_goes_to_tab = false;
+            ws.save_settings();
+        });
+        assert!(!crate::app_settings::load().0.click_goes_to_tab, "saved");
+        click(&ws, "alpha", 1, Modifiers::none(), cx);
+        assert_eq!(active_key(&ws, cx), b);
+        assert_eq!(
+            ws.read_with(cx, |ws, _| ws.tabs.len()),
+            tabs,
+            "no click opened a tab"
+        );
+    }
+
+    #[test]
+    fn the_last_used_tab_wins_when_a_session_is_open_twice() {
+        in_profile("workspace::open_session_click_ui_tests::last_used_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_last_used_tab_wins_when_a_session_is_open_twice"]
+    fn last_used_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let (first, second, other) = ws.update(cx, |ws, cx| {
+            let first = live_tab(ws, "alpha", None, cx);
+            let second = live_tab(ws, "tmp", None, cx);
+            let other = live_tab(ws, "other", None, cx);
+            let id = ws.saved_entries()[0].id.clone();
+            let i = ws.tab_index(second).expect("open");
+            if let Tab::Terminal(t) = &mut ws.tabs[i] {
+                t.panes[0].session = Some(id);
+            }
+            (first, second, other)
+        });
+        for (used, want) in [(second, second), (first, first)] {
+            ws.update_in(cx, |ws, window, cx| {
+                for key in [used, other] {
+                    let i = ws.tab_index(key).expect("open");
+                    ws.activate(i, window, cx);
+                }
+            });
+            cx.run_until_parked();
+            click(&ws, "alpha", 1, Modifiers::none(), cx);
+            assert_eq!(active_key(&ws, cx), want);
+        }
+    }
+
+    #[test]
+    fn a_double_click_doubles_only_a_live_terminal_session() {
+        in_profile("workspace::open_session_click_ui_tests::doubles_child");
+    }
+
+    /// The decision only: really opening a tab here would start a connection.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_double_click_doubles_only_a_live_terminal_session"]
+    fn doubles_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        ws.update(cx, |ws, cx| {
+            live_tab(ws, "alpha", None, cx);
+            let live = ws.saved_entries()[0].clone();
+            for kind in [Kind::Ssh, Kind::Telnet, Kind::Mosh, Kind::Local] {
+                assert!(
+                    ws.doubles(
+                        &Entry {
+                            kind,
+                            ..live.clone()
+                        },
+                        cx
+                    ),
+                    "{kind:?}"
+                );
+            }
+            for kind in [Kind::Rdp, Kind::Vnc, Kind::Serial, Kind::Web] {
+                assert!(
+                    !ws.doubles(
+                        &Entry {
+                            kind,
+                            ..live.clone()
+                        },
+                        cx
+                    ),
+                    "{kind:?}"
+                );
+            }
+            let idle = Entry {
+                id: "not-open".into(),
+                ..live.clone()
+            };
+            assert!(!ws.doubles(&idle, cx), "no tab: a plain connect");
+        });
+    }
+}
+
 #[cfg(test)]
 mod close_guard_ui_tests {
     use super::hosts_ui_tests::{in_profile, open};
@@ -13803,7 +14138,7 @@ mod close_guard_ui_tests {
     use gpui::{TestAppContext, VisualTestContext};
 
     /// Opens a live SSH tab for a new saved session `name` (environment `env`) at the end; returns its key.
-    fn live_tab(
+    pub(super) fn live_tab(
         ws: &mut Workspace,
         name: &str,
         env: Option<&str>,

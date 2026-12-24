@@ -1628,7 +1628,7 @@ impl Workspace {
             })
             .map(|p| p.after);
         let (k_menu, k_drag, k_middle, k_release) = (key.clone(), key.clone(), key.clone(), key);
-        let (menu_id, middle_id) = (id.clone(), id.clone());
+        let (menu_id, middle_id, click_id) = (id.clone(), id.clone(), id.clone());
         div()
             .id(("session-row", i))
             .debug_selector(move || format!("session-row-{i}"))
@@ -1689,8 +1689,9 @@ impl Workspace {
                 cx.listener(move |ws, ev: &MouseDownEvent, window, cx| {
                     ws.click_select(i, &ev.modifiers);
                     window.focus(&ws.tree.focus, cx);
-                    if ev.click_count >= 2 && !secondary(&ev.modifiers) {
-                        ws.open_selected(ev.modifiers.shift, window, cx);
+                    // Exactly the second press: a third one must not open yet another tab (issue #466).
+                    if ev.click_count == 2 && !secondary(&ev.modifiers) {
+                        ws.double_click_selected(ev.modifiers.shift, window, cx);
                         // Opening is the user's act, so the opened tab keeps the keyboard (BUG-078). The list's
                         // `track_focus` runs after this row's handler in the same mouse-down and would take focus
                         // back to the tree, sending the next typed keys to its filter; stop it here. Nothing else
@@ -1715,9 +1716,14 @@ impl Workspace {
                     cx.stop_propagation();
                 }),
             )
-            .on_click(cx.listener(move |ws, _, _, cx| {
+            // On release, so a drag never switches tabs. A click that selects (Shift, Cmd / Ctrl) or renames only does
+            // that (issue #466).
+            .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
                 if let Some(k) = &k_release {
                     ws.click_release(k);
+                }
+                if open && !renaming && ev.click_count() == 1 && !ev.modifiers().modified() {
+                    ws.show_open_tab(&click_id, window, cx);
                 }
                 cx.notify();
             }))
@@ -4129,7 +4135,11 @@ mod tests {
             "the rule below exists because the list tracks focus"
         );
         // Built from parts so this test's own text never matches.
-        let open = &["ws.open_selected(", "ev.modifiers.shift, window, cx);"].concat();
+        let open = &[
+            "ws.double_click_selected(",
+            "ev.modifiers.shift, window, cx);",
+        ]
+        .concat();
         assert_eq!(
             src.matches(open.as_str()).count(),
             1,

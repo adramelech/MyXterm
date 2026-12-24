@@ -18,7 +18,8 @@ use std::fmt;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
-/// Serialises every writer of known_hosts files in this process ([`KnownHosts::add`], [`remove_lines`]). Other MyXterm
+/// Serialises every writer of known_hosts files in this process ([`KnownHosts::add`], [`KnownHosts::replace`],
+/// [`remove_lines`]). Other MyXterm
 /// processes are kept out by an exclusive lock on a **sidecar lock file** next to the real known_hosts file
 /// ([`WriteLock`]), never on known_hosts itself: Windows byte-range locks are mandatory, so locking known_hosts made the
 /// unlocked connect-path read fail with ERROR_LOCK_VIOLATION (BUG-001, REG-063, KNOWN_HOSTS_LOCK_R1).
@@ -164,6 +165,8 @@ pub enum HostKeyCheck {
     Changed {
         /// Fingerprint of the recorded key (one of the same algorithm when there is one).
         expected: String,
+        /// Type of that recorded key (`ssh-ed25519`).
+        algorithm: String,
         /// Fingerprint of the key the server presented.
         got: String,
         /// 1-based line of the recorded key.
@@ -447,13 +450,17 @@ impl KnownHosts {
 
     /// Looks the presented key up for `host:port`.
     pub fn check(&self, host: &str, port: u16, key: &HostKey) -> HostKeyCheck {
-        let name = lookup_name(host, port);
+        self.check_name(&lookup_name(host, port), key)
+    }
+
+    /// [`KnownHosts::check`] for a name already in [`lookup_name`] form.
+    fn check_name(&self, name: &str, key: &HostKey) -> HostKeyCheck {
         let got = key.fingerprint();
         let presented = key.public().key_data();
         let matching: Vec<&Entry> = self
             .entries
             .iter()
-            .filter(|e| e.hosts.matches(&name))
+            .filter(|e| e.hosts.matches(name))
             .collect();
 
         let same = |e: &&Entry| e.usable().is_some_and(|k| k.key_data() == presented);
@@ -494,6 +501,7 @@ impl KnownHosts {
         if let Some((e, k)) = same_alg.or(usable.first()) {
             return HostKeyCheck::Changed {
                 expected: HostKey::new((*k).clone()).fingerprint(),
+                algorithm: k.algorithm().as_str().to_string(),
                 got,
                 line: e.line,
             };
@@ -541,7 +549,7 @@ impl KnownHosts {
     /// known_hosts itself is never locked, so readers are never blocked.
     ///
     /// This is a separate, explicit call on purpose: connecting never writes to known_hosts by itself. Replacing a changed
-    /// key is a different operation and is not offered yet.
+    /// key is a different operation: [`KnownHosts::replace`].
     pub fn add(
         path: &Path,
         host: &str,
@@ -551,18 +559,7 @@ impl KnownHosts {
     ) -> io::Result<AddOutcome> {
         validate_host_for_entry(host)?;
         let name = lookup_name(host, port);
-        let host_field = if hashed {
-            let mut salt = [0u8; HASH_LEN];
-            getrandom::fill(&mut salt).map_err(|e| io::Error::other(e.to_string()))?;
-            let mut mac = <Hmac<Sha1> as KeyInit>::new_from_slice(&salt)
-                .map_err(|e| io::Error::other(e.to_string()))?;
-            mac.update(name.as_bytes());
-            let hash = mac.finalize().into_bytes();
-            format!("|1|{}|{}", BASE64.encode(&salt), BASE64.encode(&hash))
-        } else {
-            name
-        };
-        let entry = format!("{host_field} {}\n", key.openssh_text()?);
+        let entry = format!("{}\n", entry_text(name, key, hashed)?);
 
         let real = resolve_target(path)?;
         let _lock = WriteLock::acquire(&real)?;
@@ -600,6 +597,541 @@ impl KnownHosts {
         file.write_all(line.as_bytes())?;
         file.sync_all()?;
         Ok(AddOutcome::Added)
+    }
+}
+
+/// `<host field> <algorithm> <base64>`, without a line end; the host field is hashed on request.
+fn entry_text(name: String, key: &HostKey, hashed: bool) -> io::Result<String> {
+    let host_field = if hashed {
+        let mut salt = [0u8; HASH_LEN];
+        getrandom::fill(&mut salt).map_err(|e| io::Error::other(e.to_string()))?;
+        let mut mac = <Hmac<Sha1> as KeyInit>::new_from_slice(&salt)
+            .map_err(|e| io::Error::other(e.to_string()))?;
+        mac.update(name.as_bytes());
+        let hash = mac.finalize().into_bytes();
+        format!("|1|{}|{}", BASE64.encode(&salt), BASE64.encode(&hash))
+    } else {
+        name
+    };
+    Ok(format!("{host_field} {}", key.openssh_text()?))
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Replacing a changed host key (SSH-004, HOST_KEY_REPLACE_R1 M1)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Why a changed key can't be replaced here. The card shows it before the user confirms anything; the file is untouched.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ReplaceRefusal {
+    /// The host name can't be written as a literal known_hosts entry.
+    InvalidHost,
+    /// A line with a marker (`@cert-authority`, `@revoked` or one this build doesn't know) applies to the host: a plain
+    /// key under it would undo an administrator's decision.
+    Marker { path: PathBuf, line: usize },
+    /// A line that matches the host has a wildcard or a negation: it speaks for hosts nobody looked at.
+    Pattern { path: PathBuf, line: usize },
+    /// The recorded keys are in more than one file, or in one that isn't the file MyXterm writes.
+    OtherFile { path: PathBuf, line: usize },
+    /// The file, or its folder, can't be written (or its owner can't be kept).
+    ReadOnly { path: PathBuf },
+    /// The recorded lines for the host aren't the ones that were shown any more.
+    FileChanged,
+    /// The host's check for this key isn't `Changed` (any more): there is nothing to replace.
+    NotChanged,
+}
+
+impl fmt::Display for ReplaceRefusal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ReplaceRefusal::InvalidHost => {
+                write!(f, "host name is not a literal host for a known_hosts entry")
+            }
+            ReplaceRefusal::Marker { path, line } => write!(
+                f,
+                "{} line {line} is a marker line (@cert-authority, @revoked) for this host",
+                path.display()
+            ),
+            ReplaceRefusal::Pattern { path, line } => write!(
+                f,
+                "{} line {line} matches this host with a wildcard or a negation",
+                path.display()
+            ),
+            ReplaceRefusal::OtherFile { path, line } => write!(
+                f,
+                "{} line {line} also records this host, and MyXterm doesn't write that file",
+                path.display()
+            ),
+            ReplaceRefusal::ReadOnly { path } => {
+                write!(f, "{} can't be written", path.display())
+            }
+            ReplaceRefusal::FileChanged => {
+                write!(
+                    f,
+                    "known_hosts changed since it was shown; nothing was replaced"
+                )
+            }
+            ReplaceRefusal::NotChanged => {
+                write!(f, "the host's recorded key is not a changed one")
+            }
+        }
+    }
+}
+
+/// A failed [`KnownHosts::replace`] or [`KnownHosts::plan_replace`]. known_hosts holds what it held before.
+#[derive(Debug, thiserror::Error)]
+pub enum ReplaceError {
+    #[error("{0}")]
+    Refused(ReplaceRefusal),
+    #[error(transparent)]
+    Io(#[from] io::Error),
+}
+
+impl From<ReplaceRefusal> for ReplaceError {
+    fn from(r: ReplaceRefusal) -> ReplaceError {
+        ReplaceError::Refused(r)
+    }
+}
+
+/// What [`KnownHosts::replace`] did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReplaceOutcome {
+    /// The old lines are gone and the presented key is recorded.
+    Replaced,
+    /// Exactly this key is already recorded for the host (another tab replaced it first); nothing was written.
+    AlreadyKnown,
+}
+
+/// One recorded line for the host, as the card shows it before a replace.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReplaceLine {
+    /// 1-based.
+    pub line: usize,
+    /// Key algorithm and SHA-256 fingerprint, or why the key can't be read.
+    pub key: Result<(String, String), String>,
+    pub hashed: bool,
+    /// The other names on the line (display-safe). They stay, with this line's key.
+    pub others: Vec<String>,
+}
+
+/// What a replace would do, found by reading only (HOST_KEY_REPLACE_R1 M8): shown on the card before the user confirms.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReplacePlan {
+    /// The file that is rewritten.
+    pub path: PathBuf,
+    /// Lines that go completely.
+    pub removed: Vec<ReplaceLine>,
+    /// Lines that lose only this host's name.
+    pub rewritten: Vec<ReplaceLine>,
+    /// Lines for this host whose key can't be read: not touched.
+    pub kept: Vec<ReplaceLine>,
+    /// Exactly the lines [`KnownHosts::replace`] may change (`removed` and `rewritten`).
+    pub seen: Vec<LineRef>,
+}
+
+/// The lines of one file that apply to a host, checked against the replace rules.
+struct HostLines {
+    /// Plain lines with a readable key: 1-based line, the entry's index in the parsed file.
+    readable: Vec<LineRef>,
+    entries: Vec<Entry>,
+    kept: Vec<Entry>,
+}
+
+fn is_pattern(p: &Pattern) -> bool {
+    p.negated || p.text.contains(['*', '?'])
+}
+
+fn body_of(text: &str) -> &str {
+    text.strip_prefix('\u{feff}').unwrap_or(text)
+}
+
+/// The lines of `text` that apply to `name`, or why no key may be replaced under them: any marker line for the host
+/// (unknown markers included), any wildcard or negation line that matches it.
+fn host_lines(text: &str, path: &Path, name: &str) -> Result<HostLines, ReplaceRefusal> {
+    let raw: Vec<&str> = body_of(text).lines().collect();
+    for (i, l) in raw.iter().enumerate() {
+        let l = l.trim();
+        if l.starts_with('@')
+            && let Some(field) = l.split_whitespace().nth(1)
+            && parse_hosts(field).is_ok_and(|h| h.matches(name))
+        {
+            return Err(ReplaceRefusal::Marker {
+                path: path.to_path_buf(),
+                line: i + 1,
+            });
+        }
+    }
+    let mut out = HostLines {
+        readable: Vec::new(),
+        entries: Vec::new(),
+        kept: Vec::new(),
+    };
+    for e in KnownHosts::parse(text).entries {
+        if !e.hosts.matches(name) {
+            continue;
+        }
+        if matches!(&e.hosts, Hosts::Patterns(p) if p.iter().any(is_pattern)) {
+            return Err(ReplaceRefusal::Pattern {
+                path: path.to_path_buf(),
+                line: e.line,
+            });
+        }
+        if e.usable().is_some() {
+            out.readable.push(LineRef {
+                line: e.line,
+                text: raw
+                    .get(e.line - 1)
+                    .map(|l| l.trim().to_string())
+                    .unwrap_or_default(),
+            });
+            out.entries.push(e);
+        } else {
+            out.kept.push(e);
+        }
+    }
+    Ok(out)
+}
+
+/// `seg` (one line with its line end) without the name `name` in its host field; every other byte is kept. `None`: no
+/// other name is on the line, so the whole line goes.
+fn without_name(seg: &str, name: &str) -> Option<String> {
+    let start = seg.len() - seg.trim_start().len();
+    let field = seg[start..].split_whitespace().next()?;
+    if field.starts_with('|') {
+        return None;
+    }
+    let rest: Vec<&str> = field
+        .split(',')
+        .filter(|t| t.to_ascii_lowercase() != name)
+        .collect();
+    if rest.iter().all(|t| t.is_empty()) {
+        return None;
+    }
+    Some(format!(
+        "{}{}{}",
+        &seg[..start],
+        rest.join(","),
+        &seg[start + field.len()..]
+    ))
+}
+
+/// The same verdict, whatever line it was found on (line numbers move when a line goes).
+fn same_verdict(a: &HostKeyCheck, b: &HostKeyCheck) -> bool {
+    use HostKeyCheck::*;
+    match (a, b) {
+        (
+            Changed {
+                expected: x,
+                got: g,
+                ..
+            },
+            Changed {
+                expected: y,
+                got: h,
+                ..
+            },
+        ) => x == y && g == h,
+        (
+            Unverifiable {
+                got: g, reason: r, ..
+            },
+            Unverifiable {
+                got: h, reason: s, ..
+            },
+        ) => g == h && r == s,
+        _ => a == b,
+    }
+}
+
+/// The new file content, checked before anything is written (M1): the presented key is Known, every old key is not,
+/// only the `seen` lines differ plus one new line, and every other name on a rewritten line keeps its verdict.
+fn replaced_text(
+    text: &str,
+    name: &str,
+    lines: &HostLines,
+    key: &HostKey,
+    hashed: bool,
+) -> Result<String, ReplaceError> {
+    let internal = |what: &str| {
+        ReplaceError::Io(io::Error::other(format!(
+            "replacing the host key would {what}; nothing was changed"
+        )))
+    };
+    let body = body_of(text);
+    let bom = &text[..text.len() - body.len()];
+    let segments: Vec<&str> = body.split_inclusive('\n').collect();
+    let hashed = hashed
+        || lines
+            .entries
+            .iter()
+            .any(|e| matches!(e.hosts, Hosts::Hashed { .. }));
+    let entry = entry_text(name.to_string(), key, hashed)?;
+    let first = lines.readable.first().ok_or(ReplaceRefusal::NotChanged)?;
+    let eol_of = |seg: &str| {
+        if seg.ends_with("\r\n") {
+            "\r\n"
+        } else if seg.ends_with('\n') {
+            "\n"
+        } else {
+            ""
+        }
+    };
+    let mut out = String::with_capacity(text.len() + entry.len() + 2);
+    out.push_str(bom);
+    let mut changed: Vec<String> = Vec::new();
+    for (i, seg) in segments.iter().enumerate() {
+        if !lines.readable.iter().any(|r| r.line == i + 1) {
+            out.push_str(seg);
+            continue;
+        }
+        let rest = without_name(seg, name);
+        if first.line == i + 1 {
+            // The new line stands where the first old one stood, with the same line end.
+            let eol = match (eol_of(seg), &rest) {
+                ("", Some(_)) => segments.first().map_or("\n", |s| match eol_of(s) {
+                    "" => "\n",
+                    e => e,
+                }),
+                (e, _) => e,
+            };
+            let line = format!("{entry}{eol}");
+            out.push_str(&line);
+            changed.push(line);
+        }
+        if let Some(rest) = rest {
+            // What is left must still be a plain line of names: never a comment, a marker or a hash by accident.
+            if rest.trim_start().starts_with(['#', '@', '|']) {
+                return Err(internal("change the meaning of another line"));
+            }
+            out.push_str(&rest);
+            changed.push(rest);
+        }
+    }
+
+    let (old, new) = (KnownHosts::parse(text), KnownHosts::parse(&out));
+    if new.check_name(name, key) != HostKeyCheck::Known {
+        return Err(internal("not make the new key known"));
+    }
+    for e in &lines.entries {
+        let Some(k) = e.usable() else { continue };
+        let k = HostKey::new(k.clone());
+        if !matches!(new.check_name(name, &k), HostKeyCheck::Changed { .. }) {
+            return Err(internal("leave an old key trusted"));
+        }
+        if let Hosts::Patterns(names) = &e.hosts {
+            for other in names.iter().filter(|p| p.text != name) {
+                if !same_verdict(
+                    &old.check_name(&other.text, &k),
+                    &new.check_name(&other.text, &k),
+                ) {
+                    return Err(internal("change another host"));
+                }
+            }
+        }
+    }
+    let mut untouched = segments
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| !lines.readable.iter().any(|r| r.line == i + 1))
+        .map(|(_, s)| *s)
+        .peekable();
+    let mut changed = changed.iter().peekable();
+    for seg in body_of(&out).split_inclusive('\n') {
+        if changed.peek().is_some_and(|c| *c == seg) {
+            changed.next();
+        } else if untouched.peek() == Some(&seg) {
+            untouched.next();
+        } else {
+            return Err(internal("change another line"));
+        }
+    }
+    if changed.next().is_some() || untouched.next().is_some() {
+        return Err(internal("lose a line"));
+    }
+    Ok(out)
+}
+
+/// Whether `real` can be rewritten beside itself with its owner kept: tried with an empty temporary file, removed at
+/// once, so a read-only file or folder is found before the user confirms.
+fn check_writable(real: &Path) -> Result<(), ReplaceError> {
+    let refused = |_| {
+        ReplaceError::Refused(ReplaceRefusal::ReadOnly {
+            path: real.to_path_buf(),
+        })
+    };
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(real)
+        .map_err(refused)?;
+    let meta = file.metadata()?;
+    if !meta.is_file() {
+        return Err(refused(io::Error::other("not a file")));
+    }
+    let (tmp, f) = create_temp(real).map_err(refused)?;
+    let kept = keep_owner(&f, &meta);
+    drop(f);
+    let _ = std::fs::remove_file(&tmp);
+    kept.map_err(refused)
+}
+
+impl KnownHosts {
+    /// What replacing the changed key of `host:port` by `key` would do to `files` (the files the connection consulted;
+    /// MyXterm writes only the first), or why it is refused. Reads only (besides a probe that the file can be written).
+    /// Slow for large files: call it off the UI thread.
+    pub fn plan_replace(
+        files: &[PathBuf],
+        host: &str,
+        port: u16,
+        key: &HostKey,
+    ) -> Result<ReplacePlan, ReplaceError> {
+        validate_host_for_entry(host).map_err(|_| ReplaceRefusal::InvalidHost)?;
+        let name = lookup_name(host, port);
+        let Some(path) = files.first() else {
+            return Err(ReplaceRefusal::NotChanged.into());
+        };
+        // Every file's own rules first: a marker or a pattern anywhere refuses.
+        let mut found = Vec::new();
+        let mut own = String::new();
+        for (i, f) in files.iter().enumerate() {
+            let text = match read_bounded(f) {
+                Ok(t) => t,
+                Err(e) if truly_absent(f, &e) => String::new(),
+                Err(e) => return Err(e.into()),
+            };
+            found.push((f, host_lines(&text, f, &name)?));
+            if i == 0 {
+                own = text;
+            }
+        }
+        if !matches!(
+            KnownHosts::load(files)?.check(host, port, key),
+            HostKeyCheck::Changed { .. }
+        ) {
+            return Err(ReplaceRefusal::NotChanged.into());
+        }
+        for (f, lines) in &found[1..] {
+            if let Some(l) = lines.readable.first() {
+                return Err(ReplaceRefusal::OtherFile {
+                    path: f.to_path_buf(),
+                    line: l.line,
+                }
+                .into());
+            }
+        }
+        check_writable(&std::fs::canonicalize(path)?)?;
+        let lines = found.swap_remove(0).1;
+        // What `replace` would write, thrown away: whatever it refuses is said now, not after the user confirmed
+        // (HOST_KEY_REPLACE_R2 F1).
+        replaced_text(&own, &name, &lines, key, false)?;
+        let view = |e: &Entry| ReplaceLine {
+            line: e.line,
+            key: e
+                .key
+                .as_ref()
+                .map(|k| {
+                    (
+                        k.algorithm().as_str().to_string(),
+                        k.fingerprint(HashAlg::Sha256).to_string(),
+                    )
+                })
+                .map_err(|r| crate::keys::display_safe(r)),
+            hashed: matches!(e.hosts, Hosts::Hashed { .. }),
+            others: match &e.hosts {
+                Hosts::Hashed { .. } => Vec::new(),
+                Hosts::Patterns(p) => p
+                    .iter()
+                    .filter(|p| p.text != name)
+                    .map(|p| crate::keys::display_safe(&p.text))
+                    .collect(),
+            },
+        };
+        let (rewritten, removed) = lines
+            .entries
+            .iter()
+            .map(view)
+            .partition(|l| !l.others.is_empty());
+        Ok(ReplacePlan {
+            path: path.clone(),
+            removed,
+            rewritten,
+            kept: lines.kept.iter().map(view).collect(),
+            seen: lines.readable,
+        })
+    }
+
+    /// Replaces every readable plain key recorded for `host:port` by `key`, in one atomic write (HOST_KEY_REPLACE_R1
+    /// M1). **The only function that may take a host out of `Changed`**, and only for the very key a failed handshake
+    /// presented ([`crate::Error::HostKeyChanged`]), after a person compared and confirmed it.
+    ///
+    /// Everything is decided on a fresh read under the writers' lock. Nothing is written, and an error returned, unless:
+    /// - the host's check for `key` is `Changed` (`Known`: [`ReplaceOutcome::AlreadyKnown`], nothing written);
+    /// - no marker line of any kind and no wildcard or negation line matches the host;
+    /// - the readable plain lines for the host are **exactly** `seen` (same numbers, same text): one added, removed or
+    ///   edited since the user looked refuses;
+    /// - the new content, parsed again, does what was shown and nothing else ([`replaced_text`]).
+    ///
+    /// A line with other names loses only this host's name; a line of its own goes. Lines whose key can't be read stay.
+    /// The new line stands where the first old one stood, hashed if `hashed` or if a replaced line was. The previous
+    /// content is saved as `<name>.old`, then the file is replaced as in [`remove_lines`].
+    pub fn replace(
+        path: &Path,
+        host: &str,
+        port: u16,
+        seen: &[LineRef],
+        key: &HostKey,
+        hashed: bool,
+    ) -> Result<ReplaceOutcome, ReplaceError> {
+        validate_host_for_entry(host).map_err(|_| ReplaceRefusal::InvalidHost)?;
+        let name = lookup_name(host, port);
+        let real = std::fs::canonicalize(path)?;
+        let _lock = WriteLock::acquire(&real)?;
+        // Opened for writing too, though it is never written through: a read-only known_hosts stays untouched.
+        let mut file = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&real)
+            .map_err(|e| match e.kind() {
+                io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem => {
+                    ReplaceError::Refused(ReplaceRefusal::ReadOnly {
+                        path: path.to_path_buf(),
+                    })
+                }
+                _ => ReplaceError::Io(e),
+            })?;
+        let meta = file.metadata()?;
+        if !meta.is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "known_hosts is not a regular file",
+            )
+            .into());
+        }
+        let text = read_text(&mut file)?;
+        drop(file);
+        match KnownHosts::parse(&text).check_name(&name, key) {
+            HostKeyCheck::Changed { .. } => {}
+            HostKeyCheck::Known => return Ok(ReplaceOutcome::AlreadyKnown),
+            HostKeyCheck::Unknown(_)
+            | HostKeyCheck::Revoked(_)
+            | HostKeyCheck::CertAuthorityUnsupported(_)
+            | HostKeyCheck::Unverifiable { .. } => return Err(ReplaceRefusal::NotChanged.into()),
+        }
+        let lines = host_lines(&text, path, &name)?;
+        let mut seen = seen.to_vec();
+        seen.sort_by_key(|l| l.line);
+        if seen != lines.readable {
+            return Err(ReplaceRefusal::FileChanged.into());
+        }
+        let out = replaced_text(&text, &name, &lines, key, hashed)?;
+        replace_file(&real, &meta, text.as_bytes(), out.as_bytes()).map_err(|e| {
+            // Only its last look at the file (OpenSSH appended a line meanwhile) reports this kind.
+            if e.kind() == io::ErrorKind::InvalidData {
+                ReplaceError::Refused(ReplaceRefusal::FileChanged)
+            } else {
+                ReplaceError::Io(e)
+            }
+        })?;
+        Ok(ReplaceOutcome::Replaced)
     }
 }
 
@@ -815,7 +1347,6 @@ pub fn remove_lines(path: &Path, targets: &[LineRef]) -> io::Result<usize> {
             out.push_str(seg);
         }
     }
-    write_backup(&real, &text)?;
     replace_file(&real, &meta, text.as_bytes(), out.as_bytes())?;
     Ok(removed)
 }
@@ -949,36 +1480,76 @@ fn create_temp(real: &Path) -> io::Result<(PathBuf, std::fs::File)> {
     Ok((tmp, f))
 }
 
+/// Gives the temporary file `f` the owner, group and permission bits of the file it will replace (Unix).
+fn keep_owner(f: &std::fs::File, meta: &std::fs::Metadata) -> io::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+        let mine = f.metadata()?;
+        // The owner must be kept. The group only matters when the mode gives it access (R1 S6): a 0600 file
+        // whose group can't be kept (e.g. a setgid folder) is still rewritten.
+        let group_matters = meta.mode() & 0o070 != 0;
+        if mine.uid() != meta.uid() || (group_matters && mine.gid() != meta.gid()) {
+            std::os::unix::fs::fchown(f, Some(meta.uid()), Some(meta.gid())).map_err(|e| {
+                io::Error::new(
+                    e.kind(),
+                    format!("known_hosts belongs to another user or group and can't be rewritten keeping it ({e}); nothing was changed"),
+                )
+            })?;
+        } else if mine.gid() != meta.gid() {
+            let _ = std::os::unix::fs::fchown(f, None, Some(meta.gid()));
+        }
+        // Plain permission bits only: never carry setuid/setgid/sticky onto the new file.
+        f.set_permissions(std::fs::Permissions::from_mode(meta.mode() & 0o777))?;
+    }
+    #[cfg(not(unix))]
+    let _ = (f, meta);
+    Ok(())
+}
+
 /// Replaces `real` (whose metadata is `meta` and whose content was `old`) with `new`: temp file, fsync, the old file's
 /// mode/owner/group on Unix, a last check that `real` still holds `old` (OpenSSH may have appended a line meanwhile:
 /// then nothing is changed), atomic rename, fsync of the folder. On any failure the temp file is removed and `real` is
 /// untouched.
+///
+/// `old` is kept as `<file>.old` beside `real` (the resolved file, so a symlinked known_hosts keeps it beside
+/// its target), 0600. It is written out first but takes that name only after the last check, so a refused write leaves
+/// the previous `.old` as it was (HOST_KEY_REPLACE_R2 F9).
 fn replace_file(real: &Path, meta: &std::fs::Metadata, old: &[u8], new: &[u8]) -> io::Result<()> {
+    let (kept, mut f) = create_temp(real)?;
+    let written = f.write_all(old).and_then(|()| f.sync_all());
+    drop(f);
+    let res = written.and_then(|()| replace_checked(real, meta, old, new, &kept));
+    if res.is_err() {
+        // Gone already if it became `.old` before the failure.
+        let _ = std::fs::remove_file(&kept);
+    }
+    res
+}
+
+/// Makes a rename in `real`'s folder durable. The rename has happened, so a failure is not an error (R1 K3): it can only
+/// mean a crash right now might bring the previous file back, never a torn one.
+fn sync_folder(real: &Path) {
+    #[cfg(unix)]
+    if let Ok(dir) = std::fs::File::open(real.parent().unwrap_or(Path::new("."))) {
+        let _ = dir.sync_all();
+    }
+    #[cfg(not(unix))]
+    let _ = real;
+}
+
+/// [`replace_file`] with the backup already written to `kept`.
+fn replace_checked(
+    real: &Path,
+    meta: &std::fs::Metadata,
+    old: &[u8],
+    new: &[u8],
+    kept: &Path,
+) -> io::Result<()> {
     let (tmp, mut f) = create_temp(real)?;
     let res = (|| {
         f.write_all(new)?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::{MetadataExt, PermissionsExt};
-            let mine = f.metadata()?;
-            // The owner must be kept. The group only matters when the mode gives it access (R1 S6): a 0600 file
-            // whose group can't be kept (e.g. a setgid folder) is still rewritten.
-            let group_matters = meta.mode() & 0o070 != 0;
-            if mine.uid() != meta.uid() || (group_matters && mine.gid() != meta.gid()) {
-                std::os::unix::fs::fchown(&f, Some(meta.uid()), Some(meta.gid())).map_err(|e| {
-                    io::Error::new(
-                        e.kind(),
-                        format!("known_hosts belongs to another user or group and can't be rewritten keeping it ({e}); nothing was removed"),
-                    )
-                })?;
-            } else if mine.gid() != meta.gid() {
-                let _ = std::os::unix::fs::fchown(&f, None, Some(meta.gid()));
-            }
-            // Plain permission bits only: never carry setuid/setgid/sticky onto the new file.
-            f.set_permissions(std::fs::Permissions::from_mode(meta.mode() & 0o777))?;
-        }
-        #[cfg(not(unix))]
-        let _ = meta;
+        keep_owner(&f, meta)?;
         f.sync_all()?;
         drop(f);
         // Last check before the swap: a line OpenSSH appended since we read would be lost by the rename.
@@ -991,18 +1562,16 @@ fn replace_file(real: &Path, meta: &std::fs::Metadata, old: &[u8], new: &[u8]) -
         if current != old {
             return Err(changed_error());
         }
+        // The backup is durable before the live file is replaced.
+        rename_replacing(kept, &sibling(real, "", ".old")?)?;
+        sync_folder(real);
         rename_replacing(&tmp, real)
     })();
     if let Err(e) = res {
         let _ = std::fs::remove_file(&tmp);
         return Err(e);
     }
-    // The rename has happened, so this is a success whatever the folder fsync says (R1 K3): a failed folder sync can
-    // only mean a crash right now might bring the previous file back, never a torn one.
-    #[cfg(unix)]
-    if let Ok(dir) = std::fs::File::open(real.parent().unwrap_or(Path::new("."))) {
-        let _ = dir.sync_all();
-    }
+    sync_folder(real);
     Ok(())
 }
 
@@ -1042,32 +1611,6 @@ fn rename_replacing(from: &Path, to: &Path) -> io::Result<()> {
 #[cfg(not(windows))]
 fn rename_replacing(from: &Path, to: &Path) -> io::Result<()> {
     std::fs::rename(from, to)
-}
-
-/// `<file>.old` with the given content: written to a fresh temporary file next to it (0600), flushed, renamed over.
-/// `real` is the resolved file, so a symlinked known_hosts keeps its backup beside its target.
-fn write_backup(real: &Path, text: &str) -> io::Result<()> {
-    let old = sibling(real, "", ".old")?;
-    let (tmp, mut f) = create_temp(real)?;
-    let res = f
-        .write_all(text.as_bytes())
-        .and_then(|()| f.sync_all())
-        .and_then(|()| {
-            drop(f);
-            rename_replacing(&tmp, &old)
-        });
-    if res.is_err() {
-        let _ = std::fs::remove_file(&tmp);
-        return res;
-    }
-    // The backup must be durable before the live file is replaced.
-    // The rename has happened, so this is a success whatever the folder fsync says (R1 K3): a failed folder sync can
-    // only mean a crash right now might bring the previous file back, never a torn one.
-    #[cfg(unix)]
-    if let Ok(dir) = std::fs::File::open(real.parent().unwrap_or(Path::new("."))) {
-        let _ = dir.sync_all();
-    }
-    Ok(())
 }
 
 /// A host written into a known_hosts entry must be a single literal name: no pattern characters (a `*` would trust the key
@@ -1261,10 +1804,12 @@ mod tests {
         match kh.check("server1", 22, &key(ED_B)) {
             HostKeyCheck::Changed {
                 expected,
+                algorithm,
                 got,
                 line,
             } => {
                 assert_eq!(expected, key(ED_A).fingerprint());
+                assert_eq!(algorithm, "ssh-ed25519");
                 assert_eq!(got, key(ED_B).fingerprint());
                 assert_eq!(line, 1);
             }
@@ -1932,7 +2477,7 @@ mod tests {
     }
 
     /// A line OpenSSH appended after the removal read the file (ssh takes no lock) is not overwritten: the replace
-    /// refuses and leaves the file as it is, with no temp file behind.
+    /// refuses and leaves the file and the previous `.old` as they are, with no temp file behind.
     #[test]
     fn replace_refuses_when_the_file_changed_after_reading() {
         let dir = tempfile::tempdir().unwrap();
@@ -1944,6 +2489,7 @@ mod tests {
         // ssh appends meanwhile.
         let appended = format!("{before}c {ED_A}\n");
         std::fs::write(&path, &appended).unwrap();
+        std::fs::write(dir.path().join("known_hosts.old"), "previous\n").unwrap();
         let e = replace_file(
             &real,
             &meta,
@@ -1953,7 +2499,13 @@ mod tests {
         .unwrap_err();
         assert!(e.to_string().contains("changed"), "{e}");
         assert_eq!(std::fs::read_to_string(&path).unwrap(), appended);
-        assert_eq!(dir_names(dir.path()), ["known_hosts"]);
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join("known_hosts.old")).unwrap(),
+            "previous\n"
+        );
+        let mut names = dir_names(dir.path());
+        names.sort();
+        assert_eq!(names, ["known_hosts", "known_hosts.old"]);
     }
 
     #[cfg(unix)]
@@ -2082,5 +2634,540 @@ mod tests {
             format!("b {ED_B}\n")
         );
         assert_eq!(dir_names(dir.path()), ["known_hosts", "known_hosts.old"]);
+    }
+
+    // ---- Replacing a changed key (HOST_KEY_REPLACE_R1, tests 1-7) ----
+
+    const EC: &str = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBE67A/3mAb5jNClfrLJl3GoNXotUm0VwaEg5k4SnIosZmIPwYu4NskP7WGTcaNioFsJwaTYBPVDWv+pzt52Ph/o=";
+
+    fn seen(path: &Path, host: &str, port: u16) -> Vec<LineRef> {
+        KnownHostsFile::load(path)
+            .unwrap()
+            .lines_for_host(host, port)
+            .iter()
+            .filter(|l| l.key.is_ok())
+            .map(|l| l.removal())
+            .collect()
+    }
+
+    fn refusal<T: fmt::Debug>(r: Result<T, ReplaceError>) -> ReplaceRefusal {
+        match r.unwrap_err() {
+            ReplaceError::Refused(r) => r,
+            ReplaceError::Io(e) => panic!("expected a refusal, got {e}"),
+        }
+    }
+
+    #[test]
+    fn replace_changes_one_line_and_keeps_every_other_byte() {
+        for eol in ["\n", "\r\n"] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("known_hosts");
+            let before = format!("\u{feff}# my hosts{eol}a {ED_B}  a comment{eol}{eol}");
+            let after = format!("*.lab {RSA}{eol}  zz.lab,yy.lab {ED_B}");
+            let old = format!("{before}db {ED_A} old box{eol}{after}");
+            std::fs::write(&path, &old).unwrap();
+            let files = [path.clone()];
+            let plan = KnownHosts::plan_replace(&files, "DB", 22, &key(ED_B)).unwrap();
+            assert_eq!(plan.path, path);
+            assert_eq!(plan.removed.len(), 1);
+            assert_eq!(plan.removed[0].line, 4);
+            assert!(plan.rewritten.is_empty() && plan.kept.is_empty());
+            assert_eq!(plan.seen, seen(&path, "db", 22));
+            assert_eq!(
+                std::fs::read_to_string(&path).unwrap(),
+                old,
+                "planning only reads"
+            );
+            assert_eq!(
+                KnownHosts::replace(&path, "DB", 22, &plan.seen, &key(ED_B), false).unwrap(),
+                ReplaceOutcome::Replaced
+            );
+            assert_eq!(
+                std::fs::read_to_string(&path).unwrap(),
+                format!("{before}db {ED_B}{eol}{after}")
+            );
+            assert_eq!(
+                std::fs::read_to_string(dir.path().join("known_hosts.old")).unwrap(),
+                old
+            );
+            let kh = KnownHosts::load(&files).unwrap();
+            assert_eq!(kh.check("db", 22, &key(ED_B)), HostKeyCheck::Known);
+            assert!(matches!(
+                kh.check("db", 22, &key(ED_A)),
+                HostKeyCheck::Changed { .. }
+            ));
+        }
+        // The replaced line is the last one, without a final newline: still none.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("known_hosts");
+        std::fs::write(&path, format!("a {ED_B}\ndb {ED_A}")).unwrap();
+        let s = seen(&path, "db", 22);
+        KnownHosts::replace(&path, "db", 22, &s, &key(ED_B), false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            format!("a {ED_B}\ndb {ED_B}")
+        );
+    }
+
+    #[test]
+    fn replace_refuses_and_leaves_the_file_byte_identical() {
+        let marker = |r: &ReplaceRefusal| matches!(r, ReplaceRefusal::Marker { .. });
+        let pattern = |r: &ReplaceRefusal| matches!(r, ReplaceRefusal::Pattern { .. });
+        let not_changed = |r: &ReplaceRefusal| *r == ReplaceRefusal::NotChanged;
+        type Want<'a> = &'a dyn Fn(&ReplaceRefusal) -> bool;
+        let db = format!("db {ED_A}\n");
+        let cases: Vec<(&str, String, Want, Want)> = vec![
+            (
+                "CA for the host",
+                format!("{db}@cert-authority db {RSA}\n"),
+                &marker,
+                &marker,
+            ),
+            (
+                "CA by wildcard",
+                format!("@cert-authority * {RSA}\n{db}"),
+                &marker,
+                &marker,
+            ),
+            (
+                "CA not readable",
+                format!("{db}@cert-authority db ssh-dss AAAA\n"),
+                &marker,
+                &marker,
+            ),
+            (
+                "a marker of tomorrow",
+                format!("{db}@future-thing d? {RSA}\n"),
+                &marker,
+                &marker,
+            ),
+            // `check` already says Revoked (or can't tell): nothing to replace; the plan names the line.
+            (
+                "revoked, same key",
+                format!("{db}@revoked db {ED_B}\n"),
+                &marker,
+                &not_changed,
+            ),
+            (
+                "revoked, other key",
+                format!("{db}@revoked db {RSA}\n"),
+                &marker,
+                &marker,
+            ),
+            (
+                "revoked, unreadable",
+                format!("{db}@revoked db ssh-ed25519 AAAA\n"),
+                &marker,
+                &not_changed,
+            ),
+            ("wildcard", format!("{db}d* {RSA}\n"), &pattern, &pattern),
+            (
+                "wildcard beside the name",
+                format!("db,*.lab {ED_A}\n"),
+                &pattern,
+                &pattern,
+            ),
+            (
+                "negation",
+                format!("db,!old.lab {ED_A}\n"),
+                &pattern,
+                &pattern,
+            ),
+            (
+                "already known",
+                format!("{db}db {ED_B}\n"),
+                &not_changed,
+                &|_| false,
+            ),
+            (
+                "unknown",
+                format!("other {ED_A}\n"),
+                &not_changed,
+                &not_changed,
+            ),
+            (
+                "only unreadable",
+                "db ssh-ed25519 AAAA\n".into(),
+                &not_changed,
+                &not_changed,
+            ),
+        ];
+        for (what, text, want_plan, want) in cases {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("known_hosts");
+            std::fs::write(&path, &text).unwrap();
+            let r = refusal(KnownHosts::plan_replace(
+                std::slice::from_ref(&path),
+                "db",
+                22,
+                &key(ED_B),
+            ));
+            assert!(want_plan(&r), "{what}: plan says {r:?}");
+            let s = seen(&path, "db", 22);
+            match KnownHosts::replace(&path, "db", 22, &s, &key(ED_B), false) {
+                Ok(o) => assert_eq!((what, o), ("already known", ReplaceOutcome::AlreadyKnown)),
+                e => {
+                    let r = refusal(e);
+                    assert!(want(&r), "{what}: replace says {r:?}");
+                }
+            }
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), text, "{what}");
+            assert!(!dir.path().join("known_hosts.old").exists(), "{what}");
+        }
+    }
+
+    #[test]
+    fn replace_needs_exactly_the_lines_that_were_shown() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("known_hosts");
+        let listed = format!("db {ED_A}\nx {ED_B}\ndb {RSA}\n");
+        std::fs::write(&path, &listed).unwrap();
+        let shown = seen(&path, "db", 22);
+        assert_eq!(shown.len(), 2);
+        let check = |what: &str, text: &str, seen: &[LineRef]| {
+            std::fs::write(&path, text).unwrap();
+            assert_eq!(
+                refusal(KnownHosts::replace(
+                    &path,
+                    "db",
+                    22,
+                    seen,
+                    &key(ED_B),
+                    false
+                )),
+                ReplaceRefusal::FileChanged,
+                "{what}"
+            );
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), text, "{what}");
+            assert!(!dir.path().join("known_hosts.old").exists(), "{what}");
+        };
+        check("a line missing from what was shown", &listed, &shown[..1]);
+        check("nothing shown", &listed, &[]);
+        let edited = format!("db {ED_A} edited\nx {ED_B}\ndb {RSA}\n");
+        check("changed text", &edited, &shown);
+        let appended = format!("{listed}db {EC}\n");
+        check("a line appended after listing", &appended, &shown);
+        let moved = format!("# new\n{listed}");
+        check("lines moved", &moved, &shown);
+        check("a line gone", &format!("db {ED_A}\nx {ED_B}\n"), &shown);
+        // In the order given or not: the same set.
+        std::fs::write(&path, &listed).unwrap();
+        let reversed: Vec<LineRef> = shown.iter().rev().cloned().collect();
+        KnownHosts::replace(&path, "db", 22, &reversed, &key(ED_B), false).unwrap();
+    }
+
+    #[test]
+    fn replace_refuses_bad_names_read_only_files_and_a_second_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("known_hosts");
+        let text = format!("db {ED_A}\n");
+        std::fs::write(&path, &text).unwrap();
+        let s = seen(&path, "db", 22);
+        for bad in ["*", "db,x", "", "a b", "!db", "@revoked", "#db", "[db]"] {
+            assert_eq!(
+                refusal(KnownHosts::replace(&path, bad, 22, &s, &key(ED_B), false)),
+                ReplaceRefusal::InvalidHost,
+                "{bad:?}"
+            );
+            assert_eq!(
+                refusal(KnownHosts::plan_replace(
+                    std::slice::from_ref(&path),
+                    bad,
+                    22,
+                    &key(ED_B)
+                )),
+                ReplaceRefusal::InvalidHost
+            );
+        }
+        // The host is also recorded in a file MyXterm doesn't write.
+        let second = dir.path().join("known_hosts2");
+        std::fs::write(&second, format!("# x\ndb {RSA}\n")).unwrap();
+        assert_eq!(
+            refusal(KnownHosts::plan_replace(
+                &[path.clone(), second.clone()],
+                "db",
+                22,
+                &key(ED_B)
+            )),
+            ReplaceRefusal::OtherFile {
+                path: second.clone(),
+                line: 2
+            }
+        );
+        std::fs::write(&second, format!("@cert-authority *b {RSA}\n")).unwrap();
+        assert!(matches!(
+            refusal(KnownHosts::plan_replace(
+                &[path.clone(), second],
+                "db",
+                22,
+                &key(ED_B)
+            )),
+            ReplaceRefusal::Marker { line: 1, .. }
+        ));
+        let mut perms = std::fs::metadata(&path).unwrap().permissions();
+        perms.set_readonly(true);
+        std::fs::set_permissions(&path, perms.clone()).unwrap();
+        let writable_anyway = std::fs::OpenOptions::new().write(true).open(&path).is_ok();
+        if !writable_anyway {
+            // (root ignores the permission bits)
+            for r in [
+                KnownHosts::plan_replace(std::slice::from_ref(&path), "db", 22, &key(ED_B))
+                    .map(|_| ()),
+                KnownHosts::replace(&path, "db", 22, &s, &key(ED_B), false).map(|_| ()),
+            ] {
+                assert!(matches!(refusal(r), ReplaceRefusal::ReadOnly { .. }));
+            }
+        }
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+        assert!(!dir.path().join("known_hosts.old").exists());
+        #[allow(clippy::permissions_set_readonly_false)]
+        perms.set_readonly(false);
+        std::fs::set_permissions(&path, perms).unwrap();
+    }
+
+    /// A folder that can't be written (no temporary file, no lock file) is found by the plan, before any confirmation.
+    #[cfg(unix)]
+    #[test]
+    fn a_read_only_folder_is_refused_by_the_plan() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let sub = dir.path().join("ssh");
+        std::fs::create_dir(&sub).unwrap();
+        let path = sub.join("known_hosts");
+        std::fs::write(&path, format!("db {ED_A}\n")).unwrap();
+        std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o500)).unwrap();
+        let root = std::fs::write(sub.join("probe"), "").is_ok();
+        let r = KnownHosts::plan_replace(std::slice::from_ref(&path), "db", 22, &key(ED_B));
+        std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o700)).unwrap();
+        if !root {
+            assert!(matches!(refusal(r), ReplaceRefusal::ReadOnly { .. }));
+        }
+        assert_eq!(
+            KnownHosts::plan_replace(std::slice::from_ref(&path), "db", 22, &key(ED_B))
+                .map(|p| p.removed.len())
+                .unwrap(),
+            1
+        );
+        assert!(
+            !dir_names(&sub).iter().any(|n| n.contains(".tmp-")),
+            "the probe is removed"
+        );
+    }
+
+    #[test]
+    fn a_line_with_other_names_loses_only_this_host() {
+        for (line, host, port, rest) in [
+            (format!("a,b,[c]:2222 {ED_A} note"), "b", 22, "a,[c]:2222"),
+            (format!("a,b,[c]:2222 {ED_A} note"), "c", 2222, "a,b"),
+            (format!("a,b,B,[c]:2222 {ED_A} note"), "B", 22, "a,[c]:2222"),
+            (
+                format!("db.lab,10.0.0.5 {ED_A} note"),
+                "db.lab",
+                22,
+                "10.0.0.5",
+            ),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("known_hosts");
+            std::fs::write(&path, format!("# top\n\t{line}\nz {ED_B}\n")).unwrap();
+            let files = [path.clone()];
+            let old = KnownHosts::load(&files).unwrap();
+            let plan = KnownHosts::plan_replace(&files, host, port, &key(ED_B)).unwrap();
+            assert!(plan.removed.is_empty());
+            assert_eq!(plan.rewritten[0].others.join(","), rest);
+            KnownHosts::replace(&path, host, port, &plan.seen, &key(ED_B), false).unwrap();
+            let name = lookup_name(host, port);
+            assert_eq!(
+                std::fs::read_to_string(&path).unwrap(),
+                format!("# top\n{name} {ED_B}\n\t{rest} {ED_A} note\nz {ED_B}\n")
+            );
+            let new = KnownHosts::load(&files).unwrap();
+            for (h, p) in [
+                ("a", 22),
+                ("b", 22),
+                ("c", 2222),
+                ("db.lab", 22),
+                ("10.0.0.5", 22),
+            ] {
+                if lookup_name(h, p) == name {
+                    continue;
+                }
+                for k in [ED_A, ED_B, RSA] {
+                    assert!(
+                        same_verdict(&old.check(h, p, &key(k)), &new.check(h, p, &key(k))),
+                        "{h}:{p} changed for {k}"
+                    );
+                }
+            }
+        }
+        // What would be left must stay a plain line: a comment or a marker by accident refuses.
+        for rest in ["#a", "@revoked"] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("known_hosts");
+            let text = format!("db,{rest} {ED_A}\n");
+            std::fs::write(&path, &text).unwrap();
+            let s = seen(&path, "db", 22);
+            let refused = KnownHosts::replace(&path, "db", 22, &s, &key(ED_B), false).unwrap_err();
+            // The same words before anything is confirmed.
+            let planned =
+                KnownHosts::plan_replace(std::slice::from_ref(&path), "db", 22, &key(ED_B))
+                    .unwrap_err();
+            assert_eq!(planned.to_string(), refused.to_string());
+            assert!(planned.to_string().contains("another line"), "{planned}");
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+            assert!(!dir.path().join("known_hosts.old").exists());
+        }
+    }
+
+    #[test]
+    fn every_recorded_key_type_goes_and_one_line_comes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("known_hosts");
+        let broken = "db ssh-ed25519 AAAA";
+        std::fs::write(
+            &path,
+            format!("db {RSA}\nx {ED_A}\ndb {ED_A}\ndb {EC}\n{broken}\n"),
+        )
+        .unwrap();
+        let files = [path.clone()];
+        let plan = KnownHosts::plan_replace(&files, "db", 22, &key(ED_B)).unwrap();
+        assert_eq!(
+            plan.removed.iter().map(|l| l.line).collect::<Vec<_>>(),
+            [1, 3, 4]
+        );
+        assert_eq!(
+            plan.kept.len(),
+            1,
+            "the unreadable line is listed, and stays"
+        );
+        assert!(plan.kept[0].key.is_err());
+        KnownHosts::replace(&path, "db", 22, &plan.seen, &key(ED_B), false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            format!("db {ED_B}\nx {ED_A}\n{broken}\n")
+        );
+        let kh = KnownHosts::load(&files).unwrap();
+        for k in [RSA, ED_A, EC] {
+            assert!(
+                matches!(kh.check("db", 22, &key(k)), HostKeyCheck::Changed { .. }),
+                "an old key is never trusted again"
+            );
+        }
+    }
+
+    #[test]
+    fn hashed_lines_and_other_ports_are_replaced_in_kind() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("known_hosts");
+        let mine = hashed_field("[db]:2222", &[7; 20]);
+        let other = hashed_field("db", &[8; 20]);
+        std::fs::write(&path, format!("{mine} {ED_A}\n{other} {ED_A}\n")).unwrap();
+        let files = [path.clone()];
+        let plan = KnownHosts::plan_replace(&files, "db", 2222, &key(ED_B)).unwrap();
+        assert_eq!(plan.removed.len(), 1);
+        assert!(plan.removed[0].hashed);
+        // Asked for in clear text: the replaced line was hashed, so the new one is too.
+        KnownHosts::replace(&path, "db", 2222, &plan.seen, &key(ED_B), false).unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.starts_with("|1|") && !text.contains("db"), "{text}");
+        assert!(!text.contains(&mine));
+        assert!(text.ends_with(&format!("\n{other} {ED_A}\n")));
+        let kh = KnownHosts::load(&files).unwrap();
+        assert_eq!(kh.check("db", 2222, &key(ED_B)), HostKeyCheck::Known);
+        assert_eq!(kh.check("db", 22, &key(ED_A)), HostKeyCheck::Known);
+        // In clear text, port form; and hashed when the setting asks for it.
+        std::fs::write(&path, format!("[db]:2222 {ED_A}\ndb {ED_A}\n")).unwrap();
+        let s = seen(&path, "db", 2222);
+        KnownHosts::replace(&path, "db", 2222, &s, &key(ED_B), false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            format!("[db]:2222 {ED_B}\ndb {ED_A}\n")
+        );
+        let s = seen(&path, "db", 2222);
+        KnownHosts::replace(&path, "db", 2222, &s, &key(RSA), true).unwrap();
+        assert!(std::fs::read_to_string(&path).unwrap().starts_with("|1|"));
+    }
+
+    #[test]
+    fn of_two_writers_one_wins_and_the_other_refuses() {
+        for round in 0..12 {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("known_hosts");
+            std::fs::write(&path, format!("db {ED_A}\n")).unwrap();
+            let s = seen(&path, "db", 22);
+            let barrier = std::sync::Barrier::new(2);
+            // Two replaces with different keys, then a replace against the first-use add of another host.
+            let two = round % 2 == 0;
+            let (a, b) = std::thread::scope(|t| {
+                let a = t.spawn(|| {
+                    barrier.wait();
+                    KnownHosts::replace(&path, "db", 22, &s, &key(ED_B), false)
+                        .is_ok_and(|o| o == ReplaceOutcome::Replaced)
+                });
+                let b = t.spawn(|| {
+                    barrier.wait();
+                    if two {
+                        KnownHosts::replace(&path, "db", 22, &s, &key(RSA), false)
+                            .is_ok_and(|o| o == ReplaceOutcome::Replaced)
+                    } else {
+                        KnownHosts::add(&path, "new", 22, &key(RSA), false).is_ok()
+                    }
+                });
+                (a.join().unwrap(), b.join().unwrap())
+            });
+            let text = std::fs::read_to_string(&path).unwrap();
+            if two {
+                assert!(a != b, "exactly one replace wins");
+                assert_eq!(text, format!("db {}\n", if a { ED_B } else { RSA }));
+            } else {
+                assert!(a && b, "both are written, whoever comes first");
+                assert_eq!(text, format!("db {ED_B}\nnew {RSA}\n"));
+            }
+        }
+    }
+
+    /// Crash points: a temporary file left behind is never read as known_hosts, and a reader sees the old or the new
+    /// file at every moment, never a partial one.
+    #[test]
+    fn a_crashed_or_running_replace_never_shows_a_partial_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("known_hosts");
+        let old = format!("db {ED_A}\nx {RSA}\n");
+        std::fs::write(&path, &old).unwrap();
+        // Killed after writing half of the new content, before the rename.
+        let real = std::fs::canonicalize(&path).unwrap();
+        let (tmp, mut f) = create_temp(&real).unwrap();
+        f.write_all(format!("db {}", &ED_B[..30]).as_bytes())
+            .unwrap();
+        drop(f);
+        let files = [path.clone()];
+        let kh = KnownHosts::load(&files).unwrap();
+        assert_eq!(kh.check("db", 22, &key(ED_A)), HostKeyCheck::Known);
+        assert!(matches!(
+            kh.check("db", 22, &key(ED_B)),
+            HostKeyCheck::Changed { .. }
+        ));
+        let stop = std::sync::atomic::AtomicBool::new(false);
+        std::thread::scope(|t| {
+            t.spawn(|| {
+                while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    let kh = KnownHosts::load(&files).unwrap();
+                    let known = [ED_A, ED_B]
+                        .iter()
+                        .filter(|k| kh.check("db", 22, &key(k)) == HostKeyCheck::Known)
+                        .count();
+                    assert_eq!(known, 1, "one of the two keys at every moment");
+                    assert_eq!(kh.check("x", 22, &key(RSA)), HostKeyCheck::Known);
+                }
+            });
+            for i in 0..30 {
+                let next = if i % 2 == 0 { ED_B } else { ED_A };
+                let s = seen(&path, "db", 22);
+                KnownHosts::replace(&path, "db", 22, &s, &key(next), false).unwrap();
+            }
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        });
+        assert!(tmp.exists(), "another writer's leftover is not touched");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), old);
     }
 }

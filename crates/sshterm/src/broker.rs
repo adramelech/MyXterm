@@ -12,7 +12,8 @@
 //!   credential of that jump host's own saved session ([`JumpCredential`]); the target's secret never goes to a jump
 //!   hop and a jump host's never to another hop;
 //! - only the client-generated **password** prompt, or a **keyboard-interactive** round that is the attempt's first
-//!   question and asks exactly one no-echo question; first attempt, host key already known;
+//!   question and asks exactly one no-echo question; first attempt, host key already known (a key that replaced a
+//!   changed one just before this connection is not: HOST_KEY_REPLACE_R1 M3);
 //! - only to the hop the credential was planned for (host, port and user equal) and only inside the credential's
 //!   scope, which the vault reads from the keychain record; for a PROD session never an any-host credential;
 //! - **at most once per hop per connection**, decided before the vault is read, so a failed read never leads to a
@@ -47,6 +48,7 @@
 //!
 //! Secrets typed into cards arrive as [`Secret`]s; nothing in this module formats a secret.
 
+use crate::replaced::Withheld;
 use myxterm_ssh::{
     Answer, AuthOutcome, Broker, ConnectPhase, Connection, Error as SshError, HopLabel, HostKey,
     HostKeyStatus, KeyFileProblem, KnownHosts, MAX_ATTEMPTS, Notice, Prompt, PromptKind,
@@ -416,7 +418,8 @@ pub struct HopSummary {
     pub label: HopLabel,
     pub algorithm: String,
     pub fingerprint: String,
-    /// True when the key was in known_hosts; false when the user trusted it on this connection.
+    /// True when the key was in known_hosts; false when the user trusted it on this connection, or replaced the
+    /// host's changed key by it just before.
     pub known: bool,
     pub method: &'static str,
     /// Legacy algorithms this hop actually used (#346), in words: "key exchange diffie-hellman-group14-sha1".
@@ -429,14 +432,21 @@ pub struct Connected {
     pub hops: Vec<HopSummary>,
 }
 
-/// Host-key hard stops: always refused before any credential is sent. Disconnect is the only action (UI_SPEC §5,
-/// P0 has no replace path).
+/// Host-key hard stops: always refused before any credential is sent. Disconnect is the default action; only a changed
+/// key can be replaced, and only the very key the failed handshake presented (UI_SPEC §5, §11; HOST_KEY_REPLACE_R1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HardStop {
     Changed {
         expected: String,
+        /// Type of the recorded key (`ssh-ed25519`).
+        algorithm: String,
         got: String,
         line: usize,
+        /// The presented key itself, for [`myxterm_ssh::KnownHosts::replace`]. `None`: no way to replace it (pinned
+        /// connections never carry it: the engine decides, not the UI).
+        presented: Option<Box<HostKey>>,
+        /// The known_hosts files this connection consulted, the one MyXterm writes first.
+        files: Vec<PathBuf>,
     },
     Revoked {
         fingerprint: String,
@@ -481,14 +491,19 @@ impl Failure {
             SshError::HostKeyChanged {
                 hop,
                 expected,
+                algorithm,
                 got,
                 line,
+                presented,
             } => host_key(
                 hop,
                 HardStop::Changed {
                     expected: expected.clone(),
+                    algorithm: algorithm.clone(),
                     got: got.clone(),
                     line: *line,
+                    presented: presented.clone(),
+                    files: Vec::new(),
                 },
             ),
             SshError::HostKeyRevoked { hop, fingerprint } => host_key(
@@ -650,6 +665,9 @@ struct State {
     /// A card that asks for a credential (password, passphrase, keyboard-interactive, "send the stored password?")
     /// went to the pane.
     asked_for_credentials: bool,
+    /// Hops a person's answer was sent to (a password, keyboard-interactive answers, "send the stored password: yes"):
+    /// what ends the holds after a replaced host key (HOST_KEY_REPLACE_R2 MF1, R3 N1).
+    answered: HashSet<usize>,
 }
 
 /// What an unattended broker ([`UiBroker::unattended`]) refused to ask, so the owner can say what the user must do.
@@ -668,6 +686,8 @@ pub struct UiBroker {
     plan: SignIn,
     vault: Option<Arc<dyn Vault>>,
     save_file: Option<PathBuf>,
+    /// The known_hosts files the connection consults, for a changed key's card.
+    known_hosts: Vec<PathBuf>,
     /// The session allows legacy algorithms on its target (#346): the connected note says whether they were needed.
     legacy_allowed: bool,
     /// Nobody is there to answer (a standalone tunnel's automatic attempt, TUN-004): no card is ever queued.
@@ -745,6 +765,7 @@ impl UiBroker {
             plan,
             vault,
             save_file: target.save_file().cloned(),
+            known_hosts: target.known_hosts.clone(),
             legacy_allowed: target.legacy.any(),
             unattended,
             nobody_at_pane: target.unattended,
@@ -814,8 +835,17 @@ impl UiBroker {
         self.send(Request::Progress { hop, step });
     }
 
-    /// The engine connected; reports the hops for the identity strip.
+    /// The engine connected with this broker's sign-in; reports the hops for the identity strip.
     pub fn connected(&self, conn: &Connection) {
+        if !self.unattended && !self.nobody_at_pane {
+            crate::replaced::connected(conn.hops(), &self.state().answered);
+        }
+        self.connected_shared(conn);
+    }
+
+    /// [`UiBroker::connected`] for a tab on another tab's connection: this broker signed nothing in, so a replaced
+    /// host key's holds don't end here (HOST_KEY_REPLACE_R2 MF1).
+    pub(crate) fn connected_shared(&self, conn: &Connection) {
         let hops = conn
             .hops()
             .iter()
@@ -834,6 +864,37 @@ impl UiBroker {
         self.send(Request::Connected(Connected { hops }));
     }
 
+    /// Nobody typed anything for the target since its changed host key was replaced, and this is the first connection
+    /// to it (HOST_KEY_REPLACE_R1 M3, R2 MF2): the session's remote command, X11 and remote forwards wait. Ask before
+    /// [`UiBroker::connected`], which ends the first use.
+    pub(crate) fn withholds_acts(&self, conn: &Connection) -> Withheld {
+        let held = conn.hops().last().is_some_and(|h| {
+            h.host_key_status == HostKeyStatus::JustReplaced
+                && !self.state().answered.contains(&h.label.index)
+                && !crate::replaced::used(&h.label.host, h.label.port)
+        });
+        match held {
+            false => Withheld::No,
+            true if self.unattended || self.nobody_at_pane => Withheld::NobodyHere,
+            true => Withheld::UntilReconnect,
+        }
+    }
+
+    /// If acts are withheld, says why `what` (a sentence start) is, and what does it (`again`) when that is true; returns
+    /// what it said.
+    pub(crate) fn note_withheld(&self, held: Withheld, what: &str, again: &str) -> Option<String> {
+        let why = "this host's key was replaced just now";
+        let text = match held {
+            Withheld::No => return None,
+            Withheld::UntilReconnect => format!("{what}: {why}. {again}"),
+            Withheld::NobodyHere => {
+                format!("{what}: {why} and nobody was here for this connection.")
+            }
+        };
+        self.note(NoteLevel::Warn, text.clone());
+        Some(text)
+    }
+
     pub fn failed(&self, e: &SshError) {
         // A held "remember" secret of a hop that never finished signing in is wiped, never stored.
         {
@@ -842,11 +903,33 @@ impl UiBroker {
             st.probe = None;
             st.in_flight = None;
         }
-        self.send(Request::Failed(Failure::from_error(e)));
+        let mut failure = Failure::from_error(e);
+        if let Failure::HostKey {
+            stop: HardStop::Changed { files, .. },
+            ..
+        } = &mut failure
+        {
+            *files = self.known_hosts.clone();
+        }
+        self.send(Request::Failed(failure));
     }
 
     async fn ask(&self, ask: Ask, note: Option<String>, remember: RememberOffer) -> Reply {
         let credential = !matches!(&ask, Ask::Ssh(p) if p.kind.tag() == PromptKindTag::HostKey);
+        // The hop the answer goes to. A key file's passphrase stays on this machine: it says nothing about the host
+        // (HOST_KEY_REPLACE_R3 N1).
+        let hop = match &ask {
+            Ask::Ssh(p)
+                if matches!(
+                    p.kind.tag(),
+                    PromptKindTag::Password | PromptKindTag::KeyboardInteractive
+                ) =>
+            {
+                Some(p.hop.index)
+            }
+            Ask::ConfirmRelease { hop, .. } => Some(hop.index),
+            _ => None,
+        };
         {
             let mut st = self.state();
             if self.unattended {
@@ -873,7 +956,18 @@ impl UiBroker {
         {
             return Reply::Answer(Answer::Cancel);
         }
-        rx.await.unwrap_or(Reply::Answer(Answer::Cancel))
+        let reply = rx.await.unwrap_or(Reply::Answer(Answer::Cancel));
+        if let Some(hop) = hop
+            && matches!(
+                &reply,
+                Reply::Answer(Answer::Secret(_) | Answer::Responses(_))
+                    | Reply::AnswerAndRemember(Answer::Secret(_) | Answer::Responses(_))
+                    | Reply::Confirm(true)
+            )
+        {
+            self.state().answered.insert(hop);
+        }
+        reply
     }
 
     /// The credential planned for this hop: the target's for the target, a jump host's own for a jump hop.

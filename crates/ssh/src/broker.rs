@@ -62,6 +62,10 @@ pub enum HostKeyStatus {
     Known,
     /// Not in known_hosts; the broker accepted it for this connection. Not persisted: call [`crate::KnownHosts::add`].
     AcceptedFirstUse,
+    /// Found in known_hosts, but only because the user replaced this host's changed key just before this connection
+    /// ([`crate::ConnectConfig::replaced_host_keys`]). Never "verified before": the key was trusted seconds ago, so a
+    /// wrong click must not hand it a stored password (HOST_KEY_REPLACE_R1 M3).
+    JustReplaced,
     /// Pinned mode ([`crate::ConnectConfig::pinned_host_keys`]): the key equals the pin, which a human confirmed when
     /// granting. known_hosts was consulted only to refuse. Never reported for a key that was not pinned.
     Pinned,
@@ -72,7 +76,7 @@ impl HostKeyStatus {
     pub fn verified_before(self) -> bool {
         match self {
             HostKeyStatus::Known | HostKeyStatus::Pinned => true,
-            HostKeyStatus::AcceptedFirstUse => false,
+            HostKeyStatus::AcceptedFirstUse | HostKeyStatus::JustReplaced => false,
         }
     }
 }
@@ -446,8 +450,9 @@ pub struct Prompt {
     pub host_key: HostKey,
     /// `None` for the host-key prompt itself.
     pub host_key_status: Option<HostKeyStatus>,
-    /// True when the user accepted an unknown host key for this hop during this connection. A vault should not release
-    /// a stored secret automatically in that case (VAULT_SESSION_EDITOR_R1 §3.4).
+    /// True when the user accepted an unknown host key for this hop during this connection, or replaced its changed key
+    /// just before it. A vault should not release a stored secret automatically in that case (VAULT_SESSION_EDITOR_R1
+    /// §3.4).
     pub host_key_first_use: bool,
     /// A method on this hop already returned partial success (e.g. publickey or password accepted, more required):
     /// this question is a further factor, typically a one-time code. Never answered with a stored password, never

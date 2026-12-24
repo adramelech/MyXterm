@@ -28,6 +28,9 @@ pub trait Secrets: Send + Sync + 'static {
     /// The password of saved credential `credential`, only if its scope allows `host` and its user is `user`. `prod`:
     /// the host's session is PROD or has no environment (then an any-host credential is never released).
     fn password(&self, credential: &str, host: &str, user: &str, prod: bool) -> Option<Secret>;
+    /// Whether the host key of `host:port` was replaced and nobody signed in to it from a tab since: no saved password
+    /// goes there, although known_hosts has the key (HOST_KEY_REPLACE_R3). Asked right before a release.
+    fn host_key_replaced(&self, host: &str, port: u16) -> bool;
 }
 
 /// No stored passwords (tests, or a locked store: hosts that need one fail with "sign-in failed").
@@ -36,6 +39,9 @@ pub struct NoSecrets;
 impl Secrets for NoSecrets {
     fn password(&self, _: &str, _: &str, _: &str, _: bool) -> Option<Secret> {
         None
+    }
+    fn host_key_replaced(&self, _: &str, _: u16) -> bool {
+        false
     }
 }
 
@@ -152,6 +158,9 @@ pub fn connect_config(t: &Target, s: &ExecSettings) -> ConnectConfig {
     c
 }
 
+/// Why a host whose replaced key nobody signed in to gets no saved password.
+const KEY_REPLACED: &str = "its key was replaced and nobody has signed in to it since, so the saved password wasn't sent. Sign in to this host from a tab first, then run again";
+
 /// Answers every prompt without asking anyone (B5).
 struct RunBroker {
     endpoint: Endpoint,
@@ -160,6 +169,8 @@ struct RunBroker {
     auth: AuthPlan,
     secrets: Arc<dyn Secrets>,
     released: AtomicBool,
+    /// The saved password was held back because the host's key was replaced.
+    key_replaced: AtomicBool,
     note: Mutex<Option<String>>,
 }
 
@@ -206,6 +217,10 @@ impl Broker for RunBroker {
                         "the saved password can only be sent once, to this host's own sign-in"
                             .into(),
                     );
+                    return Answer::Cancel;
+                }
+                if self.secrets.host_key_replaced(&e.host, e.port) {
+                    self.key_replaced.store(true, Ordering::SeqCst);
                     return Answer::Cancel;
                 }
                 let prod = self.prod;
@@ -320,6 +335,7 @@ async fn run_host(
         auth: t.auth.clone(),
         secrets,
         released: AtomicBool::new(false),
+        key_replaced: AtomicBool::new(false),
         note: Mutex::new(None),
     });
     let cfg = connect_config(&t, &s);
@@ -329,6 +345,12 @@ async fn run_host(
     };
     let conn = match conn {
         Ok(c) => c,
+        // Nothing was sent and no sign-in failed: it doesn't count towards the stop after failed sign-ins.
+        Err(_) if broker.key_replaced.load(Ordering::SeqCst) => {
+            return done(HostResult::new(HostState::NotStarted {
+                failure: Failure::HostKey(KEY_REPLACED.into()),
+            }));
+        }
         Err(e) => return done(HostResult::new(classify(&e, broker.take_note()))),
     };
     gate.release(&signed_in);

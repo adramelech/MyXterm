@@ -55,7 +55,7 @@ pub use client::{
 };
 pub use config::{
     AgentConnectSpec, AgentSource, AuthMethods, ConnectConfig, HopConfig, Keepalive,
-    LegacyAlgorithms,
+    LegacyAlgorithms, ReplacedHost,
 };
 pub use connection::{Connection, ExecFailure, SftpStream, connect};
 pub use error::{Error, ErrorKind, Result};
@@ -65,7 +65,8 @@ pub use forward::{
 };
 pub use known_hosts::{
     AddOutcome, HostKey, HostKeyCheck, HostKeyPin, HostsView, KnownHostLine, KnownHosts,
-    KnownHostsFile, LineRef, SkippedLine, lookup_name, remove_lines,
+    KnownHostsFile, LineRef, ReplaceError, ReplaceLine, ReplaceOutcome, ReplacePlan,
+    ReplaceRefusal, SkippedLine, lookup_name, remove_lines,
 };
 pub use paths::{default_identity_files, default_known_hosts, default_ssh_dir};
 pub use proxy::{Proxy, ProxyAuth, ProxyKind, ProxyServer};

@@ -514,6 +514,11 @@ pub struct TerminalView {
     pending_paste: Option<PendingPaste>,
     /// A short note in the identity strip: the last Send BREAK on a serial tab, prompt navigation, copy output.
     break_note: Option<StripNote>,
+    /// A changed host key was replaced from this pane's card at this time (HH:MM), and whether the connection made
+    /// after it is up: the strip says so for that connection (HOST_KEY_REPLACE_R1 S1).
+    key_replaced: Option<(String, bool)>,
+    /// System OpenSSH ended by refusing a changed host key: the bar says where that is handled (openssh_changed.rs).
+    openssh_changed: bool,
     /// The OSC 8 link under the pointer (TERM-008): underlined; its real target is shown in the link status line.
     hover_link: Option<LinkHit>,
     /// A link waiting for the user's decision (confirm / copy first / refused), shown as a card.
@@ -1201,6 +1206,8 @@ impl TerminalView {
             plate_bounds: Default::default(),
             pending_paste: None,
             break_note: None,
+            key_replaced: None,
+            openssh_changed: false,
             hover_link: None,
             link_card: None,
             link_focus: None,
@@ -1308,6 +1315,14 @@ impl TerminalView {
         self.drop_type_ahead(cx);
         self._auth_events = Some(cx.subscribe(&auth, |this, _, ev: &AuthEvent, cx| match ev {
             AuthEvent::Changed => {
+                if let Some((_, up)) = &mut this.key_replaced
+                    && this
+                        .auth
+                        .as_ref()
+                        .is_some_and(|a| a.read(cx).connected().is_some())
+                {
+                    *up = true;
+                }
                 this.auto_sign_in_changed(cx);
                 this.settle_type_ahead(cx);
                 cx.emit(TerminalEvent::Attention);
@@ -1327,8 +1342,43 @@ impl TerminalView {
                 push_note(&mut this.notes, n.clone());
                 cx.notify();
             }
+            AuthEvent::KeyReplaced => this.connect_after_replace(cx),
         }));
         self.auth = Some(auth);
+    }
+
+    /// The user replaced this host's changed key on the card with "Replace key and connect": connects again at once.
+    /// On PROD too, without the bar's second press: that button said so (HOST_KEY_REPLACE_R1 M7).
+    fn connect_after_replace(&mut self, cx: &mut Context<Self>) {
+        self.key_replaced = Some((crate::reconnect::clock_hhmm(), false));
+        if self.auto != crate::auto_reconnect::Auto::Off {
+            self.auto = crate::auto_reconnect::Auto::Off;
+            cx.emit(TerminalEvent::AutoChanged);
+        }
+        // The stop ended the session; its exit notice may still be on its way.
+        if self.link.phase() == crate::reconnect::Phase::Live {
+            self.link.dropped(None);
+        }
+        if let Some(req) = self.link.begin() {
+            cx.emit(TerminalEvent::ReconnectRequested(req));
+        }
+        cx.notify();
+    }
+
+    /// The strip's note for the connection made right after its host key was replaced.
+    fn key_replaced_note(&self) -> Option<StripNote> {
+        let (at, up) = self.key_replaced.as_ref()?;
+        up.then(|| {
+            StripNote::new(
+                myxterm_l10n::tr!(
+                    safety,
+                    ctx = "identity strip",
+                    "host key replaced {time}",
+                    time = at.as_str()
+                ),
+                false,
+            )
+        })
     }
 
     /// The saved session this pane shows, whether it is PROD (SSH-012) and its environment for the identity strip
@@ -1893,6 +1943,8 @@ impl TerminalView {
         self.exited = false;
         self.cwd = None;
         self.break_note = None;
+        self.key_replaced = self.key_replaced.take().filter(|(_, up)| !up);
+        self.openssh_changed = false;
         self.pending_paste = None;
         self.marked = None;
         if let Some(bar) = &self.find {
@@ -2637,6 +2689,13 @@ impl TerminalView {
             self.drop_type_ahead(cx);
             self.zmodem_session_ended();
             self.link.dropped(self.session.exit_reason());
+            self.openssh_changed = matches!(&self.identity, Identity::Ssh(t) if !t.is_builtin())
+                && crate::openssh_changed::applies(
+                    self.session.exit_reason().as_deref(),
+                    || self.session.transcript(),
+                    crate::keys_view::known_hosts_path().as_deref(),
+                    myxterm_paths::known_hosts_override().is_some(),
+                );
             cx.emit(TerminalEvent::Exited);
             redraw = true;
         }
@@ -4918,7 +4977,11 @@ impl TerminalView {
                 self.identity,
                 Identity::Telnet { .. } | Identity::Serial { .. }
             );
-        let note = self.break_note.clone().filter(|_| !self.exited);
+        let note = self
+            .break_note
+            .clone()
+            .or_else(|| self.key_replaced_note())
+            .filter(|_| !self.exited);
         // What gives way, in the order of `strip_fit` (APP_REVIEW_R1 #5, BUG-087, APP-111 review M6), from the widths
         // of the strings shown, shaped: the plates, who and where and the note are never cut.
         let note_display = note.as_ref().map(StripNote::display);
@@ -6485,6 +6548,15 @@ impl TerminalView {
                 &self.bar_focus[2],
                 cx,
             ))
+            .when(self.openssh_changed, |d| {
+                d.child(
+                    div()
+                        .debug_selector(|| "rc-changed-key".into())
+                        .w_full()
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(crate::openssh_changed::sentence()),
+                )
+            })
     }
 }
 
@@ -9075,6 +9147,40 @@ mod strip_ui_tests {
         }
     }
 
+    /// HOST_KEY_REPLACE_R1 test 19 (S4): the bar's sentence about a changed key of a system-OpenSSH session is drawn
+    /// inside the bar, below its buttons, at every width, and only when asked for (openssh_changed.rs decides).
+    #[gpui::test]
+    fn the_changed_key_sentence_stays_inside_the_bar(cx: &mut TestAppContext) {
+        for right in [380.0, 580.0] {
+            let (width, left) = (1024.0, 260.0);
+            let (term, cx) = prod_ssh_pane_in(cx, "ops@db1.lab.example", width, left, right);
+            term.update(cx, |t, cx| t.drop_for_test(cx));
+            for shown in [false, true] {
+                term.update(cx, |t, cx| {
+                    t.openssh_changed = shown;
+                    cx.notify();
+                });
+                for _ in 0..2 {
+                    cx.run_until_parked();
+                    cx.simulate_mouse_move(
+                        point(px(left + 20.0), px(301.0)),
+                        None,
+                        Modifiers::none(),
+                    );
+                }
+                let line = cx.debug_bounds("rc-changed-key");
+                assert_eq!(line.is_some(), shown);
+                let Some(line) = line else { continue };
+                let bar = cx.debug_bounds("reconnect-bar").expect("bar");
+                assert!(inside(line, bar), "{line:?} in {bar:?}");
+                for id in ["rc-reconnect", "rc-duplicate", "rc-close"] {
+                    let b = cx.debug_bounds(id).expect("button");
+                    assert!(inside(b, bar) && !b.intersects(&line), "{id}");
+                }
+            }
+        }
+    }
+
     /// B45 review S2 and S1: in a 200 px split a refused PROD paste has no room for even the note's key beside a long
     /// host at its floor; a mark stays in its place inside the strip (the whole note on hover), so the refusal is
     /// never silent. (At the splits' 160 px minimum the strip itself clips its right end, the mark with it.) The
@@ -9347,6 +9453,92 @@ mod type_ahead_tests {
         tx.try_send(connected()).expect("queue");
         settle(cx);
         assert_eq!(wire.text(), "echo qa157\r");
+    }
+
+    /// HOST_KEY_REPLACE_R1 test 16: neither the stop nor its confirm step resizes the terminal under the card.
+    #[gpui::test]
+    fn the_changed_key_card_never_resizes_the_terminal(cx: &mut TestAppContext) {
+        const NEW: &str =
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+        let dir = crate::host_key_rule::TestDir::new();
+        let file = dir.known_hosts(&format!("resize.lab.example {KEY}\n"));
+        let (term, _wire, tx, cx) = pane(cx);
+        settle(cx);
+        let before = term.read_with(cx, |t, _| t.grid_size());
+        let new = HostKey::from_openssh(NEW).expect("key");
+        tx.try_send(Request::Failed(Failure::HostKey {
+            hop: HopLabel {
+                index: 0,
+                count: 1,
+                host: "resize.lab.example".into(),
+                port: 22,
+                user: "ops".into(),
+            },
+            stop: myxterm_sshterm::HardStop::Changed {
+                expected: HostKey::from_openssh(KEY).expect("key").fingerprint(),
+                algorithm: "ssh-ed25519".into(),
+                got: new.fingerprint(),
+                line: 1,
+                presented: Some(Box::new(new)),
+                files: vec![file],
+            },
+        }))
+        .expect("queue");
+        settle(cx);
+        cx.simulate_mouse_move(point(px(1.0), px(1.0)), None, Modifiers::none());
+        assert_eq!(term.read_with(cx, |t, _| t.grid_size()), before);
+        cx.executor().advance_clock(Duration::from_millis(600));
+        let at = cx.debug_bounds("hk-replace").expect("button").center();
+        cx.simulate_click(at, Modifiers::none());
+        settle(cx);
+        cx.simulate_mouse_move(point(px(1.0), px(1.0)), None, Modifiers::none());
+        assert!(cx.debug_bounds("hk-confirm").is_some(), "the confirm step");
+        assert_eq!(term.read_with(cx, |t, _| t.grid_size()), before);
+    }
+
+    /// HOST_KEY_REPLACE_R1 M7, S1: "Replace key and connect" asks for the reconnect itself, on PROD too, without the
+    /// bar's second press; the strip says so for the connection that follows it, and only for that one.
+    #[gpui::test]
+    fn replacing_a_key_reconnects_and_the_strip_says_so_for_that_connection(
+        cx: &mut TestAppContext,
+    ) {
+        let (term, _wire, tx, cx) = pane(cx);
+        term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
+        let asked = std::rc::Rc::new(std::cell::Cell::new(0));
+        let n = asked.clone();
+        let _sub = cx.update(|_, cx| {
+            cx.subscribe(&term, move |_, ev: &TerminalEvent, _| {
+                if matches!(ev, TerminalEvent::ReconnectRequested(_)) {
+                    n.set(n.get() + 1);
+                }
+            })
+        });
+        let auth = term.read_with(cx, |t, _| t.auth.clone().expect("sign-in pane"));
+        auth.update(cx, |_, cx| {
+            cx.emit(crate::auth_card::AuthEvent::KeyReplaced)
+        });
+        cx.run_until_parked();
+        assert_eq!(asked.get(), 1);
+        let note = |cx: &mut VisualTestContext| {
+            term.read_with(cx, |t, _| t.key_replaced_note().map(|n| n.text))
+        };
+        assert_eq!(note(cx), None, "not before that connection is up");
+        // A second report can't ask twice while the first is under way.
+        auth.update(cx, |_, cx| {
+            cx.emit(crate::auth_card::AuthEvent::KeyReplaced)
+        });
+        cx.run_until_parked();
+        assert_eq!(asked.get(), 1);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        let text = note(cx).expect("the note");
+        assert!(text.starts_with("host key replaced "), "{text}");
+        assert_eq!(text.len(), "host key replaced 14:02".len());
+        // The connection after it says nothing.
+        term.update(cx, |t, _| {
+            t.key_replaced = t.key_replaced.take().filter(|(_, up)| !up)
+        });
+        assert_eq!(note(cx), None);
     }
 
     /// Kept type-ahead is bounded: past 4 KiB keys are counted, not kept, and the pane says so.

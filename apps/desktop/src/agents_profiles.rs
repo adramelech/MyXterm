@@ -57,6 +57,8 @@ pub(crate) fn live_profile(
         // Whether a person is there to answer sign-in questions: how the broker asks, not where or how strongly the
         // connection is checked.
         unattended: _,
+        // Hosts whose key the human replaced for one tab's next connection; never set on a resolved session.
+        replaced: _,
         // Read from the session below (the resolved proxy drops the user name and credential on purpose), after a
         // check that both say the same (step-3d review S11).
         proxy: resolved_proxy,
@@ -206,6 +208,10 @@ impl Secrets for VaultSecrets {
         let text = std::str::from_utf8(release.secret.expose()).ok()?;
         Some(myxterm_ssh::Secret::new(text))
     }
+
+    fn host_key_replaced(&self, host: &str, port: u16) -> bool {
+        myxterm_sshterm::replaced::holds_secrets(host, port)
+    }
 }
 
 /// The paired clients file (`agent_clients.toml`), written only by the app.
@@ -325,6 +331,18 @@ mod tests {
         };
         e.ssh.engine = myxterm_sessions::Engine::Builtin;
         e
+    }
+
+    /// HOST_KEY_REPLACE_R3 N2: the app's vault for agents knows the hosts whose key was replaced on the card.
+    #[test]
+    fn agents_get_no_saved_password_for_a_replaced_host_key() {
+        const HOST: &str = "replaced-n2.lab.example";
+        assert!(!VaultSecrets.host_key_replaced(HOST, 22));
+        assert!(myxterm_sshterm::replaced::note(HOST, 22));
+        assert!(VaultSecrets.host_key_replaced("Replaced-N2.lab.example", 22));
+        assert!(!VaultSecrets.host_key_replaced(HOST, 2222), "another key");
+        myxterm_sshterm::replaced::withdraw(HOST, 22);
+        assert!(!VaultSecrets.host_key_replaced(HOST, 22));
     }
 
     #[test]

@@ -74,6 +74,24 @@ interceptor by default (false confidence).
 **Settings lock state ships in v1.0**: a top "Policy" scope exists and every setting row can render "locked by policy" (padlock, origin, reason).
 A loaded policy is always visible (path, hash, load time, locked list); a policy may tighten or disable, never silently enable. Policy *file* = P1.
 Until then, docs state that safety defaults are per-user.
+**Changed host key** (amendment 2026-12-24, SSH-004; `apps/desktop/src/auth_card/replace.rs`, `host_key_rule.rs`): the hard stop's default stays
+Disconnect. For a changed key the engine received itself, never a pinned, revoked, unreadable or unsupported one, the card also has a plain
+"Replace key…". Three acts, none by a key pressed out of habit: (1) "Replace key…"; (2) the confirm step: type the last 6 characters of the
+presented fingerprint (exact) when the host is PROD, tick "I know why this host's key changed" when it isn't; (3) the danger button "Replace key
+and connect", which is also the consent to reconnect. Not before 5 s from the moment the step is first visible in a focused window; the 5 s
+then keep running while the card's tab is in the background or the window loses focus. Enter and Space do nothing unless Tab put focus on the
+button; Enter in the field never submits; key repeat and the second click of a double-click are ignored; so is a mouse click in a step's first
+0.5 s, except on Disconnect and Back, which always act. Esc goes back; Disconnect stays visible. **PROD is per host here**: the tab's session is PROD, or any saved session with this host and port as its
+target or jump is; the card's plate and band follow that. "Always type the fingerprint" (Settings > Security, off by default, lockable; a lock
+turns it on) asks for typing on every host. The card names the hop, both fingerprints with their key types, and every known_hosts line that
+goes, is rewritten or stays. Certificate-authority and pattern lines, a read-only file and a file that changed meanwhile are refused on the card with the reason.
+Another failure under the open step discards it. After a replace the host counts as just trusted until a person's answer was sent to that hop
+(a password, keyboard-interactive answers, "send the stored password: yes"; a key file's passphrase stays local and doesn't count) on a connection that
+got through (memory only: at most until the app exits): no saved password goes to it by itself, whatever connects (a tab of either engine, a tunnel, a run-on job, an AI agent). The first
+attended connection to it runs no remote command, sets up no X11 and starts no remote forward, unless such an answer was sent to it; a note says
+so, and the next connection does them. The strip says "host key replaced HH:MM". Agent grants and run-on pins are not updated: they keep failing closed.
+Removing lines on "SSH keys and known hosts" follows the same rule: typed for a PROD host's line and for lines with a wildcard or a negation, otherwise the button
+after 5 s; Enter never confirms. A system-OpenSSH tab that ended with OpenSSH's changed-key warning gets one plain sentence naming that page, no button.
 **Identity strip in a narrow pane** (amendment 2026-12-17, APP-111 review M6; `apps/desktop/src/strip_fit.rs`): every width is the shaped width
 of the text shown, in every UI language. What gives way, first to last: the engine detail (ellipsis) · the pane buttons · the note's long form
 (its short form, then its key on the next line) · Send saved password and Send BREAK · LOG (and a failed log's buttons) · EXITED/DISCONNECTED ·
@@ -189,11 +207,11 @@ A step = one chord, key, click or continuous text entry; auth input excluded. A 
 | Flow | Ceiling | Floor / other |
 |---|---|---|
 | Quick-connect new host | 3 | first-use host key +1 deliberate key; no dialog before connecting |
-| Find & open 1 of 10k sessions | 3 | median ≤ 6 chars to rank first; ≤ 3 s; open session focused not duplicated |
+| Find & open 1 of 10k sessions | 3 | median ≤ 6 chars to rank first; ≤ 3 s; open session focused not duplicated (amendment 2026-12-24, issue #466: from the box and with Enter. In the sidebar one click shows the open tab and leaves the keyboard in the list; a double-click, there or on a Hosts card, opens another tab for a live terminal session, never for RDP, VNC or serial) |
 | Open Files for current pane | 1 | 0 extra auth prompts; bound host named before listing; first listing ≤ 500 ms LAN |
 | Start saved tunnel | 3 (palette) / 4 (view) | cold carrier session connects in the same action |
 | Run-on-N, 3 hosts, canary | 6 | **floor 3 advances** (preview, canary, continue); +1 tick per PROD host; plain Enter never executes |
-| Changed host key | 1 (Disconnect, default) | **replace path floor 3** incl. typing last 6 fingerprint chars; impossible in < 5 s; unavailable for pinned hosts |
+| Changed host key | 1 (Disconnect, default) | **replace path floor 3**: "Replace key…", then typing the last 6 fingerprint characters (PROD host, or "Always type the fingerprint" on) or a tick (every other host), then "Replace key and connect"; impossible in < 5 s; unavailable for pinned hosts (§5, amendment 2026-12-24) |
 | Import MobaXterm sessions | 2 | ≤ 60 s first launch → connected imported session; importing passwords +1 explicit choice; undo = 1 step |
 
 RC fails if a ceiling is exceeded, a floor can be bypassed (automated test replays Enter/primary chord against each safety flow), or a time target misses by > 25 %.

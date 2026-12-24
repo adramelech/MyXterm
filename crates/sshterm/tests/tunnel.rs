@@ -734,6 +734,63 @@ fn a_refused_remote_forward_closes_the_connection_and_fails() {
     });
 }
 
+/// HOST_KEY_REPLACE_R2 F2: the first remote tunnel after the server's key was replaced, signed in with nothing typed,
+/// opens nothing on the server and waits; starting it again opens it.
+#[test]
+fn a_remote_tunnel_right_after_a_replaced_key_waits_for_a_second_start() {
+    let server = TestServer::start(
+        3,
+        ServerOpts {
+            accept_none: true,
+            remote_forward: true,
+            ..Default::default()
+        },
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let t = target(
+        server.port(),
+        known_hosts(dir.path(), &server, server.port()),
+    );
+    let mut tunnel = local_tunnel(free_port(), echo());
+    tunnel.kind = Kind::Remote;
+    let events = Events::default();
+    let mut runner = events.runner();
+    assert!(myxterm_sshterm::replaced::note("127.0.0.1", server.port()));
+    let mut start = |first: bool| {
+        let mut t = t.clone();
+        t.replaced = myxterm_sshterm::replaced::pending_for(&t);
+        assert_eq!(t.replaced.len(), 1);
+        let by_hand = first.then(|| by_hand(&t, |_| secret(RIGHT)).0);
+        runner
+            .start(&tunnel, policy(), by_hand, automatic(&t, Arc::default()))
+            .unwrap();
+    };
+    for (by_hand, says) in [(false, "nobody was here"), (true, "Start the tunnel again")] {
+        start(by_hand);
+        wait_for("waiting", || {
+            matches!(
+                events.last(),
+                State::Waiting {
+                    wait: Wait::StartAgain,
+                    ..
+                }
+            )
+        });
+        let State::Waiting { reason, .. } = events.last() else {
+            unreachable!()
+        };
+        assert!(
+            reason.contains("replaced just now") && reason.contains(says),
+            "{reason}"
+        );
+        assert_eq!(server.count("tcpip-forward"), 0, "{:?}", server.events());
+    }
+    start(true);
+    wait_for("up", || events.last() == State::Up);
+    assert_eq!(server.count("tcpip-forward"), 1);
+    myxterm_sshterm::replaced::withdraw("127.0.0.1", server.port());
+}
+
 /// Fable TUNNELS_SIGN_IN M6: an automatic attempt never starts a proxy command (a program run with nobody there);
 /// the tunnel waits for Start again.
 #[test]

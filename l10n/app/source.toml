@@ -366,6 +366,11 @@ kind = "plain"
 src = "couldn't start “{program}” ({e}); set {setting}"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.04c92ac7e5ba7d86]
+kind = "safety"
+src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
+files = ["apps/desktop/src/openssh_changed.rs"]
+
 [msg.04d1bc8ce9d986a8]
 kind = "plain"
 ctx = "reconnect bar"
@@ -608,6 +613,11 @@ kind = "plain"
 src = "Couldn't hand the password to the RDP engine."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.08686aa6f91a8f59]
+kind = "safety"
+src = "Line {line} goes (hashed name): {key}"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.087b38e7ab12e782]
 kind = "plain"
 src = "Open {name}"
@@ -753,6 +763,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Stored only in the {store}, never in the sessions file."
 files = ["apps/desktop/src/password_change.rs"]
+
+[msg.0a9eab5c0a33bb24]
+kind = "safety"
+src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.0aa1f898a60eee09]
 kind = "plain"
@@ -970,6 +985,11 @@ files = ["apps/desktop/src/tab_menu_view.rs"]
 kind = "plain"
 src = "Saved sessions are unavailable right now"
 files = ["apps/desktop/src/cold.rs"]
+
+[msg.0e371591672fa0c5]
+kind = "plain"
+src = "On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.0e3ed3d714e11aec]
 kind = "plain"
@@ -1361,6 +1381,11 @@ kind = "plain"
 src = "That folder name can't be passed to a shell."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.149833e59e640843]
+kind = "safety"
+src = "Type {expected} exactly as shown, capitals included."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.14adc2f11ccb13d7]
 kind = "plain"
 src = "Can't move: {why}."
@@ -1422,7 +1447,7 @@ files = ["apps/desktop/src/agents_page.rs", "apps/desktop/src/agents_ws.rs"]
 [msg.15418ef04d3bf687]
 kind = "plain"
 src = "Enter: disconnect and close this tab"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.155bcda946baf2a1]
 kind = "plain"
@@ -1525,6 +1550,11 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "plain"
 src = "VIEW ONLY · input off"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.1653deee2231e465]
+kind = "safety"
+src = "The key wasn't replaced: {why}"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.165f273e2a1611e4]
 kind = "safety"
@@ -1721,6 +1751,11 @@ src_one = "{n} Files panel"
 src_other = "{n} Files panels"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.19807ed3b5ec1f37]
+kind = "plain"
+src = "To replace a changed host key, or to remove one from known hosts, type the end of its fingerprint on every host. Off: only for PROD hosts and lines with wildcards; elsewhere a tick or a button after 5 seconds."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.19815c74efee8406]
 kind = "plain"
 src = "Move pane to new tab"
@@ -1835,6 +1870,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.1b21f83c7ca52c7c]
+kind = "plain"
+src = "Writing known_hosts…"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.1b4b77ac82123abe]
 kind = "plain"
@@ -2164,6 +2204,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.1ebb2c2a43d3c341]
+kind = "plain"
+src = "Click an open session to go to its tab"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.1ed9e9a0ea5370b8]
 kind = "plain"
@@ -2822,7 +2867,7 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "button"
 ctx = "host key stop"
 src = "Disconnect"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.28534026be783db8]
 kind = "plain"
@@ -2946,7 +2991,7 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 ctx = "host key card"
 src = "Presented"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.2a457f833daa4eb0]
 kind = "plain"
@@ -2957,6 +3002,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "plain"
 src = "Looking for shells…"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.2a9fc4fff1d30081]
+kind = "safety"
+src = "Type {expected} (the end of the presented fingerprint) to confirm:"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.2abaa47ee4095dac]
 kind = "plain"
@@ -3346,7 +3396,7 @@ files = ["apps/desktop/src/update_view.rs"]
 [msg.301b299545131ac8]
 kind = "safety"
 src = "Host key can't be checked: not connecting"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.302443ecef3a1ebf]
 kind = "plain"
@@ -3450,6 +3500,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "toolbar text, icons only, captions"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.31db18a151fe6e3b]
+kind = "safety"
+src = "The key can't be replaced here: {path} can't be written."
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.31dd1830338025dd]
 kind = "plain"
@@ -3654,6 +3709,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "{target} via {jump}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.34c287c6889ca826]
+kind = "safety"
+src = "I know why this host's key changed"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.34c41bcf3ec24c42]
 kind = "plain"
@@ -4149,7 +4209,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.3ce30e2c32bcf749]
 kind = "safety"
 src = "{expected}  (known_hosts line {line})"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.3d084420ed5691e9]
 kind = "safety"
@@ -4822,7 +4882,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.45ecce19789c1703]
 kind = "safety"
 src = "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.4603200565f47040]
 kind = "plain"
@@ -5029,6 +5089,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "HTTP · not encrypted"
 files = ["apps/desktop/src/sidebar_tree.rs", "apps/desktop/src/web_tab.rs"]
+
+[msg.482aa01830d345b8]
+kind = "safety"
+src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.483ad28779fcccc9]
 kind = "plain"
@@ -5458,6 +5523,11 @@ kind = "plain"
 src = "Checking the server's certificate…"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.4ec505209e066cca]
+kind = "safety"
+src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.4ed319926903d925]
 kind = "plain"
 src = "Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed"
@@ -5531,7 +5601,7 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 [msg.506ebba554dada14]
 kind = "safety"
 src = "Nothing was sent to this host: no password, no key signature."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.5071807f44676e94]
 kind = "button"
@@ -5544,6 +5614,12 @@ kind = "plain"
 ctx = "permissions"
 src = "Others"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.50dad7d0dabc95dd]
+kind = "button"
+ctx = "host key stop"
+src = "Replace key…"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.50dc6279a7e8d81e]
 kind = "plain"
@@ -5711,6 +5787,11 @@ ctx = "label usage"
 src = "unused"
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.5319f6b78aff53a5]
+kind = "safety"
+src = "Tick the box first, if you know why the key changed."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.53501909f64454db]
 kind = "plain"
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
@@ -5725,6 +5806,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Demo store unavailable: {e}"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.538d7c4cc9027d3f]
+kind = "safety"
+ctx = "identity strip"
+src = "host key replaced {time}"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.53bb2957c8b94073]
 kind = "plain"
@@ -6516,6 +6603,11 @@ kind = "safety"
 src = "Press again: {discard}"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.5f7dbbf07fb92939]
+kind = "safety"
+src = "The key can't be replaced here: {path} line {line} has a wildcard or a negation, so it can cover other hosts too."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.5f80aba3bf0f1e79]
 kind = "plain"
 src = "SHA-1 signatures with my RSA key (ssh-rsa)"
@@ -6881,7 +6973,7 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 [msg.6406d96f4bf2109b]
 kind = "safety"
 src = "This host's key changed. This can mean an attack. Verify with the host owner."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.6443ed87d12b9376]
 kind = "plain"
@@ -7853,6 +7945,11 @@ kind = "safety"
 src = "{address} presented a different certificate from the one you trusted. Someone may be intercepting the connection. Nothing was sent."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.739897d5b219277e]
+kind = "safety"
+src = "Jump {n} of {total}: {address}"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.739b3dcc4a128b41]
 kind = "safety"
 src = "It will receive the master password of the database you test with."
@@ -8299,6 +8396,11 @@ src_one = "{n} of these is already open in another tab."
 src_other = "{n} of these are already open in other tabs."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.79395790698e1627]
+kind = "safety"
+src = "Line {line} stays as it is, its key can't be read: {why}"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.793da350525be6a3]
 kind = "button"
 src = "Duplicate as new tab"
@@ -8743,7 +8845,7 @@ files = ["apps/desktop/src/file_list.rs"]
 [msg.7fd62d257a618d66]
 kind = "safety"
 src = "{reason}. The built-in engine can't validate this host's key yet; the system ssh may."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.7fe836c5abf665f7]
 kind = "safety"
@@ -8756,10 +8858,16 @@ src_one = "{n} skipped ({kinds}): these session types aren't imported yet."
 src_other = "{n} skipped ({kinds}): these session types aren't imported yet."
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.7ff621db765eebc2]
+kind = "plain"
+ctx = "setting search words"
+src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.8015100ac86ee391]
 kind = "safety"
 src = "Host key can't be verified: not connecting"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.8017c8b66ecbbe6f]
 kind = "plain"
@@ -8835,6 +8943,12 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.81c6849c8e89b9a7]
+kind = "plain"
+ctx = "setting search words"
+src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.81e5596a59c0fe36]
 kind = "safety"
@@ -9190,6 +9304,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "{label} · starting"
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.8754d5ee18984766]
+kind = "safety"
+src = "Read the card first: the key can be replaced 5 seconds after this step is shown."
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.876d819c11efb2be]
 kind = "plain"
@@ -9554,6 +9673,11 @@ kind = "plain"
 src = "No saved workspaces yet. Open the tabs you work with, then Save open tabs."
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.8dbe66cee7edef24]
+kind = "safety"
+src = "What changes in {path}:"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.8dd00ab8c7d67d76]
 kind = "safety"
 src = "Security update {v} available, high severity"
@@ -9785,7 +9909,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.915c12f7e5da2371]
 kind = "safety"
 src = "Host key revoked: not connecting"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.9169d07cb4269928]
 kind = "plain"
@@ -10166,6 +10290,11 @@ kind = "plain"
 src_one = "{n} is a remote desktop (a helper or the system client each)."
 src_other = "{n} are a remote desktop (a helper or the system client each)."
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.964f84a3a67a2181]
+kind = "safety"
+src = "Nothing was replaced: known_hosts changed since it was shown. Start again to see it as it is now."
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.96564083c627ab1c]
 kind = "plain"
@@ -10881,6 +11010,11 @@ kind = "plain"
 src = "Saved “{label}” in the {store}."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.a10d353d9a99fcd2]
+kind = "safety"
+src = "Replace the recorded host key?"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.a12c89d7e98e1b67]
 kind = "plain"
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
@@ -10911,6 +11045,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a19d6a65979d3499]
+kind = "safety"
+src = "No default: no key replaces the host key by itself · Esc: back"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.a1aa563588b27aac]
 kind = "plain"
@@ -11582,6 +11721,11 @@ kind = "plain"
 src = "server.example or 192.0.2.10"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.ac18ff3cd5fc966b]
+kind = "plain"
+src = "Always type the fingerprint"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.ac21f14cca7d05ce]
 kind = "plain"
 src = "the remote host can use your keys while connected"
@@ -11804,6 +11948,12 @@ ctx = "network tools status"
 src = "Done"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.aedd91dfcd237b25]
+kind = "plain"
+ctx = "host key stop"
+src = "Reading known_hosts…"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.af12c2dbc6b51102]
 kind = "plain"
 src_one = "used by {n} session"
@@ -12023,7 +12173,7 @@ files = ["apps/desktop/src/files_panel.rs"]
 [msg.b26790b599627c4b]
 kind = "safety"
 src = "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.b2870cd495e8d075]
 kind = "plain"
@@ -12946,6 +13096,11 @@ kind = "plain"
 src = "→ {path} (a number is added if it exists) · outside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.beefd2ae7edf6501]
+kind = "safety"
+src = "Line {line} loses this name and stays for {names}: {key}"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.bf130cff3c6de604]
 kind = "plain"
 src = "The agent ({agent}) holds no keys."
@@ -13327,6 +13482,12 @@ kind = "plain"
 ctx = "setting search words"
 src = "auto reconnect, reconnect, dropped, connection lost, network, retry"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.c38fc06e77d82a1f]
+kind = "button"
+ctx = "host key stop"
+src = "Back"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.c3a6c9f41b6070b4]
 kind = "plain"
@@ -14016,6 +14177,12 @@ kind = "plain"
 src = "the remote file ended early"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.cd4c016fac603994]
+kind = "button"
+ctx = "host key stop"
+src = "Replace key and connect"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.cd8d4d55774973a9]
 kind = "plain"
 src = "Import from MobaXterm"
@@ -14375,7 +14542,7 @@ files = ["apps/desktop/src/auth_card.rs"]
 [msg.d2d25a1bcb6e1817]
 kind = "safety"
 src = "Host key changed: not connecting"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.d2f7f4a507d2dbf4]
 kind = "button"
@@ -14482,6 +14649,11 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "plain"
 src = "Make the window larger to decide"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.d45f30c6028bb9c0]
+kind = "safety"
+src = "Line {line} goes: {key}"
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.d470a0d01214401d]
 kind = "plain"
@@ -14934,6 +15106,11 @@ kind = "plain"
 src = "e.g. Lab admin, Core switches (RADIUS)"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.daee9ff70b2301ad]
+kind = "safety"
+src = "Host: {address}"
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.daf58a2d33161c28]
 kind = "plain"
 src = "telnet host is required"
@@ -15008,6 +15185,11 @@ ctx = "setting search words"
 src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.dc271c1cf97cba93]
+kind = "safety"
+src = "The key can't be replaced here: the host's name can't be written into known_hosts."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.dc45ab8a3d518895]
 kind = "plain"
 src = "Open a terminal tab first, then start logging."
@@ -15062,6 +15244,11 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "plain"
 src = "login (optional)"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.dcef3ed1161bac7c]
+kind = "safety"
+src = "MyXterm will trust the presented key for {address} from now on. Go on only if the host's owner confirmed the change and the presented fingerprint is theirs."
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.dcf0016863c709ff]
 kind = "plain"
@@ -15472,6 +15659,11 @@ ctx = "identity strip"
 src = "Send saved password “{label}”"
 files = ["apps/desktop/src/strip_fit.rs"]
 
+[msg.e21b4ff03225c760]
+kind = "safety"
+src = "The presented key is of a type never recorded for this host: {alg}."
+files = ["apps/desktop/src/auth_card/replace.rs"]
+
 [msg.e2222c26cc147ba3]
 kind = "plain"
 src = "Can't copy the ssh command: {why}."
@@ -15656,6 +15848,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Counting what the folders hold…"
 files = ["apps/desktop/src/files_panel.rs"]
+
+[msg.e46a26cf1ed9bf7d]
+kind = "safety"
+src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.e4915a904c1bc39d]
 kind = "plain"
@@ -16235,7 +16432,7 @@ files = ["apps/desktop/src/terminal_view.rs"]
 [msg.eb38f9df0601518d]
 kind = "safety"
 src = "Typing was paused while this host key is unconfirmed: nothing typed was sent."
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/auth_card/replace.rs"]
 
 [msg.eb394b265e1b3ce4]
 kind = "plain"
@@ -16446,7 +16643,7 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 ctx = "host key card"
 src = "Expected"
-files = ["apps/desktop/src/auth_card.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs"]
 
 [msg.ee87fa7bfc1646b3]
 kind = "plain"
@@ -16738,7 +16935,7 @@ files = ["apps/desktop/src/session_editor.rs"]
 [msg.f34b316a2da0a913]
 kind = "plain"
 src = "type the characters shown"
-files = ["apps/desktop/src/keys_view.rs"]
+files = ["apps/desktop/src/auth_card/replace.rs", "apps/desktop/src/keys_view.rs"]
 
 [msg.f36c6c9523e1f924]
 kind = "plain"

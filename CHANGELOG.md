@@ -6,6 +6,15 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ## [Unreleased]
 
+### Added
+- **Replace a changed host key from the card (SSH-004)**: when a server's key changed for a reason you know (reinstalled server, new hardware), the hard-stop card of a built-in SSH session now has **Replace key…** next to Disconnect. It shows the old and the new fingerprint and every known_hosts line that goes, is rewritten or stays. Then you tick "I know why this host's key changed" or, for a PROD host, type the last 6 characters of the new fingerprint. **Replace key and connect** works 5 seconds after the step opens at the earliest. The previous file is kept as known_hosts.old. After a replace no saved password goes to that host by itself, for a "Run on hosts" job or for an AI agent, until you have answered a sign-in question of that host (a key's passphrase doesn't count), and the first connection runs no saved command, sets up no X11 forwarding and starts no remote port forward by itself. See `docs/user/HOST_KEYS.md`. Hosts with a certificate-authority or wildcard line, and read-only files, are refused with the reason.
+- Settings > Security > **Always type the fingerprint** (off by default, a policy can lock it on): asks for the typed characters on every host.
+
+### Changed
+- Tools > "SSH keys and known hosts": removing a line asks for typed characters only when the line is for a PROD host or has a wildcard or a negation. Other lines are removed with the button, still 5 seconds after the card opens and never with Enter.
+- When a session that uses the system's OpenSSH ends because the host's key changed, the bar says where to handle a confirmed change.
+- **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
+
 ### Fixed
 - **Windows: a program that ended at once lost most of its text (BUG-211)**: a tab showed the first line only, for example one row of `@@@@` instead of ssh's whole "REMOTE HOST IDENTIFICATION HAS CHANGED" warning. MyXterm now reads the program's last output before it marks the tab as ended.
 - Settings > Terminal: the note about MyXterm's fonts folder now wraps inside the card instead of running past its edge (issue #391).

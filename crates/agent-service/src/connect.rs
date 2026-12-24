@@ -39,6 +39,10 @@ pub trait Secrets: Send + Sync + 'static {
         user: &str,
         used_for: SecretUse,
     ) -> Option<Secret>;
+
+    /// Whether the host key of `host:port` was replaced and nobody signed in to it by hand since: no saved password
+    /// goes there, whatever key the grant pins (HOST_KEY_REPLACE_R3 N2). Asked for every hop right before a release.
+    fn host_key_replaced(&self, host: &str, port: u16) -> bool;
 }
 
 /// No stored secrets (tests; a locked store).
@@ -54,6 +58,10 @@ impl Secrets for NoSecrets {
         _: SecretUse,
     ) -> Option<Secret> {
         None
+    }
+
+    fn host_key_replaced(&self, _: &str, _: u16) -> bool {
+        false
     }
 }
 
@@ -78,6 +86,15 @@ pub struct Releaser {
     pub needles: Arc<Mutex<Needles>>,
 }
 
+/// Why no secret is sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Refused {
+    /// The host's key was replaced and nobody signed in to it since: the store wasn't read.
+    HostKeyReplaced,
+    /// Out of scope, locked, not recorded, ...
+    NotAvailable,
+}
+
 /// Asks the store under the exact-scope rule, records the release (or the refusal), adds the secret to the needles.
 pub(crate) async fn release(
     r: &Releaser,
@@ -86,19 +103,27 @@ pub(crate) async fn release(
     port: u16,
     user: &str,
     used_for: SecretUse,
-) -> Option<Secret> {
+) -> Result<Secret, Refused> {
+    let refused = if r.secrets.host_key_replaced(host, port) {
+        Refused::HostKeyReplaced
+    } else {
+        Refused::NotAvailable
+    };
     let (secrets, c, h, u) = (
         r.secrets.clone(),
         credential.to_string(),
         host.to_string(),
         user.to_string(),
     );
-    let got = tokio::task::spawn_blocking(move || {
-        secrets.exact_scope_password(&c, &h, port, &u, used_for)
-    })
-    .await
-    .ok()
-    .flatten();
+    let got = match refused {
+        Refused::HostKeyReplaced => None,
+        Refused::NotAvailable => tokio::task::spawn_blocking(move || {
+            secrets.exact_scope_password(&c, &h, port, &u, used_for)
+        })
+        .await
+        .ok()
+        .flatten(),
+    };
     // A secret the tripwire can't hold (the run's needle store is full) is not released (re-check R2); one too short to
     // match reliably still goes to its host.
     let got = got.filter(|s| match r.needles.lock() {
@@ -111,8 +136,7 @@ pub(crate) async fn release(
         released: got.is_some(),
     })
     .await;
-    let s = got.filter(|_| recorded)?;
-    Some(s)
+    got.filter(|_| recorded).ok_or(refused)
 }
 
 /// Why a grant's pins don't make a connection.

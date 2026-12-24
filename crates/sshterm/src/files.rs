@@ -11,6 +11,7 @@
 //! failing SFTP channel closes only itself: the shell channel and the transport keep running (the pump design of
 //! `myxterm_ssh::channel`).
 
+use crate::replaced::Withheld;
 use myxterm_files::{BoxFuture, Channels, CommandOutput, OpenError, SftpIo};
 use myxterm_ssh::{ChannelEvent, Connection, Error};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -27,6 +28,11 @@ enum State {
         rt: Handle,
         /// Shells open on this connection, across every tab that shares it (SESS-106).
         shells: Arc<AtomicUsize>,
+        /// What the session does by itself was withheld on this connection ([`UiBroker::withholds_acts`]): in every
+        /// tab that shares it.
+        ///
+        /// [`UiBroker::withholds_acts`]: crate::UiBroker
+        withheld: Withheld,
     },
     /// Will never be up again (sign-in failed or cancelled, shell ended, tab closed).
     Ended(String),
@@ -63,6 +69,7 @@ pub struct SharedConnection {
     pub(crate) conn: Arc<Connection>,
     pub(crate) rt: Handle,
     pub(crate) shells: Arc<AtomicUsize>,
+    pub(crate) withheld: Withheld,
 }
 
 impl SharedConnection {
@@ -81,20 +88,23 @@ impl EngineLink {
     }
 
     pub(crate) fn set_up(&self, conn: &Arc<Connection>, rt: Handle) {
-        self.set_up_counted(conn, rt, Arc::default());
+        self.set_up_counted(conn, rt, Arc::default(), Withheld::No);
     }
 
-    /// [`EngineLink::set_up`] with the connection's shell count (shared by every tab on the connection).
+    /// [`EngineLink::set_up`] with the connection's shell count (shared by every tab on the connection) and whether the
+    /// session's own acts were withheld on it.
     pub(crate) fn set_up_counted(
         &self,
         conn: &Arc<Connection>,
         rt: Handle,
         shells: Arc<AtomicUsize>,
+        withheld: Withheld,
     ) {
         self.state.send_replace(State::Up {
             conn: Arc::downgrade(conn),
             rt,
             shells,
+            withheld,
         });
     }
 
@@ -103,12 +113,18 @@ impl EngineLink {
     /// own channel open and drops it before anything else (a fallback sign-in never pins this transport).
     pub fn shared(&self) -> Option<SharedConnection> {
         match &*self.state.borrow() {
-            State::Up { conn, rt, shells } => {
+            State::Up {
+                conn,
+                rt,
+                shells,
+                withheld,
+            } => {
                 let conn = conn.upgrade().filter(|c| !c.is_closed())?;
                 Some(SharedConnection {
                     conn,
                     rt: rt.clone(),
                     shells: shells.clone(),
+                    withheld: *withheld,
                 })
             }
             _ => None,

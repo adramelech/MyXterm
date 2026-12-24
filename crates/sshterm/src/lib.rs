@@ -27,6 +27,7 @@
 pub mod broker;
 pub mod files;
 pub mod forwards;
+pub mod replaced;
 pub mod seen_keys;
 pub mod shell;
 #[cfg(unix)]
@@ -44,6 +45,9 @@ pub use forwards::{
     ForwardCommand, ForwardControl, ForwardProbe, ForwardRule, ForwardState, ForwardStatus,
     Forwards, Listening, RuleKind,
 };
+#[cfg(feature = "test-hooks")]
+#[doc(hidden)]
+pub use shell::TEST_X11;
 pub use shell::{MAX_SHARED_SHELLS, stream_spec, stream_spec_linked, stream_spec_shared};
 pub use target::{Hop, Target};
 
