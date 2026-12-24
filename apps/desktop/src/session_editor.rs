@@ -3139,7 +3139,7 @@ impl SessionEditor {
                 .child(self.legacy_group(cx)))
                 .into_any_element(),
             Page::Network => body
-                .child(Self::row(tr!("Jump hosts"), self.input(Field::Jump), Some(tr!("ProxyJump, in order"))))
+                .child(Self::row(tr!("Jump hosts"), self.input(Field::Jump), Some(tr!("ProxyJump: every host of the chain, nearest first, with commas between them"))))
                 .child(Self::row(tr!("Connect timeout (s)"), div().w(px(96.0)).child(self.input(Field::Timeout)), None))
                 .child(self.proxy_group(cx))
                 .into_any_element(),

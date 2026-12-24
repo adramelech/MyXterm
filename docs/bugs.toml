@@ -5722,3 +5722,18 @@ status = "fixed"
 # routes. alacritty's event loop reads the PTY once more at the exit and stops, so later text was never read.
 # Fix: myxterm-pty-tap `SettlePty` holds the exit back until the output was quiet for 120 ms, at most 1 s.
 notes = "Before the fix 1 of 15 lines was shown in 40 of 40 runs on windows-latest; after it all 15, in every run. Tests: myxterm-terminal windows_tests::a_program_that_exits_at_once_keeps_its_last_lines (Windows CI) and myxterm-pty-tap settle::tests. Not checked by hand on a Windows PC."
+
+[[bug]]
+id = "BUG-217"
+title = "A jump host never signed in with the key of its own saved session"
+source = "Found while checking issue #460"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: `SshTarget::builtin` gave jump hosts OpenSSH's default identities only. A jump host's own saved session was
+# looked up for its password, never for its key file.
+# Fix: `ssh_tab::add_jump_keys` offers each jump host the key file of the one saved session that is exactly that host,
+# port and user; two such sessions are ambiguous and neither is used. Tabs and tunnels of the built-in engine.
+notes = "Confirmed on Windows and Linux with v0.1.5 (a chain of key-only servers whose keys were named only in their sessions). Not changed: the system OpenSSH engine and Run on several hosts, where a jump host uses the agent, the default keys and ~/.ssh/config. This isn't the cause of issue #460 itself (there the built-in engine works). Test: ssh_tab::tests::a_jump_host_uses_the_key_of_its_own_saved_session. Not checked by hand after the fix."

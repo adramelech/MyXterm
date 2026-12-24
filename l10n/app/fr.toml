@@ -6283,6 +6283,11 @@ src = "New host key"
 tgt = "Nouvelle clé d’hôte"
 draft = "machine"
 
+[msg.57d62a9c5b063309]
+src = "ProxyJump: every host of the chain, nearest first, with commas between them"
+tgt = "ProxyJump : tous les hôtes de la chaîne, le plus proche d’abord, séparés par des virgules"
+draft = "machine"
+
 [msg.57d7678b99b8678a]
 src = "unpacking failed ({s})"
 tgt = "échec de l’extraction ({s})"
