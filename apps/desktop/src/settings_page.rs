@@ -144,7 +144,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 54] = [
+pub(crate) const SETTINGS: [SettingDef; 55] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -909,6 +909,22 @@ pub(crate) const SETTINGS: [SettingDef; 54] = [
         }),
         needs: Needs::Now,
     },
+    // HOST_KEY_REPLACE_R1 M5: off by default; a policy that locks it turns it on (host_key_rule.rs).
+    SettingDef {
+        id: "always_type_fingerprint",
+        section: "Security", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Always type the fingerprint").into()),
+        help: Msg(|| {
+            tr!("To replace a changed host key, or to remove one from known hosts, type the end of its fingerprint on every host. Off: only for PROD hosts and lines with wildcards; elsewhere a tick or a button after 5 seconds.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // APP-101: where everything is kept, and what portable mode means for passwords. Information rows, no control.
     SettingDef {
         id: "data_location",
@@ -1170,6 +1186,9 @@ impl Workspace {
             "connect_restored" => self.connect_restored != d.connect_restored,
             "open_many_cold" => self.open_many_cold != d.open_many_cold,
             "auto_reconnect" => self.auto_reconnect != d.auto_reconnect,
+            crate::host_key_rule::SETTING => {
+                self.always_type_fingerprint != d.always_type_fingerprint
+            }
             "terminal_font" => self.term_look.font != d.terminal_font,
             "terminal_font_size" => self.term_look.size != d.terminal_font_size,
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
@@ -1242,6 +1261,10 @@ impl Workspace {
             "connect_restored" => self.connect_restored = d.connect_restored,
             "open_many_cold" => self.open_many_cold = d.open_many_cold,
             "auto_reconnect" => self.auto_reconnect = d.auto_reconnect,
+            crate::host_key_rule::SETTING => {
+                self.always_type_fingerprint = d.always_type_fingerprint;
+                self.sync_host_key_rule(cx);
+            }
             // These save and apply themselves.
             "terminal_font" => return self.set_term_font(d.terminal_font, cx),
             "terminal_font_size" => return self.set_term_size(d.terminal_font_size, cx),
@@ -1807,6 +1830,23 @@ impl Workspace {
                     cx,
                     |ws, _, cx| {
                         ws.auto_reconnect = !ws.auto_reconnect;
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element(),
+            crate::host_key_rule::SETTING => self
+                .switch(
+                    "set-always-type-fingerprint",
+                    crate::host_key_rule::always_types(
+                        self.always_type_fingerprint,
+                        locked.is_some(),
+                    ),
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        ws.always_type_fingerprint = !ws.always_type_fingerprint;
+                        ws.sync_host_key_rule(cx);
                         ws.save_settings();
                         cx.notify();
                     },
@@ -2679,7 +2719,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 54] = [
+const SETTING_RESET_IDS: [&str; 55] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2730,6 +2770,7 @@ const SETTING_RESET_IDS: [&str; 54] = [
     "reset-connect-restored",
     "reset-auto-reconnect",
     "reset-open-cold",
+    "reset-always-type-fingerprint",
     "reset-data-location",
     "reset-saved-passwords",
     "reset-updates",

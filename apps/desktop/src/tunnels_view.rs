@@ -417,11 +417,33 @@ impl TunnelsView {
                 }
                 Err(e) => Err(e.to_string()),
             },
-            Engine::Builtin => self.start_builtin(&t, window, cx),
+            Engine::Builtin => {
+                // The click that started it puts focus on the page, so the card may take it when it comes (M4). Only
+                // here, right after the click: nothing later moves focus to the page.
+                window.focus(&self.focus, cx);
+                self.start_builtin(&t, window, cx)
+            }
         };
         if let Err(e) = result {
             self.notice = Some(e);
         }
+    }
+
+    /// The user replaced the changed host key on the tunnel's card with "Replace key and connect": that press starts it
+    /// again, on PROD too (HOST_KEY_REPLACE_R1 M7). A network listener into PROD not allowed in this app run yet still
+    /// asks its own question first.
+    fn start_after_replace(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(t) = self.store.as_ref().ok().and_then(|s| s.get(id).cloned()) else {
+            return;
+        };
+        if t.engine != Engine::Builtin || self.builtin.is_running(id) {
+            return;
+        }
+        if self.is_prod(id) && t.allow_lan && !self.prod_network_allowed {
+            return self.start_by_hand(id, window, cx);
+        }
+        self.armed = None;
+        self.notice = self.start_builtin(&t, window, cx).err();
     }
 
     /// A built-in tunnel started by hand: the details of the credentials it signs in with are read first, off the UI
@@ -433,9 +455,6 @@ impl TunnelsView {
         cx: &mut Context<Self>,
     ) -> Result<(), String> {
         let plan = crate::ssh_tab::tunnel_plan(t, &self.sessions)?;
-        // The click that started it puts focus on the page, so the card may take it when it comes (M4). Only here,
-        // right after the click: nothing later moves focus to the page.
-        window.focus(&self.focus, cx);
         let unread = plan.unread_credentials();
         if unread.is_empty() {
             return self.start_planned(t, &plan, window, cx);
@@ -580,6 +599,7 @@ impl TunnelsView {
             AuthEvent::Note(n) => {
                 self.last_log.insert(id.to_string(), n.text.clone());
             }
+            AuthEvent::KeyReplaced => self.start_after_replace(id, window, cx),
         }
         cx.notify();
     }

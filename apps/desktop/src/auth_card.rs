@@ -6,7 +6,8 @@
 //! - a progress line (connecting · verifying host key · signing in · opening shell) until the shell is open;
 //! - one card at a time for the broker's questions: host key (first use), password, key passphrase,
 //!   keyboard-interactive, "send stored password?";
-//! - the host-key hard stop (changed, revoked, unverifiable, unsupported) with Disconnect as the only action;
+//! - the host-key hard stop (changed, revoked, unverifiable, unsupported) with Disconnect as the default action; only a
+//!   changed key can be replaced from it, in three deliberate acts (replace.rs);
 //! - non-blocking notes (stored password rejected, host key saved, password remembered or not, X11 status) are handed
 //!   to the terminal view ([`AuthEvent::Note`]), which shows them in a bar above the terminal: never over its first
 //!   lines;
@@ -45,6 +46,8 @@ use myxterm_sshterm::{
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
+
+mod replace;
 
 /// What happens to keys typed into a built-in-engine pane before its shell is open ([`AuthPane::type_ahead`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -180,6 +183,9 @@ pub enum AuthEvent {
     },
     /// A note for the pane's note bar (terminal_view.rs).
     Note(Note),
+    /// "Replace key and connect" replaced the changed host key: connect again now (that press was the user's, on PROD
+    /// too).
+    KeyReplaced,
 }
 
 enum Field {
@@ -308,6 +314,8 @@ pub struct AuthPane {
     /// The connection's port forwards, their states and their control (issue #335).
     forwards: Option<myxterm_sshterm::Forwards>,
     failure: Option<Failure>,
+    /// The hard stop's card: which step it is on (replace.rs). New with every failure.
+    stop: replace::Stop,
     /// An automatic reconnect's attempt reached something that needs a person (issue #327): nothing was shown.
     needs_user: Option<myxterm_ssh::PromptKindTag>,
     /// System OpenSSH: OpenSSH confirmed the sign-in ([`Request::SignedIn`]).
@@ -378,6 +386,7 @@ impl AuthPane {
             connected: None,
             forwards: None,
             failure: None,
+            stop: replace::Stop::new(cx),
             needs_user: None,
             signed_in: false,
             card_seen: false,
@@ -437,6 +446,7 @@ impl AuthPane {
             }
             Request::Failed(f) => {
                 self.failure = Some(f);
+                self.stop = replace::Stop::new(cx);
                 self.step = None;
             }
             Request::SignedIn => self.signed_in = true,
@@ -545,6 +555,8 @@ impl AuthPane {
             if !was {
                 cx.notify();
             }
+        } else if self.shows_hard_stop() {
+            self.stop.guard.typed_elsewhere(now);
         }
     }
 
@@ -559,6 +571,9 @@ impl AuthPane {
 
     /// Capture phase, before any control of the card sees the key: what type-ahead may not do (BUG-066).
     fn guard_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.active.is_none() && self.shows_hard_stop() {
+            return self.guard_stop_key(ev, window, cx);
+        }
         let k = &ev.keystroke;
         if k.modifiers.platform || k.modifiers.control {
             return; // app chords: no card acts on one
@@ -802,12 +817,8 @@ impl AuthPane {
         if k.modifiers.platform || k.modifiers.control {
             return;
         }
-        if matches!(self.failure, Some(Failure::HostKey { .. })) && self.active.is_none() {
-            if matches!(k.key.as_str(), "enter" | "escape") {
-                cx.emit(AuthEvent::CloseRequested);
-                cx.stop_propagation();
-            }
-            return;
+        if self.active.is_none() && self.shows_hard_stop() {
+            return self.stop_key_down(ev, window, cx);
         }
         let Some(a) = &self.active else { return };
         // Keys reach this only past the card's guard ([`Self::guard_key`]). No card has a single-key shortcut
@@ -1492,7 +1503,7 @@ impl AuthPane {
 
     /// An answerable card ([`CardParts`]) in its frame: the header pinned at the top, the footer at the bottom, only
     /// the body between them scrolls (BUG-180, Fable M2). The frame is never taller than the pane.
-    fn pinned_card(&self, parts: CardParts) -> gpui::Div {
+    fn pinned_card(&self, parts: CardParts, prod: bool, alert: bool) -> gpui::Div {
         let page = div()
             .id("auth-card-scroll")
             .size_full()
@@ -1503,7 +1514,8 @@ impl AuthPane {
             .flex_col()
             .gap_2()
             .children(parts.body);
-        frame(self.prod)
+        frame(prod)
+            .when(alert && !prod, |d| d.border_color(c(color::ERROR)))
             .min_h_0()
             .debug_selector(|| "auth-card-frame".into())
             .child(
@@ -1553,84 +1565,6 @@ impl AuthPane {
             None => self.scroll_field = Some(i),
         }
         cx.notify();
-    }
-
-    fn hard_stop_view(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
-        let Some(Failure::HostKey { hop, stop }) = &self.failure else {
-            return None;
-        };
-        let (title, lead, rows): (&str, String, Vec<gpui::Div>) = match stop {
-            HardStop::Changed {
-                expected,
-                got,
-                line,
-                ..
-            } => (
-                tr!(safety, "Host key changed: not connecting"),
-                tr!(safety, "This host's key changed. This can mean an attack. Verify with the host owner.").into(),
-                vec![
-                    kv(
-                        tr!(ctx = "host key card", "Expected"),
-                        tr!(
-                            safety,
-                            "{expected}  (known_hosts line {line})",
-                            expected = expected,
-                            line = line
-                        ),
-                        color::TEXT,
-                    ),
-                    kv(tr!(ctx = "host key card", "Presented"), got.clone(), color::ERROR),
-                ],
-            ),
-            HardStop::Revoked { fingerprint } => (
-                tr!(safety, "Host key revoked: not connecting"),
-                tr!(safety, "known_hosts marks the key this host presented as @revoked. This can mean an attack. Verify with the host owner.").into(),
-                vec![kv(tr!(ctx = "host key card", "Presented"), fingerprint.clone(), color::ERROR)],
-            ),
-            HardStop::Unverifiable { got, line, reason } => (
-                tr!(safety, "Host key can't be checked: not connecting"),
-                tr!(
-                    safety,
-                    "known_hosts line {line} pins this host but can't be read ({reason}), so the presented key can't be compared with it. Verify with the host owner.",
-                    line = line,
-                    reason = reason
-                ),
-                vec![kv(tr!(ctx = "host key card", "Presented"), got.clone(), color::ERROR)],
-            ),
-            HardStop::Unsupported { fingerprint, reason } => (
-                tr!(safety, "Host key can't be verified: not connecting"),
-                tr!(
-                    safety,
-                    "{reason}. The built-in engine can't validate this host's key yet; the system ssh may.",
-                    reason = reason
-                ),
-                vec![kv(tr!(ctx = "host key card", "Presented"), fingerprint.clone(), color::ERROR)],
-            ),
-        };
-        Some(
-            frame(self.prod)
-                .border_color(c(color::ERROR))
-                .child(header("status-error", title.into(), Some(hop), self.prod))
-                .child(div().text_color(c(color::TEXT)).child(lead))
-                .children(rows)
-                .child(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
-                    safety,
-                    "Nothing was sent to this host: no password, no key signature."
-                )))
-                .child(
-                    div().flex().justify_end().pt_1().child(
-                        Workspace::button(
-                            "hk-disconnect",
-                            "disconnected",
-                            tr!(button, ctx = "host key stop", "Disconnect"),
-                            true,
-                        )
-                        .h(px(26.0))
-                        .on_click(cx.listener(|_, _, _, cx| cx.emit(AuthEvent::CloseRequested))),
-                    ),
-                )
-                .child(hint(tr!("Enter: disconnect and close this tab").into())),
-        )
     }
 
     fn progress_view(&self) -> Option<gpui::Div> {
@@ -1777,27 +1711,7 @@ impl AuthPane {
                                         this.toggle_remember(cx);
                                     }
                                 }))
-                                .child(
-                                    div()
-                                        .size(px(16.0))
-                                        .flex_none()
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
-                                        .rounded(px(size::R_SM))
-                                        .when(!on, |d| {
-                                            d.bg(c(color::APP))
-                                                .border_1()
-                                                .border_color(c(color::CONTROL_BORDER))
-                                        })
-                                        .when(on, |d| {
-                                            d.bg(c(color::ACCENT_FILL)).child(icon(
-                                                "check",
-                                                12.0,
-                                                color::ON_ACCENT,
-                                            ))
-                                        }),
-                                )
+                                .child(check_mark(on))
                                 .child(
                                     div()
                                         .min_w_0()
@@ -1824,6 +1738,26 @@ impl AuthPane {
             }
         }
     }
+}
+
+/// The box of a card's checkbox.
+fn check_mark(on: bool) -> gpui::Div {
+    div()
+        .size(px(16.0))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(size::R_SM))
+        .when(!on, |d| {
+            d.bg(c(color::APP))
+                .border_1()
+                .border_color(c(color::CONTROL_BORDER))
+        })
+        .when(on, |d| {
+            d.bg(c(color::ACCENT_FILL))
+                .child(icon("check", 12.0, color::ON_ACCENT))
+        })
 }
 
 /// The line a card shows once its guard held a key back (BUG-066).
@@ -1860,8 +1794,18 @@ fn note_line(n: &str) -> gpui::Div {
 }
 
 impl Render for AuthPane {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let parts = self.card_view(cx);
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let stopped = self.active.is_none() && self.shows_hard_stop();
+        if stopped {
+            self.stop_drawn(window, cx);
+        }
+        let (parts, prod) = match self.card_view(cx) {
+            None if stopped => match self.stop_parts(cx) {
+                Some((p, prod)) => (Some(p), prod),
+                None => (None, self.prod),
+            },
+            p => (p, self.prod),
+        };
         if let Some(p) = &parts {
             self.field_rows = p.field_rows.clone();
             if let Some(i) = self.scroll_field.take()
@@ -1874,26 +1818,24 @@ impl Render for AuthPane {
         // With a card up, the banner is part of the card's scrolled body (it never squeezes the card's header or
         // buttons out of a short pane, Fable S5); otherwise it shows under the progress line or the failure.
         let parts = parts.map(|p| match self.banner_view() {
-            Some(b) => p.body(b),
-            None => p,
+            // Server text never sits inside the card that decides about a host key.
+            Some(b) if !stopped => p.body(b),
+            _ => p,
         });
         let card = match parts {
-            Some(p) => Some(self.pinned_card(p)),
-            None => self
-                .hard_stop_view(cx)
-                .or_else(|| self.other_failure_view())
-                .map(|card| {
-                    let page = div()
-                        .id("auth-card-scroll")
-                        .size_full()
-                        .overflow_y_scroll()
-                        .child(card);
-                    div()
-                        .w_full()
-                        .max_w(px(540.0))
-                        .min_h_0()
-                        .child(self.card_scroll.wrap_in(div().w_full().min_h_0(), page))
-                }),
+            Some(p) => Some(self.pinned_card(p, prod, stopped)),
+            None => self.other_failure_view().map(|card| {
+                let page = div()
+                    .id("auth-card-scroll")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .child(card);
+                div()
+                    .w_full()
+                    .max_w(px(540.0))
+                    .min_h_0()
+                    .child(self.card_scroll.wrap_in(div().w_full().min_h_0(), page))
+            }),
         };
         let banner = if self.active.is_none() && (card.is_some() || progress.is_some()) {
             self.banner_view()
@@ -1936,6 +1878,7 @@ impl Render for AuthPane {
                         .key_context("AuthCard")
                         // Before any field or button of the card: the type-ahead guard (BUG-066).
                         .capture_key_down(cx.listener(Self::guard_key))
+                        .capture_any_mouse_down(cx.listener(|p, _, _, _| p.stop_mouse_down()))
                         .on_key_down(cx.listener(Self::key_down))
                         // Clicks on a card never reach the terminal (no selection, no focus change underneath).
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

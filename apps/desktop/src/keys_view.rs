@@ -6,9 +6,10 @@
 //!   is submitted or closed. Every string read from a file or an agent is display-safe (`keys::display_safe`).
 //! - Listing runs off the UI thread; the agent is contacted only when the user asks (some agents show an unlock window).
 //! - Removing known-hosts lines is a deliberate act at the changed-host-key floor (UI_SPEC §5): a confirm card that names
-//!   every affected host and fingerprint and the consequence, the last 6 fingerprint characters typed, and not possible
-//!   within 5 s of the card opening. `@revoked` and `@cert-authority` lines are listed but never removed here. Nothing
-//!   links here from the changed-key card.
+//!   every affected host and fingerprint and the consequence, not possible within 5 s of the card opening, and never
+//!   confirmed by Enter. A line for a PROD host, or with a wildcard or a negation, also needs the last 6 fingerprint
+//!   characters typed (every line, with "Always type the fingerprint" on; HOST_KEY_REPLACE_R1 M6). `@revoked` and
+//!   `@cert-authority` lines are listed but never removed here. Nothing links here from the changed-key card.
 
 use crate::assets::icon;
 use crate::secure_input::{Again, SecureInput};
@@ -16,8 +17,9 @@ use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{c, color, size};
 use crate::workspace::{Workspace, plate};
 use gpui::{
-    App, ClipboardItem, Context, Entity, FocusHandle, Focusable, FontWeight, KeyDownEvent,
-    Subscription, Task, UniformListScrollHandle, Window, div, prelude::*, px, uniform_list,
+    App, ClickEvent, ClipboardItem, Context, Entity, FocusHandle, Focusable, FontWeight,
+    KeyDownEvent, KeyboardButton, Subscription, Task, UniformListScrollHandle, Window, div,
+    prelude::*, px, uniform_list,
 };
 use myxterm_l10n::{tr, trn};
 use myxterm_ssh::keys::{self, KeyFileEntry, KeyGenRequest, KeyScan, KeyType};
@@ -145,7 +147,10 @@ struct RemoveCard {
     lines: Vec<KnownHostLine>,
     /// What must be typed: the last 6 characters of the first readable fingerprint, else "remove".
     expected: String,
-    typed: Entity<TextInput>,
+    /// The field it is typed into; `None`: no typing for these lines (host_key_rule.rs).
+    typed: Option<Entity<TextInput>>,
+    /// The card itself: has the keyboard while nothing is typed.
+    focus: FocusHandle,
     opened: Instant,
     error: Option<CardError>,
 }
@@ -216,7 +221,7 @@ impl Focusable for KeysView {
 }
 
 /// The known_hosts file this app verifies against: the portable copy in portable mode (ADR-0010), else ~/.ssh's.
-fn known_hosts_path() -> Option<PathBuf> {
+pub(crate) fn known_hosts_path() -> Option<PathBuf> {
     myxterm_paths::known_hosts_override().or_else(myxterm_ssh::default_known_hosts)
 }
 
@@ -689,18 +694,27 @@ impl KeysView {
         if lines.is_empty() {
             return;
         }
-        let typed = cx.new(|cx| {
-            TextInput::new(tr!("type the characters shown"), "", cx)
-                .mono()
-                .max_len(16)
-        });
-        window.focus(&typed.focus_handle(cx), cx);
+        let typed = crate::host_key_rule::HostKeyRule::of(cx)
+            .types_to_remove(&lines)
+            .then(|| {
+                cx.new(|cx| {
+                    TextInput::new(tr!("type the characters shown"), "", cx)
+                        .mono()
+                        .max_len(16)
+                })
+            });
+        let focus = cx.focus_handle();
+        match &typed {
+            Some(t) => window.focus(&t.focus_handle(cx), cx),
+            None => window.focus(&focus, cx),
+        }
         self.card = Some(RemoveCard {
             title,
             expected: confirm_text(&lines),
             lines,
             typed,
-            opened: Instant::now(),
+            focus,
+            opened: cx.background_executor().now(),
             error: None,
         });
         self.notice = None;
@@ -720,12 +734,22 @@ impl KeysView {
         let Some(card) = self.card.as_mut() else {
             return;
         };
-        if card.opened.elapsed() < MIN_CONFIRM {
+        // A host of these lines became PROD (or the setting was turned on) while the card was open: ask the stricter way.
+        if card.typed.is_none()
+            && crate::host_key_rule::HostKeyRule::of(cx).types_to_remove(&card.lines)
+        {
+            let (title, lines) = (card.title.clone(), card.lines.clone());
+            return self.open_card(title, lines, window, cx);
+        }
+        let now = cx.background_executor().now();
+        if now.saturating_duration_since(card.opened) < MIN_CONFIRM {
             card.error = Some(CardError::TooSoon);
             cx.notify();
             return;
         }
-        if card.typed.read(cx).text().trim() != card.expected {
+        if let Some(typed) = &card.typed
+            && typed.read(cx).text().trim() != card.expected
+        {
             card.error = Some(CardError::Mismatch);
             cx.notify();
             return;
@@ -1873,7 +1897,10 @@ impl KeysView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
-        let focused = card.typed.focus_handle(cx).is_focused(window);
+        let focused = card
+            .typed
+            .as_ref()
+            .is_some_and(|t| t.focus_handle(cx).is_focused(window));
         let mut lines = div().flex().flex_col().gap_1();
         for l in &card.lines {
             let (alg, fp) = match &l.key {
@@ -1909,11 +1936,15 @@ impl KeysView {
                     safety,
                     "After removal, a host on these lines that has no other entry left is offered as a first use on its next connection, and whatever key the server then presents can be trusted. Remove a host key only when you know why it changed (reinstalled server, new hardware)."
                 ),
-                tr!(
-                    safety,
-                    "Type {expected} (the end of the fingerprint) to confirm:",
-                    expected = card.expected
-                ),
+                if card.typed.is_some() {
+                    tr!(
+                        safety,
+                        "Type {expected} (the end of the fingerprint) to confirm:",
+                        expected = card.expected
+                    )
+                } else {
+                    String::new()
+                },
                 match card.error {
                     None => String::new(),
                     Some(CardError::TooSoon) => tr!(
@@ -1932,6 +1963,7 @@ impl KeysView {
         let (title, body, prompt, error) = m.text;
         let original = m.original;
         div()
+            .track_focus(&card.focus)
             .on_key_down(cx.listener(Self::on_card_key))
             .p_4()
             .rounded(px(8.0))
@@ -1950,17 +1982,14 @@ impl KeysView {
             )
             .child(div().text_color(c(color::TEXT)).child(body))
             .child(lines)
-            .child(div().text_color(c(color::TEXT_SECONDARY)).child(prompt))
-            .child(crate::text_input::field_box(
-                div()
-                    .h(px(30.0))
-                    .px_2()
-                    .flex()
-                    .items_center()
-                    .child(card.typed.clone()),
-                focused,
-                true,
-            ))
+            .when_some(card.typed.clone(), |d, typed| {
+                d.child(div().text_color(c(color::TEXT_SECONDARY)).child(prompt))
+                    .child(crate::text_input::field_box(
+                        div().h(px(30.0)).px_2().flex().items_center().child(typed),
+                        focused,
+                        true,
+                    ))
+            })
             .when(!error.is_empty(), |d| {
                 d.child(div().text_color(c(color::ERROR)).child(error.clone()))
             })
@@ -1987,7 +2016,18 @@ impl KeysView {
                             tr!(button, ctx = "known hosts card", "Remove"),
                             crate::workspace::ButtonKind::Danger,
                         )
-                        .on_click(cx.listener(|this, _, window, cx| this.confirm_card(window, cx))),
+                        .debug_selector(|| "kh-confirm".into())
+                        .on_click(cx.listener(
+                            |this, ev: &ClickEvent, window, cx| {
+                                // Enter never confirms (UI_SPEC §5), not on the focused button either; Space does.
+                                if let ClickEvent::Keyboard(k) = ev
+                                    && k.button == KeyboardButton::Enter
+                                {
+                                    return;
+                                }
+                                this.confirm_card(window, cx)
+                            },
+                        )),
                     ),
             )
             .into_any_element()
@@ -2210,5 +2250,174 @@ mod tests {
             assert!(form.contains(&format!(".track_focus(&f.stop_handle({stop}, cx))")));
         }
         assert!(form.contains(".track_focus(&f.stop_handle(stop, cx))"));
+    }
+}
+
+/// HOST_KEY_REPLACE_R1 test 17 (M6): which removals are typed, and that Enter confirms neither form. Real files, a real
+/// window, a fake clock.
+#[cfg(test)]
+mod remove_tests {
+    use super::*;
+    use crate::host_key_rule::{HostKeyRule, TestDir};
+    use gpui::{KeyUpEvent, Keystroke, Modifiers, TestAppContext, VisualTestContext, px as p};
+    use myxterm_sessions::Entry;
+
+    const KEY: &str =
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIM8/1OxuVJfoJwfOegTJmVYKog1p11Ojnp0PmCJDhdF";
+
+    struct Page {
+        view: Entity<KeysView>,
+        file: PathBuf,
+        before: String,
+        _dir: TestDir,
+    }
+
+    fn page<'a>(cx: &'a mut TestAppContext, prod: &str) -> (Page, &'a mut VisualTestContext) {
+        let before = format!(
+            "db1.lab.example {KEY}\nweb1.lab.example {KEY}\n*.lab.example,!old.lab.example {KEY}\n"
+        );
+        let dir = TestDir::new();
+        let file = dir.known_hosts(&before);
+        let e = Entry {
+            id: "s1".into(),
+            host: prod.into(),
+            environment: Some("prod".into()),
+            ..Entry::default()
+        };
+        cx.update(|cx| cx.set_global(HostKeyRule::new(Some(&[&e]), false)));
+        let (view, cx) = cx.add_window_view(|_, cx| {
+            let mut v = KeysView::new(std::rc::Rc::new(|_: &App| Vec::new()), cx);
+            v.kh_path = Some(file.clone());
+            v
+        });
+        cx.simulate_resize(gpui::size(p(1100.0), p(2400.0)));
+        cx.run_until_parked();
+        let page = Page {
+            view,
+            file,
+            before,
+            _dir: dir,
+        };
+        (page, cx)
+    }
+
+    impl Page {
+        fn open(&self, line: usize, cx: &mut VisualTestContext) {
+            let lines = KnownHostsFile::load(&self.file).expect("file").lines;
+            let line = lines.into_iter().find(|l| l.line == line).expect("line");
+            self.view.update_in(cx, |v, window, cx| {
+                v.open_card(CardTitle::Line(line.line), vec![line], window, cx)
+            });
+            cx.run_until_parked();
+            draw(cx);
+        }
+
+        fn typed(&self, cx: &mut VisualTestContext) -> bool {
+            self.view
+                .read_with(cx, |v, _| v.card.as_ref().expect("card").typed.is_some())
+        }
+
+        fn now(&self) -> String {
+            std::fs::read_to_string(&self.file).expect("file")
+        }
+    }
+
+    fn draw(cx: &mut VisualTestContext) {
+        cx.simulate_mouse_move(gpui::point(p(1.0), p(1.0)), None, Modifiers::none());
+    }
+
+    fn press(cx: &mut VisualTestContext, key: &'static str) {
+        let keystroke = Keystroke::parse(key).expect("key");
+        cx.simulate_event(KeyDownEvent {
+            keystroke: keystroke.clone(),
+            is_held: false,
+            prefer_character_input: false,
+        });
+        cx.simulate_event(KeyUpEvent { keystroke });
+        cx.run_until_parked();
+    }
+
+    fn click_remove(cx: &mut VisualTestContext) {
+        draw(cx);
+        let at = cx.debug_bounds("kh-confirm").expect("the button").center();
+        cx.simulate_click(at, Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn prod_and_pattern_lines_are_typed_and_enter_never_confirms(cx: &mut TestAppContext) {
+        let (page, cx) = page(cx, "db1.lab.example");
+        for (line, typed) in [(1, true), (3, true), (2, false)] {
+            page.open(line, cx);
+            assert_eq!(page.typed(cx), typed, "line {line}");
+            // Too soon, whatever the form.
+            click_remove(cx);
+            assert_eq!(page.now(), page.before, "line {line}: before 5 seconds");
+            cx.executor().advance_clock(MIN_CONFIRM);
+            if typed {
+                click_remove(cx);
+                assert_eq!(page.now(), page.before, "line {line}: nothing typed");
+                page.view.update(cx, |v, cx| {
+                    let card = v.card.as_ref().expect("card");
+                    let end = card.expected.clone();
+                    card.typed
+                        .as_ref()
+                        .expect("field")
+                        .update(cx, |t, cx| t.set_text(&end, cx));
+                });
+                cx.run_until_parked();
+            }
+            // Enter where the card put the keyboard, then on every stop of the card, its button included.
+            for _ in 0..4 {
+                press(cx, "enter");
+                assert_eq!(page.now(), page.before, "line {line}: Enter");
+                assert!(
+                    page.view.read_with(cx, |v, _| v.card.is_some()) || page.now() == page.before
+                );
+                if page.view.read_with(cx, |v, _| v.card.is_none()) {
+                    break; // Enter on "Keep"
+                }
+                press(cx, "tab");
+            }
+            page.view
+                .update_in(cx, |v, window, cx| v.close_card(window, cx));
+            press(cx, "escape");
+        }
+        // The untyped form, confirmed with the button after 5 seconds: that line only.
+        page.open(2, cx);
+        cx.executor().advance_clock(MIN_CONFIRM);
+        click_remove(cx);
+        assert_eq!(
+            page.now(),
+            page.before
+                .lines()
+                .filter(|l| !l.starts_with("web1"))
+                .map(|l| format!("{l}\n"))
+                .collect::<String>()
+        );
+    }
+
+    /// The button itself, focused, ignores Enter; and a host that became PROD while the card was open is typed.
+    #[gpui::test]
+    fn a_host_that_becomes_prod_under_the_card_is_typed(cx: &mut TestAppContext) {
+        let (page, cx) = page(cx, "db1.lab.example");
+        page.open(2, cx);
+        cx.executor().advance_clock(MIN_CONFIRM);
+        let e = Entry {
+            id: "s2".into(),
+            host: "web1.lab.example".into(),
+            environment: Some("prod".into()),
+            ..Entry::default()
+        };
+        cx.update(|_, cx| cx.set_global(HostKeyRule::new(Some(&[&e]), false)));
+        click_remove(cx);
+        assert_eq!(page.now(), page.before);
+        assert!(page.typed(cx), "the card asks for the characters now");
+        press(cx, "escape");
+        assert!(
+            page.view.read_with(cx, |v, _| v.card.is_none()),
+            "Esc keeps the line"
+        );
+        assert_eq!(page.now(), page.before);
     }
 }

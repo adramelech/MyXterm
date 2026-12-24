@@ -311,6 +311,10 @@ pub struct Settings {
     /// built-in-engine SSH session that signs in with a key or the agent; never PROD.
     #[serde(default)]
     pub auto_reconnect: bool,
+    /// "Always type the fingerprint" (UI_SPEC §5): replacing or removing a recorded host key asks for the end of the
+    /// fingerprint on every host, not only on PROD ones. Off by default.
+    #[serde(default)]
+    pub always_type_fingerprint: bool,
     /// Settings → Terminal → Font (TERM-126): a family installed on this computer; `None` = the bundled JetBrains
     /// Mono. Kept as written even while that family isn't installed (the bundled one is drawn and the row says so),
     /// so a settings file copied between computers works again where the font exists.
@@ -612,6 +616,7 @@ impl Default for Settings {
             open_many_cold: false,
             prod_socks_proxy: true,
             auto_reconnect: false,
+            always_type_fingerprint: false,
             terminal_font: None,
             terminal_font_size: default_terminal_font_size(),
             terminal_scheme: TerminalScheme::Auto,

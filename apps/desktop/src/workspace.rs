@@ -831,6 +831,8 @@ pub struct Workspace {
     /// Settings → Workspaces → "Reconnect lost sessions automatically" (issue #327). Off by default; a policy can only
     /// keep it off.
     auto_reconnect: bool,
+    /// "Always type the fingerprint" (host_key_rule.rs).
+    always_type_fingerprint: bool,
     /// The automatic reconnect's scheduler and its one timer (workspace_auto.rs).
     auto: workspace_auto::AutoState,
     /// Settings → Terminal (TERM-126): the stored font, size and scheme, and the page's controls.
@@ -1265,6 +1267,7 @@ impl Workspace {
             open_many_cold: settings.open_many_cold,
             prod_socks_proxy: settings.prod_socks_proxy,
             auto_reconnect: settings.auto_reconnect,
+            always_type_fingerprint: settings.always_type_fingerprint,
             auto: Default::default(),
             term_look: term_settings::TermLook::from_settings(&settings),
             term_ui: term_settings::TermUi::new(cx),
@@ -9340,6 +9343,7 @@ impl Workspace {
             open_many_cold: self.open_many_cold,
             prod_socks_proxy: self.prod_socks_proxy,
             auto_reconnect: self.auto_reconnect,
+            always_type_fingerprint: self.always_type_fingerprint,
             terminal_font: self.term_look.font.clone(),
             terminal_font_size: self.term_look.size,
             terminal_scheme: self.term_look.scheme,
@@ -11618,6 +11622,7 @@ impl Workspace {
             labels,
         });
         self.rebind_open(cx);
+        self.sync_host_key_rule(cx);
         // TUN-004 (code review C3): the Tunnels page plans sign-ins and its PROD rules from the same sessions.
         if let Some(t) = self.tunnels.clone() {
             let sessions = self.session_snapshot();
@@ -11626,6 +11631,25 @@ impl Workspace {
         // MCP-001: the profiles the agent service may ask about follow the same changes.
         #[cfg(feature = "agents")]
         self.agents_sync_profiles(cx);
+    }
+
+    /// Which hosts need their fingerprint typed to replace or remove their key (HOST_KEY_REPLACE_R1 M5, M6): follows
+    /// the saved sessions, the environment labels and the setting. No readable sessions file: every host.
+    pub(super) fn sync_host_key_rule(&self, cx: &mut Context<Self>) {
+        let sessions: Option<Vec<&Entry>> = self
+            .store
+            .as_ref()
+            .map(|s| s.entries().iter().chain(self.imported.iter()).collect());
+        let always = crate::host_key_rule::always_types(
+            self.always_type_fingerprint,
+            settings_page::Policy::current()
+                .lock_of(crate::host_key_rule::SETTING)
+                .is_some(),
+        );
+        cx.set_global(crate::host_key_rule::HostKeyRule::new(
+            sessions.as_deref(),
+            always,
+        ));
     }
 
     /// Re-derives the PROD state and environment of every open terminal pane (with its Files dock and Commander)
