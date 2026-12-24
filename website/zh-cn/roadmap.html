@@ -77,7 +77,7 @@
       <p data-i18n="fact" class="lede">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源 SSH 客户端和连接管理器。最新稳定版 <data class="rel" value="v0.1.5">v0.1.5</data> 已经发布，其<a href="/zh-cn/docs/changelog#v0.1.0-limitations">已知限制</a>列在发行说明中。本页说明当前版本中已经可以使用的功能、正在审核的内容、首批用户提出的需求以及接下来的计划。计划中的日期只是大致估计，可能调整；所有功能都是免费的。</p>
       <p data-i18n="fact">状态更新于 <time datetime="2026-12-07">2026-12-07</time>。每个条目旁的状态来自<a href="/zh-cn/docs/features">功能列表</a>；<q>部分完成</q>表示它已能使用，但尚未满足其规格中的全部要求。</p>
 
-      <nav class="faq-index" aria-label="本页内容"><h2>本页内容</h2><ul><li><a href="#today">目前可用的功能</a></li><li><a href="#done-0-1-3">已完成（0.1.3）</a></li><li><a href="#done-0-1-2">已完成（0.1.2）</a></li><li><a href="#done-0-1-1">已完成（0.1.1）</a></li><li><a href="#done">已完成（0.1.0）</a></li><li><a href="#review">正在审核</a></li><li><a href="#feedback">来自用户反馈</a></li><li><a href="#rc">候选版本测试中发现的问题</a></li><li><a href="#when">接下来做什么、何时做</a></li><li><a href="#next">下一步</a></li><li><a href="#later">以后（无日期）</a></li><li><a href="#wont">我们不会做的事</a></li></ul></nav>
+      <nav class="faq-index" aria-label="本页内容"><h2>本页内容</h2><ul><li><a href="#today">目前可用的功能</a></li><li><a href="#done-0-1-3">已完成（0.1.3）</a></li><li><a href="#done-0-1-2">已完成（0.1.2）</a></li><li><a href="#done-0-1-1">已完成（0.1.1）</a></li><li><a href="#done">已完成（0.1.0）</a></li><li><a href="#review">正在审核</a></li><li><a href="#feedback">来自用户反馈</a></li><li><a href="#rc">候选版本测试中发现的问题</a></li><li><a href="#planned-0-1-6">0.1.6 计划内容</a></li><li><a href="#when">接下来做什么、何时做</a></li><li><a href="#next">下一步</a></li><li><a href="#later">以后（无日期）</a></li><li><a href="#wont">我们不会做的事</a></li></ul></nav>
 
       <section data-i18n="fact" aria-labelledby="today">
         <div class="section-head">
@@ -181,7 +181,7 @@
           <li><strong>关闭和粘贴更安全、更快捷：</strong>粘贴确认会显示要粘贴的文本（<a href="https://github.com/adramelech/MyXterm/issues/226">#226</a>）；关闭仍在运行的标签页时不再询问，PROD 除外（<a href="https://github.com/adramelech/MyXterm/issues/227">#227</a>）</li>
           <li><strong>会话：</strong>可手动排列已保存的会话（<a href="https://github.com/adramelech/MyXterm/issues/228">#228</a>）；SSH 用户名可包含 <code>@</code>（<a href="https://github.com/adramelech/MyXterm/issues/261">#261</a>）；在两种 SSH 引擎上，登录后都可用 <code>su -</code> 或 <code>sudo -i</code> 切换为 root（<a href="https://github.com/adramelech/MyXterm/issues/292">#292</a>）</li>
           <li><strong>RDP 和 VNC：</strong>RDP 保活（<a href="https://github.com/adramelech/MyXterm/issues/288">#288</a>）；VNC 默认在 MyXterm 标签页中打开，通过 SSH 隧道也一样，仅在 macOS 上手动试用过</li>
-          <li><strong>更新和安装包：</strong>更新检查默认开启，发现更新时会通知；Chocolatey 软件包（<code>choco install myxterm</code>）正在等待 Chocolatey 审核</li>
+          <li><strong>更新和安装包：</strong>更新检查默认开启，发现更新时会通知；Chocolatey 软件包（<code>choco install myxterm</code>）</li>
         </ul>
       </section>
 
@@ -223,7 +223,7 @@
           <li><strong>更多连接方式：</strong>SSH 隧道、串口控制台、Telnet、mosh <span class="st st-partial">部分完成</span> <span class="id">TUN-001</span> <span class="id">SER-001</span> <span class="id">PROTO-001</span> <span class="id">PROTO-002</span>；RDP 默认在内置标签页中打开 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；VNC，以及你选择时的 RDP，使用系统客户端 <span class="st st-partial">部分完成</span> <span class="id">SESS-111</span></li>
           <li><strong>应用：</strong>深色、浅色和高对比度主题、命令面板、网络工具箱、默认开启且可关闭的更新检查、便携模式</li>
           <li><strong>11月29日已完成：</strong>内置 SSH 引擎优先使用后量子 ML-KEM 密钥交换 <span class="st st-partial">部分完成</span> <span class="id">SSH-106</span>；通过 OSC 52 接收远端剪贴板，带保护 <span class="st st-partial">部分完成</span> <span class="id">TERM-007</span>；Cmd/Ctrl 点击网址；通过 SOCKS5、HTTP CONNECT 和代理命令连接 SSH，跳板机之前也可使用 <span class="st st-partial">部分完成</span> <span class="id">SSH-010</span>；在多台主机上运行同一条命令，带预览、先在金丝雀主机上运行并分组显示结果 <span class="st st-partial">部分完成</span> <span class="id">AUTO-002</span>；为不支持 SFTP 的设备提供 SCP，仅支持单个文件 <span class="st st-partial">部分完成</span> <span class="id">SFTP-002</span></li>
-          <li><strong>构建：</strong>每次合并后都会生成新的预览版，只有所有安装包（共 <data class="fcount" value="packages">14</data> 个）都通过检查才会发布；下载的文件在干净的 Windows 上能够启动，在 macOS 上打开时不会提示“已损坏”；Microsoft Store 软件包已于2026年12月4日提交，正在等待认证 <span class="st st-partial">部分完成</span> <span class="id">APP-102</span></li>
+          <li><strong>构建：</strong>每次合并后都会生成新的预览版，只有所有安装包（共 <data class="fcount" value="packages">14</data> 个）都通过检查才会发布；下载的文件在干净的 Windows 上能够启动，在 macOS 上打开时不会提示“已损坏”；Microsoft Store 软件包已于 2026年12月22日在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 上架 <span class="st st-partial">部分完成</span> <span class="id">APP-102</span></li>
           <li><strong>11月30日已完成：</strong>两种 SSH 引擎都支持 X11 转发，默认不信任 <span class="st st-partial">部分完成</span> <span class="id">SSH-018</span>，并能找到本地 X 服务器 <span class="st st-partial">部分完成</span> <span class="id">PROTO-005</span>；“SSH 密钥”标签页，可生成密钥、查看代理中的密钥和已知主机，并将公钥部署到主机 <span class="st st-partial">部分完成</span> <span class="id">SSH-014</span> <span class="id">SSH-111</span>；SFTP 传输在慢速链路上不再超时，能及时取消，在高延迟网络上上传更快 <span class="st st-partial">部分完成</span> <span class="id">SFTP-001</span></li>
           <li><strong>12月1日已完成：</strong>标签页菜单（复制、重命名、断开连接但保留标签页、关闭其他标签页），以及可通过拖动或按键调整顺序的标签页 <span class="st st-partial">部分完成</span> <span class="id">TERM-003</span>；按会话设置的日志，以及将输出保存为文件或 HTML <span class="st st-partial">部分完成</span> <span class="id">TERM-014</span>；会显示真实地址的终端链接，以及用于在提示符之间跳转的命令标记 <span class="st st-partial">部分完成</span> <span class="id">TERM-008</span> <span class="id">TERM-010</span>；终端内的 ZMODEM 传输 <span class="st st-partial">部分完成</span> <span class="id">XFER-101</span>；记住 SSH 密码，现在在 macOS 和 Linux 上使用系统 ssh 时也可用 <span class="st st-partial">部分完成</span> <span class="id">VAULT-101</span>；安装 XQuartz 后无需注销即可使用 X11 <span class="st st-partial">部分完成</span> <span class="id">PROTO-005</span>；保存主机密钥不再影响同时打开的连接</li>
           <li><strong>12月2日已完成：</strong>标签页内的 RDP，现在支持无 NLA 的 TLS、图形管线和 GNOME 服务器 <span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span>；已保存的 RDP 会话默认在这个内置标签页中打开，系统 RDP 应用仍可选用（<a href="https://github.com/adramelech/MyXterm/pull/93">#93</a>）；命名工作区，可保存标签页和拆分布局，并以冷标签页恢复，仅在你要求时才连接 <span class="st st-partial">部分完成</span> <span class="id">WS-001</span>；RDP 标签页中的文本和文件复制粘贴（<a href="https://github.com/adramelech/MyXterm/pull/74">#74</a>）；崩溃报告只保留在你的电脑上（<a href="https://github.com/adramelech/MyXterm/pull/83">#83</a>）；保存过程中崩溃时，设置和会话文件也不会损坏（<a href="https://github.com/adramelech/MyXterm/pull/73">#73</a>）；SSH 流量控制，快速的远程命令不会再淹没标签页（<a href="https://github.com/adramelech/MyXterm/pull/80">#80</a>）；用于签署更新通知的密钥，使第一个候选版本起的构建都能接收更新通知（<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>）；应用级威胁模型（<a href="https://github.com/adramelech/MyXterm/pull/92">#92</a>），以及每次 CI 运行都对终端和 ZMODEM 解析器做模糊测试（<a href="https://github.com/adramelech/MyXterm/pull/91">#91</a>）；针对第三方声明、打包和安装的发布检查（<a href="https://github.com/adramelech/MyXterm/pull/84">#84</a>）</li>
@@ -289,6 +289,36 @@
         </ul>
       </section>
 
+      <section data-i18n="fact" aria-labelledby="planned-0-1-6">
+        <h2 id="planned-0-1-6">0.1.6 计划内容</h2>
+        <p>这是 0.1.5 之后的计划。这里的一切都处于计划阶段，没有一项已完成。顺序可能调整，较小的事项可能推迟到 0.1.7。已合并到 0.1.6：Windows 便携版又可以自行更新了（<a href="https://github.com/adramelech/MyXterm/issues/435">#435</a>），网站也提供更新元数据的签名副本，因此即使 GitHub 很慢或无法访问，检查更新仍然可用。</p>
+        <ol>
+          <li><strong>导入 MobaXterm 时带上已保存的密码和密钥路径。</strong>需要您主动启用。您输入 MobaXterm 主密码，密码会直接存入系统钥匙串，解密后的内容不会写入磁盘。</li>
+          <li>SSH 会话的<strong>服务器监视器</strong>：CPU、内存、磁盘、网络和占用最高的进程。只读；仅在面板打开时才轮询。</li>
+          <li><strong>一次性验证码（TOTP 和 HOTP）</strong>保存在系统钥匙串中，支持二维码导入。验证码只会填入与其绑定的主机。</li>
+          <li><strong>传输队列</strong>，支持暂停、继续和重试。</li>
+          <li><strong>无需下载即可预览远程文件</strong>：文本、JSON、CSV 和图片。</li>
+          <li>终端行旁的<strong>时间戳</strong>；点击 IP 地址或 host:port 即可打开会话。</li>
+          <li>终端的<strong>背景图片和半透明效果</strong>。默认关闭。主机身份条和 PROD 标记始终保持不透明。</li>
+          <li><strong>从 Xshell 和 WindTerm 导入。</strong></li>
+          <li><strong>将全部设置加密导出</strong>到一个文件。除非勾选“包含机密”，否则不包含密码；勾选后，密码会存放在加密文件内。</li>
+          <li><strong>会话侧边栏：</strong>拖动调整宽度（会记住宽度）、手动排列文件夹顺序，以及自定义分区标题（<a href="https://github.com/adramelech/MyXterm/issues/448">#448</a>）。</li>
+          <li><strong>Windows ARM64 版本</strong>，以及面向较旧系统的 Linux 版本（glibc 2.31，Ubuntu 20.04）。</li>
+          <li><strong>RDP 在 125% 及其他非整数 Windows 缩放下不再出现细线和模糊：</strong>远程桌面按您屏幕的实际像素尺寸一比一绘制（<a href="https://github.com/adramelech/MyXterm/issues/354">#354</a>）。</li>
+          <li><strong>本地 Shell 选择器：</strong><code>/etc/shells</code> 中的每个 Shell 都以自己的名称列出，以下拉列表显示，并可输入自定义 Shell 路径（<a href="https://github.com/adramelech/MyXterm/issues/456">#456</a>）。</li>
+          <li><strong>没有密码的 RDP 账户：</strong>新增一个选项，表明空密码是有意设置的（<a href="https://github.com/adramelech/MyXterm/issues/471">#471</a>）。远程桌面标签页处于焦点时，Win+R 等 <strong>Windows 键组合</strong>会发送到远程桌面，并可通过菜单项发送 Ctrl+Alt+Del（<a href="https://github.com/adramelech/MyXterm/issues/462">#462</a>）。</li>
+          <li><strong>带密码的 PuTTY 密钥（.ppk）：</strong>MyXterm 会询问密钥密码；目前会跳过这类密钥。</li>
+          <li><strong>询问登录凭据：</strong>仅用主机名连接时会询问用户名和密码，已保存的 SSH 会话也可以设为每次都询问（<a href="https://github.com/adramelech/MyXterm/issues/465">#465</a>）。</li>
+          <li><strong>在会话侧边栏中单击</strong>主机会切换到该主机已打开的标签页，双击则打开新标签页（<a href="https://github.com/adramelech/MyXterm/issues/466">#466</a>）。</li>
+          <li><strong>在 PROD 标签页中右键粘贴</strong>将成为可选项，默认关闭。PROD 对粘贴内容的检查保持不变（<a href="https://github.com/adramelech/MyXterm/issues/467">#467</a>）。</li>
+          <li><strong>从命令行打开会话或工作区</strong>，在主页显示工作区，并可设置最近项目的数量（<a href="https://github.com/adramelech/MyXterm/discussions/464">#464</a>）。</li>
+          <li><strong>命令面板区</strong>位于会话树下方，默认关闭：显示当前标签页的命令历史，并支持筛选（<a href="https://github.com/adramelech/MyXterm/issues/202">#202</a>）。</li>
+          <li><strong>修复：</strong>使用系统 SSH 客户端时的两个或更多跳板主机（<a href="https://github.com/adramelech/MyXterm/issues/460">#460</a>）、Windows 上 nano 中的 Alt+Shift 快捷键（<a href="https://github.com/adramelech/MyXterm/issues/463">#463</a>），以及五个或更多窗格时的关闭按钮（<a href="https://github.com/adramelech/MyXterm/issues/457">#457</a>）。</li>
+          <li>针对 TurboVNC 的 VNC 修复（<a href="https://github.com/adramelech/MyXterm/issues/445">#445</a>、<a href="https://github.com/adramelech/MyXterm/issues/422">#422</a>），以及 GitHub 上反馈的一些较小修复。</li>
+        </ol>
+        <p>稍后，在 0.1.7：Docker 面板、加密同步到您自己的 WebDAV 或 S3、应用锁、托盘图标，以及每个会话的备注。如需提出需求或报告 bug，请在 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub Discussions</a> 发起讨论，或<a href="https://github.com/adramelech/MyXterm/issues">提交 issue</a>。</p>
+      </section>
+
       <section data-i18n="fact" aria-labelledby="when">
         <h2 id="when">接下来做什么，何时做</h2>
         <p>此表中的全部内容都在计划中。日期是目标而非承诺，可能会调整。</p>
@@ -302,7 +332,7 @@
               <tr><th scope="row">2026年12月7日（已完成）</th><td>0.1.1：终端中的滚动条和 Shift+PgUp / Shift+PgDn 回滚，Windows 新标签页不再有空白历史记录，滚动条滑块可跟随持续的拖动（<a href="/zh-cn/news/myxterm-0-1-1-terminal-scrollbar">新闻</a>、<a href="/zh-cn/docs/changelog#v0.1.1">发行说明</a>）</td></tr>
               <tr><th scope="row">2026年12月12日（已完成）</th><td>0.1.2：在 mc、htop、vim 和 tmux 中使用鼠标，读取 <code>~/.ssh/config</code> 中的跳板机，无需 OSC 7 即可跟随终端文件夹，MobaXterm 导入 RDP 和 VNC 会话，记住窗口的大小和位置，以及连接启用了远程桌面授权的服务器的 RDP（<a href="/zh-cn/docs/changelog#v0.1.2">发行说明</a>）</td></tr>
               <tr><th scope="row">2026年12月14日（已完成）</th><td>0.1.3：Windows 10 1809 窗口、记住“主机”视图、“文件”面板和侧边栏、字体选择器和自定义终端配色、可选启用的 Ctrl+C / Ctrl+V、关闭时不再询问、粘贴预览、手动调整会话顺序、登录后切换为 root、RDP 保活，以及在 MyXterm 标签页中使用 VNC（<a href="/zh-cn/docs/changelog#v0.1.3">发行说明</a>）</td></tr>
-              <tr><th scope="row">2026年12月</th><td>Microsoft Store 上架：0.1.0-rc.5 已于 12月4日提交，正在等待认证（Microsoft 的审核通常需要一到三个工作日）；MyXterm 目前尚未上架 Store（<a href="/zh-cn/news/store-submission-and-windows-11">新闻</a>）</td></tr>
+              <tr><th scope="row">2026年12月</th><td>MyXterm 已于 12月22日起在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 上架（<a href="/zh-cn/news">新闻</a>）</td></tr>
               <tr><th scope="row">2026年12月</th><td>在应用内测试已签名的更新通知：每个候选版本都内置了更新签名密钥（<a href="https://github.com/adramelech/MyXterm/pull/94">#94</a>），因此可以通知你有更新的版本</td></tr>
               <tr><th scope="row">2026年12月（已完成）</th><td>面向 Intel Mac（x86_64）的单独软件包，已加入 v0.1.0 发布；目前只在 CI 中启动过，尚未手动试用</td></tr>
               <tr><th scope="row">2026年12月下旬 – 2027年1月</th><td>面向 ARM64（aarch64）的 Linux 软件包：Raspberry Pi 4 和 5 以及其他 64 位 ARM Linux 设备，提供 deb、rpm、AppImage 和 tar.gz，每次发布前都会在 ARM 运行器上构建并启动；之后是 Windows on ARM。目前 Linux 软件包仅提供 x86_64</td></tr>
@@ -437,7 +467,7 @@
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated" data-content="636c00a3ee3a">最后更新于 <time datetime="2026-12-20">2026-12-20</time></p>
+      <p class="updated footer-updated" data-content="9cb88fc9a5ba">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
     </div>
   </footer>
 </body>

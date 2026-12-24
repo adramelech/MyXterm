@@ -3,7 +3,7 @@ title: חבילות release לכל מערכת הפעלה, ואילו מהן חת
 slug: release-packages-and-signing
 publish: 2027-03-29
 summary: הרצת release אחת בונה חבילות ל־macOS, ל־Windows ול־Linux. אפליקציית ה־Mac חתומה ומאושרת (notarized); Windows ו־Linux עדיין לא. מה זה אומר, והתוכנית.
-source: d17948104833
+source: 0a95ac7cd203
 ---
 
 מאז 28 בנובמבר 2026 תהליך ה־release של MyXterm מפיק חבילות התקנה אמיתיות, לא רק קובצי zip ([503740a](https://github.com/adramelech/MyXterm/commit/503740a)). ה־release candidate הראשון, [v0.1.0-rc.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1), יצא ממנו ב־3 בדצמבר 2026. הפוסט מתאר את המצב באותו יום.
@@ -27,7 +27,7 @@ source: d17948104833
 ## מה חתום
 
 - **macOS: חתום ומאושר (notarized).** מאז build 0bbbf8d ב־3 בדצמבר 2026, האפליקציה וה־`.dmg` חתומים ב־Developer ID של הפרויקט ומאושרים על ידי Apple, כשהכרטיס (ticket) מוצמד ([#98](https://github.com/adramelech/MyXterm/pull/98), [חדשות](/news/mac-signed-and-notarized)). לחיצה כפולה פותחת את האפליקציה.
-- **Windows: עדיין לא.** SignPath Foundation, שחותמת פרויקטי קוד פתוח בחינם, דחתה את הבקשה מ־28 בנובמבר 2026: לפרויקט עדיין לא הייתה מספיק נראות ציבורית. נגיש בקשה שוב. בינתיים SmartScreen מציג "Unknown publisher". המסלול של Microsoft Store בתהליך: Microsoft חותמת על מה שה־Store מספק, ולכן התקנה מה־Store באה בלי אזהרה. ה־`.msix` נבנה לשם כך, והרישום עדיין לא פעיל.
+- **Windows: עדיין לא.** SignPath Foundation, שחותמת פרויקטי קוד פתוח בחינם, דחתה את הבקשה מ־28 בנובמבר 2026: לפרויקט עדיין לא הייתה מספיק נראות ציבורית. נגיש בקשה שוב. בינתיים SmartScreen מציג "Unknown publisher". MyXterm נמצא ב־[Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P): Microsoft חותמת על מה שה־Store מספק, ולכן התקנה מה־Store באה בלי אזהרה.
 - **Linux: עדיין לא.** החבילות לא חתומות ב־GPG. מאגרי apt ו־dnf חתומים ו־Flathub אפשריים בהמשך.
 - **הודעות עדכון: חתומות.** הקובץ שהאפליקציה קוראת כדי לגלות גרסאות חדשות, `latest.json`, חתום במפתח ה־release של הפרויקט, והאפליקציה בודקת את החתימה ([#94](https://github.com/adramelech/MyXterm/pull/94)). RC1 הוא ה־release הראשון עם זה.
 

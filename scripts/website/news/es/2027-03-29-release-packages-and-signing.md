@@ -3,7 +3,7 @@ title: Paquetes de versión para cada sistema operativo y cuáles están firmado
 slug: release-packages-and-signing
 publish: 2027-03-29
 summary: Una ejecución genera paquetes para macOS, Windows y Linux. La aplicación para Mac está firmada y notarizada; Windows y Linux, aún no. Qué implica y el plan.
-source: d17948104833
+source: 0a95ac7cd203
 ---
 
 Desde el 28 de noviembre de 2026 el workflow de versiones de MyXterm genera paquetes instalables de verdad, no solo archivos zip ([503740a](https://github.com/adramelech/MyXterm/commit/503740a)). De él salió la primera versión candidata, [v0.1.0-rc.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1), el 3 de diciembre de 2026. Esta publicación describe el estado de ese día.
@@ -27,7 +27,7 @@ Subir una etiqueta `v*` termina en una versión preliminar en **borrador** que s
 ## Qué está firmado
 
 - **macOS: firmado y notarizado.** Desde la compilación 0bbbf8d del 3 de diciembre de 2026, la aplicación y el `.dmg` están firmados con el Developer ID del proyecto y notarizados por Apple, con el ticket grapado ([#98](https://github.com/adramelech/MyXterm/pull/98), [noticia](/news/mac-signed-and-notarized)). Un doble clic abre la aplicación.
-- **Windows: todavía no.** SignPath Foundation, que firma proyectos de código abierto de forma gratuita, rechazó la solicitud del 28 de noviembre de 2026: el proyecto todavía no tenía suficiente visibilidad pública. Volveremos a solicitarlo. Mientras tanto, SmartScreen muestra «Editor desconocido». La vía de la Microsoft Store está en marcha: Microsoft firma lo que distribuye la Store, así que una instalación desde la Store no muestra ningún aviso. El `.msix` se genera para eso, y la página en la Store todavía no está publicada.
+- **Windows: todavía no.** SignPath Foundation, que firma proyectos de código abierto de forma gratuita, rechazó la solicitud del 28 de noviembre de 2026: el proyecto todavía no tenía suficiente visibilidad pública. Volveremos a solicitarlo. Mientras tanto, SmartScreen muestra «Editor desconocido». MyXterm está en [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P): Microsoft firma lo que distribuye la Store, así que una instalación desde la Store no muestra ningún aviso.
 - **Linux: todavía no.** Los paquetes no están firmados con GPG. Más adelante es posible tener repositorios apt y dnf firmados y Flathub.
 - **Avisos de actualización: firmados.** El archivo que lee la aplicación para saber de nuevas versiones, `latest.json`, está firmado con la clave de versiones del proyecto, y la aplicación comprueba esa firma ([#94](https://github.com/adramelech/MyXterm/pull/94)). RC1 es la primera versión que lo incluye.
 

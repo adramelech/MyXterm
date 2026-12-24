@@ -31,7 +31,7 @@ The Store version uses exactly the Windows folders in the table above: the real 
 - Store apps normally write into a private copy (`%LOCALAPPDATA%\Packages\<package>\LocalCache\Roaming\…`) that
   Windows deletes on uninstall. MyXterm's package excludes exactly its two folders, `%APPDATA%\MyXterm` and
   `%LOCALAPPDATA%\MyXterm`, from that redirection (ADR-0012), so nothing of MyXterm's is kept there. This uses a
-  Windows 11 feature, so the Store version needs Windows 11; on Windows 10 use the .msi, zip or winget package. The release workflow checks this on every build: a test file written by the installed
+  Windows 11 feature, so the Store version needs Windows 11; on Windows 10 use the .msi or zip. The release workflow checks this on every build: a test file written by the installed
   package appears in the real folders, not in `LocalCache`, and stays after uninstall.
 - Saved passwords: Windows Credential Manager, as for every Windows build (`org.myxterm.MyXterm/…` entries).
   Uninstalling keeps them too.

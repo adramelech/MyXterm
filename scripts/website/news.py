@@ -791,6 +791,8 @@ SITEMAP_PAGES = [
     ("articles/securecrt-free-license", "articles/securecrt-free-license.html"),
     ("articles/store-ssh-passwords-os-keychain", "articles/store-ssh-passwords-os-keychain.html"),
     ("articles/sftp-side-panel-ssh-terminal", "articles/sftp-side-panel-ssh-terminal.html"),
+    ("articles/move-securecrt-sessions", "articles/move-securecrt-sessions.html"),
+    ("articles/ssh-clients-compared-december-2026", "articles/ssh-clients-compared-december-2026.html"),
 ]
 
 

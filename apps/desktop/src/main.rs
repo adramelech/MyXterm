@@ -50,6 +50,7 @@ mod files_panel;
 mod host_index;
 #[cfg(test)]
 mod host_index_reference;
+mod host_key_rule;
 mod interface_size;
 mod keys;
 mod keys_view;
@@ -60,6 +61,7 @@ mod multi_input;
 mod multi_input_tests;
 mod nettools_view;
 mod open_split;
+mod openssh_changed;
 mod page_scroll;
 mod palette;
 mod password_change;

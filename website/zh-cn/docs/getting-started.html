@@ -187,7 +187,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p data-i18n="fact">Windows 的 <code>.zip</code> 和 Linux 的 <code>.tar.gz</code> 自带一个 <code>MyXterm.portable</code> 文件，因此它们把设置、已保存的会话、日志和受信任的 SSH 主机保存在程序旁边的 <code>data</code> 文件夹中，不会向计算机的用户配置文件写入任何内容。已保存的密码仍留在保存它们的那台计算机的钥匙串里。<code>myxterm --paths</code> 会显示数据所在位置。安装程序从不会开启该模式。已在 CI 中验证；尚未在真实的 U 盘上验证。</p>
 
       <h3 id="store">Microsoft Store 软件包</h3>
-      <p data-i18n="fact">发布工作流还会构建用于 Microsoft Store 的 MSIX 包，MyXterm 这个名称已在 Store 中预留。MyXterm 目前尚未上架 Store。Store 认证拒绝了第一个包，因为它对整个应用关闭了 Windows 的文件和注册表虚拟化。从 0.1.2 起，该包保持虚拟化开启，只排除 MyXterm 的两个数据文件夹，因此 Store 版本需要 Windows 11；在 Windows 10 上请使用 .msi、zip 或 winget 包。在 Store 包内，内置更新程序处于关闭状态，也无法开启便携模式。</p>
+      <p data-i18n="fact">MyXterm 已在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 上架，免费；其 MSIX 软件包由发布流程构建。从 0.1.2 起，软件包保持开启 Windows 的文件和注册表虚拟化，只把 MyXterm 的两个数据文件夹排除在外，因此 Store 版本需要 Windows 11；在 Windows 10 上请使用 .msi 或 .zip。在 Store 软件包中，内置更新程序处于关闭状态，也无法启用便携模式。</p>
 
       <h2 id="new-0-1-2">0.1.2 的新内容</h2>
       <p data-i18n="fact">0.1.2 有哪些变化，以及如何使用。其中一部分只由自动化测试覆盖；哪些经过手动验证，请看<a href="/zh-cn/docs/changelog#v0.1.2-limitations">发行说明</a>。</p>
@@ -283,7 +283,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-22">2026-12-22</time></p>
     </div>
   </footer>
 </body>

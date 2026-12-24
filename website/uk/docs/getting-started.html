@@ -72,7 +72,7 @@
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
-      <p class="i18n-note" role="note">Інтерфейс застосунку та трекер завдань (issues) на GitHub&nbsp;— англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
       <p data-i18n="fact" class="breadcrumbs"><a href="/uk/docs/">Документація</a> / Початок роботи</p>
       <details class="docs-mobile"><summary>Меню документації</summary>      <nav class="docs-nav" aria-label="Сторінки документації (мобільне меню)"><ul><li><a href="/uk/docs/">Огляд</a></li><li><a href="/uk/docs/getting-started" aria-current="page">Початок роботи</a></li><li><a href="/uk/docs/guides/">Посібники</a></li><li><a href="/uk/docs/features">Функції та стан</a></li><li><a href="/uk/docs/roadmap">Дорожня карта</a></li><li><a href="/uk/docs/security">Модель безпеки</a></li><li><a href="/uk/docs/contributing">Участь у проєкті</a></li><li><a href="/uk/docs/changelog">Примітки до релізів</a></li></ul></nav></details>
       <div data-i18n="fact" class="docs-layout">
@@ -187,7 +187,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p data-i18n="fact">Архіви <code>.zip</code> для Windows і <code>.tar.gz</code> для Linux містять файл <code>MyXterm.portable</code>, тому зберігають налаштування, збережені сесії, логи й довірені SSH-хости в папці <code>data</code> поруч із програмою і нічого не записують у профіль комп’ютера. Збережені паролі лишаються в сховищі ключів ОС того комп’ютера, де їх зберегли. <code>myxterm --paths</code> показує, де лежать дані. Інсталятори ніколи не вмикають цей режим. Перевірено в CI; на справжній USB-флешці ще ні.</p>
 
       <h3 id="store">Пакет для Microsoft Store</h3>
-      <p data-i18n="fact">Робочий процес релізу також збирає пакет MSIX для Microsoft Store, і назву MyXterm там зарезервовано. У Store MyXterm поки немає. Сертифікація Store відхилила перший пакет, бо він вимикав віртуалізацію файлів і реєстру Windows для всього застосунку. Починаючи з 0.1.2 пакет залишає її ввімкненою й виключає лише дві теки даних MyXterm, тому версії зі Store потрібна Windows 11; у Windows 10 використовуйте пакет .msi, zip або winget. Усередині пакета Store вбудований засіб оновлення вимкнено, а портативний режим увімкнути не можна.</p>
+      <p data-i18n="fact">MyXterm доступний у <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, безкоштовно; його пакет MSIX збирає процес випуску. Починаючи з 0.1.2 у пакеті віртуалізація файлів і реєстру Windows залишається ввімкненою, а виключено з неї лише дві папки з даними MyXterm, тому версії зі Store потрібна Windows 11; у Windows 10 використовуйте .msi або .zip. У пакеті зі Store вбудоване оновлення вимкнене, а портативний режим увімкнути не можна.</p>
 
       <h2 id="new-0-1-2">Нове в 0.1.2</h2>
       <p data-i18n="fact">Що змінилося в 0.1.2 і як цим користуватися. Частину з цього покрито лише автоматичними тестами; у <a href="/uk/docs/changelog#v0.1.2-limitations">примітках до релізу</a> сказано, що перевірено вручну.</p>
@@ -283,7 +283,7 @@ MYXTERM_DEMO=1 cargo run -p myxterm-desktop    # synthetic demo inventory; nothi
       <p>© 2026 Pavel Stegnii та учасники проєкту MyXterm · Ліцензія <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> · Розробник: Pavel Stegnii, <a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
       <p data-i18n="fact">MyXterm&nbsp;— незалежний проєкт, не пов’язаний із Mobatek чи MobaXterm. MobaXterm&nbsp;— торговельна марка Mobatek. Цей сайт використовує Google Analytics, який встановлює файли cookie, щоб рахувати відвідування (<a href="/uk/privacy#analytics">конфіденційність і відмова</a>); сторінки завантаження й релізів також запитують список релізів у публічного API GitHub.</p>
       <p>Apple і macOS&nbsp;— торговельні марки Apple Inc. Windows&nbsp;— торговельна марка Microsoft Corporation. Linux&nbsp;— зареєстрована торговельна марка Лінуса Торвальдса. Іконки Apple і Linux узято з <a href="https://simpleicons.org/">Simple Icons</a> (CC0); іконка Windows&nbsp;— звичайне вікно, намальоване для цього сайту.</p>
-      <p class="updated footer-updated">Оновлено <time datetime="2026-12-16">16.12.2026</time></p>
+      <p class="updated footer-updated">Оновлено <time datetime="2026-12-22">22.12.2026</time></p>
     </div>
   </footer>
 </body>

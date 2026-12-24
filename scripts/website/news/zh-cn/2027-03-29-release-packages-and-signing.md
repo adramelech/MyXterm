@@ -3,7 +3,7 @@ title: 面向各操作系统的发布包，以及哪些已经签名
 slug: release-packages-and-signing
 publish: 2027-03-29
 summary: 一次发布运行即可为 macOS、Windows 和 Linux 构建安装包。Mac 版应用已签名并经 Apple 公证；Windows 和 Linux 尚未签名。这意味着什么，以及后续计划。
-source: d17948104833
+source: 0a95ac7cd203
 ---
 
 自 2026年11月28日起，MyXterm 的发布工作流会生成真正可安装的软件包，而不再只是 zip 文件（[503740a](https://github.com/adramelech/MyXterm/commit/503740a)）。首个候选版本 [v0.1.0-rc.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1) 就是由它在 2026年12月3日产出的。本文描述的是那一天的状态。
@@ -27,7 +27,7 @@ source: d17948104833
 ## 哪些已签名
 
 - **macOS：已签名并经公证。**自 2026年12月3日的构建 0bbbf8d 起，应用和 `.dmg` 都已用项目的 Developer ID 签名并经 Apple 公证，公证票据已装订（[#98](https://github.com/adramelech/MyXterm/pull/98)，[新闻](/news/mac-signed-and-notarized)）。双击即可打开应用。
-- **Windows：尚未签名。**SignPath Foundation 为开源项目免费签名，但拒绝了 2026年11月28日提交的申请：项目当时的公开知名度还不够。我们会再次申请。在此期间，SmartScreen 会显示“未知发布者”。Microsoft Store 这条路径正在进行：Store 分发的内容由 Microsoft 签名，因此通过 Store 安装不会有警告。`.msix` 就是为此构建的，上架页面尚未上线。
+- **Windows：尚未签名。**SignPath Foundation 为开源项目免费签名，但拒绝了 2026年11月28日提交的申请：项目当时的公开知名度还不够。我们会再次申请。在此期间，SmartScreen 会显示“未知发布者”。MyXterm 已上架 [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P)：Store 分发的内容由 Microsoft 签名，因此通过 Store 安装不会有警告。
 - **Linux：尚未签名。**软件包没有 GPG 签名。已签名的 apt 和 dnf 仓库以及 Flathub 将来都有可能提供。
 - **更新通知：已签名。**应用用来获知新版本的文件 `latest.json` 已用项目的发布密钥签名，应用会校验该签名（[#94](https://github.com/adramelech/MyXterm/pull/94)）。RC1 是首个带有此功能的发布版本。
 

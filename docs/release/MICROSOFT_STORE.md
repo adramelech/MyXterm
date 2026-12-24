@@ -4,6 +4,8 @@ Owner decision 2026-11-29: MyXterm is distributed on Windows through the Microso
 so Store installs get no SmartScreen warning. Design and alternatives: ADR-0012. The MSI and the portable zip stay
 (`WINDOWS_INSTALLER.md`); the Store build is the same `myxterm.exe`.
 
+Status: live since 2026-12-22: https://apps.microsoft.com/detail/9P17PJMVCL8P
+
 | Piece | Where |
 |---|---|
 | Manifest template | `packaging/msix/AppxManifest.xml.in` |

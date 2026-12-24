@@ -119,10 +119,18 @@ first stable release; done 2026-12-07: 0.1.1 (a scrollbar and Shift+PgUp / Shift
 2026-12-12: 0.1.2 (mouse in terminal programs, ~/.ssh/config jump hosts, follow terminal folder, MobaXterm RDP/VNC import, window
 size and place, RDS licensing); done 2026-12-14: 0.1.3 (Windows 10 1809 window, font picker, custom colours, opt-in Ctrl+C / Ctrl+V,
 remembered layout, manual session order, become root after sign-in, RDP keep-alive, VNC in a tab). December 2026: a test of signed in-app updates on installed copies (keys built in since RC1 by #94);
-the Microsoft Store listing (submitted 2026-12-04, in certification); Homebrew casks `myxterm` (stable) and `myxterm@rc`; no
+the Microsoft Store listing (live since 2026-12-22); Homebrew casks `myxterm` (stable) and `myxterm@rc`; no
 Mac App Store (the sandbox blocks shells, ssh-agent, serial ports and ~/.ssh). Done in December 2026: a separate Intel (x86_64)
 macOS package, added to v0.1.0. Done in 0.1.3: a built-in VNC client in a tab (PROTO-004), the default; the VNC clipboard, file transfer and a remembered
 VNC password are not there yet. 2027: the plugin system (PLUG-001) with Git, an encrypted vault UI. Dates are targets, not promises.
+
+**Planned for 0.1.6 (state on 2026-12-23; nothing here is done unless it says so):** the full list is on
+[myxterm.org/roadmap](https://myxterm.org/roadmap#planned-0-1-6). Added from user requests: RDP accounts without a password
+(#471); Windows key combinations and Ctrl+Alt+Del in RDP (#462); PuTTY keys with a passphrase (.ppk); asking for the user
+name and password when only a host is given (#465); one click in the sidebar goes to the open tab (#466); opt-in right-click
+paste in PROD tabs (#467); sessions and workspaces from the command line, workspaces on the home page (Discussion #464); a
+commands panel under the Sessions tree (#202); fixes for two or more jump hosts with system OpenSSH (#460), Alt+Shift keys
+in nano on Windows (#463) and the close button in splits with five or more panes (#457).
 
 **Toward 1.0 (after 0.1.0; no date yet):** 0.1.x and 0.2 releases fix what users report. 1.0 needs: code-signed Windows
 packages (Authenticode; the Store version is signed by Microsoft) and signed Linux packages or repositories; an external

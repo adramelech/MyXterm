@@ -244,6 +244,10 @@ impl myxterm_runon::Secrets for RunSecrets {
             .ok()
             .map(myxterm_ssh::Secret::new)
     }
+
+    fn host_key_replaced(&self, host: &str, port: u16) -> bool {
+        myxterm_sshterm::replaced::holds_secrets(host, port)
+    }
 }
 
 /// Who writes the audit record.
@@ -268,6 +272,19 @@ pub fn new_run_id() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// HOST_KEY_REPLACE_R3: a run knows the hosts whose key was replaced on the card.
+    #[test]
+    fn a_run_gets_no_saved_password_for_a_replaced_host_key() {
+        use myxterm_runon::Secrets as _;
+        const HOST: &str = "replaced-run-on.lab.example";
+        assert!(!RunSecrets.host_key_replaced(HOST, 2222));
+        assert!(myxterm_sshterm::replaced::note(HOST, 2222));
+        assert!(RunSecrets.host_key_replaced(HOST, 2222));
+        assert!(!RunSecrets.host_key_replaced(HOST, 22), "another key");
+        myxterm_sshterm::replaced::withdraw(HOST, 2222);
+        assert!(!RunSecrets.host_key_replaced(HOST, 2222));
+    }
 
     fn entry(id: &str) -> Entry {
         let mut e = Entry {

@@ -102,9 +102,13 @@ impl Profiles for Live {
 }
 
 /// The vault: releases `cred-1` only for exactly 127.0.0.1:<port> as `tester`.
+#[derive(Default)]
 struct Vault {
     port: u16,
     exact: bool,
+    /// The host's key was replaced in the app and nobody signed in to it since.
+    replaced: std::sync::atomic::AtomicBool,
+    reads: std::sync::atomic::AtomicUsize,
 }
 
 impl Secrets for Vault {
@@ -117,8 +121,15 @@ impl Secrets for Vault {
         used_for: SecretUse,
     ) -> Option<Secret> {
         assert_eq!(used_for, SecretUse::SshHop(0));
+        self.reads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         (self.exact && c == "cred-1" && host == "127.0.0.1" && port == self.port && user == USER)
             .then(|| Secret::new("pw-lab-1"))
+    }
+
+    fn host_key_replaced(&self, host: &str, port: u16) -> bool {
+        host == "127.0.0.1"
+            && port == self.port
+            && self.replaced.load(std::sync::atomic::Ordering::SeqCst)
     }
 }
 
@@ -127,6 +138,7 @@ struct Rig {
     service: Service,
     events: Arc<Mutex<Vec<Event>>>,
     live: Arc<Live>,
+    vault: Arc<Vault>,
     audit_dir: PathBuf,
     /// Holds or fails the audit writer, to force interleavings (step-2 recheck R5).
     hooks: Arc<TestHooks>,
@@ -154,16 +166,18 @@ fn rig_with(class: EnvClass, pinned_key: Option<String>, exact: bool) -> Rig {
     let audit =
         AuditWriter::spawn(AuditLog::open(&audit_dir, Retention::default()).unwrap()).unwrap();
     let hooks = audit.test_hooks();
+    let vault = Arc::new(Vault {
+        port: server.port(),
+        exact,
+        ..Vault::default()
+    });
     let service = Service::new(
         Config {
             known_hosts: vec![dir.path().join("known_hosts")],
         },
         Grants::new(vec![grant(p)]).unwrap(),
         live.clone(),
-        Arc::new(Vault {
-            port: server.port(),
-            exact,
-        }),
+        vault.clone(),
         audit,
         move |e| ev.lock().unwrap().push(e),
         tokio::runtime::Handle::current(),
@@ -177,6 +191,7 @@ fn rig_with(class: EnvClass, pinned_key: Option<String>, exact: bool) -> Rig {
         service,
         events,
         live,
+        vault,
         audit_dir,
         hooks,
         _dir: dir,
@@ -712,6 +727,44 @@ async fn a_host_key_mismatch_refuses_before_sign_in_and_suspends_for_good() {
         call(&r, run("id", 0)).await.error,
         Some(ErrorCode::GrantSuspended)
     );
+}
+
+/// HOST_KEY_REPLACE_R3 N2: the grant pins the host's current key, so the connection is verified, but that key was
+/// replaced on the card and nobody signed in to the host since: the vault isn't read, nothing is sent, and the agent is
+/// told what the user has to do. Once somebody signed in, the same grant works.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_saved_password_never_goes_to_a_replaced_host_key_nobody_signed_in_to() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let r = rig();
+    r.vault.replaced.store(true, SeqCst);
+    let id = call(&r, run("id", 0)).await.request_id.unwrap();
+    approve(&r, &id).await;
+    let res = call(&r, status(&id, 10)).await;
+    assert_eq!(res.status, Status::NotStarted, "{res:?}");
+    assert_eq!(res.error, Some(ErrorCode::HostKeyReplaced));
+    let text = res.to_mcp().to_string();
+    assert!(text.contains("must open the session in MyXterm"), "{text}");
+    assert_eq!(r.vault.reads.load(SeqCst), 0, "the vault wasn't read");
+    assert_eq!(
+        r.server.count("auth:password"),
+        0,
+        "{:?}",
+        r.server.events()
+    );
+    let events = audit_events(&r);
+    assert!(events.iter().any(|e| e == "secret_refused"), "{events:?}");
+    assert!(!events.iter().any(|e| e == "secret_released"), "{events:?}");
+    assert!(
+        r.service.grants().get("g1").is_some(),
+        "the grant stays as it is"
+    );
+
+    r.vault.replaced.store(false, SeqCst);
+    let id = call(&r, run("id", 0)).await.request_id.unwrap();
+    approve(&r, &id).await;
+    let res = call(&r, status(&id, 10)).await;
+    assert_eq!(res.status, Status::Completed, "{res:?}");
+    assert_eq!(r.vault.reads.load(SeqCst), 1);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1363,6 +1416,7 @@ async fn latency_of_approval_and_listing() {
         Arc::new(Vault {
             port: server.port(),
             exact: true,
+            ..Vault::default()
         }),
         AuditWriter::spawn(
             AuditLog::open(&dir.path().join("audit"), Retention::default()).unwrap(),

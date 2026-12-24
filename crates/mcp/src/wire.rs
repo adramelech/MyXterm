@@ -13,7 +13,8 @@ use std::io::{self, Read, Write};
 
 /// Version of the frames below. Changed on any incompatible change.
 /// 2 (step-3 addendum 7): `withdrawn`, `not_grantable`, `approval_expires_in_s`, agent notes.
-pub const IPC_VERSION: u32 = 2;
+/// 3: `host_key_replaced`.
+pub const IPC_VERSION: u32 = 3;
 /// Largest frame.
 pub const FRAME_MAX: usize = 4 * 1024 * 1024;
 /// Largest frame before the handshake has completed.
@@ -267,6 +268,9 @@ pub enum ErrorCode {
     /// The calling client holds a grant naming this profile, but the profile can no longer be granted (its class or
     /// engine changed). Never returned for a profile the client holds no grant for (`not_granted` then).
     NotGrantable,
+    /// A host on the way asked for the saved password, and its host key was replaced in this run of MyXterm: none is
+    /// sent until the user signed in to it by hand (HOST_KEY_REPLACE_R3 N2). Nothing ran.
+    HostKeyReplaced,
 }
 
 impl ErrorCode {
@@ -311,6 +315,9 @@ impl ErrorCode {
             ErrorCode::NotGrantable => {
                 "This profile can no longer be used by agents; the user can see why in MyXterm."
             }
+            ErrorCode::HostKeyReplaced => {
+                "The host's key was replaced, so MyXterm sends it no saved password yet: the user must open the session in MyXterm and answer its sign-in question first."
+            }
         }
     }
 
@@ -334,7 +341,8 @@ impl ErrorCode {
             | ErrorCode::SignInFailed
             | ErrorCode::HostKeyMismatch
             | ErrorCode::Internal
-            | ErrorCode::NotGrantable => Next::AskUser,
+            | ErrorCode::NotGrantable
+            | ErrorCode::HostKeyReplaced => Next::AskUser,
         }
     }
 }
@@ -429,7 +437,8 @@ impl Status {
                     | ErrorCode::HostKeyMismatch
                     | ErrorCode::Unreachable
                     | ErrorCode::InvalidArguments
-                    | ErrorCode::NotGrantable,
+                    | ErrorCode::NotGrantable
+                    | ErrorCode::HostKeyReplaced,
                 )
                 | None => Ran::No,
             },

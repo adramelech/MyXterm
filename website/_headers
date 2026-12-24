@@ -40,21 +40,28 @@
 /assets/theme.js
   Cache-Control: no-cache
 
-# Images may be cached for an hour.
+# Images may be cached for a week. They have no version in their URL, so a week is the cap; HTML is not touched.
+# One rule per image folder (not /assets/*.png): when two rules match, Cloudflare joins their values.
 /assets/shots1120/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=604800
 
 /assets/crops/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=604800
 
 /assets/os/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=604800
 
 /assets/remote/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=604800
+
+/assets/badges/*
+  Cache-Control: public, max-age=604800
+
+/assets/news/*
+  Cache-Control: public, max-age=604800
 
 /assets/og-card.png
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=604800
 
 /news.xml
   Content-Type: application/atom+xml; charset=utf-8

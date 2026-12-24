@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>تصدير جلسات SecureCRT إلى ssh config أو MyXterm</title>
+  <meta name="description" content="صدّر جلسات SecureCRT إلى XML أو انسخ المجلد Config، ثم حوّلها إلى ~/.ssh/config بسكربت قصير أو استوردها إلى MyXterm. وتعرّف على ما لا ينتقل.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/ar/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="تصدير جلسات SecureCRT إلى ssh config أو MyXterm">
+  <meta property="og:description" content="صدّر جلسات SecureCRT إلى XML أو انسخ المجلد Config، ثم حوّلها إلى ~/.ssh/config بسكربت قصير أو استوردها إلى MyXterm. وتعرّف على ما لا ينتقل.">
+  <meta property="og:url" content="https://myxterm.org/ar/articles/move-securecrt-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MyXterm على جهاز Mac: جلسة SSH مقسّمة إلى جزأين بجانب لوحة Files (SFTP).">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="تصدير جلسات SecureCRT إلى ssh config أو MyXterm">
+  <meta name="twitter:description" content="صدّر جلسات SecureCRT إلى XML أو انسخ المجلد Config، ثم حوّلها إلى ~/.ssh/config بسكربت قصير أو استوردها إلى MyXterm. وتعرّف على ما لا ينتقل.">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="مقالات MyXterm" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://myxterm.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المقالات", "item": "https://myxterm.org/ar/articles/"}, {"@type": "ListItem", "position": 3, "name": "نقل جلسات SecureCRT", "item": "https://myxterm.org/ar/articles/move-securecrt-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "كيفية تصدير جلسات SecureCRT ونقلها إلى عميل SSH آخر", "description": "صدّر جلسات SecureCRT إلى XML أو انسخ المجلد Config، ثم حوّلها إلى ~/.ssh/config بسكربت قصير أو استوردها إلى MyXterm. وتعرّف على ما لا ينتقل.", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ar/"}, "mainEntityOfPage": "https://myxterm.org/ar/articles/move-securecrt-sessions", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "أين يحفظ SecureCRT جلساته؟", "acceptedAnswer": {"@type": "Answer", "text": "في ملفات .ini، ملف لكل جلسة، في المجلد الفرعي Sessions ضمن مجلد الإعدادات. ويُظهر Options ثم Global Options ثم Configuration Paths مكان هذا المجلد على حاسوبك."}}, {"@type": "Question", "name": "كيف أصدّر جلسات SecureCRT؟", "acceptedAnswer": {"@type": "Answer", "text": "في SecureCRT 7.3 أو أحدث، اختر Export Settings من قائمة Tools واحفظ ملف XML. ويمكنك أيضًا إغلاق SecureCRT ونسخ المجلد Config."}}, {"@type": "Question", "name": "هل تُصدَّر كلمات المرور المحفوظة؟", "acceptedAnswer": {"@type": "Answer", "text": "قد يحدث ذلك: تقول VanDyke إن النسخة الاحتياطية التي تشمل بيانات الإعداد الشخصية تتضمن أسماء المستخدمين وكلمات المرور ومعلومات تسجيل الدخول. لا يقرؤها MyXterm أبدًا، ولذلك تُدخل كل كلمة مرور مرة أخرى."}}, {"@type": "Question", "name": "هل يمكن تحويل جلسات SecureCRT إلى ملف إعداد OpenSSH؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، لجلسات SSH2. يقابل اسم المضيف والمنفذ واسم المستخدم مباشرة HostName وPort وUser. أما المفاتيح والمضيفات الوسيطة فتحتاج إلى مراجعة يدوية."}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics مفعّل في هذا المتصفح.", "analytics_off": "لقد انسحبت: Google Analytics متوقف في هذا المتصفح.", "analytics_gpc": "يرسل متصفحك إشارة Global Privacy Control، ولذلك فإن Google Analytics متوقف.", "analytics_opt_out": "إلغاء الاشتراك في التحليلات", "analytics_opt_in": "تفعيل التحليلات مجددًا"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">انتقل إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/ar/"><bdi dir="ltr">MyXterm</bdi></a>
+      <nav class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="/ar/docs/">الوثائق</a></li>
+          <li><a href="/ar/articles/" aria-current="true">المقالات</a></li>
+          <li><a href="/ar/alternatives">مقارنة</a></li>
+          <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+          <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+          <li><a href="/ar/news">الأخبار</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="اللغة: العربية AR"><span class="lang-name" lang="ar">العربية</span><span class="lang-code" aria-hidden="true">AR</span></summary><nav aria-label="اللغة"><a class="lang-link" href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a><a class="lang-link" href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/ar/download">تنزيل</a>
+      <details class="mobile-menu"><summary>القائمة</summary><nav aria-label="القائمة الرئيسية للجوال"><a href="/ar/docs/">الوثائق</a><a href="/ar/articles/">المقالات</a><a href="/ar/alternatives">مقارنة</a><a href="/ar/faq">الأسئلة الشائعة</a><a href="/ar/roadmap">خارطة الطريق</a><a href="/ar/news">الأخبار</a><a href="https://github.com/adramelech/MyXterm"><bdi dir="ltr">GitHub</bdi></a><div><button class="theme-toggle" type="button" aria-label="المظهر: النظام" title="المظهر: النظام" data-label-light="المظهر: فاتح" data-label-dark="المظهر: داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">واجهة التطبيق ومتتبّع المشكلات على GitHub باللغة الإنجليزية. نقرأ المشكلات بالإنجليزية (ويمكنك الكتابة بالروسية أيضًا).</p>
+      <p class="breadcrumbs"><a href="/ar/">الرئيسية</a> / <a href="/ar/articles/">المقالات</a> / نقل جلسات <bdi dir="ltr">SecureCRT</bdi></p>
+      <article class="doc guide">
+      <h1>كيفية تصدير جلسات <bdi dir="ltr">SecureCRT</bdi> ونقلها إلى عميل <bdi dir="ltr">SSH</bdi> آخر</h1>
+      <p class="guide-meta">بقلم <bdi dir="ltr">Pavel Stegnii</bdi> · نُشر في <time datetime="2026-12-23">23/12/2026</time> · <a href="/ar/articles/">كل المقالات</a></p>
+      <div class="tldr">
+        <p><strong>الجواب المختصر.</strong> في <bdi dir="ltr">SecureCRT 7.3</bdi> أو أحدث، اختر <bdi dir="ltr">Tools</bdi> ثم <bdi dir="ltr">Export Settings</bdi> واحفظ ملف <bdi dir="ltr">XML</bdi>، أو انسخ المجلد <code>Config</code> الذي يضم ملف <code>.ini</code> لكل جلسة. بعد ذلك حوّل جلسات <bdi dir="ltr">SSH2</bdi> إلى كتل في <code>~/.ssh/config</code> بالسكربت أدناه، أو استوردها إلى عميل يقرأ ملفات <bdi dir="ltr">SecureCRT</bdi>. ينتقل المضيف والمنفذ والمستخدم والمجلدات بلا مشاكل. أما كلمات المرور والمفاتيح والمضيفات الوسيطة فتحتاج إلى عنايتك.</p>
+      </div>
+
+      <p>كثيرًا ما تكون قائمة جلسات <bdi dir="ltr">SecureCRT</bdi> هي الجرد الكامل الوحيد للشبكة: سنوات من المبدّلات والموجّهات والخوادم مرتبة في مجلدات. إذا كنت باقيًا مع <bdi dir="ltr">SecureCRT</bdi> وتغيّر الحاسوب فقط، فاستخدم أمره <bdi dir="ltr">Import Settings</bdi> على الجهاز الجديد <a class="src" href="#s-vd-backup">[1]</a> وينتهي الأمر. يتناول هذا المقال الحالة الأخرى: تريد القائمة نفسها في <bdi dir="ltr">OpenSSH</bdi> أو في عميل آخر.</p>
+
+      <nav class="on-this-page" aria-label="في هذه الصفحة"><strong>في هذه الصفحة</strong><ul><li><a href="#where">أين يحفظ <bdi dir="ltr">SecureCRT</bdi> الجلسات</a></li><li><a href="#export">تصديرها</a></li><li><a href="#config">التحويل إلى <bdi dir="ltr">~/.ssh/config</bdi></a></li><li><a href="#left">ما الذي لا ينتقل</a></li><li><a href="#myxterm">الاستيراد إلى <bdi dir="ltr">MyXterm</bdi></a></li><li><a href="#check">التحقق من النتيجة</a></li><li><a href="#faq">الأسئلة الشائعة</a></li><li><a href="#sources">المصادر</a></li></ul></nav>
+
+      <h2 id="where">أين يحفظ <bdi dir="ltr">SecureCRT</bdi> جلساته</h2>
+      <p>كل جلسة ملف نصي ينتهي بـ <code>.ini</code> في المجلد الفرعي <code>Sessions</code> ضمن مجلد الإعدادات <a class="src" href="#s-vd-faq">[2]</a>. والمجلدات في قائمة الجلسات هي مجلدات على القرص. لمعرفة المكان على حاسوبك، افتح <bdi dir="ltr">Options</bdi> ثم <bdi dir="ltr">Global Options</bdi> وانظر إلى <bdi dir="ltr">Configuration Paths</bdi> <a class="src" href="#s-vd-faq">[2]</a>. الأسطر المهمة تبدو هكذا:</p>
+      <pre data-i18n="skip"><code>S:"Protocol Name"=SSH2
+S:"Hostname"=192.0.2.10
+S:"Username"=netops
+D:"[SSH2] Port"=00000016</code></pre>
+      <p>الأرقام مكتوبة بالنظام الست عشري: <code>00000016</code> هو المنفذ 22. وهناك نوعان من الملفات ليسا جلسات: يحتوي <code>Default.ini</code> على الإعدادات الافتراضية، ويصف <code>__FolderData__.ini</code> مجلدًا.</p>
+
+      <h2 id="export">تصدير جلسات <bdi dir="ltr">SecureCRT</bdi></h2>
+      <ul>
+        <li><strong>بصيغة <bdi dir="ltr">XML</bdi>.</strong> اختر <bdi dir="ltr">Export Settings</bdi> من قائمة <bdi dir="ltr">Tools</bdi> وحدد اسمًا للملف. الأمر موجود في الإصدار 7.3 وما بعده، على <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> <a class="src" href="#s-vd-backup">[1]</a>.</li>
+        <li><strong>كمجلد.</strong> أغلق <bdi dir="ltr">SecureCRT</bdi> وانسخ المجلد <code>Config</code> كاملًا. تنجح هذه الطريقة أيضًا إذا لم يبقَ لديك سوى نسخة احتياطية من القرص.</li>
+      </ul>
+      <p><strong>انتبه إلى البيانات الشخصية.</strong> يمكن لـ <bdi dir="ltr">SecureCRT</bdi> أن يحفظ أسماء المستخدمين وكلمات المرور ومعلومات تسجيل الدخول في مجلد منفصل للبيانات الشخصية. عندها يتيح التصدير خيارًا اسمه <bdi dir="ltr">Include Personal Configuration Data</bdi> يضيفها إلى ملف <bdi dir="ltr">XML</bdi> <a class="src" href="#s-vd-backup">[1]</a>. اتركه معطّلًا ما لم تحتج إلى أسماء المستخدمين، وتوقّع عندئذ جلسات بلا اسم مستخدم. وفي كل الأحوال هذا الملف خريطة لشبكتك: انقله عبر قناة تثق بها واحذف النسخ بعد ذلك.</p>
+
+      <h2 id="config">تحويل الجلسات إلى <bdi dir="ltr">~/.ssh/config</bdi></h2>
+      <p>في <bdi dir="ltr">OpenSSH</bdi> تصبح كل جلسة <bdi dir="ltr">SSH2</bdi> كتلة <code>Host</code> <a class="src" href="#s-ssh-config">[3]</a>. يقرأ سكربت الصدفة هذا نسخة من المجلد <code>Config</code> على <bdi dir="ltr">macOS</bdi> أو <bdi dir="ltr">Linux</bdi> ويكتب ملفًا اسمه <code>securecrt-hosts</code>. ولا يغيّر شيئًا في المجلد:</p>
+      <pre data-i18n="skip"><code>cd Config    # your copy of the SecureCRT Config folder
+find Sessions -name '*.ini' ! -name '__FolderData__.ini' ! -name 'Default.ini' |
+while IFS= read -r f; do
+  get() { LC_ALL=C sed -n "s/^[SD]:\"$1\"=//p" "$f" | tr -d '\r' | head -n 1; }
+  [ "$(get 'Protocol Name')" = SSH2 ] || continue
+  name=${f#Sessions/}; name=${name%.ini}
+  port=$(get '\[SSH2\] Port'); user=$(get Username)
+  printf 'Host %s\n' "$(printf %s "$name" | tr '/ ' '--')"
+  printf '    HostName %s\n    Port %d\n' "$(get Hostname)" "0x${port:-16}"
+  [ -z "$user" ] || printf '    User %s\n' "$user"
+done &gt; ../securecrt-hosts</code></pre>
+      <p>تصبح الجلسة <code>core sw1</code> في المجلد <code>Site A</code> على الشكل <code>Host Site-A-core-sw1</code>. راجع الملف، وانقله إلى <code>~/.ssh/</code>، وأضف <code>Include securecrt-hosts</code> في أعلى <code>~/.ssh/config</code>. بعدها يعرض <code>ssh -G Site-A-core-sw1</code> الإعدادات التي سيستخدمها <code>ssh</code> من دون أن يتصل.</p>
+      <p>شغّلنا السكربت في <bdi dir="ltr">sh</bdi> و<bdi dir="ltr">bash</bdi> و<bdi dir="ltr">zsh</bdi> على <bdi dir="ltr">Mac</bdi>، على ملفات أمثلة صغيرة لا على تصدير حقيقي. وإذا كانت القائمة طويلة، فإن دليل <a href="/ar/docs/guides/manage-many-ssh-sessions">إدارة عدد كبير من جلسات <bdi dir="ltr">SSH</bdi></a> يوضح كيف تقسّم الإعداد حسب الموقع.</p>
+
+      <h2 id="left">ما الذي لا ينتقل</h2>
+      <ul>
+        <li><strong>كلمات المرور.</strong> يحفظها <bdi dir="ltr">SecureCRT</bdi> مشفّرة. لا تبحث عن أداة تفك تشفيرها: أدخل كل واحدة من جديد، أو استغل الانتقال للتحول إلى المفاتيح.</li>
+        <li><strong>المفاتيح الخاصة.</strong> لا تحتوي الجلسة إلا على مسار ملف المفتاح. انسخ المفاتيح على حدة، ثم اضبط <code>IdentityFile</code> أو المفتاح في العميل الجديد.</li>
+        <li><strong>المضيفات الوسيطة.</strong> الجلسة التي تمر عبر جهاز آخر تذكره في إعداد <bdi dir="ltr">Firewall</bdi>. المقابل في <bdi dir="ltr">OpenSSH</bdi> هو <code>ProxyJump</code>؛ انظر <a href="/ar/articles/ssh-jump-host-proxyjump">شرح المضيفات الوسيطة في <bdi dir="ltr">SSH</bdi> و<bdi dir="ltr">ProxyJump</bdi></a>.</li>
+        <li><strong>جلسات <bdi dir="ltr">Telnet</bdi> والجلسات التسلسلية.</strong> لا مكان لها في <code>~/.ssh/config</code>. دوّنها قبل الاستغناء عن الحاسوب القديم، وأنشئها من جديد في العميل الجديد.</li>
+        <li><strong>مفاتيح المضيف.</strong> يسألك العميل الجديد مرة واحدة عن كل مضيف. قارن البصمة بالبصمة التي يعلنها الجهاز نفسه بدل قبولها دون تحقق.</li>
+        <li><strong>السكربتات وأشرطة الأزرار وإعدادات السجلات.</strong> هذه خاصة بـ <bdi dir="ltr">SecureCRT</bdi> وليس لها صيغة مشتركة.</li>
+      </ul>
+
+      <h2 id="myxterm">استيراد جلسات <bdi dir="ltr">SecureCRT</bdi> إلى <bdi dir="ltr">MyXterm</bdi></h2>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مدير اتصالات وطرفية مجاني ومفتوح المصدر <bdi dir="ltr">(Apache-2.0)</bdi> لأنظمة <bdi dir="ltr">macOS</bdi> و<bdi dir="ltr">Linux</bdi> و<bdi dir="ltr">Windows</bdi>. <strong>الإصدار <data class="rel" value="v0.1.5">v0.1.5</data> هو الإصدار المستقر الحالي. بنيات <bdi dir="ltr">macOS</bdi> موقّعة وموثّقة <bdi dir="ltr">(notarized)</bdi>؛ أما بنيات <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> فغير موقّعة رقميًا حتى الآن.</strong></p>
+      <p data-i18n="fact">يقرأ <bdi dir="ltr">MyXterm</bdi> الشكلين، ملف تصدير <bdi dir="ltr">XML</bdi> والمجلد <code>Config</code> <span class="st st-partial">جزئي</span> <span class="id"><bdi dir="ltr">SESS-008</bdi></span>. شغّل <q><bdi dir="ltr">Import from SecureCRT</bdi>…</q> (من لوحة الأوامر، أو <bdi dir="ltr">Import</bdi> في صفحة <bdi dir="ltr">Hosts</bdi>). على <bdi dir="ltr">Mac</bdi> اختر ملف <bdi dir="ltr">XML</bdi> أو المجلد. وعلى <bdi dir="ltr">Windows</bdi> و<bdi dir="ltr">Linux</bdi> استخدم المجلد <code>Config</code>: بحسب الشيفرة المصدرية، لا تختار نافذة الاختيار هناك إلا المجلدات، ولذلك لا يمكن اختيار ملف <bdi dir="ltr">XML</bdi> في <bdi dir="ltr">v0.1.5</bdi> <a class="src" href="#s-mx-crt">[4]</a>.</p>
+      <ul data-i18n="fact">
+        <li><strong>يُستورد:</strong> جلسات <bdi dir="ltr">SSH2</bdi> مع مجلداتها واسمها والمضيف والمنفذ والمستخدم. يظهر ملخص أولًا مع <bdi dir="ltr">Import</bdi> و<bdi dir="ltr">Cancel</bdi>، واستيراد الجلسات نفسها مرة أخرى لا ينشئ نسخًا مكررة.</li>
+        <li><strong>يُبلَّغ عنه ولا يُطبَّق:</strong> إعدادات <bdi dir="ltr">Firewall</bdi> (المضيف الوسيط) ومسارات المفاتيح الخاصة. اضبطها من جديد في الجلسة.</li>
+        <li><strong>يُتخطى ويُحصى:</strong> جلسات <bdi dir="ltr">Telnet</bdi> والتسلسلية و<bdi dir="ltr">RLogin</bdi> و<bdi dir="ltr">raw</bdi> و<bdi dir="ltr">SSH1</bdi>. لدى <bdi dir="ltr">MyXterm</bdi> جلسات <bdi dir="ltr">Telnet</bdi> وتسلسلية خاصة به، لكنك تنشئها يدويًا.</li>
+        <li><strong>لا يُقرأ أبدًا:</strong> كلمات المرور. يذكر الملخص عدد الجلسات التي كانت لها كلمة مرور، لتعرف ما عليك إدخاله من جديد.</li>
+      </ul>
+      <p data-i18n="fact"><strong>لم يُختبر بعد.</strong> اختُبر المستورد على ملفات أمثلة كتبناها، منها ملفات تالفة وأخرى خبيثة، لا على تصدير <bdi dir="ltr">SecureCRT</bdi> حقيقي كبير. إذا لم ينتقل شيء ما، فيُرجى <a href="https://github.com/adramelech/MyXterm/issues">فتح تذكرة <bdi dir="ltr">(issue)</bdi></a> من دون أسماء المضيفات؛ ونسعى إلى إصلاح مشاكل الاستيراد بسرعة.</p>
+      <p class="actions"><a class="btn btn-primary" href="/ar/download">تنزيل <bdi dir="ltr">MyXterm</bdi></a> <a class="btn" href="/ar/securecrt-alternative">مقارنة <bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">MyXterm</bdi></a></p>
+
+      <h2 id="check">تحقق من النتيجة قبل أن تحذف أي شيء</h2>
+      <ol>
+        <li>قارن الأعداد: جلسات <bdi dir="ltr">SSH2</bdi> في <bdi dir="ltr">SecureCRT</bdi> مقابل المدخلات في القائمة الجديدة، إضافة إلى ما تعرف أنه تُخطي.</li>
+        <li>افتح جلسة واحدة من كل مجلد، منها جلسة بمنفذ غير قياسي وأخرى خلف مضيف وسيط.</li>
+        <li>ضع وسمًا على مضيفات الإنتاج قبل أول يوم عمل، ما دمت تتذكر أيها هي. يشرح مقال <a href="/ar/articles/wrong-production-server-ssh">تجنّب الأوامر على خادم الإنتاج الخطأ</a> السبب.</li>
+        <li>احتفظ بالمجلد <code>Config</code> القديم في نسخة احتياطية مشفّرة بضعة أسابيع، ثم احذفه مع ملف التصدير.</li>
+      </ol>
+
+      <h2 id="faq">الأسئلة الشائعة</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-1">
+        <h3 id="faq-sm-1">أين يحفظ <bdi dir="ltr">SecureCRT</bdi> جلساته؟</h3>
+        <p>في ملفات <bdi dir="ltr">.ini</bdi>، ملف لكل جلسة، في المجلد الفرعي <bdi dir="ltr">Sessions</bdi> ضمن مجلد الإعدادات. ويُظهر <bdi dir="ltr">Options</bdi> ثم <bdi dir="ltr">Global Options</bdi> ثم <bdi dir="ltr">Configuration Paths</bdi> مكان هذا المجلد على حاسوبك.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-2">
+        <h3 id="faq-sm-2">كيف أصدّر جلسات <bdi dir="ltr">SecureCRT</bdi>؟</h3>
+        <p>في <bdi dir="ltr">SecureCRT 7.3</bdi> أو أحدث، اختر <bdi dir="ltr">Export Settings</bdi> من قائمة <bdi dir="ltr">Tools</bdi> واحفظ ملف <bdi dir="ltr">XML</bdi>. ويمكنك أيضًا إغلاق <bdi dir="ltr">SecureCRT</bdi> ونسخ المجلد <bdi dir="ltr">Config</bdi>.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-3">
+        <h3 id="faq-sm-3">هل تُصدَّر كلمات المرور المحفوظة؟</h3>
+        <p>قد يحدث ذلك: تقول <bdi dir="ltr">VanDyke</bdi> إن النسخة الاحتياطية التي تشمل بيانات الإعداد الشخصية تتضمن أسماء المستخدمين وكلمات المرور ومعلومات تسجيل الدخول. لا يقرؤها <bdi dir="ltr">MyXterm</bdi> أبدًا، ولذلك تُدخل كل كلمة مرور مرة أخرى.</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-4">
+        <h3 id="faq-sm-4">هل يمكن تحويل جلسات <bdi dir="ltr">SecureCRT</bdi> إلى ملف إعداد <bdi dir="ltr">OpenSSH</bdi>؟</h3>
+        <p>نعم، لجلسات <bdi dir="ltr">SSH2</bdi>. يقابل اسم المضيف والمنفذ واسم المستخدم مباشرة <bdi dir="ltr">HostName</bdi> و<bdi dir="ltr">Port</bdi> و<bdi dir="ltr">User</bdi>. أما المفاتيح والمضيفات الوسيطة فتحتاج إلى مراجعة يدوية.</p>
+      </section>
+
+      <h2 id="sources">المصادر</h2>
+      <p data-i18n="fact" class="small muted">جميعها قُرئت في 23 ديسمبر 2026. حالات <bdi dir="ltr">MyXterm</bdi> مأخوذة من <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a> في اليوم نفسه؛ و<q>جزئي</q> تعني أن الميزة تعمل في التطبيق لكنها لا تستوفي بعد معايير القبول الكاملة.</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vd-backup"><bdi dir="ltr">VanDyke</bdi>، النسخ الاحتياطي للإعدادات واستعادتها (الإصدار 7.3 وما بعده): <a href="https://www.vandyke.com/support/tips/backupsessions.html"><bdi dir="ltr">vandyke.com/support/tips/backupsessions.html</bdi></a></li>
+        <li id="s-vd-faq"><bdi dir="ltr">VanDyke</bdi>، الأسئلة الشائعة عن <bdi dir="ltr">SecureCRT</bdi> (مجلد الإعدادات وملفات الجلسات): <a href="https://www.vandyke.com/products/securecrt/faq/index.html"><bdi dir="ltr">vandyke.com/products/securecrt/faq</bdi></a></li>
+        <li id="s-ssh-config"><bdi dir="ltr">OpenSSH</bdi>، صفحة دليل <code>ssh_config</code>: <a href="https://man.openbsd.org/ssh_config"><bdi dir="ltr">man.openbsd.org/ssh_config</bdi></a></li>
+        <li id="s-mx-crt">مستورد <bdi dir="ltr">SecureCRT</bdi> في <bdi dir="ltr">MyXterm</bdi>: <a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/securecrt.rs"><bdi dir="ltr">crates/sessions/src/securecrt.rs</bdi></a>، ونافذة الاختيار في <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/import_view.rs"><bdi dir="ltr">import_view.rs</bdi></a>، و<bdi dir="ltr">SESS-008</bdi> في <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml"><bdi dir="ltr">features.toml</bdi></a></li>
+      </ol>
+      <p class="updated">آخر تحديث <time datetime="2026-12-23">23/12/2026</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>مجاني ومفتوح المصدر إلى الأبد. بلا حسابات. بلا قياس عن بُعد.</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="الموقع">
+          <h2 class="footer-h">الموقع</h2>
+          <ul>
+            <li><a href="/ar/download">تنزيل</a></li>
+            <li><a href="/ar/docs/">الوثائق</a></li>
+            <li><a href="/ar/alternatives">مقارنة</a></li>
+            <li><a href="/ar/free">مجاني دائمًا</a></li>
+            <li><a href="/ar/mobaxterm-alternative">بديل لـ <bdi dir="ltr">MobaXterm</bdi></a></li>
+            <li><a href="/ar/docs/guides/">الأدلة</a></li>
+            <li><a href="/ar/articles/">المقالات</a></li>
+            <li><a href="/ar/termius-securecrt-alternative">بديل لـ <bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi></a></li>
+            <li><a href="/ar/faq">الأسئلة الشائعة</a></li>
+            <li><a href="/ar/news">الأخبار</a></li>
+            <li><a href="/ar/docs/changelog">ملاحظات الإصدار</a></li>
+            <li><a href="/ar/roadmap">خارطة الطريق</a></li>
+            <li><a href="/ar/docs/security">الأمان</a></li>
+            <li><a href="/ar/privacy">الخصوصية</a></li>
+            <li><a href="/llms.txt"><bdi dir="ltr">llms.txt</bdi></a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h"><bdi dir="ltr">GitHub</bdi></h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">المستودع</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues"><bdi dir="ltr">Issues</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions"><bdi dir="ltr">Discussions</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases"><bdi dir="ltr">Releases</bdi></a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">سياسة الأمان</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="اللغة">
+          <h2 class="footer-h">اللغة</h2>
+          <ul><li><a href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar" aria-current="true">العربية</a></li><li><a href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN">简体中文</a></li></ul>
+          <p class="small lang-credits">لم يراجع هذه الترجمة متحدث أصلي بعد. ساعد في تحسينها على GitHub: <a href="/ar/docs/contributing#translations">كيف تساعد في الترجمة</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© <bdi dir="ltr">2026 Pavel Stegnii</bdi> ومساهمو <bdi dir="ltr">MyXterm</bdi> · مرخّص بموجب <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE"><bdi dir="ltr">Apache-2.0</bdi></a> · تطوير <bdi dir="ltr">Pavel Stegnii</bdi>، <a href="mailto:p.s.adramelech@gmail.com"><bdi dir="ltr">p.s.adramelech@gmail.com</bdi></a></p>
+      <p data-i18n="fact"><bdi dir="ltr">MyXterm</bdi> مشروع مستقل وليس تابعًا لـ <bdi dir="ltr">Mobatek</bdi> أو <bdi dir="ltr">MobaXterm. MobaXterm</bdi> علامة تجارية لشركة <bdi dir="ltr">Mobatek</bdi>. يستخدم هذا الموقع <bdi dir="ltr">Google Analytics</bdi>، الذي يضع ملفات تعريف الارتباط، لإحصاء الزيارات (<a href="/ar/privacy#analytics">الخصوصية وكيفية الانسحاب</a>)؛ كما تطلب صفحتا التنزيل والإصدارات قائمة الإصدارات من واجهة <bdi dir="ltr">GitHub API</bdi> العامة.</p>
+      <p><bdi dir="ltr">PuTTY</bdi> و<bdi dir="ltr">KiTTY</bdi> و<bdi dir="ltr">Termius</bdi> و<bdi dir="ltr">SecureCRT</bdi> و<bdi dir="ltr">SecureFX</bdi> و<bdi dir="ltr">Xshell</bdi> و<bdi dir="ltr">Royal TS</bdi> و<bdi dir="ltr">Royal TSX</bdi> و<bdi dir="ltr">Remote Desktop Manager</bdi> و<bdi dir="ltr">Tabby</bdi> و<bdi dir="ltr">mRemoteNG</bdi> و<bdi dir="ltr">Remmina</bdi> و<bdi dir="ltr">WindTerm</bdi> و<bdi dir="ltr">electerm</bdi> وÁ<bdi dir="ltr">sbr</bdi>ú <bdi dir="ltr">Connection Manager</bdi> و<bdi dir="ltr">1Password</bdi> و<bdi dir="ltr">Bitwarden</bdi> و<bdi dir="ltr">KeePassXC</bdi> علامات تجارية لأصحابها؛ ولا ترتبط <bdi dir="ltr">MyXterm</bdi> بأي منها ولا تحظى بتأييدها أو رعايتها. تُذكر أسماؤها فقط لوصف التوافق والاختلافات.</p>
+      <p><bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">macOS</bdi> علامتان تجاريتان لشركة <bdi dir="ltr">Apple Inc</bdi>. و<bdi dir="ltr">Windows</bdi> علامة تجارية لشركة <bdi dir="ltr">Microsoft Corporation</bdi>. و<bdi dir="ltr">Linux</bdi> علامة تجارية مسجلة لـ <bdi dir="ltr">Linus Torvalds</bdi>. أيقونتا <bdi dir="ltr">Apple</bdi> و<bdi dir="ltr">Linux</bdi> من <a href="https://simpleicons.org/"><bdi dir="ltr">Simple Icons</bdi></a> <bdi dir="ltr">(CC0)</bdi>؛ أما أيقونة <bdi dir="ltr">Windows</bdi> فهي نافذة عامة رُسمت لهذا الموقع.</p>
+      <p class="updated footer-updated">آخر تحديث <time datetime="2026-12-23">23/12/2026</time></p>
+    </div>
+  </footer>
+</body>
+</html>

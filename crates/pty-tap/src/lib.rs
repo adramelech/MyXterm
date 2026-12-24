@@ -5,8 +5,8 @@
 //! descriptor, handing each chunk to the observer before returning it, or letting it take them (see [`Observer`]): it
 //! may parse them itself, or take protocol bytes out (in-band file transfers). Polling, writing, resizing and child
 //! events go to the same PTY unchanged. No descriptor is duplicated: a tab costs no more descriptors than a bare
-//! alacritty PTY (BUG-045; it used to read from a `dup` of the master, one more descriptor per tab). Unix only: on
-//! Windows the ConPTY reader can't be wrapped.
+//! alacritty PTY (BUG-045; it used to read from a `dup` of the master, one more descriptor per tab). On Windows the
+//! ConPTY reader can't be wrapped; there [`SettlePty`] only holds the child's exit back until its last output was read.
 //!
 //! This crate exists so that the one `unsafe` item it needs, forwarding alacritty's `unsafe fn register`, lives in
 //! ~100 reviewed lines and `myxterm-terminal` stays `#![forbid(unsafe_code)]` (design review PTY_TAP_AND_FILES_R1,
@@ -209,6 +209,242 @@ mod unix {
     impl<O: Observer> OnResize for TapPty<O> {
         fn on_resize(&mut self, window_size: WindowSize) {
             self.pty().on_resize(window_size)
+        }
+    }
+}
+
+#[cfg(windows)]
+mod windows {
+    use crate::settle::{Settle, Step, TICK};
+    use alacritty_terminal::event::{OnResize, WindowSize};
+    use alacritty_terminal::tty::{
+        ChildEvent, EventedPty, EventedReadWrite, PTY_CHILD_EVENT_TOKEN, Pty,
+    };
+    use polling::os::iocp::{CompletionPacket, PollerIocpExt};
+    use polling::{Event, PollMode, Poller};
+    use std::io;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Instant;
+
+    /// A ConPTY that reports its child's exit only after the output went quiet.
+    ///
+    /// The child's exit and its last output arrive by different routes: a wait on the process handle, and the pseudo
+    /// console, which passes text on up to a frame later. alacritty's loop reads once more at the exit and stops, so
+    /// text that came after was lost: a program that printed an error and ended (`ssh` refusing a changed host key)
+    /// showed one line of it, or none.
+    pub struct SettlePty {
+        pty: Pty,
+        /// The exit, held back, and since when.
+        exit: Option<(ChildEvent, Settle)>,
+        poll: Option<(Arc<Poller>, Event)>,
+        /// Tells the waking thread to stop.
+        done: Arc<AtomicBool>,
+    }
+
+    impl SettlePty {
+        pub fn new(pty: Pty) -> SettlePty {
+            SettlePty {
+                pty,
+                exit: None,
+                poll: None,
+                done: Arc::new(AtomicBool::new(false)),
+            }
+        }
+
+        fn remember(&mut self, poll: &Arc<Poller>, mut interest: Event) {
+            interest.key = PTY_CHILD_EVENT_TOKEN;
+            self.poll = Some((poll.clone(), interest));
+        }
+
+        /// Wakes the loop every [`TICK`] for as long as an exit can be held back: it asks for child events only when
+        /// one is posted. One short-lived thread per ended child; `false`: it could not start.
+        fn wake_until_settled(&self) -> bool {
+            let Some((poller, event)) = self.poll.clone() else {
+                return false;
+            };
+            let done = self.done.clone();
+            std::thread::Builder::new()
+                .name("conpty-settle".into())
+                .spawn(move || {
+                    for _ in 0..Settle::TICKS {
+                        std::thread::sleep(TICK);
+                        if done.load(Ordering::Relaxed)
+                            || poller.post(CompletionPacket::new(event)).is_err()
+                        {
+                            return;
+                        }
+                    }
+                })
+                .is_ok()
+        }
+    }
+
+    impl Drop for SettlePty {
+        fn drop(&mut self) {
+            self.done.store(true, Ordering::Relaxed);
+        }
+    }
+
+    impl EventedReadWrite for SettlePty {
+        type Reader = <Pty as EventedReadWrite>::Reader;
+        type Writer = <Pty as EventedReadWrite>::Writer;
+
+        /// # Safety
+        ///
+        /// Same contract as the wrapped PTY's `register`: the sources live exactly as long as `self`, which owns the
+        /// PTY.
+        #[expect(
+            unsafe_code,
+            reason = "forwards alacritty's unsafe trait method; contract unchanged"
+        )]
+        unsafe fn register(
+            &mut self,
+            poll: &Arc<Poller>,
+            interest: Event,
+            mode: PollMode,
+        ) -> io::Result<()> {
+            self.remember(poll, interest);
+            // SAFETY: forwarded verbatim; the caller upholds the trait's contract for `self`, which owns the PTY.
+            unsafe { self.pty.register(poll, interest, mode) }
+        }
+
+        fn reregister(
+            &mut self,
+            poll: &Arc<Poller>,
+            interest: Event,
+            mode: PollMode,
+        ) -> io::Result<()> {
+            self.remember(poll, interest);
+            self.pty.reregister(poll, interest, mode)
+        }
+
+        fn deregister(&mut self, poll: &Arc<Poller>) -> io::Result<()> {
+            self.poll = None;
+            self.done.store(true, Ordering::Relaxed);
+            self.pty.deregister(poll)
+        }
+
+        /// The loop asks for the reader only when output is there to read (and on every read of it).
+        fn reader(&mut self) -> &mut Self::Reader {
+            if let Some((_, settle)) = &mut self.exit {
+                settle.output(Instant::now());
+            }
+            self.pty.reader()
+        }
+
+        fn writer(&mut self) -> &mut Self::Writer {
+            self.pty.writer()
+        }
+    }
+
+    impl EventedPty for SettlePty {
+        fn next_child_event(&mut self) -> Option<ChildEvent> {
+            if self.exit.is_none() {
+                let event = self.pty.next_child_event()?;
+                if !self.wake_until_settled() {
+                    return Some(event);
+                }
+                self.exit = Some((event, Settle::new(Instant::now())));
+                return None;
+            }
+            match self.exit.as_ref().map(|(_, s)| s.step(Instant::now())) {
+                Some(Step::Report) => {
+                    self.done.store(true, Ordering::Relaxed);
+                    self.exit.take().map(|(event, _)| event)
+                }
+                _ => None,
+            }
+        }
+    }
+
+    impl OnResize for SettlePty {
+        fn on_resize(&mut self, window_size: WindowSize) {
+            self.pty.on_resize(window_size)
+        }
+    }
+}
+
+#[cfg(windows)]
+pub use windows::SettlePty;
+
+/// When a held-back exit is reported: once the output was quiet for [`settle::QUIET`], at the latest
+/// [`settle::CAP`] after the exit.
+#[cfg(any(windows, test))]
+mod settle {
+    use std::time::{Duration, Instant};
+
+    /// How often the loop looks.
+    pub const TICK: Duration = Duration::from_millis(40);
+    /// Several console frames (16 ms each) without output.
+    pub const QUIET: Duration = Duration::from_millis(120);
+    /// A background process that keeps printing into the console can't keep the tab "running".
+    pub const CAP: Duration = Duration::from_secs(1);
+
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum Step {
+        Wait,
+        Report,
+    }
+
+    pub struct Settle {
+        exited: Instant,
+        last_output: Instant,
+    }
+
+    impl Settle {
+        /// Enough ticks to reach [`CAP`], and one more in case the last one comes early.
+        pub const TICKS: u32 = (CAP.as_millis() / TICK.as_millis()) as u32 + 1;
+
+        pub fn new(now: Instant) -> Settle {
+            Settle {
+                exited: now,
+                last_output: now,
+            }
+        }
+
+        pub fn output(&mut self, now: Instant) {
+            self.last_output = now;
+        }
+
+        pub fn step(&self, now: Instant) -> Step {
+            if now.duration_since(self.last_output) >= QUIET
+                || now.duration_since(self.exited) >= CAP
+            {
+                Step::Report
+            } else {
+                Step::Wait
+            }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn an_exit_is_reported_once_the_output_is_quiet() {
+            let t = Instant::now();
+            let mut s = Settle::new(t);
+            assert_eq!(s.step(t), Step::Wait);
+            assert_eq!(s.step(t + QUIET), Step::Report);
+            s.output(t + TICK);
+            assert_eq!(s.step(t + QUIET), Step::Wait, "output came after the exit");
+            assert_eq!(s.step(t + TICK + QUIET), Step::Report);
+        }
+
+        #[test]
+        fn endless_output_cannot_hold_an_exit_back() {
+            let t = Instant::now();
+            let mut s = Settle::new(t);
+            for n in 1..=Settle::TICKS {
+                s.output(t + TICK * n);
+            }
+            assert!(
+                TICK * Settle::TICKS >= CAP,
+                "the loop is woken until the cap"
+            );
+            assert_eq!(s.step(t + TICK * Settle::TICKS), Step::Report);
         }
     }
 }

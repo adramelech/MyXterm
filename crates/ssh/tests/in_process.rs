@@ -5,8 +5,8 @@ mod support;
 
 use myxterm_ssh::{
     AgentSource, Answer, AuthMethods, ChannelEvent, ConnectConfig, Error, HopConfig, HostKeyStatus,
-    KeyFileProblem, KnownHosts, LocalForward, Notice, PromptKind, PromptKindTag, Pty, Secret,
-    connect,
+    KeyFileProblem, KnownHosts, LocalForward, Notice, PromptKind, PromptKindTag, Pty,
+    ReplaceOutcome, ReplacedHost, Secret, connect,
 };
 use russh::MethodKind;
 use std::path::{Path, PathBuf};
@@ -144,6 +144,132 @@ async fn changed_host_key_is_refused_before_any_prompt_or_auth() {
         "no prompt at all on a changed key"
     );
     assert_eq!(server.count("auth:"), 0, "no auth request on a changed key");
+}
+
+/// The host key a `HostKeyChanged` carries, and the hop it is for.
+fn presented(e: Error) -> (myxterm_ssh::HopLabel, myxterm_ssh::HostKey) {
+    match e {
+        Error::HostKeyChanged {
+            hop,
+            presented: Some(k),
+            ..
+        } => (*hop, *k),
+        e => panic!("expected HostKeyChanged with the presented key, got {e}"),
+    }
+}
+
+/// HOST_KEY_REPLACE_R1 tests 9 and 10: Changed, replace, the reconnect is accepted but not "verified before" (no
+/// stored password), the connection after it is; and a key swapped again is Changed again.
+#[tokio::test]
+async fn a_replaced_key_is_trusted_but_gets_no_stored_password_on_the_first_connection() {
+    let server = password_server("pw1");
+    let port = server.port();
+    let (_d, kh) = tmp();
+    let old = host_key_of(&ed25519(99));
+    KnownHosts::add(&kh, "127.0.0.1", port, &old, false).unwrap();
+    let c = cfg(&server, &kh);
+    let broker = ScriptBroker::new(vec![]);
+    let (hop, key) = presented(connect(c.clone(), broker).await.unwrap_err());
+    assert_eq!(key, server.host_key);
+    let plan = KnownHosts::plan_replace(&c.known_hosts, &hop.host, hop.port, &key).unwrap();
+    assert_eq!(
+        KnownHosts::replace(&plan.path, &hop.host, hop.port, &plan.seen, &key, false).unwrap(),
+        ReplaceOutcome::Replaced
+    );
+
+    let mut first = c.clone();
+    first.replaced_host_keys = vec![ReplacedHost {
+        host: hop.host.clone(),
+        port: hop.port,
+    }];
+    let broker = ScriptBroker::new(vec![password("pw1")]);
+    let conn = connect(first, broker.clone()).await.unwrap();
+    let seen = broker.seen();
+    assert_eq!(broker.kinds(), vec![(0, PromptKindTag::Password)]);
+    assert_eq!(seen[0].host_key_status, Some(HostKeyStatus::JustReplaced));
+    assert!(seen[0].host_key_first_use);
+    assert!(!seen[0].may_release_stored_secret());
+    assert!(!seen[0].may_release_own_secret());
+    assert!(!seen[0].may_answer_with_stored_secret());
+    assert_eq!(conn.hops()[0].host_key_status, HostKeyStatus::JustReplaced);
+    assert_eq!(conn.new_host_keys().count(), 0, "already recorded");
+    drop(conn);
+
+    let broker = ScriptBroker::new(vec![password("pw1")]);
+    let conn = connect(c.clone(), broker.clone()).await.unwrap();
+    assert_eq!(conn.hops()[0].host_key_status, HostKeyStatus::Known);
+    assert!(broker.seen()[0].may_release_stored_secret());
+    drop(conn);
+
+    // The same address presents a third key: Changed again, whatever the caller says about a replace.
+    drop(server);
+    let third = TestServer::start(
+        42,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some("pw1".into()),
+            port: Some(port),
+            ..Default::default()
+        },
+    );
+    let mut again = c;
+    again.replaced_host_keys = vec![ReplacedHost {
+        host: "127.0.0.1".into(),
+        port,
+    }];
+    let broker = ScriptBroker::new(vec![accept_host(), password("pw1")]);
+    let (_, key) = presented(connect(again, broker.clone()).await.unwrap_err());
+    assert_eq!(key, third.host_key);
+    assert!(broker.seen().is_empty());
+    assert_eq!(third.count("auth:"), 0);
+}
+
+/// HOST_KEY_REPLACE_R1 test 9: a changed jump host's replace touches the jump host's line only.
+#[tokio::test]
+async fn replacing_a_changed_jump_host_leaves_the_targets_line_alone() {
+    let target = password_server("target-pw");
+    let jump = TestServer::start(
+        6,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some("jump-pw".into()),
+            ..Default::default()
+        },
+    );
+    let (_d, kh) = tmp();
+    trust(&kh, &target);
+    let target_line = std::fs::read_to_string(&kh).unwrap();
+    let old = host_key_of(&ed25519(77));
+    KnownHosts::add(&kh, "127.0.0.1", jump.port(), &old, false).unwrap();
+    let mut c = cfg(&target, &kh).with_jump(HopConfig::new("127.0.0.1", jump.port(), "outer"));
+    let (hop, key) = presented(
+        connect(c.clone(), ScriptBroker::new(vec![]))
+            .await
+            .unwrap_err(),
+    );
+    assert_eq!((hop.index, hop.port), (0, jump.port()));
+    let plan = KnownHosts::plan_replace(&c.known_hosts, &hop.host, hop.port, &key).unwrap();
+    KnownHosts::replace(&kh, &hop.host, hop.port, &plan.seen, &key, false).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(&kh).unwrap(),
+        format!(
+            "{target_line}[127.0.0.1]:{} {}\n",
+            jump.port(),
+            jump.host_key.to_openssh()
+        )
+    );
+    // The whole chain again: only the jump hop counts as just replaced.
+    c.replaced_host_keys = vec![ReplacedHost {
+        host: hop.host,
+        port: hop.port,
+    }];
+    let broker = ScriptBroker::new(vec![password("jump-pw"), password("target-pw")]);
+    let conn = connect(c, broker.clone()).await.unwrap();
+    assert_eq!(conn.hops()[0].host_key_status, HostKeyStatus::JustReplaced);
+    assert_eq!(conn.hops()[1].host_key_status, HostKeyStatus::Known);
+    let seen = broker.seen();
+    assert!(!seen[0].may_release_own_secret());
+    assert!(seen[1].may_release_stored_secret());
 }
 
 /// REG-063 (BUG-001): a known_hosts that exists but can't be read refuses the connection with "could not read

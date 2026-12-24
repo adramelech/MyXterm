@@ -5,9 +5,70 @@
   <id>tag:myxterm.org,2026:news-uk</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/uk/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news"/>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm тепер у Microsoft Store</title>
+    <id>tag:myxterm.org,2026-12-22:uk/news/myxterm-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/myxterm-in-the-microsoft-store"/>
+    <published>2026-12-22T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>MyXterm з’явився в Microsoft Store, безкоштовно. Зараз там 0.1.2; 0.1.5 проходить сертифікацію і прийде оновленням.</summary>
+    <content type="html">&lt;p&gt;MyXterm тепер є в Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;завантажити MyXterm з Microsoft Store&lt;/a&gt;. Він безкоштовний, як і за будь-якого іншого способу встановлення, видавець — Pavel Stegnii. Якщо ви звикли ставити програми на Windows зі Store, від сьогодні так можна встановити й MyXterm. Версії зі Store потрібна Windows 11; у Windows 10 використовуйте .zip або .msi.&lt;/p&gt;
+&lt;h2 id=&quot;яка-версія-там-зараз&quot;&gt;Яка версія там зараз&lt;/h2&gt;
+&lt;p&gt;Зараз у Store лежить &lt;strong&gt;0.1.2&lt;/strong&gt;. Це пакет із нашої першої заявки: він чекав на сертифікацію з 12 грудня, бо оголошує обмежені можливості (restricted capabilities). Це не найновіша версія.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;0.1.5&lt;/strong&gt; ми подали 22 грудня, зараз вона проходить сертифікацію. Коли Microsoft її схвалить, Store сам оновить застосунок, і вам нічого не треба робити. Зазвичай це займає кілька днів, але дати ми обіцяти не можемо. Якщо 0.1.5 потрібна вже зараз, візьміть один з інших пакетів нижче.&lt;/p&gt;
+&lt;h2 id=&quot;чим-відрізняється-версія-зі-store&quot;&gt;Чим відрізняється версія зі Store&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Немає попередження SmartScreen.&lt;/strong&gt; Версія зі Store підписана Microsoft, тому Windows не показує попередження «Невідомий видавець», яке викликають наші непідписані файли .zip і .msi.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Оновлення приходять зі Store.&lt;/strong&gt; Вбудований механізм оновлення до цієї версії не застосовується: за актуальністю стежить сам Store.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Той самий застосунок, та сама ціна.&lt;/strong&gt; Це той самий безкоштовний MyXterm. Платної редакції та ліцензійних ключів немає.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;інші-способи-встановлення-залишаються&quot;&gt;Інші способи встановлення залишаються&lt;/h2&gt;
+&lt;p&gt;Нічого не прибирається. Як і раніше, можна користуватися:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;портативним .zip, який тримає дані поруч із програмою і працює з флешки;&lt;/li&gt;
+&lt;li&gt;інсталятором .msi;&lt;/li&gt;
+&lt;li&gt;Scoop;&lt;/li&gt;
+&lt;li&gt;Chocolatey, командою &lt;code&gt;choco install myxterm&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Кроки для кожного способу — на &lt;a href=&quot;https://myxterm.org/uk/download-windows&quot;&gt;сторінці завантаження для Windows&lt;/a&gt;. Пакет winget заплановано, але поки він недоступний. Файли для Windows, які ви завантажуєте напряму в нас, досі не підписані, тому для них SmartScreen попереджає. Перед запуском перевірте SHA-256 завантаженого файлу.&lt;/p&gt;
+&lt;h2 id=&quot;напишіть-нам&quot;&gt;Напишіть нам&lt;/h2&gt;
+&lt;p&gt;Якщо ви встановите MyXterm зі Store, розкажіть, як усе пройшло, особливо якщо щось поводиться не так, як у .zip чи .msi, якими ви користувалися раніше. Почніть обговорення в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; або &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;створіть задачу (issue)&lt;/a&gt;. Виправлення зазвичай з’являються за кілька годин чи днів.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Що буде в MyXterm 0.1.6</title>
+    <id>tag:myxterm.org,2026-12-21:uk/news/what-is-coming-in-myxterm-0-1-6</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/uk/news/what-is-coming-in-myxterm-0-1-6"/>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>План MyXterm 0.1.6: імпорт із MobaXterm разом із паролями, монітор сервера, одноразові коди, черга передавань, перегляд файлів та інше. Усе поки що в планах.</summary>
+    <content type="html">&lt;p&gt;Це план MyXterm 0.1.6, випуску після 0.1.5. &lt;strong&gt;Усе нижче — у планах, а не готове.&lt;/strong&gt; Порядок може змінитися, а дрібніші пункти можуть перейти на 0.1.7.&lt;/p&gt;
+&lt;h2 id=&quot;уже-влито-для-0-1-6&quot;&gt;Уже влито для 0.1.6&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Портативні копії Windows знову можуть оновлюватися самі (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). Вбудований засіб оновлення виправлено.&lt;/li&gt;
+&lt;li&gt;Сайт тепер віддає підписану копію метаданих оновлень, тому перевірка оновлень працює, навіть коли GitHub повільний або недоступний.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;у-планах-на-0-1-6&quot;&gt;У планах на 0.1.6&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Імпорт із MobaXterm зі збереженими паролями та шляхами до ключів.&lt;/strong&gt; Лише за вашою згодою. Ви вводите головний пароль MobaXterm, паролі одразу потрапляють у сховище ключів ОС, а розшифроване на диск не записується.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Монітор сервера&lt;/strong&gt; для SSH-сесії: процесор, пам’ять, диск, мережа та найвитратніші процеси. Лише читання; опитування триває, лише поки панель відкрита.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Одноразові коди (TOTP і HOTP)&lt;/strong&gt; у сховищі ключів ОС, з імпортом через QR-код. Код підставляється лише для того хоста, до якого він прив’язаний.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Черга передавань&lt;/strong&gt; із паузою, відновленням і повтором.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Перегляд віддалених файлів&lt;/strong&gt; без завантаження: текст, JSON, CSV та зображення.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Мітки часу&lt;/strong&gt; поруч із рядками терміналу; клацання по IP-адресі або host:port відкриває сесію.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Фонове зображення та прозорість&lt;/strong&gt; терміналу. За замовчуванням вимкнено. Смуга ідентифікації хоста й позначки PROD завжди лишаються непрозорими.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Імпорт із Xshell і WindTerm.&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Зашифрований експорт усіх налаштувань&lt;/strong&gt; в один файл. Паролі не входять, доки ви не позначите «додати секрети»; з цією позначкою вони лежать усередині зашифрованого файлу.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Бічна панель сесій:&lt;/strong&gt; зміна ширини перетягуванням (ширина запам’ятовується), ручний порядок тек і власні заголовки розділів (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/448&quot;&gt;#448&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Збірки Windows для ARM64&lt;/strong&gt; і збірка Linux для старіших систем (glibc 2.31, Ubuntu 20.04).&lt;/li&gt;
+&lt;li&gt;Виправлення VNC для TurboVNC (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/445&quot;&gt;#445&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/422&quot;&gt;#422&lt;/a&gt;) та дрібніші виправлення за повідомленнями з GitHub.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;пізніше-у-0-1-7&quot;&gt;Пізніше, у 0.1.7&lt;/h2&gt;
+&lt;p&gt;Панель Docker, зашифрована синхронізація з вашим WebDAV або S3, блокування застосунку, значок у треї та нотатки до сесій.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://myxterm.org/uk/roadmap#planned-0-1-6&quot;&gt;Дорожня карта&lt;/a&gt; містить той самий список. Чогось не вистачає або знайшли помилку? Почніть обговорення в &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; або &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;створіть задачу (issue)&lt;/a&gt;. Зазвичай ми виправляємо за кілька годин, щонайпізніше за кілька днів.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Панель Files і двопанельний Commander</title>
     <id>tag:myxterm.org,2026-12-21:uk/news/files-and-commander</id>

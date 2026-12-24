@@ -5,8 +5,24 @@
   <id>tag:myxterm.org,2026:articles</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/articles.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/articles/"/>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-23T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
+  <entry>
+    <title>How to export SecureCRT sessions and move them to another SSH client</title>
+    <id>tag:myxterm.org,2026-12-23:articles/move-securecrt-sessions</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/move-securecrt-sessions"/>
+    <published>2026-12-23T00:00:00Z</published>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <summary>Export SecureCRT sessions to XML or copy the Config folder, turn them into ~/.ssh/config with a short script, or import them into MyXterm. What stays behind.</summary>
+  </entry>
+  <entry>
+    <title>MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm and MyXterm 0.1.5 compared (December 2026)</title>
+    <id>tag:myxterm.org,2026-12-21:articles/ssh-clients-compared-december-2026</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/ssh-clients-compared-december-2026"/>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>Sourced comparison of MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm and MyXterm 0.1.5: price, platforms, protocols, safety, sync.</summary>
+  </entry>
   <entry>
     <title>SFTP next to your SSH terminal: a side panel for files, and how to use it safely</title>
     <id>tag:myxterm.org,2026-12-21:articles/sftp-side-panel-ssh-terminal</id>
@@ -22,6 +38,14 @@
     <published>2026-12-16T00:00:00Z</published>
     <updated>2026-12-16T00:00:00Z</updated>
     <summary>Where SSH clients keep saved passwords, why a plain file is risky, and how the macOS Keychain, Windows Credential Manager and Linux keyring compare.</summary>
+  </entry>
+  <entry>
+    <title>A MobaXterm alternative for Windows: what to check before you switch</title>
+    <id>tag:myxterm.org,2026-12-14:articles/mobaxterm-alternative-windows</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/mobaxterm-alternative-windows"/>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>Leaving MobaXterm on Windows? What an alternative needs: tabs, SFTP, RDP, serial, X11, a portable build and session import, and where MyXterm stands.</summary>
   </entry>
   <entry>
     <title>How to avoid running a command on the wrong production server: habits and settings that work</title>
@@ -48,14 +72,6 @@
     <summary>Where a MobaXterm Professional key comes from, what it unlocks, how the per-user licence and updates work, and why a cracked key is a bad idea.</summary>
   </entry>
   <entry>
-    <title>A MobaXterm alternative for Windows: what to check before you switch</title>
-    <id>tag:myxterm.org,2026-12-14:articles/mobaxterm-alternative-windows</id>
-    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/mobaxterm-alternative-windows"/>
-    <published>2026-12-14T00:00:00Z</published>
-    <updated>2026-12-14T00:00:00Z</updated>
-    <summary>Leaving MobaXterm on Windows? What an alternative needs: tabs, SFTP, RDP, serial, X11, a portable build and session import, and where MyXterm stands.</summary>
-  </entry>
-  <entry>
     <title>SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config and the errors you meet</title>
     <id>tag:myxterm.org,2026-12-07:articles/ssh-jump-host-proxyjump</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/ssh-jump-host-proxyjump"/>
@@ -68,7 +84,7 @@
     <id>tag:myxterm.org,2026-12-06:articles/myxterm-on-windows</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/myxterm-on-windows"/>
     <published>2026-12-06T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
+    <updated>2026-12-22T00:00:00Z</updated>
     <summary>MyXterm is a free SSH client for Windows 10 and 11 with an SFTP browser: MSI, zip or Scoop, PowerShell and WSL tabs, RDP, COM ports and known limits.</summary>
   </entry>
   <entry>
@@ -92,16 +108,32 @@
     <id>tag:myxterm.org,2026-12-04:articles/termius-without-account-or-subscription</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/termius-without-account-or-subscription"/>
     <published>2026-12-04T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
+    <updated>2026-12-22T00:00:00Z</updated>
     <summary>What Termius says about accounts and what its free plan includes, plus free, open-source SSH clients for Mac, Windows and Linux that need no account.</summary>
   </entry>
   <entry>
-    <title>Is there a MobaXterm for Mac? Free alternatives in 2026</title>
+    <title>PuTTY alternatives in 2026, and how not to download a fake PuTTY</title>
+    <id>tag:myxterm.org,2026-12-04:articles/putty-alternatives-fake-putty-downloads</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/putty-alternatives-fake-putty-downloads"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>Fake PuTTY installers spread through search ads. Where the real download is, how to check it, and PuTTY alternatives with their official sources.</summary>
+  </entry>
+  <entry>
+    <title>Free SSH client for Windows with tabs and SFTP (2026)</title>
+    <id>tag:myxterm.org,2026-12-04:articles/free-ssh-client-windows</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/free-ssh-client-windows"/>
+    <published>2026-12-04T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>Free SSH clients for Windows compared: tabs, saved sessions, SFTP panel, keys, serial, Telnet and RDP, and which are free for work. MyXterm included.</summary>
+  </entry>
+  <entry>
+    <title>Is there MobaXterm for Mac? No, it is Windows-only. What works on a Mac</title>
     <id>tag:myxterm.org,2026-12-04:articles/mobaxterm-for-mac</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/mobaxterm-for-mac"/>
     <published>2026-12-04T00:00:00Z</published>
-    <updated>2026-12-16T00:00:00Z</updated>
-    <summary>There is no MobaXterm for macOS. Which Mac apps cover its session list, SFTP panel, tunnels, X11, RDP, VNC and serial, and where MyXterm fits.</summary>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>No: MobaXterm is Windows-only and has no Mac version. What works on a Mac for its session list, SFTP panel, tunnels, X11, RDP, VNC and serial.</summary>
   </entry>
   <entry>
     <title>Is MobaXterm free for work? Home vs Professional explained</title>
@@ -134,14 +166,6 @@
     <published>2026-12-04T00:00:00Z</published>
     <updated>2026-12-06T00:00:00Z</updated>
     <summary>Run a command on multiple servers or switches over SSH: pssh, Ansible, tmux and ClusterSSH, what goes wrong, a canary-first routine, and MyXterm&#x27;s guards.</summary>
-  </entry>
-  <entry>
-    <title>Free SSH client for Windows with tabs and SFTP (2026)</title>
-    <id>tag:myxterm.org,2026-12-04:articles/free-ssh-client-windows</id>
-    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/free-ssh-client-windows"/>
-    <published>2026-12-04T00:00:00Z</published>
-    <updated>2026-12-06T00:00:00Z</updated>
-    <summary>Free SSH clients for Windows compared: tabs, saved sessions, SFTP panel, keys, serial, Telnet and RDP, and which are free for work. MyXterm included.</summary>
   </entry>
   <entry>
     <title>Free RDP client for Mac next to your SSH sessions (Windows App alternative)</title>
@@ -192,14 +216,6 @@
     <summary>Fix &quot;no matching host key type found. Their offer: ssh-rsa&quot; on macOS 26 and OpenSSH 10 with a per-host setting, and what to do about ssh-dss.</summary>
   </entry>
   <entry>
-    <title>PuTTY alternatives in 2026, and how not to download a fake PuTTY</title>
-    <id>tag:myxterm.org,2026-12-04:articles/putty-alternatives-fake-putty-downloads</id>
-    <link rel="alternate" type="text/html" href="https://myxterm.org/articles/putty-alternatives-fake-putty-downloads"/>
-    <published>2026-12-04T00:00:00Z</published>
-    <updated>2026-12-04T00:00:00Z</updated>
-    <summary>Fake PuTTY installers spread through search ads. Where the real download is, how to check it, and PuTTY alternatives with their official sources.</summary>
-  </entry>
-  <entry>
     <title>&quot;** WARNING: connection is not using a post-quantum key exchange algorithm&quot;: what it means and what to do</title>
     <id>tag:myxterm.org,2026-12-04:articles/openssh-post-quantum-key-exchange-warning</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/openssh-post-quantum-key-exchange-warning"/>
@@ -212,7 +228,7 @@
     <id>tag:myxterm.org,2026-12-03:articles/is-myxterm-safe-to-install</id>
     <link rel="alternate" type="text/html" href="https://myxterm.org/articles/is-myxterm-safe-to-install"/>
     <published>2026-12-03T00:00:00Z</published>
-    <updated>2026-12-05T00:00:00Z</updated>
+    <updated>2026-12-22T00:00:00Z</updated>
     <summary>How MyXterm is signed and notarized on macOS, why SmartScreen warns on Windows, the Store and Homebrew, and how to check a download yourself.</summary>
   </entry>
   <entry>

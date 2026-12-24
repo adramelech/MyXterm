@@ -5,9 +5,70 @@
   <id>tag:myxterm.org,2026:news-he</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/he/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/he/news"/>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm זמין ב־Microsoft Store</title>
+    <id>tag:myxterm.org,2026-12-22:he/news/myxterm-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/myxterm-in-the-microsoft-store"/>
+    <published>2026-12-22T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>MyXterm זמין עכשיו ב־Microsoft Store, בחינם. כרגע יש שם את 0.1.2; גרסה 0.1.5 בתהליך אישור ותגיע כעדכון.</summary>
+    <content type="html">&lt;p&gt;MyXterm זמין עכשיו ב־Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;להורדת MyXterm מ־Microsoft Store&lt;/a&gt;. הוא חינמי, כמו בכל דרך אחרת להשיג אותו, והמפרסם הוא Pavel Stegnii. אם אתם מעדיפים להתקין כלים ב־Windows מה־Store, מהיום אפשר לעשות זאת. גרסת ה־Store דורשת Windows 11; ב־Windows 10 השתמשו ב־.zip או ב־.msi.&lt;/p&gt;
+&lt;h2 id=&quot;איזו-גרסה-מקבלים-היום&quot;&gt;איזו גרסה מקבלים היום&lt;/h2&gt;
+&lt;p&gt;ב־Store יש כרגע את &lt;strong&gt;0.1.2&lt;/strong&gt;. זו החבילה מההגשה הראשונה שלנו, שחיכתה לאישור מאז 12 בדצמבר, משום שהיא מצהירה על יכולות מוגבלות (restricted capabilities). זו לא הגרסה החדשה ביותר.&lt;/p&gt;
+&lt;p&gt;את &lt;strong&gt;0.1.5&lt;/strong&gt; הגשנו ב־22 בדצמבר, והיא נמצאת כעת בתהליך אישור. כש־Microsoft תאשר אותה, ה־Store יעדכן את האפליקציה בעצמו, ולא תצטרכו לעשות דבר. בדרך כלל זה לוקח כמה ימים, אבל אנחנו לא יכולים להבטיח תאריך. אם אתם רוצים את 0.1.5 כבר עכשיו, השתמשו באחת החבילות האחרות שלמטה.&lt;/p&gt;
+&lt;h2 id=&quot;מה-שונה-בגרסת-ה-store&quot;&gt;מה שונה בגרסת ה־Store&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;בלי אזהרת SmartScreen.&lt;/strong&gt; גרסת ה־Store חתומה על ידי Microsoft, ולכן Windows לא מציג את אזהרת &quot;מפרסם לא ידוע&quot; שקובצי ה־.zip וה־.msi הלא חתומים שלנו מעוררים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;העדכונים מגיעים מה־Store.&lt;/strong&gt; מנגנון העדכון המובנה לא חל על גרסת ה־Store; ה־Store שומר עליה מעודכנת.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;אותה אפליקציה, אותו מחיר.&lt;/strong&gt; זה אותו MyXterm חינמי. אין מהדורה בתשלום ואין מפתח רישיון.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;שאר-דרכי-ההתקנה-נשארות&quot;&gt;שאר דרכי ההתקנה נשארות&lt;/h2&gt;
+&lt;p&gt;שום דבר לא נלקח. אפשר עדיין להשתמש ב:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;ה־.zip הנייד, ששומר את הנתונים ליד התוכנה ועובד מהתקן USB;&lt;/li&gt;
+&lt;li&gt;מתקין ה־.msi;&lt;/li&gt;
+&lt;li&gt;Scoop;&lt;/li&gt;
+&lt;li&gt;Chocolatey, באמצעות &lt;code&gt;choco install myxterm&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;הצעדים לכל אחת נמצאים ב&lt;a href=&quot;https://myxterm.org/he/download-windows&quot;&gt;דף ההורדה ל־Windows&lt;/a&gt;. חבילת winget מתוכננת, אבל עדיין לא זמינה. קובצי ה־Windows שמורידים ישירות מאיתנו עדיין לא חתומים דיגיטלית, ולכן SmartScreen מזהיר לגביהם. בדקו את ה־SHA-256 של ההורדה לפני ההפעלה.&lt;/p&gt;
+&lt;h2 id=&quot;ספרו-לנו&quot;&gt;ספרו לנו&lt;/h2&gt;
+&lt;p&gt;אם תתקינו את MyXterm מה־Store, נשמח לשמוע איך הלך, במיוחד אם משהו מתנהג אחרת מאשר ב־.zip או ב־.msi שבהם השתמשתם קודם. פתחו &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;דיון ב־GitHub&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. תיקונים מגיעים בדרך כלל בתוך שעות עד ימים.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>מה מגיע ב־MyXterm 0.1.6</title>
+    <id>tag:myxterm.org,2026-12-21:he/news/what-is-coming-in-myxterm-0-1-6</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/he/news/what-is-coming-in-myxterm-0-1-6"/>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>התוכנית ל־MyXterm 0.1.6: ייבוא מ־MobaXterm עם סיסמאות, מוניטור שרת, קודים חד־פעמיים, תור העברות, תצוגה מקדימה של קבצים ועוד. הכול בתכנון.</summary>
+    <content type="html">&lt;p&gt;זו התוכנית ל־MyXterm 0.1.6, הגרסה שאחרי 0.1.5. &lt;strong&gt;כל מה שלהלן מתוכנן, ושום דבר מזה עדיין לא גמור.&lt;/strong&gt; הסדר עשוי להשתנות, ופריטים קטנים יותר עשויים לעבור ל־0.1.7.&lt;/p&gt;
+&lt;h2 id=&quot;כבר-מוזג-ל-0-1-6&quot;&gt;כבר מוזג ל־0.1.6&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;עותקים ניידים של Windows יכולים שוב לעדכן את עצמם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). מנגנון העדכון באפליקציה תוקן.&lt;/li&gt;
+&lt;li&gt;האתר מגיש כעת עותק חתום של נתוני העדכון, כך שבדיקת עדכונים ממשיכה לעבוד גם כש־GitHub איטי או חסום.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;מתוכנן-ל-0-1-6&quot;&gt;מתוכנן ל־0.1.6&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;ייבוא מ־MobaXterm עם סיסמאות שמורות ונתיבי מפתחות.&lt;/strong&gt; בהסכמה בלבד. מקלידים את הסיסמה הראשית של MobaXterm, הסיסמאות עוברות ישירות ל־keychain של מערכת ההפעלה, ושום דבר מפוענח לא נכתב לדיסק.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;מוניטור שרת&lt;/strong&gt; ל־session של SSH: מעבד, זיכרון, דיסק, רשת והתהליכים הכבדים ביותר. לקריאה בלבד; הוא דוגם רק כשהחלונית פתוחה.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;קודים חד־פעמיים (TOTP ו־HOTP)&lt;/strong&gt; השמורים ב־keychain של מערכת ההפעלה, עם ייבוא באמצעות QR. הקוד מוזן רק ל־host שאליו הוא קשור.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;תור העברות&lt;/strong&gt; עם השהיה, המשך וניסיון חוזר.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;תצוגה מקדימה של קבצים מרוחקים&lt;/strong&gt; בלי להוריד אותם: טקסט, JSON, CSV ותמונות.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;חותמות זמן&lt;/strong&gt; לצד שורות הטרמינל; לחיצה על כתובת IP או על host:port פותחת session.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;תמונת רקע ושקיפות&lt;/strong&gt; לטרמינל. כבוי כברירת מחדל. פס הזהות של ה־host וסימוני PROD נשארים תמיד אטומים.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ייבוא מ־Xshell ומ־WindTerm.&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ייצוא מוצפן של כל ההגדרות&lt;/strong&gt; לקובץ אחד. סיסמאות לא נכללות אלא אם מסמנים &quot;כלול סודות&quot;; עם הסימון הן נמצאות בתוך הקובץ המוצפן.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;סרגל הצד Sessions:&lt;/strong&gt; גרירה לשינוי הרוחב (הרוחב נשמר), סדר תיקיות ידני וכותרות מקטעים משלכם (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/448&quot;&gt;#448&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;גרסאות Windows ל־ARM64&lt;/strong&gt; וגרסת Linux למערכות ישנות יותר (glibc 2.31, Ubuntu 20.04).&lt;/li&gt;
+&lt;li&gt;תיקוני VNC ל־TurboVNC (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/445&quot;&gt;#445&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/422&quot;&gt;#422&lt;/a&gt;) ותיקונים קטנים יותר שדווחו ב־GitHub.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;בהמשך-ב-0-1-7&quot;&gt;בהמשך, ב־0.1.7&lt;/h2&gt;
+&lt;p&gt;חלונית Docker, סנכרון מוצפן ל־WebDAV או ל־S3 שלכם, נעילת אפליקציה, סמל במגש המערכת והערות לכל session.&lt;/p&gt;
+&lt;p&gt;ב&lt;a href=&quot;https://myxterm.org/he/roadmap#planned-0-1-6&quot;&gt;מפת הדרכים&lt;/a&gt; יש את אותה רשימה. חסר לכם משהו, או מצאתם באג? פתחו דיון ב־&lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; או &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;פתחו issue&lt;/a&gt;. בדרך כלל אנחנו מתקנים בתוך שעות, לכל היותר תוך כמה ימים.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Files ו־Commander הדו־חלונית</title>
     <id>tag:myxterm.org,2026-12-21:he/news/files-and-commander</id>

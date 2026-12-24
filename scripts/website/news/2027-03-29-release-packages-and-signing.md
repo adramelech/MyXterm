@@ -26,7 +26,7 @@ Pushing a `v*` tag ends in a **draft** pre-release that stays private until it i
 ## What is signed
 
 - **macOS: signed and notarized.** Since build 0bbbf8d on 3 December 2026, the app and the `.dmg` are signed with the project's Developer ID and notarized by Apple, with the ticket stapled ([#98](https://github.com/adramelech/MyXterm/pull/98), [news](/news/mac-signed-and-notarized)). A double-click opens the app.
-- **Windows: not yet.** SignPath Foundation, which signs open-source projects for free, declined the application of 28 November 2026: the project did not have enough public visibility yet. We will apply again. Meanwhile SmartScreen says "Unknown publisher". The Microsoft Store route is under way: Microsoft signs what the Store delivers, so a Store install has no warning. The `.msix` is built for that, and the listing is not live yet.
+- **Windows: not yet.** SignPath Foundation, which signs open-source projects for free, declined the application of 28 November 2026: the project did not have enough public visibility yet. We will apply again. Meanwhile SmartScreen says "Unknown publisher". MyXterm is in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P): Microsoft signs what the Store delivers, so a Store install has no warning.
 - **Linux: not yet.** Packages are not GPG-signed. Signed apt and dnf repositories and Flathub are possible later.
 - **Update notices: signed.** The file the app reads to learn about new versions, `latest.json`, is signed with the project's release key, and the app checks that signature ([#94](https://github.com/adramelech/MyXterm/pull/94)). RC1 is the first release with it.
 

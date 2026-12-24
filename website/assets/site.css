@@ -918,3 +918,7 @@ html:lang(ar) *, html:lang(he) *, html:lang(zh) * { letter-spacing: normal !impo
 /* ar/he: the list of formats under a download button (x64 · .deb, .rpm, AppImage) is Latin; keep its order and
    dots left to right and align it to the start side like the label above it. */
 [dir="rtl"] .btn-os .os-formats { direction: ltr; unicode-bidi: isolate; text-align: right; }
+
+/* The Microsoft Store badge: one file per language, not all the same width. */
+.store-badge { margin: 12px 0; }
+.store-badge img { display: inline-block; width: auto; height: 44px; }

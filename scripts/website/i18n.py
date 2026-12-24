@@ -152,6 +152,8 @@ TEMPLATES = {
     "articles/securecrt-free-license": ("articles/securecrt-free-license", "articles/securecrt-free-license.html"),
     "articles/store-ssh-passwords-os-keychain": ("articles/store-ssh-passwords-os-keychain", "articles/store-ssh-passwords-os-keychain.html"),
     "articles/sftp-side-panel-ssh-terminal": ("articles/sftp-side-panel-ssh-terminal", "articles/sftp-side-panel-ssh-terminal.html"),
+    "articles/move-securecrt-sessions": ("articles/move-securecrt-sessions", "articles/move-securecrt-sessions.html"),
+    "articles/ssh-clients-compared-december-2026": ("articles/ssh-clients-compared-december-2026", "articles/ssh-clients-compared-december-2026.html"),
     "404": (None, "404.html"),
 }
 # Files a language gets next to its pages, written by news.py (posts, feed): i18n.py renders news.html and news.py
@@ -1051,6 +1053,11 @@ class PageRender:
                 changes["href"] = esc_attr(new)
             if english and n.get("hreflang") is None:
                 add.append(("hreflang", "en"))
+        if n.tag == "img" and n.get("data-lang-src") is not None:  # a picture with text in it, one file per language
+            src = n.get("data-lang-src").replace("{lang}", self.lang.folder)
+            if not (self.ctx.source.site / src.lstrip("/")).is_file():
+                raise I18nError(f"{self.t.where}: {src} (data-lang-src) is not a file")
+            changes["src"] = esc_attr(src)
         raw = n.raw
         if not re.search(r'\shref="', raw) and "href" in changes:
             raise I18nError(f"{self.t.where}: an href must be double-quoted: {raw}")
@@ -1384,7 +1391,8 @@ def render_page(template, ctx, langs, share):
             edits.append((n.start_end, src.rindex("</script>", 0, n.end), json_dump(localize_json(data, pr))))
         elif n.tag == "time":
             edits.append((n.start, n.end, pr.time(n)))
-        elif any((n.start, a) in pr.attr_tr for a in TEXT_ATTRS + ("content",)) or n.tag == "a":
+        elif any((n.start, a) in pr.attr_tr for a in TEXT_ATTRS + ("content",)) or n.tag == "a" \
+                or n.tag == "img" and n.get("data-lang-src") is not None:
             tag, _ = pr.start_tag(n)
             if tag != n.raw:
                 edits.append((n.start, n.start_end, tag))

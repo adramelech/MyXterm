@@ -3,7 +3,7 @@ title: Des paquets pour chaque système, et lesquels sont signés
 slug: release-packages-and-signing
 publish: 2027-03-29
 summary: Un seul workflow produit les paquets macOS, Windows et Linux. L’app Mac est signée et notarisée ; Windows et Linux pas encore. Ce que cela change, et le plan.
-source: d17948104833
+source: 0a95ac7cd203
 ---
 
 Depuis le 28 novembre 2026, le workflow de release de MyXterm produit de vrais paquets installables, pas seulement des fichiers zip ([503740a](https://github.com/adramelech/MyXterm/commit/503740a)). La première version candidate, [v0.1.0-rc.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1), en est sortie le 3 décembre 2026. Cet article décrit l’état à cette date.
@@ -27,7 +27,7 @@ Pousser un tag `v*` aboutit à une version préliminaire en **brouillon** qui re
 ## Ce qui est signé
 
 - **macOS : signé et notarisé.** Depuis le build 0bbbf8d du 3 décembre 2026, l’app et le `.dmg` sont signés avec le Developer ID du projet et notarisés par Apple, avec le ticket agrafé ([#98](https://github.com/adramelech/MyXterm/pull/98), [actualité](/news/mac-signed-and-notarized)). Un double-clic ouvre l’app.
-- **Windows : pas encore.** SignPath Foundation, qui signe gratuitement les projets open source, a refusé la demande du 28 novembre 2026 : le projet n’avait pas encore assez de visibilité publique. Nous déposerons une nouvelle demande. En attendant, SmartScreen affiche « Éditeur inconnu » (Unknown publisher). La voie du Microsoft Store est en cours : Microsoft signe ce que le Store distribue, donc une installation depuis le Store n’affiche aucun avertissement. Le `.msix` est produit pour cela, et la fiche du Store n’est pas encore en ligne.
+- **Windows : pas encore.** SignPath Foundation, qui signe gratuitement les projets open source, a refusé la demande du 28 novembre 2026 : le projet n’avait pas encore assez de visibilité publique. Nous déposerons une nouvelle demande. En attendant, SmartScreen affiche « Éditeur inconnu » (Unknown publisher). MyXterm est dans le [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) : Microsoft signe ce que le Store distribue, donc une installation depuis le Store n’affiche aucun avertissement.
 - **Linux : pas encore.** Les paquets ne sont pas signés avec GPG. Des dépôts apt et dnf signés et Flathub sont possibles plus tard.
 - **Avis de mise à jour : signés.** Le fichier que l’application lit pour apprendre l’existence de nouvelles versions, `latest.json`, est signé avec la clé de release du projet, et l’application vérifie cette signature ([#94](https://github.com/adramelech/MyXterm/pull/94)). RC1 est la première version à en bénéficier.
 

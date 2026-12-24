@@ -3,7 +3,7 @@ title: حزم الإصدار لكل نظام تشغيل، وأيها موقّع
 slug: release-packages-and-signing
 publish: 2027-03-29
 summary: تشغيل واحد لسير الإصدار يبني حزمًا لـ macOS وWindows وLinux. تطبيق Mac موقّع وموثّق من Apple؛ أما Windows وLinux فلا بعد. ماذا يعني ذلك، وما الخطة.
-source: d17948104833
+source: 0a95ac7cd203
 ---
 
 منذ 28 نوفمبر 2026 ينتج سير الإصدار في MyXterm حزمًا قابلة للتثبيت فعلًا، وليس ملفات zip فقط ([503740a](https://github.com/adramelech/MyXterm/commit/503740a)). ومنه خرج أول إصدار مرشح، [v0.1.0-rc.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1)، في 3 ديسمبر 2026. يصف هذا المنشور الحالة في ذلك اليوم.
@@ -27,7 +27,7 @@ source: d17948104833
 ## ما الموقّع
 
 - **macOS: موقّع وموثّق من Apple.** منذ البنية 0bbbf8d في 3 ديسمبر 2026 يُوقَّع التطبيق وملف `.dmg` بمعرّف Developer ID الخاص بالمشروع ويوثّقهما Apple، مع إرفاق التذكرة ([#98](https://github.com/adramelech/MyXterm/pull/98)، [الخبر](/news/mac-signed-and-notarized)). والنقر المزدوج يفتح التطبيق.
-- **Windows: ليس بعد.** رفضت SignPath Foundation، التي توقّع المشاريع مفتوحة المصدر مجانًا، الطلب المقدَّم في 28 نوفمبر 2026: لم يكن للمشروع ظهور علني كافٍ بعد. وسنقدّم الطلب مجددًا. وفي الأثناء يعرض SmartScreen عبارة "Unknown publisher". وطريق متجر Microsoft قيد التنفيذ: توقّع Microsoft ما يوزّعه المتجر، فلا يظهر تحذير عند التثبيت منه. وقد بُني ملف `.msix` لذلك، ولم تُنشر الصفحة في المتجر بعد.
+- **Windows: ليس بعد.** رفضت SignPath Foundation، التي توقّع المشاريع مفتوحة المصدر مجانًا، الطلب المقدَّم في 28 نوفمبر 2026: لم يكن للمشروع ظهور علني كافٍ بعد. وسنقدّم الطلب مجددًا. وفي الأثناء يعرض SmartScreen عبارة "Unknown publisher". MyXterm متوفر في [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P): توقّع Microsoft ما يوزّعه المتجر، فلا يظهر تحذير عند التثبيت منه.
 - **Linux: ليس بعد.** الحزم غير موقّعة بـ GPG. ومستودعات apt وdnf الموقّعة وFlathub ممكنة لاحقًا.
 - **إشعارات التحديث: موقّعة.** الملف الذي يقرؤه التطبيق ليعرف الإصدارات الجديدة، `latest.json`، موقّع بمفتاح إصدار المشروع، ويتحقق التطبيق من هذا التوقيع ([#94](https://github.com/adramelech/MyXterm/pull/94)). وRC1 هو أول إصدار يتضمنه.
 

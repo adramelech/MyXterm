@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Windows 版 MyXterm", "item": "https://myxterm.org/zh-cn/articles/myxterm-on-windows"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 上的 MyXterm：免费 SSH 客户端，支持 SFTP、WSL 标签页、RDP 和串口", "description": "MyXterm 是适用于 Windows 10 和 11 的免费 SSH 客户端，带 SFTP 浏览器：MSI、zip 或 Scoop，PowerShell 和 WSL 标签页，RDP，COM 端口和已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 上的 MyXterm：免费 SSH 客户端，支持 SFTP、WSL 标签页、RDP 和串口", "description": "MyXterm 是适用于 Windows 10 和 11 的免费 SSH 客户端，带 SFTP 浏览器：MSI、zip 或 Scoop，PowerShell 和 WSL 标签页，RDP，COM 端口和已知限制。", "datePublished": "2026-12-06", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/myxterm-on-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "MyXterm 能配合 WSL 使用吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以。wsl.exe -l -q 列出的每个 WSL 发行版都会出现在 Shell 选择器中，并在本地标签页中打开。"}}, {"@type": "Question", "name": "没有管理员权限，能在 Windows 上使用 MyXterm 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，使用便携版 .zip 或 Scoop。只有 .msi 需要管理员批准，因为它是为所有用户安装的。"}}, {"@type": "Question", "name": "MyXterm 使用 Windows 内置的 OpenSSH 客户端吗？", "acceptedAnswer": {"@type": "Answer", "text": "默认不使用。新会话使用 MyXterm 的内置 SSH 引擎；你可以把某个会话切换为系统 OpenSSH。"}}, {"@type": "Question", "name": "为什么 SmartScreen 会对 MyXterm 发出警告？", "acceptedAnswer": {"@type": "Answer", "text": "因为 Windows 文件尚未代码签名。请先核对 SHA-256，然后选择“更多信息”和“仍要运行”。不要关闭 SmartScreen。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -81,7 +81,7 @@
       <h1>Windows 上的 MyXterm：免费 SSH 客户端，支持 SFTP、WSL 标签页、RDP 和串口</h1>
       <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-06">2026-12-06</time> · <a href="/zh-cn/articles/">全部文章</a></p>
       <div class="tldr">
-        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是适用于 Windows 10 和 11（x64）的免费开源 SSH 客户端，带标签页和 SFTP 浏览器。可以用 <code>.msi</code>（为所有用户安装到 Program Files）、便携版 <code>.zip</code>（无需安装程序，数据放在程序旁边）或 Scoop 安装；Microsoft Store 的上架仍在等待认证。Windows 文件尚未代码签名，所以首次启动前 SmartScreen 会发出警告。本地标签页可运行 PowerShell、cmd、Git Bash 或 WSL 发行版，SSH 默认使用内置引擎，远程桌面在标签页中打开，串口控制台使用 COM 端口，密码保存到 Windows 凭据管理器。已于2026年12月6日对照 v0.1.0 核对。</p>
+        <p data-i18n="fact"><strong>简短回答。</strong>MyXterm 是适用于 Windows 10 和 11（x64）的免费开源 SSH 客户端，带标签页和 SFTP 浏览器。可以用 <code>.msi</code>（为所有用户安装到 Program Files）、便携版 <code>.zip</code>（无需安装程序，数据放在程序旁边）或 Scoop 安装；它也已在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 上架。Windows 文件尚未代码签名，所以首次启动前 SmartScreen 会发出警告。本地标签页可运行 PowerShell、cmd、Git Bash 或 WSL 发行版，SSH 默认使用内置引擎，远程桌面在标签页中打开，串口控制台使用 COM 端口，密码保存到 Windows 凭据管理器。已于2026年12月6日对照 v0.1.0 核对。</p>
       </div>
 
       <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#requirements">你需要什么</a></li><li><a href="#install">安装方式</a></li><li><a href="#first-run">首次运行</a></li><li><a href="#shells">本地 Shell</a></li><li><a href="#ssh">SSH</a></li><li><a href="#rdp">远程桌面</a></li><li><a href="#serial">串口</a></li><li><a href="#keyboard">键盘</a></li><li><a href="#data">数据</a></li><li><a href="#limits">已知限制</a></li><li><a href="#feedback">反馈</a></li><li><a href="#related">相关内容</a></li><li><a href="#faq">常见问题</a></li></ul></nav>
@@ -104,8 +104,8 @@
       <pre><code>scoop bucket add myxterm https://github.com/adramelech/scoop-bucket
 scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">Scoop 会下载便携版 <code>.zip</code>，并对照随发行版发布的 SHA-256 进行校验。你的数据位于 <code>%USERPROFILE%\scoop\persist\myxterm\data</code>，更新后仍然保留。用 <code>scoop update myxterm</code> 更新：Scoop 安装的副本不会自行替换自己的文件，发现新版本时只会向你显示这条命令。<code>myxterm/myxterm-rc</code> 同样会跟进候选版本。</p>
-      <h3>Microsoft Store（待上架）</h3>
-      <p data-i18n="fact">MyXterm 这个名称已在 Microsoft Store 中预留，Store 安装包已于2026年12月4日提交。它正在等待认证，所以 MyXterm 目前还不在 Store 中。Store 版本将由 Microsoft 签名，并由 Store 更新。待构建版本完成签名后，计划提供 winget 包。</p>
+      <h3>Microsoft Store</h3>
+      <p data-i18n="fact">MyXterm 自 2026年12月22日起在 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 免费上架。Store 版本由 Microsoft 签名，由 Store 更新，需要 Windows 11。待构建签名后，计划提供 winget 软件包。</p>
       <h3>该选哪一款</h3>
       <ul>
         <li><strong>想试用，或没有管理员权限：</strong>便携版 <code>.zip</code>。</li>
@@ -115,7 +115,7 @@ scoop install myxterm/myxterm</code></pre>
 
       <h2 id="first-run">首次运行：SmartScreen 警告和你原有的会话</h2>
       <p data-i18n="fact">先校验下载的文件。在 PowerShell 中，进入文件所在的文件夹：<code>(Get-FileHash .\&lt;file&gt; -Algorithm SHA256).Hash.ToLower()</code>；结果必须与下载页面上的值，或 <code>SHA256SUMS</code> 中该文件那一行相同。</p>
-      <p data-i18n="fact">由于 Windows 文件尚未代码签名，SmartScreen 会显示<strong>“Windows 已保护你的电脑”</strong>（Windows protected your PC）和<strong>“未知发布者”</strong>（Unknown publisher）。点击<strong>“更多信息”</strong>（More info），确认名称是 <code>myxterm.exe</code> 或你下载的 <code>.msi</code>，然后点击<strong>“仍要运行”</strong>（Run anyway）。不要关闭 SmartScreen。签名版本即将推出，到时这一步就不需要了。</p>
+      <p data-i18n="fact">由于 Windows 文件尚未代码签名，SmartScreen 会显示<strong>“Windows 已保护你的电脑”</strong>（Windows protected your PC）和<strong>“未知发布者”</strong>（Unknown publisher）。点击<strong>“更多信息”</strong>（More info），确认名称是 <code>myxterm.exe</code> 或你下载的 <code>.msi</code>，然后点击<strong>“仍要运行”</strong>（Run anyway）。不要关闭 SmartScreen。在 Windows 11 上，可以改用 <a href="/zh-cn/download-windows#store">Microsoft Store</a> 版本来避免这个警告：该版本由 Microsoft 签名。</p>
       <p data-i18n="fact">MyXterm 打开时显示“主机”页面。如果想在不触及自己数据的情况下随便看看，可以用虚构的演示主机启动一次，这些主机不会被保存：<code>$env:MYXTERM_DEMO = "1"; .\myxterm.exe</code>。要带上你原有的会话，请使用“主机”页面上的<strong>导入</strong>，或命令面板：它能读取 MobaXterm 的 <code>.mxtsessions</code> 导出文件或 <code>MobaXterm.ini</code>、PuTTY 的会话 <code>.reg</code> 导出文件，以及 SecureCRT 的 XML 导出文件或 <code>Config</code> 文件夹。保存的密码绝不会被导入。</p>
       <figure class="detail-figure post-figure post-shot"><a class="zoom detail-frame" href="/assets/os/windows-hosts-dark.png"><img src="/assets/os/windows-hosts-dark.png" width="1120" height="730" loading="lazy" decoding="async" alt="“主机”页面，已保存的会话带有 PROD、STG 和 LAB 标签，深色主题。"></a><figcaption>Windows 11 上的“主机”页面。演示主机使用文档专用地址。<span class="view-hint">查看完整窗口</span></figcaption></figure>
 
@@ -153,7 +153,7 @@ scoop install myxterm/myxterm</code></pre>
 
       <h2 id="limits">Windows 上的已知限制</h2>
       <ul data-i18n="fact">
-        <li>这些文件尚未代码签名，所以 SmartScreen 会发出警告；Store 版本仍在认证中。</li>
+        <li>.msi 和 .zip 文件没有代码签名，所以 SmartScreen 会发出警告；Microsoft Store 版本由 Microsoft 签名。</li>
         <li>没有 ARM64 版本。</li>
         <li>尚未手动测试：使用真实适配器的串口、Windows 客户端的 X11 转发、125% 和 150% 的显示缩放，以及在应用内更新已安装的副本。</li>
         <li>终端暂不支持日语、中文等输入法的组合输入。</li>
@@ -247,7 +247,7 @@ scoop install myxterm/myxterm</code></pre>
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
     </div>
   </footer>
 </body>

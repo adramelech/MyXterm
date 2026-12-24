@@ -40,6 +40,8 @@ pub struct ServerOpts {
     pub methods: Vec<MethodKind>,
     pub password: Option<String>,
     pub accepted_key: Option<PublicKey>,
+    /// Let anyone in with `none`, as an interceptor would.
+    pub accept_none: bool,
     /// One prompt per keyboard-interactive round: (prompt text, expected answer). Empty: every keyboard-interactive
     /// attempt fails at once, before any question.
     pub kbd_rounds: Vec<(String, String)>,
@@ -78,6 +80,8 @@ pub struct ServerOpts {
     pub remote_forward: bool,
     /// Refuse session channels beyond this many open at once on one connection (sshd `MaxSessions`, SESS-106).
     pub max_sessions: Option<usize>,
+    /// Listen on this port (default: a free one): the same host after its key was changed.
+    pub port: Option<u16>,
 }
 
 /// Byte `i` of the `pattern` stream: varied enough that a lost, repeated or reordered chunk shows.
@@ -144,7 +148,10 @@ impl TestServer {
                 .build()
                 .unwrap();
             rt.block_on(async move {
-                let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+                let port = opts.port.unwrap_or(0);
+                let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
+                    .await
+                    .unwrap();
                 addr_tx.send(listener.local_addr().unwrap()).unwrap();
                 let mut config = server::Config {
                     methods: MethodSet::from(&opts.methods[..]),
@@ -286,6 +293,9 @@ impl server::Handler for Handler {
 
     async fn auth_none(&mut self, _user: &str) -> Result<Auth, Self::Error> {
         self.log("auth:none");
+        if self.opts.accept_none {
+            return Ok(Auth::Accept);
+        }
         Ok(self.reject())
     }
 

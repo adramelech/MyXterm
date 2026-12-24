@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "无需账号或订阅使用 Termius", "item": "https://myxterm.org/zh-cn/articles/termius-without-account-or-subscription"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "无需账号或订阅使用 Termius：Mac、Windows 和 Linux 上本地优先的 SSH", "description": "Termius 对账号和免费计划内容的说明，以及无需账号、适用于 Mac、Windows 和 Linux 的免费开源 SSH 客户端。", "datePublished": "2026-12-04", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/termius-without-account-or-subscription", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "无需账号或订阅使用 Termius：Mac、Windows 和 Linux 上本地优先的 SSH", "description": "Termius 对账号和免费计划内容的说明，以及无需账号、适用于 Mac、Windows 和 Linux 的免费开源 SSH 客户端。", "datePublished": "2026-12-04", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/termius-without-account-or-subscription", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "我可以不用账号使用 Termius 吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，据 Termius 的 FAQ：你可以退出登录，在本地使用 Termius。全新安装后会先要求你登录或创建账号。"}}, {"@type": "Question", "name": "Termius 不订阅也免费吗？", "acceptedAnswer": {"@type": "Answer", "text": "Starter 计划免费，商用也可，列出的内容有本地密码库、SSH、SFTP 和端口转发。跨设备同步和云端密码库属于 Pro，每月 $10。"}}, {"@type": "Question", "name": "有免费开源的 Termius 替代品吗？", "acceptedAnswer": {"@type": "Answer", "text": "有好几个。MyXterm（Apache-2.0）是无需账号、没有付费层级的桌面 SSH 客户端，但仍是一个年轻的项目。electerm 和 Tabby 采用 MIT 许可证，Termix（Apache-2.0）是自托管的。只有 electerm 和 Termix 列出了手机应用。"}}, {"@type": "Question", "name": "MyXterm 会在我的多台电脑之间同步主机吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。MyXterm 没有同步，也没有云。它会读取 ~/.ssh/config，所以你保存在该文件中并自行同步的主机会出现在每台电脑上。"}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
@@ -141,7 +141,7 @@
         <li><strong>共享的团队密码库。</strong>没有。</li>
         <li><strong>自动补全和片段。</strong>Termius 两者都有；MyXterm 的片段为 <span class="st st-planned">计划中</span> <span class="id">AUTO-001</span>，也没有自动补全。</li>
         <li><strong>Termius 导入器。</strong>没有。MyXterm 会读取 <code>~/.ssh/config</code> 中的主机 <span class="st st-partial">部分完成</span> <span class="id">SSH-011</span>。</li>
-        <li><strong>长期的使用记录。</strong>MyXterm 最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。macOS 版本已签名并经 Apple 公证。Windows 和 Linux 下载未做代码签名；Microsoft Store 软件包已提交，仍在认证中 <a class="src" href="#s-mx-store">[7]</a>。</li>
+        <li><strong>长期的使用记录。</strong>MyXterm 最新稳定版是 <data class="rel" value="v0.1.5">v0.1.5</data>。macOS 版本已签名并经 Apple 公证。Windows 和 Linux 下载未做代码签名；由 Microsoft 签名的 Microsoft Store 版本现已提供 <a class="src" href="#s-mx-store">[7]</a>。</li>
       </ul>
       <p data-i18n="fact">与 Termius 的并排对比表以及迁移主机的方法，见 <a href="/zh-cn/termius-alternative">Termius 替代品</a>页面。</p>
       <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/termius-alternative">Termius 替代品：对比</a></p>
@@ -184,7 +184,7 @@
         <li id="s-electerm">electerm README：<a href="https://github.com/electerm/electerm">github.com/electerm/electerm</a></li>
         <li id="s-termix">Termix README：<a href="https://github.com/Termix-SSH/Termix">github.com/Termix-SSH/Termix</a></li>
         <li id="s-tabby">Tabby README：<a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
-        <li id="s-mx-store">MyXterm 新闻，Microsoft Store 提交：<a href="/zh-cn/news/store-submission-and-windows-11">myxterm.org/news/store-submission-and-windows-11</a></li>
+        <li id="s-mx-store">Microsoft Store 中的 MyXterm：<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">apps.microsoft.com/detail/9P17PJMVCL8P</a></li>
       </ol>
       <p class="updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
       </article>
@@ -236,7 +236,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-16">2026-12-16</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-22">2026-12-22</time></p>
     </div>
   </footer>
 </body>

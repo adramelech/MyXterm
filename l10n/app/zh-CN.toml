@@ -375,6 +375,11 @@ src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "无法启动“{program}”（{e}）；请设置 {setting}"
 draft = "machine"
 
+[msg.04c92ac7e5ba7d86]
+src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
+tgt = "如果主机所有者已确认此更改：工具 → SSH 密钥和 known_hosts"
+draft = "machine"
+
 [msg.04d1bc8ce9d986a8]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it was turned off. Press R."
@@ -617,6 +622,11 @@ src = "Couldn't hand the password to the RDP engine."
 tgt = "无法将密码交给 RDP 引擎。"
 draft = "machine"
 
+[msg.08686aa6f91a8f59]
+src = "Line {line} goes (hashed name): {key}"
+tgt = "第 {line} 行将移除（主机名已哈希）：{key}"
+draft = "machine"
+
 [msg.087b38e7ab12e782]
 src = "Open {name}"
 tgt = "打开 {name}"
@@ -756,6 +766,11 @@ draft = "machine"
 [msg.0a740fba6612954c]
 src = "Stored only in the {store}, never in the sessions file."
 tgt = "仅存储在 {store} 中，绝不写入会话文件。"
+draft = "machine"
+
+[msg.0a9eab5c0a33bb24]
+src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
+tgt = "无法在此替换密钥：{path} 第 {line} 行也记录了此主机，而 MyXterm 不会写入该文件。"
 draft = "machine"
 
 [msg.0aa1f898a60eee09]
@@ -973,6 +988,11 @@ draft = "machine"
 [msg.0e2628f40d32e753]
 src = "Saved sessions are unavailable right now"
 tgt = "已保存的会话暂时不可用"
+draft = "machine"
+
+[msg.0e371591672fa0c5]
+src = "On: one click in the Sessions sidebar on a session that is already open shows its tab, the last used one if there are several. It never connects, and the keyboard stays in the sidebar (Enter goes to the terminal). Off: one click only selects. A double-click on a connected terminal session opens another tab either way."
+tgt = "开：在“会话”侧边栏中单击已打开的会话会显示其标签页；如果有多个，则显示最近使用的那个。单击绝不会建立连接，键盘焦点留在侧边栏（按 Enter 进入终端）。关：单击仅选中。无论开关，双击已连接的终端会话都会打开另一个标签页。"
 draft = "machine"
 
 [msg.0e3ed3d714e11aec]
@@ -1365,6 +1385,11 @@ src = "That folder name can't be passed to a shell."
 tgt = "此文件夹名称无法传给 Shell。"
 draft = "machine"
 
+[msg.149833e59e640843]
+src = "Type {expected} exactly as shown, capitals included."
+tgt = "请完全按所示输入 {expected}，包括大小写。"
+draft = "machine"
+
 [msg.14adc2f11ccb13d7]
 src = "Can't move: {why}."
 tgt = "无法移动：{why}。"
@@ -1528,6 +1553,11 @@ draft = "machine"
 [msg.16524a1b9dedbdc0]
 src = "VIEW ONLY · input off"
 tgt = "仅查看 · 输入已关闭"
+draft = "machine"
+
+[msg.1653deee2231e465]
+src = "The key wasn't replaced: {why}"
+tgt = "密钥未替换：{why}"
 draft = "machine"
 
 [msg.165f273e2a1611e4]
@@ -1725,6 +1755,11 @@ src_other = "{n} Files panels"
 tgt_other = "{n} 个文件面板"
 draft = "machine"
 
+[msg.19807ed3b5ec1f37]
+src = "To replace a changed host key, or to remove one from known hosts, type the end of its fingerprint on every host. Off: only for PROD hosts and lines with wildcards; elsewhere a tick or a button after 5 seconds."
+tgt = "替换已更改的主机密钥或从 known_hosts 中移除密钥时，对每台主机都要输入其指纹的末尾部分。关闭时：仅对 PROD 主机和含通配符的行要求输入；其他情况下只需勾选，或在 5 秒后点按按钮。"
+draft = "machine"
+
 [msg.19815c74efee8406]
 src = "Move pane to new tab"
 tgt = "将窗格移到新标签页"
@@ -1838,6 +1873,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 tgt = "关闭左侧标签页（{count}）"
+draft = "machine"
+
+[msg.1b21f83c7ca52c7c]
+src = "Writing known_hosts…"
+tgt = "正在写入 known_hosts…"
 draft = "machine"
 
 [msg.1b4b77ac82123abe]
@@ -2167,6 +2207,11 @@ draft = "machine"
 [msg.1e9f4bb7c52fffa5]
 src = "Not accepted yet: another command of this agent is still running. The card stays."
 tgt = "暂未接受：此代理的另一条命令仍在运行。卡片保留。"
+draft = "machine"
+
+[msg.1ebb2c2a43d3c341]
+src = "Click an open session to go to its tab"
+tgt = "单击已打开的会话可转到其标签页"
 draft = "machine"
 
 [msg.1ed9e9a0ea5370b8]
@@ -2961,6 +3006,11 @@ src = "Looking for shells…"
 tgt = "正在查找 Shell…"
 draft = "machine"
 
+[msg.2a9fc4fff1d30081]
+src = "Type {expected} (the end of the presented fingerprint) to confirm:"
+tgt = "输入 {expected}（所出示指纹的末尾部分）以确认："
+draft = "machine"
+
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "是隐藏文件"
@@ -3454,6 +3504,11 @@ src = "toolbar text, icons only, captions"
 tgt = "工具栏文字, 仅图标, 标题, toolbar text, icons only, captions"
 draft = "machine"
 
+[msg.31db18a151fe6e3b]
+src = "The key can't be replaced here: {path} can't be written."
+tgt = "无法在此替换密钥：{path} 不可写入。"
+draft = "machine"
+
 [msg.31dd1830338025dd]
 ctx = "commander bar"
 src = "Copy"
@@ -3655,6 +3710,11 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target}，经 {jump}"
+draft = "machine"
+
+[msg.34c287c6889ca826]
+src = "I know why this host's key changed"
+tgt = "我清楚此主机的密钥为何更改"
 draft = "machine"
 
 [msg.34c41bcf3ec24c42]
@@ -5027,6 +5087,11 @@ src = "HTTP · not encrypted"
 tgt = "HTTP · 未加密"
 draft = "machine"
 
+[msg.482aa01830d345b8]
+src = "One line is added for the presented key. The previous file is kept next to it as {name}. No saved password is sent to this host by itself until you have answered a sign-in question for it."
+tgt = "将为出示的密钥添加一行。之前的文件保留在原文件旁，名为 {name}。在您为此主机回答过登录提问之前，不会自动向其发送已保存的密码。"
+draft = "machine"
+
 [msg.483ad28779fcccc9]
 ctx = "identity strip"
 src = "via {jump}"
@@ -5455,6 +5520,11 @@ src = "Checking the server's certificate…"
 tgt = "正在检查服务器证书…"
 draft = "machine"
 
+[msg.4ec505209e066cca]
+src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
+tgt = "未替换任何内容：known_hosts 中此主机的记录现已不同。请重新连接以进行检查。"
+draft = "machine"
+
 [msg.4ed319926903d925]
 src = "Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed"
 tgt = "留空：使用已安装的 TigerVNC、RealVNC、TightVNC 或 UltraVNC"
@@ -5540,6 +5610,12 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "其他"
+draft = "machine"
+
+[msg.50dad7d0dabc95dd]
+ctx = "host key stop"
+src = "Replace key…"
+tgt = "替换密钥…"
 draft = "machine"
 
 [msg.50dc6279a7e8d81e]
@@ -5708,6 +5784,11 @@ src = "unused"
 tgt = "未使用"
 draft = "machine"
 
+[msg.5319f6b78aff53a5]
+src = "Tick the box first, if you know why the key changed."
+tgt = "如果您清楚密钥为何更改，请先勾选该框。"
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh 无法使用跳板机：其 UDP 流量会直接发往主机"
@@ -5721,6 +5802,12 @@ draft = "machine"
 [msg.538ca99c3a63b912]
 src = "Demo store unavailable: {e}"
 tgt = "演示存储不可用：{e}"
+draft = "machine"
+
+[msg.538d7c4cc9027d3f]
+ctx = "identity strip"
+src = "host key replaced {time}"
+tgt = "主机密钥已替换 {time}"
 draft = "machine"
 
 [msg.53bb2957c8b94073]
@@ -6510,6 +6597,11 @@ draft = "machine"
 [msg.5f7188e2b865423e]
 src = "Press again: {discard}"
 tgt = "请再按一次：{discard}"
+draft = "machine"
+
+[msg.5f7dbbf07fb92939]
+src = "The key can't be replaced here: {path} line {line} has a wildcard or a negation, so it can cover other hosts too."
+tgt = "无法在此替换密钥：{path} 第 {line} 行含有通配符或否定模式，因此也可能涵盖其他主机。"
 draft = "machine"
 
 [msg.5f80aba3bf0f1e79]
@@ -7848,6 +7940,11 @@ src = "{address} presented a different certificate from the one you trusted. Som
 tgt = "{address} 出示的证书与你信任的不同。可能有人正在拦截该连接。未发送任何内容。"
 draft = "machine"
 
+[msg.739897d5b219277e]
+src = "Jump {n} of {total}: {address}"
+tgt = "跳板机 {n}/{total}：{address}"
+draft = "machine"
+
 [msg.739b3dcc4a128b41]
 src = "It will receive the master password of the database you test with."
 tgt = "它将收到你用于测试的数据库的主密码。"
@@ -8291,6 +8388,11 @@ draft = "machine"
 src_one = "{n} of these is already open in another tab."
 src_other = "{n} of these are already open in other tabs."
 tgt_other = "其中 {n} 个已在其他标签页中打开。"
+draft = "machine"
+
+[msg.79395790698e1627]
+src = "Line {line} stays as it is, its key can't be read: {why}"
+tgt = "第 {line} 行保持不变，其密钥无法读取：{why}"
 draft = "machine"
 
 [msg.793da350525be6a3]
@@ -8750,6 +8852,12 @@ src_other = "{n} skipped ({kinds}): these session types aren't imported yet."
 tgt_other = "已跳过 {n} 个（{kinds}）：暂不导入这些会话类型。"
 draft = "machine"
 
+[msg.7ff621db765eebc2]
+ctx = "setting search words"
+src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
+tgt = "主机密钥, 指纹, 已知主机, known_hosts, 密钥已更改, 替换密钥, 确认, host key, fingerprint"
+draft = "machine"
+
 [msg.8015100ac86ee391]
 src = "Host key can't be verified: not connecting"
 tgt = "无法验证主机密钥：未连接"
@@ -8828,6 +8936,12 @@ draft = "machine"
 [msg.81c5b26a977e6081]
 src = "Opens in a MyXterm tab unless “Open in” or Settings > RDP client says the system app: Remote Desktop Connection (mstsc), which asks for the password itself."
 tgt = "在 MyXterm 标签页中打开，除非“打开方式”或“设置 > RDP 客户端”指定为系统应用：远程桌面连接（mstsc），由其自行询问密码。"
+draft = "machine"
+
+[msg.81c6849c8e89b9a7]
+ctx = "setting search words"
+src = "single click, double click, sidebar, open tab, switch tab, focus, new tab, duplicate"
+tgt = "单击，双击，侧边栏，打开的标签页，切换标签页，焦点，新标签页，复制"
 draft = "machine"
 
 [msg.81e5596a59c0fe36]
@@ -9182,6 +9296,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "{label} · starting"
 tgt = "{label} · 正在启动"
+draft = "machine"
+
+[msg.8754d5ee18984766]
+src = "Read the card first: the key can be replaced 5 seconds after this step is shown."
+tgt = "请先阅读卡片内容：此步骤显示 5 秒后才能替换密钥。"
 draft = "machine"
 
 [msg.876d819c11efb2be]
@@ -9544,6 +9663,11 @@ draft = "machine"
 [msg.8d78bdbbe8b49b0c]
 src = "No saved workspaces yet. Open the tabs you work with, then Save open tabs."
 tgt = "还没有已保存的工作区。请先打开你常用的标签页，再点击“保存已打开的标签页”。"
+draft = "machine"
+
+[msg.8dbe66cee7edef24]
+src = "What changes in {path}:"
+tgt = "{path} 中的更改："
 draft = "machine"
 
 [msg.8dd00ab8c7d67d76]
@@ -10157,6 +10281,11 @@ draft = "machine"
 src_one = "{n} is a remote desktop (a helper or the system client each)."
 src_other = "{n} are a remote desktop (a helper or the system client each)."
 tgt_other = "其中 {n} 个是远程桌面（各由一个辅助程序或系统客户端承载）。"
+draft = "machine"
+
+[msg.964f84a3a67a2181]
+src = "Nothing was replaced: known_hosts changed since it was shown. Start again to see it as it is now."
+tgt = "未替换任何内容：known_hosts 在显示之后已更改。请重新开始以查看其当前内容。"
 draft = "machine"
 
 [msg.96564083c627ab1c]
@@ -10873,6 +11002,11 @@ src = "Saved “{label}” in the {store}."
 tgt = "已将“{label}”保存到 {store}。"
 draft = "machine"
 
+[msg.a10d353d9a99fcd2]
+src = "Replace the recorded host key?"
+tgt = "要替换已记录的主机密钥吗？"
+draft = "machine"
+
 [msg.a12c89d7e98e1b67]
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
 tgt = "设置中的下载文件夹 {dir} 不存在；未下载任何内容。请在 设置 › 文件 中选择其他文件夹，或使用“下载到…”"
@@ -10902,6 +11036,11 @@ draft = "machine"
 [msg.a189c0dcfc357513]
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 tgt = "仅限 http:// 或 https://。树中显示的主机就是标签页打开的主机。"
+draft = "machine"
+
+[msg.a19d6a65979d3499]
+src = "No default: no key replaces the host key by itself · Esc: back"
+tgt = "无默认操作：任何按键都不会自行替换主机密钥 · Esc：返回"
 draft = "machine"
 
 [msg.a1aa563588b27aac]
@@ -11574,6 +11713,11 @@ src = "server.example or 192.0.2.10"
 tgt = "server.example 或 192.0.2.10"
 draft = "machine"
 
+[msg.ac18ff3cd5fc966b]
+src = "Always type the fingerprint"
+tgt = "始终输入指纹"
+draft = "machine"
+
 [msg.ac21f14cca7d05ce]
 src = "the remote host can use your keys while connected"
 tgt = "连接期间，远程主机可以使用你的密钥"
@@ -11794,6 +11938,12 @@ draft = "machine"
 ctx = "network tools status"
 src = "Done"
 tgt = "完成"
+draft = "machine"
+
+[msg.aedd91dfcd237b25]
+ctx = "host key stop"
+src = "Reading known_hosts…"
+tgt = "正在读取 known_hosts…"
 draft = "machine"
 
 [msg.af12c2dbc6b51102]
@@ -12938,6 +13088,11 @@ src = "→ {path} (a number is added if it exists) · outside the app log folder
 tgt = "→ {path}（若已存在则加编号）· 位于应用日志文件夹之外"
 draft = "machine"
 
+[msg.beefd2ae7edf6501]
+src = "Line {line} loses this name and stays for {names}: {key}"
+tgt = "第 {line} 行将去掉此主机名，并为 {names} 保留：{key}"
+draft = "machine"
+
 [msg.bf130cff3c6de604]
 src = "The agent ({agent}) holds no keys."
 tgt = "SSH 代理（{agent}）中没有任何密钥。"
@@ -13317,6 +13472,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "auto reconnect, reconnect, dropped, connection lost, network, retry"
 tgt = "自动重连, 重连, 断开, 连接丢失, 网络, 重试, auto reconnect"
+draft = "machine"
+
+[msg.c38fc06e77d82a1f]
+ctx = "host key stop"
+src = "Back"
+tgt = "返回"
 draft = "machine"
 
 [msg.c3a6c9f41b6070b4]
@@ -14007,6 +14168,12 @@ src = "the remote file ended early"
 tgt = "远程文件提前结束"
 draft = "machine"
 
+[msg.cd4c016fac603994]
+ctx = "host key stop"
+src = "Replace key and connect"
+tgt = "替换密钥并连接"
+draft = "machine"
+
 [msg.cd8d4d55774973a9]
 src = "Import from MobaXterm"
 tgt = "从 MobaXterm 导入"
@@ -14474,6 +14641,11 @@ src = "Make the window larger to decide"
 tgt = "请放大窗口后再做决定"
 draft = "machine"
 
+[msg.d45f30c6028bb9c0]
+src = "Line {line} goes: {key}"
+tgt = "第 {line} 行将移除：{key}"
+draft = "machine"
+
 [msg.d470a0d01214401d]
 src = "Credential “{label}” of session “{session}”."
 tgt = "会话“{session}”的凭据“{label}”。"
@@ -14920,6 +15092,11 @@ src = "e.g. Lab admin, Core switches (RADIUS)"
 tgt = "例如 Lab admin, Core switches (RADIUS)"
 draft = "machine"
 
+[msg.daee9ff70b2301ad]
+src = "Host: {address}"
+tgt = "主机：{address}"
+draft = "machine"
+
 [msg.daf58a2d33161c28]
 src = "telnet host is required"
 tgt = "必须填写 telnet 主机"
@@ -14994,6 +15171,11 @@ src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 tgt = "option, alt, meta, 转义, esc, emacs, readline, 单词, 修饰键, escape, word, modifier"
 draft = "machine"
 
+[msg.dc271c1cf97cba93]
+src = "The key can't be replaced here: the host's name can't be written into known_hosts."
+tgt = "无法在此替换密钥：该主机名无法写入 known_hosts。"
+draft = "machine"
+
 [msg.dc45ab8a3d518895]
 src = "Open a terminal tab first, then start logging."
 tgt = "请先打开一个终端标签页，再开始记录日志。"
@@ -15047,6 +15229,11 @@ draft = "machine"
 [msg.dcda57ee3d6e33b9]
 src = "login (optional)"
 tgt = "登录名（可选）"
+draft = "machine"
+
+[msg.dcef3ed1161bac7c]
+src = "MyXterm will trust the presented key for {address} from now on. Go on only if the host's owner confirmed the change and the presented fingerprint is theirs."
+tgt = "从现在起，MyXterm 将信任 {address} 出示的密钥。仅当主机所有者已确认此更改且所出示的指纹确属该主机时，才继续操作。"
 draft = "machine"
 
 [msg.dcf0016863c709ff]
@@ -15458,6 +15645,11 @@ src = "Send saved password “{label}”"
 tgt = "发送已保存的密码“{label}”"
 draft = "machine"
 
+[msg.e21b4ff03225c760]
+src = "The presented key is of a type never recorded for this host: {alg}."
+tgt = "出示的密钥属于此主机从未记录过的类型：{alg}。"
+draft = "machine"
+
 [msg.e2222c26cc147ba3]
 src = "Can't copy the ssh command: {why}."
 tgt = "无法复制 ssh 命令：{why}。"
@@ -15641,6 +15833,11 @@ draft = "machine"
 [msg.e4687924d665541f]
 src = "Counting what the folders hold…"
 tgt = "正在统计文件夹中的内容…"
+draft = "machine"
+
+[msg.e46a26cf1ed9bf7d]
+src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
+tgt = "无法在此替换密钥：{path} 第 {line} 行是此主机的 @cert-authority 或 @revoked 行。"
 draft = "machine"
 
 [msg.e4915a904c1bc39d]

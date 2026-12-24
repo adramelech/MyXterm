@@ -105,7 +105,7 @@
       <p>See <a href="/docs/getting-started">Getting started</a>. In short: Rust 1.100, then <code>cargo run -p myxterm-desktop</code>; run <code>./scripts/gate.sh</code> before every commit.</p>
 
       <h2 id="translations">Translating and reviewing the website</h2>
-      <p>This website has translated pages under <code>/&lt;lang&gt;/</code>; the app itself and the issue tracker are in English (issues are also accepted in Russian). Translations are reviewed like code.</p>
+      <p>This website has translated pages under <code>/&lt;lang&gt;/</code>; the app's interface is translated too, while the issue tracker is in English (issues are also accepted in Russian). Translations are reviewed like code.</p>
       <ul>
         <li><strong>Where:</strong> one catalog per language, <code>website/i18n/&lt;lang&gt;.toml</code>, with that language's glossary (<code>website/i18n/glossary.&lt;lang&gt;.md</code>) and keyword brief (<code>website/i18n/&lt;lang&gt;-keywords.md</code>). The pages in <code>website/&lt;lang&gt;/</code> are generated: never edit them by hand.</li>
         <li><strong>What is translated:</strong> every page of the site, in every language it is published in: the pages, these docs, the news page and every news post (posts are Markdown drafts in <code>scripts/website/news/&lt;lang&gt;/</code>, one per English draft, published on the same day). <strong>Not translated:</strong> <code>llms.txt</code>, the commit lists of the development log, the app UI and screenshots (alt text and captions are translated). Product, protocol and app UI names stay in English; the glossary lists them.</li>

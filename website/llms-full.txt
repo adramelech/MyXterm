@@ -14,6 +14,8 @@ The open-source workstation for network and infrastructure engineers.
 
 MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
+[](https://apps.microsoft.com/detail/9P17PJMVCL8P)
+
 [View on GitHub](https://github.com/adramelech/MyXterm) · [Build from source](https://myxterm.org/download#build)
 
 0.1.5 v0.1.5 is the current stable release. [Testing status](https://myxterm.org/docs/changelog)
@@ -96,14 +98,19 @@ An SSH client and connection manager for engineers who work across hundreds or t
 - Production stays obviousPROD is shown in words on host cards and in every pane's identity strip. A changed host key is a hard stop, and a multi-line paste asks first.
 - SSH your waySystem OpenSSH or the built-in engine: passwords, MFA, keys, agent, jump hosts, proxies and X11 forwarding.
 - File transfers you can checkAn SFTP panel bound to the tab's own connection, a two-panel Commander, and every transfer verified with SHA-256.
-- More than SSHTunnels, serial consoles, Telnet, mosh, ZMODEM, RDP and VNC in built-in tabs, and one command on many hosts.
+- More than SSHTunnels, serial consoles, Telnet, mosh, ZMODEM, RDP and VNC in built-in tabs, a device's web page in a tab (macOS only so far), and one command on many hosts.
+- Tabs, windows and splitsNew in 0.1.5: open several saved sessions in one split tab, with shared input you start yourself and a label on every pane saying whether it receives your typing. Move a tab into a window of its own and back without reconnecting. Lost SSH sessions can reconnect automatically (off by default, never for PROD).
+- Coding agents, with your approvalNew in 0.1.5, a preview on macOS and Linux: a local coding agent can ask MyXterm to run commands over MCP, and every connection and every command waits for your approval. A PROD host can never be granted to an agent.
+- Your language and sizeNew in 0.1.5: the interface in Russian, German, Spanish, French, Brazilian Portuguese, Ukrainian or Simplified Chinese (translations that native speakers have not reviewed yet), and an interface size from 100 to 200 %.
 - Private by designPasswords only in the OS keychain. No account, no telemetry, no paid edition.
 
-[Full feature status](https://myxterm.org/docs/features) · [Roadmap](https://myxterm.org/roadmap) · [Coming from MobaXterm?](https://myxterm.org/mobaxterm-alternative) · [Compare with other tools](https://myxterm.org/alternatives)
+[Full feature status](https://myxterm.org/docs/features) · [Roadmap](https://myxterm.org/roadmap) · [Coming from MobaXterm?](https://myxterm.org/mobaxterm-alternative) · [MobaXterm for Mac](https://myxterm.org/articles/mobaxterm-for-mac) · [Compare with other tools](https://myxterm.org/alternatives)
 
 ### Get the latest stable release
 
 MyXterm v0.1.5 is ready for macOS, Windows and Linux. Each download page links the files on GitHub Releases and shows how to check them with SHA-256.
+
+[](https://apps.microsoft.com/detail/9P17PJMVCL8P)
 
 [Build from source](https://myxterm.org/download#build) · [All files on GitHub Releases](https://github.com/adramelech/MyXterm/releases)
 
@@ -386,7 +393,7 @@ MyXterm is an independent project and is not affiliated with Mobatek or MobaXter
 
 ### Feature comparison
 
-MobaXterm column: what Mobatek's own pages say, each cell linked to its page, as read on 2026-11-27 ([research notes](https://github.com/adramelech/MyXterm/blob/main/docs/research/MOBAXTERM_FEATURE_MATRIX.md)). It may have changed since. MyXterm column: release 0.1.3 (14 December 2026) and the status in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) at commit `efdcab4`, with the feature ID. “Partial” means it works in the app but does not meet its full acceptance criteria yet.
+MobaXterm column: what Mobatek's own pages say, each cell linked to its page, as read on 2026-11-27 ([research notes](https://github.com/adramelech/MyXterm/blob/main/docs/research/MOBAXTERM_FEATURE_MATRIX.md)). It may have changed since. MyXterm column: release 0.1.5 (20 December 2026) and the status in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) at commit `37729b6`, with the feature ID. “Partial” means it works in the app but does not meet its full acceptance criteria yet.
 
 | Area | MobaXterm (per Mobatek, 2026-11-27) | MyXterm |
 |---|---|---|
@@ -395,14 +402,16 @@ MobaXterm column: what Mobatek's own pages say, each cell linked to its page, as
 | Licence | Mobatek's licence terms; Home edition for one user per copy. [licence page](https://mobaxterm.mobatek.net/license.html) | Open source, Apache-2.0 |
 | Releases | Installer and portable editions. [download page](https://mobaxterm.mobatek.net/download.html) | v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet. macOS .dmg and .zip; Windows .msi and .zip, also through Scoop; Linux .deb, .rpm, AppImage and .tar.gz [partial] `APP-102`; portable mode [implemented] `APP-101` |
 | Import sessions | Not applicable | Imports MobaXterm SSH, RDP and VNC sessions and folders, never reads passwords [partial] `SESS-005`; also PuTTY `SESS-006`, SecureCRT `SESS-008` (Royal TS planned), OpenSSH config `SSH-011` |
-| Session types | SSH, Telnet, Rsh, XDMCP, RDP, VNC, FTP, SFTP, Serial, File, Shell, Browser, Mosh, AWS S3, WSL. [documentation §1.2](https://mobaxterm.mobatek.net/documentation.html#1_2) | SSH `SSH-013`, Telnet `PROTO-001`, serial `SER-001`, mosh `PROTO-002`, local shells `TERM-111` [partial]; RDP in a built-in tab, with an optional keep-alive so the remote doesn't lock `PROTO-003` [partial]; VNC in a built-in tab, the default since 0.1.3, also through an SSH tunnel, tried by hand on macOS only so far `PROTO-004` [in progress], or in the system VNC app `SESS-111` [partial]; FTP/FTPS engine only, not in the app yet `PROTO-006`; S3 [planned] `PROTO-007` |
-| Split panes | Split into 2 terminals (vertical or horizontal) or 4. [documentation §2.1](https://mobaxterm.mobatek.net/documentation.html#2_1) | Up to 9 panes per tab in columns, rows or grid; drag a divider to resize [partial] `TERM-004` |
+| Session types | SSH, Telnet, Rsh, XDMCP, RDP, VNC, FTP, SFTP, Serial, File, Shell, Browser, Mosh, AWS S3, WSL. [documentation §1.2](https://mobaxterm.mobatek.net/documentation.html#1_2) | SSH `SSH-013`, Telnet `PROTO-001`, serial `SER-001`, mosh `PROTO-002`, local shells `TERM-111` [partial]; a device's web page in a MyXterm tab, on macOS only in 0.1.5 [implemented] `PROTO-008`; RDP in a built-in tab, with an optional keep-alive so the remote doesn't lock `PROTO-003` [partial]; VNC in a built-in tab, the default since 0.1.3, also through an SSH tunnel, tried by hand on macOS only so far `PROTO-004` [in progress], or in the system VNC app `SESS-111` [partial]; FTP/FTPS engine only, not in the app yet `PROTO-006`; S3 [planned] `PROTO-007` |
+| Split panes | Split into 2 terminals (vertical or horizontal) or 4. [documentation §2.1](https://mobaxterm.mobatek.net/documentation.html#2_1) | Up to 9 panes per tab in columns, rows or grid; drag a divider to resize [partial] `TERM-004`. New in 0.1.5: select several saved sessions and open them in one split tab; a pane can move to its own tab and tabs can be joined [implemented] `AUTO-112` `APP-122` |
+| Tab in its own window | Not compared | New in 0.1.5: Move tab to new window, and back to the main window; nothing reconnects, and the scrollback, Files panel and PROD strip go with it [partial] `APP-001` |
+| Reconnect | Not compared | New in 0.1.5: lost SSH sessions that had signed in reconnect on their own, with a growing delay, for up to 10 minutes; off by default [partial] `SSH-012` |
 | Jump hosts | SSH gateway, several chained jump hosts. [documentation §4.10](https://mobaxterm.mobatek.net/documentation.html#4_10) | ProxyJump chains [partial] `SSH-009` |
 | Host keys | Validated at first connection; fingerprint shown on change. [changelog v10.4, v22.1, v24.0](https://mobaxterm.mobatek.net/download-home-edition.html) | First-use card with the fingerprint; a changed key is a hard stop with no “accept once” [partial] `SSH-008` |
 | SFTP file browser | SSH browser with an option to follow the terminal's folder (“Follow SSH path”). [documentation §4.1](https://mobaxterm.mobatek.net/documentation.html#4_1) | Files dock bound to the tab's own connection; follows the terminal folder only on the same host (by OSC 7, or on Linux servers by asking the server); two-panel Commander [partial] `SFTP-003` `SFTP-005` |
 | SSH tunnels | Tunnel manager (MobaSSHTunnel); Home edition limited to 2 tunnels. [download page](https://mobaxterm.mobatek.net/download.html) | Local, remote, SOCKS; loopback by default; no cap [partial] `TUN-001` |
 | X11 | Embedded X server. [features page](https://mobaxterm.mobatek.net/features.html) | Uses the X server already on your system (XQuartz, Xorg, VcXsrv and others); X11 forwarding, untrusted by default [partial] `SSH-018` |
-| Type into many terminals | MultiExec. [documentation §1.3](https://mobaxterm.mobatek.net/documentation.html#1_3) | Multi-input, production panes excluded by default [partial] `AUTO-003`; Run on N hosts with preview [partial] `AUTO-002` |
+| Type into many terminals | MultiExec. [documentation §1.3](https://mobaxterm.mobatek.net/documentation.html#1_3) | Multi-input, production panes excluded by default; since 0.1.5 every pane says whether it receives your typing, and why not [partial] `AUTO-003`; Run on N hosts with preview [partial] `AUTO-002` |
 | Macros | Recorded macros; Home edition limited to 4. [download page](https://mobaxterm.mobatek.net/download.html) | Snippets and macros [planned] `AUTO-001`. A session can run a remote command instead of the login shell, or become root after sign-in (`su -` or `sudo -i`), the first part of login scripts [partial] `AUTO-107` |
 | Saved passwords | Stored, protected by a master password. [download page](https://mobaxterm.mobatek.net/download.html) | Only in the OS keychain; optional 1Password, Bitwarden, KeePassXC CLIs [partial] `VAULT-001` `VAULT-102` |
 | Network tools | Command-line network tools in the local terminal. [documentation §2.3](https://mobaxterm.mobatek.net/documentation.html#2_3) | Ping, traceroute, DNS, TCP port check, Wake-on-LAN [partial] `TOOL-001` |
@@ -417,8 +426,14 @@ MobaXterm column: what Mobatek's own pages say, each cell linked to its page, as
 | Serial consoles | COM port, speeds up to 230400 or custom, ports detected. [documentation §1.2](https://mobaxterm.mobatek.net/documentation.html#1_2) | Line settings, BREAK, presets for Cisco, Juniper, Arista and FortiGate [partial] `SER-001` |
 | ZMODEM | ZMODEM transfers in the terminal (rz/sz). [changelog v8.6](https://mobaxterm.mobatek.net/download-home-edition.html) | ZMODEM (rz/sz) in SSH, Telnet and serial terminals; XMODEM and YMODEM not yet [partial] `XFER-101` |
 | Updates | Check for updates from the menu. [documentation §6.1](https://mobaxterm.mobatek.net/documentation.html#6_1) | Looks for a signed file on GitHub at launch and once a day, on by default, can be turned off; installs only when you choose [partial] `UPD-001` |
+| Coding agents | Not compared | New in 0.1.5, a preview on macOS and Linux: an MCP bridge lets a local coding agent ask MyXterm to run commands; every connection and command needs your approval, PROD can never be granted, and an audit log is kept [in progress] `MCP-001` |
+| Interface language and size | Not compared | New in 0.1.5: Russian, German, Spanish, French, Brazilian Portuguese, Ukrainian and Simplified Chinese (translations that native speakers have not reviewed yet), and an interface size of 100 to 200 % [partial] `APP-111` `APP-116` |
 | Production marking | Not compared | Identity strip with environment on every pane [partial] `TERM-017`; full safety policy suite [planned] `SAFE-001` |
 | Verified transfers | Not compared | Temporary file, atomic rename, SHA-256 check before success [partial] `XFER-002` |
+
+### Another free option: NyaTerm
+
+[NyaTerm](https://github.com/nyakang/nyaterm) is a free (Apache-2.0) native desktop client for Windows, macOS and Linux, written in Rust. According to its README (read on 21 December 2026, the app not tested by us) it covers SSH, RDP, VNC, serial and SFTP, imports MobaXterm sessions, and adds host monitoring, OTP codes, file preview and encrypted sync. MyXterm has none of those four yet; they are planned for 0.1.6. If you need them today, NyaTerm is worth a look. [NyaTerm and MyXterm side by side](https://myxterm.org/alternatives#nyaterm).
 
 ### What it looks like
 
@@ -443,7 +458,7 @@ Wondering whether the free Home edition covers you at work? [Is MobaXterm free f
 
 What MobaXterm Home and Professional cost, and whether you need a license key at all: [MobaXterm price](https://myxterm.org/mobaxterm-license-key).
 
-[All alternatives compared](https://myxterm.org/alternatives) · [SSH client for Mac and Linux](https://myxterm.org/ssh-client-mac-linux) · [Termius, SecureCRT and Royal TS compared](https://myxterm.org/termius-securecrt-alternative) · Free SSH client for [Mac](https://myxterm.org/download-macos), [Linux](https://myxterm.org/download-linux) and [Windows](https://myxterm.org/download-windows) · [FAQ](https://myxterm.org/faq)
+[All alternatives compared](https://myxterm.org/alternatives) · [MobaXterm for Mac](https://myxterm.org/articles/mobaxterm-for-mac) · [SSH client for Mac and Linux](https://myxterm.org/ssh-client-mac-linux) · [Termius, SecureCRT and Royal TS compared](https://myxterm.org/termius-securecrt-alternative) · Free SSH client for [Mac](https://myxterm.org/download-macos), [Linux](https://myxterm.org/download-linux) and [Windows](https://myxterm.org/download-windows) · [FAQ](https://myxterm.org/faq)
 
 ## Termius, SecureCRT, Royal TS, PuTTY and Tabby compared: A free, open-source alternative to Termius, SecureCRT and Royal TS
 
@@ -528,15 +543,15 @@ All read on 28 November 2026. Product names are trademarks of their owners; MyXt
 
 ## Compare: MyXterm next to twelve other SSH clients and connection managers: Alternatives to PuTTY, Termius, SecureCRT and more: SSH clients and connection managers compared
 
-URL: https://myxterm.org/alternatives · Last updated: 2026-12-14
+URL: https://myxterm.org/alternatives · Last updated: 2026-12-21
 
-MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at v0.1.5, its latest stable release. This page lists the twelve tools people most often compare it with, in one table, each with its own page: what the vendor says about it, who should stay with it, where MyXterm differs, where MyXterm is behind, and how to move your sessions.
+MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager for macOS, Linux and Windows, currently at v0.1.5, its latest stable release. This page lists the thirteen tools people most often compare it with, in one table, each with its own page: what the vendor says about it, who should stay with it, where MyXterm differs, where MyXterm is behind, and how to move your sessions.
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases are tested on macOS (Apple silicon), Windows 11 and Ubuntu Linux; the Linux packages are also install-tested on 10 distributions · [Known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
 
 ### The tools at a glance
 
-Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page.
+Descriptions, platforms and prices as each vendor publishes them, read on 28 November 2026 (MobaXterm also on 27 November for its full comparison; mRemoteNG, Remmina, WindTerm and electerm on 1 December 2026; NyaTerm on 21 December 2026). Prices change; check the source before you decide. Each tool name links to its own comparison page.
 
 | Tool | What it is, platforms | Imports into MyXterm | Licence and price, as published |
 |---|---|---|---|
@@ -552,7 +567,8 @@ Descriptions, platforms and prices as each vendor publishes them, read on 28 Nov
 | [Remmina](https://myxterm.org/remmina-alternative) | Remote desktop client: RDP, VNC, SPICE, X2Go, SSH [16]. Runs on Linux [17] | No | Free, GPLv2+ [16] |
 | [WindTerm](https://myxterm.org/windterm-alternative) | SSH, SFTP, Telnet, serial and shell terminal [18]. Runs on Windows, macOS, Linux [18] | No | Free, also for commercial use; partly open source (Apache-2.0) [18] |
 | [electerm](https://myxterm.org/electerm-alternative) | Terminal, SSH, SFTP, FTP, Telnet, serial, RDP and VNC client [19]. Runs on Windows, macOS, Linux, Android, iOS [19] | No | Free, MIT licence [19] |
-| MyXterm | SSH client and connection manager with SFTP, serial, Telnet, mosh, ZMODEM, and RDP and VNC in built-in tabs. Runs on macOS, Windows, Linux (desktop only) | Also `~/.ssh/config` [partial] `SSH-011` | Free, Apache-2.0, one edition, no account |
+| NyaTerm | Native remote terminal workspace built with GPUI: SSH, local shells, Telnet, serial, RDP, VNC, SFTP, tunnels, OTP, a chat assistant and encrypted sync [20]. Runs on Windows (x64, arm64), macOS and Linux [20] | No | Free, Apache-2.0 [20] |
+| MyXterm | SSH client and connection manager with SFTP, serial, Telnet, mosh, ZMODEM, RDP and VNC in built-in tabs, a device's web page in a tab (macOS only in 0.1.5), and an MCP bridge for coding agents with approval of every command (preview). Runs on macOS, Windows, Linux (desktop only) | Also `~/.ssh/config` [partial] `SSH-011` | Free, Apache-2.0, one edition, no account |
 
 Comparing several at once? The [Termius, SecureCRT and Royal TS overview](https://myxterm.org/termius-securecrt-alternative) puts six of them on one page.
 
@@ -568,6 +584,7 @@ Short answers, from the facts in the table and on each page. If more than one fi
 - **Free RDP and SSH in one Windows window:** [mRemoteNG](https://myxterm.org/mremoteng-alternative).
 - **Remote desktops on a Linux machine:** [Remmina](https://myxterm.org/remmina-alternative).
 - **An established, free, cross-platform terminal with SSH, SFTP and serial:** [Tabby](https://myxterm.org/tabby-alternative) (plugins, Electron), [WindTerm](https://myxterm.org/windterm-alternative) (partly open source) or [electerm](https://myxterm.org/electerm-alternative) (Electron, also RDP and VNC).
+- **A free, open-source, native app that already has host monitoring, a Docker panel, OTP codes, file preview and encrypted sync:** NyaTerm. MyXterm plans these for 0.1.6: planned, not built.
 - **A free, fully open-source, native app for large SSH inventories with production marking, and unsigned Windows and Linux packages are acceptable:** MyXterm.
 
 ### How to read these pages
@@ -575,6 +592,27 @@ Short answers, from the facts in the table and on each page. If more than one fi
 - **Vendor facts are quoted, not guessed.** Every statement about another tool links to that vendor's own page and says when it was read. If we couldn't check something, it isn't there.
 - **MyXterm statuses come from the repository.** Each MyXterm claim carries its feature ID and status from [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml): [partial] works in the app but doesn't meet its full acceptance criteria; [planned] is not built.
 - **Every page has a “who should stay” section.** MyXterm's Windows and Linux packages are not code-signed, and it has had no human or third-party security audit. For scripted work, remote-desktop-heavy work, team sharing or mobile access, the established tools are ahead today.
+
+### NyaTerm and MyXterm 0.1.5
+
+NyaTerm is a newer free desktop client (Apache-2.0, Rust, GPUI), repository created in April 2026, latest release 2.1.6 on 20 December 2026 [20] [21]. Its README lists SSH, local shells, Telnet, serial, RDP and VNC sessions, SFTP with a transfer queue, tunnels and jump hosts, and import from Xshell, MobaXterm and WindTerm. We read it on 21 December 2026 and have not tested the app; every NyaTerm statement here is from its README.
+
+#### Where NyaTerm is ahead today
+
+- **Host monitoring over SSH:** resource monitor, NVIDIA GPU and Ascend NPU overviews, a process manager and a Docker manager (containers, images, volumes, networks, Compose). MyXterm: [planned] `MON-001`, planned for 0.1.6.
+- **OTP codes** (TOTP and HOTP, QR import, SSH auto-fill). MyXterm: planned for 0.1.6.
+- **Read-only file preview** of text, JSON, Markdown, CSV, images and PDF, and a transfer queue with pause and resume. MyXterm: preview and pause are planned for 0.1.6 `XFER-001`.
+- **Encrypted sync and backup** through WebDAV, S3-compatible storage or GitHub Gist. MyXterm has no sync [planned] `SYNC-001`; an encrypted settings export is planned for 0.1.6.
+- **A built-in chat assistant,** a background image, and Windows ARM64 builds. MyXterm has no built-in assistant (it offers an MCP bridge for your own agent instead) and no ARM64 Windows build; the background image is planned for 0.1.6.
+
+#### Where MyXterm 0.1.5 differs
+
+- **Production marking:** an identity strip with the environment in words on every pane, and PROD hosts excluded from shared input by default. NyaTerm's README doesn't mention environment marking.
+- **Saved passwords only in the OS keychain.** NyaTerm's README describes encrypted local storage protected by a master password; both are choices with trade-offs.
+- **Verified transfers:** temporary file, SHA-256 check, then replace. NyaTerm's README doesn't say.
+- **New in 0.1.5:** a device's web page in a tab (macOS only), several hosts in one split tab with explicit shared input, tabs that move into their own window, and agents that must be approved for each command. NyaTerm's README lists session input sync groups, child windows and approval gates for its assistant's agent mode.
+
+Both are young projects. Whether either is stable enough for your work, try it on a test host first.
 
 ### What MyXterm imports today
 
@@ -599,7 +637,7 @@ Yes, for daily work, with known limits: Windows and Linux builds are not code-si
 
 ### Sources
 
-Sources 1 to 14 read on 28 November 2026, 15 to 19 on 1 December 2026, except where a comparison page gives another date. Vendors change their pages, prices and licences; check the source before you decide.
+Sources 1 to 14 read on 28 November 2026, 15 to 19 on 1 December 2026, 20 and 21 on 21 December 2026, except where a comparison page gives another date. Vendors change their pages, prices and licences; check the source before you decide.
 
 1. MobaXterm home page: [mobaxterm.mobatek.net](https://mobaxterm.mobatek.net/)
 2. MobaXterm download and editions: [mobaxterm.mobatek.net/download.html](https://mobaxterm.mobatek.net/download.html)
@@ -620,6 +658,8 @@ Sources 1 to 14 read on 28 November 2026, 15 to 19 on 1 December 2026, except wh
 17. How to install Remmina: [remmina.org/how-to-install-remmina](https://remmina.org/how-to-install-remmina/)
 18. WindTerm repository and README: [github.com/kingToolbox/WindTerm](https://github.com/kingToolbox/WindTerm)
 19. electerm repository and README: [github.com/electerm/electerm](https://github.com/electerm/electerm)
+20. NyaTerm repository, README and releases (read 21 December 2026): [github.com/nyakang/nyaterm](https://github.com/nyakang/nyaterm)
+21. NyaTerm home page: [nyaterm.app](https://nyaterm.app/)
 
 ### More
 
@@ -627,6 +667,8 @@ Sources 1 to 14 read on 28 November 2026, 15 to 19 on 1 December 2026, except wh
 - [SSH client for Mac and Linux](https://myxterm.org/ssh-client-mac-linux)
 - The article [what a connection manager is](https://myxterm.org/articles/what-is-a-connection-manager), and the guides [managing hundreds of SSH and RDP sessions](https://myxterm.org/docs/guides/manage-many-ssh-sessions) and [serial and Telnet for network engineers](https://myxterm.org/docs/guides/network-engineer-ssh-serial-telnet)
 - [What works today, feature by feature](https://myxterm.org/docs/features) and the [security model](https://myxterm.org/docs/security)
+- On a Mac? [MobaXterm for Mac](https://myxterm.org/articles/mobaxterm-for-mac): it is Windows-only, and what runs on a Mac instead
+- By tool: [SecureCRT alternatives for network engineers](https://myxterm.org/articles/securecrt-alternatives-network-engineers), [SecureCRT free license](https://myxterm.org/articles/securecrt-free-license) and [Termius without an account or subscription](https://myxterm.org/articles/termius-without-account-or-subscription)
 - [Free forever](https://myxterm.org/free): why MyXterm has no license keys, and what MobaXterm, SecureCRT, Xshell, Termius, Royal TS and Remote Desktop Manager charge
 
 ## PuTTY alternative: A PuTTY alternative with tabs, for Mac, Linux and Windows
@@ -879,6 +921,8 @@ For a wider look at free tools for serial consoles, Telnet and bulk commands, se
 2. In MyXterm, run “Import from SecureCRT…” (command palette, or Import on the Hosts page) [partial] `SESS-008`.
 3. SSH2 sessions come across with their folders, host, port and user. Telnet, serial, RLogin and other session types are skipped and counted; SSH-1 sessions are skipped with the reason.
 4. Saved passwords are counted, never decoded: the summary tells you how many to enter again, and they go into the OS keychain. Firewall (jump) settings and key paths are reported for you to check, not applied silently.
+
+Step by step, with a script for `~/.ssh/config`: [how to export SecureCRT sessions](https://myxterm.org/articles/move-securecrt-sessions).
 
 The SecureCRT importer is tested on unit fixtures, not yet against a large real export. Please [report](https://github.com/adramelech/MyXterm/issues) anything that doesn't come across, without hostnames.
 
@@ -1650,7 +1694,7 @@ All of it is on GitHub: [github.com/adramelech/MyXterm](https://github.com/adram
 - **Production safety:** an identity strip on every remote pane that can't be hidden, PROD marked in words, and a hard stop on a changed host key.
 - **Secrets:** only in the OS keychain, never in a MyXterm file.
 
-MyXterm is young: v0.1.5 is its latest stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; a Microsoft Store version is waiting for certification. Most features are partial against their full specification, and no third-party security audit has been done.
+MyXterm is young: v0.1.5 is its latest stable release. The macOS app is signed and notarized, for Apple silicon and for Intel (the Intel package has so far only been started in CI, not tried by hand). The Windows .zip and .msi on GitHub and the Linux packages are not code-signed; MyXterm is also available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), and that version is signed by Microsoft. Most features are partial against their full specification, and no third-party security audit has been done.
 
 Feature by feature, with what is partial and what is planned: [features and status](https://myxterm.org/docs/features) and the [roadmap](https://myxterm.org/roadmap).
 
@@ -2297,7 +2341,7 @@ Windows 11, 6 December 2026. The Hosts page and the palette show demo hosts on d
 | `myxterm-windows-x86_64-<tag>.zip` | Portable .zip: keeps everything in its own folder; good for USB sticks; saved passwords stay on the PC. `myxterm.exe`, a `MyXterm.portable` marker, licence files and an `UNSIGNED.txt` note. Nothing is installed. | You want to try it, have no administrator rights, or run it from a USB stick or a tools folder. |
 | `myxterm-windows-x86_64-<tag>.msi` | Windows Installer package: installs for all users into `C:\Program Files\MyXterm` with a Start menu shortcut, and upgrades in place. | You want a normal installed app. Every preview build includes it: a per-machine install, unsigned like the .zip. |
 
-The name MyXterm is reserved in the Microsoft Store, and the Store package of 0.1.0-rc.5 was submitted on 4 December 2026. It is waiting for certification, so MyXterm is not in the Store yet. A `winget` package is planned once builds are signed.
+MyXterm is also in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), free: see Microsoft Store below. A `winget` package is planned once builds are signed.
 
 ### Install
 
@@ -2315,6 +2359,14 @@ Portable means no installer and nothing in your user profile: sessions, settings
 2. Double-click it and approve the administrator prompt. There is no wizard: it installs into `C:\Program Files\MyXterm` and adds **MyXterm** to the Start menu.
 3. For a silent install from an administrator PowerShell: `msiexec /i .\myxterm-windows-x86_64-<tag>.msi /qn`.
 
+#### Microsoft Store
+
+[](https://apps.microsoft.com/detail/9P17PJMVCL8P)
+
+MyXterm has been in the Microsoft Store since 22 December 2026. It is the same free app, with no paid edition. The Store version is signed by Microsoft, so SmartScreen does not show the “Unknown publisher” warning for it, and the Store installs its updates: the built-in updater does not apply there.
+
+As of 22 December 2026 the Store has version 0.1.2. Version 0.1.5 was submitted the same day and is in certification. The Store will update the app to it once Microsoft approves it, usually within a few days; there is no promised date. The Store version needs Windows 11; on Windows 10 use the .zip or .msi.
+
 #### Scoop
 
 If you use the [Scoop](https://scoop.sh/) package manager, it downloads, checks and unpacks the portable .zip for you. In PowerShell:
@@ -2330,7 +2382,7 @@ In releases after 0.1.0-rc.5, a copy installed with Scoop never replaces its own
 
 ### First run: the SmartScreen warning
 
-**Releases and preview builds.** The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows “Windows protected your PC” with “Unknown publisher”. That is expected for an unsigned build. **Signed builds are coming**; once they are, this step goes away.
+**Releases and preview builds.** The Windows builds of MyXterm are not code-signed yet, so Windows SmartScreen shows “Windows protected your PC” with “Unknown publisher”. That is expected for an unsigned build. On Windows 11 you can avoid the warning with the Microsoft Store version: Microsoft signs it.
 
 1. Check the file's SHA-256 first.
 2. In the SmartScreen window, click **More info**.
@@ -2386,7 +2438,7 @@ MyXterm is developed on macOS (Apple silicon). On Windows, as of 6 December 2026
 
 - Changes to the Rust code are built and tested in CI on Windows (format, lints, unit tests, a launch check), and CI installs, starts and uninstalls the .msi.
 - Every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published: SSH, SFTP, Remote Desktop and more. 0.1.0 passed those test rounds. 0.1.1 adds the terminal scrollbar and Shift+PgUp / Shift+PgDn fixes a blank history on a new tab and lets the scrollbar thumb follow a held drag; on Windows these are covered by automated tests (the new-tab fix including a real Windows console in CI), not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11: the mouse in terminal programs over SSH, follow terminal folder, the MobaXterm import, scrolling the tool pages, the Tunnels colours, the session log after closing with the X button and RDP to a server with Remote Desktop licensing. The rest have automated tests only (see the [release notes](https://myxterm.org/docs/changelog#v0.1.2-limitations)).
-- The .zip and .msi are not code-signed, so SmartScreen warns on first start. The Microsoft Store version is still waiting for certification.
+- The .zip and .msi are not code-signed, so SmartScreen warns on first start. The Microsoft Store version is signed by Microsoft; it is 0.1.2 until 0.1.5 passes certification.
 - Known limitations: input methods (IME) for Japanese, Chinese and similar input are not supported in terminals yet, and a shell prompt wider than its pane redraws badly after a resize. All of them are in the [known limitations](https://myxterm.org/docs/changelog#v0.1.0-limitations).
 
 The record is APP-102 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml). If something breaks, please [open an issue](https://github.com/adramelech/MyXterm/issues).
@@ -2399,7 +2451,7 @@ Yes. MyXterm is free and open source under the Apache License 2.0, with no paid 
 
 #### Why does Windows SmartScreen warn about MyXterm?
 
-Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Signed builds are coming; don't turn SmartScreen off.
+Because the Windows builds, the stable release included, are not code-signed yet, so Windows shows Unknown publisher. For a build you checked against its SHA-256, choose More info, then Run anyway. Don't turn SmartScreen off. The Microsoft Store version is signed by Microsoft.
 
 #### Do I need administrator rights?
 
@@ -2871,7 +2923,7 @@ The Windows `.zip` and the Linux `.tar.gz` ship a `MyXterm.portable` file, so th
 
 #### Microsoft Store package
 
-The release workflow also builds an MSIX package for the Microsoft Store, and the name MyXterm is reserved there. MyXterm is not in the Store yet. Store certification refused the first package because it turned Windows' file and registry virtualization off for the whole app. From 0.1.2 the package keeps it on and excludes only MyXterm's two data folders, so the Store version needs Windows 11; on Windows 10 use the .msi, zip or winget package. Inside the Store package the built-in updater is off and portable mode can't switch on.
+MyXterm is available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), free; the release workflow builds its MSIX package. From 0.1.2 the package keeps Windows' file and registry virtualization on and excludes only MyXterm's two data folders, so the Store version needs Windows 11; on Windows 10 use the .msi or zip. Inside the Store package the built-in updater is off and portable mode can't switch on.
 
 ### New in 0.1.2
 
@@ -3920,7 +3972,7 @@ URL: https://myxterm.org/articles/is-myxterm-safe-to-install · Last updated: 20
 
 By Pavel Stegnii · Published 2026-12-03 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** On macOS, MyXterm builds are now signed with the developer's Apple Developer ID and notarized by Apple, and you can check both in Terminal in ten seconds. On Windows, the .msi and .zip files are still unsigned, so SmartScreen may warn; a Microsoft Store version, signed by Microsoft, is coming but not available yet. Every download has a SHA-256 checksum, the source is public under Apache-2.0, and the app has no telemetry and no account.
+**Short answer.** On macOS, MyXterm builds are now signed with the developer's Apple Developer ID and notarized by Apple, and you can check both in Terminal in ten seconds. On Windows, the .msi and .zip files are still unsigned, so SmartScreen may warn; MyXterm is also available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), and that version is signed by Microsoft. Every download has a SHA-256 checksum, the source is public under Apache-2.0, and the app has no telemetry and no account.
 
 "Is it safe?" is the right question to ask about any program that will hold your SSH keys and passwords. A signature can't prove that software is good. It proves two narrower things that you can check yourself: who built the file, and that nobody changed it after that. This article explains what each check means, how to run it, and what is still missing.
 
@@ -3969,7 +4021,7 @@ Look for `Authority=Developer ID Application: Pavel Stegnii (GSP98WGP7L)` and `T
 
 Windows has its own check, Microsoft Defender SmartScreen. It looks at the file's signature and at its reputation: how many people have downloaded and run it [3]. The MyXterm .msi and .zip on GitHub are not signed yet, so SmartScreen may show “Windows protected your PC”. **More info** → **Run anyway** gets past it, unless a company policy turns that off; on Windows 11 with Smart App Control on, an unsigned file can be blocked outright [3]. Microsoft's own documentation says that even a paid certificate doesn't remove the warning for a new app until it builds up download history, which takes weeks [4].
 
-The Microsoft Store avoids that problem. Packages submitted to the Store are signed by the Store, at no cost to the developer [4], and Microsoft says Store installs never show a SmartScreen warning [3]. MyXterm's developer account and Store name are set up, and every release is also built as a Store package; the first one has been submitted and is still in certification. Microsoft's review usually takes one to three business days. After approval, the listing will be at apps.microsoft.com/detail/9P17PJMVCL8P. It is not live yet: **MyXterm is not in the Store today**. Until then, use the [Windows download](https://myxterm.org/download-windows) and the checksum below.
+The Microsoft Store avoids that problem. Packages submitted to the Store are signed by the Store, at no cost to the developer [4], and Microsoft says Store installs never show a SmartScreen warning [3]. MyXterm has been available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) since 22 December 2026, free. For the other downloads, see the [Windows download](https://myxterm.org/download-windows) page and the checksum below.
 
 ### Checksums: SHA256SUMS
 
@@ -4015,11 +4067,11 @@ Run spctl -a -vv on the app in Terminal. A notarized app shows accepted and sour
 
 #### Why does Windows SmartScreen warn about MyXterm?
 
-The .msi and .zip files on GitHub are not code-signed yet, and SmartScreen warns about unsigned files from new publishers. You can click More info and Run anyway after checking the file against SHA256SUMS. The Microsoft Store version, signed by Microsoft, will not show this warning.
+The .msi and .zip files on GitHub are not code-signed yet, and SmartScreen warns about unsigned files from new publishers. You can click More info and Run anyway after checking the file against SHA256SUMS. The Microsoft Store version, signed by Microsoft, does not show this warning.
 
 #### Is MyXterm in the Microsoft Store?
 
-Not yet. The developer account and Store name are set up, and every release is also built as a Store package. The first one has been submitted and is still in certification; Microsoft's review usually takes one to three business days.
+Yes. MyXterm has been available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) since 22 December 2026, free. The Store version is signed by Microsoft and updated by the Store.
 
 #### Can I install MyXterm with Homebrew?
 
@@ -4218,7 +4270,7 @@ MyXterm is built for Windows 10 and 11 (x64) and comes as a portable .zip or an 
 
 v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet · Releases up to 0.1.0 tested by hand on Windows 11 and Windows Server 2022.
 
-Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop; 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11; the [release notes](https://myxterm.org/docs/changelog#v0.1.2-limitations) say which. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is not in the Microsoft Store yet. Try it on test hosts first.
+Being honest about Windows: MyXterm is developed on macOS. On Windows it is built and tested in CI, and every release from 0.1.0-rc.1 to 0.1.0 was tested by hand on Windows 11 and Windows Server 2022 before it was published, including SSH, SFTP and Remote Desktop; 0.1.1 only adds the terminal scrollbar and is covered there by automated tests, not tested by hand. Many of 0.1.2's fixes were checked by hand on Windows 11; the [release notes](https://myxterm.org/docs/changelog#v0.1.2-limitations) say which. Because the files are not code-signed, SmartScreen warns on first start. MyXterm is also available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), and that version is signed by Microsoft. Try it on test hosts first.
 
 The [Windows download page](https://myxterm.org/download-windows) explains which file to pick, how to check its SHA-256, the SmartScreen step and where your data lives.
 
@@ -4355,13 +4407,13 @@ All read on Mobatek's site on 4 December 2026. Mobatek can change its editions, 
 3. MobaXterm home and features pages: [mobaxterm.mobatek.net](https://mobaxterm.mobatek.net/), [mobaxterm.mobatek.net/features.html](https://mobaxterm.mobatek.net/features.html)
 4. MobaXterm Pro licence general terms and conditions: [mobaxterm.mobatek.net/MobaXterm-Pro-General-Terms-and-Conditions.pdf](https://mobaxterm.mobatek.net/MobaXterm-Pro-General-Terms-and-Conditions.pdf)
 
-## MobaXterm for Mac: no download exists, free alternatives: Is there a MobaXterm for Mac? Free alternatives in 2026
+## MobaXterm for Mac: no download exists, free alternatives: Is there MobaXterm for Mac? No, it is Windows-only. What works on a Mac
 
-URL: https://myxterm.org/articles/mobaxterm-for-mac · Last updated: 2026-12-16
+URL: https://myxterm.org/articles/mobaxterm-for-mac · Last updated: 2026-12-21
 
 By Pavel Stegnii · Published 2026-12-04 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** No, there is no MobaXterm for Mac and no Mac download: Mobatek describes MobaXterm as an enhanced terminal for Windows, and its changelog mentions the Mac only as a place to run the Windows program under Wine. On a Mac you either combine several apps (Terminal with OpenSSH, XQuartz, Windows App, Screen Sharing) or pick one app that covers most of what MobaXterm does, such as MyXterm, a free download from the [MyXterm for Mac page](https://myxterm.org/download-macos). The table below shows what each option covers. Checked on the vendors' pages on 4 December 2026.
+**Short answer.** No, there is no MobaXterm for Mac: MobaXterm is Windows-only, and there is no Mac download. Mobatek describes it as an enhanced terminal for Windows, and its changelog mentions the Mac only as a place to run the Windows program under Wine. Here is what works on a Mac: you either combine several apps (Terminal with OpenSSH, XQuartz, Windows App, Screen Sharing) or pick one app that covers most of what MobaXterm does, such as MyXterm, a free download from the [MyXterm for Mac page](https://myxterm.org/download-macos). The table below shows what each option covers. Checked on the vendors' pages on 4 December 2026.
 
 Every statement about another product here comes from that vendor's own page, listed under Sources with the date it was read. MobaXterm is a trademark of Mobatek. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm, or with any other product named on this page.
 
@@ -4410,6 +4462,16 @@ MyXterm is our free, open-source (Apache-2.0) SSH client and connection manager,
 - **VNC.** A saved VNC session opens in a MyXterm tab by default since 0.1.3, tried by hand against TigerVNC; Screen Sharing remains an option.
 - **Serial.** Line settings, BREAK and presets for Cisco, Juniper, Arista and FortiGate consoles. Tested on a virtual serial pair only, not yet with a real USB adapter.
 - **Also:** Telnet [partial] `PROTO-001`, mosh through your own `mosh-client` [partial] `PROTO-002`, jump hosts [partial] `SSH-009` and split panes [partial] `TERM-004`.
+
+### What MyXterm 0.1.5 does on a Mac
+
+From the [0.1.5 changelog](https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md) (20 December 2026). What each item says was checked is in the changelog:
+
+- **Drag files out of the Files panel.** On macOS, drop them on Finder, the desktop or any app that takes files; MyXterm downloads each one into the folder where it was dropped, after the drop. Select several with ⌘-click, Shift+click or ⌘A.
+- **Web pages in a tab.** A device's web page (a switch, firewall, iLO or iDRAC) opens in a MyXterm tab next to its SSH session. In 0.1.5 this works on macOS only.
+- **Tabs and windows.** A terminal tab moves into a window of its own and back (⌘⌥N), and several sessions open side by side in one split tab. Full screen is Ctrl+Cmd+F.
+- **MCP preview.** A local coding agent can ask MyXterm to run commands, with your approval of every connection and command. It is a preview on macOS and Linux; Windows waits for a later release.
+- **Interface languages.** Russian, German, Spanish, French, Brazilian Portuguese, Ukrainian and Simplified Chinese, chosen in Settings; native speakers have not reviewed them yet.
 
 ### What MyXterm lacks next to MobaXterm
 
@@ -4633,7 +4695,7 @@ What you do not get:
 - **A shared team vault.** None.
 - **Autocomplete and snippets.** Termius lists both; in MyXterm snippets are [planned] `AUTO-001` and there is no autocomplete.
 - **A Termius importer.** None. MyXterm reads the hosts in `~/.ssh/config` [partial] `SSH-011`.
-- **A long track record.** MyXterm's latest stable release is v0.1.5. The macOS builds are signed and notarized. The Windows and Linux downloads are not code-signed; a Microsoft Store package has been submitted and is still in certification [7].
+- **A long track record.** MyXterm's latest stable release is v0.1.5. The macOS builds are signed and notarized. The Windows and Linux downloads are not code-signed; a Microsoft Store version, signed by Microsoft, is available [7].
 
 The side-by-side table with Termius, and how to move your hosts, is on the [Termius alternative](https://myxterm.org/termius-alternative) page.
 
@@ -4678,7 +4740,7 @@ Vendor pages read on 4 December 2026. Vendors change their pages, prices and lic
 4. electerm README: [github.com/electerm/electerm](https://github.com/electerm/electerm)
 5. Termix README: [github.com/Termix-SSH/Termix](https://github.com/Termix-SSH/Termix)
 6. Tabby README: [github.com/Eugeny/tabby](https://github.com/Eugeny/tabby)
-7. MyXterm news, Microsoft Store submission: [myxterm.org/news/store-submission-and-windows-11](https://myxterm.org/news/store-submission-and-windows-11)
+7. MyXterm in the Microsoft Store: [apps.microsoft.com/detail/9P17PJMVCL8P](https://apps.microsoft.com/detail/9P17PJMVCL8P)
 
 ## Free RDP client for Mac next to your SSH sessions (Windows App alternative)
 
@@ -5719,7 +5781,7 @@ v0.1.5 is the current stable release. macOS builds are signed and notarized; Win
 
 - **macOS: signed and notarized.** Builds carry the developer's Apple Developer ID signature and Apple's notarization, and you can check both with `spctl -a -vv /Applications/MyXterm.app`. [Is MyXterm safe to install?](https://myxterm.org/articles/is-myxterm-safe-to-install) shows the expected output.
 - **Windows outside the Store: not code-signed.** The `.msi` and `.zip` on GitHub Releases have no publisher signature, so SmartScreen warns, and you can't confirm who built the file the way you can for PuTTY. What you can check is the SHA-256.
-- **Microsoft Store: not yet.** The Store package was submitted on 4 December 2026 and is waiting for certification. Until it is approved, MyXterm is not in the Store.
+- **Microsoft Store:** MyXterm is available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P), published by Pavel Stegnii.
 - **Linux: not code-signed** either; the same SHA-256 check applies.
 
 To check a Windows download, in PowerShell, in the folder with the file:
@@ -5871,7 +5933,7 @@ URL: https://myxterm.org/articles/myxterm-on-windows · Last updated: 2026-12-16
 
 By Pavel Stegnii · Published 2026-12-06 · [All articles](https://myxterm.org/articles/)
 
-**Short answer.** MyXterm is a free, open-source SSH client for Windows 10 and 11 (x64), with tabs and an SFTP browser. Install it with the `.msi` (for all users, in Program Files), the portable `.zip` (no installer, your data next to the program) or Scoop; the Microsoft Store listing is still waiting for certification. The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against v0.1.0.
+**Short answer.** MyXterm is a free, open-source SSH client for Windows 10 and 11 (x64), with tabs and an SFTP browser. Install it with the `.msi` (for all users, in Program Files), the portable `.zip` (no installer, your data next to the program) or Scoop; it is also in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P). The Windows files are not code-signed yet, so SmartScreen warns before the first start. Local tabs run PowerShell, cmd, Git Bash or a WSL distribution, SSH uses the built-in engine by default, Remote Desktop opens in a tab, serial consoles use COM ports, and passwords go to Windows Credential Manager. Checked on 6 December 2026 against v0.1.0.
 
 ### System requirements for Windows
 
@@ -5901,9 +5963,9 @@ scoop install myxterm/myxterm
 
 Scoop downloads the portable `.zip` and checks it against the SHA-256 published with the release. Your data is in `%USERPROFILE%\scoop\persist\myxterm\data` and survives updates. Update with `scoop update myxterm`: a Scoop copy never replaces its own files, and when it finds a new version it shows you that command instead. `myxterm/myxterm-rc` follows release candidates too.
 
-#### Microsoft Store (pending)
+#### Microsoft Store
 
-The name MyXterm is reserved in the Microsoft Store, and the Store package was submitted on 4 December 2026. It is waiting for certification, so MyXterm is not in the Store yet. The Store version will be signed by Microsoft and updated by the Store. A winget package is planned once the builds are signed.
+MyXterm has been available in the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) since 22 December 2026, free. The Store version is signed by Microsoft, is updated by the Store and needs Windows 11. A winget package is planned once the builds are signed.
 
 #### Which one to pick
 
@@ -5915,7 +5977,7 @@ The name MyXterm is reserved in the Microsoft Store, and the Store package was s
 
 Check the download first. In PowerShell, in the folder with the file: `(Get-FileHash .\<file> -Algorithm SHA256).Hash.ToLower()`; the result must equal the value on the download page or the file's line in `SHA256SUMS`.
 
-Because the Windows files are not code-signed yet, SmartScreen shows **Windows protected your PC** with **Unknown publisher**. Click **More info**, check that the name is `myxterm.exe` or the `.msi` you downloaded, then **Run anyway**. Don't turn SmartScreen off. Signed builds are coming; then this step goes away.
+Because the Windows files are not code-signed yet, SmartScreen shows **Windows protected your PC** with **Unknown publisher**. Click **More info**, check that the name is `myxterm.exe` or the `.msi` you downloaded, then **Run anyway**. Don't turn SmartScreen off. On Windows 11 you can avoid the warning with the [Microsoft Store](https://myxterm.org/download-windows#store) version: Microsoft signs it.
 
 MyXterm opens on the Hosts page. To look around without touching your own data, start it once with synthetic demo hosts that are never saved: `$env:MYXTERM_DEMO = "1"; .\myxterm.exe`. To bring your sessions along, **Import** on the Hosts page, or the command palette, reads a MobaXterm `.mxtsessions` export or `MobaXterm.ini`, a PuTTY `.reg` export of its sessions, and a SecureCRT XML export or `Config` folder. Saved passwords are never imported.
 
@@ -5953,7 +6015,7 @@ Plain Ctrl+letter belongs to the shell, so app shortcuts use Ctrl+Shift, as in W
 
 ### Known limitations on Windows
 
-- The files are not code-signed, so SmartScreen warns; the Store version is still in certification.
+- The .msi and .zip files are not code-signed, so SmartScreen warns; the Microsoft Store version is signed by Microsoft.
 - No ARM64 build.
 - Not tested by hand yet: serial with a real adapter, X11 forwarding from a Windows client, display scaling of 125 % and 150 %, and updating an installed copy from inside the app.
 - Input-method composition for Japanese, Chinese and similar input is not supported in terminals yet.
@@ -6524,7 +6586,7 @@ MyXterm is a free, open-source (Apache-2.0) SSH client and connection manager. T
 - **Import from MobaXterm**: SSH, RDP and VNC sessions with their folders, from an `.mxtsessions` export or `MobaXterm.ini` [partial] `SESS-005`.
 - **Passwords only in Windows Credential Manager** [partial] `VAULT-001`.
 
-Install it as a portable `.zip` (no administrator rights; sessions and settings in a folder beside the program), as an `.msi` for all users, or with Scoop. A Chocolatey package waits for Chocolatey's moderation and the Microsoft Store listing waits for certification, so neither can be installed yet; a `winget` package is planned once the builds are signed. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in [MyXterm on Windows](https://myxterm.org/articles/myxterm-on-windows).
+Install it as a portable `.zip` (no administrator rights; sessions and settings in a folder beside the program), as an `.msi` for all users, with Scoop or Chocolatey (`choco install myxterm`), or from the [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P). A `winget` package is planned once the builds are signed. Because the Windows files are not code-signed yet, SmartScreen warns before the first start. The details are in [MyXterm on Windows](https://myxterm.org/articles/myxterm-on-windows).
 
 ### What MyXterm doesn't do
 
@@ -6912,6 +6974,200 @@ Read on 21 December 2026. MyXterm statuses are from [features.toml](https://gith
 
 1. OpenBSD manual, sftp(1): [man.openbsd.org/sftp.1](https://man.openbsd.org/sftp.1)
 2. MyXterm: SFTP-002 to SFTP-108, XFER-001, XFER-002 and XFER-102 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml); pull requests [#318](https://github.com/adramelech/MyXterm/pull/318), [#400](https://github.com/adramelech/MyXterm/pull/400) and [#420](https://github.com/adramelech/MyXterm/pull/420)
+
+## How to export SecureCRT sessions and move them to OpenSSH or another client: How to export SecureCRT sessions and move them to another SSH client
+
+URL: https://myxterm.org/articles/move-securecrt-sessions · Last updated: 2026-12-23
+
+By Pavel Stegnii · Published 2026-12-23 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** In SecureCRT 7.3 or newer, choose Tools, Export Settings and save the XML file, or copy the `Config` folder, which holds one `.ini` file per session. From there, turn the SSH2 sessions into `~/.ssh/config` blocks with the script below, or import them into a client that reads SecureCRT files. Host, port, user and folders move cleanly. Passwords, keys and jump hosts need your attention.
+
+A SecureCRT session list is often the only complete inventory of a network: years of switches, routers and servers, sorted into folders. If you are staying with SecureCRT and only changing computers, use its own Import Settings command on the new machine [1] and you are done. This article is for the other case: you want the same list in OpenSSH or in a different client.
+
+### Where SecureCRT keeps its sessions
+
+Each session is a text file ending in `.ini`, in the `Sessions` subfolder of the configuration folder [2]. Folders in the session list are folders on disk. To find the place on your computer, open Options, Global Options and look at Configuration Paths [2]. The lines that matter look like this:
+
+```
+S:"Protocol Name"=SSH2
+S:"Hostname"=192.0.2.10
+S:"Username"=netops
+D:"[SSH2] Port"=00000016
+```
+
+Numbers are hexadecimal: `00000016` is port 22. Two kinds of file are not sessions: `Default.ini` holds the default settings, and `__FolderData__.ini` describes a folder.
+
+### Export SecureCRT sessions
+
+- **As XML.** Choose Export Settings from the Tools menu and pick a name for the file. The command exists in version 7.3 and newer, on Windows, macOS and Linux [1].
+- **As a folder.** Close SecureCRT and copy the whole `Config` folder. This also works when you have only a backup of the disk.
+
+**Mind the personal data.** SecureCRT can keep user names, passwords and logon information in a separate personal data folder. The export then has an option, Include Personal Configuration Data, that adds them to the XML file [1]. Leave it off unless you need the user names, and expect sessions without a user name if you do. Either way the file is a map of your network: move it over a channel you trust and delete the copies afterwards.
+
+### Convert the sessions to ~/.ssh/config
+
+For OpenSSH, each SSH2 session becomes a `Host` block [3]. This shell script reads a copy of the `Config` folder on macOS or Linux and writes a file called `securecrt-hosts`. It changes nothing in the folder:
+
+```
+cd Config    # your copy of the SecureCRT Config folder
+find Sessions -name '*.ini' ! -name '__FolderData__.ini' ! -name 'Default.ini' |
+while IFS= read -r f; do
+  get() { LC_ALL=C sed -n "s/^[SD]:\"$1\"=//p" "$f" | tr -d '\r' | head -n 1; }
+  [ "$(get 'Protocol Name')" = SSH2 ] || continue
+  name=${f#Sessions/}; name=${name%.ini}
+  port=$(get '\[SSH2\] Port'); user=$(get Username)
+  printf 'Host %s\n' "$(printf %s "$name" | tr '/ ' '--')"
+  printf '    HostName %s\n    Port %d\n' "$(get Hostname)" "0x${port:-16}"
+  [ -z "$user" ] || printf '    User %s\n' "$user"
+done > ../securecrt-hosts
+```
+
+A session `core sw1` in the folder `Site A` becomes `Host Site-A-core-sw1`. Read the file through, move it to `~/.ssh/`, and add `Include securecrt-hosts` at the top of `~/.ssh/config`. Then `ssh -G Site-A-core-sw1` prints the settings `ssh` would use, without connecting.
+
+We ran the script in sh, bash and zsh on a Mac, on small sample files, not on a real export. For a long list, the guide on [managing many SSH sessions](https://myxterm.org/docs/guides/manage-many-ssh-sessions) shows how to split the config by site.
+
+### What stays behind
+
+- **Passwords.** SecureCRT stores them encrypted. Don't look for a tool that decrypts them: enter each one again, or use the move to switch to keys.
+- **Private keys.** A session holds only the path to a key file. Copy the keys separately and set `IdentityFile` or the key in the new client.
+- **Jump hosts.** A session that goes through another machine names it in its Firewall setting. In OpenSSH the equivalent is `ProxyJump`; see [SSH jump hosts and ProxyJump explained](https://myxterm.org/articles/ssh-jump-host-proxyjump).
+- **Telnet and serial sessions.** `~/.ssh/config` has no place for them. List them before you retire the old computer and create them again in the new client.
+- **Host keys.** The new client asks about every host once. Compare the fingerprint with the one the device reports instead of accepting it blindly.
+- **Scripts, button bars and logging settings.** These belong to SecureCRT and have no common format.
+
+### Importing SecureCRT sessions into MyXterm
+
+MyXterm is a free, open-source (Apache-2.0) connection manager and terminal for macOS, Linux and Windows. **v0.1.5 is the current stable release. macOS builds are signed and notarized; Windows and Linux builds are not code-signed yet.**
+
+MyXterm reads both forms, the XML export and the `Config` folder [partial] `SESS-008`. Run “Import from SecureCRT…” (command palette, or Import on the Hosts page). On a Mac, pick the XML file or the folder. On Windows and Linux, use the `Config` folder: from the source code, the dialog there selects folders only, so the XML file can't be picked in v0.1.5 [4].
+
+- **Imported:** SSH2 sessions with their folders, name, host, port and user. A summary comes first, with Import and Cancel, and importing the same sessions again creates no duplicates.
+- **Reported, not applied:** firewall (jump host) settings and private key paths. Set them again in the session.
+- **Skipped and counted:** Telnet, serial, RLogin, raw and SSH1 sessions. MyXterm has its own Telnet and serial sessions, but you create those by hand.
+- **Never read:** passwords. The summary says how many sessions had one, so you know what to enter again.
+
+**Not tested yet.** The importer is tested on sample files we wrote, including broken and hostile ones, not on a large real SecureCRT export. If something doesn't come across, please [open an issue](https://github.com/adramelech/MyXterm/issues) without host names; we aim to fix import problems quickly.
+
+### Check the result before you delete anything
+
+1. Compare the counts: SSH2 sessions in SecureCRT against entries in the new list, plus the ones you know were skipped.
+2. Open one session from each folder, including one with a non-standard port and one behind a jump host.
+3. Mark production hosts before the first working day, while you still remember which they are. [Avoiding commands on the wrong production server](https://myxterm.org/articles/wrong-production-server-ssh) explains why.
+4. Keep the old `Config` folder in an encrypted backup for a few weeks, then delete it together with the export.
+
+### FAQ
+
+#### Where does SecureCRT store its sessions?
+
+In .ini files, one per session, in the Sessions subfolder of its configuration folder. Options, Global Options, Configuration Paths shows where that folder is on your computer.
+
+#### How do I export SecureCRT sessions?
+
+In SecureCRT 7.3 or newer, choose Export Settings from the Tools menu and save the XML file. You can also close SecureCRT and copy the Config folder.
+
+#### Are my saved passwords exported?
+
+They can be: VanDyke says a backup made with personal configuration data includes user names, passwords and logon information. MyXterm never reads them, so you enter each password once more.
+
+#### Can I turn SecureCRT sessions into an OpenSSH config file?
+
+Yes, for SSH2 sessions. Host name, port and user name map directly to HostName, Port and User. Keys and jump hosts need a manual check.
+
+### Sources
+
+All read on 23 December 2026. MyXterm statuses are from [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml) on the same day; “partial” means it works in the app but does not meet its full acceptance criteria yet.
+
+1. VanDyke, backing up and restoring settings (versions 7.3 and newer): [vandyke.com/support/tips/backupsessions.html](https://www.vandyke.com/support/tips/backupsessions.html)
+2. VanDyke, SecureCRT FAQ (configuration folder, session files): [vandyke.com/products/securecrt/faq](https://www.vandyke.com/products/securecrt/faq/index.html)
+3. OpenSSH, `ssh_config` manual page: [man.openbsd.org/ssh_config](https://man.openbsd.org/ssh_config)
+4. MyXterm SecureCRT importer: [crates/sessions/src/securecrt.rs](https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/securecrt.rs), its dialog in [import_view.rs](https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/import_view.rs), and SESS-008 in [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
+
+## MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm and MyXterm 0.1.5 compared (December 2026)
+
+URL: https://myxterm.org/articles/ssh-clients-compared-december-2026 · Last updated: 2026-12-21
+
+By Pavel Stegnii · Published 2026-12-21 · [All articles](https://myxterm.org/articles/)
+
+**Short answer.** There is no single right choice. MobaXterm is the most complete single Windows app. Termius is the one for phones and synced hosts. SecureCRT is the established paid choice for scripted network work. Tabby, WindTerm and NyaTerm are free cross-platform options, and NyaTerm currently has more extras (monitoring, OTP, sync) than MyXterm. MyXterm 0.1.5 is free, open source, marks production hosts in words on every pane and keeps passwords in the OS keychain, but it is young and many of its features are still partial.
+
+This is a short, sourced comparison for people who pick a client for daily work on servers, switches and firewalls. It is written by the MyXterm project, so read it with that in mind: we only state what a vendor publishes, say when we read it, and mark everything we did not check. We did not install or test the other tools. Where a cell says “per vendor docs”, it is the vendor's own claim.
+
+### Price, platforms and accounts
+
+| Tool | Price and licence (per vendor docs) | Platforms | Account required |
+|---|---|---|---|
+| MobaXterm | Free Home edition (12 sessions, 2 SSH tunnels, 4 macros); Professional $69 / 49€ per user [2] | Windows [1] | Not checked |
+| Termius | Free Starter; Pro $10 per month; Team $20 and Business $30 per seat per month, billed annually [4] | macOS, Windows, Linux, iOS, Android [3] | Not stated on the pricing page; every plan links to a sign-up [4] |
+| SecureCRT | $119 with 1 year of updates, $190 with 3 years; 30-day evaluation [6] | Windows, macOS, Linux [5] | Not checked |
+| Tabby | Free, MIT licence [7] | Windows, macOS, Linux [7] | Not checked |
+| WindTerm | Free, also for commercial use; partly open source (released source Apache-2.0, except a third-party directory) [8] | Windows, macOS, Linux [8] | Not checked |
+| NyaTerm | Free, Apache-2.0 [9] | Windows 10/11 (x64, arm64), macOS 12+ (Intel, Apple silicon), Linux [9] | Not mentioned in its README or on its home page [9] |
+| MyXterm 0.1.5 | Free, Apache-2.0, one edition, no licence keys | macOS (Apple silicon, Intel), Windows 10/11 x64, Linux x64; desktop only | No. There is no MyXterm server to sign in to |
+
+### Protocols, passwords, safety, assistants and sync
+
+| Tool | Protocols | Saved passwords | Production safety | Assistants, MCP and sync |
+|---|---|---|---|---|
+| MobaXterm | SSH, Telnet, Rsh, XDMCP, RDP, VNC, FTP, SFTP, serial, mosh, AWS S3, WSL, browser [10] | Stored, protected by a master password [2] | Not compared | Not checked |
+| Termius | SSH and SFTP, port forwarding [4]; other protocols not checked | Local vault on Starter; vaults described as end-to-end encrypted [3] | Not checked | An autocomplete helper on Starter; cloud vault and sync across mobile and desktop on Pro and above [4] |
+| SecureCRT | SSH2, SSH1, Telnet, Telnet/TLS, serial, RDP (Windows only) and others [5] | Not checked | Not checked | Not checked |
+| Tabby | SSH2, serial, Telnet, local shells [7] | An integrated encrypted container for SSH secrets and configuration [7] | Not checked | Not checked |
+| WindTerm | SSH v2, SFTP, Telnet, raw TCP, serial, local shell [8] | Not checked | Not checked | Not checked |
+| NyaTerm | SSH, local shell, Telnet, serial, RDP, VNC, SFTP [9] | Encrypted local persistence, master password, credential manager [9] | Approval gates for high-impact commands in its assistant's agent mode; environment marking not mentioned [9] | Built-in chat assistant (ask and agent modes); encrypted sync and backup through WebDAV, S3-compatible storage or GitHub Gist [9] |
+| MyXterm 0.1.5 | SSH, Telnet, serial, mosh, local shells; SFTP and SCP; RDP and VNC in built-in tabs (VNC tried by hand on macOS only); a device's web page in a tab (macOS only) [partial] `PROTO-003` [in progress] `PROTO-004` | Only in the OS keychain, no file fallback [partial] `VAULT-001` | PROD, STG and LAB named in words on every pane's identity strip; changed host key is a hard stop; PROD panes left out of shared input by default; PROD can never be granted to an agent [partial] `TERM-017` [planned] `SAFE-001` | MCP bridge for your own coding agent, every connection and command approved by you (preview on macOS and Linux, tried by hand on macOS with one agent) [in progress] `MCP-001`. No built-in assistant. No sync [planned] `SYNC-001` |
+
+Vendor columns are what each vendor publishes, read on the dates in the sources; “Not checked” means we did not look, not that the feature is missing. MyXterm statuses are from [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml); “partial” means it works in the app but does not meet its full acceptance criteria yet.
+
+### What MyXterm 0.1.5 added
+
+0.1.5 was published on 20 December 2026 ([release notes](https://myxterm.org/docs/changelog)). The main items, with what was and was not checked:
+
+- **Web pages in a tab.** A device's web page (switch, firewall, iLO or iDRAC) opens in a MyXterm tab next to its SSH session, with the real address always shown. macOS only in this release; a public HTTPS page was checked by hand, sign-in and navigation were not [implemented] `PROTO-008`.
+- **Several hosts in one split tab,** with shared input that you start yourself and a per-pane label saying whether it receives your typing. Two live SSH sessions were checked by hand on macOS [implemented] `AUTO-112`.
+- **Tabs in their own window and back,** and a split pane into its own tab; nothing reconnects. Automated tests only on Windows and Linux [partial] `APP-001` [implemented] `APP-122`.
+- **Coding agents over MCP,** a preview: each connection and command waits for your approval, grants are pinned to host, user and host key, and an audit log is kept. Tried by hand with one agent on macOS; Linux and Windows not tried [in progress] `MCP-001`.
+- **Seven interface languages** (translations that native speakers have not reviewed yet; only the Russian was looked at by a person) and an interface size of 100 to 200 % [partial] `APP-111` `APP-116`.
+- **Also:** automatic reconnect of lost SSH sessions (off by default), tunnels that sign in, per-session port forwards, multi-select and folder download in the Files panel, and legacy SSH algorithms for old switches, per session.
+
+### Where MyXterm is behind
+
+- **NyaTerm has more today:** host monitoring, a Docker panel, OTP codes, file preview, a transfer queue with pause, encrypted sync and a built-in chat assistant, per its README. Monitoring, Docker, OTP, file preview and encrypted settings export are planned for 0.1.6: planned, not built.
+- **Termius** runs on phones and syncs hosts between devices. MyXterm is desktop only and has no sync.
+- **SecureCRT** has scripting and vendor support. MyXterm has no scripting yet [planned] `AUTO-001`.
+- **MobaXterm** has a built-in X server, macros, plugins and embedded servers. In MyXterm these are planned.
+- **Maturity.** Windows and Linux builds are not code-signed, there has been no human or third-party security audit, and most of 0.1.5 has automated tests only on Windows and Linux. Tabby and WindTerm have been around much longer.
+
+### Which one to pick
+
+- One Windows app with an X server and many protocols today: MobaXterm.
+- Hosts on every device, including phones: Termius.
+- Scripted work on network gear with vendor support: SecureCRT.
+- A free cross-platform terminal with plugins: Tabby; with SSH, SFTP and serial in one window: WindTerm.
+- Free, with monitoring, OTP and sync built in now: NyaTerm.
+- Free, open source, production hosts marked in words, passwords in the OS keychain, agents that need your approval for every command, and you accept a young app: MyXterm.
+
+Each tool has its own page with sources: [all alternatives compared](https://myxterm.org/alternatives), [MobaXterm alternative](https://myxterm.org/mobaxterm-alternative), [Termius](https://myxterm.org/termius-alternative), [SecureCRT](https://myxterm.org/securecrt-alternative), [Tabby](https://myxterm.org/tabby-alternative) and [WindTerm](https://myxterm.org/windterm-alternative).
+
+Related articles: [MobaXterm for Mac](https://myxterm.org/articles/mobaxterm-for-mac) (it is Windows-only), [SecureCRT alternatives for network engineers](https://myxterm.org/articles/securecrt-alternatives-network-engineers), [SecureCRT free license](https://myxterm.org/articles/securecrt-free-license) and [Termius without an account or subscription](https://myxterm.org/articles/termius-without-account-or-subscription).
+
+Found something wrong or out of date here, or a tool we should add? Open a [GitHub Discussion](https://github.com/adramelech/MyXterm/discussions) or an [issue](https://github.com/adramelech/MyXterm/issues). We usually fix such things within hours, at most a few days.
+
+### Sources
+
+Sources 1 to 8 and 10 were read on 27 and 28 November 2026 and 1 December 2026; Termius pricing was read again on 21 December 2026; NyaTerm (9) on 21 December 2026. Vendors change prices and features; check the source before you decide.
+
+1. MobaXterm home page: [mobaxterm.mobatek.net](https://mobaxterm.mobatek.net/)
+2. MobaXterm download and editions: [mobaxterm.mobatek.net/download.html](https://mobaxterm.mobatek.net/download.html)
+3. Termius home page: [termius.com](https://termius.com/)
+4. Termius pricing: [termius.com/pricing](https://termius.com/pricing)
+5. SecureCRT product page: [vandyke.com/products/securecrt](https://www.vandyke.com/products/securecrt/)
+6. VanDyke pricing: [vandyke.com/pricing](https://www.vandyke.com/pricing/)
+7. Tabby repository and README: [github.com/Eugeny/tabby](https://github.com/Eugeny/tabby)
+8. WindTerm repository and README: [github.com/kingToolbox/WindTerm](https://github.com/kingToolbox/WindTerm)
+9. NyaTerm repository and README: [github.com/nyakang/nyaterm](https://github.com/nyakang/nyaterm); home page [nyaterm.app](https://nyaterm.app/)
+10. MobaXterm documentation, session types: [mobaxterm.mobatek.net/documentation.html](https://mobaxterm.mobatek.net/documentation.html#1_2)
+11. MyXterm: [CHANGELOG.md](https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md), the v0.1.5 section, and [features.toml](https://github.com/adramelech/MyXterm/blob/main/docs/features.toml)
 
 ---
 

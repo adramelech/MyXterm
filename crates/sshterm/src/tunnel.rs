@@ -23,6 +23,7 @@
 //! - Event log lines are MyXterm's own (states, engine error texts, the listen address); never a secret.
 
 use crate::broker::{Refusal, Request, UiBroker};
+use crate::replaced::Withheld;
 use crate::target::Target;
 use myxterm_ssh::{
     Connection, DynamicForward, ErrorKind, ForwardHandle, LocalForward, Proxy, RemoteForward,
@@ -662,7 +663,21 @@ async fn run_once(
             };
         }
     };
+    // HOST_KEY_REPLACE_R2 F2: a remote forward lets the server reach this side; not by itself right after its key was
+    // replaced.
+    let held = match ctx.tunnel.kind {
+        Kind::Remote => broker.withholds_acts(&conn),
+        Kind::Local | Kind::Dynamic => Withheld::No,
+    };
     broker.connected(&conn);
+    if let Some(why) = broker.note_withheld(
+        held,
+        "The remote forward wasn't opened",
+        "Start the tunnel again to open it.",
+    ) {
+        close(None, conn).await;
+        return Outcome::Needs(Wait::StartAgain, why);
+    }
     let typed = broker.asked_for_credentials();
     let opened = tokio::select! {
         r = open(&conn, &ctx.tunnel) => r,

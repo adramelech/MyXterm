@@ -3,7 +3,7 @@ title: Pacotes de release para cada sistema, e quais são assinados
 slug: release-packages-and-signing
 publish: 2027-03-29
 summary: Uma execução gera pacotes para macOS, Windows e Linux. O app para Mac é assinado e notarizado; Windows e Linux ainda não. O que isso significa e qual é o plano.
-source: d17948104833
+source: 0a95ac7cd203
 ---
 
 Desde 28 de novembro de 2026, o workflow de release do MyXterm gera pacotes instaláveis de verdade, não só arquivos zip ([503740a](https://github.com/adramelech/MyXterm/commit/503740a)). O primeiro release candidate, [v0.1.0-rc.1](https://github.com/adramelech/MyXterm/releases/tag/v0.1.0-rc.1), saiu dele em 3 de dezembro de 2026. Esta publicação descreve o estado naquele dia.
@@ -27,7 +27,7 @@ Enviar uma tag `v*` termina em um pre-release **rascunho**, que fica privado at�
 ## O que é assinado
 
 - **macOS: assinado e notarizado.** Desde o build 0bbbf8d, de 3 de dezembro de 2026, o app e o `.dmg` são assinados com o Developer ID do projeto e notarizados pela Apple, com o ticket grampeado ([#98](https://github.com/adramelech/MyXterm/pull/98), [notícia](/news/mac-signed-and-notarized)). Um clique duplo abre o app.
-- **Windows: ainda não.** A SignPath Foundation, que assina projetos de código aberto de graça, recusou o pedido de 28 de novembro de 2026: o projeto ainda não tinha visibilidade pública suficiente. Vamos pedir de novo. Enquanto isso, o SmartScreen diz "Editor desconhecido". O caminho da Microsoft Store está em andamento: a Microsoft assina o que a Store distribui, então uma instalação pela Store não mostra aviso. O `.msix` é gerado para isso, e a página na Store ainda não está no ar.
+- **Windows: ainda não.** A SignPath Foundation, que assina projetos de código aberto de graça, recusou o pedido de 28 de novembro de 2026: o projeto ainda não tinha visibilidade pública suficiente. Vamos pedir de novo. Enquanto isso, o SmartScreen diz "Editor desconhecido". O MyXterm está na [Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P): a Microsoft assina o que a Store distribui, então uma instalação pela Store não mostra aviso.
 - **Linux: ainda não.** Os pacotes não são assinados com GPG. Repositórios apt e dnf assinados e o Flathub são possíveis mais adiante.
 - **Avisos de atualização: assinados.** O arquivo que o app lê para saber de novas versões, `latest.json`, é assinado com a chave de release do projeto, e o app confere essa assinatura ([#94](https://github.com/adramelech/MyXterm/pull/94)). O RC1 é o primeiro release com isso.
 

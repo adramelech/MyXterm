@@ -5,7 +5,8 @@
 //! - A saved session's stored password is sent by itself on the first `user@host's password:` prompt of the target,
 //!   once, only when OpenSSH verified the host key against known_hosts (no host-key question in this run and
 //!   `StrictHostKeyChecking` yes or ask) and inside the credential's scope (vault `release_to`: the resolved host,
-//!   PROD never gets an any-host credential, rejected marks, presence confirmation).
+//!   PROD never gets an any-host credential, rejected marks, presence confirmation). Never to a host whose changed key
+//!   was replaced and whose hold is pending ([`crate::replaced`]); a sign-in here doesn't end that hold.
 //! - Otherwise the pane shows the password card ([`Ask::SystemPassword`]) with "Remember this password", never
 //!   ticked by default. A remembered password is held in memory until the sign-in is known to have succeeded and is
 //!   then stored as a new credential for exactly that host, assigned to the saved session ([`Request::Remembered`]).
@@ -588,6 +589,14 @@ impl Core {
                 "\"{label}\" wasn't sent automatically because ssh couldn't check this host's key against a key known before this connection. Type the password this time."
             )));
         }
+        // ssh takes the replaced key from known_hosts as a known one; the hold says it isn't yet (HOST_KEY_REPLACE_R3).
+        if crate::replaced::holds_secrets(&r.host, r.port)
+            || crate::replaced::holds_secrets(&r.prompt_host, r.port)
+        {
+            return Err(Some(format!(
+                "\"{label}\" wasn't sent automatically because this host's key was replaced and nobody has signed in to it since. Type the password."
+            )));
+        }
         if let Some(u) = &plan.username
             && *u != hop.user
         {
@@ -1164,6 +1173,50 @@ mod tests {
         let st = store.lock().unwrap();
         assert_eq!(st.list().len(), 1);
         assert!(st.is_rejected(&id), "the old one stays marked");
+    }
+
+    /// HOST_KEY_REPLACE_R3: ssh finds the replaced key in known_hosts, but nobody signed in to the host since: the vault
+    /// isn't read, the card says why, and the password typed here doesn't end the hold. Also when the hold names the
+    /// `HostKeyAlias`.
+    #[test]
+    fn a_replaced_host_key_gets_no_stored_password_and_the_hold_stays() {
+        for by_alias in [false, true] {
+            let host = format!("replaced-sys-{by_alias}.lab.example");
+            let r = Resolved {
+                host: if by_alias {
+                    "10.0.0.9".into()
+                } else {
+                    host.clone()
+                },
+                prompt_host: host.clone(),
+                ..resolved(true)
+            };
+            let prompt = format!("ops@{host}'s password: ");
+            let (store, id) = store(&[&r.host]);
+            let sign_in = || SignIn {
+                target: Some(plan(&id)),
+                ..SignIn::default()
+            };
+            assert!(crate::replaced::note(&host, 22));
+            let (mut c, _rx) = core(sign_in(), Some(store.clone()), r.clone());
+            let mut pane = Pane::new(vec![typed("by hand")]);
+            let s = c.on_prompt(&prompt, true, &mut pane.ask()).expect("typed");
+            assert_eq!(s.expose(), "by hand");
+            assert_eq!(pane.seen.len(), 1);
+            let note = pane.seen[0].1.as_deref().unwrap_or_default();
+            assert!(note.contains("key was replaced"), "{note}");
+            // Cancel on the card: ssh asks in the terminal.
+            let (mut c, _rx2) = core(sign_in(), Some(store.clone()), r.clone());
+            let mut pane = Pane::new(vec![]);
+            assert!(c.on_prompt(&prompt, true, &mut pane.ask()).is_none());
+            assert!(crate::replaced::holds_secrets(&host, 22), "it stays");
+
+            crate::replaced::withdraw(&host, 22);
+            let (mut c, _rx3) = core(sign_in(), Some(store.clone()), r);
+            let mut pane = Pane::new(vec![]);
+            let s = c.on_prompt(&prompt, true, &mut pane.ask()).expect("sent");
+            assert_eq!(s.expose(), CANARY);
+        }
     }
 
     #[test]

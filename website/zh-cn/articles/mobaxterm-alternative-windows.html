@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "Windows 上的 MobaXterm 替代品", "item": "https://myxterm.org/zh-cn/articles/mobaxterm-alternative-windows"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 上的 MobaXterm 替代品：切换之前该检查什么", "description": "打算放弃 Windows 上的 MobaXterm？替代品需要具备标签页、SFTP、RDP、串口、X11、便携版和会话导入，以及 MyXterm 目前的情况。", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/mobaxterm-alternative-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Windows 上的 MobaXterm 替代品：切换之前该检查什么", "description": "打算放弃 Windows 上的 MobaXterm？替代品需要具备标签页、SFTP、RDP、串口、X11、便携版和会话导入，以及 MyXterm 目前的情况。", "datePublished": "2026-12-14", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/mobaxterm-alternative-windows", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
 </head>
 <body>
@@ -143,7 +143,7 @@
         <li><strong>从 MobaXterm 导入</strong>：从 <code>.mxtsessions</code> 导出文件或 <code>MobaXterm.ini</code> 导入 SSH、RDP 和 VNC 会话及其文件夹 <span class="st st-partial">部分完成</span> <span class="id">SESS-005</span>。</li>
         <li><strong>密码只保存在 Windows 凭据管理器中</strong> <span class="st st-partial">部分完成</span> <span class="id">VAULT-001</span>。</li>
       </ul>
-      <p data-i18n="fact">可以安装为便携版 <code>.zip</code>（无需管理员权限；会话和设置保存在程序旁边的文件夹里），也可以安装为面向所有用户的 <code>.msi</code>，或者用 Scoop 安装。Chocolatey 软件包正在等待 Chocolatey 的审核，Microsoft Store 的上架正在等待认证，所以这两种方式目前都还不能安装；待构建版本完成签名后，计划提供 <code>winget</code> 软件包。由于 Windows 文件尚未进行代码签名，首次启动前 SmartScreen 会发出警告。详情见 <a href="/zh-cn/articles/myxterm-on-windows">Windows 上的 MyXterm</a>。</p>
+      <p data-i18n="fact">可以安装为便携版 <code>.zip</code>（无需管理员权限；会话和设置保存在程序旁边的文件夹里），也可以安装为面向所有用户的 <code>.msi</code>，或者用 Scoop 或 Chocolatey（<code>choco install myxterm</code>）安装，也可以从 <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a> 获取；待构建版本完成签名后，计划提供 <code>winget</code> 软件包。由于 Windows 文件尚未进行代码签名，首次启动前 SmartScreen 会发出警告。详情见 <a href="/zh-cn/articles/myxterm-on-windows">Windows 上的 MyXterm</a>。</p>
 
       <h2 id="limits">MyXterm 不能做什么</h2>
       <p>如果下面某一项是你日常工作的一部分，请继续用 MobaXterm 来完成它，或者从上面的列表中另选一款工具。</p>
@@ -240,7 +240,7 @@
       <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
       <p>PuTTY、KiTTY、Termius、SecureCRT、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 是其各自所有者的商标；MyXterm 与它们均无关联，也未获得其认可或赞助。文中提及它们，只是为了说明兼容性和差异。</p>
       <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
-      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-14">2026-12-14</time></p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-22">2026-12-22</time></p>
     </div>
   </footer>
 </body>

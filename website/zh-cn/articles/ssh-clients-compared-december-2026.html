@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>七款 SSH 客户端对比，2026年12月 | MyXterm</title>
+  <meta name="description" content="对 MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm 和 MyXterm 0.1.5 的有来源对比：价格、平台、协议、安全、同步。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/ssh-clients-compared-december-2026">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/ssh-clients-compared-december-2026">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/ssh-clients-compared-december-2026">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="七款 SSH 客户端对比，2026年12月 | MyXterm">
+  <meta property="og:description" content="对 MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm 和 MyXterm 0.1.5 的有来源对比：价格、平台、协议、安全、同步。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/ssh-clients-compared-december-2026">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="七款 SSH 客户端对比，2026年12月 | MyXterm">
+  <meta name="twitter:description" content="对 MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm 和 MyXterm 0.1.5 的有来源对比：价格、平台、协议、安全、同步。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "SSH 客户端对比，2026年12月", "item": "https://myxterm.org/zh-cn/articles/ssh-clients-compared-december-2026"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm 与 MyXterm 0.1.5 对比（2026年12月）", "description": "对 MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm 和 MyXterm 0.1.5 的有来源对比：价格、平台、协议、安全、同步。", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/ssh-clients-compared-december-2026", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/ssh-clients-compared-december-2026" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/ssh-clients-compared-december-2026" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/ssh-clients-compared-december-2026" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/ssh-clients-compared-december-2026" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/ssh-clients-compared-december-2026" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/ssh-clients-compared-december-2026" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/ssh-clients-compared-december-2026" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/ssh-clients-compared-december-2026" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/ssh-clients-compared-december-2026" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / SSH 客户端对比，2026年12月</p>
+      <article class="doc guide">
+      <h1>MobaXterm、Termius、SecureCRT、Tabby、WindTerm、NyaTerm 与 MyXterm 0.1.5 对比（2026年12月）</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-21">2026-12-21</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答。</strong>没有唯一正确的选择。MobaXterm 是功能齐全的单体 Windows 应用。Termius 适合手机和同步主机。SecureCRT 是成熟的付费选择，适合脚本化的网络运维工作。Tabby、WindTerm 和 NyaTerm 是免费的跨平台选择，其中 NyaTerm 目前的附加功能（监控、OTP、同步）比 MyXterm 多。MyXterm 0.1.5 免费、开源，在每个窗格上用文字标出生产主机，并把密码保存在系统钥匙串中，但它还很年轻，许多功能仍是部分完成。</p>
+      </div>
+      <p>这是一份简短、有来源的对比，写给每天在服务器、交换机和防火墙上工作的人，帮助他们选择客户端。它由 MyXterm 项目撰写，请带着这一点阅读：我们只陈述厂商公布的内容，注明读取时间，并标出所有我们没有核查的内容。我们没有安装或测试其他工具。单元格中写着<q>据厂商文档</q>的，是厂商自己的说法。</p>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#price">价格、平台和账号</a></li><li><a href="#features">协议、密码、安全、助手和同步</a></li><li><a href="#new">MyXterm 0.1.5 新增了什么</a></li><li><a href="#behind">MyXterm 落后的地方</a></li><li><a href="#pick">该选哪一款</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="price">价格、平台和账号</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="七款 SSH 客户端的价格、许可证、平台和账号" tabindex="0">
+        <table class="stack stack-4">
+          <thead><tr><th scope="col">工具</th><th scope="col">价格和许可证（据厂商文档）</th><th scope="col">平台</th><th scope="col">是否需要账号</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MobaXterm</th><td data-label="价格与许可证">免费的 Home 版（12 个会话、2 条 SSH 隧道、4 个宏）；Professional 版每用户 $69 / 49€ <a class="src" href="#s-moba-dl">[2]</a></td><td data-label="平台">Windows <a class="src" href="#s-moba">[1]</a></td><td data-label="是否需要账号">未核查</td></tr>
+            <tr><th scope="row">Termius</th><td data-label="价格与许可证">免费的 Starter；Pro 每月 $10；Team 每位用户每月 $20，Business 每位用户每月 $30，按年计费 <a class="src" href="#s-termius-pricing">[4]</a></td><td data-label="平台">macOS、Windows、Linux、iOS、Android <a class="src" href="#s-termius">[3]</a></td><td data-label="是否需要账号">价格页面未说明；每个套餐都链接到注册页 <a class="src" href="#s-termius-pricing">[4]</a></td></tr>
+            <tr><th scope="row">SecureCRT</th><td data-label="价格与许可证">$119 含 1 年更新，$190 含 3 年；30 天试用 <a class="src" href="#s-crt-pricing">[6]</a></td><td data-label="平台">Windows、macOS、Linux <a class="src" href="#s-crt">[5]</a></td><td data-label="是否需要账号">未核查</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="价格与许可证">免费，MIT 许可证 <a class="src" href="#s-tabby">[7]</a></td><td data-label="平台">Windows、macOS、Linux <a class="src" href="#s-tabby">[7]</a></td><td data-label="是否需要账号">未核查</td></tr>
+            <tr><th scope="row">WindTerm</th><td data-label="价格与许可证">免费，也可用于商业用途；部分开源（已发布的源代码为 Apache-2.0，第三方目录除外） <a class="src" href="#s-windterm">[8]</a></td><td data-label="平台">Windows、macOS、Linux <a class="src" href="#s-windterm">[8]</a></td><td data-label="是否需要账号">未核查</td></tr>
+            <tr><th scope="row">NyaTerm</th><td data-label="价格与许可证">免费，Apache-2.0 <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="平台">Windows 10/11（x64、arm64）、macOS 12+（Intel、Apple 芯片）、Linux <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="是否需要账号">其 README 和主页中均未提及 <a class="src" href="#s-nyaterm">[9]</a></td></tr>
+            <tr><th scope="row">MyXterm 0.1.5</th><td data-label="价格与许可证">免费，Apache-2.0，只有一个版本，没有许可证密钥</td><td data-label="平台">macOS（Apple 芯片、Intel）、Windows 10/11 x64、Linux x64；仅桌面版</td><td data-label="是否需要账号">否。没有可供登录的 MyXterm 服务器</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="features">协议、密码、安全、助手和同步</h2>
+      <div data-i18n="fact" class="table-wrap" role="region" aria-label="七款 SSH 客户端的协议、保存的密码、生产环境安全、助手和同步" tabindex="0">
+        <table class="stack">
+          <thead><tr><th scope="col">工具</th><th scope="col">协议</th><th scope="col">保存的密码</th><th scope="col">生产环境安全</th><th scope="col">助手、MCP 和同步</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">MobaXterm</th><td data-label="协议">SSH、Telnet、Rsh、XDMCP、RDP、VNC、FTP、SFTP、串口、mosh、AWS S3、WSL、浏览器 <a class="src" href="#s-moba-doc">[10]</a></td><td data-label="保存的密码">已存储，由主密码保护 <a class="src" href="#s-moba-dl">[2]</a></td><td data-label="生产环境安全">未对比</td><td data-label="助手、MCP 和同步">未核查</td></tr>
+            <tr><th scope="row">Termius</th><td data-label="协议">SSH 和 SFTP、端口转发 <a class="src" href="#s-termius-pricing">[4]</a>；其他协议未核查</td><td data-label="保存的密码">Starter 为本地密码库；密码库称为端到端加密 <a class="src" href="#s-termius">[3]</a></td><td data-label="生产环境安全">未核查</td><td data-label="助手、MCP 和同步">Starter 提供自动补全辅助；Pro 及以上提供云端密码库以及移动端与桌面端之间的同步 <a class="src" href="#s-termius-pricing">[4]</a></td></tr>
+            <tr><th scope="row">SecureCRT</th><td data-label="协议">SSH2、SSH1、Telnet、Telnet/TLS、串口、RDP（仅限 Windows）等 <a class="src" href="#s-crt">[5]</a></td><td data-label="保存的密码">未核查</td><td data-label="生产环境安全">未核查</td><td data-label="助手、MCP 和同步">未核查</td></tr>
+            <tr><th scope="row">Tabby</th><td data-label="协议">SSH2、串口、Telnet、本地 Shell <a class="src" href="#s-tabby">[7]</a></td><td data-label="保存的密码">用于存放 SSH 机密和配置的集成加密容器 <a class="src" href="#s-tabby">[7]</a></td><td data-label="生产环境安全">未核查</td><td data-label="助手、MCP 和同步">未核查</td></tr>
+            <tr><th scope="row">WindTerm</th><td data-label="协议">SSH v2、SFTP、Telnet、原始 TCP、串口、本地 Shell <a class="src" href="#s-windterm">[8]</a></td><td data-label="保存的密码">未核查</td><td data-label="生产环境安全">未核查</td><td data-label="助手、MCP 和同步">未核查</td></tr>
+            <tr><th scope="row">NyaTerm</th><td data-label="协议">SSH、本地 Shell、Telnet、串口、RDP、VNC、SFTP <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="保存的密码">加密的本地存储、主密码、凭据管理器 <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="生产环境安全">其助手代理模式中对高影响命令设有审批关卡；未提及环境标记 <a class="src" href="#s-nyaterm">[9]</a></td><td data-label="助手、MCP 和同步">内置聊天助手（提问和代理模式）；通过 WebDAV、兼容 S3 的存储或 GitHub Gist 进行加密同步和备份 <a class="src" href="#s-nyaterm">[9]</a></td></tr>
+            <tr><th scope="row">MyXterm 0.1.5</th><td data-label="协议">SSH、Telnet、串口、mosh、本地 Shell；SFTP 和 SCP；RDP 和 VNC 在内置标签页中（VNC 目前只在 macOS 上手动试过）；设备的网页在标签页中（仅限 macOS）<span class="st st-partial">部分完成</span> <span class="id">PROTO-003</span> <span class="st st-in_progress">进行中</span> <span class="id">PROTO-004</span></td><td data-label="保存的密码">只存放在系统钥匙串中，没有文件回退 <span class="st st-partial">部分完成</span> <span class="id">VAULT-001</span></td><td data-label="生产环境安全">PROD、STG 和 LAB 以文字显示在每个窗格的身份栏上；主机密钥变更时会直接中止连接；PROD 窗格默认不参与共享输入；PROD 永远不能授权给代理 <span class="st st-partial">部分完成</span> <span class="id">TERM-017</span> <span class="st st-planned">计划中</span> <span class="id">SAFE-001</span></td><td data-label="助手、MCP 和同步">面向你自己的编码代理的 MCP 桥接，每个连接和命令都由你批准（macOS 和 Linux 上为预览版，在 macOS 上用一个代理手动试过） <span class="st st-in_progress">进行中</span> <span class="id">MCP-001</span>。没有内置助手。没有同步 <span class="st st-planned">计划中</span> <span class="id">SYNC-001</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="fact" class="small muted">厂商列是各厂商公布的内容，读取日期见来源；<q>未核查</q>表示我们没有查看，并不表示该功能不存在。MyXterm 的状态来自 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示它在应用中可以使用，但尚未达到完整的验收标准。</p>
+
+      <h2 id="new">MyXterm 0.1.5 新增了什么</h2>
+      <p data-i18n="fact">0.1.5 发布于2026年12月20日（<a href="/zh-cn/docs/changelog">发行说明</a>）。主要内容，以及哪些已核查、哪些未核查：</p>
+      <ul data-i18n="fact">
+        <li><strong>标签页中的网页。</strong>设备的网页（交换机、防火墙、iLO 或 iDRAC）可以在 MyXterm 标签页中打开，与它的 SSH 会话并排，并始终显示真实地址。本版本仅限 macOS；公开的 HTTPS 页面已手动检查，登录和页面导航未检查 <span class="st st-implemented">已实现</span> <span class="id">PROTO-008</span>。</li>
+        <li><strong>在一个拆分标签页中打开多台主机，</strong>共享输入由你自己启动，每个窗格都有标签说明它是否接收你的输入。已在 macOS 上手动检查了两个正在运行的 SSH 会话 <span class="st st-implemented">已实现</span> <span class="id">AUTO-112</span>。</li>
+        <li><strong>标签页可移到独立窗口再移回，</strong>拆分窗格可移到自己的标签页；都不会重新连接。仅在 Windows 和 Linux 上做过自动化测试 <span class="st st-partial">部分完成</span> <span class="id">APP-001</span> <span class="st st-implemented">已实现</span> <span class="id">APP-122</span>。</li>
+        <li><strong>通过 MCP 使用编码代理，</strong>预览功能：每个连接和命令都要等你批准，授权绑定到主机、用户和主机密钥，并保留审计日志。在 macOS 上用一个代理手动试过；Linux 和 Windows 未试过 <span class="st st-in_progress">进行中</span> <span class="id">MCP-001</span>。</li>
+        <li><strong>七种界面语言</strong>（尚未经母语者审校的翻译；只有俄语由人看过）以及 100% 到 200% 的界面大小 <span class="st st-partial">部分完成</span> <span class="id">APP-111</span> <span class="id">APP-116</span>。</li>
+        <li><strong>另外：</strong>断开的 SSH 会话自动重连（默认关闭）、可登录的隧道、每个会话独立的端口转发、“文件”面板中的多选和文件夹下载，以及按会话为旧交换机启用的旧版 SSH 算法。</li>
+      </ul>
+
+      <h2 id="behind">MyXterm 落后的地方</h2>
+      <ul data-i18n="fact">
+        <li><strong>NyaTerm 目前功能更多：</strong>据其 README，有主机监控、Docker 面板、OTP 验证码、文件预览、可暂停的传输队列、加密同步和内置聊天助手。监控、Docker、OTP、文件预览和加密的设置导出计划在 0.1.6 中加入：是计划，尚未实现。</li>
+        <li><strong>Termius</strong> 可在手机上运行，并在设备之间同步主机。MyXterm 仅有桌面版，没有同步。</li>
+        <li><strong>SecureCRT</strong> 有脚本功能和厂商支持。MyXterm 目前还没有脚本功能 <span class="st st-planned">计划中</span> <span class="id">AUTO-001</span>。</li>
+        <li><strong>MobaXterm</strong> 内置 X 服务器、宏、插件和嵌入式服务器。MyXterm 中这些都是计划中。</li>
+        <li><strong>成熟度。</strong>Windows 和 Linux 版本没有代码签名，没有经过人工或第三方的安全审计，0.1.5 的大部分内容只在 Windows 和 Linux 上做过自动化测试。Tabby 和 WindTerm 的历史要长得多。</li>
+      </ul>
+
+      <h2 id="pick">该选哪一款</h2>
+      <ul data-i18n="fact">
+        <li>现在就想要一个带 X 服务器和多种协议的 Windows 应用：MobaXterm。</li>
+        <li>主机要在所有设备上可用，包括手机：Termius。</li>
+        <li>在网络设备上做脚本化工作并需要厂商支持：SecureCRT。</li>
+        <li>免费、带插件的跨平台终端：Tabby；在一个窗口中使用 SSH、SFTP 和串口：WindTerm。</li>
+        <li>免费，现在就内置监控、OTP 和同步：NyaTerm。</li>
+        <li>免费、开源，用文字标出生产主机，密码保存在系统钥匙串中，代理的每条命令都需要你批准，并且你能接受一款年轻的应用：MyXterm。</li>
+      </ul>
+      <p data-i18n="fact">每个工具都有自己的页面和来源：<a href="/zh-cn/alternatives">所有替代品对比</a>、<a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a>、<a href="/zh-cn/termius-alternative">Termius</a>、<a href="/zh-cn/securecrt-alternative">SecureCRT</a>、<a href="/zh-cn/tabby-alternative">Tabby</a> 和 <a href="/zh-cn/windterm-alternative">WindTerm</a>。</p>
+      <p data-i18n="fact">相关文章：<a href="/zh-cn/articles/mobaxterm-for-mac">Mac 版 MobaXterm</a>（它只有 Windows 版）、<a href="/zh-cn/articles/securecrt-alternatives-network-engineers">面向网络工程师的 SecureCRT 替代品</a>、<a href="/zh-cn/articles/securecrt-free-license">SecureCRT 免费许可证</a>和<a href="/zh-cn/articles/termius-without-account-or-subscription">无需账户或订阅的 Termius</a>。</p>
+      <p data-i18n="fact">发现这里有错误或已过时的内容，或者有应该加入的工具？请发起一个 <a href="https://github.com/adramelech/MyXterm/discussions">GitHub 讨论</a>或提交一个 <a href="https://github.com/adramelech/MyXterm/issues">Issue</a>。我们通常会在几小时内修正，最迟几天。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/alternatives">所有对比</a></p>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">来源 1 至 8 和 10 读取于2026年11月27日、28日和2026年12月1日；Termius 的价格于2026年12月21日再次读取；NyaTerm（9）读取于2026年12月21日。厂商会更改价格和功能；决定前请查看来源。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-moba">MobaXterm 主页：<a href="https://mobaxterm.mobatek.net/">mobaxterm.mobatek.net</a></li>
+        <li id="s-moba-dl">MobaXterm 下载和版本：<a href="https://mobaxterm.mobatek.net/download.html">mobaxterm.mobatek.net/download.html</a></li>
+        <li id="s-termius">Termius 首页：<a href="https://termius.com/">termius.com</a></li>
+        <li id="s-termius-pricing">Termius 价格：<a href="https://termius.com/pricing">termius.com/pricing</a></li>
+        <li id="s-crt">SecureCRT 产品页面：<a href="https://www.vandyke.com/products/securecrt/">vandyke.com/products/securecrt</a></li>
+        <li id="s-crt-pricing">VanDyke 价格：<a href="https://www.vandyke.com/pricing/">vandyke.com/pricing</a></li>
+        <li id="s-tabby">Tabby 仓库和 README：<a href="https://github.com/Eugeny/tabby">github.com/Eugeny/tabby</a></li>
+        <li id="s-windterm">WindTerm 代码仓库和 README：<a href="https://github.com/kingToolbox/WindTerm">github.com/kingToolbox/WindTerm</a></li>
+        <li id="s-nyaterm">NyaTerm 代码仓库和 README：<a href="https://github.com/nyakang/nyaterm">github.com/nyakang/nyaterm</a>；主页 <a href="https://nyaterm.app/">nyaterm.app</a></li>
+        <li id="s-moba-doc">MobaXterm 文档，会话类型：<a href="https://mobaxterm.mobatek.net/documentation.html#1_2">mobaxterm.mobatek.net/documentation.html</a></li>
+        <li id="s-mx">MyXterm：<a href="https://github.com/adramelech/MyXterm/blob/main/CHANGELOG.md">CHANGELOG.md</a> 的 v0.1.5 一节，以及 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a></li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-21">2026-12-21</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/ssh-clients-compared-december-2026" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/ssh-clients-compared-december-2026" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/ssh-clients-compared-december-2026" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/ssh-clients-compared-december-2026" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/ssh-clients-compared-december-2026" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/ssh-clients-compared-december-2026" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/ssh-clients-compared-december-2026" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/ssh-clients-compared-december-2026" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/ssh-clients-compared-december-2026" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/ssh-clients-compared-december-2026" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>Rust 和 Cargo 是 Rust Foundation 的商标。Docker 是 Docker, Inc. 的商标。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-21">2026-12-21</time></p>
+    </div>
+  </footer>
+</body>
+</html>

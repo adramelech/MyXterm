@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://myxterm.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://myxterm.org/ru/articles/"}, {"@type": "ListItem", "position": 3, "name": "Аналоги PuTTY и поддельные загрузки", "item": "https://myxterm.org/ru/articles/putty-alternatives-fake-putty-downloads"}]}</script>
-  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Аналоги PuTTY в 2026 году и как не скачать поддельный PuTTY", "description": "Поддельные установщики PuTTY распространяют через поисковую рекламу. Где настоящий PuTTY, как его проверить и аналоги PuTTY с официальными источниками.", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/putty-alternatives-fake-putty-downloads", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Аналоги PuTTY в 2026 году и как не скачать поддельный PuTTY", "description": "Поддельные установщики PuTTY распространяют через поисковую рекламу. Где настоящий PuTTY, как его проверить и аналоги PuTTY с официальными источниками.", "datePublished": "2026-12-04", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/ru/"}, "mainEntityOfPage": "https://myxterm.org/ru/articles/putty-alternatives-fake-putty-downloads", "image": "https://myxterm.org/assets/og-card.png"}</script>
   <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Безопасно ли пользоваться PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Да, если он получен от самого проекта. Кампании, о которых сообщалось с 2024 г., не использовали уязвимости PuTTY; они обманом заставляли людей скачать заражённый установщик с сайта-двойника, на который вела поисковая реклама или подтасованный результат поиска."}}, {"@type": "Question", "name": "Какой официальный сайт для загрузки PuTTY?", "acceptedAnswer": {"@type": "Answer", "text": "Сайт PuTTY — chiark.greenend.org.uk/~sgtatham/putty/, а его ссылки на загрузку ведут на the.earth.li. Разработчикам также принадлежит putty.software. В FAQ PuTTY сказано, что putty.org не сайт проекта и никогда им не был."}}, {"@type": "Question", "name": "Как проверить, что установщик PuTTY настоящий?", "acceptedAnswer": {"@type": "Answer", "text": "Скачайте подпись .gpg, которая лежит рядом с установщиком на официальной странице, и проверьте её с помощью gpg по ключу PuTTY Release Key, отпечаток которого приведён на странице ключей PuTTY. В Windows проверьте также цифровую подпись установщика в его свойствах. Контрольная сумма с того же сайта, что и файл, доказывает только, что загрузка не повреждена."}}]}</script>
   <script type="application/json" id="ui-strings">{"analytics_on": "Google Analytics включён в этом браузере.", "analytics_off": "Вы отказались: Google Analytics в этом браузере выключен.", "analytics_gpc": "Ваш браузер отправляет сигнал Global Privacy Control, поэтому Google Analytics выключен.", "analytics_opt_out": "Отказаться от аналитики", "analytics_opt_in": "Снова включить аналитику"}</script>
 </head>
@@ -75,7 +75,7 @@
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
-      <p class="i18n-note" role="note">Интерфейс приложения и трекер задач на GitHub&nbsp;— на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
+      <p class="i18n-note" role="note">Трекер задач на GitHub — на английском. Задачи мы читаем на английском; можно писать и по-русски.</p>
       <p class="breadcrumbs"><a href="/ru/">Главная</a> / <a href="/ru/articles/">Статьи</a> / Аналоги PuTTY и поддельные загрузки</p>
       <article class="doc guide">
       <h1>Аналоги PuTTY в 2026 году и как не скачать поддельный PuTTY</h1>
@@ -146,7 +146,7 @@
       <ul data-i18n="fact">
         <li><strong>macOS: подписан и нотаризован.</strong> Сборки несут подпись Apple Developer ID разработчика и нотаризацию Apple, и оба факта можно проверить командой <code>spctl -a -vv /Applications/MyXterm.app</code>. Ожидаемый вывод показан в статье <a href="/ru/articles/is-myxterm-safe-to-install">Безопасно ли устанавливать MyXterm?</a></li>
         <li><strong>Windows вне Store: не подписан.</strong> У файлов <code>.msi</code> и <code>.zip</code> на GitHub Releases нет подписи издателя, поэтому SmartScreen предупреждает, и вы не можете подтвердить, кто собрал файл, так, как это можно сделать для PuTTY. Проверить можно SHA-256.</li>
-        <li><strong>Microsoft Store: пока нет.</strong> Пакет для Store отправлен 4&nbsp;декабря 2026&nbsp;г. и ждёт сертификации. Пока его не одобрят, MyXterm в Store нет.</li>
+        <li><strong>Microsoft Store:</strong> MyXterm доступен в <a href="https://apps.microsoft.com/detail/9P17PJMVCL8P">Microsoft Store</a>, издатель — Pavel Stegnii.</li>
         <li><strong>Linux: тоже не подписан</strong>; действует та же проверка SHA-256.</li>
       </ul>
       <p>Чтобы проверить загрузку для Windows, в PowerShell, в папке с файлом:</p>
@@ -234,7 +234,7 @@
       <p data-i18n="fact">MyXterm&nbsp;— независимый проект, не связанный с Mobatek или MobaXterm. MobaXterm&nbsp;— товарный знак Mobatek. Этот сайт использует Google Analytics, который ставит cookie, для подсчёта посещений (<a href="/ru/privacy#analytics">конфиденциальность и отказ</a>); страницы загрузки и релизов также запрашивают список релизов у открытого API GitHub.</p>
       <p>PuTTY, WinSCP, Termius, Tabby и WindTerm&nbsp;— товарные знаки их владельцев; MyXterm не связан с ними, не одобрен и не спонсируется ни одним из них. Они упоминаются только для описания совместимости и различий.</p>
       <p>Apple и macOS&nbsp;— товарные знаки Apple Inc. Windows&nbsp;— товарный знак Microsoft Corporation. Linux&nbsp;— зарегистрированный товарный знак Линуса Торвальдса. Значки Apple и Linux&nbsp;— из <a href="https://simpleicons.org/">Simple Icons</a> (CC0); значок Windows&nbsp;— обычное окно, нарисованное для этого сайта.</p>
-      <p class="updated footer-updated">Обновлено <time datetime="2026-12-04">04.12.2026</time></p>
+      <p class="updated footer-updated">Обновлено <time datetime="2026-12-22">22.12.2026</time></p>
     </div>
   </footer>
 </body>

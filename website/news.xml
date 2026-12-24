@@ -5,9 +5,70 @@
   <id>tag:myxterm.org,2026:devlog</id>
   <link rel="self" type="application/atom+xml" href="https://myxterm.org/news.xml"/>
   <link rel="alternate" type="text/html" href="https://myxterm.org/news"/>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>Pavel Stegnii</name></author>
   <!-- news:begin (posts, written by scripts/website/news.py) -->
+  <entry>
+    <title>MyXterm is in the Microsoft Store</title>
+    <id>tag:myxterm.org,2026-12-22:news/myxterm-in-the-microsoft-store</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/news/myxterm-in-the-microsoft-store"/>
+    <published>2026-12-22T00:00:00Z</published>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>MyXterm is now in the Microsoft Store, free. It has 0.1.2 today; 0.1.5 is in certification and will arrive as an update.</summary>
+    <content type="html">&lt;p&gt;MyXterm is now in the Microsoft Store: &lt;a href=&quot;https://apps.microsoft.com/detail/9P17PJMVCL8P&quot;&gt;get MyXterm from the Microsoft Store&lt;/a&gt;. It is free, like every other way of getting it, and it is published by Pavel Stegnii. If you prefer to install your tools from the Store on Windows, you can do that from today. The Store version needs Windows 11; on Windows 10 use the .zip or .msi.&lt;/p&gt;
+&lt;h2 id=&quot;which-version-you-get-today&quot;&gt;Which version you get today&lt;/h2&gt;
+&lt;p&gt;The Store currently has &lt;strong&gt;0.1.2&lt;/strong&gt;. That is the package from our first submission, which waited in certification since 12 December because it declares restricted capabilities. It is not the newest version.&lt;/p&gt;
+&lt;p&gt;We submitted &lt;strong&gt;0.1.5&lt;/strong&gt; on 22 December, and it is in certification now. When Microsoft approves it, the Store updates the app by itself, and you do not have to do anything. That usually takes a few days, but we cannot promise a date. If you want 0.1.5 right away, use one of the other packages below.&lt;/p&gt;
+&lt;h2 id=&quot;what-is-different-with-the-store&quot;&gt;What is different with the Store&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;No SmartScreen warning.&lt;/strong&gt; The Store version is signed by Microsoft, so Windows does not show the &quot;Unknown publisher&quot; warning that our unsigned .zip and .msi files bring up.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Updates come from the Store.&lt;/strong&gt; The built-in updater does not apply to the Store version; the Store keeps it up to date.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Same app, same price.&lt;/strong&gt; It is the same free MyXterm. There is no paid edition and no license key.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;the-other-ways-to-install-stay&quot;&gt;The other ways to install stay&lt;/h2&gt;
+&lt;p&gt;Nothing is taken away. You can still use:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;the portable .zip, which keeps its data next to the program and works from a USB stick;&lt;/li&gt;
+&lt;li&gt;the .msi installer;&lt;/li&gt;
+&lt;li&gt;Scoop;&lt;/li&gt;
+&lt;li&gt;Chocolatey, with &lt;code&gt;choco install myxterm&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The steps for each are on the &lt;a href=&quot;https://myxterm.org/download-windows&quot;&gt;Windows download page&lt;/a&gt;. A winget package is planned, but it is not available yet. The Windows files you download from us directly are still not code-signed, so SmartScreen warns for those. Check the SHA-256 of a download before you run it.&lt;/p&gt;
+&lt;h2 id=&quot;tell-us&quot;&gt;Tell us&lt;/h2&gt;
+&lt;p&gt;If you install MyXterm from the Store, we would like to hear how it goes, especially if something behaves differently from the .zip or .msi you used before. Start a &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussion&lt;/a&gt; or &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;open an issue&lt;/a&gt;. Fixes usually land within hours to days.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>What is coming in MyXterm 0.1.6</title>
+    <id>tag:myxterm.org,2026-12-21:news/what-is-coming-in-myxterm-0-1-6</id>
+    <link rel="alternate" type="text/html" href="https://myxterm.org/news/what-is-coming-in-myxterm-0-1-6"/>
+    <published>2026-12-21T00:00:00Z</published>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>The plan for MyXterm 0.1.6: MobaXterm import with passwords, a server monitor, one-time codes, a transfer queue, file preview and more. All of it is planned.</summary>
+    <content type="html">&lt;p&gt;This is the plan for MyXterm 0.1.6, the release after 0.1.5. &lt;strong&gt;Everything below is planned, not done.&lt;/strong&gt; The order may change, and smaller items may slip to 0.1.7.&lt;/p&gt;
+&lt;h2 id=&quot;already-merged-for-0-1-6&quot;&gt;Already merged for 0.1.6&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Windows portable copies can update themselves again (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/435&quot;&gt;#435&lt;/a&gt;). The in-app updater is fixed.&lt;/li&gt;
+&lt;li&gt;The website now serves a signed copy of the update metadata, so update checks still work when GitHub is slow or blocked.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;planned-for-0-1-6&quot;&gt;Planned for 0.1.6&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;MobaXterm import with saved passwords and key paths.&lt;/strong&gt; It is opt-in. You type your MobaXterm master password, the passwords go straight into the OS keychain, and nothing decrypted is written to disk.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Server monitor&lt;/strong&gt; for an SSH session: CPU, memory, disk, network and top processes. It is read-only and only polls while the panel is open.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One-time codes (TOTP and HOTP)&lt;/strong&gt; stored in the OS keychain, with QR import. A code is filled in only for the host it is bound to.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Transfer queue&lt;/strong&gt; with pause, resume and retry.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Preview remote files&lt;/strong&gt; without downloading them: text, JSON, CSV and images.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Timestamps&lt;/strong&gt; next to terminal lines, and a click on an IP address or host:port opens a session.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Background image and translucency&lt;/strong&gt; for the terminal. Off by default. The host identity strip and the PROD marks always stay opaque.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Import from Xshell and WindTerm.&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Encrypted export of all settings&lt;/strong&gt; to one file. Passwords are left out unless you tick &quot;include secrets&quot;; with the tick, they are inside the encrypted file.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Session sidebar:&lt;/strong&gt; drag to resize (the width is remembered), manual folder order, and your own section headings (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/448&quot;&gt;#448&lt;/a&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows on ARM64 builds&lt;/strong&gt;, and a Linux build for older systems (glibc 2.31, Ubuntu 20.04).&lt;/li&gt;
+&lt;li&gt;VNC fixes for TurboVNC (&lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/445&quot;&gt;#445&lt;/a&gt;, &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues/422&quot;&gt;#422&lt;/a&gt;) and smaller fixes reported on GitHub.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;later-in-0-1-7&quot;&gt;Later, in 0.1.7&lt;/h2&gt;
+&lt;p&gt;Docker panel, encrypted sync to your own WebDAV or S3, app lock, tray icon and per-session notes.&lt;/p&gt;
+&lt;p&gt;The &lt;a href=&quot;https://myxterm.org/roadmap#planned-0-1-6&quot;&gt;roadmap&lt;/a&gt; has the same list. Missing something, or found a bug? Start a discussion in &lt;a href=&quot;https://github.com/adramelech/MyXterm/discussions&quot;&gt;GitHub Discussions&lt;/a&gt; or &lt;a href=&quot;https://github.com/adramelech/MyXterm/issues&quot;&gt;open an issue&lt;/a&gt;. We usually fix in hours, at most a few days.&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>Files and the two-panel Commander</title>
     <id>tag:myxterm.org,2026-12-21:news/files-and-commander</id>

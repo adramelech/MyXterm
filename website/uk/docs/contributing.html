@@ -72,7 +72,7 @@
   </header>
   <main id="main" tabindex="-1">
     <div class="wrap">
-      <p class="i18n-note" role="note">Інтерфейс застосунку та трекер завдань (issues) на GitHub&nbsp;— англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
+      <p class="i18n-note" role="note">Трекер завдань (issues) на GitHub — англійською. Завдання ми читаємо англійською (також приймаємо російською).</p>
       <p class="breadcrumbs"><a href="/uk/docs/">Документація</a> / Участь у проєкті</p>
       <details class="docs-mobile"><summary>Меню документації</summary>      <nav class="docs-nav" aria-label="Сторінки документації (мобільне меню)"><ul><li><a href="/uk/docs/">Огляд</a></li><li><a href="/uk/docs/getting-started">Початок роботи</a></li><li><a href="/uk/docs/guides/">Посібники</a></li><li><a href="/uk/docs/features">Функції та стан</a></li><li><a href="/uk/docs/roadmap">Дорожня карта</a></li><li><a href="/uk/docs/security">Модель безпеки</a></li><li><a href="/uk/docs/contributing" aria-current="page">Участь у проєкті</a></li><li><a href="/uk/docs/changelog">Примітки до релізів</a></li></ul></nav></details>
       <div class="docs-layout">
@@ -109,7 +109,7 @@
       <p>Див. <a href="/uk/docs/getting-started">Початок роботи</a>. Коротко: Rust 1.100, потім <code>cargo run -p myxterm-desktop</code>; перед кожним комітом запускайте <code>./scripts/gate.sh</code>.</p>
 
       <h2 id="translations">Переклад і перевірка сайту</h2>
-      <p>Цей сайт має перекладені сторінки в <code>/&lt;lang&gt;/</code>; сам застосунок і трекер завдань англійською (завдання приймаються і російською). Переклади перевіряють так само, як код.</p>
+      <p>Цей сайт має перекладені сторінки в <code>/&lt;lang&gt;/</code>; інтерфейс застосунку теж перекладено, а трекер завдань англійською (завдання приймаються і російською). Переклади перевіряють так само, як код.</p>
       <ul>
         <li><strong>Де:</strong> один каталог для кожної мови, <code>website/i18n/&lt;lang&gt;.toml</code>, разом із глосарієм цієї мови (<code>website/i18n/glossary.&lt;lang&gt;.md</code>) і переліком ключових слів (<code>website/i18n/&lt;lang&gt;-keywords.md</code>). Сторінки в <code>website/&lt;lang&gt;/</code> генеруються: ніколи не редагуйте їх вручну.</li>
         <li><strong>Що перекладається:</strong> кожна сторінка сайту кожною мовою, якою він опублікований: сторінки, ця документація, сторінка новин і кожна публікація (публікації&nbsp;— чернетки Markdown у <code>scripts/website/news/&lt;lang&gt;/</code>, по одній на кожну англійську чернетку, виходять того самого дня). <strong>Не перекладається:</strong> <code>llms.txt</code>, списки комітів у журналі розробки, інтерфейс застосунку і знімки екрана (альтернативний текст і підписи перекладаються). Назви продуктів, протоколів і елементів інтерфейсу застосунку залишаються англійською; глосарій їх перелічує.</li>

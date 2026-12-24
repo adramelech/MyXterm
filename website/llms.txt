@@ -2,7 +2,7 @@
 
 > MyXterm is a free, open-source SSH client and connection manager: saved hosts, tabbed terminals, SFTP, tunnels and serial consoles in one app that always shows which host your keystrokes go to. No accounts, no telemetry, no paid edition.
 
-Status (as of 2026-12-20): stable release · v0.1.5 is the current stable release. [Testing status](https://myxterm.org/docs/changelog) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
+Status (as of 2026-12-23): stable release · v0.1.5 is the current stable release. [Testing status](https://myxterm.org/docs/changelog) Developer: Pavel Stegnii. Source code: https://github.com/adramelech/MyXterm. MyXterm is an independent project and is not affiliated with Mobatek or MobaXterm.
 
 The full text of the main pages, as one Markdown file: https://myxterm.org/llms-full.txt
 
@@ -32,7 +32,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 
 ## Product
 
-- [Overview](https://myxterm.org/): MyXterm is a free, open-source SSH client for macOS, Windows and Linux: tabs, SFTP, tunnels, RDP and VNC in a tab, MobaXterm session import. No account.
+- [Overview](https://myxterm.org/): MyXterm is a free SSH client and connection manager for Mac, Windows and Linux: SFTP, RDP and VNC tabs, MobaXterm session import. No account.
 - [Download and build](https://myxterm.org/download): Download MyXterm, the free SSH client and connection manager, for Windows, macOS and Linux: stable release with SHA-256 (notarized on macOS), or source.
 - [MyXterm for Windows](https://myxterm.org/download-windows): MyXterm is a free, open-source SSH and SFTP client with tabs for Windows 10 and 11. Portable .zip, SmartScreen steps, SHA-256 check. No paid edition.
 - [MyXterm for macOS](https://myxterm.org/download-macos): MyXterm is a free, open-source SSH and SFTP client for Mac, Apple silicon or Intel, with tabs, tunnels and Keychain secrets. Signed and notarized .dmg.
@@ -41,7 +41,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 - [Roadmap: done, in review, next, later](https://myxterm.org/roadmap): What works in MyXterm today, feature counts, what is in review, what users asked for and what comes next. Rough dates that may move. No paid editions.
 - [MobaXterm alternative: comparison](https://myxterm.org/mobaxterm-alternative): MobaXterm runs on Windows. MyXterm is a free, open-source alternative for Mac, Linux and Windows that imports MobaXterm sessions. A sourced comparison.
 - [Termius, SecureCRT, Royal TS, PuTTY and Tabby compared](https://myxterm.org/termius-securecrt-alternative): MyXterm, a free, open-source SSH connection manager, next to Termius, SecureCRT, Royal TS, Remote Desktop Manager, PuTTY and Tabby. Sourced and dated.
-- [Compare: MyXterm next to twelve other SSH clients and connection managers](https://myxterm.org/alternatives): Compare SSH clients and connection managers: MobaXterm, PuTTY, Termius, SecureCRT, mRemoteNG, Remmina, Tabby, WindTerm, electerm and more, sourced.
+- [Compare: MyXterm next to twelve other SSH clients and connection managers](https://myxterm.org/alternatives): Compare SSH clients: MobaXterm, PuTTY, Termius, SecureCRT, Tabby, WindTerm, electerm, NyaTerm and more. Every claim sourced.
 - [PuTTY alternative](https://myxterm.org/putty-alternative): A PuTTY alternative with tabs, a session tree and SFTP on the same connection. Free and open source for Mac, Linux and Windows; imports PuTTY sessions.
 - [Termius alternative](https://myxterm.org/termius-alternative): A free, open-source Termius alternative for desktop SSH and SFTP: no account, no subscription, secrets in your OS keychain. Mac, Linux, Windows.
 - [SecureCRT alternative](https://myxterm.org/securecrt-alternative): A free, open-source SecureCRT alternative for network engineers: tabs, serial and Telnet, keyword highlighting, SecureCRT session import.
@@ -78,6 +78,8 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 - [MobaXterm Professional license key: how the per-user licence works, and why not a cracked key](https://myxterm.org/articles/mobaxterm-professional-license-key): Where a MobaXterm Professional key comes from, what it unlocks, how the per-user licence and updates work, and why a cracked key is a bad idea.
 - [Is there a free SecureCRT license? The 30-day trial, keys on GitHub, and free open-source options](https://myxterm.org/articles/securecrt-free-license): Is there a free SecureCRT license? VanDyke's 30-day trial, why SecureCRT keys on GitHub are pirated and risky, and open-source clients on GitHub.
 - [Where an SSH client should keep saved passwords: the OS keychain, what it protects and what it does not](https://myxterm.org/articles/store-ssh-passwords-os-keychain): Where SSH clients keep saved passwords, why a plain file is risky, and how the macOS Keychain, Windows Credential Manager and Linux keyring compare.
+- [MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm and MyXterm 0.1.5 compared (December 2026)](https://myxterm.org/articles/ssh-clients-compared-december-2026): Sourced comparison of MobaXterm, Termius, SecureCRT, Tabby, WindTerm, NyaTerm and MyXterm 0.1.5: price, platforms, protocols, safety, sync.
+- [How to export SecureCRT sessions and move them to OpenSSH or another client](https://myxterm.org/articles/move-securecrt-sessions): Export SecureCRT sessions to XML or copy the Config folder, turn them into ~/.ssh/config with a short script, or import them into MyXterm. What stays behind.
 - [An SFTP side panel next to the SSH terminal: how it works, everyday workflows and safe transfers](https://myxterm.org/articles/sftp-side-panel-ssh-terminal): Browse, edit and copy files beside an SSH session without a second login: how an SFTP side panel works, the workflows it speeds up, and what to check.
 - [How to avoid running a command on the wrong production server: prompts, markers, paste checks](https://myxterm.org/articles/wrong-production-server-ssh): Run a command on the wrong server? Prompts, production markers, paste checks and no multi-input on PROD that prevent it, and how MyXterm helps.
 - [SSH jump hosts and ProxyJump explained: -J, ~/.ssh/config, scp through a bastion, errors](https://myxterm.org/articles/ssh-jump-host-proxyjump): SSH jump hosts explained: ssh -J, ProxyJump in ~/.ssh/config, scp and rsync through a bastion, common errors, and why to avoid agent forwarding.
@@ -90,7 +92,7 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 - [Run one command on many servers or switches at once, safely](https://myxterm.org/articles/run-command-on-multiple-servers): Run a command on multiple servers or switches over SSH: pssh, Ansible, tmux and ClusterSSH, what goes wrong, a canary-first routine, and MyXterm's guards.
 - [Move your PuTTY sessions to a Mac or Linux](https://myxterm.org/articles/move-putty-sessions-to-mac-linux): Export PuTTY sessions from the Windows Registry, convert them to ~/.ssh/config and .ppk keys to OpenSSH format, or import the .reg file into MyXterm.
 - [SSH tunnels and port forwarding on a Mac without the command line](https://myxterm.org/articles/ssh-tunnel-port-forwarding-mac): SSH port forwarding on a Mac: -L, -R and -D with plain examples, ~/.ssh/config, bind address pitfalls, and a free GUI for SSH tunnels in MyXterm.
-- [MobaXterm for Mac: no download exists, free alternatives](https://myxterm.org/articles/mobaxterm-for-mac): There is no MobaXterm for macOS. Which Mac apps cover its session list, SFTP panel, tunnels, X11, RDP, VNC and serial, and where MyXterm fits.
+- [MobaXterm for Mac: no download exists, free alternatives](https://myxterm.org/articles/mobaxterm-for-mac): No: MobaXterm is Windows-only and has no Mac version. What works on a Mac for its session list, SFTP panel, tunnels, X11, RDP, VNC and serial.
 - [How to move your MobaXterm sessions to a Mac or Linux](https://myxterm.org/articles/move-mobaxterm-sessions-to-mac-linux): Where MobaXterm keeps its sessions file, how to export it, and how to import it into MyXterm on macOS or Linux: what carries over and what does not.
 - [Termius without an account or subscription: local-first SSH on Mac, Windows and Linux](https://myxterm.org/articles/termius-without-account-or-subscription): What Termius says about accounts and what its free plan includes, plus free, open-source SSH clients for Mac, Windows and Linux that need no account.
 - [Free RDP client for Mac next to your SSH sessions (Windows App alternative)](https://myxterm.org/articles/free-rdp-client-mac): What Microsoft's Windows App for Mac is, which RDP clients for Mac are free, and what MyXterm's built-in RDP tab does and does not do next to SSH.
@@ -121,6 +123,8 @@ Free for Windows (x64), macOS (Apple silicon and Intel) and Linux (x64). Each do
 
 ## News
 
+- [MyXterm is in the Microsoft Store](https://myxterm.org/news/myxterm-in-the-microsoft-store) (2026-12-22): MyXterm is now in the Microsoft Store, free. It has 0.1.2 today; 0.1.5 is in certification and will arrive as an update.
+- [What is coming in MyXterm 0.1.6](https://myxterm.org/news/what-is-coming-in-myxterm-0-1-6) (2026-12-21): The plan for MyXterm 0.1.6: MobaXterm import with passwords, a server monitor, one-time codes, a transfer queue, file preview and more. All of it is planned.
 - [Files and the two-panel Commander](https://myxterm.org/news/files-and-commander) (2026-12-21): SFTP over the terminal's own connection, transfers that are verified before they count as done, and a two-panel Commander with Total Commander keys.
 - [MyXterm 0.1.5: tabs in their own windows, automatic reconnect, tunnels and files](https://myxterm.org/news/myxterm-0-1-5) (2026-12-20): MyXterm 0.1.5 moves tabs into their own windows, reconnects lost SSH sessions, signs tunnels in, opens web sessions in a tab and speaks seven languages.
 - [No separate 0.1.4: everything ships together in 0.1.5](https://myxterm.org/news/no-0-1-4-everything-in-0-1-5) (2026-12-19): We skip 0.1.4. Its fixes and the new features ship together as 0.1.5 at the end of December, after one full hand test on Windows, macOS and Linux.

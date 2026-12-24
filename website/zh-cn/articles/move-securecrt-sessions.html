@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/assets/consent-default.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TGWDWL9G"></script>
+  <title>导出 SecureCRT 会话到 ssh config 或 MyXterm</title>
+  <meta name="description" content="把 SecureCRT 会话导出为 XML 或复制 Config 文件夹，用一个简短脚本转换为 ~/.ssh/config，或导入 MyXterm，并了解哪些内容不会迁移。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F1EFEA" media="(prefers-color-scheme: light)">
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="canonical" href="https://myxterm.org/zh-cn/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:begin -->
+  <link rel="alternate" hreflang="en" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ar" href="https://myxterm.org/ar/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="de" href="https://myxterm.org/de/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="es" href="https://myxterm.org/es/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="fr" href="https://myxterm.org/fr/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="he" href="https://myxterm.org/he/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="pt-BR" href="https://myxterm.org/pt-br/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="ru" href="https://myxterm.org/ru/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="uk" href="https://myxterm.org/uk/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="zh-CN" href="https://myxterm.org/zh-cn/articles/move-securecrt-sessions">
+  <link rel="alternate" hreflang="x-default" href="https://myxterm.org/articles/move-securecrt-sessions">
+  <!-- i18n:alternates:end -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MyXterm">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="导出 SecureCRT 会话到 ssh config 或 MyXterm">
+  <meta property="og:description" content="把 SecureCRT 会话导出为 XML 或复制 Config 文件夹，用一个简短脚本转换为 ~/.ssh/config，或导入 MyXterm，并了解哪些内容不会迁移。">
+  <meta property="og:url" content="https://myxterm.org/zh-cn/articles/move-securecrt-sessions">
+  <meta property="og:image" content="https://myxterm.org/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mac 上的 MyXterm：一个 SSH 会话拆分为两个窗格，旁边是“文件”面板（SFTP）。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="导出 SecureCRT 会话到 ssh config 或 MyXterm">
+  <meta name="twitter:description" content="把 SecureCRT 会话导出为 XML 或复制 Config 文件夹，用一个简短脚本转换为 ~/.ssh/config，或导入 MyXterm，并了解哪些内容不会迁移。">
+  <meta name="twitter:image" content="https://myxterm.org/assets/og-card.png">
+  <link rel="alternate" type="application/atom+xml" title="MyXterm 文章" href="/articles.xml">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://myxterm.org/zh-cn/"}, {"@type": "ListItem", "position": 2, "name": "文章", "item": "https://myxterm.org/zh-cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "迁移 SecureCRT 会话", "item": "https://myxterm.org/zh-cn/articles/move-securecrt-sessions"}]}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "如何导出 SecureCRT 会话并迁移到其他 SSH 客户端", "description": "把 SecureCRT 会话导出为 XML 或复制 Config 文件夹，用一个简短脚本转换为 ~/.ssh/config，或导入 MyXterm，并了解哪些内容不会迁移。", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "author": {"@type": "Person", "name": "Pavel Stegnii", "url": "https://github.com/adramelech"}, "publisher": {"@type": "Organization", "name": "MyXterm", "url": "https://myxterm.org/zh-cn/"}, "mainEntityOfPage": "https://myxterm.org/zh-cn/articles/move-securecrt-sessions", "image": "https://myxterm.org/assets/og-card.png"}</script>
+  <script type="application/ld+json" data-i18n="fact">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "SecureCRT 的会话保存在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "保存在 .ini 文件中，每个会话一个，位于配置文件夹的 Sessions 子文件夹。Options、Global Options、Configuration Paths 会显示该文件夹在你电脑上的位置。"}}, {"@type": "Question", "name": "如何导出 SecureCRT 会话？", "acceptedAnswer": {"@type": "Answer", "text": "在 SecureCRT 7.3 或更高版本中，从 Tools 菜单选择 Export Settings 并保存 XML 文件。也可以关闭 SecureCRT，然后复制 Config 文件夹。"}}, {"@type": "Question", "name": "已保存的密码会被导出吗？", "acceptedAnswer": {"@type": "Answer", "text": "有可能：VanDyke 说明，包含个人配置数据的备份会带有用户名、密码和登录信息。MyXterm 从不读取它们，因此每个密码都需要你再输入一次。"}}, {"@type": "Question", "name": "可以把 SecureCRT 会话转换成 OpenSSH 配置文件吗？", "acceptedAnswer": {"@type": "Answer", "text": "可以，适用于 SSH2 会话。主机名、端口和用户名直接对应 HostName、Port 和 User。密钥和跳板机需要手动检查。"}}]}</script>
+  <script type="application/json" id="ui-strings">{"analytics_on": "此浏览器中已开启 Google Analytics。", "analytics_off": "你已选择退出：此浏览器中的 Google Analytics 已关闭。", "analytics_gpc": "你的浏览器发送了 Global Privacy Control，因此 Google Analytics 已关闭。", "analytics_opt_out": "退出分析统计", "analytics_opt_in": "重新开启分析统计"}</script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="/zh-cn/">MyXterm</a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="/zh-cn/docs/">文档</a></li>
+          <li><a href="/zh-cn/articles/" aria-current="true">文章</a></li>
+          <li><a href="/zh-cn/alternatives">对比</a></li>
+          <li><a href="/zh-cn/faq">常见问题</a></li>
+          <li><a href="/zh-cn/roadmap">路线图</a></li>
+          <li><a href="/zh-cn/news">新闻</a></li>
+          <li><a href="https://github.com/adramelech/MyXterm">GitHub</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <!-- i18n:lang-header:begin --><details class="lang-menu"><summary aria-label="语言: 简体中文 ZH-CN"><span class="lang-name" lang="zh-CN">简体中文</span><span class="lang-code" aria-hidden="true">ZH-CN</span></summary><nav aria-label="语言"><a class="lang-link" href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a><a class="lang-link" href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar">العربية</a><a class="lang-link" href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a><a class="lang-link" href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a><a class="lang-link" href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a><a class="lang-link" href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a><a class="lang-link" href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a class="lang-link" href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a><a class="lang-link" href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a></nav></details><!-- i18n:lang-header:end -->
+      <a class="header-download" href="/zh-cn/download">下载</a>
+      <details class="mobile-menu"><summary>菜单</summary><nav aria-label="移动端主导航"><a href="/zh-cn/docs/">文档</a><a href="/zh-cn/articles/">文章</a><a href="/zh-cn/alternatives">对比</a><a href="/zh-cn/faq">常见问题</a><a href="/zh-cn/roadmap">路线图</a><a href="/zh-cn/news">新闻</a><a href="https://github.com/adramelech/MyXterm">GitHub</a><div><button class="theme-toggle" type="button" aria-label="主题：跟随系统" title="主题：跟随系统" data-label-light="主题：浅色" data-label-dark="主题：深色"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="ti-system" d="M3 5h18v11H3zM8 20h8M12 16v4"/><path class="ti-light" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><path class="ti-dark" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button></div></nav></details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="i18n-note" role="note">GitHub 上的 Issue 跟踪器为英文。我们用英文阅读 Issue，用俄语提交也可以。</p>
+      <p class="breadcrumbs"><a href="/zh-cn/">首页</a> / <a href="/zh-cn/articles/">文章</a> / 迁移 SecureCRT 会话</p>
+      <article class="doc guide">
+      <h1>如何导出 SecureCRT 会话并迁移到其他 SSH 客户端</h1>
+      <p class="guide-meta">作者 Pavel Stegnii · 发布于 <time datetime="2026-12-23">2026-12-23</time> · <a href="/zh-cn/articles/">全部文章</a></p>
+      <div class="tldr">
+        <p><strong>简短回答：</strong>在 SecureCRT 7.3 或更高版本中，选择 Tools、Export Settings 并保存 XML 文件，或者复制 <code>Config</code> 文件夹，其中每个会话对应一个 <code>.ini</code> 文件。然后用下面的脚本把 SSH2 会话转换为 <code>~/.ssh/config</code> 块，或导入能读取 SecureCRT 文件的客户端。主机、端口、用户和文件夹都能顺利迁移。密码、密钥和跳板机需要你另外处理。</p>
+      </div>
+
+      <p>SecureCRT 会话列表往往是一个网络唯一完整的清单：多年积累的交换机、路由器和服务器，按文件夹分类。如果你继续使用 SecureCRT，只是换电脑，在新机器上用它自带的 Import Settings 命令即可 <a class="src" href="#s-vd-backup">[1]</a>。本文讲的是另一种情况：你想在 OpenSSH 或其他客户端里使用同一份列表。</p>
+
+      <nav class="on-this-page" aria-label="本页内容"><strong>本页内容</strong><ul><li><a href="#where">SecureCRT 把会话存在哪里</a></li><li><a href="#export">导出会话</a></li><li><a href="#config">转换为 ~/.ssh/config</a></li><li><a href="#left">哪些内容不会迁移</a></li><li><a href="#myxterm">导入 MyXterm</a></li><li><a href="#check">检查结果</a></li><li><a href="#faq">常见问题</a></li><li><a href="#sources">来源</a></li></ul></nav>
+
+      <h2 id="where">SecureCRT 把会话保存在哪里</h2>
+      <p>每个会话都是一个以 <code>.ini</code> 结尾的文本文件，位于配置文件夹的 <code>Sessions</code> 子文件夹中 <a class="src" href="#s-vd-faq">[2]</a>。会话列表里的文件夹就是磁盘上的文件夹。要找到它在你电脑上的位置，请打开 Options、Global Options，查看 Configuration Paths <a class="src" href="#s-vd-faq">[2]</a>。关键的几行如下：</p>
+      <pre data-i18n="skip"><code>S:"Protocol Name"=SSH2
+S:"Hostname"=192.0.2.10
+S:"Username"=netops
+D:"[SSH2] Port"=00000016</code></pre>
+      <p>数字采用十六进制：<code>00000016</code> 就是端口 22。有两种文件不是会话：<code>Default.ini</code> 保存默认设置，<code>__FolderData__.ini</code> 描述一个文件夹。</p>
+
+      <h2 id="export">导出 SecureCRT 会话</h2>
+      <ul>
+        <li><strong>导出为 XML。</strong>在 Tools 菜单中选择 Export Settings，并为文件命名。7.3 及更高版本在 Windows、macOS 和 Linux 上都有这个命令 <a class="src" href="#s-vd-backup">[1]</a>。</li>
+        <li><strong>复制文件夹。</strong>关闭 SecureCRT，复制整个 <code>Config</code> 文件夹。如果你手上只有磁盘备份，这个方法同样有效。</li>
+      </ul>
+      <p><strong>留意个人数据。</strong>SecureCRT 可以把用户名、密码和登录信息放在单独的个人数据文件夹里。这时导出会提供 Include Personal Configuration Data 选项，把它们加入 XML 文件 <a class="src" href="#s-vd-backup">[1]</a>。除非需要用户名，否则不要勾选；不勾选时，会话可能没有用户名。无论如何，这个文件就是你网络的地图：请通过可信的渠道传输，用完后删除副本。</p>
+
+      <h2 id="config">把会话转换为 ~/.ssh/config</h2>
+      <p>在 OpenSSH 中，每个 SSH2 会话对应一个 <code>Host</code> 块 <a class="src" href="#s-ssh-config">[3]</a>。这个 shell 脚本在 macOS 或 Linux 上读取 <code>Config</code> 文件夹的副本，并写出名为 <code>securecrt-hosts</code> 的文件。它不会改动该文件夹中的任何内容：</p>
+      <pre data-i18n="skip"><code>cd Config    # your copy of the SecureCRT Config folder
+find Sessions -name '*.ini' ! -name '__FolderData__.ini' ! -name 'Default.ini' |
+while IFS= read -r f; do
+  get() { LC_ALL=C sed -n "s/^[SD]:\"$1\"=//p" "$f" | tr -d '\r' | head -n 1; }
+  [ "$(get 'Protocol Name')" = SSH2 ] || continue
+  name=${f#Sessions/}; name=${name%.ini}
+  port=$(get '\[SSH2\] Port'); user=$(get Username)
+  printf 'Host %s\n' "$(printf %s "$name" | tr '/ ' '--')"
+  printf '    HostName %s\n    Port %d\n' "$(get Hostname)" "0x${port:-16}"
+  [ -z "$user" ] || printf '    User %s\n' "$user"
+done &gt; ../securecrt-hosts</code></pre>
+      <p>文件夹 <code>Site A</code> 中的会话 <code>core sw1</code> 会变成 <code>Host Site-A-core-sw1</code>。通读该文件，把它移到 <code>~/.ssh/</code>，并在 <code>~/.ssh/config</code> 开头加上 <code>Include securecrt-hosts</code>。之后，<code>ssh -G Site-A-core-sw1</code> 会显示 <code>ssh</code> 将使用的设置，而不会建立连接。</p>
+      <p>我们在 Mac 上的 sh、bash 和 zsh 中用小型示例文件运行过这个脚本，没有用真实的导出文件测试。如果列表很长，可参阅<a href="/zh-cn/docs/guides/manage-many-ssh-sessions">管理大量 SSH 会话</a>指南，了解如何按站点拆分配置。</p>
+
+      <h2 id="left">哪些内容不会迁移</h2>
+      <ul>
+        <li><strong>密码。</strong>SecureCRT 以加密形式保存密码。不要去找解密工具：请逐个重新输入，或借这次迁移改用密钥。</li>
+        <li><strong>私钥。</strong>会话里只有密钥文件的路径。请单独复制密钥，并设置 <code>IdentityFile</code>，或在新客户端中指定密钥。</li>
+        <li><strong>跳板机。</strong>经由另一台机器连接的会话，会在其 Firewall 设置中写明那台机器。OpenSSH 中对应的是 <code>ProxyJump</code>；参见 <a href="/zh-cn/articles/ssh-jump-host-proxyjump">SSH 跳板机与 ProxyJump 详解</a>。</li>
+        <li><strong>Telnet 和串口会话。</strong><code>~/.ssh/config</code> 里没有它们的位置。停用旧电脑之前先把它们记下来，再在新客户端中重新创建。</li>
+        <li><strong>主机密钥。</strong>新客户端会对每台主机询问一次。请把指纹与设备自己报告的指纹进行比对，不要盲目接受。</li>
+        <li><strong>脚本、按钮栏和日志设置。</strong>这些是 SecureCRT 独有的，没有通用格式。</li>
+      </ul>
+
+      <h2 id="myxterm">将 SecureCRT 会话导入 MyXterm</h2>
+      <p data-i18n="fact">MyXterm 是适用于 macOS、Linux 和 Windows 的免费开源（Apache-2.0）连接管理器和终端。<strong><data class="rel" value="v0.1.5">v0.1.5</data> 是当前稳定版。macOS 版本已签名并经 Apple 公证；Windows 和 Linux 版本尚未代码签名。</strong></p>
+      <p data-i18n="fact">MyXterm 两种形式都能读取：XML 导出文件和 <code>Config</code> 文件夹 <span class="st st-partial">部分完成</span> <span class="id">SESS-008</span>。运行<q>从 SecureCRT 导入…</q>（命令面板，或“主机”页面上的“导入”）。在 Mac 上可以选择 XML 文件或文件夹。在 Windows 和 Linux 上请使用 <code>Config</code> 文件夹：从源代码看，那里的对话框只能选择文件夹，因此在 v0.1.5 中无法选择 XML 文件 <a class="src" href="#s-mx-crt">[4]</a>。</p>
+      <ul data-i18n="fact">
+        <li><strong>会导入：</strong>SSH2 会话及其文件夹、名称、主机、端口和用户。导入前会先显示摘要，可以选择导入或取消；再次导入相同的会话不会产生重复项。</li>
+        <li><strong>只报告，不应用：</strong>防火墙（跳板机）设置和私钥路径。请在会话中重新设置。</li>
+        <li><strong>跳过并计数：</strong>Telnet、串口、RLogin、raw 和 SSH1 会话。MyXterm 有自己的 Telnet 和串口会话，但需要你手动创建。</li>
+        <li><strong>从不读取：</strong>密码。摘要会说明有多少个会话保存过密码，方便你知道哪些需要重新输入。</li>
+      </ul>
+      <p data-i18n="fact"><strong>尚未测试。</strong>导入器用我们自己编写的示例文件测试过，包括损坏的和恶意的文件，但没有用大型的真实 SecureCRT 导出文件测试过。如果有什么没能导入，请<a href="https://github.com/adramelech/MyXterm/issues">提交 issue</a>，并且不要附上主机名；我们会尽量快速修复导入问题。</p>
+      <p class="actions"><a class="btn btn-primary" href="/zh-cn/download">下载 MyXterm</a> <a class="btn" href="/zh-cn/securecrt-alternative">SecureCRT 与 MyXterm 对比</a></p>
+
+      <h2 id="check">删除任何东西之前先检查结果</h2>
+      <ol>
+        <li>比较数量：SecureCRT 中的 SSH2 会话数，与新列表中的条目数加上已知被跳过的会话数。</li>
+        <li>从每个文件夹中打开一个会话，其中包括一个使用非标准端口的和一个位于跳板机之后的。</li>
+        <li>在第一个工作日之前标记生产主机，趁你还记得是哪些。<a href="/zh-cn/articles/wrong-production-server-ssh">避免在错误的生产服务器上执行命令</a>解释了原因。</li>
+        <li>把旧的 <code>Config</code> 文件夹放在加密备份中保留几周，然后连同导出文件一起删除。</li>
+      </ol>
+
+      <h2 id="faq">常见问题</h2>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-1">
+        <h3 id="faq-sm-1">SecureCRT 的会话保存在哪里？</h3>
+        <p>保存在 .ini 文件中，每个会话一个，位于配置文件夹的 Sessions 子文件夹。Options、Global Options、Configuration Paths 会显示该文件夹在你电脑上的位置。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-2">
+        <h3 id="faq-sm-2">如何导出 SecureCRT 会话？</h3>
+        <p>在 SecureCRT 7.3 或更高版本中，从 Tools 菜单选择 Export Settings 并保存 XML 文件。也可以关闭 SecureCRT，然后复制 Config 文件夹。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-3">
+        <h3 id="faq-sm-3">已保存的密码会被导出吗？</h3>
+        <p>有可能：VanDyke 说明，包含个人配置数据的备份会带有用户名、密码和登录信息。MyXterm 从不读取它们，因此每个密码都需要你再输入一次。</p>
+      </section>
+      <section data-i18n="fact" class="faq" aria-labelledby="faq-sm-4">
+        <h3 id="faq-sm-4">可以把 SecureCRT 会话转换成 OpenSSH 配置文件吗？</h3>
+        <p>可以，适用于 SSH2 会话。主机名、端口和用户名直接对应 HostName、Port 和 User。密钥和跳板机需要手动检查。</p>
+      </section>
+
+      <h2 id="sources">来源</h2>
+      <p data-i18n="fact" class="small muted">全部阅读于 2026 年 12 月 23 日。MyXterm 的状态取自同一天的 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a>；<q>部分完成</q>表示该功能已能在应用中使用，但尚未满足其完整的验收标准。</p>
+      <ol data-i18n="fact" class="small">
+        <li id="s-vd-backup">VanDyke，备份和恢复设置（7.3 及更高版本）：<a href="https://www.vandyke.com/support/tips/backupsessions.html">vandyke.com/support/tips/backupsessions.html</a></li>
+        <li id="s-vd-faq">VanDyke，SecureCRT 常见问题（配置文件夹、会话文件）：<a href="https://www.vandyke.com/products/securecrt/faq/index.html">vandyke.com/products/securecrt/faq</a></li>
+        <li id="s-ssh-config">OpenSSH，<code>ssh_config</code> 手册页：<a href="https://man.openbsd.org/ssh_config">man.openbsd.org/ssh_config</a></li>
+        <li id="s-mx-crt">MyXterm 的 SecureCRT 导入器：<a href="https://github.com/adramelech/MyXterm/blob/main/crates/sessions/src/securecrt.rs">crates/sessions/src/securecrt.rs</a>，其对话框见 <a href="https://github.com/adramelech/MyXterm/blob/main/apps/desktop/src/import_view.rs">import_view.rs</a>，以及 <a href="https://github.com/adramelech/MyXterm/blob/main/docs/features.toml">features.toml</a> 中的 SESS-008</li>
+      </ol>
+      <p class="updated">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p data-i18n="fact"><strong>永久免费开源。无需账号。无遥测。</strong></p>
+      <div class="footer-cols">
+        <nav aria-label="站点">
+          <h2 class="footer-h">站点</h2>
+          <ul>
+            <li><a href="/zh-cn/download">下载</a></li>
+            <li><a href="/zh-cn/docs/">文档</a></li>
+            <li><a href="/zh-cn/alternatives">对比</a></li>
+            <li><a href="/zh-cn/free">永久免费</a></li>
+            <li><a href="/zh-cn/mobaxterm-alternative">MobaXterm 替代品</a></li>
+            <li><a href="/zh-cn/docs/guides/">指南</a></li>
+            <li><a href="/zh-cn/articles/">文章</a></li>
+            <li><a href="/zh-cn/termius-securecrt-alternative">Termius、SecureCRT 替代品</a></li>
+            <li><a href="/zh-cn/faq">常见问题</a></li>
+            <li><a href="/zh-cn/news">新闻</a></li>
+            <li><a href="/zh-cn/docs/changelog">发行说明</a></li>
+            <li><a href="/zh-cn/roadmap">路线图</a></li>
+            <li><a href="/zh-cn/docs/security">安全</a></li>
+            <li><a href="/zh-cn/privacy">隐私</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="GitHub">
+          <h2 class="footer-h">GitHub</h2>
+          <ul>
+            <li><a href="https://github.com/adramelech/MyXterm">代码仓库</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/issues">Issues</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/discussions">讨论</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/releases">Releases</a></li>
+            <li><a href="https://github.com/adramelech/MyXterm/security">安全政策</a></li>
+          </ul>
+        </nav>
+        <!-- i18n:lang-footer:begin -->
+        <nav class="lang-switch" aria-label="语言">
+          <h2 class="footer-h">语言</h2>
+          <ul><li><a href="/articles/move-securecrt-sessions" hreflang="en" lang="en">English</a></li><li><a href="/ar/articles/move-securecrt-sessions" hreflang="ar" lang="ar">العربية</a></li><li><a href="/de/articles/move-securecrt-sessions" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/articles/move-securecrt-sessions" hreflang="es" lang="es">Español</a></li><li><a href="/fr/articles/move-securecrt-sessions" hreflang="fr" lang="fr">Français</a></li><li><a href="/he/articles/move-securecrt-sessions" hreflang="he" lang="he">עברית</a></li><li><a href="/pt-br/articles/move-securecrt-sessions" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/articles/move-securecrt-sessions" hreflang="ru" lang="ru">Русский</a></li><li><a href="/uk/articles/move-securecrt-sessions" hreflang="uk" lang="uk">Українська</a></li><li><a href="/zh-cn/articles/move-securecrt-sessions" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li></ul>
+          <p class="small lang-credits">本翻译尚未经母语者审校，欢迎在 GitHub 上帮助改进： <a href="/zh-cn/docs/contributing#translations">如何参与翻译</a></p>
+        </nav>
+      <!-- i18n:lang-footer:end -->
+      </div>
+      <p>© 2026 Pavel Stegnii 和 MyXterm 贡献者 · 基于 <a href="https://github.com/adramelech/MyXterm/blob/main/LICENSE">Apache-2.0</a> 许可 · 开发者：Pavel Stegnii，<a href="mailto:p.s.adramelech@gmail.com">p.s.adramelech@gmail.com</a></p>
+      <p data-i18n="fact">MyXterm 是独立项目，与 Mobatek 或 MobaXterm 没有关联。MobaXterm 是 Mobatek 的商标。本站使用会设置 Cookie 的 Google Analytics 统计访问量（<a href="/zh-cn/privacy#analytics">隐私与退出方式</a>）；下载页面和发布页面还会向公开的 GitHub API 请求版本列表。</p>
+      <p>PuTTY、KiTTY、Termius、SecureCRT、SecureFX、Xshell、Royal TS、Royal TSX、Remote Desktop Manager、Tabby、mRemoteNG、Remmina、WindTerm、electerm、Ásbrú Connection Manager、1Password、Bitwarden 和 KeePassXC 均为其各自所有者的商标；MyXterm 与它们均无隶属关系，也未获得它们的认可或赞助。提到它们只是为了说明兼容性和差异。</p>
+      <p>Apple 和 macOS 是 Apple Inc. 的商标。Windows 是 Microsoft Corporation 的商标。Linux 是 Linus Torvalds 的注册商标。Apple 和 Linux 图标来自 <a href="https://simpleicons.org/">Simple Icons</a>（CC0）；Windows 图标是为本站绘制的通用窗口图形。</p>
+      <p class="updated footer-updated">最后更新于 <time datetime="2026-12-23">2026-12-23</time></p>
+    </div>
+  </footer>
+</body>
+</html>

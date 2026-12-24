@@ -27,7 +27,11 @@ every system are on the [download page](https://myxterm.org/download) and
 |---|---|
 | macOS (Homebrew) | `brew install --cask adramelech/tap/myxterm` |
 | Windows (Scoop) | `scoop bucket add myxterm https://github.com/adramelech/scoop-bucket` then `scoop install myxterm/myxterm` |
+| Windows (Chocolatey) | `choco install myxterm` |
+| Windows (Microsoft Store) | [MyXterm in the Microsoft Store](https://apps.microsoft.com/detail/9P17PJMVCL8P) |
 | Arch Linux (AUR, community) | `yay -S myxterm` |
+
+<a href="https://apps.microsoft.com/detail/9P17PJMVCL8P"><img src="website/assets/badges/ms-store-en.svg" width="161" height="44" alt="Get MyXterm from the Microsoft Store"></a>
 
 - macOS builds are signed with Developer ID and notarized by Apple. Windows and Linux builds are not code-signed yet,
   so Windows SmartScreen may warn.
@@ -65,16 +69,45 @@ More screenshots, for every system, are on [myxterm.org](https://myxterm.org/dow
 - **Terminal:** tabs and split panes, scrollback search, a paste guard, multi-input to several panes, session logs,
   output colouring.
 - **SSH:** system OpenSSH or the built-in engine with in-pane sign-in (password, MFA, keys, agent), ProxyJump and
-  proxies, X11 forwarding, port forwards per session, an SSH keys tab and a known-hosts manager.
+  proxies, X11 forwarding, port forwards per session, an SSH keys tab and a known-hosts manager
+  ([when a server's key changed](docs/user/HOST_KEYS.md)).
 - **Files:** an SFTP panel bound to the tab's own connection, a two-panel Commander, verified transfers, SCP and
   ZMODEM for devices without SFTP.
 - **Sessions:** a store built for 10,000+ hosts with folders and environments (PROD / STG / LAB / your own); import
   from MobaXterm, PuTTY, SecureCRT and `~/.ssh/config`.
 - **More:** serial, Telnet, mosh, RDP and VNC in MyXterm tabs, SSH tunnels, run a command on many hosts, a network
   toolbox, dark / light / high-contrast themes.
+- **AI agents:** a built-in [MCP server](#mcp-server-model-context-protocol) for coding agents, with your approval of
+  every command (preview).
 
 Every feature and its state is tracked in [`docs/features.toml`](docs/features.toml). What's next is in the
 [roadmap](ROADMAP.md).
+
+## MCP server (Model Context Protocol)
+
+MyXterm includes an **MCP server** (Model Context Protocol), so AI assistants such as Claude Code and OpenCode can work
+with your saved SSH sessions. In v0.1.5 it is a preview on macOS and Linux; Windows follows in a later release.
+
+- **Tools:** `list_profiles` (the sessions you granted), `run_command`, `command_status` and `cancel_command`.
+- **You approve every command.** Every connection and every command waits for your explicit approval on a card in
+  MyXterm, showing the exact command, the host and the agent's reason. Agents can be granted LAB and STG sessions only,
+  never PROD; grants are pinned to host, user, jump hosts and host key, and expire.
+- **Secrets never reach the model.** The agent can't read your passwords or keys; output that contains a secret
+  MyXterm knows for that host is withheld. Every request and decision is written to a hash-chained audit log.
+- **Transport:** the MCP client starts `myxterm mcp --client <id>` and speaks MCP over stdio. That bridge talks to the
+  running app through a private per-user local socket; nothing listens on the network.
+- **Enable it:** Settings > AI agents > "Allow AI agents to use MyXterm" (off by default), then pair a tool on the
+  Agents page, which gives you its client id and the snippet to paste, for example
+  `claude mcp add myxterm -- myxterm mcp --client claude-code-91c0`.
+
+The code is in [`crates/mcp`](crates/mcp) (`myxterm-mcp`: the MCP protocol, tool schemas and the stdio bridge), with
+the rules in [`crates/agent-policy`](crates/agent-policy) and the approvals service in
+[`crates/agent-service`](crates/agent-service). Setup for each tool: [docs/user/AI_AGENTS.md](docs/user/AI_AGENTS.md).
+
+Listed in the [Glama MCP directory](https://glama.ai/mcp/servers/adramelech/MyXterm), where you can browse the server's tools,
+check its quality score and try it online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
+[![MyXterm MCP server](https://glama.ai/mcp/servers/adramelech/MyXterm/badges/card.svg)](https://glama.ai/mcp/servers/adramelech/MyXterm)
 
 ## Build from source
 

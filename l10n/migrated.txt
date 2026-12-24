@@ -7,6 +7,7 @@ apps/desktop/src/agents_ui.rs
 apps/desktop/src/agents_ws.rs
 apps/desktop/src/app_settings.rs
 apps/desktop/src/auth_card.rs
+apps/desktop/src/auth_card/replace.rs
 apps/desktop/src/close_sheet.rs
 apps/desktop/src/cmd_history.rs
 apps/desktop/src/cold.rs
@@ -22,11 +23,13 @@ apps/desktop/src/file_conn.rs
 apps/desktop/src/file_list.rs
 apps/desktop/src/files_panel.rs
 apps/desktop/src/find_bar.rs
+apps/desktop/src/host_key_rule.rs
 apps/desktop/src/import_view.rs
 apps/desktop/src/keys_view.rs
 apps/desktop/src/lang.rs
 apps/desktop/src/main.rs
 apps/desktop/src/nettools_view.rs
+apps/desktop/src/openssh_changed.rs
 apps/desktop/src/palette.rs
 apps/desktop/src/pane_split.rs
 apps/desktop/src/password_change.rs

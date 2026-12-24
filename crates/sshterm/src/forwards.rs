@@ -8,6 +8,7 @@
 //! A reconnect starts the saved rules again (the user's act) but never the temporary SOCKS proxy.
 
 use crate::broker::{NoteLevel, UiBroker};
+use crate::replaced::Withheld;
 use myxterm_ssh::{
     Connection, DynamicForward, Error, ForwardHandle, LocalForward, RemoteForward,
     RemoteForwardHandle,
@@ -263,9 +264,13 @@ struct Row {
 /// connection ends or `until` resolves (the owner tab's link ended: its tab closed or its shell ended). A connection
 /// shared with a duplicated tab (SESS-106) can outlive the owner tab; its listeners never do. Every state change goes
 /// through the broker, the last one with `ended`. Returns nothing: the control reaches the app with the status.
+///
+/// `withheld` ([`UiBroker::withholds_acts`]): remote forwards, which let the server reach this side, don't start by
+/// themselves; the user can start each one (HOST_KEY_REPLACE_R2 F2).
 pub(crate) fn start(
     conn: &Arc<Connection>,
     rules: Vec<ForwardRule>,
+    withheld: Withheld,
     broker: Arc<UiBroker>,
     rt: &tokio::runtime::Handle,
     until: impl std::future::Future<Output = ()> + Send + 'static,
@@ -294,7 +299,7 @@ pub(crate) fn start(
         tokio::pin!(ended);
         tokio::select! {
             () = &mut ended => {}
-            () = m.run(rules) => {}
+            () = m.run(rules, withheld) => {}
         }
         m.finish();
     });
@@ -312,9 +317,21 @@ struct Manager {
 }
 
 impl Manager {
-    async fn run(&mut self, rules: Vec<ForwardRule>) {
+    async fn run(&mut self, rules: Vec<ForwardRule>, withheld: Withheld) {
         for rule in rules {
-            self.add(rule, false);
+            let held = match rule.kind {
+                RuleKind::Remote => withheld,
+                RuleKind::Local | RuleKind::Dynamic => Withheld::No,
+            };
+            let what = format!("Remote forward {} wasn't started", rule.label);
+            let id = self.add(rule, false);
+            let again = "Reconnect, or start it in the tab menu > Forwards.";
+            if self.broker.note_withheld(held, &what, again).is_some()
+                && let Some(r) = self.row_mut(id)
+            {
+                r.status.state =
+                    ForwardState::Failed("this host's key was replaced just now".into());
+            }
         }
         self.publish(false);
         let ids: Vec<u64> = self.rows.iter().map(|r| r.status.id).collect();

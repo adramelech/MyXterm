@@ -1,4 +1,5 @@
 use crate::broker::HopLabel;
+use crate::known_hosts::HostKey;
 use std::time::Duration;
 
 /// Connection and channel errors. Messages never contain secrets; they name the hop so a failure at hop N is attributable.
@@ -35,8 +36,13 @@ pub enum Error {
     HostKeyChanged {
         hop: Box<HopLabel>,
         expected: String,
+        /// Type of the recorded key (`ssh-ed25519`).
+        algorithm: String,
         got: String,
         line: usize,
+        /// The key the server presented: what [`crate::KnownHosts::replace`] may record after the user confirmed it.
+        /// `None` in pinned mode (AI agents, run-on): there is no way from there to a replace (HOST_KEY_REPLACE_R1 M2).
+        presented: Option<Box<HostKey>>,
     },
 
     /// Pinned mode: the server presented a key other than the pinned one. Not connecting; nothing was sent.
