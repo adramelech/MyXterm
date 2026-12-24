@@ -361,6 +361,11 @@ kind = "plain"
 src = "couldn't start “{program}” ({e}); set {setting}"
 files = ["apps/desktop/src/platform.rs"]
 
+[msg.04a0f1f063d75a51]
+kind = "safety"
+src = "Right-click paste is allowed in PROD (Settings > Terminal)"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.04c92ac7e5ba7d86]
 kind = "safety"
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
@@ -2319,6 +2324,11 @@ kind = "safety"
 src = "{address} signed in with Network Level Authentication (NLA) before, and now asks for a sign-in without it (it selected TLS only). Nothing was sent."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.202f7b389b93f8d3]
+kind = "plain"
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.208be4ed20f62da8]
 kind = "plain"
 src = "Change the secret of “{label}”"
@@ -3089,6 +3099,11 @@ kind = "plain"
 ctx = "command history sheet"
 src = "Command history"
 files = ["apps/desktop/src/cmd_history.rs"]
+
+[msg.2c09cf62b19a0c72]
+kind = "safety"
+src = "Middle-click paste is off in PROD sessions:"
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.2c29c4b6a165779f]
 kind = "plain"
@@ -3999,6 +4014,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.39731759cab71650]
+kind = "safety"
+src = "Multi-input sends it to the other panes too."
+files = ["apps/desktop/src/admin.rs"]
 
 [msg.39a8460eb6f2e76d]
 kind = "plain"
@@ -6588,11 +6608,6 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Approve this command, and the same command again without a card for:"
 files = ["apps/desktop/src/agent_tab_view.rs"]
-
-[msg.5eed5aac239a84c5]
-kind = "plain"
-src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5efe5942921c9f5e]
 kind = "plain"
@@ -11191,7 +11206,7 @@ src = "{paste}: paste the text as shown   ·   {next}: next line   ·   {esc}: b
 files = ["apps/desktop/src/admin.rs"]
 
 [msg.a2f003d68133dbd1]
-kind = "plain"
+kind = "safety"
 src = "Let a right click type into production?"
 files = ["apps/desktop/src/settings_page.rs"]
 
@@ -12479,11 +12494,6 @@ kind = "plain"
 ctx = "network tools form"
 src = "Ports"
 files = ["apps/desktop/src/nettools_view.rs"]
-
-[msg.b52c2c76de4a6e03]
-kind = "plain"
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.b532b6b480a8fd6a]
 kind = "plain"
@@ -16898,6 +16908,11 @@ kind = "plain"
 src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the keyboard: click the desktop or press Enter to control it again."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.f1bb155a744c0741]
+kind = "safety"
+src = "Middle click off in PROD:"
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.f1c55e8c083b4e70]
 kind = "plain"
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
@@ -17068,6 +17083,11 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "plain"
 src = "Open workspace: {name}"
 files = ["apps/desktop/src/workspaces_view.rs"]
+
+[msg.f4b0e3b104a1d705]
+kind = "safety"
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f4b538359daf05ea]
 kind = "plain"

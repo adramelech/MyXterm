@@ -66,6 +66,11 @@ pub fn mouse_paste_refused(prod: bool, admin: bool, prod_right_allowed: bool) ->
     prod && !prod_right_allowed
 }
 
+/// "Allow right-click paste in PROD tabs" as it counts: a policy that locks it turns it off, never on (issue #467).
+pub fn prod_right_paste_allowed(setting: bool, locked: bool) -> bool {
+    setting && !locked
+}
+
 /// S1: in an ADMIN or PROD pane, the click that brings the pane forward does not paste.
 pub fn activation_click_pastes(prod: bool, admin: bool, was_focused: bool) -> bool {
     was_focused || !(prod || admin)
@@ -154,6 +159,16 @@ pub struct PasteCard {
     pub hint: String,
 }
 
+/// What multi-input has to do with a paste that waits on a card.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PasteGroup {
+    No,
+    /// Another pane of the group sent it here.
+    From,
+    /// From here it goes to the other panes too.
+    To,
+}
+
 /// The whole paste card: [`paste_card_body`], then where the paste came from (multi-input) and what is hidden in it.
 /// Built for the screen: an unreviewed translation comes with its English original (review M7).
 pub fn paste_card(
@@ -161,16 +176,22 @@ pub fn paste_card(
     trailing_break: bool,
     prod: bool,
     admin: bool,
-    mirrored: bool,
+    group: PasteGroup,
     hidden: usize,
     editable: bool,
 ) -> myxterm_l10n::Modal<PasteCard> {
     myxterm_l10n::modal(|| {
         let mut body = paste_card_body(lines, trailing_break, prod, admin);
-        if mirrored {
+        if group == PasteGroup::From {
             body = crate::lang::sentences(
                 &body,
                 myxterm_l10n::tr!(safety, "Multi-input sent it from another pane."),
+            );
+        }
+        if group == PasteGroup::To {
+            body = crate::lang::sentences(
+                &body,
+                myxterm_l10n::tr!(safety, "Multi-input sends it to the other panes too."),
             );
         }
         if hidden > 0 {
@@ -256,6 +277,17 @@ mod tests {
         assert!(mouse_paste_refused(true, false, false));
         assert!(strict_paste(true, false));
         assert!(!mouse_paste_refused(false, false, false));
+    }
+
+    #[test]
+    fn a_policy_lock_turns_right_click_paste_in_prod_off() {
+        assert!(prod_right_paste_allowed(true, false));
+        for (setting, locked) in [(true, true), (false, true), (false, false)] {
+            assert!(
+                !prod_right_paste_allowed(setting, locked),
+                "{setting} {locked}"
+            );
+        }
     }
 
     /// T1, the property half: no session field can produce or remove ADMIN. `pane_admin` reads no session at all,
@@ -405,7 +437,7 @@ mod tests {
     /// APP-111 (review M12): the whole card reads exactly as before in English, and has no original there.
     #[test]
     fn the_paste_card_reads_as_before_in_english() {
-        let c = paste_card(3, true, true, false, true, 2, false);
+        let c = paste_card(3, true, true, false, PasteGroup::From, 2, false);
         assert_eq!(c.original, None);
         assert_eq!(c.text.title, "Confirm paste");
         assert_eq!(
@@ -414,7 +446,7 @@ mod tests {
              hidden or control characters (zero-width, bidi or control codes)."
         );
         assert_eq!(c.text.hint, "Enter: paste   \u{b7}   Esc: cancel");
-        let c = paste_card(1, true, false, true, false, 1, false);
+        let c = paste_card(1, true, false, true, PasteGroup::No, 1, false);
         assert_eq!(
             c.text.body,
             "You're about to paste into an ADMIN shell (administrator rights), and the text ends with a line break: \
@@ -441,7 +473,7 @@ mod tests {
     #[test]
     fn the_paste_card_draft_comes_with_its_original() {
         myxterm_l10n::with_lang(myxterm_l10n::Lang::Ru, || {
-            let c = paste_card(2, false, true, false, false, 0, false);
+            let c = paste_card(2, false, true, false, PasteGroup::No, 0, false);
             assert!(c.text.body.contains("PROD"), "{}", c.text.body);
             assert_ne!(
                 c.text.body,
@@ -458,7 +490,7 @@ mod tests {
         });
         // The pseudo-locale: every word wrapped, the plates and the count untouched.
         myxterm_l10n::with_lang(myxterm_l10n::Lang::Pseudo, || {
-            let c = paste_card(5, false, false, true, false, 0, false);
+            let c = paste_card(5, false, false, true, PasteGroup::No, 0, false);
             assert!(
                 c.text.body.starts_with('\u{27e6}')
                     && c.text.body.contains("ADMIN")

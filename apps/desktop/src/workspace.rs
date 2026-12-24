@@ -896,7 +896,9 @@ pub struct Workspace {
     mouse_paste: crate::app_settings::MousePaste,
     /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
     prod_right_paste: bool,
-    prod_right_paste_ask: bool,
+    prod_right_paste_ask: Option<std::time::Instant>,
+    /// The keyboard of that row: its switch, then the question's Cancel.
+    prod_right_paste_focus: gpui::FocusHandle,
     /// "New tab button" (issue #356): what a click on "+" opens, and the saved session for `PlusOpens::Saved`.
     plus_opens: crate::app_settings::PlusOpens,
     plus_session: Option<String>,
@@ -1328,10 +1330,11 @@ impl Workspace {
                 settings.text_pointer
             },
             prod_right_paste: {
-                crate::terminal_view::set_right_paste_in_prod(settings.prod_right_paste);
+                settings_page::apply_prod_right_paste(settings.prod_right_paste);
                 settings.prod_right_paste
             },
-            prod_right_paste_ask: false,
+            prod_right_paste_ask: None,
+            prod_right_paste_focus: cx.focus_handle().tab_stop(true).tab_index(0),
             mouse_paste: {
                 crate::terminal_view::set_mouse_paste(settings.mouse_paste);
                 settings.mouse_paste
@@ -2846,7 +2849,9 @@ impl Workspace {
                 TerminalEvent::CwdChanged | TerminalEvent::Submitted => {}
                 TerminalEvent::CloseRequested => ws.close_pane_of(view, window, cx),
                 TerminalEvent::Input(bytes) => ws.mirror(view, cx, |v, cx| v.send_input(bytes, cx)),
-                TerminalEvent::Pasted(text) => ws.mirror(view, cx, |v, cx| v.send_paste(text, cx)),
+                TerminalEvent::Pasted { text, mouse } => {
+                    ws.mirror(view, cx, |v, cx| v.send_paste(text, *mouse, cx))
+                }
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(view, req, cx),
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
@@ -14521,6 +14526,7 @@ mod settings_scroll_ui_tests {
     #[ignore = "runs in a throw-away profile, started by right_click_paste_in_prod_is_allowed_only_after_the_question"]
     fn prod_right_paste_child(cx: &mut TestAppContext) {
         let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1280.0), px(1000.0)));
         ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
         cx.run_until_parked();
         // Only this row, so it is on screen.
@@ -14530,34 +14536,67 @@ mod settings_scroll_ui_tests {
             cx.notify();
         });
         cx.run_until_parked();
-        // The last button of the row's control, or its first.
-        let click = |last: bool, cx: &mut VisualTestContext| {
-            let b = cx
-                .debug_bounds("setting-control-prod_right_paste")
-                .expect("the row");
-            let x = if last {
-                b.right() - px(16.0)
+        // Where the switch is (and then Cancel), or on Allow.
+        let click = |allow: bool, cx: &mut VisualTestContext| {
+            let at = if allow {
+                cx.debug_bounds("prod-right-paste-allow")
+                    .expect("Allow")
+                    .center()
             } else {
-                b.left() + px(16.0)
+                let b = cx
+                    .debug_bounds("setting-control-prod_right_paste")
+                    .expect("the row");
+                gpui::point(b.right() - px(16.0), b.center().y)
             };
-            cx.simulate_click(gpui::point(x, b.center().y), Modifiers::none());
+            cx.simulate_click(at, Modifiers::none());
+            cx.run_until_parked();
+        };
+        let wait = |ms: u64, cx: &mut VisualTestContext| {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_millis(ms));
             cx.run_until_parked();
         };
         let state = |cx: &mut VisualTestContext| {
-            let (on, ask) =
-                ws.read_with(cx, |ws, _| (ws.prod_right_paste, ws.prod_right_paste_ask));
+            let (on, ask) = ws.read_with(cx, |ws, _| {
+                (ws.prod_right_paste, ws.prod_right_paste_ask.is_some())
+            });
             (on, ask, crate::app_settings::load().0.prod_right_paste)
         };
         assert_eq!(state(cx), (false, false, false));
-        click(true, cx);
+        click(false, cx);
         assert_eq!(state(cx), (false, true, false), "asks first");
+        assert!(
+            cx.update(|window, cx| ws.read(cx).prod_right_paste_focus.is_focused(window)),
+            "the keyboard is on Cancel"
+        );
+        click(false, cx);
+        assert_eq!(
+            state(cx),
+            (false, false, false),
+            "a double click asks and cancels"
+        );
+        click(false, cx);
+        click(true, cx);
+        assert_eq!(
+            state(cx),
+            (false, true, false),
+            "too soon after the question to be an answer"
+        );
+        wait(31_000, cx);
+        assert_eq!(
+            state(cx),
+            (false, false, false),
+            "the question doesn't wait for a stray click"
+        );
+        click(false, cx);
         ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
         cx.run_until_parked();
         assert_eq!(state(cx), (false, false, false), "a new visit starts over");
-        click(true, cx);
+        click(false, cx);
+        wait(600, cx);
         click(true, cx);
         assert_eq!(state(cx), (true, false, true), "Allow");
-        click(true, cx);
+        click(false, cx);
         assert_eq!(state(cx), (false, false, false), "off at once");
     }
 

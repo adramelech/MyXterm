@@ -370,6 +370,11 @@ src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "无法启动“{program}”（{e}）；请设置 {setting}"
 draft = "machine"
 
+[msg.04a0f1f063d75a51]
+src = "Right-click paste is allowed in PROD (Settings > Terminal)"
+tgt = "已允许在 PROD 中右键粘贴（设置 > 终端）"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "如果主机所有者已确认此更改：工具 → SSH 密钥和 known_hosts"
@@ -2323,6 +2328,11 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} 之前使用网络级别身份验证（NLA）登录，现在却要求不使用它登录（仅选择了 TLS）。未发送任何内容。"
 draft = "machine"
 
+[msg.202f7b389b93f8d3]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
+tgt = "右键、中键或两者均可将剪贴板内容粘贴到终端，与 PuTTY 相同。“右键：复制或粘贴”的行为与 Windows Terminal 相同：右键会复制所选内容并取消选择，没有选择时则粘贴；仅选择不会复制。多行文本或隐藏字符仍需按 Enter 确认。在 PROD 会话中只有右键单击会粘贴，且仅当“允许在 PROD 标签页中右键粘贴”开启时；否则请用 ⌘V 粘贴（Windows 和 Linux 上为 Ctrl+Shift+V）。在那里复制可用。"
+draft = "machine"
+
 [msg.208be4ed20f62da8]
 src = "Change the secret of “{label}”"
 tgt = "更改“{label}”的机密"
@@ -3091,6 +3101,11 @@ draft = "machine"
 ctx = "command history sheet"
 src = "Command history"
 tgt = "命令历史记录"
+draft = "machine"
+
+[msg.2c09cf62b19a0c72]
+src = "Middle-click paste is off in PROD sessions:"
+tgt = "PROD 会话中已关闭中键粘贴："
 draft = "machine"
 
 [msg.2c29c4b6a165779f]
@@ -4000,6 +4015,11 @@ draft = "machine"
 [msg.396b56b648f38606]
 src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
 tgt = "在此计算机与远程会话之间复制粘贴文本。仅当你在该标签页中操作且远程提出请求时，文本才会发送到远程；远程复制的文本仅在你刚使用过该标签页后才会进入你的剪贴板（否则会出现“复制远程文本”）。PROD 主机只在你粘贴时才收到文本，多行文本需要再按一次粘贴。在 macOS 上，⌘C、⌘X 和 ⌘V 会作为 Ctrl 发送。文件（不适用于 PROD 主机）：远程复制的文件会显示为“保存 N 个远程文件…”，只有在你选择文件夹后才会下载，且不会覆盖已有文件；你的文件通过“发送文件…”、拖放到桌面，或粘贴在 Finder 或资源管理器中复制的文件传送，离开该标签页时会从远程剪贴板中移除。文件夹：暂不支持。"
+draft = "machine"
+
+[msg.39731759cab71650]
+src = "Multi-input sends it to the other panes too."
+tgt = "多路输入也会将其发送到其他窗格。"
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -16883,6 +16903,11 @@ src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the key
 tgt = "向远程计算机发送 Ctrl+Alt+Del。点击也会释放键盘：点击桌面或按 Enter 可重新控制。"
 draft = "machine"
 
+[msg.f1bb155a744c0741]
+src = "Middle click off in PROD:"
+tgt = "PROD 中键粘贴已关闭："
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "它不提供文件传输，交换机、路由器和防火墙通常如此。"
@@ -17052,6 +17077,11 @@ draft = "machine"
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "打开工作区：{name}"
+draft = "machine"
+
+[msg.f4b0e3b104a1d705]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "关闭：在 PROD 会话中右键单击从不粘贴。开启：在那里也按“用鼠标粘贴”的设置执行。将终端切换到前台的那次单击不会粘贴任何内容。含换行或隐藏字符的文本会先显示出来，多路输入开启时的所有鼠标粘贴也是如此：Enter 粘贴，Esc 取消。在 PROD 中中键单击从不粘贴。"
 draft = "machine"
 
 [msg.f4b538359daf05ea]

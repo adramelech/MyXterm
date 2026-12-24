@@ -384,6 +384,11 @@ src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "no se pudo iniciar «{program}» ({e}); configure {setting}"
 draft = "machine"
 
+[msg.04a0f1f063d75a51]
+src = "Right-click paste is allowed in PROD (Settings > Terminal)"
+tgt = "Pegar con clic derecho está permitido en PROD (Ajustes > Terminal)"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "Si el propietario del host confirmó el cambio: Herramientas → Claves SSH y hosts conocidos"
@@ -2381,6 +2386,11 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} inició sesión antes con autenticación a nivel de red (NLA) y ahora pide iniciar sesión sin ella (eligió solo TLS). No se envió nada."
 draft = "machine"
 
+[msg.202f7b389b93f8d3]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
+tgt = "Un clic derecho, un clic central o cualquiera de los dos pega el portapapeles en el terminal, como en PuTTY. «Derecho: copiar o pegar» funciona como en Windows Terminal: un clic derecho copia la selección y la borra, o pega cuando no hay nada seleccionado; seleccionar por sí solo no copia nada. Varias líneas o caracteres ocultos siguen esperando a Enter. En sesiones PROD solo pega el clic derecho, y solo con «Permitir pegar con clic derecho en pestañas PROD» activado; si no, pegue con ⌘V (Ctrl+Shift+V en Windows y Linux). Copiar sí funciona allí."
+draft = "machine"
+
 [msg.208be4ed20f62da8]
 src = "Change the secret of “{label}”"
 tgt = "Cambiar el secreto de «{label}»"
@@ -3177,6 +3187,11 @@ draft = "machine"
 ctx = "command history sheet"
 src = "Command history"
 tgt = "Historial de comandos"
+draft = "machine"
+
+[msg.2c09cf62b19a0c72]
+src = "Middle-click paste is off in PROD sessions:"
+tgt = "Pegar con clic central está desactivado en sesiones PROD:"
 draft = "machine"
 
 [msg.2c29c4b6a165779f]
@@ -4100,6 +4115,11 @@ draft = "machine"
 [msg.396b56b648f38606]
 src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
 tgt = "Copie y pegue texto entre este equipo y la sesión remota. Su texto solo pasa al remoto cuando este lo solicita mientras trabaja en esa pestaña; el texto que copia el remoto llega a su portapapeles solo justo después de usar la pestaña (de lo contrario aparece «Copiar texto remoto»). Los hosts PROD reciben su texto solo cuando pega, y el texto de varias líneas requiere una segunda pulsación de pegar. En macOS, ⌘C, ⌘X y ⌘V se envían como Ctrl. Archivos (no para hosts PROD): los archivos que copia el remoto aparecen como «Guardar N archivos remotos…» y se descargan solo cuando elige una carpeta, sin reemplazar nunca un archivo; sus archivos se envían con «Enviar archivos…», al soltarlos en el escritorio o al pegar archivos copiados en Finder o el Explorador, y se retiran del portapapeles remoto al salir de la pestaña. Carpetas: todavía no."
+draft = "machine"
+
+[msg.39731759cab71650]
+src = "Multi-input sends it to the other panes too."
+tgt = "La entrada múltiple lo envía también a los demás paneles."
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -17259,6 +17279,11 @@ src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the key
 tgt = "Envía Ctrl+Alt+Del al equipo remoto. Al hacer clic también se libera el teclado: haga clic en el escritorio o pulse Enter para controlarlo de nuevo."
 draft = "machine"
 
+[msg.f1bb155a744c0741]
+src = "Middle click off in PROD:"
+tgt = "Clic central desactivado en PROD:"
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "No ofrece transferencia de archivos, como es habitual en switches, routers y firewalls."
@@ -17428,6 +17453,11 @@ draft = "machine"
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "Abrir espacio de trabajo: {name}"
+draft = "machine"
+
+[msg.f4b0e3b104a1d705]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "Desactivado: un clic derecho nunca pega en una sesión PROD. Activado: también allí hace lo que dice «Pegar con el ratón». El clic que trae el terminal al frente no pega nada. El texto con un salto de línea o un carácter oculto se muestra primero, igual que todo pegado con el ratón mientras la entrada múltiple está activa: Enter pega, Esc cancela. Un clic central nunca pega en PROD."
 draft = "machine"
 
 [msg.f4b538359daf05ea]

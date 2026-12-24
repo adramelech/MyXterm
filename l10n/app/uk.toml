@@ -384,6 +384,11 @@ src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "не вдалося запустити «{program}» ({e}); вкажіть {setting}"
 draft = "machine"
 
+[msg.04a0f1f063d75a51]
+src = "Right-click paste is allowed in PROD (Settings > Terminal)"
+tgt = "Вставлення правою кнопкою в PROD дозволено (Налаштування > Термінал)"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "Якщо власник хоста підтвердив зміну: Інструменти → Ключі SSH і відомі хости"
@@ -2381,6 +2386,11 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} раніше входив з автентифікацією на рівні мережі (NLA), а тепер просить вхід без неї (вибрано лише TLS). Нічого не надіслано."
 draft = "machine"
 
+[msg.202f7b389b93f8d3]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
+tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сесіях PROD вставляє лише права кнопка, і лише якщо ввімкнено «Дозволити вставлення правою кнопкою у вкладках PROD»; інакше вставляйте через ⌘V (Ctrl+Shift+V у Windows і Linux). Копіювання там працює."
+draft = "machine"
+
 [msg.208be4ed20f62da8]
 src = "Change the secret of “{label}”"
 tgt = "Змінити секрет «{label}»"
@@ -3177,6 +3187,11 @@ draft = "machine"
 ctx = "command history sheet"
 src = "Command history"
 tgt = "Історія команд"
+draft = "machine"
+
+[msg.2c09cf62b19a0c72]
+src = "Middle-click paste is off in PROD sessions:"
+tgt = "Вставлення середньою кнопкою в сесіях PROD вимкнено:"
 draft = "machine"
 
 [msg.2c29c4b6a165779f]
@@ -4100,6 +4115,11 @@ draft = "machine"
 [msg.396b56b648f38606]
 src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
 tgt = "Копіюйте й вставляйте текст між цим комп’ютером і віддаленим сеансом. Ваш текст надходить на віддалений бік лише тоді, коли той його запитує, поки ви працюєте в цій вкладці; текст, який копіює віддалений бік, потрапляє до вашого буфера обміну лише одразу після того, як ви скористалися вкладкою (інакше з’являється «Копіювати віддалений текст»). Хости PROD отримують ваш текст лише під час вставляння, а багаторядковий текст потребує другого натискання вставляння. У macOS ⌘C, ⌘X і ⌘V надсилаються як Ctrl. Файли (не для хостів PROD): файли, які копіює віддалений бік, з’являються як «Зберегти N віддалених файлів…» і завантажуються лише після вибору папки, ніколи не замінюючи файл; ваші файли передаються через «Надіслати файли…», перетягуванням на робочий стіл або вставленням файлів, скопійованих у Finder чи Провіднику, і прибираються з віддаленого буфера обміну, коли ви залишаєте вкладку. Папки: ще ні."
+draft = "machine"
+
+[msg.39731759cab71650]
+src = "Multi-input sends it to the other panes too."
+tgt = "Мультивведення надішле це і в інші панелі."
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -17259,6 +17279,11 @@ src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the key
 tgt = "Надсилає Ctrl+Alt+Del на віддалений комп’ютер. Клацання також звільняє клавіатуру: клацніть на робочому столі або натисніть Enter, щоб знову керувати ним."
 draft = "machine"
 
+[msg.f1bb155a744c0741]
+src = "Middle click off in PROD:"
+tgt = "Середня кнопка в PROD вимк.:"
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "Не пропонує передавання файлів, як зазвичай у комутаторів, маршрутизаторів і міжмережевих екранів."
@@ -17428,6 +17453,11 @@ draft = "machine"
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "Відкрити робочу область: {name}"
+draft = "machine"
+
+[msg.f4b0e3b104a1d705]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "Вимк.: клацання правою кнопкою ніколи не вставляє текст у сесії PROD. Увімк.: і там воно робить те, що задано в «Вставляння мишею». Клацання, яке переводить на термінал, нічого не вставляє. Текст із розривом рядка або прихованим символом спершу показується, як і будь-яке вставлення мишею за увімкненого мультивведення: Enter вставляє, Esc скасовує. Клацання середньою кнопкою в PROD не вставляє ніколи."
 draft = "machine"
 
 [msg.f4b538359daf05ea]

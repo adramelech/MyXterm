@@ -282,6 +282,7 @@ pub struct Settings {
     #[serde(default)]
     pub mouse_paste: MousePaste,
     /// "Allow right-click paste in PROD tabs" (issue #467, UI_SPEC §5). Off by default; turning it on asks first.
+    /// Only here, never in a session file, an import or a settings sync: each computer asks its own user.
     #[serde(default)]
     pub prod_right_paste: bool,
     /// "Ctrl+PgUp / Ctrl+PgDn switch tabs" (Windows and Linux, issue #201). On by default. Off: in a terminal the keys

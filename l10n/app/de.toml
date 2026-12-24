@@ -377,6 +377,11 @@ src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "„{program}“ konnte nicht gestartet werden ({e}); legen Sie {setting} fest"
 draft = "machine"
 
+[msg.04a0f1f063d75a51]
+src = "Right-click paste is allowed in PROD (Settings > Terminal)"
+tgt = "Einfügen per Rechtsklick ist in PROD erlaubt (Einstellungen > Terminal)"
+draft = "machine"
+
 [msg.04c92ac7e5ba7d86]
 src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
 tgt = "Wenn der Eigentümer des Hosts die Änderung bestätigt hat: Extras → SSH-Schlüssel und bekannte Hosts"
@@ -2352,6 +2357,11 @@ src = "{address} signed in with Network Level Authentication (NLA) before, and n
 tgt = "{address} hat sich zuvor mit Authentifizierung auf Netzwerkebene (NLA) angemeldet und verlangt jetzt eine Anmeldung ohne sie (nur TLS gewählt). Es wurde nichts gesendet."
 draft = "machine"
 
+[msg.202f7b389b93f8d3]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
+tgt = "Ein Rechtsklick, ein Mittelklick oder beides fügt die Zwischenablage ins Terminal ein, wie in PuTTY. „Rechts: kopieren oder einfügen“ funktioniert wie im Windows Terminal: Ein Rechtsklick kopiert die Auswahl und hebt sie auf, oder fügt ein, wenn nichts ausgewählt ist; Auswählen allein kopiert nichts. Mehrere Zeilen oder versteckte Zeichen warten weiterhin auf Enter. In PROD-Sitzungen fügt nur ein Rechtsklick ein, und nur wenn „Einfügen per Rechtsklick in PROD-Tabs erlauben“ eingeschaltet ist; sonst mit ⌘V einfügen (Ctrl+Shift+V unter Windows und Linux). Kopieren funktioniert dort."
+draft = "machine"
+
 [msg.208be4ed20f62da8]
 src = "Change the secret of “{label}”"
 tgt = "Geheimnis von „{label}“ ändern"
@@ -3134,6 +3144,11 @@ draft = "machine"
 ctx = "command history sheet"
 src = "Command history"
 tgt = "Befehlsverlauf"
+draft = "machine"
+
+[msg.2c09cf62b19a0c72]
+src = "Middle-click paste is off in PROD sessions:"
+tgt = "Einfügen per Mittelklick ist in PROD-Sitzungen aus:"
 draft = "machine"
 
 [msg.2c29c4b6a165779f]
@@ -4050,6 +4065,11 @@ draft = "machine"
 [msg.396b56b648f38606]
 src = "Copy and paste text between this computer and the remote session. Your text goes to the remote only when it asks while you are working in that tab; text the remote copies reaches your clipboard only right after you used the tab (otherwise “Copy remote text” appears). PROD hosts get your text only when you paste, and multi-line text needs a second paste press. On macOS, ⌘C, ⌘X and ⌘V are sent as Ctrl. Files (not for PROD hosts): files the remote copies appear as “Save N remote files…” and download only when you choose a folder, never replacing a file; your files go over with “Send files…”, by dropping them on the desktop, or by pasting files copied in Finder or Explorer, and are taken off the remote clipboard when you leave the tab. Folders: not yet."
 tgt = "Text zwischen diesem Computer und der entfernten Sitzung kopieren und einfügen. Ihr Text geht nur dann an die Gegenstelle, wenn sie ihn anfordert, während Sie in diesem Tab arbeiten; von der Gegenstelle kopierter Text erreicht Ihre Zwischenablage nur direkt nach Ihrer Nutzung des Tabs (sonst erscheint „Entfernten Text kopieren“). PROD-Hosts erhalten Ihren Text nur beim Einfügen, und mehrzeiliger Text braucht einen zweiten Einfügen-Druck. Unter macOS werden ⌘C, ⌘X und ⌘V als Ctrl gesendet. Dateien (nicht für PROD-Hosts): Von der Gegenstelle kopierte Dateien erscheinen als „N entfernte Dateien speichern…“ und werden erst heruntergeladen, wenn Sie einen Ordner wählen, und ersetzen nie eine Datei; Ihre Dateien gehen über „Dateien senden…“, per Ablegen auf dem Desktop oder per Einfügen von im Finder oder Explorer kopierten Dateien hinüber und werden beim Verlassen des Tabs aus der entfernten Zwischenablage entfernt. Ordner: noch nicht."
+draft = "machine"
+
+[msg.39731759cab71650]
+src = "Multi-input sends it to the other panes too."
+tgt = "Die Mehrfacheingabe sendet es auch an die anderen Bereiche."
 draft = "machine"
 
 [msg.39a8460eb6f2e76d]
@@ -17071,6 +17091,11 @@ src = "Sends Ctrl+Alt+Del to the remote computer. Clicking also releases the key
 tgt = "Sendet Ctrl+Alt+Del an den Remotecomputer. Der Klick gibt auch die Tastatur frei: Klicken Sie auf den Desktop oder drücken Sie Enter, um ihn wieder zu steuern."
 draft = "machine"
 
+[msg.f1bb155a744c0741]
+src = "Middle click off in PROD:"
+tgt = "Mittelklick in PROD aus:"
+draft = "machine"
+
 [msg.f1c55e8c083b4e70]
 src = "It doesn't offer file transfer, as usual for switches, routers and firewalls."
 tgt = "Es bietet keine Dateiübertragung an, wie bei Switches, Routern und Firewalls üblich."
@@ -17240,6 +17265,11 @@ draft = "machine"
 [msg.f4ab5a5e48734f47]
 src = "Open workspace: {name}"
 tgt = "Workspace öffnen: {name}"
+draft = "machine"
+
+[msg.f4b0e3b104a1d705]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "Aus: Ein Rechtsklick fügt in einer PROD-Sitzung nie ein. Ein: Er tut auch dort, was „Einfügen mit der Maus“ sagt. Der Klick, der das Terminal nach vorn holt, fügt nichts ein. Text mit einem Zeilenumbruch oder einem versteckten Zeichen wird zuerst gezeigt, ebenso jedes Einfügen mit der Maus bei aktiver Mehrfacheingabe: Enter fügt ein, Esc bricht ab. Ein Mittelklick fügt in PROD nie ein."
 draft = "machine"
 
 [msg.f4b538359daf05ea]
