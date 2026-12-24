@@ -3894,8 +3894,9 @@ impl TerminalView {
         }
     }
 
-    /// Right or middle click: "Paste with the mouse" (TERM-124), when Settings turns that button on. Never in a PROD
-    /// pane (UI_SPEC §5: right-click paste off); the paste itself takes the same path as ⌘V / Ctrl+Shift+V, so a
+    /// Right or middle click: "Paste with the mouse" (TERM-124), when Settings turns that button on. In a PROD pane
+    /// (UI_SPEC §5: right-click paste off) only a right click, and only with "Allow right-click paste in PROD tabs"
+    /// (issue #467); the paste itself takes the same path as ⌘V / Ctrl+Shift+V, so a
     /// multi-line or hidden-character paste still waits for Enter. With "Right: copy or paste" (issue #344) a right
     /// click on a selection copies it and clears it instead, in every pane (nothing reaches the session).
     fn mouse_paste(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -3922,8 +3923,10 @@ impl TerminalView {
             return;
         }
         // The same PROD state as every other guard of the pane (kept current by `rebind_safety`). Refused for PROD
-        // only: an ADMIN pane follows the setting, and its paste takes the strict rule in `paste_text` (issue #360 M1).
-        let refused = crate::admin::mouse_paste_refused(self.link.prod(), self.admin());
+        // only: an ADMIN pane follows the setting. Both take the strict rule in `paste_text` (issue #360 M1).
+        let prod = self.link.prod();
+        let refused =
+            crate::admin::mouse_paste_refused(prod, self.admin(), right && right_paste_in_prod());
         let setting = mouse_paste_setting();
         // Only a selection with something in it is copied: a press that never moved selected nothing, so that right
         // click pastes (an empty copy would wipe the clipboard and paste nothing; Fable M3.10).
@@ -3953,9 +3956,9 @@ impl TerminalView {
                 self.break_note = Some(prod_paste_note(cfg!(target_os = "macos")));
                 cx.notify();
             }
-            // Issue #360 S1: the click that brings an ADMIN pane forward only focuses it.
+            // Issue #360 S1: the click that brings an ADMIN or PROD pane forward only focuses it.
             ClickPaste::Paste
-                if !crate::admin::activation_click_pastes(self.admin(), was_focused) =>
+                if !crate::admin::activation_click_pastes(prod, self.admin(), was_focused) =>
             {
                 window.focus(&self.focus, cx);
                 cx.notify();
@@ -6725,6 +6728,28 @@ thread_local! {
     /// A "Paste with the mouse" choice for one test's thread only, so tests running at once never see each other's.
     static MOUSE_PASTE_IN_TEST: std::cell::Cell<Option<crate::app_settings::MousePaste>> =
         const { std::cell::Cell::new(None) };
+    /// "Allow right-click paste in PROD tabs" for one test's thread only.
+    static RIGHT_PASTE_IN_PROD_IN_TEST: std::cell::Cell<Option<bool>> =
+        const { std::cell::Cell::new(None) };
+}
+
+/// Sets "Allow right-click paste in PROD tabs" for the current test's thread until dropped.
+#[cfg(test)]
+pub(crate) struct RightPasteInProdInTest;
+
+#[cfg(test)]
+impl RightPasteInProdInTest {
+    pub(crate) fn set(on: bool) -> RightPasteInProdInTest {
+        RIGHT_PASTE_IN_PROD_IN_TEST.with(|c| c.set(Some(on)));
+        RightPasteInProdInTest
+    }
+}
+
+#[cfg(test)]
+impl Drop for RightPasteInProdInTest {
+    fn drop(&mut self) {
+        RIGHT_PASTE_IN_PROD_IN_TEST.with(|c| c.set(None));
+    }
 }
 
 /// Sets "Paste with the mouse" for the current test (its thread) until dropped, also when the test fails.
@@ -6831,6 +6856,22 @@ fn mouse_paste_setting() -> crate::app_settings::MousePaste {
         .get(i)
         .copied()
         .unwrap_or_default()
+}
+
+/// "Allow right-click paste in PROD tabs" (issue #467), app-wide, off by default; turning it on asks first (Settings).
+static RIGHT_PASTE_IN_PROD: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn set_right_paste_in_prod(on: bool) {
+    RIGHT_PASTE_IN_PROD.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn right_paste_in_prod() -> bool {
+    #[cfg(test)]
+    if let Some(on) = RIGHT_PASTE_IN_PROD_IN_TEST.with(|c| c.get()) {
+        return on;
+    }
+    RIGHT_PASTE_IN_PROD.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// Whether releasing the mouse button copies the selection: only at the end of a mouse selection, with the setting on.
@@ -8047,14 +8088,22 @@ mod tests {
             for right in [false, true] {
                 for selected in [false, true] {
                     let plain = click_paste(setting, right, false, selected);
-                    let admin =
-                        click_paste(setting, right, mouse_paste_refused(false, true), selected);
+                    let admin = click_paste(
+                        setting,
+                        right,
+                        mouse_paste_refused(false, true, false),
+                        selected,
+                    );
                     assert_eq!(
                         admin, plain,
                         "{setting:?} right={right} selected={selected}"
                     );
-                    let prod =
-                        click_paste(setting, right, mouse_paste_refused(true, true), selected);
+                    let prod = click_paste(
+                        setting,
+                        right,
+                        mouse_paste_refused(true, true, false),
+                        selected,
+                    );
                     if plain == ClickPaste::Paste {
                         assert_eq!(prod, ClickPaste::RefusedProd, "{setting:?}");
                     }
@@ -8076,7 +8125,12 @@ mod tests {
             .expect("fn mouse_paste");
         assert_eq!(body.matches("read_from_clipboard").count(), 1);
         assert_eq!(body.matches("self.paste_text(").count(), 1);
-        assert!(body.contains("crate::admin::mouse_paste_refused(self.link.prod(), self.admin())"));
+        assert!(body.contains("let prod = self.link.prod();"));
+        assert_eq!(
+            body.matches("crate::admin::mouse_paste_refused(").count(),
+            1
+        );
+        assert!(body.contains("right && right_paste_in_prod()"));
         assert!(
             !body.contains("self.session.paste("),
             "a paste around the guard"
@@ -12198,6 +12252,49 @@ mod ctrl_clip_tests {
             Some(prod_paste_note(cfg!(target_os = "macos")))
         );
         assert_eq!(clipboard(cx).as_deref(), Some("echo hi"));
+    }
+
+    /// Issue #467: with "Allow right-click paste in PROD tabs" on, a right click pastes one line in a PROD pane; a line
+    /// break waits on the card; the click that brings the pane forward pastes nothing; the middle button stays off.
+    #[gpui::test]
+    fn right_click_pastes_in_prod_only_when_allowed(cx: &mut TestAppContext) {
+        let (term, wire, cx) = pane(cx);
+        let _setting = MousePasteInTest::set(crate::app_settings::MousePaste::RightClick);
+        let _allowed = RightPasteInProdInTest::set(true);
+        term.update(cx, |t, _| t.link.set_prod(true));
+        settle(cx);
+        take(&wire);
+        set_clipboard(cx, "echo hi");
+        // Forward first: the terminal has no keyboard.
+        cx.update(|window, cx| {
+            window.activate_window();
+            window.blur(cx);
+        });
+        settle(cx);
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "", "this click only brings the pane forward");
+        right_click(&term, cx, 8.0, 0.0);
+        assert_eq!(take(&wire), "echo hi");
+        assert_eq!(note(&term, cx), None);
+        for text in ["one\ntwo", "one\n", "a\u{200b}b"] {
+            set_clipboard(cx, text);
+            right_click(&term, cx, 8.0, 0.0);
+            assert_eq!(take(&wire), "", "{text:?} is shown first");
+            assert!(term.read_with(cx, |t, _| t.pending_paste.is_some()));
+            term.update(cx, |t, _| t.pending_paste = None);
+            settle(cx);
+        }
+        set_clipboard(cx, "echo hi");
+        let _both = MousePasteInTest::set(crate::app_settings::MousePaste::Both);
+        let p = at(&term, cx, 2.0, 0.0);
+        cx.simulate_mouse_down(p, MouseButton::Middle, Modifiers::none());
+        cx.simulate_mouse_up(p, MouseButton::Middle, Modifiers::none());
+        settle(cx);
+        assert_eq!(take(&wire), "", "the wheel's button never pastes in PROD");
+        assert_eq!(
+            note(&term, cx),
+            Some(prod_paste_note(cfg!(target_os = "macos")))
+        );
     }
 }
 

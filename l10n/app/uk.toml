@@ -169,11 +169,6 @@ src = "Opening the SSH tunnel…"
 tgt = "Відкриття тунелю SSH…"
 draft = "machine"
 
-[msg.020b2472cefad037]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. Never pastes in PROD sessions (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сеансах PROD вставлення ніколи не виконується (копіювання працює): вставляйте за допомогою ⌘V (Ctrl+Shift+V у Windows і Linux)."
-draft = "machine"
-
 [msg.0223e19b562daa2e]
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
 src_other = '{n} PROD panes not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -6697,6 +6692,12 @@ src = "Pause"
 tgt = "Призупинити"
 draft = "machine"
 
+[msg.5e1025f418bb7f21]
+ctx = "settings"
+src = "Allow"
+tgt = "Дозволити"
+draft = "machine"
+
 [msg.5e142d0e40fb2aa1]
 src = "May be sent unencrypted (plain FTP, Telnet, serial consoles)"
 tgt = "Може надсилатися без шифрування (звичайний FTP, Telnet, послідовні консолі)"
@@ -6738,6 +6739,11 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Схвалити цю команду й ту саму команду повторно без картки протягом:"
+draft = "machine"
+
+[msg.5eed5aac239a84c5]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "Вимк.: клацання правою кнопкою ніколи не вставляє текст у сеансі PROD. Увімк.: і там воно робить те, що задано у «Вставляння мишею». Клацання, яке переводить на термінал, лише вибирає його, а текст із переведенням рядка або прихованим символом спершу показується: Enter вставляє, Esc скасовує. Клацання середньою кнопкою у PROD не вставляє ніколи."
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -6899,6 +6905,12 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open a SOCKS proxy on this computer"
 tgt = "Відкрити SOCKS-проксі на цьому комп’ютері"
+draft = "machine"
+
+[msg.61150fe146b24202]
+ctx = "settings"
+src = "Cancel"
+tgt = "Скасувати"
 draft = "machine"
 
 [msg.6141ec8e75904eb5]
@@ -8152,6 +8164,12 @@ src = "{address} presented a different certificate from the one you trusted. Som
 tgt = "{address} надав інший сертифікат, ніж той, якому ви довіряли. Можливо, хтось перехоплює підключення. Нічого не надіслано."
 draft = "machine"
 
+[msg.73721a7f468051dc]
+ctx = "setting search words"
+src = "prod, production, paste, right click, mouse, clipboard, safety"
+tgt = "prod, продакшен, вставлення, права кнопка, миша, буфер обміну, безпека"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Jump-хост {n} з {total}: {address}"
@@ -8551,6 +8569,11 @@ draft = "machine"
 [msg.785eae4dd8008158]
 src = "Quit and keep the copies"
 tgt = "Вийти й залишити копії"
+draft = "machine"
+
+[msg.786ba53541dc759a]
+src = "Allow right-click paste in PROD tabs"
+tgt = "Дозволити вставлення правою кнопкою у вкладках PROD"
 draft = "machine"
 
 [msg.7872a6ff93b93a15]
@@ -11407,6 +11430,11 @@ src = "{paste}: paste the text as shown   ·   {next}: next line   ·   {esc}: b
 tgt = "{paste}: вставити текст як показано   ·   {next}: наступний рядок   ·   {esc}: назад"
 draft = "machine"
 
+[msg.a2f003d68133dbd1]
+src = "Let a right click type into production?"
+tgt = "Дозволити правій кнопці вводити текст у продакшен?"
+draft = "machine"
+
 [msg.a2f97d18b02835ea]
 src = "If you trust it, MyXterm connects again and only accepts this certificate: once, or from now on for this host and port. Compare the fingerprint with the one its administrator sees."
 tgt = "Якщо ви йому довіряєте, MyXterm підключиться знову і прийматиме лише цей сертифікат: один раз або відтепер для цього хоста й порту. Порівняйте відбиток із тим, який бачить його адміністратор."
@@ -12728,6 +12756,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "Порти"
+draft = "machine"
+
+[msg.b52c2c76de4a6e03]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
+tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сеансах PROD вставляє, лише якщо ви дозволите це нижче (копіювання працює): вставляйте за допомогою ⌘V (Ctrl+Shift+V у Windows і Linux)."
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]

@@ -281,6 +281,9 @@ pub struct Settings {
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
+    /// "Allow right-click paste in PROD tabs" (issue #467, UI_SPEC §5). Off by default; turning it on asks first.
+    #[serde(default)]
+    pub prod_right_paste: bool,
     /// "Ctrl+PgUp / Ctrl+PgDn switch tabs" (Windows and Linux, issue #201). On by default. Off: in a terminal the keys
     /// go to the program (ESC [5;5~ / ESC [6;5~, vim -p tabs), and tabs switch with Ctrl+Tab / Ctrl+Shift+Tab.
     #[serde(default = "yes")]
@@ -625,6 +628,7 @@ impl Default for Settings {
             copy_on_select: false,
             text_pointer: true,
             mouse_paste: MousePaste::Off,
+            prod_right_paste: false,
             ctrl_page_switches_tabs: true,
             alt_digits_switch_tabs: true,
             confirm_close_live: true,
@@ -1252,6 +1256,10 @@ mod tests {
         let d = Settings::default();
         assert!(!d.copy_on_select);
         assert_eq!(d.mouse_paste, MousePaste::Off);
+        assert!(
+            !d.prod_right_paste,
+            "issue #467: off unless the user turns it on"
+        );
         let s: Settings = toml::from_str("theme = \"dark\"").expect("old file");
         assert!(!s.copy_on_select && s.mouse_paste == MousePaste::Off);
         let s: Settings =

@@ -71,6 +71,9 @@ multi-line paste always confirmed · right-click paste off · excluded from broa
 close confirms with host name · save/delete/overwrite/chmod confirms host+path · snippets go through preview · monitoring/AI off unless opted in per folder ·
 host-key first use has no default button. Optional **input lock / observe mode** (`Cmd+Shift+R` / `Ctrl+Shift+R`). No pattern-matching "dangerous command"
 interceptor by default (false confidence).
+Right-click paste (amendment 2026-12-25, issue #467): "Allow right-click paste in PROD tabs", off by default; turning it on is a second, separate
+press ("Allow"). On, a right click in a PROD pane follows "Paste with the mouse"; the strict paste rule stays, the click that brings the pane
+forward only focuses it, and a middle click never pastes (it is also the wheel, pressed by accident).
 **Settings lock state ships in v1.0**: a top "Policy" scope exists and every setting row can render "locked by policy" (padlock, origin, reason).
 A loaded policy is always visible (path, hash, load time, locked list); a policy may tighten or disable, never silently enable. Policy *file* = P1.
 Until then, docs state that safety defaults are per-user.

@@ -152,11 +152,6 @@ kind = "plain"
 src = "Opening the SSH tunnel…"
 files = ["apps/desktop/src/vnc_view.rs"]
 
-[msg.020b2472cefad037]
-kind = "plain"
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. Never pastes in PROD sessions (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.0223e19b562daa2e]
 kind = "safety"
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -6544,6 +6539,12 @@ ctx = "agents page"
 src = "Pause"
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.5e1025f418bb7f21]
+kind = "button"
+ctx = "settings"
+src = "Allow"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.5e142d0e40fb2aa1]
 kind = "plain"
 src = "May be sent unencrypted (plain FTP, Telnet, serial consoles)"
@@ -6587,6 +6588,11 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Approve this command, and the same command again without a card for:"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.5eed5aac239a84c5]
+kind = "plain"
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.5efe5942921c9f5e]
 kind = "plain"
@@ -6744,6 +6750,12 @@ kind = "plain"
 ctx = "tab menu"
 src = "Open a SOCKS proxy on this computer"
 files = ["apps/desktop/src/tab_menu.rs"]
+
+[msg.61150fe146b24202]
+kind = "button"
+ctx = "settings"
+src = "Cancel"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6141ec8e75904eb5]
 kind = "plain"
@@ -7961,6 +7973,12 @@ kind = "safety"
 src = "{address} presented a different certificate from the one you trusted. Someone may be intercepting the connection. Nothing was sent."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.73721a7f468051dc]
+kind = "plain"
+ctx = "setting search words"
+src = "prod, production, paste, right click, mouse, clipboard, safety"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.739897d5b219277e]
 kind = "safety"
 src = "Jump {n} of {total}: {address}"
@@ -8358,6 +8376,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "button"
 src = "Quit and keep the copies"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.786ba53541dc759a]
+kind = "plain"
+src = "Allow right-click paste in PROD tabs"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.7872a6ff93b93a15]
 kind = "plain"
@@ -11167,6 +11190,11 @@ kind = "safety"
 src = "{paste}: paste the text as shown   ·   {next}: next line   ·   {esc}: back"
 files = ["apps/desktop/src/admin.rs"]
 
+[msg.a2f003d68133dbd1]
+kind = "plain"
+src = "Let a right click type into production?"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.a2f97d18b02835ea]
 kind = "safety"
 src = "If you trust it, MyXterm connects again and only accepts this certificate: once, or from now on for this host and port. Compare the fingerprint with the one its administrator sees."
@@ -12451,6 +12479,11 @@ kind = "plain"
 ctx = "network tools form"
 src = "Ports"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.b52c2c76de4a6e03]
+kind = "plain"
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.b532b6b480a8fd6a]
 kind = "plain"

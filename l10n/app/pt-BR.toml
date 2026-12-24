@@ -169,11 +169,6 @@ src = "Opening the SSH tunnel…"
 tgt = "Abrindo o túnel SSH…"
 draft = "machine"
 
-[msg.020b2472cefad037]
-src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. Never pastes in PROD sessions (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
-tgt = "Um clique com o botão direito, um clique com o botão do meio ou qualquer um dos dois cola a área de transferência no terminal, como no PuTTY. “Direito: copiar ou colar” funciona como no Windows Terminal: um clique com o botão direito copia a seleção e a limpa, ou cola quando nada está selecionado; só selecionar não copia nada. Várias linhas ou caracteres ocultos ainda aguardam o Enter. Nunca cola em sessões PROD (copiar funciona lá): cole com ⌘V (Ctrl+Shift+V no Windows e no Linux)."
-draft = "machine"
-
 [msg.0223e19b562daa2e]
 src_one = '{n} PROD pane not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
 src_other = '{n} PROD panes not reconnected yet: run "Reconnect this tab" again, or press R in the pane.'
@@ -6697,6 +6692,12 @@ src = "Pause"
 tgt = "Pausar"
 draft = "machine"
 
+[msg.5e1025f418bb7f21]
+ctx = "settings"
+src = "Allow"
+tgt = "Permitir"
+draft = "machine"
+
 [msg.5e142d0e40fb2aa1]
 src = "May be sent unencrypted (plain FTP, Telnet, serial consoles)"
 tgt = "Pode ser enviada sem criptografia (FTP simples, Telnet, consoles seriais)"
@@ -6738,6 +6739,11 @@ draft = "machine"
 [msg.5ee344be194992ec]
 src = "Approve this command, and the same command again without a card for:"
 tgt = "Aprovar este comando, e o mesmo comando de novo sem cartão por:"
+draft = "machine"
+
+[msg.5eed5aac239a84c5]
+src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
+tgt = "Desativado: um clique direito nunca cola em uma sessão PROD. Ativado: lá ele também faz o que “Colar com o mouse” diz. O clique que traz o terminal para a frente só o seleciona, e texto com uma quebra de linha ou um caractere oculto é mostrado antes: Enter cola, Esc cancela. Um clique do meio nunca cola em PROD."
 draft = "machine"
 
 [msg.5efe5942921c9f5e]
@@ -6899,6 +6905,12 @@ draft = "machine"
 ctx = "tab menu"
 src = "Open a SOCKS proxy on this computer"
 tgt = "Abrir um proxy SOCKS neste computador"
+draft = "machine"
+
+[msg.61150fe146b24202]
+ctx = "settings"
+src = "Cancel"
+tgt = "Cancelar"
 draft = "machine"
 
 [msg.6141ec8e75904eb5]
@@ -8152,6 +8164,12 @@ src = "{address} presented a different certificate from the one you trusted. Som
 tgt = "{address} apresentou um certificado diferente daquele em que você confiou. Alguém pode estar interceptando a conexão. Nada foi enviado."
 draft = "machine"
 
+[msg.73721a7f468051dc]
+ctx = "setting search words"
+src = "prod, production, paste, right click, mouse, clipboard, safety"
+tgt = "prod, produção, colar, clique direito, mouse, área de transferência, segurança"
+draft = "machine"
+
 [msg.739897d5b219277e]
 src = "Jump {n} of {total}: {address}"
 tgt = "Jump host {n} de {total}: {address}"
@@ -8551,6 +8569,11 @@ draft = "machine"
 [msg.785eae4dd8008158]
 src = "Quit and keep the copies"
 tgt = "Sair e manter as cópias"
+draft = "machine"
+
+[msg.786ba53541dc759a]
+src = "Allow right-click paste in PROD tabs"
+tgt = "Permitir colar com o clique direito em abas PROD"
 draft = "machine"
 
 [msg.7872a6ff93b93a15]
@@ -11407,6 +11430,11 @@ src = "{paste}: paste the text as shown   ·   {next}: next line   ·   {esc}: b
 tgt = "{paste}: colar o texto como mostrado   ·   {next}: próxima linha   ·   {esc}: voltar"
 draft = "machine"
 
+[msg.a2f003d68133dbd1]
+src = "Let a right click type into production?"
+tgt = "Deixar um clique direito digitar em produção?"
+draft = "machine"
+
 [msg.a2f97d18b02835ea]
 src = "If you trust it, MyXterm connects again and only accepts this certificate: once, or from now on for this host and port. Compare the fingerprint with the one its administrator sees."
 tgt = "Se você confiar nele, o MyXterm conecta novamente e aceita só este certificado: uma vez ou, daqui em diante, para este host e porta. Compare a impressão digital com a que o administrador dele vê."
@@ -12728,6 +12756,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "Portas"
+draft = "machine"
+
+[msg.b52c2c76de4a6e03]
+src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).'
+tgt = "Um clique com o botão direito, um clique com o botão do meio ou qualquer um dos dois cola a área de transferência no terminal, como no PuTTY. “Direito: copiar ou colar” funciona como no Windows Terminal: um clique com o botão direito copia a seleção e a limpa, ou cola quando nada está selecionado; só selecionar não copia nada. Várias linhas ou caracteres ocultos ainda aguardam o Enter. Em sessões PROD só cola se você permitir abaixo (copiar funciona lá): cole com ⌘V (Ctrl+Shift+V no Windows e no Linux)."
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]

@@ -58,15 +58,17 @@ pub fn strict_paste(prod: bool, admin: bool) -> bool {
 
 /// M1: mouse and right-click paste are refused for PROD only. An ADMIN pane follows the user's own setting: a
 /// paste by the user's explicit click into their own elevated shell is the same act as typing it, and the strict
-/// rule above still guards it.
-pub fn mouse_paste_refused(prod: bool, admin: bool) -> bool {
+/// rule above still guards it. `prod_right_allowed`: this click is a right click and the user turned on "Allow
+/// right-click paste in PROD tabs" (issue #467, off by default). A middle click is never allowed in PROD: it is also
+/// the wheel, pressed by accident while scrolling.
+pub fn mouse_paste_refused(prod: bool, admin: bool, prod_right_allowed: bool) -> bool {
     let _ = admin;
-    prod
+    prod && !prod_right_allowed
 }
 
-/// S1: in an ADMIN pane, the click that brings the pane forward does not paste.
-pub fn activation_click_pastes(admin: bool, was_focused: bool) -> bool {
-    was_focused || !admin
+/// S1: in an ADMIN or PROD pane, the click that brings the pane forward does not paste.
+pub fn activation_click_pastes(prod: bool, admin: bool, was_focused: bool) -> bool {
+    was_focused || !(prod || admin)
 }
 
 /// The window title: `app`, after "Administrator: " when MyXterm runs elevated (M6).
@@ -251,9 +253,9 @@ mod tests {
         ] {
             assert!(!pane_admin(false, token), "{token:?}");
         }
-        assert!(mouse_paste_refused(true, false));
+        assert!(mouse_paste_refused(true, false, false));
         assert!(strict_paste(true, false));
-        assert!(!mouse_paste_refused(false, false));
+        assert!(!mouse_paste_refused(false, false, false));
     }
 
     /// T1, the property half: no session field can produce or remove ADMIN. `pane_admin` reads no session at all,
@@ -295,10 +297,15 @@ mod tests {
     /// value is in terminal_view's `click_paste` tests, fed by this predicate).
     #[test]
     fn mouse_paste_is_refused_for_prod_only() {
-        assert!(!mouse_paste_refused(false, true));
-        assert!(mouse_paste_refused(true, false));
-        assert!(mouse_paste_refused(true, true));
-        assert!(!mouse_paste_refused(false, false));
+        // Issue #467: the user's own switch lets a right click paste in PROD, and changes nothing elsewhere.
+        for admin in [false, true] {
+            assert!(!mouse_paste_refused(true, admin, true));
+            assert!(!mouse_paste_refused(false, admin, true));
+        }
+        assert!(!mouse_paste_refused(false, true, false));
+        assert!(mouse_paste_refused(true, false, false));
+        assert!(mouse_paste_refused(true, true, false));
+        assert!(!mouse_paste_refused(false, false, false));
     }
 
     /// T6: ADMIN panes are excluded from multi-input like PROD.
@@ -313,9 +320,11 @@ mod tests {
 
     #[test]
     fn the_activation_click_never_pastes_into_admin() {
-        assert!(!activation_click_pastes(true, false));
-        assert!(activation_click_pastes(true, true));
-        assert!(activation_click_pastes(false, false));
+        for (prod, admin) in [(false, true), (true, false), (true, true)] {
+            assert!(!activation_click_pastes(prod, admin, false));
+            assert!(activation_click_pastes(prod, admin, true));
+        }
+        assert!(activation_click_pastes(false, false, false));
     }
 
     /// T11: the title prefix when MyXterm runs elevated.

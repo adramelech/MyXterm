@@ -894,6 +894,9 @@ pub struct Workspace {
     /// Issue #391: the I-beam pointer over terminal text.
     text_pointer: bool,
     mouse_paste: crate::app_settings::MousePaste,
+    /// "Allow right-click paste in PROD tabs" (issue #467), and whether its row asks to confirm right now.
+    prod_right_paste: bool,
+    prod_right_paste_ask: bool,
     /// "New tab button" (issue #356): what a click on "+" opens, and the saved session for `PlusOpens::Saved`.
     plus_opens: crate::app_settings::PlusOpens,
     plus_session: Option<String>,
@@ -1324,6 +1327,11 @@ impl Workspace {
                 crate::terminal_view::set_text_pointer(settings.text_pointer);
                 settings.text_pointer
             },
+            prod_right_paste: {
+                crate::terminal_view::set_right_paste_in_prod(settings.prod_right_paste);
+                settings.prod_right_paste
+            },
+            prod_right_paste_ask: false,
             mouse_paste: {
                 crate::terminal_view::set_mouse_paste(settings.mouse_paste);
                 settings.mouse_paste
@@ -9460,6 +9468,7 @@ impl Workspace {
             copy_on_select: self.copy_on_select,
             text_pointer: self.text_pointer,
             mouse_paste: self.mouse_paste,
+            prod_right_paste: self.prod_right_paste,
             ctrl_page_switches_tabs: self.ctrl_page_tabs,
             alt_digits_switch_tabs: self.alt_digit_tabs,
             confirm_close_live: self.confirm_close,
@@ -14499,6 +14508,57 @@ mod settings_scroll_ui_tests {
             s.handle.offset().y < px(0.0),
             "the wheel moves the settings page"
         );
+    }
+
+    #[test]
+    fn right_click_paste_in_prod_is_allowed_only_after_the_question() {
+        in_profile("workspace::settings_scroll_ui_tests::prod_right_paste_child");
+    }
+
+    /// Issue #467: the switch only asks; "Allow" turns the setting on and saves it, Cancel and leaving the page don't.
+    /// Turning it off asks nothing.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by right_click_paste_in_prod_is_allowed_only_after_the_question"]
+    fn prod_right_paste_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        // Only this row, so it is on screen.
+        ws.update(cx, |ws, cx| {
+            let search = ws.settings_search.clone().expect("the search field");
+            search.update(cx, |i, cx| i.set_text("right-click paste in PROD", cx));
+            cx.notify();
+        });
+        cx.run_until_parked();
+        // The last button of the row's control, or its first.
+        let click = |last: bool, cx: &mut VisualTestContext| {
+            let b = cx
+                .debug_bounds("setting-control-prod_right_paste")
+                .expect("the row");
+            let x = if last {
+                b.right() - px(16.0)
+            } else {
+                b.left() + px(16.0)
+            };
+            cx.simulate_click(gpui::point(x, b.center().y), Modifiers::none());
+            cx.run_until_parked();
+        };
+        let state = |cx: &mut VisualTestContext| {
+            let (on, ask) =
+                ws.read_with(cx, |ws, _| (ws.prod_right_paste, ws.prod_right_paste_ask));
+            (on, ask, crate::app_settings::load().0.prod_right_paste)
+        };
+        assert_eq!(state(cx), (false, false, false));
+        click(true, cx);
+        assert_eq!(state(cx), (false, true, false), "asks first");
+        ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+        cx.run_until_parked();
+        assert_eq!(state(cx), (false, false, false), "a new visit starts over");
+        click(true, cx);
+        click(true, cx);
+        assert_eq!(state(cx), (true, false, true), "Allow");
+        click(true, cx);
+        assert_eq!(state(cx), (false, false, false), "off at once");
     }
 
     #[test]

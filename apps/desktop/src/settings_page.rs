@@ -144,7 +144,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 57] = [
+pub(crate) const SETTINGS: [SettingDef; 58] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -524,12 +524,28 @@ pub(crate) const SETTINGS: [SettingDef; 57] = [
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Paste with the mouse").into()),
         help: Msg(|| {
-            tr!("A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. \"Right: copy or paste\" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. Never pastes in PROD sessions (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).").into()
+            tr!("A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. \"Right: copy or paste\" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions it pastes only if you allow it below (copying works there): paste with ⌘V (Ctrl+Shift+V on Windows and Linux).").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
                 "putty, paste, copy, right click, middle click, mouse, clipboard, button, windows terminal"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // Issue #467 (UI_SPEC §5): off by default, and turning it on asks first.
+    SettingDef {
+        id: "prod_right_paste",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Allow right-click paste in PROD tabs").into()),
+        help: Msg(|| {
+            tr!("Off: a right click never pastes in a PROD session. On: it does what \"Paste with the mouse\" says there too. The click that brings the terminal forward only selects it, and text with a line break or a hidden character is shown first: Enter pastes, Esc cancels. A middle click never pastes in PROD.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "prod, production, paste, right click, mouse, clipboard, safety"
             )
         }),
         needs: Needs::Now,
@@ -1105,6 +1121,7 @@ impl Policy {
 impl Workspace {
     pub(super) fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
+        self.prod_right_paste_ask = false;
         self.env_labels_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1190,6 +1207,7 @@ impl Workspace {
             "text_pointer" => self.text_pointer != d.text_pointer,
             "agents_enabled" => self.agents_enabled != d.agents_enabled,
             "mouse_paste" => self.mouse_paste != d.mouse_paste,
+            "prod_right_paste" => self.prod_right_paste != d.prod_right_paste,
             "ctrl_page_tabs" => self.ctrl_page_tabs != d.ctrl_page_switches_tabs,
             "alt_digit_tabs" => self.alt_digit_tabs != d.alt_digits_switch_tabs,
             "confirm_close" => self.confirm_close != d.confirm_close_live,
@@ -1265,6 +1283,7 @@ impl Workspace {
                 self.text_pointer = d.text_pointer;
                 crate::terminal_view::set_text_pointer(self.text_pointer);
             }
+            "prod_right_paste" => self.set_prod_right_paste(d.prod_right_paste),
             "mouse_paste" => {
                 self.mouse_paste = d.mouse_paste;
                 crate::terminal_view::set_mouse_paste(self.mouse_paste);
@@ -1475,6 +1494,13 @@ impl Workspace {
                 .text_size(px(size::UI_TEXT))
                 .child(page),
         )
+    }
+
+    /// Issue #467. Turning it on is the "Allow" button's alone.
+    fn set_prod_right_paste(&mut self, on: bool) {
+        self.prod_right_paste = on;
+        self.prod_right_paste_ask = false;
+        crate::terminal_view::set_right_paste_in_prod(on);
     }
 
     fn setting_row(
@@ -1750,6 +1776,60 @@ impl Workspace {
                             .copied()
                             .unwrap_or_default();
                         crate::terminal_view::set_mouse_paste(ws.mouse_paste);
+                    },
+                )
+                .into_any_element(),
+            "prod_right_paste" if self.prod_right_paste_ask && locked.is_none() => div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_2()
+                .child(
+                    div()
+                        .text_color(c(color::WARN))
+                        .child(tr!("Let a right click type into production?")),
+                )
+                .child(
+                    Self::button_kind(
+                        "prod-right-paste-cancel",
+                        "close",
+                        tr!(button, ctx = "settings", "Cancel"),
+                        ButtonKind::Ghost,
+                    )
+                    .on_click(cx.listener(|ws, _, _, cx| {
+                        ws.prod_right_paste_ask = false;
+                        cx.notify();
+                    })),
+                )
+                .child(
+                    Self::button_kind(
+                        "prod-right-paste-allow",
+                        "check",
+                        tr!(button, ctx = "settings", "Allow"),
+                        ButtonKind::Ghost,
+                    )
+                    .on_click(cx.listener(|ws, _, _, cx| {
+                        ws.set_prod_right_paste(true);
+                        ws.save_settings();
+                        cx.notify();
+                    })),
+                )
+                .into_any_element(),
+            "prod_right_paste" => self
+                .switch(
+                    "set-prod-right-paste",
+                    self.prod_right_paste,
+                    locked.is_none(),
+                    cx,
+                    |ws, _, cx| {
+                        if ws.prod_right_paste {
+                            ws.set_prod_right_paste(false);
+                            ws.save_settings();
+                        } else {
+                            // Only "Allow" turns it on (issue #467).
+                            ws.prod_right_paste_ask = true;
+                        }
+                        cx.notify();
                     },
                 )
                 .into_any_element(),
@@ -2790,7 +2870,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 57] = [
+const SETTING_RESET_IDS: [&str; 58] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2817,6 +2897,7 @@ const SETTING_RESET_IDS: [&str; 57] = [
     "reset-copy-on-select",
     "reset-text-pointer",
     "reset-mouse-paste",
+    "reset-prod-right-paste",
     "reset-ctrl-page-tabs",
     "reset-alt-digit-tabs",
     "reset-confirm-close",
