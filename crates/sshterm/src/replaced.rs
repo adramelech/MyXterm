@@ -2,11 +2,12 @@
 //! host (the tab's own reconnect, another tab, a tunnel) takes the host into
 //! [`Target::replaced`](crate::Target::replaced), so its key counts as trusted just now. Two holds, ended separately:
 //!
-//! - **Stored secrets**: none goes to the host by itself until a person answered a credential card for that very hop
-//!   on a connection that got through. A server that lets anyone in (`none`, any key) never ends it: for a session that
-//!   only uses keys it lasts until the app exits.
+//! - **Stored secrets**: none goes to the host by itself until a person's answer was sent to that very hop (a password,
+//!   keyboard-interactive answers, "send the stored password: yes") on a connection that got through. A server that
+//!   lets anyone in (`none`, any key) never ends it, nor does a key file's passphrase, which stays on this machine: for
+//!   a session that only uses keys it lasts until the app exits. AI agents' connections ask [`holds_secrets`].
 //! - **What the session does by itself** (remote command, X11, remote forwards): withheld on the first connection
-//!   somebody was there for that got through, unless a card was answered for the target; the next one does it.
+//!   somebody was there for that got through, unless such an answer went to the target; the next one does it.
 //!
 //! Memory only: one entry per host.
 
@@ -68,8 +69,14 @@ pub fn pending_for(t: &Target) -> Vec<ReplacedHost> {
         .collect()
 }
 
-/// A connection somebody was there for got through `hops`; `answered` are the indexes of the hops for which a person
-/// answered a credential card on it. Only the hops that took the replaced key as trusted just now count.
+/// Whether no stored secret may go to `host:port` yet. For connections that don't take the replaced key as trusted just
+/// now: an AI agent's, which verifies it against the grant's pin (HOST_KEY_REPLACE_R3 N2).
+pub fn holds_secrets(host: &str, port: u16) -> bool {
+    pending().iter().any(|e| e.host.is(host, port))
+}
+
+/// A connection somebody was there for got through `hops`; `answered` are the indexes of the hops a person's answer
+/// was sent to on it. Only the hops that took the replaced key as trusted just now count.
 pub(crate) fn connected(hops: &[HopInfo], answered: &HashSet<usize>) {
     pending().retain_mut(|e| {
         let carried = |h: &HopInfo| {
@@ -128,7 +135,7 @@ mod tests {
         }
     }
 
-    /// A replaced host stays pending until a person answered a card for that very hop on a connection that carried it,
+    /// A replaced host stays pending until a person's answer went to that very hop on a connection that carried it,
     /// whatever else connects; another port of the same host is another host key.
     #[test]
     fn only_an_answered_card_for_that_hop_ends_the_stored_secret_hold() {
@@ -143,6 +150,8 @@ mod tests {
         let mut via = other.clone();
         via.jumps = vec![t.hop.clone()];
         assert_eq!(pending_for(&via).len(), 1, "as a jump host too");
+        assert!(holds_secrets("REPLACED-a.lab.example", 2222));
+        assert!(!holds_secrets(HOST, 22));
         connected(
             &[hop(HOST, 2222, HostKeyStatus::Known)],
             &HashSet::from([0]),
@@ -160,6 +169,7 @@ mod tests {
         assert!(!used(HOST, 2222), "replaced again: a new first use");
         connected(&carried, &HashSet::from([0]));
         assert!(pending_for(&t).is_empty());
+        assert!(!holds_secrets(HOST, 2222));
         assert!(!used(HOST, 2222));
         assert!(note(HOST, 2222));
         withdraw(HOST, 2222);

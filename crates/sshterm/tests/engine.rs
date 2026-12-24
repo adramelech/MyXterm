@@ -714,6 +714,89 @@ fn a_connection_let_in_without_a_card_never_frees_the_stored_password() {
     }
 }
 
+/// HOST_KEY_REPLACE_R3 N1: a key file's passphrase stays on this machine, so typing it says nothing about the host. An
+/// interceptor that accepts the key and then asks for the password still gets nothing: the vault isn't read.
+#[test]
+fn a_key_files_passphrase_never_frees_the_stored_password() {
+    use russh::keys::ssh_key::{Cipher, Kdf};
+    const PASS: &str = "correct horse";
+    let key = ed25519(35);
+    let accepts_key = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::PublicKey],
+            accepted_key: Some(key.public_key().clone()),
+            ..Default::default()
+        },
+    );
+    let port = accepts_key.port();
+    let dir = tempfile::tempdir().unwrap();
+    let locked = key
+        .encrypt_with(
+            Cipher::Aes256Ctr,
+            Kdf::Bcrypt {
+                salt: vec![7u8; 16],
+                rounds: 4,
+            },
+            0x1234_5678,
+            PASS.as_bytes(),
+        )
+        .unwrap();
+    let mut t = target(&accepts_key, "alice", known_hosts(dir.path(), &accepts_key));
+    t.hop.identity_files = vec![support::write_key(dir.path(), "id_locked", &locked)];
+    let (store, id) = vault(dir.path(), &["127.0.0.1"], RIGHT, None);
+    let counting = Arc::new(Counting {
+        inner: store,
+        reads: AtomicUsize::new(0),
+    });
+    let sign_in = |t: &Target| {
+        let (broker, rx) = UiBroker::new(t, Some(plan(&id, None)), Some(counting.clone()));
+        let log = pane(rx, |card| match &card.ask {
+            Ask::Ssh(p) if p.kind.tag() == PromptKindTag::KeyPassphrase => {
+                Reply::Answer(Answer::Secret(Secret::new(PASS)))
+            }
+            Ask::Ssh(p) if p.kind == PromptKind::Password => {
+                Reply::Answer(Answer::Secret(Secret::new(RIGHT)))
+            }
+            _ => Reply::Answer(Answer::Cancel),
+        });
+        let spec = myxterm_sshterm::stream_spec(t, broker, (100, 30));
+        let session = Session::spawn_stream(spec, SIZE, |_| {}).unwrap();
+        wait_for("connected", || *log.connected.lock().unwrap() == 1);
+        (session, log)
+    };
+    assert!(myxterm_sshterm::replaced::note("127.0.0.1", port));
+    let (s, log) = sign_in(&pending(&t));
+    let cards = log.cards();
+    assert_eq!(cards.len(), 1, "{cards:?}");
+    assert!(cards[0].starts_with("passphrase hop0"), "{cards:?}");
+    drop(s);
+    assert!(is_pending(&t), "nothing was sent to the host");
+    wait_for("the first connection's end", || {
+        accepts_key.count("session:end") == 1
+    });
+    drop(accepts_key);
+
+    // The same host, key and port: now it asks for a password.
+    let server = TestServer::start(
+        1,
+        ServerOpts {
+            methods: vec![MethodKind::Password],
+            password: Some(RIGHT.into()),
+            port: Some(port),
+            ..Default::default()
+        },
+    );
+    let (s, log) = sign_in(&pending(&t));
+    assert_eq!(counting.reads.load(Ordering::SeqCst), 0);
+    let cards = log.cards();
+    assert_eq!(cards.len(), 1, "{cards:?}");
+    assert!(cards[0].starts_with("password hop0"), "{cards:?}");
+    assert_eq!(server.count("auth:password:alice:ok"), 1);
+    drop(s);
+    assert!(!is_pending(&t), "the typed password ended it");
+}
+
 /// HOST_KEY_REPLACE_R2 MF1: a card answered for another hop ends nothing for this one, nor does a tab that opens on
 /// another tab's connection after the host was replaced again.
 #[test]

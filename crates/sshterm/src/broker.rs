@@ -665,8 +665,8 @@ struct State {
     /// A card that asks for a credential (password, passphrase, keyboard-interactive, "send the stored password?")
     /// went to the pane.
     asked_for_credentials: bool,
-    /// Hops for which a person answered such a card (not cancelled, not skipped): what ends the holds after a replaced
-    /// host key (HOST_KEY_REPLACE_R2 MF1).
+    /// Hops a person's answer was sent to (a password, keyboard-interactive answers, "send the stored password: yes"):
+    /// what ends the holds after a replaced host key (HOST_KEY_REPLACE_R2 MF1, R3 N1).
     answered: HashSet<usize>,
 }
 
@@ -916,8 +916,17 @@ impl UiBroker {
 
     async fn ask(&self, ask: Ask, note: Option<String>, remember: RememberOffer) -> Reply {
         let credential = !matches!(&ask, Ask::Ssh(p) if p.kind.tag() == PromptKindTag::HostKey);
+        // The hop the answer goes to. A key file's passphrase stays on this machine: it says nothing about the host
+        // (HOST_KEY_REPLACE_R3 N1).
         let hop = match &ask {
-            Ask::Ssh(p) if credential => Some(p.hop.index),
+            Ask::Ssh(p)
+                if matches!(
+                    p.kind.tag(),
+                    PromptKindTag::Password | PromptKindTag::KeyboardInteractive
+                ) =>
+            {
+                Some(p.hop.index)
+            }
             Ask::ConfirmRelease { hop, .. } => Some(hop.index),
             _ => None,
         };
