@@ -87,7 +87,7 @@ turns it on) asks for typing on every host. The card names the hop, both fingerp
 goes, is rewritten or stays. Certificate-authority and pattern lines, a read-only file and a file that changed meanwhile are refused on the card with the reason.
 Another failure under the open step discards it. After a replace the host counts as just trusted until a person's answer was sent to that hop
 (a password, keyboard-interactive answers, "send the stored password: yes"; a key file's passphrase stays local and doesn't count) on a connection that
-got through (memory only: at most until the app exits): no saved password goes to it by itself, on an AI agent's connection either. The first
+got through (memory only: at most until the app exits): no saved password goes to it by itself, whatever connects (a tab of either engine, a tunnel, a run-on job, an AI agent). The first
 attended connection to it runs no remote command, sets up no X11 and starts no remote forward, unless such an answer was sent to it; a note says
 so, and the next connection does them. The strip says "host key replaced HH:MM". Agent grants and run-on pins are not updated: they keep failing closed.
 Removing lines on "SSH keys and known hosts" follows the same rule: typed for a PROD host's line and for lines with a wildcard or a negation, otherwise the button

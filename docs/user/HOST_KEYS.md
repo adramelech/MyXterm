@@ -32,15 +32,16 @@ wildcard covers the host, when the file can't be written, and when it changed wh
 
 **After a replace** MyXterm is careful with that host until you act:
 
-- Tabs and tunnels of the built-in SSH engine, and AI agents, send it no saved password by themselves until you have
-  answered a sign-in question of that host (a password or a code) and the connection got through. A key's passphrase
-  doesn't count: it stays on your computer and says nothing about the host. If only a key signs you in, this lasts
-  until you close MyXterm.
+- MyXterm sends it no saved password by itself until you have answered a sign-in question of that host (a password or a
+  code) in a tab or tunnel of the built-in SSH engine and the connection got through. This holds for tabs of both SSH
+  engines, tunnels, "Run on hosts" and AI agents. A key's passphrase doesn't count: it stays on your computer and says nothing
+  about the host. If only a key signs you in, this lasts until you close MyXterm.
 - The first connection doesn't run the session's remote command, sets up no X11 forwarding and starts no remote
   port forward, unless you answered such a question while it signed in. The tab says so. Reconnect to have them.
 
-This care does not cover a "Run on hosts" job you start after the replace, nor tabs that use the system OpenSSH: both
-trust the recorded key and send the saved password the session is set to use.
+A tab that uses the system OpenSSH asks for the password then and says why; typing it there doesn't end the hold. A
+"Run on hosts" job doesn't run on such a host when it needs the saved password: the host's row says to sign in from a
+tab first, and the other hosts run.
 
 ## Remove a recorded key
 
