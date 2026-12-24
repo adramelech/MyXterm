@@ -27,6 +27,16 @@ fn mouse_paste_labels() -> [&'static str; crate::app_settings::MousePaste::ALL.l
     ]
 }
 
+/// The "Sharp RDP picture on scaled displays" choices, in [`crate::app_settings::RdpSharp::ALL`] order (checked when
+/// compiling).
+fn rdp_sharp_labels() -> [&'static str; crate::app_settings::RdpSharp::ALL.len()] {
+    [
+        tr!(ctx = "sharp rdp picture", "Automatic"),
+        tr!(ctx = "sharp rdp picture", "Always"),
+        tr!(ctx = "sharp rdp picture", "Never"),
+    ]
+}
+
 /// The "Tab width" choices, in [`crate::app_settings::TabWidth::ALL`] order (checked when compiling).
 /// "SOCKS proxy on PROD" (issue #335): ask twice, or off.
 fn prod_socks_labels() -> [&'static str; 2] {
@@ -144,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 58] = [
+pub(crate) const SETTINGS: [SettingDef; 59] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -864,6 +874,22 @@ pub(crate) const SETTINGS: [SettingDef; 58] = [
         }),
         needs: Needs::Reconnect,
     },
+    // Issue #354.
+    SettingDef {
+        id: "rdp_sharp",
+        section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Sharp RDP picture on scaled displays").into()),
+        help: Msg(|| {
+            tr!("When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+            )
+        }),
+        needs: Needs::Reconnect,
+    },
     // Issue #356.
     SettingDef {
         id: "plus_opens",
@@ -1239,6 +1265,7 @@ impl Workspace {
             "vnc_client" => self.vnc_client != d.vnc_client,
             "vnc_viewer" => crate::remote_desktop::vnc_viewer() != d.vnc_viewer,
             "rdp_clipboard" => self.rdp_clipboard != d.rdp_clipboard,
+            "rdp_sharp" => self.rdp_sharp != d.rdp_sharp,
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
@@ -1319,6 +1346,10 @@ impl Workspace {
             "rdp_clipboard" => {
                 self.rdp_clipboard = d.rdp_clipboard;
                 crate::rdp_view::set_clipboard_allowed(self.rdp_clipboard);
+            }
+            "rdp_sharp" => {
+                self.rdp_sharp = d.rdp_sharp;
+                crate::rdp_view::set_sharp(self.rdp_sharp);
             }
             "restore_last_session" => self.set_restore_last(d.restore_last_session),
             "option_as_meta" => {
@@ -1972,6 +2003,25 @@ impl Workspace {
                 )
                 .into_any_element()
             }
+            "rdp_sharp" => self
+                .segments(
+                    "set-rdp-sharp",
+                    &rdp_sharp_labels(),
+                    crate::app_settings::RdpSharp::ALL
+                        .iter()
+                        .position(|c| *c == self.rdp_sharp)
+                        .unwrap_or(0),
+                    locked.is_none(),
+                    cx,
+                    |ws, i| {
+                        ws.rdp_sharp = crate::app_settings::RdpSharp::ALL
+                            .get(i)
+                            .copied()
+                            .unwrap_or_default();
+                        crate::rdp_view::set_sharp(ws.rdp_sharp);
+                    },
+                )
+                .into_any_element(),
             "rdp_clipboard" => self
                 .switch(
                     "set-rdp-clipboard",
@@ -2910,7 +2960,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 58] = [
+const SETTING_RESET_IDS: [&str; 59] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -2958,6 +3008,7 @@ const SETTING_RESET_IDS: [&str; 58] = [
     "reset-vnc-client",
     "reset-vnc-viewer",
     "reset-rdp-clipboard",
+    "reset-rdp-sharp",
     "reset-plus",
     "reset-tab-width",
     "reset-restore-last",

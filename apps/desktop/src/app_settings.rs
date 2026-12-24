@@ -161,6 +161,21 @@ impl MousePaste {
     }
 }
 
+/// Settings → Remote desktop → "Sharp RDP picture on scaled displays" (issue #354): whether an RDP desktop gets the
+/// display's own pixels and its scale. `Auto`: where stretching blurs (125 %, 150 %, 175 %), not at 200 %.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum RdpSharp {
+    #[default]
+    Auto,
+    Always,
+    Never,
+}
+
+impl RdpSharp {
+    pub const ALL: [RdpSharp; 3] = [RdpSharp::Auto, RdpSharp::Always, RdpSharp::Never];
+}
+
 /// Settings → Terminal → Colour scheme (TERM-126): Automatic follows the theme (MyXterm Night / Day / Night HC);
 /// any other choice stays whatever the theme (UI_SPEC §9: a scheme the user chose never changes by itself).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -313,6 +328,9 @@ pub struct Settings {
     /// "Clipboard in RDP tabs" (docs/design/RDP_CLIPBOARD.md §6). Off: the clipboard channel isn't registered.
     #[serde(default = "yes")]
     pub rdp_clipboard: bool,
+    /// "Sharp RDP picture on scaled displays" (issue #354).
+    #[serde(default)]
+    pub rdp_sharp: RdpSharp,
     /// Workspaces (WS-001): reopen the tabs of the last run as cold tabs (nothing connects). Off by default; turning it
     /// off deletes `last-session.toml`.
     #[serde(default)]
@@ -637,6 +655,7 @@ impl Default for Settings {
             ctrl_c_copies: false,
             ctrl_v_pastes: false,
             rdp_clipboard: true,
+            rdp_sharp: RdpSharp::Auto,
             restore_last_session: false,
             option_as_meta: default_option_as_meta(),
             connect_restored: false,

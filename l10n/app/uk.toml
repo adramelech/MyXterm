@@ -1891,6 +1891,11 @@ src = "Credentials"
 tgt = "Облікові дані"
 draft = "machine"
 
+[msg.1abb657eb166b2f9]
+src = "Sharp RDP picture on scaled displays"
+tgt = "Чітке зображення RDP на екранах із масштабом"
+draft = "machine"
+
 [msg.1ac73c9209536239]
 src = "the host name can only contain letters a-z, digits, dots, hyphens and underscores"
 tgt = "ім’я хоста може містити лише літери a-z, цифри, крапки, дефіси та підкреслення"
@@ -3355,6 +3360,11 @@ draft = "machine"
 [msg.2df72a550337db48]
 src = "Include preview builds"
 tgt = "Включати попередні збірки"
+draft = "machine"
+
+[msg.2e1bff5a01be0aa8]
+src = "Leaves the remote desktop and shows the sign-in card, where you can paste a password. Programs on the remote computer keep running."
+tgt = "Виходить із віддаленого робочого стола й показує картку входу, куди можна вставити пароль. Програми на віддаленому комп’ютері працюють далі."
 draft = "machine"
 
 [msg.2e21f99436622baa]
@@ -14244,6 +14254,12 @@ src = "PROD: MyXterm connects only with TLS, and the desktop opens view-only."
 tgt = "PROD: MyXterm підключається лише з TLS, а робочий стіл відкривається лише для перегляду."
 draft = "machine"
 
+[msg.c94df73bb0c7365b]
+ctx = "setting search words"
+src = "rdp, remote desktop, dpi, scaling, scale, blurry, sharp, retina, hidpi, resolution"
+tgt = "rdp, віддалений робочий стіл, dpi, масштаб, розмито, чітко, retina, hidpi, роздільність"
+draft = "machine"
+
 [msg.c95f161ed777ffed]
 src = "Clear all"
 tgt = "Очистити все"
@@ -14933,6 +14949,11 @@ draft = "machine"
 [msg.d2d25a1bcb6e1817]
 src = "Host key changed: not connecting"
 tgt = "Ключ хоста змінився: підключення не виконується"
+draft = "machine"
+
+[msg.d2ef081c1c8cd97d]
+src = "When your display is scaled, the remote desktop can get all of its pixels and the same scale, so text is as sharp as local text; otherwise a smaller desktop is stretched. Automatic does it at scales such as 125 % and 150 %, Always also at 200 % (Retina), which takes more memory and network. Choose Never if text on an old server is too small. After moving the window to a display with another scale, some remote programs stay blurred until you sign in again."
+tgt = "Якщо для вашого екрана задано масштаб, віддалений робочий стіл може отримати всі його пікселі й той самий масштаб, і текст буде таким само чітким, як локальний; інакше розтягується робочий стіл меншого розміру. «Автоматично» робить це за масштабу на кшталт 125 % і 150 %, «Завжди» — також за 200 % (Retina), що потребує більше пам’яті й трафіку. Виберіть «Ніколи», якщо текст на старому сервері надто дрібний. Після перенесення вікна на екран з іншим масштабом деякі віддалені програми залишаються розмитими, доки ви не ввійдете знову."
 draft = "machine"
 
 [msg.d2f7f4a507d2dbf4]
@@ -17838,6 +17859,12 @@ src = "Open"
 tgt = "Відкрити"
 draft = "machine"
 
+[msg.f994303bf6dc6d3a]
+ctx = "sharp rdp picture"
+src = "Always"
+tgt = "Завжди"
+draft = "machine"
+
 [msg.f9ae87c52350a12e]
 src = "Connected, but MyXterm couldn't note that {address} uses TLS: {e}"
 tgt = "Підключено, але MyXterm не зміг записати, що {address} використовує TLS: {e}"
@@ -17857,6 +17884,12 @@ draft = "machine"
 [msg.f9d6ebc17bb18313]
 src = "Multi-input needs two or more panes: split the tab first."
 tgt = "Для групового введення потрібні дві панелі або більше: спершу розділіть вкладку."
+draft = "machine"
+
+[msg.f9e57b14cc761baf]
+ctx = "sharp rdp picture"
+src = "Never"
+tgt = "Ніколи"
 draft = "machine"
 
 [msg.f9e9c235944feab9]
@@ -18010,6 +18043,12 @@ draft = "machine"
 [msg.fbc04d4be6be7ab5]
 src = "written, not verified: {reason}"
 tgt = "записано, не перевірено: {reason}"
+draft = "machine"
+
+[msg.fc0828e3cc0ee9d6]
+ctx = "sharp rdp picture"
+src = "Automatic"
+tgt = "Автоматично"
 draft = "machine"
 
 [msg.fc2401c117bcd7fd]

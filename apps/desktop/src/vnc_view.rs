@@ -26,7 +26,6 @@ use gpui::{
     Window, canvas, div, prelude::*, px, size as gsize,
 };
 use myxterm_l10n::tr;
-use myxterm_remote_display::fit::Fit;
 use myxterm_remote_display::framebuffer::Rect;
 use myxterm_remote_display::supervisor::Update;
 use myxterm_sessions::{Entry, Kind, VNC_PORT};
@@ -462,8 +461,10 @@ pub struct VncView {
     remote: (u16, u16),
     tiles: Vec<Tile>,
     retired: Vec<Arc<RenderImage>>,
-    generation: u64,
+    uploaded: tiles::Uploaded,
     bounds: Rc<Cell<Bounds<Pixels>>>,
+    /// The window's device pixels per layout px when the pane was last laid out (0 before that).
+    device: Rc<Cell<f32>>,
     /// An input-method composition in progress.
     marked: Option<String>,
     notice: Option<(String, bool)>,
@@ -661,8 +662,9 @@ impl VncView {
             remote: (0, 0),
             tiles: Vec::new(),
             retired: Vec::new(),
-            generation: 0,
+            uploaded: tiles::Uploaded::default(),
             bounds: Rc::new(Cell::new(Bounds::default())),
+            device: Rc::new(Cell::new(0.0)),
             marked: None,
             notice: None,
             cut_text_noted: false,
@@ -2207,14 +2209,7 @@ impl VncView {
         if !matches!(self.phase, Phase::Connected) || self.remote.0 == 0 {
             return None;
         }
-        let b = self.bounds.get();
-        let fit = Fit::new(
-            f32::from(b.size.width),
-            f32::from(b.size.height),
-            self.remote.0,
-            self.remote.1,
-        );
-        Some(fit.to_remote(f32::from(pos.x - b.origin.x), f32::from(pos.y - b.origin.y)))
+        Some(tiles::place(self.bounds.get(), self.remote, self.device.get()).to_remote(pos))
     }
 
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -2443,8 +2438,9 @@ impl VncView {
         let Some(s) = &self.session else { return };
         let tiles = &mut self.tiles;
         let retired = &mut self.retired;
-        let generation = &mut self.generation;
-        s.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, generation));
+        let uploaded = &mut self.uploaded;
+        let exact = tiles::place(self.bounds.get(), self.remote, self.device.get()).exact;
+        s.with_framebuffer(|fb| tiles::upload(fb, tiles, retired, uploaded, exact));
     }
 
     #[cfg(test)]
@@ -3569,6 +3565,8 @@ impl Render for VncView {
         };
         let remote = self.remote;
         let bounds_cell = self.bounds.clone();
+        let device_cell = self.device.clone();
+        let uploaded = self.uploaded;
         // The strip's level from the last frame's width; a new width that changes it draws once more (review
         // VNC-VIEW-R1 M6).
         let extra = self.strip_extra(&mut crate::strip_fit::Shaper { window });
@@ -3577,8 +3575,13 @@ impl Render for VncView {
         let input_entity = cx.entity();
         let input_focus = self.focus.clone();
         let surface = canvas(
-            move |bounds, _, cx| {
+            move |bounds, window, cx| {
                 bounds_cell.set(bounds);
+                let device = window.scale_factor();
+                device_cell.set(device);
+                if connected && uploaded.outdated(bounds, remote, device) {
+                    cx.notify(me);
+                }
                 if strip_level(f32::from(bounds.size.width), extra) != level {
                     cx.notify(me);
                 }

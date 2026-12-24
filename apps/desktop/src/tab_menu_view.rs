@@ -637,7 +637,10 @@ impl Workspace {
                 self.menu_return = None;
                 self.connect_cold(i, workspaces_view::Why::Asked, window, cx);
             }
-            (Action::Reconnect, Some(i)) => self.reconnect_dropped(self.strip_of(i), cx),
+            (Action::Reconnect, Some(i)) => match self.tabs.get(i) {
+                Some(Tab::Rdp(v)) => v.clone().update(cx, |v, cx| v.reconnect(cx)),
+                _ => self.reconnect_dropped(self.strip_of(i), cx),
+            },
             (Action::Duplicate, Some(i)) => {
                 self.menu_return = None;
                 self.duplicate_tab(i, window, cx);

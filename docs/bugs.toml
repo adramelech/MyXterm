@@ -5779,6 +5779,24 @@ status = "fixed"
 notes = "Tests: myxterm-terminal keys::tests::alt_keys_reach_the_program_as_escape_and_the_key, app_settings and terminal_view alt tests, gpui_windows myxterm_alt_code_tests (Windows CI). With the setting turned on by hand, nano's Alt shortcuts were seen working on Windows (2026-12-25); the new default and Alt codes were not checked by hand yet."
 
 [[bug]]
+id = "BUG-216"
+title = "RDP tab: a grid of lines and a blurred picture at 125 % display scaling"
+source = "Issue #354 (Windows 11, 125 %)"
+source_url = "https://github.com/adramelech/MyXterm/issues/354"
+report_date = "2026-12-16"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "open"
+# Root cause: the desktop was asked for in logical pixels at 100 % and stretched by the display scale, tile by tile. The
+# GPU blends a stretched tile's edge pixels with whatever lies beside it in the texture atlas, so every tile had a
+# visible rim although the tiles met exactly (the 0.1.5 fix).
+# Fix: the desktop has the pane's device pixels and the OS scale (DesktopScaleFactor), drawn 1:1; every tile's image
+# carries one pixel of its neighbours, so a picture that is still stretched has no rims either. At 200 % only with
+# "Always" (not measured yet, review RDP_SCALED_DPI_354_R1 F2).
+notes = "Reproduced on lab-win11 at 125 % with 0.1.5 (2026-12-21); implemented 2026-12-25, not looked at on a scaled Windows display yet, so not called fixed. Tests: remote_view::tiles::snap_tests, rdp_view::pane_size_tests."
+
+[[bug]]
 id = "BUG-217"
 title = "A jump host never signed in with the key of its own saved session"
 source = "Found while checking issue #460"
