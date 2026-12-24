@@ -46,10 +46,18 @@ fn blamed(output: &str) -> Vec<&str> {
 
 fn same_file(a: &str, b: &Path) -> bool {
     if cfg!(windows) {
-        let norm = |s: &str| s.replace('\\', "/").to_lowercase();
-        return norm(a) == norm(&b.display().to_string());
+        return windows_form(a) == windows_form(&b.display().to_string());
     }
     Path::new(a) == b
+}
+
+/// A Windows path for comparing: OpenSSH for Windows prints it escaped and mixed, `C:\\Users\\ops/.ssh/known_hosts`.
+fn windows_form(path: &str) -> String {
+    let mut out = path.replace('\\', "/").to_lowercase();
+    while out.contains("//") {
+        out = out.replace("//", "/");
+    }
+    out
 }
 
 /// Whether the sentence is shown for a system-OpenSSH tab that ended with `reason` after `output`. `managed`: the file
@@ -105,6 +113,27 @@ mod tests {
             Some(Path::new(MANAGED)),
             portable,
         )
+    }
+
+    /// The line OpenSSH_for_Windows_9.5p2 printed on Windows 11 (2026-12-24): each backslash twice. The sentence never
+    /// came up there, because the path was compared as printed.
+    #[test]
+    fn windows_paths_match_as_ssh_prints_them() {
+        let out = warning(r"C:\\Users\\Ops/.ssh/known_hosts");
+        let files = blamed(&out);
+        assert_eq!(files, [r"C:\\Users\\Ops/.ssh/known_hosts"]);
+        let own = windows_form(r"C:\Users\ops\.ssh\known_hosts");
+        assert_eq!(windows_form(files[0]), own);
+        assert_ne!(windows_form(r"C:\\Users\\other/.ssh/known_hosts"), own);
+        assert_eq!(
+            applies(
+                Some("exit code 255"),
+                || out.clone(),
+                Some(Path::new(r"C:\Users\ops\.ssh\known_hosts")),
+                false
+            ),
+            cfg!(windows)
+        );
     }
 
     /// HOST_KEY_REPLACE_R1 test 19: only status 255, the warning at the end of this attempt's output, the manager's
