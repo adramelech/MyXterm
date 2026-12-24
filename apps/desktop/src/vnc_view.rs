@@ -3564,6 +3564,7 @@ impl Render for VncView {
         let remote = self.remote;
         let bounds_cell = self.bounds.clone();
         let device_cell = self.device.clone();
+        let uploaded = self.uploaded;
         // The strip's level from the last frame's width; a new width that changes it draws once more (review
         // VNC-VIEW-R1 M6).
         let extra = self.strip_extra(&mut crate::strip_fit::Shaper { window });
@@ -3574,7 +3575,11 @@ impl Render for VncView {
         let surface = canvas(
             move |bounds, window, cx| {
                 bounds_cell.set(bounds);
-                device_cell.set(window.scale_factor());
+                let device = window.scale_factor();
+                device_cell.set(device);
+                if connected && uploaded.outdated(bounds, remote, device) {
+                    cx.notify(me);
+                }
                 if strip_level(f32::from(bounds.size.width), extra) != level {
                     cx.notify(me);
                 }

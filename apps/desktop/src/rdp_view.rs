@@ -1500,12 +1500,17 @@ impl RdpView {
         true
     }
 
-    /// The server asks for the advertised text: sent only while this pane still has the keyboard.
+    /// The server asks for the advertised text: sent only while this pane still has the keyboard, and to a PROD host
+    /// only the very text that went through [`Self::before_paste`]: a Paste from the remote's own menu never brings
+    /// text nobody confirmed (UI_SPEC §5, review RDP_WIN_KEY_462_R1 B1).
     fn answer_need_text(&mut self, id: u32, cx: &mut Context<Self>) {
         let text = if self.captured {
-            cx.read_from_clipboard()
-                .and_then(|i| i.text())
-                .filter(|t| clipboard_text_fits(t) && Some(text_hash(t)) != self.remote_echo)
+            cx.read_from_clipboard().and_then(|i| i.text()).filter(|t| {
+                let h = Some(text_hash(t));
+                clipboard_text_fits(t)
+                    && h != self.remote_echo
+                    && (!self.prod || h == self.clip_offered)
+            })
         } else {
             None
         };
@@ -4162,12 +4167,16 @@ impl Render for RdpView {
         let weak = cx.weak_entity();
         let input_entity = cx.entity();
         let input_focus = self.focus.clone();
+        let (uploaded, me) = (self.uploaded, cx.entity_id());
         let surface = canvas(
             move |bounds, window, cx| {
                 let old = bounds_cell.replace(bounds);
                 // Another display scale (the window moved to another screen) needs another desktop too (#354).
                 let device = window.scale_factor();
                 let moved = device_cell.replace(device) != device;
+                if connected && uploaded.outdated(bounds, remote, device) {
+                    cx.notify(me);
+                }
                 if old.size != bounds.size || moved {
                     let weak = weak.clone();
                     cx.defer(move |cx| {
@@ -5713,6 +5722,45 @@ mod pane_ui_tests {
         cx.simulate_mouse_down(at, MouseButton::Left, gpui::Modifiers::none());
         cx.simulate_mouse_up(at, MouseButton::Left, gpui::Modifiers::none());
         cx.run_until_parked();
+    }
+
+    /// UI_SPEC §5: after a confirmed paste into a PROD desktop the remote may ask again (a Paste from its own menu):
+    /// it gets the text that was confirmed, never what the clipboard holds since.
+    #[gpui::test]
+    fn a_prod_desktop_gets_only_the_text_that_was_pasted(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        cx.update(|_, cx| {
+            rdp.update(cx, |v, _| {
+                v.prod = true;
+                v.clip_ready = true;
+            })
+        });
+        click_desktop(&rdp, cx);
+        let set = |text: &str, cx: &mut VisualTestContext| {
+            cx.update(|_, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string(text.into())))
+        };
+        let ask = |cx: &mut VisualTestContext| {
+            sent(&rdp, cx);
+            cx.update(|_, cx| rdp.update(cx, |v, cx| v.answer_need_text(7, cx)));
+            sent(&rdp, cx).join(" ")
+        };
+        set("uptime", cx);
+        assert!(ask(cx).contains("text: None"), "nothing was pasted yet");
+        assert!(cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
+        assert!(ask(cx).contains("text: Some"), "the pasted line");
+        set("one\ntwo\nthree", cx);
+        assert!(
+            ask(cx).contains("text: None"),
+            "three lines nobody confirmed"
+        );
+        assert!(!cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
+        assert!(ask(cx).contains("text: None"), "the first press only asks");
+        assert!(cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
+        assert!(ask(cx).contains("text: Some"), "confirmed");
+        // Elsewhere the clipboard follows, as before.
+        cx.update(|_, cx| rdp.update(cx, |v, _| v.prod = false));
+        set("other", cx);
+        assert!(ask(cx).contains("text: Some"));
     }
 
     /// Issue #475: Reconnect on a connected desktop shows the sign-in card at once, lets go of the keyboard and sends

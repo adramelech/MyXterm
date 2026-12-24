@@ -12,10 +12,18 @@ pub const TILE: u16 = 254;
 pub const BORDER: u16 = 1;
 
 /// What the uploaded tiles are from.
-#[derive(Default)]
+#[derive(Clone, Copy, Default)]
 pub struct Uploaded {
     generation: u64,
     exact: bool,
+}
+
+impl Uploaded {
+    /// Whether a pane now at `bounds` needs another frame: the tiles about to be painted were uploaded for a picture
+    /// drawn pixel for pixel and are stretched now, or the other way round (review RDP_WIN_KEY_462_R1 A2).
+    pub fn outdated(&self, bounds: Bounds<Pixels>, remote: (u16, u16), device: f32) -> bool {
+        remote.0 != 0 && place(bounds, remote, device).exact != self.exact
+    }
 }
 
 /// One uploaded tile.
@@ -196,9 +204,15 @@ pub fn place(bounds: Bounds<Pixels>, remote: (u16, u16), device: f32) -> Placed 
     let (x, y) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
     let same =
         |pane: f32, remote: u16| (-0.01..SPARE).contains(&(pane * device - f32::from(remote)));
+    // On whole device pixels, as the tiles are ([`snapped_span`]).
+    let whole = |v: f32| {
+        if device > 0.0 {
+            (v * device).round() / device
+        } else {
+            v
+        }
+    };
     if device > 0.0 && same(w, remote.0) && same(h, remote.1) {
-        // On whole device pixels, as the tiles are ([`snapped_span`]).
-        let whole = |v: f32| (v * device).round() / device;
         return Placed {
             x: whole(x),
             y: whole(y),
@@ -209,8 +223,8 @@ pub fn place(bounds: Bounds<Pixels>, remote: (u16, u16), device: f32) -> Placed 
     }
     let fit = Fit::new(w, h, remote.0, remote.1);
     Placed {
-        x: x + fit.x,
-        y: y + fit.y,
+        x: whole(x + fit.x),
+        y: whole(y + fit.y),
         scale: fit.w / f32::from(remote.0.max(1)),
         remote,
         exact: false,
@@ -390,6 +404,14 @@ mod snap_tests {
         fb.write_rect(dot, &[4, 3, 2, 1]).expect("pixel");
         upload(&mut fb, &mut tiles, &mut retired, &mut state, false);
         assert_eq!(retired.len(), 6, "and the neighbour whose border it is");
+        // Uploaded for a stretched picture: a pane that now fits it exactly needs a frame more, and the reverse.
+        let remote = (3 * TILE, 10);
+        let fits = pane(0.0, 0.0, f32::from(remote.0), 10.0);
+        let wide = pane(0.0, 0.0, 2000.0, 10.0);
+        assert!(state.outdated(fits, remote, 1.0) && !state.outdated(wide, remote, 1.0));
+        state.exact = true;
+        assert!(!state.outdated(fits, remote, 1.0) && state.outdated(wide, remote, 1.0));
+        assert!(!state.outdated(wide, (0, 0), 1.0), "no desktop yet");
         assert_eq!(tiles.len(), 3);
     }
 
