@@ -387,6 +387,11 @@ src = "couldn't start “{program}” ({e}); set {setting}"
 tgt = "не удалось запустить «{program}» ({e}); укажите {setting}"
 draft = "machine"
 
+[msg.04c92ac7e5ba7d86]
+src = "If the host owner confirmed the change: Tools → SSH keys and known hosts"
+tgt = "Если владелец хоста подтвердил смену ключа: Инструменты → SSH-ключи и известные хосты"
+draft = "machine"
+
 [msg.04d1bc8ce9d986a8]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: it was turned off. Press R."
@@ -627,6 +632,11 @@ src = "Couldn't hand the password to the RDP engine."
 tgt = "Не удалось передать пароль движку RDP."
 draft = "machine"
 
+[msg.08686aa6f91a8f59]
+src = "Line {line} goes (hashed name): {key}"
+tgt = "Строка {line} удаляется (имя хешировано): {key}"
+draft = "machine"
+
 [msg.087b38e7ab12e782]
 src = "Open {name}"
 tgt = "Открыть {name}"
@@ -767,6 +777,11 @@ draft = "machine"
 [msg.0a740fba6612954c]
 src = "Stored only in the {store}, never in the sessions file."
 tgt = "Хранится только в {store} и никогда — в файле сессий."
+
+[msg.0a9eab5c0a33bb24]
+src = "The key can't be replaced here: {path} line {line} also records this host, and MyXterm doesn't write that file."
+tgt = "Здесь ключ заменить нельзя: этот хост записан и в строке {line} файла {path}, а MyXterm этот файл не изменяет."
+draft = "machine"
 
 [msg.0aa1f898a60eee09]
 ctx = "files toolbar"
@@ -1396,6 +1411,11 @@ src = "That folder name can't be passed to a shell."
 tgt = "Это имя папки нельзя передать в оболочку."
 draft = "machine"
 
+[msg.149833e59e640843]
+src = "Type {expected} exactly as shown, capitals included."
+tgt = "Введите {expected} в точности как показано, с учётом заглавных букв."
+draft = "machine"
+
 [msg.14adc2f11ccb13d7]
 src = "Can't move: {why}."
 tgt = "Нельзя переместить: {why}."
@@ -1563,6 +1583,11 @@ draft = "machine"
 [msg.16524a1b9dedbdc0]
 src = "VIEW ONLY · input off"
 tgt = "ТОЛЬКО ПРОСМОТР · ввод выкл."
+draft = "machine"
+
+[msg.1653deee2231e465]
+src = "The key wasn't replaced: {why}"
+tgt = "Ключ не заменён: {why}"
 draft = "machine"
 
 [msg.165f273e2a1611e4]
@@ -1764,6 +1789,11 @@ tgt_few = "{n} панели «Файлы»"
 tgt_many = "{n} панелей «Файлы»"
 draft = "machine"
 
+[msg.19807ed3b5ec1f37]
+src = "To replace a changed host key, or to remove one from known hosts, type the end of its fingerprint on every host. Off: only for PROD hosts and lines with wildcards; elsewhere a tick or a button after 5 seconds."
+tgt = "Чтобы заменить изменившийся ключ хоста или удалить ключ из известных хостов, нужно ввести конец его отпечатка для любого хоста. Выключено: только для хостов PROD и строк с подстановочными знаками; в остальных случаях достаточно флажка или кнопки через 5 секунд."
+draft = "machine"
+
 [msg.19815c74efee8406]
 src = "Move pane to new tab"
 tgt = "Вынести панель в новую вкладку"
@@ -1877,6 +1907,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "Close tabs to the left ({count})"
 tgt = "Закрыть вкладки слева ({count})"
+draft = "machine"
+
+[msg.1b21f83c7ca52c7c]
+src = "Writing known_hosts…"
+tgt = "Запись known_hosts…"
 draft = "machine"
 
 [msg.1b4b77ac82123abe]
@@ -3024,6 +3059,11 @@ src = "Looking for shells…"
 tgt = "Поиск оболочек…"
 draft = "machine"
 
+[msg.2a9fc4fff1d30081]
+src = "Type {expected} (the end of the presented fingerprint) to confirm:"
+tgt = "Введите {expected} (конец предъявленного отпечатка) для подтверждения:"
+draft = "machine"
+
 [msg.2abaa47ee4095dac]
 src = "is a hidden file"
 tgt = "это скрытый файл"
@@ -3529,6 +3569,11 @@ src = "toolbar text, icons only, captions"
 tgt = "текст на панели, только значки, подписи"
 draft = "machine"
 
+[msg.31db18a151fe6e3b]
+src = "The key can't be replaced here: {path} can't be written."
+tgt = "Здесь ключ заменить нельзя: в {path} нельзя записать."
+draft = "machine"
+
 [msg.31dd1830338025dd]
 ctx = "commander bar"
 src = "Copy"
@@ -3732,6 +3777,11 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target} через {jump}"
+draft = "machine"
+
+[msg.34c287c6889ca826]
+src = "I know why this host's key changed"
+tgt = "Я знаю, почему изменился ключ этого хоста"
 draft = "machine"
 
 [msg.34c41bcf3ec24c42]
@@ -5568,6 +5618,11 @@ src = "Checking the server's certificate…"
 tgt = "Проверка сертификата сервера…"
 draft = "machine"
 
+[msg.4ec505209e066cca]
+src = "Nothing was replaced: what known_hosts records for this host is different now. Connect again to check it."
+tgt = "Ничего не заменено: записи known_hosts для этого хоста теперь другие. Подключитесь ещё раз, чтобы проверить ключ."
+draft = "machine"
+
 [msg.4ed319926903d925]
 src = "Empty: TigerVNC, RealVNC, TightVNC or UltraVNC if installed"
 tgt = "Пусто: TigerVNC, RealVNC, TightVNC или UltraVNC, если установлены"
@@ -5655,6 +5710,12 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "Остальные"
+draft = "machine"
+
+[msg.50dad7d0dabc95dd]
+ctx = "host key stop"
+src = "Replace key…"
+tgt = "Заменить ключ…"
 draft = "machine"
 
 [msg.50dc6279a7e8d81e]
@@ -5829,6 +5890,11 @@ src = "unused"
 tgt = "не используется"
 draft = "machine"
 
+[msg.5319f6b78aff53a5]
+src = "Tick the box first, if you know why the key changed."
+tgt = "Сначала установите флажок, если знаете, почему изменился ключ."
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh не поддерживает промежуточные хосты: его UDP-трафик идёт напрямую на хост"
@@ -5842,6 +5908,12 @@ draft = "machine"
 [msg.538ca99c3a63b912]
 src = "Demo store unavailable: {e}"
 tgt = "Демонстрационное хранилище недоступно: {e}"
+draft = "machine"
+
+[msg.538d7c4cc9027d3f]
+ctx = "identity strip"
+src = "host key replaced {time}"
+tgt = "ключ хоста заменён {time}"
 draft = "machine"
 
 [msg.53bb2957c8b94073]
@@ -6647,6 +6719,11 @@ draft = "machine"
 [msg.5f7188e2b865423e]
 src = "Press again: {discard}"
 tgt = "Нажмите ещё раз: {discard}"
+draft = "machine"
+
+[msg.5f7dbbf07fb92939]
+src = "The key can't be replaced here: {path} line {line} has a wildcard or a negation, so it can cover other hosts too."
+tgt = "Здесь ключ заменить нельзя: в строке {line} файла {path} есть подстановочный знак или отрицание, поэтому она может относиться и к другим хостам."
 draft = "machine"
 
 [msg.5f80aba3bf0f1e79]
@@ -8025,6 +8102,11 @@ src = "{address} presented a different certificate from the one you trusted. Som
 tgt = "{address} предъявил сертификат, отличный от того, которому вы доверяли. Возможно, кто-то перехватывает соединение. Ничего не отправлено."
 draft = "machine"
 
+[msg.739897d5b219277e]
+src = "Jump {n} of {total}: {address}"
+tgt = "Промежуточный хост {n} из {total}: {address}"
+draft = "machine"
+
 [msg.739b3dcc4a128b41]
 src = "It will receive the master password of the database you test with."
 tgt = "Она получит мастер-пароль базы, с которой вы проверяете."
@@ -8476,6 +8558,11 @@ src_other = "{n} of these are already open in other tabs."
 tgt_one = "{n} из них уже открыта в другой вкладке."
 tgt_few = "{n} из них уже открыты в других вкладках."
 tgt_many = "{n} из них уже открыты в других вкладках."
+draft = "machine"
+
+[msg.79395790698e1627]
+src = "Line {line} stays as it is, its key can't be read: {why}"
+tgt = "Строка {line} остаётся как есть, её ключ нельзя прочитать: {why}"
 draft = "machine"
 
 [msg.793da350525be6a3]
@@ -8941,6 +9028,12 @@ tgt_few = "Пропущено {n} ({kinds}): эти типы сессий пок
 tgt_many = "Пропущено {n} ({kinds}): эти типы сессий пока не импортируются."
 draft = "machine"
 
+[msg.7ff621db765eebc2]
+ctx = "setting search words"
+src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
+tgt = "ключ хоста, отпечаток, известные хосты, known_hosts, изменился ключ, заменить ключ, подтверждение, host key, fingerprint"
+draft = "machine"
+
 [msg.8015100ac86ee391]
 src = "Host key can't be verified: not connecting"
 tgt = "Ключ хоста нельзя подтвердить: подключение не выполняется"
@@ -9383,6 +9476,11 @@ src = "{label} · starting"
 tgt = "{label} · запускается"
 draft = "machine"
 
+[msg.8754d5ee18984766]
+src = "Read the card first: the key can be replaced 5 seconds after this step is shown."
+tgt = "Сначала прочитайте карточку: ключ можно заменить через 5 секунд после показа этого шага."
+draft = "machine"
+
 [msg.876d819c11efb2be]
 src = "too many files with this name"
 tgt = "слишком много файлов с таким именем"
@@ -9747,6 +9845,11 @@ draft = "machine"
 [msg.8d78bdbbe8b49b0c]
 src = "No saved workspaces yet. Open the tabs you work with, then Save open tabs."
 tgt = "Сохранённых рабочих областей пока нет. Откройте нужные вкладки и нажмите «Сохранить открытые вкладки»."
+draft = "machine"
+
+[msg.8dbe66cee7edef24]
+src = "What changes in {path}:"
+tgt = "Что изменится в {path}:"
 draft = "machine"
 
 [msg.8dd00ab8c7d67d76]
@@ -10372,6 +10475,11 @@ tgt_few = "{n} — удалённые рабочие столы (у каждог
 tgt_many = "{n} — удалённые рабочие столы (у каждого свой помощник или системный клиент)."
 draft = "machine"
 
+[msg.964f84a3a67a2181]
+src = "Nothing was replaced: known_hosts changed since it was shown. Start again to see it as it is now."
+tgt = "Ничего не заменено: known_hosts изменился после того, как был показан. Начните заново, чтобы увидеть его текущее состояние."
+draft = "machine"
+
 [msg.96564083c627ab1c]
 ctx = "window control"
 src = "Close"
@@ -10681,6 +10789,11 @@ draft = "machine"
 [msg.9ab1c95b0fe1c2d7]
 src = "{label}: {size} · {when}"
 tgt = "{label}: {size} · {when}"
+draft = "machine"
+
+[msg.9ac198d71d3c5913]
+src = "One line is added for the presented key. The previous file is kept next to it as {name}. The first connection after this sends no saved password by itself."
+tgt = "Для предъявленного ключа добавляется одна строка. Предыдущий файл сохраняется рядом под именем {name}. При первом подключении после этого сохранённый пароль сам не отправляется."
 draft = "machine"
 
 [msg.9ac62a5afd3470e1]
@@ -11102,6 +11215,11 @@ src = "Saved “{label}” in the {store}."
 tgt = "«{label}» сохранено в {store}."
 draft = "machine"
 
+[msg.a10d353d9a99fcd2]
+src = "Replace the recorded host key?"
+tgt = "Заменить записанный ключ хоста?"
+draft = "machine"
+
 [msg.a12c89d7e98e1b67]
 src = "The download folder from Settings, {dir}, isn't there; nothing was downloaded. Choose another one in Settings › Files, or use Download to…"
 tgt = "Папки загрузок из настроек, {dir}, нет; ничего не скачано. Выберите другую в Настройки › Файлы или используйте «Скачать в…»"
@@ -11131,6 +11249,11 @@ draft = "machine"
 [msg.a189c0dcfc357513]
 src = "http:// or https:// only. The host shown in the tree is the one the tab opens."
 tgt = "Только http:// или https://. Хост в дереве — тот, что откроет вкладка."
+draft = "machine"
+
+[msg.a19d6a65979d3499]
+src = "No default: no key replaces the host key by itself · Esc: back"
+tgt = "Нет действия по умолчанию: ни одна клавиша сама не заменяет ключ хоста · Esc: назад"
 draft = "machine"
 
 [msg.a1aa563588b27aac]
@@ -11825,6 +11948,11 @@ src = "server.example or 192.0.2.10"
 tgt = "server.example или 192.0.2.10"
 draft = "machine"
 
+[msg.ac18ff3cd5fc966b]
+src = "Always type the fingerprint"
+tgt = "Всегда вводить отпечаток"
+draft = "machine"
+
 [msg.ac21f14cca7d05ce]
 src = "the remote host can use your keys while connected"
 tgt = "удалённый хост может использовать ваши ключи, пока вы подключены"
@@ -12053,6 +12181,12 @@ draft = "machine"
 ctx = "network tools status"
 src = "Done"
 tgt = "Готово"
+draft = "machine"
+
+[msg.aedd91dfcd237b25]
+ctx = "host key stop"
+src = "Reading known_hosts…"
+tgt = "Чтение known_hosts…"
 draft = "machine"
 
 [msg.af12c2dbc6b51102]
@@ -13215,6 +13349,11 @@ src = "→ {path} (a number is added if it exists) · outside the app log folder
 tgt = "→ {path} (добавляется номер, если файл существует) · вне папки журналов приложения"
 draft = "machine"
 
+[msg.beefd2ae7edf6501]
+src = "Line {line} loses this name and stays for {names}: {key}"
+tgt = "Из строки {line} убирается это имя, она остаётся для {names}: {key}"
+draft = "machine"
+
 [msg.bf130cff3c6de604]
 src = "The agent ({agent}) holds no keys."
 tgt = "Агент ({agent}) не содержит ключей."
@@ -13604,6 +13743,12 @@ draft = "machine"
 ctx = "setting search words"
 src = "auto reconnect, reconnect, dropped, connection lost, network, retry"
 tgt = "автоподключение, переподключение, обрыв, потеря соединения, сеть, повтор, auto reconnect"
+draft = "machine"
+
+[msg.c38fc06e77d82a1f]
+ctx = "host key stop"
+src = "Back"
+tgt = "Назад"
 draft = "machine"
 
 [msg.c3a6c9f41b6070b4]
@@ -14304,6 +14449,12 @@ src = "the remote file ended early"
 tgt = "удалённый файл закончился раньше времени"
 draft = "machine"
 
+[msg.cd4c016fac603994]
+ctx = "host key stop"
+src = "Replace key and connect"
+tgt = "Заменить ключ и подключиться"
+draft = "machine"
+
 [msg.cd8d4d55774973a9]
 src = "Import from MobaXterm"
 tgt = "Импорт из MobaXterm"
@@ -14781,6 +14932,11 @@ src = "Make the window larger to decide"
 tgt = "Увеличьте окно, чтобы принять решение"
 draft = "machine"
 
+[msg.d45f30c6028bb9c0]
+src = "Line {line} goes: {key}"
+tgt = "Строка {line} удаляется: {key}"
+draft = "machine"
+
 [msg.d470a0d01214401d]
 src = "Credential “{label}” of session “{session}”."
 tgt = "Учётные данные «{label}» сессии «{session}»."
@@ -15237,6 +15393,11 @@ src = "e.g. Lab admin, Core switches (RADIUS)"
 tgt = "например Lab admin, Core switches (RADIUS)"
 draft = "machine"
 
+[msg.daee9ff70b2301ad]
+src = "Host: {address}"
+tgt = "Хост: {address}"
+draft = "machine"
+
 [msg.daf58a2d33161c28]
 src = "telnet host is required"
 tgt = "нужен хост telnet"
@@ -15313,6 +15474,11 @@ src = "option, alt, meta, escape, esc, emacs, readline, word, modifier"
 tgt = "option, alt, meta, escape, esc, emacs, readline, слово, модификатор"
 draft = "machine"
 
+[msg.dc271c1cf97cba93]
+src = "The key can't be replaced here: the host's name can't be written into known_hosts."
+tgt = "Здесь ключ заменить нельзя: имя хоста нельзя записать в known_hosts."
+draft = "machine"
+
 [msg.dc45ab8a3d518895]
 src = "Open a terminal tab first, then start logging."
 tgt = "Сначала откройте терминальную вкладку, затем включите запись журнала."
@@ -15366,6 +15532,11 @@ draft = "machine"
 [msg.dcda57ee3d6e33b9]
 src = "login (optional)"
 tgt = "логин (необязательно)"
+draft = "machine"
+
+[msg.dcef3ed1161bac7c]
+src = "MyXterm will trust the presented key for {address} from now on. Go on only if the host's owner confirmed the change and the presented fingerprint is theirs."
+tgt = "Отныне MyXterm будет доверять предъявленному ключу для {address}. Продолжайте, только если владелец хоста подтвердил смену ключа и предъявленный отпечаток принадлежит ему."
 draft = "machine"
 
 [msg.dcf0016863c709ff]
@@ -15785,6 +15956,11 @@ src = "Send saved password “{label}”"
 tgt = "Отправить сохранённый пароль «{label}»"
 draft = "machine"
 
+[msg.e21b4ff03225c760]
+src = "The presented key is of a type never recorded for this host: {alg}."
+tgt = "Предъявлен ключ типа, который для этого хоста не записан: {alg}."
+draft = "machine"
+
 [msg.e2222c26cc147ba3]
 src = "Can't copy the ssh command: {why}."
 tgt = "Не удаётся скопировать команду ssh: {why}."
@@ -15976,6 +16152,11 @@ draft = "machine"
 [msg.e4687924d665541f]
 src = "Counting what the folders hold…"
 tgt = "Подсчёт содержимого папок…"
+draft = "machine"
+
+[msg.e46a26cf1ed9bf7d]
+src = "The key can't be replaced here: {path} line {line} is a @cert-authority or @revoked line for this host."
+tgt = "Здесь ключ заменить нельзя: строка {line} файла {path} — это строка @cert-authority или @revoked для этого хоста."
 draft = "machine"
 
 [msg.e4915a904c1bc39d]
