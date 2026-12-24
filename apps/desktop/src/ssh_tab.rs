@@ -211,6 +211,19 @@ fn jump_session<'a>(
     found.next().is_none().then_some(first)
 }
 
+/// The key file each jump host's own saved session names is offered to that host, as when it is opened by itself
+/// (issue #460). Only [`jump_session`]'s single exact match counts; the target's key never goes to a jump host.
+fn add_jump_keys(t: &mut myxterm_sshterm::Target, sessions: &[Entry]) {
+    let local = connect::local_user();
+    for hop in &mut t.jumps {
+        let key = jump_session(hop, sessions, local.as_deref())
+            .and_then(|(e, _)| connect::from_entry(e).ok()?.identity_file);
+        if let Some(key) = key {
+            hop.identity_files.push(connect::expand_home(&key));
+        }
+    }
+}
+
 /// What a connection's sign-in may use: the session's credential for the target, each jump host's own credential
 /// (from its own saved session, never the target's), the hops whose password may be remembered, and PROD.
 pub(crate) fn sign_in(
@@ -478,6 +491,7 @@ fn sign_in_parts(
         target.user = plan.as_ref().and_then(|p| p.username.clone());
     }
     let mut t = target.builtin(connect::local_user().as_deref())?;
+    add_jump_keys(&mut t, sessions);
     // Issue #327 (Fable M4, M5): an automatic reconnect signs in with keys and the agent only, asks nothing and
     // releases no stored secret; the broker reads this from the target.
     t.unattended = unattended;
@@ -777,6 +791,53 @@ mod tests {
         let s = sign_in(&t, Some(&target_entry), None, &twice, false);
         assert_eq!(s.remember.len(), 1, "only the target's slot");
         assert!(s.jumps.is_empty());
+    }
+
+    /// Issue #460: a jump host signs in with the key its own saved session names, never with the target's, and a tab
+    /// and a tunnel do the same.
+    #[test]
+    fn a_jump_host_uses_the_key_of_its_own_saved_session() {
+        let key = |mut e: Entry, file: &str| {
+            e.identity_file = Some(file.into());
+            e
+        };
+        let mut end = key(ssh("t", "db1.lab", Some("root"), None), "/keys/target");
+        end.jump = Some("ops@bastion.lab, ops@inner.lab:2222, ops@plain.lab".into());
+        let sessions = vec![
+            end.clone(),
+            key(ssh("a", "BASTION.lab", Some("ops"), None), "/keys/a"),
+            key(ssh("b", "inner.lab", Some("ops"), Some(2222)), "/keys/b"),
+            // Another user's session on the same host.
+            key(ssh("p", "plain.lab", Some("bob"), None), "/keys/bob"),
+        ];
+        let files = |t: &myxterm_sshterm::Target| {
+            let of = |h: &myxterm_sshterm::Hop| h.identity_files.clone();
+            (of(&t.hop), t.jumps.iter().map(of).collect::<Vec<_>>())
+        };
+        let want = (
+            vec!["/keys/target".into()],
+            vec![vec!["/keys/a".into()], vec!["/keys/b".into()], vec![]],
+        );
+        let target = connect::from_entry(&end).expect("target");
+        for unattended in [false, true] {
+            let (_, t, _, _) =
+                sign_in_parts(&target, Some(&end), &sessions, unattended).expect("parts");
+            assert_eq!(files(&t), want);
+        }
+        let tunnel = myxterm_tunnels::Tunnel::new(
+            "t",
+            myxterm_tunnels::Kind::Local,
+            8080,
+            myxterm_tunnels::Via::Session(end.id.clone()),
+        );
+        let plan = tunnel_plan(&tunnel, &sessions).expect("plan");
+        let attempt = (plan.make)(true).expect("attempt").attempt;
+        assert_eq!(files(&attempt.target), want);
+        // Two saved sessions match the first hop: neither key is used.
+        let mut twice = sessions.clone();
+        twice.push(key(ssh("a2", "bastion.lab", Some("ops"), None), "/keys/a2"));
+        let (_, t, _, _) = sign_in_parts(&target, Some(&end), &twice, false).expect("parts");
+        assert!(t.jumps[0].identity_files.is_empty());
     }
 
     #[test]

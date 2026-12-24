@@ -6298,6 +6298,11 @@ src = "New host key"
 tgt = "Nova chave de host"
 draft = "machine"
 
+[msg.57d62a9c5b063309]
+src = "ProxyJump: every host of the chain, nearest first, with commas between them"
+tgt = "ProxyJump: todos os hosts da cadeia, o mais próximo primeiro, separados por vírgulas"
+draft = "machine"
+
 [msg.57d7678b99b8678a]
 src = "unpacking failed ({s})"
 tgt = "falha ao descompactar ({s})"

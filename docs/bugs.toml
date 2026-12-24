@@ -5777,3 +5777,18 @@ status = "fixed"
 # Fix: on by default off macOS; Alt+Space is left to Windows; a keypad digit with Alt is Windows' own (gpui_windows patch,
 # item 5); a setting gives Alt+1..9 to the program.
 notes = "Tests: myxterm-terminal keys::tests::alt_keys_reach_the_program_as_escape_and_the_key, app_settings and terminal_view alt tests, gpui_windows myxterm_alt_code_tests (Windows CI). With the setting turned on by hand, nano's Alt shortcuts were seen working on Windows (2026-12-25); the new default and Alt codes were not checked by hand yet."
+
+[[bug]]
+id = "BUG-217"
+title = "A jump host never signed in with the key of its own saved session"
+source = "Found while checking issue #460"
+report_date = "2026-12-25"
+affected_version = "0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: `SshTarget::builtin` gave jump hosts OpenSSH's default identities only. A jump host's own saved session was
+# looked up for its password, never for its key file.
+# Fix: `ssh_tab::add_jump_keys` offers each jump host the key file of the one saved session that is exactly that host,
+# port and user; two such sessions are ambiguous and neither is used. Tabs and tunnels of the built-in engine.
+notes = "Confirmed on Windows and Linux with v0.1.5 (a chain of key-only servers whose keys were named only in their sessions). Not changed: the system OpenSSH engine and Run on several hosts, where a jump host uses the agent, the default keys and ~/.ssh/config. This isn't the cause of issue #460 itself (there the built-in engine works). Test: ssh_tab::tests::a_jump_host_uses_the_key_of_its_own_saved_session. Not checked by hand after the fix."

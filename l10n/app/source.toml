@@ -6153,6 +6153,11 @@ kind = "safety"
 src = "New host key"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.57d62a9c5b063309]
+kind = "plain"
+src = "ProxyJump: every host of the chain, nearest first, with commas between them"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.57d7678b99b8678a]
 kind = "plain"
 src = "unpacking failed ({s})"
@@ -17888,11 +17893,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "name can't be used on the remote"
 files = ["apps/desktop/src/rdp_files.rs"]
-
-[msg.ff83d18d815b44c0]
-kind = "plain"
-src = "ProxyJump, in order"
-files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ff83e7dd13058057]
 kind = "plain"
