@@ -85,9 +85,10 @@ button; Enter in the field never submits; key repeat and the second click of a d
 target or jump is; the card's plate and band follow that. "Always type the fingerprint" (Settings > Security, off by default, lockable; a lock
 turns it on) asks for typing on every host. The card names the hop, both fingerprints with their key types, and every known_hosts line that
 goes, is rewritten or stays. Certificate-authority and pattern lines, a read-only file and a file that changed meanwhile are refused on the card with the reason.
-Another failure under the open step discards it. After a replace the host counts as just trusted until a person answered a credential card for
-that hop on a connection that got through (memory only: at most until the app exits): no saved password goes to it by itself. The first
-attended connection to it runs no remote command, sets up no X11 and starts no remote forward, unless such a card was answered for it; a note says
+Another failure under the open step discards it. After a replace the host counts as just trusted until a person's answer was sent to that hop
+(a password, keyboard-interactive answers, "send the stored password: yes"; a key file's passphrase stays local and doesn't count) on a connection that
+got through (memory only: at most until the app exits): no saved password goes to it by itself, on an AI agent's connection either. The first
+attended connection to it runs no remote command, sets up no X11 and starts no remote forward, unless such an answer was sent to it; a note says
 so, and the next connection does them. The strip says "host key replaced HH:MM". Agent grants and run-on pins are not updated: they keep failing closed.
 Removing lines on "SSH keys and known hosts" follows the same rule: typed for a PROD host's line and for lines with a wildcard or a negation, otherwise the button
 after 5 s; Enter never confirms. A system-OpenSSH tab that ended with OpenSSH's changed-key warning gets one plain sentence naming that page, no button.
