@@ -29,6 +29,8 @@ pub struct Opts {
     pub plant_on_temp_stor: Option<(Vec<u8>, Vec<u8>)>,
     /// Read uploads slowly (a pause after every 64 KiB), so a test can act mid-transfer however fast the machine.
     pub slow_stor: Option<std::time::Duration>,
+    /// Send downloads slowly, the same way.
+    pub slow_retr: Option<std::time::Duration>,
 }
 
 /// FEAT of a typical modern server.
@@ -50,6 +52,7 @@ impl Default for Opts {
             rnto_overwrites: true,
             plant_on_temp_stor: None,
             slow_stor: None,
+            slow_retr: None,
         }
     }
 }
@@ -402,9 +405,29 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 };
                 match c.data().await {
                     Some(mut d) => {
-                        let _ = d.write_all(&data).await;
+                        let mut ok = true;
+                        match c.opts.slow_retr {
+                            None => ok = d.write_all(&data).await.is_ok(),
+                            Some(pause) => {
+                                for chunk in data.chunks(64 << 10) {
+                                    ok = d.write_all(chunk).await.is_ok();
+                                    if !ok {
+                                        break;
+                                    }
+                                    tokio::time::sleep(pause).await;
+                                }
+                            }
+                        }
                         let _ = d.shutdown().await;
-                        send(&mut c.ctl, "226 Transfer complete").await;
+                        send(
+                            &mut c.ctl,
+                            if ok {
+                                "226 Transfer complete"
+                            } else {
+                                "426 Failure writing network stream"
+                            },
+                        )
+                        .await;
                     }
                     None => send(&mut c.ctl, "425 No data connection").await,
                 }

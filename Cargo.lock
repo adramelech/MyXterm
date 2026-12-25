@@ -4175,9 +4175,12 @@ dependencies = [
  "myxterm-ftp",
  "myxterm-paths",
  "myxterm-vault",
+ "rcgen",
  "russh-sftp",
+ "rustls",
  "sha2 0.10.9",
  "tokio",
+ "tokio-rustls",
 ]
 
 [[package]]

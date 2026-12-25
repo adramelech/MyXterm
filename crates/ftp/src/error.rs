@@ -68,6 +68,8 @@ pub enum Error {
     },
     #[error("the server does not support {0}")]
     Unsupported(&'static str),
+    #[error("the transfer was stopped")]
+    Stopped,
     #[error("a previous operation on this connection was interrupted; reconnect")]
     Poisoned,
 }
@@ -82,6 +84,8 @@ impl Error {
                 | Error::RelativePath
                 | Error::Rejected { .. }
                 | Error::Unsupported(_)
+                // `retr_until` made sure the control connection answers in step before it says this.
+                | Error::Stopped
         )
     }
 }

@@ -17,9 +17,10 @@
 //!
 //! One login, one command at a time (`concurrent_ops: false`): browsing waits while a transfer holds the connection.
 //! A connection left in an unknown state (an interrupted transfer, a dropped socket) is replaced by a fresh login on
-//! the next operation; nothing is retried on the broken one.
+//! the next operation; nothing is retried on the broken one. That happens only with [`Relogin::allowed`] (never on
+//! PROD), and one login that fails, for whatever reason, ends the connection: a refused password is never sent twice.
 
-use crate::FtpSource;
+use crate::FtpStop;
 use crate::remote::{
     Caps, DirEntry, ErrorKind, FsError, HashCap, Kind, Meta, NoHash, NoclobberCommit, RemoteFs,
     Seal,
@@ -28,9 +29,10 @@ use myxterm_ftp::{Config, Credentials, EntryKind, Error, Modified, Session};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::task::{Context, Poll};
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, DuplexStream, ReadBuf};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, oneshot};
 use tokio::task::JoinHandle;
 
 /// In-memory pipe between the integrity layer and the transfer task: one chunk, never the whole file.
@@ -39,19 +41,56 @@ const PIPE: usize = 256 * 1024;
 struct Conn {
     session: Option<Session>,
     config: Config,
-    credentials: Credentials,
+    relogin: Relogin,
+}
+
+/// What may happen when the connection broke.
+pub(crate) struct Relogin {
+    /// What to sign in with again; `None`: never by itself.
+    pub credentials: Option<Credentials>,
+    /// The connection is a PROD one (it may become one while it is open): never sign in again by itself.
+    pub prod: Arc<AtomicBool>,
+    /// Told once, when the connection is over for good.
+    pub lost: Option<oneshot::Sender<FtpStop>>,
+}
+
+impl Relogin {
+    fn allowed(&self) -> Option<&Credentials> {
+        self.credentials
+            .as_ref()
+            .filter(|_| !self.prod.load(Ordering::Relaxed))
+    }
+
+    /// The connection is over: whoever watches it is told, and nothing signs in any more.
+    fn end(&mut self, stop: FtpStop) {
+        self.credentials = None;
+        if let Some(tx) = self.lost.take() {
+            let _ = tx.send(stop);
+        }
+    }
 }
 
 impl Conn {
-    /// The logged-in session, logging in again if the last one broke.
+    /// The logged-in session, logging in again if the last one broke and that is allowed ([`Relogin`]).
     async fn get(&mut self) -> Result<&mut Session, FsError> {
         if !self.session.as_ref().is_some_and(Session::is_usable) {
             // A broken session gets no QUIT: its state is unknown.
             self.session = None;
-            let s = Session::connect(&self.config, &self.credentials)
-                .await
-                .map_err(fs_err)?;
-            self.session = Some(s);
+            let Some(credentials) = self.relogin.allowed() else {
+                let reason = "the FTP connection was lost";
+                self.relogin.end(FtpStop::Failed {
+                    reason: reason.into(),
+                });
+                return Err(FsError::other(reason));
+            };
+            match Session::connect(&self.config, credentials).await {
+                Ok(s) => self.session = Some(s),
+                Err(e) => {
+                    let message = e.to_string();
+                    self.relogin.end(FtpStop::from_error(e));
+                    return Err(FsError::other(message));
+                }
+            }
         }
         self.session
             .as_mut()
@@ -125,15 +164,8 @@ fn split(path: &str) -> Option<(&str, &str)> {
 }
 
 impl FtpFs {
-    /// Logs in, learns the home folder and whether the server can rename at all.
-    pub async fn connect(source: FtpSource) -> Result<FtpFs, String> {
-        let FtpSource {
-            config,
-            credentials,
-        } = source;
-        let mut s = Session::connect(&config, &credentials)
-            .await
-            .map_err(|e| e.to_string())?;
+    /// Over a session that just signed in: learns the home folder and whether the server can rename at all.
+    pub async fn over(mut s: Session, config: Config, relogin: Relogin) -> Result<FtpFs, String> {
         let rename = s.probe_rename().await.map_err(|e| e.to_string())?;
         let home = s
             .pwd()
@@ -170,7 +202,7 @@ impl FtpFs {
             conn: Arc::new(Mutex::new(Conn {
                 session: Some(s),
                 config,
-                credentials,
+                relogin,
             })),
             caps,
             home,
@@ -274,10 +306,14 @@ impl FtpFs {
     }
 }
 
-/// A download in progress: the bytes come through a pipe from the `RETR` task, which holds the connection.
+/// A download in progress: the bytes come through a pipe from the `RETR` task, which holds the connection. Dropped
+/// half-way (cancelled, or the local side failed), the task closes the data connection, gets back in step with the
+/// server and gives the login back; it isn't replaced by a new one (on PROD it couldn't be).
 pub(crate) struct FtpReader {
     rx: DuplexStream,
     task: Option<JoinHandle<Result<(), String>>>,
+    /// Dropped with the reader: tells the transfer task to stop.
+    _stop: oneshot::Sender<()>,
 }
 
 impl AsyncRead for FtpReader {
@@ -287,15 +323,6 @@ impl AsyncRead for FtpReader {
         buf: &mut ReadBuf<'_>,
     ) -> Poll<std::io::Result<()>> {
         Pin::new(&mut self.rx).poll_read(cx, buf)
-    }
-}
-
-impl Drop for FtpReader {
-    fn drop(&mut self) {
-        // Cancelled or failed half-way: stop the transfer now (the connection is replaced on the next operation).
-        if let Some(t) = self.task.take() {
-            t.abort();
-        }
     }
 }
 
@@ -426,16 +453,20 @@ impl RemoteFs for FtpFs {
         conn.get().await?;
         let (rx, mut tx) = tokio::io::duplex(PIPE);
         let p = path.as_bytes().to_vec();
+        let (stop, stopped) = oneshot::channel::<()>();
         let task = tokio::spawn(async move {
             let s = conn.get().await.map_err(|e| e.message)?;
-            s.retr(&p, &mut tx)
-                .await
-                .map(drop)
-                .map_err(|e| e.to_string())
+            s.retr_until(&p, &mut tx, async {
+                let _ = stopped.await;
+            })
+            .await
+            .map(drop)
+            .map_err(|e| e.to_string())
         });
         Ok(FtpReader {
             rx,
             task: Some(task),
+            _stop: stop,
         })
     }
 

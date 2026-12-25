@@ -151,6 +151,11 @@ pub enum Event {
     /// SFTP can't be used on this connection (connection gone, not signed in, channel failed). The terminal is
     /// unaffected.
     Unavailable { reason: String },
+    /// An FTP/FTPS connection signed in; sent just before [`Event::Ready`].
+    FtpSignedIn(Box<FtpSignedIn>),
+    /// An FTP/FTPS sign-in failed, or (after [`Event::Unavailable`]) the connection broke for good: nothing runs on
+    /// this handle any more. What was not sent, and what the user may do next, follows from the reason.
+    FtpStopped(FtpStop),
     /// The server has no SFTP subsystem or refused it (network devices). Not an error: the UI stays quiet unless the
     /// user opened Files on this tab. The terminal is unaffected. Followed by [`Event::ScpMode`] on SSH connections.
     NoSftp { reason: String },
@@ -770,6 +775,8 @@ struct Control {
     /// Transfers are held ([`Files::set_paused`]); nothing is paused once the connection is `gone`.
     paused: AtomicBool,
     gone: AtomicBool,
+    /// An FTP connection to a PROD host ([`Files::set_ftp_prod`]).
+    ftp_prod: Arc<AtomicBool>,
     /// Wakes whoever waits for the end of a pause: resumed, a transfer cancelled, the handle dropped, the connection
     /// gone. No timer runs while transfers are paused.
     wake: tokio::sync::Notify,
@@ -797,6 +804,7 @@ impl Default for Control {
             closed: AtomicBool::new(false),
             paused: AtomicBool::new(false),
             gone: AtomicBool::new(false),
+            ftp_prod: Arc::default(),
             wake: tokio::sync::Notify::new(),
             #[cfg(test)]
             pause_at: AtomicU64::new(0),
@@ -865,6 +873,19 @@ impl Control {
     fn set_paused(&self, on: bool) {
         self.paused.store(on, Ordering::Relaxed);
         self.wake.notify_waiters();
+    }
+
+    /// Resolves when the UI dropped the handle.
+    async fn handle_dropped(&self) {
+        loop {
+            let wake = self.wake.notified();
+            tokio::pin!(wake);
+            wake.as_mut().enable();
+            if self.closed.load(Ordering::Relaxed) {
+                return;
+            }
+            wake.await;
+        }
     }
 
     /// The connection ended: a held transfer goes on, and so fails like a running one.
@@ -976,6 +997,108 @@ pub struct FtpSource {
     pub credentials: myxterm_ftp::Credentials,
 }
 
+/// An FTP or FTPS sign-in for [`Files::start_ftp_sign_in`].
+pub struct FtpLogin {
+    pub config: myxterm_ftp::Config,
+    /// The login name (a stored credential's own name wins; unused for [`FtpWho::Anonymous`]).
+    pub user: String,
+    pub who: FtpWho,
+    /// A PROD session: no any-host or unencrypted credential, and never a second login by itself.
+    pub prod: bool,
+    pub vault: Arc<dyn ftp_signin::FtpVault>,
+}
+
+/// Who signs in.
+pub enum FtpWho {
+    Anonymous,
+    Password(ftp_signin::FtpPassword),
+}
+
+/// What the UI needs to know about an FTP connection that signed in ([`Event::FtpSignedIn`], before
+/// [`Event::Ready`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FtpSignedIn {
+    pub caps: Caps,
+    /// See [`ftp_signin::SignedIn::unencrypted_credential`].
+    pub unencrypted_credential: bool,
+    /// See [`ftp_signin::SignedIn::remembered`].
+    pub remembered: Option<Result<(String, String), String>>,
+}
+
+/// Why an FTP connection didn't come up, or why it is over ([`Event::FtpStopped`]). Never holds a password.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FtpStop {
+    /// The certificate is not trusted and not pinned. No user name or password was sent.
+    Untrusted(Box<myxterm_ftp::CertInfo>),
+    /// Another certificate than the pinned one. No user name or password was sent.
+    CertificateChanged {
+        pinned: [u8; 32],
+        presented: Box<myxterm_ftp::CertInfo>,
+    },
+    /// The server refused the login. `stored`: the credential it was (marked rejected, not sent again).
+    Refused {
+        reason: String,
+        stored: Option<String>,
+    },
+    /// The stored credential may not be used here. Nothing was sent.
+    Vault { reason: String },
+    /// Anything else: no route, a server that refuses TLS, a lost connection.
+    Failed { reason: String },
+}
+
+impl FtpStop {
+    fn from_error(e: myxterm_ftp::Error) -> FtpStop {
+        use myxterm_ftp::Error;
+        match e {
+            Error::UntrustedCertificate(info) => FtpStop::Untrusted(info),
+            Error::CertificateChanged { pinned, presented } => {
+                FtpStop::CertificateChanged { pinned, presented }
+            }
+            Error::LoginFailed(reply) => FtpStop::Refused {
+                reason: reply.to_string(),
+                stored: None,
+            },
+            e => FtpStop::Failed {
+                reason: e.to_string(),
+            },
+        }
+    }
+
+    fn from_sign_in(e: ftp_signin::SignInError) -> FtpStop {
+        use ftp_signin::SignInError;
+        match e {
+            SignInError::Vault(e) => FtpStop::Vault {
+                reason: e.to_string(),
+            },
+            SignInError::StoredRejected { credential, reason } => FtpStop::Refused {
+                reason,
+                stored: Some(credential),
+            },
+            SignInError::Ftp(e) => FtpStop::from_error(e),
+        }
+    }
+
+    /// One sentence for a status line.
+    pub fn reason(&self) -> String {
+        match self {
+            FtpStop::Untrusted(i) => {
+                format!("the server's certificate is not trusted: {}", i.error)
+            }
+            FtpStop::CertificateChanged { .. } => {
+                "the server's certificate changed since it was trusted".into()
+            }
+            FtpStop::Refused { reason, .. } => format!("login failed: {reason}"),
+            FtpStop::Vault { reason } | FtpStop::Failed { reason } => reason.clone(),
+        }
+    }
+}
+
+/// What an FTP worker starts from.
+enum FtpStart {
+    Source(FtpSource),
+    SignIn(FtpLogin),
+}
+
 /// How the worker reaches the server.
 enum Transport {
     /// Through the terminal's OpenSSH master connection (system ssh tabs).
@@ -983,7 +1106,7 @@ enum Transport {
     /// New channels on the built-in engine's connection (built-in-engine tabs).
     Channels(Arc<dyn Channels>),
     /// An FTP/FTPS login of its own (no SSH, no helper commands).
-    Ftp(Box<FtpSource>),
+    Ftp(Box<FtpStart>),
     /// A local `sftp-server` binary on stdio (unit tests only: no SSH, no network).
     #[cfg(test)]
     Local(PathBuf),
@@ -1119,11 +1242,32 @@ impl Files {
         notify: impl Fn(Event) + Send + Sync + 'static,
     ) -> Files {
         Files::spawn(
-            Transport::Ftp(Box::new(source)),
+            Transport::Ftp(Box::new(FtpStart::Source(source))),
             label.into(),
             Options::default(),
             notify,
         )
+    }
+
+    /// [`Files::start_ftp`] with the sign-in rules of [`ftp_signin`]: [`Event::FtpSignedIn`] then [`Event::Ready`], or
+    /// [`Event::FtpStopped`] and nothing runs on this handle. Dropping the handle stops a sign-in that is under way.
+    pub fn start_ftp_sign_in(
+        login: FtpLogin,
+        label: impl Into<String>,
+        notify: impl Fn(Event) + Send + Sync + 'static,
+    ) -> Files {
+        Files::spawn(
+            Transport::Ftp(Box::new(FtpStart::SignIn(login))),
+            label.into(),
+            Options::default(),
+            notify,
+        )
+    }
+
+    /// Whether this FTP connection is a PROD one now (its session was edited while it is open): a PROD connection that
+    /// breaks is not signed in to again by itself. No effect on SFTP, which never reconnects.
+    pub fn set_ftp_prod(&self, prod: bool) {
+        self.control.ftp_prod.store(prod, Ordering::Relaxed);
     }
 
     pub fn start(remote: Remote, notify: impl Fn(Event) + Send + Sync + 'static) -> Files {
@@ -1545,7 +1689,9 @@ enum Link {
         closed: BoxFuture<'static, String>,
         eof: tokio::sync::oneshot::Receiver<()>,
     },
-    /// Nothing to watch (FTP: an idle connection is not polled, M12; a dropped one is noticed on the next operation).
+    /// An FTP login that broke and was not replaced ([`ftp::Relogin`]).
+    Ftp { lost: BoxFuture<'static, String> },
+    /// Nothing to watch.
     Never,
 }
 
@@ -1562,6 +1708,7 @@ impl Link {
                 reason = closed => format!("the SSH connection ended ({reason})"),
                 _ = eof => "the SFTP channel closed; the terminal keeps working".to_string(),
             },
+            Link::Ftp { lost } => lost.await,
             Link::Never => std::future::pending().await,
         }
     }
@@ -2060,23 +2207,104 @@ async fn scp_worker(
 
 /// The FTP/FTPS worker: one login (FTP_COMMANDER_R1 step 3), then the same request loop and integrity layer.
 async fn ftp_worker(
-    source: FtpSource,
+    start: FtpStart,
     options: Options,
     mut rx: mpsc::UnboundedReceiver<Request>,
     notify: &(dyn Fn(Event) + Send + Sync),
     control: &Control,
 ) {
-    let fs = match ftp::FtpFs::connect(source).await {
+    let (lost, over) = tokio::sync::oneshot::channel::<FtpStop>();
+    let signing_in = matches!(start, FtpStart::SignIn(_));
+    let connecting = async {
+        let (config, signed) = match start {
+            FtpStart::Source(FtpSource {
+                config,
+                credentials,
+            }) => {
+                let session = myxterm_ftp::Session::connect(&config, &credentials)
+                    .await
+                    .map_err(|e| Event::Unavailable {
+                        reason: e.to_string(),
+                    })?;
+                let signed = ftp_signin::SignedIn {
+                    session,
+                    credentials: Some(credentials),
+                    unencrypted_credential: false,
+                    remembered: None,
+                };
+                (config, Ok(signed))
+            }
+            FtpStart::SignIn(FtpLogin {
+                config,
+                user,
+                who,
+                prod,
+                vault,
+            }) => {
+                control.ftp_prod.store(prod, Ordering::Relaxed);
+                let signed = match who {
+                    FtpWho::Anonymous => ftp_signin::sign_in_anonymous(&config, prod).await,
+                    FtpWho::Password(p) => {
+                        ftp_signin::sign_in(&config, &user, p, prod, vault).await
+                    }
+                };
+                (config, signed.map_err(FtpStop::from_sign_in))
+            }
+        };
+        let signed = signed.map_err(Event::FtpStopped)?;
+        let (unencrypted_credential, remembered) =
+            (signed.unencrypted_credential, signed.remembered);
+        let relogin = ftp::Relogin {
+            credentials: signed.credentials,
+            prod: control.ftp_prod.clone(),
+            lost: Some(lost),
+        };
+        let fs = ftp::FtpFs::over(signed.session, config, relogin).await;
+        Ok::<_, Event>((fs, unencrypted_credential, remembered))
+    };
+    let (fs, unencrypted_credential, remembered) = tokio::select! {
+        r = connecting => match r {
+            Ok(v) => v,
+            Err(event) => {
+                notify(event);
+                return;
+            }
+        },
+        () = control.handle_dropped() => return,
+    };
+    let fs = match fs {
         Ok(fs) => fs,
         Err(reason) => {
             notify(Event::Unavailable { reason });
             return;
         }
     };
+    if signing_in {
+        notify(Event::FtpSignedIn(Box::new(FtpSignedIn {
+            caps: fs.caps(),
+            unencrypted_credential,
+            remembered,
+        })));
+    }
     notify(Event::Ready {
         home: fs.home().to_string(),
     });
-    let mut link = Link::Never;
+    // An idle connection is not polled (M12): a dropped one is noticed by the next operation, which then says why it
+    // couldn't be replaced. A certificate or login problem is told in full after the plain reason.
+    let why = Arc::new(Mutex::new(None));
+    let told = why.clone();
+    let mut link = Link::Ftp {
+        lost: Box::pin(async move {
+            let Ok(stop) = over.await else {
+                return std::future::pending().await;
+            };
+            let reason = stop.reason();
+            if let Ok(mut w) = told.lock() {
+                *w = Some(stop);
+            }
+            reason
+        }),
+    };
     serve(
         &fs,
         options,
@@ -2087,6 +2315,9 @@ async fn ftp_worker(
         Commands::None,
     )
     .await;
+    if let Some(stop) = why.lock().ok().and_then(|mut w| w.take()) {
+        notify(Event::FtpStopped(stop));
+    }
     fs.close().await;
 }
 
@@ -2207,7 +2438,7 @@ async fn serve<F: RemoteFs>(
                     Link::Child(child) => {
                         let _ = child.start_kill();
                     }
-                    Link::Stream { .. } | Link::Never => {
+                    Link::Stream { .. } | Link::Ftp { .. } | Link::Never => {
                         ended.set(true);
                         notify(Event::Unavailable {
                             reason: "the SSH connection ended (killed by the test)".into(),

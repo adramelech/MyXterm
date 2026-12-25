@@ -446,6 +446,32 @@ async fn interrupted_operation_poisons_the_session() {
     assert!(matches!(s.list(b"/").await, Err(Error::Poisoned)));
 }
 
+/// A download stopped on purpose (cancel, or its reader went away) leaves the login usable: the server's answer to
+/// the closed data connection is read, never taken for the next command's.
+#[tokio::test]
+async fn a_stopped_download_keeps_the_session_in_step() {
+    let mock = Mock::start(Opts::default()).await;
+    mock.add_file(b"/big", &bytes(16 << 20, 3));
+    let mut s = Session::connect(&config(&mock, Security::Unencrypted), &user("pw-for-tests"))
+        .await
+        .unwrap();
+    // Told to stop while nobody reads the pipe.
+    let (_rx, mut tx) = tokio::io::duplex(1024);
+    let r = s.retr_until(b"/big", &mut tx, async {}).await;
+    assert!(matches!(r, Err(Error::Stopped)), "{r:?}");
+    assert!(s.is_usable());
+    assert_eq!(s.pwd().await.unwrap(), b"/");
+    // The reader went away.
+    let (rx, mut tx) = tokio::io::duplex(1024);
+    drop(rx);
+    let r = s.retr(b"/big", &mut tx).await;
+    assert!(matches!(r, Err(Error::Stopped)), "{r:?}");
+    assert_eq!(s.list(b"/").await.unwrap().entries.len(), 1);
+    round_trip(&mut s, &mock, b"/after", b"in step").await;
+    let logins = mock.log().iter().filter(|l| l.starts_with("USER")).count();
+    assert_eq!(logins, 1);
+}
+
 // ---------------------------------------------------------------- FTPS ------------------------------------------
 
 /// B4a: AUTH TLS refused → the connection fails; no USER/PASS is sent; no plain fallback.
