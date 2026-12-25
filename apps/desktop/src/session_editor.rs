@@ -485,6 +485,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
     if matches!(s.kind, Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial) {
         o.push(G::SignIn.into());
         if s.kind == Kind::Ssh {
+            o.extend([Stop::from(F::Key), B::PickKey.into()]);
             o.push(C::AskSignIn.into());
         }
         if s.kind == Kind::Rdp {
@@ -515,7 +516,10 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
     o.push(G::Pages.into());
     match s.page {
         Page::Advanced => {
-            o.extend([Stop::from(F::Key), B::PickKey.into()]);
+            // SSH has its key on the first page, with "Sign in with".
+            if s.kind == Kind::Mosh {
+                o.extend([Stop::from(F::Key), B::PickKey.into()]);
+            }
             if s.kind == Kind::Ssh {
                 o.extend([
                     Stop::from(F::RemoteCmd),
@@ -3195,25 +3199,35 @@ impl SessionEditor {
             )
     }
 
+    /// "Private key": SSH has it beside "Sign in with" (usability review 2026-12-25, finding 9), Mosh on its page.
+    fn key_row(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let choose = Workspace::button(
+            "pick-key",
+            "key",
+            tr!(ctx = "session editor", "Choose…"),
+            false,
+        );
+        Self::row(
+            tr!("Private key"),
+            div()
+                .flex()
+                .gap_2()
+                .child(div().flex_1().min_w_0().child(self.input(Field::Key)))
+                .child(
+                    self.stop(Button::PickKey.into(), choose, cx)
+                        .h(px(28.0))
+                        .on_click(cx.listener(|this, _, window, cx| this.pick_key(window, cx))),
+                ),
+            None,
+        )
+    }
+
     fn page_body(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let body = div().flex().flex_col().gap_1().pt_3();
         match self.page {
             Page::Advanced => body
-                .child(Self::row(
-                    tr!("Private key"),
-                    div()
-                        .flex()
-                        .gap_2()
-                        .child(div().flex_1().min_w_0().child(self.input(Field::Key)))
-                        .child(
-                            self.stop(Button::PickKey.into(), Workspace::button("pick-key", "key", tr!(ctx = "session editor", "Choose…"), false), cx)
-                                .h(px(28.0))
-                                .on_click(cx.listener(|this, _, window, cx| this.pick_key(window, cx))),
-                        ),
-                    None,
-                ))
                 .when(self.kind == Kind::Mosh, |d| {
-                    d.child(
+                    d.child(self.key_row(cx)).child(
                         div()
                             .pl(px(162.0))
                             .pt_1()
@@ -4161,7 +4175,7 @@ impl SessionEditor {
             .child(Self::label(tr!("Sign in with")))
             .child(row.when(ssh && self.ask_sign_in, |d| d.opacity(0.5)))
             .when(ssh, |d| {
-                d.child(self.checkbox(
+                d.child(self.key_row(cx)).child(self.checkbox(
                     Check::AskSignIn,
                     self.ask_sign_in,
                     tr!("Ask for credentials on connect"),
@@ -6415,12 +6429,12 @@ mod tests {
                     f(F::User),
                     f(F::Port),
                     g(G::SignIn),
+                    f(F::Key),
+                    b(B::PickKey),
                     c(C::AskSignIn),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
-                    f(F::Key),
-                    b(B::PickKey),
                     f(F::RemoteCmd),
                     g(G::Become),
                     f(F::Keepalive),
