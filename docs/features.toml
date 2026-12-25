@@ -139,6 +139,7 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §5; mandate §20"
+notes = "2026-12-25: a list of sections with one section beside it, chips in narrow windows (apps/desktop/src/settings_nav.rs); a policy's locked settings come first in the list. A saved language says that it applies at the next start (settings_restart.rs). Tests: workspace::settings_nav::tests::*, workspace::settings_restart::tests::*. The new page has not been looked at by hand."
 acceptance = '''
 1. Synonym search: "font" returns both the UI font and the terminal font settings; every setting in the schema is findable by its label and its listed synonyms (table-driven test); results update in the same frame as the keystroke. [all]
 2. Per-setting reset restores the inherited value; clearing a per-session override restores the folder/global value and never changes defaults or other sessions (REG-055). [all]
@@ -1844,7 +1845,7 @@ acceptance = '''
 3. Figures are never drawn for another host than the one named in the panel's head.
 4. A device that isn't a Linux host is told apart and not asked again by itself.
 '''
-notes = "2026-12-25: crates/monitor (one long-lived read-only shell command that answers questions, parsers for /proc and df) and the Monitor side of the panel under the session tree (apps/desktop/src/monitor.rs, sidebar_monitor.rs): CPU, load, memory, swap, network, uptime, disks, busiest processes of the front SSH tab's Linux host. Built-in engine only; asks only while shown; consent per saved session, per connection for PROD. The command ran against Rocky Linux and Alpine, Debian, fish and tcsh containers; the panel has not been tried by hand on a real host, and Windows and Linux builds are not verified. Disks or processes that can't be read are left out and the rest goes on; tabs on one connection share one monitor. Not done: closing the monitor's channel when the server refuses another one, tests against the SSH test server, a fuzz target."
+notes = "2026-12-25: crates/monitor (one long-lived read-only shell command that answers questions, parsers for /proc and df) and the Monitor side of the panel under the session tree (apps/desktop/src/monitor.rs, sidebar_monitor.rs): CPU, load, memory, swap, network, uptime, disks, busiest processes of the front SSH tab's Linux host. Built-in engine only; asks only while shown; consent per saved session, per connection for PROD. The command ran against Rocky Linux and Alpine, Debian, fish and tcsh containers; the panel has not been tried by hand on a real host, and Windows and Linux builds are not verified. Disks or processes that can't be read are left out and the rest goes on; tabs on one connection share one monitor. Not done: closing the monitor's channel when the server refuses another one, tests against the SSH test server, a fuzz target. A button in the status bar of SSH tabs opens the panel (sidebar_monitor::tests::the_status_bar_opens_the_monitor_and_asks_nothing); figures in the status bar are not built."
 
 [[feature]]
 id = "INC-001"

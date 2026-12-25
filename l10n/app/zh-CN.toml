@@ -832,12 +832,6 @@ src = "Disconnected"
 tgt = "已断开连接"
 draft = "machine"
 
-[msg.09e2fc4b2e87f526]
-ctx = "identity strip"
-src = "built-in SSH (verified)"
-tgt = "内置 SSH（已验证）"
-draft = "machine"
-
 [msg.09e94b2219f4e846]
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
 src_other = "{n} files from the remote are ready, but your clipboard changed meanwhile, so it was left alone."
@@ -2744,12 +2738,6 @@ draft = "machine"
 ctx = "import result"
 src = "{counts} {tail}"
 tgt = "{counts}{tail}"
-draft = "machine"
-
-[msg.21b66fa8142f8062]
-ctx = "settings section"
-src = "All"
-tgt = "全部"
 draft = "machine"
 
 [msg.21bdd9936fcbb461]
@@ -5075,12 +5063,6 @@ src = "Open adds a workspace's tabs after yours, not connected: each waits for C
 tgt = "“打开”会将工作区的标签页添加在你现有标签页之后，且不连接：每个都等待你点击“连接”。"
 draft = "machine"
 
-[msg.3f5f3b56f4384b5d]
-ctx = "identity strip"
-src = "built-in SSH (verified · key trusted now)"
-tgt = "内置 SSH（已验证 · 密钥现已受信任）"
-draft = "machine"
-
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "一个文件"
@@ -5378,6 +5360,12 @@ src = "Drag to resize · double-click for the default height"
 tgt = "拖动可调整高度 · 双击恢复默认高度"
 draft = "machine"
 
+[msg.42e4b14532046748]
+ctx = "list name"
+src = "Colours of all terminals"
+tgt = "所有终端的颜色"
+draft = "machine"
+
 [msg.42e6f788847a7e48]
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 tgt = "无法读取首选项（{name}：{e}）。MyXterm 已使用默认值启动，且本次运行不会保存首选项，因此该文件保持原样。除非会话自行开启，否则会话日志处于关闭状态。"
@@ -5619,6 +5607,12 @@ draft = "machine"
 [msg.4665ed3dda63136c]
 src = "Save output to file…"
 tgt = "将输出保存到文件…"
+draft = "machine"
+
+[msg.466a88da1041f4cc]
+ctx = "button that opens the host monitor"
+src = "Host monitor"
+tgt = "主机监视器"
 draft = "machine"
 
 [msg.4675d346da64b631]
@@ -6639,12 +6633,6 @@ src = "on Windows the viewer must be an .exe program"
 tgt = "在 Windows 上，查看器必须是 .exe 程序"
 draft = "machine"
 
-[msg.52d42a96f98c9ef7]
-ctx = "identity strip"
-src = "built-in SSH"
-tgt = "内置 SSH"
-draft = "machine"
-
 [msg.52ec202074edcae6]
 src = "Open this web address?"
 tgt = "打开此网址？"
@@ -6891,6 +6879,11 @@ draft = "machine"
 [msg.55c5ee0818b97fe0]
 src = "Send BREAK in the tab; 250 ms default"
 tgt = "在标签页中发送 BREAK；默认 250 毫秒"
+draft = "machine"
+
+[msg.55e2b87bf615b37c]
+src = "Settings sections"
+tgt = "设置分区"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -7749,6 +7742,12 @@ src = "The audit record couldn't be written: {e}."
 tgt = "无法写入审计记录：{e}。"
 draft = "machine"
 
+[msg.6142943a96574202]
+ctx = "tooltip of the identity strip: the key was in known_hosts"
+src = "host key verified"
+tgt = "主机密钥已验证"
+draft = "machine"
+
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "你未在此窗格中操作时，远程复制了文本，因此它没有放入你的剪贴板。点击即可复制。"
@@ -7883,12 +7882,6 @@ draft = "machine"
 ctx = "status bar hint"
 src = "Sessions"
 tgt = "会话"
-draft = "machine"
-
-[msg.62e53570a99fbc4c]
-ctx = "identity strip"
-src = "built-in SSH (connecting)"
-tgt = "内置 SSH（正在连接）"
 draft = "machine"
 
 [msg.62e867fa6d2ee1bc]
@@ -8056,6 +8049,12 @@ draft = "machine"
 ctx = "placeholder, Windows path"
 src = 'e.g. C:\Users\you\Documents\Passwords.kdbx'
 tgt = '例如 C:\Users\you\Documents\Passwords.kdbx'
+draft = "machine"
+
+[msg.64a2b18a233dae48]
+ctx = "setting search words"
+src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
+tgt = "所有终端的颜色, 颜色, 配色, 配色方案, 调色板, 背景, 前景, ansi, 浅色, 深色, 主题, colour, color, colors, scheme, palette, background, foreground, light, dark, theme"
 draft = "machine"
 
 [msg.64a75672b4d233f1]
@@ -10324,6 +10323,12 @@ src = "⌘-click to open"
 tgt = "⌘-单击以打开"
 draft = "machine"
 
+[msg.812e396d06ce6557]
+ctx = "identity strip"
+src = "connecting"
+tgt = "正在连接"
+draft = "machine"
+
 [msg.813bde881944fc13]
 src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
 tgt = "内置：RDP 会话在 MyXterm 标签页中打开，带身份栏和窗格内登录；无需其他应用。系统应用：在此计算机的 RDP 应用（Windows App、远程桌面连接、Remmina、FreeRDP）中打开。若所选项不可用，则改用另一个，并有提示说明。会话自己的“打开方式”优先。使用 SSH 隧道的会话始终在系统应用中打开。内置客户端暂不支持驱动器和声音。"
@@ -11348,6 +11353,12 @@ src = "Cyrillic"
 tgt = "西里尔文"
 draft = "machine"
 
+[msg.8fe7a802ac266239]
+ctx = "settings section"
+src = "Policy"
+tgt = "策略"
+draft = "machine"
+
 [msg.8fea7183c42076e6]
 ctx = "agents review"
 src = "addresses shown"
@@ -11806,6 +11817,12 @@ src = "Opens in vncviewer (TigerVNC) or Remmina if installed, unless “Open in�
 tgt = "若已安装，将在 vncviewer（TigerVNC）或 Remmina 中打开，除非“打开方式”或“设置 > VNC 客户端”指定为 MyXterm 标签页。查看器会询问密码。"
 draft = "machine"
 
+[msg.9571ebad0c9f7931]
+ctx = "palette search words"
+src = "dark terminal light terminal colour scheme color theme palette background"
+tgt = "深色终端 浅色终端 配色方案 颜色 主题 调色板 背景"
+draft = "machine"
+
 [msg.958357a1f26a223e]
 src = "Multi-input · {receiving}"
 tgt = "同步输入 · {receiving}"
@@ -12024,12 +12041,6 @@ src = "log, directory, path, location"
 tgt = "日志, 目录, 路径, 位置, log, directory, path, location"
 draft = "machine"
 
-[msg.98ac518da51b6347]
-ctx = "setting search words"
-src = "colour, color, colors, scheme, palette, background, foreground, ansi, light, dark"
-tgt = "颜色, 配色, 配色方案, 调色板, 背景, 前景, ansi, 浅色, 深色, colour, color, colors, scheme, palette, background, foreground, light, dark"
-draft = "machine"
-
 [msg.98b72ac415efe99d]
 src = "{name}  {size}  sent"
 tgt = "{name}  {size}  已发送"
@@ -12216,6 +12227,12 @@ src = "None of the selected sessions exist any more."
 tgt = "所选会话均已不存在。"
 draft = "machine"
 
+[msg.9aa072ec0f59af2f]
+ctx = "button that opens the Settings tab"
+src = "Settings"
+tgt = "设置"
+draft = "machine"
+
 [msg.9aa816ed999a3c2b]
 ctx = "agents page"
 src = "Audit log"
@@ -12400,6 +12417,11 @@ draft = "machine"
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "背景色调"
+draft = "machine"
+
+[msg.9d475938f4bfba17]
+src = "PROD: not watched in this tab"
+tgt = "PROD：此标签页未监视"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -13265,6 +13287,12 @@ src = "Connect to a host"
 tgt = "连接到主机"
 draft = "machine"
 
+[msg.a7311b8e2d4ea04e]
+ctx = "identity strip"
+src = "system OpenSSH"
+tgt = "系统 OpenSSH"
+draft = "machine"
+
 [msg.a73f0d1aa33b16f2]
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
@@ -13813,6 +13841,11 @@ draft = "machine"
 [msg.aeb68969bdc1661c]
 src = "{client} closed right away: {tail}"
 tgt = "{client} 立即关闭：{tail}"
+draft = "machine"
+
+[msg.aebcf16e84bcb993]
+src = "Colours of all terminals…"
+tgt = "所有终端的颜色…"
 draft = "machine"
 
 [msg.aebd37404dd42113]
@@ -16693,6 +16726,12 @@ src = "▾ What the CLI printed (untrusted text, not from MyXterm)"
 tgt = "▾ CLI 的输出（不受信任的文本，并非来自 MyXterm）"
 draft = "machine"
 
+[msg.d1e7514455cd78fc]
+ctx = "identity strip"
+src = "mosh over SSH + UDP"
+tgt = "基于 SSH + UDP 的 mosh"
+draft = "machine"
+
 [msg.d1ec591cf604435b]
 src = "The two entries don't match. Type them again."
 tgt = "两次输入不一致。请重新输入。"
@@ -17738,6 +17777,12 @@ src = """On Windows, Files share the connection of built-in-engine tabs: tick "B
 tgt = "在 Windows 上，文件功能会共用使用内置引擎的标签页的连接：请在此会话的“高级 SSH”设置中勾选“内置 SSH 引擎”。终端照常工作。"
 draft = "machine"
 
+[msg.deab23a2abff40b7]
+ctx = "identity strip: another program made this connection, MyXterm repeats what it was told"
+src = "reported"
+tgt = "据报告"
+draft = "machine"
+
 [msg.deb67332a96fa100]
 src = "This grant breaks a rule and was not saved: {why}"
 tgt = "此授权违反规则，未保存：{why}"
@@ -18147,12 +18192,6 @@ src = "“Move them here” keeps their connections; one that can't move then ge
 tgt = "“移到此处”会保留它们的连接；届时无法移动的会话将建立第二个连接，并会告诉你是哪一个。"
 draft = "machine"
 
-[msg.e3822f2d604c6c54]
-ctx = "identity strip"
-src = "system OpenSSH (reported)"
-tgt = "系统 OpenSSH（据报告）"
-draft = "machine"
-
 [msg.e38866c1d38a83af]
 src = "Change to {mode}"
 tgt = "改为 {mode}"
@@ -18333,12 +18372,6 @@ draft = "machine"
 [msg.e56b46b6ad408a1e]
 src = "Upload {name} to {path} on {host}"
 tgt = "将 {name} 上传到 {host} 的 {path}"
-draft = "machine"
-
-[msg.e590c16ea2a17cba]
-ctx = "identity strip"
-src = "mosh over SSH + UDP (reported)"
-tgt = "基于 SSH + UDP 的 mosh（据报告）"
 draft = "machine"
 
 [msg.e59a809d0f692b3e]
@@ -19245,6 +19278,12 @@ src = "Import from {source}"
 tgt = "从 {source} 导入"
 draft = "machine"
 
+[msg.ef6c34d295c3ff60]
+ctx = "identity strip: the new host key was"
+src = "accepted by you at this connect"
+tgt = "由您在此次连接时接受"
+draft = "machine"
+
 [msg.efaced0d17de4afb]
 ctx = "reconnect bar"
 src = "Not automatic: turned off by policy."
@@ -19619,6 +19658,12 @@ draft = "machine"
 ctx = "label form"
 src = "Production-like"
 tgt = "类生产环境"
+draft = "machine"
+
+[msg.f44b37d36b2cd4be]
+ctx = "identity strip"
+src = "new host key"
+tgt = "新的主机密钥"
 draft = "machine"
 
 [msg.f452dc3d396c6866]

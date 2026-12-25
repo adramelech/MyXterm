@@ -845,12 +845,6 @@ src = "Disconnected"
 tgt = "Отключено"
 draft = "machine"
 
-[msg.09e2fc4b2e87f526]
-ctx = "identity strip"
-src = "built-in SSH (verified)"
-tgt = "встроенный SSH (проверен)"
-draft = "machine"
-
 [msg.09e94b2219f4e846]
 src_one = "{n} file from the remote is ready, but your clipboard changed meanwhile, so it was left alone."
 src_other = "{n} files from the remote are ready, but your clipboard changed meanwhile, so it was left alone."
@@ -2791,12 +2785,6 @@ draft = "machine"
 ctx = "import result"
 src = "{counts} {tail}"
 tgt = "{counts} {tail}"
-draft = "machine"
-
-[msg.21b66fa8142f8062]
-ctx = "settings section"
-src = "All"
-tgt = "Все"
 draft = "machine"
 
 [msg.21bdd9936fcbb461]
@@ -5179,12 +5167,6 @@ src = "Open adds a workspace's tabs after yours, not connected: each waits for C
 tgt = "«Открыть» добавляет вкладки рабочей области после ваших, без подключения: каждая ждёт «Подключиться»."
 draft = "machine"
 
-[msg.3f5f3b56f4384b5d]
-ctx = "identity strip"
-src = "built-in SSH (verified · key trusted now)"
-tgt = "встроенный SSH (проверен · ключ теперь доверенный)"
-draft = "machine"
-
 [msg.3f6104a7b25bc5ba]
 src = "a file"
 tgt = "файл"
@@ -5490,6 +5472,12 @@ src = "Drag to resize · double-click for the default height"
 tgt = "Тяните, чтобы изменить высоту · двойной щелчок вернёт обычную"
 draft = "machine"
 
+[msg.42e4b14532046748]
+ctx = "list name"
+src = "Colours of all terminals"
+tgt = "Цвета всех терминалов"
+draft = "machine"
+
 [msg.42e6f788847a7e48]
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 tgt = "Не удалось прочитать настройки ({name}: {e}). MyXterm запущен с настройками по умолчанию и не будет сохранять настройки в этом запуске, поэтому файл остаётся как есть. Запись журнала сессий выключена, если её не включит сессия."
@@ -5735,6 +5723,12 @@ draft = "machine"
 [msg.4665ed3dda63136c]
 src = "Save output to file…"
 tgt = "Сохранить вывод в файл…"
+draft = "machine"
+
+[msg.466a88da1041f4cc]
+ctx = "button that opens the host monitor"
+src = "Host monitor"
+tgt = "Монитор хоста"
 draft = "machine"
 
 [msg.4675d346da64b631]
@@ -6767,12 +6761,6 @@ src = "on Windows the viewer must be an .exe program"
 tgt = "в Windows клиент должен быть программой .exe"
 draft = "machine"
 
-[msg.52d42a96f98c9ef7]
-ctx = "identity strip"
-src = "built-in SSH"
-tgt = "встроенный SSH"
-draft = "machine"
-
 [msg.52ec202074edcae6]
 src = "Open this web address?"
 tgt = "Открыть этот веб-адрес?"
@@ -7025,6 +7013,11 @@ draft = "machine"
 [msg.55c5ee0818b97fe0]
 src = "Send BREAK in the tab; 250 ms default"
 tgt = "Отправить BREAK во вкладке; по умолчанию 250 мс"
+draft = "machine"
+
+[msg.55e2b87bf615b37c]
+src = "Settings sections"
+tgt = "Разделы настроек"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -7897,6 +7890,12 @@ src = "The audit record couldn't be written: {e}."
 tgt = "Не удалось записать запись аудита: {e}."
 draft = "machine"
 
+[msg.6142943a96574202]
+ctx = "tooltip of the identity strip: the key was in known_hosts"
+src = "host key verified"
+tgt = "ключ хоста проверен"
+draft = "machine"
+
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "Удалённый компьютер скопировал текст, пока вы не работали в этой панели, поэтому он не помещён в ваш буфер обмена. Нажмите, чтобы скопировать его."
@@ -8039,12 +8038,6 @@ draft = "machine"
 ctx = "status bar hint"
 src = "Sessions"
 tgt = "Сессии"
-draft = "machine"
-
-[msg.62e53570a99fbc4c]
-ctx = "identity strip"
-src = "built-in SSH (connecting)"
-tgt = "встроенный SSH (подключение)"
 draft = "machine"
 
 [msg.62e867fa6d2ee1bc]
@@ -8214,6 +8207,12 @@ draft = "machine"
 ctx = "placeholder, Windows path"
 src = 'e.g. C:\Users\you\Documents\Passwords.kdbx'
 tgt = 'например C:\Users\you\Documents\Passwords.kdbx'
+draft = "machine"
+
+[msg.64a2b18a233dae48]
+ctx = "setting search words"
+src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
+tgt = "цвета всех терминалов, цвет, цвета, схема, палитра, фон, текст, ansi, светлая, тёмная, тема"
 draft = "machine"
 
 [msg.64a75672b4d233f1]
@@ -10530,6 +10529,12 @@ src = "⌘-click to open"
 tgt = "⌘+щелчок, чтобы открыть"
 draft = "machine"
 
+[msg.812e396d06ce6557]
+ctx = "identity strip"
+src = "connecting"
+tgt = "подключение"
+draft = "machine"
+
 [msg.813bde881944fc13]
 src = "Built-in: RDP sessions open in a MyXterm tab, with the identity strip and in-pane sign-in; no other app is needed. System app: they open in the RDP app of this computer (Windows App, Remote Desktop Connection, Remmina, FreeRDP). If the chosen one isn't available, the other opens and a note says so. A session's own “Open in” choice wins. A session that uses an SSH tunnel always opens in the system app. The built-in client has no drives or sound yet."
 tgt = "Встроенный: сессии RDP открываются во вкладке MyXterm, с полосой идентификации и входом прямо во вкладке; другое приложение не нужно. Системное приложение: они открываются в приложении RDP этого компьютера (Windows App, «Подключение к удалённому рабочему столу», Remmina, FreeRDP). Если выбранного нет, открывается другое, и заметка об этом сообщает. Собственный выбор «Открыть в» у сессии приоритетнее. Сессия с туннелем SSH всегда открывается в системном приложении. У встроенного клиента пока нет дисков и звука."
@@ -11566,6 +11571,12 @@ src = "Cyrillic"
 tgt = "Кириллица"
 draft = "machine"
 
+[msg.8fe7a802ac266239]
+ctx = "settings section"
+src = "Policy"
+tgt = "Политика"
+draft = "machine"
+
 [msg.8fea7183c42076e6]
 ctx = "agents review"
 src = "addresses shown"
@@ -12034,6 +12045,12 @@ src = "Opens in vncviewer (TigerVNC) or Remmina if installed, unless “Open in�
 tgt = "Открывается в vncviewer (TigerVNC) или Remmina, если установлены, пока «Открыть в» или «Настройки» > «Клиент VNC» не указывают вкладку MyXterm. Клиент запросит пароль."
 draft = "machine"
 
+[msg.9571ebad0c9f7931]
+ctx = "palette search words"
+src = "dark terminal light terminal colour scheme color theme palette background"
+tgt = "тёмный терминал светлый терминал цветовая схема цвет цвета тема палитра фон"
+draft = "machine"
+
 [msg.958357a1f26a223e]
 src = "Multi-input · {receiving}"
 tgt = "Групповой ввод · {receiving}"
@@ -12256,12 +12273,6 @@ src = "log, directory, path, location"
 tgt = "журнал, каталог, путь, расположение"
 draft = "machine"
 
-[msg.98ac518da51b6347]
-ctx = "setting search words"
-src = "colour, color, colors, scheme, palette, background, foreground, ansi, light, dark"
-tgt = "цвет, цвета, схема, палитра, фон, текст, ansi, светлая, тёмная"
-draft = "machine"
-
 [msg.98b72ac415efe99d]
 src = "{name}  {size}  sent"
 tgt = "{name}  {size}  отправлено"
@@ -12452,6 +12463,12 @@ src = "None of the selected sessions exist any more."
 tgt = "Ни одной из выбранных сессий больше нет."
 draft = "machine"
 
+[msg.9aa072ec0f59af2f]
+ctx = "button that opens the Settings tab"
+src = "Settings"
+tgt = "Настройки"
+draft = "machine"
+
 [msg.9aa816ed999a3c2b]
 ctx = "agents page"
 src = "Audit log"
@@ -12638,6 +12655,11 @@ draft = "machine"
 [msg.9d1d10f1833b1002]
 src = "Background tint"
 tgt = "Оттенок фона"
+draft = "machine"
+
+[msg.9d475938f4bfba17]
+src = "PROD: not watched in this tab"
+tgt = "PROD: в этой вкладке не отслеживается"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -13525,6 +13547,12 @@ src = "Connect to a host"
 tgt = "Подключиться к хосту"
 draft = "machine"
 
+[msg.a7311b8e2d4ea04e]
+ctx = "identity strip"
+src = "system OpenSSH"
+tgt = "системный OpenSSH"
+draft = "machine"
+
 [msg.a73f0d1aa33b16f2]
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
@@ -14089,6 +14117,11 @@ draft = "machine"
 [msg.aeb68969bdc1661c]
 src = "{client} closed right away: {tail}"
 tgt = "{client} сразу закрылся: {tail}"
+draft = "machine"
+
+[msg.aebcf16e84bcb993]
+src = "Colours of all terminals…"
+tgt = "Цвета всех терминалов…"
 draft = "machine"
 
 [msg.aebd37404dd42113]
@@ -17019,6 +17052,12 @@ src = "▾ What the CLI printed (untrusted text, not from MyXterm)"
 tgt = "▾ Что вывела CLI (недоверенный текст, не от MyXterm)"
 draft = "machine"
 
+[msg.d1e7514455cd78fc]
+ctx = "identity strip"
+src = "mosh over SSH + UDP"
+tgt = "mosh через SSH + UDP"
+draft = "machine"
+
 [msg.d1ec591cf604435b]
 src = "The two entries don't match. Type them again."
 tgt = "Введённые значения не совпадают. Введите их ещё раз."
@@ -18084,6 +18123,12 @@ src = """On Windows, Files share the connection of built-in-engine tabs: tick "B
 tgt = "В Windows «Файлы» используют подключение вкладок со встроенным движком: включите «Встроенный движок SSH» в расширенных настройках SSH этой сессии. Терминал работает как обычно."
 draft = "machine"
 
+[msg.deab23a2abff40b7]
+ctx = "identity strip: another program made this connection, MyXterm repeats what it was told"
+src = "reported"
+tgt = "по сообщению"
+draft = "machine"
+
 [msg.deb67332a96fa100]
 src = "This grant breaks a rule and was not saved: {why}"
 tgt = "Это разрешение нарушает правило и не сохранено: {why}"
@@ -18505,12 +18550,6 @@ src = "“Move them here” keeps their connections; one that can't move then ge
 tgt = "«Переместить сюда» сохраняет их подключения; та, что не сможет переместиться, получит второе подключение, и вы узнаете, какая."
 draft = "machine"
 
-[msg.e3822f2d604c6c54]
-ctx = "identity strip"
-src = "system OpenSSH (reported)"
-tgt = "системный OpenSSH (по сообщению)"
-draft = "machine"
-
 [msg.e38866c1d38a83af]
 src = "Change to {mode}"
 tgt = "Изменить на {mode}"
@@ -18699,12 +18738,6 @@ draft = "machine"
 [msg.e56b46b6ad408a1e]
 src = "Upload {name} to {path} on {host}"
 tgt = "Отправить {name} в {path} на {host}"
-draft = "machine"
-
-[msg.e590c16ea2a17cba]
-ctx = "identity strip"
-src = "mosh over SSH + UDP (reported)"
-tgt = "mosh через SSH + UDP (по сообщению)"
 draft = "machine"
 
 [msg.e59a809d0f692b3e]
@@ -19625,6 +19658,12 @@ src = "Import from {source}"
 tgt = "Импорт из {source}"
 draft = "machine"
 
+[msg.ef6c34d295c3ff60]
+ctx = "identity strip: the new host key was"
+src = "accepted by you at this connect"
+tgt = "принят вами при этом подключении"
+draft = "machine"
+
 [msg.efaced0d17de4afb]
 ctx = "reconnect bar"
 src = "Not automatic: turned off by policy."
@@ -20005,6 +20044,12 @@ draft = "machine"
 ctx = "label form"
 src = "Production-like"
 tgt = "Как PROD"
+draft = "machine"
+
+[msg.f44b37d36b2cd4be]
+ctx = "identity strip"
+src = "new host key"
+tgt = "новый ключ хоста"
 draft = "machine"
 
 [msg.f452dc3d396c6866]

@@ -6013,3 +6013,16 @@ status = "fixed"
 # Root cause: pane_title looked at the kind of the pane before it looked for the saved session.
 # Fix: a saved session's name first; two tabs of it are numbered like SSH ones. Other local shells keep their folder.
 notes = "Test: workspace::pane_menu_ui_tests::tabs_of_one_session_get_numbers."
+
+[[bug]]
+id = "BUG-233"
+title = "Choosing a language in Settings looked as if it did nothing, and the offer to switch was a bar that pushed the terminals down"
+source = "User remarks (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the language applies at the next start, and only a small "needs a restart" beside the name said so; the offer was a banner in the window's layout.
+# Fix: the row says that it is saved and when it applies, in both languages, with Restart now (its own question when anything is live); the offer is a toast.
+notes = "Tests: workspace::settings_restart::tests::*. Not looked at by hand."

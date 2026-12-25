@@ -3868,7 +3868,7 @@ impl Workspace {
             _ => [].iter(),
         };
         tabs.iter()
-            .flat_map(|i| panes(i))
+            .flat_map(panes)
             .filter(|p| !p.view.read(cx).exited())
             .map(|p| self.closing_pane(p, cx))
             .chain(tabs.iter().filter_map(|i| match self.tabs.get(*i) {
@@ -10673,7 +10673,7 @@ impl Workspace {
     }
 
     /// One menu row (DES-007 §5.8, R3 M1): a 16 px icon column that is always reserved (empty unless the icon
-    /// distinguishes, or holds the check of a toggle), the label, then the shortcut as keycaps at the right
+    /// distinguishes, or holds the check of a toggle), the label, then the shortcut as quiet text at the right
     /// (`menu_shortcut`, appended by the caller). Danger rows in `PROD_TEXT`.
     fn menu_item(
         id: &'static str,

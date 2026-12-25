@@ -2384,6 +2384,30 @@ mod tests {
         assert!(label.contains("all terminals"));
     }
 
+    /// TAB_LOOK_R1 M9: in every language the row says that it is for all terminals, in the width of a menu row.
+    #[test]
+    fn the_terminal_colours_say_all_terminals_in_every_language() {
+        use myxterm_l10n::Lang;
+        let all = [
+            (Lang::En, "all"),
+            (Lang::De, "aller"),
+            (Lang::Es, "todos"),
+            (Lang::Fr, "tous"),
+            (Lang::PtBr, "todos"),
+            (Lang::Ru, "всех"),
+            (Lang::Uk, "всіх"),
+            (Lang::ZhCn, "所有"),
+        ];
+        for (lang, word) in all {
+            myxterm_l10n::with_lang(lang, || {
+                let cmds = commands();
+                let row = cmds.iter().find(|c| c.id == "a-term-scheme").expect("row");
+                assert!(row.label.contains(word), "{lang:?}: {}", row.label);
+                assert!(row.label.chars().count() <= 28, "{lang:?}: {}", row.label);
+            });
+        }
+    }
+
     /// DES-006: short menus that never scroll, every command in exactly one of them, in menu order.
     #[test]
     fn menus_are_short_contiguous_and_cover_every_command() {

@@ -126,7 +126,7 @@ impl Workspace {
     /// The way to the monitor from the status bar of an SSH tab (TAB_LOOK_R1 S6): it opens the panel for the host in
     /// front and sends nothing. Start, its PROD question and the reasons a host can't be watched stay in the panel.
     pub(super) fn monitor_door(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let name = tr!("Host monitor");
+        let name = tr!(ctx = "button that opens the host monitor", "Host monitor");
         let (why, ready) = match self.monitor_front(cx) {
             Front::None(_, _, why) => (Some(why), false),
             Front::Host(h) if h.prod && self.monitor_of(&h).is_none() => {

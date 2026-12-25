@@ -56,7 +56,14 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Changed host key card**: the tick box or the field is next to the buttons, also in a low window, and the reason why the key can't be replaced yet is shown before you press the button.
 - Two tabs of the same session are told apart by a number: `sw-1`, `sw-1 (2)`. A renamed tab keeps its name.
 - Session editor: **Private key** is on the first page, under "Sign in with", instead of in Advanced SSH.
-- Settings: buttons at the top show one section at a time, and a long explanation shows its first sentence with **More** for the rest. Security and AI agents settings keep their full text.
+- **Settings are a list of sections**: the sections are on the left and one of them is on the right (in a narrow window they are buttons above it). The search still looks in all of them; Enter opens the first result, or the one you went to with the arrow keys, in its section. A long explanation shows its first sentence with **More** for the rest; Security and AI agents settings keep their full text. The gear in the command bar opens Settings where you were.
+- **Settings say when a change applies**: changes are saved as you make them, and a language you choose says in both languages that it applies at the next start, with **Restart now**. If something is still connected or running, a list of what would end comes first, and Enter and Esc leave everything as it is; after the restart your tabs wait for Connect. The offer to switch to your system's language is a message in the corner now, not a bar over the terminal.
+- **Active tab**: a line under its name in the accent colour and a bolder title, in all three themes. A tab opened with `user@host` is named after the host alone, or `user@host` when another tab is on the same host as someone else.
+- **The strip over a terminal always says `user@host`** and no longer "built-in SSH". When the host's key was already known it says nothing more; otherwise there is a word that stays even in a narrow pane: "connecting", "new host key", or "reported" for the system's ssh and mosh. The status bar no longer says SSH and UTF-8.
+- **Menus are split into groups**, also in the macOS menu bar, and their shortcuts are plain grey text at the right edge.
+- **Colours of all terminals…** in a terminal's right-click menu, in the theme menu and in the command box: the colour schemes, without going to Settings. The theme menu also has **Settings…**.
+- **Host monitor from the status bar**: on SSH tabs a small button opens it. Nothing is sent to the host before you press Start there.
+- The seven points above haven't been looked at by hand yet.
 - **Reconnect all dropped tabs** in the command palette, for after a VPN or network change: four sign in at a time, the rest wait if one fails, never PROD, never a session with a startup command.
 - The card of a connection that failed has **Edit session…** for a saved session.
 - Hosts page: when nothing matches what you typed and it is an address, the button connects to it.
