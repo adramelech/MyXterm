@@ -1286,6 +1286,7 @@ fn no_tool(how: &str, s: &str) -> bool {
 /// R2 M1: a `tar` that fills one file up with zeros. GNU's then ends with status 1 (no last line), bsdtar's with 0.
 #[test]
 fn a_file_filled_up_with_zeros_is_never_taken() {
+    let mut taken = 0;
     for how in CHECKS {
         for content in [false, true] {
             let tag = format!("filled-{how}-{content}").replace(' ', "");
@@ -1319,11 +1320,14 @@ fn a_file_filled_up_with_zeros_is_never_taken() {
             same(&r.local(), &files);
             let placed = |f: &&Flush| **f == Flush::Placed;
             let log = r.files.control.flushes.0.lock().expect("lock").clone();
-            // Without the last line nothing at all is taken; with it all but the one.
-            let want = if content { 39 } else { 0 };
-            assert_eq!(log.iter().filter(placed).count(), want, "{how} {content}");
+            // Without the last line nothing at all is taken; with it all but the one, or nothing when the file that is
+            // compared as a sample (a random one) is the filled one.
+            let n = log.iter().filter(placed).count();
+            assert!(n == 0 || content && n == 39, "{how} {content}: {n}");
+            taken += n;
         }
     }
+    assert!(taken >= 39, "the sample hits one of 39, not each time");
 }
 
 /// The same with this machine's real `tar`: a file is cut while it is read, and is as before when anybody looks.

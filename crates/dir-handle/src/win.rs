@@ -669,12 +669,13 @@ mod tests {
     #[test]
     fn a_file_says_its_own_name_when_opened_by_the_short_one() {
         let t = tempfile::tempdir().unwrap();
-        std::fs::write(t.path().join("desktop.ini"), "x").unwrap();
+        // `desktop.ini` itself fits 8.3 and has no second name.
+        std::fs::write(t.path().join(".localized"), "x").unwrap();
         let root = open_root(t.path()).unwrap();
         let (f, new) =
-            open_in(&root, &["DESKTO~1.INI"], Kind::File, Make::Open, READ).expect("8.3 names on");
+            open_in(&root, &["LOCALI~1"], Kind::File, Make::Open, READ).expect("8.3 names on");
         assert!(!new);
-        assert_eq!(own_name(&f).unwrap().to_lowercase(), "desktop.ini");
+        assert_eq!(own_name(&f).unwrap().to_lowercase(), ".localized");
         assert_eq!(serial(&f).unwrap(), serial(&root).unwrap());
     }
 

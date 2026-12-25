@@ -404,16 +404,17 @@ fn holes_dont_fill_the_disk() {
     f.write(&b, 0, &[1; 1000]).unwrap();
 }
 
-/// Review R2 S2: an existing `desktop.ini` can't be written to or replaced through its short name. Fails where the disk makes
+/// Review R2 S2: an existing `.localized` can't be written to or replaced through its short name. Fails where the disk makes
 /// no short names: it would prove nothing.
 #[cfg(windows)]
 #[test]
 fn a_short_name_doesnt_get_around_the_rule_for_names() {
     let t = two();
-    let ini = t.shared.join("desktop.ini");
+    // `desktop.ini` and `autorun.inf` fit 8.3 and have no second name.
+    let ini = t.shared.join(".localized");
     std::fs::write(&ini, INSIDE).unwrap();
     let f = folder(&t.shared);
-    let short = names("\\DESKTO~1.INI");
+    let short = names("\\LOCALI~1");
     let (n, _) = f.open(&short, LOOK).expect("8.3 names on");
     assert_eq!(read_all(&f, &n), INSIDE);
     drop(n);
