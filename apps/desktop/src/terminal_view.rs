@@ -313,12 +313,20 @@ impl Identity {
     pub fn default_title(&self) -> String {
         match self {
             Identity::Local { shell } => shell.clone(),
-            Identity::Ssh(t) => t.label(),
+            Identity::Ssh(t) => t.place(),
             Identity::Serial { port, .. } => {
                 port.rsplit(['/', '\\']).next().unwrap_or(port).to_string()
             }
             Identity::Telnet { host, port } => format!("telnet {host}:{port}"),
             Identity::Mosh { label, .. } => label.clone(),
+        }
+    }
+
+    /// The container the pane is in, or whose log it shows (PROTO-104).
+    pub fn container(&self) -> Option<&myxterm_containers::Place> {
+        match self {
+            Identity::Ssh(t) => t.container.as_deref(),
+            _ => None,
         }
     }
 
@@ -855,6 +863,12 @@ pub(crate) fn mi_words(
             "new pane"
         )
         .to_string(),
+        Why::Container => myxterm_l10n::tr!(
+            safety,
+            ctx = "multi-input: why a pane does not receive (it is in a container of a host)",
+            "container"
+        )
+        .to_string(),
         Why::SigningIn => myxterm_l10n::tr!(
             safety,
             ctx = "multi-input: why a pane does not receive",
@@ -985,7 +999,7 @@ fn initial_notes(identity: &Identity) -> Vec<Note> {
         Identity::Ssh(t) if !t.is_builtin() && t.system_x11().start_xquartz => vec![xquartz_note()],
         _ => Vec::new(),
     };
-    notes.extend(remote_command_note(identity, false));
+    notes.extend(command_note(identity, false));
     notes
 }
 
@@ -997,11 +1011,44 @@ fn remote_command(identity: &Identity) -> Option<&str> {
     }
 }
 
+/// What a pane that doesn't show the login shell says first.
+fn command_note(identity: &Identity, prod: bool) -> Option<Note> {
+    container_note(identity, prod).or_else(|| remote_command_note(identity, prod))
+}
+
+/// A pane in a container says so, and never whose shell it is as the host sees it: the user inside is the container's.
+fn container_note(identity: &Identity, prod: bool) -> Option<Note> {
+    let Identity::Ssh(t) = identity else {
+        return None;
+    };
+    let p = t.container.as_deref()?;
+    Some(Note {
+        level: if prod {
+            NoteLevel::Warn
+        } else {
+            NoteLevel::Info
+        },
+        text: match p.what {
+            myxterm_containers::What::Shell => myxterm_l10n::tr!(
+                "This tab is inside the container \u{201c}{name}\u{201d} on {host}, not on the host itself. Commands run as the container's own user, often root.",
+                name = p.name,
+                host = t.label()
+            ),
+            myxterm_containers::What::Logs => myxterm_l10n::tr!(
+                "This tab shows the log of the container \u{201c}{name}\u{201d} on {host} as it grows. Ctrl+C ends it.",
+                name = p.name,
+                host = t.label()
+            ),
+        },
+        action: None,
+    })
+}
+
 /// Names the command that runs instead of the login shell, on both engines, so a session from an import or a shared
 /// file never starts one unseen (BUILTIN_REMOTE_CMD_R1 M2). A warning on PROD (UI_SPEC §5).
 fn remote_command_note(identity: &Identity, prod: bool) -> Option<Note> {
     const SHOWN: usize = 120;
-    let cmd = remote_command(identity)?;
+    let cmd = remote_command(identity).filter(|_| identity.container().is_none())?;
     let mut shown: String = cmd
         .chars()
         .filter(|c| !c.is_control())
@@ -1495,7 +1542,7 @@ impl TerminalView {
 
     /// The remote-command note follows the pane's PROD state (a warning on PROD).
     fn relevel_command_note(&mut self) {
-        if let Some(n) = remote_command_note(&self.identity, self.link.prod()) {
+        if let Some(n) = command_note(&self.identity, self.link.prod()) {
             for note in self.notes.iter_mut().filter(|o| o.text == n.text) {
                 note.level = n.level;
             }
@@ -2285,7 +2332,7 @@ impl TerminalView {
         let fate = self.auth.as_ref().map(|a| a.read(cx).type_ahead());
         if !self.exited
             && fate == Some(TypeAheadFate::Hold)
-            && remote_command(&self.identity).is_some()
+            && (remote_command(&self.identity).is_some() || self.identity.container().is_some())
         {
             self.drop_type_ahead(cx);
             self.add_note(NoteLevel::Info, remote_command_type_ahead().into(), cx);
@@ -2847,10 +2894,8 @@ impl TerminalView {
         // Coalesced on the PTY side: one notice per batch of reports; take the latest.
         if got.contains(Notice::Cwd)
             && let Some(wd) = self.session.take_cwd()
-            && self.cwd.as_ref() != Some(&wd)
         {
-            self.cwd = Some(wd);
-            cx.emit(TerminalEvent::CwdChanged);
+            self.folder_reported(wd, cx);
         }
         // The latest title only, at most MAX_TITLE_CHARS; listeners hear about it only when it really changed (a
         // program that sets the same title on every prompt, or floods titles, doesn't redraw the window chrome).
@@ -3995,7 +4040,10 @@ impl TerminalView {
                         )
                     })
                     .unwrap_or_default();
-                (format!("{}{via}", t.label()), Some("SSH"))
+                if let Some(p) = &t.container {
+                    plate(p.engine.plate());
+                }
+                (format!("{}{via}", t.place()), Some("SSH"))
             }
             Identity::Mosh { label, .. } => (label.clone(), Some("MOSH")),
             Identity::Serial { port, settings, .. } => {
@@ -4156,6 +4204,15 @@ impl TerminalView {
     #[cfg(test)]
     pub(crate) fn quiet_timer_for_test(&self) -> bool {
         self.quiet_timer.is_some()
+    }
+
+    /// The shell said which folder it is in. One inside a container is not one of the host's, whatever host name the
+    /// report gives (PROTO-104).
+    fn folder_reported(&mut self, wd: myxterm_terminal::WorkingDir, cx: &mut Context<Self>) {
+        if self.identity.container().is_none() && self.cwd.as_ref() != Some(&wd) {
+            self.cwd = Some(wd);
+            cx.emit(TerminalEvent::CwdChanged);
+        }
     }
 
     /// Tests: the session's alerts, and their notice as the session's thread sends it.
@@ -5341,7 +5398,15 @@ impl TerminalView {
             .session
             .shell_account()
             .filter(|_| admin)
-            .map(admin_account);
+            .map(admin_account)
+            .or_else(|| {
+                let p = self.identity.container()?;
+                Some(format!(
+                    "  \u{203a}  {}",
+                    crate::connect::container_words(p)
+                ))
+            });
+        let container = self.identity.container();
         let state = if self.exited {
             Some((
                 if self.identity.is_stream() {
@@ -5385,15 +5450,18 @@ impl TerminalView {
         let env_text = spec.env.as_deref().map(crate::workspace::env_label);
         // Multi-input (MULTI_HOST_SPLIT.md §3b): the pane's own control, its word and its reason.
         let mi_keyboard = self.mi_focus.is_focused(window);
-        let mi = self
-            .mi
-            .map(|m| mi_words(m, &text, env_text.as_deref(), mi_keyboard));
+        let mi = self.mi.map(|m| {
+            // Its question names what it would add: the container, not its host.
+            let name = container.map_or(text.as_str(), |p| p.name.as_str());
+            mi_words(m, name, env_text.as_deref(), mi_keyboard)
+        });
         let widths = crate::strip_fit::measure(
             &mut crate::strip_fit::Shaper { window },
             &crate::strip_fit::Parts {
                 env: env_text.as_deref(),
                 local: kind == "LOCAL",
                 admin,
+                container: container.map(|p| p.engine.plate()),
                 text: &text,
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
@@ -5431,7 +5499,7 @@ impl TerminalView {
         // Who and where whole, on hover once it is cut (made only then).
         let whole = (fit.text != crate::strip_fit::TextForm::Whole).then(|| {
             format!(
-                "{user_text}{text}{via_text}{}",
+                "{user_text}{text}{}{via_text}",
                 account.as_deref().unwrap_or_default()
             )
         });
@@ -5520,6 +5588,30 @@ impl TerminalView {
                                 .child(crate::workspace::admin_plate()),
                         )
                     })
+                    // PROTO-104: a pane in a container leads with its engine, never cut, so it is never taken for its
+                    // host's pane beside it (CONTAINERS_R1 M2).
+                    .when_some(container, |d, p| {
+                        d.child(
+                            div()
+                                .id("strip-container")
+                                .debug_selector(|| "strip-container".into())
+                                .flex_none()
+                                .tooltip(crate::files_panel::tip(
+                                    format!(
+                                        "{}\n{} {}",
+                                        self.identity.default_title(),
+                                        p.engine.program(),
+                                        p.id.as_str()
+                                    ),
+                                    &[],
+                                ))
+                                .child(crate::workspace::plate(
+                                    p.engine.plate().into(),
+                                    color::ACCENT,
+                                    false,
+                                )),
+                        )
+                    })
                     .when_some(mi, |d, (word, why)| {
                         d.child(self.mi_control(word, why.filter(|_| fit.mi_why), cx))
                     })
@@ -5539,9 +5631,6 @@ impl TerminalView {
                                 d.tooltip(crate::files_panel::tip(whole, &[]))
                             }),
                     )
-                    .when(fit.text.via() && !via_text.is_empty(), |d| {
-                        d.child(strip_text("strip-via", via_text.clone(), None, focused).ml(px(-8.0)))
-                    })
                     .when_some(account, |d, account| {
                         d.child(
                             strip_text(
@@ -5551,10 +5640,16 @@ impl TerminalView {
                                 focused,
                             )
                             .ml(px(-8.0))
+                            .when(fit.text == crate::strip_fit::TextForm::CutAll, |d| {
+                                d.min_w(px(widths.account_floor))
+                            })
                             .when_some(whole, |d, whole| {
                                 d.tooltip(crate::files_panel::tip(whole, &[]))
                             }),
                         )
+                    })
+                    .when(fit.text.via() && !via_text.is_empty(), |d| {
+                        d.child(strip_text("strip-via", via_text.clone(), None, focused).ml(px(-8.0)))
                     })
                     // The first part of the strip to give way (cut with an ellipsis; the whole of it on hover),
                     // long before a note's text does. The strip's gap is between parts, so the detail starts right
@@ -9443,7 +9538,17 @@ mod strip_ui_tests {
                 })
             }),
         };
-        let target = crate::connect::parse(who).expect("target");
+        // "ops@web-1 › nginx": in a container of that host.
+        let (who, container) = who.split_once(" \u{203a} ").unwrap_or((who, ""));
+        let mut target = crate::connect::parse(who).expect("target");
+        target.container = (!container.is_empty()).then(|| {
+            Box::new(myxterm_containers::Place {
+                engine: myxterm_containers::Engine::Podman,
+                id: myxterm_containers::Id::new(&"3f".repeat(32)).expect("an ID"),
+                name: container.into(),
+                what: myxterm_containers::What::Shell,
+            })
+        });
         let (host, cx) = cx.add_window_view(|_, cx| {
             let term = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
             term.update(cx, |t, cx| t.rebind_safety(true, Some("PROD".into()), cx));
@@ -9608,6 +9713,46 @@ mod strip_ui_tests {
             );
             check_strip(cx, &format!("{button:?}"), cfg!(target_os = "macos"));
         }
+    }
+
+    /// CONTAINERS_R1 M2: a pane in a container leads with the engine's plate at every width, down to the splits'
+    /// minimum (160 px, which is 240 px on screen at 150 %), and the container's name keeps its first characters.
+    #[gpui::test]
+    fn a_container_pane_never_looks_like_its_hosts(cx: &mut TestAppContext) {
+        let long = "administrator@fw-edge-01.dc2.example.net \u{203a} billing-worker-production-7";
+        for (pane, who) in [
+            (crate::splits::MIN_W, "ops@web-1 \u{203a} nginx"),
+            (crate::splits::MIN_W, long),
+            (300.0, long),
+            (420.0, long),
+            (1400.0, long),
+        ] {
+            let (term, cx) = prod_ssh_pane_in(cx, who, pane + 580.0, 200.0, 380.0);
+            term.update(cx, |_, cx| cx.notify());
+            for _ in 0..2 {
+                cx.run_until_parked();
+                cx.simulate_mouse_move(point(px(220.0), px(301.0)), None, Modifiers::none());
+            }
+            let what = format!("{pane} px, {who}");
+            let strip = cx.debug_bounds("strip-row").expect("strip");
+            let plate = cx.debug_bounds("strip-container").expect("the plate");
+            assert!(inside(plate, strip), "{what}: {plate:?} in {strip:?}");
+            let (host, name) = (
+                cx.debug_bounds("strip-text").expect("host"),
+                cx.debug_bounds("strip-account")
+                    .expect("the container's name"),
+            );
+            assert!(plate.right() <= host.left() && host.right() <= name.left() + px(1.0));
+            // "  ›  " and eight characters, whatever else the strip holds.
+            let least = px(if who == long { 13.0 } else { 10.0 } * 6.5);
+            assert!(name.size.width >= least, "{what}: {name:?}");
+            if pane >= 300.0 {
+                assert!(name.right() <= strip.right(), "{what}: {name:?}");
+            }
+        }
+        // Its host's own pane has no such plate.
+        let (_term, cx) = prod_ssh_pane_in(cx, "ops@web-1", 740.0, 200.0, 380.0);
+        assert!(cx.debug_bounds("strip-container").is_none());
     }
 
     /// B45 (QA, Windows 10 at 1024 × 768 and 150 % interface size): a host too long for a narrow pane is cut with an
@@ -10752,6 +10897,40 @@ mod scrollbar_tests {
         for _ in 0..20 {
             std::thread::sleep(Duration::from_millis(10));
             cx.run_until_parked();
+        }
+    }
+
+    /// CONTAINERS_R1 M5: a folder that a shell in a container reports is not the host's, also when the container has the
+    /// host's name; the pane keeps none, so Files can't follow it. The host's own shell is followed.
+    #[gpui::test]
+    fn a_folder_inside_a_container_is_not_the_hosts(cx: &mut TestAppContext) {
+        for inside in [false, true] {
+            let mut target = crate::connect::parse("ops@web-1").expect("target");
+            target.container = inside.then(|| {
+                Box::new(myxterm_containers::Place {
+                    engine: myxterm_containers::Engine::Docker,
+                    id: myxterm_containers::Id::new(&"3f".repeat(32)).expect("an ID"),
+                    name: "nginx".into(),
+                    what: myxterm_containers::What::Shell,
+                })
+            });
+            let (spec, _wire, _feed) = test_stream();
+            let (host, cx) = cx.add_window_view(|_, cx| Host {
+                term: TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view"),
+            });
+            let term = host.read_with(cx, |h, _| h.term.clone());
+            term.update(cx, |t, cx| {
+                let wd = myxterm_terminal::parse_osc7(b"file://web-1/etc").expect("a folder");
+                t.folder_reported(wd, cx);
+            });
+            let cwd = term.read_with(cx, |t, _| t.cwd().map(|d| d.path.clone()));
+            assert_eq!(cwd.as_deref(), (!inside).then_some("/etc"));
+            let note = term.read_with(cx, |t, _| t.notes.first().map(|n| n.text.clone()));
+            assert_eq!(note.is_some(), inside);
+            assert!(
+                !note.unwrap_or_default().contains("3f3f"),
+                "not its raw command"
+            );
         }
     }
 

@@ -337,15 +337,23 @@ impl Link {
     }
 }
 
-/// Whether two identities name the same destination: same kind, user, host (case-insensitive), port and jump.
+/// Whether two identities name the same destination: same kind, user, host (case-insensitive), port, jump and container.
 /// Engine and display details may differ.
 pub fn same_destination(a: &Identity, b: &Identity) -> bool {
-    fn ssh_key(t: &SshTarget) -> (Option<&str>, String, u16, Option<&str>) {
+    type Key<'a> = (
+        Option<&'a str>,
+        String,
+        u16,
+        Option<&'a str>,
+        Option<&'a myxterm_containers::Place>,
+    );
+    fn ssh_key(t: &SshTarget) -> Key<'_> {
         (
             t.user.as_deref(),
             t.host.to_ascii_lowercase(),
             t.port.unwrap_or(22),
             t.jump.as_deref(),
+            t.container.as_deref(),
         )
     }
     match (a, b) {
@@ -364,7 +372,7 @@ pub fn same_destination(a: &Identity, b: &Identity) -> bool {
 fn describe(id: &Identity) -> String {
     match id {
         Identity::Local { shell } => format!("local {shell}"),
-        Identity::Ssh(t) => t.label(),
+        Identity::Ssh(t) => t.place(),
         Identity::Mosh { label, .. } => format!("mosh {label}"),
         Identity::Serial { port, .. } => port.clone(),
         Identity::Telnet { host, port } => format!("telnet {host}:{port}"),

@@ -89,6 +89,8 @@ pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
 pub(crate) use term_settings::colour_sample;
+#[path = "containers_view.rs"]
+mod containers_view;
 #[path = "tmux_view.rs"]
 mod tmux_view;
 #[path = "toasts.rs"]
@@ -181,6 +183,13 @@ struct Pane {
     member: Member,
     /// The pane's PROD / ADMIN class when the workspace last looked: a class that rises takes a member out.
     guard: Guard,
+}
+
+impl Pane {
+    /// Whether this is an open terminal of saved session `id`; one in a container of its host isn't (PROTO-104).
+    fn is_session(&self, id: &str, cx: &App) -> bool {
+        self.session.as_deref() == Some(id) && self.view.read(cx).identity().container().is_none()
+    }
 }
 
 /// How a tab's panes are arranged (MobaXterm-style split layouts).
@@ -607,6 +616,7 @@ impl Tab {
             // The focused pane's kind, in the same glyph family as the sidebar (SESSION_TREE_R1 §3.3).
             Tab::Terminal(t) => match t.pane().view.read(cx).identity() {
                 Identity::Local { .. } => kind_icon(Kind::Local),
+                Identity::Ssh(t) if t.container.is_some() => "dev-container",
                 Identity::Ssh(_) => kind_icon(Kind::Ssh),
                 Identity::Serial { .. } => kind_icon(Kind::Serial),
                 Identity::Telnet { .. } => kind_icon(Kind::Telnet),
@@ -967,6 +977,11 @@ pub struct Workspace {
     monitor: sidebar_monitor::MonitorPanel,
     /// "tmux sessions…" while it is open (SSH-108).
     tmux_pick: Option<tmux_view::TmuxPick>,
+    /// "Containers of this host…" while it is open (PROTO-104).
+    containers: Option<containers_view::OpenList>,
+    /// The host the list asks instead of a tab's own.
+    #[cfg(test)]
+    containers_fake: Option<std::sync::Arc<dyn myxterm_files::Channels>>,
     /// And its third: saved commands (AUTO-001).
     snip: sidebar_snippets::SnippetsPanel,
     monitor_hosts: Vec<String>,
@@ -1208,6 +1223,7 @@ pub(crate) fn target_from_entry(e: &Entry) -> Result<SshTarget, String> {
             options: Default::default(),
             // An invalid hand-edited terminal type is never sent: the default applies (TERM-126).
             term: None,
+            container: None,
         })
     })
 }
@@ -1425,6 +1441,9 @@ impl Workspace {
             sidebar_right: settings.sidebar_right,
             monitor: sidebar_monitor::MonitorPanel::new(),
             tmux_pick: None,
+            containers: None,
+            #[cfg(test)]
+            containers_fake: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
             monitor_hosts: settings.monitor_hosts.clone(),
             monitor_prod: settings.monitor_prod,
@@ -1930,7 +1949,7 @@ impl Workspace {
                         .panes
                         .iter()
                         .enumerate()
-                        .filter(|(_, p)| p.session.as_deref() == Some(id))
+                        .filter(|(_, p)| p.is_session(id, cx))
                         .map(|(pi, p)| (down(p), pi != tt.focused, pi))
                         .min()
                     else {
@@ -2540,6 +2559,7 @@ impl Workspace {
             e.kind == Kind::Ssh
                 && target_of(e).is_ok_and(|mut now| {
                     crate::who::keep_name(e, &target, &mut now);
+                    now.stay_in(&target);
                     !crate::reconnect::same_destination(
                         &Identity::Ssh(now),
                         &Identity::Ssh(target.clone()),
@@ -3857,7 +3877,7 @@ impl Workspace {
             Identity::Local { .. } => None,
             Identity::Ssh(t) => Some(Remote {
                 name: saved.unwrap_or_else(|| t.host.clone()),
-                address: t.label(),
+                address: t.place(),
                 jump: t.jump.clone(),
             }),
             Identity::Mosh { label, .. } => Some(Remote {
@@ -4295,10 +4315,15 @@ impl Workspace {
             .iter()
             .map(|p| {
                 let guard = self.pane_guard(p, cx);
-                (
-                    multi_input::at_start(guard, p.view.read(cx).liveness(cx)),
-                    guard,
-                )
+                let v = p.view.read(cx);
+                let member = multi_input::at_start(guard, v.liveness(cx));
+                // A pane in a container joins only when the user includes it: its host may be in the group, and the
+                // line meant for the host would run in both (CONTAINERS_R1 M4).
+                let member = match v.identity().container() {
+                    Some(_) if member.is_in() => Member::out(Why::Container),
+                    _ => member,
+                };
+                (member, guard)
             })
             .collect();
         if let Some(Tab::Terminal(t)) = self.tabs.get_mut(ti) {
@@ -4994,10 +5019,14 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let identity = source.read(cx).identity().clone();
-        let Identity::Ssh(target) = &identity else {
+        let mut identity = source.read(cx).identity().clone();
+        let Identity::Ssh(target) = &mut identity else {
             return;
         };
+        // The folder is the host's, so the new pane is on the host, not in the container the tab is in.
+        if target.container.take().is_some() {
+            target.options.remote_command = None;
+        }
         let Some(pos) = self.tabs.iter().position(
             |t| matches!(t, Tab::Terminal(t) if t.panes.iter().any(|p| &p.view == source)),
         ) else {
@@ -5526,6 +5555,9 @@ impl Workspace {
                 let Identity::Ssh(target) = view.identity() else {
                     continue;
                 };
+                if target.container.is_some() {
+                    continue;
+                }
                 let env = self.session_env(p.session.as_deref());
                 out.push(crate::keys_view::DeployTarget {
                     label: format!("{} \u{2014} {}", target.label(), view.title()),
@@ -5688,11 +5720,7 @@ impl Workspace {
         for t in &self.tabs {
             match t {
                 Tab::Terminal(tt) => {
-                    let mut mine = tt
-                        .panes
-                        .iter()
-                        .filter(|p| p.session.as_deref() == Some(id))
-                        .peekable();
+                    let mut mine = tt.panes.iter().filter(|p| p.is_session(id, cx)).peekable();
                     if mine.peek().is_none() {
                         continue;
                     }
@@ -5735,7 +5763,7 @@ impl Workspace {
         let views: Vec<Entity<TerminalView>> = tt
             .panes
             .iter()
-            .filter(|p| p.session.as_deref() == Some(id))
+            .filter(|p| p.is_session(id, cx))
             .map(|p| p.view.clone())
             .collect();
         let prod = self.session_is_prod(Some(id));
@@ -5919,9 +5947,13 @@ impl Workspace {
                 _ => shell.clone(),
             };
         }
-        saved
-            .map(|e| e.name.clone())
-            .unwrap_or_else(|| v.identity().default_title())
+        match (saved, v.identity().container()) {
+            (Some(e), Some(p)) => {
+                format!("{} \u{203a} {}", e.name, crate::connect::container_words(p))
+            }
+            (Some(e), None) => e.name.clone(),
+            (None, _) => v.identity().default_title(),
+        }
     }
 
     /// Which of the open tabs on the same host this one is (1: the oldest, or the only one), so that two tabs of one
@@ -5937,6 +5969,7 @@ impl Workspace {
             Identity::Ssh(target) => Some(target.label()),
             _ => None,
         };
+        let inside = |t: &TermTab| t.panes[0].view.read(cx).identity().container().cloned();
         let mine = (place(t), host(t));
         let local = matches!(t.panes[0].view.read(cx).identity(), Identity::Local { .. })
             && (t.panes[0].session.as_deref()).is_none_or(|id| self.entry_by_id(id).is_none());
@@ -5947,6 +5980,7 @@ impl Workspace {
             o.opened < t.opened
                 && o.panes.len() == 1
                 && !self.tab_names.contains_key(&o.uid)
+                && inside(o) == inside(t)
                 && match &mine.0 {
                     Some(id) => o.panes[0].session.as_ref() == Some(id),
                     None => o.panes[0].session.is_none() && host(o) == mine.1,
@@ -5964,10 +5998,11 @@ impl Workspace {
             Tab::Terminal(t) => {
                 let mut places: SmallVec<[String; MAX_PANES]> = SmallVec::new();
                 for p in &t.panes {
-                    let place = p
-                        .session
-                        .clone()
-                        .unwrap_or_else(|| p.view.read(cx).identity().default_title());
+                    let identity = p.view.read(cx).identity();
+                    let place = match (&p.session, identity.container()) {
+                        (Some(id), None) => id.clone(),
+                        _ => identity.default_title(),
+                    };
                     if !places.contains(&place) {
                         places.push(place);
                     }
@@ -6016,10 +6051,7 @@ impl Workspace {
             Tab::Terminal(t) => t
                 .panes
                 .iter()
-                .map(|p| match p.view.read(cx).identity() {
-                    Identity::Ssh(target) => target.label(),
-                    other => other.default_title(),
-                })
+                .map(|p| p.view.read(cx).identity().default_title())
                 .collect::<Vec<_>>()
                 .join(" "),
             Tab::Cold(t) => self.cold_hosts(t),
@@ -6945,7 +6977,7 @@ impl Workspace {
                         if let Some(env) = focused_env.clone() {
                             left = left.child(env_plate(&env, true));
                         }
-                        left = left.child(mono_cut(t.label())).child("SSH"); // l10n: not-ui protocol name
+                        left = left.child(mono_cut(t.place())).child("SSH"); // l10n: not-ui protocol name
                     }
                     Identity::Serial { port, settings, .. } => {
                         if let Some(env) = focused_env.clone() {
@@ -7385,6 +7417,9 @@ impl Workspace {
             .on_action(
                 cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
             )
+            .on_action(
+                cx.listener(|ws, _: &HostContainers, window, cx| ws.open_containers(window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &DuplicateTabNewSignIn, window, cx| {
                 ws.duplicate_tab_with(ws.active_in(window), false, window, cx)
             }))
@@ -7657,6 +7692,10 @@ impl Render for Workspace {
         overlays.extend(self.icon_picker_box().map(IntoElement::into_any_element));
         overlays.extend(
             self.tmux_picker_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.containers_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         if self.palette.as_ref().is_none_or(|p| p.win == main) {
@@ -10540,10 +10579,18 @@ impl Workspace {
             .next()
             .and_then(|p| p.session.as_deref())
             .and_then(|id| self.entry_by_id(id));
+        // What was typed in a container is not the host's own history.
+        let inside = view.read(cx).identity().container();
         match entry {
             Some(e) => (
-                e.id.as_str().into(),
-                e.name.as_str().into(),
+                match inside {
+                    Some(p) => format!("{}+{}", e.id, p.id.short()).into(),
+                    None => e.id.as_str().into(),
+                },
+                match inside {
+                    Some(p) => format!("{} \u{203a} {}", e.name, p.name).into(),
+                    None => e.name.as_str().into(),
+                },
                 e.environment
                     .as_deref()
                     .is_some_and(myxterm_sessions::is_prod_env),
@@ -12816,6 +12863,7 @@ impl Workspace {
                 target_of(e).map(|mut t| {
                     if let Identity::Ssh(c) = &current {
                         crate::who::keep_name(e, c, &mut t);
+                        t.stay_in(c);
                     }
                     t.options.forwards = run.clone();
                     t
@@ -12941,12 +12989,13 @@ impl Workspace {
                 Identity::Ssh(target) => target.options.remote_command.as_deref(),
                 _ => None,
             };
+            let container = v.identity().container().is_some();
             let saved = (p.session.as_deref())
                 .and_then(|id| self.entry_by_id(id))
                 .and_then(|e| e.ssh.remote_command.as_deref());
             if self.pane_is_prod(p) || v.link().prod() {
                 found.prod += 1;
-            } else if command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
+            } else if container || command.or(saved).is_some_and(|c| !c.trim().is_empty()) {
                 found.startup += 1;
             } else {
                 found.views.push(p.view.clone());
@@ -15743,6 +15792,17 @@ pub(crate) mod close_guard_ui_tests {
         env: Option<&str>,
         cx: &mut Context<Workspace>,
     ) -> u64 {
+        live_tab_in(ws, name, env, None, cx)
+    }
+
+    /// The same, in a container of that host (PROTO-104).
+    pub(super) fn live_tab_in(
+        ws: &mut Workspace,
+        name: &str,
+        env: Option<&str>,
+        container: Option<myxterm_containers::Place>,
+        cx: &mut Context<Workspace>,
+    ) -> u64 {
         let host = format!("{name}.example.test");
         let id = ws
             .store
@@ -15767,7 +15827,8 @@ pub(crate) mod close_guard_ui_tests {
                 }
             }),
         };
-        let target = crate::connect::parse(&format!("ops@{host}")).expect("target");
+        let mut target = crate::connect::parse(&format!("ops@{host}")).expect("target");
+        target.container = container.map(Box::new);
         let view = TerminalView::open_stream(spec, Identity::Ssh(target), cx).expect("view");
         let pane = Pane {
             view,

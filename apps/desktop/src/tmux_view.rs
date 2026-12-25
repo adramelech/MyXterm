@@ -18,8 +18,8 @@ const NEW: &str = "new";
 
 pub(super) struct TmuxPick {
     /// The window it is drawn in.
-    win: strips::WinId,
-    picker: Entity<ListPicker>,
+    pub(super) win: strips::WinId,
+    pub(super) picker: Entity<ListPicker>,
     /// The pane it was opened from: its host is the one the new tab goes to, whatever is in front by then.
     view: Entity<TerminalView>,
     found: Vec<Session>,
@@ -27,13 +27,18 @@ pub(super) struct TmuxPick {
     _ask: gpui::Task<()>,
 }
 
-/// Why the host in front can't be asked.
-fn unavailable(pane: &Pane, cx: &App) -> Option<&'static str> {
+/// Why the host in front can't be asked over `link`. `not_ssh` says it for a tab of another kind.
+pub(super) fn unavailable(
+    pane: &Pane,
+    link: Option<&dyn Channels>,
+    not_ssh: &'static str,
+    cx: &App,
+) -> Option<&'static str> {
     let v = pane.view.read(cx);
     if !matches!(v.identity(), Identity::Ssh(_)) {
-        return Some(tr!("tmux sessions can be listed in an SSH tab."));
+        return Some(not_ssh);
     }
-    let Some(link) = pane.link.as_ref() else {
+    let Some(link) = link else {
         return Some(tr!(
             "Needs MyXterm's own SSH engine; this tab uses the system's ssh (Edit session > Advanced SSH)."
         ));
@@ -127,7 +132,13 @@ impl Workspace {
             return;
         };
         let pane = t.pane();
-        let (view, link) = match (unavailable(pane, cx), pane.link.clone()) {
+        let why = unavailable(
+            pane,
+            pane.link.as_ref().map(|l| l as &dyn Channels),
+            tr!("tmux sessions can be listed in an SSH tab."),
+            cx,
+        );
+        let (view, link) = match (why, pane.link.clone()) {
             (None, Some(link)) => (pane.view.clone(), link),
             (why, _) => {
                 self.banner = why.map(str::to_owned);
@@ -233,6 +244,7 @@ impl Workspace {
             return;
         };
         let mut target = target;
+        target.container = None;
         target.options.remote_command = Some(command);
         let (session, shared) = (
             pane.session.clone(),

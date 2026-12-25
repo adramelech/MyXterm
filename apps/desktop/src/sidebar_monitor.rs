@@ -140,7 +140,11 @@ impl Workspace {
                 "Only hosts that a tab reaches over SSH can be watched."
             ));
         };
-        let label = target.label();
+        // The figures are the host's, whatever container the tab is in.
+        let label = match &target.container {
+            Some(_) => tr!("{host}, not the container", host = target.label()),
+            None => target.label(),
+        };
         let none = |why| Front::None(label.clone(), prod, why);
         let Some(link) = self.monitor_seat(pane) else {
             return none(tr!(

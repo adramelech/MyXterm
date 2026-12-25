@@ -109,6 +109,8 @@ pub struct SessionFacts<'a> {
     pub jumps: &'a [Entry],
     /// The pane's identity is the built-in SSH engine.
     pub builtin_engine: bool,
+    /// The pane is in a container (PROTO-104): never opened again by itself, it may be another one by then.
+    pub container: bool,
     pub was_up: bool,
 }
 
@@ -121,12 +123,13 @@ pub fn facts(setting_on: bool, locked_off: bool, s: &SessionFacts) -> Facts {
         session_never: e.is_some_and(|e| e.ssh.no_auto_reconnect),
         saved: e.is_some(),
         prod: s.prod,
-        remote_command: e.is_some_and(|e| {
-            e.ssh
-                .remote_command
-                .as_deref()
-                .is_some_and(|c| !c.trim().is_empty())
-        }),
+        remote_command: s.container
+            || e.is_some_and(|e| {
+                e.ssh
+                    .remote_command
+                    .as_deref()
+                    .is_some_and(|c| !c.trim().is_empty())
+            }),
         legacy: e.is_some_and(|e| !e.ssh.legacy.is_off()),
         proxy_command: e.is_some_and(|e| !e.ssh.proxy_command.is_empty())
             || s.jumps.iter().any(|j| !j.ssh.proxy_command.is_empty()),
@@ -353,6 +356,7 @@ mod tests {
                 prod: false,
                 jumps: &[],
                 builtin_engine: true,
+                container: false,
                 was_up: true,
             },
         )
@@ -400,6 +404,7 @@ mod tests {
                 prod: false,
                 jumps: &jumps,
                 builtin_engine: true,
+                container: false,
                 was_up: true,
             },
         );
@@ -417,6 +422,7 @@ mod tests {
                 prod: false,
                 jumps: &[],
                 builtin_engine: true,
+                container: false,
                 was_up: true,
             },
         );

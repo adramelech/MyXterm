@@ -30,6 +30,11 @@ src = "Move MyXterm to the Applications folder first: this copy's path changes o
 tgt = "请先将 MyXterm 移到“应用程序”文件夹：此副本的路径每次启动都会变化。"
 draft = "machine"
 
+[msg.005a5465d9b05c04]
+src = "Open a shell"
+tgt = "打开 Shell"
+draft = "machine"
+
 [msg.005afb087c6cac1d]
 src_one = "{n} AI agent command running (disconnected; it may keep running on the host)"
 src_other = "{n} AI agent commands running (disconnected; they may keep running on the host)"
@@ -185,6 +190,12 @@ draft = "machine"
 [msg.0205b475b49d2678]
 src = "Opening the SSH tunnel…"
 tgt = "正在打开 SSH 隧道…"
+draft = "machine"
+
+[msg.0215ad9b08cf2225]
+ctx = "Files panel of a tab that is in a container, after the host's name"
+src = "the host, not the container"
+tgt = "主机，不是容器"
 draft = "machine"
 
 [msg.0223e19b562daa2e]
@@ -1004,6 +1015,11 @@ src = "Previous version"
 tgt = "上一个版本"
 draft = "machine"
 
+[msg.0c0142a81cf6be0c]
+src = "This container is now called “{name}”. Look at the list again."
+tgt = "此容器现在名为“{name}”。请重新查看列表。"
+draft = "machine"
+
 [msg.0c0da7dff8bb2fe3]
 src = "Only the first {mib} MiB are shown. Download the file to see all of it."
 tgt = "仅显示前 {mib} MiB。请下载文件以查看全部内容。"
@@ -1036,6 +1052,11 @@ draft = "machine"
 ctx = "hosts list column"
 src = "Name"
 tgt = "名称"
+draft = "machine"
+
+[msg.0c88935ca6994447]
+src = "Show logs"
+tgt = "查看日志"
 draft = "machine"
 
 [msg.0c89e4bd7adf630f]
@@ -1528,6 +1549,12 @@ draft = "machine"
 [msg.138c82357fd1468c]
 src = "Settings…"
 tgt = "设置…"
+draft = "machine"
+
+[msg.13ba767c871b7093]
+ctx = "button: {name} is a container"
+src = "Start {name}"
+tgt = "启动 {name}"
 draft = "machine"
 
 [msg.13c31b9e4def37f8]
@@ -2439,6 +2466,12 @@ src = "{key} copy off in PROD:"
 tgt = "PROD 中 {key} 复制已关闭："
 draft = "machine"
 
+[msg.1de5f88e2347c05b]
+src_one = "Not kept: {n} container tab. Open it again from the containers of its host."
+src_other = "Not kept: {n} container tabs. Open them again from the containers of their host."
+tgt_other = "未保存：{n} 个容器标签页。请从其主机的容器列表中重新打开。"
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -2527,6 +2560,11 @@ draft = "machine"
 [msg.1ed9e9a0ea5370b8]
 src = "{shell} opened as administrator in its own window."
 tgt = "{shell} 已在单独的窗口中以管理员身份打开。"
+draft = "machine"
+
+[msg.1edab6acbadbee6c]
+src = "The terminal is in a container; these are the files of its host."
+tgt = "终端位于容器中；这里是其主机的文件。"
 draft = "machine"
 
 [msg.1ee04e5c27f77614]
@@ -3188,6 +3226,11 @@ src = "Turn on"
 tgt = "开启"
 draft = "machine"
 
+[msg.25f7eeaa9515e59c]
+src = "Containers can be listed in an SSH tab."
+tgt = "只能在 SSH 标签页中列出容器。"
+draft = "machine"
+
 [msg.25f89d6e69749cc2]
 src = "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here."
 tgt = "无法读取 environments.toml：在修复该文件或在此处替换之前，所有自定义标签的会话都按 PROD 处理。"
@@ -3320,6 +3363,11 @@ src = "Open Files (SFTP)"
 tgt = "打开文件（SFTP）"
 draft = "machine"
 
+[msg.27fa2ea74ed16872]
+src = "Programs that use it lose their connection."
+tgt = "使用它的程序会断开连接。"
+draft = "machine"
+
 [msg.2809fbe176249618]
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
@@ -3339,6 +3387,12 @@ draft = "machine"
 [msg.2829b1d355febd2e]
 src = "There is no home directory, so there is no known_hosts file."
 tgt = "没有主目录，因此没有 known_hosts 文件。"
+draft = "machine"
+
+[msg.2836cb4d49a79f1c]
+ctx = "name of the list"
+src = "Containers"
+tgt = "容器"
 draft = "machine"
 
 [msg.284317f4bea1829f]
@@ -3551,6 +3605,12 @@ src = "CPU"
 tgt = "CPU"
 draft = "machine"
 
+[msg.2aec866e18e482f9]
+ctx = "button: start a container, asks first"
+src = "Start…"
+tgt = "启动…"
+draft = "machine"
+
 [msg.2b18b0ee6f1958db]
 src = "Moved to the new folder {place}."
 tgt = "已移动到新文件夹 {place}。"
@@ -3653,6 +3713,11 @@ src = "Command history"
 tgt = "命令历史记录"
 draft = "machine"
 
+[msg.2c04b1379b21dae5]
+src = "There are more containers than this list shows."
+tgt = "容器数量超出此列表所显示的。"
+draft = "machine"
+
 [msg.2c09cf62b19a0c72]
 src = "Middle-click paste is off in PROD sessions:"
 tgt = "PROD 会话中已关闭中键粘贴："
@@ -3666,6 +3731,11 @@ draft = "machine"
 [msg.2c3056dd47256ad5]
 src = "{path} was deleted or moved since you opened it."
 tgt = "自你打开以来，{path} 已被删除或移动。"
+draft = "machine"
+
+[msg.2c3408da10842d07]
+src = "This tab is inside the container “{name}” on {host}, not on the host itself. Commands run as the container's own user, often root."
+tgt = "此标签页位于 {host} 上的容器“{name}”内，而不是主机本身。命令以容器自己的用户身份运行，通常是 root。"
 draft = "machine"
 
 [msg.2c47fe5fd17a18fa]
@@ -4051,6 +4121,11 @@ draft = "machine"
 [msg.308fe34e936617da]
 src = "Left out, sessions reach this address by different jump hosts or proxies: {names}"
 tgt = "已跳过，会话通过不同的跳板机或代理到达此地址：{names}"
+draft = "machine"
+
+[msg.30a6cd7b2d483350]
+src = "Restarting “{name}”…"
+tgt = "正在重启“{name}”…"
 draft = "machine"
 
 [msg.30b2c19c772c06f6]
@@ -5645,6 +5720,11 @@ src = "That's a file, not a folder."
 tgt = "这是文件，不是文件夹。"
 draft = "machine"
 
+[msg.44d56e4a2ca1823a]
+src = "“{name}” on {host} was stopped."
+tgt = "{host} 上的“{name}”已停止。"
+draft = "machine"
+
 [msg.44f1e6950d39538b]
 src = "Encrypted only"
 tgt = "仅加密"
@@ -6320,6 +6400,16 @@ src = "Nothing changes now: it happens when MyXterm starts next. The state befor
 tgt = "现在不会有任何更改：将在 MyXterm 下次启动时进行。此前的状态会先保留为备份。"
 draft = "machine"
 
+[msg.4c00009cf3eb3215]
+src = "{engine}: it failed without a message."
+tgt = "{engine}：失败，且没有消息。"
+draft = "machine"
+
+[msg.4c08041f2f234a37]
+src = "“{name}” on {host} was restarted."
+tgt = "{host} 上的“{name}”已重启。"
+draft = "machine"
+
 [msg.4c1ba3adb65d6f47]
 src = "Reads the file from the server again"
 tgt = "从服务器重新读取文件"
@@ -6993,6 +7083,11 @@ src = "Opens in Screen Sharing unless “Open in” or Settings > VNC client say
 tgt = "在“屏幕共享”中打开，除非“打开方式”或“设置 > VNC 客户端”指定为 MyXterm 标签页。“屏幕共享”会询问密码；MyXterm 从不保存或传递密码。"
 draft = "machine"
 
+[msg.5533edf2c869bfcd]
+src = "Stopping “{name}” on {host} didn't work. {why}"
+tgt = "未能停止 {host} 上的“{name}”。{why}"
+draft = "machine"
+
 [msg.553aabeecd0617d1]
 src = "Couldn't start the RDP engine: {e}"
 tgt = "无法启动 RDP 引擎：{e}"
@@ -7120,6 +7215,11 @@ draft = "machine"
 [msg.569a4a397352f589]
 src = "The user name has characters a shell would misread"
 tgt = "用户名包含 Shell 可能误解的字符"
+draft = "machine"
+
+[msg.569a9a9f1bd8bc01]
+src = "This is a PROD host."
+tgt = "这是 PROD 主机。"
 draft = "machine"
 
 [msg.56ab553e11481b7b]
@@ -7657,6 +7757,11 @@ src = "▾ Details"
 tgt = "▾ 详细信息"
 draft = "machine"
 
+[msg.5ceb7a723547fa9c]
+src = "{host}, not the container"
+tgt = "{host}，不是容器"
+draft = "machine"
+
 [msg.5cf57cdcf7ea7c37]
 ctx = "zmodem"
 src = "Send"
@@ -7717,6 +7822,17 @@ draft = "machine"
 ctx = "list"
 src = "{list} and {item}"
 tgt = "{list}和{item}"
+draft = "machine"
+
+[msg.5e537e8961cb0652]
+src = "{engine} is set to manage another machine ({host}). Those containers aren't on this host, so it wasn't asked."
+tgt = "{engine} 被设置为管理另一台机器 ({host})。那些容器不在此主机上，因此未查询。"
+draft = "machine"
+
+[msg.5e6b341ff42016a1]
+ctx = "multi-input: why a pane does not receive (it is in a container of a host)"
+src = "container"
+tgt = "容器"
 draft = "machine"
 
 [msg.5e862a4463583bed]
@@ -8057,6 +8173,11 @@ src = "It may send the saved passwords named below, and approving sends them aga
 tgt = "可能会发送下面列出的已保存密码，批准后会再次发送。"
 draft = "machine"
 
+[msg.629fd97a15f5b1cb]
+src = "Type the container's name to go on: {name}"
+tgt = "输入容器名称以继续：{name}"
+draft = "machine"
+
 [msg.62aedddb66f79832]
 src_one = "{n} byte"
 src_other = "{n} bytes"
@@ -8210,6 +8331,11 @@ src = "This host's key changed. This can mean an attack. Verify with the host ow
 tgt = "此主机的密钥已更改。这可能意味着遭到攻击。请与主机所有者核实。"
 draft = "machine"
 
+[msg.641fcc5ac95f5700]
+src = "This container is gone. Look at the list again."
+tgt = "此容器已不存在。请重新查看列表。"
+draft = "machine"
+
 [msg.6443ed87d12b9376]
 src = "Files panel"
 tgt = "文件面板"
@@ -8337,6 +8463,12 @@ draft = "machine"
 [msg.65a9c152a3c4838d]
 src = "Sound from the remote computer is muted in this tab."
 tgt = "远程计算机的声音在此标签页中已静音。"
+draft = "machine"
+
+[msg.65bff457480db497]
+ctx = "button: restart a container, asks first"
+src = "Restart…"
+tgt = "重启…"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -8977,6 +9109,11 @@ src_one = "{n} signing in"
 src_other = "{n} signing in"
 tgt_other = "{n} 个正在登录"
 
+[msg.6de0497db752f2f0]
+src = "Nothing here matches the search."
+tgt = "没有与搜索匹配的内容。"
+draft = "machine"
+
 [msg.6de05a19fee0259d]
 src = "Commands are kept in the audit log as plain text for 90 days, and commands can carry secrets."
 tgt = "命令以明文形式在审计日志中保存 90 天，而命令可能包含机密。"
@@ -9594,6 +9731,11 @@ src = "Name"
 tgt = "名称"
 draft = "machine"
 
+[msg.7574ceffc7d06c7e]
+src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
+tgt = "此标签页实时显示 {host} 上容器“{name}”的日志。按 Ctrl+C 结束。"
+draft = "machine"
+
 [msg.757581f221bc7374]
 src = "The master password itself isn't stored."
 tgt = "主密码本身不会被保存。"
@@ -9772,6 +9914,11 @@ src = "Run from {place}. Nothing is sent until you press Run."
 tgt = "从 {place} 运行。按下“运行”之前不会发送任何内容。"
 draft = "machine"
 
+[msg.774b050910b5a11d]
+src = "Starting “{name}”…"
+tgt = "正在启动“{name}”…"
+draft = "machine"
+
 [msg.775cb9c968666d3b]
 src = "unknown error"
 tgt = "未知错误"
@@ -9876,6 +10023,11 @@ draft = "machine"
 [msg.785eae4dd8008158]
 src = "Quit and keep the copies"
 tgt = "退出并保留副本"
+draft = "machine"
+
+[msg.786ab5ab2158a4ad]
+src = "Starting “{name}” on {host} didn't work. {why}"
+tgt = "未能启动 {host} 上的“{name}”。{why}"
 draft = "machine"
 
 [msg.786ba53541dc759a]
@@ -10647,6 +10799,12 @@ src = "{dir} isn't a folder here; nothing was downloaded"
 tgt = "{dir} 在此处不是文件夹；未下载任何内容"
 draft = "machine"
 
+[msg.8251bda30b5c23ed]
+ctx = "button: stop a container, asks first"
+src = "Stop…"
+tgt = "停止…"
+draft = "machine"
+
 [msg.826c95394411eb85]
 src = "empty = 3128"
 tgt = "留空 = 3128"
@@ -11103,6 +11261,11 @@ draft = "machine"
 [msg.87ce35e03a98339d]
 src = "The password is too long."
 tgt = "密码太长。"
+draft = "machine"
+
+[msg.87d7c3e127911351]
+src = "Restart “{name}”?"
+tgt = "重启“{name}”？"
 draft = "machine"
 
 [msg.87d9bdea89c54b96]
@@ -12951,6 +13114,12 @@ src = "Stopped"
 tgt = "已停止"
 draft = "machine"
 
+[msg.9fc45569900b7b9e]
+ctx = "button: {name} is a container"
+src = "Restart {name}"
+tgt = "重启 {name}"
+draft = "machine"
+
 [msg.9fc7ce85836a19b5]
 src = """Can't open "{name}": {why}"""
 tgt = "无法打开“{name}”：{why}"
@@ -13621,6 +13790,12 @@ src = "ssh config, openssh, imported hosts, hide group, sidebar"
 tgt = "ssh config, openssh, 导入的主机, 隐藏分组, 侧栏"
 draft = "machine"
 
+[msg.a74a75dfe31d5d0c]
+ctx = "containers of a host"
+src = "Refresh"
+tgt = "刷新"
+draft = "machine"
+
 [msg.a74dba490568be63]
 src = "Move divider down"
 tgt = "分隔条下移"
@@ -13937,6 +14112,11 @@ src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving th
 tgt = "已略过，不是 MobaXterm 25 及更高版本的格式：{names}。在新版 MobaXterm 中重新保存可能会转换它们。"
 draft = "machine"
 
+[msg.ac893e3d0f395470]
+src = "Containers of {host}"
+tgt = "{host} 的容器"
+draft = "machine"
+
 [msg.ac954eef1829d11f]
 src = '"{name}" has no serial port. Edit the session and pick one.'
 tgt = "“{name}”没有串口。请编辑会话并选择一个。"
@@ -14238,6 +14418,11 @@ draft = "machine"
 [msg.af78f4b7ecf8358a]
 src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
 tgt = "已复制。请将这些行粘贴到 ~/.zshrc 末尾，然后打开新标签页。"
+draft = "machine"
+
+[msg.af89971abcaa1289]
+src = "Not running: ↩ again shows its logs."
+tgt = "未运行：再按一次 ↩ 显示其日志。"
 draft = "machine"
 
 [msg.af8b0d83271005f4]
@@ -14680,6 +14865,11 @@ draft = "machine"
 [msg.b4748278a1db6891]
 src = "Line {line} of MyXterm's list of trusted certificates ({file}) can't be read, so MyXterm can't tell which certificate you trusted for {host}:{port}. Nothing was sent. Correct or remove that line, then press Connect."
 tgt = "MyXterm 受信任证书列表（{file}）的第 {line} 行无法读取，因此 MyXterm 无法判断你为 {host}:{port} 信任的是哪个证书。未发送任何内容。请更正或删除该行，然后点击“连接”。"
+draft = "machine"
+
+[msg.b47b8f33cb067164]
+src = "Containers of this host…"
+tgt = "此主机的容器…"
 draft = "machine"
 
 [msg.b484875e9da83e13]
@@ -15252,6 +15442,11 @@ draft = "machine"
 [msg.bbf1287acd290473]
 src = "Command finished after {took}"
 tgt = "命令已完成，用时 {took}"
+draft = "machine"
+
+[msg.bc0814be5126c943]
+src = "podman lists only the containers of the account that signed in."
+tgt = "podman 只列出登录账户的容器。"
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -17186,6 +17381,11 @@ src = "Copying “{name}” to the remote: {done} of {total}…"
 tgt = "正在向远程复制“{name}”：{done}/{total}…"
 draft = "machine"
 
+[msg.d2288fd1d817f9fc]
+src = "{engine} container {name} ({id}) on {host}"
+tgt = "{host} 上的 {engine} 容器 {name} ({id})"
+draft = "machine"
+
 [msg.d230568bb3776a0b]
 src = "Edit session…"
 tgt = "编辑会话…"
@@ -17194,6 +17394,11 @@ draft = "machine"
 [msg.d23bf180d6744289]
 src = "Letters, digits and . _ + - only, up to 64 characters, starting with a letter or digit."
 tgt = "只能包含字母、数字和 . _ + -，最长 64 个字符，以字母或数字开头。"
+draft = "machine"
+
+[msg.d23cbf033f6ef5fe]
+src = "Start “{name}”?"
+tgt = "启动“{name}”？"
 draft = "machine"
 
 [msg.d25362889386a913]
@@ -17571,6 +17776,12 @@ draft = "machine"
 src_one = "{n} run on hosts in progress is cancelled."
 src_other = "{n} runs on hosts in progress are cancelled."
 tgt_other = "{n} 个正在进行的“在多台主机上运行”将被取消。"
+draft = "machine"
+
+[msg.d715e78d24e5f3a9]
+ctx = "a tab that shows a container's log"
+src = "{name} · logs"
+tgt = "{name} · 日志"
 draft = "machine"
 
 [msg.d7222389fd13ed52]
@@ -18033,6 +18244,11 @@ src = "What a click on “+” in the tab strip opens: a local terminal, New ses
 tgt = "点击标签栏中“+”时打开的内容：本地终端、新建会话…、连接…（选择主机）、下方从最近打开的会话中选定的一个已保存会话（已打开的会话会切换到它，不会重复打开），或包含以上所有选项和最近已保存会话的菜单。右键点击“+”或其旁边的箭头始终会打开该菜单。"
 draft = "machine"
 
+[msg.dca9882ff99f06dd]
+src = "{engine}: this account may not use it (no permission for its socket). MyXterm doesn't use sudo."
+tgt = "{engine}：此账户无权使用（没有其套接字的权限）。MyXterm 不使用 sudo。"
+draft = "machine"
+
 [msg.dcbd26f115df9de4]
 src = "Windows did not open the administrator shell (error {code})."
 tgt = "Windows 未打开管理员 Shell（错误 {code}）。"
@@ -18328,6 +18544,12 @@ src = "Was PROD when saved: treated as PROD here."
 tgt = "保存时为 PROD：此处按 PROD 处理。"
 draft = "machine"
 
+[msg.e029172699a85933]
+ctx = "button: {name} is a container"
+src = "Stop {name}"
+tgt = "停止 {name}"
+draft = "machine"
+
 [msg.e02c4e15a73980fa]
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
 tgt = "“{name}”是 PROD：请重新打开它，或在窗格中按 R 以重新连接。"
@@ -18387,6 +18609,11 @@ draft = "machine"
 [msg.e0c51096f8c545c4]
 src = "Empty: vncviewer or Remmina from PATH"
 tgt = "留空：使用 PATH 中的 vncviewer 或 Remmina"
+draft = "machine"
+
+[msg.e0c5ca70198fc4d2]
+src = "{engine}: its service isn't running."
+tgt = "{engine}：其服务未运行。"
 draft = "machine"
 
 [msg.e0e69856a51580ad]
@@ -18573,6 +18800,11 @@ draft = "machine"
 [msg.e2c52d068663e768]
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "快速连接不支持选项 `{w}`（请使用已保存的会话）"
+draft = "machine"
+
+[msg.e2f6729d7225decc]
+src = "There are no containers."
+tgt = "没有容器。"
 draft = "machine"
 
 [msg.e309f5966a44c2da]
@@ -18831,6 +19063,11 @@ src = "No key? Leave this as it is: the password is asked for when you connect, 
 tgt = "没有密钥？保持不变即可：连接时会询问密码，MyXterm 可以记住它。已命名的登录信息位于“工具 > 凭据”。"
 draft = "machine"
 
+[msg.e5a5a80e22663a88]
+src = "Restarting “{name}” on {host} didn't work. {why}"
+tgt = "未能重启 {host} 上的“{name}”。{why}"
+draft = "machine"
+
 [msg.e5a6e7fa132eca48]
 src = "Save open tabs…"
 tgt = "保存已打开的标签页…"
@@ -19074,6 +19311,11 @@ src = "SSH that survives roaming and sleep (needs mosh on both ends)."
 tgt = "漫游和休眠后仍可保持的 SSH（两端都需要 mosh）。"
 draft = "machine"
 
+[msg.e80be28b99e15ec8]
+src = "Stop “{name}”?"
+tgt = "停止“{name}”？"
+draft = "machine"
+
 [msg.e81fca515523b6ad]
 ctx = "updates page"
 src = "Checks"
@@ -19208,6 +19450,11 @@ src = "Couldn't start the SSH engine: {e}"
 tgt = "无法启动 SSH 引擎：{e}"
 draft = "machine"
 
+[msg.e8f7bd7ae7b93830]
+src = "This host has neither docker nor podman."
+tgt = "此主机既没有 docker 也没有 podman。"
+draft = "machine"
+
 [msg.e8f943fd8c44e05a]
 src_one = "Stopped. Saved {n} file to {dir}."
 src_other = "Stopped. Saved {n} files to {dir}."
@@ -19304,6 +19551,11 @@ draft = "machine"
 [msg.ea965a2c98524c96]
 src = "proxy host is required"
 tgt = "必须填写代理主机"
+draft = "machine"
+
+[msg.eaa3b1541d010cfd]
+src = "Stopping “{name}”…"
+tgt = "正在停止“{name}”…"
 draft = "machine"
 
 [msg.eaafc4f94cde5382]
@@ -19454,6 +19706,11 @@ draft = "machine"
 [msg.ebfaf465ad949031]
 src = "System ({language})"
 tgt = "跟随系统（{language}）"
+draft = "machine"
+
+[msg.ebfe28fa8cdb3713]
+src = "↑↓ containers · tab buttons · esc closes"
+tgt = "↑↓ 容器 · Tab 按钮 · Esc 关闭"
 draft = "machine"
 
 [msg.ec099024227f3d55]
@@ -20604,6 +20861,11 @@ draft = "machine"
 [msg.f952e1763af7ddc3]
 src = "Updates…"
 tgt = "更新…"
+draft = "machine"
+
+[msg.f95e0fa30b6148da]
+src = "“{name}” on {host} was started."
+tgt = "{host} 上的“{name}”已启动。"
 draft = "machine"
 
 [msg.f975e263aee68671]

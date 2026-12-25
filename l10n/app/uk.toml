@@ -30,6 +30,11 @@ src = "Move MyXterm to the Applications folder first: this copy's path changes o
 tgt = "Спершу перемістіть MyXterm у теку «Програми»: шлях цієї копії змінюється під час кожного запуску."
 draft = "machine"
 
+[msg.005a5465d9b05c04]
+src = "Open a shell"
+tgt = "Відкрити оболонку"
+draft = "machine"
+
 [msg.005afb087c6cac1d]
 src_one = "{n} AI agent command running (disconnected; it may keep running on the host)"
 src_other = "{n} AI agent commands running (disconnected; they may keep running on the host)"
@@ -193,6 +198,12 @@ draft = "machine"
 [msg.0205b475b49d2678]
 src = "Opening the SSH tunnel…"
 tgt = "Відкриття тунелю SSH…"
+draft = "machine"
+
+[msg.0215ad9b08cf2225]
+ctx = "Files panel of a tab that is in a container, after the host's name"
+src = "the host, not the container"
+tgt = "хост, а не контейнер"
 draft = "machine"
 
 [msg.0223e19b562daa2e]
@@ -1036,6 +1047,11 @@ src = "Previous version"
 tgt = "Попередня версія"
 draft = "machine"
 
+[msg.0c0142a81cf6be0c]
+src = "This container is now called “{name}”. Look at the list again."
+tgt = "Цей контейнер тепер називається «{name}». Перегляньте список ще раз."
+draft = "machine"
+
 [msg.0c0da7dff8bb2fe3]
 src = "Only the first {mib} MiB are shown. Download the file to see all of it."
 tgt = "Показано лише перші {mib} МіБ. Завантажте файл, щоб побачити його повністю."
@@ -1070,6 +1086,11 @@ draft = "machine"
 ctx = "hosts list column"
 src = "Name"
 tgt = "Назва"
+draft = "machine"
+
+[msg.0c88935ca6994447]
+src = "Show logs"
+tgt = "Показати журнал"
 draft = "machine"
 
 [msg.0c89e4bd7adf630f]
@@ -1580,6 +1601,12 @@ draft = "machine"
 [msg.138c82357fd1468c]
 src = "Settings…"
 tgt = "Налаштування…"
+draft = "machine"
+
+[msg.13ba767c871b7093]
+ctx = "button: {name} is a container"
+src = "Start {name}"
+tgt = "Запустити {name}"
 draft = "machine"
 
 [msg.13c31b9e4def37f8]
@@ -2501,6 +2528,14 @@ src = "{key} copy off in PROD:"
 tgt = "{key} копіювання вимкнено в PROD:"
 draft = "machine"
 
+[msg.1de5f88e2347c05b]
+src_one = "Not kept: {n} container tab. Open it again from the containers of its host."
+src_other = "Not kept: {n} container tabs. Open them again from the containers of their host."
+tgt_one = "Не збережено: {n} вкладка контейнера. Відкрийте її знову зі списку контейнерів хоста."
+tgt_few = "Не збережено: {n} вкладки контейнерів. Відкрийте їх знову зі списку контейнерів хоста."
+tgt_many = "Не збережено: {n} вкладок контейнерів. Відкрийте їх знову зі списку контейнерів хоста."
+draft = "machine"
+
 [msg.1e0299c72268e390]
 ctx = "tab menu"
 src = "Move pane to new tab"
@@ -2589,6 +2624,11 @@ draft = "machine"
 [msg.1ed9e9a0ea5370b8]
 src = "{shell} opened as administrator in its own window."
 tgt = "{shell} відкрито від імені адміністратора в окремому вікні."
+draft = "machine"
+
+[msg.1edab6acbadbee6c]
+src = "The terminal is in a container; these are the files of its host."
+tgt = "Термінал працює в контейнері, а тут файли його хоста."
 draft = "machine"
 
 [msg.1ee04e5c27f77614]
@@ -3270,6 +3310,11 @@ src = "Turn on"
 tgt = "Увімкнути"
 draft = "machine"
 
+[msg.25f7eeaa9515e59c]
+src = "Containers can be listed in an SSH tab."
+tgt = "Список контейнерів доступний у вкладці SSH."
+draft = "machine"
+
 [msg.25f89d6e69749cc2]
 src = "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here."
 tgt = "Не вдалося прочитати environments.toml: кожен сеанс з власною міткою вважається PROD, доки файл не буде виправлено або замінено тут."
@@ -3406,6 +3451,11 @@ src = "Open Files (SFTP)"
 tgt = "Відкрити «Файли» (SFTP)"
 draft = "machine"
 
+[msg.27fa2ea74ed16872]
+src = "Programs that use it lose their connection."
+tgt = "Програми, які ним користуються, втратять з’єднання."
+draft = "machine"
+
 [msg.2809fbe176249618]
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
@@ -3427,6 +3477,12 @@ draft = "machine"
 [msg.2829b1d355febd2e]
 src = "There is no home directory, so there is no known_hosts file."
 tgt = "Домашньої папки немає, тому немає й файлу known_hosts."
+draft = "machine"
+
+[msg.2836cb4d49a79f1c]
+ctx = "name of the list"
+src = "Containers"
+tgt = "Контейнери"
 draft = "machine"
 
 [msg.284317f4bea1829f]
@@ -3643,6 +3699,12 @@ src = "CPU"
 tgt = "Процесор"
 draft = "machine"
 
+[msg.2aec866e18e482f9]
+ctx = "button: start a container, asks first"
+src = "Start…"
+tgt = "Запустити…"
+draft = "machine"
+
 [msg.2b18b0ee6f1958db]
 src = "Moved to the new folder {place}."
 tgt = "Переміщено до нової папки {place}."
@@ -3749,6 +3811,11 @@ src = "Command history"
 tgt = "Історія команд"
 draft = "machine"
 
+[msg.2c04b1379b21dae5]
+src = "There are more containers than this list shows."
+tgt = "Контейнерів більше, ніж показано в цьому списку."
+draft = "machine"
+
 [msg.2c09cf62b19a0c72]
 src = "Middle-click paste is off in PROD sessions:"
 tgt = "Вставлення середньою кнопкою в сеансах PROD вимкнено:"
@@ -3762,6 +3829,11 @@ draft = "machine"
 [msg.2c3056dd47256ad5]
 src = "{path} was deleted or moved since you opened it."
 tgt = "{path} видалено або переміщено відтоді, як ви його відкрили."
+draft = "machine"
+
+[msg.2c3408da10842d07]
+src = "This tab is inside the container “{name}” on {host}, not on the host itself. Commands run as the container's own user, often root."
+tgt = "Ця вкладка всередині контейнера «{name}» на {host}, а не на самому хості. Команди виконуються від імені користувача контейнера, часто це root."
 draft = "machine"
 
 [msg.2c47fe5fd17a18fa]
@@ -4157,6 +4229,11 @@ draft = "machine"
 [msg.308fe34e936617da]
 src = "Left out, sessions reach this address by different jump hosts or proxies: {names}"
 tgt = "Пропущено, сеанси йдуть до цієї адреси через різні jump-хости або проксі: {names}"
+draft = "machine"
+
+[msg.30a6cd7b2d483350]
+src = "Restarting “{name}”…"
+tgt = "Перезапуск «{name}»…"
 draft = "machine"
 
 [msg.30b2c19c772c06f6]
@@ -5783,6 +5860,11 @@ src = "That's a file, not a folder."
 tgt = "Це файл, а не папка."
 draft = "machine"
 
+[msg.44d56e4a2ca1823a]
+src = "“{name}” on {host} was stopped."
+tgt = "«{name}» на {host} зупинено."
+draft = "machine"
+
 [msg.44f1e6950d39538b]
 src = "Encrypted only"
 tgt = "Лише зашифроване"
@@ -6466,6 +6548,16 @@ draft = "machine"
 [msg.4bf80086de968ff4]
 src = "Nothing changes now: it happens when MyXterm starts next. The state before it is kept as a backup first."
 tgt = "Зараз нічого не зміниться: це станеться під час наступного запуску MyXterm. Попередній стан спершу збережеться як резервна копія."
+draft = "machine"
+
+[msg.4c00009cf3eb3215]
+src = "{engine}: it failed without a message."
+tgt = "{engine}: збій без повідомлення."
+draft = "machine"
+
+[msg.4c08041f2f234a37]
+src = "“{name}” on {host} was restarted."
+tgt = "«{name}» на {host} перезапущено."
 draft = "machine"
 
 [msg.4c1ba3adb65d6f47]
@@ -7155,6 +7247,11 @@ src = "Opens in Screen Sharing unless “Open in” or Settings > VNC client say
 tgt = "Відкривається в «Спільному доступі до екрана», якщо тільки «Відкрити в» або «Налаштування» > «Клієнт VNC» не вказують вкладку MyXterm. «Спільний доступ до екрана» запитує пароль; MyXterm ніколи його не зберігає й не передає."
 draft = "machine"
 
+[msg.5533edf2c869bfcd]
+src = "Stopping “{name}” on {host} didn't work. {why}"
+tgt = "Не вдалося зупинити «{name}» на {host}. {why}"
+draft = "machine"
+
 [msg.553aabeecd0617d1]
 src = "Couldn't start the RDP engine: {e}"
 tgt = "Не вдалося запустити рушій RDP: {e}"
@@ -7286,6 +7383,11 @@ draft = "machine"
 [msg.569a4a397352f589]
 src = "The user name has characters a shell would misread"
 tgt = "В імені користувача є символи, які оболонка може неправильно інтерпретувати"
+draft = "machine"
+
+[msg.569a9a9f1bd8bc01]
+src = "This is a PROD host."
+tgt = "Це хост PROD."
 draft = "machine"
 
 [msg.56ab553e11481b7b]
@@ -7831,6 +7933,11 @@ src = "▾ Details"
 tgt = "▾ Подробиці"
 draft = "machine"
 
+[msg.5ceb7a723547fa9c]
+src = "{host}, not the container"
+tgt = "{host}, а не контейнер"
+draft = "machine"
+
 [msg.5cf57cdcf7ea7c37]
 ctx = "zmodem"
 src = "Send"
@@ -7893,6 +8000,17 @@ draft = "machine"
 ctx = "list"
 src = "{list} and {item}"
 tgt = "{list} і {item}"
+draft = "machine"
+
+[msg.5e537e8961cb0652]
+src = "{engine} is set to manage another machine ({host}). Those containers aren't on this host, so it wasn't asked."
+tgt = "{engine} налаштовано на керування іншою машиною ({host}). Ті контейнери не на цьому хості, тому запиту не було."
+draft = "machine"
+
+[msg.5e6b341ff42016a1]
+ctx = "multi-input: why a pane does not receive (it is in a container of a host)"
+src = "container"
+tgt = "контейнер"
 draft = "machine"
 
 [msg.5e862a4463583bed]
@@ -8243,6 +8361,11 @@ src = "It may send the saved passwords named below, and approving sends them aga
 tgt = "При цьому можуть бути надіслані збережені паролі, названі нижче; при схваленні вони надсилаються знову."
 draft = "machine"
 
+[msg.629fd97a15f5b1cb]
+src = "Type the container's name to go on: {name}"
+tgt = "Щоб продовжити, введіть ім’я контейнера: {name}"
+draft = "machine"
+
 [msg.62aedddb66f79832]
 src_one = "{n} byte"
 src_other = "{n} bytes"
@@ -8398,6 +8521,11 @@ src = "This host's key changed. This can mean an attack. Verify with the host ow
 tgt = "Ключ цього хоста змінився. Це може означати атаку. Перевірте у власника хоста."
 draft = "machine"
 
+[msg.641fcc5ac95f5700]
+src = "This container is gone. Look at the list again."
+tgt = "Цього контейнера більше немає. Перегляньте список ще раз."
+draft = "machine"
+
 [msg.6443ed87d12b9376]
 src = "Files panel"
 tgt = "Панель «Файли»"
@@ -8527,6 +8655,12 @@ draft = "machine"
 [msg.65a9c152a3c4838d]
 src = "Sound from the remote computer is muted in this tab."
 tgt = "Звук віддаленого комп’ютера в цій вкладці вимкнено."
+draft = "machine"
+
+[msg.65bff457480db497]
+ctx = "button: restart a container, asks first"
+src = "Restart…"
+tgt = "Перезапустити…"
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -9185,6 +9319,11 @@ tgt_one = "{n} входить у систему"
 tgt_few = "{n} входять у систему"
 tgt_many = "{n} входять у систему"
 
+[msg.6de0497db752f2f0]
+src = "Nothing here matches the search."
+tgt = "Пошуку тут нічого не відповідає."
+draft = "machine"
+
 [msg.6de05a19fee0259d]
 src = "Commands are kept in the audit log as plain text for 90 days, and commands can carry secrets."
 tgt = "Команди зберігаються в журналі аудиту відкритим текстом 90 днів, а в командах можуть бути секрети."
@@ -9816,6 +9955,11 @@ src = "Name"
 tgt = "Назва"
 draft = "machine"
 
+[msg.7574ceffc7d06c7e]
+src = "This tab shows the log of the container “{name}” on {host} as it grows. Ctrl+C ends it."
+tgt = "Ця вкладка показує журнал контейнера «{name}» на {host} у міру його зростання. Ctrl+C завершує показ."
+draft = "machine"
+
 [msg.757581f221bc7374]
 src = "The master password itself isn't stored."
 tgt = "Сам головний пароль не зберігається."
@@ -9994,6 +10138,11 @@ src = "Run from {place}. Nothing is sent until you press Run."
 tgt = "Запуск з {place}. Нічого не надсилається, доки ви не натиснете «Запустити»."
 draft = "machine"
 
+[msg.774b050910b5a11d]
+src = "Starting “{name}”…"
+tgt = "Запуск «{name}»…"
+draft = "machine"
+
 [msg.775cb9c968666d3b]
 src = "unknown error"
 tgt = "невідома помилка"
@@ -10102,6 +10251,11 @@ draft = "machine"
 [msg.785eae4dd8008158]
 src = "Quit and keep the copies"
 tgt = "Вийти й залишити копії"
+draft = "machine"
+
+[msg.786ab5ab2158a4ad]
+src = "Starting “{name}” on {host} didn't work. {why}"
+tgt = "Не вдалося запустити «{name}» на {host}. {why}"
 draft = "machine"
 
 [msg.786ba53541dc759a]
@@ -10885,6 +11039,12 @@ src = "{dir} isn't a folder here; nothing was downloaded"
 tgt = "{dir} тут не є текою; нічого не завантажено"
 draft = "machine"
 
+[msg.8251bda30b5c23ed]
+ctx = "button: stop a container, asks first"
+src = "Stop…"
+tgt = "Зупинити…"
+draft = "machine"
+
 [msg.826c95394411eb85]
 src = "empty = 3128"
 tgt = "порожньо = 3128"
@@ -11351,6 +11511,11 @@ draft = "machine"
 [msg.87ce35e03a98339d]
 src = "The password is too long."
 tgt = "Пароль надто довгий."
+draft = "machine"
+
+[msg.87d7c3e127911351]
+src = "Restart “{name}”?"
+tgt = "Перезапустити «{name}»?"
 draft = "machine"
 
 [msg.87d9bdea89c54b96]
@@ -13231,6 +13396,12 @@ src = "Stopped"
 tgt = "Зупинено"
 draft = "machine"
 
+[msg.9fc45569900b7b9e]
+ctx = "button: {name} is a container"
+src = "Restart {name}"
+tgt = "Перезапустити {name}"
+draft = "machine"
+
 [msg.9fc7ce85836a19b5]
 src = """Can't open "{name}": {why}"""
 tgt = "Не вдається відкрити «{name}»: {why}"
@@ -13919,6 +14090,12 @@ src = "ssh config, openssh, imported hosts, hide group, sidebar"
 tgt = "ssh config, openssh, імпортовані хости, приховати групу, бічна панель"
 draft = "machine"
 
+[msg.a74a75dfe31d5d0c]
+ctx = "containers of a host"
+src = "Refresh"
+tgt = "Оновити"
+draft = "machine"
+
 [msg.a74dba490568be63]
 src = "Move divider down"
 tgt = "Пересунути роздільник вниз"
@@ -14243,6 +14420,11 @@ src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving th
 tgt = "Пропущено, не у форматі MobaXterm 25 і новіших: {names}. Якщо зберегти їх заново в новому MobaXterm, формат може оновитися."
 draft = "machine"
 
+[msg.ac893e3d0f395470]
+src = "Containers of {host}"
+tgt = "Контейнери {host}"
+draft = "machine"
+
 [msg.ac954eef1829d11f]
 src = '"{name}" has no serial port. Edit the session and pick one.'
 tgt = "«{name}» не має послідовного порту. Змініть сеанс і виберіть порт."
@@ -14556,6 +14738,11 @@ draft = "machine"
 [msg.af78f4b7ecf8358a]
 src = "Copied. Paste the lines at the end of ~/.zshrc, then open a new tab."
 tgt = "Скопійовано. Вставте рядки в кінець ~/.zshrc і відкрийте нову вкладку."
+draft = "machine"
+
+[msg.af89971abcaa1289]
+src = "Not running: ↩ again shows its logs."
+tgt = "Не запущено: ще раз ↩ покаже журнал."
 draft = "machine"
 
 [msg.af8b0d83271005f4]
@@ -15006,6 +15193,11 @@ draft = "machine"
 [msg.b4748278a1db6891]
 src = "Line {line} of MyXterm's list of trusted certificates ({file}) can't be read, so MyXterm can't tell which certificate you trusted for {host}:{port}. Nothing was sent. Correct or remove that line, then press Connect."
 tgt = "Рядок {line} списку довірених сертифікатів MyXterm ({file}) не читається, тому MyXterm не може визначити, якому сертифікату ви довіряли для {host}:{port}. Нічого не надіслано. Виправте або видаліть цей рядок, потім натисніть «Підключитися»."
+draft = "machine"
+
+[msg.b47b8f33cb067164]
+src = "Containers of this host…"
+tgt = "Контейнери цього хоста…"
 draft = "machine"
 
 [msg.b484875e9da83e13]
@@ -15586,6 +15778,11 @@ draft = "machine"
 [msg.bbf1287acd290473]
 src = "Command finished after {took}"
 tgt = "Команда завершилася через {took}"
+draft = "machine"
+
+[msg.bc0814be5126c943]
+src = "podman lists only the containers of the account that signed in."
+tgt = "podman показує лише контейнери облікового запису, під яким виконано вхід."
 draft = "machine"
 
 [msg.bc2130693a0cf8a1]
@@ -17556,6 +17753,11 @@ src = "Copying “{name}” to the remote: {done} of {total}…"
 tgt = "Копіювання «{name}» на віддалений комп’ютер: {done} з {total}…"
 draft = "machine"
 
+[msg.d2288fd1d817f9fc]
+src = "{engine} container {name} ({id}) on {host}"
+tgt = "Контейнер {engine} {name} ({id}) на {host}"
+draft = "machine"
+
 [msg.d230568bb3776a0b]
 src = "Edit session…"
 tgt = "Редагувати сеанс…"
@@ -17564,6 +17766,11 @@ draft = "machine"
 [msg.d23bf180d6744289]
 src = "Letters, digits and . _ + - only, up to 64 characters, starting with a letter or digit."
 tgt = "Лише літери, цифри та . _ + - , до 64 символів, починається з літери або цифри."
+draft = "machine"
+
+[msg.d23cbf033f6ef5fe]
+src = "Start “{name}”?"
+tgt = "Запустити «{name}»?"
 draft = "machine"
 
 [msg.d25362889386a913]
@@ -17945,6 +18152,12 @@ src_other = "{n} runs on hosts in progress are cancelled."
 tgt_one = "{n} виконання на хостах скасовується."
 tgt_few = "{n} виконання на хостах скасовуються."
 tgt_many = "{n} виконань на хостах скасовуються."
+draft = "machine"
+
+[msg.d715e78d24e5f3a9]
+ctx = "a tab that shows a container's log"
+src = "{name} · logs"
+tgt = "{name} · журнал"
 draft = "machine"
 
 [msg.d7222389fd13ed52]
@@ -18417,6 +18630,11 @@ src = "What a click on “+” in the tab strip opens: a local terminal, New ses
 tgt = "Що відкриває клацання «+» на смузі вкладок: локальний термінал, «Новий сеанс…», «Підключитися…» (вибір хоста), один збережений сеанс, який обрано нижче серед нещодавно відкритих (відкритий сеанс показується, а не відкривається вдруге), або меню з усім цим і нещодавніми збереженими сеансами. Клацання правою кнопкою на «+» або стрілка поруч завжди відкривають це меню."
 draft = "machine"
 
+[msg.dca9882ff99f06dd]
+src = "{engine}: this account may not use it (no permission for its socket). MyXterm doesn't use sudo."
+tgt = "{engine}: цьому обліковому запису він недоступний (немає прав на сокет). MyXterm не використовує sudo."
+draft = "machine"
+
 [msg.dcbd26f115df9de4]
 src = "Windows did not open the administrator shell (error {code})."
 tgt = "Windows не відкрила оболонку адміністратора (помилка {code})."
@@ -18720,6 +18938,12 @@ src = "Was PROD when saved: treated as PROD here."
 tgt = "Під час збереження було PROD: тут вважається PROD."
 draft = "machine"
 
+[msg.e029172699a85933]
+ctx = "button: {name} is a container"
+src = "Stop {name}"
+tgt = "Зупинити {name}"
+draft = "machine"
+
 [msg.e02c4e15a73980fa]
 src = '"{name}" is PROD: open it again, or press R in the pane, to reconnect.'
 tgt = "«{name}» — PROD: відкрийте його знову або натисніть R у панелі, щоб перепідключитися."
@@ -18779,6 +19003,11 @@ draft = "machine"
 [msg.e0c51096f8c545c4]
 src = "Empty: vncviewer or Remmina from PATH"
 tgt = "Порожньо: vncviewer або Remmina з PATH"
+draft = "machine"
+
+[msg.e0c5ca70198fc4d2]
+src = "{engine}: its service isn't running."
+tgt = "{engine}: службу не запущено."
 draft = "machine"
 
 [msg.e0e69856a51580ad]
@@ -18969,6 +19198,11 @@ draft = "machine"
 [msg.e2c52d068663e768]
 src = "option `{w}` isn't supported in quick connect (use a saved session)"
 tgt = "параметр `{w}` не підтримується в швидкому підключенні (використайте збережений сеанс)"
+draft = "machine"
+
+[msg.e2f6729d7225decc]
+src = "There are no containers."
+tgt = "Контейнерів немає."
 draft = "machine"
 
 [msg.e309f5966a44c2da]
@@ -19237,6 +19471,11 @@ src = "No key? Leave this as it is: the password is asked for when you connect, 
 tgt = "Немає ключа? Залиште як є: пароль запитають під час підключення, і MyXterm зможе його запам’ятати. Іменовані облікові дані: «Інструменти» > «Облікові дані»."
 draft = "machine"
 
+[msg.e5a5a80e22663a88]
+src = "Restarting “{name}” on {host} didn't work. {why}"
+tgt = "Не вдалося перезапустити «{name}» на {host}. {why}"
+draft = "machine"
+
 [msg.e5a6e7fa132eca48]
 src = "Save open tabs…"
 tgt = "Зберегти відкриті вкладки…"
@@ -19480,6 +19719,11 @@ src = "SSH that survives roaming and sleep (needs mosh on both ends)."
 tgt = "SSH, що переживає роумінг і сон (mosh потрібен на обох кінцях)."
 draft = "machine"
 
+[msg.e80be28b99e15ec8]
+src = "Stop “{name}”?"
+tgt = "Зупинити «{name}»?"
+draft = "machine"
+
 [msg.e81fca515523b6ad]
 ctx = "updates page"
 src = "Checks"
@@ -19616,6 +19860,11 @@ src = "Couldn't start the SSH engine: {e}"
 tgt = "Не вдалося запустити рушій SSH: {e}"
 draft = "machine"
 
+[msg.e8f7bd7ae7b93830]
+src = "This host has neither docker nor podman."
+tgt = "На цьому хості немає ні docker, ні podman."
+draft = "machine"
+
 [msg.e8f943fd8c44e05a]
 src_one = "Stopped. Saved {n} file to {dir}."
 src_other = "Stopped. Saved {n} files to {dir}."
@@ -19718,6 +19967,11 @@ draft = "machine"
 [msg.ea965a2c98524c96]
 src = "proxy host is required"
 tgt = "потрібен хост проксі"
+draft = "machine"
+
+[msg.eaa3b1541d010cfd]
+src = "Stopping “{name}”…"
+tgt = "Зупинка «{name}»…"
 draft = "machine"
 
 [msg.eaafc4f94cde5382]
@@ -19872,6 +20126,11 @@ draft = "machine"
 [msg.ebfaf465ad949031]
 src = "System ({language})"
 tgt = "Системна ({language})"
+draft = "machine"
+
+[msg.ebfe28fa8cdb3713]
+src = "↑↓ containers · tab buttons · esc closes"
+tgt = "↑↓ контейнери · Tab кнопки · Esc закрити"
 draft = "machine"
 
 [msg.ec099024227f3d55]
@@ -21046,6 +21305,11 @@ draft = "machine"
 [msg.f952e1763af7ddc3]
 src = "Updates…"
 tgt = "Оновлення…"
+draft = "machine"
+
+[msg.f95e0fa30b6148da]
+src = "“{name}” on {host} was started."
+tgt = "«{name}» на {host} запущено."
 draft = "machine"
 
 [msg.f975e263aee68671]

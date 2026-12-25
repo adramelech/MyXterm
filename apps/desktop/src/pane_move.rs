@@ -236,7 +236,7 @@ impl Workspace {
         for t in &self.tabs {
             match t {
                 Tab::Terminal(tt) => {
-                    for p in tt.panes.iter().filter(|p| p.session.as_deref() == Some(id)) {
+                    for p in tt.panes.iter().filter(|p| p.is_session(id, cx)) {
                         if !p.view.read(cx).link().is_down() {
                             return Some(Ok(p.view.entity_id()));
                         }

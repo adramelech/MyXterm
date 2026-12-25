@@ -89,7 +89,11 @@ impl Workspace {
 
     /// The facts, the session's fingerprint, and the budget's destination and first hop for `view`, read fresh
     /// (Fable M11, code review 8).
-    fn auto_facts(&self, view: &Entity<TerminalView>, cx: &App) -> (Facts, u64, String, String) {
+    pub(super) fn auto_facts(
+        &self,
+        view: &Entity<TerminalView>,
+        cx: &App,
+    ) -> (Facts, u64, String, String) {
         #[cfg(test)]
         if let Some(f) = self.auto.facts_for_test {
             return (f, 0, "test@host:22".into(), "test@host:22".into());
@@ -97,6 +101,7 @@ impl Workspace {
         let session = self.auto_session_of(view);
         let entry = session.as_deref().and_then(|id| self.entry_by_id(id));
         let v = view.read(cx);
+        let container = matches!(v.identity(), Identity::Ssh(t) if t.container.is_some());
         let (builtin, jumps, dest, hop) = match v.identity() {
             Identity::Ssh(t) => (
                 t.is_builtin(),
@@ -126,6 +131,7 @@ impl Workspace {
                 prod: v.link().prod() || self.session_is_prod(session.as_deref()),
                 jumps: &jumps,
                 builtin_engine: builtin,
+                container,
                 was_up: v.was_up(),
             },
         );

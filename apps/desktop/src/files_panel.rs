@@ -454,6 +454,9 @@ pub struct FilesPanel {
     bound_hosts: Vec<String>,
     /// The host as the session names it (alias, name or IP).
     target_host: String,
+    /// The container the pane is in (PROTO-104). The panel shows its host's files, so nothing the terminal says about
+    /// folders counts here.
+    container: Option<String>,
     /// Follow the terminal's folder (OSC 7) while the terminal is on the bound host. Off by default.
     follow: bool,
     /// The pane's last OSC 7 report, or what the server's `/proc` said (see [`Self::probe_soon`]).
@@ -1008,6 +1011,7 @@ impl FilesPanel {
             scp_field: None,
             bound_hosts: vec![target.host.clone()],
             target_host: target.host.clone(),
+            container: target.container.as_ref().map(|p| p.name.clone()),
             follow: false,
             term_cwd: None,
             osc7_seen: false,
@@ -2007,6 +2011,9 @@ impl FilesPanel {
     /// The pane's shell reported a folder (OSC 7). Followed only when "Follow terminal folder" is on and the report
     /// names the bound host; otherwise it is only remembered (and a different host is shown, never followed).
     pub fn set_terminal_cwd(&mut self, wd: WorkingDir, cx: &mut Context<Self>) {
+        if self.container.is_some() {
+            return;
+        }
         // From now on the shell's own reports are the source: no more asking the server.
         self.osc7_seen = true;
         self.probe_unknown = false;
@@ -2032,6 +2039,9 @@ impl FilesPanel {
     }
 
     fn toggle_follow(&mut self, cx: &mut Context<Self>) {
+        if self.container.is_some() {
+            return;
+        }
         self.follow = !self.follow;
         if self.follow {
             self.go_to_terminal_folder(cx);
@@ -2062,7 +2072,7 @@ impl FilesPanel {
     /// into the terminal). Only when the shell sends no OSC 7.
     fn probe_now(&mut self, cx: &mut Context<Self>) {
         self.probe_task = None;
-        if self.osc7_seen || self.conn != Conn::Ready {
+        if self.osc7_seen || self.container.is_some() || self.conn != Conn::Ready {
             return;
         }
         self.fc.update(cx, |c, _| c.probe_terminal_folder());
@@ -2872,6 +2882,11 @@ fn env_label(env: &str) -> String {
     crate::workspace::env_label(env)
 }
 
+/// Why Files doesn't follow a terminal that is in a container.
+fn files_are_the_hosts() -> &'static str {
+    tr!("The terminal is in a container; these are the files of its host.")
+}
+
 /// The 3 px vertical environment band on the binding header's left edge (DES-004 §4.2).
 fn band(env: &str) -> gpui::Div {
     let (col, on, off) = env_style(env);
@@ -3027,6 +3042,19 @@ impl FilesPanel {
                             .text_color(c(color::TEXT))
                             .child(self.label.clone()),
                     )
+                    .when(self.container.is_some(), |d| {
+                        d.child(
+                            div()
+                                .debug_selector(|| "files-not-container".into())
+                                .flex_none()
+                                .text_size(px(size::CAPTION))
+                                .text_color(c(color::TEXT_SECONDARY))
+                                .child(tr!(
+                                    ctx = "Files panel of a tab that is in a container, after the host's name",
+                                    "the host, not the container"
+                                )),
+                        )
+                    })
                     .when_some(self.environment.as_deref(), |d, env| {
                         d.child(plate(env_label(env), env_style(env).0, true))
                     })
@@ -3212,9 +3240,11 @@ impl FilesPanel {
                     }),
             )
             .child(
-                tool_button("files-follow", "link", true, self.follow)
+                tool_button("files-follow", "link", self.container.is_none(), self.follow)
                     .tooltip(tip(
-                        if self.follow && self.probe_unknown {
+                        if self.container.is_some() {
+                            files_are_the_hosts()
+                        } else if self.follow && self.probe_unknown {
                             tr!("Following the terminal folder, but this server doesn't say which folder the terminal is in. Click to stop")
                         } else if self.follow {
                             tr!("Following the terminal folder (click to stop)")
@@ -3231,6 +3261,7 @@ impl FilesPanel {
             .child({
                 // Without OSC 7 the button asks the server, so it works before any folder is known.
                 let here = ready
+                    && self.container.is_none()
                     && match term_folder(self.term_cwd.as_ref(), &self.bound_hosts) {
                         TermFolder::Here(_) => true,
                         TermFolder::Unknown => !self.osc7_seen,
@@ -3239,6 +3270,7 @@ impl FilesPanel {
                 tool_button("files-goto-term", "terminal", here, false)
                     .tooltip(tip(
                         match term_folder(self.term_cwd.as_ref(), &self.bound_hosts) {
+                            _ if self.container.is_some() => files_are_the_hosts().to_string(),
                             TermFolder::Here(p) => tr!("Go to terminal folder: {p}", p = p),
                             TermFolder::Elsewhere(_) => {
                                 tr!("The terminal is on a different host").to_string()
@@ -6591,6 +6623,36 @@ mod edit_ui_tests {
         let panel = host.read_with(cx, |h, _| h.panel.clone());
         let fc = panel.read_with(cx, |p, _| p.fc.clone());
         Open { panel, fc, cx, dir }
+    }
+
+    /// CONTAINERS_R1 M5: the Files panel of a tab in a container says whose files these are, and nothing the terminal
+    /// says about folders moves it, whatever host name it gives.
+    #[gpui::test]
+    fn files_of_a_container_tab_never_follow_it(cx: &mut TestAppContext) {
+        let o = open(cx, false);
+        let report = |path: &str| WorkingDir {
+            host: "files.example".into(),
+            path: path.into(),
+        };
+        o.panel.update(o.cx, |p, cx| {
+            p.toggle_follow(cx);
+            assert!(p.follow, "the host's own terminal is followed");
+            p.set_terminal_cwd(report("/etc"), cx);
+            assert_eq!(p.term_cwd, Some(report("/etc")));
+        });
+        assert!(o.cx.debug_bounds("files-not-container").is_none());
+        o.panel.update(o.cx, |p, cx| {
+            p.toggle_follow(cx);
+            (p.term_cwd, p.osc7_seen) = (None, false);
+            p.container = Some("nginx".into());
+            p.toggle_follow(cx);
+            assert!(!p.follow);
+            p.set_terminal_cwd(report("/etc"), cx);
+            assert_eq!(p.term_cwd, None);
+            cx.notify();
+        });
+        o.cx.run_until_parked();
+        assert!(o.cx.debug_bounds("files-not-container").is_some());
     }
 
     fn entry(name: &str, is_dir: bool, size: u64) -> FileEntry {

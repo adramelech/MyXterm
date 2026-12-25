@@ -209,6 +209,7 @@ actions!(
         DuplicateTab,
         DuplicateTabNewSignIn,
         TmuxSessions,
+        HostContainers,
         FocusNextControl,
         FocusPrevControl,
         FocusWebControls,

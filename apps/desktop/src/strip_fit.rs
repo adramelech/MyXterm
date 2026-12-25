@@ -7,7 +7,7 @@
 //!
 //! **The order things give way**, narrowest last:
 //!
-//! 1. Never: the environment plate (PROD, STG, a label) and LOCAL / ADMIN / TELNET. They lead the strip; a pane
+//! 1. Never: the environment plate (PROD, STG, a label) and LOCAL / ADMIN / TELNET / DOCKER / PODMAN. They lead the strip; a pane
 //!    narrower than they and the host's floor clips the strip's right end. Nor, while multi-input is on, the pane's
 //!    own control's mark and word ("● Receiving" / "○ Not receiving", or its armed question): only its reason goes.
 //! 2. The reason after "Not receiving" ("· PROD", "· signing in") goes (MULTI_HOST_SPLIT.md §3b).
@@ -31,7 +31,9 @@
 //! 10. LEGACY and LAN take their short forms ("LEGACY", "LAN") and the connection kind goes, so the host keeps its floor
 //!     (B45 review M2).
 //! 11. The note's key goes when the host would otherwise go below its floor: who and where outranks a hint.
-//! 12. The account an ADMIN shell runs as is cut too (after the shell text, which is at its floor).
+//! 12. The account an ADMIN shell runs as is cut too (after the shell text, which is at its floor). So is the name of
+//!     the container a pane is in, but never below its first [`CONTAINER_CHARS`] characters: the host keeps its floor
+//!     and the name keeps its own (CONTAINERS_R1 M2).
 //!
 //! A note's text is never cut with an ellipsis: it shows whole in one of its forms, or not at all. A longer
 //! translation can push out a convenience item; it can never push out or cut a plate.
@@ -146,6 +148,8 @@ pub(crate) const PANE_BUTTONS: f32 = SPLIT_BUTTONS + CLOSE_BUTTON;
 
 /// Characters of the host kept at most by its floor (with the ellipsis), when its first label is longer.
 pub(crate) const FLOOR_CHARS: usize = 12;
+/// Characters of a container's name kept at least.
+pub(crate) const CONTAINER_CHARS: usize = 8;
 /// [`FLOOR_CHARS`] cells of the terminal font: the widest the host's floor gets (a wide character takes two).
 const FLOOR_CELLS: &str = "000000000000";
 const _: () = assert!(FLOOR_CELLS.len() == FLOOR_CHARS);
@@ -246,13 +250,16 @@ pub(crate) struct Parts<'a> {
     pub env: Option<&'a str>,
     pub local: bool,
     pub admin: bool,
+    /// The engine's plate of a pane that is in a container ("DOCKER"): never cut. Its name is then in `account`.
+    pub container: Option<&'a str>,
     /// Who and where: the host (or the shell, the port, the line settings), in the terminal font.
     pub text: &'a str,
     /// "user@" before the host; it goes before the host is cut.
     pub user: Option<&'a str>,
     /// "  ·  via jump" after the host; it goes first.
     pub via: Option<&'a str>,
-    /// The account an ADMIN shell runs as ("  ·  as PC\user"), drawn right after the text and cut after it.
+    /// The account an ADMIN shell runs as ("  ·  as PC\user") or the container the pane is in ("  ›  nginx"), drawn
+    /// right after the text and cut after it.
     pub account: Option<&'a str>,
     /// The connection kind as plain text ("SSH", "MOSH", "SERIAL").
     pub kind: Option<&'a str>,
@@ -300,8 +307,10 @@ pub(crate) struct Widths {
     /// The parts of `text` that give way first; 0 when absent.
     pub user: f32,
     pub via: f32,
-    /// The account of an ADMIN shell (part of `text`); 0 without one.
+    /// The account of an ADMIN shell, or the container (part of `text`); 0 without one.
     pub account: f32,
+    /// The least a container's name is drawn in once cut: its first [`CONTAINER_CHARS`] characters. 0 for an account.
+    pub account_floor: f32,
     /// The least the host is drawn in once cut: its first label (an IP address whole) or [`FLOOR_CHARS`]
     /// characters, whichever is shorter, with the ellipsis; never more than the host itself.
     pub floor: f32,
@@ -352,6 +361,18 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
         mono(p.account),
         mono(Some(p.text)),
     );
+    let account_floor = match (p.container, p.account) {
+        (Some(_), Some(a)) => {
+            let lead = a.len() - a.trim_start_matches([' ', '\u{203a}']).len();
+            let end = a[lead..]
+                .char_indices()
+                .nth(CONTAINER_CHARS)
+                .map_or(a.len(), |(i, _)| lead + i);
+            let cut = format!("{}\u{2026}", &a[..end]);
+            (m.width(&cut, Face::Mono, size::UI_SECONDARY) + 1.0).min(account)
+        }
+        _ => 0.0,
+    };
     // One px of slack: the ellipsis cut drops a character when the room equals the shaped width exactly.
     let floor = (host_floor(m, p.text) + 1.0).min(host);
     let text = user + host + via + account;
@@ -363,6 +384,12 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
         (p.env, p.env.unwrap_or_default(), Face::Semibold, true),
         (p.local.then_some(""), "LOCAL", Face::Semibold, false),
         (p.admin.then_some(""), crate::admin::TAG, Face::Bold, true),
+        (
+            p.container,
+            p.container.unwrap_or_default(),
+            Face::Semibold,
+            false,
+        ),
     ] {
         if on.is_some() {
             let w = plate(m, label, face, filled);
@@ -444,6 +471,7 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
         user,
         via,
         account,
+        account_floor,
         floor,
         lead,
         compact,
@@ -588,7 +616,7 @@ impl Fit {
     fn fits(&self, width: f32, w: &Widths) -> bool {
         match self.text {
             TextForm::Cut => return self.text_room(width, w) >= w.floor + w.account,
-            TextForm::CutAll => return self.text_room(width, w) >= w.floor,
+            TextForm::CutAll => return self.text_room(width, w) >= w.floor + w.account_floor,
             _ => {}
         }
         let used = self.used(w);
