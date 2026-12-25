@@ -758,6 +758,11 @@ src = "no program at that path"
 tgt = "unter diesem Pfad gibt es kein Programm"
 draft = "machine"
 
+[msg.07f555246a17abca]
+src = "This restart also goes back to the previous version of MyXterm."
+tgt = "Dieser Neustart kehrt außerdem zur vorherigen Version von MyXterm zurück."
+draft = "machine"
+
 [msg.08117be0ef0372eb]
 src = "valid until {when}"
 tgt = "gültig bis {when}"
@@ -910,12 +915,6 @@ draft = "machine"
 ctx = "commander"
 src = "Disconnected"
 tgt = "Getrennt"
-draft = "machine"
-
-[msg.09e2fc4b2e87f526]
-ctx = "identity strip"
-src = "built-in SSH (verified)"
-tgt = "eingebautes SSH (verifiziert)"
 draft = "machine"
 
 [msg.09e94b2219f4e846]
@@ -1321,6 +1320,11 @@ draft = "machine"
 [msg.0f352c33250c3caa]
 src = "Paste line {n}"
 tgt = "Einfügezeile {n}"
+draft = "machine"
+
+[msg.0f3d6b2d46d53438]
+src = "Changes are saved as you make them."
+tgt = "Änderungen werden sofort gespeichert."
 draft = "machine"
 
 [msg.0f6196d0fc8387cc]
@@ -2880,6 +2884,12 @@ src = "The read-only ~/.ssh/config group in the Sessions sidebar. Off: only your
 tgt = "Die schreibgeschützte Gruppe ~/.ssh/config in der Seitenleiste „Sitzungen“. Aus: Dort stehen nur Ihre gespeicherten Sitzungen; das Befehlsfeld und die Befehlspalette finden diese Hosts weiterhin."
 draft = "machine"
 
+[msg.20b977c1ff25d7c3]
+ctx = "toast action"
+src = "Switch to {language}"
+tgt = "Zu {language} wechseln"
+draft = "machine"
+
 [msg.20c8c0c224a8cad8]
 src = "couldn't start the download"
 tgt = "der Download konnte nicht gestartet werden"
@@ -2935,6 +2945,11 @@ src = "the saved session no longer exists; open the host again from Hosts or the
 tgt = "die gespeicherte Sitzung existiert nicht mehr; öffnen Sie den Host erneut über Hosts oder die Seitenleiste"
 draft = "machine"
 
+[msg.2163dead528d614f]
+src = "saved · applies to new sessions"
+tgt = "gespeichert · gilt für neue Sitzungen"
+draft = "machine"
+
 [msg.21668926da43ecc0]
 ctx = "settings"
 src = "The tab menu > Forwards > “Open a SOCKS proxy” on a PROD session. Ask twice: the first press only says what a second press does, which opens a proxy on 127.0.0.1 that every program on this computer can use to reach the network behind that host. Off: the row is greyed on PROD. Other sessions open it with one press."
@@ -2972,12 +2987,6 @@ draft = "machine"
 ctx = "import result"
 src = "{counts} {tail}"
 tgt = "{counts} {tail}"
-draft = "machine"
-
-[msg.21b66fa8142f8062]
-ctx = "settings section"
-src = "All"
-tgt = "Alle"
 draft = "machine"
 
 [msg.21bdd9936fcbb461]
@@ -3160,6 +3169,12 @@ draft = "machine"
 [msg.237d3048304376c5]
 src = "Create folder “{path}” here"
 tgt = "Ordner „{path}“ hier anlegen"
+draft = "machine"
+
+[msg.23896434f7ee2943]
+ctx = "restart sheet"
+src = "Later"
+tgt = "Später"
 draft = "machine"
 
 [msg.23932e2fcde16f4e]
@@ -4399,6 +4414,11 @@ src = "Copy {what}"
 tgt = "{what} kopieren"
 draft = "machine"
 
+[msg.31c3d70b23a43efd]
+src = "↩ or esc: later · tab, then space to restart"
+tgt = "↩ oder esc: später · tab, dann Leertaste für den Neustart"
+draft = "machine"
+
 [msg.31d15c2525a7bac7]
 ctx = "tab menu"
 src = "Connect"
@@ -5402,11 +5422,6 @@ src = "No RDP client is installed on this computer, so the session opens in a My
 tgt = "Auf diesem Computer ist kein RDP-Client installiert, daher öffnet die Sitzung in einem MyXterm-Tab."
 draft = "machine"
 
-[msg.3db60447dc113cc9]
-src = "MyXterm has a translation into {language} that no native speaker has reviewed yet. Switch to it in Settings › Appearance › Language; reviewers are welcome on GitHub."
-tgt = "MyXterm hat eine Übersetzung ins {language}, die noch kein Muttersprachler geprüft hat. Wechseln Sie unter Einstellungen › Darstellung › Sprache dorthin; Prüfer sind auf GitHub willkommen."
-draft = "machine"
-
 [msg.3db668c263e556b5]
 src = "Copy remote text"
 tgt = "Remote-Text kopieren"
@@ -5573,12 +5588,6 @@ draft = "machine"
 [msg.3f5d203450c63d87]
 src = "Open adds a workspace's tabs after yours, not connected: each waits for Connect."
 tgt = "„Öffnen“ hängt die Tabs eines Workspaces hinter Ihre an, nicht verbunden: Jeder wartet auf „Verbinden“."
-draft = "machine"
-
-[msg.3f5f3b56f4384b5d]
-ctx = "identity strip"
-src = "built-in SSH (verified · key trusted now)"
-tgt = "eingebautes SSH (verifiziert · Schlüssel jetzt vertraut)"
 draft = "machine"
 
 [msg.3f6104a7b25bc5ba]
@@ -5903,6 +5912,12 @@ src = "Show"
 tgt = "Anzeigen"
 draft = "machine"
 
+[msg.42e4b14532046748]
+ctx = "list name"
+src = "Colours of all terminals"
+tgt = "Farben aller Terminals"
+draft = "machine"
+
 [msg.42e6f788847a7e48]
 src = "Preferences couldn't be read ({name}: {e}). MyXterm started with defaults and won't save preferences in this run, so the file stays as it is. Session logging is off unless a session turns it on."
 tgt = "Die Einstellungen konnten nicht gelesen werden ({name}: {e}). MyXterm wurde mit den Standardwerten gestartet und speichert in diesem Lauf keine Einstellungen, die Datei bleibt also unverändert. Die Sitzungsprotokollierung ist aus, sofern eine Sitzung sie nicht einschaltet."
@@ -6123,6 +6138,11 @@ src = """"{name}": its tunnel session "{via}" isn't an SSH session."""
 tgt = "„{name}“: Seine Tunnel-Sitzung „{via}“ ist keine SSH-Sitzung."
 draft = "machine"
 
+[msg.45c754b6a89b0999]
+src = "A session cannot survive the restart: it is disconnected."
+tgt = "Eine Sitzung übersteht den Neustart nicht: sie wird getrennt."
+draft = "machine"
+
 [msg.45dc186d035170a4]
 src = "forwards: {e}"
 tgt = "Weiterleitungen: {e}"
@@ -6165,6 +6185,12 @@ draft = "machine"
 [msg.4665ed3dda63136c]
 src = "Save output to file…"
 tgt = "Ausgabe in Datei speichern…"
+draft = "machine"
+
+[msg.466a88da1041f4cc]
+ctx = "button that opens the host monitor"
+src = "Host monitor"
+tgt = "Host-Monitor"
 draft = "machine"
 
 [msg.4675d346da64b631]
@@ -6364,6 +6390,11 @@ draft = "machine"
 [msg.47fa3d6c84aa4f79]
 src = "MyXterm has no log folder for the audit log."
 tgt = "MyXterm hat keinen Protokollordner für das Prüfprotokoll."
+draft = "machine"
+
+[msg.47fce1f461209a2a]
+src = "Files are being transferred: let that finish, or cancel it, before restarting."
+tgt = "Dateien werden gerade übertragen: Lassen Sie das fertig werden oder brechen Sie es ab, bevor Sie neu starten."
 draft = "machine"
 
 [msg.48120db0f5d6358c]
@@ -6898,6 +6929,12 @@ src = "Your Downloads folder"
 tgt = "Ihr Downloads-Ordner"
 draft = "machine"
 
+[msg.4da66be3c2e7f4d7]
+ctx = "toast action"
+src = "Not now"
+tgt = "Nicht jetzt"
+draft = "machine"
+
 [msg.4dc25114bd760032]
 src = "No password was stored: {e}"
 tgt = "Es wurde kein Passwort gespeichert: {e}"
@@ -6964,6 +7001,12 @@ src = "Connect… (pick a host)"
 tgt = "Verbinden… (Host wählen)"
 draft = "machine"
 
+[msg.4eb5f335033b0151]
+ctx = "toast action"
+src = "Restart now"
+tgt = "Jetzt neu starten"
+draft = "machine"
+
 [msg.4eb6ff13918c767c]
 src = "Checking the server's certificate…"
 tgt = "Zertifikat des Servers wird geprüft…"
@@ -7027,6 +7070,11 @@ src = "changed {when}"
 tgt = "geändert {when}"
 draft = "machine"
 
+[msg.4f8bb768250d4e9b]
+src = "This restart also installs MyXterm {v}."
+tgt = "Dieser Neustart installiert außerdem MyXterm {v}."
+draft = "machine"
+
 [msg.4fd317e289c107b0]
 src = "This proxy credential no longer exists. Pick another."
 tgt = "Diese Proxy-Zugangsdaten existieren nicht mehr. Wählen Sie andere."
@@ -7082,6 +7130,12 @@ draft = "machine"
 ctx = "permissions"
 src = "Others"
 tgt = "Andere"
+draft = "machine"
+
+[msg.50d25db99c9c50ac]
+ctx = "toast action"
+src = "Later"
+tgt = "Später"
 draft = "machine"
 
 [msg.50d904a76ff4db87]
@@ -7235,12 +7289,6 @@ draft = "machine"
 [msg.52cce599a9d4cd05]
 src = "on Windows the viewer must be an .exe program"
 tgt = "unter Windows muss der Viewer ein .exe-Programm sein"
-draft = "machine"
-
-[msg.52d42a96f98c9ef7]
-ctx = "identity strip"
-src = "built-in SSH"
-tgt = "eingebautes SSH"
 draft = "machine"
 
 [msg.52ec202074edcae6]
@@ -7528,6 +7576,11 @@ src_one = "{n} window"
 src_other = "{n} windows"
 tgt_one = "{n} Fenster"
 tgt_other = "{n} Fenster"
+draft = "machine"
+
+[msg.55e2b87bf615b37c]
+src = "Settings sections"
+tgt = "Bereiche der Einstellungen"
 draft = "machine"
 
 [msg.55ffe02fe4b607ea]
@@ -8475,6 +8528,12 @@ src = "The audit record couldn't be written: {e}."
 tgt = "Der Audit-Eintrag konnte nicht geschrieben werden: {e}."
 draft = "machine"
 
+[msg.6142943a96574202]
+ctx = "tooltip of the identity strip: the key was in known_hosts"
+src = "host key verified"
+tgt = "Hostschlüssel geprüft"
+draft = "machine"
+
 [msg.615294d6a41db35c]
 src = "The remote copied text while you weren't working in this pane, so it wasn't put on your clipboard. Click to copy it."
 tgt = "Der Remotecomputer hat Text kopiert, während Sie nicht in diesem Bereich gearbeitet haben, daher wurde er nicht in Ihre Zwischenablage gelegt. Klicken Sie, um ihn zu kopieren."
@@ -8623,12 +8682,6 @@ draft = "machine"
 ctx = "status bar hint"
 src = "Sessions"
 tgt = "Sitzungen"
-draft = "machine"
-
-[msg.62e53570a99fbc4c]
-ctx = "identity strip"
-src = "built-in SSH (connecting)"
-tgt = "eingebautes SSH (verbindet)"
 draft = "machine"
 
 [msg.62e867fa6d2ee1bc]
@@ -8807,6 +8860,12 @@ draft = "machine"
 ctx = "placeholder, Windows path"
 src = 'e.g. C:\Users\you\Documents\Passwords.kdbx'
 tgt = 'z. B. C:\Users\you\Documents\Passwords.kdbx'
+draft = "machine"
+
+[msg.64a2b18a233dae48]
+ctx = "setting search words"
+src = "colours of all terminals, colour, color, colors, scheme, palette, background, foreground, ansi, light, dark, theme"
+tgt = "Farben aller Terminals, Farbe, Farben, Schema, Palette, Hintergrund, Vordergrund, ansi, hell, dunkel, Design"
 draft = "machine"
 
 [msg.64a75672b4d233f1]
@@ -10746,6 +10805,11 @@ src = '''the address can't contain a backslash (\)'''
 tgt = 'die Adresse darf keinen Backslash (\) enthalten'
 draft = "machine"
 
+[msg.79d8d7ceba9728e5]
+src = "Restart MyXterm?"
+tgt = "MyXterm neu starten?"
+draft = "machine"
+
 [msg.79ec7b506d5e571b]
 src = "connected to {ip} · host key {key}"
 tgt = "verbunden mit {ip} · Hostschlüssel {key}"
@@ -11337,6 +11401,12 @@ draft = "machine"
 [msg.811b23cc542afbab]
 src = "⌘-click to open"
 tgt = "⌘-Klick zum Öffnen"
+draft = "machine"
+
+[msg.812e396d06ce6557]
+ctx = "identity strip"
+src = "connecting"
+tgt = "verbindet"
 draft = "machine"
 
 [msg.813bde881944fc13]
@@ -11991,6 +12061,11 @@ src = "Show this file in Finder?"
 tgt = "Diese Datei im Finder anzeigen?"
 draft = "machine"
 
+[msg.88fbae0b597ce776]
+src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
+tgt = "MyXterm gibt es auch auf Deutsch. Die Übersetzung ist ein Entwurf, den noch kein Muttersprachler geprüft hat."
+draft = "machine"
+
 [msg.8908dfa609a7139d]
 ctx = "version info"
 src = "Copied"
@@ -12037,6 +12112,11 @@ draft = "machine"
 [msg.8991cab514ef1b71]
 src = "Couldn't put the files on the clipboard: {e}. Use “Save remote files…”."
 tgt = "Die Dateien konnten nicht in die Zwischenablage gelegt werden: {e}. Verwenden Sie „Remote-Dateien speichern…“."
+draft = "machine"
+
+[msg.899bd4c43b78b8a6]
+src = "This restart also installs MyXterm {v}. Windows Installer does it; start MyXterm again when it is done."
+tgt = "Dieser Neustart installiert außerdem MyXterm {v}. Das erledigt der Windows Installer; starten Sie MyXterm danach wieder."
 draft = "machine"
 
 [msg.89a46806bc688d27]
@@ -12230,6 +12310,11 @@ draft = "machine"
 [msg.8c74cf71daa43380]
 src = "Renamed to “{name}”."
 tgt = "In „{name}“ umbenannt."
+draft = "machine"
+
+[msg.8c7b871d29eaffdd]
+src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start. Native speakers who want to review a translation are welcome on GitHub."
+tgt = "Die Sprache von Menüs, Schaltflächen, Dialogen und Einstellungen. „System“ folgt der Sprache des Betriebssystems, wenn MyXterm eine von einem Muttersprachler geprüfte Übersetzung hat; sonst Englisch. Hostnamen, Befehle, Terminalausgabe und die Markierungen PROD, STG und ADMIN bleiben unverändert. Gilt ab dem nächsten Start. Muttersprachler, die eine Übersetzung prüfen möchten, sind auf GitHub willkommen."
 draft = "machine"
 
 [msg.8c842b0119d2f872]
@@ -12498,6 +12583,12 @@ draft = "machine"
 ctx = "text encoding"
 src = "Cyrillic"
 tgt = "Kyrillisch"
+draft = "machine"
+
+[msg.8fe7a802ac266239]
+ctx = "settings section"
+src = "Policy"
+tgt = "Richtlinie"
 draft = "machine"
 
 [msg.8fea7183c42076e6]
@@ -13021,6 +13112,12 @@ src = "Opens in vncviewer (TigerVNC) or Remmina if installed, unless “Open in�
 tgt = "Öffnet sich in vncviewer (TigerVNC) oder Remmina, sofern installiert, außer „Öffnen in“ oder Einstellungen > VNC-Client legen den MyXterm-Tab fest. Der Viewer fragt nach dem Passwort."
 draft = "machine"
 
+[msg.9571ebad0c9f7931]
+ctx = "palette search words"
+src = "dark terminal light terminal colour scheme color theme palette background"
+tgt = "dunkles Terminal helles Terminal Farbschema Farbe Farben Design Palette Hintergrund"
+draft = "machine"
+
 [msg.958357a1f26a223e]
 src = "Multi-input · {receiving}"
 tgt = "Mehrfacheingabe · {receiving}"
@@ -13246,12 +13343,6 @@ src = "log, directory, path, location"
 tgt = "Log, Verzeichnis, Pfad, Speicherort"
 draft = "machine"
 
-[msg.98ac518da51b6347]
-ctx = "setting search words"
-src = "colour, color, colors, scheme, palette, background, foreground, ansi, light, dark"
-tgt = "Farbe, Farben, Schema, Palette, Hintergrund, Vordergrund, ansi, hell, dunkel"
-draft = "machine"
-
 [msg.98b72ac415efe99d]
 src = "{name}  {size}  sent"
 tgt = "{name}  {size}  gesendet"
@@ -13448,6 +13539,12 @@ draft = "machine"
 [msg.9a9d0e9562e95d45]
 src = "None of the selected sessions exist any more."
 tgt = "Keine der ausgewählten Sitzungen existiert mehr."
+draft = "machine"
+
+[msg.9aa072ec0f59af2f]
+ctx = "button that opens the Settings tab"
+src = "Settings"
+tgt = "Einstellungen"
 draft = "machine"
 
 [msg.9aa816ed999a3c2b]
@@ -13665,6 +13762,11 @@ draft = "machine"
 [msg.9d37cea1f001d558]
 src = "The shortcuts couldn't be saved: {e}"
 tgt = "Die Tastenkürzel konnten nicht gespeichert werden: {e}"
+draft = "machine"
+
+[msg.9d475938f4bfba17]
+src = "PROD: not watched in this tab"
+tgt = "PROD: in diesem Tab nicht überwacht"
 draft = "machine"
 
 [msg.9d4ee6c21a24e768]
@@ -14630,6 +14732,12 @@ src = "Connect to a host"
 tgt = "Mit einem Host verbinden"
 draft = "machine"
 
+[msg.a7311b8e2d4ea04e]
+ctx = "identity strip"
+src = "system OpenSSH"
+tgt = "System-OpenSSH"
+draft = "machine"
+
 [msg.a73f0d1aa33b16f2]
 ctx = "setting search words"
 src = "ssh config, openssh, imported hosts, hide group, sidebar"
@@ -15264,6 +15372,11 @@ draft = "machine"
 [msg.aeb68969bdc1661c]
 src = "{client} closed right away: {tail}"
 tgt = "{client} wurde sofort beendet: {tail}"
+draft = "machine"
+
+[msg.aebcf16e84bcb993]
+src = "Colours of all terminals…"
+tgt = "Farben aller Terminals…"
 draft = "machine"
 
 [msg.aebd37404dd42113]
@@ -17343,11 +17456,6 @@ src = "no Windows system folder"
 tgt = "kein Windows-Systemordner"
 draft = "machine"
 
-[msg.c4eefb65da8c3ba1]
-src = "The language of menus, buttons, dialogs and Settings. System follows the operating system's language when MyXterm has a translation a native speaker reviewed; otherwise English. Host names, commands, terminal output and the plates PROD, STG and ADMIN stay as they are. Applies at the next start."
-tgt = "Die Sprache von Menüs, Schaltflächen, Dialogen und Einstellungen. „System“ folgt der Sprache des Betriebssystems, wenn MyXterm eine von einem Muttersprachler geprüfte Übersetzung hat; sonst Englisch. Hostnamen, Befehle, Terminalausgabe und die Markierungen PROD, STG und ADMIN bleiben unverändert. Gilt ab dem nächsten Start."
-draft = "machine"
-
 [msg.c4f0768790782cea]
 src = "Clear"
 tgt = "Leeren"
@@ -17656,6 +17764,11 @@ draft = "machine"
 ctx = "placeholder"
 src = "custom"
 tgt = "benutzerdefiniert"
+draft = "machine"
+
+[msg.c8775be12748ebc6]
+src = "Saved. Applies the next time MyXterm starts."
+tgt = "Gespeichert. Gilt ab dem nächsten Start von MyXterm."
 draft = "machine"
 
 [msg.c881aa1be90286a8]
@@ -18021,6 +18134,11 @@ draft = "machine"
 [msg.cc66db31f046f910]
 src = "Open in"
 tgt = "Öffnen in"
+draft = "machine"
+
+[msg.cc827a4f560f66b7]
+src = "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
+tgt = "Eine Sitzung übersteht den Neustart nicht: sie wird getrennt. Ihr Tab kommt nicht verbunden zurück und wartet auf „Verbinden“; nichts verbindet sich von selbst."
 draft = "machine"
 
 [msg.cc84ffd8b7a3830d]
@@ -18499,6 +18617,12 @@ src = "▾ What the CLI printed (untrusted text, not from MyXterm)"
 tgt = "▾ Was die CLI ausgegeben hat (nicht vertrauenswürdiger Text, nicht von MyXterm)"
 draft = "machine"
 
+[msg.d1e7514455cd78fc]
+ctx = "identity strip"
+src = "mosh over SSH + UDP"
+tgt = "mosh über SSH + UDP"
+draft = "machine"
+
 [msg.d1ec591cf604435b]
 src = "The two entries don't match. Type them again."
 tgt = "Die beiden Eingaben stimmen nicht überein. Geben Sie sie erneut ein."
@@ -18914,6 +19038,11 @@ draft = "machine"
 [msg.d631e42ff0f1f09b]
 src = "the host asks something only you can answer."
 tgt = "der Host fragt etwas, das nur Sie beantworten können."
+draft = "machine"
+
+[msg.d632f6c0665f2904]
+src = "Settings  {keys}"
+tgt = "Einstellungen  {keys}"
 draft = "machine"
 
 [msg.d6528b7bafa84828]
@@ -19663,6 +19792,12 @@ src = """On Windows, Files share the connection of built-in-engine tabs: tick "B
 tgt = "Unter Windows nutzt Dateien die Verbindung von Tabs mit der eingebauten Engine: „Eingebaute SSH-Engine“ in den erweiterten SSH-Einstellungen dieser Sitzung aktivieren. Das Terminal funktioniert wie gewohnt."
 draft = "machine"
 
+[msg.deab23a2abff40b7]
+ctx = "identity strip: another program made this connection, MyXterm repeats what it was told"
+src = "reported"
+tgt = "gemeldet"
+draft = "machine"
+
 [msg.deb67332a96fa100]
 src = "This grant breaks a rule and was not saved: {why}"
 tgt = "Diese Freigabe verletzt eine Regel und wurde nicht gespeichert: {why}"
@@ -20114,12 +20249,6 @@ src = "“Move them here” keeps their connections; one that can't move then ge
 tgt = "„Hierher verschieben“ behält ihre Verbindungen; eine, die dann nicht verschoben werden kann, erhält eine zweite Verbindung, und Sie erfahren, welche."
 draft = "machine"
 
-[msg.e3822f2d604c6c54]
-ctx = "identity strip"
-src = "system OpenSSH (reported)"
-tgt = "System-OpenSSH (gemeldet)"
-draft = "machine"
-
 [msg.e38866c1d38a83af]
 src = "Change to {mode}"
 tgt = "Auf {mode} ändern"
@@ -20326,12 +20455,6 @@ draft = "machine"
 [msg.e57ab7b4e844e989]
 src = "own connection"
 tgt = "eigene Verbindung"
-draft = "machine"
-
-[msg.e590c16ea2a17cba]
-ctx = "identity strip"
-src = "mosh over SSH + UDP (reported)"
-tgt = "mosh über SSH + UDP (gemeldet)"
 draft = "machine"
 
 [msg.e59a809d0f692b3e]
@@ -21326,6 +21449,12 @@ src = "Import from {source}"
 tgt = "Import aus {source}"
 draft = "machine"
 
+[msg.ef6c34d295c3ff60]
+ctx = "identity strip: the new host key was"
+src = "accepted by you at this connect"
+tgt = "von Ihnen bei dieser Verbindung akzeptiert"
+draft = "machine"
+
 [msg.efaced0d17de4afb]
 ctx = "reconnect bar"
 src = "Not automatic: turned off by policy."
@@ -21728,6 +21857,12 @@ draft = "machine"
 ctx = "label form"
 src = "Production-like"
 tgt = "Produktionsähnlich"
+draft = "machine"
+
+[msg.f44b37d36b2cd4be]
+ctx = "identity strip"
+src = "new host key"
+tgt = "neuer Hostschlüssel"
 draft = "machine"
 
 [msg.f450cc5297bf2859]

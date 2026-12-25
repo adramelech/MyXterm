@@ -256,7 +256,8 @@ fn lang_now() -> u8 {
     if l == THREAD { BASE.load(Relaxed) } else { l }
 }
 
-/// Runs `f` with this thread's lookups in `lang` (tests). Other threads keep the installed language, so tests that run
+/// Runs `f` with this thread's lookups in `lang`: tests, and the few lines that speak a language the app is not running
+/// in (the offer to switch to it, "saved" beside a language just chosen). Other threads keep the installed language, so tests that run
 /// in parallel under plain `cargo test` never see each other's language (M11). Uses the generated tables unless a
 /// test installed its own first.
 pub fn with_lang<R>(lang: Lang, f: impl FnOnce() -> R) -> R {

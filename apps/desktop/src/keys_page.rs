@@ -218,17 +218,11 @@ impl Workspace {
     }
 
     fn show_keys_section(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.settings_section = Some(SECTION);
-        if let Some(s) = &self.settings_search {
-            s.update(cx, |s, cx| s.set_text("", cx));
-        }
+        self.show_settings_section(SECTION, cx);
         if let Some(f) = &self.keys_page.filter {
             f.update(cx, |f, cx| f.set_text("", cx));
             window.focus(&f.focus_handle(cx), cx);
         }
-        self.settings_scroll
-            .handle
-            .set_offset(gpui::point(px(0.0), px(0.0)));
         cx.notify();
     }
 
@@ -454,9 +448,9 @@ impl Workspace {
             .into_any_element()
     }
 
-    /// Whether the list itself is on the page: only when its section is the one chosen, so that "All" stays short.
+    /// Whether the list itself is on the page: only in its own section, so that a search stays short.
     pub(super) fn keys_shown(&self, cx: &App) -> bool {
-        self.settings_section == Some(SECTION)
+        self.settings_nav.section == SECTION
             && (self.settings_search.as_ref()).is_none_or(|s| s.read(cx).text().trim().is_empty())
     }
 

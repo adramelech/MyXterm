@@ -23,6 +23,8 @@ use std::time::Duration;
 pub(crate) enum SheetMode {
     Install,
     Revert,
+    /// A changed setting that applies at the next start (settings_restart.rs).
+    Settings,
 }
 
 pub(crate) struct UpdateSheet {
@@ -396,6 +398,10 @@ impl Workspace {
                 }
                 self.upd_sheet = None;
                 self.refocus_active(window, cx);
+            }
+            SheetAction::RestartNow if mode == Some(SheetMode::Settings) => {
+                self.upd_sheet = None;
+                self.settings_restart_now(cx);
             }
             SheetAction::RestartNow => {
                 self.upd.restart_after = true;
@@ -1305,16 +1311,9 @@ impl Workspace {
     pub(super) fn updates_sheet(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let sheet = self.upd_sheet.as_ref()?;
         let tabs: Vec<usize> = (0..self.tabs.len()).collect();
-        let live: Vec<crate::close_sheet::LivePane> = tabs
-            .iter()
-            .filter_map(|i| match self.tabs.get(*i) {
-                Some(Tab::Terminal(t)) => Some(t.panes.iter()),
-                _ => None,
-            })
-            .flatten()
-            .filter(|p| !p.view.read(cx).exited())
-            .map(|p| self.closing_pane(p, cx))
-            .collect();
+        let mut live = self.live_in(&tabs, cx);
+        // PROD first: the list is cut after a few hosts.
+        live.sort_by_key(|p| !crate::close_sheet::is_prod(p.env.as_deref()));
         let n = live.len();
         let prod_n = live
             .iter()
@@ -1322,14 +1321,28 @@ impl Workspace {
             .count();
         let text = crate::close_sheet::sheet(&crate::close_sheet::Scope::Quit, &live);
         // BUG-064: tunnels, transfers and file operations stop too; the sheet says so.
-        let work = self.quit_work(cx).phrase();
-        let unsaved = self.editor.is_some();
+        let sharing = self.quit_work(cx);
+        let work = sharing.phrase();
+        let editing = self.editor.is_some();
         let revert = sheet.mode == SheetMode::Revert;
-        let quit_label = if revert {
-            tr!(button, "Revert when I quit")
-        } else {
-            tr!(button, "Install when I quit")
+        let setting = sheet.mode == SheetMode::Settings;
+        // A setting can wait; a transfer that is cut off starts again from nothing.
+        let copying = setting && sharing.transfers + sharing.operations > 0;
+        let unsaved = editing || copying;
+        let quit_label = match sheet.mode {
+            SheetMode::Revert => tr!(button, "Revert when I quit"),
+            SheetMode::Install => tr!(button, "Install when I quit"),
+            SheetMode::Settings => tr!(button, ctx = "restart sheet", "Later"),
         };
+        // Its default: Enter, and the primary button.
+        let default = if setting {
+            SheetButton::Cancel
+        } else {
+            SheetButton::InstallOnQuit
+        };
+        let runs = self.runs_in(&tabs, cx);
+        // What a restart for a setting installs or takes back on its way (TAB_LOOK_R1: no surprise version).
+        let version = setting.then(|| self.restart_version_note()).flatten();
         // PRODUCTION is the plate's word: English in every language (it is a value, not part of the translation).
         let production = "PRODUCTION"; // l10n: not-ui the PROD plate's word
         let restart_label = match (n, prod_n, revert) {
@@ -1370,6 +1383,7 @@ impl Workspace {
         let ring =
             |b: SheetButton, id: &'static str, label: gpui::SharedString, kind: ButtonKind| {
                 Self::button_kind(id, "", label, kind)
+                    .debug_selector(move || id.into())
                     .tab_index(-1)
                     .when(focus == b, |d| d.shadow(theme::focus_ring()))
             };
@@ -1419,7 +1433,11 @@ impl Workspace {
                             } else {
                                 k.key.as_str()
                             };
-                            let a = crate::updates::sheet_key(key, focus, !unsaved);
+                            let a = if setting {
+                                crate::updates::settings_sheet_key(key, focus, !unsaved)
+                            } else {
+                                crate::updates::sheet_key(key, focus, !unsaved)
+                            };
                             if a != SheetAction::Nothing {
                                 ws.sheet_act(a, window, cx);
                                 cx.stop_propagation();
@@ -1445,6 +1463,10 @@ impl Workspace {
                                     (0, true) => {
                                         tr!(safety, "Reverting stops what is running").to_string()
                                     }
+                                    // Only an update is waiting, or the session editor is open.
+                                    (0, false) if setting && work.is_empty() && runs == 0 => {
+                                        tr!(safety, "Restart MyXterm?").to_string()
+                                    }
                                     (0, false) => {
                                         tr!(safety, "Restarting stops what is running").to_string()
                                     }
@@ -1469,13 +1491,38 @@ impl Workspace {
                         .when(!work.is_empty(), |d| {
                             d.child(div().text_color(c(color::WARN)).child(tr!(safety, "Also stops: {stops}.", stops = work)))
                         })
-                        .when(n > 0, |d| {
+                        .when(runs > 0, |d| {
+                            d.child(div().text_color(c(color::WARN)).child(
+                                crate::close_sheet::runs_cancelled(runs),
+                            ))
+                        })
+                        .when(n > 0 && setting, |d| {
+                            d.child(div().text_color(c(color::TEXT_SECONDARY)).child(
+                                if self.wsp.apart {
+                                    tr!(safety, "A session cannot survive the restart: it is disconnected.")
+                                } else {
+                                    tr!(
+                                        safety,
+                                        "A session cannot survive the restart: it is disconnected. Its tab comes back not connected and waits for Connect; nothing connects by itself."
+                                    )
+                                },
+                            ))
+                        })
+                        .when(n > 0 && !setting, |d| {
                             d.child(div().text_color(c(color::TEXT_SECONDARY)).child(
                                 tr!(
                                     safety,
                                     "Sessions will be closed, not suspended. They reopen as cold tabs; nothing reconnects by itself."
                                 ),
                             ))
+                        })
+                        .when_some(version, |d, v| {
+                            d.child(
+                                div()
+                                    .debug_selector(|| "restart-version".into())
+                                    .text_color(c(color::WARN))
+                                    .child(v),
+                            )
                         })
                         .when(revert, |d| {
                             d.child(div().text_color(c(color::TEXT_SECONDARY)).child(
@@ -1485,7 +1532,15 @@ impl Workspace {
                                 ),
                             ))
                         })
-                        .when(unsaved, |d| {
+                        .when(copying, |d| {
+                            d.child(div().text_color(c(color::WARN)).child(
+                                tr!(
+                                    safety,
+                                    "Files are being transferred: let that finish, or cancel it, before restarting."
+                                ),
+                            ))
+                        })
+                        .when(editing, |d| {
                             d.child(div().text_color(c(color::WARN)).child(
                                 tr!(
                                     safety,
@@ -1499,17 +1554,19 @@ impl Workspace {
                                 .flex_wrap()
                                 .justify_end()
                                 .gap_2()
-                                .child(
-                                    ring(
-                                        SheetButton::Cancel,
-                                        "upd-sheet-cancel",
-                                        tr!(button, ctx = "restart sheet", "Cancel").into(),
-                                        SHEET_CANCEL,
-                                    )
+                                .when(!setting, |d| {
+                                    d.child(
+                                        ring(
+                                            SheetButton::Cancel,
+                                            "upd-sheet-cancel",
+                                            tr!(button, ctx = "restart sheet", "Cancel").into(),
+                                            SHEET_CANCEL,
+                                        )
                                         .on_click(cx.listener(|ws, _, window, cx| {
                                             ws.sheet_act(SheetAction::Cancel, window, cx)
                                         })),
-                                )
+                                    )
+                                })
                                 .when(!unsaved, |d| {
                                     d.child(
                                         ring(
@@ -1525,13 +1582,18 @@ impl Workspace {
                                 })
                                 .child(
                                     ring(
-                                        SheetButton::InstallOnQuit,
+                                        default,
                                         "upd-sheet-quit",
                                         quit_label.into(),
                                         ButtonKind::Primary,
                                     )
-                                    .on_click(cx.listener(|ws, _, window, cx| {
-                                        ws.sheet_act(SheetAction::InstallOnQuit, window, cx)
+                                    .on_click(cx.listener(move |ws, _, window, cx| {
+                                        let a = if setting {
+                                            SheetAction::Cancel
+                                        } else {
+                                            SheetAction::InstallOnQuit
+                                        };
+                                        ws.sheet_act(a, window, cx)
                                     })),
                                 ),
                         )
@@ -1539,7 +1601,9 @@ impl Workspace {
                             div()
                                 .text_size(px(size::CAPTION))
                                 .text_color(c(color::TEXT_TERTIARY))
-                                .child(if revert {
+                                .child(if setting {
+                                    tr!("↩ or esc: later · tab, then space to restart")
+                                } else if revert {
                                     tr!(
                                         "↩ reverts when you quit · tab, then space to revert now · esc cancels"
                                     )

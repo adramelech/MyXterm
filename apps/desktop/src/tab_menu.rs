@@ -1142,6 +1142,46 @@ pub(crate) fn ssh_command(
     Ok(out)
 }
 
+/// Who and where an SSH pane is, compared to tell two tabs apart (TAB_LOOK_R1 M3).
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Place<'a> {
+    pub user: Option<&'a str>,
+    pub host: &'a str,
+    pub port: u16,
+}
+
+impl<'a> Place<'a> {
+    /// Of an address as shown or saved: `user@host:port`.
+    pub(crate) fn of_label(label: &'a str) -> Place<'a> {
+        let (user, rest) = match label.rsplit_once('@') {
+            Some((u, h)) => (Some(u), h),
+            None => (None, label),
+        };
+        let (host, port) = match rest.rsplit_once(':') {
+            Some((h, p)) if !h.contains(':') => match p.parse() {
+                Ok(p) => (h, p),
+                Err(_) => (rest, 22),
+            },
+            _ => (rest, 22),
+        };
+        Place { user, host, port }
+    }
+
+    /// The same host signed in to as somebody else: the host alone would call both the same thing.
+    pub(crate) fn other_user_of(&self, o: &Place<'_>) -> bool {
+        self.port == o.port && self.host.eq_ignore_ascii_case(o.host) && self.user != o.user
+    }
+}
+
+/// The title of an unsaved session's tab: the host alone, a short handle (the strip under it says the whole), unless
+/// another open pane is on that host as another user.
+pub(crate) fn unsaved_title(label: &str, other_user_open: bool) -> String {
+    match label.rsplit_once('@') {
+        Some((_, host)) if !other_user_open => host.to_string(),
+        _ => label.to_string(),
+    }
+}
+
 /// The host of an address for "Copy host address" (R1 Q6: host only, no user, no port).
 pub(crate) fn host_only(address: &str) -> String {
     let a = address.rsplit_once('@').map_or(address, |(_, h)| h);

@@ -11,12 +11,14 @@
 //!    narrower than they and the host's floor clips the strip's right end. Nor, while multi-input is on, the pane's
 //!    own control's mark and word ("● Receiving" / "○ Not receiving", or its armed question): only its reason goes.
 //! 2. The reason after "Not receiving" ("· PROD", "· signing in") goes (MULTI_HOST_SPLIT.md §3b).
-//!    2a. The engine detail ("built-in SSH (verified)") shrinks with an ellipsis before anything else (BUG-081).
+//!    2a. The explanation after the confidence word ("system OpenSSH") shrinks with an ellipsis before anything else
+//!    (BUG-081). The word itself ("connecting", "reported", "new host key") stays to the last step: a strip without
+//!    one means "host key verified" (TAB_LOOK_R1 M1).
 //! 3. The pane's split buttons go.
 //! 4. The note (PROD paste or Ctrl+C/V note) takes its short form: the reason on one line, the key on the next.
 //! 5. The "Send saved password" and "Send BREAK" buttons go (their shortcuts still work).
 //! 6. The LOG plate (and a failed log's buttons) goes.
-//! 7. The EXITED / DISCONNECTED plate goes.
+//! 7. (Was: EXITED / DISCONNECTED. It goes after step 10 now, TAB_LOOK_R1 C2: an ended pane must not look verified.)
 //! 8. The note keeps only its key ("use Ctrl+Shift+V"); the whole note stays on hover. A note without a key ("Link
 //!    address copied", "BREAK failed: …") goes here: a passing message never costs the host anything (B45 review M3).
 //!    A note whose words have gone leaves a small mark ([`NOTE_MARK`]) with the whole note on hover, so a refused
@@ -30,10 +32,13 @@
 //!    on hover, on the leading plates too, and the palette's "Show who and where" says it from the keyboard.
 //! 10. LEGACY and LAN take their short forms ("LEGACY", "LAN") and the connection kind goes, so the host keeps its floor
 //!     (B45 review M2).
+//!     10a. The EXITED / DISCONNECTED plate goes, only for the host's floor.
 //! 11. The note's key goes when the host would otherwise go below its floor: who and where outranks a hint.
 //! 12. The account an ADMIN shell runs as is cut too (after the shell text, which is at its floor). So is the name of
 //!     the container a pane is in, but never below its first [`CONTAINER_CHARS`] characters: the host keeps its floor
 //!     and the name keeps its own (CONTAINERS_R1 M2).
+//! 13. The confidence word becomes a small mark with the whole of it on hover, only for the host's floor. Where a
+//!     hidden note has left its mark already, that one mark says both: something is always there.
 //!
 //! A note's text is never cut with an ellipsis: it shows whole in one of its forms, or not at all. A longer
 //! translation can push out a convenience item; it can never push out or cut a plate.
@@ -261,7 +266,9 @@ pub(crate) struct Parts<'a> {
     /// The account an ADMIN shell runs as ("  ·  as PC\user") or the container the pane is in ("  ›  nginx"), drawn
     /// right after the text and cut after it.
     pub account: Option<&'a str>,
-    /// The connection kind as plain text ("SSH", "MOSH", "SERIAL").
+    /// How sure the host is, with its separator ("  ·  reported"): never cut, a mark at the very least (`strip_trust`).
+    pub trust: Option<&'a str>,
+    /// The connection kind as plain text ("SERIAL").
     pub kind: Option<&'a str>,
     /// TELNET: the plate, a dot and its warning word.
     pub telnet: bool,
@@ -319,6 +326,8 @@ pub(crate) struct Widths {
     pub lead: f32,
     /// What compacting saves: LEGACY and LAN in their short forms, the connection kind gone.
     pub compact: f32,
+    /// The confidence word (part of `base`); 0 without one.
+    pub trust: f32,
     pub state: f32,
     pub log: f32,
     pub serial: f32,
@@ -355,11 +364,12 @@ fn button(m: &mut impl Measure, label: &str) -> f32 {
 pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
     // Padding, the focus slot, the spacer before the note (no width, one gap) and who and where.
     let mut mono = |t: Option<&str>| t.map_or(0.0, |t| m.width(t, Face::Mono, size::UI_SECONDARY));
-    let (user, via, account, host) = (
+    let (user, via, account, host, trust) = (
         mono(p.user),
         mono(p.via),
         mono(p.account),
         mono(Some(p.text)),
+        mono(p.trust),
     );
     let account_floor = match (p.container, p.account) {
         (Some(_), Some(a)) => {
@@ -376,7 +386,7 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
     // One px of slack: the ellipsis cut drops a character when the room equals the shaped width exactly.
     let floor = (host_floor(m, p.text) + 1.0).min(host);
     let text = user + host + via + account;
-    let mut base = PADDING + FOCUS_SLOT + GAP + text + GAP;
+    let mut base = PADDING + FOCUS_SLOT + GAP + text + trust + GAP;
     let mut lead = PADDING / 2.0;
     let mut compact = 0.0;
     let mut item = |w: f32| base += w + GAP;
@@ -475,6 +485,7 @@ pub(crate) fn measure(m: &mut impl Measure, p: &Parts<'_>) -> Widths {
         floor,
         lead,
         compact,
+        trust,
         state,
         log,
         serial,
@@ -574,6 +585,8 @@ pub(crate) struct Fit {
     pub mi_why: bool,
     /// LEGACY and LAN in their short forms, the connection kind not drawn.
     pub compact: bool,
+    /// The confidence word is drawn; else a mark in its place ([`Fit::trust_mark`]).
+    pub trust: bool,
 }
 
 impl Fit {
@@ -588,7 +601,13 @@ impl Fit {
         text: TextForm::Whole,
         mi_why: true,
         compact: false,
+        trust: true,
     };
+
+    /// Whether the confidence word's mark is drawn: not where a hidden note's mark says both.
+    pub(crate) fn trust_mark(&self) -> bool {
+        !self.trust && self.note != NoteForm::Hidden
+    }
 
     /// Who and where as drawn in this form; a cut host counts nothing (it takes what is left, [`Fit::text_room`]).
     fn text_used(&self, w: &Widths) -> f32 {
@@ -602,7 +621,9 @@ impl Fit {
     /// What the chosen parts take.
     fn used(&self, w: &Widths) -> f32 {
         let on = |b: bool, x: f32| if b { x } else { 0.0 };
-        w.base - w.text + self.text_used(w) - on(self.compact, w.compact)
+        let mark = on(self.trust_mark(), GAP + NOTE_MARK);
+        w.base - w.text + self.text_used(w) - on(self.compact, w.compact) - on(!self.trust, w.trust)
+            + mark
             + on(self.buttons, SPLIT_BUTTONS)
             + on(self.close, CLOSE_BUTTON)
             + on(self.saved, w.saved)
@@ -674,7 +695,6 @@ fn steps(w: &Widths) -> impl Iterator<Item = Fit> + '_ {
     step(&mut f, |f| f.saved = false);
     step(&mut f, |f| f.serial = false);
     step(&mut f, |f| f.log = false);
-    step(&mut f, |f| f.state = false);
     if key {
         step(&mut f, |f| f.note = NoteForm::Key);
     } else if w.note.is_some() {
@@ -694,11 +714,17 @@ fn steps(w: &Widths) -> impl Iterator<Item = Fit> + '_ {
     if w.compact > 0.0 {
         step(&mut f, |f| f.compact = true);
     }
+    if w.state > 0.0 {
+        step(&mut f, |f| f.state = false);
+    }
     if key {
         step(&mut f, |f| f.note = NoteForm::Hidden);
     }
     if w.account > 0.0 {
         step(&mut f, |f| f.text = TextForm::CutAll);
+    }
+    if w.trust > 0.0 {
+        step(&mut f, |f| f.trust = false);
     }
     out.into_iter()
 }
@@ -892,6 +918,92 @@ pub(crate) mod tests {
                 (N::Hidden, T::Cut, false),
                 (N::Hidden, T::Cut, true),
             ]
+        );
+    }
+
+    /// TAB_LOOK_R1 M1: a strip without a confidence word means "host key verified", so the word stays, whole, at every
+    /// width where the host's floor and it fit; its room is counted. Below that a mark stands for it: its own, or the
+    /// one of a note that has no room either. Never nothing.
+    #[test]
+    fn the_confidence_word_never_goes_silently() {
+        for word in [
+            "  \u{b7}  reported",
+            "  \u{b7}  connecting",
+            "  \u{b7}  new host key",
+        ] {
+            let parts = |trust| Parts {
+                trust,
+                kind: None,
+                legacy: Some("LEGACY IN USE"),
+                lan: Some("LAN :8080"),
+                via: Some("  \u{b7}  via bastion-01"),
+                ..prod_ssh("ops@db-01.dc2.example.net", Some(NOTE))
+            };
+            let (with, without) = (
+                measure(&mut Fixed, &parts(Some(word))),
+                measure(&mut Fixed, &parts(None)),
+            );
+            let mono = Fixed.width(word, Face::Mono, size::UI_SECONDARY);
+            assert_eq!(with.base, without.base + mono, "{word}: its room is kept");
+            // The narrowest pane the host's floor still fits in: LEGACY and LAN are short by then, the word is whole.
+            let least = (100..2400)
+                .map(|x| x as f32)
+                .find(|x| fit(*x, &with).trust)
+                .expect("fits somewhere");
+            let f = fit(least, &with);
+            assert!(f.compact && f.text.cut(), "{word}: {f:?}");
+            assert_eq!(f.note, NoteForm::Hidden, "{word}: a hint goes first");
+            let room = f.text_room(least, &with);
+            assert!(
+                room >= with.floor && room < with.floor + 1.5,
+                "{word}: {room}"
+            );
+            assert!((least as u32..2400).all(|x| fit(x as f32, &with).trust));
+            for x in 100..least as u32 {
+                let f = fit(x as f32, &with);
+                assert!(
+                    f.trust_mark() || f.note == NoteForm::Hidden,
+                    "{word} at {x}"
+                );
+            }
+            // Without a note the mark is its own, and its room is counted.
+            let quiet = measure(
+                &mut Fixed,
+                &Parts {
+                    note: None,
+                    ..parts(Some(word))
+                },
+            );
+            let marked = (100..2400)
+                .map(|x| x as f32)
+                .find(|x| fit(*x, &quiet).fits(*x, &quiet))
+                .expect("fits somewhere");
+            let f = fit(marked, &quiet);
+            assert!(f.trust_mark(), "{word}: {f:?}");
+            assert!(f.text_room(marked, &quiet) >= quiet.floor);
+            assert!(marked < least, "the mark is narrower than the word");
+        }
+    }
+
+    /// TAB_LOOK_R1 C2: DISCONNECTED outlasts "via", "user@" and the short forms; only the host's floor outranks it.
+    #[test]
+    fn disconnected_stays_after_the_user_is_gone() {
+        let w = measure(
+            &mut Fixed,
+            &Parts {
+                state: Some("DISCONNECTED"),
+                kind: None,
+                legacy: Some("LEGACY IN USE"),
+                via: Some("  \u{b7}  via bastion-01"),
+                ..prod_ssh("ops@db-01.dc2.example.net", None)
+            },
+        );
+        let fits: Vec<Fit> = (100..2400).map(|x| fit(x as f32, &w)).collect();
+        assert!(fits.iter().any(|f| f.state && f.text == TextForm::NoUser));
+        assert!(fits.iter().any(|f| f.state && f.text.cut() && f.compact));
+        assert!(
+            fits.iter().all(|f| f.state || (f.text.cut() && f.compact)),
+            "it goes last"
         );
     }
 

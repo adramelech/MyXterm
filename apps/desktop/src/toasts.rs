@@ -36,10 +36,29 @@ pub(crate) struct Toast {
     pub update: Option<UpdateToastClock>,
     /// The "update checks are on" disclosure.
     pub disclosure: bool,
+    /// The offer of a translation, or what became of it (settings_restart.rs).
+    pub language: Option<LangToast>,
     /// No timer: it stays until closed, and isn't pushed out.
     pub lasting: bool,
     /// Its time is over, but nobody was at the window: it starts again when the window is used.
     pub unseen: bool,
+}
+
+/// The language toast: written in the language it is about, whatever the window speaks. No timer.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum LangToast {
+    /// The system's language is one MyXterm has a draft of.
+    Offer(myxterm_l10n::Lang),
+    /// It was taken; it applies at the next start.
+    Saved(myxterm_l10n::Lang),
+}
+
+impl LangToast {
+    fn lang(self) -> myxterm_l10n::Lang {
+        match self {
+            LangToast::Offer(l) | LangToast::Saved(l) => l,
+        }
+    }
 }
 
 /// An action a toast can offer.
@@ -55,17 +74,37 @@ pub(crate) enum ToastAction {
     UpdatesOk,
     /// Go to the tab with this key (discussion #464: tabs added from the command line).
     ShowTab(u64),
+    /// The language offer: save this language.
+    SwitchLanguage(myxterm_l10n::Lang),
+    LanguageNotNow,
+    /// A saved language: go on working.
+    LanguageLater,
+    /// A saved language: the restart, through its sheet when something is live.
+    RestartNow,
 }
 
 impl ToastAction {
-    fn label(self) -> &'static str {
-        match self {
+    pub(crate) fn label(self) -> gpui::SharedString {
+        // The language toast's words are not on a safety surface: a draft is what it offers.
+        gpui::SharedString::new_static(match self {
+            ToastAction::SwitchLanguage(l) => {
+                return tr!(
+                    ctx = "toast action",
+                    note = "{language} is the language's own name, in the nominative (Deutsch, Русский, Українська).",
+                    "Switch to {language}",
+                    language = l.autonym()
+                )
+                .into();
+            }
+            ToastAction::LanguageNotNow => tr!(ctx = "toast action", "Not now"),
+            ToastAction::LanguageLater => tr!(ctx = "toast action", "Later"),
+            ToastAction::RestartNow => tr!(ctx = "toast action", "Restart now"),
             ToastAction::Undo(_) => tr!(button, ctx = "toast action", "Undo"),
             ToastAction::UpdateDetails => tr!(button, ctx = "toast action", "Details"),
             ToastAction::UpdatesOff => tr!(button, ctx = "toast action", "Turn off"),
             ToastAction::UpdatesOk => tr!(button, ctx = "toast action", "OK"),
             ToastAction::ShowTab(_) => tr!(button, ctx = "toast action", "Show"),
-        }
+        })
     }
 
     /// A distinct element id per action within one toast.
@@ -76,6 +115,10 @@ impl ToastAction {
             ToastAction::UpdatesOff => 2,
             ToastAction::UpdatesOk => 3,
             ToastAction::ShowTab(_) => 4,
+            ToastAction::SwitchLanguage(_) => 5,
+            ToastAction::LanguageNotNow => 6,
+            ToastAction::LanguageLater => 7,
+            ToastAction::RestartNow => 8,
         }
     }
 }
@@ -168,6 +211,7 @@ impl Workspace {
             actions: action.into_iter().collect(),
             update: None,
             disclosure: false,
+            language: None,
             lasting: false,
             unseen: false,
         });
@@ -200,6 +244,7 @@ impl Workspace {
             actions: Vec::new(),
             update: None,
             disclosure: false,
+            language: None,
             lasting: true,
             unseen: false,
         });
@@ -228,6 +273,7 @@ impl Workspace {
                 exposure: Exposure::default(),
             }),
             disclosure: false,
+            language: None,
             lasting: false,
             unseen: false,
         });
@@ -250,6 +296,25 @@ impl Workspace {
             ],
             update: None,
             disclosure: true,
+            language: None,
+            lasting: false,
+            unseen: false,
+        });
+        self.trim_toasts();
+        cx.notify();
+    }
+
+    /// The language toast: one at a time, it stays until answered, takes no focus.
+    pub(super) fn push_language_toast(&mut self, t: LangToast, cx: &mut Context<Self>) {
+        self.toasts.retain(|t| t.language.is_none());
+        self.toast_seq += 1;
+        self.toasts.push(Toast {
+            id: self.toast_seq,
+            text: myxterm_l10n::with_lang(t.lang(), || settings_restart::language_text(t)),
+            actions: settings_restart::language_actions(t),
+            update: None,
+            disclosure: false,
+            language: Some(t),
             lasting: false,
             unseen: false,
         });
@@ -262,7 +327,7 @@ impl Workspace {
             let kept: Vec<bool> = self
                 .toasts
                 .iter()
-                .map(|t| t.update.is_some() || t.disclosure || t.lasting)
+                .map(|t| t.update.is_some() || t.disclosure || t.lasting || t.language.is_some())
                 .collect();
             match evict_index(&kept) {
                 Some(i) => {
@@ -366,6 +431,11 @@ impl Workspace {
             if t.disclosure {
                 self.upd.acknowledge();
             }
+            // Closing the offer is "Not now": an answer.
+            if matches!(t.language, Some(LangToast::Offer(_))) {
+                self.language_note_shown = true;
+                self.save_settings();
+            }
         }
         self.toasts.retain(|t| t.id != id);
         if self.toast_hover == Some(id) {
@@ -387,7 +457,9 @@ impl Workspace {
             // Only on this click: the toast itself never opens a tab or moves focus.
             ToastAction::UpdateDetails => self.open_updates(window, cx),
             ToastAction::UpdatesOff => self.updates_turn_off(cx),
-            ToastAction::UpdatesOk => {}
+            ToastAction::UpdatesOk | ToastAction::LanguageNotNow | ToastAction::LanguageLater => {}
+            ToastAction::SwitchLanguage(l) => self.take_language(l, cx),
+            ToastAction::RestartNow => self.settings_restart(window, cx),
             ToastAction::ShowTab(key) => {
                 if let Some(i) = self.tab_index(key) {
                     self.activate(i, window, cx);
@@ -448,13 +520,18 @@ impl Workspace {
         for t in &self.toasts {
             let id = t.id;
             let update = t.update.as_ref();
+            let lang = t.language.map(LangToast::lang);
             // An action is a plain click target, not a tab stop: a toast never takes focus (the close button is the
             // keyboard way out; on the disclosure it counts as OK).
             let action_button = |action: ToastAction, cx: &mut Context<Self>| {
-                let label = action.label();
+                let label = match lang {
+                    Some(l) => myxterm_l10n::with_lang(l, || action.label()),
+                    None => action.label(),
+                };
+                let name = label.clone();
                 div()
-                    .id(("toast-action", id as usize * 4 + action.slot()))
-                    .debug_selector(move || format!("toast-action-{label}"))
+                    .id(("toast-action", id as usize * 9 + action.slot()))
+                    .debug_selector(move || format!("toast-action-{name}"))
                     .h(px(22.0))
                     .px_2()
                     .flex()
@@ -487,7 +564,9 @@ impl Workspace {
             let glyph = match update {
                 Some(u) if u.sticky => icon("lock", 14.0, color::WARN),
                 Some(_) => icon("arrow-down", 14.0, color::ACCENT),
-                None if t.disclosure => icon("info", 14.0, color::ACCENT),
+                None if t.disclosure || matches!(t.language, Some(LangToast::Offer(_))) => {
+                    icon("info", 14.0, color::ACCENT)
+                }
                 None => icon("status-ok", 14.0, color::OK),
             };
             let text = div().flex_1().min_w_0().child(t.text.clone());
@@ -523,6 +602,9 @@ impl Workspace {
                     .id(("toast", id as usize))
                     .when(t.disclosure, |d| {
                         d.debug_selector(|| "upd-disclosure".into())
+                    })
+                    .when(t.language.is_some(), |d| {
+                        d.debug_selector(|| "language-toast".into())
                     })
                     .w(px(TOAST_W))
                     .px_3()

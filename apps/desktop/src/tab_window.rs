@@ -675,6 +675,7 @@ impl Workspace {
             })
             .children(self.tmux_picker_box(win, window))
             .children(self.containers_box(win, window))
+            .children(self.scheme_float_box(win, window))
             .children(self.context_menu(s, cx))
             .children(self.arm_clear_layer(cx))
             .children(self.toast_stack(None, cx))

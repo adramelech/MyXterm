@@ -123,6 +123,48 @@ pub(super) fn prod_allowed(setting: bool, locked: bool) -> bool {
 }
 
 impl Workspace {
+    /// The way to the monitor from the status bar of an SSH tab (TAB_LOOK_R1 S6): it opens the panel for the host in
+    /// front and sends nothing. Start, its PROD question and the reasons a host can't be watched stay in the panel.
+    pub(super) fn monitor_door(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let name = tr!(ctx = "button that opens the host monitor", "Host monitor");
+        let (why, ready) = match self.monitor_front(cx) {
+            Front::None(_, _, why) => (Some(why), false),
+            Front::Host(h) if h.prod && self.monitor_of(&h).is_none() => {
+                (Some(tr!("PROD: not watched in this tab")), true)
+            }
+            Front::Host(_) => (None, true),
+        };
+        let tip = why.map_or(name.to_string(), |why| format!("{name}. {why}"));
+        focusable_flat(div().id("status-monitor"))
+            .debug_selector(|| "status-monitor".into())
+            .role(gpui::Role::Button)
+            .aria_label(tip.clone())
+            .tooltip(crate::files_panel::tip(tip, &[]))
+            .flex_none()
+            .w(px(22.0))
+            .h(px(18.0))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(size::R_SM))
+            .cursor_pointer()
+            .hover(|s| s.bg(c(color::HOVER)))
+            .child(icon(
+                "pulse",
+                14.0,
+                if ready {
+                    color::TEXT_SECONDARY
+                } else {
+                    color::TEXT_TERTIARY
+                },
+            ))
+            .on_click(cx.listener(|ws, _, window, cx| {
+                ws.show_side_panel(super::sidebar_history::Side::Monitor, cx);
+                // The keyboard stays in the terminal.
+                ws.refocus_active(window, cx);
+            }))
+    }
+
     fn monitor_front(&self, cx: &App) -> Front {
         let nothing = |why| Front::None(String::new(), false, why);
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(0)) else {

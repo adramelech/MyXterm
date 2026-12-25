@@ -257,6 +257,11 @@ pub(crate) fn files_button(
     }
 }
 
+/// Whether the main window's tab bar draws the Settings gear: only while no command bar, pinned or peeking, does.
+fn gear_in_tail(pinned: bool, peek: bool) -> bool {
+    !pinned && !peek
+}
+
 impl Workspace {
     /// The focused pane's SSH target as shown to the user (`user@host[:port]`, plus `via jump`), and whether that
     /// pane is PROD; `None` when the active tab isn't a terminal or its focused pane isn't SSH.
@@ -360,7 +365,7 @@ impl Workspace {
             label_w: &label_w,
             groups: &groups,
             search_text_w: search_w,
-            trailing: 2.0 * ICON_BTN + controls as f32 * CAPTION_BTN, // theme + pin
+            trailing: 3.0 * ICON_BTN + controls as f32 * CAPTION_BTN, // settings + theme + pin
             labels_on,
         });
 
@@ -651,6 +656,9 @@ impl Workspace {
                 })),
         );
 
+        row = row.child(Self::settings_gear(cx));
+
+        // The theme button is after the gear: were this end ever too narrow, it goes first (themes are in Settings).
         // Theme picker (owner request 2026-11-28: light/dark one click away; overrides DES-006 "Theme not a button").
         row = row.child(
             Self::bar_icon_button(
@@ -748,7 +756,8 @@ impl Workspace {
             }
         } else if !self.bar_pinned {
             // Without the command bar the tab bar's empty end is the only place to grab the window (BUG-129).
-            w += MIN_DRAG - 8.0 + ICON_BTN;
+            // ☰ and the gear.
+            w += MIN_DRAG - 8.0 + 2.0 * ICON_BTN;
             if Self::csd(window) {
                 w += self.caption_count(window) as f32 * CAPTION_BTN;
             }
@@ -802,7 +811,15 @@ impl Workspace {
             ))
             .when(unpinned, |d| {
                 d.when(!detached, |d| {
-                    d.child(
+                    // One gear on screen: the peeking bar covers this row and draws its own.
+                    d.map(|d| {
+                        if gear_in_tail(self.bar_pinned, self.bar_peek) {
+                            d.child(Self::settings_gear(cx))
+                        } else {
+                            d.child(div().w(px(ICON_BTN)).flex_none())
+                        }
+                    })
+                    .child(
                         Self::bar_icon_button("tb-show-bar", "menu", tr!("Menus and commands"), cx)
                             .when(self.bar_peek, |d| d.bg(c(color::SELECTED)))
                             .on_click(cx.listener(|_, _, window, cx| {
@@ -989,10 +1006,32 @@ impl Workspace {
         BUTTONS.iter().skip(from).map(|b| b.cmd).collect()
     }
 
+    /// Settings, in sight in every state of the command bar: in the Tools menu alone people don't find it (a user's
+    /// remark, 2026-12-25).
+    fn settings_gear(cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+        let keys = crate::palette::commands()
+            .into_iter()
+            .find(|c| c.id == "a-settings")
+            .map_or("", |c| c.shortcut);
+        Self::bar_icon_button(
+            "settings-gear",
+            "gear",
+            tr!("Settings  {keys}", keys = keys),
+            cx,
+        )
+        .debug_selector(|| "settings-gear".into())
+        .role(gpui::Role::Button)
+        .aria_label(tr!(ctx = "button that opens the Settings tab", "Settings"))
+        .on_click(cx.listener(|ws, _, window, cx| {
+            ws.bar_peek = false;
+            ws.open_settings(window, cx);
+        }))
+    }
+
     fn bar_icon_button(
         id: &'static str,
         icon_name: &'static str,
-        tip: &'static str,
+        tip: impl Into<gpui::SharedString>,
         _cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
         focusable_flat(div().id(id))
@@ -1031,6 +1070,15 @@ fn menu_anchor(ev: &gpui::ClickEvent) -> gpui::Point<gpui::Pixels> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// TAB_LOOK_R1 M6: every state of the bar has exactly one gear: the bar's (pinned or peeking) or the tab bar's.
+    #[test]
+    fn exactly_one_settings_gear_is_drawn() {
+        for (pinned, peek) in [(true, false), (false, false), (false, true)] {
+            let bar = usize::from(pinned || peek);
+            assert_eq!(bar + usize::from(gear_in_tail(pinned, peek)), 1);
+        }
+    }
 
     fn input(avail: f32, menus: Option<f32>) -> (Vec<f32>, Vec<usize>, f32, Option<f32>) {
         let labels: Vec<f32> = BUTTONS

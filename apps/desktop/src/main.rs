@@ -102,7 +102,9 @@ mod snippet_sheet;
 mod splits;
 mod ssh_tab;
 mod strip_fit;
+mod strip_trust;
 mod tab_fit;
+mod tab_look;
 mod tab_menu;
 mod tab_overflow;
 mod term_fonts;
@@ -212,6 +214,7 @@ actions!(
         DuplicateTabNewSignIn,
         TmuxSessions,
         HostContainers,
+        TerminalColours,
         FocusNextControl,
         FocusPrevControl,
         FocusWebControls,
@@ -292,7 +295,6 @@ pub(crate) const SPLIT_TAB: &str = "split_tab"; // l10n: not-ui key context or l
 fn menus(cx: &mut App) {
     // The macOS menu bar is generated from the same command table as the command bar, the in-window menus and the
     // palette (DES-006 F: one table, so they can never disagree).
-    let cmds = palette::commands();
     let mut menus = vec![Menu::new("MyXterm").items([
         MenuItem::action(tr!(ctx = "app menu", "About MyXterm"), OpenAbout),
         MenuItem::action(tr!("Check for Updates…"), CheckForUpdates),
@@ -305,24 +307,30 @@ fn menus(cx: &mut App) {
         MenuItem::action(tr!("Quit MyXterm"), Quit),
     ])];
     for name in palette::MENUS {
-        let items: Vec<MenuItem> = cmds
-            .iter()
-            // These two are in the app menu on macOS.
-            .filter(|c| {
-                c.section == name && c.menu && !["a-about", "a-check-updates"].contains(&c.id)
-            })
-            .map(|c| MenuItem::Action {
+        menus.push(Menu::new(palette::menu_title(name)).items(menu_items(name)));
+    }
+    menus.push(Menu::new(tr!("Window")).items(window_menu()));
+    cx.set_menus(menus);
+}
+
+/// One menu of the macOS menu bar, in the same groups as the menu drawn in the window.
+fn menu_items(name: &str) -> Vec<MenuItem> {
+    let mut rows = palette::menu_rows(name);
+    // These two are in the app menu on macOS.
+    rows.retain(|c| !["a-about", "a-check-updates"].contains(&c.id));
+    let lines = palette::group_lines(&rows);
+    (rows.iter().zip(lines))
+        .flat_map(|(c, line)| {
+            let item = MenuItem::Action {
                 name: c.label.into(),
                 action: (c.action)(),
                 os_action: None,
                 checked: false,
                 disabled: false,
-            })
-            .collect();
-        menus.push(Menu::new(palette::menu_title(name)).items(items));
-    }
-    menus.push(Menu::new(tr!("Window")).items(window_menu()));
-    cx.set_menus(menus);
+            };
+            line.then(MenuItem::separator).into_iter().chain([item])
+        })
+        .collect()
 }
 
 /// The macOS Window menu: Minimize, then the tab order (S5.02: Move tab left/right were in the palette, the tab menu
@@ -682,6 +690,25 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    /// W8: the system menu bar has the groups of the menus in the window, with no line first, last or doubled.
+    #[test]
+    fn the_system_menu_bar_has_the_same_groups() {
+        use gpui::MenuItem;
+        for name in super::palette::MENUS {
+            let items = super::menu_items(name);
+            let line: Vec<bool> = (items.iter())
+                .map(|i| matches!(i, MenuItem::Separator))
+                .collect();
+            assert!(!line[0] && !line[line.len() - 1], "{name}");
+            assert!(line.windows(2).all(|w| !(w[0] && w[1])), "{name}");
+            let rows = line.iter().filter(|l| !**l).count();
+            assert!(rows <= 6 || line.contains(&true), "{name}");
+        }
+        let session = super::menu_items(super::palette::MENUS[0]);
+        let lines = (session.iter()).filter(|i| matches!(i, MenuItem::Separator));
+        assert_eq!(lines.count(), 3, "new, edit, import, reconnect and close");
+    }
+
     /// `KeyBinding::new` panics on an unparsable keystroke, which would crash the app at launch.
     #[test]
     fn tab_rename_and_move_have_their_platform_keys() {

@@ -164,6 +164,13 @@ impl Workspace {
         self.history.on && self.sidebar_open && self.history.side == side
     }
 
+    /// Shows `side`, also when the sidebar was hidden.
+    pub(super) fn show_side_panel(&mut self, side: Side, cx: &mut Context<Self>) {
+        if !self.side_shown(side) {
+            self.toggle_side_panel(side, cx);
+        }
+    }
+
     /// Shows `side`, or hides the panel when that is what it shows.
     pub(super) fn toggle_side_panel(&mut self, side: Side, cx: &mut Context<Self>) {
         // With the sidebar hidden the panel can't be seen: turning it on shows both.

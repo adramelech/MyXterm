@@ -521,7 +521,7 @@ fn tab_child(cx: &mut TestAppContext) {
         let (source, label, _) = ws.history_source(&view, cx);
         assert!(*source != *id && *label == *"web-1 \u{203a} nginx");
         // It says where it is, instead of its command.
-        let words = view.read(cx).identity_words();
+        let words = view.read_with(cx, |v, cx| v.identity_words(cx));
         assert!(
             words.contains("PODMAN") && words.contains(&whole),
             "{words}"

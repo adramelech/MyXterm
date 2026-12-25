@@ -127,6 +127,7 @@ icons!(
     "pin",
     "plug",
     "plus",
+    "pulse",
     "refresh",
     "search",
     "server",

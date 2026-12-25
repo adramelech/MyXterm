@@ -6026,3 +6026,16 @@ status = "fixed"
 # Root cause: only a local PTY had the OSC 7 watcher; a stream session got an empty slot nobody wrote to.
 # Fix: the stream's reader runs the same watcher, after the transfer filter and before the parser.
 notes = "Test: stream::tests::a_folder_report_of_a_remote_shell_becomes_a_cwd_notice."
+
+[[bug]]
+id = "BUG-233"
+title = "Choosing a language in Settings looked as if it did nothing, and the offer to switch was a bar that pushed the terminals down"
+source = "User remarks (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the language applies at the next start, and only a small "needs a restart" beside the name said so; the offer was a banner in the window's layout.
+# Fix: the row says that it is saved and when it applies, in both languages, with Restart now (its own question when anything is live); the offer is a toast.
+notes = "Tests: workspace::settings_restart::tests::*. Not looked at by hand."

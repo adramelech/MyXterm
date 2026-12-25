@@ -45,8 +45,7 @@ fn answer(ws: &Entity<Workspace>, a: sidebar_tree::Stop, cx: &mut VisualTestCont
 fn page(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
     ws.update_in(cx, |ws, window, cx| {
         ws.open_settings(window, cx);
-        ws.settings_section = Some("Backups");
-        cx.notify();
+        ws.show_settings_section("Backups", cx);
     });
     cx.run_until_parked();
 }

@@ -66,6 +66,8 @@ pub(crate) struct TermUi {
     pub colors_input: Option<Entity<TextInput>>,
     pub colors_error: Option<String>,
     pub picker: Option<(PickerFor, Entity<ListPicker>)>,
+    /// The scheme list opened over a window (a pane's menu, the theme menu, the palette), and the window it is in.
+    pub float: Option<(super::strips::WinId, Entity<ListPicker>, Subscription)>,
     pub scan: FontScan,
     /// The stored family as measured when applied: `None` = bundled; `Some(None)` = not installed here;
     /// `Some(Some(fixed))` = installed, fixed-width or not.
@@ -82,6 +84,7 @@ impl TermUi {
     pub fn new(cx: &mut App) -> TermUi {
         TermUi {
             size_input: None,
+            float: None,
             colors_input: None,
             colors_error: None,
             picker: None,
@@ -218,6 +221,11 @@ pub(crate) fn font_items(found: &[String]) -> Vec<PickItem> {
             words: None,
         })
         .collect()
+}
+
+/// Why the scheme can't be chosen here: an administrator's policy sets it.
+pub(super) fn scheme_locked() -> Option<&'static str> {
+    super::settings_page::Policy::current().lock_of("terminal_scheme")
 }
 
 impl Workspace {
@@ -596,22 +604,7 @@ impl Workspace {
                 picker
             }
             PickerFor::Scheme => {
-                let selected: SharedString = self
-                    .term_look
-                    .scheme
-                    .fixed()
-                    .map_or("auto", Scheme::id)
-                    .into();
-                let items = scheme_items(theme::theme());
-                cx.new(|cx| {
-                    ListPicker::new(
-                        tr!(ctx = "list name", "Colour scheme"),
-                        items,
-                        selected,
-                        false,
-                        cx,
-                    )
-                })
+                self.scheme_picker(tr!(ctx = "list name", "Colour scheme"), false, cx)
             }
         };
         let sub = self.hub_subscribe(&picker, cx, move |ws, _, ev: &PickerEvent, window, cx| {
@@ -630,6 +623,67 @@ impl Workspace {
         window.focus(&picker.read(cx).focus_handle(cx), cx);
         self.term_ui.picker = Some((which, picker));
         cx.notify();
+    }
+
+    /// `titled`: over the window, not under the Settings button, so it says what it is.
+    fn scheme_picker(
+        &self,
+        name: &'static str,
+        titled: bool,
+        cx: &mut Context<Self>,
+    ) -> Entity<ListPicker> {
+        let selected: SharedString = (self.term_look.scheme.fixed())
+            .map_or("auto", Scheme::id)
+            .into();
+        let items = scheme_items(theme::theme());
+        cx.new(|cx| {
+            let p = ListPicker::new(name, items, selected, false, cx);
+            if titled { p.titled() } else { p }
+        })
+    }
+
+    /// "Colours of all terminals…": the scheme list over the window the user is in; it says that it is for all of them,
+    /// whichever pane's menu it was opened from (TAB_LOOK_R1 M9). An overlay: no terminal changes its size.
+    pub(super) fn open_scheme_float(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(why) = scheme_locked() {
+            return self.push_toast(why.to_string(), cx);
+        }
+        let win = self.strips[self.strip_in(window)].win;
+        self.drop_floating_elsewhere(win, cx);
+        let picker =
+            self.scheme_picker(tr!(ctx = "list name", "Colours of all terminals"), true, cx);
+        let sub = self.hub_subscribe(&picker, cx, |ws, _, ev: &PickerEvent, window, cx| {
+            let float = ws.term_ui.float.take();
+            if let PickerEvent::Picked(id) = ev {
+                ws.set_term_scheme(scheme_of_id(id), cx);
+            }
+            // Back to the pane it was opened from, unless the click that closed it has gone to another control.
+            if float.is_none_or(|(_, p, _)| p.read(cx).focus_handle(cx).is_focused(window)) {
+                ws.refocus_active(window, cx);
+            }
+            cx.notify();
+        });
+        window.focus(&picker.read(cx).focus_handle(cx), cx);
+        self.term_ui.float = Some((win, picker, sub));
+        cx.notify();
+    }
+
+    pub(super) fn scheme_float_box(
+        &self,
+        win: super::strips::WinId,
+        window: &Window,
+    ) -> Option<impl IntoElement + use<>> {
+        let (_, picker, _) = self.term_ui.float.as_ref().filter(|f| f.0 == win)?;
+        let x = (window.viewport_size().width - px(crate::list_picker::WIDTH)) / 2.0;
+        Some(
+            gpui::deferred(
+                gpui::anchored()
+                    .position(gpui::point(x, px(96.0)))
+                    .snap_to_window_with_margin(px(8.0))
+                    .child(picker.clone()),
+            )
+            .with_priority(2),
+        )
     }
 
     /// Closes the picker and gives the keyboard back to the button it opened from.
@@ -1192,3 +1246,7 @@ mod tests {
         assert!(format!("{:?}", f.fallbacks).contains(theme::MONO_FONT));
     }
 }
+
+#[cfg(test)]
+#[path = "menu_look_tests.rs"]
+mod menu_look_tests;

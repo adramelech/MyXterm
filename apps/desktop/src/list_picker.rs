@@ -54,6 +54,8 @@ pub enum PickerEvent {
 pub struct ListPicker {
     /// "Terminal font", "Colour scheme": the list's name.
     name: &'static str,
+    /// The name is drawn above the list: a picker that doesn't hang under the button it belongs to.
+    titled: bool,
     search: Option<Entity<TextInput>>,
     items: Vec<PickItem>,
     /// Indexes into `items` that match the search, in order.
@@ -144,6 +146,7 @@ impl ListPicker {
         });
         let mut p = ListPicker {
             name,
+            titled: false,
             search,
             items,
             shown: Vec::new(),
@@ -158,6 +161,17 @@ impl ListPicker {
         };
         p.refilter(cx);
         p
+    }
+
+    #[cfg(test)]
+    pub(crate) fn name(&self) -> &'static str {
+        self.name
+    }
+
+    /// Draws the list's name above it.
+    pub fn titled(mut self) -> ListPicker {
+        self.titled = true;
+        self
     }
 
     fn query(&self, cx: &App) -> String {
@@ -382,6 +396,17 @@ impl Render for ListPicker {
             .border_color(c(color::BORDER))
             .shadow(theme::elevation(2))
             .text_size(px(size::UI_TEXT))
+            .when(self.titled, |d| {
+                d.child(
+                    div()
+                        .debug_selector(|| "list-picker-title".into())
+                        .px(px(8.0))
+                        .text_size(px(size::UI_SECONDARY))
+                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .text_color(c(color::TEXT_SECONDARY))
+                        .child(self.name),
+                )
+            })
             .children(self.search.clone())
             .when_some(self.status.clone(), |d, s| {
                 d.child(
