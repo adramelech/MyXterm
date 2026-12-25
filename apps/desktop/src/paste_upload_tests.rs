@@ -300,6 +300,10 @@ fn prod_needs_two_presses_and_never_enter(cx: &mut TestAppContext) {
     assert!(!armed(&mut o));
     o.keys("u");
     assert!(armed(&mut o) && o.uploads().is_empty());
+    // The arming ages by the real clock: from just now, so that a slow machine doesn't wait it out.
+    o.term.update(o.cx, |t, _| {
+        t.upload.as_mut().expect("card").armed = Some(Instant::now());
+    });
     o.cx.simulate_keystrokes("u");
     assert!(o.uploads().is_empty(), "too soon");
     let field = o.term.read_with(o.cx, |t, _| {

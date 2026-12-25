@@ -143,6 +143,8 @@ fn restart_idle_child(cx: &mut TestAppContext) {
     language_row(&ws, cx);
     // A version is waiting: the sheet names it.
     ws.update(cx, |ws, _| {
+        // An administrator's MyXterm never installs by itself; CI's Windows runner is one.
+        ws.upd.elevated = false;
         ws.upd.kind = myxterm_update::target::InstallKind::WindowsMsi;
         ws.upd.phase = crate::updates::Phase::Ready {
             version: "9.8.7".into(),
