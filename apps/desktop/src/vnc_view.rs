@@ -446,6 +446,8 @@ pub struct VncView {
     keyboard: Keyboard,
     mouse: Mouse,
     captured: bool,
+    /// Enter did it and has not come up yet.
+    captured_by: Option<crate::held_key::Again>,
     /// PROD opens view-only; turning it off there is a confirmed step. Every tab can turn it on.
     view_only: bool,
     armed: Option<(Armed, Instant)>,
@@ -650,6 +652,7 @@ impl VncView {
             keyboard: Keyboard::new(),
             mouse: Mouse::new(),
             captured: false,
+            captured_by: None,
             view_only: prod,
             armed: None,
             menu: None,
@@ -2159,12 +2162,25 @@ impl VncView {
         }
     }
 
+    /// The Enter that gave this desktop the keyboard is still down: its repeats are not typed there.
+    fn capture_key_repeats(&mut self, k: &Keystroke) -> bool {
+        let repeats = k.key == "enter"
+            && (self.captured_by.as_mut()).is_some_and(|a| !a.pressed(Instant::now()));
+        if !repeats {
+            self.captured_by = None;
+        }
+        repeats
+    }
+
     fn intercept(&mut self, k: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if !self.captured || !self.input_on() || !self.focus.is_focused(window) {
             return false;
         }
         if self.marked.is_some() {
             return false;
+        }
+        if self.capture_key_repeats(k) {
+            return true;
         }
         self.keyboard.note_down(&k.key);
         if is_release_chord(k) {
@@ -2293,6 +2309,7 @@ impl VncView {
         match &self.phase {
             Phase::Connected if !self.captured && key == "enter" && self.input_on() => {
                 self.capture(window, cx);
+                self.captured_by = Some(crate::held_key::Again::new(Instant::now()));
                 cx.stop_propagation();
             }
             Phase::Password(_) if key == "enter" && !self.on_card_button(window) => {
@@ -2313,6 +2330,7 @@ impl VncView {
     }
 
     fn key_up(&mut self, ev: &KeyUpEvent, window: &mut Window, _: &mut Context<Self>) {
+        self.captured_by = None;
         if !self.captured
             || self.marked.is_some()
             || !self.input_on()
@@ -4186,6 +4204,29 @@ mod tests {
         );
         let h = lab.helper(0);
         assert!(h.sent(|c| matches!(c, Command::Pointer { buttons: 1, .. })) > 0);
+    }
+
+    /// BUG-233: the Enter that gives the desktop the keyboard, held a moment longer, isn't typed there.
+    #[gpui::test]
+    fn the_held_enter_that_captures_types_nothing(cx: &mut TestAppContext) {
+        let lab = Lab::new("held-enter");
+        let (vnc, cx) = connected(cx, &lab, false);
+        for marked in [true, false] {
+            cx.update(|_, cx| vnc.update(cx, |v, cx| v.release_keyboard(cx)));
+            sent(&vnc, cx);
+            crate::held_key::hold("enter", marked, cx);
+            assert!(cx.update(|_, cx| vnc.read(cx).captured));
+            let s = sent(&vnc, cx);
+            assert!(
+                !s.iter().any(|c| c.contains("down: true")),
+                "{marked} {s:?}"
+            );
+            cx.simulate_keystrokes("enter");
+            assert!(!sent(&vnc, cx).is_empty(), "a new press");
+            cx.simulate_event(KeyUpEvent {
+                keystroke: Keystroke::parse("enter").expect("key"),
+            });
+        }
     }
 
     /// The two presses go through the strip's own button (review VNC-VIEW-R1 M7); View only is there for every tab.

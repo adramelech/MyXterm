@@ -1079,6 +1079,7 @@ impl Workspace {
                 .child(
                     div()
                         .track_focus(&self.tree.confirm_focus)
+                        .key_context(crate::keybinds::CARD_KEYS)
                         .on_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                             match ev.keystroke.key.as_str() {
                                 "escape" => ws.close_confirm(Stop::Cancel, window, cx),
@@ -1088,6 +1089,8 @@ impl Workspace {
                                     if let Some(c) = ws.tree.confirm.as_mut() {
                                         c.at = next_stop(c.at, c.alt.is_some(), back);
                                     }
+                                    // Not on a button that was clicked.
+                                    window.focus(&ws.tree.confirm_focus, cx);
                                     cx.notify();
                                 }
                                 // A held key's repeats don't press: the Enter that opened the sheet, held a moment,

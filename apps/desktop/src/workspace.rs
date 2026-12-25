@@ -7202,7 +7202,8 @@ impl Workspace {
     /// Every workspace action, bound on a window's root (issue #342: the main window's and each detached window's).
     /// Each handler acts on the strip of the window it runs in.
     fn bind_actions(root: gpui::Div, cx: &mut Context<Self>) -> gpui::Div {
-        root
+        // The first listener: a key repeat it holds back reaches nothing below (BUG-233).
+        crate::held_key::guard(root)
             // Escape cancels a tree drag wherever focus is; nothing changes (R1 §2.2).
             .capture_key_down(cx.listener(|ws, ev: &KeyDownEvent, window, cx| {
                 // Any key press clears a two-step multi-input include, including keys a terminal takes and stops
@@ -7328,6 +7329,10 @@ impl Workspace {
                 ws.save_output(s, myxterm_terminal::export::Scope::Screen, false, cx)
             }))
             .on_action(cx.listener(|ws, _: &ReconnectDropped, window, cx| {
+                // On PROD the first press asks and the second connects: never one press held (BUG-233).
+                if crate::held_key::shortcut_repeats(cx) {
+                    return;
+                }
                 ws.reconnect_dropped(ws.strip_in(window), cx)
             }))
             .on_action(cx.listener(|ws, _: &ReconnectAllDropped, window, cx| {

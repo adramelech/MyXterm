@@ -1924,7 +1924,7 @@ impl TerminalView {
                 window.focus(&self.focus, cx);
             }
             "r" | "n" => {
-                self.bar_press_key(&k.key, k.modifiers.shift, ev.is_held, cx);
+                self.bar_press_key(&k.key, k.modifiers.shift, crate::held_key::held(ev, cx), cx);
                 window.focus(&self.focus, cx);
             }
             // A typed line whose Tab came here: the keyboard goes back, so its Enter presses no button.
@@ -3174,7 +3174,7 @@ impl TerminalView {
         }
         if self.link_card.is_some() || self.link_focus.is_some() {
             // A held key never walks through a card or the link list (R2 N3).
-            if !ev.is_held {
+            if !crate::held_key::held(ev, cx) {
                 self.link_key(k, cx);
             }
             cx.stop_propagation();
@@ -3191,7 +3191,7 @@ impl TerminalView {
                     return;
                 }
                 match k.key.as_str() {
-                    "enter" if k.modifiers.secondary(cx) && !ev.is_held => {
+                    "enter" if k.modifiers.secondary(cx) && !crate::held_key::held(ev, cx) => {
                         self.commit_paste_edit(window, cx)
                     }
                     "escape" => {
@@ -3210,10 +3210,11 @@ impl TerminalView {
                 return;
             }
             // A held E (repeats) doesn't open the editor and type into line 1.
-            let can_edit = p.editable.is_some() && !k.modifiers.modified() && !ev.is_held;
+            let can_edit =
+                p.editable.is_some() && !k.modifiers.modified() && !crate::held_key::held(ev, cx);
             match k.key.as_str() {
                 // A held Enter is not an answer.
-                "enter" if ev.is_held => {}
+                "enter" if crate::held_key::held(ev, cx) => {}
                 "enter" => {
                     let (text, mirrored, mouse) = (p.text.clone(), p.mirrored, p.mouse);
                     self.pending_paste = None;
@@ -3286,12 +3287,13 @@ impl TerminalView {
                 let p = self.bar_press_key(
                     &k.key.to_ascii_lowercase(),
                     k.modifiers.shift,
-                    ev.is_held,
+                    crate::held_key::held(ev, cx),
                     cx,
                 );
                 // The same keystroke may also arrive as committed text (macOS text input): count it once, or a
                 // PROD pane would arm and confirm on a single press. Only a key the bar used counts.
-                self.bar_key_taken = ev.is_held || !matches!(p, crate::reconnect::Press::Ignored);
+                self.bar_key_taken =
+                    crate::held_key::held(ev, cx) || !matches!(p, crate::reconnect::Press::Ignored);
             } else {
                 self.bar_guard.typed(std::time::Instant::now());
             }
@@ -4845,7 +4847,7 @@ impl TerminalView {
         let go =
             |to: Option<usize>| to.and_then(|i| edit.rows.get(i).map(|r| (i, r.focus_handle(cx))));
         match k.key.as_str() {
-            "enter" if k.modifiers.secondary(cx) && !ev.is_held => {
+            "enter" if k.modifiers.secondary(cx) && !crate::held_key::held(ev, cx) => {
                 self.commit_paste_edit(window, cx);
             }
             "enter" | "down" if plain => {
@@ -6022,7 +6024,7 @@ impl TerminalView {
                         window.focus(&v.focus, cx);
                         cx.stop_propagation();
                     }
-                    "enter" | "space" => v.mi_key_held = ev.is_held,
+                    "enter" | "space" => v.mi_key_held = crate::held_key::held(ev, cx),
                     _ => {}
                 }
             }))

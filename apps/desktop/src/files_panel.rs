@@ -773,6 +773,7 @@ struct CardNav {
     focus: FocusHandle,
     /// Move focus into the card at the next render, but only if the panel already has it (never steal focus).
     want_focus: bool,
+    came_up: crate::held_key::CameUp,
     /// At the last render the keyboard was on the card or the Files list, so Esc / Enter reach the card (its key
     /// hint says so only then; otherwise it says to click the card).
     keys_here: bool,
@@ -1026,6 +1027,7 @@ impl FilesPanel {
                 armed: None,
                 focus: cx.focus_handle(),
                 want_focus: false,
+                came_up: Default::default(),
                 keys_here: false,
             },
             had_list_focus: false,
@@ -1880,6 +1882,12 @@ impl FilesPanel {
                 .is_some_and(|s| s.new == 0))
     }
 
+    fn panel_has_focus(&self, window: &Window) -> bool {
+        self.list_focus.is_focused(window)
+            || (self.chmod.as_ref()).is_some_and(|c| c.field.focus.is_focused(window))
+            || self.nav.focus.is_focused(window)
+    }
+
     /// Called at render: a new card gets the safe default (none on PROD) and, if the panel has focus, the focus.
     fn sync_card(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // The keyboard came to the Files list: a look at the edited copies (R1 Q3; no polling).
@@ -1897,6 +1905,12 @@ impl FilesPanel {
             self.nav.selected = default_selection(self.card_arms(top, cx));
             self.nav.armed = None;
             self.nav.want_focus = top.is_some() && !quiet;
+            // Not one the user asked for (Delete, Permissions).
+            let by_itself = matches!(top, Some(CardId::Conflict(_) | CardId::EditAsk(..)))
+                && (had_card_focus || self.panel_has_focus(window));
+            self.nav
+                .came_up
+                .shown(by_itself, cx.background_executor().now());
             if (top.is_none() || quiet) && had_card_focus {
                 window.focus(&self.list_focus, cx);
             }
@@ -1904,13 +1918,7 @@ impl FilesPanel {
         if self.nav.want_focus {
             self.nav.want_focus = false;
             // Never steal focus from the terminal: only move it when the panel already has it.
-            let panel_has_focus = self.list_focus.is_focused(window)
-                || self
-                    .chmod
-                    .as_ref()
-                    .is_some_and(|c| c.field.focus.is_focused(window))
-                || self.nav.focus.is_focused(window);
-            if panel_has_focus {
+            if self.panel_has_focus(window) {
                 window.focus(&self.nav.focus, cx);
             }
         }
@@ -1924,10 +1932,8 @@ impl FilesPanel {
         let k = &ev.keystroke;
         match nav_key(k.key.as_str(), k.modifiers.shift) {
             NavKey::Ignored => return,
-            NavKey::Move(d) => {
-                self.nav.selected = move_selection(self.nav.selected, d, actions.len());
-                self.nav.armed = None;
-            }
+            _ if (self.nav.came_up).takes_no_key(cx.background_executor().now()) => {}
+            NavKey::Move(d) => self.card_step(d),
             NavKey::Press => {
                 if let Some(&action) = self.nav.selected.and_then(|i| actions.get(i)) {
                     self.press(action, window, cx);
@@ -1942,6 +1948,12 @@ impl FilesPanel {
         }
         cx.stop_propagation();
         cx.notify();
+    }
+
+    fn card_step(&mut self, by: isize) {
+        let Some(id) = self.nav.id else { return };
+        self.nav.selected = move_selection(self.nav.selected, by, card_actions(id).len());
+        self.nav.armed = None;
     }
 
     /// Presses a card button (click or keyboard). Destructive ones on PROD arm first (B3).
@@ -1963,6 +1975,9 @@ impl FilesPanel {
             return;
         }
         let refocus = self.nav.focus.is_focused(window);
+        if matches!(id, CardId::Conflict(_) | CardId::EditAsk(..)) {
+            (self.nav.came_up).answered(cx.background_executor().now());
+        }
         match (id, action) {
             (CardId::Conflict(cid), a) => self.resolve_conflict(cid, conflict_choice(a), cx),
             (CardId::Delete(_), CardAction::Delete) => self.delete_confirmed(cx),
@@ -2709,6 +2724,12 @@ impl FilesPanel {
             "home" => self.list.select(0),
             "end" => self.list.select(usize::MAX),
             "backspace" => self.go_up(cx),
+            // The card's hint says "Tab to choose" while the list has the keyboard, too.
+            // The first one only goes there, to the button that is marked or to the safe one.
+            "tab" | "shift-tab" if self.nav.id.is_some() => {
+                window.focus(&self.nav.focus, cx);
+                self.nav.selected.get_or_insert(0);
+            }
             // A pending card (delete, chmod, conflict) is answered first with its safe button, even though the
             // keyboard is on the list and not on the card (S8.05); Enter never confirms it. Otherwise Esc clears the
             // selection.
@@ -3705,6 +3726,7 @@ impl FilesPanel {
             .id(id)
             .when(owns, |d| {
                 d.track_focus(&self.nav.focus)
+                    .key_context(crate::keybinds::CARD_KEYS)
                     .on_key_down(cx.listener(Self::card_key))
             })
             .flex_none()
@@ -4853,6 +4875,7 @@ impl FilesPanel {
             .id("conflict-card")
             .when(owns, |d| {
                 d.track_focus(&self.nav.focus)
+                    .key_context(crate::keybinds::CARD_KEYS)
                     .on_key_down(cx.listener(Self::card_key))
             })
             .mx(px(6.0))
@@ -6561,7 +6584,8 @@ mod edit_ui_tests {
 
     impl Render for Host {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div()
+            // What a window's root does with the keys.
+            crate::held_key::guard(div().key_context("Workspace"))
                 .size_full()
                 .flex()
                 .track_focus(&self.focus)
@@ -6866,6 +6890,90 @@ mod edit_ui_tests {
         assert_eq!(copied.as_deref(), Some("/srv/a"));
         o.cx.simulate_keystrokes("ctrl-shift-n");
         assert!(o.panel.read_with(o.cx, |p, _| p.new_folder.is_some()));
+    }
+
+    /// BUG-233 and BUG-234: Tab reaches the card's buttons, also from the list as the card's hint says, and one held
+    /// Enter arms Delete on PROD but never confirms it.
+    #[gpui::test]
+    fn a_held_enter_arms_delete_and_never_confirms_it(cx: &mut TestAppContext) {
+        let o = &mut open(cx, true);
+        o.cx.update(|_, cx| crate::bindings(cx));
+        let armed = |o: &mut Open| {
+            o.panel
+                .read_with(o.cx, |p, _| (p.nav.armed, p.confirm_delete.is_some()))
+        };
+        for marked in [true, false] {
+            listed(o, &[("a", false), ("b", false)]);
+            // Past "..".
+            o.cx.simulate_keystrokes("down down");
+            o.cx.simulate_keystrokes(keys::DELETE);
+            o.cx.simulate_keystrokes("tab");
+            assert_eq!(o.panel.read_with(o.cx, |p, _| p.nav.selected), Some(0));
+            // Back on the list: Tab goes on with the card.
+            let list = o.panel.read_with(o.cx, |p, _| p.list_focus.clone());
+            o.cx.update(|window, cx| window.focus(&list, cx));
+            o.cx.simulate_keystrokes("tab");
+            assert_eq!(o.panel.read_with(o.cx, |p, _| p.nav.selected), Some(0));
+            o.cx.simulate_keystrokes("tab shift-tab tab");
+            assert_eq!(o.panel.read_with(o.cx, |p, _| p.nav.selected), Some(1));
+            crate::held_key::hold("enter", marked, o.cx);
+            assert_eq!(armed(o), (Some(CardAction::Delete), true), "{marked}");
+            crate::held_key::hold("space", marked, o.cx);
+            assert_eq!(armed(o), (None, false), "a new press answers ({marked})");
+        }
+    }
+
+    /// BUG-234: now that Tab stays on the card, "Shift+Tab, Enter" typed for the list at the moment a question comes up
+    /// must not replace the file. The question after an answered one takes keys at once.
+    #[gpui::test]
+    fn keys_typed_for_the_list_answer_no_question(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        o.cx.update(|_, cx| crate::bindings(cx));
+        listed(o, &[("a", false)]);
+        let ask = |ids: &[u64], o: &mut Open| {
+            o.fc.update(o.cx, |c, cx| {
+                c.transfers.conflicts = (ids.iter())
+                    .map(|&id| ConflictCard {
+                        id,
+                        name: "a".into(),
+                        upload: true,
+                        target: "/srv/a".into(),
+                        local: (1, None),
+                        remote: (2, None),
+                        folder: None,
+                    })
+                    .collect();
+                // The card is in the transfers list, which shows while something is there.
+                c.transfers.paused = true;
+                cx.notify();
+            });
+            o.cx.run_until_parked();
+        };
+        let later = |ms: u64, o: &mut Open| {
+            o.cx.executor()
+                .advance_clock(std::time::Duration::from_millis(ms))
+        };
+        let at = |o: &mut Open| o.panel.read_with(o.cx, |p, _| (p.nav.id, p.nav.selected));
+        ask(&[1, 2], o);
+        let first = Some(CardId::Conflict(1));
+        assert_eq!(at(o), (first, Some(0)));
+        for _ in 0..3 {
+            o.cx.simulate_keystrokes("shift-tab enter");
+            assert_eq!(at(o), (first, Some(0)), "typed for the list");
+            later(300, o);
+        }
+        later(300, o);
+        o.cx.simulate_keystrokes("shift-tab");
+        let last = CONFLICT_ACTIONS.len() - 1;
+        assert_eq!(at(o), (first, Some(last)));
+        // Answered: the next question follows, and the same keys work on it at once.
+        o.panel.update_in(o.cx, |p, window, cx| {
+            p.press(CONFLICT_ACTIONS[0], window, cx)
+        });
+        ask(&[2], o);
+        assert_eq!(at(o), (Some(CardId::Conflict(2)), Some(0)));
+        o.cx.simulate_keystrokes("shift-tab");
+        assert_eq!(at(o).1, Some(last));
     }
 
     /// One card for the whole selection; on PROD the button needs a second press; moving the selection while the card

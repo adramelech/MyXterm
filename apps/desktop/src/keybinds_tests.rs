@@ -50,8 +50,8 @@ cmd-shift-p OpenPalette
 cmd-, OpenSettings
 f6 FocusWebControls WebTab
 cmd-l FocusWebControls WebTab
-tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet
-shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet
+tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
+shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
 cmd-up PrevPrompt Terminal
 cmd-down NextPrompt Terminal
 cmd-alt-b SendBreak Terminal
@@ -117,8 +117,8 @@ ctrl-shift-p OpenPalette
 ctrl-shift-, OpenSettings
 f6 FocusWebControls WebTab
 ctrl-l FocusWebControls WebTab
-tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet
-shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet
+tab FocusNextControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
+shift-tab FocusPrevControl Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys
 ctrl-shift-pageup PrevPrompt Terminal
 ctrl-shift-pagedown NextPrompt Terminal
 ctrl-shift-f9 SendBreak Terminal

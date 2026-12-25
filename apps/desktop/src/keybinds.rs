@@ -16,8 +16,13 @@ const CTRL_PAGE_PROGRAM: &str = "Terminal && ctrl_page_to_program"; // l10n: not
 /// Where Alt+1…Alt+9 belong to the program (issue #463, see `terminal_view::ALT_DIGITS_TO_PROGRAM`).
 const ALT_DIGITS_PROGRAM: &str = "Terminal && alt_digits_to_program"; // l10n: not-ui key context
 /// Tab moves between controls everywhere except where Tab is input (terminal, text fields, file list). Secret fields
-/// count as text fields: Tab there goes to the form around them, as from the field above (BUG-074).
-const CONTROLS: &str = "Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet"; // l10n: not-ui key context
+/// count as text fields: Tab there goes to the form around them, as from the field above (BUG-074). A card that walks
+/// its own buttons in its key handler has the context [`CARD_KEYS`] (BUG-234).
+const CONTROLS: &str = "Workspace && !Terminal && !TextInput && !SecureInput && !FilesList && !FindBar && !UpdateSheet && !CardKeys"; // l10n: not-ui key context
+
+/// The key context of a card or sheet whose key handler moves between its buttons: Tab reaches the handler there. As a
+/// binding Tab runs before every key handler and moved the focus out of the card.
+pub(crate) const CARD_KEYS: &str = "CardKeys"; // l10n: not-ui key context
 
 /// Keeps a command's chords out of some places. Not a [`Command::place`]: the command still counts as working
 /// everywhere, so nothing else gets its chord.

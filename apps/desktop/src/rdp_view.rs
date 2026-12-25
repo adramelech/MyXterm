@@ -934,6 +934,13 @@ fn update_default(prod: bool, sessions: usize) -> bool {
     update_ticked_for(update_ticked(prod), sessions)
 }
 
+/// The first press of a multi-line paste into a PROD host: it asks, and the same text pasted again answers.
+struct ProdPaste {
+    text: u64,
+    at: Instant,
+    again: crate::held_key::Again,
+}
+
 pub struct RdpView {
     entry: Entry,
     /// The endpoint this tab was opened for (the session as it was then).
@@ -999,6 +1006,8 @@ pub struct RdpView {
     /// The sign-in card's controls that aren't text fields, as Tab stops (see [`card_stops`]).
     card_focus: CardFocus,
     captured: bool,
+    /// Enter did it and has not come up yet.
+    captured_by: Option<crate::held_key::Again>,
     keyboard: Keyboard,
     /// The helper's clipboard channel is up.
     clip_ready: bool,
@@ -1019,7 +1028,7 @@ pub struct RdpView {
     /// Remote text held because it arrived without recent input (see [`RemoteCopy::Hold`]).
     remote_held: Option<Zeroizing<String>>,
     /// A multi-line paste into a PROD host waiting for its confirming second press: (text hash, asked at).
-    prod_paste: Option<(u64, Instant)>,
+    prod_paste: Option<ProdPaste>,
     /// The session may move files (Text and files): never for PROD hosts (RDP_CLIPBOARD_R1 B7).
     clip_files: bool,
     /// Files the remote copied, not saved: (list id, entries). Nothing downloads until "Save".
@@ -1298,6 +1307,7 @@ impl RdpView {
                 system: cx.focus_handle().tab_stop(true),
             },
             captured: false,
+            captured_by: None,
             keyboard: Keyboard::new(),
             clip_ready: false,
             clip_offered: None,
@@ -1607,6 +1617,16 @@ impl RdpView {
         self.win_grab = None;
     }
 
+    /// The Enter that gave this desktop the keyboard is still down: its repeats are not typed there.
+    fn capture_key_repeats(&mut self, k: &Keystroke) -> bool {
+        let repeats = k.key == "enter"
+            && (self.captured_by.as_mut()).is_some_and(|a| !a.pressed(Instant::now()));
+        if !repeats {
+            self.captured_by = None;
+        }
+        repeats
+    }
+
     /// The keystroke interceptor: returns true when the keystroke went to the remote (the keymap never sees it).
     fn intercept(&mut self, k: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if !self.captured
@@ -1617,6 +1637,9 @@ impl RdpView {
         }
         if self.marked.is_some() {
             return false; // An IME composition is in progress: every key belongs to the input method.
+        }
+        if self.capture_key_repeats(k) {
+            return true;
         }
         self.send_win_keys();
         self.keyboard.note_down(&k.key);
@@ -1687,6 +1710,12 @@ impl RdpView {
         self.update_saved = update_default(self.prod, self.credential_users);
     }
 
+    fn paste_keys_released(&mut self) {
+        if let Some(p) = &mut self.prod_paste {
+            p.again.released();
+        }
+    }
+
     /// Runs before a paste chord goes to the remote. False: hold it back (PROD multi-line paste, first press).
     fn before_paste(&mut self, cx: &mut Context<Self>) -> bool {
         // Files copied in Finder / Explorer: pasting them is the explicit act that offers them (R1 B5).
@@ -1700,13 +1729,22 @@ impl RdpView {
         if self.prod && self.clip_ready {
             let text = cx.read_from_clipboard().and_then(|i| i.text());
             if let Some(t) = text.filter(|t| t.trim_end().contains('\n')) {
-                let h = text_hash(&t);
-                let confirmed = self
-                    .prod_paste
-                    .is_some_and(|(ph, at)| ph == h && at.elapsed() <= PROD_CONFIRM_WINDOW);
-                if !confirmed {
+                let text = text_hash(&t);
+                let now = Instant::now();
+                let asked = (self.prod_paste.as_mut())
+                    .filter(|p| p.text == text && p.at.elapsed() <= PROD_CONFIRM_WINDOW);
+                // The paste keys still down from the press that asked are no answer (BUG-233).
+                let answered = asked.map(|p| p.again.pressed(now));
+                if answered == Some(false) {
+                    return false;
+                }
+                if answered.is_none() {
                     let lines = t.trim_end().lines().count();
-                    self.prod_paste = Some((h, Instant::now()));
+                    self.prod_paste = Some(ProdPaste {
+                        text,
+                        at: now,
+                        again: crate::held_key::Again::new(now),
+                    });
                     self.notice = Some((
                         trn!(
                             safety,
@@ -3583,12 +3621,13 @@ impl RdpView {
         match &self.phase {
             Phase::Connected if !self.captured && key == "enter" => {
                 self.capture(window, cx);
+                self.captured_by = Some(crate::held_key::Again::new(Instant::now()));
                 cx.stop_propagation();
             }
             // Enter connects from the fields and checkboxes; a focused button presses itself on Enter (one press:
             // on a PROD host Connect needs two, never one Enter seen twice).
             // An Enter still held from opening the session is no answer to the card.
-            Phase::Card if key == "enter" && ev.is_held => cx.stop_propagation(),
+            Phase::Card if key == "enter" && crate::held_key::held(ev, cx) => cx.stop_propagation(),
             Phase::Card
                 if key == "enter"
                     && !matches!(
@@ -3608,6 +3647,8 @@ impl RdpView {
     }
 
     fn key_up(&mut self, ev: &KeyUpEvent, window: &mut Window, _: &mut Context<Self>) {
+        self.paste_keys_released();
+        self.captured_by = None;
         self.send_win_keys();
         if !self.captured
             || self.marked.is_some()
@@ -3633,6 +3674,7 @@ impl RdpView {
         _: &mut Window,
         _: &mut Context<Self>,
     ) {
+        self.paste_keys_released();
         self.send_win_keys();
         if self.captured && matches!(self.phase, Phase::Connected) {
             let out = self.keyboard.modifiers_changed(mods(&ev.modifiers));
@@ -6460,6 +6502,13 @@ mod pane_ui_tests {
         );
         assert!(!cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
         assert!(ask(cx).contains("text: None"), "the first press only asks");
+        // BUG-233: the paste keys still down are no answer; after a release they are.
+        for _ in 0..3 {
+            assert!(!cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
+        }
+        cx.simulate_event(KeyUpEvent {
+            keystroke: Keystroke::parse("ctrl-v").expect("a key"),
+        });
         assert!(cx.update(|_, cx| rdp.update(cx, |v, cx| v.before_paste(cx))));
         assert!(ask(cx).contains("text: Some"), "confirmed");
         // Elsewhere the clipboard follows, as before.
@@ -6501,6 +6550,11 @@ mod pane_ui_tests {
         sent(&rdp, cx);
         cx.simulate_keystrokes("v");
         assert!(sent(&rdp, cx).is_empty(), "asks first");
+        cx.simulate_keystrokes("v");
+        assert!(sent(&rdp, cx).is_empty(), "the same press, held (BUG-233)");
+        cx.simulate_event(KeyUpEvent {
+            keystroke: Keystroke::parse("v").expect("a key"),
+        });
         cx.simulate_keystrokes("v");
         let out = sent(&rdp, cx).join(" ");
         assert!(out.contains("scancode: 47"), "confirmed: {out}");
@@ -6680,6 +6734,28 @@ mod pane_ui_tests {
                 .any(|c| c.contains("MouseButton") && c.contains("down: false")),
             "{s:?}"
         );
+    }
+
+    /// BUG-233: the Enter that gives the desktop the keyboard, held a moment longer, isn't typed there.
+    #[gpui::test]
+    fn the_held_enter_that_captures_types_nothing(cx: &mut TestAppContext) {
+        let (rdp, _, cx) = connected(cx);
+        for marked in [true, false] {
+            cx.update(|_, cx| rdp.update(cx, |v, cx| v.release_keyboard(cx)));
+            sent(&rdp, cx);
+            crate::held_key::hold("enter", marked, cx);
+            assert!(cx.update(|_, cx| rdp.read(cx).captured));
+            let s = sent(&rdp, cx);
+            assert!(
+                !s.iter().any(|c| c.contains("scancode: 28")),
+                "{marked} {s:?}"
+            );
+            cx.simulate_keystrokes("enter");
+            assert!(!sent(&rdp, cx).is_empty(), "a new press");
+            cx.simulate_event(KeyUpEvent {
+                keystroke: Keystroke::parse("enter").expect("key"),
+            });
+        }
     }
 
     #[gpui::test]
