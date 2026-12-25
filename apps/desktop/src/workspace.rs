@@ -2951,6 +2951,11 @@ impl Workspace {
                 TerminalEvent::MultiInputPress(press) => {
                     ws.pane_multi_input_press(view, *press, cx)
                 }
+                // TERM-107: only filled in; the user reads it and presses Enter.
+                TerminalEvent::ConnectTo(host) => {
+                    ws.follow_pane_focus(view, window, cx);
+                    ws.open_palette_with(palette_placeholder(), host, window, cx);
+                }
                 TerminalEvent::Command(cmd) => {
                     let (source, label, prod) = ws.history_source(view, cx);
                     crate::cmd_history::record(cmd, source, label, prod, cx);
@@ -16548,6 +16553,42 @@ mod multi_input_ui_tests {
     ) {
         ws.update(cx, |ws, cx| ws.include_press(MAIN_STRIP, target, p, at, cx));
         cx.run_until_parked();
+    }
+
+    #[test]
+    fn a_clicked_host_address_only_fills_in_the_connection_box() {
+        in_profile("workspace::multi_input_ui_tests::clicked_host_child");
+    }
+
+    /// TERM-107: Cmd/Ctrl-click on an address opens the box with it; nothing connects, Escape goes back.
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by a_clicked_host_address_only_fills_in_the_connection_box"]
+    fn clicked_host_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        cx.update(|_, cx| cx.bind_keys(crate::text_input::key_bindings()));
+        let (_, a) = tab(&ws, &[false], cx);
+        let tabs = ws.read_with(cx, |ws, _| ws.tabs.len());
+        a[0].update(cx, |_, cx| {
+            cx.emit(TerminalEvent::ConnectTo("192.0.2.7:2222".into()))
+        });
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, cx| {
+            let p = ws.palette.as_ref().expect("the box is open");
+            assert_eq!(p.input.read(cx).text(), "192.0.2.7:2222");
+            let first = ws.palette_items("192.0.2.7:2222", cx).0;
+            assert_eq!(
+                first.first(),
+                Some(&PaletteItem::Connect("192.0.2.7:2222".into()))
+            );
+            assert_eq!(ws.tabs.len(), tabs, "nothing connects by itself");
+        });
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        ws.read_with(cx, |ws, _| {
+            assert!(ws.palette.is_none());
+            assert_eq!(ws.tabs.len(), tabs);
+        });
+        assert!(cx.update(|window, cx| a[0].focus_handle(cx).is_focused(window)));
     }
 
     #[test]

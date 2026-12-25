@@ -2121,8 +2121,8 @@ id = "TERM-107"
 name = "Auto-detect URLs, file paths and IPs in plain output; Ctrl/Cmd+click opens with scheme confirmation"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_2"
 acceptance = '''
@@ -2133,7 +2133,7 @@ acceptance = '''
 Regression requirements: REG-014, REG-033
 '''
 wave = 3
-notes = "MobaXterm Ctrl+click opens files/dirs/URLs (docs §2.2), URLs underlined (11.0), URL detection in auth prompts (26.6). Complements TERM-008 (OSC 8)."
+notes = "MobaXterm Ctrl+click opens files/dirs/URLs (docs §2.2), URLs underlined (11.0), URL detection in auth prompts (26.6). Complements TERM-008 (OSC 8). 2026-12-25: http(s) addresses and host addresses (IPv4, IPv6, name:port) are found on Cmd/Ctrl-click only (never per frame); a host address only fills in the connection box. Open: file paths, the fixture corpus, underline on hover, addresses broken over two lines."
 
 [[feature]]
 id = "TERM-108"

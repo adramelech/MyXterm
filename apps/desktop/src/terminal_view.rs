@@ -421,6 +421,9 @@ pub enum TerminalEvent {
     /// A press on the pane's multi-input control (a click, or Enter / Space while it has the keyboard): include or
     /// exclude this pane, two presses for a PROD or ADMIN one (the workspace decides).
     MultiInputPress(crate::multi_input::Press),
+    /// TERM-107: Cmd/Ctrl-click on a host address in the output. The text comes from the remote side: it may be put into
+    /// the connection box, never connected to.
+    ConnectTo(String),
     /// TERM-125: the user ran this command line here (echo-checked; see `cmd_history`). The workspace records it.
     Command(String),
 }
@@ -3282,6 +3285,15 @@ impl TerminalView {
                 });
                 self.link_armed_at = Some(std::time::Instant::now());
                 cx.notify();
+                return;
+            }
+            // A host address goes into the connection box (TERM-107); nothing connects until Enter there.
+            if let Some(host) = snap
+                .lines
+                .get(usize::from(row))
+                .and_then(|l| host_at(&l.text, usize::from(col)))
+            {
+                cx.emit(TerminalEvent::ConnectTo(host));
                 return;
             }
         }
@@ -7726,10 +7738,8 @@ impl StripBand {
     }
 }
 
-/// The web address under display column `col` of a terminal line, if any: `http://` or `https://` only (never
-/// `file:`, `javascript:` or custom schemes), surrounding brackets, quotes and trailing punctuation trimmed, no
-/// control characters, at most 2048 characters (TERM-107).
-fn url_at(text: &str, col: usize) -> Option<String> {
+/// The text without spaces, quotes or angle brackets under display column `col` of a terminal line.
+fn word_at(text: &str, col: usize) -> Option<&str> {
     // Display column → byte offset (wide characters take two columns).
     let mut c = 0usize;
     let mut at = None;
@@ -7743,11 +7753,21 @@ fn url_at(text: &str, col: usize) -> Option<String> {
     }
     let at = at?;
     let is_sep = |ch: char| ch.is_whitespace() || matches!(ch, '"' | '\'' | '<' | '>' | '`' | '|');
+    if text[at..].starts_with(is_sep) {
+        return None;
+    }
     let start = text[..at].rfind(is_sep).map_or(0, |i| {
         i + text[i..].chars().next().map_or(1, char::len_utf8)
     });
     let end = text[at..].find(is_sep).map_or(text.len(), |i| at + i);
-    let mut word = &text[start..end];
+    text.get(start..end)
+}
+
+/// The web address under display column `col` of a terminal line, if any: `http://` or `https://` only (never
+/// `file:`, `javascript:` or custom schemes), surrounding brackets, quotes and trailing punctuation trimmed, no
+/// control characters, at most 2048 characters (TERM-107).
+fn url_at(text: &str, col: usize) -> Option<String> {
+    let mut word = word_at(text, col)?;
     word = word.trim_start_matches(['(', '[', '{']);
     // Trailing punctuation, and a closing bracket that has no opening one inside the address.
     loop {
@@ -7773,6 +7793,67 @@ fn url_at(text: &str, col: usize) -> Option<String> {
         return None;
     }
     Some(word.to_string())
+}
+
+/// The host address under display column `col`, as Quick connect takes it (TERM-107): an IPv4 or IPv6 address, with a
+/// port if there is one, or `name.domain:port`. Never a user name, and never an address that means another machine
+/// here than there (loopback, any, broadcast, link-local IPv6). It only fills in a field: the caller connects nothing.
+fn host_at(text: &str, col: usize) -> Option<String> {
+    use std::net::{Ipv4Addr, Ipv6Addr};
+    let word = word_at(text, col)?;
+    // `src=10.0.0.1,dst=10.0.0.2`: the part that was clicked is not known by column here, so only one address may be
+    // in the word.
+    let is_part = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':' | '[' | ']');
+    let mut found = word.split(|c| !is_part(c)).filter_map(|part| {
+        let part = part.trim_matches(['.', '-']).trim_end_matches(':');
+        let ok4 = |a: &Ipv4Addr| {
+            !(a.is_loopback() || a.is_broadcast() || a.is_multicast() || a.octets()[0] == 0)
+                && a.octets()[0] != 255
+        };
+        let ok6 = |a: &Ipv6Addr| {
+            !(a.is_loopback()
+                || a.is_unspecified()
+                || a.is_multicast()
+                || a.is_unicast_link_local())
+        };
+        let port = |p: &str| p.parse::<u16>().ok().filter(|p| *p > 0);
+        if let Some(rest) = part.strip_prefix('[') {
+            let (a, after) = rest.split_once(']')?;
+            let a = a.parse().ok().filter(ok6)?;
+            return match after.strip_prefix(':') {
+                Some(p) => Some(format!("[{a}]:{}", port(p)?)),
+                None => after.is_empty().then(|| a.to_string()),
+            };
+        }
+        let part = part.trim_end_matches(']');
+        if let Ok(a) = part.parse::<Ipv6Addr>() {
+            return ok6(&a).then(|| a.to_string());
+        }
+        let (host, p) = match part.split_once(':') {
+            Some((h, p)) => (h, Some(port(p)?)),
+            None => (part, None),
+        };
+        if let Ok(a) = host.parse::<Ipv4Addr>() {
+            return ok4(&a).then(|| p.map_or(a.to_string(), |p| format!("{a}:{p}")));
+        }
+        // A name needs its port: `backup.log` looks like one too. Its last label is never a number (`1.2.3:4`).
+        let label = |l: &str| {
+            !l.is_empty()
+                && l.len() <= 63
+                && !l.starts_with('-')
+                && !l.ends_with('-')
+                && !l.contains(['[', ']'])
+        };
+        let last = host.rsplit_once('.')?.1;
+        (host.len() <= 253
+            && host.split('.').all(label)
+            && last.len() >= 2
+            && last.chars().all(|c| c.is_ascii_alphabetic()))
+        .then(|| p.map(|p| format!("{host}:{p}")))
+        .flatten()
+    });
+    let one = found.next()?;
+    found.next().is_none().then_some(one)
 }
 
 /// Whether a remote program's clipboard write (OSC 52) may reach the OS clipboard: only when it arrived within 3 s
@@ -8066,6 +8147,47 @@ mod tests {
             url_at("<https://a.test/q?x=1&y=2>", 3).as_deref(),
             Some("https://a.test/q?x=1&y=2")
         );
+    }
+
+    /// TERM-107: what a Cmd/Ctrl-click may put into the connection box.
+    #[test]
+    fn host_addresses_under_the_pointer() {
+        use super::host_at;
+        for (text, want) in [
+            ("inet 192.0.2.7/24 brd", Some("192.0.2.7")),
+            ("from 192.0.2.7:2222,", Some("192.0.2.7:2222")),
+            ("to   (192.0.2.7).", Some("192.0.2.7")),
+            ("at   dst=192.0.2.7;", Some("192.0.2.7")),
+            ("at   root@192.0.2.7:", Some("192.0.2.7")),
+            ("via  sw1.lab.example:2022", Some("sw1.lab.example:2022")),
+            ("inet6 2001:db8::7/64", Some("2001:db8::7")),
+            ("at   [2001:db8::7]:22", Some("[2001:db8::7]:22")),
+            // The other machine's own, or no machine's.
+            ("inet 127.0.0.1/8", None),
+            ("mask 255.255.255.0", None),
+            ("at   0.0.0.0:22", None),
+            ("inet6 ::1/128", None),
+            ("inet6 fe80::1/64", None),
+            // Not addresses.
+            ("at   06:43:58", None),
+            ("mac  52:54:00:12:34:56", None),
+            ("see  backup.log", None),
+            ("see  main.rs:1023", Some("main.rs:1023")),
+            ("ver  1.2.3:4", None),
+            ("at   192.0.2.7:99999", None),
+            ("at   192.0.2.7:0", None),
+            ("at   -oProxy.example:22", Some("oProxy.example:22")),
+            ("a=192.0.2.7,b=192.0.2.8", None),
+        ] {
+            assert_eq!(host_at(text, 7).as_deref(), want, "{text}");
+            // Whatever is found is what Quick connect takes, and nothing more than a host and a port.
+            if let Some(w) = want {
+                let t = crate::connect::parse(w).expect(w);
+                assert!(t.user.is_none() && t.jump.is_none(), "{w}");
+            }
+        }
+        assert_eq!(host_at("inet 192.0.2.7", 4), None, "on the space");
+        assert_eq!(host_at("", 0), None);
     }
 
     #[test]
