@@ -4048,11 +4048,6 @@ src = "Delete"
 tgt = "Удалить"
 draft = "machine"
 
-[msg.2f4daa0ced79f099]
-src = "S3 renames by copying the file on the server and deleting the old one. Browsing waits until it is done; closing the tab stops it."
-tgt = "S3 переименовывает так: копирует файл на сервере и удаляет старый. Просмотр папок ждёт окончания; закрытие вкладки прерывает операцию."
-draft = "machine"
-
 [msg.2f98818591e7530f]
 src = "Previous tab"
 tgt = "Предыдущая вкладка"
@@ -4792,6 +4787,11 @@ draft = "machine"
 [msg.395c7a587c8290fb]
 src = "No dropped sessions in this tab."
 tgt = "В этой вкладке нет оборвавшихся сессий."
+draft = "machine"
+
+[msg.395e1591c4101e6c]
+src = "parts of an unfinished upload may still use space on the server; they couldn't be removed: {why}"
+tgt = "части незавершённой загрузки, возможно, ещё занимают место на сервере; удалить их не удалось: {why}"
 draft = "machine"
 
 [msg.396b56b648f38606]
@@ -6052,6 +6052,11 @@ draft = "machine"
 ctx = "banner"
 src = "Dismiss"
 tgt = "Закрыть"
+draft = "machine"
+
+[msg.47bdc0a270ba2a83]
+src = "parts of an unfinished upload use space on the server; MyXterm removes them by itself later"
+tgt = "части незавершённой загрузки занимают место на сервере; MyXterm удалит их позже сам"
 draft = "machine"
 
 [msg.47c25dd7543bbe33]
@@ -9320,11 +9325,6 @@ src = "Cloud"
 tgt = "Облако"
 draft = "machine"
 
-[msg.70665814ad4f09a5]
-src = "Replacing makes a new object: the content type, the metadata and the tags of the old one are lost."
-tgt = "При замене создаётся новый объект: тип содержимого, метаданные и теги старого теряются."
-draft = "machine"
-
 [msg.70791e6b661d7c75]
 src = "The saved histories couldn’t all be deleted: {e}"
 tgt = "Не все сохранённые истории удалось удалить: {e}"
@@ -9388,6 +9388,11 @@ draft = "machine"
 [msg.710a85912101844c]
 src = "This tab is not connected"
 tgt = "Эта вкладка не подключена"
+draft = "machine"
+
+[msg.71304bc202984267]
+src = "Type the secret key again only if it may be wrong. Empty: the one from before."
+tgt = "Введите секретный ключ ещё раз, только если он может быть неверным. Пусто: прежний ключ."
 draft = "machine"
 
 [msg.7134827b9a417396]
@@ -11018,6 +11023,11 @@ src = "Cut"
 tgt = "Вырезать"
 draft = "machine"
 
+[msg.835a2fb9e039f75b]
+src = "removing the parts of an unfinished upload…"
+tgt = "удаляются части незавершённой загрузки…"
+draft = "machine"
+
 [msg.835dcfa781ca1ec5]
 src = "… truncated: the server sent more text than is shown"
 tgt = "… обрезано: сервер прислал больше текста, чем показано"
@@ -11047,6 +11057,12 @@ draft = "machine"
 [msg.83e857f0b4611990]
 src = "Continue although the canary failed"
 tgt = "Продолжить, несмотря на сбой канарейки"
+draft = "machine"
+
+[msg.83f53f30d98772e2]
+ctx = "rename on the server"
+src = "Stop"
+tgt = "Остановить"
 draft = "machine"
 
 [msg.8427c0eda78b98d3]
@@ -12223,6 +12239,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "log, lock, audit, compliance, failure, block"
 tgt = "журнал, блокировка, аудит, соответствие требованиям, сбой, блокировать"
+draft = "machine"
+
+[msg.94277cb2efe489cd]
+src = "Remove them now. If the server is still finishing this upload, the file won't appear."
+tgt = "Удалить их сейчас. Если сервер ещё завершает эту загрузку, файл не появится."
 draft = "machine"
 
 [msg.94293a20e528b1bc]
@@ -13585,6 +13606,12 @@ src = "Both"
 tgt = "Обе"
 draft = "machine"
 
+[msg.a36418a084ac01c5]
+ctx = "unfinished upload"
+src = "Remove"
+tgt = "Удалить"
+draft = "machine"
+
 [msg.a364e53d95018081]
 ctx = "setting search words"
 src = "arrangement, drag, drop, freeze, folders, read only"
@@ -13953,6 +13980,12 @@ src = "Move divider down"
 tgt = "Сдвинуть разделитель вниз"
 draft = "machine"
 
+[msg.a76b6bfba67f647f]
+ctx = "s3 object"
+src = "tags"
+tgt = "теги"
+draft = "machine"
+
 [msg.a76dfc038c251e31]
 src = "the remote program stopped waiting; run it again"
 tgt = "удалённая программа перестала ждать; запустите её снова"
@@ -14047,6 +14080,11 @@ src_other = "Contains {n} characters outside ASCII"
 tgt_one = "Содержит {n} символ вне ASCII"
 tgt_few = "Содержит {n} символа вне ASCII"
 tgt_many = "Содержит {n} символов вне ASCII"
+draft = "machine"
+
+[msg.a85e1d4c0f922342]
+src = "Replacing keeps the content type, metadata and encryption settings of the old file, but not its tags."
+tgt = "При замене сохраняются тип содержимого, метаданные и настройки шифрования старого файла, но не его теги."
 draft = "machine"
 
 [msg.a875355fd1b89c39]
@@ -16046,6 +16084,11 @@ src = "Always trust for this host and port"
 tgt = "Всегда доверять для этого хоста и порта"
 draft = "machine"
 
+[msg.c022bb100baa1c77]
+src = "The parts of the unfinished upload of {name} were removed from the server."
+tgt = "Части незавершённой загрузки {name} удалены с сервера."
+draft = "machine"
+
 [msg.c02e6910b10e1dd9]
 src = "Start runs one read-only shell command on this host and asks it for its load every two seconds while this panel is shown. Nothing is installed; the host may log the command."
 tgt = "«Начать» запускает на этом хосте одну команду shell, которая только читает, и спрашивает у неё нагрузку каждые две секунды, пока видна эта панель. Ничего не устанавливается; хост может записать команду в журнал."
@@ -17494,6 +17537,14 @@ src = "Central European"
 tgt = "Центральноевропейская"
 draft = "machine"
 
+[msg.d0cae9f306c6196c]
+src_one = "{n} replaced file lost its {what}"
+src_other = "{n} replaced files lost their {what}"
+tgt_one = "{n} заменённый файл потерял: {what}"
+tgt_few = "{n} заменённых файла потеряли: {what}"
+tgt_many = "{n} заменённых файлов потеряли: {what}"
+draft = "machine"
+
 [msg.d0d49a770a17858a]
 src = "no home directory"
 tgt = "нет домашней папки"
@@ -18379,6 +18430,11 @@ draft = "machine"
 [msg.daf58a2d33161c28]
 src = "telnet host is required"
 tgt = "нужен хост telnet"
+draft = "machine"
+
+[msg.db102e8aed2ef287]
+src = "renaming: S3 copies the file on the server and deletes the old one; browsing waits until it is done"
+tgt = "переименование: S3 копирует файл на сервере и удаляет старый; просмотр папок ждёт до конца"
 draft = "machine"
 
 [msg.db18efe0f4f05056]
@@ -20409,11 +20465,6 @@ src = 'Blocked a "{scheme}:" address as a page of its own. Web tabs open http an
 tgt = "Заблокирован адрес «{scheme}:» как отдельная страница. Веб-вкладки открывают только http и https."
 draft = "machine"
 
-[msg.f12923e3124d65b2]
-src = "The key works, but it may not list the buckets of {address}. Type the name of the bucket it is for. (Some servers answer the same to a wrong secret key.)"
-tgt = "Ключ работает, но не может получить список бакетов {address}. Введите имя бакета, для которого он предназначен. (Некоторые серверы отвечают так же на неверный секретный ключ.)"
-draft = "machine"
-
 [msg.f12ac9b2c27ff7a7]
 src_one = "{n} remote session will end, with anything still running in it. The tab stays open with its output and Reconnect:"
 src_other = "{n} remote sessions will end, with anything still running in them. The tab stays open with its output and Reconnect:"
@@ -20821,6 +20872,11 @@ src_other = "{n} edited files from last time were not uploaded."
 tgt_one = "{n} правленый файл с прошлого раза не был отправлен."
 tgt_few = "{n} правленых файла с прошлого раза не были отправлены."
 tgt_many = "{n} правленых файлов с прошлого раза не были отправлены."
+draft = "machine"
+
+[msg.f597a92e67e65383]
+src = "The key may not list the buckets of {address}, or it is wrong: some servers answer the same to both. Type the name of the bucket the key is for."
+tgt = "Ключ не имеет права получать список бакетов {address}, или он неверен: некоторые серверы отвечают в обоих случаях одинаково. Введите имя бакета, для которого предназначен ключ."
 draft = "machine"
 
 [msg.f59f378846b47d52]
@@ -21262,6 +21318,11 @@ draft = "machine"
 [msg.fa1ad2f4a5a61e9a]
 src = "Back"
 tgt = "Назад"
+draft = "machine"
+
+[msg.fa24a3b25a6b5a88]
+src = "stopping the rename…"
+tgt = "переименование останавливается…"
 draft = "machine"
 
 [msg.fa4dbe3e032d8f29]
