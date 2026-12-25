@@ -85,6 +85,8 @@ pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
 pub(crate) use term_settings::colour_sample;
+#[path = "tmux_view.rs"]
+mod tmux_view;
 #[path = "toasts.rs"]
 pub(crate) mod toasts;
 #[path = "tree_shift.rs"]
@@ -949,6 +951,8 @@ pub struct Workspace {
     history: sidebar_history::HistoryPanel,
     /// Its other half: the load of the host in front (MON-001).
     monitor: sidebar_monitor::MonitorPanel,
+    /// "tmux sessions…" while it is open (SSH-108).
+    tmux_pick: Option<tmux_view::TmuxPick>,
     /// And its third: saved commands (AUTO-001).
     snip: sidebar_snippets::SnippetsPanel,
     monitor_hosts: Vec<String>,
@@ -1401,6 +1405,7 @@ impl Workspace {
             sidebar_width: settings.sidebar_width.map(f32::from),
             sidebar_right: settings.sidebar_right,
             monitor: sidebar_monitor::MonitorPanel::new(),
+            tmux_pick: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
             monitor_hosts: settings.monitor_hosts.clone(),
             monitor_prod: settings.monitor_prod,
@@ -5943,8 +5948,15 @@ impl Workspace {
                         places.push(place);
                     }
                 }
-                let title =
+                let mut title =
                     crate::open_split::title(&self.pane_title(&t.panes[0], cx), places.len());
+                // A tab that shows a tmux session says which one (SSH-108).
+                if let [p] = t.panes.as_slice()
+                    && let Identity::Ssh(target) = p.view.read(cx).identity()
+                    && let Some(note) = tmux_view::tab_note(target)
+                {
+                    title = format!("{title} \u{00B7} {note}");
+                }
                 twin_title(title, self.twin_number(t, cx))
             }
             Tab::Cold(t) => self.cold_title(t),
@@ -7340,6 +7352,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &DuplicateTab, window, cx| {
                 ws.duplicate_tab_with(ws.active_in(window), true, window, cx)
             }))
+            .on_action(
+                cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
+            )
             .on_action(cx.listener(|ws, _: &DuplicateTabNewSignIn, window, cx| {
                 ws.duplicate_tab_with(ws.active_in(window), false, window, cx)
             }))
@@ -7606,6 +7621,10 @@ impl Render for Workspace {
         overlays.extend(self.name_sheet_box(cx).map(IntoElement::into_any_element));
         overlays.extend(self.move_picker_box(cx).map(IntoElement::into_any_element));
         overlays.extend(self.icon_picker_box().map(IntoElement::into_any_element));
+        overlays.extend(
+            self.tmux_picker_box(window)
+                .map(IntoElement::into_any_element),
+        );
         if self.palette.as_ref().is_none_or(|p| p.win == main) {
             overlays.extend(
                 self.palette_box(window, cx)

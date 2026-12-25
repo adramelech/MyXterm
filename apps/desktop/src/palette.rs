@@ -454,6 +454,14 @@ pub fn commands() -> Vec<Cmd> {
             "",
             DuplicateTabNewSignIn
         ),
+        p!(
+            "a-tmux",
+            EDIT,
+            "terminal",
+            tr!("tmux sessions of this host\u{2026}"),
+            "",
+            TmuxSessions
+        ),
         c!(
             "a-fullscreen",
             VIEW,
