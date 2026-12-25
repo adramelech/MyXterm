@@ -492,9 +492,17 @@ mod tests {
             "paste + send_paste + the edited lines re-checked (issue #302 M2)"
         );
         assert_eq!(
-            code.matches("session.paste(").count(),
+            code.matches("self.paste_now(").count(),
             3,
             "send_paste, pasted, mirrored Enter"
+        );
+        // At once or slowly (TERM-104): one place.
+        assert_eq!(code.matches("session.paste(").count(), 0);
+        assert_eq!(
+            include_str!("slow_paste.rs")
+                .matches("session.paste(")
+                .count(),
+            1
         );
         assert_eq!(
             code.matches("self.pasted(").count(),

@@ -246,6 +246,7 @@ fn bell_child(cx: &mut TestAppContext) {
     t.a.update(cx, |v, _| {
         v.set_options(myxterm_sessions::terminal::TerminalOptions {
             bell: Some(BellMode::Off),
+            ..Default::default()
         })
     });
     ring(&t.a, cx);

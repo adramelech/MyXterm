@@ -27,12 +27,44 @@ impl BellMode {
     ];
 }
 
+/// What each pasted line waits for on a slow device (TERM-104).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum PasteWait {
+    #[default]
+    Nothing,
+    /// The device shows the line.
+    Echo,
+    /// The device shows its prompt again.
+    Prompt,
+}
+
+/// The longest pause of a slow paste, in milliseconds.
+pub const PASTE_PAUSE_MAX: u32 = 10_000;
+/// The most characters of a slow paste sent at once.
+pub const PASTE_BLOCK_MAX: u32 = 1000;
+
 /// `[session.terminal]`. A field left out follows Settings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct TerminalOptions {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bell: Option<BellMode>,
+    /// A slow paste (TERM-104): the pause after each line in milliseconds, at most [`PASTE_PAUSE_MAX`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paste_line_ms: Option<u32>,
+    /// Characters sent at once, at most [`PASTE_BLOCK_MAX`]; a whole line if left out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paste_block: Option<u32>,
+    /// The pause after each block.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paste_block_ms: Option<u32>,
+    #[serde(default, skip_serializing_if = "is_nothing")]
+    pub paste_wait: PasteWait,
+}
+
+fn is_nothing(w: &PasteWait) -> bool {
+    *w == PasteWait::Nothing
 }
 
 impl TerminalOptions {
@@ -62,5 +94,13 @@ mod tests {
             assert_eq!(toml::from_str::<Entry>(&text).expect("read"), e);
         }
         assert!(toml::from_str::<TerminalOptions>("bell = \"gong\"").is_err());
+        let text =
+            "paste_line_ms = 200\npaste_block = 16\npaste_block_ms = 20\npaste_wait = \"prompt\"\n";
+        let o: TerminalOptions = toml::from_str(text).expect("read");
+        assert_eq!(
+            (o.paste_line_ms, o.paste_wait),
+            (Some(200), PasteWait::Prompt)
+        );
+        assert_eq!(toml::to_string(&o).expect("write"), text);
     }
 }

@@ -39,6 +39,8 @@ pub(crate) use pane_bell::REST as BELL_REST;
 mod find_bar;
 #[path = "paste_upload.rs"]
 mod paste_upload;
+#[path = "slow_paste.rs"]
+mod slow_paste;
 #[path = "suggest_view.rs"]
 pub(crate) mod suggest_view;
 #[path = "x_offer.rs"]
@@ -418,6 +420,8 @@ pub enum TerminalEvent {
         /// It came from a mouse button: a PROD or ADMIN receiver shows it first, whatever is in it (issue #467).
         mouse: bool,
     },
+    /// The user stopped a slow paste that the other members of the group run too.
+    PasteStopped,
     /// A file was pasted here: the pane's file connection is needed ([`TerminalView::upload_connection`]).
     FilesWanted,
     /// The shell reported a new working directory (OSC 7); read it with [`TerminalView::cwd`].
@@ -548,6 +552,8 @@ pub struct TerminalView {
     /// The saved session's own terminal options.
     options: myxterm_sessions::terminal::TerminalOptions,
     /// TERM-109.
+    /// A paste that is being sent slowly (TERM-104).
+    slow: Option<slow_paste::SlowPaste>,
     bell: pane_bell::Bell,
     /// The bar for moving sideways then.
     side: long_lines::SideBar,
@@ -1369,6 +1375,7 @@ impl TerminalView {
             line_times: false,
             long_lines: None,
             options: Default::default(),
+            slow: None,
             bell: Default::default(),
             side: Default::default(),
             quiet_timer: None,
@@ -1801,6 +1808,10 @@ impl TerminalView {
                 v._saved_task = None;
                 v.break_note = Some(
                     match result {
+                        Ok(_) if v.slow.is_some() => {
+                            v.break_note = Some(slow_paste::busy_note());
+                            return cx.notify();
+                        }
                         Ok(secret) if !v.exited => {
                             v.session.scroll_to_bottom();
                             v.line_buf.poison();
@@ -2231,6 +2242,7 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        self.slow = None;
         self.session.set_line_times(self.line_times);
         // Armed for the session that ended; the new one starts without it.
         self.quiet_timer = None;
@@ -2917,6 +2929,9 @@ impl TerminalView {
         #[cfg(test)]
         self.mirrored.extend_from_slice(bytes);
         self.inputs += 1;
+        if self.slow_mirrored(bytes, cx) {
+            return;
+        }
         self.session.scroll_to_bottom();
         if bytes.contains(&b'\r') {
             self.suggest_line_sent(bytes, None, false);
@@ -2962,7 +2977,7 @@ impl TerminalView {
         self.session.scroll_to_bottom();
         self.suggest_pasted(text);
         self.line_buf.poison();
-        self.session.paste(text);
+        self.paste_now(text, cx);
         cx.notify();
     }
 
@@ -3000,6 +3015,9 @@ impl TerminalView {
             if !self.hold_type_ahead(&bytes, cx) {
                 self.input_held_back(cx);
             }
+            return;
+        }
+        if self.slow_keys(&bytes, cx) {
             return;
         }
         // Kept type-ahead always goes first (the shell just opened and its event may not have been handled yet).
@@ -3061,7 +3079,7 @@ impl TerminalView {
         self.suggest_pasted(text);
         let session = &self.session;
         self.line_buf.paste(text, || session.cursor_point());
-        self.session.paste(text);
+        self.paste_now(text, cx);
     }
 
     /// The frames painted since the last call: (grid size of the screen drawn, session grid size then).
@@ -3118,6 +3136,7 @@ impl TerminalView {
         }
         if got.contains(Notice::Exited) {
             self.exited = true;
+            self.stop_slow(cx);
             self.stop_quiet_watch();
             self.auto_session_ended(cx);
             // The connection ended before its shell opened: what was typed meanwhile is never sent (BUG-083).
@@ -3476,7 +3495,7 @@ impl TerminalView {
                             self.session.scroll_to_bottom();
                             self.suggest_pasted(&text);
                             self.line_buf.poison();
-                            self.session.paste(&text);
+                            self.paste_now(&text, cx);
                         }
                     } else {
                         self.pasted(&text, mouse, cx);
@@ -3867,6 +3886,7 @@ impl TerminalView {
         self.link_card.is_some()
             || self.link_focus.is_some()
             || self.pending_paste.is_some()
+            || self.slow.is_some()
             || self.input_blocked(cx)
             || self.zmodem_attention()
     }
@@ -4749,7 +4769,11 @@ impl TerminalView {
         }
         if !shift && mode.wheel_as_arrows() {
             // While sign-in holds input back (a card is up), the wheel sends no arrow keys either.
-            if self.link_card.is_some() || self.link_focus.is_some() || self.input_blocked(cx) {
+            if self.link_card.is_some()
+                || self.link_focus.is_some()
+                || self.slow.is_some()
+                || self.input_blocked(cx)
+            {
                 return;
             }
             // Alternate screen (vim, less) with 1007 on, as xterm and alacritty do: the wheel becomes cursor keys.
@@ -5085,6 +5109,10 @@ impl TerminalView {
         if self.exited {
             return;
         }
+        if self.slow.is_some() {
+            self.break_note = Some(slow_paste::busy_note());
+            return cx.notify();
+        }
         self.break_note = Some(
             match self.session.send_break(*break_len) {
                 Ok(()) => (
@@ -5345,6 +5373,10 @@ impl TerminalView {
             || self.upload_asks()
         {
             return;
+        }
+        if self.slow.is_some() {
+            self.break_note = Some(slow_paste::busy_note());
+            return cx.notify();
         }
         // Paste guard (TERM-009 / SAFE-101, UI_SPEC §5): never send multi-line or hidden-character pastes without a
         // deliberate Enter, and on PROD or ADMIN nothing with a line break at all (BUG-021, issue #360 M1).
@@ -7085,6 +7117,7 @@ impl Render for TerminalView {
                     .when_some(self.suggest_overlay(cx), |d, o| d.child(o))
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
+                    .when_some(self.slow_card(cx), |d, card| d.child(card))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
                         d.child(
@@ -13027,7 +13060,8 @@ mod command_history_tests {
             {
                 fn_name = rest.split(['(', '<']).next().unwrap_or("");
             }
-            if !(t.contains("session.write(") || t.contains("session.paste(")) {
+            // `paste_now` is every paste's way to the session (TERM-104).
+            if !(t.contains("session.write(") || t.contains("self.paste_now(")) {
                 continue;
             }
             seen += 1;

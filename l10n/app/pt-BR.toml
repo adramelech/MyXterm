@@ -695,6 +695,12 @@ src = "add host server ssh rdp vnc serial"
 tgt = "adicionar host servidor ssh rdp vnc serial"
 draft = "machine"
 
+[msg.069e1396eb4190e8]
+ctx = "slow paste"
+src = "The prompt"
+tgt = "O prompt"
+draft = "machine"
+
 [msg.06a91ddeb9457ffa]
 src = "{key} copies only outside PROD sessions:"
 tgt = "{key} copia apenas fora de sessões PROD:"
@@ -1813,6 +1819,11 @@ draft = "machine"
 ctx = "web"
 src = "Back"
 tgt = "Voltar"
+draft = "machine"
+
+[msg.132bb3a04690c77a]
+src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
+tgt = "A colagem parou dentro da linha {line} de {lines}. O começo dessa linha foi enviado."
 draft = "machine"
 
 [msg.132e23b545821180]
@@ -3368,6 +3379,12 @@ src = "Every program has its client."
 tgt = "Cada programa tem seu cliente."
 draft = "machine"
 
+[msg.22bb968e3d0adf8b]
+ctx = "placeholder, slow paste"
+src = "whole line"
+tgt = "linha toda"
+draft = "machine"
+
 [msg.22cbc4b8e4c3eea9]
 src = "Even"
 tgt = "Par"
@@ -3816,6 +3833,11 @@ src = "invalid host `{host}`"
 tgt = "host inválido `{host}`"
 draft = "machine"
 
+[msg.276245d9709afa06]
+src = "Pause after them (ms)"
+tgt = "Pausa após eles (ms)"
+draft = "machine"
+
 [msg.276674a651429e6c]
 ctx = "file dialog"
 src = "Upload"
@@ -3968,6 +3990,11 @@ draft = "machine"
 ctx = "tunnel form title"
 src = "Edit tunnel"
 tgt = "Editar túnel"
+draft = "machine"
+
+[msg.28b6d94f6a5cff83]
+src = "Your typing is not sent until it ends; Esc stops it."
+tgt = "O que você digita não é enviado até terminar; Esc interrompe."
 draft = "machine"
 
 [msg.28bb523c2de3f222]
@@ -5791,6 +5818,12 @@ src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to
 tgt = "Pelo túnel SSH até “{via}” vai só uma prova fraca (DES) da senha e, depois, sem criptografia até {address}; a sessão depois disso é legível nessa rede."
 draft = "machine"
 
+[msg.3c6ca22447164c73]
+ctx = "slow paste"
+src = "Stop"
+tgt = "Parar"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "Pasta de downloads"
@@ -5964,6 +5997,11 @@ src_other = "{n} files done"
 tgt_one = "{n} arquivo concluído"
 tgt_many = "{n} arquivos concluídos"
 tgt_other = "{n} arquivos concluídos"
+draft = "machine"
+
+[msg.3e00081fb90d168b]
+src = "{what}: at most {max}"
+tgt = "{what}: no máximo {max}"
 draft = "machine"
 
 [msg.3e01c6264b71d0af]
@@ -6276,6 +6314,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Database"
 tgt = "Banco de dados"
+draft = "machine"
+
+[msg.40c651f07d77cc54]
+src = "The paste stopped after line {line} of {lines}."
+tgt = "A colagem parou depois da linha {line} de {lines}."
 draft = "machine"
 
 [msg.40d10221b2176ee3]
@@ -8248,6 +8291,11 @@ src = "Sessions sidebar"
 tgt = "Barra lateral Sessões"
 draft = "machine"
 
+[msg.54bbea253a3d184d]
+src = "Not sent: a paste is still running here (Esc stops it)"
+tgt = "Não enviado: ainda há uma colagem em andamento aqui (Esc a interrompe)"
+draft = "machine"
+
 [msg.54c1fa6360804b6a]
 src = "EXPIRED {when}"
 tgt = "EXPIRADA {when}"
@@ -8878,6 +8926,11 @@ draft = "machine"
 ctx = "settings"
 src = "Environment labels"
 tgt = "Rótulos de ambiente"
+draft = "machine"
+
+[msg.5ad4879596654eca]
+src = "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
+tgt = "O eco: o dispositivo mostra a linha antes de o Enter ser enviado. O prompt: ele também pede o próximo comando. Se isso não vier em 10 segundos, a colagem para e espera por você."
 draft = "machine"
 
 [msg.5af26e15f7ef54b0]
@@ -10762,6 +10815,11 @@ src = "Full screen"
 tgt = "Tela cheia"
 draft = "machine"
 
+[msg.6f6b3858d87a642e]
+src = "Slow paste, for consoles that lose pasted text"
+tgt = "Colagem lenta, para consoles que perdem texto colado"
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "Salvando as senhas ({store})…"
@@ -11404,6 +11462,11 @@ draft = "machine"
 [msg.76092a7b5f8ae83c]
 src = "The certificate is checked before the key is used."
 tgt = "O certificado é verificado antes de a chave ser usada."
+draft = "machine"
+
+[msg.7614a9563681dee6]
+src = "Pasting slowly: {line} of {lines} lines sent"
+tgt = "Colagem lenta: {line} de {lines} linhas enviadas"
 draft = "machine"
 
 [msg.7617837b23f6ccb9]
@@ -12351,6 +12414,12 @@ draft = "machine"
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} recebeu uma segunda conexão: a aba dele ainda estava entrando com as outras."
+draft = "machine"
+
+[msg.7f671a5e669b303c]
+ctx = "slow paste"
+src = "Nothing"
+tgt = "Nada"
 draft = "machine"
 
 [msg.7f84954c7b27640b]
@@ -13477,6 +13546,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Copied"
 tgt = "Copiado"
+draft = "machine"
+
+[msg.8c873996119431ce]
+ctx = "slow paste"
+src = "Go on"
+tgt = "Continuar"
 draft = "machine"
 
 [msg.8c929023895974ae]
@@ -14766,6 +14841,12 @@ draft = "machine"
 [msg.9a235e5df20e1978]
 src = "Text pointer over the terminal"
 tgt = "Ponteiro de texto sobre o terminal"
+draft = "machine"
+
+[msg.9a32e93a0869854b]
+ctx = "slow paste"
+src = "The echo"
+tgt = "O eco"
 draft = "machine"
 
 [msg.9a4a8a47a48b7382]
@@ -16271,6 +16352,11 @@ src = "Duplicate, new sign-in"
 tgt = "Duplicar, novo login"
 draft = "machine"
 
+[msg.a91729f99d210d54]
+src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
+tgt = "A colagem espera: o dispositivo não mostra o que foi enviado ({line} de {lines} linhas). Enter continua."
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "Mostrando os primeiros {key} de {cards} cards. Pesquise para reduzi-los ou veja todos os hosts na lista."
@@ -16424,6 +16510,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Turkish"
 tgt = "Turco"
+draft = "machine"
+
+[msg.ab253f4d753e4961]
+src = "Pause after each line (ms)"
+tgt = "Pausa após cada linha (ms)"
 draft = "machine"
 
 [msg.ab29a2577dc128b4]
@@ -17706,6 +17797,11 @@ src = "Ctrl+C copies the selection"
 tgt = "Ctrl+C copia a seleção"
 draft = "machine"
 
+[msg.b77a7ad65601976f]
+src = "Next line waits for"
+tgt = "A próxima linha espera"
+draft = "machine"
+
 [msg.b780cc67ca0e82eb]
 ctx = "details toggle"
 src = "Details"
@@ -17744,6 +17840,11 @@ draft = "machine"
 ctx = "address then stage"
 src = "{address} {stage}"
 tgt = "{address} {stage}"
+draft = "machine"
+
+[msg.b7df4f5cfab3d6ae]
+src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
+tgt = "A colagem espera o prompt ({line} de {lines} linhas enviadas). Você pode digitar uma resposta."
 draft = "machine"
 
 [msg.b7e37a84e7456c1a]
@@ -18511,6 +18612,11 @@ draft = "machine"
 [msg.bfdb7dc20e8fbf44]
 src = "Trust and test"
 tgt = "Confiar e testar"
+draft = "machine"
+
+[msg.bfe9c7eeaac9fe37]
+src = "Characters at once"
+tgt = "Caracteres por vez"
 draft = "machine"
 
 [msg.bfeb04afcd620bab]
@@ -25003,6 +25109,11 @@ draft = "machine"
 [msg.fea89381c9b89648]
 src = "VNC viewer program"
 tgt = "Programa do visualizador VNC"
+draft = "machine"
+
+[msg.fea934f7ddad75fe]
+src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
+tgt = "Nem tudo o que foi digitado nos outros painéis durante a colagem lenta foi enviado aqui: era demais para guardar."
 draft = "machine"
 
 [msg.feae0e3714b49641]

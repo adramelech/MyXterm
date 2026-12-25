@@ -695,6 +695,12 @@ src = "add host server ssh rdp vnc serial"
 tgt = "додати хост сервер ssh rdp vnc com-порт"
 draft = "machine"
 
+[msg.069e1396eb4190e8]
+ctx = "slow paste"
+src = "The prompt"
+tgt = "Запрошення"
+draft = "machine"
+
 [msg.06a91ddeb9457ffa]
 src = "{key} copies only outside PROD sessions:"
 tgt = "{key} копіює лише поза PROD:"
@@ -1813,6 +1819,11 @@ draft = "machine"
 ctx = "web"
 src = "Back"
 tgt = "Назад"
+draft = "machine"
+
+[msg.132bb3a04690c77a]
+src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
+tgt = "Вставлення зупинено всередині рядка {line} з {lines}. Початок цього рядка надіслано."
 draft = "machine"
 
 [msg.132e23b545821180]
@@ -3368,6 +3379,12 @@ src = "Every program has its client."
 tgt = "Кожна програма вже має клієнт."
 draft = "machine"
 
+[msg.22bb968e3d0adf8b]
+ctx = "placeholder, slow paste"
+src = "whole line"
+tgt = "весь рядок"
+draft = "machine"
+
 [msg.22cbc4b8e4c3eea9]
 src = "Even"
 tgt = "Парна"
@@ -3816,6 +3833,11 @@ src = "invalid host `{host}`"
 tgt = "недійсний хост `{host}`"
 draft = "machine"
 
+[msg.276245d9709afa06]
+src = "Pause after them (ms)"
+tgt = "Пауза після них (мс)"
+draft = "machine"
+
 [msg.276674a651429e6c]
 ctx = "file dialog"
 src = "Upload"
@@ -3968,6 +3990,11 @@ draft = "machine"
 ctx = "tunnel form title"
 src = "Edit tunnel"
 tgt = "Редагування тунелю"
+draft = "machine"
+
+[msg.28b6d94f6a5cff83]
+src = "Your typing is not sent until it ends; Esc stops it."
+tgt = "До його кінця набране не надсилається; Esc зупинить вставлення."
 draft = "machine"
 
 [msg.28bb523c2de3f222]
@@ -5791,6 +5818,12 @@ src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to
 tgt = "Через тунель SSH до «{via}» надсилається лише слабкий (DES) доказ пароля, а потім без шифрування до {address}; сеанс після цього читається в тій мережі."
 draft = "machine"
 
+[msg.3c6ca22447164c73]
+ctx = "slow paste"
+src = "Stop"
+tgt = "Зупинити"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "Тека завантажень"
@@ -5964,6 +5997,11 @@ src_other = "{n} files done"
 tgt_one = "{n} файл готовий"
 tgt_few = "{n} файли готові"
 tgt_many = "{n} файлів готово"
+draft = "machine"
+
+[msg.3e00081fb90d168b]
+src = "{what}: at most {max}"
+tgt = "{what}: не більше {max}"
 draft = "machine"
 
 [msg.3e01c6264b71d0af]
@@ -6276,6 +6314,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Database"
 tgt = "База даних"
+draft = "machine"
+
+[msg.40c651f07d77cc54]
+src = "The paste stopped after line {line} of {lines}."
+tgt = "Вставлення зупинено після рядка {line} з {lines}."
 draft = "machine"
 
 [msg.40d10221b2176ee3]
@@ -8248,6 +8291,11 @@ src = "Sessions sidebar"
 tgt = "Бічна панель «Сеанси»"
 draft = "machine"
 
+[msg.54bbea253a3d184d]
+src = "Not sent: a paste is still running here (Esc stops it)"
+tgt = "Не надіслано: тут ще триває вставлення (Esc зупинить його)"
+draft = "machine"
+
 [msg.54c1fa6360804b6a]
 src = "EXPIRED {when}"
 tgt = "ТЕРМІН ДІЇ СПЛИНУВ {when}"
@@ -8878,6 +8926,11 @@ draft = "machine"
 ctx = "settings"
 src = "Environment labels"
 tgt = "Мітки середовища"
+draft = "machine"
+
+[msg.5ad4879596654eca]
+src = "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
+tgt = "Луна: пристрій показує рядок до надсилання Enter. Запрошення: він ще й чекає на наступну команду. Якщо цього немає 10 секунд, вставлення зупиняється й чекає на вас."
 draft = "machine"
 
 [msg.5af26e15f7ef54b0]
@@ -10762,6 +10815,11 @@ src = "Full screen"
 tgt = "Повноекранний режим"
 draft = "machine"
 
+[msg.6f6b3858d87a642e]
+src = "Slow paste, for consoles that lose pasted text"
+tgt = "Повільне вставлення, для консолей, що гублять вставлений текст"
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "Зберігаю паролі ({store})…"
@@ -11404,6 +11462,11 @@ draft = "machine"
 [msg.76092a7b5f8ae83c]
 src = "The certificate is checked before the key is used."
 tgt = "Сертифікат перевіряється до використання ключа."
+draft = "machine"
+
+[msg.7614a9563681dee6]
+src = "Pasting slowly: {line} of {lines} lines sent"
+tgt = "Повільне вставлення: надіслано рядків {line} з {lines}"
 draft = "machine"
 
 [msg.7617837b23f6ccb9]
@@ -12351,6 +12414,12 @@ draft = "machine"
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} отримав друге підключення: його вкладка ще входила разом з іншими."
+draft = "machine"
+
+[msg.7f671a5e669b303c]
+ctx = "slow paste"
+src = "Nothing"
+tgt = "Нічого"
 draft = "machine"
 
 [msg.7f84954c7b27640b]
@@ -13477,6 +13546,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Copied"
 tgt = "Скопійовано"
+draft = "machine"
+
+[msg.8c873996119431ce]
+ctx = "slow paste"
+src = "Go on"
+tgt = "Продовжити"
 draft = "machine"
 
 [msg.8c929023895974ae]
@@ -14766,6 +14841,12 @@ draft = "machine"
 [msg.9a235e5df20e1978]
 src = "Text pointer over the terminal"
 tgt = "Текстовий вказівник над терміналом"
+draft = "machine"
+
+[msg.9a32e93a0869854b]
+ctx = "slow paste"
+src = "The echo"
+tgt = "Луну"
 draft = "machine"
 
 [msg.9a4a8a47a48b7382]
@@ -16271,6 +16352,11 @@ src = "Duplicate, new sign-in"
 tgt = "Дублювати, новий вхід"
 draft = "machine"
 
+[msg.a91729f99d210d54]
+src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
+tgt = "Вставлення чекає: пристрій не показує надісланого (рядків {line} з {lines}). Enter продовжить."
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "Показано перші {key} із {cards} карток. Скористайтеся пошуком, щоб звузити їх, або перегляньте всі хости в списку."
@@ -16424,6 +16510,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Turkish"
 tgt = "Турецьке"
+draft = "machine"
+
+[msg.ab253f4d753e4961]
+src = "Pause after each line (ms)"
+tgt = "Пауза після рядка (мс)"
 draft = "machine"
 
 [msg.ab29a2577dc128b4]
@@ -17706,6 +17797,11 @@ src = "Ctrl+C copies the selection"
 tgt = "Ctrl+C копіює виділене"
 draft = "machine"
 
+[msg.b77a7ad65601976f]
+src = "Next line waits for"
+tgt = "Наступний рядок чекає на"
+draft = "machine"
+
 [msg.b780cc67ca0e82eb]
 ctx = "details toggle"
 src = "Details"
@@ -17744,6 +17840,11 @@ draft = "machine"
 ctx = "address then stage"
 src = "{address} {stage}"
 tgt = "{address} {stage}"
+draft = "machine"
+
+[msg.b7df4f5cfab3d6ae]
+src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
+tgt = "Вставлення чекає на запрошення (надіслано рядків {line} з {lines}). Можна набрати відповідь."
 draft = "machine"
 
 [msg.b7e37a84e7456c1a]
@@ -18511,6 +18612,11 @@ draft = "machine"
 [msg.bfdb7dc20e8fbf44]
 src = "Trust and test"
 tgt = "Довіряти й перевірити"
+draft = "machine"
+
+[msg.bfe9c7eeaac9fe37]
+src = "Characters at once"
+tgt = "Символів за раз"
 draft = "machine"
 
 [msg.bfeb04afcd620bab]
@@ -25003,6 +25109,11 @@ draft = "machine"
 [msg.fea89381c9b89648]
 src = "VNC viewer program"
 tgt = "Програма перегляду VNC"
+draft = "machine"
+
+[msg.fea934f7ddad75fe]
+src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
+tgt = "Не все, що набиралося в інших панелях під час повільного вставлення, надіслано сюди: було забагато, щоб зберегти."
 draft = "machine"
 
 [msg.feae0e3714b49641]

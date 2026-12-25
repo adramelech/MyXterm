@@ -81,6 +81,8 @@ pub struct StreamSpec {
 
 pub(crate) enum Out {
     Bytes(Cow<'static, [u8]>),
+    /// Bytes whose sender wants to know when they left ([`Handle::sent_out`]).
+    Offered(Cow<'static, [u8]>),
     Break(Duration),
     /// Wakes the writer so it applies a pending resize.
     Resize,
@@ -95,6 +97,8 @@ pub(crate) struct Shared {
     /// Why it ended, and how (issue #327, Fable M8). First writer wins.
     exit: Mutex<Option<(String, EndKind)>>,
     dropped: AtomicU64,
+    /// [`Out::Offered`] bytes are still on their way.
+    leaving: AtomicBool,
 }
 
 /// The session's side of a stream backend.
@@ -109,6 +113,22 @@ impl Handle {
         if let Err(TrySendError::Full(_)) = self.tx.try_send(Out::Bytes(bytes)) {
             self.shared.dropped.fetch_add(n, Ordering::Relaxed);
         }
+    }
+
+    /// Queues `bytes` unless the last offered ones are still on their way; whether they were taken.
+    pub(crate) fn offer(&self, bytes: Cow<'static, [u8]>) -> bool {
+        if self.shared.leaving.swap(true, Ordering::AcqRel) {
+            return false;
+        }
+        let taken = self.tx.try_send(Out::Offered(bytes)).is_ok();
+        if !taken {
+            self.shared.leaving.store(false, Ordering::Release);
+        }
+        taken
+    }
+
+    pub(crate) fn sent_out(&self) -> bool {
+        !self.shared.leaving.load(Ordering::Acquire)
     }
 
     /// The writer queue, for protocol bytes ([`crate::RawWriter`]).
@@ -202,6 +222,7 @@ pub(crate) fn start(
         resize_pending: AtomicBool::new(true),
         exit: Mutex::new(None),
         dropped: AtomicU64::new(0),
+        leaving: AtomicBool::new(false),
     });
     let reader_shared = shared.clone();
     std::thread::Builder::new()
@@ -456,6 +477,11 @@ fn write_loop(
         }
         let result = match msg {
             Out::Bytes(b) => writer.write_all(&b).and_then(|()| writer.flush()),
+            Out::Offered(b) => {
+                let done = writer.write_all(&b).and_then(|()| writer.flush());
+                shared.leaving.store(false, Ordering::Release);
+                done
+            }
             Out::Break(d) => {
                 // A failed BREAK doesn't end the session: if the port is gone, the reader reports it.
                 let _ = control.send_break(d);
@@ -915,6 +941,8 @@ mod tests {
         }
         assert!(t.elapsed() < Duration::from_secs(2), "write never blocks");
         assert!(s.dropped_input() > 0, "overflow is counted");
+        // A paced paste is told so instead: nothing it offers is lost unnoticed.
+        assert!(!s.offer(b"line\r".to_vec()));
         // The stalled writer thread sleeps past the test; the test process ends with it.
         std::mem::forget(s);
     }

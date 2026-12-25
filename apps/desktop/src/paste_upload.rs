@@ -668,7 +668,8 @@ impl TerminalView {
             && self.pending_paste.is_none()
             && self.link_card.is_none()
             && self.link_focus.is_none()
-            && self.marked.is_none();
+            && self.marked.is_none()
+            && self.slow.is_none();
         let line = match u.shell {
             Shell::Windows => {
                 let paths: Vec<String> =
@@ -693,7 +694,7 @@ impl TerminalView {
         match why {
             None if complete => {
                 self.close_upload(cx);
-                self.insert_path(&line);
+                self.insert_path(&line, cx);
             }
             why => {
                 if let Some(u) = &mut self.upload {
@@ -706,14 +707,14 @@ impl TerminalView {
 
     /// Types the path at the prompt of this pane alone: the other panes of a multi-input group are other hosts, where
     /// the file isn't.
-    fn insert_path(&mut self, line: &str) {
+    fn insert_path(&mut self, line: &str, cx: &mut Context<Self>) {
         self.session.scroll_to_bottom();
         self.inputs += 1;
         #[cfg(test)]
         self.written.extend_from_slice(line.as_bytes());
         let session = &self.session;
         self.line_buf.paste(line, || session.cursor_point());
-        self.session.paste(line);
+        self.paste_now(line, cx);
     }
 
     pub(super) fn close_upload(&mut self, cx: &mut Context<Self>) {

@@ -20,7 +20,9 @@ use gpui::{
 use myxterm_file_login::{Problem, Target, typed_server};
 use myxterm_l10n::tr;
 use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Service};
-use myxterm_sessions::terminal::{BellMode, TerminalOptions};
+use myxterm_sessions::terminal::{
+    BellMode, PASTE_BLOCK_MAX, PASTE_PAUSE_MAX, PasteWait, TerminalOptions,
+};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -205,6 +207,9 @@ enum Field {
     ProxyPort,
     ProxyUser,
     BreakMs,
+    PasteLine,
+    PasteBlock,
+    PastePause,
     TermOther,
     TintColour,
     CursorColour,
@@ -245,6 +250,7 @@ enum Group {
     FilesAuto,
     Tint,
     Bell,
+    PasteWait,
     /// FTP sessions: FTPS or plain FTP.
     FtpMode,
     /// S3 sessions: Amazon's or another server.
@@ -285,6 +291,7 @@ impl Group {
             Group::Folders => "g-folders",
             Group::Tint => "g-tint",
             Group::Bell => "g-bell",
+            Group::PasteWait => "g-paste-wait",
             Group::FtpMode => "g-ftp-mode",
             Group::S3Service => "g-s3-service",
             Group::S3Security => "g-s3-security",
@@ -706,7 +713,14 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             if s.tint_own {
                 o.push(F::TintColour.into());
             }
-            o.extend([Stop::from(F::CursorColour), G::Bell.into()]);
+            o.extend([
+                Stop::from(F::CursorColour),
+                G::Bell.into(),
+                F::PasteLine.into(),
+                F::PasteBlock.into(),
+                F::PastePause.into(),
+                G::PasteWait.into(),
+            ]);
         }
         Page::Logging => {
             o.extend([
@@ -1019,6 +1033,11 @@ pub struct SessionEditor {
     cursor_text: Entity<TextInput>,
     /// Terminal page (TERM-109); `None`: as in Settings.
     bell: Option<BellMode>,
+    /// A slow paste (TERM-104).
+    paste_line: Entity<TextInput>,
+    paste_block: Entity<TextInput>,
+    paste_pause: Entity<TextInput>,
+    paste_wait: PasteWait,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -1689,6 +1708,15 @@ impl SessionEditor {
             cx,
         );
         let break_ms = field("250", &num(e.serial.break_ms), true, 4, cx);
+        let paste_line = field("0", &num(e.terminal.paste_line_ms), true, 5, cx);
+        let paste_block = field(
+            tr!(ctx = "placeholder, slow paste", "whole line"),
+            &num(e.terminal.paste_block),
+            true,
+            4,
+            cx,
+        );
+        let paste_pause = field("0", &num(e.terminal.paste_block_ms), true, 5, cx);
         let (term_pick, typed_term) = term_pick_of(e.term.as_deref());
         let tint = if e.look.tint_off() {
             TintPick::Plain
@@ -1816,6 +1844,10 @@ impl SessionEditor {
             tint_text,
             cursor_text,
             bell: e.terminal.bell,
+            paste_line,
+            paste_block,
+            paste_pause,
+            paste_wait: e.terminal.paste_wait,
             icon: icon_id,
             icon_picker: None,
             telnet_port,
@@ -2034,8 +2066,27 @@ impl SessionEditor {
     }
 
     /// The Logging page's settings, validated (the template at Save, not at connect: R1 S4).
-    fn build_terminal(&self) -> TerminalOptions {
-        TerminalOptions { bell: self.bell }
+    fn build_terminal(&self, cx: &App) -> Result<TerminalOptions, String> {
+        let number = |what: &str, input, max| match parse_num(what, &self.text(input, cx))? {
+            Some(0) | None => Ok(None),
+            Some(n) if n > max => Err(tr!("{what}: at most {max}", what = what, max = max)),
+            n => Ok(n),
+        };
+        let (line, pause) = (
+            tr!("Pause after each line (ms)"),
+            tr!("Pause after them (ms)"),
+        );
+        Ok(TerminalOptions {
+            bell: self.bell,
+            paste_line_ms: number(line, &self.paste_line, PASTE_PAUSE_MAX)?,
+            paste_block: number(
+                tr!("Characters at once"),
+                &self.paste_block,
+                PASTE_BLOCK_MAX,
+            )?,
+            paste_block_ms: number(pause, &self.paste_pause, PASTE_PAUSE_MAX)?,
+            paste_wait: self.paste_wait,
+        })
     }
 
     fn build_log(&self, cx: &App) -> Result<LogOptions, String> {
@@ -2249,7 +2300,7 @@ impl SessionEditor {
                 .set_cursor(typed_colour(&self.text(&self.cursor_text, cx))?);
         }
         e.terminal = if has_terminal_page(self.kind) {
-            self.build_terminal()
+            self.build_terminal(cx)?
         } else {
             TerminalOptions::default()
         };
@@ -3023,6 +3074,9 @@ impl SessionEditor {
             Field::ProxyPort => &self.proxy_port,
             Field::ProxyUser => &self.proxy_user,
             Field::BreakMs => &self.break_ms,
+            Field::PasteLine => &self.paste_line,
+            Field::PasteBlock => &self.paste_block,
+            Field::PastePause => &self.paste_pause,
             Field::TermOther => &self.term_text,
             Field::TintColour => &self.tint_text,
             Field::CursorColour => &self.cursor_text,
@@ -3994,6 +4048,39 @@ impl SessionEditor {
                     ))
                     .child(Self::hint_line(tr!(
                         "What happens when a program rings the bell, at most once a second."
+                    )))
+                    .child(Self::row(
+                        tr!("Pause after each line (ms)"),
+                        div().w(px(96.0)).child(self.input(Field::PasteLine)),
+                        Some(tr!("Slow paste, for consoles that lose pasted text")),
+                    ))
+                    .child(Self::row(
+                        tr!("Characters at once"),
+                        div().w(px(96.0)).child(self.input(Field::PasteBlock)),
+                        None,
+                    ))
+                    .child(Self::row(
+                        tr!("Pause after them (ms)"),
+                        div().w(px(96.0)).child(self.input(Field::PastePause)),
+                        None,
+                    ))
+                    .child(Self::row(
+                        tr!("Next line waits for"),
+                        self.chip_row(
+                            Group::PasteWait,
+                            &[
+                                (PasteWait::Nothing, tr!(ctx = "slow paste", "Nothing")),
+                                (PasteWait::Echo, tr!(ctx = "slow paste", "The echo")),
+                                (PasteWait::Prompt, tr!(ctx = "slow paste", "The prompt")),
+                            ],
+                            self.paste_wait,
+                            |this, v| this.paste_wait = v,
+                            cx,
+                        ),
+                        None,
+                    ))
+                    .child(Self::hint_line(tr!(
+                        "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
                     )))
                     .into_any_element()
             }
@@ -7737,6 +7824,9 @@ mod tests {
             F::ProxyPort,
             F::ProxyUser,
             F::BreakMs,
+            F::PasteLine,
+            F::PasteBlock,
+            F::PastePause,
             F::TermOther,
             F::TintColour,
             F::CursorColour,
@@ -7782,6 +7872,7 @@ mod tests {
                 G::FilesAuto,
                 G::Tint,
                 G::Bell,
+                G::PasteWait,
             ]
             .map(Stop::Group),
         )
@@ -8552,6 +8643,28 @@ mod env_custom_ui_tests {
                 .terminal
         };
         assert!(saved(cx).is_default());
+        // TERM-104: numbers with a limit; 0 is nothing.
+        let type_in = |f: Field, text: &str, cx: &mut VisualTestContext| {
+            ed.update(cx, |e, cx| {
+                e.entity(f)
+                    .expect("shown")
+                    .clone()
+                    .update(cx, |i, cx| i.set_text(text, cx))
+            });
+        };
+        type_in(Field::PasteLine, "250", cx);
+        type_in(Field::PasteBlock, "0", cx);
+        type_in(Field::PastePause, "10001", cx);
+        let err = cx
+            .update(|_, cx| ed.read(cx).build(cx))
+            .expect_err("too long");
+        assert_eq!(err, "Pause after them (ms): at most 10000");
+        type_in(Field::PastePause, "", cx);
+        assert_eq!(
+            (saved(cx).paste_line_ms, saved(cx).paste_block),
+            (Some(250), None)
+        );
+        type_in(Field::PasteLine, "", cx);
         focus(&ed, Stop::Group(Group::Bell), cx);
         cx.simulate_keystrokes("right");
         assert_eq!(saved(cx).bell, Some(BellMode::Off));

@@ -688,6 +688,12 @@ src = "add host server ssh rdp vnc serial"
 tgt = "добавить хост сервер ssh rdp vnc com-порт"
 draft = "machine"
 
+[msg.069e1396eb4190e8]
+ctx = "slow paste"
+src = "The prompt"
+tgt = "Приглашение"
+draft = "machine"
+
 [msg.06a91ddeb9457ffa]
 src = "{key} copies only outside PROD sessions:"
 tgt = "{key} копирует только когда сессия не PROD:"
@@ -1799,6 +1805,11 @@ draft = "machine"
 ctx = "web"
 src = "Back"
 tgt = "Назад"
+draft = "machine"
+
+[msg.132bb3a04690c77a]
+src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
+tgt = "Вставка остановлена внутри строки {line} из {lines}. Начало этой строки отправлено."
 draft = "machine"
 
 [msg.132e23b545821180]
@@ -3351,6 +3362,12 @@ src = "Every program has its client."
 tgt = "У каждой программы уже есть клиент."
 draft = "machine"
 
+[msg.22bb968e3d0adf8b]
+ctx = "placeholder, slow paste"
+src = "whole line"
+tgt = "вся строка"
+draft = "machine"
+
 [msg.22cbc4b8e4c3eea9]
 src = "Even"
 tgt = "Чётная"
@@ -3798,6 +3815,11 @@ src = "invalid host `{host}`"
 tgt = "недопустимый хост `{host}`"
 draft = "machine"
 
+[msg.276245d9709afa06]
+src = "Pause after them (ms)"
+tgt = "Пауза после них (мс)"
+draft = "machine"
+
 [msg.276674a651429e6c]
 ctx = "file dialog"
 src = "Upload"
@@ -3950,6 +3972,11 @@ draft = "machine"
 ctx = "tunnel form title"
 src = "Edit tunnel"
 tgt = "Изменить туннель"
+draft = "machine"
+
+[msg.28b6d94f6a5cff83]
+src = "Your typing is not sent until it ends; Esc stops it."
+tgt = "До её конца набранное не отправляется; Esc остановит вставку."
 draft = "machine"
 
 [msg.28bb523c2de3f222]
@@ -5773,6 +5800,12 @@ src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to
 tgt = "Через SSH-туннель до «{via}» отправляется только слабое (DES) подтверждение пароля, затем без шифрования до {address}; сессия после этого читается в той сети."
 draft = "machine"
 
+[msg.3c6ca22447164c73]
+ctx = "slow paste"
+src = "Stop"
+tgt = "Остановить"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "Папка загрузок"
@@ -5946,6 +5979,11 @@ src_other = "{n} files done"
 tgt_one = "{n} файл готов"
 tgt_few = "{n} файла готово"
 tgt_many = "{n} файлов готово"
+draft = "machine"
+
+[msg.3e00081fb90d168b]
+src = "{what}: at most {max}"
+tgt = "{what}: не больше {max}"
 draft = "machine"
 
 [msg.3e01c6264b71d0af]
@@ -6258,6 +6296,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Database"
 tgt = "База данных"
+draft = "machine"
+
+[msg.40c651f07d77cc54]
+src = "The paste stopped after line {line} of {lines}."
+tgt = "Вставка остановлена после строки {line} из {lines}."
 draft = "machine"
 
 [msg.40d10221b2176ee3]
@@ -8230,6 +8273,11 @@ src = "Sessions sidebar"
 tgt = "Боковая панель сессий"
 draft = "machine"
 
+[msg.54bbea253a3d184d]
+src = "Not sent: a paste is still running here (Esc stops it)"
+tgt = "Не отправлено: здесь ещё идёт вставка (Esc остановит её)"
+draft = "machine"
+
 [msg.54c1fa6360804b6a]
 src = "EXPIRED {when}"
 tgt = "ИСТЁК {when}"
@@ -8860,6 +8908,11 @@ draft = "machine"
 ctx = "settings"
 src = "Environment labels"
 tgt = "Метки окружений"
+draft = "machine"
+
+[msg.5ad4879596654eca]
+src = "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
+tgt = "Эхо: устройство показывает строку до отправки Enter. Приглашение: оно ещё и ждёт следующую команду. Если этого нет 10 секунд, вставка останавливается и ждёт вас."
 draft = "machine"
 
 [msg.5af26e15f7ef54b0]
@@ -10744,6 +10797,11 @@ src = "Full screen"
 tgt = "Полноэкранный режим"
 draft = "machine"
 
+[msg.6f6b3858d87a642e]
+src = "Slow paste, for consoles that lose pasted text"
+tgt = "Медленная вставка, для консолей, которые теряют вставленный текст"
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "Сохраняю пароли ({store})…"
@@ -11386,6 +11444,11 @@ draft = "machine"
 [msg.76092a7b5f8ae83c]
 src = "The certificate is checked before the key is used."
 tgt = "Сертификат проверяется до использования ключа."
+draft = "machine"
+
+[msg.7614a9563681dee6]
+src = "Pasting slowly: {line} of {lines} lines sent"
+tgt = "Медленная вставка: отправлено строк {line} из {lines}"
 draft = "machine"
 
 [msg.7617837b23f6ccb9]
@@ -12333,6 +12396,12 @@ draft = "machine"
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} получил второе подключение: его вкладка ещё входила вместе с остальными."
+draft = "machine"
+
+[msg.7f671a5e669b303c]
+ctx = "slow paste"
+src = "Nothing"
+tgt = "Ничего"
 draft = "machine"
 
 [msg.7f84954c7b27640b]
@@ -13459,6 +13528,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Copied"
 tgt = "Скопировано"
+draft = "machine"
+
+[msg.8c873996119431ce]
+ctx = "slow paste"
+src = "Go on"
+tgt = "Продолжить"
 draft = "machine"
 
 [msg.8c929023895974ae]
@@ -14748,6 +14823,12 @@ draft = "machine"
 [msg.9a235e5df20e1978]
 src = "Text pointer over the terminal"
 tgt = "Текстовый указатель в терминале"
+draft = "machine"
+
+[msg.9a32e93a0869854b]
+ctx = "slow paste"
+src = "The echo"
+tgt = "Эхо"
 draft = "machine"
 
 [msg.9a4a8a47a48b7382]
@@ -16253,6 +16334,11 @@ src = "Duplicate, new sign-in"
 tgt = "Дублировать, новый вход"
 draft = "machine"
 
+[msg.a91729f99d210d54]
+src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
+tgt = "Вставка ждёт: устройство не показывает отправленное (строк {line} из {lines}). Enter продолжит."
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "Показаны первые {key} из {cards} карточек. Сузьте выбор поиском или посмотрите все хосты списком."
@@ -16406,6 +16492,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Turkish"
 tgt = "Турецкая"
+draft = "machine"
+
+[msg.ab253f4d753e4961]
+src = "Pause after each line (ms)"
+tgt = "Пауза после строки (мс)"
 draft = "machine"
 
 [msg.ab29a2577dc128b4]
@@ -17688,6 +17779,11 @@ src = "Ctrl+C copies the selection"
 tgt = "Ctrl+C копирует выделение"
 draft = "machine"
 
+[msg.b77a7ad65601976f]
+src = "Next line waits for"
+tgt = "Следующая строка ждёт"
+draft = "machine"
+
 [msg.b780cc67ca0e82eb]
 ctx = "details toggle"
 src = "Details"
@@ -17726,6 +17822,11 @@ draft = "machine"
 ctx = "address then stage"
 src = "{address} {stage}"
 tgt = "{address} {stage}"
+draft = "machine"
+
+[msg.b7df4f5cfab3d6ae]
+src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
+tgt = "Вставка ждёт приглашения (отправлено строк {line} из {lines}). Можно набрать ответ."
 draft = "machine"
 
 [msg.b7e37a84e7456c1a]
@@ -18493,6 +18594,11 @@ draft = "machine"
 [msg.bfdb7dc20e8fbf44]
 src = "Trust and test"
 tgt = "Доверять и проверить"
+draft = "machine"
+
+[msg.bfe9c7eeaac9fe37]
+src = "Characters at once"
+tgt = "Символов за раз"
 draft = "machine"
 
 [msg.bfeb04afcd620bab]
@@ -24985,6 +25091,11 @@ draft = "machine"
 [msg.fea89381c9b89648]
 src = "VNC viewer program"
 tgt = "Программа VNC-клиента"
+draft = "machine"
+
+[msg.fea934f7ddad75fe]
+src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
+tgt = "Не всё, что набиралось в других панелях во время медленной вставки, отправлено сюда: было слишком много, чтобы сохранить."
 draft = "machine"
 
 [msg.feae0e3714b49641]

@@ -664,6 +664,12 @@ ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.069e1396eb4190e8]
+kind = "plain"
+ctx = "slow paste"
+src = "The prompt"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.06a91ddeb9457ffa]
 kind = "safety"
 src = "{key} copies only outside PROD sessions:"
@@ -1755,6 +1761,11 @@ kind = "plain"
 ctx = "web"
 src = "Back"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.132bb3a04690c77a]
+kind = "plain"
+src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.132e23b545821180]
 kind = "safety"
@@ -3289,6 +3300,12 @@ kind = "plain"
 src = "Every program has its client."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.22bb968e3d0adf8b]
+kind = "plain"
+ctx = "placeholder, slow paste"
+src = "whole line"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.22cbc4b8e4c3eea9]
 kind = "plain"
 src = "Even"
@@ -3721,6 +3738,11 @@ kind = "plain"
 src = "invalid host `{host}`"
 files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs"]
 
+[msg.276245d9709afa06]
+kind = "plain"
+src = "Pause after them (ms)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.276674a651429e6c]
 kind = "plain"
 ctx = "file dialog"
@@ -3872,6 +3894,11 @@ kind = "plain"
 ctx = "tunnel form title"
 src = "Edit tunnel"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.28b6d94f6a5cff83]
+kind = "plain"
+src = "Your typing is not sent until it ends; Esc stops it."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.28bb523c2de3f222]
 kind = "plain"
@@ -5661,6 +5688,12 @@ kind = "safety"
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to “{via}”, then unencrypted to {address}; the session after it is readable on that network."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.3c6ca22447164c73]
+kind = "button"
+ctx = "slow paste"
+src = "Stop"
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.3c76ec088bfc8737]
 kind = "plain"
 src = "Download folder"
@@ -5829,6 +5862,11 @@ kind = "plain"
 src_one = "{n} file done"
 src_other = "{n} files done"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.3e00081fb90d168b]
+kind = "plain"
+src = "{what}: at most {max}"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.3e01c6264b71d0af]
 kind = "button"
@@ -6131,6 +6169,11 @@ kind = "plain"
 ctx = "session icon"
 src = "Database"
 files = ["apps/desktop/src/session_icons.rs"]
+
+[msg.40c651f07d77cc54]
+kind = "plain"
+src = "The paste stopped after line {line} of {lines}."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.40d10221b2176ee3]
 kind = "plain"
@@ -8074,6 +8117,11 @@ kind = "plain"
 src = "Sessions sidebar"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.54bbea253a3d184d]
+kind = "plain"
+src = "Not sent: a paste is still running here (Esc stops it)"
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.54c1fa6360804b6a]
 kind = "plain"
 src = "EXPIRED {when}"
@@ -8689,6 +8737,11 @@ kind = "plain"
 ctx = "settings"
 src = "Environment labels"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.5ad4879596654eca]
+kind = "plain"
+src = "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.5af26e15f7ef54b0]
 kind = "plain"
@@ -10536,6 +10589,11 @@ ctx = "view menu"
 src = "Full screen"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.6f6b3858d87a642e]
+kind = "plain"
+src = "Slow paste, for consoles that lose pasted text"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.6f8bab9a4a67a383]
 kind = "plain"
 src = "Storing the passwords in the {store}…"
@@ -11169,6 +11227,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "The certificate is checked before the key is used."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.7614a9563681dee6]
+kind = "plain"
+src = "Pasting slowly: {line} of {lines} lines sent"
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.7617837b23f6ccb9]
 kind = "plain"
@@ -12099,6 +12162,12 @@ files = ["apps/desktop/src/palette.rs"]
 kind = "plain"
 src = "{name} got a second connection: its tab was still signing in with the others."
 files = ["apps/desktop/src/pane_move.rs"]
+
+[msg.7f671a5e669b303c]
+kind = "plain"
+ctx = "slow paste"
+src = "Nothing"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.7f84954c7b27640b]
 kind = "plain"
@@ -13212,6 +13281,12 @@ kind = "button"
 ctx = "network tools"
 src = "Copied"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.8c873996119431ce]
+kind = "button"
+ctx = "slow paste"
+src = "Go on"
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.8c929023895974ae]
 kind = "plain"
@@ -14475,6 +14550,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Text pointer over the terminal"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.9a32e93a0869854b]
+kind = "plain"
+ctx = "slow paste"
+src = "The echo"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.9a4a8a47a48b7382]
 kind = "plain"
@@ -15951,6 +16032,11 @@ kind = "plain"
 src = "Duplicate, new sign-in"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.a91729f99d210d54]
+kind = "plain"
+src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.a9201c388ff23e14]
 kind = "plain"
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
@@ -16103,6 +16189,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Turkish"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.ab253f4d753e4961]
+kind = "plain"
+src = "Pause after each line (ms)"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ab29a2577dc128b4]
 kind = "plain"
@@ -17352,6 +17443,11 @@ kind = "plain"
 src = "Ctrl+C copies the selection"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.b77a7ad65601976f]
+kind = "plain"
+src = "Next line waits for"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.b780cc67ca0e82eb]
 kind = "plain"
 ctx = "details toggle"
@@ -17391,6 +17487,11 @@ kind = "plain"
 ctx = "address then stage"
 src = "{address} {stage}"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.b7df4f5cfab3d6ae]
+kind = "plain"
+src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.b7e37a84e7456c1a]
 kind = "plain"
@@ -18147,6 +18248,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 src = "Trust and test"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.bfe9c7eeaac9fe37]
+kind = "plain"
+src = "Characters at once"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.bfeb04afcd620bab]
 kind = "plain"
@@ -24512,6 +24618,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "VNC viewer program"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.fea934f7ddad75fe]
+kind = "plain"
+src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.feae0e3714b49641]
 kind = "plain"

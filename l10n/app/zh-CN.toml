@@ -673,6 +673,12 @@ src = "add host server ssh rdp vnc serial"
 tgt = "添加 主机 服务器 ssh rdp vnc 串口"
 draft = "machine"
 
+[msg.069e1396eb4190e8]
+ctx = "slow paste"
+src = "The prompt"
+tgt = "提示符"
+draft = "machine"
+
 [msg.06a91ddeb9457ffa]
 src = "{key} copies only outside PROD sessions:"
 tgt = "{key} 仅在非 PROD 会话中复制："
@@ -1763,6 +1769,11 @@ draft = "machine"
 ctx = "web"
 src = "Back"
 tgt = "后退"
+draft = "machine"
+
+[msg.132bb3a04690c77a]
+src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
+tgt = "粘贴在第 {line} 行（共 {lines} 行）中间停止。该行的开头已发送。"
 draft = "machine"
 
 [msg.132e23b545821180]
@@ -3296,6 +3307,12 @@ src = "Every program has its client."
 tgt = "每个程序都已有客户端。"
 draft = "machine"
 
+[msg.22bb968e3d0adf8b]
+ctx = "placeholder, slow paste"
+src = "whole line"
+tgt = "整行"
+draft = "machine"
+
 [msg.22cbc4b8e4c3eea9]
 src = "Even"
 tgt = "偶"
@@ -3728,6 +3745,11 @@ src = "invalid host `{host}`"
 tgt = "主机无效 `{host}`"
 draft = "machine"
 
+[msg.276245d9709afa06]
+src = "Pause after them (ms)"
+tgt = "其后暂停（毫秒）"
+draft = "machine"
+
 [msg.276674a651429e6c]
 ctx = "file dialog"
 src = "Upload"
@@ -3878,6 +3900,11 @@ draft = "machine"
 ctx = "tunnel form title"
 src = "Edit tunnel"
 tgt = "编辑隧道"
+draft = "machine"
+
+[msg.28b6d94f6a5cff83]
+src = "Your typing is not sent until it ends; Esc stops it."
+tgt = "结束前您的输入不会发送；按 Esc 停止。"
 draft = "machine"
 
 [msg.28bb523c2de3f222]
@@ -5667,6 +5694,12 @@ src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to
 tgt = "通过 SSH 隧道到“{via}”只发送密码的弱（DES）证明，随后未加密地发送到 {address}；之后的会话在该网络上是可读的。"
 draft = "machine"
 
+[msg.3c6ca22447164c73]
+ctx = "slow paste"
+src = "Stop"
+tgt = "停止"
+draft = "machine"
+
 [msg.3c76ec088bfc8737]
 src = "Download folder"
 tgt = "下载文件夹"
@@ -5834,6 +5867,11 @@ draft = "machine"
 src_one = "{n} file done"
 src_other = "{n} files done"
 tgt_other = "已完成 {n} 个文件"
+draft = "machine"
+
+[msg.3e00081fb90d168b]
+src = "{what}: at most {max}"
+tgt = "{what}：最大 {max}"
 draft = "machine"
 
 [msg.3e01c6264b71d0af]
@@ -6136,6 +6174,11 @@ draft = "machine"
 ctx = "session icon"
 src = "Database"
 tgt = "数据库"
+draft = "machine"
+
+[msg.40c651f07d77cc54]
+src = "The paste stopped after line {line} of {lines}."
+tgt = "粘贴在第 {line} 行（共 {lines} 行）之后停止。"
 draft = "machine"
 
 [msg.40d10221b2176ee3]
@@ -8080,6 +8123,11 @@ src = "Sessions sidebar"
 tgt = "会话侧边栏"
 draft = "machine"
 
+[msg.54bbea253a3d184d]
+src = "Not sent: a paste is still running here (Esc stops it)"
+tgt = "未发送：此处仍在粘贴（按 Esc 停止）"
+draft = "machine"
+
 [msg.54c1fa6360804b6a]
 src = "EXPIRED {when}"
 tgt = "已过期 {when}"
@@ -8694,6 +8742,11 @@ draft = "machine"
 ctx = "settings"
 src = "Environment labels"
 tgt = "环境标签"
+draft = "machine"
+
+[msg.5ad4879596654eca]
+src = "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
+tgt = "回显：设备先显示该行，然后才发送 Enter。提示符：设备还会请求下一条命令。如果 10 秒内没有出现，粘贴会停下来等您。"
 draft = "machine"
 
 [msg.5af26e15f7ef54b0]
@@ -10540,6 +10593,11 @@ src = "Full screen"
 tgt = "全屏"
 draft = "machine"
 
+[msg.6f6b3858d87a642e]
+src = "Slow paste, for consoles that lose pasted text"
+tgt = "慢速粘贴，用于会丢失粘贴文本的控制台"
+draft = "machine"
+
 [msg.6f8bab9a4a67a383]
 src = "Storing the passwords in the {store}…"
 tgt = "正在保存密码（{store}）…"
@@ -11172,6 +11230,11 @@ draft = "machine"
 [msg.76092a7b5f8ae83c]
 src = "The certificate is checked before the key is used."
 tgt = "使用密钥之前会先检查证书。"
+draft = "machine"
+
+[msg.7614a9563681dee6]
+src = "Pasting slowly: {line} of {lines} lines sent"
+tgt = "慢速粘贴：已发送 {line}/{lines} 行"
 draft = "machine"
 
 [msg.7617837b23f6ccb9]
@@ -12101,6 +12164,12 @@ draft = "machine"
 [msg.7f4d1c743e2161b1]
 src = "{name} got a second connection: its tab was still signing in with the others."
 tgt = "{name} 使用了第二个连接：它的标签页仍在与其他标签页一起登录。"
+draft = "machine"
+
+[msg.7f671a5e669b303c]
+ctx = "slow paste"
+src = "Nothing"
+tgt = "不等待"
 draft = "machine"
 
 [msg.7f84954c7b27640b]
@@ -13211,6 +13280,12 @@ draft = "machine"
 ctx = "network tools"
 src = "Copied"
 tgt = "已复制"
+draft = "machine"
+
+[msg.8c873996119431ce]
+ctx = "slow paste"
+src = "Go on"
+tgt = "继续"
 draft = "machine"
 
 [msg.8c929023895974ae]
@@ -14474,6 +14549,12 @@ draft = "machine"
 [msg.9a235e5df20e1978]
 src = "Text pointer over the terminal"
 tgt = "终端上显示文本指针"
+draft = "machine"
+
+[msg.9a32e93a0869854b]
+ctx = "slow paste"
+src = "The echo"
+tgt = "回显"
 draft = "machine"
 
 [msg.9a4a8a47a48b7382]
@@ -15951,6 +16032,11 @@ src = "Duplicate, new sign-in"
 tgt = "复制并重新登录"
 draft = "machine"
 
+[msg.a91729f99d210d54]
+src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
+tgt = "粘贴在等待：设备没有显示已发送的内容（{line}/{lines} 行）。按 Enter 继续。"
+draft = "machine"
+
 [msg.a9201c388ff23e14]
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
 tgt = "显示前 {key} 张卡片，共 {cards} 张。请搜索以缩小范围，或在列表中查看所有主机。"
@@ -16102,6 +16188,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Turkish"
 tgt = "土耳其文"
+draft = "machine"
+
+[msg.ab253f4d753e4961]
+src = "Pause after each line (ms)"
+tgt = "每行后暂停（毫秒）"
 draft = "machine"
 
 [msg.ab29a2577dc128b4]
@@ -17352,6 +17443,11 @@ src = "Ctrl+C copies the selection"
 tgt = "Ctrl+C 复制所选内容"
 draft = "machine"
 
+[msg.b77a7ad65601976f]
+src = "Next line waits for"
+tgt = "下一行等待"
+draft = "machine"
+
 [msg.b780cc67ca0e82eb]
 ctx = "details toggle"
 src = "Details"
@@ -17390,6 +17486,11 @@ draft = "machine"
 ctx = "address then stage"
 src = "{address} {stage}"
 tgt = "{address} {stage}"
+draft = "machine"
+
+[msg.b7df4f5cfab3d6ae]
+src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
+tgt = "粘贴在等待提示符（已发送 {line}/{lines} 行）。您可以输入回答。"
 draft = "machine"
 
 [msg.b7e37a84e7456c1a]
@@ -18145,6 +18246,11 @@ draft = "machine"
 [msg.bfdb7dc20e8fbf44]
 src = "Trust and test"
 tgt = "信任并测试"
+draft = "machine"
+
+[msg.bfe9c7eeaac9fe37]
+src = "Characters at once"
+tgt = "每次字符数"
 draft = "machine"
 
 [msg.bfeb04afcd620bab]
@@ -24509,6 +24615,11 @@ draft = "machine"
 [msg.fea89381c9b89648]
 src = "VNC viewer program"
 tgt = "VNC 查看器程序"
+draft = "machine"
+
+[msg.fea934f7ddad75fe]
+src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
+tgt = "慢速粘贴期间在其他窗格中输入的内容没有全部发送到此处：内容过多，无法保留。"
 draft = "machine"
 
 [msg.feae0e3714b49641]

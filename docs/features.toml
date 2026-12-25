@@ -2108,8 +2108,8 @@ id = "TERM-104"
 name = "Paste pacing for slow devices: per-line / per-chunk delay and wait-for-echo mode"
 area = "terminal"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#4_9"
 acceptance = '''
@@ -2120,7 +2120,7 @@ acceptance = '''
 Regression requirements: REG-036
 '''
 wave = 2
-notes = "MobaXterm 'Paste delay' per session (docs §4.9, changelog 9.2). Critical for serial consoles and network gear."
+notes = "MobaXterm 'Paste delay' per session (docs §4.9, changelog 9.2). Critical for serial consoles and network gear. 2026-12-25: crates/terminal/src/paced.rs decides (no clock, no session; bytes not taken are offered again, a pause begins when the bytes left), apps/desktop/src/slow_paste.rs has the timer and the card; `[session.terminal] paste_line_ms, paste_block, paste_block_ms, paste_wait`. Echo or prompt missing for 10 s: it waits for the user, never goes on by itself. Typing is held back (a key in the middle of a line would corrupt it), Esc and Ctrl+C stop it, keys go through while a program asks something. After a stop nothing more is sent, except the closing mark of a bracketed paste. Not tried on a real console."
 
 [[feature]]
 id = "TERM-105"
