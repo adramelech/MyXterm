@@ -249,6 +249,19 @@ fn a_selection_dragged_past_the_edge_goes_on(cx: &mut TestAppContext) {
     );
 }
 
+/// An address that the pane's edge cuts opens whole, never the part in sight.
+#[gpui::test]
+fn a_click_on_a_cut_address_means_the_whole_one(cx: &mut TestAppContext) {
+    let url = format!("https://web.example/{}", "p".repeat(200));
+    let (term, _wire, cx) = pane(cx, format!("see {url} there\r\n").as_bytes());
+    toggle(&term, cx);
+    let at = at(&term, cx, 40.0, 0.0);
+    cx.simulate_click(at, Modifiers::secondary_key());
+    cx.run_until_parked();
+    let card = term.read_with(cx, |t, _| t.link_card.as_ref().map(|c| c.uri.clone()));
+    assert_eq!(card, Some(url));
+}
+
 /// Typing, the input method's place and a reconnect.
 #[gpui::test]
 fn the_typed_line_stays_in_sight_and_the_switch_over_a_reconnect(cx: &mut TestAppContext) {

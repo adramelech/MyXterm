@@ -916,3 +916,78 @@ impl Session {
         Some((link, marks::strip(text.into_iter().collect()), a, b))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alacritty_terminal::event::VoidListener;
+    use alacritty_terminal::term::Config;
+    use alacritty_terminal::term::test::TermSize;
+    use alacritty_terminal::vte::ansi::Processor;
+    use std::time::Instant;
+
+    /// `rows` rows of scrollback, full: lines of three rows and of one, in turn.
+    fn full(rows: usize) -> (Term<VoidListener>, State) {
+        let config = Config {
+            scrolling_history: rows,
+            ..Config::default()
+        };
+        let mut t = Term::new(config, &TermSize::new(40, 50), VoidListener);
+        let mut parser: Processor = Processor::new();
+        for i in 0..rows / 4 + 50 {
+            let line = format!("{i:06}{}\r\nshort\r\n", "x".repeat(94));
+            parser.advance(&mut t, line.as_bytes());
+        }
+        assert_eq!(t.grid().history_size(), rows);
+        let s = State {
+            limit: rows,
+            ..State::default()
+        };
+        (t, s)
+    }
+
+    /// Ten times the scrollback sessions have: every step moves by one line, down to the oldest one and back.
+    #[test]
+    fn a_scrollback_of_100_000_rows_is_walked_line_by_line() {
+        let (mut t, mut s) = full(100_000);
+        let live = view(&mut t, &mut s).lines[0];
+        for by in [1, 20_000, 100_000] {
+            let before = view(&mut t, &mut s).lines[0].first;
+            scroll(&mut t, &mut s, by);
+            let v = view(&mut t, &mut s);
+            assert_eq!(v.lines.len(), 50);
+            let lines = (v.lines[0].first + 1..=before)
+                .filter(|r| !wraps(&t, r - 1))
+                .count();
+            assert!(lines == by as usize || v.lines[0].first == topmost(&t));
+        }
+        assert_eq!(view(&mut t, &mut s).lines[0].first, topmost(&t));
+        scroll(&mut t, &mut s, -100_000);
+        assert_eq!(view(&mut t, &mut s).lines[0], live);
+    }
+
+    #[test]
+    #[ignore = "a measurement: cargo test --release -p myxterm-terminal --lib long_lines -- --ignored --nocapture"]
+    fn cost_of_a_step_by_depth() {
+        for rows in [10_000, 100_000] {
+            let (mut t, mut s) = full(rows);
+            for depth in [0, rows / 4, rows / 2 - 100] {
+                scroll(&mut t, &mut s, -i32::MAX);
+                scroll(&mut t, &mut s, i32::try_from(depth).unwrap());
+                let mut us: Vec<f64> = (0..2000)
+                    .map(|i| {
+                        let start = Instant::now();
+                        scroll(&mut t, &mut s, if i % 2 == 0 { 3 } else { -3 });
+                        std::hint::black_box(view(&mut t, &mut s));
+                        start.elapsed().as_secs_f64() * 1e6
+                    })
+                    .collect();
+                us.sort_by(f64::total_cmp);
+                println!(
+                    "{rows:>6} rows, {depth:>5} lines up: median {:.1} us, p95 {:.1} us",
+                    us[1000], us[1900]
+                );
+            }
+        }
+    }
+}

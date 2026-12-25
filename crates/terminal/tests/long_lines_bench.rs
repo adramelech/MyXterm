@@ -79,28 +79,12 @@ fn cost_of_a_snapshot_without_wrapping() {
             measure("  scrolled 3000 lines up", &m.session);
             let _ = m.session.find("shim", Default::default());
             measure("  with a search", &m.session);
+            m.session.set_long_lines(false);
+            measure("  with a search, wrapped", &m.session);
         }
     }
     let mut m = Mem::open(200, 50);
     m.write("0123456789".repeat(200 * 1100));
     m.session.set_long_lines(true);
     measure("one line of 11,000 rows", &m.session);
-}
-
-/// The view over a scrollback ten times the one sessions have costs the same: it only reads the rows in view.
-#[test]
-#[ignore = "a measurement"]
-fn a_step_back_costs_the_same_anywhere() {
-    let (_, m) = screens().into_iter().nth(1).unwrap();
-    m.session.set_long_lines(true);
-    for depth in [0, 1000, 2400] {
-        m.session.scroll_to_bottom();
-        m.session.scroll(depth);
-        let start = Instant::now();
-        for _ in 0..1000 {
-            m.session.scroll(1);
-            m.session.scroll(-1);
-        }
-        println!("{depth:>5} lines up: {:?} a step", start.elapsed() / 2000);
-    }
 }
