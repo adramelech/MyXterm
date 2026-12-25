@@ -23,3 +23,5 @@ serde_json = "1"
 
 [dev-dependencies]
 myxterm-alloc-count = { path = "../alloc-count" }
+# S3 sessions: what `s3::S3Options::check` accepts is what the protocol crate can connect to.
+myxterm-s3 = { path = "../s3" }

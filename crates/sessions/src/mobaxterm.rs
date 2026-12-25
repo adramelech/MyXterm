@@ -476,7 +476,8 @@ impl Parser<'_> {
             | Kind::Telnet
             | Kind::Mosh
             | Kind::Web
-            | Kind::Ftp => (field(5), String::new()),
+            | Kind::Ftp
+            | Kind::S3 => (field(5), String::new()),
         };
         if !gw_hosts.replace('|', "").trim().is_empty() {
             return self.skip(
@@ -521,7 +522,8 @@ impl Parser<'_> {
             | Kind::Telnet
             | Kind::Mosh
             | Kind::Web
-            | Kind::Ftp => {
+            | Kind::Ftp
+            | Kind::S3 => {
                 if field(4) == "-1" {
                     *self.unsupported.entry("VNC view only").or_default() += 1;
                 }

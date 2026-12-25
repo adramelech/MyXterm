@@ -16,6 +16,7 @@ pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
 pub mod putty;
+pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
 pub mod web;
@@ -63,6 +64,9 @@ pub enum Kind {
     /// Files over FTP or FTPS, opened in a Commander tab (PROTO-006, issue #474): `host`, `user`, `port` (default
     /// 21), `ftp`. A file with one is file version 4 ([`FILE_VERSION`]).
     Ftp,
+    /// Files in S3 buckets (PROTO-007): `s3`, `user` (the access key ID), and for an S3-compatible server `host` and
+    /// `port`. A file with one is file version 5 ([`FILE_VERSION`]).
+    S3,
 }
 
 impl Kind {
@@ -82,6 +86,7 @@ impl Kind {
             Kind::Mosh => "Mosh",
             Kind::Web => "Web",
             Kind::Ftp => "FTP",
+            Kind::S3 => "S3",
         }
     }
 
@@ -101,6 +106,11 @@ impl Kind {
     /// tunnel or proxy carrier.
     pub fn is_ftp(self) -> bool {
         self == Kind::Ftp
+    }
+
+    /// An S3 session: files only, as [`Kind::is_ftp`].
+    pub fn is_s3(self) -> bool {
+        self == Kind::S3
     }
 }
 
@@ -1072,6 +1082,9 @@ pub struct Entry {
     /// FTP sessions (PROTO-006): `[session.ftp]`, written only when set.
     #[serde(default, skip_serializing_if = "ftp::FtpOptions::is_default")]
     pub ftp: ftp::FtpOptions,
+    /// S3 sessions (PROTO-007): `[session.s3]`, written only when set.
+    #[serde(default, skip_serializing_if = "s3::S3Options::is_default")]
+    pub s3: s3::S3Options,
     #[serde(default, skip_serializing_if = "is_false")]
     pub favorite: bool,
     /// Terminal sessions: this session's logging (TERM-014). Default = follow Settings → Logging.
@@ -1293,6 +1306,7 @@ impl Entry {
                     self.port.unwrap_or(ftp::DEFAULT_PORT)
                 );
             }
+            Kind::S3 => return self.s3.label(&self.host, self.port),
             Kind::Ssh | Kind::Mosh => {}
         }
         let mut s = String::new();
@@ -1416,11 +1430,14 @@ fn merge_looks(
 /// (`Store::load` fails, the app keeps no store and never writes; checked at tag v0.1.3).
 /// 4: an FTP session (`kind = "ftp"`, PROTO-006). The same holds for builds up to 0.1.5 (checked at tag v0.1.5): such
 /// an entry is never opened as SSH there, and the file is not changed.
-pub const FILE_VERSION: u32 = 4;
+/// 5: an S3 session (`kind = "s3"`, PROTO-007), refused by builds with FTP but without S3 in the same way.
+pub const FILE_VERSION: u32 = 5;
 
 /// The version a file with these sessions and explicit folders is written as (see [`FILE_VERSION`]).
 fn version_for(entries: &[Entry], folders: &[Vec<String>]) -> u32 {
-    if entries.iter().any(|e| e.kind == Kind::Ftp) {
+    if entries.iter().any(|e| e.kind == Kind::S3) {
+        5
+    } else if entries.iter().any(|e| e.kind == Kind::Ftp) {
         4
     } else if entries.iter().any(|e| e.kind == Kind::Web) {
         3
@@ -2839,6 +2856,104 @@ folder = "/srv/www"
         // An unknown protection is refused with the whole file, never read as one of the known ones.
         let odd = FTP_FIXTURE.replace("\"plain\"", "\"implicit_tls\"");
         assert!(parse_file(&p, odd.as_bytes()).is_err());
+    }
+
+    /// PROTO-007: an S3 session as this build writes it.
+    const S3_FIXTURE: &str = r#"# MyXterm saved sessions. No passwords or keys are stored here.
+
+version = 5
+
+[[session]]
+id = "s-s3-1"
+name = "backups"
+folder = []
+host = "nas.example"
+user = "EXAMPLEKEYID"
+port = 9000
+kind = "s3"
+
+[session.s3]
+service = "custom"
+region = "garage"
+security = "plain"
+addressing = "virtual_host"
+bucket = "backups"
+folder = "2026/december"
+"#;
+
+    #[test]
+    fn s3_sessions_round_trip_as_version_5_and_say_what_they_are() {
+        let p = tmp("s3-v5");
+        std::fs::create_dir_all(p.parent().expect("parent")).expect("mkdir");
+        std::fs::write(&p, S3_FIXTURE).expect("write");
+        let mut s = Store::load(&p).expect("a version-5 file loads");
+        assert!(!s.read_only());
+        let e = &s.entries()[0];
+        assert!(e.kind.is_s3());
+        assert_eq!(e.s3.check(&e.host, e.port), Ok(()));
+        assert_eq!(e.label(), "s3 http nas.example:9000/backups");
+        assert_eq!(
+            file_text(s.entries(), &[], &Vec::new()).expect("text"),
+            S3_FIXTURE,
+            "round trip"
+        );
+        s.remove("s-s3-1").expect("remove");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(
+            text.contains("version = 1") && !text.contains("s3"),
+            "{text}"
+        );
+
+        let mut e = entry("cloud", "", None, None);
+        e.kind = Kind::S3;
+        e.s3.region = "eu-central-1".into();
+        s.add(e).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(
+            text.contains("version = 5") && text.contains("service = \"aws\""),
+            "{text}"
+        );
+        assert!(
+            !text.contains("security") && !text.contains("bucket"),
+            "{text}"
+        );
+        let again = Store::load(&p).expect("load");
+        assert_eq!(again.entries(), s.entries());
+        assert_eq!(again.entries()[0].label(), "s3 AWS eu-central-1");
+
+        // Which server, how it is protected, and anything this build doesn't know: refused, never guessed.
+        for (from, to) in [
+            ("service = \"custom\"\n", ""),
+            ("\"custom\"", "\"minio\""),
+            ("\"plain\"", "\"none\""),
+            ("region = \"garage\"\n", ""),
+            ("bucket =", "secret_key ="),
+        ] {
+            let odd = S3_FIXTURE.replace(from, to);
+            assert!(parse_file(&p, odd.as_bytes()).is_err(), "{to:?}");
+        }
+    }
+
+    /// A build with FTP and without S3 has this closed `Kind`.
+    #[test]
+    fn a_kind_without_s3_refuses_an_s3_session() {
+        #[derive(Deserialize, Debug, Default)]
+        #[serde(rename_all = "snake_case")]
+        #[allow(dead_code)]
+        enum Before {
+            #[default]
+            Ssh,
+            Web,
+            Ftp,
+        }
+        #[derive(Deserialize, Debug)]
+        #[allow(dead_code)]
+        struct E {
+            #[serde(default)]
+            kind: Before,
+        }
+        assert!(toml::from_str::<E>("kind = \"s3\"").is_err());
+        assert!(toml::from_str::<E>("kind = \"ftp\"").is_ok());
     }
 
     /// Review m6: builds up to 0.1.5 have a closed `Kind` without `ftp` (this is that enum, copied from tag v0.1.5).
