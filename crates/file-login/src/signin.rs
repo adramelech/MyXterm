@@ -805,6 +805,17 @@ mod tests {
                 }))
             ));
             assert!(!s.holds_login());
+
+            // Not readable at all: that is no "nothing pinned" either.
+            std::fs::remove_file(dir.path().join("pins.txt")).unwrap();
+            std::fs::create_dir(dir.path().join("pins.txt")).unwrap();
+            s.begin(false);
+            assert!(matches!(
+                s.typed(typed(), false),
+                Some(Step::Ask(Ask::Connect {
+                    note: Some(Note::PinsUnreadable { .. })
+                }))
+            ));
         }
     }
 

@@ -991,12 +991,23 @@ fn prod_delete(cx: &mut TestAppContext, p: Proto) {
     ui.cx.update(|window, cx| window.focus(&focus, cx));
     ui.keys("enter");
     assert!(mock.get("old/a.txt").is_some(), "no default on PROD");
+    // The card counts what is in the folder first; until then Delete does nothing.
+    let start = Instant::now();
+    while !v.read_with(ui.cx, |v, _| v.card_ready_for_test()) {
+        assert!(start.elapsed() < Duration::from_secs(20), "counted");
+        std::thread::sleep(Duration::from_millis(10));
+        ui.cx.run_until_parked();
+    }
     // To the last button (Delete): the first Enter arms, the second deletes.
     for _ in 0..actions {
         ui.keys("tab");
     }
     ui.keys("enter");
     ui.cx.run_until_parked();
+    assert!(
+        v.read_with(ui.cx, |v, _| v.card_ready_for_test()),
+        "armed only: the card is still there"
+    );
     assert!(mock.get("old/a.txt").is_some(), "armed only");
     ui.keys("enter");
     let start = Instant::now();
@@ -1767,4 +1778,22 @@ fn s3_stored_child(cx: &mut TestAppContext) {
     ui.listed(&v, "a.txt");
     assert_in_no_file(S3.secret());
     assert_in_no_file(s3_mock::TOKEN);
+
+    // Temporary keys and "Remember": said on the card, before anything goes out.
+    let o = ui.add(mock.session("other", None));
+    let v = ui.open(&o);
+    ui.with_vault(&v, &vault);
+    ui.click("login-plain-yes");
+    ui.cx.simulate_input(S3.secret());
+    ui.keys("tab");
+    ui.cx.simulate_input(s3_mock::TOKEN);
+    ui.keys("tab space tab space shift-tab shift-tab");
+    let sent = mock.sent().len();
+    ui.keys("enter");
+    assert_eq!(
+        v.read_with(ui.cx, |v, _| v.login_ticks_for_test()),
+        (true, true)
+    );
+    assert!(ui.drawn("cmd-login-card") && !ui.login(&v, SignIn::holds_login));
+    assert_eq!(mock.sent().len(), sent);
 }

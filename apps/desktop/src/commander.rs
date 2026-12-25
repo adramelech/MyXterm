@@ -1951,6 +1951,11 @@ impl CommanderView {
         self.card.as_ref().map(|_| self.card_actions().len())
     }
 
+    /// The operation card is there and its second button does something.
+    pub(crate) fn card_ready_for_test(&self) -> bool {
+        self.card.as_ref().is_some_and(OpCard::ready)
+    }
+
     pub(crate) fn mark_for_test(&mut self, names: &[&str]) {
         self.active = Side::Remote;
         self.remote.list.marked = names.iter().map(|n| n.to_string()).collect();
