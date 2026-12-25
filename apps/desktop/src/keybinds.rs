@@ -224,6 +224,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("last-tab", "", ["cmd-9"], ["alt-9"], SelectTab9),
         // Serial BREAK (SER-001). Off macOS a Ctrl+Shift function key: never a shell chord, AltGr text or a key pressed
         // by accident, and no Alt+Shift (BUG-048).
+        // SAFE-002. ⌘⇧R is "Rename tab" on macOS since 2026-12-01.
+        def!("watch-only", "a-watch", ["cmd-alt-l"], ["ctrl-shift-r"], ToggleWatchOnly, TERMINAL),
         def!("send-break", "", ["cmd-alt-b"], ["ctrl-shift-f9"], SendBreak, TERMINAL),
         // Telnet / serial "Send saved password" (VAULT_R1 §5): one press, one send; never automatic.
         def!("send-saved-password", "", ["cmd-alt-p"], ["ctrl-shift-f8"], SendSavedPassword, TERMINAL),

@@ -449,6 +449,14 @@ pub fn commands() -> Vec<Cmd> {
             tr!("Line times in this pane"),
             ToggleLineTimes
         ),
+        // SAFE-002: the menus are full; the plate on the strip unlocks too.
+        p!(
+            "a-watch",
+            EDIT,
+            "lock",
+            tr!("Watch only (lock input)"),
+            ToggleWatchOnly
+        ),
         // TERM-147: the menus are full.
         p!(
             "a-suggest",

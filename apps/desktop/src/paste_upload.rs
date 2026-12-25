@@ -274,6 +274,9 @@ impl TerminalView {
             self.input_held_back(cx);
             return false;
         }
+        if self.locked_out(cx) {
+            return false;
+        }
         self.close_upload(cx);
         true
     }
@@ -707,7 +710,7 @@ impl TerminalView {
 
     /// Types the path at the prompt of this pane alone: the other panes of a multi-input group are other hosts, where
     /// the file isn't.
-    fn insert_path(&mut self, line: &str, cx: &mut Context<Self>) {
+    pub(super) fn insert_path(&mut self, line: &str, cx: &mut Context<Self>) {
         self.session.scroll_to_bottom();
         self.inputs += 1;
         #[cfg(test)]

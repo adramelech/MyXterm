@@ -57,6 +57,7 @@ cmd-down NextPrompt Terminal
 cmd-alt-left ScrollLeft Terminal && long_lines
 cmd-alt-right ScrollRight Terminal && long_lines
 cmd-j SuggestCommand Terminal && command_suggestions
+cmd-alt-l ToggleWatchOnly Terminal
 cmd-alt-b SendBreak Terminal
 cmd-alt-p SendSavedPassword Terminal
 cmd-m Minimize
@@ -127,6 +128,7 @@ ctrl-shift-pagedown NextPrompt Terminal
 ctrl-shift-home ScrollLeft Terminal && long_lines
 ctrl-shift-end ScrollRight Terminal && long_lines
 ctrl-shift-j SuggestCommand Terminal && command_suggestions
+ctrl-shift-r ToggleWatchOnly Terminal
 ctrl-shift-f9 SendBreak Terminal
 ctrl-shift-f8 SendSavedPassword Terminal
 ctrl-pagedown NoAction Terminal && ctrl_page_to_program

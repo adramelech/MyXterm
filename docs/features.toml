@@ -1473,16 +1473,17 @@ id = "SAFE-002"
 name = "Input lock / observe mode"
 area = "safety"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §5"
 acceptance = '''
-1. Cmd+Shift+R (macOS) / Ctrl+Shift+R (Win/Linux) toggles input lock on the focused pane; while locked, keystrokes, paste and dropped text send 0 bytes to the PTY/channel (byte capture at the fixture). [all]
+1. Cmd+Option+L (macOS; Cmd+Shift+R is Rename tab) / Ctrl+Shift+R (Win/Linux) toggles input lock on the focused pane; while locked, keystrokes, paste and dropped text send 0 bytes to the PTY/channel (byte capture at the fixture). [all]
 2. A LOCKED tag shows in the strip and tab while locked; output keeps rendering; selection, copy and search still work. [all]
-3. Unlock needs an explicit action and the lock survives moving or detaching the pane (ambiguity: whether unlock needs a confirmation not specified). [all]
+3. Unlock needs an explicit action and the lock survives moving or detaching the pane; it survives a reconnect too, and unlocking a PROD or ADMIN pane takes two presses. [all]
 '''
 wave = 2
+notes = "2026-12-26: closed at one place, Session::admits (crates/terminal/src/lib.rs); apps/desktop/src/watch_only.rs is the switch, the plate and the note; watch_only_tests.rs lists every way that writes to a pane and fails when the sources have a new one. The terminal's own replies and a transfer that already runs go on. Not kept over a restart of the app. Not tried by hand."
 
 # ---------- P1 ----------
 [[feature]]

@@ -8379,6 +8379,11 @@ src = "Keyboard: {name} — passwords usually need a Latin layout"
 tgt = "Tastatur: {name} – Passwörter brauchen meist ein lateinisches Layout"
 draft = "machine"
 
+[msg.561f5a0a1ca4014d]
+src = "Watch only: nothing you type, paste or send reaches this program. Press to unlock."
+tgt = "Nur zusehen: Nichts, was Sie tippen, einfügen oder senden, erreicht dieses Programm. Zum Entsperren drücken."
+draft = "machine"
+
 [msg.5629d49dfb964277]
 ctx = "command bar button"
 src = "Split"
@@ -9179,6 +9184,11 @@ src = "Press again: {discard}"
 tgt = "Erneut drücken: {discard}"
 draft = "machine"
 
+[msg.5f7d2948512e3643]
+src = "Not sent, watch only:"
+tgt = "Nicht gesendet, nur zusehen:"
+draft = "machine"
+
 [msg.5f7dbbf07fb92939]
 src = "The key can't be replaced here: {path} line {line} has a wildcard or a negation, so it can cover other hosts too."
 tgt = "Der Schlüssel kann hier nicht ersetzt werden: Zeile {line} in {path} enthält einen Platzhalter oder eine Negation und kann daher auch für andere Hosts gelten."
@@ -9539,6 +9549,11 @@ draft = "machine"
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "Hier öffnen"
+draft = "machine"
+
+[msg.62d00f4e220d944c]
+src = "Watch only (lock input)"
+tgt = "Nur zusehen (Eingabe aus)"
 draft = "machine"
 
 [msg.62e37c81d7f2c3f2]
@@ -11170,6 +11185,11 @@ draft = "machine"
 [msg.747eb48ea5b99e72]
 src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect."
 tgt = "MyXterm kann seine Liste vertrauenswürdiger Zertifikate nicht lesen ({file}): {e}. Ohne sie lässt sich das Zertifikat von {host}:{port} nicht prüfen, daher wurde nichts gesendet. Reparieren Sie die Datei oder entfernen Sie sie, um neu zu beginnen (jeder Server fragt dann wieder nach Vertrauen), und klicken Sie dann auf „Verbinden“."
+draft = "machine"
+
+[msg.74848f6e79cd5895]
+src = "That terminal is watch only: nothing was inserted."
+tgt = "Dieses Terminal ist nur zum Zusehen: Nichts wurde eingefügt."
 draft = "machine"
 
 [msg.74a978546b77fb5f]
@@ -13932,6 +13952,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Session name"
 tgt = "Sitzungsname"
+draft = "machine"
+
+[msg.918776449cd24cc5]
+src = "Nothing was sent: this pane is watch only. To unlock,"
+tgt = "Nichts wurde gesendet: Dieser Bereich ist nur zum Zusehen. Zum Entsperren"
 draft = "machine"
 
 [msg.918e50cd3bbf1cd1]
@@ -17362,6 +17387,12 @@ draft = "machine"
 [msg.b459532412833f06]
 src = "Unpinned, it takes no space; ☰ in the tab bar shows it."
 tgt = "Gelöst belegt sie keinen Platz; ☰ in der Tab-Leiste zeigt sie."
+draft = "machine"
+
+[msg.b46573bf3b68ab72]
+ctx = "identity strip: second press that unlocks a watch-only pane"
+src = "Unlock {host} ({tag})? Press again"
+tgt = "{host} ({tag}) entsperren? Erneut drücken"
 draft = "machine"
 
 [msg.b4700f5e652febd6]

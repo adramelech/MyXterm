@@ -8448,6 +8448,11 @@ src = "Keyboard: {name} — passwords usually need a Latin layout"
 tgt = "Клавиатура: {name} — для паролей обычно нужна латинская раскладка"
 draft = "machine"
 
+[msg.561f5a0a1ca4014d]
+src = "Watch only: nothing you type, paste or send reaches this program. Press to unlock."
+tgt = "Только просмотр: ничего из набранного, вставленного или отправленного не доходит до программы. Нажмите, чтобы разблокировать."
+draft = "machine"
+
 [msg.5629d49dfb964277]
 ctx = "command bar button"
 src = "Split"
@@ -9253,6 +9258,11 @@ src = "Press again: {discard}"
 tgt = "Нажмите ещё раз: {discard}"
 draft = "machine"
 
+[msg.5f7d2948512e3643]
+src = "Not sent, watch only:"
+tgt = "Не отправлено, просмотр:"
+draft = "machine"
+
 [msg.5f7dbbf07fb92939]
 src = "The key can't be replaced here: {path} line {line} has a wildcard or a negation, so it can cover other hosts too."
 tgt = "Здесь ключ заменить нельзя: в строке {line} файла {path} есть подстановочный знак или отрицание, поэтому она может относиться и к другим хостам."
@@ -9619,6 +9629,11 @@ draft = "machine"
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "Открыть здесь"
+draft = "machine"
+
+[msg.62d00f4e220d944c]
+src = "Watch only (lock input)"
+tgt = "Только просмотр (без ввода)"
 draft = "machine"
 
 [msg.62e37c81d7f2c3f2]
@@ -11267,6 +11282,11 @@ draft = "machine"
 [msg.747eb48ea5b99e72]
 src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect."
 tgt = "MyXterm не может прочитать свой список доверенных сертификатов ({file}): {e}. Без него сертификат {host}:{port} проверить нельзя, поэтому ничего не отправлено. Исправьте файл или удалите его, чтобы начать заново (каждый сервер снова спросит о доверии), затем нажмите «Подключиться»."
+draft = "machine"
+
+[msg.74848f6e79cd5895]
+src = "That terminal is watch only: nothing was inserted."
+tgt = "Этот терминал только для просмотра: ничего не вставлено."
 draft = "machine"
 
 [msg.74a978546b77fb5f]
@@ -14050,6 +14070,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Session name"
 tgt = "Имя сессии"
+draft = "machine"
+
+[msg.918776449cd24cc5]
+src = "Nothing was sent: this pane is watch only. To unlock,"
+tgt = "Ничего не отправлено: эта панель только для просмотра. Чтобы разблокировать,"
 draft = "machine"
 
 [msg.918e50cd3bbf1cd1]
@@ -17515,6 +17540,12 @@ draft = "machine"
 [msg.b459532412833f06]
 src = "Unpinned, it takes no space; ☰ in the tab bar shows it."
 tgt = "Если не закреплена, места не занимает; кнопка ☰ на панели вкладок показывает её."
+draft = "machine"
+
+[msg.b46573bf3b68ab72]
+ctx = "identity strip: second press that unlocks a watch-only pane"
+src = "Unlock {host} ({tag})? Press again"
+tgt = "Разблокировать {host} ({tag})? Нажмите ещё раз"
 draft = "machine"
 
 [msg.b4700f5e652febd6]

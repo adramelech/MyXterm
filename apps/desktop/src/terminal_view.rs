@@ -8,8 +8,8 @@ use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyLastOutput, CopyWithTimes, DismissPaneNotes, Find, FocusLinks,
     NextPrompt, Paste, PrevPrompt, ScrollLeft, ScrollRight, SendBreak, SendSavedPassword,
-    ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes, ToggleQuietWatch, ZoomIn,
-    ZoomOut, ZoomReset,
+    ShowPaneIdentity, StartXQuartz, SuggestCommand, ToggleLineTimes, ToggleQuietWatch,
+    ToggleWatchOnly, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -36,6 +36,9 @@ mod pane_bell;
 pub(crate) use pane_bell::REST as BELL_REST;
 #[path = "pane_title.rs"]
 mod pane_title;
+#[path = "watch_only.rs"]
+mod watch_only;
+pub(crate) use watch_only::TAG as LOCKED_TAG;
 
 #[path = "find_bar.rs"]
 mod find_bar;
@@ -559,6 +562,8 @@ pub struct TerminalView {
     bell: pane_bell::Bell,
     /// TERM-110: the next title is looked at when this is over.
     title_rest: Option<Task<()>>,
+    /// SAFE-002.
+    watch: watch_only::Watch,
     /// The bar for moving sideways then.
     side: long_lines::SideBar,
     /// "Tell me when it goes quiet": runs only from the first output after arming to the silence or the cancel.
@@ -1382,6 +1387,7 @@ impl TerminalView {
             slow: None,
             bell: Default::default(),
             title_rest: None,
+            watch: Default::default(),
             side: Default::default(),
             quiet_timer: None,
             font: theme::mono_font(),
@@ -1780,6 +1786,7 @@ impl TerminalView {
             Identity::Telnet { .. } | Identity::Serial { .. }
         ) || self.exited
             || self._saved_task.is_some()
+            || self.locked_out(cx)
         {
             return;
         }
@@ -1813,6 +1820,8 @@ impl TerminalView {
                 v._saved_task = None;
                 v.break_note = Some(
                     match result {
+                        // Locked since.
+                        Ok(_) if v.locked_out(cx) => return,
                         Ok(_) if v.slow.is_some() => {
                             v.break_note = Some(slow_paste::busy_note());
                             return cx.notify();
@@ -2247,6 +2256,7 @@ impl TerminalView {
         // The old inbox goes with its task, so a late notice from the old session can't reach this one.
         self._io = Self::pump(inbox, cx);
         self.session = session;
+        self.lock_session();
         self.slow = None;
         self.session.set_line_times(self.line_times);
         // Armed for the session that ended; the new one starts without it.
@@ -3018,9 +3028,14 @@ impl TerminalView {
             return;
         }
         if self.input_blocked(cx) {
-            if !self.hold_type_ahead(&bytes, cx) {
+            // A locked pane keeps nothing for later either.
+            if self.watch_only() || !self.hold_type_ahead(&bytes, cx) {
                 self.input_held_back(cx);
             }
+            self.locked_out(cx);
+            return;
+        }
+        if self.locked_out(cx) {
             return;
         }
         if self.slow_keys(&bytes, cx) {
@@ -3070,6 +3085,9 @@ impl TerminalView {
             // then arrive without it, so they go too (BUG-083).
             self.drop_type_ahead(cx);
             self.input_held_back(cx);
+            return;
+        }
+        if self.locked_out(cx) {
             return;
         }
         self.settle_type_ahead(cx);
@@ -5105,7 +5123,8 @@ impl TerminalView {
         let Identity::Serial { break_len, .. } = &self.identity else {
             return;
         };
-        if self.exited {
+        let break_len = *break_len;
+        if self.exited || self.locked_out(cx) {
             return;
         }
         if self.slow.is_some() {
@@ -5113,7 +5132,7 @@ impl TerminalView {
             return cx.notify();
         }
         self.break_note = Some(
-            match self.session.send_break(*break_len) {
+            match self.session.send_break(break_len) {
                 Ok(()) => (
                     myxterm_l10n::tr!("BREAK sent ({ms} ms)", ms = break_len.as_millis()),
                     false,
@@ -5148,6 +5167,12 @@ impl TerminalView {
         if self.exited {
             return Err(myxterm_l10n::tr!(
                 "That terminal has ended: nothing was inserted."
+            ));
+        }
+        if self.watch_only() {
+            return Err(myxterm_l10n::tr!(
+                safety,
+                "That terminal is watch only: nothing was inserted."
             ));
         }
         if self.input_blocked(cx) || self.link_card.is_some() || self.link_focus.is_some() {
@@ -5371,6 +5396,9 @@ impl TerminalView {
             || self.pending_paste.is_some()
             || self.upload_asks()
         {
+            return;
+        }
+        if self.locked_out(cx) {
             return;
         }
         if self.slow.is_some() {
@@ -5727,6 +5755,7 @@ impl TerminalView {
             let name = container.map_or(text.as_str(), |p| p.name.as_str());
             mi_words(m, name, env_text.as_deref(), mi_keyboard)
         });
+        let watch = self.watch_words(&text, env_text.as_deref());
         let widths = crate::strip_fit::measure(
             &mut crate::strip_fit::Shaper { window },
             &crate::strip_fit::Parts {
@@ -5734,6 +5763,7 @@ impl TerminalView {
                 local: kind == "LOCAL",
                 admin,
                 container: container.map(|p| p.engine.plate()),
+                locked: watch.as_deref(),
                 text: &text,
                 user: Some(user_text.as_str()).filter(|u| !u.is_empty()),
                 via: Some(via_text.as_str()).filter(|v| !v.is_empty()),
@@ -5893,6 +5923,7 @@ impl TerminalView {
                                 )),
                         )
                     })
+                    .when_some(watch, |d, words| d.child(self.watch_plate(words, cx)))
                     .when_some(mi, |d, (word, why)| {
                         d.child(self.mi_control(word, why.filter(|_| fit.mi_why), cx))
                     })
@@ -6928,6 +6959,7 @@ impl Render for TerminalView {
                     )
                     .on_action(cx.listener(Self::copy_last_output))
                     .on_action(cx.listener(Self::toggle_line_times))
+                    .on_action(cx.listener(Self::toggle_watch))
                     .on_action(cx.listener(Self::toggle_long_lines))
                     .on_action(
                         cx.listener(|this, _: &ScrollLeft, _, cx| this.step_sideways(false, cx)),

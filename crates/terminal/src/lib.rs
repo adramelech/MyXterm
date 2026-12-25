@@ -484,6 +484,8 @@ pub struct Session {
     /// Received-output observer mailbox (TERM-014); `None` where output can't be observed (Windows PTY).
     tee: Option<Arc<tee::Tee>>,
     input_lock: InputLock,
+    /// "Watch only" ([`Session::set_watch_only`]).
+    watch: AtomicBool,
     /// The PTY child's process id (PTY sessions on Unix).
     child_pid: Option<u32>,
     /// Whether the PTY child was started elevated (issue #360): read once from its own process handle when it
@@ -679,6 +681,7 @@ impl Session {
             alerts,
             hover: Mutex::new(None),
             long: Default::default(),
+            watch: AtomicBool::new(false),
         })
     }
 
@@ -776,12 +779,24 @@ impl Session {
             alerts,
             hover: Mutex::new(None),
             long: Default::default(),
+            watch: AtomicBool::new(false),
         })
     }
 
-    /// Whether `bytes` of user input may go out now.
+    /// "Watch only" (SAFE-002): while on, nothing that comes from this side as input reaches the child or stream:
+    /// typing, pastes, mouse reports, BREAK, a transfer that starts now. The terminal's own replies still go out, or
+    /// programs that ask for the cursor's place would hang, and a transfer that runs already ends in order.
+    pub fn set_watch_only(&self, on: bool) {
+        self.watch.store(on, Ordering::Release);
+    }
+
+    fn watched(&self) -> bool {
+        self.watch.load(Ordering::Acquire)
+    }
+
+    /// Whether `bytes` of user input may go out now: the one door for all of it.
     fn admits(&self, bytes: &[u8]) -> bool {
-        if tee::locked(&self.input_lock) || self.gate.blocks(bytes.len()) {
+        if self.watched() || tee::locked(&self.input_lock) || self.gate.blocks(bytes.len()) {
             return false;
         }
         if self.long.on() && bytes.contains(&b'\r') {
@@ -847,7 +862,12 @@ impl Session {
         RawWriter {
             sink: Arc::new(sink),
             gate: self.gate.clone(),
-            input_lock: self.input_lock.clone(),
+            // Asked when the transfer starts, not at each of its blocks.
+            input_lock: if self.watched() {
+                Arc::new(AtomicBool::new(true))
+            } else {
+                self.input_lock.clone()
+            },
         }
     }
 
@@ -880,7 +900,7 @@ impl Session {
     /// Whether ordinary input is dropped right now: the input lock is set, or a protocol (an in-band file transfer)
     /// owns the wire. The mouse stays the terminal's own then (TERM-102): a report would only be dropped.
     pub fn input_dropped(&self) -> bool {
-        tee::locked(&self.input_lock) || self.gate.owned()
+        self.watched() || tee::locked(&self.input_lock) || self.gate.owned()
     }
 
     /// The session's input lock: while set, nothing reaches the child or stream (typed input, pastes and the
@@ -911,6 +931,12 @@ impl Session {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::ResourceBusy,
                 "a file transfer is using the connection",
+            ));
+        }
+        if !self.admits(&[]) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::PermissionDenied,
+                "the session's input is locked",
             ));
         }
         match &self.io {

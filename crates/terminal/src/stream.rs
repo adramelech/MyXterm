@@ -726,6 +726,28 @@ mod tests {
         assert!(!String::from_utf8_lossy(&seen.lock().expect("seen")).contains("later"));
     }
 
+    /// SAFE-002: nothing of ours reaches the stream while the pane is watch only, and the terminal still answers.
+    #[test]
+    fn watch_only_closes_every_way_out_but_the_terminals_own_replies() {
+        let r = rig();
+        let sent = || String::from_utf8_lossy(&r.sink.0.lock().expect("sink")).into_owned();
+        let running = r.session.raw_writer();
+        r.session.set_watch_only(true);
+        assert!(r.session.input_dropped());
+        r.session.write(b"typed".to_vec());
+        r.session.paste("pasted");
+        assert!(!r.session.offer(b"offered".to_vec()));
+        assert!(r.session.send_break(Duration::from_millis(1)).is_err());
+        assert!(r.session.raw_writer().send(b"started".to_vec()).is_err());
+        running.send(b"(end)".to_vec()).expect("it ends in order");
+        r.feed(b"\x1b[6n");
+        wait("the reply", || sent().contains("\x1b["));
+        assert!(sent().starts_with("(end)\x1b["), "{:?}", sent());
+        r.session.set_watch_only(false);
+        r.session.write(b"typed".to_vec());
+        wait("typing", || sent().ends_with("typed"));
+    }
+
     #[test]
     fn bytes_in_become_grid_text() {
         let r = rig();

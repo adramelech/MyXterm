@@ -8292,6 +8292,11 @@ src = "Keyboard: {name} — passwords usually need a Latin layout"
 tgt = "键盘：{name} — 密码通常需要拉丁字母布局"
 draft = "machine"
 
+[msg.561f5a0a1ca4014d]
+src = "Watch only: nothing you type, paste or send reaches this program. Press to unlock."
+tgt = "仅查看：您输入、粘贴或发送的任何内容都不会到达此程序。按下即可解锁。"
+draft = "machine"
+
 [msg.5629d49dfb964277]
 ctx = "command bar button"
 src = "Split"
@@ -9087,6 +9092,11 @@ src = "Press again: {discard}"
 tgt = "请再按一次：{discard}"
 draft = "machine"
 
+[msg.5f7d2948512e3643]
+src = "Not sent, watch only:"
+tgt = "未发送，仅查看："
+draft = "machine"
+
 [msg.5f7dbbf07fb92939]
 src = "The key can't be replaced here: {path} line {line} has a wildcard or a negation, so it can cover other hosts too."
 tgt = "无法在此替换密钥：{path} 第 {line} 行含有通配符或否定模式，因此也可能涵盖其他主机。"
@@ -9441,6 +9451,11 @@ draft = "machine"
 [msg.62b64ba77ae0377d]
 src = "Open here"
 tgt = "在此打开"
+draft = "machine"
+
+[msg.62d00f4e220d944c]
+src = "Watch only (lock input)"
+tgt = "仅查看（锁定输入）"
 draft = "machine"
 
 [msg.62e37c81d7f2c3f2]
@@ -11055,6 +11070,11 @@ draft = "machine"
 [msg.747eb48ea5b99e72]
 src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect."
 tgt = "MyXterm 无法读取其受信任证书列表（{file}）：{e}。没有它就无法检查 {host}:{port} 的证书，因此未发送任何内容。请修复该文件，或删除它以重新开始（每台服务器都会再次请求信任），然后点击“连接”。"
+draft = "machine"
+
+[msg.74848f6e79cd5895]
+src = "That terminal is watch only: nothing was inserted."
+tgt = "该终端仅供查看：未插入任何内容。"
 draft = "machine"
 
 [msg.74a978546b77fb5f]
@@ -13796,6 +13816,11 @@ draft = "machine"
 ctx = "tab title setting"
 src = "Session name"
 tgt = "会话名称"
+draft = "machine"
+
+[msg.918776449cd24cc5]
+src = "Nothing was sent: this pane is watch only. To unlock,"
+tgt = "未发送任何内容：此窗格仅供查看。要解锁，"
 draft = "machine"
 
 [msg.918e50cd3bbf1cd1]
@@ -17191,6 +17216,12 @@ draft = "machine"
 [msg.b459532412833f06]
 src = "Unpinned, it takes no space; ☰ in the tab bar shows it."
 tgt = "取消固定后不占用空间；标签栏中的 ☰ 可将其显示。"
+draft = "machine"
+
+[msg.b46573bf3b68ab72]
+ctx = "identity strip: second press that unlocks a watch-only pane"
+src = "Unlock {host} ({tag})? Press again"
+tgt = "解锁 {host}（{tag}）？再按一次"
 draft = "machine"
 
 [msg.b4700f5e652febd6]

@@ -251,6 +251,7 @@ actions!(
         NextPrompt,
         CopyLastOutput,
         ToggleLineTimes,
+        ToggleWatchOnly,
         ToggleLongLines,
         ScrollLeft,
         ScrollRight,

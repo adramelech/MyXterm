@@ -8286,6 +8286,11 @@ kind = "plain"
 src = "Keyboard: {name} — passwords usually need a Latin layout"
 files = ["apps/desktop/src/secure_input.rs"]
 
+[msg.561f5a0a1ca4014d]
+kind = "safety"
+src = "Watch only: nothing you type, paste or send reaches this program. Press to unlock."
+files = ["apps/desktop/src/watch_only.rs"]
+
 [msg.5629d49dfb964277]
 kind = "plain"
 ctx = "command bar button"
@@ -9082,6 +9087,11 @@ kind = "safety"
 src = "Press again: {discard}"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.5f7d2948512e3643]
+kind = "safety"
+src = "Not sent, watch only:"
+files = ["apps/desktop/src/watch_only.rs"]
+
 [msg.5f7dbbf07fb92939]
 kind = "safety"
 src = "The key can't be replaced here: {path} line {line} has a wildcard or a negation, so it can cover other hosts too."
@@ -9437,6 +9447,11 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "plain"
 src = "Open here"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.62d00f4e220d944c]
+kind = "plain"
+src = "Watch only (lock input)"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.62e37c81d7f2c3f2]
 kind = "plain"
@@ -11052,6 +11067,11 @@ files = ["apps/desktop/src/auto_reconnect.rs"]
 kind = "safety"
 src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.74848f6e79cd5895]
+kind = "safety"
+src = "That terminal is watch only: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.74a978546b77fb5f]
 kind = "plain"
@@ -13797,6 +13817,11 @@ kind = "plain"
 ctx = "tab title setting"
 src = "Session name"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.918776449cd24cc5]
+kind = "safety"
+src = "Nothing was sent: this pane is watch only. To unlock,"
+files = ["apps/desktop/src/watch_only.rs"]
 
 [msg.918e50cd3bbf1cd1]
 kind = "plain"
@@ -17192,6 +17217,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = "Unpinned, it takes no space; ☰ in the tab bar shows it."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.b46573bf3b68ab72]
+kind = "safety"
+ctx = "identity strip: second press that unlocks a watch-only pane"
+src = "Unlock {host} ({tag})? Press again"
+files = ["apps/desktop/src/strip_fit.rs"]
 
 [msg.b4700f5e652febd6]
 kind = "safety"

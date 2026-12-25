@@ -675,8 +675,9 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 17] = [
+const CHECKED_COMMANDS: [&str; 18] = [
     "a-lock-title",
+    "a-watch",
     "a-sidebar",
     "a-files",
     "a-files-auto",
@@ -6702,8 +6703,11 @@ impl Workspace {
                 let root = matches!(tab, Tab::Terminal(t) if t.panes.iter().any(|p| {
                     p.files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx))
                 }));
+                let locked = matches!(tab, Tab::Terminal(t)
+                    if t.panes.iter().any(|p| p.view.read(cx).watch_only()));
                 Some(crate::tab_fit::Parts {
                     root,
+                    locked,
                     panes,
                     prod: match (prod, size.dot) {
                         (false, _) => crate::tab_fit::Prod::No,
@@ -6780,6 +6784,7 @@ impl Workspace {
             let prod = part.is_some_and(|p| p.prod != crate::tab_fit::Prod::No);
             let admin = part.is_some_and(|p| p.admin);
             let root = part.is_some_and(|p| p.root);
+            let locked = part.is_some_and(|p| p.locked);
             let multi = part.and_then(|p| p.multi);
             let min_w = mins.get(i - base).copied().unwrap_or(size.min);
             let key = tab.key();
@@ -7096,6 +7101,12 @@ impl Workspace {
                     })
                     .when(admin, |d| {
                         d.child(admin_plate().debug_selector(move || format!("tab-admin-{i}")))
+                    })
+                    .when(locked, |d| {
+                        d.child(
+                            plate(crate::terminal_view::LOCKED_TAG.into(), color::WARN, false)
+                                .debug_selector(move || format!("tab-locked-{i}")),
+                        )
                     })
                     .when(root, |d| {
                         use crate::files_panel::as_root::{TAB_TAG, root_plate};
@@ -10613,7 +10624,7 @@ impl Workspace {
                     _ => None,
                 }
             }
-            "a-long-lines" | "a-scroll-left" | "a-scroll-right" | "a-lock-title"
+            "a-long-lines" | "a-scroll-left" | "a-scroll-right" | "a-lock-title" | "a-watch"
                 if term.is_none() =>
             {
                 Some(tr!("Needs a terminal tab"))
@@ -10694,6 +10705,8 @@ impl Workspace {
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
+            "a-watch" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).watch_only()),
             "a-lock-title" => (self.tabs.get(self.active_of(s)))
                 .is_some_and(|t| self.tab_names.contains_key(&t.key())),
             "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
