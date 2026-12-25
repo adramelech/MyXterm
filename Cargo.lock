@@ -4193,6 +4193,7 @@ dependencies = [
  "myxterm-snippets",
  "myxterm-ssh",
  "myxterm-sshterm",
+ "myxterm-suggest",
  "myxterm-telnet",
  "myxterm-terminal",
  "myxterm-title-bar",
@@ -4657,6 +4658,13 @@ dependencies = [
  "tempfile",
  "tokio",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-suggest"
+version = "0.1.0"
+dependencies = [
+ "myxterm-snippets",
 ]
 
 [[package]]

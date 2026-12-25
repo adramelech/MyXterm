@@ -4026,6 +4026,25 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "TERM-146"
+name = "Command suggestions while typing, from the host's own command history and snippets"
+area = "terminal"
+tier = "P1"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/research/COMPETITORS_FULL_2026-12-25.md, item 14"
+notes = "2026-12-25: crates/suggest (what may be offered, when a command line leaves the host; no UI types), crates/terminal marks.rs (OSC 133 B leaves a mark on the prompt's last visible cell) and Session::at_prompt, apps/desktop/src/suggest_view.rs (grey text, list, keys), Settings > Terminal > Command suggestions (off / on a key only / while typing), docs/user/COMMAND_SUGGESTIONS.md. Shows only when the keys sent and the cells between the prompt's end mark and the cursor agree; quiet after Tab, arrows or the shell's own history until the next line. History is TERM-125's: in memory, this run only. After a command that may leave the host (ssh, docker exec ...) nothing is offered until an OSC 7 report names the first host again; an alias or a script that does the same is seen only through OSC 7. Off costs nothing per key, frame or byte; one short check per Enter stays, so that a pane which went to another host is known when it is turned on. Local shells on Windows send no marks to MyXterm, so nothing shows there. Not tried by hand on any system."
+acceptance = '''
+1. Grey text and the list show only at a marked prompt with the cursor at the end of a line whose keys were followed; never without echo, on the alternate screen, in a multi-input member, or with text after the cursor (grey text). [all]
+2. Taking a suggestion types it through the paste guard, never with Enter; a text with a line break, a control or an invisible character is never offered. [all]
+3. PROD and ADMIN panes show no grey text; a policy lock means off. [all]
+4. A command is offered only on the host it was typed on; lines that look like they hold a secret never. [all]
+5. The grey text is in no copy, search, log, recording or saved output. [all]
+6. The lookup with 1,000 commands and 2,000 snippets takes less than 1 ms per key. [all]
+'''
+
+[[feature]]
 id = "APP-123"
 name = "Background image behind the terminals (fill, fit or tile; three strengths)"
 area = "app"

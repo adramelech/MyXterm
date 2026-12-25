@@ -127,6 +127,8 @@ fn table(mac: bool) -> Vec<Def> {
         def!("copy-last-output", "a-copy-output", [], [], CopyLastOutput),
         def!("line-times", "a-line-times", [], [], ToggleLineTimes),
         def!("copy-with-line-times", "a-copy-times", [], [], CopyWithTimes),
+        // TERM-146: only while suggestions are on; else the program gets the key.
+        def!("suggest-command", "a-suggest", ["cmd-j"], ["ctrl-shift-j"], SuggestCommand, "", Guard::All("Terminal && command_suggestions")), // l10n: not-ui key context
         def!("tell-when-quiet", "a-quiet", [], [], ToggleQuietWatch),
         def!("links-on-screen", "a-links", [], [], FocusLinks),
         def!("clear-scrollback", "a-clear", ["cmd-shift-k"], ["ctrl-alt-k"], ClearScrollback),

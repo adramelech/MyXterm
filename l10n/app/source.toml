@@ -8729,6 +8729,11 @@ kind = "plain"
 src = "Apply to the other {rest} in this batch ({key}; asks again for a new batch)"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.5fffd0ffef0b6cf2]
+kind = "plain"
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+files = ["apps/desktop/src/suggest_view.rs"]
+
 [msg.600463d866558e19]
 kind = "plain"
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
@@ -9919,6 +9924,11 @@ kind = "plain"
 src = "It is saved on this computer, in a temporary folder that only you can open. MyXterm doesn't delete it."
 files = ["apps/desktop/src/paste_upload.rs"]
 
+[msg.6cdb98e4d1f798d7]
+kind = "plain"
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.6ce1e38a3f656c78]
 kind = "plain"
 src_one = "{n} item ({size})"
@@ -9971,6 +9981,11 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "plain"
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.6d942720b6811dd7]
+kind = "plain"
+src = "Suggest a command"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.6dabae36c1e76fa5]
 kind = "button"
@@ -11062,6 +11077,12 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 files = ["apps/desktop/src/connect.rs"]
+
+[msg.78e12496696d3e0b]
+kind = "plain"
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.78fe66abbeede046]
 kind = "plain"
@@ -12799,6 +12820,12 @@ kind = "safety"
 src = "the address and the choice of HTTPS or http below don't agree"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.8d24a1f365bad1c6]
+kind = "plain"
+ctx = "setting name"
+src = "Command suggestions"
+files = ["apps/desktop/src/settings_page.rs", "apps/desktop/src/suggest_view.rs"]
+
 [msg.8d2fc0d4ac54692a]
 kind = "plain"
 src = "Command"
@@ -12935,6 +12962,12 @@ files = ["apps/desktop/src/commander.rs"]
 kind = "plain"
 src = '"{label}" is for another user name'
 files = ["apps/desktop/src/run_on.rs"]
+
+[msg.8eaa68f54c18fa14]
+kind = "plain"
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.8ebc5dfa6ecf3387]
 kind = "plain"
@@ -16765,6 +16798,11 @@ ctx = "address then stage"
 src = "{address} {stage}"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.b7e37a84e7456c1a]
+kind = "plain"
+src = "No suggestions while several panes get what you type"
+files = ["apps/desktop/src/suggest_view.rs"]
+
 [msg.b80ca2608f8354bf]
 kind = "plain"
 ctx = "palette search words"
@@ -16901,6 +16939,11 @@ kind = "plain"
 src = "Sign-in for tunnel “{name}”"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.b9b1f4e9daa62335]
+kind = "plain"
+src = "No command of this host and no snippet starts like this"
+files = ["apps/desktop/src/suggest_view.rs"]
+
 [msg.b9b3d94dee68610c]
 kind = "plain"
 src = "Add at least one SSH session."
@@ -16973,6 +17016,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "the session no longer exists"
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.ba534d93bff0ec08]
+kind = "plain"
+ctx = "command suggestions"
+src = "On a key only"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.ba6600587e5a223b]
 kind = "plain"
@@ -18281,6 +18330,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "Terminal and files over SSH."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.c7d1bc594365c7ff]
+kind = "plain"
+src = "This terminal can't take input right now"
+files = ["apps/desktop/src/suggest_view.rs"]
 
 [msg.c7da1e64e60fe1a8]
 kind = "plain"
@@ -20273,6 +20327,11 @@ kind = "plain"
 src = "{name} was missing; preferences were restored from {backup}. Check Settings, including session logging."
 files = ["apps/desktop/src/app_settings.rs"]
 
+[msg.dccab1d75f98f9cc]
+kind = "plain"
+src = "Command suggestions are off (Settings > Terminal)"
+files = ["apps/desktop/src/suggest_view.rs"]
+
 [msg.dcda57ee3d6e33b9]
 kind = "plain"
 src = "login (optional)"
@@ -21637,6 +21696,12 @@ kind = "button"
 src = "Connect {eligible} eligible"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.ea16547ac184c007]
+kind = "plain"
+ctx = "command suggestions"
+src = "While typing"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.ea3f5787656a84db]
 kind = "button"
 ctx = "agents page"
@@ -21948,6 +22013,12 @@ kind = "plain"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.ed0dc020a9486cb8]
+kind = "plain"
+ctx = "command suggestions"
+src = "Snippet"
+files = ["apps/desktop/src/suggest_view.rs"]
 
 [msg.ed1cf82a2b122858]
 kind = "plain"
@@ -23156,6 +23227,11 @@ ctx = "session icon"
 src = "From a newer MyXterm (kept)"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.f9fa75b64026f459]
+kind = "plain"
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+files = ["apps/desktop/src/suggest_view.rs"]
+
 [msg.f9fbafc1e0966a98]
 kind = "plain"
 src = "A shell on this computer."
@@ -23587,6 +23663,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.fea129e1b871b9bd]
+kind = "plain"
+src = "Enter puts it on the line without running it · Esc closes"
+files = ["apps/desktop/src/suggest_view.rs"]
 
 [msg.fea55f89f412f582]
 kind = "plain"

@@ -52,6 +52,8 @@ myxterm-monitor = { path = "../../crates/monitor" }
 myxterm-tmux = { path = "../../crates/tmux" }
 myxterm-containers = { path = "../../crates/containers" }
 myxterm-snippets = { path = "../../crates/snippets" }
+# TERM-146: what a command suggestion may offer, and the hints that a line holds a secret (TERM-125).
+myxterm-suggest = { path = "../../crates/suggest" }
 myxterm-preview = { path = "../../crates/preview" }
 myxterm-vault = { path = "../../crates/vault" }
 myxterm-tunnels = { path = "../../crates/tunnels" }

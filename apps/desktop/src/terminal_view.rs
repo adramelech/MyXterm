@@ -8,7 +8,7 @@ use crate::theme::{self, c, color, lit, size};
 use crate::{
     ClearScrollback, Copy, CopyLastOutput, CopyWithTimes, DismissPaneNotes, Find, FocusLinks,
     NextPrompt, Paste, PrevPrompt, SendBreak, SendSavedPassword, ShowPaneIdentity, StartXQuartz,
-    ToggleLineTimes, ToggleQuietWatch, ZoomIn, ZoomOut, ZoomReset,
+    SuggestCommand, ToggleLineTimes, ToggleQuietWatch, ZoomIn, ZoomOut, ZoomReset,
 };
 use find_bar::{FindBar, FindBarEvent};
 use futures::StreamExt;
@@ -32,6 +32,8 @@ use unicode_width::UnicodeWidthChar;
 mod find_bar;
 #[path = "paste_upload.rs"]
 mod paste_upload;
+#[path = "suggest_view.rs"]
+pub(crate) mod suggest_view;
 #[path = "zmodem_card.rs"]
 mod zmodem_card;
 
@@ -455,7 +457,11 @@ pub enum TerminalEvent {
     /// the connection box, never connected to.
     ConnectTo(String),
     /// TERM-125: the user ran this command line here (echo-checked; see `cmd_history`). The workspace records it.
-    Command(String),
+    /// `here`: the host it belongs to, when that is sure (TERM-146).
+    Command {
+        text: String,
+        here: Option<std::sync::Arc<str>>,
+    },
 }
 
 /// The identity strip's pane buttons (APP_REVIEW_R1 #5). The workspace runs them through the same split and close
@@ -513,6 +519,8 @@ pub struct TerminalView {
     title: String,
     /// TERM-125: the line being typed, followed for the command history.
     line_buf: crate::cmd_history::LineBuffer,
+    /// Command suggestions (TERM-146).
+    sg: suggest_view::State,
     exited: bool,
     /// The size this pane draws at: Settings → Terminal's base size plus this pane's own `zoom`, clamped (TERM-103).
     font_size: f32,
@@ -1319,6 +1327,7 @@ impl TerminalView {
             identity,
             title,
             line_buf: Default::default(),
+            sg: Default::default(),
             exited: false,
             font_size: size::TERMINAL_FONT,
             zoom: 0.0,
@@ -2165,6 +2174,7 @@ impl TerminalView {
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
         self.exited = false;
+        self.suggest_reset();
         self.cwd = None;
         self.break_note = None;
         self.key_replaced = self.key_replaced.take().filter(|(_, up)| !up);
@@ -2405,6 +2415,9 @@ impl TerminalView {
                 let (bytes, over) = self.type_ahead.take();
                 if !bytes.is_empty() {
                     self.session.scroll_to_bottom();
+                    if bytes.contains(&b'\r') {
+                        self.suggest_line_sent(&bytes, None, false);
+                    }
                     self.line_buf.poison();
                     self.session.write(bytes);
                 }
@@ -2576,6 +2589,10 @@ impl TerminalView {
     /// Multi-input membership (MULTI_HOST_SPLIT.md §2.1): the only multi-input state the view keeps. A pane that
     /// leaves the group drops a mirrored paste still waiting on its card: that text came from the group.
     pub fn set_member(&mut self, member: bool, cx: &mut Context<Self>) {
+        if self.member != member {
+            // A suggestion on screen goes at once.
+            cx.notify();
+        }
         self.member = member;
         if !member && self.pending_paste.as_ref().is_some_and(|p| p.mirrored) {
             self.pending_paste = None;
@@ -2774,6 +2791,9 @@ impl TerminalView {
         self.mirrored.extend_from_slice(bytes);
         self.inputs += 1;
         self.session.scroll_to_bottom();
+        if bytes.contains(&b'\r') {
+            self.suggest_line_sent(bytes, None, false);
+        }
         self.line_buf.poison();
         self.session.write(bytes.to_vec());
         cx.notify();
@@ -2813,6 +2833,7 @@ impl TerminalView {
         self.mirrored.extend_from_slice(text.as_bytes());
         self.inputs += 1;
         self.session.scroll_to_bottom();
+        self.suggest_pasted(text);
         self.line_buf.poison();
         self.session.paste(text);
         cx.notify();
@@ -2864,8 +2885,16 @@ impl TerminalView {
         let submitted = bytes.contains(&b'\r');
         // TERM-125: follow the line; at Enter, record it only if the terminal shows it (the echo check), read before
         // the write so the Enter itself can't change the row.
+        self.suggest_close_list();
+        let was_empty = submitted && self.line_buf.sure_text() == Some("");
         let session = &self.session;
         let finished = self.line_buf.feed(&bytes, || session.cursor_point());
+        let here = if submitted {
+            let line = finished.as_ref().map(|f| f.text.as_str());
+            self.suggest_line_sent(&bytes, line, was_empty)
+        } else {
+            None
+        };
         let command = finished.and_then(|f| {
             let screen = self
                 .session
@@ -2876,8 +2905,8 @@ impl TerminalView {
         self.written.extend_from_slice(&bytes);
         self.inputs += 1;
         self.session.write(bytes);
-        if let Some(command) = command {
-            cx.emit(TerminalEvent::Command(command));
+        if let Some(text) = command {
+            cx.emit(TerminalEvent::Command { text, here });
         }
         if submitted {
             cx.emit(TerminalEvent::Submitted);
@@ -2902,6 +2931,7 @@ impl TerminalView {
                 mouse,
             });
         }
+        self.suggest_pasted(text);
         let session = &self.session;
         self.line_buf.paste(text, || session.cursor_point());
         self.session.paste(text);
@@ -3320,6 +3350,7 @@ impl TerminalView {
                         if self.can_take_input(cx) {
                             self.inputs += 1;
                             self.session.scroll_to_bottom();
+                            self.suggest_pasted(&text);
                             self.line_buf.poison();
                             self.session.paste(&text);
                         }
@@ -3400,6 +3431,10 @@ impl TerminalView {
         }
         if self.marked.is_some() {
             return; // An IME composition is in progress: every key belongs to the input method.
+        }
+        if self.suggest_key(ev, cx) {
+            cx.stop_propagation();
+            return;
         }
         // "Ctrl+C copies the selection" / "Ctrl+V pastes" (TERM-127), Windows and Linux, both opt-in.
         let selection = (k.key.eq_ignore_ascii_case("c") && ctrl_c_copies())
@@ -3488,6 +3523,7 @@ impl TerminalView {
     fn mouse_down(&mut self, ev: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let was_focused = self.mouse_focused(window, cx);
         window.focus(&self.focus, cx);
+        self.suggest_close_list();
         // A press always starts afresh: a thumb drag whose release was never seen ends here.
         self.sb.drag = None;
         if ev.click_count == 1 && !ev.modifiers.secondary(cx) && self.sb_mouse_down(ev.position, cx)
@@ -4314,6 +4350,7 @@ impl TerminalView {
     /// The shell said which folder it is in. One inside a container is not one of the host's, whatever host name the
     /// report gives (PROTO-104).
     fn folder_reported(&mut self, wd: myxterm_terminal::WorkingDir, cx: &mut Context<Self>) {
+        self.suggest_reported(&wd.host);
         if self.identity.container().is_none() && self.cwd.as_ref() != Some(&wd) {
             self.cwd = Some(wd);
             cx.emit(TerminalEvent::CwdChanged);
@@ -6639,6 +6676,8 @@ impl Render for TerminalView {
             let to = self.focus.clone();
             cx.defer_in(window, move |_, window, cx| window.focus(&to, cx));
         }
+        self.suggest_check_list(focused, cx);
+        let grey = self.suggest_grey(&snapshot, focused, cx);
         let entity = cx.entity();
         let input_entity = cx.entity();
         #[cfg(test)]
@@ -6686,7 +6725,11 @@ impl Render for TerminalView {
                     .overflow_hidden()
                     .bg(lit(palette.background))
                     .track_focus(&self.focus)
-                    .key_context(terminal_key_context(ctrl_page_tabs(), alt_digit_tabs()))
+                    .key_context(terminal_key_context(
+                        ctrl_page_tabs(),
+                        alt_digit_tabs(),
+                        suggest_view::mode() != myxterm_suggest::Mode::Off,
+                    ))
                     .on_key_down(cx.listener(Self::key_down))
                     .on_key_up(cx.listener(|v, _: &gpui::KeyUpEvent, _, _| {
                         v.held_key.key_up(std::time::Instant::now())
@@ -6727,6 +6770,7 @@ impl Render for TerminalView {
                     .on_action(cx.listener(Self::copy_last_output))
                     .on_action(cx.listener(Self::toggle_line_times))
                     .on_action(cx.listener(Self::copy_with_times))
+                    .on_action(cx.listener(Self::suggest_command))
                     .on_action(cx.listener(Self::toggle_quiet_watch))
                     .on_action(cx.listener(Self::focus_links))
                     .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
@@ -6813,6 +6857,19 @@ impl Render for TerminalView {
                                     window,
                                     cx,
                                 );
+                                if let Some(grey) = grey {
+                                    suggest_view::paint(
+                                        &grey,
+                                        snapshot,
+                                        &palette,
+                                        bounds.origin + point(pad.0, pad.1),
+                                        mono.clone(),
+                                        font_size,
+                                        (cell_w, line_h),
+                                        window,
+                                        cx,
+                                    );
+                                }
                                 if let Some(text) = marked.filter(|t| !t.is_empty()) {
                                     paint_marked(
                                         snapshot, &palette, bounds, pad, mono, font_size, cell_w,
@@ -6875,6 +6932,7 @@ impl Render for TerminalView {
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
                     .when_some(self.upload_overlay(cx), |d, o| d.child(o))
                     .when_some(self.link_status(), |d, o| d.child(o))
+                    .when_some(self.suggest_overlay(cx), |d, o| d.child(o))
                     .when_some(self.auth.clone(), |d, a| d.child(a))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
@@ -7338,8 +7396,12 @@ fn alt_digit_tabs() -> bool {
 }
 
 /// The terminal's key context: `Terminal`, plus [`CTRL_PAGE_TO_PROGRAM`] and [`ALT_DIGITS_TO_PROGRAM`] while those tab
-/// keys are turned off.
-fn terminal_key_context(ctrl_page_tabs: bool, alt_digit_tabs: bool) -> gpui::KeyContext {
+/// keys are turned off, and [`suggest_view::FLAG`] while command suggestions are on.
+fn terminal_key_context(
+    ctrl_page_tabs: bool,
+    alt_digit_tabs: bool,
+    suggestions: bool,
+) -> gpui::KeyContext {
     let mut kc = gpui::KeyContext::default();
     kc.add("Terminal"); // l10n: not-ui key context name
     if !ctrl_page_tabs {
@@ -7347,6 +7409,9 @@ fn terminal_key_context(ctrl_page_tabs: bool, alt_digit_tabs: bool) -> gpui::Key
     }
     if !alt_digit_tabs {
         kc.add(ALT_DIGITS_TO_PROGRAM);
+    }
+    if suggestions {
+        kc.add(suggest_view::FLAG);
     }
     kc
 }
@@ -12689,12 +12754,12 @@ mod ctrl_page_tests {
 
     #[test]
     fn the_flag_joins_the_terminal_context_only_when_turned_off() {
-        let on = terminal_key_context(true, true);
-        let off = terminal_key_context(false, true);
+        let on = terminal_key_context(true, true, false);
+        let off = terminal_key_context(false, true, false);
         assert!(on.contains("Terminal") && !on.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(off.contains("Terminal") && off.contains(CTRL_PAGE_TO_PROGRAM));
         assert!(!off.contains(ALT_DIGITS_TO_PROGRAM));
-        assert!(terminal_key_context(true, false).contains(ALT_DIGITS_TO_PROGRAM));
+        assert!(terminal_key_context(true, false, false).contains(ALT_DIGITS_TO_PROGRAM));
     }
 }
 
@@ -12749,8 +12814,8 @@ mod command_history_tests {
         let sink = got.clone();
         cx.update(|_, cx| {
             cx.subscribe(&term, move |_, ev: &TerminalEvent, _| {
-                if let TerminalEvent::Command(c) = ev {
-                    sink.borrow_mut().push(c.clone());
+                if let TerminalEvent::Command { text, .. } = ev {
+                    sink.borrow_mut().push(text.clone());
                 }
             })
             .detach()
@@ -12775,9 +12840,9 @@ mod command_history_tests {
         cx.update(|_, cx| {
             cx.bind_keys(crate::text_input::key_bindings());
             for t in ["ls -la", "git status", "uptime"] {
-                crate::cmd_history::record(t, "s1".into(), "web1".into(), false, cx);
+                crate::cmd_history::record(t, "s1".into(), "web1".into(), false, None, cx);
             }
-            crate::cmd_history::record("whoami", "s2".into(), "db".into(), true, cx);
+            crate::cmd_history::record("whoami", "s2".into(), "db".into(), true, None, cx);
         });
         let target = term.downgrade();
         let sheet = cx.update(|window, cx| {

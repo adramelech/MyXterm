@@ -8734,6 +8734,11 @@ src = "Apply to the other {rest} in this batch ({key}; asks again for a new batc
 tgt = "应用于本批次中其余 {rest} 项（{key}；新一批会再次询问）"
 draft = "machine"
 
+[msg.5fffd0ffef0b6cf2]
+src = "No suggestions: this shell may be on another host now (its OSC 7 report would tell)"
+tgt = "没有建议：此 shell 现在可能在另一台主机上（它的 OSC 7 报告会说明）"
+draft = "machine"
+
 [msg.600463d866558e19]
 src = "Font files (.ttf, .otf) in MyXterm's fonts folder are loaded at the next start, without installing them."
 tgt = "MyXterm 字体文件夹中的字体文件（.ttf、.otf）会在下次启动时加载，无需安装。"
@@ -9924,6 +9929,11 @@ src = "It is saved on this computer, in a temporary folder that only you can ope
 tgt = "图片保存在此计算机上只有您能打开的临时文件夹中。MyXterm 不会删除它。"
 draft = "machine"
 
+[msg.6cdb98e4d1f798d7]
+src = "Offers commands you ran on this host since MyXterm started, and one-line snippets. While typing: the rest of the newest one in grey; Right or End takes it, {word} one word. {key} opens a list. Taking one never runs it. Needs a shell that marks its prompts: bash and zsh with the lines from the user guide, page Command suggestions; fish has suggestions of its own. PROD sessions only show the list."
+tgt = "提供自 MyXterm 启动以来您在此主机上运行过的命令以及单行命令片段。输入时：以灰色显示最近一条的剩余部分；按右箭头或 End 接受全部，按 {word} 接受一个单词。{key} 打开列表。接受建议绝不会执行它。需要会标记提示符的 shell：bash 和 zsh 需加入用户指南 Command suggestions 页面中的几行；fish 自带建议。PROD 会话只显示列表。"
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -9975,6 +9985,11 @@ draft = "machine"
 [msg.6d8c350ff7213e95]
 src = "Some preferences in {name} couldn't be read and use their defaults here: {list}. The file keeps them. Session logging settings are among them: check Settings → Logging."
 tgt = "{name} 中的某些首选项无法读取，此处使用其默认值：{list}。文件仍会保留它们。会话日志设置也在其中：请检查“设置 → 日志”。"
+draft = "machine"
+
+[msg.6d942720b6811dd7]
+src = "Suggest a command"
+tgt = "建议命令"
 draft = "machine"
 
 [msg.6dabae36c1e76fa5]
@@ -11064,6 +11079,12 @@ draft = "machine"
 [msg.78e0fcd16c8e8f9a]
 src = "a proxy command with the system OpenSSH engine isn't supported on Windows yet: use the built-in engine"
 tgt = "Windows 上暂不支持在系统 OpenSSH 引擎中使用代理命令：请改用内置引擎"
+draft = "machine"
+
+[msg.78e12496696d3e0b]
+ctx = "setting search words"
+src = "autocomplete, autosuggestion, complete, completion, history, snippet, grey text, ghost text, inline, prompt, predict"
+tgt = "自动补全, 补全, 建议, 历史, 命令片段, 灰色文字, 提示符, 预测, autocomplete"
 draft = "machine"
 
 [msg.78fe66abbeede046]
@@ -12799,6 +12820,12 @@ src = "the address and the choice of HTTPS or http below don't agree"
 tgt = "地址与下方所选的 HTTPS 或 http 不一致"
 draft = "machine"
 
+[msg.8d24a1f365bad1c6]
+ctx = "setting name"
+src = "Command suggestions"
+tgt = "命令建议"
+draft = "machine"
+
 [msg.8d2fc0d4ac54692a]
 src = "Command"
 tgt = "命令"
@@ -12934,6 +12961,12 @@ draft = "machine"
 [msg.8ea84fd3930c271b]
 src = '"{label}" is for another user name'
 tgt = "“{label}”适用于另一个用户名"
+draft = "machine"
+
+[msg.8eaa68f54c18fa14]
+ctx = "palette search words"
+src = "autocomplete complete completion autosuggestion history snippet"
+tgt = "自动补全 补全 建议 历史 命令片段"
 draft = "machine"
 
 [msg.8ebc5dfa6ecf3387]
@@ -16765,6 +16798,11 @@ src = "{address} {stage}"
 tgt = "{address} {stage}"
 draft = "machine"
 
+[msg.b7e37a84e7456c1a]
+src = "No suggestions while several panes get what you type"
+tgt = "多个窗格同时接收输入时没有建议"
+draft = "machine"
+
 [msg.b80ca2608f8354bf]
 ctx = "palette search words"
 src = "password login secret vault"
@@ -16901,6 +16939,11 @@ src = "Sign-in for tunnel “{name}”"
 tgt = "隧道“{name}”的登录"
 draft = "machine"
 
+[msg.b9b1f4e9daa62335]
+src = "No command of this host and no snippet starts like this"
+tgt = "没有以此开头的本机命令或命令片段"
+draft = "machine"
+
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "请至少添加一个 SSH 会话。"
@@ -16972,6 +17015,12 @@ draft = "machine"
 [msg.ba51e0e203749e40]
 src = "the session no longer exists"
 tgt = "会话已不存在"
+draft = "machine"
+
+[msg.ba534d93bff0ec08]
+ctx = "command suggestions"
+src = "On a key only"
+tgt = "仅按键时"
 draft = "machine"
 
 [msg.ba6600587e5a223b]
@@ -18279,6 +18328,11 @@ draft = "machine"
 [msg.c7c747fa3fe74921]
 src = "Terminal and files over SSH."
 tgt = "通过 SSH 使用终端和文件。"
+draft = "machine"
+
+[msg.c7d1bc594365c7ff]
+src = "This terminal can't take input right now"
+tgt = "此终端现在无法接收输入"
 draft = "machine"
 
 [msg.c7da1e64e60fe1a8]
@@ -20272,6 +20326,11 @@ src = "{name} was missing; preferences were restored from {backup}. Check Settin
 tgt = "缺少 {name}；已从 {backup} 恢复首选项。请检查设置，包括会话日志。"
 draft = "machine"
 
+[msg.dccab1d75f98f9cc]
+src = "Command suggestions are off (Settings > Terminal)"
+tgt = "命令建议已关闭（设置 > 终端）"
+draft = "machine"
+
 [msg.dcda57ee3d6e33b9]
 src = "login (optional)"
 tgt = "登录名（可选）"
@@ -21636,6 +21695,12 @@ src = "Connect {eligible} eligible"
 tgt = "连接 {eligible} 个可连接项"
 draft = "machine"
 
+[msg.ea16547ac184c007]
+ctx = "command suggestions"
+src = "While typing"
+tgt = "输入时"
+draft = "machine"
+
 [msg.ea3f5787656a84db]
 ctx = "agents page"
 src = "Confirm these pins"
@@ -21945,6 +22010,12 @@ draft = "machine"
 ctx = "palette search words"
 src = "preferences options font colour right-click"
 tgt = "首选项 选项 字体 颜色 右键"
+draft = "machine"
+
+[msg.ed0dc020a9486cb8]
+ctx = "command suggestions"
+src = "Snippet"
+tgt = "命令片段"
 draft = "machine"
 
 [msg.ed1cf82a2b122858]
@@ -23154,6 +23225,11 @@ src = "From a newer MyXterm (kept)"
 tgt = "来自更新版本的 MyXterm（已保留）"
 draft = "machine"
 
+[msg.f9fa75b64026f459]
+src = "No suggestions: they need prompt marks (OSC 133) and a line typed without Tab or arrow keys"
+tgt = "没有建议：需要提示符标记（OSC 133），且该行输入时未用 Tab 或方向键"
+draft = "machine"
+
 [msg.f9fbafc1e0966a98]
 src = "A shell on this computer."
 tgt = "此计算机上的 Shell。"
@@ -23584,6 +23660,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "发送的代理备注比会话中的旧；如需更改，请撤销后重新授权"
+draft = "machine"
+
+[msg.fea129e1b871b9bd]
+src = "Enter puts it on the line without running it · Esc closes"
+tgt = "按 Enter 放入命令行但不执行 · Esc 关闭"
 draft = "machine"
 
 [msg.fea55f89f412f582]

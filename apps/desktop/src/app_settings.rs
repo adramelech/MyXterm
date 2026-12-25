@@ -123,6 +123,34 @@ fn default_option_as_meta() -> OptionAsMeta {
     }
 }
 
+/// "Command suggestions" (TERM-146): from the user's own commands on this host and the snippets. Off by default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum CommandSuggestions {
+    #[default]
+    Off,
+    /// The list, when its key is pressed.
+    OnKey,
+    /// The rest of the line in grey while typing too.
+    WhileTyping,
+}
+
+impl CommandSuggestions {
+    pub const ALL: [CommandSuggestions; 3] = [
+        CommandSuggestions::Off,
+        CommandSuggestions::OnKey,
+        CommandSuggestions::WhileTyping,
+    ];
+
+    pub fn mode(self) -> myxterm_suggest::Mode {
+        match self {
+            CommandSuggestions::Off => myxterm_suggest::Mode::Off,
+            CommandSuggestions::OnKey => myxterm_suggest::Mode::Key,
+            CommandSuggestions::WhileTyping => myxterm_suggest::Mode::Typing,
+        }
+    }
+}
+
 /// "Paste with the mouse" (TERM-124): which mouse button pastes the clipboard into a terminal, as PuTTY's right
 /// click and the X11 middle click do. Off by default on every OS; never pastes in PROD panes (UI_SPEC §5).
 /// `RightCopyPaste` (issue #344) is Windows Terminal's right click: it copies the selection and clears it, or pastes
@@ -329,6 +357,9 @@ pub struct Settings {
     /// "Paste with the mouse" (TERM-124). Off by default.
     #[serde(default)]
     pub mouse_paste: MousePaste,
+    /// "Command suggestions" (TERM-146). Off by default and then not written.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub command_suggestions: CommandSuggestions,
     /// "Allow right-click paste in PROD tabs" (issue #467, UI_SPEC §5). Off by default; turning it on asks first.
     /// Only here, never in a session file, an import or a settings sync: each computer asks its own user.
     #[serde(default)]
@@ -776,6 +807,7 @@ impl Default for Settings {
             copy_on_select: false,
             text_pointer: true,
             mouse_paste: MousePaste::Off,
+            command_suggestions: CommandSuggestions::Off,
             prod_right_paste: false,
             ctrl_page_switches_tabs: true,
             alt_digits_switch_tabs: true,
@@ -1424,6 +1456,32 @@ mod tests {
         let (read, bad) = lenient(&table);
         assert_eq!(read.plus_opens, PlusOpens::Local);
         assert_eq!(bad, vec!["plus_opens".to_string()]);
+    }
+
+    #[test]
+    fn command_suggestions_are_off_by_default_and_round_trip() {
+        let d = Settings::default();
+        assert_eq!(d.command_suggestions, CommandSuggestions::Off);
+        assert!(
+            !toml::to_string(&d)
+                .expect("write")
+                .contains("command_suggestions")
+        );
+        let s: Settings = toml::from_str("command_suggestions = \"while-typing\"").expect("typing");
+        assert_eq!(s.command_suggestions, CommandSuggestions::WhileTyping);
+        assert!(
+            toml::to_string(&s)
+                .expect("write")
+                .contains("\"while-typing\"")
+        );
+        assert_eq!(
+            CommandSuggestions::ALL.map(CommandSuggestions::mode),
+            [
+                myxterm_suggest::Mode::Off,
+                myxterm_suggest::Mode::Key,
+                myxterm_suggest::Mode::Typing
+            ]
+        );
     }
 
     #[test]

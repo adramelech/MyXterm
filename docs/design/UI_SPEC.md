@@ -80,6 +80,9 @@ locked by a policy, means never on PROD. The panel names its host in the identit
 Snippets (amendment 2026-12-25, AUTO-001; `apps/desktop/src/sidebar_snippets.rs`): a snippet is a paste: the paste guard and the PROD paste rules apply,
 no Enter is added and there is no "run" button. The sheet that asks for variables names its terminal with the PROD tag and writes only into that one,
 whatever tab is in front by then. In the command box a snippet is never preselected. For hosts it only fills in the command of "Run command on hosts".
+Command suggestions (amendment 2026-12-25, TERM-146; `apps/desktop/src/suggest_view.rs`): off by default, a policy lock means off. A PROD or ADMIN pane
+never shows a suggestion as grey text, because one stray arrow key would take it; the list opens only on its key and only types the chosen command,
+through the paste guard, without Enter. Commands never cross from one host to another, and nothing is offered where the shell may be on another host.
 Right-click paste (amendment 2026-12-25, issue #467): "Allow right-click paste in PROD tabs", off by default; turning it on is a second, separate
 press ("Allow", never where the switch was, not within 0.5 s, gone after 30 s). On, a right click in a PROD pane follows "Paste with the mouse"; the
 strict paste rule stays, the click that brings the pane or its window forward only focuses it, a double click pastes once, and a middle click never
