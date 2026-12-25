@@ -100,8 +100,10 @@ impl Workspace {
     /// read off the UI thread.
     fn suggest_snippets(&mut self, cx: &mut Context<Self>) {
         use crate::terminal_view::suggest_view::{mode, set_snippets};
-        let lines = |all: &[Snippet]| -> Vec<String> {
+        // SYNC-001 M10: one that came from another computer is offered after its first use, not before.
+        let lines = |ws: &Workspace, all: &[Snippet]| -> Vec<String> {
             all.iter()
+                .filter(|s| (ws.sync_mark(myxterm_sync::item::What::Snippet, &s.id)).is_none())
                 .filter_map(|s| myxterm_suggest::snippet_line(&s.text))
                 .collect()
         };
@@ -109,7 +111,7 @@ impl Workspace {
             return set_snippets(Vec::new(), cx);
         }
         if matches!(self.snip.store, Some(Ok(_))) || self.demo {
-            return set_snippets(lines(self.snip.all()), cx);
+            return set_snippets(lines(self, self.snip.all()), cx);
         }
         let Some(dir) = myxterm_sessions::data_dir() else {
             return;
@@ -123,7 +125,7 @@ impl Workspace {
                 if matches!(ws.snip.store, Some(Ok(_))) || mode() == myxterm_suggest::Mode::Off {
                     ws.suggest_snippets(cx);
                 } else if let Ok(s) = read {
-                    set_snippets(lines(s.all()), cx);
+                    set_snippets(lines(ws, s.all()), cx);
                 }
             });
         })
@@ -161,6 +163,7 @@ impl Workspace {
     /// Puts snippet `id` into the terminal in front of the window it was chosen in; variables are asked for first.
     pub(super) fn use_snippet(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.snip.note = None;
+        self.sync_looked(myxterm_sync::item::What::Snippet, id, cx);
         let Some(s) = self.snip.get(id).cloned() else {
             return;
         };
@@ -201,6 +204,7 @@ impl Workspace {
 
     fn run_snippet_on(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.snip.note = None;
+        self.sync_looked(myxterm_sync::item::What::Snippet, id, cx);
         let Some(s) = self.snip.get(id).cloned() else {
             return;
         };
@@ -245,6 +249,9 @@ impl Workspace {
         if let Err(e) = self.snippets() {
             self.snippet_says(e, window, cx);
             return;
+        }
+        if let Some(id) = id {
+            self.sync_looked(myxterm_sync::item::What::Snippet, id, cx);
         }
         let old = id.and_then(|id| self.snip.get(id).cloned());
         if id.is_some() && old.is_none() {
@@ -523,6 +530,10 @@ impl Workspace {
                                 .text_size(px(size::CAPTION))
                                 .text_color(c(color::TEXT_TERTIARY))
                                 .child(first),
+                        )
+                        .children(
+                            (self.sync_mark(myxterm_sync::item::What::Snippet, &s.id))
+                                .map(sync_run::new_mark),
                         )
                         .on_click(cx.listener(move |ws, ev: &gpui::ClickEvent, window, cx| {
                             ws.snip.selected = Some(id.clone());

@@ -1768,6 +1768,12 @@ impl Workspace {
             Some((_, _, what)) => format!("{tip}  ·  {what}"),
             None => tip,
         };
+        // SYNC-001 M10: came from another computer and nobody has looked at it here.
+        let new = (self.sync_mark(myxterm_sync::item::What::Session, &id)).map(str::to_owned);
+        let tip = match &new {
+            Some(from) => format!("{tip}  ·  {}", sync_run::new_from(from)),
+            None => tip,
+        };
         let selected = selected || self.row_in_selection(i);
         let cut = self.row_cut(i);
         let draggable = draggable && !renaming && self.arrangement_locked().is_none();
@@ -1910,6 +1916,7 @@ impl Workspace {
             .when_some(reach, |d, (glyph, colour, _)| {
                 d.child(icon(glyph, 14.0, colour))
             })
+            .children(new.filter(|_| !renaming).map(|f| sync_run::new_mark(&f)))
             // B-M1: the protocol of a session whose own icon replaced its type's glyph, before the marker column.
             .when_some(mark.filter(|_| !renaming), |d, mark| {
                 d.child(crate::session_icons::protocol_tag(mark))

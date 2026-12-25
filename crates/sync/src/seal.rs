@@ -15,6 +15,16 @@ const LETTERS: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const LENGTH: usize = 24;
 
 /// 120 random bits as 24 characters, in groups of four.
+/// The cost of a key derivation for a new passphrase, measured on this computer. It uses little memory, so that a weak
+/// computer can join as well; the strength is in the passphrase, which nobody has made up (M11).
+pub fn cost() -> vf::KdfParams {
+    let start = std::time::Instant::now();
+    match vf::kdf_probe(&vf::KdfParams::LOW_MEMORY) {
+        Ok(()) => vf::KdfParams::LOW_MEMORY.calibrated(start.elapsed()),
+        Err(_) => vf::KdfParams::LOW_MEMORY,
+    }
+}
+
 pub fn new_passphrase() -> Result<Zeroizing<String>, String> {
     let mut b = Zeroizing::new([0u8; LENGTH]);
     getrandom::fill(&mut b[..]).map_err(|e| e.to_string())?;
@@ -281,6 +291,12 @@ mod tests {
         };
         let flood: Vec<Vec<u8>> = (0..40).map(other).collect();
         assert_eq!(join(&flood), (Err(JoinError::WrongPassphrase), MAX_TRIES));
+        // Many files of one other computer count as one try, so they don't hide the good one.
+        let mut stranger =
+            Keys::create(&new_passphrase().expect("random"), kdf(64, 1)).expect("create");
+        let mut mixed: Vec<Vec<u8>> = (0..6).map(|_| stranger.seal(b"x").expect("seal")).collect();
+        mixed.push(files[0].clone());
+        assert_eq!(join(&mixed), (Ok(()), 2));
         // More memory or passes than MyXterm ever writes: not tried at all.
         let dear = Keys::create(&pass, kdf(64, 11))
             .expect("create")

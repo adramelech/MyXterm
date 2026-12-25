@@ -3686,10 +3686,10 @@ id = "SYNC-001"
 name = "Optional end-to-end encrypted sync of sessions and settings on storage the user chooses (never an account of ours)"
 area = "sync"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 source = "ROADMAP.md (2026-12-07)"
-notes = "Planned, no date. Key derived from a user passphrase and never stored beside the data (ADR-0008 rules apply). Off by default."
+notes = "2026-12-25 (partial): Settings > Sync, off by default: sessions, folders, environment labels and snippets through a folder the person chooses (crates/sync, ADR-0019, docs/user/SYNC.md). Encrypted with the vault file format, passphrase made by MyXterm, key in the OS keychain. Changes that move a session or weaken a guard wait. Independent review of the design with its 13 conditions met. Open: settings, workspaces, WebDAV, git, portable mode, a signing key per computer. Not verified: real cloud apps between two computers, Windows, Linux."
 
 [[feature]]
 id = "XFER-104"

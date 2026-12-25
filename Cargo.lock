@@ -4194,6 +4194,7 @@ dependencies = [
  "myxterm-ssh",
  "myxterm-sshterm",
  "myxterm-suggest",
+ "myxterm-sync",
  "myxterm-telnet",
  "myxterm-terminal",
  "myxterm-title-bar",

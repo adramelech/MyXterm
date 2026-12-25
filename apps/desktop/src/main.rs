@@ -104,6 +104,7 @@ mod splits;
 mod ssh_tab;
 mod strip_fit;
 mod strip_trust;
+mod sync_disk;
 mod tab_fit;
 mod tab_look;
 mod tab_menu;

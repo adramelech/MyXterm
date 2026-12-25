@@ -91,6 +91,8 @@ pub struct Report {
     pub back: Option<(u64, usize)>,
     /// Local ids of what came in and wasn't looked at, and from whom (M10).
     pub fresh: Vec<(crate::item::What, String, String)>,
+    /// Local ids of sessions here with a change that waits, and from whom (S4).
+    pub waits: Vec<(String, String)>,
 }
 
 /// What a person asks for on the Sync page.
@@ -405,8 +407,18 @@ impl Sync {
             .iter()
             .map(|(a, b)| (b.as_str(), a.as_str()))
             .collect();
+        let rows = with_ctx(home, local, |c| st.rows(c));
+        let waits = (rows.iter())
+            .filter(|r| r.here && r.what == crate::item::What::Session)
+            .filter_map(|r| {
+                let (_, id) = crate::item::What::of(&r.key)?;
+                let from = r.offers.first()?.files.first().cloned().unwrap_or_default();
+                Some(((*back.get(id).unwrap_or(&id)).to_owned(), from))
+            })
+            .collect();
         Report {
-            rows: with_ctx(home, local, |c| st.rows(c)),
+            rows,
+            waits,
             computers: computers(st),
             hidden: st.hidden.len(),
             local_kinds: idx.local_kinds,

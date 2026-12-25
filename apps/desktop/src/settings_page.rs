@@ -167,7 +167,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 77] = [
+pub(crate) const SETTINGS: [SettingDef; 78] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -1060,6 +1060,21 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
         needs: Needs::Now,
     },
     SettingDef {
+        id: crate::sync_disk::POLICY,
+        section: "Sync", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Sync through a folder").into()),
+        help: Msg(|| {
+            tr!("Keeps sessions, folders, environment labels and snippets the same on all your computers, through a folder that you choose and a cloud app or a share carries. The files are encrypted before they are written. No account, no server of ours.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "sync, cloud, icloud, dropbox, onedrive, syncthing, share, other computer, laptop, devices, encrypted"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
         id: "rdp_client",
         section: "Remote desktop", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("RDP client").into()),
@@ -1376,7 +1391,7 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
 ];
 
 /// Sections in page order (the English names are the keys; the titles shown are [`section_title`]).
-const SECTIONS: [&str; 12] = [
+const SECTIONS: [&str; 13] = [
     "Appearance", // l10n: not-ui section key
     "Terminal",   // l10n: not-ui section key
     keys_page::SECTION,
@@ -1385,6 +1400,7 @@ const SECTIONS: [&str; 12] = [
     "Hosts",          // l10n: not-ui section key
     "Workspaces",     // l10n: not-ui section key
     "Backups",        // l10n: not-ui section key
+    "Sync",           // l10n: not-ui section key
     "Remote desktop", // l10n: not-ui section key
     "Security",       // l10n: not-ui section key
     "Updates",        // l10n: not-ui section key
@@ -1428,6 +1444,7 @@ pub(super) fn section_title(section: &'static str) -> &'static str {
         "Hosts" => tr!(ctx = "settings section", "Hosts"),     // l10n: not-ui key
         "Workspaces" => tr!(ctx = "settings section", "Workspaces"), // l10n: not-ui key
         "Backups" => tr!(ctx = "settings section", "Backups"), // l10n: not-ui key
+        "Sync" => tr!(ctx = "settings section", "Sync"),       // l10n: not-ui key
         "Remote desktop" => tr!(ctx = "settings section", "Remote desktop"), // l10n: not-ui key
         "Security" => tr!(ctx = "settings section", "Security"), // l10n: not-ui key
         "Updates" => tr!(ctx = "settings section", "Updates"), // l10n: not-ui key
@@ -1512,6 +1529,7 @@ impl Workspace {
         self.env_labels_init(cx);
         self.backups_refresh(cx);
         self.removed_refresh(cx);
+        self.sync_page_init(cx);
         self.keys_page_init(cx);
         self.term_settings_init(window, cx);
         if self.settings_search.is_none() {
@@ -1920,6 +1938,8 @@ impl Workspace {
                 .flex()
                 .flex_col();
             let backups_row = section != POLICY && rows.iter().any(|d| d.id == "backups");
+            let sync_row =
+                section != POLICY && rows.iter().any(|d| d.id == crate::sync_disk::POLICY);
             let labels_row = section != POLICY && rows.iter().any(|d| d.id == "environment_labels");
             for (i, def) in rows.into_iter().enumerate() {
                 let row = self.setting_row(def, i + 1 == n, searching, &policy, cx);
@@ -1964,6 +1984,7 @@ impl Workspace {
                                 .child(r)
                             })
                     })
+                    .when(sync_row, |d| d.child(self.sync_card(cx)))
                     .when(section == keys_page::SECTION && self.keys_shown(cx), |d| {
                         d.child(self.keys_card(cx))
                     }),
@@ -3077,6 +3098,10 @@ impl Workspace {
             "backups" => div()
                 .text_color(c(color::TEXT_SECONDARY))
                 .child(self.backups_status())
+                .into_any_element(),
+            crate::sync_disk::POLICY => div()
+                .text_color(c(color::TEXT_SECONDARY))
+                .child(self.sync_status())
                 .into_any_element(),
             "terminal_font" => self.term_font_control(locked.is_none(), cx),
             "terminal_font_size" => self.term_size_control(locked.is_none(), cx),

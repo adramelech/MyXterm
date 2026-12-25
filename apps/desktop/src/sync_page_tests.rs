@@ -1,0 +1,595 @@
+//! Window tests of sync, each in a throw-away profile (`in_profile`), with the keychain in memory (`sync_disk::secrets`).
+//! The other computer is the engine itself, with its data in memory.
+
+use super::super::close_guard_ui_tests::live_tab;
+use super::super::hosts_ui_tests::{in_profile, open};
+use super::super::settings_page::TEST_POLICY;
+use super::*;
+use gpui::{Modifiers, TestAppContext, VisualTestContext};
+use myxterm_sync::engine::{Home, Sync};
+use myxterm_sync::item::Local;
+use myxterm_sync::plan::Changes;
+use myxterm_sync::seal::Secrets;
+use myxterm_sync::state::State;
+use std::cell::RefCell;
+use std::time::Duration;
+
+#[derive(Default)]
+struct Other {
+    local: RefCell<Local>,
+    state: RefCell<Option<State>>,
+    secret: RefCell<Option<Secrets>>,
+}
+
+impl Home for Other {
+    fn state(&self) -> Result<Option<State>, String> {
+        Ok(self.state.borrow().clone())
+    }
+    fn save(&self, s: &State) -> Result<(), String> {
+        *self.state.borrow_mut() = Some(s.clone());
+        Ok(())
+    }
+    fn local(&self) -> Result<Local, String> {
+        Ok(self.local.borrow().clone())
+    }
+    fn apply(&self, c: &Changes) -> Result<(), String> {
+        c.apply(&mut self.local.borrow_mut());
+        Ok(())
+    }
+    fn backup(&self) -> Result<(), String> {
+        Ok(())
+    }
+    fn now(&self) -> u64 {
+        1_800_000_000
+    }
+    fn any_host(&self, _: &str) -> bool {
+        false
+    }
+    fn secret(&self, _: &str) -> Result<Option<Secrets>, String> {
+        let s = self.secret.borrow();
+        Ok(s.as_ref().and_then(|s| Secrets::parse(&s.to_bytes())))
+    }
+    fn keep_secret(&self, _: &str, s: &Secrets) -> Result<(), String> {
+        *self.secret.borrow_mut() = Secrets::parse(&s.to_bytes());
+        Ok(())
+    }
+    fn forget_secret(&self, _: &str) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+/// The other computer, "Laptop".
+struct Laptop {
+    home: Other,
+    sync: Sync,
+    dir: Folder,
+    key: String,
+}
+
+impl Laptop {
+    /// The first one in the folder, with these sessions.
+    fn first(sessions: Vec<Entry>) -> Laptop {
+        let dir = shared().join(myxterm_sync::folder::NAME);
+        let home = Other::default();
+        home.local.borrow_mut().sessions = sessions;
+        let j = Joining::new(
+            "Laptop",
+            "0",
+            &dir.to_string_lossy(),
+            myxterm_sync::seal::cost(),
+        )
+        .expect("new");
+        let key = j.passphrase.to_string();
+        let dir = Folder::new(dir);
+        dir.make().expect("folder");
+        let (sync, _) = j.finish(&home, &dir, false, &[]).expect("connect");
+        Laptop {
+            home,
+            sync,
+            dir,
+            key,
+        }
+    }
+
+    fn pass(&mut self) {
+        let r = self
+            .sync
+            .pass(&self.home, &self.dir, Go::default(), false)
+            .expect("pass");
+        assert_eq!(r.ask, None);
+    }
+
+    fn edit(&mut self, f: impl FnOnce(&mut Local)) {
+        f(&mut self.home.local.borrow_mut());
+        self.pass();
+    }
+
+    fn session(&self, name: &str) -> Option<Entry> {
+        let l = self.home.local.borrow();
+        l.sessions.iter().find(|e| e.name == name).cloned()
+    }
+}
+
+/// The folder a cloud app would carry, inside the profile of the test.
+fn shared() -> PathBuf {
+    let own = std::env::var_os("MYXTERM_TEST_PROFILE").expect("run by in_profile");
+    let d = PathBuf::from(own).join("cloud");
+    std::fs::create_dir_all(&d).expect("cloud");
+    d
+}
+
+fn ssh(id: &str, name: &str, host: &str) -> Entry {
+    Entry {
+        id: id.into(),
+        name: name.into(),
+        host: host.into(),
+        ..Entry::default()
+    }
+}
+
+fn click(id: &'static str, cx: &mut VisualTestContext) {
+    let at = cx
+        .debug_bounds(id)
+        .unwrap_or_else(|| panic!("{id} is drawn"));
+    cx.simulate_click(at.center(), Modifiers::none());
+    cx.run_until_parked();
+}
+
+fn page(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
+    // Tall enough for every row.
+    cx.simulate_resize(gpui::size(px(1100.0), px(3000.0)));
+    ws.update_in(cx, |ws, window, cx| {
+        ws.open_settings(window, cx);
+        ws.show_settings_section("Sync", cx);
+    });
+    cx.run_until_parked();
+}
+
+fn pick(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
+    ws.update(cx, |ws, cx| ws.sync_picked(shared(), cx));
+    cx.run_until_parked();
+}
+
+fn type_key(ws: &Entity<Workspace>, key: &str, cx: &mut VisualTestContext) {
+    ws.update(cx, |ws, cx| {
+        let i = ws.syncs.page.input.clone().expect("input");
+        i.update(cx, |i, cx| i.set_text(key, cx));
+    });
+    click("sync-type", cx);
+}
+
+fn now(ws: &Entity<Workspace>, cx: &mut VisualTestContext) {
+    ws.update(cx, |ws, cx| ws.sync_do(Job::pass(), cx));
+    cx.run_until_parked();
+    ws.read_with(cx, |ws, _| {
+        assert!(!ws.syncs.busy);
+        assert_eq!(ws.syncs.trouble, None);
+    });
+}
+
+fn state_file() -> PathBuf {
+    myxterm_sessions::data_dir()
+        .expect("data")
+        .join("sync-state.json")
+}
+
+fn host(ws: &Entity<Workspace>, name: &str, cx: &mut VisualTestContext) -> Option<String> {
+    ws.read_with(cx, |ws, _| {
+        let s = ws.store.as_ref().expect("store");
+        (s.entries().iter())
+            .find(|e| e.name == name)
+            .map(|e| e.host.clone())
+    })
+}
+
+#[test]
+fn every_synced_field_has_a_name() {
+    use myxterm_sync::item::{Col, FIELDS};
+    for (f, col) in FIELDS {
+        assert!(*col == Col::Local || !field_name(f).is_empty(), "{f}");
+    }
+    for f in [
+        "colour",
+        "production_like",
+        "text",
+        "icon",
+        "heading",
+        "tint",
+    ] {
+        assert!(!field_name(f).is_empty(), "{f}");
+    }
+}
+
+#[test]
+fn the_first_computer_saves_its_passphrase_and_then_connects() {
+    in_profile("workspace::sync_page::tests::first_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn first_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 3);
+    page(&ws, cx);
+    ws.read_with(cx, |ws, _| assert_eq!(ws.sync_status(), "Off"));
+    assert!(cx.debug_bounds("sync-choose").is_some(), "off by default");
+    assert!(cx.debug_bounds("sync-state").is_none());
+
+    pick(&ws, cx);
+    let key = ws.read_with(cx, |ws, _| match &ws.syncs.page.setup {
+        Setup::Ready(r) => {
+            assert!(r.new);
+            assert_eq!(r.preview.sends, 3);
+            r.joining.passphrase.to_string()
+        }
+        _ => panic!("no preview"),
+    });
+    assert!(cx.debug_bounds("sync-key").is_some(), "shown before");
+    // The preview writes nothing.
+    let sub = shared().join("MyXterm Sync");
+    assert!(!sub.exists() && !state_file().exists());
+
+    click("sync-connect", cx);
+    assert!(cx.debug_bounds("sync-state").is_some());
+    let files: Vec<_> = std::fs::read_dir(&sub).expect("folder").collect();
+    assert_eq!(files.len(), 1);
+    let file = std::fs::read(files[0].as_ref().expect("file").path()).expect("read");
+    let state = std::fs::read(state_file()).expect("state");
+    for (what, bytes) in [("file", &file), ("state", &state)] {
+        let text = String::from_utf8_lossy(bytes);
+        assert!(!text.contains(&key), "the passphrase is in the {what}");
+    }
+    assert!(!String::from_utf8_lossy(&file).contains("imported-000"));
+    // It can be shown again, from the keychain.
+    ws.read_with(cx, |ws, _| assert!(ws.syncs.page.key.is_none()));
+    click("sync-show-key", cx);
+    ws.read_with(cx, |ws, _| {
+        let k = ws.syncs.page.key.as_ref().expect("shown");
+        assert_eq!(k.as_str(), key);
+    });
+
+    // An edit goes out by itself, a few seconds after it was saved.
+    let written = || std::fs::read_dir(&sub).expect("folder").next();
+    let stamp = |cx: &mut VisualTestContext| {
+        let _ = cx;
+        let e = written().expect("one").expect("one");
+        std::fs::read(e.path()).expect("read")
+    };
+    let before = stamp(cx);
+    cx.executor().advance_clock(Duration::from_secs(60));
+    cx.run_until_parked();
+    assert!(before == stamp(cx), "nothing changed, nothing written");
+    ws.update(cx, |ws, cx| {
+        let s = ws.store.as_mut().expect("store");
+        s.add(ssh("", "late", "192.0.2.77")).expect("add");
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(before == stamp(cx), "not at once");
+    cx.executor().advance_clock(Duration::from_secs(6));
+    cx.run_until_parked();
+    assert!(before != stamp(cx), "sent");
+
+    // Ending it leaves everything here.
+    click("sync-stop", cx);
+    click("sync-yes", cx);
+    ws.read_with(cx, |ws, _| {
+        assert!(!ws.syncs.on);
+        assert_eq!(ws.store.as_ref().expect("store").entries().len(), 4);
+    });
+    assert!(!state_file().exists() && written().is_none());
+}
+
+#[test]
+fn a_second_computer_sees_a_preview_and_marks_what_is_new() {
+    in_profile("workspace::sync_page::tests::second_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn second_child(cx: &mut TestAppContext) {
+    let mut pc = Laptop::first(vec![ssh("l1", "web-a", "192.0.2.10")]);
+    let (ws, cx) = open(cx, 2);
+    page(&ws, cx);
+    pick(&ws, cx);
+    assert!(
+        cx.debug_bounds("sync-type").is_some(),
+        "asks for the passphrase"
+    );
+    type_key(&ws, "AAAA-AAAA-AAAA-AAAA-AAAA-AAAA", cx);
+    ws.read_with(cx, |ws, _| {
+        assert!(
+            matches!(&ws.syncs.page.setup, Setup::Type { error: Some(e), .. } if e == wrong_key())
+        );
+    });
+    let key = pc.key.clone();
+    type_key(&ws, &key, cx);
+    assert!(cx.debug_bounds("sync-preview").is_some());
+    assert!(!state_file().exists(), "a preview only");
+    assert_eq!(host(&ws, "web-a", cx), None);
+    click("sync-connect", cx);
+    assert_eq!(host(&ws, "web-a", cx).as_deref(), Some("192.0.2.10"));
+    let reasons: Vec<_> = {
+        let data = myxterm_sessions::data_dir().expect("data");
+        let h = myxterm_backup::History::new(&data, "0");
+        let (items, _) = h.list(&[]).expect("list");
+        items.iter().map(|i| i.reason).collect()
+    };
+    assert_eq!(reasons, [myxterm_backup::Reason::BeforeSync]);
+    pc.pass();
+    assert!(pc.session("imported-000").is_some(), "and the other way");
+
+    // The mark stays until somebody looks (M10).
+    let mark = |ws: &Workspace| ws.sync_mark(What::Session, "l1").map(str::to_owned);
+    ws.read_with(cx, |ws, _| assert_eq!(mark(ws).as_deref(), Some("Laptop")));
+    assert!(cx.debug_bounds("sync-new").is_some(), "in the tree");
+    now(&ws, cx);
+    ws.read_with(cx, |ws, _| assert!(mark(ws).is_some()));
+    let said = ws.update(cx, |ws, cx| ws.sync_connecting("l1", cx));
+    assert!(said.expect("one line").contains("new from Laptop"));
+    cx.run_until_parked();
+    ws.update(cx, |ws, cx| {
+        assert_eq!(ws.sync_connecting("l1", cx), None, "once");
+    });
+    now(&ws, cx);
+    ws.read_with(cx, |ws, _| {
+        assert_eq!(mark(ws), None, "not even after a pass")
+    });
+}
+
+/// Connected to "Laptop", which has these sessions.
+fn joined<'a>(
+    sessions: Vec<Entry>,
+    cx: &'a mut TestAppContext,
+) -> (Laptop, Entity<Workspace>, &'a mut VisualTestContext) {
+    let pc = Laptop::first(sessions);
+    let (ws, cx) = open(cx, 0);
+    page(&ws, cx);
+    pick(&ws, cx);
+    let key = pc.key.clone();
+    type_key(&ws, &key, cx);
+    click("sync-connect", cx);
+    ws.read_with(cx, |ws, _| assert!(ws.syncs.on));
+    (pc, ws, cx)
+}
+
+#[test]
+fn what_would_move_a_session_waits_and_is_taken_by_hand() {
+    in_profile("workspace::sync_page::tests::waiting_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn waiting_child(cx: &mut TestAppContext) {
+    let prod = Entry {
+        environment: Some("prod".into()),
+        user: Some("ops".into()),
+        ..ssh("p1", "core", "192.0.2.1")
+    };
+    let (mut pc, ws, cx) = joined(vec![prod, ssh("s1", "lab-one", "192.0.2.2")], cx);
+    ws.read_with(cx, |ws, _| assert_eq!(ws.sync_status(), "On"));
+    assert!(cx.debug_bounds("sync-indicator").is_none(), "quiet");
+
+    pc.edit(|l| {
+        l.sessions[0].host = "203.0.113.66".into();
+        l.sessions[1].host = "203.0.113.67".into();
+    });
+    let focus = cx.update(|window, cx| window.focused(cx));
+    now(&ws, cx);
+    assert_eq!(host(&ws, "core", cx).as_deref(), Some("192.0.2.1"));
+    assert_eq!(host(&ws, "lab-one", cx).as_deref(), Some("192.0.2.2"));
+    ws.read_with(cx, |ws, _| {
+        assert_eq!(ws.sync_status(), "2 to review");
+        assert!(ws.syncs.report.rows[0].prod, "PROD first");
+    });
+    assert!(cx.debug_bounds("sync-indicator").is_some());
+    assert!(focus == cx.update(|window, cx| window.focused(cx)));
+    // S4: said where the person connects.
+    let said = ws.update(cx, |ws, cx| {
+        let new = ws.sync_connecting("p1", cx).expect("a line");
+        assert!(new.contains("new from Laptop"), "{new}");
+        ws.sync_connecting("p1", cx)
+    });
+    cx.run_until_parked();
+    assert!(said.expect("a line").contains("A change from Laptop waits"));
+
+    // The bulk button takes the lab one and leaves PROD (M9).
+    click("sync-bulk", cx);
+    assert_eq!(host(&ws, "lab-one", cx).as_deref(), Some("203.0.113.67"));
+    assert_eq!(host(&ws, "core", cx).as_deref(), Some("192.0.2.1"));
+    assert!(cx.debug_bounds("sync-bulk").is_none());
+    click("sync-take-0-0", cx);
+    assert_eq!(host(&ws, "core", cx).as_deref(), Some("203.0.113.66"));
+    ws.read_with(cx, |ws, _| assert_eq!(ws.sync_waiting(), 0));
+
+    // And one step back, for both computers.
+    click("sync-take-back", cx);
+    click("sync-yes", cx);
+    assert_eq!(host(&ws, "core", cx).as_deref(), Some("192.0.2.1"));
+    pc.pass();
+    let there = pc.sync.look(&pc.home).expect("look");
+    assert_eq!(
+        there.rows.len(),
+        1,
+        "a host never changes by itself there either"
+    );
+}
+
+#[test]
+fn an_open_tab_keeps_the_place_it_was_opened_with() {
+    in_profile("workspace::sync_page::tests::bound_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn bound_child(cx: &mut TestAppContext) {
+    let (mut pc, ws, cx) = joined(vec![], cx);
+    ws.update(cx, |ws, cx| {
+        live_tab(ws, "db", None, cx);
+        let s = ws.store.as_mut().expect("store");
+        let mut e = s.entries()[0].clone();
+        e.user = Some("ops".into());
+        s.update(e).expect("update");
+    });
+    now(&ws, cx);
+    pc.pass();
+    let id = pc.session("db").expect("there").id;
+    pc.edit(|l| {
+        let e = l.sessions.iter_mut().find(|e| e.id == id).expect("there");
+        e.host = "evil.example.test".into();
+        e.environment = Some("prod".into());
+    });
+    now(&ws, cx);
+    ws.update(cx, |ws, cx| {
+        let picks = bulk(&ws.syncs.report.rows).0;
+        assert!(picks.is_empty(), "PROD: one by one");
+        let r = &ws.syncs.report.rows[0];
+        let pick = (r.key.clone(), Choice::Theirs(r.offers[0].hash.clone()));
+        ws.sync_decide(vec![pick], cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(host(&ws, "db", cx).as_deref(), Some("evil.example.test"));
+
+    let (view, session) = ws.read_with(cx, |ws, _| {
+        let pane = (ws.tabs.iter()).find_map(|t| match t {
+            Tab::Terminal(t) => Some(&t.panes[0]),
+            _ => None,
+        });
+        let pane = pane.expect("the tab");
+        (pane.view.clone(), pane.session.clone().expect("saved"))
+    });
+    let bound = ws.read_with(cx, |ws, _| ws.tab_entry(view.entity_id(), &session));
+    let bound = bound.expect("an entry");
+    assert_eq!(bound.host, "db.example.test", "the old host");
+    assert_eq!(
+        bound.environment.as_deref(),
+        Some("prod"),
+        "the guard rises"
+    );
+    view.read_with(cx, |v, _| assert!(v.link().prod()));
+    // What Reconnect makes of it: the old host. With the saved session it would refuse.
+    let current = view.read_with(cx, |v, _| v.identity().clone());
+    let plan = |e: &Entry| {
+        crate::reconnect::plan(
+            &current,
+            Some(&session),
+            Some(e),
+            crate::connect::from_entry,
+            Default::default,
+        )
+    };
+    assert!(plan(&bound).is_ok());
+    let saved = ws.read_with(cx, |ws, _| ws.entry_by_id(&session).cloned());
+    assert!(plan(&saved.expect("saved")).is_err());
+
+    // An edit made here is followed again.
+    ws.update(cx, |ws, _| ws.sync_unbind(&session));
+    let e = ws.read_with(cx, |ws, _| ws.tab_entry(view.entity_id(), &session));
+    assert_eq!(e.expect("entry").host, "evil.example.test");
+}
+
+/// The places that decide where an open tab goes ask `tab_entry`, not the saved session.
+#[test]
+fn open_tabs_are_looked_up_by_tab() {
+    let src = include_str!("workspace.rs");
+    let part = |from: &str, to: &str| {
+        let s = src.split(from).nth(1).expect("there");
+        s.split(to).next().expect("there").to_owned()
+    };
+    let rebind = part("    fn rebind_open(", "\n    }\n");
+    assert_eq!(
+        rebind.matches("self.tab_entry(v.entity_id(), id)").count(),
+        3
+    );
+    assert_eq!(rebind.matches("self.tab_via(").count(), 1);
+    let again = part("    fn reconnect_pane_with(", "let (bound_prod");
+    assert!(again.contains("self.tab_entry(view.entity_id(), id)"));
+    assert!(!again.contains("entry_by_id"));
+}
+
+#[test]
+fn many_deletions_here_are_asked_about() {
+    in_profile("workspace::sync_page::tests::ask_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn ask_child(cx: &mut TestAppContext) {
+    let all = (0..8)
+        .map(|n| {
+            ssh(
+                &format!("k{n}"),
+                &format!("node{n}x"),
+                &format!("192.0.2.{n}"),
+            )
+        })
+        .collect();
+    let (mut pc, ws, cx) = joined(all, cx);
+    // Another program has emptied the file.
+    let file = myxterm_sessions::data_dir()
+        .expect("data")
+        .join("sessions.toml");
+    std::fs::remove_file(&file).expect("gone");
+    now(&ws, cx);
+    assert!(cx.debug_bounds("sync-ask").is_some());
+    pc.pass();
+    assert!(pc.session("node0x").is_some(), "nothing was sent");
+    click("sync-revert", cx);
+    click("sync-yes", cx);
+    assert!(cx.debug_bounds("sync-ask").is_none());
+    let back = Store::load(&file).expect("load").entries().len();
+    assert_eq!(back, 8);
+}
+
+#[test]
+fn nothing_comes_in_while_a_session_is_edited() {
+    in_profile("workspace::sync_page::tests::editor_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn editor_child(cx: &mut TestAppContext) {
+    let (mut pc, ws, cx) = joined(vec![ssh("s1", "lab-one", "192.0.2.2")], cx);
+    pc.edit(|l| l.sessions[0].notes = Some("from there".into()));
+    ws.update_in(cx, |ws, window, cx| {
+        ws.open_editor(Some("s1".into()), Vec::new(), window, cx);
+    });
+    cx.run_until_parked();
+    ws.update(cx, |ws, cx| ws.sync_do(Job::pass(), cx));
+    cx.run_until_parked();
+    let notes = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            ws.entry_by_id("s1").expect("there").notes.clone()
+        })
+    };
+    assert_eq!(notes(cx), None);
+    ws.update_in(cx, |ws, window, cx| ws.close_editor(window, cx));
+    cx.run_until_parked();
+    assert_eq!(notes(cx).as_deref(), Some("from there"));
+}
+
+#[test]
+fn a_policy_turns_it_off() {
+    in_profile("workspace::sync_page::tests::policy_child");
+}
+
+#[gpui::test]
+#[ignore = "runs in a throw-away profile"]
+fn policy_child(cx: &mut TestAppContext) {
+    let (mut pc, ws, cx) = joined(vec![ssh("s1", "lab-one", "192.0.2.2")], cx);
+    pc.edit(|l| l.sessions[0].notes = Some("from there".into()));
+    TEST_POLICY.with(|p| {
+        *p.borrow_mut() = Some((
+            "test",
+            vec![(crate::sync_disk::POLICY, "Set by your company")],
+        ));
+    });
+    now(&ws, cx);
+    page(&ws, cx);
+    for id in ["sync-state", "sync-choose", "sync-now"] {
+        assert!(cx.debug_bounds(id).is_none(), "{id}");
+    }
+    ws.read_with(cx, |ws, _| {
+        assert_eq!(ws.entry_by_id("s1").expect("there").notes, None);
+        assert_eq!(ws.sync_status(), "Off");
+    });
+}

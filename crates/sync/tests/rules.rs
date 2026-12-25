@@ -172,7 +172,10 @@ fn m2_power_gone_at_every_step_reverts_nothing() {
             // The way back and the mark survive too: only the intent knows them.
             let kept = |k: &str| b.state().undo.iter().any(|g| g.items.contains_key(k));
             assert!(kept(X) && kept("snippet:s"), "step {at} {after}");
-            assert_eq!(b.state().fresh.get("snippet:s").map(String::as_str), Some("Desktop"));
+            assert_eq!(
+                b.state().fresh.get("snippet:s").map(String::as_str),
+                Some("Desktop")
+            );
         }
     }
     assert!(
@@ -304,6 +307,25 @@ fn m3_m4_a_decision_ends_the_conflict_everywhere_and_the_other_side_can_be_had_b
             (Some(lost), Some(lost))
         );
     }
+}
+
+/// A decision is an edit of its own: without a number of its own two opposite ones would look the same and never meet.
+#[test]
+fn m3_opposite_decisions_at_one_moment_meet_again() {
+    let (_cloud, mut a, mut b) = pair_with_x();
+    note(&a, "of a");
+    note(&b, "of b");
+    a.pass();
+    b.pass();
+    a.pass();
+    a.decide(X, Choice::Mine);
+    // Decided before B reads the new file of A.
+    b.decide(X, Choice::Mine);
+    a.pass();
+    b.pass();
+    a.pass();
+    assert_ne!(a.notes("x"), b.notes("x"));
+    assert!(one(&a.pass().rows).conflict && one(&b.pass().rows).conflict);
 }
 
 #[test]
@@ -847,12 +869,28 @@ fn a_new_item_can_be_left_out_here_and_stays_for_the_others() {
     assert!(b.pass().rows.is_empty());
 }
 
+/// Fewer than five, so the numbers alone wouldn't ask: a sessions file that is gone reads as no sessions.
+#[test]
+fn the_last_sessions_are_never_deleted_elsewhere_without_a_yes() {
+    let (_cloud, mut a, mut b) = pair_with_x();
+    a.edit(|l| l.sessions.clear());
+    assert_eq!(a.pass().ask.map(|t| t.gone), Some(1));
+    b.pass();
+    assert!(b.session("x").is_some());
+    a.step(&Step::Revert);
+    assert!(a.session("x").is_some(), "and it comes back");
+}
+
 #[test]
 fn an_edit_against_a_deletion_is_a_choice() {
     let (_cloud, mut a, mut b) = pair_with_x();
     a.edit(|l| l.sessions.clear());
     note(&b, "in use");
-    a.pass();
+    a.go(Go {
+        send: true,
+        ..Go::default()
+    })
+    .expect("sent");
     let r = b.pass();
     let row = one(&r.rows).clone();
     assert!(row.conflict && row.offers[0].gone);

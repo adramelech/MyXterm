@@ -1969,6 +1969,7 @@ impl Store {
         let bytes =
             myxterm_paths::store::read(&self.path).map_err(|e| Error::Io(self.path.clone(), e))?;
         let now = myxterm_paths::store::Fingerprint::of(bytes.as_deref());
+        let lost = bytes.is_none() && now != self.disk;
         if let Some(b) = bytes.filter(|_| now != self.disk) {
             let file = parse_file(&self.path, &b)?;
             if file.version > FILE_VERSION {
@@ -1993,7 +1994,9 @@ impl Store {
         self.folders.retain(|p| !p.is_empty());
         self.folders.sort();
         self.folders.dedup();
-        if (&self.entries, &self.folders, &self.looks) == (&before.0, &before.1, &before.2) {
+        // A file that is gone is written also without a change: these sessions are the only copy of it.
+        if !lost && (&self.entries, &self.folders, &self.looks) == (&before.0, &before.1, &before.2)
+        {
             return Ok(out);
         }
         self.revision = next_revision();
@@ -4069,6 +4072,10 @@ folder = "2026/december"
         assert_eq!(c.entries()[0].host, "192.0.2.9");
         assert_eq!(c.explicit_folders(), [vec!["Lab".to_owned()]]);
         assert_eq!(c.folder_looks()[0].1, look);
+        // The file is gone: what is in memory is written, also without a change.
+        std::fs::remove_file(&path).expect("remove");
+        b.rewrite(|_, _, _| ()).expect("rewrite");
+        assert_eq!(Store::load(&path).expect("load").entries().len(), 3);
         // Refused: nothing changes in memory either.
         b.lock("read-only");
         assert!(b.rewrite(|e, _, _| e.clear()).is_err());

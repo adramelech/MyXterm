@@ -38,7 +38,7 @@ pub struct PeerFile {
 }
 
 /// What a person has allowed.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Go {
     /// Send many deletions or changes, or an older state.
     pub send: bool,
@@ -519,7 +519,11 @@ impl State {
                 changed,
                 gone,
             };
-            if gone >= BIG_DELETIONS || t.big(self.records.len() - self.gone()) {
+            // No session left at all is more often a lost file than a wish.
+            let none = ctx.local.sessions.is_empty()
+                && (edits.iter())
+                    .any(|(k, new)| !new && matches!(What::of(k), Some((What::Session, _))));
+            if none || gone >= BIG_DELETIONS || t.big(self.records.len() - self.gone()) {
                 return Ok(Planned::Ask(t));
             }
         }
@@ -1282,6 +1286,17 @@ impl Changes {
             .chain(self.of(What::Folder))
             .next()
             .is_some()
+    }
+
+    /// Local ids of the sessions this takes away, for the list of deleted ones (S3).
+    pub fn sessions_gone(&self) -> Vec<String> {
+        let back: HashMap<&str, &str> = (self.links.iter())
+            .map(|(a, b)| (b.as_str(), a.as_str()))
+            .collect();
+        (self.of(What::Session))
+            .filter(|(_, op)| op.to == To::Gone)
+            .map(|(id, _)| (*back.get(id).unwrap_or(&id)).to_owned())
+            .collect()
     }
 
     pub fn has_snippets(&self) -> bool {
