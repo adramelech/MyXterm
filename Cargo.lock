@@ -4135,6 +4135,7 @@ dependencies = [
  "myxterm-paths",
  "myxterm-preview",
  "myxterm-rdp",
+ "myxterm-rdp-folders",
  "myxterm-remote-display",
  "myxterm-runon",
  "myxterm-serial",
@@ -4169,6 +4170,14 @@ dependencies = [
  "unicode-segmentation",
  "unicode-width",
  "zeroize",
+]
+
+[[package]]
+name = "myxterm-dir-handle"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4363,6 +4372,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-rdp-folders"
+version = "0.1.0"
+dependencies = [
+ "myxterm-dir-handle",
+ "myxterm-rdp",
+ "myxterm-remote-display",
+ "rustix",
+ "tempfile",
+]
+
+[[package]]
 name = "myxterm-rdp-sound"
 version = "0.1.0"
 dependencies = [
@@ -4402,6 +4422,10 @@ dependencies = [
  "tempfile",
  "tokio",
 ]
+
+[[package]]
+name = "myxterm-send-room"
+version = "0.1.0"
 
 [[package]]
 name = "myxterm-serial"

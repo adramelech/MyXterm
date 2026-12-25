@@ -1,0 +1,23 @@
+[package]
+name = "myxterm-dir-handle"
+version = "0.1.0"
+publish = false
+description = "MyXterm: files and folders on Windows opened relative to an open folder, no link followed (PROTO-107); its only unsafe is the NT calls in src/win.rs"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# The windows-sys version already in the graph; its structures instead of hand-copied ones.
+windows-sys = { version = "0.61", features = [
+    "Wdk_Foundation",
+    "Wdk_Storage_FileSystem",
+    "Wdk_System_SystemServices",
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+] }
+
+[target.'cfg(windows)'.dev-dependencies]
+tempfile = "3"

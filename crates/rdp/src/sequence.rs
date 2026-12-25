@@ -10,7 +10,7 @@
 //!   requires NLA.
 //! - `Connected` only after `NeedPassword`, once, and its `nla` flag must equal the one `NeedPassword` carried.
 //! - `DesktopSize`, `FrameEnd`, `ResizeUnavailable` only while connected.
-//! - `Sound` only while connected and only if this connection asked for sound.
+//! - `Sound` only while connected and only if this connection asked for sound; `Folders` likewise for shared folders.
 //! - A server handover (`Stage(Redirecting)` then `Redirected`) only while connected, only after an NLA sign-in, at
 //!   most [`MAX_HANDOVERS`] times; during it nothing but `Redirected`, `Failed` (redirection or engine phase) and
 //!   `Closed`: no password request, no certificate card, no frames.
@@ -45,6 +45,8 @@ pub struct Sequence {
     handovers: u8,
     /// The connection asked for sound.
     sound: bool,
+    /// The connection shares folders.
+    folders: bool,
 }
 
 /// Why an event was refused (shown in the error card).
@@ -66,12 +68,19 @@ impl Sequence {
             step: Step::Start,
             handovers: 0,
             sound: false,
+            folders: false,
         }
     }
 
     /// Whether this connection asked for the remote computer's sound.
     pub fn with_sound(mut self, sound: bool) -> Sequence {
         self.sound = sound;
+        self
+    }
+
+    /// Whether this connection shares folders.
+    pub fn with_folders(mut self, folders: bool) -> Sequence {
+        self.folders = folders;
         self
     }
 
@@ -179,6 +188,12 @@ impl Sequence {
             (Connected(_), Event::Sound(_)) if self.sound => self.step,
             (_, Event::Sound(_)) => {
                 return Err(OutOfOrder("sound that wasn't asked for or out of order"));
+            }
+            (Connected(_), Event::Folders(_)) if self.folders => self.step,
+            (_, Event::Folders(_)) => {
+                return Err(OutOfOrder(
+                    "shared folders that weren't asked for or out of order",
+                ));
             }
             // Clipboard traffic only exists in a connected session: a server can't push text into the local
             // clipboard during sign-in or a handover.
@@ -584,6 +599,24 @@ mod tests {
         s.check(&Event::Sound(SoundState::NoDevice)).unwrap();
         s.check(&Event::Stage(Stage::Redirecting)).unwrap();
         assert!(s.check(&sound).is_err(), "not during a handover");
+    }
+
+    /// PROTO-107: a session that shares nothing never hears of folders, and none are spoken of before a desktop.
+    #[test]
+    fn folders_only_when_shared_and_connected() {
+        use crate::proto::FolderState;
+        let ev = Event::Folders(FolderState::Shared);
+        assert!(nla_connected().check(&ev).is_err(), "nothing shared");
+        assert!(
+            Sequence::new(REQUIRE, None)
+                .with_folders(true)
+                .check(&ev)
+                .is_err()
+        );
+        let mut s = nla_connected().with_folders(true);
+        s.check(&ev).unwrap();
+        s.check(&Event::Stage(Stage::Redirecting)).unwrap();
+        assert!(s.check(&ev).is_err(), "not during a handover");
     }
 
     #[test]
