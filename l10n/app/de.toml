@@ -18501,6 +18501,13 @@ src = "Not deployed: {e}"
 tgt = "Nicht bereitgestellt: {e}"
 draft = "machine"
 
+[msg.d3f76f2535059199]
+src_one = "{n} couldn't be read: {list}."
+src_other = "{n} couldn't be read: {list}."
+tgt_one = "{n} konnte nicht gelesen werden: {list}."
+tgt_other = "{n} konnten nicht gelesen werden: {list}."
+draft = "machine"
+
 [msg.d40bc2bf289d6dc3]
 src = "Language"
 tgt = "Sprache"
@@ -20968,6 +20975,11 @@ draft = "machine"
 [msg.eeca5e91a9213424]
 src = "Weaker, legacy algorithms are in use on this connection: {names}. Allowed for this session in Edit session > Advanced SSH."
 tgt = "Auf dieser Verbindung werden schwächere Legacy-Algorithmen verwendet: {names}. Für diese Sitzung unter Sitzung bearbeiten > Erweitertes SSH erlaubt."
+draft = "machine"
+
+[msg.eecdd0574a53fb68]
+src = "Choose folder…"
+tgt = "Ordner wählen…"
 draft = "machine"
 
 [msg.eeddde436d6a06cf]

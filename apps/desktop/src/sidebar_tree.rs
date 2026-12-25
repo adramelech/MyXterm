@@ -1022,7 +1022,7 @@ impl Workspace {
                 } => self.open_split_now(&terminals, &desktops, shared, false, window, cx),
                 ConfirmAction::Import(p) => self.import_next_encoding(*p, window, cx),
                 ConfirmAction::PickImport(ImportSource::Csv, _) => self.save_csv_template(cx),
-                ConfirmAction::PickImport(source, _) => self.pick_import(source, cx),
+                ConfirmAction::PickImport(source, _) => self.pick_import(source, true, cx),
                 ConfirmAction::OpenAll(_)
                 | ConfirmAction::Restore(_)
                 | ConfirmAction::DeleteWorkspace(_)
@@ -1044,7 +1044,7 @@ impl Workspace {
                     self.backup_before_import(cx, move |ws, cx| ws.finish_import(*p, cx))
                 }
                 ConfirmAction::Restore(s) => self.stage_restore(*s, cx),
-                ConfirmAction::PickImport(source, None) => self.pick_import(source, cx),
+                ConfirmAction::PickImport(source, None) => self.pick_import(source, false, cx),
                 ConfirmAction::PickImport(source, Some(path)) => self.read_import(source, path, cx),
                 ConfirmAction::MouseHabits => self.use_mouse_habits(cx),
             }
