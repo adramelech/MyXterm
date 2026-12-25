@@ -5105,11 +5105,6 @@ src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC 密码只使用前 8 个字节；其余部分会被忽略。"
 draft = "machine"
 
-[msg.45657bec42cc1ec4]
-src = " · imported, not used yet"
-tgt = " · 已导入，尚未使用"
-draft = "machine"
-
 [msg.456fe9b7c8f36957]
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
 tgt = "这会从 {store} 中移除所有使用该密码的会话所存储的密码；这些会话将再次询问。"
@@ -7219,6 +7214,11 @@ src_other = "{n} PROD not included"
 tgt_other = "{n} 个 PROD 未加入"
 draft = "machine"
 
+[msg.628bc8cb4fcdc85e]
+src = "User names that change in saved sessions: {list}"
+tgt = "已保存会话中会更改的用户名：{list}"
+draft = "machine"
+
 [msg.628deaadb43720be]
 ctx = "identity strip, after LOG FAILED"
 src = "input locked"
@@ -9092,6 +9092,11 @@ draft = "machine"
 [msg.7bee2afbc4a05e19]
 src = "Type the full path of the shell, or choose one from the list."
 tgt = "请输入 Shell 的完整路径，或从列表中选择一个。"
+draft = "machine"
+
+[msg.7bf346f60a7c6fb9]
+src = "This password was imported, and no server has accepted it yet. If it is wrong, it counts as a failed sign-in."
+tgt = "此密码是导入的，尚无服务器接受过它。如果密码错误，会计为一次登录失败。"
 draft = "machine"
 
 [msg.7bf639a0de96d3ab]
@@ -11445,6 +11450,11 @@ src = "canary"
 tgt = "金丝雀"
 draft = "machine"
 
+[msg.9cb2556474362d04]
+src = "Unconfirmed imported passwords removed: {n}. Sessions that used them ask for the password again."
+tgt = "已移除未确认的导入密码：{n}。使用过它们的会话会再次询问密码。"
+draft = "machine"
+
 [msg.9cb53f65d1a341c5]
 src = "the host could not be reached."
 tgt = "无法连接到主机。"
@@ -12000,6 +12010,11 @@ draft = "machine"
 [msg.a460062a08969b4a]
 src = "signs in with: {how}"
 tgt = "登录方式：{how}"
+draft = "machine"
+
+[msg.a469936bd35caf8b]
+src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
+tgt = "要移除的密码：{n}。当前使用它们的会话：{used}。通过不带 NLA 的 RDP 或通过 Telnet 发送的密码永远不会被确认，即使它有效。"
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -12874,6 +12889,11 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Cancel"
 tgt = "取消"
+draft = "machine"
+
+[msg.b0a78f4ea5859da5]
+src = " · imported, not confirmed by a server"
+tgt = " · 已导入，未经服务器确认"
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -14751,6 +14771,11 @@ src = "Entry"
 tgt = "条目"
 draft = "machine"
 
+[msg.c9066027aed7b3a7]
+src = "Removing the unconfirmed imported passwords from the {store}…"
+tgt = "正在移除未确认的导入密码（{store}）…"
+draft = "machine"
+
 [msg.c912a61b62eceb1c]
 src = "Edit path"
 tgt = "编辑路径"
@@ -14844,6 +14869,11 @@ draft = "machine"
 ctx = "pane"
 src = "Split right"
 tgt = "向右拆分"
+draft = "machine"
+
+[msg.c9f4d158c80c9e01]
+src = "Remove unconfirmed"
+tgt = "移除未确认的"
 draft = "machine"
 
 [msg.ca05ba663830f35b]
@@ -16095,11 +16125,6 @@ draft = "machine"
 [msg.db18efe0f4f05056]
 src = "MyXterm's program path no longer exists (replaced by an update? restart MyXterm); use the built-in SSH engine for proxies"
 tgt = "MyXterm 的程序路径已不存在（被更新替换？请重启 MyXterm）；使用代理时请改用内置 SSH 引擎"
-draft = "machine"
-
-[msg.db325ddde527521c]
-src = "Unused imported passwords removed: {n}. Sessions that used them ask for the password again."
-tgt = "已移除未使用的导入密码：{n}。使用它们的会话会重新询问密码。"
 draft = "machine"
 
 [msg.db33f853238d4992]
@@ -18065,11 +18090,6 @@ src = "Previous pane"
 tgt = "上一个窗格"
 draft = "machine"
 
-[msg.f3ddbe178017fa75]
-src = "Remove unused"
-tgt = "移除未使用的"
-draft = "machine"
-
 [msg.f3e6d225426554ed]
 src = "Network"
 tgt = "网络"
@@ -18170,11 +18190,6 @@ draft = "machine"
 [msg.f526f89f7ae33c3b]
 src = "Open SSH session"
 tgt = "打开 SSH 会话"
-draft = "machine"
-
-[msg.f52786e5ab6a4b63]
-src = "Removing the unused imported passwords from the {store}…"
-tgt = "正在移除未使用的导入密码（{store}）…"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]

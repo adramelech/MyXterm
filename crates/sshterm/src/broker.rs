@@ -216,6 +216,8 @@ pub struct CredentialPlan {
     pub username: Option<String>,
     /// Ask in the pane before each release (the app-level presence gate; Touch ID is not wired yet).
     pub require_presence: bool,
+    /// Imported from another program, and no server has accepted it yet (VAULT-103): the card says so.
+    pub unproven: bool,
     /// The secret lives in a password manager: never fetched at sign-in yet (VAULT_102_R1).
     pub external: Option<ProviderKind>,
 }
@@ -274,7 +276,12 @@ pub enum Ask {
     /// An engine prompt: host key (first use), password, key passphrase or keyboard-interactive.
     Ssh(Box<Prompt>),
     /// "Send the stored password of `credential` to `hop`?" (credentials that require presence).
-    ConfirmRelease { hop: HopLabel, credential: String },
+    ConfirmRelease {
+        hop: HopLabel,
+        credential: String,
+        /// [`CredentialPlan::unproven`].
+        unproven: bool,
+    },
     /// The password prompt of the system OpenSSH engine (askpass, [`crate::system`]): the target's `password`
     /// method. Answered with [`Answer::Secret`]; Cancel sends the question back to the terminal.
     SystemPassword { hop: HopLabel },
@@ -1095,6 +1102,7 @@ impl UiBroker {
             let ask = Ask::ConfirmRelease {
                 hop: p.hop.clone(),
                 credential: label.clone(),
+                unproven: plan.unproven,
             };
             match self.ask(ask, None, RememberOffer::None).await {
                 Reply::Confirm(true) => {}
@@ -2138,6 +2146,7 @@ mod tests {
             label: "db-root".into(),
             username: None,
             require_presence: false,
+            unproven: false,
             external: None,
         };
         let (b, rx) = UiBroker::new(&t, Some(plan), Some(store.clone()));

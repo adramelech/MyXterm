@@ -176,6 +176,7 @@ fn proxy_credential(id: &str) -> Option<myxterm_sshterm::ProxyCredential> {
         password: row.kind == myxterm_vault::Kind::Password,
         plan: CredentialPlan {
             require_presence: row.asks_first(),
+            unproven: row.imported.is_some(),
             id: row.id,
             label: row.label,
             username: details.username.clone(),
@@ -198,6 +199,7 @@ fn plan_for(entry: &Entry) -> Option<CredentialPlan> {
     let details = crate::vault_io::cached(id);
     Some(CredentialPlan {
         require_presence: row.asks_first(),
+        unproven: row.imported.is_some(),
         id: row.id,
         label: row.label,
         username: details.as_ref().and_then(|d| d.username.clone()),

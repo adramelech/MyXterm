@@ -1248,8 +1248,8 @@ impl<S: SecretStore> CredentialStore<S> {
     }
 
     /// Adds the passwords of one import (VAULT-103), marked as not accepted yet: [`Self::begin_import`], the keychain
-    /// items, [`Self::end_import`]. Returns the ids in the order given, as far as they were stored, and the error that
-    /// ended it.
+    /// items, [`Self::finish_import`]. Returns the ids in the order given, as far as they were stored, and the error
+    /// that ended it.
     pub fn add_import(
         &mut self,
         batch: &str,
@@ -1257,17 +1257,13 @@ impl<S: SecretStore> CredentialStore<S> {
     ) -> Result<(Vec<String>, Option<Error>)> {
         let items = self.begin_import(batch, list)?;
         let (ids, failed) = store_import(&self.secrets, &items);
-        if failed.is_some() {
-            let rest: Vec<String> = items[ids.len()..].iter().map(|i| i.id.clone()).collect();
-            let _ = self.end_import(&rest);
-        }
-        Ok((ids, failed))
+        let (kept, orphan) = self.finish_import(batch, &ids);
+        Ok((kept, failed.or(orphan)))
     }
 
     /// Step 1 of an import: checks every credential, then saves the rows, before any keychain item is written. So a
-    /// crash in between leaves no item that nothing lists; a row without its item releases nothing and
-    /// [`Self::unfinished_imports`] finds it. Step 2 is [`store_import`], which may wait for a keychain dialog and
-    /// needs no lock.
+    /// crash in between leaves no item that nothing lists: only rows that release nothing and that the user can remove
+    /// like any other. Step 2 is [`store_import`], which may wait for a keychain dialog and needs no lock.
     pub fn begin_import(
         &mut self,
         batch: &str,
@@ -1290,6 +1286,9 @@ impl<S: SecretStore> CredentialStore<S> {
             }
             let mut c = c.clone();
             c.id = new_id()?;
+            while self.get(&c.id).is_some() || rows.iter().any(|r: &IndexEntry| r.id == c.id) {
+                c.id = new_id()?;
+            }
             c.validate()?;
             let blob = Record {
                 kind: c.kind,
@@ -1316,57 +1315,75 @@ impl<S: SecretStore> CredentialStore<S> {
         Ok(items)
     }
 
-    /// Step 3, when the keychain refused, and the clean-up of [`Self::unfinished_imports`]: these rows go again.
-    pub fn end_import(&mut self, without_item: &[String]) -> Result<()> {
-        if without_item.is_empty() {
-            return Ok(());
-        }
-        self.generation += 1;
-        let before = self.index.clone();
-        (self.index).retain(|c| c.imported.is_none() || !without_item.contains(&c.id));
-        if let Err(e) = self.save() {
-            self.index = before;
-            self.adopt_disk();
-            return Err(e);
-        }
-        Ok(())
-    }
-
-    /// The rows of an import that broke off (a crash between its steps): marked as imported, without a keychain item.
-    /// Reads the keychain, writes nothing.
-    pub fn unfinished_imports(&self) -> Result<Vec<String>> {
-        let mut out = Vec::new();
-        for c in self.index.iter().filter(|c| c.imported.is_some()) {
-            if self.secrets.get(&c.id)?.is_none() {
-                out.push(c.id.clone());
-            }
-        }
-        Ok(out)
-    }
-
-    /// Removes what is left of an import: its credentials that no server has accepted. The keychain items go first here,
-    /// so a failure leaves rows that say what is still there. Returns the removed ids and the error that ended it.
-    pub fn remove_import(&mut self, batch: &str) -> (Vec<String>, Option<Error>) {
-        let ids: Vec<String> = (self.index.iter())
-            .filter(|c| c.imported.as_deref() == Some(batch))
-            .map(|c| c.id.clone())
-            .collect();
-        self.generation += 1;
-        let mut gone = Vec::with_capacity(ids.len());
+    /// Step 3, on the index as it is now: other writes were possible during step 2, "Remove" among them. Of `stored`,
+    /// the ids whose row is still there; an item without its row is deleted again, so that no password stays in the
+    /// keychain that nothing lists. The rows of this import that got no item go.
+    pub fn finish_import(
+        &mut self,
+        batch: &str,
+        stored: &[String],
+    ) -> (Vec<String>, Option<Error>) {
         let mut failed = None;
-        for id in ids {
-            if let Err(e) = self.secrets.delete(&id) {
+        let mut kept = Vec::with_capacity(stored.len());
+        for id in stored {
+            if self.get(id).is_some() {
+                kept.push(id.clone());
+            } else if let Err(e) = self.secrets.delete(id) {
                 failed = Some(e);
-                break;
             }
-            gone.push(id);
         }
         let before = self.index.clone();
-        self.index.retain(|c| !gone.contains(&c.id));
+        (self.index).retain(|c| c.imported.as_deref() != Some(batch) || kept.contains(&c.id));
+        if self.index.len() != before.len() {
+            self.generation += 1;
+            if self.save().is_err() {
+                // They release nothing, and they stay visible.
+                self.index = before;
+                self.adopt_disk();
+            }
+        }
+        (kept, failed)
+    }
+
+    /// Removes what is left of an import: its credentials that no server has accepted. The rows go first, as in
+    /// [`Self::delete`]: if another process changed one of them (a server just accepted it), nothing is removed and
+    /// no secret is lost. The rows of items the keychain keeps come back. Returns the removed ids and the error that
+    /// ended it.
+    pub fn remove_import(&mut self, batch: &str) -> (Vec<String>, Option<Error>) {
+        self.generation += 1;
+        let before = self.index.clone();
+        let (rows, rest): (Vec<IndexEntry>, Vec<IndexEntry>) =
+            (before.iter().cloned()).partition(|c| c.imported.as_deref() == Some(batch));
+        self.index = rest;
         if let Err(e) = self.save() {
             self.index = before;
             self.adopt_disk();
             return (Vec::new(), Some(e));
+        }
+        let mut gone = Vec::with_capacity(rows.len());
+        let mut kept = Vec::new();
+        let mut failed = None;
+        for row in rows {
+            // After the first refusal the rest isn't tried: each could be another dialog.
+            let r = match failed {
+                None => self.secrets.delete(&row.id),
+                Some(_) => Ok(false),
+            };
+            match (r, &failed) {
+                (Ok(_), None) => gone.push(row.id),
+                (Err(e), _) => {
+                    failed = Some(e);
+                    kept.push(row);
+                }
+                _ => kept.push(row),
+            }
+        }
+        if !kept.is_empty() {
+            self.index.extend(kept);
+            if let Err(e) = self.save() {
+                self.adopt_disk();
+                failed = Some(e);
+            }
         }
         for id in &gone {
             self.rejected.remove(id);
@@ -1429,7 +1446,9 @@ impl<S: SecretStore> CredentialStore<S> {
         };
         self.secrets.set(id, &new_rec.encode_checked()?)?;
         let mut row = credential.index_entry();
-        row.imported = self.index[pos].imported.clone();
+        // The mark is about the secret kept here: with a password manager as the source there is none any more.
+        row.imported = (self.index[pos].imported.clone())
+            .filter(|_| row.provider.is_none() && row.kind == Kind::Password);
         let old = std::mem::replace(&mut self.index[pos], row);
         if let Err(e) = self.save() {
             self.index[pos] = old;
@@ -1590,17 +1609,22 @@ fn parse_index(path: &Path, bytes: &[u8]) -> Result<Vec<IndexEntry>> {
     }
     let text =
         std::str::from_utf8(bytes).map_err(|e| Error::Parse(path.to_path_buf(), e.to_string()))?;
-    let file: File =
-        toml::from_str(text).map_err(|e| Error::Parse(path.to_path_buf(), e.to_string()))?;
-    if file.version > FILE_VERSION {
+    // The version by itself first: a newer file may have fields that this one refuses, and the reason to give is the
+    // version.
+    #[derive(Deserialize)]
+    struct Version {
+        #[serde(default)]
+        version: u32,
+    }
+    let bad = |e: toml::de::Error| Error::Parse(path.to_path_buf(), e.to_string());
+    let Version { version } = toml::from_str(text).map_err(bad)?;
+    if version > FILE_VERSION {
         return Err(Error::Parse(
             path.to_path_buf(),
-            format!(
-                "file version {} is newer than this MyXterm supports ({FILE_VERSION})",
-                file.version
-            ),
+            format!("file version {version} is newer than this MyXterm supports ({FILE_VERSION})"),
         ));
     }
+    let file: File = toml::from_str(text).map_err(bad)?;
     if file.credentials.len() > MAX_CREDENTIALS {
         return Err(Error::Parse(
             path.to_path_buf(),
@@ -1780,7 +1804,7 @@ mod tests {
             imported("two", "b.example"),
             imported("three", "c.example"),
         ];
-        // A crash before the first item: rows only, which release nothing and go at the next import.
+        // A crash before the first item: rows only, which release nothing and can be removed.
         let items = s.begin_import("i-0", &list).expect("rows");
         assert!(
             items.len() == 3
@@ -1790,10 +1814,8 @@ mod tests {
                     .len()
                     == 3
         );
-        let left = s.unfinished_imports().expect("read");
-        assert_eq!(left.len(), 3);
-        s.end_import(&left).expect("cleaned");
-        assert!(s.list().is_empty());
+        let (gone, failed) = s.remove_import("i-0");
+        assert!(gone.len() == 3 && failed.is_none() && s.list().is_empty());
 
         let (ids, failed) = s.add_import("i-1", &list).expect("started");
         assert!(ids.len() == 1 && matches!(failed, Some(Error::Backend(_))));
@@ -1818,6 +1840,60 @@ mod tests {
         );
         assert!(s.add_import("bad name", &list).is_err());
         assert_eq!(s.list().len(), 2);
+    }
+
+    /// Fable's code review M1: the rows are removed while the keychain items are still being written (its dialog was
+    /// open). Afterwards no item is there that nothing lists, and none is offered to a session.
+    #[test]
+    fn an_import_removed_while_it_is_stored_leaves_no_password_behind() {
+        let p = tmp("import-race");
+        let store = TestStore::default();
+        let load = || CredentialStore::load(&p, &store).expect("load");
+        let list = [imported("one", "a.example"), imported("two", "b.example")];
+        let items = load().begin_import("i-1", &list).expect("rows");
+        // Somebody else's import is running too: it isn't touched.
+        let other = load().begin_import("i-2", &list[..1]).expect("rows");
+        let (gone, _) = load().remove_import("i-1");
+        assert_eq!(gone.len(), 2);
+        let (ids, failed) = store_import(&store, &items);
+        assert!(ids.len() == 2 && failed.is_none());
+        let (kept, failed) = load().finish_import("i-1", &ids);
+        assert!(kept.is_empty() && failed.is_none());
+        for i in &items {
+            assert!(store.get(i.id()).expect("get").is_none());
+        }
+        let (ids, _) = store_import(&store, &other);
+        assert_eq!(load().finish_import("i-2", &ids).0, ids);
+        assert_eq!(load().list().len(), 1);
+    }
+
+    /// Fable's code review M2: another process changed one of the rows, so the save is refused. Every secret is still
+    /// there.
+    #[test]
+    fn a_refused_removal_loses_no_password() {
+        let p = tmp("import-refused");
+        let store = TestStore::default();
+        let load = || CredentialStore::load(&p, &store).expect("load");
+        let list = [imported("one", "a.example"), imported("two", "b.example")];
+        let (ids, _) = load().add_import("i-1", &list).expect("import");
+        let mut old = load();
+        load().accepted(&ids[1]).expect("a server took it");
+        let (gone, failed) = old.remove_import("i-1");
+        assert!(gone.is_empty() && failed.is_some(), "{gone:?} {failed:?}");
+        for id in &ids {
+            assert!(store.get(id).expect("get").is_some());
+        }
+        // Now that it knows: only the one no server accepted.
+        assert_eq!(load().remove_import("i-1").0, ids[..1]);
+        assert!(store.get(&ids[1]).expect("get").is_some());
+    }
+
+    #[test]
+    fn a_newer_file_is_called_newer_whatever_is_in_it() {
+        let p = tmp("newer");
+        let text = b"version = 9\n[[credential]]\nid = \"x\"\nnew_field = 1\n";
+        let e = parse_index(&p, text).expect_err("newer").to_string();
+        assert!(e.contains("version 9 is newer"), "{e}");
     }
 
     #[test]

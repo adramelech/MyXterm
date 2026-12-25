@@ -47,7 +47,9 @@ impl Offer {
         entries: &[Entry],
     ) -> Option<Offer> {
         let usable = |name: &str| {
-            let v = saved.credentials.get(name).map(|c| Sealed::parse(&c.value));
+            let v = saved
+                .credential_named(name)
+                .map(|c| Sealed::parse(&c.value));
             saved.in_registry || matches!(v, Some(Ok(_)))
         };
         let by_id: std::collections::HashMap<&str, &Entry> =
@@ -144,8 +146,12 @@ fn key_for(master: &str, saved: &Saved) -> Result<Key, Refused> {
         .ok_or(Refused::CantCheck)?;
     let mut spellings = vec![Zeroizing::new(master.as_bytes().to_vec())];
     if !master.is_ascii() {
-        let western: Option<Vec<u8>> = master.chars().map(|c| u8::try_from(c).ok()).collect();
-        spellings.extend(western.map(Zeroizing::new));
+        // Of its full size at once, so that no copy is left behind while it grows.
+        let mut western = Zeroizing::new(Vec::with_capacity(master.len()));
+        western.extend(master.chars().map_while(|c| u8::try_from(c).ok()));
+        if western.len() == master.chars().count() {
+            spellings.push(western);
+        }
     }
     let mut verdict = Refused::Wrong;
     for bytes in spellings {
@@ -173,13 +179,16 @@ fn plan(saved: &Saved, targets: &[Target], key: &Key) -> Result<Plan, Refused> {
     if bad > good {
         return Err(Refused::MostUnreadable);
     }
-    let mut by_name: BTreeMap<&str, Vec<Target>> = BTreeMap::new();
+    let mut by_name: BTreeMap<String, Vec<Target>> = BTreeMap::new();
     for t in targets {
-        by_name.entry(&t.name).or_default().push(t.clone());
+        (by_name.entry(t.name.to_lowercase()).or_default()).push(t.clone());
     }
     let mut out = Plan::default();
-    for (name, sessions) in by_name {
-        let Some(c) = saved.credentials.get(name) else {
+    for sessions in by_name.into_values() {
+        // As the first session writes it.
+        let name = sessions[0].name.clone();
+        let name = name.as_str();
+        let Some(c) = saved.credential_named(name) else {
             out.left
                 .entry(Why::NoPassword)
                 .or_default()
@@ -254,6 +263,23 @@ impl Plan {
         (sessions.len(), sessions.iter().sum())
     }
 
+    /// "root → admin (3)": the sessions whose user name Import would replace. In a file from somebody else this is
+    /// where a session would start to sign in as another person.
+    fn new_users(&self, prod: bool) -> Vec<String> {
+        let mut out: BTreeMap<(String, String), usize> = BTreeMap::new();
+        for i in &self.items {
+            for t in i.sessions.iter().filter(|t| prod || !t.prod) {
+                let old = t.file.user.clone().unwrap_or_default();
+                if old != i.user {
+                    *out.entry((old, i.user.clone())).or_default() += 1;
+                }
+            }
+        }
+        out.into_iter()
+            .map(|((old, new), n)| format!("{old} \u{2192} {new} ({n})"))
+            .collect()
+    }
+
     fn prod_sessions(&self) -> usize {
         self.counts(true).1 - self.counts(false).1
     }
@@ -270,10 +296,17 @@ pub(crate) struct Link {
 /// What was stored in the keychain.
 #[derive(Debug)]
 pub(crate) struct Stored {
-    pub(crate) batch: String,
     pub(crate) links: Vec<Link>,
     /// (stored, of) and what the keychain said when it refused.
     pub(crate) failed: Option<(usize, usize, String)>,
+}
+
+impl Stored {
+    pub(crate) fn credentials(&self) -> Vec<String> {
+        let ids: std::collections::BTreeSet<String> =
+            self.links.iter().map(|l| l.credential.clone()).collect();
+        ids.into_iter().collect()
+    }
 }
 
 /// Writes the passwords of `plan` (blocking: the vault thread). The rows and the keychain items are separate steps, so
@@ -290,26 +323,30 @@ fn store(plan: &Plan, prod: bool, key: &Key) -> Result<Stored, String> {
     }
     let secs = (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH))
         .map_or(0, |d| d.as_secs());
-    let batch = format!("moba-{secs}");
+    let mut unique = [0u8; 4];
+    getrandom::fill(&mut unique).map_err(|e| e.to_string())?;
+    let batch = format!("moba-{secs}-{:08x}", u32::from_le_bytes(unique));
     let text = |e: myxterm_vault::Error| e.to_string();
     let open = crate::credentials_view::open_store;
-    let left = open()?.unfinished_imports().map_err(text)?;
     let (items, s) = {
         let _one_at_a_time = crate::vault_io::write_lock();
         let mut s = open()?;
-        s.end_import(&left).map_err(text)?;
         (s.begin_import(&batch, &list).map_err(text)?, s)
     };
-    let (ids, refused) = myxterm_vault::store_import(s.secrets(), &items);
+    let (stored, refused) = myxterm_vault::store_import(s.secrets(), &items);
     drop(s);
-    if refused.is_some() {
+    // Without the lock anything could happen to the rows meanwhile, "Remove" in Credentials for one.
+    let (kept, orphan) = {
         let _one_at_a_time = crate::vault_io::write_lock();
-        let rest: Vec<String> = (items[ids.len()..].iter()).map(|i| i.id().into()).collect();
-        // Not removed now: the next import does it.
-        let _ = open().map(|mut s| s.end_import(&rest));
-    }
+        open()?.finish_import(&batch, &stored)
+    };
+    let refused = refused.or(orphan);
     let mut links = Vec::new();
-    for ((id, (targets, user)), (c, _)) in ids.iter().zip(sessions).zip(&list) {
+    for ((item, (targets, user)), (c, _)) in items.iter().zip(sessions).zip(&list) {
+        let id = &item.id().to_string();
+        if !kept.contains(id) {
+            continue;
+        }
         let mut c = c.clone();
         c.id = id.clone();
         crate::vault_io::remember_details(&c);
@@ -320,30 +357,41 @@ fn store(plan: &Plan, prod: bool, key: &Key) -> Result<Stored, String> {
         }));
     }
     Ok(Stored {
-        batch,
         links,
-        failed: refused.map(|e| (ids.len(), items.len(), e.to_string())),
+        failed: refused.map(|e| (kept.len(), items.len(), e.to_string())),
     })
 }
 
 /// Points the sessions at their new credentials, with one write. A session that was changed meanwhile is left alone.
-/// How many were changed.
-pub(crate) fn link(store: &mut myxterm_sessions::Store, links: &[Link]) -> Result<usize, String> {
+/// How many were changed; and the credentials that no session uses, also when nothing could be written.
+pub(crate) fn link(
+    store: &mut myxterm_sessions::Store,
+    links: &[Link],
+) -> (Result<usize, String>, Vec<String>) {
+    let mut unused: std::collections::BTreeSet<String> =
+        links.iter().map(|l| l.credential.clone()).collect();
+    let all: Vec<String> = unused.iter().cloned().collect();
     let entries: Vec<Entry> = links
         .iter()
         .filter_map(|l| {
             let mut e = store.get(&l.target.file.id)?.clone();
             let same = e.user == l.target.file.user || e.user.as_deref() == Some(&l.user);
-            if !same || !l.target.takes(&e, Some(&l.user)) {
+            // It became PROD while the sheet was open: it wasn't in what the user agreed to.
+            let prod = e.environment.as_deref().is_some_and(is_prod_env) && !l.target.prod;
+            if !same || prod || !l.target.takes(&e, Some(&l.user)) {
                 return None;
             }
+            unused.remove(&l.credential);
             // What the file called the user was the credential's name.
             e.user = Some(l.user.clone());
             e.credential = Some(l.credential.clone());
             Some(e)
         })
         .collect();
-    store.update_many(entries).map_err(|e| e.to_string())
+    match store.update_many(entries) {
+        Ok(n) => (Ok(n), unused.into_iter().collect()),
+        Err(e) => (Err(e.to_string()), all),
+    }
 }
 
 fn cant_read() -> &'static str {
@@ -373,13 +421,19 @@ fn reg_text(why: RegError) -> &'static str {
     }
 }
 
+/// A name from the file as it is drawn: short, without characters that are invisible or turn the text around.
+fn shown_name(n: &str) -> String {
+    let hidden = |c: char| {
+        c.is_control()
+            || matches!(c, '\u{AD}' | '\u{61C}' | '\u{200B}'..='\u{200F}' | '\u{2028}'..='\u{202E}'
+                | '\u{2060}'..='\u{206F}' | '\u{FEFF}')
+    };
+    n.chars().filter(|c| !hidden(*c)).take(80).collect()
+}
+
 /// Up to three names, and how many more. Names come from the file.
 fn names(list: &[String]) -> String {
-    let shown: Vec<String> = list
-        .iter()
-        .take(3)
-        .map(|n| n.chars().filter(|c| !c.is_control()).take(40).collect())
-        .collect();
+    let shown: Vec<String> = list.iter().take(3).map(|n| shown_name(n)).collect();
     let shown = shown.join(", ");
     match list.len().saturating_sub(3) {
         0 => shown,
@@ -394,6 +448,19 @@ fn report(plan: &Plan, saved: &Saved, stale: usize, prod: bool) -> Vec<String> {
         tr!("Passwords to import: {n}", n = passwords),
         tr!("Sessions that will use them: {n}", n = sessions),
     ];
+    let users = plan.new_users(prod);
+    if !users.is_empty() {
+        // All of them, as far as a sheet can: a changed name is what to look at in a file from somebody else.
+        let more = users.len().saturating_sub(12);
+        let mut list: Vec<String> = users.iter().take(12).map(|u| shown_name(u)).collect();
+        if more > 0 {
+            list.push(format!("+{more}"));
+        }
+        out.push(tr!(
+            "User names that change in saved sessions: {list}",
+            list = list.join(", ")
+        ));
+    }
     for (why, list) in &plan.left {
         let names = names(list);
         out.push(match why {
@@ -474,6 +541,8 @@ pub(crate) struct MobaSheet {
     skip_focus: FocusHandle,
     busy: Option<String>,
     error: Option<String>,
+    /// When the step on screen began: an Enter meant for the one before doesn't answer it.
+    since: std::time::Instant,
     _task: Option<Task<()>>,
 }
 
@@ -519,6 +588,7 @@ impl MobaSheet {
             skip_focus: cx.focus_handle(),
             busy: None,
             error: None,
+            since: cx.background_executor().now(),
             _task: None,
         };
         let first = if registry { Stop::Main } else { Stop::Secret };
@@ -690,6 +760,7 @@ impl MobaSheet {
                     Stop::Skip
                 };
                 self.step = Step::Report(Arc::new(p), Arc::new(key));
+                self.since = cx.background_executor().now();
                 to
             }
             Err(why) => {
@@ -753,6 +824,12 @@ impl MobaSheet {
         match k.key.as_str() {
             // The Enter that pressed Import on the card before, still held, answers nothing here.
             "enter" | "space" if ev.is_held => {}
+            // Neither does a second press that was meant for "Read passwords": the report is there to be read.
+            "enter" | "space"
+                if at == Some(Stop::Main)
+                    && matches!(self.step, Step::Report(..))
+                    && cx.background_executor().now().duration_since(self.since)
+                        < crate::auth_card::TYPE_AHEAD_GRACE => {}
             "escape" => self.close(cx),
             "enter" if at == Some(Stop::Secret) => self.main(window, cx),
             "enter" | "space" => match at {
@@ -969,6 +1046,11 @@ impl MobaSheet {
     }
 
     #[cfg(test)]
+    pub(crate) fn is_busy(&self) -> bool {
+        self.busy.is_some()
+    }
+
+    #[cfg(test)]
     pub(crate) fn at_report(&self) -> bool {
         matches!(self.step, Step::Report(..))
     }
@@ -1065,6 +1147,16 @@ mod tests {
 
         let lines = report(&p, &offer.saved, 0, false);
         assert_eq!(lines[0], "Passwords to import: 1");
+        // A session that somebody else's file would sign in as another person is named before anything is written.
+        let changed = lines
+            .iter()
+            .find(|l| l.starts_with("User names that change"));
+        assert!(
+            changed
+                .expect("said")
+                .ends_with("switches \u{2192} admin (2)"),
+            "{lines:?}"
+        );
         assert!(
             lines.iter().any(|l| l.contains("under a name: 1")),
             "{lines:?}"
@@ -1168,18 +1260,24 @@ mod tests {
                     .filter(|t| t.file.id == sw1)
                     .collect(),
             );
-            let _ = link(&mut s, &one).expect("link");
+            let _ = link(&mut s, &one);
             let mine: Vec<Link> = links(
                 all.iter()
                     .filter(|l| l.target.file.id == sw1)
                     .map(|l| l.target.clone())
                     .collect(),
             );
-            assert_eq!(link(&mut s, &mine).expect("link"), 0, "{e:?}");
+            assert_eq!(link(&mut s, &mine), (Ok(0), vec!["c-1".into()]), "{e:?}");
             assert_eq!(s.get(&sw1).expect("sw1").credential, e.credential);
         }
+        // PROD only since the sheet was shown: not what the user agreed to.
+        let mut prod = original.clone();
+        prod.environment = Some("prod".into());
+        s.update(prod).expect("update");
+        let (n, unused) = link(&mut s, &all[..1]);
+        assert_eq!((n, unused), (Ok(0), vec!["c-1".to_string()]));
         s.update(original).expect("back");
-        assert_eq!(link(&mut s, &all).expect("link"), all.len());
+        assert_eq!(link(&mut s, &all), (Ok(all.len()), Vec::new()));
         let e = s.get(&sw1).expect("sw1");
         assert_eq!(
             (e.user.as_deref(), e.credential.as_deref()),

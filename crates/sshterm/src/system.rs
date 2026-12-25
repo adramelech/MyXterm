@@ -622,6 +622,7 @@ impl Core {
                 ask: Ask::ConfirmRelease {
                     hop: hop.clone(),
                     credential: label.clone(),
+                    unproven: plan.unproven,
                 },
                 note: unfinished.then(|| {
                     "The last sign-in with it didn't finish (ssh ended before signing in), so it may be wrong.".to_string()
@@ -980,6 +981,7 @@ mod tests {
             label: "db1-ops".into(),
             username: None,
             require_presence: false,
+            unproven: false,
             external: None,
         }
     }

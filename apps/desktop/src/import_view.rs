@@ -522,7 +522,8 @@ impl Workspace {
             return false;
         };
         let targets = offer.targets(store);
-        if targets.is_empty() {
+        // One at a time: a second sheet would end with the first one's answer.
+        if targets.is_empty() || self.moba_sheet.is_some() {
             return false;
         }
         self.in_main(cx, move |ws, window, cx| {
@@ -556,10 +557,25 @@ impl Workspace {
         from_reg: bool,
         cx: &mut Context<Self>,
     ) {
-        let linked = match self.store.as_mut() {
+        let (linked, unused) = match self.store.as_mut() {
             Some(store) => crate::moba_passwords::link(store, &s.links),
-            None => Err(tr!("saved sessions are unavailable").to_owned()),
+            None => (
+                Err(tr!("saved sessions are unavailable").to_owned()),
+                s.credentials(),
+            ),
         };
+        if !unused.is_empty() {
+            // Without a session they would only lie in the keychain.
+            drop(crate::vault_io::spawn(move || {
+                let _one_at_a_time = crate::vault_io::write_lock();
+                let mut store = crate::credentials_view::open_store()?;
+                for id in &unused {
+                    let _ = store.delete(id);
+                    crate::vault_io::forget_details(id);
+                }
+                Ok::<_, String>(())
+            }));
+        }
         match linked {
             Ok(n) => {
                 let mut text = tr!(
@@ -573,16 +589,12 @@ impl Workspace {
                 self.info = Some(text);
             }
             Err(e) => {
-                // Without a session they would only lie in the keychain.
-                let batch = s.batch.clone();
-                drop(crate::vault_io::spawn(move || {
-                    let _one_at_a_time = crate::vault_io::write_lock();
-                    crate::credentials_view::open_store().map(|mut s| s.remove_import(&batch).0)
-                }));
                 self.banner = Some(tr!(
                     "The passwords weren't imported, because the sessions couldn't be saved: {e}",
                     e = e
                 ));
+                self.credentials_changed(cx);
+                return;
             }
         }
         if let Some((stored, of, e)) = &s.failed {
@@ -911,6 +923,12 @@ mod password_ui_tests {
             sheet.read_with(cx, |s, _| s.at_report())
         });
         assert!(creds().list().is_empty(), "not before Import");
+        // A second Enter meant for the step before: the report stays.
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(sheet.read_with(cx, |s, _| s.at_report() && !s.is_busy()));
+        cx.executor()
+            .advance_clock(crate::auth_card::TYPE_AHEAD_GRACE * 2);
         cx.simulate_keystrokes("enter");
         until(cx, "imported", |cx| {
             ws.read_with(cx, |ws, _| ws.moba_sheet.is_none())

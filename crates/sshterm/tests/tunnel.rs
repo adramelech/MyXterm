@@ -603,6 +603,7 @@ fn an_automatic_attempt_never_releases_a_presence_gated_credential() {
             label: "lab".into(),
             username: Some("alice".into()),
             require_presence: true,
+            unproven: false,
             external: None,
         }),
         ..SignIn::default()

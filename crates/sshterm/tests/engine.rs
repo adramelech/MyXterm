@@ -249,6 +249,7 @@ fn plan(id: &str, username: Option<&str>) -> CredentialPlan {
         label: "lab-root".into(),
         username: username.map(String::from),
         require_presence: false,
+        unproven: false,
         external: None,
     }
 }

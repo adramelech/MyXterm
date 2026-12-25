@@ -225,7 +225,7 @@ impl std::fmt::Display for Error {
             ),
             Error::NotAccepted(id) => write!(
                 f,
-                "credential `{id}` was imported and hasn't been used yet; sign in with it once in a tab"
+                "credential `{id}` was imported and no server has accepted it yet; sign in with it once in a tab"
             ),
             Error::Unencrypted { id, prod: true } => write!(
                 f,

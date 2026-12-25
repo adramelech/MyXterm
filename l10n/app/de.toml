@@ -5171,11 +5171,6 @@ src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC-Passwörter nutzen nur die ersten 8 Bytes; der Rest wird ignoriert."
 draft = "machine"
 
-[msg.45657bec42cc1ec4]
-src = " · imported, not used yet"
-tgt = " · importiert, noch nicht verwendet"
-draft = "machine"
-
 [msg.456fe9b7c8f36957]
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
 tgt = "Das entfernt das gespeicherte Passwort aus {store} für jede Sitzung, die es nutzt; sie fragen erneut danach."
@@ -7305,6 +7300,11 @@ tgt_one = "{n} PROD nicht einbezogen"
 tgt_other = "{n} PROD nicht einbezogen"
 draft = "machine"
 
+[msg.628bc8cb4fcdc85e]
+src = "User names that change in saved sessions: {list}"
+tgt = "Benutzernamen, die sich in gespeicherten Sitzungen ändern: {list}"
+draft = "machine"
+
 [msg.628deaadb43720be]
 ctx = "identity strip, after LOG FAILED"
 src = "input locked"
@@ -9199,6 +9199,11 @@ draft = "machine"
 [msg.7bee2afbc4a05e19]
 src = "Type the full path of the shell, or choose one from the list."
 tgt = "Geben Sie den vollständigen Pfad der Shell ein oder wählen Sie eine aus der Liste."
+draft = "machine"
+
+[msg.7bf346f60a7c6fb9]
+src = "This password was imported, and no server has accepted it yet. If it is wrong, it counts as a failed sign-in."
+tgt = "Dieses Passwort wurde importiert, und noch kein Server hat es akzeptiert. Ist es falsch, zählt es als fehlgeschlagene Anmeldung."
 draft = "machine"
 
 [msg.7bf639a0de96d3ab]
@@ -11572,6 +11577,11 @@ src = "canary"
 tgt = "Canary"
 draft = "machine"
 
+[msg.9cb2556474362d04]
+src = "Unconfirmed imported passwords removed: {n}. Sessions that used them ask for the password again."
+tgt = "Entfernte unbestätigte importierte Passwörter: {n}. Sitzungen, die sie verwendet haben, fragen wieder nach dem Passwort."
+draft = "machine"
+
 [msg.9cb53f65d1a341c5]
 src = "the host could not be reached."
 tgt = "der Host war nicht erreichbar."
@@ -12131,6 +12141,11 @@ draft = "machine"
 [msg.a460062a08969b4a]
 src = "signs in with: {how}"
 tgt = "meldet sich an mit: {how}"
+draft = "machine"
+
+[msg.a469936bd35caf8b]
+src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
+tgt = "Zu entfernende Passwörter: {n}. Sitzungen, die sie jetzt verwenden: {used}. Ein Passwort, das über RDP ohne NLA oder über Telnet gesendet wird, wird nie bestätigt, auch wenn es stimmt."
 draft = "machine"
 
 [msg.a47f077a44b67138]
@@ -13022,6 +13037,11 @@ draft = "machine"
 ctx = "sign-in card"
 src = "Cancel"
 tgt = "Abbrechen"
+draft = "machine"
+
+[msg.b0a78f4ea5859da5]
+src = " · imported, not confirmed by a server"
+tgt = " · importiert, von keinem Server bestätigt"
 draft = "machine"
 
 [msg.b0bd9011b8c22314]
@@ -14913,6 +14933,11 @@ src = "Entry"
 tgt = "Eintrag"
 draft = "machine"
 
+[msg.c9066027aed7b3a7]
+src = "Removing the unconfirmed imported passwords from the {store}…"
+tgt = "Unbestätigte importierte Passwörter werden entfernt ({store})…"
+draft = "machine"
+
 [msg.c912a61b62eceb1c]
 src = "Edit path"
 tgt = "Pfad bearbeiten"
@@ -15006,6 +15031,11 @@ draft = "machine"
 ctx = "pane"
 src = "Split right"
 tgt = "Rechts teilen"
+draft = "machine"
+
+[msg.c9f4d158c80c9e01]
+src = "Remove unconfirmed"
+tgt = "Unbestätigte entfernen"
 draft = "machine"
 
 [msg.ca05ba663830f35b]
@@ -16270,11 +16300,6 @@ draft = "machine"
 [msg.db18efe0f4f05056]
 src = "MyXterm's program path no longer exists (replaced by an update? restart MyXterm); use the built-in SSH engine for proxies"
 tgt = "Der Programmpfad von MyXterm existiert nicht mehr (durch ein Update ersetzt? Starten Sie MyXterm neu); verwenden Sie für Proxys die eingebaute SSH-Engine"
-draft = "machine"
-
-[msg.db325ddde527521c]
-src = "Unused imported passwords removed: {n}. Sessions that used them ask for the password again."
-tgt = "Entfernte ungenutzte importierte Passwörter: {n}. Sitzungen, die sie verwendet haben, fragen wieder nach dem Passwort."
 draft = "machine"
 
 [msg.db33f853238d4992]
@@ -18261,11 +18286,6 @@ src = "Previous pane"
 tgt = "Vorheriger Bereich"
 draft = "machine"
 
-[msg.f3ddbe178017fa75]
-src = "Remove unused"
-tgt = "Ungenutzte entfernen"
-draft = "machine"
-
 [msg.f3e6d225426554ed]
 src = "Network"
 tgt = "Netzwerk"
@@ -18367,11 +18387,6 @@ draft = "machine"
 [msg.f526f89f7ae33c3b]
 src = "Open SSH session"
 tgt = "SSH-Sitzung öffnen"
-draft = "machine"
-
-[msg.f52786e5ab6a4b63]
-src = "Removing the unused imported passwords from the {store}…"
-tgt = "Ungenutzte importierte Passwörter werden entfernt ({store})…"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]

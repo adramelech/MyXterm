@@ -389,8 +389,8 @@ pub struct CredentialsView {
     usage: HashMap<String, usize>,
     form: Option<Form>,
     confirm_delete: Option<String>,
-    /// The first press of "Remove unused" (VAULT-103).
-    confirm_unused: bool,
+    /// "Remove unconfirmed" was pressed once (VAULT-103). The task takes that back after a few seconds.
+    confirm_unused: Option<Task<()>>,
     /// A row whose "may be sent unencrypted" is about to be turned on (second click confirms).
     confirm_unencrypted: Option<String>,
     notice: Option<String>,
@@ -473,7 +473,7 @@ impl CredentialsView {
             usage,
             form: None,
             confirm_delete: None,
-            confirm_unused: false,
+            confirm_unused: None,
             confirm_unencrypted: None,
             notice: None,
             busy: None,
@@ -1197,14 +1197,23 @@ impl CredentialsView {
         if self.is_busy() {
             return;
         }
-        if !std::mem::replace(&mut self.confirm_unused, true) {
+        if self.confirm_unused.take().is_none() {
+            // The question doesn't wait for a press next week.
+            self.confirm_unused = Some(cx.spawn(async move |this, cx| {
+                (cx.background_executor())
+                    .timer(crate::rdp_view::PROD_ARM)
+                    .await;
+                let _ = this.update(cx, |v, cx| {
+                    v.confirm_unused = None;
+                    cx.notify();
+                });
+            }));
             cx.notify();
             return;
         }
-        self.confirm_unused = false;
         self.store_job(
             tr!(
-                "Removing the unused imported passwords from the {store}\u{2026}",
+                "Removing the unconfirmed imported passwords from the {store}\u{2026}",
                 store = store_name()
             ),
             |s| {
@@ -1226,7 +1235,7 @@ impl CredentialsView {
                 match r {
                     Ok(n) => {
                         v.notice = Some(tr!(
-                            "Unused imported passwords removed: {n}. Sessions that used them ask for the password again.",
+                            "Unconfirmed imported passwords removed: {n}. Sessions that used them ask for the password again.",
                             n = n
                         ))
                     }
@@ -2030,9 +2039,22 @@ fn credential_line(kind: Kind, provider: Option<&str>, used: usize, rejected: bo
     line
 }
 
+/// On a sign-in card, under an imported password that no server has accepted yet (VAULT-103): the person who presses is
+/// the only check on it.
+pub(crate) fn unproven_text() -> &'static str {
+    tr!(
+        "This password was imported, and no server has accepted it yet. If it is wrong, it counts as a failed sign-in."
+    )
+}
+
+/// Whether credential `id` is such a password.
+pub(crate) fn is_unproven(id: &str) -> bool {
+    open_store().is_ok_and(|s| s.get(id).is_some_and(|c| c.imported.is_some()))
+}
+
 fn imported_note(waits: bool) -> &'static str {
     if waits {
-        tr!(" \u{b7} imported, not used yet")
+        tr!(" \u{b7} imported, not confirmed by a server")
     } else {
         ""
     }
@@ -2222,8 +2244,13 @@ impl Render for CredentialsView {
                 ))
             }
             Ok(store) => {
-                let unused = store.list().iter().filter(|c| c.imported.is_some()).count();
+                let waiting: Vec<&str> = (store.list().iter())
+                    .filter(|c| c.imported.is_some())
+                    .map(|c| c.id.as_str())
+                    .collect();
+                let unused = waiting.len();
                 if unused > 0 {
+                    let armed = self.confirm_unused.is_some();
                     body = body.child(
                         div()
                             .flex()
@@ -2236,23 +2263,35 @@ impl Render for CredentialsView {
                                     .min_w(px(220.0))
                                     .text_size(px(size::UI_SECONDARY))
                                     .text_color(c(color::TEXT_SECONDARY))
-                                    .child(tr!(
-                                        "Imported passwords that no server has accepted yet: {n}. MyXterm asks before it sends one.",
-                                        n = unused
-                                    )),
+                                    .child(if armed {
+                                        let used = waiting
+                                            .iter()
+                                            .map(|id| crate::vault_io::sessions_using(id))
+                                            .sum::<usize>();
+                                        tr!(
+                                            "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works.",
+                                            n = unused,
+                                            used = used
+                                        )
+                                    } else {
+                                        tr!(
+                                            "Imported passwords that no server has accepted yet: {n}. MyXterm asks before it sends one.",
+                                            n = unused
+                                        )
+                                    }),
                             )
                             .child(
                                 Workspace::button(
                                     "cred-unused",
                                     "trash",
-                                    if self.confirm_unused {
+                                    if armed {
                                         tr!(button, "Remove them?")
                                     } else {
-                                        tr!(button, "Remove unused")
+                                        tr!(button, "Remove unconfirmed")
                                     },
                                     false,
                                 )
-                                .when(self.confirm_unused, |d| d.text_color(c(color::WARN)))
+                                .when(armed, |d| d.text_color(c(color::WARN)))
                                 .on_click(cx.listener(
                                     |this, _, window, cx| this.remove_unused(window, cx),
                                 )),

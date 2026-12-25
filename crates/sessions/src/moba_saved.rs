@@ -67,6 +67,11 @@ pub enum RegError {
 }
 
 impl Saved {
+    /// The credential a session calls `name`.
+    pub fn credential_named(&self, name: &str) -> Option<&Named> {
+        self.credentials.get(&name.to_lowercase())
+    }
+
     pub fn is_empty(&self) -> bool {
         self.credentials.is_empty() && self.passwords == 0
     }
@@ -84,7 +89,8 @@ impl Saved {
         });
         match parts {
             Some((user, sealed)) if !name.is_empty() && self.len() < MAX_ITEMS => {
-                self.credentials.entry(name).or_insert_with(|| Named {
+                // As Windows reads .ini keys and registry values: in any case, and the first one counts.
+                (self.credentials.entry(name.to_lowercase())).or_insert_with(|| Named {
                     user: decode_escapes(user.trim()),
                     value: sealed.trim().to_string(),
                 });

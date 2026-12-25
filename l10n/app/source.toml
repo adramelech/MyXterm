@@ -5098,11 +5098,6 @@ kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
 
-[msg.45657bec42cc1ec4]
-kind = "plain"
-src = " · imported, not used yet"
-files = ["apps/desktop/src/credentials_view.rs"]
-
 [msg.456fe9b7c8f36957]
 kind = "plain"
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
@@ -7213,6 +7208,11 @@ src_one = "{n} PROD not included"
 src_other = "{n} PROD not included"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.628bc8cb4fcdc85e]
+kind = "plain"
+src = "User names that change in saved sessions: {list}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.628deaadb43720be]
 kind = "safety"
 ctx = "identity strip, after LOG FAILED"
@@ -9089,6 +9089,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Type the full path of the shell, or choose one from the list."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.7bf346f60a7c6fb9]
+kind = "plain"
+src = "This password was imported, and no server has accepted it yet. If it is wrong, it counts as a failed sign-in."
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.7bf639a0de96d3ab]
 kind = "safety"
@@ -11443,6 +11448,11 @@ ctx = "run plate"
 src = "canary"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.9cb2556474362d04]
+kind = "plain"
+src = "Unconfirmed imported passwords removed: {n}. Sessions that used them ask for the password again."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.9cb53f65d1a341c5]
 kind = "plain"
 src = "the host could not be reached."
@@ -11999,6 +12009,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "signs in with: {how}"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.a469936bd35caf8b]
+kind = "plain"
+src = "Passwords to remove: {n}. Sessions that use them now: {used}. A password sent over RDP without NLA or over Telnet is never confirmed, even if it works."
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.a47f077a44b67138]
 kind = "plain"
@@ -12873,6 +12888,11 @@ kind = "button"
 ctx = "sign-in card"
 src = "Cancel"
 files = ["apps/desktop/src/auth_card.rs"]
+
+[msg.b0a78f4ea5859da5]
+kind = "plain"
+src = " · imported, not confirmed by a server"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.b0bd9011b8c22314]
 kind = "plain"
@@ -14750,6 +14770,11 @@ ctx = "KeePassXC"
 src = "Entry"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.c9066027aed7b3a7]
+kind = "plain"
+src = "Removing the unconfirmed imported passwords from the {store}…"
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.c912a61b62eceb1c]
 kind = "plain"
 src = "Edit path"
@@ -14844,6 +14869,11 @@ kind = "plain"
 ctx = "pane"
 src = "Split right"
 files = ["apps/desktop/src/terminal_view.rs"]
+
+[msg.c9f4d158c80c9e01]
+kind = "button"
+src = "Remove unconfirmed"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.ca05ba663830f35b]
 kind = "plain"
@@ -16095,11 +16125,6 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "MyXterm's program path no longer exists (replaced by an update? restart MyXterm); use the built-in SSH engine for proxies"
 files = ["apps/desktop/src/connect.rs"]
-
-[msg.db325ddde527521c]
-kind = "plain"
-src = "Unused imported passwords removed: {n}. Sessions that used them ask for the password again."
-files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.db33f853238d4992]
 kind = "plain"
@@ -18065,11 +18090,6 @@ kind = "plain"
 src = "Previous pane"
 files = ["apps/desktop/src/palette.rs"]
 
-[msg.f3ddbe178017fa75]
-kind = "button"
-src = "Remove unused"
-files = ["apps/desktop/src/credentials_view.rs"]
-
 [msg.f3e6d225426554ed]
 kind = "plain"
 src = "Network"
@@ -18171,11 +18191,6 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Open SSH session"
 files = ["apps/desktop/src/vnc_view.rs"]
-
-[msg.f52786e5ab6a4b63]
-kind = "plain"
-src = "Removing the unused imported passwords from the {store}…"
-files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.f53a2d68dbd9f423]
 kind = "plain"
