@@ -192,6 +192,29 @@ fn the_graphics_and_resize_channels_can_be_reopened() {
     assert_eq!(d, Some(2), "Display Control reopens too");
 }
 
+/// BUG-227: Windows Media Player on the remote made the server send video data on a channel this client had declined, and
+/// that ended the whole session.
+#[test]
+fn data_for_a_channel_that_isnt_open_is_dropped() {
+    use ironrdp_dvc::pdu::{CreateRequestPdu, DataPdu, DrdynvcDataPdu, DrdynvcServerPdu};
+    use ironrdp_svc::SvcProcessor as _;
+    let (mut drdynvc, _) = super::dynamic_channels(false);
+    let mut send = |pdu: DrdynvcServerPdu| {
+        let bytes = ironrdp_core::encode_vec(&pdu).expect("encode");
+        drdynvc.process(&bytes).expect("the session goes on")
+    };
+    let name = "Microsoft::Windows::RDS::Video::Control::v08.01";
+    send(DrdynvcServerPdu::Create(CreateRequestPdu::new(
+        7,
+        name.into(),
+    )));
+    for id in [7, 8] {
+        let data = DataPdu::new(id, vec![1, 2, 3]);
+        let answer = send(DrdynvcServerPdu::Data(DrdynvcDataPdu::Data(data)));
+        assert!(answer.is_empty(), "channel {id}");
+    }
+}
+
 #[test]
 fn the_advertisement_is_exactly_our_capability_list() {
     let (mut g, _) = gfx::client();

@@ -5943,3 +5943,31 @@ status = "fixed"
 # pause, and typing leaves them. A PROD pane that reconnects keeps no type-ahead.
 # Not covered: with the system's OpenSSH on Windows, keys typed while ssh connects go to ssh itself.
 notes = "Tests: terminal_view::type_ahead_tests::the_rest_of_a_typed_line_never_reconnects, typing_leaves_the_bars_buttons, a_reconnecting_prod_pane_keeps_no_keys. Not looked at by hand yet."
+
+[[bug]]
+id = "BUG-227"
+title = "RDP tab: starting a video in Windows Media Player on the remote computer ended the session"
+source = "Dot, lab check of issue #462 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "high"
+status = "fixed"
+# Root cause: Windows sent data on a video channel that this client had declined; ironrdp-dvc 0.10.0 treats data for a channel
+# that isn't open as a broken connection ("access to non existing DVC channel").
+# Fix: engines/rdp-engine/vendor/ironrdp-dvc drops such data (MYXTERM_PATCH.md).
+notes = "Test: gfx_tests::data_for_a_channel_that_isnt_open_is_dropped. To be repeated in the lab with the next Windows build."
+
+[[bug]]
+id = "BUG-228"
+title = "RDP tab on Windows: Win+L could type an l on the remote computer instead of locking this one"
+source = "Dot, lab check of issue #462 (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "not in a release"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the key hook kept the Windows key from the system and passed the L on, relying on Windows to lock by itself. With
+# keys sent by a program (the lab test) it doesn't, and the L went to the desktop. Not known whether real keys did the same.
+# Fix: the hook asks Windows to lock and keeps the L.
+notes = "Test: myxterm-win-key tests::locking_leaves_no_key_held. To be repeated in the lab with the next Windows build."

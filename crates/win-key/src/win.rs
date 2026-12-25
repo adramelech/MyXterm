@@ -53,6 +53,7 @@ unsafe extern "system" {
     fn GetAsyncKeyState(vk: i32) -> i16;
     fn MapVirtualKeyW(code: u32, map: u32) -> u32;
     fn GetKeyboardLayoutList(size: i32, list: *mut Handle) -> i32;
+    fn LockWorkStation() -> i32;
 }
 
 #[link(name = "kernel32")]
@@ -154,8 +155,12 @@ unsafe extern "system" fn hook(code: i32, wparam: usize, lparam: isize) -> isize
                 let mut key = Key::new(scancode(event)?, down);
                 // SAFETY: no arguments; the handle is compared, never used.
                 let front = unsafe { GetForegroundWindow() } as usize == s.window;
-                if down && event.vk_code == VK_L {
-                    s.kept.lock(&mut s.on_key);
+                if down && event.vk_code == VK_L && s.kept.lock(&mut s.on_key) {
+                    // Windows was never shown the Windows key, so this computer is locked from here (BUG-228). Where
+                    // locking is turned off by policy nothing happens.
+                    // SAFETY: no arguments; it only asks for the lock and returns at once.
+                    unsafe { LockWorkStation() };
+                    return Some(());
                 }
                 if down && event.vk_code == VK_SPACE && !s.kept.holds(key.scancode) {
                     // SAFETY: size 0 only asks for the number of layouts; nothing is written. 0 is a failure: the

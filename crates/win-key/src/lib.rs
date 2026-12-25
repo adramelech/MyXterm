@@ -164,17 +164,15 @@ impl Kept {
 
 #[cfg_attr(not(windows), allow(dead_code))]
 impl Kept {
-    /// Win+L: lets go of every kept key, reporting each release, if a Windows key is among them. The caller passes the
-    /// L itself on.
-    fn lock(&mut self, mut on_key: impl FnMut(Key)) {
-        if self
-            .keys
-            .iter()
-            .flatten()
-            .any(|k| matches!(*k, LWIN | RWIN))
-        {
+    /// An L went down. With a Windows key among the kept ones it is Win+L: lets go of every key, reporting each release,
+    /// and the caller locks this computer. The L is nobody's then: passed on it was typed on the remote (BUG-228).
+    fn lock(&mut self, mut on_key: impl FnMut(Key)) -> bool {
+        let win = |k: &u16| matches!(*k, LWIN | RWIN);
+        let locks = self.keys.iter().flatten().any(win);
+        if locks {
             self.let_go(&mut on_key);
         }
+        locks
     }
 
     fn let_go(&mut self, on_key: &mut impl FnMut(Key)) {
@@ -222,10 +220,10 @@ mod tests {
     fn locking_leaves_no_key_held() {
         let mut k = Kept::default();
         let mut out = Vec::new();
-        k.lock(|key| out.push(key));
+        assert!(!k.lock(|key| out.push(key)), "a plain l");
         assert!(out.is_empty());
         run(&mut k, true, &[(LWIN, true)]);
-        k.lock(|key| out.push(key));
+        assert!(k.lock(|key| out.push(key)), "Win+L");
         assert_eq!(
             out,
             [Key {
