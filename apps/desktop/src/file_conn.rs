@@ -728,7 +728,7 @@ impl FileConn {
     }
 
     /// The terminal this connection rides on was disconnected by the user: transfers in flight are cancelled (the
-    /// engine is dropped, which stops them and removes their partial files) and Files says why. A reconnect of the
+    /// engine is dropped, which stops them; what downloads had received is kept for Retry) and Files says why. A reconnect of the
     /// terminal rebinds it ([`FileConn::rebind`]); Files' own Reconnect starts it again.
     pub(crate) fn disconnect(&mut self, cx: &mut Context<Self>) {
         self.epoch += 1;
@@ -1252,7 +1252,7 @@ impl FileConn {
 
     /// The app ends: parts of interrupted downloads don't stay in the user's folders.
     pub(crate) fn drop_kept(&self) {
-        self.kept.clear();
+        self.kept.close();
     }
 
     pub(crate) fn toggle_apply_all(&mut self, cx: &mut Context<Self>) {

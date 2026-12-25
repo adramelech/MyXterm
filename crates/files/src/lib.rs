@@ -4075,6 +4075,10 @@ async fn fetch<F: RemoteFs>(
                     match fs.hash(remote, hash_limit(total)) {
                         Ok(run) => match wait_hash(ctx, run, id).await? {
                             Err(NoHash::Unavailable(why)) => Err(Stop::StartOver(why)),
+                            // Receiving the rest would be for nothing, unless the link went and took the command along.
+                            Err(NoHash::ThisFile(why)) if fs.stat(remote).await.is_ok() => {
+                                Err(Stop::StartOver(why))
+                            }
                             r => Ok(r.ok()),
                         },
                         Err(NoHash::Unavailable(why) | NoHash::ThisFile(why)) => {
@@ -4181,10 +4185,16 @@ async fn fetch<F: RemoteFs>(
         Err(Stop::Cancelled) => !ctx.control.cancelled(id),
         _ => false,
     };
-    if let (true, Some(kept), Ok(ident)) = (cut, &kept, &ident) {
+    // Nothing would come of it on a server that is known not to checksum.
+    let useful = cut
+        && !matches!(
+            fs.hash(remote, hash_limit(total)),
+            Err(NoHash::Unavailable(_))
+        );
+    if let (true, Some(kept), Ok(ident)) = (useful, &kept, &ident) {
         if let Some(p) = Part::keep(remote, version, &part, *ident, dst).await {
             let note = format!(
-                "; {} MiB are kept until this tab closes, Retry goes on from there",
+                "; {} MiB are kept for now, Retry goes on from there",
                 p.received >> 20
             );
             kept.put(p);
@@ -5131,9 +5141,13 @@ mod tests {
             "at once, not after the pause"
         );
         h.files.set_paused(false);
-        for want in [ids[0], ids[2]] {
-            assert!(matches!(h.next(), Event::TransferDone { id, .. } if id == want));
-        }
+        // Both run at once, so either may be done first.
+        let mut done = [h.next(), h.next()].map(|e| match e {
+            Event::TransferDone { id, .. } => id,
+            e => panic!("{e:?}"),
+        });
+        done.sort_unstable();
+        assert_eq!(done, [ids[0], ids[2]]);
         assert_eq!(names(&h.dir.join("remote")), ["a", "c"]);
 
         // Cancelled, or the connection lost, in the middle of a held copy: it ends and leaves nothing.
@@ -8623,11 +8637,14 @@ mod tests {
         };
         let ch = FakeChannels::new(server, true, true);
         ch.no_exec.store(true, Ordering::Relaxed);
-        h.reconnect(Transport::Channels(ch), &kept);
+        h.reconnect(Transport::Channels(ch.clone()), &kept);
         h.get_big();
         let (continued, verified) = h.continued();
         assert_eq!(continued, Some(Continued::StartedOver));
         assert!(matches!(verified, Verified::Size { .. }), "{verified:?}");
+        // The host name once; then the checksum twice (as usual, then alone) for each of the two tries. It isn't asked
+        // again after the rest arrived: the rest wasn't waited for.
+        assert_eq!(ch.execs.load(Ordering::Relaxed), 5);
         assert_eq!(
             std::fs::read(h.local().join("big.bin")).expect("read"),
             big(0)
@@ -8672,6 +8689,22 @@ mod tests {
         assert_eq!(h.leftovers().len(), 1);
         kept.clear();
         assert!(h.leftovers().is_empty());
+        // The app ends (its lists are closed) while a download runs: what it had is not kept after that.
+        let ending = Arc::new(Kept::default());
+        h.reconnect(Transport::Local(server.clone()), &ending);
+        h.files.control.pause_at.store(2_500_000, Ordering::Relaxed);
+        h.get_big();
+        paused_midway(&h);
+        ending.close();
+        h.files.kill_transport();
+        loop {
+            match h.next() {
+                Event::TransferFailed { .. } => break,
+                Event::Unavailable { .. } => {}
+                e => panic!("{e:?}"),
+            }
+        }
+        assert_eq!((ending.len(), h.leftovers().len()), (0, 0));
         // The tab closes while a download runs: the engine is dropped, then the owner of the parts.
         h.reconnect(Transport::Local(server.clone()), &kept);
         h.files.control.pause_at.store(2_500_000, Ordering::Relaxed);

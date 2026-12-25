@@ -16,23 +16,46 @@ const MIN_PART: u64 = 1024 * 1024;
 
 /// The parts of one connection's interrupted downloads. Dropping it, or [`Kept::clear`], removes their files.
 #[derive(Debug, Default)]
-pub struct Kept(Mutex<VecDeque<Part>>);
+pub struct Kept(Mutex<Parts>);
+
+#[derive(Debug, Default)]
+struct Parts {
+    list: VecDeque<Part>,
+    /// The app ends: a download that is only stopped now leaves nothing ([`Kept::close`]).
+    closed: bool,
+}
 
 impl Kept {
     /// Removes every part and its file.
     pub fn clear(&self) {
-        let all = self.0.lock().map(|mut p| std::mem::take(&mut *p));
+        let all = self.0.lock().map(|mut p| std::mem::take(&mut p.list));
         drop(all);
+    }
+
+    /// Like [`Kept::clear`], and nothing is kept from here on.
+    pub fn close(&self) {
+        if let Ok(mut p) = self.0.lock() {
+            p.closed = true;
+        }
+        self.clear();
     }
 
     #[cfg(test)]
     pub(crate) fn len(&self) -> usize {
-        self.0.lock().map_or(0, |p| p.len())
+        self.0.lock().map_or(0, |p| p.list.len())
     }
 
     pub(crate) fn put(&self, part: Part) {
         let mut out = Vec::new();
-        if let Ok(mut parts) = self.0.lock() {
+        let kept = self.0.lock();
+        if let Ok(mut all) = kept {
+            if all.closed {
+                drop(all);
+                // Its file is removed here.
+                drop(part);
+                return;
+            }
+            let parts = &mut all.list;
             if let Some(i) = parts.iter().position(|p| p.is_for(&part.remote, &part.dir)) {
                 out.extend(parts.remove(i));
             }
@@ -54,7 +77,8 @@ impl Kept {
         version: (u64, Option<u32>),
     ) -> Option<Part> {
         let part = {
-            let mut parts = self.0.lock().ok()?;
+            let mut all = self.0.lock().ok()?;
+            let parts = &mut all.list;
             let i = parts.iter().position(|p| p.is_for(remote, dir))?;
             parts.remove(i)?
         };
@@ -62,8 +86,9 @@ impl Kept {
     }
 }
 
-/// One temporary file with the beginning of a download. Its handle stays open (S2): Windows can't tell by the path
-/// whether it is still the same file. Dropping it removes the file.
+/// One temporary file with the beginning of a download. Its handle stays open (S2) and is what is
+/// written to and checked. On Windows nothing tells whether the path still names that file: another program of the same
+/// user could swap it, as it could any file there. Dropping it removes the file.
 #[derive(Debug)]
 pub(crate) struct Part {
     pub remote: String,
