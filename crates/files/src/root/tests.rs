@@ -1,5 +1,8 @@
 use super::*;
-use crate::{EditAnswer, EditBaseline, EditQuestionKind, Event, Files, OpenError};
+use crate::OpenError;
+#[cfg(unix)]
+use crate::{EditAnswer, EditBaseline, EditQuestionKind, Event, Files};
+#[cfg(unix)]
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -449,11 +452,13 @@ fn silence_too_much_text_another_user_and_a_line_break_end_the_start() {
 // ---- With the real programs: this computer's shells and sftp-server, and a script that plays sudo. ----
 
 /// Commands run by this computer's shell, as a server's login shell would.
+#[cfg(unix)]
 struct Here {
     shell: &'static str,
     commands: Mutex<Vec<String>>,
 }
 
+#[cfg(unix)]
 impl Channels for Here {
     fn is_ready(&self) -> bool {
         true

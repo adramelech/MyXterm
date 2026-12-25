@@ -14,6 +14,7 @@ use crate::config::{AgentSource, ConnectConfig, HopConfig, LegacyAlgorithms};
 use crate::error::{Error, Result};
 use crate::known_hosts::{HostKey, HostKeyCheck, HostKeyPin, KnownHosts};
 use crate::proxy::{self, Proxy};
+use crate::timeline::{Place, Reason, Recorder, StepKind};
 use crate::x11::InboundGate;
 use russh::client::{self, AuthResult, DisconnectReason, KeyboardInteractiveAuthResponse};
 use russh::keys::agent::AgentIdentity;
@@ -116,9 +117,12 @@ fn unix_now() -> u64 {
 // Prompt gate: lets timeouts exclude the time a human spends answering (broker prompts, agent touch/confirm).
 
 #[derive(Clone)]
-pub(crate) struct PromptGate(Arc<watch::Sender<bool>>);
+pub(crate) struct PromptGate(Arc<watch::Sender<bool>>, Recorder);
 
-struct Paused<'a>(&'a watch::Sender<bool>);
+struct Paused<'a>(
+    &'a watch::Sender<bool>,
+    #[expect(dead_code)] crate::timeline::Waiting,
+);
 impl Drop for Paused<'_> {
     fn drop(&mut self) {
         self.0.send_replace(false);
@@ -126,13 +130,13 @@ impl Drop for Paused<'_> {
 }
 
 impl PromptGate {
-    fn new() -> PromptGate {
-        PromptGate(Arc::new(watch::channel(false).0))
+    fn new(timeline: Recorder) -> PromptGate {
+        PromptGate(Arc::new(watch::channel(false).0), timeline)
     }
 
     fn pause(&self) -> Paused<'_> {
         self.0.send_replace(true);
-        Paused(&self.0)
+        Paused(&self.0, self.1.wait())
     }
 
     async fn ask(&self, broker: &dyn DynBroker, prompt: Prompt) -> Answer {
@@ -238,6 +242,7 @@ pub(crate) struct ClientHandler {
     pin: Option<HostKeyPin>,
     /// The user replaced this hop's changed key just before this connection (HOST_KEY_REPLACE_R1 M3).
     just_replaced: bool,
+    timeline: Recorder,
 }
 
 impl ClientHandler {
@@ -570,6 +575,30 @@ impl client::Handler for ClientHandler {
         &mut self,
         presented: &PublicKeyOrCertificate,
     ) -> std::result::Result<bool, Self::Error> {
+        // The check is a step of its own inside the key exchange. A later re-keying checks again and is no step.
+        let place = Place::Host(self.label.index);
+        let step = self.timeline.runs(place, StepKind::KeyExchange);
+        if step {
+            self.timeline.enter(place, StepKind::HostKey);
+        }
+        let accepted = self.server_key_accepted(presented).await?;
+        if step && accepted {
+            self.timeline.enter(place, StepKind::KeyExchange);
+        } else if step {
+            let why = (self.shared.lock().ok())
+                .and_then(|s| s.refusal.as_ref().map(Error::reason))
+                .unwrap_or(Reason::HostKeyUnverifiable);
+            self.timeline.fail(why);
+        }
+        Ok(accepted)
+    }
+}
+
+impl ClientHandler {
+    async fn server_key_accepted(
+        &mut self,
+        presented: &PublicKeyOrCertificate,
+    ) -> std::result::Result<bool, russh::Error> {
         let hop: Box<HopLabel> = Box::new(self.label.clone());
         let (key, cert) = match presented {
             PublicKeyOrCertificate::PublicKey { key, .. } => (HostKey::new(key.clone()), None),
@@ -990,6 +1019,20 @@ pub(crate) async fn connect_chain(
     rt: &Runtime,
     closed: ClosedTx,
     gate: Arc<InboundGate>,
+    timeline: &Recorder,
+) -> Result<Vec<ConnectedHop>> {
+    let r = connect_hops(cfg, broker, rt, closed, gate, timeline).await;
+    timeline.ended(r.as_ref().err());
+    r
+}
+
+async fn connect_hops(
+    cfg: &ConnectConfig,
+    broker: Arc<dyn DynBroker>,
+    rt: &Runtime,
+    closed: ClosedTx,
+    gate: Arc<InboundGate>,
+    timeline: &Recorder,
 ) -> Result<Vec<ConnectedHop>> {
     cfg.validate().map_err(Error::Config)?;
     let hops: Vec<&HopConfig> = cfg.hops().collect();
@@ -1005,6 +1048,13 @@ pub(crate) async fn connect_chain(
             user: h.user.clone(),
         })
         .collect();
+    timeline.route(
+        match &cfg.proxy {
+            Some(Proxy::Server(p)) => Some((p.kind.name(), p.host.as_str(), p.port)),
+            _ => None,
+        },
+        &labels,
+    );
     // File I/O off the executor (M7): known_hosts may be large or on a network home directory.
     let paths = cfg.known_hosts.clone();
     let loaded = tokio::task::spawn_blocking(move || KnownHosts::load(&paths))
@@ -1038,11 +1088,14 @@ pub(crate) async fn connect_chain(
                 },
                 None => None,
             },
+            timeline,
         };
         let prev = done.last().map(|c| &c.handle);
         match connect_hop(ctx, prev).await {
             Ok(h) => done.push(h),
             Err(e) => {
+                // Before the hops are torn down: that takes its own time.
+                timeline.fail(e.reason());
                 // Tear down the hops already up, innermost first; their sockets close with their session tasks.
                 for c in done.into_iter().rev() {
                     let _ = tokio::time::timeout(
@@ -1070,7 +1123,32 @@ struct HopCtx<'a> {
     closed: ClosedTx,
     gate: Option<Arc<InboundGate>>,
     pin: Option<HostKeyPin>,
+    timeline: &'a Recorder,
 }
+
+/// Looks the name up (an address needs no lookup) and connects: two steps, so a wrong name is told from a silent host.
+pub(crate) async fn open_tcp(
+    host: &str,
+    port: u16,
+    timeline: &Recorder,
+    place: Place,
+) -> std::io::Result<tokio::net::TcpStream> {
+    let addrs: Vec<std::net::SocketAddr> = match host.parse::<std::net::IpAddr>() {
+        Ok(ip) => vec![(ip, port).into()],
+        Err(_) => {
+            timeline.enter(place, StepKind::Dns);
+            tokio::net::lookup_host((host, port)).await?.collect()
+        }
+    };
+    if addrs.is_empty() {
+        return Err(std::io::Error::other("the name has no address"));
+    }
+    timeline.enter(place, StepKind::Tcp);
+    tokio::net::TcpStream::connect(&addrs[..]).await
+}
+
+/// How long to wait for word that the transport ended, after a sign-in that got no answer.
+const ENDED_WAIT: Duration = Duration::from_millis(200);
 
 async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<ConnectedHop> {
     let HopCtx {
@@ -1084,10 +1162,12 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
         closed,
         gate: inbound,
         pin,
+        timeline,
     } = ctx;
-    let gate = PromptGate::new();
+    let place = Place::Host(label.index);
+    let gate = PromptGate::new(timeline.clone());
     let shared = Arc::new(Mutex::new(HopShared::default()));
-    let (ended_tx, ended) = watch::channel(false);
+    let (ended_tx, mut ended) = watch::channel(false);
     let handler = ClientHandler {
         label: label.clone(),
         broker: broker.clone(),
@@ -1103,10 +1183,18 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             .replaced_host_keys
             .iter()
             .any(|r| r.is(&hop_cfg.host, hop_cfg.port)),
+        timeline: timeline.clone(),
     };
     let rcfg = russh_config(cfg, hop_cfg, &known, pin.as_ref());
     let asked_for_certificate = asks_for_certificate(&known, hop_cfg, pin.as_ref());
-    let phase = |p: ConnectPhase| broker.notice_dyn(&label, Notice::Phase(p));
+    let phase = |p: ConnectPhase| {
+        match p {
+            ConnectPhase::KeyExchange => timeline.enter(place, StepKind::KeyExchange),
+            ConnectPhase::Authenticating => timeline.enter(place, StepKind::SignIn),
+            _ => {}
+        }
+        broker.notice_dyn(&label, Notice::Phase(p));
+    };
     phase(ConnectPhase::Connecting);
 
     // Only a direct TCP connection has a meaningful peer address; via a proxy it stays None.
@@ -1114,7 +1202,7 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
     let handshake = match (prev, &cfg.proxy) {
         (None, Some(Proxy::Server(p))) => {
             let what = format!("{} {}:{}", p.kind.name(), p.host, p.port);
-            let tcp = proxy::connect_via(p, &hop_cfg.host, hop_cfg.port, cfg.timeout)
+            let tcp = proxy::connect_via(p, &hop_cfg.host, hop_cfg.port, cfg.timeout, timeline)
                 .await
                 .map_err(|e| Error::Proxy {
                     hop: label.clone().into(),
@@ -1131,10 +1219,13 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                 proxy: "command".into(),
                 message,
             };
+            timeline.enter(place, StepKind::Proxy);
             let argv = proxy::expand_command(argv, &hop_cfg.host, hop_cfg.port, &hop_cfg.user)
-                .map_err(proxy_err)?;
+                .map_err(proxy_err)
+                .inspect_err(|_| timeline.fail(Reason::Local))?;
             let child = proxy::ChildStream::spawn(&argv)
-                .map_err(|e| proxy_err(format!("can't start {:?}: {e}", argv[0])))?;
+                .map_err(|e| proxy_err(format!("can't start {:?}: {e}", argv[0])))
+                .inspect_err(|_| timeline.fail(Reason::Local))?;
             phase(ConnectPhase::KeyExchange);
             // The child lives inside russh's session task: when the transport ends, the stream is dropped and the
             // child killed (REG-057).
@@ -1144,12 +1235,16 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
         (None, None) => {
             let tcp = tokio::time::timeout(
                 cfg.timeout,
-                tokio::net::TcpStream::connect((hop_cfg.host.as_str(), hop_cfg.port)),
+                open_tcp(&hop_cfg.host, hop_cfg.port, timeline, place),
             )
             .await
             .map_err(|_| Error::Timeout {
                 hop: label.clone().into(),
-                phase: "TCP connect",
+                // Both under the one timeout.
+                phase: match timeline.runs(place, StepKind::Dns) {
+                    true => "name lookup",
+                    false => "TCP connect",
+                },
                 timeout: cfg.timeout,
             })?
             .map_err(|source| Error::Network {
@@ -1163,6 +1258,7 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                 .await
         }
         (Some(outer), _) => {
+            timeline.enter(place, StepKind::JumpChannel);
             let ch = tokio::time::timeout(
                 cfg.timeout,
                 outer.channel_open_direct_tcpip(
@@ -1178,10 +1274,13 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
                 phase: "jump channel open",
                 timeout: cfg.timeout,
             })?
-            .map_err(|e| Error::JumpRefused {
-                hop: label.clone().into(),
-                to: format!("{}:{}", hop_cfg.host, hop_cfg.port),
-                reason: e.to_string(),
+            .map_err(|e| {
+                timeline.fail(Reason::of_russh(&e));
+                Error::JumpRefused {
+                    hop: label.clone().into(),
+                    to: format!("{}:{}", hop_cfg.host, hop_cfg.port),
+                    reason: e.to_string(),
+                }
             })?;
             // Pumped, so a slow inner hop can never stall the outer transport (B1).
             let stream = ChannelStream::new(ch, crate::channel::Limits::of(cfg), rt);
@@ -1212,6 +1311,8 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             );
         }
         Some(Err(source)) => {
+            // Not for a refused host key: that is recorded where it was refused.
+            timeline.fail(Reason::of_russh(&source));
             let mut message = source.to_string();
             if let Some(hint) = legacy_hint(&source, &hop_cfg.legacy) {
                 message.push_str(". ");
@@ -1243,6 +1344,7 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
         host_key_status,
         counts: HashMap::new(),
         after_partial_success: false,
+        nothing_left: false,
     };
     let auth = gate
         .timeout(
@@ -1250,6 +1352,23 @@ async fn connect_hop(ctx: HopCtx<'_>, prev: Option<&SshHandle>) -> Result<Connec
             authenticate(&mut handle, cfg, hop_cfg, &mut asker),
         )
         .await;
+    if let Some(Err(e)) = &auth {
+        // russh answers "refused, nothing left" for a transport that ended in the middle of the sign-in.
+        let cut = match e {
+            Error::Protocol { .. } => true,
+            Error::AuthFailed { .. } => asker.nothing_left,
+            _ => false,
+        } && tokio::time::timeout(ENDED_WAIT, ended.wait_for(|e| *e))
+            .await
+            .is_ok();
+        timeline.fail(if cut {
+            Reason::ServerClosed
+        } else {
+            e.reason()
+        });
+    } else if auth.is_none() {
+        timeline.fail(Reason::TimedOut);
+    }
     let fail = |e: Error| async {
         let _ = tokio::time::timeout(
             Duration::from_secs(2),
@@ -1319,6 +1438,8 @@ struct Asker {
     counts: HashMap<(PromptKindTag, Option<PathBuf>), u32>,
     /// A method on this hop already returned partial success: what is asked now is a further factor.
     after_partial_success: bool,
+    /// The last answer left no method to go on with: a refusal, or a transport that ended.
+    nothing_left: bool,
 }
 
 impl Asker {
@@ -1568,6 +1689,7 @@ async fn authenticate(
         // Issue #327 (Fable review NIT): what was left out needs a person; the server never refused it.
         return Err(Error::Cancelled { hop: label.into() });
     }
+    asker.nothing_left = st.remaining.is_empty();
     Err(Error::AuthFailed {
         hop: label.into(),
         tried: if st.tried.is_empty() {
@@ -2978,7 +3100,7 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn timeout_pauses_while_prompting() {
-        let gate = PromptGate::new();
+        let gate = PromptGate::new(Recorder::off());
         let g2 = gate.clone();
         // The work takes 10 s, 8 s of which are a "prompt"; the limit is 5 s. It must not time out.
         let work = async move {

@@ -10,6 +10,7 @@ use crate::files::{EngineLink, SharedConnection};
 use crate::replaced::Withheld;
 use bytes::Bytes;
 use myxterm_ssh::TransportEnd;
+use myxterm_ssh::timeline::Recorder;
 use myxterm_ssh::{
     ChannelCloseReason, ChannelEvent, ChannelReader, ChannelWriter, Connection, HopLabel, Pty,
     X11Forwarding, X11Mode, X11Outcome, X11Status, X11Why,
@@ -60,9 +61,12 @@ pub fn stream_spec_linked(
             // Detection on this (the session's reader) thread: it may probe localhost:6000 on Windows.
             let x11 = x11.map(|mode| x11_forwarding(mode, &broker));
             let b = broker.clone();
+            let rec = Recorder::new();
+            broker.timeline(&rec);
+            let timeline = rec.clone();
             let opened = rt.block_on(async move {
                 let conn = tokio::select! {
-                    r = myxterm_ssh::connect(config, b.clone()) => r,
+                    r = myxterm_ssh::connect_recorded(config, b.clone(), rec.clone()) => r,
                     () = b.pane_closed() => return Err(io::Error::new(ErrorKind::Interrupted, "cancelled: the tab was closed")),
                 };
                 let conn = match conn {
@@ -77,7 +81,7 @@ pub fn stream_spec_linked(
                 let command = command.filter(|_| note_command(&b, withheld));
                 let x11 = x11.filter(|_| note_x11(&b, withheld));
                 let runs_command = command.is_some();
-                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1));
+                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1)).recorded(&rec);
                 let shell = tokio::select! {
                     r = open_shell(&conn, pty, x11, command.as_deref(), &b) => r,
                     () = b.pane_closed() => return Err(io::Error::new(ErrorKind::Interrupted, "cancelled: the tab was closed")),
@@ -115,6 +119,7 @@ pub fn stream_spec_linked(
                 runs_command,
                 banner,
                 broker,
+                timeline,
             );
             guard.disarm();
             Ok(stream)
@@ -135,6 +140,7 @@ fn into_stream(
     command: bool,
     banner: String,
     broker: Arc<UiBroker>,
+    timeline: Recorder,
 ) -> Stream {
     let (reader, writer) = shell.split();
     let writer = Arc::new(writer);
@@ -147,7 +153,7 @@ fn into_stream(
         link.clone(),
         shells.clone(),
     ));
-    link.set_up_counted(&conn, rt.clone(), shells, withheld, Some(broker));
+    link.set_up_counted(&conn, rt.clone(), shells, withheld, Some(broker), timeline);
     drop(conn); // the control holds this tab's strong reference
     Stream {
         reader: Box::new(ShellRead {
@@ -261,9 +267,13 @@ pub fn stream_spec_shared(
             let c = conn.clone();
             let command = command.filter(|_| note_command(&broker, withheld));
             let runs_command = command.is_some();
+            // How the connection came up is known from the tab that made it; the shell is this tab's own.
+            let rec = conn.timeline().sharing();
+            broker.timeline(&rec);
+            let timeline = rec.clone();
             let opened = rt.block_on(async move {
                 b.progress(target_label, Step::OpeningShell);
-                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1));
+                let pty = Pty::new(term, u32::from(initial.0), u32::from(initial.1)).recorded(&rec);
                 tokio::select! {
                     r = open_shell(&c, pty, None, command.as_deref(), &b) => Some(r),
                     () = b.pane_closed() => None,
@@ -326,6 +336,7 @@ pub fn stream_spec_shared(
                 runs_command,
                 banner,
                 broker,
+                timeline,
             ))
         }),
     }

@@ -143,6 +143,16 @@ pub enum Error {
     #[error("channel: {0}")]
     Channel(String),
 
+    /// The channel or the transport went away before the server answered this request.
+    #[error("channel: closed before the {0} reply")]
+    ClosedBeforeReply(&'static str),
+
+    #[error("channel: no reply to the {what} request within {timeout:?}")]
+    NoReply {
+        what: &'static str,
+        timeout: Duration,
+    },
+
     /// The server didn't open a new session channel on a working connection: refused (OpenSSH `MaxSessions`, policy)
     /// or no answer in time. Unlike [`Error::Channel`], nothing ran on the channel, so another connection may work.
     #[error("the server didn't open another channel: {0}")]
@@ -227,6 +237,8 @@ impl Error {
             Error::WrongPassphrase { .. } | Error::AuthFailed { .. } => ErrorKind::Auth,
             Error::Protocol { .. } => ErrorKind::Protocol,
             Error::Channel(_)
+            | Error::ClosedBeforeReply(_)
+            | Error::NoReply { .. }
             | Error::ChannelOpen(_)
             | Error::RequestRefused(_)
             | Error::SftpUnavailable(_)
@@ -244,7 +256,7 @@ impl Error {
             self,
             Error::Network { .. }
                 | Error::Timeout {
-                    phase: "TCP connect",
+                    phase: "TCP connect" | "name lookup",
                     ..
                 }
         )

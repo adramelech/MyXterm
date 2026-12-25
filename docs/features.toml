@@ -650,10 +650,11 @@ id = "SSH-002"
 name = "Connection diagnostics timeline (DNS→TCP→KEX→host key→auth→PTY→shell→SFTP)"
 area = "ssh"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "in_progress"
+test_status = "partial"
 mobaxterm = "both"
 source = "M06 T6.1; DES-001 R1 §2.26"
+notes = "2026-12-25: crates/ssh::timeline records every hop and step of a tab's attempts with typed reasons; the failure card and the reconnect bar name the hop and the step; 'Connection details' (palette, Details) lists them with bars, Copy for a ticket, five attempts kept. Fixtures at the target and at the second hop, and the secrets scan, pass on macOS. Not done: tunnels and Run on hosts show no steps; behind a jump host or proxy, lookup and TCP are one step. Not verified: Windows and Linux, a screen reader, the look by eye, real devices."
 acceptance = '''
 1. Each connection records DNS, TCP, KEX, host key, auth, PTY, shell and SFTP phases with durations; fixtures for NXDOMAIN, TCP refused, no common KEX, auth denied and server close map 100 % to the expected phase and category (network/auth/protocol/server). [all]
 2. The timeline is shown as timing bars with an equivalent text list reachable by keyboard and screen reader. [all]

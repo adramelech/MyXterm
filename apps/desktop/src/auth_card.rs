@@ -191,6 +191,8 @@ pub enum AuthEvent {
     },
     /// "Edit session…" on the card of a connection that failed.
     EditSession,
+    /// "Details" on the same card: the steps of the attempt (SSH-002).
+    Details,
     /// A note for the pane's note bar (terminal_view.rs).
     Note(Note),
     /// "Replace key and connect" replaced the changed host key: connect again now (that press was the user's, on PROD
@@ -368,6 +370,8 @@ pub struct AuthPane {
     choices: RememberChoices,
     queue: VecDeque<Card>,
     connected: Option<Connected>,
+    /// The attempt's hops, steps and times (SSH-002); `None` for the system's ssh, whose steps nobody tells us.
+    timeline: Option<myxterm_ssh::timeline::Recorder>,
     /// The connection's port forwards, their states and their control (issue #335).
     forwards: Option<myxterm_sshterm::Forwards>,
     failure: Option<Failure>,
@@ -449,6 +453,7 @@ impl AuthPane {
             choices: RememberChoices::default(),
             queue: VecDeque::new(),
             connected: None,
+            timeline: None,
             forwards: None,
             failure: None,
             stop: replace::Stop::new(cx),
@@ -518,6 +523,7 @@ impl AuthPane {
                 self.stop = replace::Stop::new(cx);
                 self.step = None;
             }
+            Request::Timeline(t) => self.timeline = Some(t),
             Request::SignedIn => self.signed_in = true,
             Request::NeedsUser(tag) => self.needs_user = Some(tag),
             Request::Forwards(f) => self.forwards = Some(f),
@@ -864,6 +870,11 @@ impl AuthPane {
     /// How the attempt ended, once it has failed (issue #327, Fable M8): for the automatic-reconnect schedule.
     pub fn failure(&self) -> Option<&Failure> {
         self.failure.as_ref()
+    }
+
+    /// The record of this attempt's hops and steps (SSH-002).
+    pub fn timeline(&self) -> Option<&myxterm_ssh::timeline::Recorder> {
+        self.timeline.as_ref()
     }
 
     /// The connection's port forwards, their states and their control (issue #335); `None` before its manager
@@ -1921,16 +1932,18 @@ impl AuthPane {
         if *kind == myxterm_ssh::ErrorKind::Cancelled {
             return None;
         }
-        let category = kind.as_str();
+        let attempt = self.timeline.as_ref().and_then(|t| t.snapshot());
+        // SSH-002: which hop and step, in plain words; the kind of error where no step is known.
+        let title = attempt
+            .as_ref()
+            .and_then(crate::conn_details::headline)
+            .unwrap_or_else(|| tr!("Couldn't connect ({category})", category = kind.as_str()));
+        // The Tunnels page draws the card in its own list and has no pane to show the steps of.
+        let details = attempt.is_some() && !self.inline;
         Some(
             frame(self.prod)
                 .border_color(c(color::WARN))
-                .child(header(
-                    "status-error",
-                    tr!("Couldn't connect ({category})", category = category),
-                    None,
-                    self.prod,
-                ))
+                .child(header("status-error", title, None, self.prod))
                 .child(
                     div()
                         .font_family(theme::MONO_FONT)
@@ -1938,19 +1951,45 @@ impl AuthPane {
                         .child(message.clone()),
                 )
                 // A wrong address, port or user name is a likely cause (usability review 2026-12-25, finding 8).
-                .when(self.saved, |d| {
+                .when(self.saved || details, |d| {
+                    let button = |id: &'static str, label: &'static str| {
+                        Workspace::button_kind(
+                            id,
+                            "",
+                            label,
+                            crate::workspace::ButtonKind::Secondary,
+                        )
+                        .h(px(26.0))
+                        .debug_selector(move || id.into())
+                    };
                     d.child(
-                        div().flex().justify_end().child(
-                            Workspace::button_kind(
-                                "failure-edit",
-                                "",
-                                tr!(button, ctx = "failure card", "Edit session…"),
-                                crate::workspace::ButtonKind::Secondary,
-                            )
-                            .h(px(26.0))
-                            .debug_selector(|| "failure-edit".into())
-                            .on_click(cx.listener(|_, _, _, cx| cx.emit(AuthEvent::EditSession))),
-                        ),
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .justify_end()
+                            .gap_2()
+                            .when(details, |d| {
+                                d.child(
+                                    button(
+                                        "failure-details",
+                                        tr!(button, ctx = "failure card", "Details"),
+                                    )
+                                    .on_click(
+                                        cx.listener(|_, _, _, cx| cx.emit(AuthEvent::Details)),
+                                    ),
+                                )
+                            })
+                            .when(self.saved, |d| {
+                                d.child(
+                                    button(
+                                        "failure-edit",
+                                        tr!(button, ctx = "failure card", "Edit session…"),
+                                    )
+                                    .on_click(
+                                        cx.listener(|_, _, _, cx| cx.emit(AuthEvent::EditSession)),
+                                    ),
+                                )
+                            }),
                     )
                 })
                 .child(hint(tr!("Enter: close this tab").into())),

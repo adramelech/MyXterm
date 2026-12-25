@@ -103,6 +103,8 @@ pub(crate) mod tab_window;
 #[path = "term_settings.rs"]
 mod term_settings;
 pub(crate) use term_settings::colour_sample;
+#[path = "conn_details_view.rs"]
+mod conn_details_view;
 #[path = "containers_view.rs"]
 mod containers_view;
 #[path = "ftp_open.rs"]
@@ -1024,6 +1026,8 @@ pub struct Workspace {
     tmux_pick: Option<tmux_view::TmuxPick>,
     /// "Containers of this host…" while it is open (PROTO-104).
     containers: Option<containers_view::OpenList>,
+    /// "Connection details" while it is open (SSH-002).
+    conn_details: Option<conn_details_view::OpenDetails>,
     /// The host the list asks instead of a tab's own.
     #[cfg(test)]
     containers_fake: Option<std::sync::Arc<dyn myxterm_files::Channels>>,
@@ -1516,6 +1520,7 @@ impl Workspace {
             monitor: sidebar_monitor::MonitorPanel::new(cx),
             tmux_pick: None,
             containers: None,
+            conn_details: None,
             #[cfg(test)]
             containers_fake: None,
             snip: sidebar_snippets::SnippetsPanel::new(cx),
@@ -3155,6 +3160,7 @@ impl Workspace {
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
                 TerminalEvent::TakenBack => ws.taken_back(view),
                 TerminalEvent::DuplicateRequested => ws.duplicate_pane(view, window, cx),
+                TerminalEvent::ConnectionDetails => ws.open_conn_details_of(view, window, cx),
                 TerminalEvent::EditSession => {
                     let id = (ws.tabs.iter())
                         .filter_map(|t| match t {
@@ -7745,6 +7751,11 @@ impl Workspace {
                 cx.listener(|ws, _: &TmuxSessions, window, cx| ws.open_tmux_picker(window, cx)),
             )
             .on_action(
+                cx.listener(|ws, _: &ConnectionDetails, window, cx| {
+                    ws.open_conn_details(window, cx)
+                }),
+            )
+            .on_action(
                 cx.listener(|ws, _: &HostContainers, window, cx| ws.open_containers(window, cx)),
             )
             .on_action(
@@ -8013,6 +8024,10 @@ impl Render for Workspace {
         );
         overlays.extend(
             self.containers_box(main, window)
+                .map(IntoElement::into_any_element),
+        );
+        overlays.extend(
+            self.conn_details_box(main, window)
                 .map(IntoElement::into_any_element),
         );
         overlays.extend(
