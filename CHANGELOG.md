@@ -7,6 +7,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ## [Unreleased]
 
 ### Added
+- **Change keyboard shortcuts (APP-009, issue #201)**: Settings > Keyboard lists every command with its keys: add, remove, reset, or reset all. Press the new keys and MyXterm says at once when they can't be used and why (the shell or an editor needs them, they type a character, the system takes them), or which command has them now, before it takes them. A change works at once in every window, and menus, tooltips and the search box show your keys. Kept in `keys.toml` beside the other settings; see `docs/user/KEYBOARD_SHORTCUTS.md`. Not tried by hand yet.
 - **Help > Keyboard shortcuts**: every command that has keys, grouped by menu. Type a word or the keys themselves (`ctrl shift k`) to filter it; Enter runs the chosen one.
 - **Settings in the search box**: type a setting's name or a word for it (`wallpaper`, `history`, `proxy`) into "Search or connect…" and Enter opens Settings at that row.
 - **Own command history per local tab (discussion #473)**: Settings > Workspaces, macOS and Linux, off by default. Each local tab keeps its own commands for the arrow-up key, and a workspace, the last session or Reopen closed tab brings them back. bash works at once; zsh and tcsh need a few lines in their start file, which Settings copies for you. Nothing is deleted by itself: the same setting has a button for that. MyXterm 0.1.5 and older open a workspace file with such tabs read-only.

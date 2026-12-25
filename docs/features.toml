@@ -172,10 +172,11 @@ id = "APP-009"
 name = "Keyboard model: terminal owns Ctrl keys, Leader layer, presets, rebinding, profile export"
 area = "app"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "UI_SPEC §6; GitHub issue #201 (rebind shortcuts in Settings; Ctrl+PgUp/Ctrl+PgDn must reach vim)"
+notes = "Rebinding: Settings > Keyboard, keys.toml, conflicts named before saving, used at once in every window (crates/keymap, keybinds.rs, keys_page.rs). Open: Leader layer, presets, export and import of a profile"
 acceptance = '''
 1. Key-to-bytes matrix test with a terminal focused: on Windows/Linux every Ctrl+letter, Alt+letter, bare F1–F12 and Esc reach the PTY with the expected bytes and trigger no app action; on macOS every Ctrl+key (and Opt+key with Option-as-Meta on) does the same (UI_SPEC §6, REG-040). [all]
 2. Keymap lint in CI over the Default, tmux, MobaXterm, PuTTY and iTerm presets: no Ctrl+Alt+key, no Ctrl+Shift+U/E, app chords use Cmd (macOS) / Ctrl+Shift (Win/Linux) only. [all]
