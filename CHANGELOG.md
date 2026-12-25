@@ -95,6 +95,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **A tab opened with `ssh -J` came back without its jump host (BUG-219)**: a workspace, the restored last session and Reopen closed tab kept only the address of an unsaved host, so Connect went straight to it. A saved workspace now leaves such a tab out and says so (save the host as a session to keep it), and Reopen closed tab brings it back with its jump host.
 - **Encrypted PuTTY keys (.ppk) ask for their passphrase (BUG-218)**: the built-in SSH engine skipped them as "unsupported format". Formats 2 and 3 work, as they do without a passphrase. An encrypted PEM key with an old cipher, such as DES-EDE3-CBC, is still not supported; the message now names the cipher.
 - Edit with accepts a program path with spaces without quotes (issue #436). If a program can't be started and its path has spaces, the message now suggests double quotes.
+- **Windows 10 in light mode: the dark title bar (issue #356)**: 0.1.5 still left it white until the window was minimized and restored. The bar is now drawn anew at once, and Windows 10 versions 1809 to 1909 get the dark bar as well. Not yet checked by hand on Windows 10.
 - **Large interface sizes**: in a narrow window the Workspaces page puts a row's buttons under its name instead of squeezing the name to one letter per line, the Files toolbar scrolls when the dock is too short for its rows, and the names of the side panel's tabs shorten instead of being cut off.
 
 ### Security

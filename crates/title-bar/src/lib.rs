@@ -15,7 +15,7 @@
 #![deny(unsafe_code)]
 
 /// Asks Windows to draw the title bar of window `hwnd` (a Win32 `HWND`) dark (`true`) or light (`false`). Returns
-/// whether Windows accepted it. Windows 10 before 20H1 has no such attribute and answers with an error: the bar keeps
+/// whether Windows accepted it. Windows 10 before 1809 has no such attribute and answers with an error: the bar keeps
 /// its look. An invalid handle is an error too, never undefined behaviour. No-op (`false`) off Windows.
 /// When accepted, the window frame is redrawn at once (issue #356: Windows 10 in light mode kept a white bar over a
 /// dark app until the window was minimized and restored).
@@ -30,6 +30,9 @@ mod imp {
 
     /// `DWMWA_USE_IMMERSIVE_DARK_MODE` (dwmapi.h), Windows 10 20H1 and later.
     const DWMWA_USE_IMMERSIVE_DARK_MODE: u32 = 20;
+    /// The same attribute's number in Windows 10 1809 to 1909 (never documented by Microsoft; an error elsewhere).
+    const DARK_MODE_BEFORE_20H1: u32 = 19;
+    const WM_NCACTIVATE: u32 = 0x0086;
 
     /// `SetWindowPos` flags (winuser.h): keep size, place, Z order and activation; only recompute the frame.
     const SWP_NOSIZE: u32 = 0x0001;
@@ -62,12 +65,11 @@ mod imp {
             cy: i32,
             flags: u32,
         ) -> i32;
+        fn GetForegroundWindow() -> isize;
+        fn DefWindowProcW(hwnd: isize, msg: u32, wparam: usize, lparam: isize) -> isize;
     }
 
-    pub fn set_dark(hwnd: isize, dark: bool) -> bool {
-        if hwnd == 0 {
-            return false;
-        }
+    fn ask(hwnd: isize, attribute: u32, dark: bool) -> bool {
         // A Win32 BOOL.
         let value: i32 = i32::from(dark);
         // SAFETY: `value` is a live, aligned 4-byte BOOL for the duration of the call and `size` says exactly that;
@@ -75,18 +77,35 @@ mod imp {
         let hr = unsafe {
             DwmSetWindowAttribute(
                 hwnd,
-                DWMWA_USE_IMMERSIVE_DARK_MODE,
+                attribute,
                 (&raw const value).cast::<c_void>(),
                 std::mem::size_of::<i32>() as u32,
             )
         };
-        if hr < 0 {
+        hr >= 0
+    }
+
+    pub fn set_dark(hwnd: isize, dark: bool) -> bool {
+        if hwnd == 0 {
             return false;
         }
-        // Windows 10 repaints the caption in the new colours only on the next frame change: ask for one now. Size,
-        // place, Z order and focus stay as they are (the flags say so), so nothing moves and no focus is taken.
+        if !ask(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, dark)
+            && !ask(hwnd, DARK_MODE_BEFORE_20H1, dark)
+        {
+            return false;
+        }
+        // Size, place, Z order and focus stay as they are (the flags say so), so nothing moves and no focus is taken.
         // SAFETY: plain values only; an invalid HWND makes the call fail, it is not dereferenced by us.
         let _ = unsafe { SetWindowPos(hwnd, 0, 0, 0, 0, 0, REDRAW_FRAME) };
+        // On Windows 10 the frame change alone left the bar white (issue #356, 0.1.5): it takes the new colours when it
+        // is drawn as active or inactive anew. Both, ending with what is true. Straight to the default procedure: this
+        // is drawing only, the app's own window procedure must not take it for a real change of activation.
+        // SAFETY: plain values only, on the thread that owns the window; an invalid HWND is ignored by Windows.
+        unsafe {
+            let active = usize::from(GetForegroundWindow() == hwnd);
+            DefWindowProcW(hwnd, WM_NCACTIVATE, 1 - active, 0);
+            DefWindowProcW(hwnd, WM_NCACTIVATE, active, 0);
+        }
         true
     }
 }
