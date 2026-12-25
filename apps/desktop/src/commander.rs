@@ -25,7 +25,8 @@ use crate::file_list::{
 };
 use crate::files_panel::{
     CONFLICT_ACTIONS, CardAction, Field, FieldKey, NavKey, PressOutcome, combo, conflict_choice,
-    conflict_lines, conflict_target_line, keys, move_selection, nav_key, press_outcome, tip,
+    conflict_lines, conflict_target_line, keys, move_selection, nav_key, press_outcome,
+    queue_links, retry_link, tip,
 };
 use crate::terminal_view::TerminalView;
 use crate::theme::{self, c, color, size};
@@ -2455,10 +2456,24 @@ impl CommanderView {
 
     /// The shared queue of this connection (the same rows the Files dock shows).
     fn queue(&self, tm: &TransferModel, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        if tm.active.is_empty() && tm.history.is_empty() {
+        if tm.is_empty() {
             return None;
         }
+        let ready = self.fc.read(cx).takes_transfers();
         let mut rows = div().flex().flex_col();
+        let links = queue_links(&self.fc, tm, ready);
+        if !links.is_empty() {
+            rows = rows.child(
+                div()
+                    .h(px(22.0))
+                    .px(px(10.0))
+                    .flex()
+                    .items_center()
+                    .justify_end()
+                    .gap(px(6.0))
+                    .children(links),
+            );
+        }
         for t in &tm.active {
             let id = t.id;
             let frac = if t.total > 0 {
@@ -2593,7 +2608,10 @@ impl CommanderView {
                             .text_ellipsis()
                             .text_color(c(color::TEXT_TERTIARY))
                             .child(detail),
-                    ),
+                    )
+                    .when(ready && f.can_retry(), |d| {
+                        d.child(retry_link(&self.fc, f.id))
+                    }),
             );
         }
         Some(

@@ -749,6 +749,8 @@ struct Entry {
     batch: u64,
     /// The folder transfer this file belongs to: cancelling the folder stops it too.
     parent: Option<u64>,
+    /// The copy waited in the middle while transfers were paused ([`Files::set_paused`]).
+    waited: bool,
 }
 
 /// Transfers started together ("apply to all in this batch").
@@ -765,6 +767,15 @@ struct Control {
     transfers: Mutex<HashMap<u64, Entry>>,
     batches: Mutex<HashMap<u64, Batch>>,
     closed: AtomicBool,
+    /// Transfers are held ([`Files::set_paused`]); nothing is paused once the connection is `gone`.
+    paused: AtomicBool,
+    gone: AtomicBool,
+    /// Wakes whoever waits for the end of a pause: resumed, a transfer cancelled, the handle dropped, the connection
+    /// gone. No timer runs while transfers are paused.
+    wake: tokio::sync::Notify,
+    /// Tests: pauses by itself once a copy has moved this many bytes (0: never).
+    #[cfg(test)]
+    pause_at: AtomicU64,
     /// Verify transfers with SHA-256 on both sides (off: size + mtime only). On by default; servers that can't run
     /// the checksum command fall back to "size verified" with the reason.
     checksum: AtomicBool,
@@ -784,6 +795,11 @@ impl Default for Control {
             transfers: Mutex::default(),
             batches: Mutex::default(),
             closed: AtomicBool::new(false),
+            paused: AtomicBool::new(false),
+            gone: AtomicBool::new(false),
+            wake: tokio::sync::Notify::new(),
+            #[cfg(test)]
+            pause_at: AtomicU64::new(0),
             checksum: AtomicBool::new(true),
             keep_dates: AtomicBool::new(true),
             policy: std::sync::atomic::AtomicU8::new(ConflictPolicy::Ask.to_u8()),
@@ -810,6 +826,7 @@ impl Control {
                     cancelled: false,
                     batch,
                     parent,
+                    waited: false,
                 },
             );
         }
@@ -836,6 +853,54 @@ impl Control {
         {
             e.cancelled = true;
         }
+        self.wake.notify_waiters();
+    }
+
+    fn paused(&self) -> bool {
+        self.paused.load(Ordering::Relaxed)
+            && !self.gone.load(Ordering::Relaxed)
+            && !self.closed.load(Ordering::Relaxed)
+    }
+
+    fn set_paused(&self, on: bool) {
+        self.paused.store(on, Ordering::Relaxed);
+        self.wake.notify_waiters();
+    }
+
+    /// The connection ended: a held transfer goes on, and so fails like a running one.
+    fn connection_gone(&self) {
+        self.gone.store(true, Ordering::Relaxed);
+        self.wake.notify_waiters();
+    }
+
+    /// Waits while transfers are paused, or until `id` is stopped. `true` if it waited.
+    async fn hold(&self, id: u64) -> bool {
+        let mut waited = false;
+        loop {
+            let wake = self.wake.notified();
+            tokio::pin!(wake);
+            // Registered before the look: a resume between the two isn't missed.
+            wake.as_mut().enable();
+            if !self.paused() || self.stopped(id) {
+                break;
+            }
+            if !waited
+                && let Ok(mut t) = self.transfers.lock()
+                && let Some(e) = t.get_mut(&id)
+            {
+                e.waited = true;
+            }
+            waited = true;
+            wake.await;
+        }
+        waited
+    }
+
+    /// Whether the copy of `id` waited in the middle for the end of a pause.
+    fn waited(&self, id: u64) -> bool {
+        self.transfers
+            .lock()
+            .is_ok_and(|t| t.get(&id).is_some_and(|e| e.waited))
     }
 
     /// How long one read or write of a transfer may move nothing.
@@ -1354,6 +1419,13 @@ impl Files {
         let _ = self.tx.send(Request::Answer(Answer::Cancel(id)));
     }
 
+    /// Holds (or lets go) every transfer of this connection: nothing new starts, and the copy that runs waits where it
+    /// is, its files open. A back end with one connection for everything (FTP) or without temporary files (SCP)
+    /// finishes the file it is copying first. Checking and putting a complete file into place is never held.
+    pub fn set_paused(&self, on: bool) {
+        self.control.set_paused(on);
+    }
+
     /// Answers [`Event::Conflict`] for `id`: the parked transfer runs again with this answer. `apply_all` = use the
     /// same answer for the rest of its batch, including other questions of the batch already waiting. Unknown or
     /// already answered ids are ignored.
@@ -1401,6 +1473,7 @@ impl Files {
 impl Drop for Files {
     fn drop(&mut self) {
         self.control.closed.store(true, Ordering::Relaxed);
+        self.control.wake.notify_waiters();
     }
 }
 
@@ -2144,6 +2217,7 @@ async fn serve<F: RemoteFs>(
                 },
             }
         }
+        control.connection_gone();
         drop(stop_host);
         drop(queue_tx);
         drop(answer_tx);
@@ -2908,10 +2982,25 @@ where
     } else {
         ("receiving from the server", "writing the local file")
     };
+    let caps = ctx.fs.caps();
+    let holds = caps.concurrent_ops && !caps.in_place_new;
     let mut buf = vec![0u8; CHUNK];
     let mut done = 0u64;
     let mut last = std::time::Instant::now();
     loop {
+        #[cfg(test)]
+        if done > 0 && done >= ctx.control.pause_at.load(Ordering::Relaxed).max(1) {
+            let at = ctx.control.pause_at.swap(0, Ordering::Relaxed);
+            if at > 0 {
+                ctx.control.set_paused(true);
+                (ctx.notify)(Event::OperationFailed {
+                    message: "test: paused".into(),
+                });
+            }
+        }
+        if holds {
+            ctx.control.hold(id).await;
+        }
         if ctx.control.stopped(id) {
             return Err(Stop::Cancelled);
         }
@@ -4050,6 +4139,16 @@ async fn upload<F: RemoteFs>(
         if done != total || after.len() != total || mtime_secs(&after) != local_mtime {
             return Err("the local file changed during the upload; nothing was replaced".into());
         }
+        // The hash is of the bytes that were sent. After a pause in the middle the file may have been written anew
+        // under the same size and time: then those bytes are two versions, and the hash proves nothing.
+        if ctx.control.waited(id)
+            && let Some(h) = &hasher
+            && hash_handle(ctx, &mut src, id).await? != hex(&h.clone().finalize())
+        {
+            return Err(
+                "the local file changed while the upload was paused; nothing was replaced".into(),
+            );
+        }
         // B1: size by the open handle (where the back end has handles), not by a path someone else could swap.
         let written = fs.finish(&mut dst).await.map_err(|e| e.to_string())?;
         if written != total {
@@ -4562,6 +4661,157 @@ mod tests {
         }
         h.files.list(format!("{}/missing", h.remote()), 4);
         assert!(matches!(h.next(), Event::Error { generation: 4, .. }));
+    }
+
+    /// `h` paused in the middle of the next file (after 1 MiB of 4).
+    fn paused_midway(h: &Harness) {
+        assert!(
+            matches!(h.next(), Event::OperationFailed { message } if message == "test: paused")
+        );
+    }
+
+    fn names(dir: &Path) -> Vec<String> {
+        let mut v: Vec<String> = std::fs::read_dir(dir)
+            .expect("dir")
+            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+            .collect();
+        v.sort();
+        v
+    }
+
+    #[test]
+    fn a_paused_copy_waits_where_it_is_and_then_arrives_whole() {
+        let Some(h) = Harness::start("pause") else {
+            return;
+        };
+        let data: Vec<u8> = (0..4u32 << 20).map(|i| (i / 7) as u8).collect();
+        let local = h.local().join("up.bin");
+        std::fs::write(&local, &data).expect("write");
+        std::fs::write(h.dir.join("remote/down.bin"), &data).expect("write");
+        for upload in [true, false] {
+            h.files.control.pause_at.store(1 << 20, Ordering::Relaxed);
+            let into = if upload {
+                h.files.upload(local.clone(), h.remote());
+                h.dir.join("remote")
+            } else {
+                h.files
+                    .download(format!("{}/down.bin", h.remote()), h.local());
+                h.local()
+            };
+            paused_midway(&h);
+            assert!(
+                h.rx.recv_timeout(Duration::from_millis(400))
+                    .map_or(true, |e| matches!(e, Event::RemoteHost { .. })),
+                "nothing moves and nothing ends while paused"
+            );
+            let name = if upload { "up.bin" } else { "down.bin" };
+            assert!(!into.join(name).exists(), "never under its final name");
+            h.files.set_paused(false);
+            match h.next() {
+                Event::TransferDone { verified, .. } => {
+                    assert!(
+                        !matches!(verified, Verified::NotVerified { .. }),
+                        "{verified:?}"
+                    )
+                }
+                e => panic!("{e:?}"),
+            }
+            assert_eq!(std::fs::read(into.join(name)).expect("read"), data);
+        }
+        assert_eq!(names(&h.local()), ["down.bin", "up.bin"], "no leftovers");
+        assert_eq!(names(&h.dir.join("remote")), ["down.bin", "up.bin"]);
+    }
+
+    /// TRANSFER_QUEUE_R1 M1: the hash is of the bytes sent, so half of one version and half of another would pass.
+    #[test]
+    fn a_file_rewritten_during_a_pause_is_not_uploaded_as_a_mix() {
+        let Some(h) = Harness::start("pause-rewritten") else {
+            return;
+        };
+        let local = h.local().join("up.bin");
+        std::fs::write(&local, vec![1u8; 4 << 20]).expect("write");
+        let time = std::fs::metadata(&local)
+            .and_then(|m| m.modified())
+            .expect("time");
+        h.files.control.pause_at.store(1 << 20, Ordering::Relaxed);
+        h.files.upload(local.clone(), h.remote());
+        paused_midway(&h);
+        // In place, same size, same time.
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&local)
+            .expect("open");
+        std::io::Write::write_all(&mut f, &vec![2u8; 4 << 20]).expect("write");
+        f.set_modified(time).expect("time");
+        drop(f);
+        h.files.set_paused(false);
+        match h.next() {
+            Event::TransferFailed { message, .. } => {
+                assert!(
+                    message.contains("changed while the upload was paused"),
+                    "{message}"
+                )
+            }
+            e => panic!("{e:?}"),
+        }
+        assert!(
+            names(&h.dir.join("remote")).is_empty(),
+            "nothing left there"
+        );
+    }
+
+    #[test]
+    fn while_paused_waiting_transfers_can_be_cancelled_and_nothing_starts() {
+        let Some(h) = Harness::start("pause-queue") else {
+            return;
+        };
+        for n in ["a", "b", "c"] {
+            std::fs::write(h.local().join(n), n).expect("write");
+        }
+        h.files.set_paused(true);
+        let ids = h.files.upload_batch(
+            ["a", "b", "c"].map(|n| h.local().join(n)).to_vec(),
+            h.remote(),
+        );
+        while let Ok(e) = h.rx.recv_timeout(Duration::from_millis(300)) {
+            assert!(matches!(e, Event::RemoteHost { .. }), "started: {e:?}");
+        }
+        h.files.cancel(ids[1]);
+        assert!(
+            matches!(h.next(), Event::TransferCancelled { id, .. } if id == ids[1]),
+            "at once, not after the pause"
+        );
+        h.files.set_paused(false);
+        for want in [ids[0], ids[2]] {
+            assert!(matches!(h.next(), Event::TransferDone { id, .. } if id == want));
+        }
+        assert_eq!(names(&h.dir.join("remote")), ["a", "c"]);
+
+        // Cancelled, or the connection lost, in the middle of a held copy: it ends and leaves nothing.
+        for lost in [false, true] {
+            std::fs::write(h.local().join("big"), vec![3u8; 4 << 20]).expect("write");
+            h.files.control.pause_at.store(1 << 20, Ordering::Relaxed);
+            let id = h.files.upload(h.local().join("big"), h.remote());
+            paused_midway(&h);
+            if lost {
+                h.files.kill_transport();
+                loop {
+                    match h.next() {
+                        Event::Unavailable { .. } => {}
+                        Event::TransferFailed { id: failed, .. } => {
+                            assert_eq!(failed, id);
+                            break;
+                        }
+                        e => panic!("{e:?}"),
+                    }
+                }
+            } else {
+                h.files.cancel(id);
+                assert!(matches!(h.next(), Event::TransferCancelled { .. }));
+                assert_eq!(names(&h.dir.join("remote")), ["a", "c"]);
+                h.files.set_paused(false);
+            }
+        }
     }
 
     #[test]

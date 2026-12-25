@@ -1289,6 +1289,12 @@ src = "Show who and where"
 tgt = "Mostrar quién y dónde"
 draft = "machine"
 
+[msg.103c914458efccc7]
+ctx = "transfers"
+src = "Retry"
+tgt = "Reintentar"
+draft = "machine"
+
 [msg.104d2036d069f120]
 src = "Secret reference"
 tgt = "Referencia del secreto"
@@ -1824,6 +1830,11 @@ draft = "machine"
 [msg.1716bef6d6029eb9]
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 tgt = "En Windows, las contraseñas almacenadas requieren el motor SSH integrado: actívelo en SSH avanzado."
+draft = "machine"
+
+[msg.17493c6db6d975a2]
+src = "Retry {n} failed"
+tgt = "Reintentar {n} fallidas"
 draft = "machine"
 
 [msg.1749417502ff30e5]
@@ -3145,6 +3156,11 @@ src = "environments.toml couldn't be read: every custom-labelled session is trea
 tgt = "No se pudo leer environments.toml: toda sesión con etiqueta personalizada se trata como PROD hasta que se repare o se reemplace aquí."
 draft = "machine"
 
+[msg.26067813809133d2]
+src = "{n} older ones not shown"
+tgt = "{n} anteriores no se muestran"
+draft = "machine"
+
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "Duración de BREAK"
@@ -3268,6 +3284,11 @@ src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_one = "{n} transferencia en curso (se cancela y se eliminan los archivos parciales)"
 tgt_many = "{n} transferencias en curso (se cancelan y se eliminan los archivos parciales)"
 tgt_other = "{n} transferencias en curso (se cancelan y se eliminan los archivos parciales)"
+draft = "machine"
+
+[msg.280fbd5a93126f5d]
+src = "Pause or resume transfers"
+tgt = "Pausar o reanudar transferencias"
 draft = "machine"
 
 [msg.281ef7c9702c4714]
@@ -4632,6 +4653,11 @@ src = "Open this workspace when MyXterm starts, instead of the last session"
 tgt = "Abrir este espacio de trabajo al iniciar MyXterm, en lugar de la última sesión"
 draft = "machine"
 
+[msg.39bc49715514bd84]
+src = "Go on with the transfers of this connection"
+tgt = "Continuar las transferencias de esta conexión"
+draft = "machine"
+
 [msg.39d775912cc0b6ae]
 src = "name is too long"
 tgt = "el nombre es demasiado largo"
@@ -4706,6 +4732,11 @@ draft = "machine"
 [msg.3aed44d829e616de]
 src = "SSH agent from the environment"
 tgt = "agente SSH del entorno"
+draft = "machine"
+
+[msg.3afd025e9881367e]
+src = "Paused, {n} waiting"
+tgt = "En pausa, {n} en espera"
 draft = "machine"
 
 [msg.3b2c757a6a4079f9]
@@ -6452,6 +6483,11 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "«{name}» no tiene nombre de usuario que copiar. Edite la sesión para añadir uno."
+draft = "machine"
+
+[msg.504ba58e17e98b4a]
+src = "Copy it again from the start; an existing file is asked about"
+tgt = "Copiarlo de nuevo desde el principio; si el archivo existe, se pregunta"
 draft = "machine"
 
 [msg.5053fe9c398554fc]
@@ -9601,6 +9637,11 @@ src = "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in sy
 tgt = "El motor RDP ({engine}) no está instalado junto a MyXterm. Use «Abrir en el cliente del sistema»."
 draft = "machine"
 
+[msg.7854f6d45c33ade0]
+src = "No file transfers here: open Files in an SSH tab first."
+tgt = "Aquí no hay transferencias de archivos: abra primero Archivos en una pestaña SSH."
+draft = "machine"
+
 [msg.785eae4dd8008158]
 src = "Quit and keep the copies"
 tgt = "Salir y conservar las copias"
@@ -12660,6 +12701,11 @@ draft = "machine"
 [msg.a0b2c188f988e170]
 src = "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
 tgt = "El túnel inicia sesión con claves SSH o el agente y requiere que la clave de host de esa sesión ya esté guardada (ábrala una vez)."
+draft = "machine"
+
+[msg.a0baaffff5fb59e0]
+src = "Hold every transfer of this connection. The file being copied waits where it is; over FTP and SCP it is finished first."
+tgt = "Detener todas las transferencias de esta conexión. El archivo que se está copiando espera donde está; por FTP y SCP se termina antes."
 draft = "machine"
 
 [msg.a0c695a600d29bdf]
@@ -16337,6 +16383,12 @@ src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "MobaXterm guarda sus sesiones en este equipo aquí:"
 draft = "machine"
 
+[msg.ce0fdc3fc3519e5c]
+ctx = "transfers"
+src = "Resume"
+tgt = "Reanudar"
+draft = "machine"
+
 [msg.ce439802bd5271c8]
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
 tgt = "Olvidado: {host}:{port} a través de {via} se tratará como nunca visto (los demás túneles hacia él conservan el suyo)."
@@ -17575,6 +17627,12 @@ draft = "machine"
 [msg.dd554169a1971f6e]
 src = "Preferences were damaged ({why}) and were kept as {kept}. The previous version ({backup}) was loaded instead: check Settings, including session logging."
 tgt = "Las preferencias estaban dañadas ({why}) y se conservaron como {kept}. En su lugar se cargó la versión anterior ({backup}): revise la configuración, incluido el registro de sesiones."
+draft = "machine"
+
+[msg.dd554ad17a889c37]
+ctx = "transfers"
+src = "Pause"
+tgt = "Pausar"
 draft = "machine"
 
 [msg.dd60749e7de9642b]

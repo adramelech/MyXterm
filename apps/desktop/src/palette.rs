@@ -538,6 +538,14 @@ pub fn commands() -> Vec<Cmd> {
             "",
             PreviewFile
         ),
+        p!(
+            "a-files-pause",
+            VIEW,
+            "panel-right",
+            tr!("Pause or resume transfers"),
+            "",
+            PauseTransfers
+        ),
         c!(
             "a-bar-pin",
             VIEW,

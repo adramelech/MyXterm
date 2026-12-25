@@ -1249,6 +1249,12 @@ src = "Show who and where"
 tgt = "显示用户与主机"
 draft = "machine"
 
+[msg.103c914458efccc7]
+ctx = "transfers"
+src = "Retry"
+tgt = "重试"
+draft = "machine"
+
 [msg.104d2036d069f120]
 src = "Secret reference"
 tgt = "机密引用"
@@ -1770,6 +1776,11 @@ draft = "machine"
 [msg.1716bef6d6029eb9]
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 tgt = "在 Windows 上，已保存的密码需要内置 SSH 引擎：请在“高级 SSH”中开启。"
+draft = "machine"
+
+[msg.17493c6db6d975a2]
+src = "Retry {n} failed"
+tgt = "重试 {n} 个失败项"
 draft = "machine"
 
 [msg.1749417502ff30e5]
@@ -3067,6 +3078,11 @@ src = "environments.toml couldn't be read: every custom-labelled session is trea
 tgt = "无法读取 environments.toml：在修复该文件或在此处替换之前，所有自定义标签的会话都按 PROD 处理。"
 draft = "machine"
 
+[msg.26067813809133d2]
+src = "{n} older ones not shown"
+tgt = "另有 {n} 条较早的记录未显示"
+draft = "machine"
+
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "BREAK 时长"
@@ -3186,6 +3202,11 @@ draft = "machine"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
 tgt_other = "{n} 项传输正在进行（已取消，未完成的文件已删除）"
+draft = "machine"
+
+[msg.280fbd5a93126f5d]
+src = "Pause or resume transfers"
+tgt = "暂停或继续传输"
 draft = "machine"
 
 [msg.281ef7c9702c4714]
@@ -4524,6 +4545,11 @@ src = "Open this workspace when MyXterm starts, instead of the last session"
 tgt = "在 MyXterm 启动时打开此工作区，而不是上次会话"
 draft = "machine"
 
+[msg.39bc49715514bd84]
+src = "Go on with the transfers of this connection"
+tgt = "继续此连接的传输"
+draft = "machine"
+
 [msg.39d775912cc0b6ae]
 src = "name is too long"
 tgt = "名称太长"
@@ -4598,6 +4624,11 @@ draft = "machine"
 [msg.3aed44d829e616de]
 src = "SSH agent from the environment"
 tgt = "来自环境变量的 SSH 代理"
+draft = "machine"
+
+[msg.3afd025e9881367e]
+src = "Paused, {n} waiting"
+tgt = "已暂停，{n} 个等待中"
 draft = "machine"
 
 [msg.3b2c757a6a4079f9]
@@ -6310,6 +6341,11 @@ draft = "machine"
 [msg.50119d67f9438be4]
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}”没有可复制的用户名。编辑会话以添加一个。"
+draft = "machine"
+
+[msg.504ba58e17e98b4a]
+src = "Copy it again from the start; an existing file is asked about"
+tgt = "从头重新复制；如果文件已存在会先询问"
 draft = "machine"
 
 [msg.5053fe9c398554fc]
@@ -9389,6 +9425,11 @@ src = "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in sy
 tgt = "RDP 引擎（{engine}）未安装在 MyXterm 旁边。请使用“在系统客户端中打开”。"
 draft = "machine"
 
+[msg.7854f6d45c33ade0]
+src = "No file transfers here: open Files in an SSH tab first."
+tgt = "这里没有文件传输：请先在 SSH 标签页中打开“文件”。"
+draft = "machine"
+
 [msg.785eae4dd8008158]
 src = "Quit and keep the copies"
 tgt = "退出并保留副本"
@@ -12396,6 +12437,11 @@ draft = "machine"
 [msg.a0b2c188f988e170]
 src = "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
 tgt = "隧道使用 SSH 密钥或 SSH 代理登录，并且需要已保存该会话的主机密钥（请先打开一次）。"
+draft = "machine"
+
+[msg.a0baaffff5fb59e0]
+src = "Hold every transfer of this connection. The file being copied waits where it is; over FTP and SCP it is finished first."
+tgt = "暂停此连接的所有传输。正在复制的文件停在当前位置等待；通过 FTP 和 SCP 时会先完成该文件。"
 draft = "machine"
 
 [msg.a0c695a600d29bdf]
@@ -16001,6 +16047,12 @@ src = "MobaXterm on this computer keeps its sessions here:"
 tgt = "此计算机上的 MobaXterm 将会话保存在此处："
 draft = "machine"
 
+[msg.ce0fdc3fc3519e5c]
+ctx = "transfers"
+src = "Resume"
+tgt = "继续"
+draft = "machine"
+
 [msg.ce439802bd5271c8]
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
 tgt = "已忘记：经 {via} 到 {host}:{port} 的连接将视为从未见过（到它的其他隧道保留各自的记录）。"
@@ -17215,6 +17267,12 @@ draft = "machine"
 [msg.dd554169a1971f6e]
 src = "Preferences were damaged ({why}) and were kept as {kept}. The previous version ({backup}) was loaded instead: check Settings, including session logging."
 tgt = "首选项已损坏（{why}），并保存为 {kept}。已改为加载上一版本（{backup}）：请检查设置，包括会话日志。"
+draft = "machine"
+
+[msg.dd554ad17a889c37]
+ctx = "transfers"
+src = "Pause"
+tgt = "暂停"
 draft = "machine"
 
 [msg.dd60749e7de9642b]

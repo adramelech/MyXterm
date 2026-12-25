@@ -31,6 +31,7 @@ pub(super) async fn run<F: RemoteFs>(
         ended,
         parked: HashMap::new(),
         rerun: VecDeque::new(),
+        backlog: VecDeque::new(),
         trees: HashMap::new(),
         walking: None,
     };
@@ -45,9 +46,33 @@ pub(super) async fn run<F: RemoteFs>(
                 Err(mpsc::error::TryRecvError::Disconnected) => answers_open = false,
             }
         }
+        if ctx.control.paused() {
+            let wake = ctx.control.wake.notified();
+            tokio::pin!(wake);
+            // Registered before the look: a resume or a cancel between the two isn't missed.
+            wake.as_mut().enable();
+            l.end_stopped().await;
+            if ctx.control.paused() {
+                tokio::select! {
+                    () = wake => {}
+                    // Taken in while paused, so that cancelling a waiting one ends it now.
+                    t = queue_rx.recv(), if queue_open && l.backlog.len() < MAX_QUEUED_TRANSFERS => match t {
+                        Some(t) => l.backlog.push_back(t),
+                        None => queue_open = false,
+                    },
+                    a = answer_rx.recv(), if answers_open => match a {
+                        Some(a) => l.answer(a).await,
+                        None => answers_open = false,
+                    },
+                }
+            }
+            continue;
+        }
         let t = if let Some(t) = l.rerun.pop_front() {
             t
         } else if let Some(t) = l.walk_next().await {
+            t
+        } else if let Some(t) = l.backlog.pop_front() {
             t
         } else {
             if !queue_open && (l.parked.is_empty() || !answers_open) {
@@ -55,7 +80,8 @@ pub(super) async fn run<F: RemoteFs>(
             }
             tokio::select! {
                 t = queue_rx.recv(), if queue_open => match t {
-                    Some(t) => t,
+                    // Paused while the queue was empty: it waits like the others.
+                    Some(t) => { l.backlog.push_back(t); continue; }
                     None => { queue_open = false; continue; }
                 },
                 a = answer_rx.recv(), if answers_open => {
@@ -142,6 +168,8 @@ struct Loop<'c, 'a, F> {
     parked: HashMap<u64, (TransferRequest, Shown)>,
     /// Answered ones, run before anything new.
     rerun: VecDeque<TransferRequest>,
+    /// Taken from the queue and not started, because transfers were paused (at most [`MAX_QUEUED_TRANSFERS`]).
+    backlog: VecDeque<TransferRequest>,
     trees: HashMap<u64, Tree>,
     /// The folder transfer being walked. While it walks, nothing new is taken from the queue (FIFO).
     walking: Option<u64>,
@@ -245,6 +273,30 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 }
                 None => {}
             },
+        }
+    }
+
+    /// While transfers are paused: ends the waiting ones the user cancelled.
+    async fn end_stopped(&mut self) {
+        let control = self.ctx.control;
+        if self.walking.is_some_and(|id| control.stopped(id)) {
+            // Only ends the walk: a stopped folder hands out nothing.
+            self.walk_next().await;
+        }
+        let waiting = self.rerun.len() + self.backlog.len();
+        let mut stopped = Vec::with_capacity(waiting.min(16));
+        for queue in [&mut self.rerun, &mut self.backlog] {
+            let all = std::mem::take(queue);
+            for t in all {
+                if control.stopped(t.id()) {
+                    stopped.push(t);
+                } else {
+                    queue.push_back(t);
+                }
+            }
+        }
+        for t in stopped {
+            self.finished(t, Err(Stop::Cancelled)).await;
         }
     }
 
@@ -803,7 +855,8 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
             )
             .await;
         }
-        let rest: Vec<TransferRequest> = self.rerun.drain(..).collect();
+        let rest: Vec<TransferRequest> =
+            self.rerun.drain(..).chain(self.backlog.drain(..)).collect();
         for t in rest {
             self.finished(t, Err(Stop::Failed("the connection ended".into())))
                 .await;

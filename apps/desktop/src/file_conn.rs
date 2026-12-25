@@ -12,7 +12,7 @@ use futures::StreamExt;
 use gpui::{Context, EventEmitter, Task};
 use myxterm_files::{
     Channels, ConflictChoice, EditAnswer, Event, ExistingFolder, FileEntry, Files, MAX_EDIT_BYTES,
-    Mode, Remote, SourceAfter, Verified,
+    MAX_QUEUED_TRANSFERS, Mode, Remote, SourceAfter, Verified,
 };
 use myxterm_l10n::tr;
 use std::collections::VecDeque;
@@ -20,7 +20,9 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 /// Finished/failed transfers kept for the strip (bounded: ENGINEERING_RULES §4).
-pub(crate) const HISTORY_CAP: usize = 50;
+pub(crate) const HISTORY_CAP: usize = 1000;
+/// How many of them the views draw (the newest).
+pub(crate) const HISTORY_SHOWN: usize = 50;
 /// Open "replace in place?" questions kept at most (more are reported in the strip only).
 pub(crate) const IN_PLACE_CAP: usize = 20;
 
@@ -108,6 +110,17 @@ pub(crate) struct Transfer {
     pub batch: u64,
     /// A folder transfer: (files done, files seen so far).
     pub folder: Option<(u64, u64)>,
+    /// What to ask for to start it again.
+    pub again: Option<Again>,
+}
+
+/// What a copy was asked for, to start it again after it failed or was cancelled. It starts from zero, and an
+/// existing target is asked about as always. Moves are not repeated, and neither is a write in place (SCP).
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Again {
+    Upload(PathBuf, String),
+    /// Remote path, size, the local folder, and what a folder does when one of its name is there.
+    Download(String, u64, PathBuf, ExistingFolder),
 }
 
 /// A transfer waiting for the user's answer: its target already exists (XFER-102).
@@ -137,9 +150,18 @@ pub(crate) enum Outcome {
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Finished {
+    pub id: u64,
     pub name: String,
     pub upload: bool,
     pub outcome: Outcome,
+    pub again: Option<Again>,
+}
+
+impl Finished {
+    /// Whether "Retry" is offered: it did not arrive, and what it was is known.
+    pub(crate) fn can_retry(&self) -> bool {
+        self.again.is_some() && matches!(self.outcome, Outcome::Failed(_) | Outcome::Cancelled)
+    }
 }
 
 /// What the strip says about a finished transfer's verification (XFER-002).
@@ -183,6 +205,8 @@ pub(crate) struct TransferModel {
     pub conflicts: Vec<ConflictCard>,
     /// "Apply to all in this batch" on the shown conflict card.
     pub apply_all: bool,
+    /// The user holds every transfer of this connection.
+    pub paused: bool,
     next_batch: u64,
 }
 
@@ -241,8 +265,41 @@ impl TransferModel {
                 total,
                 batch,
                 folder: None,
+                again: None,
             });
         }
+    }
+
+    /// Remembers what transfer `id` was asked for.
+    pub(crate) fn remember(&mut self, id: u64, again: Again) {
+        if let Some(t) = self.active.iter_mut().rfind(|t| t.id == id) {
+            t.again = Some(again);
+        }
+    }
+
+    /// Takes finished transfer `id` out of the history to start it again.
+    fn take_again(&mut self, id: u64) -> Option<(String, Again)> {
+        let at = self
+            .history
+            .iter()
+            .position(|f| f.id == id && f.can_retry())?;
+        let f = self.history.remove(at)?;
+        Some((f.name, f.again?))
+    }
+
+    /// Finished ones that failed and can be started again, oldest first. Cancelled ones were the user's choice.
+    pub(crate) fn failed(&self) -> Vec<u64> {
+        self.history
+            .iter()
+            .rev()
+            .filter(|f| f.can_retry() && matches!(f.outcome, Outcome::Failed(_)))
+            .map(|f| f.id)
+            .collect()
+    }
+
+    /// Nothing to show: no transfer, no history, and no pause the user could forget.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.active.is_empty() && self.history.is_empty() && !self.paused
     }
 
     /// Applies an engine event. Returns the transfer that ended, if this event ended one.
@@ -360,9 +417,11 @@ impl TransferModel {
             }
         };
         self.history.push_front(Finished {
+            id,
             name: t.name.clone(),
             upload: t.upload,
             outcome,
+            again: t.again.clone(),
         });
         self.history.truncate(HISTORY_CAP);
         let last_into_dir = !self
@@ -405,11 +464,15 @@ impl TransferModel {
     pub(crate) fn connection_lost(&mut self, why: &str) {
         for t in std::mem::take(&mut self.active) {
             self.history.push_front(Finished {
+                id: t.id,
                 name: t.name,
                 upload: t.upload,
                 outcome: Outcome::Failed(why.to_string()),
+                again: t.again,
             });
         }
+        // The next connection starts with nothing held.
+        self.paused = false;
         self.history.truncate(HISTORY_CAP);
         self.conflicts.clear();
     }
@@ -905,12 +968,20 @@ impl FileConn {
         let remotes: Vec<String> = items.iter().map(|(r, _, _)| r.clone()).collect();
         let ids = f.download_batch_with(remotes, local_dir.clone(), mode, existing);
         let started = ids
-            .into_iter()
-            .zip(items)
-            .map(|(id, (_, name, size))| (id, name, size))
+            .iter()
+            .zip(&items)
+            .map(|(id, (_, name, size))| (*id, name.clone(), *size))
             .collect();
         self.transfers
             .started(started, false, mode, local_dir.display().to_string());
+        if mode == Mode::Copy {
+            for (id, (remote, _, size)) in ids.into_iter().zip(items) {
+                self.transfers.remember(
+                    id,
+                    Again::Download(remote, size, local_dir.clone(), existing),
+                );
+            }
+        }
         cx.notify();
     }
 
@@ -994,15 +1065,23 @@ impl FileConn {
             })
             .collect();
         let ids = f.upload_batch_as(paths.clone(), remote_dir.clone(), mode);
-        for (id, path) in ids.iter().zip(paths) {
-            self.upload_sources.insert(*id, (path, remote_dir.clone()));
+        for (id, path) in ids.iter().zip(&paths) {
+            self.upload_sources
+                .insert(*id, (path.clone(), remote_dir.clone()));
         }
         let started = ids
-            .into_iter()
+            .iter()
             .zip(names)
-            .map(|(id, name)| (id, name, 0))
+            .map(|(id, name)| (*id, name, 0))
             .collect();
-        self.transfers.started(started, true, mode, remote_dir);
+        self.transfers
+            .started(started, true, mode, remote_dir.clone());
+        if mode == Mode::Copy {
+            for (id, path) in ids.into_iter().zip(paths) {
+                self.transfers
+                    .remember(id, Again::Upload(path, remote_dir.clone()));
+            }
+        }
         cx.notify();
     }
 
@@ -1047,6 +1126,44 @@ impl FileConn {
         if let Some(f) = &self.client {
             f.cancel(id);
         }
+    }
+
+    /// Files can take transfers now.
+    pub(crate) fn takes_transfers(&self) -> bool {
+        matches!(self.conn, Conn::Ready | Conn::Scp(_))
+    }
+
+    /// Holds every transfer of this connection, or lets them go on.
+    pub(crate) fn toggle_paused(&mut self, cx: &mut Context<Self>) {
+        if !self.takes_transfers() {
+            return;
+        }
+        self.transfers.paused = !self.transfers.paused;
+        if let Some(f) = &self.client {
+            f.set_paused(self.transfers.paused);
+        }
+        cx.notify();
+    }
+
+    /// Starts finished transfers `ids` again, each from zero with every question asked anew; what the queue has no
+    /// room for stays in the list.
+    pub(crate) fn retry(&mut self, ids: &[u64], cx: &mut Context<Self>) {
+        if !self.takes_transfers() {
+            return;
+        }
+        let room = MAX_QUEUED_TRANSFERS.saturating_sub(self.transfers.active.len());
+        for id in ids.iter().take(room) {
+            match self.transfers.take_again(*id) {
+                Some((_, Again::Upload(path, dir))) => {
+                    self.upload(vec![path], dir, Mode::Copy, cx);
+                }
+                Some((name, Again::Download(remote, size, dir, existing))) => {
+                    self.download(vec![(remote, name, size)], dir, Mode::Copy, existing, cx);
+                }
+                None => {}
+            }
+        }
+        cx.notify();
     }
 
     pub(crate) fn toggle_checksum(&mut self, cx: &mut Context<Self>) {
@@ -1652,6 +1769,42 @@ mod tests {
                 "SHA-256 verified · moved"
             ]
         );
+    }
+
+    #[test]
+    fn only_copies_that_did_not_arrive_can_be_retried() {
+        let mut m = TransferModel::default();
+        let up = |n: &str| Again::Upload(n.into(), "/srv".into());
+        let items = (1..=5).map(|i| (i, format!("f{i}"), 0)).collect();
+        m.started(items, true, Mode::Copy, "/srv".into());
+        for id in [1, 2, 3, 5] {
+            m.remember(id, up(&format!("/tmp/f{id}")));
+        }
+        let name = String::new;
+        m.on_event(&Event::TransferFailed {
+            id: 1,
+            name: name(),
+            message: "no data moved".into(),
+        });
+        m.on_event(&Event::TransferCancelled {
+            id: 2,
+            name: name(),
+        });
+        m.on_event(&Event::TransferSkipped {
+            id: 3,
+            name: name(),
+            reason: "exists".into(),
+        });
+        m.paused = true;
+        // 4 is a move (nothing remembered), 5 was waiting.
+        m.connection_lost("the SSH connection ended");
+        assert!(!m.paused, "the next connection isn't paused");
+        assert_eq!(m.failed(), [1, 5], "oldest first; not the cancelled one");
+        assert_eq!(m.take_again(2), Some(("f2".into(), up("/tmp/f2"))));
+        assert_eq!(m.take_again(2), None, "once");
+        assert_eq!(m.take_again(3), None);
+        assert_eq!(m.take_again(4), None);
+        assert_eq!(m.history.len(), 4);
     }
 
     #[test]

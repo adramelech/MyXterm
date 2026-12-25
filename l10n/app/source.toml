@@ -1240,6 +1240,12 @@ ctx = "palette: the focused pane's identity"
 src = "Show who and where"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.103c914458efccc7]
+kind = "plain"
+ctx = "transfers"
+src = "Retry"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.104d2036d069f120]
 kind = "plain"
 src = "Secret reference"
@@ -1762,6 +1768,11 @@ files = ["apps/desktop/src/sidebar_history.rs"]
 kind = "plain"
 src = "On Windows, stored passwords need the built-in SSH engine: turn it on in Advanced SSH."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.17493c6db6d975a2]
+kind = "plain"
+src = "Retry {n} failed"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.1749417502ff30e5]
 kind = "plain"
@@ -3059,6 +3070,11 @@ kind = "safety"
 src = "environments.toml couldn't be read: every custom-labelled session is treated as PROD until it is fixed or replaced here."
 files = ["apps/desktop/src/env_labels_page.rs"]
 
+[msg.26067813809133d2]
+kind = "plain"
+src = "{n} older ones not shown"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.265009eccacba41c]
 kind = "plain"
 src = "BREAK length"
@@ -3179,6 +3195,11 @@ kind = "safety"
 src_one = "{n} transfer in progress (cancelled, partial files removed)"
 src_other = "{n} transfers in progress (cancelled, partial files removed)"
 files = ["apps/desktop/src/close_sheet.rs"]
+
+[msg.280fbd5a93126f5d]
+kind = "plain"
+src = "Pause or resume transfers"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.281ef7c9702c4714]
 kind = "plain"
@@ -4517,6 +4538,11 @@ kind = "plain"
 src = "Open this workspace when MyXterm starts, instead of the last session"
 files = ["apps/desktop/src/workspaces_view.rs"]
 
+[msg.39bc49715514bd84]
+kind = "plain"
+src = "Go on with the transfers of this connection"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.39d775912cc0b6ae]
 kind = "plain"
 src = "name is too long"
@@ -4592,6 +4618,11 @@ files = ["apps/desktop/src/auth_card.rs", "apps/desktop/src/who_view.rs"]
 kind = "plain"
 src = "SSH agent from the environment"
 files = ["apps/desktop/src/agents_grant.rs"]
+
+[msg.3afd025e9881367e]
+kind = "plain"
+src = "Paused, {n} waiting"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.3b2c757a6a4079f9]
 kind = "button"
@@ -6304,6 +6335,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = '"{name}" has no user name to copy. Edit the session to add one.'
 files = ["apps/desktop/src/web_session.rs"]
+
+[msg.504ba58e17e98b4a]
+kind = "plain"
+src = "Copy it again from the start; an existing file is asked about"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.5053fe9c398554fc]
 kind = "plain"
@@ -9385,6 +9421,11 @@ kind = "plain"
 src = "The RDP engine ({engine}) isn't installed next to MyXterm. Use Open in system client."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.7854f6d45c33ade0]
+kind = "plain"
+src = "No file transfers here: open Files in an SSH tab first."
+files = ["apps/desktop/src/edit_guard.rs"]
+
 [msg.785eae4dd8008158]
 kind = "button"
 src = "Quit and keep the copies"
@@ -12395,6 +12436,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "The tunnel signs in with SSH keys or the agent and needs that session's host key to be saved already (open it once)."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.a0baaffff5fb59e0]
+kind = "plain"
+src = "Hold every transfer of this connection. The file being copied waits where it is; over FTP and SCP it is finished first."
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.a0c695a600d29bdf]
 kind = "plain"
@@ -16000,6 +16046,12 @@ kind = "plain"
 src = "MobaXterm on this computer keeps its sessions here:"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.ce0fdc3fc3519e5c]
+kind = "plain"
+ctx = "transfers"
+src = "Resume"
+files = ["apps/desktop/src/files_panel.rs"]
+
 [msg.ce439802bd5271c8]
 kind = "plain"
 src = "Forgotten: {host}:{port} through {via} will be treated as never seen (other tunnels to it keep theirs)."
@@ -17215,6 +17267,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Preferences were damaged ({why}) and were kept as {kept}. The previous version ({backup}) was loaded instead: check Settings, including session logging."
 files = ["apps/desktop/src/app_settings.rs"]
+
+[msg.dd554ad17a889c37]
+kind = "plain"
+ctx = "transfers"
+src = "Pause"
+files = ["apps/desktop/src/files_panel.rs"]
 
 [msg.dd60749e7de9642b]
 kind = "safety"

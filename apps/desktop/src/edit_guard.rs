@@ -327,6 +327,23 @@ impl Workspace {
         }
     }
 
+    /// Holds the file transfers of the tab in front, or lets them go on (the same as Pause in its transfer list).
+    pub(super) fn pause_transfers(&mut self, s: usize, cx: &mut Context<Self>) {
+        let conn = match self.tabs.get(self.active_of(s)) {
+            Some(Tab::Terminal(t)) => t.pane().conn.clone(),
+            Some(Tab::Commander(v)) => Some(v.read(cx).connection().clone()),
+            _ => None,
+        };
+        match conn {
+            Some(c) if c.read(cx).takes_transfers() => c.update(cx, |c, cx| c.toggle_paused(cx)),
+            _ => {
+                self.banner =
+                    Some(tr!("No file transfers here: open Files in an SSH tab first.").into());
+                cx.notify();
+            }
+        }
+    }
+
     // ---- Settings › Files › Edit with (the row lives in settings_page.rs) ----
 
     pub(super) fn ensure_edit_with_input(&mut self, cx: &mut Context<Self>) {

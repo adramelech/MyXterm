@@ -7281,6 +7281,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &crate::PreviewFile, window, cx| {
                 ws.preview_file(ws.strip_in(window), cx)
             }))
+            .on_action(cx.listener(|ws, _: &crate::PauseTransfers, window, cx| {
+                ws.pause_transfers(ws.strip_in(window), cx)
+            }))
             .on_action(cx.listener(|ws, _: &Quit, window, cx| {
                 if ws.request_quit(window, cx) {
                     quit_app(cx);

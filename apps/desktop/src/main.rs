@@ -152,6 +152,7 @@ actions!(
         ToggleSnippetsPanel,
         EditInLocalEditor,
         PreviewFile,
+        PauseTransfers,
         ImportMobaXterm,
         ImportPutty,
         ImportSecureCrt,
