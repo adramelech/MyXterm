@@ -19798,10 +19798,17 @@ mod ui_scale_ui_tests {
         cx.run_until_parked();
         assert!(ws.read_with(cx, |ws, _| ws.setting_changed("ui_scale")));
         let ids: Vec<&'static str> = settings_page::SETTINGS.iter().map(|d| d.id).collect();
+        let shown: usize = (settings_page::sections_here().into_iter())
+            .map(|s| settings_page::section_rows(s, &settings_page::Policy::default()).len())
+            .sum();
+        assert!(shown > 60, "{shown} settings");
         let sel = |kind: &str, id: &str| -> &'static str {
             Box::leak(format!("setting-{kind}-{id}").into_boxed_str())
         };
+        // With the list of sections beside the rows (the first two), and with chips above them.
         for (w, h) in [
+            (1440.0, 900.0),
+            (1100.0, 768.0),
             (1024.0, 768.0),
             (819.0, 614.0),
             (683.0, 512.0),
@@ -19814,64 +19821,71 @@ mod ui_scale_ui_tests {
                 None,
                 gpui::Modifiers::none(),
             );
-            let mut seen = 0;
-            for id in &ids {
-                let Some(row) = cx.debug_bounds(sel("row", id)) else {
-                    continue;
-                };
-                seen += 1;
-                let text = cx.debug_bounds(sel("text", id)).expect("text");
-                let control = cx.debug_bounds(sel("control", id)).expect("control");
-                let what = format!("{w}x{h} {id}: row {row:?} text {text:?} control {control:?}");
-                // The row's content box: 16 px padding each side.
-                let inner = row.size.width - px(32.0);
-                assert!(
-                    text.size.width + px(0.5) >= inner.min(px(settings_page::SETTING_TEXT_MIN)),
-                    "{what}: the text is squeezed"
-                );
-                assert!(
-                    control.left() >= row.left() && control.right() <= row.right() + px(0.5),
-                    "{what}: the control leaves the row"
-                );
-                assert!(
-                    control.left() >= text.right() || control.top() >= text.bottom(),
-                    "{what}: overlap"
-                );
+            let (mut seen, mut drawn) = (0, 0);
+            // One section at a time: all of them.
+            for section in settings_page::sections_here() {
+                ws.update(cx, |ws, cx| ws.show_settings_section(section, cx));
+                cx.run_until_parked();
+                let mut card = None;
+                for id in &ids {
+                    let Some(row) = cx.debug_bounds(sel("row", id)) else {
+                        continue;
+                    };
+                    seen += 1;
+                    card = Some(row);
+                    let text = cx.debug_bounds(sel("text", id)).expect("text");
+                    let control = cx.debug_bounds(sel("control", id)).expect("control");
+                    let what =
+                        format!("{w}x{h} {id}: row {row:?} text {text:?} control {control:?}");
+                    // The row's content box: 16 px padding each side.
+                    let inner = row.size.width - px(32.0);
+                    assert!(
+                        text.size.width + px(0.5) >= inner.min(px(settings_page::SETTING_TEXT_MIN)),
+                        "{what}: the text is squeezed"
+                    );
+                    assert!(
+                        control.left() >= row.left() && control.right() <= row.right() + px(0.5),
+                        "{what}: the control leaves the row"
+                    );
+                    assert!(
+                        control.left() >= text.right() || control.top() >= text.bottom(),
+                        "{what}: overlap"
+                    );
+                }
+                // Every choice of a segmented control is inside its row (the theme's ran past the card at 200 %).
+                let card = card.expect(section);
+                let mut segments: Vec<String> = ["system", "dark", "light", "hc"]
+                    .iter()
+                    .map(|t| format!("segment-set-theme-{t}"))
+                    .collect();
+                for group in [
+                    "set-ui-scale",
+                    "set-ui-language",
+                    "set-tab-width",
+                    "set-plus",
+                    "set-mouse-paste",
+                    "set-option-meta",
+                    "set-rdp-client",
+                    "set-vnc-client",
+                    "set-log-format",
+                    "set-log-time",
+                    "set-log-exists",
+                    "set-log-rotate",
+                ] {
+                    segments.extend((0..16).map(|i| format!("segment-{group}-{i}")));
+                }
+                for s in segments {
+                    let Some(seg) = cx.debug_bounds(Box::leak(s.clone().into_boxed_str())) else {
+                        continue;
+                    };
+                    drawn += 1;
+                    assert!(
+                        seg.left() >= card.left() && seg.right() <= card.right() + px(0.5),
+                        "{w}x{h} {s}: {seg:?} card {card:?}"
+                    );
+                }
             }
-            assert!(seen > 20, "{w}x{h}: only {seen} rows drawn");
-            // Every choice of a segmented control is inside its row (the theme's ran past the card at 200 %).
-            let card = cx.debug_bounds(sel("row", "theme")).expect("the theme row");
-            let mut segments: Vec<String> = ["system", "dark", "light", "hc"]
-                .iter()
-                .map(|t| format!("segment-set-theme-{t}"))
-                .collect();
-            for group in [
-                "set-ui-scale",
-                "set-ui-language",
-                "set-tab-width",
-                "set-plus",
-                "set-mouse-paste",
-                "set-option-meta",
-                "set-rdp-client",
-                "set-vnc-client",
-                "set-log-format",
-                "set-log-time",
-                "set-log-exists",
-                "set-log-rotate",
-            ] {
-                segments.extend((0..16).map(|i| format!("segment-{group}-{i}")));
-            }
-            let mut drawn = 0;
-            for s in segments {
-                let Some(seg) = cx.debug_bounds(Box::leak(s.clone().into_boxed_str())) else {
-                    continue;
-                };
-                drawn += 1;
-                assert!(
-                    seg.left() >= card.left() && seg.right() <= card.right() + px(0.5),
-                    "{w}x{h} {s}: {seg:?} card {card:?}"
-                );
-            }
+            assert_eq!(seen, shown, "{w}x{h}: every row once");
             assert!(drawn > 20, "{w}x{h}: {drawn} choices drawn");
         }
     }
