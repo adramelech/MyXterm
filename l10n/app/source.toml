@@ -8268,6 +8268,11 @@ kind = "plain"
 src = "{more} more: refine the filter"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.75d5ca9b5824b53e]
+kind = "plain"
+src = "Already sorted by name."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.75daa9a93dc2a280]
 kind = "plain"
 src = "Paste with the mouse"
@@ -9957,6 +9962,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "the address must start with http:// or https://"
 files = ["apps/desktop/src/web_session.rs"]
+
+[msg.8f9db28ba6f46e22]
+kind = "plain"
+src = "Sorted {place} by name. Headings stay with their folders."
+files = ["apps/desktop/src/sidebar_tree.rs"]
 
 [msg.8faaa43aa1da1c4e]
 kind = "plain"

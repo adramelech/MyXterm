@@ -8473,6 +8473,11 @@ src = "{more} more: refine the filter"
 tgt = "Ще {more}: уточніть фільтр"
 draft = "machine"
 
+[msg.75d5ca9b5824b53e]
+src = "Already sorted by name."
+tgt = "Уже відсортовано за назвою."
+draft = "machine"
+
 [msg.75daa9a93dc2a280]
 src = "Paste with the mouse"
 tgt = "Вставляння мишею"
@@ -10182,6 +10187,11 @@ draft = "machine"
 [msg.8f90dcb94be99017]
 src = "the address must start with http:// or https://"
 tgt = "адреса має починатися з http:// або https://"
+draft = "machine"
+
+[msg.8f9db28ba6f46e22]
+src = "Sorted {place} by name. Headings stay with their folders."
+tgt = "Відсортовано {place} за назвою. Заголовки залишаються біля своїх папок."
 draft = "machine"
 
 [msg.8faaa43aa1da1c4e]

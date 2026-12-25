@@ -24,6 +24,8 @@ pub(crate) const UPDATE_TTL: Duration = Duration::from_secs(15);
 /// While the pointer rests on a toast, its timer re-checks after this long.
 const HOVER_RECHECK: Duration = Duration::from_secs(2);
 pub(super) const TOAST_MAX: usize = 3;
+/// A toast's width.
+const TOAST_W: f32 = 320.0;
 
 pub(crate) struct Toast {
     pub id: u64,
@@ -334,15 +336,27 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The toast stack of one window. `main`: the main window's stack, the only one measured for the agent card (the
-    /// cards live in the main window); a detached window's stack, at another size, never writes the shared bounds.
+    /// How far the main window's toasts stay from its right edge: beside a sidebar on the right, not over the rows
+    /// that were just moved (review SIDEBAR_448 S6), as long as the window is wide enough for both.
+    pub(crate) fn toast_room(&self, window: &gpui::Window) -> f32 {
+        if !(self.sidebar_open && self.sidebar_right) {
+            return 0.0;
+        }
+        let free = f32::from(window.viewport_size().width) - TOAST_W - 2.0 * 16.0;
+        self.sidebar_w(window).min(free).max(0.0)
+    }
+
+    /// The toast stack of one window. `main`: the main window's stack ([`Self::toast_room`] from the right edge), the
+    /// only one measured for the agent card (the cards live in the main window); a detached window's stack, at
+    /// another size, never writes the shared bounds.
     pub(crate) fn toast_stack(
         &self,
-        main: bool,
+        main: Option<f32>,
         cx: &mut Context<Self>,
     ) -> Option<impl IntoElement + use<>> {
-        #[cfg(not(feature = "agents"))]
-        let _ = main;
+        let room = main.unwrap_or(0.0);
+        #[cfg(feature = "agents")]
+        let main = main.is_some();
         if self.toasts.is_empty() {
             return None;
         }
@@ -362,7 +376,8 @@ impl Workspace {
         let top: Option<gpui::Pixels> = None;
         let mut stack = div()
             .absolute()
-            .right(px(16.0))
+            .debug_selector(|| "toasts".into())
+            .right(px(16.0 + room))
             .when_some(top, |d, t| d.top(t))
             .when(top.is_none(), |d| d.bottom(px(size::STATUS_BAR + 12.0)))
             .flex()
@@ -448,7 +463,7 @@ impl Workspace {
                     .when(t.disclosure, |d| {
                         d.debug_selector(|| "upd-disclosure".into())
                     })
-                    .w(px(320.0))
+                    .w(px(TOAST_W))
                     .px_3()
                     .py(px(10.0))
                     .rounded(px(size::R_LG))

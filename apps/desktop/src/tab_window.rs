@@ -649,7 +649,7 @@ impl Workspace {
             })
             .children(self.context_menu(s, cx))
             .children(self.arm_clear_layer(cx))
-            .children(self.toast_stack(false, cx))
+            .children(self.toast_stack(None, cx))
             .into_any_element()
     }
 }

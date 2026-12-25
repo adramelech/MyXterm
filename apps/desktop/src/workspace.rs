@@ -7107,6 +7107,9 @@ impl Workspace {
             .on_action(cx.listener(|ws, _: &SortTopLevel, _, cx| {
                 if ws.arranged_by_hand(&[]) {
                     ws.sort_by_name(&[], cx);
+                } else {
+                    ws.push_toast(tr!("Already sorted by name.").to_string(), cx);
+                    cx.notify();
                 }
             }))
             .on_action(cx.listener(|ws, _: &NarrowSidebar, window, cx| {
@@ -7186,10 +7189,7 @@ impl Workspace {
                 }
                 // Keyboard / menu-bar route to the same menu a right-click opens (shown beside the sidebar).
                 if let Some(id) = ws.selected.clone().filter(|id| id != "local") {
-                    let at = gpui::point(
-                        ws.sidebar_x(window) + px(ws.sidebar_w(window) - 24.0),
-                        px(ws.bar_height() + 120.0),
-                    );
+                    let at = gpui::point(ws.tree_menu_x(window), px(ws.bar_height() + 120.0));
                     ws.open_menu(MenuTarget::Session(id), at, cx)
                 }
             }))
@@ -7398,7 +7398,7 @@ impl Render for Workspace {
             .children(edges)
             .children(overlays)
             .children(self.arm_clear_layer(cx))
-            .children(self.toast_stack(true, cx))
+            .children(self.toast_stack(Some(self.toast_room(window)), cx))
             .into_any_element()
     }
 }
@@ -13410,8 +13410,7 @@ mod hosts_ui_tests {
         cx.run_until_parked();
         let bar = cx.debug_bounds("tree-shift").expect("a bar under the list");
         let top = ws.read_with(cx, |ws, _| ws.tree.bar.handle.offset().y);
-        // Near the top of the list: toasts are over its lower part on this side.
-        let over_list = gpui::point(bar.center().x, px(200.0));
+        let over_list = gpui::point(bar.center().x, px(300.0));
         cx.simulate_mouse_move(over_list, None, Modifiers::none());
         cx.simulate_event(ScrollEvent {
             position: over_list,
@@ -13425,6 +13424,21 @@ mod hosts_ui_tests {
             assert_eq!(ws.tree_shift(), 30.0);
             assert_eq!(ws.tree.bar.handle.offset().y, top, "not up or down");
         });
+        // The keyboard moves the names too, and stops at the ends.
+        ws.update_in(cx, |ws, window, cx| window.focus(&ws.tree.focus, cx));
+        cx.simulate_keystrokes("shift-right");
+        assert_eq!(ws.read_with(cx, |ws, _| ws.tree_shift()), 70.0);
+        cx.simulate_keystrokes("shift-left shift-left shift-left");
+        assert_eq!(ws.read_with(cx, |ws, _| ws.tree_shift()), 0.0);
+        // A toast is beside the sidebar, not over its rows.
+        ws.update(cx, |ws, cx| {
+            ws.push_toast("Moved.".into(), cx);
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let toast = cx.debug_bounds("toasts").expect("a toast");
+        let left = ws.update_in(cx, |ws, window, _| ws.sidebar_x(window));
+        assert!(toast.right() < left, "{toast:?} {left:?}");
         // Its thumb, dragged to the end.
         let from = gpui::point(bar.left() + px(40.0), bar.center().y);
         cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());

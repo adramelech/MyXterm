@@ -123,6 +123,33 @@ impl Look {
         }
     }
 
+    /// Three-way merge, key by key: what this window changed since `base` wins, everything else is `theirs`. An icon
+    /// set in one window and a place or heading set in another are both kept (review SIDEBAR_448 M2).
+    pub fn merge(base: &Look, ours: &Look, theirs: &Look) -> Look {
+        fn pick<T: Clone + PartialEq>(base: &T, ours: &T, theirs: &T) -> T {
+            if ours == base { theirs } else { ours }.clone()
+        }
+        let keys: std::collections::BTreeSet<&String> =
+            ours.other.keys().chain(theirs.other.keys()).collect();
+        let other: BTreeMap<String, Kept> = keys
+            .into_iter()
+            .filter_map(|k| {
+                let v = pick(&base.other.get(k), &ours.other.get(k), &theirs.other.get(k));
+                v.map(|v| (k.clone(), v.clone()))
+            })
+            .collect();
+        Look {
+            tint: pick(&base.tint, &ours.tint, &theirs.tint),
+            icon: pick(&base.icon, &ours.icon, &theirs.icon),
+            // Never more keys than a file may hold: that would lock the user out of it.
+            other: if unknown(&other) > MAX_OTHER {
+                theirs.other.clone()
+            } else {
+                other
+            },
+        }
+    }
+
     /// Sets the icon id (`None` = the default glyph).
     pub fn set_icon(&mut self, id: Option<&str>) {
         self.icon = id.map(str::to_string);
@@ -138,7 +165,9 @@ pub fn valid_heading(text: &str) -> Result<String, String> {
     if t.chars().count() > MAX_HEADING {
         return Err(format!("Headings are at most {MAX_HEADING} characters."));
     }
-    if t.chars().any(char::is_control) {
+    if t.chars()
+        .any(|c| c.is_control() || crate::workspaces::is_bidi_control(c))
+    {
         return Err("Headings can't contain control characters.".into());
     }
     Ok(t.to_string())
@@ -154,6 +183,14 @@ struct LookFile {
     other: BTreeMap<String, Kept>,
 }
 
+/// How many of the keys this build doesn't know.
+fn unknown(other: &BTreeMap<String, Kept>) -> usize {
+    other
+        .keys()
+        .filter(|k| ![ORDER, HEADING].contains(&k.as_str()))
+        .count()
+}
+
 /// A short word: ASCII letters, digits, `-` and `_`, 1 to [`MAX_KEY`] bytes.
 fn short_word(s: &str) -> bool {
     (1..=MAX_KEY).contains(&s.len())
@@ -165,9 +202,7 @@ impl TryFrom<LookFile> for Look {
     type Error = String;
 
     fn try_from(f: LookFile) -> Result<Look, String> {
-        let ours = [ORDER, HEADING];
-        let unknown = f.other.keys().filter(|k| !ours.contains(&k.as_str()));
-        if unknown.count() > MAX_OTHER {
+        if unknown(&f.other) > MAX_OTHER {
             return Err(format!(
                 "look: more than {MAX_OTHER} settings this MyXterm doesn't know"
             ));
@@ -227,6 +262,43 @@ mod tests {
         assert!(!text.contains("look"), "{text}");
         let back: Holder = toml::from_str("").expect("read");
         assert!(back.look.is_empty());
+    }
+
+    #[test]
+    fn looks_merge_key_by_key() {
+        let look = |icon: Option<&str>, order: Option<u32>, heading: Option<&str>| {
+            let mut l = Look::default();
+            l.set_icon(icon);
+            l.set_order(order);
+            l.set_heading(heading.map(str::to_string));
+            l
+        };
+        let none = Look::default();
+        let m = |b: &Look, o: &Look, t: &Look| Look::merge(b, o, t);
+        let (icon, place) = (look(Some("dc"), None, None), look(None, Some(1), None));
+        let both = look(Some("dc"), Some(1), None);
+        assert_eq!(m(&none, &place, &icon), both);
+        assert_eq!(m(&none, &icon, &place), both);
+        // Cleared here, changed there; and the same key changed on both sides: this window's.
+        assert_eq!(m(&both, &icon, &look(Some("lab"), Some(1), None)), {
+            look(Some("lab"), None, None)
+        });
+        assert_eq!(
+            m(
+                &both,
+                &look(None, Some(4), None),
+                &look(Some("lab"), Some(9), None)
+            ),
+            { look(None, Some(4), None) }
+        );
+        // Too many keys of newer versions together: theirs, never a file that can't be read back.
+        let many = |c: char| Look {
+            other: (0..MAX_OTHER)
+                .map(|i| (format!("{c}{i}"), Kept::Bool(true)))
+                .collect(),
+            ..Look::default()
+        };
+        assert_eq!(m(&none, &many('a'), &many('b')), many('b'));
     }
 
     #[test]

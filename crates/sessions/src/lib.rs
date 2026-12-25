@@ -1319,23 +1319,42 @@ type Looks = Vec<(Vec<String>, look::Look)>;
 /// Sessions, explicit folders and folder looks: what the file holds.
 type Tree = (Vec<Entry>, Vec<Vec<String>>, Looks);
 
-/// Three-way merge of folder looks: [`myxterm_paths::store::merge_set`] on (path, look) pairs; when both sides
-/// changed one folder's look, this window's wins. Looks of folders that no longer exist are dropped.
-fn merge_looks(base: &Looks, ours: &Looks, theirs: &Looks, folders: &[Vec<String>]) -> Looks {
-    let mut out = myxterm_paths::store::merge_set(base, ours, theirs);
-    out.retain(|(p, _)| folders.contains(p));
-    let mut kept: Looks = Vec::with_capacity(out.len());
-    for (p, l) in out {
-        match kept.last_mut() {
-            Some((q, k)) if *q == p => {
-                if ours.iter().any(|(op, ol)| *op == p && *ol == l) {
-                    *k = l;
-                }
-            }
-            _ => kept.push((p, l)),
+/// Three-way merge of folder looks, key by key ([`look::Look::merge`]). A folder that has a look afterwards also has a
+/// record in `folders`, added when only its sessions or sub-folders still name it; a look of a folder that no longer
+/// exists is dropped (reviews FABLE_TINT_ICONS B-M4, SIDEBAR_448 M1 and M2).
+fn merge_looks(
+    base: &Looks,
+    ours: &Looks,
+    theirs: &Looks,
+    folders: &mut Vec<Vec<String>>,
+    entries: &[Entry],
+) -> Looks {
+    use std::collections::{BTreeMap, BTreeSet};
+    let map = |l: &Looks| -> BTreeMap<Vec<String>, look::Look> { l.iter().cloned().collect() };
+    let (base, ours, theirs) = (map(base), map(ours), map(theirs));
+    let none = look::Look::default();
+    let paths: BTreeSet<&Vec<String>> = ours.keys().chain(theirs.keys()).collect();
+    let mut out = Looks::new();
+    for p in paths {
+        let of = |m: &BTreeMap<Vec<String>, look::Look>| m.get(p).unwrap_or(&none).clone();
+        let l = look::Look::merge(&of(&base), &of(&ours), &of(&theirs));
+        if l.is_empty() {
+            continue;
         }
+        if !folders.contains(p) {
+            let named = folders
+                .iter()
+                .chain(entries.iter().map(|e| &e.folder))
+                .any(|f| f.starts_with(p));
+            if !named {
+                continue;
+            }
+            folders.push(p.clone());
+        }
+        out.push((p.clone(), l));
     }
-    kept
+    folders.sort();
+    out
 }
 
 /// The newest file format this build writes. A file with a higher version opens read-only.
@@ -1820,7 +1839,8 @@ impl Store {
     }
 
     /// Changes the look of the existing folder `path`; returns whether it changed. An implied folder gets a record
-    /// for its look, and loses it with the last thing in the look.
+    /// for its look and keeps it when the look empties: nothing tells it from a folder the user made, which must stay
+    /// when its last session leaves (review SIDEBAR_448 M1).
     fn edit_look(&mut self, path: &[String], edit: impl FnOnce(&mut look::Look)) -> bool {
         let at = self.looks.iter().position(|(p, _)| p == path);
         let old = at.map(|i| self.looks[i].1.clone()).unwrap_or_default();
@@ -1832,10 +1852,6 @@ impl Store {
         match at {
             Some(i) if new.is_empty() => {
                 self.looks.remove(i);
-                if self.entries.iter().any(|e| e.folder.starts_with(path)) {
-                    // The sessions inside keep the folder; the record was only there for the look (B-M4).
-                    self.folders.retain(|f| f != path);
-                }
             }
             Some(i) => self.looks[i].1 = new,
             None => {
@@ -2087,7 +2103,23 @@ impl Store {
                         f.remove(at);
                     }
                 }
-                // The removed folder's icon goes with it; its sub-folders keep theirs one level up.
+                // The removed folder's icon goes with it; its sub-folders keep theirs one level up. Its heading stays
+                // over the first of them (unless that one has its own): it named the place in the list.
+                let place = |f: &[String]| {
+                    let look = self.looks.iter().find(|(p, _)| p == f);
+                    look.and_then(|(_, l)| l.order()).unwrap_or(u32::MAX)
+                };
+                let first = joined.iter().min_by_key(|f| {
+                    let mut old = (*f).clone();
+                    old.insert(at, path[at].clone());
+                    place(&old)
+                });
+                let first = first.cloned();
+                let heading = self
+                    .looks
+                    .iter()
+                    .find(|(f, _)| f == &path)
+                    .and_then(|(_, l)| l.heading().map(str::to_string));
                 self.looks.retain(|(f, _)| f != &path);
                 for (f, _) in &mut self.looks {
                     if f.starts_with(&path) {
@@ -2097,6 +2129,13 @@ impl Store {
                 // Its sub-folders join the parent's: they follow the arranged ones by name.
                 for f in joined {
                     self.edit_look(&f, |l| l.set_order(None));
+                }
+                if let (Some(f), Some(text)) = (first, heading) {
+                    self.edit_look(&f, |l| {
+                        if l.heading().is_none() {
+                            l.set_heading(Some(text));
+                        }
+                    });
                 }
                 true
             }
@@ -2206,8 +2245,15 @@ impl Store {
                     self.names(&ids)
                 ))
             })?;
-        let folders = myxterm_paths::store::merge_set(&undo.after.1, &undo.folders, &self.folders);
-        let looks = merge_looks(&undo.after.2, &undo.looks, &self.looks, &folders);
+        let mut folders =
+            myxterm_paths::store::merge_set(&undo.after.1, &undo.folders, &self.folders);
+        let looks = merge_looks(
+            &undo.after.2,
+            &undo.looks,
+            &self.looks,
+            &mut folders,
+            &entries,
+        );
         let redo = (
             std::mem::replace(&mut self.entries, entries),
             std::mem::replace(&mut self.folders, folders),
@@ -2295,9 +2341,10 @@ impl Store {
                             self.names(&ids)
                         ))
                     })?;
-                    let folders =
+                    let mut folders =
                         myxterm_paths::store::merge_set(&self.base.1, &self.folders, &t_folders);
-                    let looks = merge_looks(&self.base.2, &self.looks, &t_looks, &folders);
+                    let looks =
+                        merge_looks(&self.base.2, &self.looks, &t_looks, &mut folders, &entries);
                     (entries, folders, looks)
                 }
             };
@@ -2748,6 +2795,20 @@ host = "192.0.2.1"
         s.apply(Op::Ungroup(path(&["b"]))).unwrap();
         assert_eq!(look(&s, &["a"]), (None, Some("Office".into())));
         assert_eq!(look(&s, &["in"]).0, None);
+        // Ungrouped with a heading of its own: the heading stays over the first folder that takes its place.
+        s.apply(Op::CreateFolder(path(&["g"]))).unwrap();
+        s.apply(Op::CreateFolder(path(&["g", "g1"]))).unwrap();
+        s.apply(Op::CreateFolder(path(&["g", "g2"]))).unwrap();
+        s.apply(heading(&["g"], Some("Lab"))).unwrap();
+        s.apply(Op::ArrangeFolders {
+            parent: path(&["g"]),
+            names: path(&["g2", "g1"]),
+        })
+        .unwrap();
+        s.apply(Op::Ungroup(path(&["g"]))).unwrap();
+        assert_eq!(look(&s, &["g2"]), (None, Some("Lab".into())));
+        assert_eq!(look(&s, &["g1"]), (None, None));
+        s.apply(heading(&["g2"], None)).unwrap();
         // Back to names: nothing is left in the file for a folder that only held a place.
         s.apply(Op::SortByName(vec![])).unwrap();
         s.apply(heading(&["a"], None)).unwrap();
@@ -2758,6 +2819,93 @@ host = "192.0.2.1"
             "{text}"
         );
         drop(undo);
+    }
+
+    /// Review SIDEBAR_448 M1 and M2: two windows on one file, one of them behind. A heading or icon set in one and a
+    /// place set or cleared in the other are both kept.
+    #[test]
+    fn folder_looks_set_in_two_windows_are_both_kept() {
+        let icon = |p: &[&str]| Op::SetFolderIcon {
+            path: path(p),
+            icon: Some("rack".into()),
+        };
+        let heading = |p: &[&str], h: &str| Op::SetFolderHeading {
+            path: path(p),
+            heading: Some(h.into()),
+        };
+        let arrange = |names: &[&str]| Op::ArrangeFolders {
+            parent: vec![],
+            names: path(names),
+        };
+        let look = |s: &Store, p: &str| {
+            let l = s
+                .folder_looks()
+                .iter()
+                .find(|(q, _)| *q == path(&[p]))
+                .map(|(_, l)| l.clone())
+                .unwrap_or_default();
+            (l.order(), l.heading().map(str::to_string), l.icon.is_some())
+        };
+        let sessions: [(&str, &[&str], Option<&str>); 2] =
+            [("1", &["A"], None), ("2", &["B"], None)];
+
+        // Sorted by name in one, a heading and an icon in the other.
+        let mut one = store_with("looks-sort", &sessions);
+        one.apply(arrange(&["B", "A"])).expect("arrange");
+        let mut two = Store::load(one.path()).expect("load");
+        one.apply(Op::SortByName(vec![])).expect("sort");
+        two.apply(heading(&["A"], "Office")).expect("heading");
+        two.apply(icon(&["B"])).expect("icon");
+        let now = Store::load(one.path()).expect("load");
+        assert_eq!(look(&now, "A"), (None, Some("Office".into()), false));
+        assert_eq!(look(&now, "B"), (None, None, true));
+
+        // An icon in one, an order in the other; and the other way round.
+        let mut one = store_with("looks-icon", &sessions);
+        let mut two = Store::load(one.path()).expect("load");
+        one.apply(icon(&["B"])).expect("icon");
+        let undo = two.apply(arrange(&["B", "A"])).expect("arrange");
+        assert_eq!(look(&two, "B"), (Some(0), None, true));
+        one.apply(heading(&["B"], "Lab")).expect("heading");
+        assert_eq!(look(&one, "B"), (Some(0), Some("Lab".into()), true));
+        assert_eq!(look(&one, "A").0, Some(1));
+        // Undone out of order: only the places go.
+        two.undo(undo.expect("undo")).expect("undone");
+        let now = Store::load(one.path()).expect("load");
+        assert_eq!(look(&now, "B"), (None, Some("Lab".into()), true));
+        assert_eq!(look(&now, "A"), (None, None, false));
+
+        // A folder that is gone in the other window takes its look with it.
+        let mut one = Store::load(one.path()).expect("load");
+        one.apply(heading(&["A"], "New")).expect("heading");
+        let mut two = Store::load(one.path()).expect("load");
+        one.apply(Op::RenameFolder {
+            path: path(&["A"]),
+            name: "Z".into(),
+        })
+        .expect("rename");
+        two.apply(heading(&["A"], "Old")).expect("heading");
+        let now = Store::load(one.path()).expect("load");
+        assert!(!now.folders().contains(&path(&["A"])));
+        assert_eq!(look(&now, "A"), (None, None, false));
+    }
+
+    /// Review SIDEBAR_448 M1: a folder made with "New folder" stays when it was arranged, sorted by name and emptied.
+    #[test]
+    fn a_folder_the_user_made_outlives_its_look() {
+        let mut s = store_with("made", &[("1", &["A"], None)]);
+        s.apply(Op::CreateFolder(path(&["Lab"]))).expect("create");
+        let id = s.entries()[0].id.clone();
+        s.move_to(std::slice::from_ref(&id), &path(&["Lab"]))
+            .expect("move");
+        s.apply(Op::ArrangeFolders {
+            parent: vec![],
+            names: path(&["Lab"]),
+        })
+        .expect("arrange");
+        s.apply(Op::SortByName(vec![])).expect("sort");
+        s.move_to(&[id], &[]).expect("move out");
+        assert!(s.folders().contains(&path(&["Lab"])));
     }
 
     /// Issue #228: a hand-made order is kept in the file, survives a reload, is undoable, and is dropped by
@@ -4325,7 +4473,7 @@ host = "192.0.2.1"
         );
         let disk = Store::load(s.path()).expect("reload");
         assert_eq!(disk.folder_looks(), s.folder_looks());
-        // Clearing the icon of a folder that has sessions removes the record it needed only for the icon.
+        // Clearing a folder's icon keeps its record: it can't be told from one the user made (SIDEBAR_448 M1).
         s.apply(Op::SetFolderIcon {
             path: path(&["East"]),
             icon: None,
@@ -4338,10 +4486,7 @@ host = "192.0.2.1"
         .expect("clear");
         assert!(s.folder_looks().is_empty());
         let text = std::fs::read_to_string(s.path()).expect("read");
-        assert!(
-            !text.contains("[[folder]]") && text.contains("version = 1"),
-            "{text}"
-        );
+        assert!(!text.contains("look") && !text.contains("icon"), "{text}");
         assert!(s.folders().contains(&path(&["East", "Racks"])));
     }
 

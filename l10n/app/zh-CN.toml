@@ -8273,6 +8273,11 @@ src = "{more} more: refine the filter"
 tgt = "还有 {more} 项：请缩小筛选范围"
 draft = "machine"
 
+[msg.75d5ca9b5824b53e]
+src = "Already sorted by name."
+tgt = "已按名称排序。"
+draft = "machine"
+
 [msg.75daa9a93dc2a280]
 src = "Paste with the mouse"
 tgt = "用鼠标粘贴"
@@ -9958,6 +9963,11 @@ draft = "machine"
 [msg.8f90dcb94be99017]
 src = "the address must start with http:// or https://"
 tgt = "地址必须以 http:// 或 https:// 开头"
+draft = "machine"
+
+[msg.8f9db28ba6f46e22]
+src = "Sorted {place} by name. Headings stay with their folders."
+tgt = "已将 {place} 按名称排序。标题仍随其文件夹。"
 draft = "machine"
 
 [msg.8faaa43aa1da1c4e]

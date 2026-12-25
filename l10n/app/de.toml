@@ -8373,6 +8373,11 @@ src = "{more} more: refine the filter"
 tgt = "{more} weitere: Filter verfeinern"
 draft = "machine"
 
+[msg.75d5ca9b5824b53e]
+src = "Already sorted by name."
+tgt = "Bereits nach Name sortiert."
+draft = "machine"
+
 [msg.75daa9a93dc2a280]
 src = "Paste with the mouse"
 tgt = "Einfügen mit der Maus"
@@ -10070,6 +10075,11 @@ draft = "machine"
 [msg.8f90dcb94be99017]
 src = "the address must start with http:// or https://"
 tgt = "die Adresse muss mit http:// oder https:// beginnen"
+draft = "machine"
+
+[msg.8f9db28ba6f46e22]
+src = "Sorted {place} by name. Headings stay with their folders."
+tgt = "{place} nach Name sortiert. Überschriften bleiben bei ihren Ordnern."
 draft = "machine"
 
 [msg.8faaa43aa1da1c4e]

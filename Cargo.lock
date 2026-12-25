@@ -7794,6 +7794,7 @@ name = "tree-index"
 version = "0.1.0"
 dependencies = [
  "myxterm-sessions",
+ "unicode-width",
 ]
 
 [[package]]

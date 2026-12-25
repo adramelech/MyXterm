@@ -8455,6 +8455,11 @@ src = "{more} more: refine the filter"
 tgt = "ещё {more}: уточните фильтр"
 draft = "machine"
 
+[msg.75d5ca9b5824b53e]
+src = "Already sorted by name."
+tgt = "Уже отсортировано по имени."
+draft = "machine"
+
 [msg.75daa9a93dc2a280]
 src = "Paste with the mouse"
 tgt = "Вставка мышью"
@@ -10164,6 +10169,11 @@ draft = "machine"
 [msg.8f90dcb94be99017]
 src = "the address must start with http:// or https://"
 tgt = "адрес должен начинаться с http:// или https://"
+draft = "machine"
+
+[msg.8f9db28ba6f46e22]
+src = "Sorted {place} by name. Headings stay with their folders."
+tgt = "{place}: отсортировано по имени. Заголовки остаются у своих папок."
 draft = "machine"
 
 [msg.8faaa43aa1da1c4e]

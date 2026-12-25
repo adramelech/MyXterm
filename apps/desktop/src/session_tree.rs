@@ -581,6 +581,70 @@ pub fn tree_depth(row: &Row) -> Option<u16> {
     }
 }
 
+/// The folders whose visible part ends with row `i`, so that a folder dropped below that row can go after them: the
+/// row's own folder and the open folders it is the last row of, innermost first, with their depth (issue #448).
+pub fn folders_ending_at(rows: &[Row], i: usize) -> Vec<(u32, u16)> {
+    let next = rows.get(i + 1).and_then(tree_depth);
+    let mut out = Vec::new();
+    let mut at = rows.get(i).and_then(|r| match r {
+        Row::Folder { .. } => Some(i),
+        Row::Session { .. } => parent_row(rows, i),
+        _ => None,
+    });
+    while let Some(j) = at {
+        if let Row::Folder { folder, depth, .. } = rows[j] {
+            if next.is_some_and(|n| n > depth) {
+                break;
+            }
+            out.push((folder, depth));
+        }
+        at = parent_row(rows, j);
+    }
+    out
+}
+
+/// The longest names of a list by an estimate of their width, so that only those few are shaped (10,000 rows).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Longest<T> {
+    /// (estimated px: the name and what surrounds it in the row, the row)
+    pub top: Vec<(f32, T)>,
+}
+
+/// How many names [`Longest`] keeps.
+const LONGEST: usize = 32;
+
+/// A name's width in px, estimated high enough that a name which doesn't fit is never taken for one that does:
+/// 13 px letters are 7 to 8 px, capitals up to 9 (network gear is often in capitals), W and M up to 13.
+pub fn name_px(name: &str) -> f32 {
+    use unicode_width::UnicodeWidthChar;
+    name.chars()
+        .map(|c| match c {
+            'W' | 'M' | 'm' | 'w' | '@' | '%' => 13.0,
+            'A'..='Z' => 9.5,
+            ' '..='~' => 8.0,
+            _ => 9.5 * c.width().unwrap_or(0) as f32,
+        })
+        .sum()
+}
+
+impl<T> Longest<T> {
+    pub fn new() -> Longest<T> {
+        Longest {
+            top: Vec::with_capacity(LONGEST),
+        }
+    }
+
+    pub fn push(&mut self, px: f32, row: T) {
+        if self.top.len() < LONGEST {
+            self.top.push((px, row));
+        } else if let Some(least) = self.top.iter_mut().min_by(|a, b| a.0.total_cmp(&b.0))
+            && least.0 < px
+        {
+            *least = (px, row);
+        }
+    }
+}
+
 /// The index of the folder row that contains row `i` (Left on a session or a collapsed folder).
 pub fn parent_row(rows: &[Row], i: usize) -> Option<usize> {
     let depth = tree_depth(rows.get(i)?)?;
@@ -1092,6 +1156,40 @@ mod tests {
     /// Issue #448: arranged folders first in their order, the rest by name; a heading has a row above its folder,
     /// except while filtering, and never takes the cursor.
     #[test]
+    fn a_row_ends_every_open_folder_it_is_the_last_of() {
+        let entries = [e("s", &["a", "b", "c"]), e("t", &["a", "z"])];
+        let folders: Vec<Vec<String>> = [&["a"][..], &["a", "b"], &["a", "b", "c"], &["a", "z"]]
+            .iter()
+            .map(|f| path(f))
+            .collect();
+        let ix = Index::build(&entries, &folders, &[]);
+        let r = view(&ix, "", &HashSet::new());
+        let depths = |entry: u32| -> Vec<u16> {
+            let i = r
+                .iter()
+                .position(|x| matches!(x, Row::Session { entry: n, .. } if *n == entry))
+                .expect("row");
+            let f = folders_ending_at(&r, i).into_iter();
+            f.map(|(_, d)| d).collect()
+        };
+        assert_eq!(depths(0), [2, 1], "a goes on with z");
+        assert_eq!(depths(1), [1, 0]);
+    }
+
+    #[test]
+    fn the_longest_names_are_kept_and_capitals_count_for_more() {
+        assert!(name_px("CORE-SWITCH") > name_px("core-switch"));
+        assert!(name_px("\u{4e2d}\u{6587}") >= 32.0);
+        let mut l = Longest::new();
+        for n in 0..1000u32 {
+            l.push((n % 700) as f32, n);
+        }
+        assert_eq!(l.top.len(), LONGEST);
+        assert!(l.top.iter().any(|(_, n)| *n == 699));
+        assert!(l.top.iter().all(|(px, _)| *px >= 668.0));
+    }
+
+    #[test]
     fn folders_follow_their_places_and_headings() {
         use myxterm_sessions::look::Look;
         let entries = [
@@ -1124,6 +1222,23 @@ mod tests {
         );
         let filtered = view(&ix, "d1", &HashSet::new());
         assert!(!filtered.iter().any(|x| matches!(x, Row::Heading { .. })));
+        // What a folder dropped below a row can go after.
+        let row_of = |want: &str| {
+            r.iter()
+                .position(|x| match x {
+                    Row::Folder { folder, .. } => ix.folders[*folder as usize].name() == want,
+                    Row::Session { entry, .. } => entries[*entry as usize].name == want,
+                    _ => false,
+                })
+                .expect("row")
+        };
+        let ends = |i: usize| -> Vec<&str> {
+            let f = folders_ending_at(&r, i).into_iter();
+            f.map(|(f, _)| ix.folders[f as usize].name()).collect()
+        };
+        assert_eq!(ends(row_of("d")), Vec::<&str>::new(), "open: d1 is in it");
+        assert_eq!(ends(row_of("d1")), ["d"]);
+        assert_eq!(ends(row_of("b1")), ["b"], "the last row of all");
         // A heading between a session and its folder's row doesn't hide the way up.
         let c1 = r
             .iter()
