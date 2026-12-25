@@ -65,7 +65,7 @@ const MENU_GROUPS: &[&[&str]] = &[
     &["a-settings"],
     // Help
     &["a-updates", "a-check-updates"],
-    &["a-shortcuts", "a-about"],
+    &["a-shortcuts", "a-change-keys", "a-about"],
 ];
 
 /// The group of a menu row; `None` for a command [`MENU_GROUPS`] doesn't know.

@@ -233,8 +233,11 @@ fn list_child(cx: &mut TestAppContext) {
         assert!(b.left() >= card.left() && b.right() <= card.right(), "{id}");
     }
 
-    // "All" and a search show the row alone, with the way here.
-    ws.update_in(cx, |ws, window, cx| ws.open_settings(window, cx));
+    // Another section doesn't show the list; a search shows the row alone, with the way here.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.open_settings(window, cx);
+        ws.show_settings_section("Appearance", cx);
+    });
     cx.run_until_parked();
     assert!(cx.debug_bounds("keys-card").is_none());
     ws.update(cx, |ws, cx| {
