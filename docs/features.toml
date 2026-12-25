@@ -1831,6 +1831,12 @@ status = "partial"
 test_status = "partial"
 mobaxterm = "both"
 source = "M11 T11.2"
+acceptance = [
+    "Nothing is sent to a host before Start was pressed for it; a PROD host waits for Start in each tab and after each new connection",
+    "A hidden panel, another tab in front or a closed window asks the host nothing",
+    "Figures are never drawn for another host than the one named in the panel's head",
+    "A device that isn't a Linux host is told apart and not asked again by itself",
+]
 notes = "2026-12-25: crates/monitor (one long-lived read-only shell command that answers questions, parsers for /proc and df) and the Monitor side of the panel under the session tree (apps/desktop/src/monitor.rs, sidebar_monitor.rs): CPU, load, memory, swap, network, uptime, disks, busiest processes of the front SSH tab's Linux host. Built-in engine only; asks only while shown; consent per saved session, per connection for PROD. The command ran against Rocky Linux and Alpine, Debian, fish and tcsh containers; the panel has not been tried by hand on a real host, and Windows and Linux builds are not verified. Not done: closing the monitor's channel when the server refuses another one, tests against the SSH test server, a fuzz target."
 
 [[feature]]
