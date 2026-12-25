@@ -1,7 +1,7 @@
 # ADR-0017: S3 is our own small client on hyper 1 and `myxterm-tlstrust`, not the AWS SDK
 
 Status: accepted for the protocol crate (2026-12-25); the independent review is still to be done. Feature: PROTO-007.
-Stage 1 is `crates/s3` only. Nothing in the app uses it yet, and it has **not run against a real server**.
+Stage 1 is `crates/s3` only. Nothing in the app uses it yet. It ran against four servers in the lab (docs/testing/S3_LAB_2026-12-25.md).
 
 ## Context
 S3 and compatible storage (MinIO, Ceph, Wasabi, R2, B2) should become a remote side of the file manager. What the
@@ -85,7 +85,7 @@ AWS and off elsewhere, because compatible servers differ. Without it a download 
 - On a server that ignores conditions, another program can still write between the last look and our write. That is
   reported as `Guarantee::CheckedBefore`, not prevented.
 - The staggered connect (`conn.rs`) repeats about 40 lines of `myxterm-ftp`; to be shared after that branch is merged.
-- **Not verified**: any real server, AWS included (`crates/s3/tests/live.rs` is ready and ignored); Windows and Linux.
+- **Not verified**: AWS, MinIO, Ceph, Wasabi, R2 and B2; HTTPS to a real server; Windows and Linux.
 
 ## Sources
 Read on 2026-12-25 at docs.aws.amazon.com, Amazon S3: "Signature Calculations for the Authorization Header", "Prevent
