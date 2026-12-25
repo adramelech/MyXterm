@@ -234,7 +234,8 @@ fn plays(mut c: impl Channel, sound: &Sound, device: &Device) {
     rest.extend(&data[4..]);
     let replies = c.send(&rest);
     assert_eq!((replies[0][0], replies[0][6]), (5, 77));
-    assert!(heard(&device.pull(300), 1234, 150));
+    // One block alone starts once the buffer sees that no more comes.
+    assert!(heard(&device.pull(600), 1234, 150));
     device.pull(500);
 
     // The confirm carries what is still to be played: 200 ms wait, so at least 200 is added to the timestamp of 100.
@@ -249,12 +250,12 @@ fn plays(mut c: impl Channel, sound: &Sound, device: &Device) {
     sound.player.set_muted(false);
     assert!(device.pull(300).iter().all(|s| *s == 0));
     c.wave(0, 3, &tone(8820, 2, 7));
-    assert!(heard(&device.pull(300), 7, 150));
+    assert!(heard(&device.pull(600), 7, 150));
 
     // Close: what has arrived still plays. Then another negotiation, now with better formats, mono included.
     c.wave(0, 4, &tone(8820, 2, 8));
     c.pdu(ServerAudioOutputPdu::Close);
-    assert!(heard(&device.pull(400), 8, 100));
+    assert!(heard(&device.pull(600), 8, 100));
     let ours = c.negotiate(vec![
         pcm(1, 48_000),
         pcm(2, 44_100),
@@ -268,7 +269,7 @@ fn plays(mut c: impl Channel, sound: &Sound, device: &Device) {
     );
     device.pull(500);
     c.wave(2, 5, &tone(9600, 1, 9));
-    assert!(heard(&device.pull(300), 9, 150), "mono on both sides");
+    assert!(heard(&device.pull(600), 9, 150), "mono on both sides");
     assert_eq!(device.opens.load(SeqCst), 1);
 
     drop(c);
@@ -554,7 +555,8 @@ fn a_session_with_sound_registers_playback_only() {
     let (sound, _device) = session();
     assert_eq!(
         names(&connector(Some(&sound))),
-        ["cliprdr", "drdynvc", "rdpsnd"]
+        // The empty device channel is what Windows wants to see before it opens the others.
+        ["cliprdr", "drdynvc", "rdpdr", "rdpsnd"]
     );
     let mut drdynvc = super::dynamic_channels(false, Some(&sound)).0;
     assert_eq!(creation_status(&mut drdynvc, 1, DVC), 0);
@@ -581,8 +583,35 @@ fn a_handover_keeps_the_mute_state_and_the_player() {
     assert!(device.pull(300).iter().all(|s| *s == 0), "still muted");
     sound.player.set_muted(false);
     new.wave(0, 1, &tone(9600, 2, 6));
-    assert!(heard(&device.pull(300), 6, 150));
+    // One block alone starts once the buffer sees that no more comes.
+    assert!(heard(&device.pull(600), 6, 150));
     assert_eq!(device.opens.load(SeqCst), 1);
+}
+
+/// Windows 10 sends 186 ms at a time (32,768 bytes, seen on 1809), a little early or late.
+#[test]
+fn long_blocks_play_without_a_gap() {
+    let (sound, device) = session();
+    let mut c = sound.dynamic_channel();
+    c.negotiate(windows());
+    let block = tone(8192, 2, 700);
+    c.wave(0, 0, &block);
+    until("the device", || device.is_open());
+    let mut all = Vec::new();
+    // Ten seconds of the device's time in 10 ms periods; block n arrives at n * 185.76 ms + jitter.
+    let mut sent = 1u32;
+    for ms in (0..10_000u32).step_by(10) {
+        let jitter = [0, 25, 5, 30][sent as usize % 4];
+        if ms >= sent * 18_576 / 100 + jitter {
+            c.wave(0, sent as u8, &block);
+            sent += 1;
+        }
+        all.extend(device.pull(10));
+    }
+    let first = all.iter().position(|s| *s != 0).expect("sound");
+    assert!(first / 96 <= 400, "starts within 400 ms: {} ms", first / 96);
+    let silent = all[first..].iter().filter(|s| **s == 0).count();
+    assert_eq!(silent / 96, 0, "ms of silence in the middle");
 }
 
 /// Mute takes effect on the thread that reads the pipe and is never queued.

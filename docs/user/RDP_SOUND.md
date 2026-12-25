@@ -2,8 +2,9 @@
 
 An RDP tab can play what the remote computer plays. It is off until you turn it on for a session.
 
-Sound has automated tests only: nobody has listened to it from a real server yet, on any system. If something sounds
-wrong, please open an issue and name the server (Windows version, xrdp, GNOME Remote Desktop).
+Tried with one real server so far: Windows 10 (1809), from macOS, a 25-second test tone that arrived complete and
+played without a gap by the player's own log. Nobody has judged by ear yet, and Windows and Linux as your computer, xrdp and
+GNOME as the server are not tested. If something sounds wrong, please open an issue and name the server (Windows version, xrdp, GNOME Remote Desktop).
 
 ## Turn it on
 
@@ -39,7 +40,8 @@ The strip then says **No sound**; the tooltip has the reason. The desktop works 
 ## What is sent
 
 Only the server's sound comes here. Your microphone is never offered to the remote computer, and no file or device of
-yours is shared by this setting. That is also why it works the same on PROD sessions.
+yours is shared by this setting: Windows sends sound only to a program that also opens the device channel, so MyXterm
+opens it, says that it has no devices, and ignores everything else there. That is also why it works the same on PROD sessions.
 
 Uncompressed stereo sound takes about 1.4 to 1.5 Mbit/s while something plays, and nothing while it is quiet on most
 servers.

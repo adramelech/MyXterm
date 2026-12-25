@@ -35,6 +35,7 @@ mod clipboard;
 mod gfx;
 #[cfg(test)]
 mod gfx_tests;
+mod rdpdr;
 mod redirect;
 #[cfg(test)]
 mod redirect_tests;
@@ -334,10 +335,13 @@ struct Leg {
     sound: Option<sound::Sound>,
 }
 
-/// Registers the static sound channel in a session with sound (the dynamic one: [`dynamic_channels`]).
+/// Registers the static sound channel in a session with sound (the dynamic one: [`dynamic_channels`]), and the empty
+/// device channel without which Windows opens neither.
 fn with_sound(connector: ClientConnector, sound: Option<&sound::Sound>) -> ClientConnector {
     match sound {
-        Some(s) => connector.with_static_channel(s.static_channel()),
+        Some(s) => connector
+            .with_static_channel(s.static_channel())
+            .with_static_channel(rdpdr::NoDevices),
         None => connector,
     }
 }

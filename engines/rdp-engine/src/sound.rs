@@ -30,6 +30,9 @@ const MAX_PDU: usize = 4 + u16::MAX as usize;
 /// How much sound is kept ahead of the device: more hides more network jitter and lags further behind the picture.
 /// Proposed, not measured.
 const TARGET: Duration = Duration::from_millis(120);
+/// What is kept beyond one block of the server. Windows 10 sends 186 ms at a time: with less than a block in hand the
+/// sound runs dry before the next one comes.
+const MARGIN: Duration = Duration::from_millis(80);
 /// The app hears of a new state at most this often, however fast a server opens and closes its channel.
 pub const REPORT_EVERY: Duration = Duration::from_millis(500);
 /// After a handover the new server gets this long to open its sound channel before the app is told there is none.
@@ -154,8 +157,9 @@ impl Switch {
 struct Jitter(Option<PlayoutController>);
 
 impl Playout for Jitter {
-    fn restart(&mut self, rate: u32) {
-        self.0 = Some(PlayoutController::new(rate, TARGET));
+    fn restart(&mut self, rate: u32, block: usize) {
+        let block = Duration::from_micros(block as u64 * 1_000_000 / u64::from(rate.max(1)));
+        self.0 = Some(PlayoutController::new(rate, TARGET.max(block + MARGIN)));
     }
 
     fn next(&mut self, buffered: usize, requested: usize) -> Step {

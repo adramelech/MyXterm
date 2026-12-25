@@ -62,6 +62,9 @@ impl Default for Timing {
     }
 }
 
+/// Longer blocks count as this long: what the buffer grows to is bounded, whatever a server sends.
+const LONGEST_BLOCK_MS: u32 = 300;
+
 const LANE_OFF: u8 = 0;
 const LANE_READY: u8 = 1;
 const LANE_NO_FORMAT: u8 = 2;
@@ -74,6 +77,8 @@ pub(crate) struct Shared {
     pub(crate) ring: Ring,
     /// Frames per second of what is in the ring (0: nothing was played yet).
     rate: AtomicU32,
+    /// Frames of the longest block received at this rate, up to [`LONGEST_BLOCK_MS`].
+    block: AtomicU32,
     muted: AtomicBool,
     lanes: [AtomicU8; 2],
     device: AtomicU8,
@@ -100,6 +105,10 @@ struct Bell {
 impl Shared {
     pub(crate) fn rate(&self) -> u32 {
         self.rate.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn block(&self) -> u32 {
+        self.block.load(Ordering::Acquire)
     }
 
     pub(crate) fn muted(&self) -> bool {
@@ -189,6 +198,7 @@ impl Player {
         let shared = Arc::new(Shared {
             ring: Ring::new(),
             rate: AtomicU32::new(0),
+            block: AtomicU32::new(0),
             muted: AtomicBool::new(muted),
             lanes: [AtomicU8::new(LANE_OFF), AtomicU8::new(LANE_OFF)],
             device: AtomicU8::new(CLOSED),
@@ -260,8 +270,12 @@ impl Player {
         if s.rate.load(Ordering::Relaxed) != format.rate {
             // What is left of the old rate would play at the wrong pitch.
             s.ring.clear();
+            s.block.store(0, Ordering::Release);
             s.rate.store(format.rate, Ordering::Release);
         }
+        let frames = u32::try_from(pcm.len() / format.frame_bytes()).unwrap_or(u32::MAX);
+        let longest = format.rate.saturating_mul(LONGEST_BLOCK_MS) / 1000;
+        s.block.fetch_max(frames.min(longest), Ordering::AcqRel);
         let audible = s.ring.push(pcm, format.channels);
         if s.muted() {
             // Muted while this block was being written.
@@ -408,7 +422,7 @@ mod tests {
     /// Plays whatever is there, without a jitter buffer.
     pub(crate) struct Plain;
     impl Playout for Plain {
-        fn restart(&mut self, _rate: u32) {}
+        fn restart(&mut self, _rate: u32, _block: usize) {}
         fn next(&mut self, buffered: usize, requested: usize) -> Step {
             if buffered >= requested {
                 Step::Play {

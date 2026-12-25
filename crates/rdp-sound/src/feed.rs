@@ -28,8 +28,9 @@ pub enum Step {
 
 /// The jitter and drift policy. Called in the device callback: it must not allocate, lock or wait.
 pub trait Playout: Send {
-    /// A stream of `rate` frames per second starts.
-    fn restart(&mut self, rate: u32);
+    /// A stream of `rate` frames per second starts, or its blocks turn out longer: `block` frames arrive at once, and
+    /// then nothing for as long as they last.
+    fn restart(&mut self, rate: u32, block: usize);
     /// `buffered` frames wait, the period needs `requested` of them.
     fn next(&mut self, buffered: usize, requested: usize) -> Step;
     /// Fits interleaved stereo `input` to the length of `output`.
@@ -44,6 +45,8 @@ pub struct Feed {
     device_rate: u32,
     /// The stream's rate the playout was started for (0: none yet).
     rate: u32,
+    /// The block length it was started for.
+    block: u32,
     /// What the last division by the device rate left over, so rates don't drift apart by rounding.
     rest: u64,
     scratch: Box<[i16]>,
@@ -64,6 +67,7 @@ impl Feed {
             position: 0,
             device_rate,
             rate: 0,
+            block: 0,
             rest: 0,
             scratch: vec![0; SCRATCH_FRAMES * 2].into(),
         })
@@ -91,10 +95,16 @@ impl Feed {
             out.fill(0);
             return;
         }
+        let block = self.shared.block();
+        if rate == self.rate && block > self.block {
+            self.block = block;
+            self.playout.restart(rate, block as usize);
+        }
         if rate != self.rate {
             self.rate = rate;
+            self.block = block;
             self.rest = 0;
-            self.playout.restart(rate);
+            self.playout.restart(rate, block as usize);
             let late = buffered.saturating_sub(rate as usize * START_BACKLOG_MS / 1000);
             self.position += late as u64;
             buffered -= late;
