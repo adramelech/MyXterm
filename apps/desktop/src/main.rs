@@ -103,6 +103,7 @@ mod ssh_tab;
 mod strip_fit;
 mod strip_trust;
 mod tab_fit;
+mod tab_look;
 mod tab_menu;
 mod tab_overflow;
 mod term_fonts;

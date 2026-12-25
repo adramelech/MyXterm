@@ -6326,7 +6326,7 @@ impl Workspace {
     fn tab_bar(&self, s: usize, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
         // DES-007 §5.3: inset pills, 4 px apart, no accent line. R3 T5: a 1 × 14 divider in the gap between two
         // inactive, unhovered tabs, so fixed-width inactive tabs still read as separate targets.
-        let dark = theme::theme() == theme::Theme::Dark;
+        let front = window.is_window_active();
         // This window's tabs (issue #342): indices below are into `tabs`; `parts` and `mins` count from `base`.
         let range = self.strip_range(s);
         let base = range.start;
@@ -6468,6 +6468,7 @@ impl Workspace {
             // Output since this background tab was last shown (issue #322): a brighter title in medium weight and an
             // accent dot on its icon; neither changes the pill's width, so no tab moves when output arrives.
             let fresh = !active && self.new_output.contains(&key);
+            let look = crate::tab_look::pill(theme::theme(), active, fresh, exited, front);
             let custom = self.tab_names.get(&key).cloned();
             let cold = matches!(tab, Tab::Cold(_));
             // MCP-001 design 1.6: the agent tab's WAITING plate with the count, instead of the sign-in key.
@@ -6539,17 +6540,26 @@ impl Workspace {
                 .overflow_hidden()
                 .cursor_pointer()
                 .text_size(px(size::UI_TEXT))
-                .text_color(c(if active || fresh {
-                    color::TEXT
-                } else {
-                    color::TEXT_SECONDARY
-                }))
-                .when(active, |d| {
-                    d.bg(c(color::RAISED))
-                        .border_1()
-                        .border_color(c(color::BORDER))
-                        // R3 T5: the shadow is invisible on dark planes; Light keeps it.
-                        .when(!dark, |d| d.shadow(theme::elevation(1)))
+                // TAB_LOOK_R1 §1 (`tab_look`): fill, border, mark and weight tell the active tab; no shadow in any theme.
+                .text_color(c(look.title))
+                .when_some(look.fill, |d, role| d.bg(c(role)))
+                .when_some(look.border, |d, role| d.border_1().border_color(c(role)))
+                .when_some(look.mark, |d, (role, h)| {
+                    d.child(
+                        div()
+                            .debug_selector(move || format!("tab-mark-{i}"))
+                            .absolute()
+                            .bottom_0()
+                            .left(px(if home {
+                                crate::tab_look::MARK_LEFT_HOME
+                            } else {
+                                crate::tab_look::MARK_LEFT
+                            }))
+                            .right(px(crate::tab_look::MARK_RIGHT))
+                            .h(px(h))
+                            .rounded(px(1.0))
+                            .bg(c(role)),
+                    )
                 })
                 .when(!active, |d| {
                     d.hover(|s| s.bg(c(color::HOVER)).text_color(c(color::TEXT)))
@@ -6672,7 +6682,7 @@ impl Workspace {
                     .flex_none()
                     .rounded(px(size::R_SM))
                     .hover(|s| s.bg(c(color::HOVER)))
-                    .when(!active, |d| {
+                    .when(!look.close, |d| {
                         d.invisible().group_hover(group.clone(), |s| s.visible())
                     })
                     .on_click(cx.listener(move |ws, _, window, cx| {
@@ -6707,15 +6717,7 @@ impl Workspace {
                         div()
                             .relative()
                             .flex_none()
-                            .child(icon(
-                                tab.icon(cx),
-                                16.0,
-                                if active || fresh {
-                                    color::TEXT_SECONDARY
-                                } else {
-                                    color::TEXT_TERTIARY
-                                },
-                            ))
+                            .child(icon(tab.icon(cx), 16.0, look.glyph))
                             .when(fresh, |d| d.child(new_output_dot(i))),
                     )
                     .child(match renaming {
@@ -6745,8 +6747,9 @@ impl Workspace {
                             .overflow_hidden()
                             .whitespace_nowrap()
                             .text_ellipsis()
-                            .when(active || fresh, |d| d.font_weight(FontWeight::MEDIUM))
-                            .when(exited, |d| d.text_color(c(color::TEXT_TERTIARY)))
+                            .font_weight(look.weight)
+                            // Ended: quiet also under the pointer.
+                            .when(exited, |d| d.text_color(c(look.title)))
                             .child(custom.unwrap_or_else(|| self.tab_title(tab, cx)))
                             .into_any_element(),
                     })
@@ -6997,7 +7000,8 @@ impl Workspace {
                         if let Some(env) = focused_env.clone() {
                             left = left.child(env_plate(&env, true));
                         }
-                        left = left.child(mono_cut(t.label())).child("SSH"); // l10n: not-ui protocol name
+                        // TAB_LOOK_R1 S4: SSH is the usual case and needs no word.
+                        left = left.child(mono_cut(t.label()));
                     }
                     Identity::Serial { port, settings, .. } => {
                         if let Some(env) = focused_env.clone() {
@@ -7025,13 +7029,12 @@ impl Workspace {
                         left = left.child(mono_cut(label.clone())).child("MOSH"); // l10n: not-ui protocol name
                     }
                 }
-                left = left
-                    .child(
-                        div()
-                            .font_family(theme::MONO_FONT)
-                            .child(format!("{cols}×{rows}")),
-                    )
-                    .child("UTF-8"); // l10n: not-ui encoding name
+                left = left.child(
+                    div()
+                        .font_family(theme::MONO_FONT)
+                        .debug_selector(|| "status-size".into())
+                        .child(format!("{cols}×{rows}")),
+                );
             }
             // DES-007 R2 D17: tool pages don't repeat the tab's name down here.
             Some(
@@ -19744,6 +19747,164 @@ mod pane_menu_ui_tests {
         let shell = || "powershell".to_string();
         let want = [format!("{b} (2)"), format!("{b} (3)"), shell(), shell()];
         assert_eq!(t, want, "one tab of it was open already");
+    }
+
+    /// TAB_LOOK_R1 M2, M3: an unsaved session's tab is its host alone, but two users on one host are both named in full,
+    /// never "h" and "h (2)"; the tooltip always has the whole, and so has the strip, whatever the tab is called.
+    #[test]
+    fn an_unsaved_tab_is_its_host_and_the_strip_says_the_whole() {
+        in_profile("workspace::pane_menu_ui_tests::unsaved_titles_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by an_unsaved_tab_is_its_host_and_the_strip_says_the_whole"]
+    fn unsaved_titles_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        let add = |who: &str, ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            let target = crate::connect::parse(who).expect("target");
+            ws.update_in(cx, |ws, window, cx| {
+                let v = parked_as(Identity::Ssh(target), b"", cx);
+                let p = ws.wire_pane(v, None, window, cx);
+                let tab = TermTab::new(next_tab_uid(cx), vec![p], 0, Layout::Columns);
+                let key = tab.uid;
+                ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+                ws.activate(ws.tab_index(key).expect("tab"), window, cx);
+                key
+            })
+        };
+        let titles = |keys: &[u64], ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, cx| {
+                (keys.iter())
+                    .map(|k| ws.tab_title(&ws.tabs[ws.tab_index(*k).expect("tab")], cx))
+                    .collect::<Vec<_>>()
+            })
+        };
+        let a = add("root@db1.example.test", &ws, cx);
+        assert_eq!(titles(&[a], &ws, cx), ["db1.example.test"]);
+        // The strip: who and where whole, 24 px high, in a tab of one pane, renamed or not, and in a split.
+        let strip = |what: &str, cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            for part in ["strip-user", "strip-text"] {
+                assert!(cx.debug_bounds(part).is_some(), "{what}: {part}");
+            }
+            let row = cx.debug_bounds("strip-row").expect("strip");
+            assert_eq!(row.size.height, px(size::IDENTITY_STRIP), "{what}");
+        };
+        strip("one pane", cx);
+        let grid = |ws: &Entity<Workspace>, cx: &mut VisualTestContext| {
+            ws.read_with(cx, |ws, cx| {
+                let Tab::Terminal(t) = &ws.tabs[ws.tab_index(a).expect("tab")] else {
+                    panic!("terminal")
+                };
+                t.panes[0].view.read(cx).grid_size()
+            })
+        };
+        let before = grid(&ws, cx);
+        ws.update(cx, |ws, cx| {
+            ws.tab_names.insert(a, "mine".into());
+            cx.notify();
+        });
+        strip("renamed", cx);
+        assert_eq!(grid(&ws, cx), before, "nothing resized");
+        ws.update(cx, |ws, _| ws.tab_names.remove(&a));
+        let twin = add("root@db1.example.test", &ws, cx);
+        assert_eq!(
+            titles(&[a, twin], &ws, cx),
+            ["db1.example.test", "db1.example.test (2)"]
+        );
+        ws.read_with(cx, |ws, cx| {
+            let tab = &ws.tabs[ws.tab_index(twin).expect("tab")];
+            let Tab::Terminal(t) = tab else {
+                panic!("terminal")
+            };
+            assert_eq!(
+                ws.one_pane_tooltip(tab, t, cx),
+                "db1.example.test (2) \u{2014} root@db1.example.test"
+            );
+        });
+        ws.update(cx, |ws, _| ws.remove_tab(ws.tab_index(twin).expect("tab")));
+        let other = add("deploy@db1.example.test", &ws, cx);
+        assert_eq!(
+            titles(&[a, other], &ws, cx),
+            ["root@db1.example.test", "deploy@db1.example.test"]
+        );
+        // Another port is another host: nothing to tell apart.
+        let port = add("backup@db1.example.test:2222", &ws, cx);
+        assert_eq!(titles(&[port], &ws, cx), ["db1.example.test:2222"]);
+        ws.update_in(cx, |ws, window, cx| {
+            let v = parked_as(
+                Identity::Ssh(crate::connect::parse("ops@web1.example.test").expect("target")),
+                b"",
+                cx,
+            );
+            let p = ws.wire_pane(v, None, window, cx);
+            let i = ws.tab_index(other).expect("tab");
+            let Tab::Terminal(t) = &mut ws.tabs[i] else {
+                panic!("terminal")
+            };
+            t.panes.push(p);
+            ws.activate(i, window, cx);
+        });
+        strip("split", cx);
+    }
+
+    /// TAB_LOOK_R1 M4, S4: one mark, on the active tab's pill, right of the environment band and short of the pill's end;
+    /// no tab changes its width when it becomes active; the status bar repeats neither "SSH" nor a constant.
+    #[test]
+    fn the_active_tab_is_marked_and_no_tab_changes_width() {
+        in_profile("workspace::pane_menu_ui_tests::tab_mark_child");
+    }
+
+    #[gpui::test]
+    #[ignore = "runs in a throw-away profile, started by the_active_tab_is_marked_and_no_tab_changes_width"]
+    fn tab_mark_child(cx: &mut TestAppContext) {
+        let (ws, cx) = open(cx, 0);
+        cx.simulate_resize(gpui::size(px(1280.0), px(800.0)));
+        let keys = ws.update(cx, |ws, cx| {
+            ["PROD", "STG"].map(|env| {
+                super::close_guard_ui_tests::live_tab(ws, &env.to_lowercase(), Some(env), cx)
+            })
+        });
+        let mut widths = Vec::new();
+        for key in keys {
+            ws.update_in(cx, |ws, window, cx| {
+                ws.activate(ws.tab_index(key).expect("tab"), window, cx)
+            });
+            cx.run_until_parked();
+            let at = |k: u64, cx: &mut VisualTestContext| {
+                let i = ws.read_with(cx, |ws, _| ws.tab_index(k).expect("tab"));
+                let bounds = |s: &str, cx: &mut VisualTestContext| {
+                    cx.debug_bounds(Box::leak(format!("{s}-{i}").into_boxed_str()))
+                };
+                (
+                    bounds("tab-pill", cx).expect("pill"),
+                    bounds("tab-mark", cx),
+                )
+            };
+            for k in keys {
+                let (pill, mark) = at(k, cx);
+                assert_eq!(mark.is_some(), k == key, "only the active tab");
+                let Some(mark) = mark else { continue };
+                // The band is 4 px in and 3 px wide.
+                assert!(mark.left() >= pill.left() + px(10.0), "{mark:?} {pill:?}");
+                assert!(mark.right() < pill.right() && mark.bottom() <= pill.bottom());
+                assert!(
+                    mark.size.width < pill.size.width - px(16.0),
+                    "never full width"
+                );
+            }
+            widths.push(keys.map(|k| at(k, cx).0.size.width));
+        }
+        assert_eq!(widths[0], widths[1], "no tab changes its width");
+        assert!(cx.debug_bounds("status-size").is_some(), "cols and rows");
+        let src = include_str!("workspace.rs");
+        let bar = &src[src.find("    fn status_bar(").expect("status bar")..];
+        let bar = &bar[..bar.find("Some(Tab::Cold(t))").expect("its tabs")];
+        assert!(!bar.contains("\"UTF-8\"") && !bar.contains("\"SSH\""));
+        assert!(
+            bar.contains("env_plate(&env, true)"),
+            "PROD stays (UI_SPEC §5)"
+        );
     }
 
     /// The Files list's menu (usability review 2026-12-25): it owns the keyboard while open, greyed rows are skipped and

@@ -547,6 +547,20 @@ mod tests {
         }
     }
 
+    /// TAB_LOOK_R1 M4: the active tab's mark is what tells it from the others without reading, so it has the 3:1 of a
+    /// state signal on the pill's fill (`tab_look`), also in the neutral role of the window behind.
+    #[test]
+    fn the_active_tab_mark_is_visible_in_every_theme() {
+        for t in [Theme::Dark, Theme::Light, Theme::HighContrast] {
+            for front in [true, false] {
+                let p = crate::tab_look::pill(t, true, false, false, front);
+                let (mark, _) = p.mark.expect("a mark");
+                let v = ratio(resolve(t, mark), resolve(t, p.fill.expect("a fill")));
+                assert!(v >= 3.0, "{t:?}, in front {front}: {v:.2}");
+            }
+        }
+    }
+
     #[test]
     fn every_theme_meets_contrast_on_every_plane() {
         let roles = [
