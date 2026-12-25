@@ -7,8 +7,7 @@ const WORTH: usize = 60;
 /// Where the first sentence of `help` ends (a byte index), when enough follows it to fold the rest away.
 pub(crate) fn first_sentence(help: &str) -> Option<usize> {
     let mut word = 0; // characters since the last space
-    let mut chars = help.char_indices().peekable();
-    while let Some((i, c)) = chars.next() {
+    for (i, c) in help.char_indices() {
         let end = i + c.len_utf8();
         let stop = match c {
             '。' | '！' | '？' => true,
