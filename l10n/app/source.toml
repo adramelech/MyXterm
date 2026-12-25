@@ -20244,6 +20244,11 @@ kind = "plain"
 src = "log folder: use a full path, ~/…, or a folder inside the app log folder"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.fbb43d67d1ecce1d]
+kind = "plain"
+src = "Sound stopped after an error in the sound channel. Reconnect to try again."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.fbb50a503203a26b]
 kind = "plain"
 src = "No key? Leave this as it is: the password is asked for when you connect. Named logins are in Tools > Credentials."

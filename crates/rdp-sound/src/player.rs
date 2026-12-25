@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 /// How the sound of this session is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Status {
-    /// The server has not opened a sound channel (yet), or it was switched off after an error.
+    /// The server has no sound channel open.
     Off,
     /// Formats are agreed; sound plays when the server sends it.
     Ready,
@@ -22,6 +22,8 @@ pub enum Status {
     NoFormat,
     /// This computer has no sound output that works. Tried again with a later sound.
     NoDevice,
+    /// The channel was switched off after an error. Only a new connection brings sound back.
+    Stopped,
 }
 
 /// Which channel the server speaks on. Servers use one of them; both feed the same player.
@@ -62,12 +64,34 @@ impl Default for Timing {
     }
 }
 
-/// Longer blocks count as this long: what the buffer grows to is bounded, whatever a server sends.
-const LONGEST_BLOCK_MS: u32 = 300;
+/// Longer blocks count as this long: what the buffer grows to is bounded, whatever a server sends. One message holds
+/// 372 ms of 44.1 kHz stereo.
+const LONGEST_BLOCK_MS: u32 = 400;
+/// Block lengths are rounded up to steps of this, so that small differences change nothing.
+const BLOCK_STEP_MS: u32 = 20;
+/// The block length that counts is the longest of at least this many blocks back, at most twice as many.
+const BLOCKS: u32 = 50;
 
 const LANE_OFF: u8 = 0;
 const LANE_READY: u8 = 1;
 const LANE_NO_FORMAT: u8 = 2;
+const LANE_STOPPED: u8 = 3;
+
+/// One opening of a channel, from [`Player::attach`]. A channel that is gone can't change what a later one says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ticket {
+    lane: Lane,
+    number: u64,
+}
+
+/// A lane's state in the low byte, the number of the opening it belongs to (0: none) above it.
+fn packed(number: u64, state: u8) -> u64 {
+    number << 8 | u64::from(state)
+}
+
+fn state_of(lane: u64) -> u8 {
+    lane.to_le_bytes()[0]
+}
 
 const CLOSED: u8 = 0;
 const OPENING: u8 = 1;
@@ -77,10 +101,15 @@ pub(crate) struct Shared {
     pub(crate) ring: Ring,
     /// Frames per second of what is in the ring (0: nothing was played yet).
     rate: AtomicU32,
-    /// Frames of the longest block received at this rate, up to [`LONGEST_BLOCK_MS`].
+    /// Frames of the longest recent block at this rate, up to [`LONGEST_BLOCK_MS`]: of this group of [`BLOCKS`], of
+    /// the group before, and how many this group has. Written by the network side only.
     block: AtomicU32,
+    block_before: AtomicU32,
+    blocks: AtomicU32,
     muted: AtomicBool,
-    lanes: [AtomicU8; 2],
+    lanes: [AtomicU64; 2],
+    /// Openings of channels so far.
+    tickets: AtomicU64,
     device: AtomicU8,
     /// The open device reported that it is gone.
     lost: AtomicBool,
@@ -89,6 +118,8 @@ pub(crate) struct Shared {
     /// When a sample was last audible, and before when the device isn't tried again (ms since `start`).
     heard: AtomicU64,
     retry_at: AtomicU64,
+    /// Audible blocks so far.
+    sounds: AtomicU64,
     start: Instant,
     timing: Timing,
     changed: Box<dyn Fn() + Send + Sync>,
@@ -108,7 +139,31 @@ impl Shared {
     }
 
     pub(crate) fn block(&self) -> u32 {
-        self.block.load(Ordering::Acquire)
+        let longest = self.block.load(Ordering::Acquire);
+        longest.max(self.block_before.load(Ordering::Acquire))
+    }
+
+    /// A block of `frames` came.
+    fn note_block(&self, frames: u32, rate: u32) {
+        let step = (rate / 1000 * BLOCK_STEP_MS).max(1);
+        let frames = frames
+            .min(rate.saturating_mul(LONGEST_BLOCK_MS) / 1000)
+            .next_multiple_of(step);
+        let n = self.blocks.load(Ordering::Relaxed);
+        if n < BLOCKS {
+            self.blocks.store(n + 1, Ordering::Relaxed);
+            self.block.fetch_max(frames, Ordering::AcqRel);
+        } else {
+            self.blocks.store(1, Ordering::Relaxed);
+            let last = self.block.load(Ordering::Relaxed);
+            self.block_before.store(last, Ordering::Release);
+            self.block.store(frames, Ordering::Release);
+        }
+    }
+
+    /// The device is closed, or about to be.
+    pub(crate) fn closed(&self) -> bool {
+        self.device.load(Ordering::Acquire) == CLOSED
     }
 
     pub(crate) fn muted(&self) -> bool {
@@ -124,13 +179,15 @@ impl Shared {
     }
 
     fn status(&self) -> Status {
-        let lanes = [&self.lanes[0], &self.lanes[1]].map(|l| l.load(Ordering::Acquire));
+        let lanes = [&self.lanes[0], &self.lanes[1]].map(|l| state_of(l.load(Ordering::Acquire)));
         if lanes.contains(&LANE_READY) {
             if self.no_device.load(Ordering::Acquire) {
                 Status::NoDevice
             } else {
                 Status::Ready
             }
+        } else if lanes.contains(&LANE_STOPPED) {
+            Status::Stopped
         } else if lanes.contains(&LANE_NO_FORMAT) {
             Status::NoFormat
         } else {
@@ -199,13 +256,17 @@ impl Player {
             ring: Ring::new(),
             rate: AtomicU32::new(0),
             block: AtomicU32::new(0),
+            block_before: AtomicU32::new(0),
+            blocks: AtomicU32::new(0),
             muted: AtomicBool::new(muted),
-            lanes: [AtomicU8::new(LANE_OFF), AtomicU8::new(LANE_OFF)],
+            lanes: [AtomicU64::new(0), AtomicU64::new(0)],
+            tickets: AtomicU64::new(0),
             device: AtomicU8::new(CLOSED),
             lost: AtomicBool::new(false),
             no_device: AtomicBool::new(false),
             heard: AtomicU64::new(0),
             retry_at: AtomicU64::new(0),
+            sounds: AtomicU64::new(0),
             start: Instant::now(),
             timing,
             changed: Box::new(changed),
@@ -236,29 +297,72 @@ impl Player {
         self.shared.ring.clear();
     }
 
-    /// The server's format list on `lane` was answered; `any`: with at least one format.
-    pub fn negotiated(&self, lane: Lane, any: bool) {
-        self.lane(lane, if any { LANE_READY } else { LANE_NO_FORMAT });
+    /// The server opens a channel on `lane`. `None`: one is open there already, and a second one gets nothing.
+    pub fn attach(&self, lane: Lane) -> Option<Ticket> {
+        let number = self.shared.tickets.fetch_add(1, Ordering::Relaxed) + 1;
+        // A lane that was stopped says so until formats are agreed on the new channel.
+        self.lane_slot(lane)
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |now| {
+                (now >> 8 == 0).then(|| packed(number, state_of(now)))
+            })
+            .ok()
+            .map(|_| Ticket { lane, number })
     }
 
-    /// `lane` is closed, or switched off after an error.
-    pub fn detached(&self, lane: Lane) {
-        self.lane(lane, LANE_OFF);
+    /// The server's format list on this channel was answered; `any`: with at least one format.
+    pub fn negotiated(&self, ticket: Ticket, any: bool) {
+        let state = if any { LANE_READY } else { LANE_NO_FORMAT };
+        self.set_lane(ticket, |_| packed(ticket.number, state));
     }
 
-    fn lane(&self, lane: Lane, v: u8) {
-        let l = match lane {
+    /// The channel is switched off after an error: said until the next connection.
+    pub fn stopped(&self, ticket: Ticket) {
+        self.set_lane(ticket, |_| packed(ticket.number, LANE_STOPPED));
+    }
+
+    /// The channel is closed.
+    pub fn detached(&self, ticket: Ticket) {
+        self.set_lane(ticket, |state| {
+            packed(
+                0,
+                if state == LANE_STOPPED {
+                    state
+                } else {
+                    LANE_OFF
+                },
+            )
+        });
+    }
+
+    fn lane_slot(&self, lane: Lane) -> &AtomicU64 {
+        match lane {
             Lane::Static => &self.shared.lanes[0],
             Lane::Dynamic => &self.shared.lanes[1],
-        };
-        if l.swap(v, Ordering::AcqRel) != v {
+        }
+    }
+
+    /// Changes the lane, unless it belongs to another opening by now.
+    fn set_lane(&self, ticket: Ticket, to: impl Fn(u8) -> u64) {
+        let r =
+            self.lane_slot(ticket.lane)
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |now| {
+                    (now >> 8 == ticket.number).then(|| to(state_of(now)))
+                });
+        if let Ok(old) = r
+            && state_of(old) != state_of(to(state_of(old)))
+        {
             (self.shared.changed)();
         }
     }
 
-    /// Nothing received so far is played any more (a new connection takes over).
-    pub fn clear(&self) {
+    /// A new connection takes over: nothing received so far is played any more, and the old channels are gone.
+    pub fn new_connection(&self) {
         self.shared.ring.clear();
+        for lane in &self.shared.lanes {
+            if state_of(lane.swap(0, Ordering::AcqRel)) != LANE_OFF {
+                (self.shared.changed)();
+            }
+        }
     }
 
     /// One block of sound. Never waits for the device.
@@ -271,11 +375,13 @@ impl Player {
             // What is left of the old rate would play at the wrong pitch.
             s.ring.clear();
             s.block.store(0, Ordering::Release);
+            s.block_before.store(0, Ordering::Release);
+            s.blocks.store(0, Ordering::Relaxed);
             s.rate.store(format.rate, Ordering::Release);
         }
         let frames = u32::try_from(pcm.len() / format.frame_bytes()).unwrap_or(u32::MAX);
-        let longest = format.rate.saturating_mul(LONGEST_BLOCK_MS) / 1000;
-        s.block.fetch_max(frames.min(longest), Ordering::AcqRel);
+        s.note_block(frames, format.rate);
+        let begin = s.ring.end();
         let audible = s.ring.push(pcm, format.channels);
         if s.muted() {
             // Muted while this block was being written.
@@ -283,15 +389,14 @@ impl Player {
             return;
         }
         if !audible {
-            if s.device.load(Ordering::Acquire) == CLOSED {
-                // Silence doesn't open the device and isn't kept for it.
-                s.ring.clear();
-            }
+            // Silence doesn't open the device; the first sound after it drops it (below).
             return;
         }
         let now = s.now();
-        s.heard.store(now, Ordering::Release);
-        let state = s.device.load(Ordering::Acquire);
+        // SeqCst, as in `stay_open`: either this sees the device closed, or the player thread sees this sound.
+        s.heard.store(now, Ordering::SeqCst);
+        s.sounds.fetch_add(1, Ordering::SeqCst);
+        let state = s.device.load(Ordering::SeqCst);
         let lost = s.lost.load(Ordering::Acquire);
         if state == OPENING || (state == OPEN && !lost) {
             return;
@@ -300,7 +405,16 @@ impl Player {
             s.ring.clear();
             return;
         }
-        s.bell().open = true;
+        let mut bell = s.bell();
+        if s.device.load(Ordering::Acquire) == OPENING {
+            return;
+        }
+        if !bell.open && s.device.load(Ordering::Acquire) == CLOSED {
+            // The silence of the last sound isn't played again before this one.
+            s.ring.clear_before(begin);
+        }
+        bell.open = true;
+        drop(bell);
         s.ring_bell.notify_one();
     }
 
@@ -340,9 +454,9 @@ fn keep<O: Output>(source: &Source, mut output: O) {
                 return;
             }
             bell.open = false;
+            s.lost.store(false, Ordering::Release);
+            s.device.store(OPENING, Ordering::Release);
         }
-        s.lost.store(false, Ordering::Release);
-        s.device.store(OPENING, Ordering::Release);
         let stream = match output.open(source) {
             Ok(stream) => stream,
             Err(Unavailable) => {
@@ -361,7 +475,8 @@ fn keep<O: Output>(source: &Source, mut output: O) {
         drop(stream);
         match end {
             End::Quit => return,
-            End::Silence => s.ring.clear(),
+            // Already closed for the network side; what arrived meanwhile has rung.
+            End::Silence => continue,
             // Headphones pulled in the middle of a sound: the default output is opened again at once. A device that
             // is lost right after it was opened counts as a failure, so this can't become a loop.
             End::Lost if Duration::from_millis(s.now() - opened) >= s.timing.retry => {
@@ -396,14 +511,23 @@ fn stay_open(s: &Shared, opened: u64) -> End {
         if std::mem::take(&mut bell.open) && s.lost.load(Ordering::Acquire) {
             return End::Lost;
         }
+        // Counted before `heard` is read (a wave writes them the other way round), so none slips between the two.
+        let sounds = s.sounds.load(Ordering::SeqCst);
         let until = s
             .heard
-            .load(Ordering::Acquire)
+            .load(Ordering::SeqCst)
             .max(opened)
             .saturating_add(silence);
         let now = s.now();
         if now >= until {
-            return End::Silence;
+            // Closed before the device is let go, which takes a while: a sound in that time rings for the next one.
+            s.device.store(CLOSED, Ordering::SeqCst);
+            if s.sounds.load(Ordering::SeqCst) == sounds {
+                return End::Silence;
+            }
+            // A sound came at the last moment and still found the device open.
+            s.device.store(OPEN, Ordering::SeqCst);
+            continue;
         }
         bell = s
             .ring_bell
@@ -422,7 +546,10 @@ mod tests {
     /// Plays whatever is there, without a jitter buffer.
     pub(crate) struct Plain;
     impl Playout for Plain {
-        fn restart(&mut self, _rate: u32, _block: usize) {}
+        fn restart(&mut self, rate: u32, _block: usize) -> usize {
+            rate as usize * 150 / 1000
+        }
+        fn resize(&mut self, _block: usize) {}
         fn next(&mut self, buffered: usize, requested: usize) -> Step {
             if buffered >= requested {
                 Step::Play {
@@ -456,10 +583,13 @@ mod tests {
         dev: Arc<Mutex<Fake>>,
         opens: Arc<AtomicUsize>,
         closes: Arc<AtomicUsize>,
+        /// Closing the device takes as long as this is set.
+        slow: Arc<AtomicBool>,
     }
     struct Open(FakeOutput);
     impl Drop for Open {
         fn drop(&mut self) {
+            until("the driver", || !self.0.slow.load(Ordering::SeqCst));
             self.0.dev.lock().unwrap().feed = None;
             self.0.closes.fetch_add(1, Ordering::SeqCst);
         }
@@ -547,7 +677,7 @@ mod tests {
     #[test]
     fn the_device_opens_with_the_first_audible_wave_and_plays_it() {
         let (p, out, _) = player(LONG);
-        p.negotiated(Lane::Static, true);
+        p.negotiated(p.attach(Lane::Static).unwrap(), true);
         assert_eq!(p.status(), Status::Ready);
         p.wave(HD, &tone(480, 0));
         std::thread::sleep(Duration::from_millis(30));
@@ -620,7 +750,7 @@ mod tests {
             silence: Duration::from_secs(60),
             retry: Duration::from_millis(150),
         });
-        p.negotiated(Lane::Dynamic, true);
+        p.negotiated(p.attach(Lane::Dynamic).unwrap(), true);
         out.dev.lock().unwrap().broken = true;
         p.wave(HD, &tone(480, 5));
         until("the failure", || p.status() == Status::NoDevice);
@@ -646,7 +776,7 @@ mod tests {
             silence: Duration::from_secs(60),
             retry: Duration::from_millis(100),
         });
-        p.negotiated(Lane::Static, true);
+        p.negotiated(p.attach(Lane::Static).unwrap(), true);
         p.wave(HD, &tone(480, 5));
         until("open", || is_open(&p));
         // Lost right after opening: a failure, with its pause.
@@ -698,30 +828,123 @@ mod tests {
     #[test]
     fn a_device_that_opens_slowly_starts_near_the_present() {
         let (p, out, _) = player(LONG);
-        // One second arrives before the reader exists.
-        p.shared.rate.store(48_000, Ordering::SeqCst);
-        p.shared.ring.push(&tone(48_000, 5), 2);
-        p.wave(HD, &tone(480, 5));
+        // One second arrives before the device takes the first frame.
+        for _ in 0..100 {
+            p.wave(HD, &tone(480, 5));
+        }
         until("open", || is_open(&p));
         out.pull(1);
         let ms = p.latency().as_millis();
-        assert!((390..=400).contains(&ms), "{ms} ms");
+        assert!((140..=150).contains(&ms), "{ms} ms");
     }
 
     #[test]
     fn both_channels_make_one_status() {
         let (p, _, changes) = player(LONG);
         assert_eq!(p.status(), Status::Off);
-        p.negotiated(Lane::Static, false);
+        let (one, two) = (
+            p.attach(Lane::Static).unwrap(),
+            p.attach(Lane::Dynamic).unwrap(),
+        );
+        assert_eq!(p.status(), Status::Off, "nothing is agreed yet");
+        p.negotiated(one, false);
         assert_eq!(p.status(), Status::NoFormat);
-        p.negotiated(Lane::Dynamic, true);
+        p.negotiated(two, true);
         assert_eq!(p.status(), Status::Ready);
-        p.negotiated(Lane::Dynamic, true);
+        p.negotiated(two, true);
         assert_eq!(changes.load(Ordering::SeqCst), 2, "changes only");
-        p.detached(Lane::Dynamic);
+        p.detached(two);
         assert_eq!(p.status(), Status::NoFormat);
-        p.detached(Lane::Static);
+        p.detached(one);
         assert_eq!(p.status(), Status::Off);
+    }
+
+    #[test]
+    fn a_stopped_channel_says_so_until_the_next_connection() {
+        let (p, _, changes) = player(LONG);
+        let one = p.attach(Lane::Static).unwrap();
+        p.negotiated(one, true);
+        p.stopped(one);
+        assert_eq!(p.status(), Status::Stopped);
+        p.detached(one);
+        assert_eq!(p.status(), Status::Stopped, "closing it changes nothing");
+        // Opened again by the server: formats agreed is what counts.
+        let two = p.attach(Lane::Static).unwrap();
+        assert_eq!(p.status(), Status::Stopped);
+        p.negotiated(two, true);
+        assert_eq!(p.status(), Status::Ready);
+        p.stopped(two);
+        // A second channel that works wins.
+        let other = p.attach(Lane::Dynamic).unwrap();
+        p.negotiated(other, false);
+        assert_eq!(p.status(), Status::Stopped);
+        p.negotiated(other, true);
+        assert_eq!(p.status(), Status::Ready);
+        p.stopped(other);
+        let before = changes.load(Ordering::SeqCst);
+        p.new_connection();
+        assert_eq!(p.status(), Status::Off);
+        assert!(changes.load(Ordering::SeqCst) > before);
+    }
+
+    #[test]
+    fn a_channel_that_is_gone_changes_nothing() {
+        let (p, _, _) = player(LONG);
+        let old = p.attach(Lane::Dynamic).unwrap();
+        assert!(p.attach(Lane::Dynamic).is_none(), "one at a time");
+        p.negotiated(old, true);
+        p.new_connection();
+        let new = p.attach(Lane::Dynamic).expect("the old one is gone");
+        p.negotiated(new, true);
+        // The old connection's channel is dropped late.
+        p.stopped(old);
+        p.negotiated(old, false);
+        p.detached(old);
+        assert_eq!(p.status(), Status::Ready);
+        assert!(p.attach(Lane::Dynamic).is_none());
+        p.detached(new);
+        assert_eq!(p.status(), Status::Off);
+    }
+
+    #[test]
+    fn a_sound_while_the_device_closes_is_played() {
+        let (p, out, _) = player(Timing {
+            silence: Duration::from_millis(60),
+            retry: Duration::from_millis(10),
+        });
+        out.slow.store(true, Ordering::SeqCst);
+        p.wave(HD, &tone(480, 5));
+        until("open", || out.opens() == 1);
+        until("closing", || {
+            p.shared.device.load(Ordering::SeqCst) == CLOSED
+        });
+        assert_eq!(out.closes(), 0, "the driver is still at it");
+        assert!(out.pull(480).iter().all(|s| *s == 0), "not on the old one");
+        p.wave(HD, &tone(480, 9));
+        p.wave(HD, &tone(480, 0));
+        out.slow.store(false, Ordering::SeqCst);
+        until("open again", || out.opens() == 2 && is_open(&p));
+        assert!(out.pull(480).iter().all(|s| *s == 9), "from its start");
+    }
+
+    #[test]
+    fn the_block_length_follows_the_server_in_steps() {
+        let (p, _, _) = player(LONG);
+        let frames = |ms: u32| tone(48 * ms as usize, 5);
+        let block = || p.shared.block() / 48;
+        p.wave(HD, &frames(186));
+        assert_eq!(block(), 200, "rounded up");
+        p.wave(HD, &frames(199));
+        p.wave(HD, &frames(10));
+        assert_eq!(block(), 200);
+        for i in 0..100 {
+            assert_eq!(block(), if i < 98 { 200 } else { 20 }, "{i}");
+            p.wave(HD, &frames(20));
+        }
+        p.wave(HD, &frames(5000));
+        assert_eq!(block(), 400, "bounded");
+        p.wave(CD, &tone(441, 5));
+        assert_eq!(p.shared.block(), 880, "a new rate starts afresh");
     }
 
     #[test]

@@ -16,8 +16,9 @@
 //! offers NLA and TLS (the server picks, NLA when it can); the helper asks for the password only after the
 //! certificate is verified, on both paths, and on the TLS path the app releases it only after the user accepted TLS
 //! without NLA for that host ([`host_security`]); the app checks the order of everything the helper says
-//! ([`Sequence`]); no drive, microphone or printer channel is registered in the helper, the clipboard
-//! channel only while the session has one, the sound channels (playback) only when it asks for sound. Smart-card sign-in
+//! ([`Sequence`]); the helper offers no drive, printer or microphone (the device channel is registered with no device, and
+//! only in a session with sound), the clipboard channel only while the session has one, the sound channels (playback)
+//! only when it asks for sound. Smart-card sign-in
 //! code is in the helper's build (IronRDP's connector enables `sspi`'s `scard` feature) but unreachable: it only
 //! runs with smart-card credentials, which the helper never creates.
 

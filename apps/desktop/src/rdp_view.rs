@@ -1543,6 +1543,9 @@ impl RdpView {
             SoundState::NoDevice => SoundMark::None(tr!(
                 "No sound output was found on this computer. MyXterm tries again while the remote computer plays sound."
             )),
+            SoundState::Stopped => SoundMark::None(tr!(
+                "Sound stopped after an error in the sound channel. Reconnect to try again."
+            )),
             SoundState::Off | SoundState::Ready if muted => SoundMark::Muted,
             SoundState::Off => SoundMark::On(tr!(
                 "Sound is on, but the remote computer has no sound channel open right now."
@@ -6377,8 +6380,12 @@ mod pane_ui_tests {
         click(cx);
         assert_eq!(sent(&rdp, cx), ["Mute(false)"]);
 
-        // No format, no device: a quiet plate, never a card; the tab menu can still mute.
-        for s in [SoundState::NoFormat, SoundState::NoDevice] {
+        // No format, no device, an error: a quiet plate, never a card; the tab menu can still mute.
+        for s in [
+            SoundState::NoFormat,
+            SoundState::NoDevice,
+            SoundState::Stopped,
+        ] {
             cx.update(|_, cx| rdp.update(cx, |v, _| v.sound = s));
             redraw(|_| {}, cx);
             assert!(matches!(mark(cx), Some(SoundMark::None(_))), "{s:?}");

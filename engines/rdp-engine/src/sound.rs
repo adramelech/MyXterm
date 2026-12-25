@@ -5,21 +5,22 @@
 //! - only 16-bit PCM is advertised, so no decoder of `ironrdp-rdpsnd` ever runs; its lossy channel and UDP path are not
 //!   registered;
 //! - a message longer than any valid one ([`MAX_PDU`]) is not looked at;
-//! - an error in the channel's code switches sound off for this connection ([`Guarded`]) and never ends the desktop;
+//! - an error or a panic in the channel's code switches sound off for this connection ([`Guarded`]) and never ends the
+//!   desktop;
 //! - the reply to a format list has at most four formats, whatever the list's length.
 //!
 //! Nothing of this is registered in a session without sound, and the microphone is never offered.
 
+use crate::jitter::Jitter;
 use ironrdp_core::impl_as_any;
 use ironrdp_dvc::{DvcClientProcessor, DvcMessage, DvcProcessor};
-use ironrdp_pdu::PduResult;
 use ironrdp_pdu::gcc::ChannelName;
+use ironrdp_pdu::{PduResult, pdu_other_err};
 use ironrdp_rdpsnd::client::{Rdpsnd, RdpsndClientHandler, RdpsndDvc, RdpsndDvcState};
 use ironrdp_rdpsnd::pdu::{AudioFormat, PitchPdu, VolumePdu, WaveFormat};
-use ironrdp_rdpsnd::playout::{Period, PlayoutController, stretch};
 use ironrdp_svc::{SvcClientProcessor, SvcMessage, SvcProcessor};
 use myxterm_rdp::proto::{Command, SoundMode, SoundState};
-use myxterm_rdp_sound::{Format, Lane, Output, Player, Playout, Status, Step, Timing, choose};
+use myxterm_rdp_sound::{Format, Lane, Output, Player, Status, Ticket, Timing, choose};
 use std::borrow::Cow;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -27,12 +28,6 @@ use tokio::sync::Notify;
 
 /// The longest message of either channel: the 4-byte prolog and a body whose size is a 16-bit field.
 const MAX_PDU: usize = 4 + u16::MAX as usize;
-/// How much sound is kept ahead of the device: more hides more network jitter and lags further behind the picture.
-/// Proposed, not measured.
-const TARGET: Duration = Duration::from_millis(120);
-/// What is kept beyond one block of the server. Windows 10 sends 186 ms at a time: with less than a block in hand the
-/// sound runs dry before the next one comes.
-const MARGIN: Duration = Duration::from_millis(80);
 /// The app hears of a new state at most this often, however fast a server opens and closes its channel.
 pub const REPORT_EVERY: Duration = Duration::from_millis(500);
 /// After a handover the new server gets this long to open its sound channel before the app is told there is none.
@@ -74,33 +69,38 @@ impl Sound {
             Status::Ready => SoundState::Ready,
             Status::NoFormat => SoundState::NoFormat,
             Status::NoDevice => SoundState::NoDevice,
+            Status::Stopped => SoundState::Stopped,
         }
     }
 
     /// The processor for the static channel.
     pub fn static_channel(&self) -> Guarded<Rdpsnd> {
-        let channel = Rdpsnd::new(Box::new(self.handler(Lane::Static))).with_clock(clock());
-        self.guard(channel, Lane::Static)
+        self.guard(Lane::Static, |h| {
+            Rdpsnd::new(Box::new(h)).with_clock(clock())
+        })
     }
 
-    /// The processor for one opening of the dynamic channel.
+    /// The processor for one opening of the dynamic channel. Refused at its start while another one is open.
     pub fn dynamic_channel(&self) -> Guarded<RdpsndDvc> {
-        let state = RdpsndDvcState::new(Box::new(self.handler(Lane::Dynamic))).with_clock(clock());
-        self.guard(state.channel(), Lane::Dynamic)
+        self.guard(Lane::Dynamic, |h| {
+            RdpsndDvcState::new(Box::new(h))
+                .with_clock(clock())
+                .channel()
+        })
     }
 
-    fn handler(&self, lane: Lane) -> Handler {
-        Handler {
-            player: self.player.clone(),
-            lane,
-        }
-    }
-
-    fn guard<P>(&self, channel: P, lane: Lane) -> Guarded<P> {
+    fn guard<P>(&self, lane: Lane, channel: impl FnOnce(Handler) -> P) -> Guarded<P> {
+        let player = self.player.clone();
+        let ticket = player.attach(lane);
         Guarded {
-            channel: Some(channel),
-            player: self.player.clone(),
-            lane,
+            channel: ticket.map(|ticket| {
+                channel(Handler {
+                    player: player.clone(),
+                    ticket,
+                })
+            }),
+            player,
+            ticket,
         }
     }
 }
@@ -152,29 +152,6 @@ impl Switch {
     }
 }
 
-/// IronRDP's jitter and drift policy, as the player's.
-#[derive(Default)]
-struct Jitter(Option<PlayoutController>);
-
-impl Playout for Jitter {
-    fn restart(&mut self, rate: u32, block: usize) {
-        let block = Duration::from_micros(block as u64 * 1_000_000 / u64::from(rate.max(1)));
-        self.0 = Some(PlayoutController::new(rate, TARGET.max(block + MARGIN)));
-    }
-
-    fn next(&mut self, buffered: usize, requested: usize) -> Step {
-        match self.0.as_mut().map(|c| c.next_period(buffered, requested)) {
-            Some(Period::Play { skip, consume }) => Step::Play { skip, consume },
-            Some(Period::Underrun { consume }) => Step::Underrun { consume },
-            Some(Period::Silence) | None => Step::Silence,
-        }
-    }
-
-    fn stretch(&self, input: &[i16], output: &mut [i16]) {
-        stretch(input, 2, output);
-    }
-}
-
 fn pcm(f: Format) -> AudioFormat {
     let channels = u16::from(f.channels);
     AudioFormat {
@@ -192,7 +169,7 @@ fn pcm(f: Format) -> AudioFormat {
 #[derive(Debug)]
 struct Handler {
     player: Arc<Player>,
-    lane: Lane,
+    ticket: Ticket,
 }
 
 impl RdpsndClientHandler for Handler {
@@ -206,7 +183,7 @@ impl RdpsndClientHandler for Handler {
             let want = pcm(f);
             server.iter().any(|s| want.matches_for_negotiation(s))
         });
-        self.player.negotiated(self.lane, !formats.is_empty());
+        self.player.negotiated(self.ticket, !formats.is_empty());
         formats.into_iter().map(pcm).collect()
     }
 
@@ -234,18 +211,19 @@ impl RdpsndClientHandler for Handler {
     fn close(&mut self) {}
 }
 
-/// Keeps a sound channel's faults inside the channel: an error, or a message longer than any valid one, switches it
-/// off for this connection without a reply, and the desktop goes on.
+/// Keeps a sound channel's faults inside the channel: an error, a panic, or a message longer than any valid one,
+/// switches it off for this connection without a reply, and the desktop goes on.
 #[derive(Debug)]
 pub struct Guarded<P> {
     /// `None`: switched off.
     channel: Option<P>,
     player: Arc<Player>,
-    lane: Lane,
+    /// `None`: refused.
+    ticket: Option<Ticket>,
 }
 
 impl<P> Guarded<P> {
-    fn run<M>(
+    pub(crate) fn run<M>(
         &mut self,
         size: usize,
         f: impl FnOnce(&mut P) -> PduResult<Vec<M>>,
@@ -254,19 +232,27 @@ impl<P> Guarded<P> {
             return Ok(Vec::new());
         };
         if size <= MAX_PDU
-            && let Ok(replies) = f(channel)
+            && let Some(Ok(replies)) = myxterm_helper::contain(|| f(channel))
         {
             return Ok(replies);
         }
         self.channel = None;
-        self.player.detached(self.lane);
+        if let Some(t) = self.ticket {
+            self.player.stopped(t);
+        }
         Ok(Vec::new())
+    }
+
+    fn detach(&self) {
+        if let Some(t) = self.ticket {
+            self.player.detached(t);
+        }
     }
 }
 
 impl<P> Drop for Guarded<P> {
     fn drop(&mut self) {
-        self.player.detached(self.lane);
+        self.detach();
     }
 }
 
@@ -291,6 +277,10 @@ impl DvcProcessor for Guarded<RdpsndDvc> {
     }
 
     fn start(&mut self, channel_id: u32) -> PduResult<Vec<DvcMessage>> {
+        if self.ticket.is_none() {
+            // The server hears "no listener"; the channel that is open goes on.
+            return Err(pdu_other_err!("sound", "the channel is open already"));
+        }
         self.run(0, |c| c.start(channel_id))
     }
 
@@ -300,9 +290,9 @@ impl DvcProcessor for Guarded<RdpsndDvc> {
 
     fn close(&mut self, channel_id: u32) {
         if let Some(c) = &mut self.channel {
-            c.close(channel_id);
+            myxterm_helper::contain(|| c.close(channel_id));
         }
-        self.player.detached(self.lane);
+        self.detach();
     }
 }
 

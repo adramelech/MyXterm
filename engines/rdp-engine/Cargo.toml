@@ -69,6 +69,7 @@ myxterm-alsa-out = { path = "../../crates/alsa-out" }
 h264 = []
 
 [dev-dependencies]
+myxterm-alloc-count = { path = "../../crates/alloc-count" }
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
 
 [profile.release]

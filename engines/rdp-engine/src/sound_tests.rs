@@ -415,19 +415,19 @@ fn a_huge_message_switches_sound_off_and_nothing_else() {
     assert_eq!(sound.state(), SoundState::Ready);
     // One byte more than any valid message.
     assert!(c.send(&vec![0; 4 + 65_535 + 1]).is_empty());
-    assert_eq!(sound.state(), SoundState::Off);
+    assert_eq!(sound.state(), SoundState::Stopped);
     // Off for good on this connection: not even a new format list is answered.
     let list = ServerAudioOutputPdu::AudioFormat(ServerAudioFormatPdu {
         version: Version::V8,
         formats: windows(),
     });
     assert!(c.pdu(list).is_empty());
-    assert_eq!(sound.state(), SoundState::Off);
+    assert_eq!(sound.state(), SoundState::Stopped);
     let mut d = sound.dynamic_channel();
     d.start(1).unwrap();
     d.negotiate(windows());
     assert!(d.send(&vec![0; 8 << 20]).is_empty());
-    assert_eq!(sound.state(), SoundState::Off);
+    assert_eq!(sound.state(), SoundState::Stopped);
 }
 
 #[test]
@@ -560,6 +560,17 @@ fn a_session_with_sound_registers_playback_only() {
     );
     let mut drdynvc = super::dynamic_channels(false, Some(&sound)).0;
     assert_eq!(creation_status(&mut drdynvc, 1, DVC), 0);
+    // A second one while the first is open gets nothing, and the first goes on; closed, it may be opened again.
+    assert_ne!(creation_status(&mut drdynvc, 7, DVC), 0);
+    assert!(
+        sound
+            .player
+            .attach(myxterm_rdp_sound::Lane::Dynamic)
+            .is_none()
+    );
+    let close = ironrdp_dvc::pdu::DrdynvcServerPdu::Close(ironrdp_dvc::pdu::ClosePdu::new(1));
+    drdynvc.process(&encode_vec(&close).unwrap()).unwrap();
+    assert_eq!(creation_status(&mut drdynvc, 7, DVC), 0);
     // Neither the lossy channel nor the microphone's.
     for name in ["AUDIO_PLAYBACK_LOSSY_DVC", "AUDIO_INPUT"] {
         assert_ne!(creation_status(&mut drdynvc, 2, name), 0, "{name}");
@@ -575,10 +586,12 @@ fn a_handover_keeps_the_mute_state_and_the_player() {
     old.wave(0, 1, &tone(8820, 2, 5));
     until("the device", || device.is_open());
     sound.player.set_muted(true);
-    drop(old);
-    sound.player.clear();
+    sound.player.new_connection();
     let mut new = sound.static_channel();
     new.negotiate(vec![pcm(2, 48_000)]);
+    // The old connection's channel goes later than its successor comes.
+    drop(old);
+    assert_eq!(sound.state(), SoundState::Ready);
     new.wave(0, 1, &tone(9600, 2, 6));
     assert!(device.pull(300).iter().all(|s| *s == 0), "still muted");
     sound.player.set_muted(false);
@@ -612,6 +625,130 @@ fn long_blocks_play_without_a_gap() {
     assert!(first / 96 <= 400, "starts within 400 ms: {} ms", first / 96);
     let silent = all[first..].iter().filter(|s| **s == 0).count();
     assert_eq!(silent / 96, 0, "ms of silence in the middle");
+}
+
+/// Twenty seconds of blocks of `ms` each, `late` ms later than they should at most, to a device that opens `open` ms after
+/// the first. Returns when the sound starts, how much silence is in the middle, and how much waits on average in
+/// the last five seconds (ms).
+fn stream(ms: u32, late: [u32; 4], open: u32) -> (usize, usize, u32) {
+    let (sound, device) = session();
+    let mut c = sound.dynamic_channel();
+    c.negotiate(windows());
+    let frames = 44_100 * ms / 1000;
+    let block = tone(frames as usize, 2, 700);
+    let mut sent = 0u32;
+    let mut all = Vec::new();
+    let mut waiting = Vec::new();
+    for now in (0..20_000u32).step_by(10) {
+        while now >= sent * ms + late[sent as usize % 4] {
+            c.wave(0, sent as u8, &block);
+            sent += 1;
+        }
+        if sent > 0 && now >= open {
+            until("the device", || device.is_open());
+            all.extend(device.pull(10));
+            waiting.push(sound.player.latency().as_millis() as u32);
+        }
+    }
+    let first = all.iter().position(|s| *s != 0).expect("sound");
+    let silent = all[first..].iter().filter(|s| **s == 0).count();
+    let tail = &waiting[waiting.len() - 500..];
+    (
+        first / 96,
+        silent / 96,
+        tail.iter().sum::<u32>() / tail.len() as u32,
+    )
+}
+
+/// Every block length a server may choose, early, late and with a device that opens slowly: no gap, and no more sound in
+/// hand than half a block and the margin (120 ms at least), give or take the policy's own tolerance.
+#[test]
+fn no_block_length_leaves_a_gap_or_much_delay() {
+    let (mut least, mut most) = (u32::MAX, 0);
+    for ms in [10, 20, 60, 100, 150, 186, 250, 300, 370] {
+        for late in [[0; 4], [0, 25, 5, 30], [60, 0, 0, 60]] {
+            for open in [0, 60, 150, 300, 700] {
+                let (first, silent, waits) = stream(ms, late, open);
+                let what = format!("{ms} ms blocks, late {late:?}, device after {open} ms");
+                assert_eq!(silent, 0, "ms of silence: {what}");
+                assert!(first <= 200, "starts after {first} ms: {what}");
+                let target = (ms.next_multiple_of(20) / 2 + 80).max(120);
+                if ms == 186 {
+                    (least, most) = (least.min(waits), most.max(waits));
+                }
+                assert!(waits <= target * 5 / 4 + 15, "{waits} ms wait: {what}");
+            }
+        }
+    }
+    println!("186 ms blocks: {least} to {most} ms wait on average");
+}
+
+/// A server that changes its block length in the middle of the sound.
+#[test]
+fn a_new_block_length_doesnt_interrupt() {
+    let (sound, device) = session();
+    let mut c = sound.static_channel();
+    c.negotiate(windows());
+    let mut all = Vec::new();
+    let (mut at, mut n) = (0u32, 0u8);
+    for now in (0..20_000u32).step_by(10) {
+        while now >= at {
+            // 20 ms, then 180, then 60 and for the last seconds 20 again.
+            let ms = [20, 180, 60, 20][now as usize / 5000];
+            c.wave(0, n, &tone(441 * ms as usize / 10, 2, 700));
+            (at, n) = (at + ms, n.wrapping_add(1));
+        }
+        until("the device", || device.is_open());
+        all.extend(device.pull(10));
+    }
+    let first = all.iter().position(|s| *s != 0).expect("sound");
+    let silent = all[first..].iter().filter(|s| **s == 0).count();
+    // One gap is honest: nobody can know of the first long block before it is late.
+    assert!(silent / 96 <= 100, "{} ms of silence", silent / 96);
+    let after = &all[96 * 5400..];
+    assert!(after.iter().all(|s| *s != 0), "no gap once it is known");
+}
+
+/// The new length is taken over at a moment that has enough sound, never by a pause.
+#[test]
+fn a_new_block_length_waits_for_enough_sound() {
+    use myxterm_rdp_sound::{Playout as _, Step};
+    let mut j = crate::jitter::Jitter::default();
+    j.restart(48_000, 960);
+    let plays = |s| matches!(s, Step::Play { .. });
+    assert!(plays(j.next(6000, 480)), "120 ms are there");
+    j.resize(19_200);
+    for buffered in [4000, 3000, 2000] {
+        assert!(plays(j.next(buffered, 480)), "{buffered}");
+    }
+    assert!(plays(j.next(19_200, 480)));
+    // The new policy: 280 ms, so 2000 frames are what makes the sound slower, by one part in 200.
+    let slower = (0..100).any(|_| {
+        j.next(9000, 480)
+            == Step::Play {
+                skip: 0,
+                consume: 478,
+            }
+    });
+    assert!(slower);
+}
+
+/// A panic in the channel's code: sound says it stopped, the session gets an empty answer and goes on.
+#[test]
+fn a_panic_in_the_channel_switches_sound_off_and_nothing_else() {
+    let (sound, _device) = session();
+    let mut c = sound.static_channel();
+    c.negotiate(windows());
+    let out = c.run(1, |_| -> ironrdp_pdu::PduResult<Vec<u8>> {
+        panic!("as if IronRDP had one")
+    });
+    assert!(out.expect("never an error").is_empty());
+    assert_eq!(sound.state(), SoundState::Stopped);
+    assert!(c.wave(0, 1, &tone(480, 2, 5)).is_empty());
+    drop(c);
+    assert_eq!(sound.state(), SoundState::Stopped, "until a new connection");
+    sound.player.new_connection();
+    assert_eq!(sound.state(), SoundState::Off);
 }
 
 /// Mute takes effect on the thread that reads the pipe and is never queued.

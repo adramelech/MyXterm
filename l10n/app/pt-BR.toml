@@ -20666,6 +20666,11 @@ src = "log folder: use a full path, ~/…, or a folder inside the app log folder
 tgt = "pasta de logs: use um caminho completo, ~/… ou uma pasta dentro da pasta de logs do aplicativo"
 draft = "machine"
 
+[msg.fbb43d67d1ecce1d]
+src = "Sound stopped after an error in the sound channel. Reconnect to try again."
+tgt = "O som parou após um erro no canal de som. Reconecte para tentar de novo."
+draft = "machine"
+
 [msg.fbb50a503203a26b]
 src = "No key? Leave this as it is: the password is asked for when you connect. Named logins are in Tools > Credentials."
 tgt = "Sem chave? Deixe assim: a senha é pedida ao conectar. Logins com nome ficam em Ferramentas > Credenciais."

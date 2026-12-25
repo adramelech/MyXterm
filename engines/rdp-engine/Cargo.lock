@@ -1704,6 +1704,10 @@ name = "myxterm-alloc-cap"
 version = "0.1.0"
 
 [[package]]
+name = "myxterm-alloc-count"
+version = "0.1.0"
+
+[[package]]
 name = "myxterm-alsa-out"
 version = "0.1.0"
 dependencies = [
@@ -1748,6 +1752,7 @@ dependencies = [
  "ironrdp-svc",
  "ironrdp-tokio",
  "myxterm-alloc-cap",
+ "myxterm-alloc-count",
  "myxterm-alsa-out",
  "myxterm-helper",
  "myxterm-rdp",

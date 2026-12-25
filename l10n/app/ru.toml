@@ -20648,6 +20648,11 @@ src = "log folder: use a full path, ~/…, or a folder inside the app log folder
 tgt = "папка журналов: полный путь, ~/… или папка внутри папки журналов приложения"
 draft = "machine"
 
+[msg.fbb43d67d1ecce1d]
+src = "Sound stopped after an error in the sound channel. Reconnect to try again."
+tgt = "Звук остановлен после ошибки в звуковом канале. Подключитесь заново, чтобы попробовать ещё раз."
+draft = "machine"
+
 [msg.fbb50a503203a26b]
 src = "No key? Leave this as it is: the password is asked for when you connect. Named logins are in Tools > Credentials."
 tgt = "Нет ключа? Оставьте как есть: пароль спросят при подключении. Именованные учётные данные: «Инструменты» > «Учётные данные»."

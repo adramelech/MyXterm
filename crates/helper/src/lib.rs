@@ -9,7 +9,7 @@
 //!    screen, and an abort is a designed exit path); on Linux asks the kernel to kill it when the app's spawning
 //!    thread exits and stops at once if it was already orphaned; installs a panic hook that prints only where the
 //!    panic happened (never its message, which may hold server text) and ends the whole process, so a panicking
-//!    thread cannot leave a live process with a dead session.
+//!    thread cannot leave a live process with a dead session ([`contain`]: the one way around it).
 //! 2. [`spawn_commands`]: the stdin thread. It reads commands unbuffered (no library buffer keeps a copy of a
 //!    password frame) into a zeroizing scratch buffer, at most `max_frame` bytes each; sets the Disconnect flag
 //!    *before* the Disconnect is offered to the session (so the session can drop what waits in front of it:
@@ -29,6 +29,7 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::arithmetic_side_effects)]
 
+use std::cell::Cell;
 use std::io::{self, Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -117,12 +118,30 @@ pub fn die_with_parent() {
     }
 }
 
-/// A panic on any thread ends the whole process. Prints the location only: a panic message may hold server text.
+thread_local! {
+    /// Whether this thread is inside [`contain`].
+    static CONTAINED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Runs `f`; `None` if it panicked. The process goes on then, so only for a part it can do without (sound), which the
+/// caller switches off: whatever `f` had in its hands may be half done.
+pub fn contain<T>(f: impl FnOnce() -> T) -> Option<T> {
+    let outer = CONTAINED.replace(true);
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+    CONTAINED.set(outer);
+    result.ok()
+}
+
+/// A panic on any thread ends the whole process, except inside [`contain`]. Prints the location only: a panic message
+/// may hold server text.
 pub fn install_panic_hook(name: &'static str) {
     std::panic::set_hook(Box::new(move |info| {
         match info.location() {
             Some(l) => eprintln!("{name}: internal error at {}:{}", l.file(), l.line()),
             None => eprintln!("{name}: internal error"),
+        }
+        if CONTAINED.try_with(Cell::get).unwrap_or(false) {
+            return;
         }
         if DUMPS_OFF.load(Ordering::Acquire) {
             std::process::abort();

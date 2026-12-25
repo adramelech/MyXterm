@@ -23,5 +23,5 @@ mod ring;
 
 pub use feed::{Feed, Playout, Step, fill};
 pub use format::{Format, choose};
-pub use player::{Lane, Output, Player, Source, Status, Timing, Unavailable};
+pub use player::{Lane, Output, Player, Source, Status, Ticket, Timing, Unavailable};
 pub use ring::RING_FRAMES;

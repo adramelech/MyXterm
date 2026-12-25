@@ -303,7 +303,7 @@ impl SoundMode {
 /// How the session's sound is ([`Event::Sound`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SoundState {
-    /// The server has not opened a sound channel (yet), or the helper switched it off after an error in it.
+    /// The server has no sound channel open (yet).
     #[default]
     Off,
     /// Sound plays when the server sends it.
@@ -312,6 +312,8 @@ pub enum SoundState {
     NoFormat,
     /// This computer has no working sound output; tried again with a later sound.
     NoDevice,
+    /// The helper switched the sound off after an error in its channel, until the next connection.
+    Stopped,
 }
 
 impl SoundState {
@@ -321,6 +323,7 @@ impl SoundState {
             SoundState::Ready => 1,
             SoundState::NoFormat => 2,
             SoundState::NoDevice => 3,
+            SoundState::Stopped => 4,
         }
     }
     fn from_code(c: u8) -> Option<SoundState> {
@@ -329,6 +332,7 @@ impl SoundState {
             1 => SoundState::Ready,
             2 => SoundState::NoFormat,
             3 => SoundState::NoDevice,
+            4 => SoundState::Stopped,
             _ => return None,
         })
     }
@@ -1630,6 +1634,7 @@ mod tests {
             Event::Sound(SoundState::Ready),
             Event::Sound(SoundState::NoFormat),
             Event::Sound(SoundState::NoDevice),
+            Event::Sound(SoundState::Stopped),
             Event::ClipboardReady,
             Event::RemoteText("line1\r\nline2 ✓".into()),
             Event::RemoteText(String::new()),
@@ -1795,7 +1800,7 @@ mod tests {
         assert!(Event::decode(tag::CONNECTED, &[1, 0]).is_err());
         assert!(Event::decode(tag::FRAME_END, &[0]).is_err());
         assert!(Event::decode(tag::STAGE, &[9]).is_err());
-        for bad in [&[4][..], &[255], &[], &[1, 0]] {
+        for bad in [&[5][..], &[255], &[], &[1, 0]] {
             assert!(Event::decode(tag::SOUND, bad).is_err(), "{bad:?}");
         }
         for bad in [&[2][..], &[], &[1, 0]] {

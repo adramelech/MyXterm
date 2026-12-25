@@ -11,9 +11,6 @@ const STEP_FRAMES: usize = 1024;
 pub(crate) const DEVICE_RATES: std::ops::RangeInclusive<u32> = 8_000..=384_000;
 /// Input frames one step may take: 1024 frames at 8 kHz of a 48 kHz stream are 6144, plus the drift correction.
 const SCRATCH_FRAMES: usize = 8192;
-/// At most this much of what waited for the device plays when it starts, so that a device that opens slowly doesn't
-/// leave the sound behind the picture. Proposed, not measured.
-const START_BACKLOG_MS: usize = 400;
 
 /// What a [`Playout`] does with one device period.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,9 +25,12 @@ pub enum Step {
 
 /// The jitter and drift policy. Called in the device callback: it must not allocate, lock or wait.
 pub trait Playout: Send {
-    /// A stream of `rate` frames per second starts, or its blocks turn out longer: `block` frames arrive at once, and
-    /// then nothing for as long as they last.
-    fn restart(&mut self, rate: u32, block: usize);
+    /// A stream of `rate` frames per second starts. `block` frames arrive at once, and then nothing for as long as they
+    /// last. Returns how many frames may wait at the start: what is older is dropped, so that a device that opens
+    /// slowly doesn't leave the sound behind the picture.
+    fn restart(&mut self, rate: u32, block: usize) -> usize;
+    /// The blocks are longer or shorter now. No reason to interrupt the sound.
+    fn resize(&mut self, block: usize);
     /// `buffered` frames wait, the period needs `requested` of them.
     fn next(&mut self, buffered: usize, requested: usize) -> Step;
     /// Fits interleaved stereo `input` to the length of `output`.
@@ -45,7 +45,7 @@ pub struct Feed {
     device_rate: u32,
     /// The stream's rate the playout was started for (0: none yet).
     rate: u32,
-    /// The block length it was started for.
+    /// The block length it knows.
     block: u32,
     /// What the last division by the device rate left over, so rates don't drift apart by rounding.
     rest: u64,
@@ -88,6 +88,10 @@ impl Feed {
         let (from, mut buffered) = self.shared.ring.readable(self.position);
         self.position = from;
         let rate = self.shared.rate();
+        if self.shared.closed() {
+            // This device is being closed; what arrives now is for the next one.
+            return out.fill(0);
+        }
         if self.shared.muted() || rate == 0 {
             // Muted: what is there is thrown away, so unmuting never plays the past.
             self.position = from + buffered as u64;
@@ -96,16 +100,16 @@ impl Feed {
             return;
         }
         let block = self.shared.block();
-        if rate == self.rate && block > self.block {
+        if rate == self.rate && block != self.block {
             self.block = block;
-            self.playout.restart(rate, block as usize);
+            self.playout.resize(block as usize);
         }
         if rate != self.rate {
             self.rate = rate;
             self.block = block;
             self.rest = 0;
-            self.playout.restart(rate, block as usize);
-            let late = buffered.saturating_sub(rate as usize * START_BACKLOG_MS / 1000);
+            let most = self.playout.restart(rate, block as usize);
+            let late = buffered.saturating_sub(most);
             self.position += late as u64;
             buffered -= late;
         }

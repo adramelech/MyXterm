@@ -20244,6 +20244,11 @@ src = "log folder: use a full path, ~/…, or a folder inside the app log folder
 tgt = "日志文件夹：请使用完整路径、~/…，或应用日志文件夹内的文件夹"
 draft = "machine"
 
+[msg.fbb43d67d1ecce1d]
+src = "Sound stopped after an error in the sound channel. Reconnect to try again."
+tgt = "声音通道出错，声音已停止。请重新连接后再试。"
+draft = "machine"
+
 [msg.fbb50a503203a26b]
 src = "No key? Leave this as it is: the password is asked for when you connect. Named logins are in Tools > Credentials."
 tgt = "没有密钥？保持不变即可：连接时会询问密码。已命名的登录信息位于“工具 > 凭据”。"

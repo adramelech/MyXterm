@@ -9,6 +9,10 @@ use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 /// device that takes a while to open doesn't lose the start of a sound.
 pub const RING_FRAMES: usize = 1 << 16;
 
+/// One step of 16 bits is 90 dB below full scale, and what plain dither makes of silence: no reason to keep a device
+/// open. It is still played while the device is open.
+const INAUDIBLE: u16 = 1;
+
 pub(crate) struct Ring {
     frames: Box<[AtomicU32]>,
     /// Frames written since the start (never wraps in practice: 2^64 frames).
@@ -46,13 +50,14 @@ impl Ring {
     }
 
     /// Adds PCM bytes (`channels` 1 or 2; mono goes to both sides). Never waits: what the device hasn't taken in time
-    /// is overwritten, oldest first. An incomplete frame at the end is dropped. Returns whether any sample was not 0.
+    /// is overwritten, oldest first. An incomplete frame at the end is dropped. Returns whether any sample was louder
+    /// than [`INAUDIBLE`].
     pub(crate) fn push(&self, pcm: &[u8], channels: u8) -> bool {
         let start = self.write.load(Ordering::Relaxed);
         let mut at = start;
         let mut audible = false;
         let mut put = |l: i16, r: i16| {
-            audible |= l != 0 || r != 0;
+            audible |= l.unsigned_abs() > INAUDIBLE || r.unsigned_abs() > INAUDIBLE;
             self.frames[slot(at)].store(pack(l, r), Ordering::Relaxed);
             at += 1;
         };
@@ -74,6 +79,16 @@ impl Ring {
     pub(crate) fn clear(&self) {
         self.floor
             .fetch_max(self.write.load(Ordering::Acquire), Ordering::AcqRel);
+    }
+
+    /// Where the next block goes (for the writer).
+    pub(crate) fn end(&self) -> u64 {
+        self.write.load(Ordering::Acquire)
+    }
+
+    /// Nothing before `position` is played any more.
+    pub(crate) fn clear_before(&self, position: u64) {
+        self.floor.fetch_max(position, Ordering::AcqRel);
     }
 
     /// The first frame a reader at `position` can still have, and how many follow.
@@ -131,13 +146,18 @@ mod tests {
         r.taken(3);
         assert_eq!(r.waiting(), 0);
         // Mono to both sides; the odd byte at the end is dropped.
-        assert!(r.push(&[1, 0, 0xFF, 0xFF, 9], 1));
+        assert!(
+            !r.push(&[1, 0, 0xFF, 0xFF, 9], 1),
+            "one step is not audible"
+        );
         let mut out = [0i16; 4];
         r.copy(3, &mut out);
         assert_eq!(out, [1, 1, -1, -1]);
         assert_eq!(r.waiting(), 2);
         assert!(!r.push(&[0; 64], 2), "all zero is not audible");
         assert!(!r.push(&[], 2));
+        assert!(r.push(&[0, 0, 0, 0, 0, 0, 0xFE, 0xFF], 2), "two steps are");
+        assert!(r.push(&[0, 0x80], 1), "the lowest value");
         assert!(!r.push(&[1, 2, 3], 2), "less than a frame");
     }
 

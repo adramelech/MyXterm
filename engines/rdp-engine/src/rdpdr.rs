@@ -130,6 +130,21 @@ mod tests {
         for n in 0..ANNOUNCE.len() {
             assert!(answers(&ANNOUNCE[..n]).is_empty(), "{n}");
         }
+        // The other two cut anywhere: no answer without the whole header, and then always the same one.
+        for (m, answer) in [
+            (&b"rDPS\x05\0\0\0\x01\0\x08\0\x02\0\0\0"[..], 52),
+            (b"rDLU\0\0\0\0", 8),
+        ] {
+            for n in 0..=m.len() {
+                let got = answers(&m[..n]);
+                if n < 4 {
+                    assert!(got.is_empty(), "{n}");
+                } else {
+                    assert_eq!(got, answers(m), "{n}");
+                    assert_eq!((got.len(), got[0].len()), (1, answer));
+                }
+            }
+        }
         // The length of a message never changes the length of an answer.
         let mut long = ANNOUNCE.to_vec();
         long.resize(1 << 20, 0xFF);

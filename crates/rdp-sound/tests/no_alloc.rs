@@ -10,7 +10,10 @@ static GLOBAL: myxterm_alloc_count::Counting = myxterm_alloc_count::Counting;
 
 struct Plain;
 impl Playout for Plain {
-    fn restart(&mut self, _: u32, _block: usize) {}
+    fn restart(&mut self, rate: u32, _block: usize) -> usize {
+        rate as usize
+    }
+    fn resize(&mut self, _block: usize) {}
     fn next(&mut self, buffered: usize, requested: usize) -> Step {
         if buffered < requested {
             Step::Underrun { consume: buffered }

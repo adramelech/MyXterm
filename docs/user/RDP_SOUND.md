@@ -3,8 +3,9 @@
 An RDP tab can play what the remote computer plays. It is off until you turn it on for a session.
 
 Tried with one real server so far: Windows 10 (1809), from macOS, a 25-second test tone that arrived complete and
-played without a gap by the player's own log. Nobody has judged by ear yet, and Windows and Linux as your computer, xrdp and
-GNOME as the server are not tested. If something sounds wrong, please open an issue and name the server (Windows version, xrdp, GNOME Remote Desktop).
+played without a gap by the player's own log. That was before the last changes to the buffer and to error handling. Nobody
+has judged by ear yet: neither the sound itself nor how far it lags behind the picture. Windows and Linux as your computer,
+xrdp and GNOME as the server are not tested. If something sounds wrong, please open an issue and name the server (Windows version, xrdp, GNOME Remote Desktop).
 
 ## Turn it on
 
@@ -30,9 +31,12 @@ The strip then says **No sound**; the tooltip has the reason. The desktop works 
   22.05 kHz. Compressed formats are left out on purpose: no decoder ever sees data from the server.
 - **No sound output was found on this computer.** Plug in or choose an output device; MyXterm tries again while the
   remote computer plays something.
+- **Sound stopped after an error in the sound channel.** The server sent something the sound channel can't be read from, or
+  MyXterm has a bug there. Reconnect to try again, and please tell us if it comes back.
 - **Linux:** MyXterm uses the ALSA library `libasound.so.2`, which most desktops have. If it is missing, install it
   (`libasound2` or `libasound2t64` on Debian and Ubuntu, `alsa-lib` on Fedora and Arch). With PipeWire or PulseAudio, their
-  ALSA plugin is needed too (`pipewire-alsa` or `alsa-plugins-pulseaudio`; the names differ).
+  ALSA plugin is needed too (`pipewire-alsa` or `alsa-plugins-pulseaudio`; the names differ). MyXterm brings no copy of
+  this library. Nobody has tried sound on a real Linux desktop yet, so it is open whether these plugins work from MyXterm.
 - The strip says **Sound on** but you hear nothing: check the volume and the playback device inside the remote desktop. It
   should be called "Remote Audio" on Windows. xrdp needs its sound module (`pipewire-module-xrdp` or
   `pulseaudio-module-xrdp`) on the server.

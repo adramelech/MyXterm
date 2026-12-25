@@ -25,7 +25,8 @@
 //! Nothing here logs: no tracing subscriber is installed, so IronRDP's, sspi's and ironrdp-egfx's logs (which could
 //! name users or carry server-chosen values) go nowhere. Keep it that way. The clipboard channel is registered unless
 //! the session's clipboard is Off, the sound channels only if the session asks for sound (playback only, see `sound`).
-//! No drive, microphone, printer or smart-card channel is.
+//! No microphone channel is. The device channel (drives, printers, smart cards) is registered with no device in it, and
+//! only in a session with sound (`rdpdr`).
 //!
 //! Memory: the whole process has a ceiling (`alloc_cap`), the only `unsafe` code in the helper.
 
@@ -35,6 +36,7 @@ mod clipboard;
 mod gfx;
 #[cfg(test)]
 mod gfx_tests;
+mod jitter;
 mod rdpdr;
 mod redirect;
 #[cfg(test)]
@@ -922,7 +924,7 @@ async fn follow_handover(
     let next_clip = std::sync::Arc::new(std::sync::Mutex::new(clipboard::Shared::default()));
     if let Some(sound) = &leg.sound {
         // What the old connection still had to play belongs to the screen that is gone.
-        sound.player.clear();
+        sound.player.new_connection();
     }
     let mut connector = with_sound(
         with_clipboard(
