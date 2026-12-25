@@ -63,6 +63,8 @@ pub struct Caps {
     /// without asking (an interruption leaves an incomplete file under that name, and the message says so); replacing
     /// an existing file still needs the user's explicit in-place choice ([`crate::Event::NeedsDirectWrite`]).
     pub in_place_new: bool,
+    /// Reading can start in the middle of a file ([`RemoteFs::open_read_from`]).
+    pub read_from: bool,
 }
 
 /// What kind of entry a path names (not following links for `lstat`).
@@ -200,6 +202,10 @@ pub(crate) trait RemoteFs {
     async fn exists(&self, path: &str) -> Result<bool, FsError>;
 
     async fn open_read(&self, path: &str) -> Result<Self::Reader, FsError>;
+    /// The same after the first `offset` bytes; only asked where [`Caps::read_from`].
+    async fn open_read_from(&self, path: &str, _offset: u64) -> Result<Self::Reader, FsError> {
+        self.open_read(path).await
+    }
     /// After the reader returned end of file: the server's final word on the download (FTP: the 226 reply). The reader
     /// is kept by the caller and dropped where it always was.
     async fn finish_read(&self, reader: &mut Self::Reader) -> Result<(), FsError>;

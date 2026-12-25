@@ -166,6 +166,7 @@ impl FtpFs {
             concurrent_ops: false,
             utf8_names: f.utf8_names,
             in_place_new: false,
+            read_from: false,
         };
         Ok(FtpFs {
             conn: Arc::new(Mutex::new(Conn {

@@ -142,6 +142,7 @@ pub(super) async fn run<F: RemoteFs>(
                     room = false;
                 } else {
                     if let Some(t) = beside(&mut running, &mut done, l.prepare(t)).await {
+                        ctx.control.set_asked(t.id(), false);
                         l.running.push(t.clone());
                         running.push(Box::pin(copy(l.ctx, t)));
                     }
@@ -264,7 +265,10 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         if let Answer::Resolve { id, .. } | Answer::Edit { id, .. } = &a
             && self.running.iter().any(|t| t.id() == *id)
         {
-            self.early.entry(*id).or_insert(a);
+            // One that hasn't asked in this run gets no answer: it would be about a state nobody saw.
+            if control.has_asked(*id) {
+                self.early.entry(*id).or_insert(a);
+            }
             return;
         }
         match a {
@@ -410,25 +414,27 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
     /// Stalled transfers whose wait is over run before anything new.
     fn take_due(&mut self) {
         let now = tokio::time::Instant::now();
+        let mut due = Vec::new();
         self.later.retain(|(at, t)| {
-            let due = *at <= now;
-            if due {
-                self.rerun.push_back(t.clone());
+            let is = *at <= now;
+            if is {
+                due.push(t.clone());
             }
-            !due
+            !is
         });
+        for t in due.into_iter().rev() {
+            self.rerun.push_front(t);
+        }
     }
 
-    /// Whether `t` can't run beside what runs now.
+    /// Whether `t` can't run beside what runs now, or before what waits to be tried again: asked for later, it must
+    /// not write first and then be replaced by the older one (QUEUE2_FTPLAB_R1 B1).
     fn must_wait(&self, t: &TransferRequest) -> bool {
         let moving = |r: &TransferRequest| r.folder().is_some() && r.mode() == Mode::Move;
-        self.running.iter().any(|r| {
-            t.alone()
-                || r.alone()
-                || t.shares_file(r)
-                // Something asked for after moving a folder finds the folder moved.
-                || (t.folder().is_none() && moving(r))
-        })
+        // Something asked for after moving a folder finds the folder moved.
+        let clash = |r: &TransferRequest| t.shares_file(r) || (t.folder().is_none() && moving(r));
+        (self.running.iter()).any(|r| t.alone() || r.alone() || clash(r))
+            || self.later.iter().any(|(_, r)| clash(r))
     }
 
     /// Looks at what is about to run. `Some`: a file to copy; otherwise it was a folder (its walk starts) or it ended.
@@ -809,6 +815,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
         let ctx = self.ctx;
         let (id, name) = (t.id(), t.name());
         self.tries.remove(&id);
+        ctx.control.set_asked(id, false);
         let notify = ctx.notify;
         let Some(parent) = t.folder() else {
             ctx.control.finish(id);
@@ -851,13 +858,18 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                         verified: done.verified,
                         commit: done.commit,
                         source,
+                        continued: done.continued,
                     }
                 }
                 Err(Stop::Cancelled) => Event::TransferCancelled { id, name },
                 Err(Stop::Skipped(reason)) => Event::TransferSkipped { id, name, reason },
-                Err(Stop::Failed(message) | Stop::Stalled(message) | Stop::FailedKeep(message)) => {
-                    Event::TransferFailed { id, name, message }
-                }
+                Err(
+                    Stop::Failed(message)
+                    | Stop::Stalled(message)
+                    | Stop::Cut(message)
+                    | Stop::StartOver(message)
+                    | Stop::FailedKeep(message),
+                ) => Event::TransferFailed { id, name, message },
                 Err(Stop::NeedsDirect { target, reason }) => Event::NeedsDirectWrite {
                     id,
                     name,
@@ -901,7 +913,11 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                 match stop {
                     Stop::Cancelled => tree.summary.cancelled = true,
                     Stop::Skipped(_) => tree.summary.skipped += 1,
-                    Stop::Failed(m) | Stop::Stalled(m) | Stop::FailedKeep(m) => tree.error(format!("{name}: {m}")),
+                    Stop::Failed(m)
+                    | Stop::Stalled(m)
+                    | Stop::Cut(m)
+                    | Stop::StartOver(m)
+                    | Stop::FailedKeep(m) => tree.error(format!("{name}: {m}")),
                     Stop::NeedsDirect { reason, .. } => tree.error(format!(
                         "{name}: {reason}; nothing was written (in-place writes are chosen per file)"
                     )),
@@ -1294,8 +1310,16 @@ async fn copy_file<F: RemoteFs>(ctx: Ctx<'_, F>, t: &TransferRequest) -> Result<
             remote,
             local_dir,
             answer,
+            mode,
             ..
-        } => download(&ctx, remote, local_dir, *id, &name, *answer, strict).await,
+        } => {
+            let kind = match (strict, mode) {
+                (true, _) => DownloadKind::InFolder,
+                (false, Mode::Move) => DownloadKind::Moved,
+                (false, Mode::Copy) => DownloadKind::File,
+            };
+            download(&ctx, remote, local_dir, *id, &name, *answer, kind).await
+        }
         TransferRequest::Upload {
             id,
             local,

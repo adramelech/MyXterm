@@ -688,6 +688,7 @@ impl RemoteFs for ScpFs<'_> {
             concurrent_ops: true,
             utf8_names: true,
             in_place_new: true,
+            read_from: false,
         }
     }
 

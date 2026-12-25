@@ -1,0 +1,137 @@
+//! What interrupted downloads had received (TRANSFER_QUEUE_R1, build step 5): the next try goes on from there.
+//!
+//! The parts live above the engine, with whoever owns the connection, because the engine ends with the link. A part is
+//! only a head start, never trusted: a continued download is saved only when the whole file, read back from the disk,
+//! has the SHA-256 the server it is connected to now computes for its own file (M3). Where the server can't, or the two
+//! differ, the download starts from zero. That is also why nothing here says which server a part came from: a part of
+//! another one can cost time, not content.
+
+use super::*;
+use std::collections::VecDeque;
+
+/// Parts kept per connection; the oldest goes when there are more (S3).
+const MAX_PARTS: usize = 64;
+/// Less than this is received again sooner than it is checked.
+const MIN_PART: u64 = 1024 * 1024;
+
+/// The parts of one connection's interrupted downloads. Dropping it, or [`Kept::clear`], removes their files.
+#[derive(Debug, Default)]
+pub struct Kept(Mutex<VecDeque<Part>>);
+
+impl Kept {
+    /// Removes every part and its file.
+    pub fn clear(&self) {
+        let all = self.0.lock().map(|mut p| std::mem::take(&mut *p));
+        drop(all);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn len(&self) -> usize {
+        self.0.lock().map_or(0, |p| p.len())
+    }
+
+    pub(crate) fn put(&self, part: Part) {
+        let mut out = Vec::new();
+        if let Ok(mut parts) = self.0.lock() {
+            if let Some(i) = parts.iter().position(|p| p.is_for(&part.remote, &part.dir)) {
+                out.extend(parts.remove(i));
+            }
+            if parts.len() >= MAX_PARTS {
+                out.extend(parts.pop_front());
+            }
+            parts.push_back(part);
+        }
+        // Files are removed outside the lock.
+        drop(out);
+    }
+
+    /// The part of `remote` in `dir`, if the server's file still has the size and time it had. One of another version
+    /// is removed.
+    pub(crate) fn take(
+        &self,
+        remote: &str,
+        dir: &Path,
+        version: (u64, Option<u32>),
+    ) -> Option<Part> {
+        let part = {
+            let mut parts = self.0.lock().ok()?;
+            let i = parts.iter().position(|p| p.is_for(remote, dir))?;
+            parts.remove(i)?
+        };
+        (part.version == version).then_some(part)
+    }
+}
+
+/// One temporary file with the beginning of a download. Its handle stays open (S2): Windows can't tell by the path
+/// whether it is still the same file. Dropping it removes the file.
+#[derive(Debug)]
+pub(crate) struct Part {
+    pub remote: String,
+    /// Size and modification time of the server's file while this was read.
+    pub version: (u64, Option<u32>),
+    pub path: PathBuf,
+    pub id: FileId,
+    pub received: u64,
+    dir: PathBuf,
+    file: Option<std::fs::File>,
+}
+
+impl Part {
+    /// Keeps what `file` holds; `None` (the file is the caller's to remove) when it isn't worth it.
+    pub(crate) async fn keep(
+        remote: &str,
+        version: (u64, Option<u32>),
+        path: &Path,
+        id: FileId,
+        mut file: tokio::fs::File,
+    ) -> Option<Part> {
+        // Without a time a changed file of the same size would only be noticed at the very end.
+        version.1?;
+        let settled = tokio::time::timeout(CLEANUP_WAIT, file.flush()).await;
+        if !matches!(settled, Ok(Ok(()))) {
+            return None;
+        }
+        let received = file.metadata().await.ok()?.len();
+        if received < MIN_PART || received > version.0 || !still_ours(path, id).await {
+            return None;
+        }
+        Some(Part {
+            remote: remote.to_owned(),
+            version,
+            path: path.to_owned(),
+            id,
+            received,
+            dir: path.parent()?.to_owned(),
+            file: Some(file.into_std().await),
+        })
+    }
+
+    /// The open file, positioned after what it holds; from here on the caller removes it. `None`: it isn't what was
+    /// kept any more.
+    pub(crate) fn reopen(mut self) -> Option<(PathBuf, tokio::fs::File, FileId, u64)> {
+        use std::io::Seek;
+        let file = self.file.as_mut()?;
+        if !is_ours(&self.path, self.id) || file.metadata().ok()?.len() != self.received {
+            return None;
+        }
+        file.seek(std::io::SeekFrom::Start(self.received)).ok()?;
+        let file = tokio::fs::File::from_std(self.file.take()?);
+        Some((std::mem::take(&mut self.path), file, self.id, self.received))
+    }
+
+    fn is_for(&self, remote: &str, dir: &Path) -> bool {
+        self.remote == remote && self.dir == dir
+    }
+}
+
+fn is_ours(path: &Path, id: FileId) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_file() && file_id(&m) == id)
+}
+
+impl Drop for Part {
+    fn drop(&mut self) {
+        if self.file.take().is_some() && is_ours(&self.path, self.id) {
+            let _ = std::fs::remove_file(&self.path);
+        }
+    }
+}
