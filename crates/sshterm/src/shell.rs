@@ -12,7 +12,7 @@ use bytes::Bytes;
 use myxterm_ssh::TransportEnd;
 use myxterm_ssh::{
     ChannelCloseReason, ChannelEvent, ChannelReader, ChannelWriter, Connection, HopLabel, Pty,
-    X11Forwarding, X11Mode, X11Outcome, X11Status,
+    X11Forwarding, X11Mode, X11Outcome, X11Status, X11Why,
 };
 use myxterm_terminal::end::{EndKind, ended};
 use myxterm_terminal::{Size, Stream, StreamControl, StreamSpec};
@@ -349,10 +349,10 @@ fn note_x11(b: &UiBroker, held: Withheld) -> bool {
     .is_none()
 }
 
-/// Why X11 forwarding can't be used, and whether starting XQuartz would fix it.
+/// Why X11 forwarding can't be used.
 struct X11Unavailable {
     reason: String,
-    start_xquartz: bool,
+    why: X11Why,
 }
 
 /// Tests: the X server [`stream_spec`] uses instead of looking for one (a test machine may have none).
@@ -381,13 +381,16 @@ fn x11_forwarding(mode: X11Mode, broker: &Arc<UiBroker>) -> Result<X11Forwarding
             }));
             Ok(f)
         }
-        X11Status::Unavailable {
-            reason,
-            can_start_xquartz,
-        } => Err(X11Unavailable {
-            reason,
-            start_xquartz: can_start_xquartz,
-        }),
+        X11Status::Unavailable { reason, why } => Err(X11Unavailable { reason, why }),
+    }
+}
+
+/// The button of the note about a missing X server.
+fn x11_action(why: X11Why) -> Option<NoteAction> {
+    match why {
+        X11Why::XQuartzStopped => Some(NoteAction::StartXQuartz),
+        X11Why::NoServer => Some(NoteAction::GetXServer),
+        X11Why::Other => None,
     }
 }
 
@@ -431,7 +434,7 @@ async fn open_shell(
     match x11 {
         None => plain(pty).await,
         Some(Err(why)) => {
-            let action = why.start_xquartz.then_some(NoteAction::StartXQuartz);
+            let action = x11_action(why.why);
             b.note_with(
                 NoteLevel::Warn,
                 X11Outcome::Unavailable(why.reason).line(),
@@ -720,5 +723,20 @@ impl Write for ShellWrite {
 
     fn flush(&mut self) -> io::Result<()> {
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod x11_note_tests {
+    use super::*;
+
+    #[test]
+    fn each_reason_has_its_own_button() {
+        assert_eq!(x11_action(X11Why::NoServer), Some(NoteAction::GetXServer));
+        assert_eq!(
+            x11_action(X11Why::XQuartzStopped),
+            Some(NoteAction::StartXQuartz)
+        );
+        assert_eq!(x11_action(X11Why::Other), None);
     }
 }

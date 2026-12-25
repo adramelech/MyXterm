@@ -38,6 +38,8 @@ mod find_bar;
 mod paste_upload;
 #[path = "suggest_view.rs"]
 pub(crate) mod suggest_view;
+#[path = "x_offer.rs"]
+mod x_offer;
 #[path = "zmodem_card.rs"]
 mod zmodem_card;
 
@@ -684,6 +686,8 @@ pub struct TerminalView {
     /// Notes for this pane (engine notes, X11 status): a bar under the identity strip that pushes the terminal down,
     /// never drawn over its lines (PR #50 live test). Oldest dropped beyond [`MAX_NOTES`].
     notes: Vec<Note>,
+    /// The "no X server" card over the terminal's top right corner (`x_offer.rs`).
+    x_offer: bool,
     /// Built-in-engine SSH: keys typed while the connection is being made, sent once the shell is open (BUG-083).
     type_ahead: TypeAhead,
     /// Automatic reconnect (issue #327): where this pane is in it.
@@ -1418,6 +1422,7 @@ impl TerminalView {
             inputs: 0,
             sessions: 0,
             notes,
+            x_offer: false,
             type_ahead: TypeAhead::default(),
             auto: crate::auto_reconnect::Auto::Off,
             stop_focus: cx.focus_handle(),
@@ -1435,6 +1440,7 @@ impl TerminalView {
             trust_for_test: None,
         };
         view.attach_zmodem(cx);
+        view.look_for_x_server(cx);
         view
     }
 
@@ -1508,7 +1514,16 @@ impl TerminalView {
                 label: label.clone(),
             }),
             AuthEvent::Note(n) => {
-                push_note(&mut this.notes, n.clone());
+                // The card once per session; later tabs of it get the plain note.
+                let mut n = n.clone();
+                if n.action == Some(NoteAction::GetXServer) {
+                    n.action = None;
+                    if this.offer_x_server(cx) {
+                        cx.notify();
+                        return;
+                    }
+                }
+                push_note(&mut this.notes, n);
                 cx.notify();
             }
             AuthEvent::EditSession => cx.emit(TerminalEvent::EditSession),
@@ -2181,6 +2196,8 @@ impl TerminalView {
         self.title = identity.default_title();
         self.notes = initial_notes(&identity);
         self.identity = identity;
+        self.x_offer = false;
+        self.look_for_x_server(cx);
         self.tint_inputs = self.tint_inputs.wrapping_add(1);
         self.relevel_command_note();
         self.exited = false;
@@ -4819,8 +4836,9 @@ impl TerminalView {
         _window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self.notes.is_empty() {
+        if !self.notes.is_empty() || self.x_offer {
             self.notes.clear();
+            self.x_offer = false;
             cx.notify();
         }
     }
@@ -6968,6 +6986,7 @@ impl Render for TerminalView {
                     .when_some(self.link_status(), |d, o| d.child(o))
                     .when_some(self.suggest_overlay(cx), |d, o| d.child(o))
                     .when_some(self.auth.clone(), |d, a| d.child(a))
+                    .when(self.x_offer, |d| d.child(self.x_offer_card(cx)))
                     // Overlay: absolutely positioned, so the canvas bounds (and the grid) stay the same.
                     .when_some(self.find.clone(), |d, bar| {
                         d.child(

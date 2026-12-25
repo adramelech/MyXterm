@@ -501,14 +501,11 @@ impl SystemX11 {
                 notice: Some(grid_notice_available(name, &status.line())),
                 start_xquartz: false,
             },
-            myxterm_ssh::X11Status::Unavailable {
-                reason,
-                can_start_xquartz,
-            } => SystemX11 {
+            myxterm_ssh::X11Status::Unavailable { reason, why } => SystemX11 {
                 mode,
                 display: None,
                 notice: Some(grid_notice_unavailable(reason)),
-                start_xquartz: *can_start_xquartz,
+                start_xquartz: *why == myxterm_ssh::X11Why::XQuartzStopped,
             },
         }
     }
@@ -2296,7 +2293,7 @@ mod tests {
     fn system_x11_decisions() {
         let none = myxterm_ssh::X11Status::Unavailable {
             reason: "no X server".into(),
-            can_start_xquartz: false,
+            why: myxterm_ssh::X11Why::NoServer,
         };
         assert_eq!(
             SystemX11::decide(X11Forward::Off, &xquartz()),
@@ -2325,7 +2322,7 @@ mod tests {
         assert!(!n.start_xquartz);
         let stopped = myxterm_ssh::X11Status::Unavailable {
             reason: "XQuartz is installed but DISPLAY isn't set".into(),
-            can_start_xquartz: true,
+            why: myxterm_ssh::X11Why::XQuartzStopped,
         };
         let s = SystemX11::decide(X11Forward::Untrusted, &stopped);
         assert!(s.start_xquartz && s.display.is_none());

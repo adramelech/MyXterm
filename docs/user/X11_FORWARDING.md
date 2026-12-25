@@ -13,10 +13,48 @@ Turn on **X11 forwarding** in a session's Advanced settings to open graphical pr
 - **For untrusted forwarding (the default):** the `xauth` program on this computer too (XQuartz and Linux desktops
   include it; on Windows look for `xauth.exe` in the VcXsrv folder).
 
-When no X server is found the session still connects; the pane says why X11 isn't forwarded. On macOS, when `DISPLAY`
+When no X server is found the session still connects; the pane says why X11 isn't forwarded. On macOS and Windows,
+when none is installed or answering, a card over the terminal offers **How to get one** (once per session each time
+MyXterm runs; MyXterm downloads and starts nothing). On Windows, a VcXsrv or Xming that is installed but not started
+gets no card; an installed X410 isn't recognised, so the card appears while it isn't running. On macOS, when `DISPLAY`
 isn't set (before your first login after installing XQuartz), MyXterm uses the lowest `/tmp/.X11-unix/X<n>` that is a
 socket you own and that answers; another user's socket is never used. With system OpenSSH that socket is reached the
 same way as `DISPLAY=:0` in a shell would (OpenSSH has no owner check of its own).
+
+## Install an X server
+
+MyXterm doesn't download, install or start an X server for you (except **Start XQuartz**, when you press it).
+
+### macOS
+
+1. Install [XQuartz](https://www.xquartz.org).
+2. Start it once (or log out and back in).
+3. Reconnect the tab.
+
+### Windows
+
+- [VcXsrv](https://github.com/marchaesen/vcxsrv/releases), free. Its last release is from March 2025 and misses later
+  security fixes of X.Org, so forward X11 only from servers you trust.
+- [X410](https://x410.dev), paid, from the Microsoft Store.
+
+To start VcXsrv, run **XLaunch**:
+
+1. **Multiple windows**, display number `0`.
+2. **Start no client**.
+3. On **Extra settings**, leave **Disable access control** unchecked. Never check it, and never start VcXsrv with
+   `-ac`: any computer that reaches it could then read your keystrokes and screen.
+4. Finish, then reconnect the tab.
+
+VcXsrv listens on the network too, and XLaunch has no "this computer only" choice. Keep other computers out with the
+firewall: don't allow VcXsrv when Windows Defender Firewall asks, and in **Allow an app through Windows Defender
+Firewall** untick it if it is listed (the installer or an earlier start may have allowed it). Programs on this computer
+still connect. With access control on, any program on this computer can also use the display.
+
+These Windows steps were taken from VcXsrv's own texts and are **not tried by hand** with MyXterm; neither is X410.
+
+### Linux
+
+Your desktop session already has an X server (Xorg or XWayland).
 
 ## Untrusted or trusted
 

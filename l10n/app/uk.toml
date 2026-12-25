@@ -15763,6 +15763,11 @@ src = "Replacing keeps the content type, metadata and encryption settings of the
 tgt = "Під час заміни зберігаються тип вмісту, метадані та налаштування шифрування старого файлу, але не його теги."
 draft = "machine"
 
+[msg.a866681d0304e672]
+src = "No X server on this computer, so remote windows can't open. The session works without them."
+tgt = "На цьому комп’ютері немає X-сервера, тому вікна із сервера не відкриються. Сеанс працює й без них."
+draft = "machine"
+
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "Сеанс змінився після надання дозволу."
@@ -15896,6 +15901,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the session was edited. Press R."
 tgt = "Автопідключення зупинено: сеанс змінено. Натисніть R."
+draft = "machine"
+
+[msg.aa865f4d12618266]
+src = "How to get one"
+tgt = "Де його взяти"
 draft = "machine"
 
 [msg.aa8b67cf7097d363]

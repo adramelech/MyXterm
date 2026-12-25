@@ -460,6 +460,9 @@ pub enum NoteLevel {
 pub enum NoteAction {
     /// macOS: XQuartz is installed but not running (SSH-018): start it (`open -a XQuartz`).
     StartXQuartz,
+    /// macOS and Windows: no X server is installed or answering. The pane shows its own offer instead of this note,
+    /// once per session and app run.
+    GetXServer,
 }
 
 /// A non-blocking line for the pane (dismissible). Never contains a secret.

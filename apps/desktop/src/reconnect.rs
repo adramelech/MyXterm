@@ -164,6 +164,11 @@ impl Link {
     /// The saved session this pane shows (`None` for quick connect and default local tabs) and whether it is PROD.
     /// The session is set once when the pane is created and a reconnect never changes it; whether it is PROD
     /// follows the saved session ([`Link::set_prod`]).
+    /// The saved session the pane is bound to.
+    pub fn session(&self) -> Option<&str> {
+        self.session.as_deref()
+    }
+
     pub fn bind(&mut self, session: Option<String>, prod: bool) {
         self.session = session;
         self.prod = prod;

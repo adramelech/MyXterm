@@ -15447,6 +15447,11 @@ src = "Replacing keeps the content type, metadata and encryption settings of the
 tgt = "替换会保留旧文件的内容类型、元数据和加密设置，但不保留其标签。"
 draft = "machine"
 
+[msg.a866681d0304e672]
+src = "No X server on this computer, so remote windows can't open. The session works without them."
+tgt = "此计算机上没有 X 服务器，因此无法打开远程窗口。会话在没有它们的情况下仍可使用。"
+draft = "machine"
+
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "自授权以来，该会话已更改。"
@@ -15578,6 +15583,11 @@ draft = "machine"
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the session was edited. Press R."
 tgt = "自动重连已停止：会话已被编辑。按 R 键重连。"
+draft = "machine"
+
+[msg.aa865f4d12618266]
+src = "How to get one"
+tgt = "如何获取"
 draft = "machine"
 
 [msg.aa8b67cf7097d363]
