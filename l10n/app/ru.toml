@@ -386,6 +386,12 @@ src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host}: нажмите «Получить» ещё раз, чтобы принять файлы от этого хоста."
 draft = "machine"
 
+[msg.03762da912c4f5ff]
+ctx = "network tools form"
+src = "Find"
+tgt = "Найти"
+draft = "machine"
+
 [msg.037cf134fd57196b]
 src = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked “May be sent unencrypted” in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions."
 tgt = "Никогда не отправляется само. Вкладка показывает «Отправить сохранённый пароль» (одно нажатие, одна отправка), если учётные данные отмечены как «Можно отправлять без шифрования» в «Учётных данных» и в них указан этот хост (для последовательного порта: serial: и имя порта, например serial:ttyUSB0 или serial:COM3). Никогда для сессий PROD."
@@ -716,6 +722,11 @@ src = "Type the access key ID first."
 tgt = "Сначала введите ID ключа доступа."
 draft = "machine"
 
+[msg.06ff3f3983c691ca]
+src = "open on every address ({v})"
+tgt = "открыт на всех адресах ({v})"
+draft = "machine"
+
 [msg.070c15783241a58a]
 src_one = "{n} label"
 src_other = "{n} labels"
@@ -969,6 +980,11 @@ draft = "machine"
 [msg.0944c093ada5c895]
 src = "Saved sessions are unavailable"
 tgt = "Сохранённые сессии недоступны"
+draft = "machine"
+
+[msg.094b36508d88e604]
+src = "Nothing found."
+tgt = "Ничего не найдено."
 draft = "machine"
 
 [msg.09536002f3652365]
@@ -3382,6 +3398,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Send (confirm)"
 tgt = "Отправить (подтвердить)"
+draft = "machine"
+
+[msg.22a28d704c9b66fb]
+src = "Which program on this computer holds which port. Nothing is sent to the network."
+tgt = "Какая программа на этом компьютере заняла какой порт. В сеть ничего не отправляется."
 draft = "machine"
 
 [msg.22b2cb08ca3b4efd]
@@ -8495,7 +8516,7 @@ draft = "machine"
 [msg.5631691b99fcfc79]
 ctx = "session type"
 src = "Serial"
-tgt = "Последовательный порт"
+tgt = "COM-порт"
 draft = "machine"
 
 [msg.56386426e6981e82]
@@ -8991,6 +9012,12 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "Для оболочек администратора MyXterm нужно установить через установщик MSI. Папку этой копии можно изменить без прав администратора, поэтому подброшенный туда файл мог бы запуститься от имени администратора."
 draft = "machine"
 
+[msg.5b0fc3f16bd6318c]
+ctx = "network tool"
+src = "Local ports"
+tgt = "Порты здесь"
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "Сессия уже завершена."
@@ -9068,6 +9095,11 @@ draft = "machine"
 ctx = "session tree menu"
 src = "Rename"
 tgt = "Переименовать"
+draft = "machine"
+
+[msg.5befe23b884681ef]
+src = "Show open connections too"
+tgt = "Показать и открытые соединения"
 draft = "machine"
 
 [msg.5bf0b27423da6f33]
@@ -11653,7 +11685,7 @@ draft = "machine"
 
 [msg.773c09fb2f3a5193]
 src = "Run from {place}. Nothing is sent until you press Run."
-tgt = "Запуск из {place}. Ничего не отправляется, пока вы не нажмёте «Запустить»."
+tgt = "Запуск: {place}. Ничего не отправляется, пока вы не нажмёте «Запустить»."
 draft = "machine"
 
 [msg.774b050910b5a11d]
@@ -14668,6 +14700,11 @@ src = "{name}  {keys}"
 tgt = "{name}  {keys}"
 draft = "machine"
 
+[msg.96ce56d9520e7903]
+src = "a port or a program, or empty for all"
+tgt = "порт или программа, пусто — все"
+draft = "machine"
+
 [msg.96d3be5a4c2682b6]
 src = "The saved credential's password is released from the keychain for this connection only."
 tgt = "Пароль сохранённых учётных данных извлекается из хранилища ключей ОС только для этого подключения."
@@ -17106,6 +17143,11 @@ draft = "machine"
 [msg.af1a594757ac3ffd]
 src = "The secret isn't sent, but files and names cross the network in clear text (http)."
 tgt = "Секрет не отправляется, но файлы и имена идут по сети открытым текстом (http)."
+draft = "machine"
+
+[msg.af2c79060c880aba]
+src = "this computer only ({ip})"
+tgt = "только этот компьютер ({ip})"
 draft = "machine"
 
 [msg.af2f7fd3306521a9]
@@ -20941,6 +20983,11 @@ src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start
 tgt = "Чтение через CLI Bitwarden (bw). Выполните `bw unlock` в терминале и запустите MyXterm из этой оболочки; MyXterm никогда не спрашивает ваш мастер-пароль. {state}"
 draft = "machine"
 
+[msg.d484e96e6295b397]
+src = "on {ip}"
+tgt = "на {ip}"
+draft = "machine"
+
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "Устаревшие алгоритмы (старое сетевое оборудование)"
@@ -23248,6 +23295,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Confirm these pins"
 tgt = "Подтвердить эти привязки"
+draft = "machine"
+
+[msg.ea4dc182fe4fd8be]
+src = "Programs of other users are missing or have no name here: only an administrator sees them."
+tgt = "Программ других пользователей здесь нет, или они без имени: их видит только администратор."
 draft = "machine"
 
 [msg.ea7693fb4f5af3a3]

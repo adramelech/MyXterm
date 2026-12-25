@@ -2701,11 +2701,17 @@ id = "TOOL-103"
 name = "Local listening ports and connections view with owning process (helps tunnel conflicts)"
 area = "toolbox"
 tier = "P1"
-status = "planned"
-test_status = "none"
+status = "partial"
+test_status = "partial"
 mobaxterm = "both"
 source = "https://mobaxterm.mobatek.net/documentation.html#2_3"
 notes = "MobaXterm MobaListPorts (docs §2.3); Customizer can disable it (24.3)."
+acceptance = '''
+Built 2026-12-26: Network tools > Local ports lists listening TCP and UDP ports, on request connections too, with program
+and process number; a search by port, program or number (crates/nettools/src/sockets.rs). macOS lsof, Windows netstat
+and tasklist, Linux /proc. A test finds its own port on the system it runs on.
+Open: not tried by hand on Windows and Linux; a tunnel whose port is taken doesn't lead here yet.
+'''
 
 [[feature]]
 id = "EDIT-101"

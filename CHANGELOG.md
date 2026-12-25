@@ -8,6 +8,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 
 ### Added
 
+- **Which program holds a port (TOOL-103)**: Network tools has a new tool, Local ports. It lists the listening ports of this computer with the program behind each and says whether others can reach them; a search finds a port or a program, and open connections can be shown too. Nothing is sent to the network.
 - **Compare two folders in the Commander (SFTP-103)**: Shift+F2 marks on each side what the other one lacks or has older. Nothing is copied until you press F5. Sub-folders aren't looked into yet. See `docs/user/COMPARE_FOLDERS.md`.
 - **Help inside the program (APP-108)**: Help > **Help pages** opens all user pages in a tab, with search over all of them and no network. The pages are in English for now. **Third-party licenses**, in the same tab and from About, shows the full licence texts of everything MyXterm is built with (APP-008).
 - **When a session was last used (SESS-112)**: the tooltip in the session tree says when a session last connected, or when the last try failed and why. Kept on this computer only, without addresses or user names. Not yet tried by hand.
@@ -110,6 +111,7 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- **Command bar in long languages**: at some widths the last button was cut off at the window's edge. In Russian the session types in the session window were cut to one letter.
 - **Small windows**: the command box never reaches below the window's edge, and the selected row is always whole in view. The session editor shows a scrollbar when there is more below. The Workspaces page looks like the other pages.
 - **Longer tab titles**: a tab in the background uses the place of its close button for the title until the pointer is on the tab.
 - **Open all** connects tabs that had ended in turn, four at a time, like all others, and stops when a sign-in fails: an expired password is no longer tried on every host at once. Tabs whose session runs a startup command are left alone and counted.

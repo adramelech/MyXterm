@@ -378,6 +378,12 @@ src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host}: Drücken Sie erneut auf Empfangen, um Dateien von diesem Host anzunehmen."
 draft = "machine"
 
+[msg.03762da912c4f5ff]
+ctx = "network tools form"
+src = "Find"
+tgt = "Suchen"
+draft = "machine"
+
 [msg.037cf134fd57196b]
 src = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked “May be sent unencrypted” in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions."
 tgt = "Wird nie von selbst gesendet. Der Tab zeigt Gespeichertes Passwort senden (ein Tastendruck, ein Senden), wenn die Zugangsdaten in „Zugangsdaten“ als „Darf unverschlüsselt gesendet werden“ markiert sind und diesen Host nennen (für seriell: serial: plus Portname, z. B. serial:ttyUSB0 oder serial:COM3). Nie in PROD-Sitzungen."
@@ -712,6 +718,11 @@ src = "Type the access key ID first."
 tgt = "Geben Sie zuerst die Zugriffsschlüssel-ID ein."
 draft = "machine"
 
+[msg.06ff3f3983c691ca]
+src = "open on every address ({v})"
+tgt = "auf allen Adressen offen ({v})"
+draft = "machine"
+
 [msg.070c15783241a58a]
 src_one = "{n} label"
 src_other = "{n} labels"
@@ -967,6 +978,11 @@ draft = "machine"
 [msg.0944c093ada5c895]
 src = "Saved sessions are unavailable"
 tgt = "Gespeicherte Sitzungen sind nicht verfügbar"
+draft = "machine"
+
+[msg.094b36508d88e604]
+src = "Nothing found."
+tgt = "Nichts gefunden."
 draft = "machine"
 
 [msg.09536002f3652365]
@@ -3362,6 +3378,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Send (confirm)"
 tgt = "Senden (bestätigen)"
+draft = "machine"
+
+[msg.22a28d704c9b66fb]
+src = "Which program on this computer holds which port. Nothing is sent to the network."
+tgt = "Welches Programm auf diesem Computer welchen Port belegt. Ins Netz wird nichts gesendet."
 draft = "machine"
 
 [msg.22b2cb08ca3b4efd]
@@ -8916,6 +8937,12 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "Administrator-Shells erfordern eine Installation von MyXterm mit dem MSI-Installer. Der Ordner dieser Kopie kann ohne Administratorrechte geändert werden, sodass eine dort abgelegte Datei als Administrator ausgeführt werden könnte."
 draft = "machine"
 
+[msg.5b0fc3f16bd6318c]
+ctx = "network tool"
+src = "Local ports"
+tgt = "Lokale Ports"
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "Die Sitzung ist bereits beendet."
@@ -8993,6 +9020,11 @@ draft = "machine"
 ctx = "session tree menu"
 src = "Rename"
 tgt = "Umbenennen"
+draft = "machine"
+
+[msg.5befe23b884681ef]
+src = "Show open connections too"
+tgt = "Auch offene Verbindungen zeigen"
 draft = "machine"
 
 [msg.5bf0b27423da6f33]
@@ -14543,6 +14575,11 @@ src = "{name}  {keys}"
 tgt = "{name}  {keys}"
 draft = "machine"
 
+[msg.96ce56d9520e7903]
+src = "a port or a program, or empty for all"
+tgt = "ein Port oder ein Programm, leer für alle"
+draft = "machine"
+
 [msg.96d3be5a4c2682b6]
 src = "The saved credential's password is released from the keychain for this connection only."
 tgt = "Das Passwort der gespeicherten Zugangsdaten wird nur für diese Verbindung aus dem Schlüsselbund freigegeben."
@@ -16954,6 +16991,11 @@ draft = "machine"
 [msg.af1a594757ac3ffd]
 src = "The secret isn't sent, but files and names cross the network in clear text (http)."
 tgt = "Das Geheimnis wird nicht gesendet, aber Dateien und Namen laufen im Klartext durchs Netz (http)."
+draft = "machine"
+
+[msg.af2c79060c880aba]
+src = "this computer only ({ip})"
+tgt = "nur dieser Computer ({ip})"
 draft = "machine"
 
 [msg.af2f7fd3306521a9]
@@ -20750,6 +20792,11 @@ src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start
 tgt = "Wird mit der Bitwarden-CLI (bw) gelesen. Führen Sie `bw unlock` in einem Terminal aus und starten Sie MyXterm aus dieser Shell; MyXterm fragt nie nach Ihrem Master-Passwort. {state}"
 draft = "machine"
 
+[msg.d484e96e6295b397]
+src = "on {ip}"
+tgt = "auf {ip}"
+draft = "machine"
+
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "Legacy-Algorithmen (alte Netzwerkgeräte)"
@@ -23032,6 +23079,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Confirm these pins"
 tgt = "Diese Pins bestätigen"
+draft = "machine"
+
+[msg.ea4dc182fe4fd8be]
+src = "Programs of other users are missing or have no name here: only an administrator sees them."
+tgt = "Programme anderer Benutzer fehlen hier oder haben keinen Namen: Nur ein Administrator sieht sie."
 draft = "machine"
 
 [msg.ea7693fb4f5af3a3]

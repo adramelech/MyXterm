@@ -28,6 +28,16 @@ const PICTURES: &[(&str, Prepare)] = &[
     ("credentials", |ws, w, cx| ws.open_credentials(w, cx)),
     ("tunnels", |ws, w, cx| ws.open_tunnels(w, cx)),
     ("nettools", |ws, w, cx| ws.open_nettools(w, cx)),
+    ("ports", |ws, w, cx| {
+        ws.open_nettools(w, cx);
+        let page = ws.tabs.iter().find_map(|t| match t {
+            Tab::NetTools(v) => Some(v.clone()),
+            _ => None,
+        });
+        if let Some(v) = page {
+            v.update(cx, |v, cx| v.show_ports_for_test(cx));
+        }
+    }),
     ("keys", |ws, w, cx| ws.open_keys(w, cx)),
     ("run-on", |ws, w, cx| ws.open_run_on(w, cx)),
     ("commander", |ws, w, cx| ws.open_commander(w, cx)),

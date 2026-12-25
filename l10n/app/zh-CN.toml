@@ -371,6 +371,12 @@ src = "PROD {host}: press Receive again to accept files from this host."
 tgt = "PROD {host}：请再按一次“接收”以接受来自此主机的文件。"
 draft = "machine"
 
+[msg.03762da912c4f5ff]
+ctx = "network tools form"
+src = "Find"
+tgt = "查找"
+draft = "machine"
+
 [msg.037cf134fd57196b]
 src = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked “May be sent unencrypted” in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions."
 tgt = "不会自动发送。当凭据在“凭据”中标记为“可明文发送”并列出此主机时（串口为 serial: 加端口名，如 serial:ttyUSB0 或 serial:COM3），标签页会显示“发送已保存的密码”（按一次键发送一次）。PROD 会话中永不发送。"
@@ -700,6 +706,11 @@ src = "Type the access key ID first."
 tgt = "请先输入访问密钥 ID。"
 draft = "machine"
 
+[msg.06ff3f3983c691ca]
+src = "open on every address ({v})"
+tgt = "在所有地址上开放（{v}）"
+draft = "machine"
+
 [msg.070c15783241a58a]
 src_one = "{n} label"
 src_other = "{n} labels"
@@ -954,6 +965,11 @@ draft = "machine"
 [msg.0944c093ada5c895]
 src = "Saved sessions are unavailable"
 tgt = "无法使用已保存的会话"
+draft = "machine"
+
+[msg.094b36508d88e604]
+src = "Nothing found."
+tgt = "未找到任何内容。"
 draft = "machine"
 
 [msg.09536002f3652365]
@@ -3325,6 +3341,11 @@ draft = "machine"
 ctx = "zmodem"
 src = "Send (confirm)"
 tgt = "发送（确认）"
+draft = "machine"
+
+[msg.22a28d704c9b66fb]
+src = "Which program on this computer holds which port. Nothing is sent to the network."
+tgt = "本机上哪个程序占用了哪个端口。不会向网络发送任何内容。"
 draft = "machine"
 
 [msg.22b2cb08ca3b4efd]
@@ -8823,6 +8844,12 @@ src = "Administrator shells need MyXterm installed with the MSI installer. This 
 tgt = "管理员 Shell 需要使用 MSI 安装程序安装 MyXterm。此副本所在的文件夹无需管理员权限即可修改，放入其中的文件可能会以管理员身份运行。"
 draft = "machine"
 
+[msg.5b0fc3f16bd6318c]
+ctx = "network tool"
+src = "Local ports"
+tgt = "本机端口"
+draft = "machine"
+
 [msg.5b21782bc4cc249a]
 src = "The session has already ended."
 tgt = "会话已经结束。"
@@ -8900,6 +8927,11 @@ draft = "machine"
 ctx = "session tree menu"
 src = "Rename"
 tgt = "重命名"
+draft = "machine"
+
+[msg.5befe23b884681ef]
+src = "Show open connections too"
+tgt = "同时显示已打开的连接"
 draft = "machine"
 
 [msg.5bf0b27423da6f33]
@@ -14400,6 +14432,11 @@ src = "{name}  {keys}"
 tgt = "{name}  {keys}"
 draft = "machine"
 
+[msg.96ce56d9520e7903]
+src = "a port or a program, or empty for all"
+tgt = "端口或程序，留空表示全部"
+draft = "machine"
+
 [msg.96d3be5a4c2682b6]
 src = "The saved credential's password is released from the keychain for this connection only."
 tgt = "已保存凭据的密码仅在此次连接中从钥匙串取出。"
@@ -16784,6 +16821,11 @@ draft = "machine"
 [msg.af1a594757ac3ffd]
 src = "The secret isn't sent, but files and names cross the network in clear text (http)."
 tgt = "秘密密钥不会被发送，但文件和名称会以明文在网络上传输（http）。"
+draft = "machine"
+
+[msg.af2c79060c880aba]
+src = "this computer only ({ip})"
+tgt = "仅本机（{ip}）"
 draft = "machine"
 
 [msg.af2f7fd3306521a9]
@@ -20541,6 +20583,11 @@ src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start
 tgt = "通过 Bitwarden CLI（bw）读取。请在终端中运行 `bw unlock`，并从该 Shell 启动 MyXterm；MyXterm 从不询问你的主密码。{state}"
 draft = "machine"
 
+[msg.d484e96e6295b397]
+src = "on {ip}"
+tgt = "在 {ip}"
+draft = "machine"
+
 [msg.d497861a91684e86]
 src = "Legacy algorithms (old network equipment)"
 tgt = "旧版算法（老旧网络设备）"
@@ -22798,6 +22845,11 @@ draft = "machine"
 ctx = "agents page"
 src = "Confirm these pins"
 tgt = "确认这些固定值"
+draft = "machine"
+
+[msg.ea4dc182fe4fd8be]
+src = "Programs of other users are missing or have no name here: only an administrator sees them."
+tgt = "其他用户的程序在此处缺失或没有名称：只有管理员才能看到。"
 draft = "machine"
 
 [msg.ea7693fb4f5af3a3]

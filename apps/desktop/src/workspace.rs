@@ -17586,11 +17586,36 @@ pub(crate) mod quit_tests {
 
 #[cfg(test)]
 mod window_drag_ui_tests {
-    use super::hosts_ui_tests::{in_profile, open};
+    use super::hosts_ui_tests::{in_profile, in_profile_with, open};
     use gpui::{Modifiers, TestAppContext, px};
 
     /// The command bar's MIN_DRAG: the least empty space kept for grabbing the window.
     const MIN_DRAG: f32 = 48.0;
+
+    /// The last button stays whole at every width, and in a language with long words.
+    #[test]
+    fn the_command_bar_never_runs_out_of_the_window() {
+        for lang in ["en", "ru", "de"] {
+            in_profile_with(
+                "workspace::window_drag_ui_tests::bar_width_child",
+                &[("MYXTERM_TEST_LANG", lang)],
+            );
+        }
+    }
+
+    #[gpui::test]
+    #[ignore = "started by the_command_bar_never_runs_out_of_the_window"]
+    fn bar_width_child(cx: &mut TestAppContext) {
+        let lang = std::env::var("MYXTERM_TEST_LANG").expect("a language");
+        myxterm_l10n::install(myxterm_l10n::Lang::from_code(&lang).expect("a language"));
+        let (_ws, cx) = open(cx, 0);
+        for w in (480..1700).step_by(20) {
+            cx.simulate_resize(gpui::size(px(w as f32), px(600.0)));
+            cx.run_until_parked();
+            let pin = cx.debug_bounds("cb-pin").expect("the pin");
+            assert!(pin.right() <= px(w as f32), "{lang} at {w}: {pin:?}");
+        }
+    }
 
     #[test]
     fn the_window_can_be_grabbed_with_the_command_bar_unpinned() {

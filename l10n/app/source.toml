@@ -362,6 +362,12 @@ kind = "safety"
 src = "PROD {host}: press Receive again to accept files from this host."
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.03762da912c4f5ff]
+kind = "plain"
+ctx = "network tools form"
+src = "Find"
+files = ["apps/desktop/src/nettools_view.rs"]
+
 [msg.037cf134fd57196b]
 kind = "safety"
 src = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked “May be sent unencrypted” in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions."
@@ -691,6 +697,11 @@ kind = "plain"
 src = "Type the access key ID first."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.06ff3f3983c691ca]
+kind = "plain"
+src = "open on every address ({v})"
+files = ["apps/desktop/src/nettools_view.rs"]
+
 [msg.070c15783241a58a]
 kind = "plain"
 src_one = "{n} label"
@@ -946,6 +957,11 @@ files = ["apps/desktop/src/terminal_view.rs"]
 kind = "plain"
 src = "Saved sessions are unavailable"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.094b36508d88e604]
+kind = "plain"
+src = "Nothing found."
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.09536002f3652365]
 kind = "safety"
@@ -3319,6 +3335,11 @@ kind = "button"
 ctx = "zmodem"
 src = "Send (confirm)"
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.22a28d704c9b66fb]
+kind = "plain"
+src = "Which program on this computer holds which port. Nothing is sent to the network."
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.22b2cb08ca3b4efd]
 kind = "plain"
@@ -8817,6 +8838,12 @@ kind = "safety"
 src = "Administrator shells need MyXterm installed with the MSI installer. This copy's folder can be changed without administrator rights, so a file planted there could run as administrator."
 files = ["apps/desktop/src/admin_launch.rs"]
 
+[msg.5b0fc3f16bd6318c]
+kind = "plain"
+ctx = "network tool"
+src = "Local ports"
+files = ["apps/desktop/src/nettools_view.rs"]
+
 [msg.5b21782bc4cc249a]
 kind = "safety"
 src = "The session has already ended."
@@ -8895,6 +8922,11 @@ kind = "plain"
 ctx = "session tree menu"
 src = "Rename"
 files = ["apps/desktop/src/sidebar_tree.rs"]
+
+[msg.5befe23b884681ef]
+kind = "plain"
+src = "Show open connections too"
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.5bf0b27423da6f33]
 kind = "plain"
@@ -14400,6 +14432,11 @@ kind = "plain"
 src = "{name}  {keys}"
 files = ["apps/desktop/src/keybinds.rs"]
 
+[msg.96ce56d9520e7903]
+kind = "plain"
+src = "a port or a program, or empty for all"
+files = ["apps/desktop/src/nettools_view.rs"]
+
 [msg.96d3be5a4c2682b6]
 kind = "plain"
 src = "The saved credential's password is released from the keychain for this connection only."
@@ -16785,6 +16822,11 @@ files = ["apps/desktop/src/platform.rs"]
 kind = "safety"
 src = "The secret isn't sent, but files and names cross the network in clear text (http)."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.af2c79060c880aba]
+kind = "plain"
+src = "this computer only ({ip})"
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.af2f7fd3306521a9]
 kind = "plain"
@@ -20542,6 +20584,11 @@ kind = "plain"
 src = "Read with the Bitwarden CLI (bw). Run `bw unlock` in a terminal and start MyXterm from that shell; MyXterm never asks for your master password. {state}"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.d484e96e6295b397]
+kind = "plain"
+src = "on {ip}"
+files = ["apps/desktop/src/nettools_view.rs"]
+
 [msg.d497861a91684e86]
 kind = "plain"
 src = "Legacy algorithms (old network equipment)"
@@ -22800,6 +22847,11 @@ kind = "button"
 ctx = "agents page"
 src = "Confirm these pins"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.ea4dc182fe4fd8be]
+kind = "plain"
+src = "Programs of other users are missing or have no name here: only an administrator sees them."
+files = ["apps/desktop/src/nettools_view.rs"]
 
 [msg.ea7693fb4f5af3a3]
 kind = "plain"
