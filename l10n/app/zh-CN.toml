@@ -6169,6 +6169,11 @@ src = "This client was added without a program: no configuration to show."
 tgt = "此客户端添加时未选择程序：没有可显示的配置。"
 draft = "machine"
 
+[msg.56cf1ebe23634a88]
+src = "Nothing matches “{query}”."
+tgt = "没有与“{query}”匹配的内容。"
+draft = "machine"
+
 [msg.56d49ff03556345a]
 ctx = "about row"
 src = "Version"
@@ -8747,6 +8752,11 @@ src = "font, typeface, text"
 tgt = "字体, 文本, font, typeface, text"
 draft = "machine"
 
+[msg.7bee2afbc4a05e19]
+src = "Type the full path of the shell, or choose one from the list."
+tgt = "请输入 Shell 的完整路径，或从列表中选择一个。"
+draft = "machine"
+
 [msg.7bf639a0de96d3ab]
 src = "Release key {release} · root key {root} (published in docs/release/UPDATE_KEYS.md)"
 tgt = "发布密钥 {release} · 根密钥 {root}（发布于 docs/release/UPDATE_KEYS.md）"
@@ -8962,6 +8972,12 @@ src = "Fingerprint"
 tgt = "指纹"
 draft = "machine"
 
+[msg.7e020eb02ee0f88c]
+ctx = "shell list"
+src = "Another shell…"
+tgt = "其他 Shell…"
+draft = "machine"
+
 [msg.7e02648d60a4f28d]
 src = "Reverts to {version} when you quit."
 tgt = "退出时回退到 {version}。"
@@ -9157,6 +9173,11 @@ draft = "machine"
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "此页面是表单提交的结果。重新加载会再次向 {host} 提交表单。"
+draft = "machine"
+
+[msg.81b440b66846512f]
+src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+tgt = "程序的完整路径。如果打开会话时该程序不存在，则会打开默认 Shell，并由 MyXterm 提示。"
 draft = "machine"
 
 [msg.81c5b26a977e6081]
@@ -13954,11 +13975,6 @@ src = "proxy {proxy}"
 tgt = "代理服务器 {proxy}"
 draft = "machine"
 
-[msg.c6320c0a80535aa3]
-src = "{shell} (not found)"
-tgt = "{shell}（未找到）"
-draft = "machine"
-
 [msg.c634e13cded197dd]
 src = "Start or stop logging"
 tgt = "开始或停止记录日志"
@@ -14452,6 +14468,12 @@ draft = "machine"
 [msg.ccdb38f821732e65]
 src = "Built in. PROD always has every production guard."
 tgt = "内置。PROD 始终启用全部生产防护。"
+draft = "machine"
+
+[msg.cceacebc4e05e6b1]
+ctx = "search field"
+src = "Search"
+tgt = "搜索"
 draft = "machine"
 
 [msg.ccf259c50bd41c3e]
@@ -15308,6 +15330,12 @@ draft = "machine"
 [msg.d944e69b5682ed7b]
 src = "Couldn't put the files on the clipboard: {e}."
 tgt = "无法将文件放入剪贴板：{e}。"
+draft = "machine"
+
+[msg.d95e5a222ceac04a]
+ctx = "list name"
+src = "Shell"
+tgt = "Shell"
 draft = "machine"
 
 [msg.d968e5d9da9e0a89]
@@ -17699,6 +17727,12 @@ draft = "machine"
 [msg.f8fabe8d00825ba6]
 src = "Connect in a new tab"
 tgt = "在新标签页中连接"
+draft = "machine"
+
+[msg.f9050f5b49c79970]
+ctx = "shell list"
+src = "Another shell"
+tgt = "其他 Shell"
 draft = "machine"
 
 [msg.f907a0d2d6a01dbe]

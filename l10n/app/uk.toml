@@ -964,9 +964,9 @@ draft = "machine"
 [msg.0ca6b08ee0dd8001]
 src_one = "{n} is a web session: it gets a tab that waits for Load page (a PROD one is skipped)."
 src_other = "{n} are web sessions: each gets a tab that waits for Load page (PROD ones are skipped)."
-tgt_one = "{n} — вебсесія: вона отримає вкладку, що чекає на «Завантажити сторінку» (PROD-сесію пропущено)."
-tgt_few = "{n} — вебсесії: кожна отримає вкладку, що чекає на «Завантажити сторінку» (PROD-сесії пропущено)."
-tgt_many = "{n} — вебсесій: кожна отримає вкладку, що чекає на «Завантажити сторінку» (PROD-сесії пропущено)."
+tgt_one = "{n} — вебсеанс: він отримає вкладку, що чекає на «Завантажити сторінку» (PROD-сеанс пропущено)."
+tgt_few = "{n} — вебсеанси: кожен отримає вкладку, що чекає на «Завантажити сторінку» (PROD-сеанси пропущено)."
+tgt_many = "{n} — вебсеансів: кожен отримає вкладку, що чекає на «Завантажити сторінку» (PROD-сеанси пропущено)."
 draft = "machine"
 
 [msg.0cac3fb82934004d]
@@ -1964,7 +1964,7 @@ draft = "machine"
 
 [msg.1b4b77ac82123abe]
 src = "{name} got a second connection: its session there had ended."
-tgt = "{name} отримав друге підключення: його сесія там уже завершилася."
+tgt = "{name} отримав друге підключення: його сеанс там уже завершився."
 draft = "machine"
 
 [msg.1b61400c5cd1440a]
@@ -2416,7 +2416,7 @@ draft = "machine"
 
 [msg.202f7b389b93f8d3]
 src = 'A right click, a middle click or either pastes the clipboard into the terminal, as in PuTTY. "Right: copy or paste" works as in Windows Terminal: a right click copies the selection and clears it, or pastes when nothing is selected; selecting alone copies nothing. Several lines or hidden characters still wait for Enter. In PROD sessions only a right click pastes, and only with "Allow right-click paste in PROD tabs" on; otherwise paste with ⌘V (Ctrl+Shift+V on Windows and Linux). Copying works there.'
-tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сесіях PROD вставляє лише права кнопка, і лише якщо ввімкнено «Дозволити вставлення правою кнопкою у вкладках PROD»; інакше вставляйте через ⌘V (Ctrl+Shift+V у Windows і Linux). Копіювання там працює."
+tgt = "Праве або середнє клацання вставляє вміст буфера обміну в термінал, як у PuTTY. «Права кнопка: копіювати або вставити» працює як у Windows Terminal: праве клацання копіює виділене й знімає виділення, а якщо нічого не виділено — вставляє; саме виділення нічого не копіює. Кілька рядків або приховані символи все одно чекають на Enter. У сеансах PROD вставляє лише права кнопка, і лише якщо ввімкнено «Дозволити вставлення правою кнопкою у вкладках PROD»; інакше вставляйте через ⌘V (Ctrl+Shift+V у Windows і Linux). Копіювання там працює."
 draft = "machine"
 
 [msg.208be4ed20f62da8]
@@ -2498,7 +2498,7 @@ draft = "machine"
 
 [msg.217cb00e66ac7192]
 src = "waits for R even when Settings reconnects lost sessions"
-tgt = "чекає R, навіть якщо в налаштуваннях увімкнено перепідключення втрачених сесій"
+tgt = "чекає R, навіть якщо в налаштуваннях увімкнено перепідключення втрачених сеансів"
 draft = "machine"
 
 [msg.2183fe44831e3194]
@@ -3224,7 +3224,7 @@ draft = "machine"
 
 [msg.2c09cf62b19a0c72]
 src = "Middle-click paste is off in PROD sessions:"
-tgt = "Вставлення середньою кнопкою в сесіях PROD вимкнено:"
+tgt = "Вставлення середньою кнопкою в сеансах PROD вимкнено:"
 draft = "machine"
 
 [msg.2c29c4b6a165779f]
@@ -5942,7 +5942,7 @@ draft = "machine"
 [msg.527c6b1ee2eb7d68]
 ctx = "reconnect bar"
 src = "Not automatic: not a saved session."
-tgt = "Не автоматично: сесію не збережено."
+tgt = "Не автоматично: сеанс не збережено."
 draft = "machine"
 
 [msg.528bbe4a15605e1b]
@@ -6317,6 +6317,11 @@ draft = "machine"
 [msg.56bda47bd0687521]
 src = "This client was added without a program: no configuration to show."
 tgt = "Цей клієнт додано без програми: показувати нічого."
+draft = "machine"
+
+[msg.56cf1ebe23634a88]
+src = "Nothing matches “{query}”."
+tgt = "Нічого не знайдено за запитом «{query}»."
 draft = "machine"
 
 [msg.56d49ff03556345a]
@@ -7889,7 +7894,7 @@ draft = "machine"
 
 [msg.6c9ff9956a382a35]
 src = "Edit session"
-tgt = "Редагувати сесію"
+tgt = "Редагувати сеанс"
 draft = "machine"
 
 [msg.6cc8b306a18b4408]
@@ -8418,7 +8423,7 @@ draft = "machine"
 [msg.7478ac6ed689c008]
 ctx = "reconnect bar"
 src = "Not automatic: this session runs a command on connect."
-tgt = "Не автоматично: ця сесія виконує команду під час підключення."
+tgt = "Не автоматично: цей сеанс виконує команду під час підключення."
 draft = "machine"
 
 [msg.747eb48ea5b99e72]
@@ -8749,9 +8754,9 @@ draft = "machine"
 [msg.7872a6ff93b93a15]
 src_one = "Connect moves {n} open session here from another tab, without reconnecting it."
 src_other = "Connect moves {n} open sessions here from other tabs, without reconnecting them."
-tgt_one = "«Підключити» перенесе сюди {n} відкриту сесію з іншої вкладки без перепідключення."
-tgt_few = "«Підключити» перенесе сюди {n} відкриті сесії з інших вкладок без перепідключення."
-tgt_many = "«Підключити» перенесе сюди {n} відкритих сесій з інших вкладок без перепідключення."
+tgt_one = "«Підключити» перенесе сюди {n} відкритий сеанс з іншої вкладки без перепідключення."
+tgt_few = "«Підключити» перенесе сюди {n} відкриті сеанси з інших вкладок без перепідключення."
+tgt_many = "«Підключити» перенесе сюди {n} відкритих сеансів з інших вкладок без перепідключення."
 draft = "machine"
 
 [msg.787860ec4a9975da]
@@ -8953,6 +8958,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "font, typeface, text"
 tgt = "шрифт, гарнітура, текст"
+draft = "machine"
+
+[msg.7bee2afbc4a05e19]
+src = "Type the full path of the shell, or choose one from the list."
+tgt = "Введіть повний шлях до оболонки або виберіть її зі списку."
 draft = "machine"
 
 [msg.7bf639a0de96d3ab]
@@ -9174,6 +9184,12 @@ src = "Fingerprint"
 tgt = "Відбиток"
 draft = "machine"
 
+[msg.7e020eb02ee0f88c]
+ctx = "shell list"
+src = "Another shell…"
+tgt = "Інша оболонка…"
+draft = "machine"
+
 [msg.7e02648d60a4f28d]
 src = "Reverts to {version} when you quit."
 tgt = "Відкат до {version} під час виходу."
@@ -9371,6 +9387,11 @@ draft = "machine"
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "Ця сторінка — результат форми. Оновлення знову надішле форму на {host}."
+draft = "machine"
+
+[msg.81b440b66846512f]
+src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+tgt = "Повний шлях до програми. Якщо під час відкриття сеансу її там немає, відкриється типова оболонка, і MyXterm про це повідомить."
 draft = "machine"
 
 [msg.81c5b26a977e6081]
@@ -10069,7 +10090,7 @@ draft = "machine"
 
 [msg.8cbf798a0705126a]
 src = "No saved session is called “{name}”."
-tgt = "Немає збереженої сесії з назвою «{name}»."
+tgt = "Немає збереженого сеансу з назвою «{name}»."
 draft = "machine"
 
 [msg.8cd9b4f3d677b7a8]
@@ -11558,7 +11579,7 @@ draft = "machine"
 
 [msg.a179c3f104b6605a]
 src = "{host} isn't this session's host. Open here lets this tab go to {host} for as long as it is open; the strip shows that you left {home}."
-tgt = "{host} — не хост цієї сесії. «Відкрити тут» дозволяє цій вкладці переходити на {host}, доки вона відкрита; смуга показує, що ви пішли з {home}."
+tgt = "{host} — не хост цього сеансу. «Відкрити тут» дозволяє цій вкладці переходити на {host}, доки вона відкрита; смуга показує, що ви пішли з {home}."
 draft = "machine"
 
 [msg.a17fbabe9df3e19e]
@@ -12183,7 +12204,7 @@ draft = "machine"
 [msg.aa75cc3aa6f70820]
 ctx = "reconnect bar"
 src = "Automatic reconnect stopped: the session was edited. Press R."
-tgt = "Автопідключення зупинено: сесію змінено. Натисніть R."
+tgt = "Автопідключення зупинено: сеанс змінено. Натисніть R."
 draft = "machine"
 
 [msg.aa8b67cf7097d363]
@@ -14266,11 +14287,6 @@ src = "proxy {proxy}"
 tgt = "проксі {proxy}"
 draft = "machine"
 
-[msg.c6320c0a80535aa3]
-src = "{shell} (not found)"
-tgt = "{shell} (не знайдено)"
-draft = "machine"
-
 [msg.c634e13cded197dd]
 src = "Start or stop logging"
 tgt = "Почати або зупинити журналювання"
@@ -14770,6 +14786,12 @@ draft = "machine"
 [msg.ccdb38f821732e65]
 src = "Built in. PROD always has every production guard."
 tgt = "Вбудована. PROD завжди має всі захисти продакшну."
+draft = "machine"
+
+[msg.cceacebc4e05e6b1]
+ctx = "search field"
+src = "Search"
+tgt = "Пошук"
 draft = "machine"
 
 [msg.ccf259c50bd41c3e]
@@ -15644,6 +15666,12 @@ draft = "machine"
 [msg.d944e69b5682ed7b]
 src = "Couldn't put the files on the clipboard: {e}."
 tgt = "Не вдалося помістити файли в буфер обміну: {e}."
+draft = "machine"
+
+[msg.d95e5a222ceac04a]
+ctx = "list name"
+src = "Shell"
+tgt = "Оболонка"
 draft = "machine"
 
 [msg.d968e5d9da9e0a89]
@@ -16626,7 +16654,7 @@ draft = "machine"
 
 [msg.e537c00617f70208]
 src = "More than one saved session is called “{name}”: write its folder too, for example “{example}”."
-tgt = "Є кілька збережених сесій із назвою «{name}»: вкажіть і папку, наприклад «{example}»."
+tgt = "Є кілька збережених сеансів із назвою «{name}»: вкажіть і папку, наприклад «{example}»."
 draft = "machine"
 
 [msg.e563035806b4a5d6]
@@ -17320,7 +17348,7 @@ draft = "machine"
 
 [msg.ed722721e901acc8]
 src = "Reconnect lost sessions automatically"
-tgt = "Автоматично перепідключати втрачені сесії"
+tgt = "Автоматично перепідключати втрачені сеанси"
 draft = "machine"
 
 [msg.ed78d12900ebd1b6]
@@ -17764,7 +17792,7 @@ draft = "machine"
 
 [msg.f4b0e3b104a1d705]
 src = 'Off: a right click never pastes in a PROD session. On: it does what "Paste with the mouse" says there too. The click that brings the terminal forward pastes nothing. Text with a line break or a hidden character is shown first, and so is every mouse paste while multi-input is on: Enter pastes, Esc cancels. A middle click never pastes in PROD.'
-tgt = "Вимк.: клацання правою кнопкою ніколи не вставляє текст у сесії PROD. Увімк.: і там воно робить те, що задано в «Вставляння мишею». Клацання, яке переводить на термінал, нічого не вставляє. Текст із розривом рядка або прихованим символом спершу показується, як і будь-яке вставлення мишею за увімкненого мультивведення: Enter вставляє, Esc скасовує. Клацання середньою кнопкою в PROD не вставляє ніколи."
+tgt = "Вимк.: клацання правою кнопкою ніколи не вставляє текст у сеанси PROD. Увімк.: і там воно робить те, що задано в «Вставляння мишею». Клацання, яке переводить на термінал, нічого не вставляє. Текст із розривом рядка або прихованим символом спершу показується, як і будь-яке вставлення мишею за увімкненого мультивведення: Enter вставляє, Esc скасовує. Клацання середньою кнопкою в PROD не вставляє ніколи."
 draft = "machine"
 
 [msg.f4b538359daf05ea]
@@ -18006,7 +18034,7 @@ draft = "machine"
 
 [msg.f78ab73097a877c5]
 src = "A web session opens in its own web tab, never in a terminal pane: open it from the tree"
-tgt = "Вебсесія відкривається у власній вебвкладці, ніколи не в панелі термінала: відкрийте її з дерева"
+tgt = "Вебсеанс відкривається у власній вебвкладці, ніколи не в панелі термінала: відкрийте її з дерева"
 draft = "machine"
 
 [msg.f78c714c1e6ed553]
@@ -18097,6 +18125,12 @@ src = "Connect in a new tab"
 tgt = "Підключитися в новій вкладці"
 draft = "machine"
 
+[msg.f9050f5b49c79970]
+ctx = "shell list"
+src = "Another shell"
+tgt = "Інша оболонка"
+draft = "machine"
+
 [msg.f907a0d2d6a01dbe]
 src = "No SSH keys yet. Generate one (G); it is written to ~/.ssh with the usual name."
 tgt = "Ключів SSH поки немає. Згенеруйте один (G); він записується до ~/.ssh зі звичною назвою."
@@ -18105,7 +18139,7 @@ draft = "machine"
 [msg.f90b3599b2138b2c]
 ctx = "reconnect bar"
 src = "Not automatic: this session is set to never."
-tgt = "Не автоматично: для цієї сесії вибрано Ніколи."
+tgt = "Не автоматично: для цього сеансу вибрано Ніколи."
 draft = "machine"
 
 [msg.f917c6bef3c0b2b3]
@@ -18473,7 +18507,7 @@ draft = "machine"
 
 [msg.fdd8ed90783fe79b]
 src = "This pane can't take input now (signing in, ended or locked), so it stays out of multi-input."
-tgt = "Ця панель зараз не може приймати введення (триває вхід, сесію завершено або введення заблоковано), тому лишається поза груповим введенням."
+tgt = "Ця панель зараз не може приймати введення (триває вхід, сеанс завершено або введення заблоковано), тому лишається поза груповим введенням."
 draft = "machine"
 
 [msg.fde472fb133f4916]

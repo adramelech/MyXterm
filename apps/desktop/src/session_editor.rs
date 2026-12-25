@@ -147,6 +147,8 @@ enum Field {
     RdpPort,
     VncPort,
     Workdir,
+    /// Local shell: the path typed for "Another shell" (issue #456).
+    ShellPath,
     SerialPort,
     Baud,
     ViaQuery,
@@ -179,7 +181,6 @@ enum Field {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 enum Group {
     Kind,
-    Shell,
     SerialPorts,
     Baud,
     DataBits,
@@ -210,7 +211,6 @@ impl Group {
     fn id(self) -> &'static str {
         match self {
             Group::Kind => "g-kind",
-            Group::Shell => "g-shell",
             Group::SerialPorts => "g-ports",
             Group::Baud => "g-baud",
             Group::DataBits => "g-db",
@@ -304,6 +304,8 @@ enum Button {
     PickKey,
     /// Bookmark page: the session's icon (issue #343).
     Icon,
+    /// Local shell: the drop-down list of shells (issue #456).
+    Shell,
     PickLogFolder,
     LogPutty,
     CopyCmd,
@@ -368,6 +370,8 @@ struct Shape {
     copy_cmd: bool,
     /// "Custom…" is the environment: its name field shows after the chips.
     env_custom: bool,
+    /// Local shell: "Another shell" is chosen, so its path field shows.
+    shell_other: bool,
     /// VNC: the tab can open the session, so Require TLS shows.
     vnc_tls: bool,
     /// VNC: something is recorded for this host and port and the session isn't PROD: "Forget TLS record…" shows.
@@ -431,7 +435,12 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                 }
             }
         }
-        Kind::Local => o.extend([Stop::from(F::Workdir), G::Shell.into()]),
+        Kind::Local => {
+            o.extend([Stop::from(F::Workdir), B::Shell.into()]);
+            if s.shell_other {
+                o.push(F::ShellPath.into());
+            }
+        }
         Kind::Web => o.extend([Stop::from(F::Url), F::User.into()]),
         Kind::Serial => {
             o.extend([Stop::from(F::SerialPort), B::PortsRefresh.into()]);
@@ -809,6 +818,7 @@ pub struct SessionEditor {
     /// See [`Self::set_agent_notes_allowed`].
     agent_notes_allowed: bool,
     workdir: Entity<TextInput>,
+    shell_path: Entity<TextInput>,
     serial_port: Entity<TextInput>,
     baud: Entity<TextInput>,
     break_ms: Entity<TextInput>,
@@ -857,6 +867,12 @@ pub struct SessionEditor {
     /// Local shell: detected shells (`None` while detecting), and the chosen shell path or WSL distribution.
     shells: Option<Vec<crate::shells::Profile>>,
     shell: Option<String>,
+    /// "Another shell": the path typed in `shell_path` is the shell (issue #456).
+    shell_other: bool,
+    /// The saved shell's path is no program on this computer (looked up with the scan).
+    shell_gone: bool,
+    /// The drop-down list of shells while it is open.
+    shell_menu: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
     wsl_distro: Option<String>,
     _shell_scan: Option<Task<()>>,
     data_bits: u8,
@@ -1386,6 +1402,17 @@ impl SessionEditor {
             cx,
         );
         let workdir = field(tr!("home folder"), opt(&e.working_dir), true, 1024, cx);
+        let shell_path = field(
+            if cfg!(windows) {
+                r"C:\Tools\shell.exe"
+            } else {
+                "/opt/tools/bin/fish"
+            },
+            opt(&e.shell),
+            true,
+            1024,
+            cx,
+        );
         let via_query = field(
             tr!("Tunnel through a saved SSH session…"),
             "",
@@ -1532,6 +1559,9 @@ impl SessionEditor {
             via_query,
             shells: None,
             shell: base.shell.clone(),
+            shell_other: false,
+            shell_gone: false,
+            shell_menu: None,
             wsl_distro: base.wsl_distro.clone(),
             _shell_scan: None,
             data_bits: base.serial.data_bits,
@@ -1585,6 +1615,7 @@ impl SessionEditor {
             agent_notes,
             agent_notes_allowed: false,
             workdir,
+            shell_path,
             error: None,
             confirm: None,
             log_mode: base_log.mode,
@@ -1752,12 +1783,43 @@ impl SessionEditor {
             return;
         }
         self._shell_scan = Some(cx.spawn(async move |this, cx| {
-            let found = cx.background_spawn(async { crate::shells::detect() }).await;
-            let _ = this.update(cx, |this, cx| {
-                this.shells = Some(found);
-                cx.notify();
-            });
+            let Ok(saved) = this.read_with(cx, |this, _| this.shell.clone()) else {
+                return;
+            };
+            let (found, gone) = cx
+                .background_spawn(async move {
+                    let gone = saved
+                        .is_some_and(|s| !crate::platform::is_executable(std::path::Path::new(&s)));
+                    (crate::shells::detect(), gone)
+                })
+                .await;
+            let _ = this.update(cx, |this, cx| this.shells_found(found, gone, cx));
         }));
+    }
+
+    fn shells_found(
+        &mut self,
+        found: Vec<crate::shells::Profile>,
+        gone: bool,
+        cx: &mut Context<Self>,
+    ) {
+        // A saved shell the list doesn't have was typed (or is from another computer): its path is in the field.
+        if let Some(s) = &self.shell
+            && !self.shell_other
+            && !found.iter().any(|p| p.wsl_distro.is_none() && p.path == *s)
+        {
+            self.shell_other = true;
+            self.shell_gone = gone;
+        }
+        self.shells = Some(found);
+        if let Some((menu, _)) = &self.shell_menu {
+            let items = self.shell_items();
+            menu.update(cx, |m, cx| {
+                m.set_items(items, cx);
+                m.set_status(None, cx);
+            });
+        }
+        cx.notify();
     }
 
     /// Lists serial ports off the UI thread (SER-001: on demand, never polled).
@@ -1843,7 +1905,18 @@ impl SessionEditor {
                 {
                     return Err(tr!("start directory can't contain control characters").into());
                 }
-                e.shell = self.shell.clone();
+                e.shell = if self.shell_other {
+                    let typed = self.text(&self.shell_path, cx).trim().to_owned();
+                    if typed.is_empty() {
+                        return Err(tr!(
+                            "Type the full path of the shell, or choose one from the list."
+                        )
+                        .into());
+                    }
+                    Some(typed)
+                } else {
+                    self.shell.clone()
+                };
                 e.wsl_distro = self.wsl_distro.clone();
                 if let Some(d) = &e.wsl_distro
                     && !crate::shells::valid_wsl_distro(d)
@@ -2180,6 +2253,7 @@ impl SessionEditor {
             raw_log,
             copy_cmd: self.error.is_none() && self.confirm.is_none() && self.preview(cx).is_some(),
             env_custom: self.env_custom,
+            shell_other: self.shell_other,
             vnc_tls: self.vnc_security_shown(),
             tls_forget: self.tls_forget_shown(cx),
             term_other: self.term_pick == TermPick::Other,
@@ -2404,6 +2478,7 @@ impl SessionEditor {
             Field::RdpPort => &self.rdp_port,
             Field::VncPort => &self.vnc_port,
             Field::Workdir => &self.workdir,
+            Field::ShellPath => &self.shell_path,
             Field::SerialPort => &self.serial_port,
             Field::Baud => &self.baud,
             Field::ViaQuery => &self.via_query,
@@ -3372,12 +3447,36 @@ impl SessionEditor {
                 tr!(ctx = "session icon", "Connection type (default)"),
             ),
         };
-        let open = self.icon_picker.as_ref().map(|(p, _)| p.clone());
+        self.drop_down(
+            Button::Icon,
+            "se-icon",
+            Some(glyph),
+            label.into(),
+            self.icon_picker.as_ref(),
+            Self::toggle_icon_picker,
+            cx,
+        )
+    }
+
+    /// A button with the value in use that opens a list under it (Enter, Space, a click or Down).
+    #[allow(clippy::too_many_arguments)]
+    fn drop_down(
+        &self,
+        stop: Button,
+        id: &'static str,
+        glyph: Option<&'static str>,
+        label: SharedString,
+        open: Option<&(Entity<crate::list_picker::ListPicker>, Subscription)>,
+        toggle: fn(&mut Self, &mut Window, &mut Context<Self>),
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        let open = open.map(|(p, _)| p.clone());
+        let is_open = open.is_some();
         let button = self
             .stop(
-                Button::Icon.into(),
+                stop.into(),
                 div()
-                    .id("se-icon")
+                    .id(id)
                     .h(px(28.0))
                     .w(px(crate::list_picker::WIDTH - 40.0))
                     .max_w_full()
@@ -3393,14 +3492,14 @@ impl SessionEditor {
                     .cursor_pointer(),
                 cx,
             )
-            .on_click(cx.listener(|this, _, window, cx| this.toggle_icon_picker(window, cx)))
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
-                if ev.keystroke.key == "down" && this.icon_picker.is_none() {
-                    this.toggle_icon_picker(window, cx);
+            .on_click(cx.listener(move |this, _, window, cx| toggle(this, window, cx)))
+            .on_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
+                if ev.keystroke.key == "down" && !is_open {
+                    toggle(this, window, cx);
                     cx.stop_propagation();
                 }
             }))
-            .child(icon(glyph, 16.0, color::TEXT_SECONDARY))
+            .children(glyph.map(|g| icon(g, 16.0, color::TEXT_SECONDARY)))
             .child(
                 div()
                     .flex_1()
@@ -5219,102 +5318,179 @@ impl SessionEditor {
         col
     }
 
-    /// Local shell picker (TERM-111): the platform default, every detected shell, and WSL distributions on Windows.
+    /// Local shell picker (TERM-111, issue #456): a list of the platform default, every detected shell, WSL
+    /// distributions on Windows, and "Another shell…" with a field for its path.
     fn shell_picker(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let chip = |key: String,
-                    label: String,
-                    on: bool,
-                    shell: Option<String>,
-                    wsl: Option<String>,
-                    cx: &mut Context<Self>| {
-            (
-                Self::chip(SharedString::from(key), label, on, cx),
-                on,
-                pick(move |this, _, _| {
-                    this.shell = shell.clone();
-                    this.wsl_distro = wsl.clone();
-                    this.error = None;
-                }),
+        let detected = |same: &dyn Fn(&crate::shells::Profile) -> bool| {
+            self.shells.iter().flatten().find(|p| same(p))
+        };
+        let missing_distro = self.wsl_distro.as_deref().filter(|d| {
+            self.shells.is_some() && detected(&|p| p.wsl_distro.as_deref() == Some(*d)).is_none()
+        });
+        let label: SharedString = if self.shell_other {
+            tr!(ctx = "shell list", "Another shell").into()
+        } else if let Some(d) = missing_distro {
+            tr!("WSL \u{b7} {distro} (not found)", distro = d).into()
+        } else if let Some(d) = &self.wsl_distro {
+            format!("WSL \u{b7} {d}").into() // l10n: not-ui the name of a WSL distribution
+        } else if let Some(s) = &self.shell {
+            detected(&|p| p.wsl_distro.is_none() && p.path == *s)
+                .map_or_else(|| crate::shells::display_name(s), |p| p.name.clone())
+                .into()
+        } else {
+            Self::default_shell_label().into()
+        };
+        let gone = missing_distro.is_some() || (self.shell_other && self.shell_gone);
+        let hint = if gone {
+            tr!("The saved shell isn't on this machine; the default shell opens instead.")
+        } else if self.shell_other {
+            tr!(
+                "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
             )
+        } else if cfg!(windows) {
+            tr!(
+                "WSL distributions open with wsl.exe -d <name>; their start directory is ~ or an absolute Linux path."
+            )
+        } else {
+            tr!("Shells from /etc/shells and PATH; they start as login shells.")
         };
-        let default = tr!(
-            "Default · {shell}",
-            shell = crate::platform::local_shell().2
-        );
-        let none_chosen = self.shell.is_none() && self.wsl_distro.is_none();
-        let mut row = vec![chip(
-            "sh-default".into(),
-            default,
-            none_chosen,
-            None,
-            None,
-            cx,
-        )];
-        let mut listed = false;
-        let status = match &self.shells {
-            None => Some(tr!("Looking for shells…")),
-            Some(found) => {
-                for (i, p) in found.iter().take(24).enumerate() {
-                    let on = match &p.wsl_distro {
-                        Some(d) => self.wsl_distro.as_deref() == Some(d.as_str()),
-                        None => {
-                            self.wsl_distro.is_none()
-                                && self.shell.as_deref() == Some(p.path.as_str())
-                        }
-                    };
-                    listed |= on;
-                    let (shell, wsl) = match &p.wsl_distro {
-                        Some(d) => (None, Some(d.clone())),
-                        None => (Some(p.path.clone()), None),
-                    };
-                    row.push(chip(format!("sh-{i}"), p.name.clone(), on, shell, wsl, cx));
-                }
-                None
-            }
-        };
-        // A saved choice that detection didn't find stays visible (and selected), marked as missing.
-        let saved_missing = !none_chosen && !listed && self.shells.is_some();
-        if saved_missing {
-            let label = match (&self.wsl_distro, &self.shell) {
-                (Some(d), _) => tr!("WSL · {distro} (not found)", distro = d),
-                (None, Some(s)) => tr!("{shell} (not found)", shell = s),
-                (None, None) => String::new(),
-            };
-            row.push(chip(
-                "sh-saved".into(),
-                label,
-                true,
-                self.shell.clone(),
-                self.wsl_distro.clone(),
-                cx,
-            ));
-        }
-        let row = self.choices(Group::Shell, div().flex().flex_wrap().gap_1(), row, cx);
         div()
             .flex()
             .flex_col()
             .gap(px(4.0))
             .child(Self::label(tr!("Shell")))
-            .child(row)
+            .child(self.drop_down(
+                Button::Shell,
+                "se-shell",
+                None,
+                label,
+                self.shell_menu.as_ref(),
+                Self::toggle_shell_menu,
+                cx,
+            ))
+            .when(self.shell_other, |d| d.child(self.input(Field::ShellPath)))
             .child(
                 div()
                     .text_size(px(size::UI_SECONDARY))
-                    .text_color(c(if saved_missing {
+                    .text_color(c(if gone {
                         color::WARN
                     } else {
                         color::TEXT_TERTIARY
                     }))
-                    .child(match status {
-                        Some(s) => s.to_string(),
-                        None if saved_missing => {
-                            tr!("The saved shell isn't on this machine; the default shell opens instead.").into()
-                        }
-                        None if cfg!(windows) => {
-                            tr!("WSL distributions open with wsl.exe -d <name>; their start directory is ~ or an absolute Linux path.").into()
-                        }
-                        None => tr!("Shells from /etc/shells and PATH; they start as login shells.").into(),
-                    }),
+                    .child(hint),
             )
+    }
+
+    fn default_shell_label() -> String {
+        tr!(
+            "Default \u{b7} {shell}",
+            shell = crate::platform::local_shell().2
+        )
+    }
+
+    /// The rows of the shell list. Ids: "" the default, a path, `wsl:<name>`, `other` (a path is always absolute, so
+    /// none of them can be mistaken for another).
+    fn shell_items(&self) -> Vec<crate::list_picker::PickItem> {
+        let item =
+            |id: String, label: String, detail: Option<String>| crate::list_picker::PickItem {
+                id: id.into(),
+                label: label.into(),
+                detail: detail.map(Into::into),
+                swatch: None,
+                font: None,
+                icon: None,
+                words: None,
+            };
+        let mut v = vec![item(String::new(), Self::default_shell_label(), None)];
+        for p in self.shells.iter().flatten() {
+            v.push(match &p.wsl_distro {
+                Some(d) => item(format!("wsl:{d}"), p.name.clone(), None),
+                // Twins have their path for a name already.
+                None => item(
+                    p.path.clone(),
+                    p.name.clone(),
+                    (p.name != p.path).then(|| p.path.clone()),
+                ),
+            });
+        }
+        v.push(item(
+            "other".into(),
+            tr!(ctx = "shell list", "Another shell\u{2026}").into(),
+            None,
+        ));
+        v
+    }
+
+    /// Opens the list of shells under its button, or closes it.
+    fn toggle_shell_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.shell_menu.is_some() {
+            self.close_shell_menu(Button::Shell.into(), window, cx);
+            return;
+        }
+        let items = self.shell_items();
+        let current = match (self.shell_other, &self.wsl_distro, &self.shell) {
+            (true, ..) => "other".to_owned(),
+            (_, Some(d), _) => format!("wsl:{d}"),
+            (_, None, s) => s.clone().unwrap_or_default(),
+        };
+        let looking = self.shells.is_none();
+        let menu = cx.new(|cx| {
+            let mut m = crate::list_picker::ListPicker::new(
+                tr!(ctx = "list name", "Shell"),
+                items,
+                current.into(),
+                true,
+                cx,
+            );
+            if looking {
+                m.set_status(Some(tr!("Looking for shells\u{2026}").into()), cx);
+            }
+            m
+        });
+        let sub = cx.subscribe_in(
+            &menu,
+            window,
+            |this, _, ev: &crate::list_picker::PickerEvent, window, cx| {
+                let mut then = Stop::from(Button::Shell);
+                if let crate::list_picker::PickerEvent::Picked(id) = ev {
+                    this.pick_shell(id, cx);
+                    if this.shell_other {
+                        then = Field::ShellPath.into();
+                    }
+                }
+                this.close_shell_menu(then, window, cx);
+            },
+        );
+        window.focus(&menu.read(cx).focus_handle(cx), cx);
+        self.shell_menu = Some((menu, sub));
+        cx.notify();
+    }
+
+    fn pick_shell(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.error = None;
+        self.confirm = None;
+        self.shell_gone = false;
+        self.shell_other = id == "other";
+        if self.shell_other {
+            // The path of the shell chosen before is a good start.
+            if let Some(s) = self.shell.clone() {
+                self.shell_path.update(cx, |i, cx| i.set_text(&s, cx));
+            }
+            self.wsl_distro = None;
+            return;
+        }
+        self.wsl_distro = id.strip_prefix("wsl:").map(str::to_owned);
+        self.shell = (!id.is_empty() && self.wsl_distro.is_none()).then(|| id.to_owned());
+    }
+
+    /// Closes the list of shells; the keyboard goes to `then`.
+    fn close_shell_menu(&mut self, then: Stop, window: &mut Window, cx: &mut Context<Self>) {
+        if self.shell_menu.take().is_some() {
+            if let Some(h) = self.stop_handle(then, cx) {
+                window.focus(&h, cx);
+            }
+            cx.notify();
+        }
     }
 
     fn preview(&self, cx: &App) -> Option<String> {
@@ -6074,6 +6250,7 @@ mod tests {
             raw_log: false,
             copy_cmd: false,
             env_custom: false,
+            shell_other: false,
             vnc_tls: kind == Kind::Vnc,
             tls_forget: false,
             term_other: false,
@@ -6232,7 +6409,7 @@ mod tests {
                 Kind::Local,
                 stops(&[
                     f(F::Workdir),
-                    g(G::Shell),
+                    b(B::Shell),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
@@ -6463,6 +6640,8 @@ mod tests {
                             raw_log: bit(9),
                             copy_cmd: bit(10),
                             env_custom: bit(11),
+                            // Only Local reads it; via_search is not on that form.
+                            shell_other: bit(1),
                             // Only VNC reads these; the bits of controls VNC doesn't have are reused.
                             vnc_tls: bit(0),
                             tls_forget: bit(2),
@@ -6504,6 +6683,7 @@ mod tests {
             F::RdpPort,
             F::VncPort,
             F::Workdir,
+            F::ShellPath,
             F::SerialPort,
             F::Baud,
             F::ViaQuery,
@@ -6534,7 +6714,6 @@ mod tests {
         .chain(
             [
                 G::Kind,
-                G::Shell,
                 G::SerialPorts,
                 G::Baud,
                 G::DataBits,
@@ -6599,6 +6778,7 @@ mod tests {
                 B::EngineHint,
                 B::PickKey,
                 B::Icon,
+                B::Shell,
                 B::PickLogFolder,
                 B::LogPutty,
                 B::CopyCmd,
@@ -7091,6 +7271,114 @@ mod agent_notes_ui_tests {
         assert!(!order.contains(&Stop::from(Field::AgentNotes)));
         let e = ed.read_with(cx, |ed, cx| ed.build(cx)).unwrap();
         assert_eq!(e.agent_notes.as_deref(), Some("stored"));
+    }
+}
+
+/// Issue #456 in the real editor: the list of shells and a typed path, by keyboard, and what Save keeps.
+#[cfg(test)]
+mod shell_ui_tests {
+    use super::*;
+    use gpui::{Entity, TestAppContext, VisualTestContext};
+
+    fn open<'a>(
+        cx: &'a mut TestAppContext,
+        shell: Option<&str>,
+        gone: bool,
+    ) -> (Entity<SessionEditor>, &'a mut VisualTestContext) {
+        let e = Entry {
+            kind: Kind::Local,
+            name: "mine".into(),
+            shell: shell.map(Into::into),
+            ..Entry::default()
+        };
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            let mut ed =
+                SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx);
+            // This computer's shells must not decide the test.
+            ed._shell_scan = None;
+            ed
+        });
+        let profile = |name: &str, path: &str| crate::shells::Profile {
+            name: name.into(),
+            path: path.into(),
+            wsl_distro: None,
+        };
+        let mut found: Vec<_> = (0..30)
+            .map(|i| profile(&format!("sh{i}"), &format!("/opt/s/sh{i}")))
+            .collect();
+        found.push(profile("tcsh", "/opt/s/tcsh"));
+        ed.update(cx, |e, cx| e.shells_found(found, gone, cx));
+        cx.run_until_parked();
+        (ed, cx)
+    }
+
+    fn saved(
+        ed: &Entity<SessionEditor>,
+        cx: &mut VisualTestContext,
+    ) -> Result<Option<String>, String> {
+        cx.update(|_, cx| ed.read(cx).build(cx)).map(|e| e.shell)
+    }
+
+    fn focus(ed: &Entity<SessionEditor>, stop: Stop, cx: &mut VisualTestContext) {
+        let h = ed
+            .read_with(cx, |e, cx| e.stop_handle(stop, cx))
+            .expect("handle");
+        cx.update(|window, cx| window.focus(&h, cx));
+        cx.run_until_parked();
+    }
+
+    #[cfg(unix)]
+    #[gpui::test]
+    fn a_shell_is_found_by_typing_or_its_path_is_typed(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, None, false);
+        assert_eq!(saved(&ed, cx), Ok(None), "the default");
+        // The 31st shell is there too (24 were shown before).
+        focus(&ed, Stop::Button(Button::Shell), cx);
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_input("tcsh");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert!(ed.read_with(cx, |e, _| e.shell_menu.is_none()));
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
+
+        // Another shell: the keyboard goes to its path, which starts from the last one.
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_keystrokes("end enter");
+        cx.run_until_parked();
+        let field = ed.read_with(cx, |e, cx| e.stop_handle(Field::ShellPath.into(), cx));
+        assert!(cx.update(|window, _| field.expect("handle").is_focused(window)));
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
+        cx.simulate_input("-6");
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh-6".into())));
+        let path = ed.read_with(cx, |e, _| e.shell_path.clone());
+        path.update(cx, |i, cx| i.set_text("fish", cx));
+        assert!(saved(&ed, cx).is_err(), "not a full path");
+        path.update(cx, |i, cx| i.set_text(" ", cx));
+        assert!(saved(&ed, cx).is_err(), "empty is not the default");
+
+        // Escape changes nothing and keeps the editor open; the default takes the path away.
+        focus(&ed, Stop::Button(Button::Shell), cx);
+        cx.simulate_keystrokes("down escape");
+        cx.run_until_parked();
+        assert!(ed.read_with(cx, |e, _| e.shell_other && e.shell_menu.is_none()));
+        cx.simulate_keystrokes("down");
+        cx.run_until_parked();
+        cx.simulate_keystrokes("home enter");
+        cx.run_until_parked();
+        assert_eq!(saved(&ed, cx), Ok(None));
+    }
+
+    #[cfg(unix)]
+    #[gpui::test]
+    fn a_saved_shell_the_list_lacks_is_kept(cx: &mut TestAppContext) {
+        let (ed, cx) = open(cx, Some("/home/me/bin/xsh"), true);
+        assert!(ed.read_with(cx, |e, _| e.shell_other && e.shell_gone));
+        assert_eq!(saved(&ed, cx), Ok(Some("/home/me/bin/xsh".into())));
+        let (ed, cx) = open(cx, Some("/opt/s/tcsh"), false);
+        assert!(!ed.read_with(cx, |e, _| e.shell_other), "a listed one");
+        assert_eq!(saved(&ed, cx), Ok(Some("/opt/s/tcsh".into())));
     }
 }
 

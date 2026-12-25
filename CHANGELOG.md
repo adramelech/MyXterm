@@ -7,6 +7,8 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 ## [Unreleased]
 
 ### Added
+- **Shell list for Local shell sessions (issue #456)**: the shells are now a drop-down list with a search field instead of a row of buttons, and it shows all of them (at most 24 before). **Another shell…** takes the full path of any program.
+- Ukrainian: a session is now called by one word everywhere.
 - **Open a session or a workspace from the command line (discussion #464)**: `myxterm --session "Folder/Name"` and `myxterm --workspace "Name"`, each as often as you need; `myxterm --help` lists them. This starts a MyXterm of its own, also when one is running, and it doesn't touch the remembered last session. PROD sessions, sessions with a startup command and the tabs of a workspace wait for Connect. See `docs/user/WORKSPACES.md`. Not tried by hand on Windows or Linux yet.
 - **Workspaces on the Hosts page (discussion #464)**: your saved workspaces are listed at the top; a click opens one.
 - Settings > Hosts > **Recent hosts shown** (discussion #464): None, 4, 8 (as before) or 16.

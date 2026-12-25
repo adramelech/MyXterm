@@ -6162,6 +6162,11 @@ kind = "plain"
 src = "This client was added without a program: no configuration to show."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.56cf1ebe23634a88]
+kind = "plain"
+src = "Nothing matches “{query}”."
+files = ["apps/desktop/src/list_picker.rs"]
+
 [msg.56d49ff03556345a]
 kind = "plain"
 ctx = "about row"
@@ -8743,6 +8748,11 @@ ctx = "setting search words"
 src = "font, typeface, text"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.7bee2afbc4a05e19]
+kind = "plain"
+src = "Type the full path of the shell, or choose one from the list."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.7bf639a0de96d3ab]
 kind = "safety"
 src = "Release key {release} · root key {root} (published in docs/release/UPDATE_KEYS.md)"
@@ -8958,6 +8968,12 @@ ctx = "host key card"
 src = "Fingerprint"
 files = ["apps/desktop/src/auth_card.rs"]
 
+[msg.7e020eb02ee0f88c]
+kind = "plain"
+ctx = "shell list"
+src = "Another shell…"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.7e02648d60a4f28d]
 kind = "plain"
 src = "Reverts to {version} when you quit."
@@ -9154,6 +9170,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "plain"
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.81b440b66846512f]
+kind = "plain"
+src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.81c5b26a977e6081]
 kind = "plain"
@@ -13953,11 +13974,6 @@ kind = "safety"
 src = "proxy {proxy}"
 files = ["apps/desktop/src/agent_tab_view.rs"]
 
-[msg.c6320c0a80535aa3]
-kind = "plain"
-src = "{shell} (not found)"
-files = ["apps/desktop/src/session_editor.rs"]
-
 [msg.c634e13cded197dd]
 kind = "plain"
 src = "Start or stop logging"
@@ -14452,6 +14468,12 @@ files = ["apps/desktop/src/agents_page.rs"]
 kind = "safety"
 src = "Built in. PROD always has every production guard."
 files = ["apps/desktop/src/env_labels_page.rs"]
+
+[msg.cceacebc4e05e6b1]
+kind = "plain"
+ctx = "search field"
+src = "Search"
+files = ["apps/desktop/src/list_picker.rs"]
 
 [msg.ccf259c50bd41c3e]
 kind = "plain"
@@ -15308,6 +15330,12 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "Couldn't put the files on the clipboard: {e}."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.d95e5a222ceac04a]
+kind = "plain"
+ctx = "list name"
+src = "Shell"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.d968e5d9da9e0a89]
 kind = "plain"
@@ -17700,6 +17728,12 @@ files = ["apps/desktop/src/session_forwards.rs"]
 kind = "plain"
 src = "Connect in a new tab"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.f9050f5b49c79970]
+kind = "plain"
+ctx = "shell list"
+src = "Another shell"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.f907a0d2d6a01dbe]
 kind = "plain"

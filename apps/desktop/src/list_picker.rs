@@ -14,6 +14,7 @@ use gpui::{
     SharedString, StatefulInteractiveElement, Styled, Subscription, UniformListScrollHandle,
     Window, div, px, uniform_list,
 };
+use myxterm_l10n::tr;
 
 /// Rows shown at once before the list scrolls.
 pub const VISIBLE_ROWS: usize = 8;
@@ -130,7 +131,7 @@ impl ListPicker {
         let mut subs = Vec::new();
         let search = searchable.then(|| {
             let input = cx.new(|cx| {
-                TextInput::new("Search", "", cx)
+                TextInput::new(tr!(ctx = "search field", "Search"), "", cx)
                     .first_line_paste()
                     .max_len(80)
             });
@@ -353,10 +354,9 @@ impl Render for ListPicker {
         let preview = self.highlighted().and_then(|it| it.font.clone());
         let list_h = ROW_H * n.clamp(1, VISIBLE_ROWS) as f32;
         let empty = if n == 0 {
-            Some(format!(
-                "No {} matches \u{201c}{}\u{201d}.",
-                self.name.to_lowercase(),
-                query.trim()
+            Some(tr!(
+                "Nothing matches \u{201c}{query}\u{201d}.",
+                query = query.trim()
             ))
         } else {
             None
@@ -365,6 +365,8 @@ impl Render for ListPicker {
             .id("list-picker")
             .track_focus(&self.focus)
             .key_context("ListPicker")
+            .role(gpui::Role::Dialog)
+            .aria_label(self.name)
             .on_key_down(cx.listener(Self::key_down))
             .on_mouse_down_out(cx.listener(|_, _, _, cx| cx.emit(PickerEvent::Dismissed)))
             .occlude()

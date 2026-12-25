@@ -6301,6 +6301,11 @@ src = "This client was added without a program: no configuration to show."
 tgt = "Этот клиент добавлен без программы: показывать нечего."
 draft = "machine"
 
+[msg.56cf1ebe23634a88]
+src = "Nothing matches “{query}”."
+tgt = "Ничего не найдено по запросу «{query}»."
+draft = "machine"
+
 [msg.56d49ff03556345a]
 ctx = "about row"
 src = "Version"
@@ -8937,6 +8942,11 @@ src = "font, typeface, text"
 tgt = "шрифт, начертание, текст"
 draft = "machine"
 
+[msg.7bee2afbc4a05e19]
+src = "Type the full path of the shell, or choose one from the list."
+tgt = "Введите полный путь к оболочке или выберите её из списка."
+draft = "machine"
+
 [msg.7bf639a0de96d3ab]
 src = "Release key {release} · root key {root} (published in docs/release/UPDATE_KEYS.md)"
 tgt = "Ключ выпуска {release} · корневой ключ {root} (опубликован в docs/release/UPDATE_KEYS.md)"
@@ -9156,6 +9166,12 @@ src = "Fingerprint"
 tgt = "Отпечаток"
 draft = "machine"
 
+[msg.7e020eb02ee0f88c]
+ctx = "shell list"
+src = "Another shell…"
+tgt = "Другая оболочка…"
+draft = "machine"
+
 [msg.7e02648d60a4f28d]
 src = "Reverts to {version} when you quit."
 tgt = "Откат к {version} при выходе."
@@ -9353,6 +9369,11 @@ draft = "machine"
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "Эта страница — результат формы. Обновление снова отправит форму на {host}."
+draft = "machine"
+
+[msg.81b440b66846512f]
+src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+tgt = "Полный путь к программе. Если при открытии сессии её там нет, откроется оболочка по умолчанию, и MyXterm об этом сообщит."
 draft = "machine"
 
 [msg.81c5b26a977e6081]
@@ -14248,11 +14269,6 @@ src = "proxy {proxy}"
 tgt = "прокси {proxy}"
 draft = "machine"
 
-[msg.c6320c0a80535aa3]
-src = "{shell} (not found)"
-tgt = "{shell} (не найдена)"
-draft = "machine"
-
 [msg.c634e13cded197dd]
 src = "Start or stop logging"
 tgt = "Начать или остановить журнал"
@@ -14752,6 +14768,12 @@ draft = "machine"
 [msg.ccdb38f821732e65]
 src = "Built in. PROD always has every production guard."
 tgt = "Встроено. У PROD всегда есть все защиты продакшена."
+draft = "machine"
+
+[msg.cceacebc4e05e6b1]
+ctx = "search field"
+src = "Search"
+tgt = "Поиск"
 draft = "machine"
 
 [msg.ccf259c50bd41c3e]
@@ -15626,6 +15648,12 @@ draft = "machine"
 [msg.d944e69b5682ed7b]
 src = "Couldn't put the files on the clipboard: {e}."
 tgt = "Не удалось поместить файлы в буфер обмена: {e}."
+draft = "machine"
+
+[msg.d95e5a222ceac04a]
+ctx = "list name"
+src = "Shell"
+tgt = "Оболочка"
 draft = "machine"
 
 [msg.d968e5d9da9e0a89]
@@ -18077,6 +18105,12 @@ draft = "machine"
 [msg.f8fabe8d00825ba6]
 src = "Connect in a new tab"
 tgt = "Подключиться в новой вкладке"
+draft = "machine"
+
+[msg.f9050f5b49c79970]
+ctx = "shell list"
+src = "Another shell"
+tgt = "Другая оболочка"
 draft = "machine"
 
 [msg.f907a0d2d6a01dbe]

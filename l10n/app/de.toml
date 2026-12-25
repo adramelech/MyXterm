@@ -6244,6 +6244,11 @@ src = "This client was added without a program: no configuration to show."
 tgt = "Dieser Client wurde ohne Programm hinzugefügt: Es gibt keine Konfiguration."
 draft = "machine"
 
+[msg.56cf1ebe23634a88]
+src = "Nothing matches “{query}”."
+tgt = "Nichts passt zu „{query}“."
+draft = "machine"
+
 [msg.56d49ff03556345a]
 ctx = "about row"
 src = "Version"
@@ -8851,6 +8856,11 @@ src = "font, typeface, text"
 tgt = "Schrift, Schriftart, Text"
 draft = "machine"
 
+[msg.7bee2afbc4a05e19]
+src = "Type the full path of the shell, or choose one from the list."
+tgt = "Geben Sie den vollständigen Pfad der Shell ein oder wählen Sie eine aus der Liste."
+draft = "machine"
+
 [msg.7bf639a0de96d3ab]
 src = "Release key {release} · root key {root} (published in docs/release/UPDATE_KEYS.md)"
 tgt = "Release-Schlüssel {release} · Stammschlüssel {root} (veröffentlicht in docs/release/UPDATE_KEYS.md)"
@@ -9068,6 +9078,12 @@ src = "Fingerprint"
 tgt = "Fingerabdruck"
 draft = "machine"
 
+[msg.7e020eb02ee0f88c]
+ctx = "shell list"
+src = "Another shell…"
+tgt = "Andere Shell…"
+draft = "machine"
+
 [msg.7e02648d60a4f28d]
 src = "Reverts to {version} when you quit."
 tgt = "Setzt beim Beenden auf {version} zurück."
@@ -9264,6 +9280,11 @@ draft = "machine"
 [msg.816966f58c4154ea]
 src = "This page is the result of a form. Reloading sends the form to {host} again."
 tgt = "Diese Seite ist das Ergebnis eines Formulars. Neu laden sendet das Formular erneut an {host}."
+draft = "machine"
+
+[msg.81b440b66846512f]
+src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
+tgt = "Der vollständige Pfad des Programms. Fehlt es beim Öffnen der Sitzung, wird die Standard-Shell geöffnet und MyXterm weist darauf hin."
 draft = "machine"
 
 [msg.81c5b26a977e6081]
@@ -14110,11 +14131,6 @@ src = "proxy {proxy}"
 tgt = "Proxy {proxy}"
 draft = "machine"
 
-[msg.c6320c0a80535aa3]
-src = "{shell} (not found)"
-tgt = "{shell} (nicht gefunden)"
-draft = "machine"
-
 [msg.c634e13cded197dd]
 src = "Start or stop logging"
 tgt = "Protokollierung starten oder beenden"
@@ -14611,6 +14627,12 @@ draft = "machine"
 [msg.ccdb38f821732e65]
 src = "Built in. PROD always has every production guard."
 tgt = "Eingebaut. PROD hat immer alle Produktionsschutzmaßnahmen."
+draft = "machine"
+
+[msg.cceacebc4e05e6b1]
+ctx = "search field"
+src = "Search"
+tgt = "Suchen"
 draft = "machine"
 
 [msg.ccf259c50bd41c3e]
@@ -15476,6 +15498,12 @@ draft = "machine"
 [msg.d944e69b5682ed7b]
 src = "Couldn't put the files on the clipboard: {e}."
 tgt = "Die Dateien konnten nicht in die Zwischenablage gelegt werden: {e}."
+draft = "machine"
+
+[msg.d95e5a222ceac04a]
+ctx = "list name"
+src = "Shell"
+tgt = "Shell"
 draft = "machine"
 
 [msg.d968e5d9da9e0a89]
@@ -17897,6 +17925,12 @@ draft = "machine"
 [msg.f8fabe8d00825ba6]
 src = "Connect in a new tab"
 tgt = "In neuem Tab verbinden"
+draft = "machine"
+
+[msg.f9050f5b49c79970]
+ctx = "shell list"
+src = "Another shell"
+tgt = "Andere Shell"
 draft = "machine"
 
 [msg.f907a0d2d6a01dbe]
