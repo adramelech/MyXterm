@@ -299,6 +299,7 @@ name = "myxterm-pty-tap"
 version = "0.1.0"
 dependencies = [
  "alacritty_terminal",
+ "libc",
  "polling",
 ]
 
