@@ -34,7 +34,7 @@ mod tree;
 pub use edit::{EditAnswer, EditBaseline, EditQuestionKind, MAX_EDIT_BYTES};
 use edit::{EditApprovals, EditShown};
 pub use kept::Kept;
-use kept::Part;
+use kept::{Part, Taken};
 pub use preview::{MAX_PREVIEW_BYTES, Preview, Want};
 pub use remote::{Caps, HashCap, NoclobberCommit, NotShown};
 use remote::{
@@ -570,6 +570,8 @@ pub enum Continued {
     From(u64),
     /// The part couldn't be used (the server can't checksum, or the contents differ): it ran from zero.
     StartedOver,
+    /// The server's file has another size or time than the part's: it ran from zero.
+    Changed,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -923,6 +925,8 @@ struct Entry {
     parent: Option<u64>,
     /// The copy waited in the middle while transfers were paused ([`Files::set_paused`]).
     waited: bool,
+    /// What an interrupted try had received was of no use: the server's file has changed since.
+    changed: bool,
 }
 
 /// Transfers started together ("apply to all in this batch").
@@ -1100,6 +1104,7 @@ impl Control {
                     batch,
                     parent,
                     waited: false,
+                    changed: false,
                 },
             );
         }
@@ -1187,6 +1192,20 @@ impl Control {
         self.transfers
             .lock()
             .is_ok_and(|t| t.get(&id).is_some_and(|e| e.waited))
+    }
+
+    /// The server's file isn't the one that `id` had begun to receive. Remembered with the transfer: it can run again
+    /// before it is done (a question, a stall).
+    fn note_changed(&self, id: u64) {
+        if let Ok(mut t) = self.transfers.lock()
+            && let Some(e) = t.get_mut(&id)
+        {
+            e.changed = true;
+        }
+    }
+
+    fn changed(&self, id: u64) -> bool {
+        (self.transfers.lock()).is_ok_and(|t| t.get(&id).is_some_and(|e| e.changed))
     }
 
     /// How long one read or write of a transfer may move nothing.
@@ -4746,7 +4765,11 @@ async fn fetch<F: RemoteFs>(
     let version = (total, meta.mtime);
     let mut src = None;
     let mut begun = None;
-    if let Some(p) = kept.as_ref().and_then(|k| k.take(remote, &dir, version)) {
+    let taken = (kept.as_ref()).map_or(Taken::Nothing, |k| k.take(remote, &dir, version));
+    if let Taken::Changed = taken {
+        ctx.control.note_changed(id);
+    }
+    if let Taken::Part(p) = taken {
         match fs.open_read_from(remote, p.received).await {
             Ok(r) => {
                 begun = p.reopen();
@@ -4924,17 +4947,10 @@ async fn fetch<F: RemoteFs>(
             Err(NoHash::Unavailable(_))
         );
     if let (true, Some(kept), Ok(ident)) = (useful, &kept, &ident) {
-        if let Some(p) = Part::keep(remote, version, &part, *ident, dst).await {
-            let note = format!(
-                "; {} MiB are kept for now, Retry goes on from there",
-                p.received >> 20
-            );
+        if let Some(p) = Part::keep(remote, local_dir, version, &part, *ident, dst).await {
+            // The message doesn't say so: whoever shows it asks `Kept::received`, which also knows when it is gone.
             kept.put(p);
-            return Err(match result {
-                Err(Stop::Cut(m)) => Stop::Cut(m + &note),
-                Err(Stop::Stalled(m)) => Stop::Stalled(m + &note),
-                _ => Stop::Cancelled,
-            });
+            return Err(result.err().unwrap_or(Stop::Cancelled));
         }
     } else {
         drop(dst);
@@ -5020,7 +5036,10 @@ async fn fetch<F: RemoteFs>(
         commit: Commit::Local,
         source: meta.seen(),
         edit: None,
-        continued: (from > 0).then_some(Continued::From(from)),
+        continued: match from {
+            0 => ctx.control.changed(id).then_some(Continued::Changed),
+            _ => Some(Continued::From(from)),
+        },
     })
 }
 
@@ -9736,6 +9755,11 @@ mod tests {
             }
         }
 
+        /// What a failed row can say is kept of big.bin.
+        fn received(&self, kept: &Kept) -> Option<u64> {
+            kept.received(&format!("{}/big.bin", self.remote()), &self.local())
+        }
+
         fn continued(&self) -> (Option<Continued>, Verified) {
             loop {
                 match self.next() {
@@ -9757,9 +9781,11 @@ mod tests {
         let kept = Arc::new(Kept::default());
         h.files.set_kept(kept.clone());
         std::fs::write(h.dir.join("remote/big.bin"), big(0)).expect("write");
-        let message = h.cut_after(at);
-        assert!(message.contains("Retry goes on from there"), "{message}");
+        h.cut_after(at);
         assert_eq!((kept.len(), h.leftovers().len()), (1, 1));
+        let part = std::fs::metadata(h.local().join(&h.leftovers()[0])).expect("part");
+        assert_eq!(h.received(&kept), Some(part.len()));
+        assert!(part.len() >= at, "{}", part.len());
         assert!(!h.local().join("big.bin").exists());
         Some((h, server, kept))
     }
@@ -9830,10 +9856,51 @@ mod tests {
             .expect("open");
         f.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_000_000))
             .expect("set time");
-        h.reconnect(Transport::Local(server), &kept);
+        h.reconnect(Transport::Local(server.clone()), &kept);
+        // It stalls and runs once more before it is done: still said.
+        h.files.set_retry_wait(Duration::from_millis(10));
+        h.files.control.stalls.store(1, Ordering::Relaxed);
+        let id = h.get_big();
+        assert_eq!(h.retry(), (id, 1));
+        assert_eq!(h.continued().0, Some(Continued::Changed));
+        assert!(h.leftovers().is_empty());
+        // Nothing kept, nothing to say.
+        std::fs::remove_file(h.local().join("big.bin")).expect("remove");
         h.get_big();
         assert_eq!(h.continued().0, None);
-        assert!(h.leftovers().is_empty());
+    }
+
+    /// The engine is given up under a running download (Disconnect of the terminal, a reconnect): no event tells how
+    /// much is kept, the parts themselves do. Too little to keep: nothing.
+    #[test]
+    fn what_is_kept_is_known_however_the_connection_ended() {
+        let (Some(server), Some(mut h)) = (sftp_server(), Harness::start("cont-gone")) else {
+            return;
+        };
+        std::fs::write(h.dir.join("remote/big.bin"), big(0)).expect("write");
+        for (at, some) in [(2_500_000, true), (300_000, false)] {
+            let kept = Arc::new(Kept::default());
+            h.reconnect(Transport::Local(server.clone()), &kept);
+            h.files.control.pause_at.store(at, Ordering::Relaxed);
+            h.get_big();
+            paused_midway(&h);
+            assert_eq!((h.received(&kept), h.leftovers().len()), (None, 1));
+            h.reconnect(Transport::Local(server.clone()), &Arc::default());
+            let mut settled = false;
+            for _ in 0..100 {
+                settled = match h.received(&kept) {
+                    Some(n) => some && n >= at,
+                    None => !some && h.leftovers().is_empty(),
+                };
+                if settled {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            assert!(settled, "{at}: {:?} {:?}", h.received(&kept), h.leftovers());
+            kept.clear();
+            assert_eq!(h.received(&kept), None);
+        }
     }
 
     /// M3: a server that can't checksum gets no continued download, whatever it kept.

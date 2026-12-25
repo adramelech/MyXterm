@@ -25,10 +25,11 @@ use crate::file_list::{
 };
 use crate::files_panel::{
     CONFLICT_ACTIONS, CardAction, Field, FieldKey, NavKey, PressOutcome, combo, conflict_choice,
-    conflict_lines, conflict_target_line, keys, move_selection, nav_key, press_outcome,
+    conflict_lines, conflict_target_line, field_key, keys, move_selection, nav_key, press_outcome,
     queue_links, retry_link, strip_link, tip,
 };
 use crate::terminal_view::TerminalView;
+use crate::text_input::InputEvent;
 use crate::theme::{self, c, color, size};
 use crate::workspace::{env_plate, keycap, plate};
 #[path = "ftp_card.rs"]
@@ -502,13 +503,7 @@ impl Edit {
         }
     }
 
-    fn field(&mut self) -> &mut Field {
-        match self {
-            Edit::MakeDir(_, f) | Edit::Rename(_, _, f) | Edit::Path(_, f) => f,
-        }
-    }
-
-    fn field_ref(&self) -> &Field {
+    fn field(&self) -> &Field {
         match self {
             Edit::MakeDir(_, f) | Edit::Rename(_, _, f) | Edit::Path(_, f) => f,
         }
@@ -1142,7 +1137,7 @@ impl CommanderView {
             self.notice = Some(why.into());
             return;
         }
-        let f = Field::new(String::new(), cx.focus_handle());
+        let f = Field::new("", "", cx);
         self.begin_edit(Edit::MakeDir(side, f), window, cx);
     }
 
@@ -1505,25 +1500,29 @@ impl CommanderView {
     // ---- Inline fields ----
 
     fn begin_edit(&mut self, edit: Edit, window: &mut Window, cx: &mut Context<Self>) {
-        window.focus(&edit.field_ref().focus, cx);
+        window.focus(&edit.field().focus, cx);
+        // Another name wasn't pressed for.
+        cx.subscribe(&edit.field().input, |v, _, _: &InputEvent, cx| {
+            v.rename_armed = None;
+            cx.notify();
+        })
+        .detach();
         self.edit = Some(edit);
         cx.notify();
     }
 
     fn edit_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(edit) = self.edit.as_mut() else {
+        let Some(side) = self.edit.as_ref().map(Edit::side) else {
             return;
         };
-        let side = edit.side();
-        match edit.field().edit_key(ev, cx) {
+        match field_key(ev) {
             FieldKey::Ignored => return,
-            FieldKey::Edited => self.rename_armed = None,
             // PROD: the first Enter says what will be copied and deleted, and where; the second does it.
             FieldKey::Submit if self.rename_needs_press(cx) => {
                 if !ev.is_held
                     && let Some(Edit::Rename(_, _, f)) = &self.edit
                 {
-                    self.rename_armed = Some(f.text.trim().to_string());
+                    self.rename_armed = Some(f.typed(cx));
                 }
             }
             FieldKey::Submit if ev.is_held && self.rename_armed.is_some() => {}
@@ -1550,18 +1549,18 @@ impl CommanderView {
         let Some(Edit::Rename(Side::Remote, from, f)) = &self.edit else {
             return false;
         };
-        let to = f.text.trim();
+        let to = f.typed(cx);
         self.is_prod()
             && self.is_s3(cx)
             && !to.is_empty()
-            && to != from
-            && self.rename_armed.as_deref() != Some(to)
+            && to != *from
+            && self.rename_armed.as_ref() != Some(&to)
     }
 
     fn submit_edit(&mut self, edit: Edit, cx: &mut Context<Self>) {
         match edit {
             Edit::Path(side, f) => {
-                let typed = f.text.trim().to_string();
+                let typed = f.typed(cx);
                 if typed.is_empty() {
                     return;
                 }
@@ -1587,7 +1586,7 @@ impl CommanderView {
                 self.navigate(side, target, cx);
             }
             Edit::MakeDir(side, f) => {
-                let name = f.text.trim().to_string();
+                let name = f.typed(cx);
                 if name.is_empty() {
                     return;
                 }
@@ -1618,7 +1617,7 @@ impl CommanderView {
                 }
             }
             Edit::Rename(side, from, f) => {
-                let to = f.text.trim().to_string();
+                let to = f.typed(cx);
                 if to.is_empty() || to == from {
                     return;
                 }
@@ -1738,18 +1737,13 @@ impl CommanderView {
                 } else if let Some((name, size)) = selected.map(|e| (e.name.clone(), e.size)) {
                     self.rename_size = size;
                     self.rename_armed = None;
-                    let mut f = Field::new(name.clone(), cx.focus_handle());
-                    if let Some((stem, _)) = name.rsplit_once('.')
-                        && !stem.is_empty()
-                    {
-                        f.caret = stem.len();
-                    }
+                    let f = Field::rename(&name, cx);
                     self.begin_edit(Edit::Rename(side, name, f), window, cx);
                 }
             }
             Cmd::Refresh => self.refresh(side, cx),
             Cmd::EditPath => {
-                let f = Field::new(self.panel(side).list.path.clone(), cx.focus_handle());
+                let f = Field::new(&self.panel(side).list.path.clone(), "", cx);
                 self.begin_edit(Edit::Path(side, f), window, cx);
             }
             Cmd::ToggleHidden => self.panel_mut(side).list.toggle_hidden(),
@@ -2402,7 +2396,6 @@ impl CommanderView {
                     ("cmd-path-field", side as usize),
                     f,
                     focused,
-                    width,
                     cx,
                 ))
                 .child(
@@ -2435,7 +2428,7 @@ impl CommanderView {
                 keys::EDIT_PATH_CAPS,
             ))
             .on_click(cx.listener(move |v, _, window, cx| {
-                let f = Field::new(v.panel(side).list.path.clone(), cx.focus_handle());
+                let f = Field::new(&v.panel(side).list.path.clone(), "", cx);
                 v.set_active(side, window, cx);
                 v.begin_edit(Edit::Path(side, f), window, cx);
             }));
@@ -2506,23 +2499,11 @@ impl CommanderView {
         id: (&'static str, usize),
         f: &Field,
         focused: bool,
-        width: f32,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
         div()
             .id(id)
-            .track_focus(&f.focus)
-            .key_context("TextInput")
             .on_key_down(cx.listener(Self::edit_key))
-            .on_action(cx.listener(|v, _: &crate::Paste, _, cx| {
-                if let (Some(e), Some(text)) = (
-                    v.edit.as_mut(),
-                    cx.read_from_clipboard().and_then(|i| i.text()),
-                ) {
-                    e.field().insert(text.lines().next().unwrap_or_default());
-                    cx.notify();
-                }
-            }))
             .flex_1()
             .min_w_0()
             .h(px(22.0))
@@ -2540,13 +2521,12 @@ impl CommanderView {
             .overflow_hidden()
             .whitespace_nowrap()
             .text_color(c(color::TEXT))
-            .child(f.text_element(focused, (((width - 60.0) / MONO_CHAR_PX).max(8.0)) as usize))
+            .child(f.input.clone())
     }
 
     fn edit_row(
         &self,
         side: Side,
-        width: f32,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Option<gpui::AnyElement> {
@@ -2614,13 +2594,7 @@ impl CommanderView {
                         .text_color(c(color::TEXT_SECONDARY))
                         .child(label),
                 )
-                .child(Self::field_box(
-                    ("cmd-edit", side as usize),
-                    f,
-                    focused,
-                    width - 80.0,
-                    cx,
-                ))
+                .child(Self::field_box(("cmd-edit", side as usize), f, focused, cx))
                 .child(
                     div()
                         .flex_none()
@@ -2885,7 +2859,7 @@ impl CommanderView {
             .bg(c(color::SURFACE))
             .child(self.panel_header(side, width, cx))
             .child(self.path_row(side, width, window, cx))
-            .children(self.edit_row(side, width, window, cx))
+            .children(self.edit_row(side, window, cx))
             .when(show_columns, |d| {
                 d.child(p.list.column_headers(side, Columns::for_width(width), cx))
             })
@@ -3604,7 +3578,11 @@ impl CommanderView {
                     if *complete { color::OK } else { color::WARN },
                     format!("{line} · {at}"),
                 ),
-                Outcome::Failed(m) => ("status-error", color::ERROR, m.clone()),
+                Outcome::Failed(m) => (
+                    "status-error",
+                    color::ERROR,
+                    self.fc.read(cx).failed_text(f, m),
+                ),
                 Outcome::Skipped(w) => (
                     "info",
                     color::TEXT_TERTIARY,

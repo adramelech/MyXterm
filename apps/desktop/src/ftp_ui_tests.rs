@@ -2025,7 +2025,8 @@ fn s3_prod_rename_child(cx: &mut TestAppContext) {
     assert!(ui.drawn("cmd-rename-about"));
     ui.cx.simulate_input("-2");
     ui.keys("enter");
-    ui.cx.simulate_input("3");
+    // Another name: that takes a first press again, however its text comes.
+    crate::files_panel::text_without_a_key("3", ui.cx);
     ui.keys("enter");
     std::thread::sleep(Duration::from_millis(100));
     ui.cx.run_until_parked();

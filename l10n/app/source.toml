@@ -10491,6 +10491,11 @@ kind = "plain"
 src = "Region *"
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.74aa9f58461ff38e]
+kind = "plain"
+src = "{size} kept, Retry goes on from there · {why}"
+files = ["apps/desktop/src/file_conn.rs"]
+
 [msg.74b10c9ea5591ab0]
 kind = "plain"
 src = "advice for agents, e.g. how to restart the web service"
@@ -20498,6 +20503,11 @@ kind = "button"
 ctx = "one-time code"
 src = "Remove"
 files = ["apps/desktop/src/credentials_view.rs", "apps/desktop/src/session_editor/code.rs"]
+
+[msg.e091071d106da298]
+kind = "plain"
+src = "started over: the file on the server had changed · {note}"
+files = ["apps/desktop/src/file_conn.rs"]
 
 [msg.e0946eeccf653de0]
 kind = "plain"

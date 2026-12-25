@@ -14,6 +14,15 @@ const MAX_PARTS: usize = 64;
 /// Less than this is received again sooner than it is checked.
 const MIN_PART: u64 = 1024 * 1024;
 
+/// What there is of a file when its download starts.
+#[derive(Debug)]
+pub(crate) enum Taken {
+    Nothing,
+    Part(Part),
+    /// The server's file has another size or time than the part's; the part is gone.
+    Changed,
+}
+
 /// The parts of one connection's interrupted downloads. Dropping it, or [`Kept::clear`], removes their files.
 #[derive(Debug, Default)]
 pub struct Kept(Mutex<Parts>);
@@ -38,6 +47,24 @@ impl Kept {
             p.closed = true;
         }
         self.clear();
+    }
+
+    /// Tests of what shows it: `received` bytes of `remote`, without a file.
+    #[doc(hidden)]
+    pub fn pretend(&self, remote: &str, dir: &Path, received: u64) {
+        let Some(id) = std::fs::metadata(dir).ok().map(|m| file_id(&m)) else {
+            return;
+        };
+        self.put(Part {
+            remote: remote.into(),
+            version: (received, None),
+            path: PathBuf::new(),
+            id,
+            received,
+            dir: dir.into(),
+            asked: dir.into(),
+            file: None,
+        });
     }
 
     #[cfg(test)]
@@ -68,21 +95,26 @@ impl Kept {
         drop(out);
     }
 
+    /// How much a download of `remote` into `dir` would go on with, if the server's file is still the same.
+    pub fn received(&self, remote: &str, dir: &Path) -> Option<u64> {
+        let all = self.0.lock().ok()?;
+        (all.list.iter())
+            .find(|p| p.remote == remote && p.asked == dir)
+            .map(|p| p.received)
+    }
+
     /// The part of `remote` in `dir`, if the server's file still has the size and time it had. One of another version
     /// is removed.
-    pub(crate) fn take(
-        &self,
-        remote: &str,
-        dir: &Path,
-        version: (u64, Option<u32>),
-    ) -> Option<Part> {
-        let part = {
-            let mut all = self.0.lock().ok()?;
-            let parts = &mut all.list;
-            let i = parts.iter().position(|p| p.is_for(remote, dir))?;
-            parts.remove(i)?
-        };
-        (part.version == version).then_some(part)
+    pub(crate) fn take(&self, remote: &str, dir: &Path, version: (u64, Option<u32>)) -> Taken {
+        let part = self.0.lock().ok().and_then(|mut all| {
+            let i = all.list.iter().position(|p| p.is_for(remote, dir))?;
+            all.list.remove(i)
+        });
+        match part {
+            None => Taken::Nothing,
+            Some(p) if p.version == version => Taken::Part(p),
+            Some(_) => Taken::Changed,
+        }
     }
 }
 
@@ -98,6 +130,8 @@ pub(crate) struct Part {
     pub id: FileId,
     pub received: u64,
     dir: PathBuf,
+    /// The folder the download was asked for: not `dir` when a link there led elsewhere.
+    asked: PathBuf,
     file: Option<std::fs::File>,
 }
 
@@ -105,6 +139,7 @@ impl Part {
     /// Keeps what `file` holds; `None` (the file is the caller's to remove) when it isn't worth it.
     pub(crate) async fn keep(
         remote: &str,
+        asked: &Path,
         version: (u64, Option<u32>),
         path: &Path,
         id: FileId,
@@ -127,6 +162,7 @@ impl Part {
             id,
             received,
             dir: path.parent()?.to_owned(),
+            asked: asked.to_owned(),
             file: Some(file.into_std().await),
         })
     }

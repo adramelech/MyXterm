@@ -10495,6 +10495,11 @@ src = "Region *"
 tgt = "区域 *"
 draft = "machine"
 
+[msg.74aa9f58461ff38e]
+src = "{size} kept, Retry goes on from there · {why}"
+tgt = "已保留 {size}，点“重试”会从该处继续 · {why}"
+draft = "machine"
+
 [msg.74b10c9ea5591ab0]
 src = "advice for agents, e.g. how to restart the web service"
 tgt = "给代理的建议，例如如何重启 Web 服务"
@@ -20496,6 +20501,11 @@ draft = "machine"
 ctx = "one-time code"
 src = "Remove"
 tgt = "移除"
+draft = "machine"
+
+[msg.e091071d106da298]
+src = "started over: the file on the server had changed · {note}"
+tgt = "已重新开始：服务器上的文件已更改 · {note}"
 draft = "machine"
 
 [msg.e0946eeccf653de0]

@@ -6028,6 +6028,19 @@ status = "fixed"
 notes = "Test: terminal_view close_key_tests. The close itself is to be tried by hand on Windows."
 
 [[bug]]
+id = "BUG-243"
+title = "Files and Commander: names and paths took no text from input methods, dead keys, the emoji panel, dictation or Windows' VK_PACKET"
+source = "Lab test of a 0.1.6 test build on Windows (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "medium"
+status = "fixed"
+# Root cause: the fields were hand-made and read only key_char of a key press; they never registered an input handler with the window.
+# Fix: Field in files_panel.rs is the app's TextInput (mode "names": keys by word, the first line of a paste as it is); the hand-made LineEdit is gone.
+notes = "Tests: files_panel::edit_ui_tests names_take_text_that_comes_without_a_key, permissions_follow_text_that_comes_without_a_key, a_composed_name_is_shown_at_the_caret, a_names_editing_keys_stay_in_the_field. Real input methods (Windows, macOS, IBus, Fcitx) are not verified by hand."
+
+[[bug]]
 id = "BUG-242"
 title = "Commander on Windows: a click on the drive in the local path said \"Incorrect function (os error 1)\""
 source = "Lab test of a 0.1.6 test build (2026-12-25)"
