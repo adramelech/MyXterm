@@ -5876,6 +5876,11 @@ kind = "safety"
 src = "Tick the box first, if you know why the key changed."
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.53420b1230957bca]
+kind = "plain"
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
+files = ["apps/desktop/src/rdp_view.rs"]
+
 [msg.53501909f64454db]
 kind = "plain"
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
@@ -7200,6 +7205,11 @@ files = ["apps/desktop/src/import_view.rs"]
 kind = "plain"
 src = "e.g. 22,80,443,3389,8000-8010"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.659ff285aef3a875]
+kind = "plain"
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
+files = ["apps/desktop/src/rdp_view.rs"]
 
 [msg.65c79b9c6636c9f1]
 kind = "plain"
@@ -14200,6 +14210,11 @@ ctx = "certificate card"
 src = "Trust once"
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.ca5916240f318b36]
+kind = "plain"
+src = "This account has no password"
+files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/session_editor.rs"]
+
 [msg.ca5e25af4e513dc1]
 kind = "plain"
 src = "{path} is a file, not a folder"
@@ -18027,6 +18042,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "plain"
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.fea55f89f412f582]
+kind = "plain"
+src = "RDP in a tab signs in with a blank password; an empty password field alone never does. Windows must allow it for network sign-ins"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.fea89381c9b89648]
 kind = "plain"

@@ -820,6 +820,10 @@ pub struct DesktopOptions {
     /// a key. Written only when set. Values are clamped to [`KEEP_ALIVE_MINS`] when used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keep_alive_mins: Option<u16>,
+    /// RDP in a tab (issue #471): the account has no password, so an empty one is what signs in. Never guessed from
+    /// an empty field. A saved credential wins over it. Written only when ticked.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub blank_password: bool,
 }
 
 /// The keep-alive intervals the session editor offers, in minutes (issue #288). A hand-edited value is clamped to
@@ -858,6 +862,8 @@ struct DesktopOptionsFile {
     require_tls: bool,
     #[serde(default)]
     keep_alive_mins: Option<u16>,
+    #[serde(default)]
+    blank_password: bool,
     /// Before RDP_TLS_GFX: "allow TLS without NLA". It maps to `prefer`, which is the default now; an explicit `nla`
     /// beside it wins (both present: the stricter one, since `tls_without_nla` can only loosen).
     #[serde(default)]
@@ -880,6 +886,7 @@ impl From<DesktopOptionsFile> for DesktopOptions {
             legacy_graphics: f.legacy_graphics,
             require_tls: f.require_tls,
             keep_alive_mins: f.keep_alive_mins,
+            blank_password: f.blank_password,
         }
     }
 }
@@ -3705,15 +3712,22 @@ host = "192.0.2.1"
         rdp.desktop.embed = Some(false);
         rdp.desktop.nla = RdpNla::Require;
         rdp.desktop.legacy_graphics = true;
+        let mut plain = rdp.clone();
+        plain.name = "plain".into();
+        s.add(plain).expect("add");
+        let text = std::fs::read_to_string(&p).expect("read");
+        assert!(!text.contains("blank_password"), "absent unless set");
+        rdp.desktop.blank_password = true;
         let id = s.add(rdp).expect("add");
         let text = std::fs::read_to_string(&p).expect("read");
+        assert!(text.contains("blank_password = true"));
         assert!(text.contains("embed = false") && text.contains("nla = \"require\""));
         assert!(text.contains("legacy_graphics = true"));
         let r = Store::load(&p).expect("reload");
         let d = &r.get(&id).expect("rdp").desktop;
         assert_eq!(d.embed, Some(false));
         assert_eq!(d.nla, RdpNla::Require);
-        assert!(d.legacy_graphics);
+        assert!(d.legacy_graphics && d.blank_password);
     }
 
     /// Issue #288: the RDP keep-alive is off and absent by default, round-trips, and a hand-edited value is clamped.

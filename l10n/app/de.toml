@@ -5955,6 +5955,11 @@ src = "Tick the box first, if you know why the key changed."
 tgt = "Setzen Sie zuerst das Häkchen, wenn Sie wissen, warum sich der Schlüssel geändert hat."
 draft = "machine"
 
+[msg.53420b1230957bca]
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
+tgt = "MyXterm hat ein leeres Passwort gesendet, weil „Dieses Konto hat kein Passwort“ aktiviert ist. Windows akzeptiert das über das Netzwerk nur, wenn die Richtlinie „Limit local account use of blank passwords to console logon only“ deaktiviert ist."
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh kann keine Jump-Hosts verwenden: Sein UDP-Verkehr geht direkt zum Host"
@@ -7291,6 +7296,11 @@ draft = "machine"
 [msg.659d1f6f3257adad]
 src = "e.g. 22,80,443,3389,8000-8010"
 tgt = "z. B. 22,80,443,3389,8000-8010"
+draft = "machine"
+
+[msg.659ff285aef3a875]
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
+tgt = "MyXterm meldet sich mit einem leeren Passwort an, innerhalb von Network Level Authentication, nachdem das Zertifikat geprüft wurde; ein Server ohne NLA zeigt seinen eigenen Anmeldebildschirm."
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -14359,6 +14369,11 @@ src = "Trust once"
 tgt = "Einmal vertrauen"
 draft = "machine"
 
+[msg.ca5916240f318b36]
+src = "This account has no password"
+tgt = "Dieses Konto hat kein Passwort"
+draft = "machine"
+
 [msg.ca5e25af4e513dc1]
 src = "{path} is a file, not a folder"
 tgt = "{path} ist eine Datei, kein Ordner"
@@ -18225,6 +18240,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "sendet ältere Notizen für Agenten als die Sitzung hat; zum Ändern widerrufen und erneut freigeben"
+draft = "machine"
+
+[msg.fea55f89f412f582]
+src = "RDP in a tab signs in with a blank password; an empty password field alone never does. Windows must allow it for network sign-ins"
+tgt = "RDP im Tab meldet sich mit einem leeren Passwort an; ein leeres Passwortfeld allein tut das nie. Windows muss das für Netzwerkanmeldungen zulassen"
 draft = "machine"
 
 [msg.fea89381c9b89648]

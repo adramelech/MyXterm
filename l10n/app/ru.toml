@@ -6009,6 +6009,11 @@ src = "Tick the box first, if you know why the key changed."
 tgt = "Сначала установите флажок, если знаете, почему изменился ключ."
 draft = "machine"
 
+[msg.53420b1230957bca]
+src = "MyXterm sent a blank password, because “This account has no password” is ticked. Windows accepts one over the network only when its policy “Limit local account use of blank passwords to console logon only” is off."
+tgt = "MyXterm отправил пустой пароль, потому что отмечено «У этой учётной записи нет пароля». Windows принимает его по сети, только если политика «Limit local account use of blank passwords to console logon only» отключена."
+draft = "machine"
+
 [msg.53501909f64454db]
 src = "mosh can't use jump hosts: its UDP traffic goes straight to the host"
 tgt = "mosh не поддерживает промежуточные хосты: его UDP-трафик идёт напрямую на хост"
@@ -7359,6 +7364,11 @@ draft = "machine"
 [msg.659d1f6f3257adad]
 src = "e.g. 22,80,443,3389,8000-8010"
 tgt = "например 22,80,443,3389,8000-8010"
+draft = "machine"
+
+[msg.659ff285aef3a875]
+src = "MyXterm signs in with a blank password, inside Network Level Authentication, after the certificate is verified; a server without NLA shows its own sign-in screen."
+tgt = "MyXterm входит с пустым паролем внутри Network Level Authentication после проверки сертификата; сервер без NLA покажет собственный экран входа."
 draft = "machine"
 
 [msg.65c79b9c6636c9f1]
@@ -14499,6 +14509,11 @@ src = "Trust once"
 tgt = "Доверять один раз"
 draft = "machine"
 
+[msg.ca5916240f318b36]
+src = "This account has no password"
+tgt = "У этой учётной записи нет пароля"
+draft = "machine"
+
 [msg.ca5e25af4e513dc1]
 src = "{path} is a file, not a folder"
 tgt = "{path} — это файл, а не папка"
@@ -18406,6 +18421,11 @@ draft = "machine"
 [msg.fe74ff862299ea10]
 src = "serves older notes for agents than the session has; revoke and grant again to change them"
 tgt = "отправляет более старые заметки для агентов, чем в сессии; чтобы изменить, отзовите и выдайте заново"
+draft = "machine"
+
+[msg.fea55f89f412f582]
+src = "RDP in a tab signs in with a blank password; an empty password field alone never does. Windows must allow it for network sign-ins"
+tgt = "RDP во вкладке входит с пустым паролем; само по себе пустое поле пароля этого никогда не делает. Windows должна разрешать такой вход по сети"
 draft = "machine"
 
 [msg.fea89381c9b89648]

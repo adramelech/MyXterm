@@ -564,8 +564,8 @@ async fn connect(
         password: password.0.to_string(),
     };
     // TLS path: INFO_AUTOLOGON only with a password, else the server shows its own sign-in screen. NLA: the server
-    // already has the credentials from CredSSP.
-    connector.config.autologon = !password.0.is_empty();
+    // already has the credentials from CredSSP, an account without a password included (issue #471).
+    connector.config.autologon = nla || !password.0.is_empty();
     drop(password);
 
     let upgraded = ironrdp_async::mark_as_upgraded(should_upgrade, &mut connector);

@@ -260,6 +260,8 @@ enum Check {
     LegacyRsaSig,
     NoAutoReconnect,
     AskSignIn,
+    /// RDP: "This account has no password" (issue #471).
+    Blank,
 }
 
 impl Check {
@@ -284,6 +286,7 @@ impl Check {
             Check::LegacyRsaSig => "o-legacy-rsa-sig",
             Check::NoAutoReconnect => "o-no-auto-reconnect",
             Check::AskSignIn => "o-ask-sign-in",
+            Check::Blank => "o-blank-password",
         }
     }
 }
@@ -449,6 +452,9 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
         o.push(G::SignIn.into());
         if s.kind == Kind::Ssh {
             o.push(C::AskSignIn.into());
+        }
+        if s.kind == Kind::Rdp {
+            o.push(C::Blank.into());
         }
         if s.pw_listed {
             if !s.pw_fields {
@@ -825,6 +831,8 @@ pub struct SessionEditor {
     embed: Option<bool>,
     /// RDP in a tab: NLA required (otherwise NLA and TLS are offered, TLS only with the user's consent per host).
     require_nla: bool,
+    /// RDP in a tab: the account has no password (issue #471).
+    blank_password: bool,
     /// RDP in a tab: no graphics pipeline (bitmap updates only).
     legacy_graphics: bool,
     /// RDP in a tab: keep-alive interval in minutes (issue #288), None = off.
@@ -1498,6 +1506,7 @@ impl SessionEditor {
             cert_tofu: base.desktop.cert_tofu,
             embed: base.desktop.embed,
             require_nla: base.desktop.nla == myxterm_sessions::RdpNla::Require,
+            blank_password: base.desktop.blank_password && base.credential.is_none(),
             legacy_graphics: base.desktop.legacy_graphics,
             keep_alive: base.desktop.keep_alive(),
             require_tls: base.desktop.require_tls,
@@ -1887,6 +1896,7 @@ impl SessionEditor {
                         myxterm_sessions::RdpNla::Prefer
                     },
                     legacy_graphics: rdp && self.legacy_graphics,
+                    blank_password: rdp && self.blank_password && self.credential.is_none(),
                     keep_alive_mins: self.keep_alive.filter(|_| rdp),
                     // The user's own tick only: a lock derived from PROD or the TLS record is never written here.
                     require_tls: !rdp && self.require_tls,
@@ -3949,6 +3959,8 @@ impl SessionEditor {
                     this.pw_notice = None;
                 }
                 this.credential = id.clone();
+                // A saved password and "no password" exclude each other.
+                this.blank_password &= id.is_none();
                 this.confirm = None;
             });
             (chip, on, pick)
@@ -3988,6 +4000,21 @@ impl SessionEditor {
                     tr!("Ask for credentials on connect"),
                     None,
                     |t| t.ask_sign_in = !t.ask_sign_in,
+                    cx,
+                ))
+            })
+            .when(rdp, |d| {
+                d.child(self.checkbox(
+                    Check::Blank,
+                    self.blank_password,
+                    tr!("This account has no password"),
+                    Some(tr!("RDP in a tab signs in with a blank password; an empty password field alone never does. Windows must allow it for network sign-ins")),
+                    |t| {
+                        t.blank_password = !t.blank_password;
+                        if t.blank_password {
+                            t.credential = None;
+                        }
+                    },
                     cx,
                 ))
             })
@@ -6169,6 +6196,7 @@ mod tests {
                     c(C::LegacyGraphics),
                     g(G::KeepAlive),
                     g(G::SignIn),
+                    c(C::Blank),
                     f(F::Name),
                     g(G::Env),
                     g(G::Pages),
@@ -6551,6 +6579,7 @@ mod tests {
                 C::LegacyRsaSig,
                 C::NoAutoReconnect,
                 C::AskSignIn,
+                C::Blank,
             ]
             .map(Stop::Check),
         )
@@ -7303,6 +7332,40 @@ mod env_custom_ui_tests {
             !cx.update(|_, cx| tab_order(&ed.read(cx).shape(cx)))
                 .contains(&Stop::Group(Group::KeepAlive))
         );
+    }
+
+    /// Issue #471: "This account has no password" is saved for RDP only and excludes a saved credential both ways.
+    #[gpui::test]
+    fn a_blank_password_is_ticked_not_guessed(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("desk", "192.0.2.10", Some("lab"), None);
+        e.kind = Kind::Rdp;
+        let creds = vec![("c1".to_string(), "Lab".to_string())];
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), creds, window, cx)
+        });
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            let e = cx.update(|_, cx| ed.read(cx).build(cx)).expect("valid");
+            (e.desktop.blank_password, e.credential)
+        };
+        let space = |cx: &mut VisualTestContext| {
+            cx.simulate_keystrokes("space");
+            let keystroke = gpui::Keystroke::parse("space").expect("key");
+            cx.simulate_event(gpui::KeyUpEvent { keystroke });
+        };
+        assert_eq!(saved(cx), (false, None));
+        focus(&ed, Stop::Check(Check::Blank), cx);
+        space(cx);
+        assert_eq!(saved(cx), (true, None));
+        focus(&ed, Stop::Group(Group::SignIn), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx), (false, Some("c1".into())));
+        focus(&ed, Stop::Check(Check::Blank), cx);
+        space(cx);
+        assert_eq!(saved(cx), (true, None));
+        ed.update(cx, |e, _| e.kind = Kind::Vnc);
+        assert_eq!(saved(cx), (false, None));
     }
 
     fn vnc_editor<'a>(
