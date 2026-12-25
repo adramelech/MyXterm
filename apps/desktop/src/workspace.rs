@@ -9938,6 +9938,9 @@ impl Workspace {
                 .map(|c| c.to_words())
                 .unwrap_or_default(),
             terminal_env_tint: self.term_look.tint,
+            terminal_image: self.term_look.picture.file.clone(),
+            terminal_image_fit: self.term_look.picture.fit,
+            terminal_image_strength: self.term_look.picture.strength,
             plus_opens: self.plus_opens,
             plus_session: self.plus_session.clone(),
             vnc_viewer: crate::remote_desktop::vnc_viewer(),

@@ -430,6 +430,13 @@ pub struct Settings {
     /// classified environment. Off by default; never in high contrast.
     #[serde(default, skip_serializing_if = "is_default")]
     pub terminal_env_tint: crate::env_tint::TintScope,
+    /// Settings → Terminal → Background image (APP-123): the file's full path; empty: none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub terminal_image: String,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub terminal_image_fit: crate::term_picture::Fit,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub terminal_image_strength: crate::term_picture::Strength,
     /// "VNC viewer program" (issue #362): the full path of the VNC viewer the system client uses; empty: look for one.
     /// Only here, never in a session file or an import (Fable M10).
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -735,6 +742,9 @@ impl Default for Settings {
             download_keep_dates: true,
             terminal_colors: Vec::new(),
             terminal_env_tint: crate::env_tint::TintScope::Off,
+            terminal_image: String::new(),
+            terminal_image_fit: Default::default(),
+            terminal_image_strength: Default::default(),
             plus_opens: PlusOpens::Local,
             plus_session: None,
             vnc_viewer: String::new(),

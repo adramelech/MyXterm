@@ -1029,6 +1029,11 @@ src = "port {port} on the server ({bind})"
 tgt = "服务器上的端口 {port}（{bind}）"
 draft = "machine"
 
+[msg.0ca069a4a0505cd1]
+src = "The image file can't be read. The plain background is used."
+tgt = "无法读取图像文件。将使用纯色背景。"
+draft = "machine"
+
 [msg.0ca6b08ee0dd8001]
 src_one = "{n} is a web session: it gets a tab that waits for Load page (a PROD one is skipped)."
 src_other = "{n} are web sessions: each gets a tab that waits for Load page (PROD ones are skipped)."
@@ -8308,6 +8313,11 @@ src = "{total} matches"
 tgt = "{total} 个匹配项"
 draft = "machine"
 
+[msg.6874325f9e2152bb]
+src = "High contrast never shows the background image."
+tgt = "高对比度模式下从不显示背景图像。"
+draft = "machine"
+
 [msg.687f9ca9ffe8eb2b]
 ctx = "commander transfers"
 src = "skipped: {why}"
@@ -8322,6 +8332,12 @@ draft = "machine"
 [msg.6891d824eb7b4251]
 src = "excluded: {reason}"
 tgt = "已排除：{reason}"
+draft = "machine"
+
+[msg.68fd47a4185d062c]
+ctx = "background image"
+src = "Remove"
+tgt = "移除"
 draft = "machine"
 
 [msg.691901ef4d5d08c0]
@@ -8582,6 +8598,11 @@ draft = "machine"
 [msg.6cfda415df509318]
 src = "Agent's description (unverified)"
 tgt = "代理的说明（未经验证）"
+draft = "machine"
+
+[msg.6d0af63f2a7bd2b4]
+src = "Background image"
+tgt = "背景图像"
 draft = "machine"
 
 [msg.6d1ec73d22930345]
@@ -9594,6 +9615,11 @@ src = "Right: copy or paste"
 tgt = "右键：复制或粘贴"
 draft = "machine"
 
+[msg.7942d0916a18dabe]
+src = "This file isn't a PNG, JPEG, GIF, WebP or BMP image that can be shown."
+tgt = "此文件不是可显示的 PNG、JPEG、GIF、WebP 或 BMP 图像。"
+draft = "machine"
+
 [msg.7947d606c46a8286]
 src = "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
 tgt = "在 Windows 上，PuTTY 将会话保存在注册表中。以下命令会将其保存为可在此处选择的文件："
@@ -10034,6 +10060,12 @@ draft = "machine"
 [msg.7e833f41158bfb35]
 src = "Choose the files to send."
 tgt = "请选择要发送的文件。"
+draft = "machine"
+
+[msg.7e956a93eda7aede]
+ctx = "background image"
+src = "None"
+tgt = "无"
 draft = "machine"
 
 [msg.7ea56131b6443da2]
@@ -10664,6 +10696,12 @@ draft = "machine"
 [msg.87b445231b5cfae3]
 src = "MyXterm doesn't know what opens this. Copy it, or open it with your system's handler:"
 tgt = "MyXterm 不知道该用什么打开它。请复制它，或用系统的处理程序打开："
+draft = "machine"
+
+[msg.87bc62cf54388d60]
+ctx = "setting search words"
+src = "wallpaper, picture, photo, background, image, transparency, opacity"
+tgt = "壁纸, 图片, 照片, 背景, 图像, 透明度, 不透明度"
 draft = "machine"
 
 [msg.87cdb319a4518230]
@@ -12706,6 +12744,12 @@ src = "Downloading from {host}"
 tgt = "正在从 {host} 下载"
 draft = "machine"
 
+[msg.a2d6d3893c813446]
+ctx = "background image"
+src = "Faint"
+tgt = "弱"
+draft = "machine"
+
 [msg.a2dedb0e3fd1a835]
 ctx = "KeePassXC"
 src = "Database"
@@ -13190,6 +13234,18 @@ draft = "machine"
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "自授权以来，该会话已更改。"
+draft = "machine"
+
+[msg.a896ecefad28b4e3]
+ctx = "background image"
+src = "Strong"
+tgt = "强"
+draft = "machine"
+
+[msg.a8a3c8173ed0c6c5]
+ctx = "file dialog"
+src = "Use this image"
+tgt = "使用此图像"
 draft = "machine"
 
 [msg.a8d3b20e80ef67d5]
@@ -17045,6 +17101,11 @@ src = "Couldn't put the files on the clipboard: {e}."
 tgt = "无法将文件放入剪贴板：{e}。"
 draft = "machine"
 
+[msg.d946c931e2b5da0a]
+src = "The image file isn't there. The plain background is used."
+tgt = "找不到图像文件。将使用纯色背景。"
+draft = "machine"
+
 [msg.d95e5a222ceac04a]
 ctx = "list name"
 src = "Shell"
@@ -17218,6 +17279,12 @@ draft = "machine"
 src_one = "Remove host {name} ({n} line)…"
 src_other = "Remove host {name} ({n} lines)…"
 tgt_other = "移除主机 {name}（{n} 行）…"
+draft = "machine"
+
+[msg.db744983ba163823]
+ctx = "background image"
+src = "Fit"
+tgt = "适应"
 draft = "machine"
 
 [msg.db9402e223cba509]
@@ -18356,6 +18423,12 @@ draft = "machine"
 [msg.e863ea36e7414229]
 src = "{size} is too much for the clipboard: use “Save remote files…”."
 tgt = "{size} 对剪贴板来说太大：请使用“保存远程文件…”。"
+draft = "machine"
+
+[msg.e86990405eb330e8]
+ctx = "background image"
+src = "Tile"
+tgt = "平铺"
 draft = "machine"
 
 [msg.e8746039139f2ece]
@@ -19541,6 +19614,11 @@ src_other = "{n} subfolders."
 tgt_other = "{n} 个子文件夹。"
 draft = "machine"
 
+[msg.f6ba22baa87153d8]
+src = "A picture behind the text of your terminals, held back so far that the text stays readable. Never behind production sessions, tinted panes or in high contrast. The file stays where it is; only its path is saved."
+tgt = "显示在终端文字后面的图片，会减弱到文字仍清晰可读的程度。绝不会显示在生产会话、着色窗格后面或高对比度模式下。文件保留在原处，仅保存其路径。"
+draft = "machine"
+
 [msg.f6c1cf700af63fe7]
 src = "SHA-1 key exchange (group14-sha1, group-exchange-sha1)"
 tgt = "SHA-1 密钥交换（group14-sha1、group-exchange-sha1）"
@@ -19684,6 +19762,12 @@ draft = "machine"
 ctx = "text encoding"
 src = "Baltic"
 tgt = "波罗的海语言"
+draft = "machine"
+
+[msg.f86d5fea82431b13]
+ctx = "background image"
+src = "Medium"
+tgt = "中"
 draft = "machine"
 
 [msg.f8785b89acd49721]
@@ -20074,6 +20158,12 @@ src = "Enter the database password to test."
 tgt = "请输入要测试的数据库密码。"
 draft = "machine"
 
+[msg.fcb639d533aae685]
+ctx = "background image"
+src = "Fill"
+tgt = "填充"
+draft = "machine"
+
 [msg.fcb7f605b08c5913]
 src = "Use MyXterm's SSH engine (instead of system ssh)"
 tgt = "使用 MyXterm 的 SSH 引擎（而不是系统 ssh）"
@@ -20152,6 +20242,11 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} 将在退出时安装"
+draft = "machine"
+
+[msg.fdb9c5668e98e5d1]
+src = "This image is too large: 16 MB and 40 megapixels at most."
+tgt = "图像过大：最大 16 MB、4000 万像素。"
 draft = "machine"
 
 [msg.fdbe5037821eec6c]

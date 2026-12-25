@@ -154,7 +154,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 65] = [
+pub(crate) const SETTINGS: [SettingDef; 66] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -309,6 +309,21 @@ pub(crate) const SETTINGS: [SettingDef; 65] = [
             tr!(
                 ctx = "setting search words",
                 "tint, background, colour, color, environment, prod, production, staging, lab, red, wash"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    SettingDef {
+        id: "terminal_image",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!("Background image").into()),
+        help: Msg(|| {
+            tr!("A picture behind the text of your terminals, held back so far that the text stays readable. Never behind production sessions, tinted panes or in high contrast. The file stays where it is; only its path is saved.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "wallpaper, picture, photo, background, image, transparency, opacity"
             )
         }),
         needs: Needs::Now,
@@ -1394,6 +1409,7 @@ impl Workspace {
             "terminal_scheme" => self.term_look.scheme != d.terminal_scheme,
             "terminal_colors" => self.term_look.colors.is_some(),
             "terminal_env_tint" => self.term_look.tint != d.terminal_env_tint,
+            "terminal_image" => self.term_look.picture != crate::term_picture::Choice::default(),
             _ => false,
         }
     }
@@ -1490,6 +1506,7 @@ impl Workspace {
             "terminal_scheme" => return self.set_term_scheme(d.terminal_scheme, cx),
             "terminal_colors" => return self.set_term_colors(None, cx),
             "terminal_env_tint" => return self.set_term_tint(d.terminal_env_tint, cx),
+            "terminal_image" => return self.set_term_picture(Default::default(), cx),
             "highlight_output" => {
                 self.highlight = d.highlight_output;
                 crate::terminal_view::set_highlight(self.highlight);
@@ -2663,6 +2680,7 @@ impl Workspace {
             "terminal_scheme" => self.term_scheme_control(locked.is_none(), cx),
             "terminal_colors" => self.term_colors_control(locked.is_none(), cx),
             "terminal_env_tint" => self.term_tint_control(locked.is_none(), cx),
+            "terminal_image" => self.term_picture_control(locked.is_none(), cx),
             "terminal_type" => div()
                 .font_family(theme::MONO_FONT)
                 .text_color(c(color::TEXT_SECONDARY))
@@ -3244,7 +3262,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 65] = [
+const SETTING_RESET_IDS: [&str; 66] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3256,6 +3274,7 @@ const SETTING_RESET_IDS: [&str; 65] = [
     "reset-term-scheme",
     "reset-term-colors",
     "reset-term-tint",
+    "reset-term-image",
     "reset-term-type",
     "reset-log",
     "reset-log-folder",
@@ -3493,7 +3512,7 @@ mod tests {
             .iter()
             .filter(|d| d.section == "Terminal")
             .map(|d| d.id)
-            .take(6)
+            .take(7)
             .collect();
         assert_eq!(
             rows,
@@ -3503,6 +3522,7 @@ mod tests {
                 "terminal_scheme",
                 "terminal_colors",
                 "terminal_env_tint",
+                "terminal_image",
                 "terminal_type"
             ]
         );
@@ -3525,6 +3545,7 @@ mod tests {
             ("palette", "terminal_scheme"),
             ("TERM", "terminal_type"),
             ("tint", "terminal_env_tint"),
+            ("wallpaper", "terminal_image"),
             ("production", "terminal_env_tint"),
             ("emulation", "terminal_type"),
             ("vt100", "terminal_type"),

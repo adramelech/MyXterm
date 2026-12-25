@@ -1020,6 +1020,11 @@ ctx = "tab menu"
 src = "port {port} on the server ({bind})"
 files = ["apps/desktop/src/session_forwards.rs"]
 
+[msg.0ca069a4a0505cd1]
+kind = "plain"
+src = "The image file can't be read. The plain background is used."
+files = ["apps/desktop/src/term_picture.rs"]
+
 [msg.0ca6b08ee0dd8001]
 kind = "plain"
 src_one = "{n} is a web session: it gets a tab that waits for Load page (a PROD one is skipped)."
@@ -8302,6 +8307,11 @@ kind = "plain"
 src = "{total} matches"
 files = ["apps/desktop/src/find_bar.rs"]
 
+[msg.6874325f9e2152bb]
+kind = "plain"
+src = "High contrast never shows the background image."
+files = ["apps/desktop/src/term_settings.rs"]
+
 [msg.687f9ca9ffe8eb2b]
 kind = "plain"
 ctx = "commander transfers"
@@ -8317,6 +8327,12 @@ files = ["apps/desktop/src/app_settings.rs"]
 kind = "plain"
 src = "excluded: {reason}"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.68fd47a4185d062c]
+kind = "button"
+ctx = "background image"
+src = "Remove"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.691901ef4d5d08c0]
 kind = "plain"
@@ -8577,6 +8593,11 @@ files = ["apps/desktop/src/find_bar.rs"]
 kind = "plain"
 src = "Agent's description (unverified)"
 files = ["apps/desktop/src/agent_tab_view.rs"]
+
+[msg.6d0af63f2a7bd2b4]
+kind = "plain"
+src = "Background image"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.6d1ec73d22930345]
 kind = "plain"
@@ -9590,6 +9611,11 @@ kind = "plain"
 src = "Right: copy or paste"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.7942d0916a18dabe]
+kind = "plain"
+src = "This file isn't a PNG, JPEG, GIF, WebP or BMP image that can be shown."
+files = ["apps/desktop/src/term_picture.rs"]
+
 [msg.7947d606c46a8286]
 kind = "plain"
 src = "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
@@ -10031,6 +10057,12 @@ files = ["apps/desktop/src/credentials_view.rs"]
 kind = "plain"
 src = "Choose the files to send."
 files = ["apps/desktop/src/zmodem_card.rs"]
+
+[msg.7e956a93eda7aede]
+kind = "plain"
+ctx = "background image"
+src = "None"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.7ea56131b6443da2]
 kind = "plain"
@@ -10663,6 +10695,12 @@ kind = "safety"
 src = "MyXterm doesn't know what opens this. Copy it, or open it with your system's handler:"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.87bc62cf54388d60]
+kind = "plain"
+ctx = "setting search words"
+src = "wallpaper, picture, photo, background, image, transparency, opacity"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.87cdb319a4518230]
 kind = "plain"
 src = "Security update {v}"
@@ -10790,7 +10828,7 @@ files = ["apps/desktop/src/reconnect.rs"]
 kind = "plain"
 ctx = "folder picker button"
 src = "Choose…"
-files = ["apps/desktop/src/edit_guard.rs"]
+files = ["apps/desktop/src/edit_guard.rs", "apps/desktop/src/term_settings.rs"]
 
 [msg.89c1feaf1c0498f5]
 kind = "button"
@@ -12704,6 +12742,12 @@ kind = "plain"
 src = "Downloading from {host}"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.a2d6d3893c813446]
+kind = "plain"
+ctx = "background image"
+src = "Faint"
+files = ["apps/desktop/src/term_settings.rs"]
+
 [msg.a2dedb0e3fd1a835]
 kind = "plain"
 ctx = "KeePassXC"
@@ -13189,6 +13233,18 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "The session changed since it was granted."
 files = ["apps/desktop/src/agents_page.rs"]
+
+[msg.a896ecefad28b4e3]
+kind = "plain"
+ctx = "background image"
+src = "Strong"
+files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.a8a3c8173ed0c6c5]
+kind = "plain"
+ctx = "file dialog"
+src = "Use this image"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.a8d3b20e80ef67d5]
 kind = "plain"
@@ -17044,6 +17100,11 @@ kind = "plain"
 src = "Couldn't put the files on the clipboard: {e}."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.d946c931e2b5da0a]
+kind = "plain"
+src = "The image file isn't there. The plain background is used."
+files = ["apps/desktop/src/term_picture.rs"]
+
 [msg.d95e5a222ceac04a]
 kind = "plain"
 ctx = "list name"
@@ -17218,6 +17279,12 @@ kind = "plain"
 src_one = "Remove host {name} ({n} line)…"
 src_other = "Remove host {name} ({n} lines)…"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.db744983ba163823]
+kind = "plain"
+ctx = "background image"
+src = "Fit"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.db9402e223cba509]
 kind = "safety"
@@ -18356,6 +18423,12 @@ files = ["apps/desktop/src/auth_card.rs"]
 kind = "plain"
 src = "{size} is too much for the clipboard: use “Save remote files…”."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.e86990405eb330e8]
+kind = "plain"
+ctx = "background image"
+src = "Tile"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.e8746039139f2ece]
 kind = "plain"
@@ -19541,6 +19614,11 @@ src_one = "{n} subfolder."
 src_other = "{n} subfolders."
 files = ["apps/desktop/src/sidebar_tree.rs"]
 
+[msg.f6ba22baa87153d8]
+kind = "plain"
+src = "A picture behind the text of your terminals, held back so far that the text stays readable. Never behind production sessions, tinted panes or in high contrast. The file stays where it is; only its path is saved."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f6c1cf700af63fe7]
 kind = "plain"
 src = "SHA-1 key exchange (group14-sha1, group-exchange-sha1)"
@@ -19685,6 +19763,12 @@ kind = "plain"
 ctx = "text encoding"
 src = "Baltic"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.f86d5fea82431b13]
+kind = "plain"
+ctx = "background image"
+src = "Medium"
+files = ["apps/desktop/src/term_settings.rs"]
 
 [msg.f8785b89acd49721]
 kind = "plain"
@@ -20074,6 +20158,12 @@ kind = "plain"
 src = "Enter the database password to test."
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.fcb639d533aae685]
+kind = "plain"
+ctx = "background image"
+src = "Fill"
+files = ["apps/desktop/src/term_settings.rs"]
+
 [msg.fcb7f605b08c5913]
 kind = "plain"
 src = "Use MyXterm's SSH engine (instead of system ssh)"
@@ -20153,6 +20243,11 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "{v} installs when you quit"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.fdb9c5668e98e5d1]
+kind = "plain"
+src = "This image is too large: 16 MB and 40 megapixels at most."
+files = ["apps/desktop/src/term_picture.rs"]
 
 [msg.fdbe5037821eec6c]
 kind = "plain"

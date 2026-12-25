@@ -19,6 +19,8 @@ pub(crate) struct TermLook {
     pub colors: Option<myxterm_terminal::ColorOverrides>,
     /// "Tint the background by environment" (issue #330).
     pub tint: crate::env_tint::TintScope,
+    /// Background image (APP-123).
+    pub picture: crate::term_picture::Choice,
 }
 
 impl TermLook {
@@ -31,6 +33,11 @@ impl TermLook {
                 .ok()
                 .flatten(),
             tint: s.terminal_env_tint,
+            picture: crate::term_picture::Choice {
+                file: s.terminal_image.clone(),
+                fit: s.terminal_image_fit,
+                strength: s.terminal_image_strength,
+            },
         }
     }
 
@@ -243,6 +250,7 @@ impl Workspace {
             colors: self.term_look.colors,
             tint: self.term_look.tint,
         });
+        crate::term_picture::set(self.term_look.picture.clone(), cx);
         cx.refresh_windows();
     }
 
@@ -323,6 +331,168 @@ impl Workspace {
         cx.refresh_windows();
         self.save_settings();
         cx.notify();
+    }
+
+    pub(super) fn set_term_picture(
+        &mut self,
+        choice: crate::term_picture::Choice,
+        cx: &mut Context<Self>,
+    ) {
+        self.term_look.picture = choice.clone();
+        crate::term_picture::set(choice, cx);
+        self.save_settings();
+        cx.notify();
+    }
+
+    fn choose_term_picture(&mut self, cx: &mut Context<Self>) {
+        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(tr!(ctx = "file dialog", "Use this image").into()),
+        });
+        cx.spawn(async move |this, cx| {
+            if let Ok(Ok(Some(mut paths))) = rx.await
+                && !paths.is_empty()
+            {
+                let file = paths.swap_remove(0).display().to_string();
+                let _ = this.update(cx, |ws, cx| {
+                    let choice = crate::term_picture::Choice {
+                        file,
+                        ..ws.term_look.picture.clone()
+                    };
+                    ws.set_term_picture(choice, cx);
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// The file with Choose and Remove; with a file, how it fills the pane and how strong it is.
+    pub(super) fn term_picture_control(
+        &self,
+        enabled: bool,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
+        use crate::term_picture::{Fit, Strength};
+        let now = &self.term_look.picture;
+        let name = std::path::Path::new(&now.file)
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| tr!(ctx = "background image", "None").to_string());
+        let t = theme::theme();
+        let hc = theme::terminal_look(cx).scheme_for(t).is_high_contrast();
+        let note = if now.file.is_empty() {
+            None
+        } else if let Some(p) = crate::term_picture::problem(cx) {
+            Some((crate::term_picture::problem_text(p), color::ERROR))
+        } else if !crate::env_tint::allowed(t, hc) {
+            let text = tr!("High contrast never shows the background image.");
+            Some((text, color::TEXT_TERTIARY))
+        } else {
+            None
+        };
+        let fit = Fit::ALL.iter().position(|f| *f == now.fit).unwrap_or(0);
+        let strength = (Strength::ALL.iter())
+            .position(|s| *s == now.strength)
+            .unwrap_or(1);
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .max_w(px(180.0))
+                            .truncate()
+                            .text_color(c(color::TEXT_SECONDARY))
+                            .child(name),
+                    )
+                    .when(enabled, |d| {
+                        d.child(
+                            Workspace::button(
+                                "set-term-picture",
+                                "folder",
+                                tr!(ctx = "folder picker button", "Choose\u{2026}"),
+                                false,
+                            )
+                            .h(px(26.0))
+                            .on_click(cx.listener(|ws, _, _, cx| ws.choose_term_picture(cx))),
+                        )
+                        .when(!now.file.is_empty(), |d| {
+                            d.child(
+                                Workspace::button(
+                                    "clear-term-picture",
+                                    "close",
+                                    tr!(button, ctx = "background image", "Remove"),
+                                    false,
+                                )
+                                .h(px(26.0))
+                                .on_click(cx.listener(
+                                    |ws, _, _, cx| {
+                                        let choice = crate::term_picture::Choice {
+                                            file: String::new(),
+                                            ..ws.term_look.picture.clone()
+                                        };
+                                        ws.set_term_picture(choice, cx);
+                                    },
+                                )),
+                            )
+                        })
+                    }),
+            )
+            .when(!now.file.is_empty(), |d| {
+                d.child(self.segments_live(
+                    "set-term-picture-fit",
+                    &[
+                        tr!(ctx = "background image", "Fill"),
+                        tr!(ctx = "background image", "Fit"),
+                        tr!(ctx = "background image", "Tile"),
+                    ],
+                    fit,
+                    enabled,
+                    cx,
+                    |ws, i, _, cx| {
+                        let choice = crate::term_picture::Choice {
+                            fit: Fit::ALL[i.min(2)],
+                            ..ws.term_look.picture.clone()
+                        };
+                        ws.set_term_picture(choice, cx);
+                    },
+                ))
+                .child(self.segments_live(
+                    "set-term-picture-strength",
+                    &[
+                        tr!(ctx = "background image", "Faint"),
+                        tr!(ctx = "background image", "Medium"),
+                        tr!(ctx = "background image", "Strong"),
+                    ],
+                    strength,
+                    enabled,
+                    cx,
+                    |ws, i, _, cx| {
+                        let choice = crate::term_picture::Choice {
+                            strength: Strength::ALL[i.min(2)],
+                            ..ws.term_look.picture.clone()
+                        };
+                        ws.set_term_picture(choice, cx);
+                    },
+                ))
+            })
+            .when_some(note, |d, (text, col)| {
+                d.child(
+                    div()
+                        .max_w(px(300.0))
+                        .text_size(px(size::UI_SECONDARY))
+                        .text_color(c(col))
+                        .child(text),
+                )
+            })
+            .into_any_element()
     }
 
     pub(super) fn set_term_scheme(&mut self, scheme: TerminalScheme, cx: &mut Context<Self>) {

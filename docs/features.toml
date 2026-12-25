@@ -3933,6 +3933,22 @@ acceptance = '''
 '''
 
 [[feature]]
+id = "APP-123"
+name = "Background image behind the terminals (fill, fit or tile; three strengths)"
+area = "app"
+tier = "P2"
+status = "implemented"
+test_status = "partial"
+mobaxterm = "none"
+source = "NyaTerm comparison (N11, owner 2026-12-21)"
+notes = "2026-12-25: apps/desktop/src/term_picture.rs, Settings > Terminal > Background image. The picture is mixed into the scheme's background once, off the window's thread; the share is limited so that white (black on a light scheme) at that share keeps the default foreground at 7:1, colours at 3:1 and dim ones at 70 % of what they have: 13 % on Night, 9.5 % on Slate, 17.5 % on Day, 19.5 % on Sand. A pane draws one quad per frame. Not done: window translucency, a picture per session, a path relative to the portable folder. Tests: term_picture::tests::*, terminal_view::tint_tests::a_picture_is_never_behind_production. Not looked at on a screen yet; no frame-time measurement."
+acceptance = '''
+1. Off by default. PNG, JPEG, GIF (first picture), WebP and BMP up to 16 MB and 40 megapixels; larger, damaged or missing files give a plain background and the reason in Settings. [all]
+2. Never behind a production pane, whatever the tint setting; never with the environment tint or a colour of the session's own; never in high contrast. [all]
+3. On every scheme the text stays readable on any picture. [all]
+'''
+
+[[feature]]
 id = "APP-122"
 name = "Move a split pane to its own tab, and join a tab into another tab's split"
 area = "app"

@@ -1063,6 +1063,11 @@ src = "port {port} on the server ({bind})"
 tgt = "port {port} sur le serveur ({bind})"
 draft = "machine"
 
+[msg.0ca069a4a0505cd1]
+src = "The image file can't be read. The plain background is used."
+tgt = "Impossible de lire le fichier image. Le fond uni est utilisé."
+draft = "machine"
+
 [msg.0ca6b08ee0dd8001]
 src_one = "{n} is a web session: it gets a tab that waits for Load page (a PROD one is skipped)."
 src_other = "{n} are web sessions: each gets a tab that waits for Load page (PROD ones are skipped)."
@@ -8492,6 +8497,11 @@ src = "{total} matches"
 tgt = "{total} correspondances"
 draft = "machine"
 
+[msg.6874325f9e2152bb]
+src = "High contrast never shows the background image."
+tgt = "Le contraste élevé n'affiche jamais l'image d'arrière-plan."
+draft = "machine"
+
 [msg.687f9ca9ffe8eb2b]
 ctx = "commander transfers"
 src = "skipped: {why}"
@@ -8506,6 +8516,12 @@ draft = "machine"
 [msg.6891d824eb7b4251]
 src = "excluded: {reason}"
 tgt = "exclu : {reason}"
+draft = "machine"
+
+[msg.68fd47a4185d062c]
+ctx = "background image"
+src = "Remove"
+tgt = "Supprimer"
 draft = "machine"
 
 [msg.691901ef4d5d08c0]
@@ -8774,6 +8790,11 @@ draft = "machine"
 [msg.6cfda415df509318]
 src = "Agent's description (unverified)"
 tgt = "Description de l’agent (non vérifiée)"
+draft = "machine"
+
+[msg.6d0af63f2a7bd2b4]
+src = "Background image"
+tgt = "Image d'arrière-plan"
 draft = "machine"
 
 [msg.6d1ec73d22930345]
@@ -9810,6 +9831,11 @@ src = "Right: copy or paste"
 tgt = "Droit : copier ou coller"
 draft = "machine"
 
+[msg.7942d0916a18dabe]
+src = "This file isn't a PNG, JPEG, GIF, WebP or BMP image that can be shown."
+tgt = "Ce fichier n'est pas une image PNG, JPEG, GIF, WebP ou BMP affichable."
+draft = "machine"
+
 [msg.7947d606c46a8286]
 src = "On Windows PuTTY keeps its sessions in the registry. This command saves them to a file you can choose here:"
 tgt = "Sous Windows, PuTTY garde ses sessions dans le registre. Cette commande les enregistre dans un fichier que vous pouvez choisir ici :"
@@ -10256,6 +10282,12 @@ draft = "machine"
 [msg.7e833f41158bfb35]
 src = "Choose the files to send."
 tgt = "Choisissez les fichiers à envoyer."
+draft = "machine"
+
+[msg.7e956a93eda7aede]
+ctx = "background image"
+src = "None"
+tgt = "Aucune"
 draft = "machine"
 
 [msg.7ea56131b6443da2]
@@ -10896,6 +10928,12 @@ draft = "machine"
 [msg.87b445231b5cfae3]
 src = "MyXterm doesn't know what opens this. Copy it, or open it with your system's handler:"
 tgt = "MyXterm ne sait pas ce qui ouvre ceci. Copiez-le, ou ouvrez-le avec le gestionnaire de votre système :"
+draft = "machine"
+
+[msg.87bc62cf54388d60]
+ctx = "setting search words"
+src = "wallpaper, picture, photo, background, image, transparency, opacity"
+tgt = "fond d'écran, image, photo, arrière-plan, transparence, opacité"
 draft = "machine"
 
 [msg.87cdb319a4518230]
@@ -12970,6 +13008,12 @@ src = "Downloading from {host}"
 tgt = "Téléchargement depuis {host}"
 draft = "machine"
 
+[msg.a2d6d3893c813446]
+ctx = "background image"
+src = "Faint"
+tgt = "Léger"
+draft = "machine"
+
 [msg.a2dedb0e3fd1a835]
 ctx = "KeePassXC"
 src = "Database"
@@ -13472,6 +13516,18 @@ draft = "machine"
 [msg.a875355fd1b89c39]
 src = "The session changed since it was granted."
 tgt = "La session a changé depuis l’autorisation."
+draft = "machine"
+
+[msg.a896ecefad28b4e3]
+ctx = "background image"
+src = "Strong"
+tgt = "Fort"
+draft = "machine"
+
+[msg.a8a3c8173ed0c6c5]
+ctx = "file dialog"
+src = "Use this image"
+tgt = "Utiliser cette image"
 draft = "machine"
 
 [msg.a8d3b20e80ef67d5]
@@ -17399,6 +17455,11 @@ src = "Couldn't put the files on the clipboard: {e}."
 tgt = "Impossible de placer les fichiers dans le presse-papiers : {e}."
 draft = "machine"
 
+[msg.d946c931e2b5da0a]
+src = "The image file isn't there. The plain background is used."
+tgt = "Le fichier image est introuvable. Le fond uni est utilisé."
+draft = "machine"
+
 [msg.d95e5a222ceac04a]
 ctx = "list name"
 src = "Shell"
@@ -17578,6 +17639,12 @@ src_other = "Remove host {name} ({n} lines)…"
 tgt_one = "Supprimer l’hôte {name} ({n} ligne)…"
 tgt_many = "Supprimer l’hôte {name} ({n} lignes)…"
 tgt_other = "Supprimer l’hôte {name} ({n} lignes)…"
+draft = "machine"
+
+[msg.db744983ba163823]
+ctx = "background image"
+src = "Fit"
+tgt = "Ajuster"
 draft = "machine"
 
 [msg.db9402e223cba509]
@@ -18738,6 +18805,12 @@ draft = "machine"
 [msg.e863ea36e7414229]
 src = "{size} is too much for the clipboard: use “Save remote files…”."
 tgt = "{size}, c’est trop pour le presse-papiers : utilisez « Enregistrer les fichiers distants… »."
+draft = "machine"
+
+[msg.e86990405eb330e8]
+ctx = "background image"
+src = "Tile"
+tgt = "Mosaïque"
 draft = "machine"
 
 [msg.e8746039139f2ece]
@@ -19949,6 +20022,11 @@ tgt_many = "{n} sous-dossiers."
 tgt_other = "{n} sous-dossiers."
 draft = "machine"
 
+[msg.f6ba22baa87153d8]
+src = "A picture behind the text of your terminals, held back so far that the text stays readable. Never behind production sessions, tinted panes or in high contrast. The file stays where it is; only its path is saved."
+tgt = "Une image derrière le texte de vos terminaux, atténuée pour que le texte reste lisible. Jamais derrière les sessions de production, les volets teintés ni en contraste élevé. Le fichier reste où il est ; seul son chemin est enregistré."
+draft = "machine"
+
 [msg.f6c1cf700af63fe7]
 src = "SHA-1 key exchange (group14-sha1, group-exchange-sha1)"
 tgt = "Échange de clés SHA-1 (group14-sha1, group-exchange-sha1)"
@@ -20098,6 +20176,12 @@ draft = "machine"
 ctx = "text encoding"
 src = "Baltic"
 tgt = "Balte"
+draft = "machine"
+
+[msg.f86d5fea82431b13]
+ctx = "background image"
+src = "Medium"
+tgt = "Moyen"
 draft = "machine"
 
 [msg.f8785b89acd49721]
@@ -20494,6 +20578,12 @@ src = "Enter the database password to test."
 tgt = "Saisissez le mot de passe de la base à tester."
 draft = "machine"
 
+[msg.fcb639d533aae685]
+ctx = "background image"
+src = "Fill"
+tgt = "Remplir"
+draft = "machine"
+
 [msg.fcb7f605b08c5913]
 src = "Use MyXterm's SSH engine (instead of system ssh)"
 tgt = "Utiliser le moteur SSH de MyXterm (au lieu du ssh du système)"
@@ -20572,6 +20662,11 @@ draft = "machine"
 [msg.fda97c5fa80712df]
 src = "{v} installs when you quit"
 tgt = "{v} s’installera à la fermeture"
+draft = "machine"
+
+[msg.fdb9c5668e98e5d1]
+src = "This image is too large: 16 MB and 40 megapixels at most."
+tgt = "Cette image est trop grande : 16 Mo et 40 mégapixels au maximum."
 draft = "machine"
 
 [msg.fdbe5037821eec6c]

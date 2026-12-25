@@ -478,6 +478,9 @@ pub struct TerminalView {
     tint_inputs: u32,
     /// The wash in effect, in percent (0: none).
     tint_pct: u32,
+    /// The pane shows the scheme's own background and isn't production's: a background image may be behind it
+    /// (APP-123).
+    plain_ground: bool,
     identity: Identity,
     title: String,
     /// TERM-125: the line being typed, followed for the command history.
@@ -1222,6 +1225,7 @@ impl TerminalView {
             colours: Default::default(),
             tint_inputs: 0,
             tint_pct: 0,
+            plain_ground: false,
             identity,
             title,
             line_buf: Default::default(),
@@ -6289,6 +6293,7 @@ impl Render for TerminalView {
         self.plate_bounds.set(None);
         let snapshot = self.session.snapshot(&self.palette);
         let palette = self.palette.clone();
+        let picture = crate::term_picture::for_pane(self.plain_ground, cx);
         let roles = self.roles;
         let focused = self.focus.is_focused(window);
         // The keyboard never stays on a multi-input control that went away or whose pane is now a member (a second
@@ -6388,6 +6393,14 @@ impl Render for TerminalView {
                     .on_action(cx.listener(|this, _: &ZoomIn, _, cx| this.zoom(1.0, cx)))
                     .on_action(cx.listener(|this, _: &ZoomOut, _, cx| this.zoom(-1.0, cx)))
                     .on_action(cx.listener(|this, _: &ZoomReset, _, cx| this.zoom(0.0, cx)))
+                    .children(picture.map(|r| {
+                        gpui::canvas(
+                            |_, _, _| (),
+                            move |b, (), window, _| crate::term_picture::paint(&r, b, window),
+                        )
+                        .absolute()
+                        .size_full()
+                    }))
                     .child(
                         canvas(
                             // The fit runs here, with the real bounds; a size change draws the resized
@@ -7261,6 +7274,14 @@ impl TerminalView {
             .flatten();
         let own = self.colours.background.filter(|_| allowed);
         self.tint_pct = crate::env_tint::apply_for(&mut self.palette, role, own);
+        // Whatever the tint settings say: a production pane never has a picture behind its text.
+        let prod = crate::env_tint::pane_role(
+            crate::env_tint::TintScope::Production,
+            matches!(self.identity, Identity::Local { .. }),
+            self.environment.as_deref(),
+            false,
+        );
+        self.plain_ground = allowed && self.tint_pct == 0 && own.is_none() && prod.is_none();
         if let Some(rgb) = self.colours.cursor.filter(|_| allowed) {
             crate::env_tint::apply_cursor(&mut self.palette, rgb);
         }
@@ -12918,6 +12939,82 @@ mod tint_tests {
             });
             window.refresh();
         });
+    }
+
+    /// APP-123: the picture is behind ordinary panes only: never production's (whatever the tint setting), a tinted one
+    /// or one with its own colour.
+    #[gpui::test]
+    fn a_picture_is_never_behind_production(cx: &mut TestAppContext) {
+        let _labels = crate::workspace::labels_test_lock();
+        cx.executor().allow_parking();
+        let (term, _wire, _feed, cx) = pane_fed(cx, b"");
+        if !crate::env_tint::allowed(crate::theme::theme(), false) {
+            return;
+        }
+        let file = std::env::temp_dir().join(format!("myxterm-ground-{}.bmp", std::process::id()));
+        // A 1 by 1 pixel BMP, white.
+        let mut bmp = b"BM".to_vec();
+        for n in [
+            58u32,
+            0,
+            54,
+            40,
+            1,
+            1,
+            0x0018_0001,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0x00FF_FFFF,
+        ] {
+            bmp.extend(n.to_le_bytes());
+        }
+        std::fs::write(&file, bmp).expect("write");
+        set_scope(cx, TintScope::Off);
+        let choice = crate::term_picture::Choice {
+            file: file.display().to_string(),
+            ..Default::default()
+        };
+        cx.update(|_, cx| crate::term_picture::set(choice, cx));
+        settle(cx);
+        cx.update(|_, cx| {
+            assert_eq!(crate::term_picture::problem(cx), None);
+            assert!(crate::term_picture::is_ready(cx));
+        });
+        let shown = |cx: &mut VisualTestContext| {
+            let plain = term.read_with(cx, |t, _| t.plain_ground);
+            cx.update(|_, cx| crate::term_picture::for_pane(plain, cx).is_some())
+        };
+        assert!(shown(cx), "a session without an environment");
+        let bind = |env: &str, cx: &mut VisualTestContext| {
+            term.update(cx, |t, cx| {
+                t.bind_session(Some("s1".into()), true, Some(env.into()));
+                cx.notify();
+            });
+            settle(cx);
+        };
+        bind("prod", cx);
+        assert!(!shown(cx), "production, with the tint off");
+        bind("lab", cx);
+        assert!(shown(cx));
+        set_scope(cx, TintScope::All);
+        settle(cx);
+        assert!(!shown(cx), "the environment's tint is what shows");
+        set_scope(cx, TintScope::Off);
+        let own = crate::env_tint::SessionColours {
+            background: Some(0x3366FF),
+            ..Default::default()
+        };
+        term.update(cx, |t, cx| t.set_colours(own, cx));
+        settle(cx);
+        assert!(!shown(cx), "the session's own colour");
+        cx.update(|_, cx| crate::term_picture::set(Default::default(), cx));
+        settle(cx);
+        cx.update(|_, cx| assert!(!crate::term_picture::is_ready(cx)));
+        let _ = std::fs::remove_file(file);
     }
 
     #[gpui::test]

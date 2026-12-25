@@ -104,6 +104,7 @@ mod tab_fit;
 mod tab_menu;
 mod tab_overflow;
 mod term_fonts;
+mod term_picture;
 mod terminal_view;
 mod text_input;
 mod theme;
