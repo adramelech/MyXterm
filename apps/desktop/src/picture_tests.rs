@@ -5,7 +5,7 @@
 //! MYXTERM_PICTURES=/some/folder cargo nextest run -p myxterm-desktop --features agents \
 //!     --run-ignored only -E 'test(picture_tests::draw)'
 //! ```
-//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=light`, `MYXTERM_PICTURE_SIZE=800x500`.
+//! `MYXTERM_PICTURE_LANG=de`, `MYXTERM_PICTURE_THEME=dark` (or `light`, `contrast`), `MYXTERM_PICTURE_SIZE=800x500`.
 
 use super::*;
 use gpui::HeadlessAppContext;
@@ -13,20 +13,73 @@ use std::sync::Arc;
 
 type Prepare = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
 
-/// What is drawn, by file name.
+/// What is drawn, by file name. Each starts from what the one before left, with its tab in front.
 const PICTURES: &[(&str, Prepare)] = &[
     ("hosts", |_, _, _| {}),
     ("about", |ws, w, cx| ws.open_about(w, cx)),
     ("help", |ws, w, cx| ws.open_help(false, w, cx)),
     ("licences", |ws, w, cx| ws.open_help(true, w, cx)),
     ("settings", |ws, w, cx| ws.open_settings(w, cx)),
+    ("settings-ssh", |ws, w, cx| {
+        ws.open_settings_words("clipboard", w, cx)
+    }),
+    ("updates", |ws, w, cx| ws.open_updates(w, cx)),
+    ("workspaces", |ws, w, cx| ws.open_workspaces_page(w, cx)),
+    ("credentials", |ws, w, cx| ws.open_credentials(w, cx)),
+    ("tunnels", |ws, w, cx| ws.open_tunnels(w, cx)),
+    ("nettools", |ws, w, cx| ws.open_nettools(w, cx)),
+    ("keys", |ws, w, cx| ws.open_keys(w, cx)),
+    ("run-on", |ws, w, cx| ws.open_run_on(w, cx)),
+    ("commander", |ws, w, cx| ws.open_commander(w, cx)),
+    ("terminal", |ws, w, cx| {
+        let out = b"$ ls -l\r\ntotal 2\r\n-rw-r--r-- 1 me me 120 notes.txt\r\n\x1b[32m$\x1b[0m ";
+        let a = super::pane_menu_ui_tests::parked(out, cx);
+        let b = super::pane_menu_ui_tests::parked(b"second pane\r\n$ ", cx);
+        let pa = ws.wire_pane(a, None, w, cx);
+        let pb = ws.wire_pane(b, None, w, cx);
+        let tab = TermTab::new(next_tab_uid(cx), vec![pa, pb], 0, Layout::Columns);
+        let i = ws.push_tab(MAIN_STRIP, Tab::Terminal(tab));
+        ws.activate(i, w, cx);
+    }),
+    ("palette", |ws, w, cx| ws.open_palette(w, cx)),
+    ("palette-find", |ws, w, cx| {
+        ws.open_palette_with(palette_placeholder(), "file", w, cx)
+    }),
+    ("editor", |ws, w, cx| {
+        ws.palette = None;
+        ws.open_editor(None, Vec::new(), w, cx)
+    }),
+    ("editor-saved", |ws, w, cx| {
+        let id = ws
+            .store
+            .as_ref()
+            .and_then(|s| Some(s.entries().first()?.id.clone()));
+        ws.open_editor(id, Vec::new(), w, cx)
+    }),
+    ("menu-session", |ws, _, cx| {
+        ws.editor = None;
+        if let Some(id) = ws
+            .store
+            .as_ref()
+            .and_then(|s| Some(s.entries().first()?.id.clone()))
+        {
+            ws.open_menu(
+                MenuTarget::Session(id),
+                gpui::point(px(120.0), px(240.0)),
+                cx,
+            )
+        }
+    }),
 ];
 
 /// Starts itself again with a throw-away profile, so the user's sessions are never drawn.
 #[test]
 #[ignore = "draws pictures into MYXTERM_PICTURES"]
 fn draw() {
-    super::hosts_ui_tests::in_profile("workspace::picture_tests::draw_child");
+    super::hosts_ui_tests::in_profile_with(
+        "workspace::picture_tests::draw_child",
+        &[("MYXTERM_DEMO", "1")],
+    );
 }
 
 #[test]
@@ -44,7 +97,11 @@ fn draw_child() {
             Some((w.parse().ok()?, h.parse().ok()?))
         })
         .unwrap_or((1100.0, 720.0));
-    let light = var("MYXTERM_PICTURE_THEME").as_deref() == Some("light");
+    let look = var("MYXTERM_PICTURE_THEME").map(|t| match t.as_str() {
+        "light" => theme::Theme::Light,
+        "dark" => theme::Theme::Dark,
+        _ => theme::Theme::HighContrast,
+    });
     let mut cx = HeadlessAppContext::with_platform(
         Arc::new(gpui_apple::AppleTextSystem::new()),
         Arc::new(crate::assets::Assets),
@@ -58,8 +115,8 @@ fn draw_child() {
             cx.new(|cx| Workspace::new(window, cx))
         })
         .expect("a window");
-    if light {
-        theme::set_theme(theme::Theme::Light);
+    if let Some(look) = look {
+        theme::set_theme(look);
     }
     for (name, prepare) in PICTURES {
         window.update(&mut cx, prepare).expect("prepare");

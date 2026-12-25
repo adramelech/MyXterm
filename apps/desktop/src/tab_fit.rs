@@ -63,6 +63,26 @@ pub(crate) struct Parts {
     pub multi: Option<usize>,
 }
 
+impl Parts {
+    /// Nothing but the title is shown, so the close button may lie over the title's end under the pointer.
+    pub fn plain(&self) -> bool {
+        let Parts {
+            panes,
+            prod,
+            admin,
+            root,
+            exited,
+            cold,
+            waiting,
+            multi,
+        } = *self;
+        panes <= 1
+            && matches!(prod, Prod::No)
+            && !(admin || root || exited || cold || waiting)
+            && multi.is_none()
+    }
+}
+
 /// The least width a pill with `p` is drawn in: padding, border, icon, the title's floor, every badge whole and the
 /// close button, with their gaps.
 pub(crate) fn floor(m: &mut impl Measure, p: &Parts) -> f32 {

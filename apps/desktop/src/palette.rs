@@ -1450,6 +1450,36 @@ pub fn items_with(query: &str, src: &Sources, hosts: &HostHits) -> (Vec<Item>, u
     (out, total)
 }
 
+/// The rows a list `height` px high shows, as (first, how many): rows are 34 px, a caption where the group changes
+/// (`groups`, one per row) 24 px. The selected row is always one of them, whole; at most 12, at least 1.
+pub fn rows_in_view(
+    groups: &[Option<&'static str>],
+    selected: usize,
+    height: f32,
+) -> (usize, usize) {
+    const MOST: usize = 12;
+    let fits = |first: usize| {
+        let (mut left, mut last, mut n) = (height, None, 0);
+        for g in groups.iter().skip(first).take(MOST) {
+            left -= 34.0;
+            if g.is_some() && *g != last {
+                last = *g;
+                left -= 24.0;
+            }
+            if left < 0.0 {
+                break;
+            }
+            n += 1;
+        }
+        n
+    };
+    let selected = selected.min(groups.len().saturating_sub(1));
+    (selected.saturating_sub(MOST - 1)..=selected)
+        .map(|first| (first, fits(first).max(1)))
+        .find(|(first, n)| selected < first + n)
+        .unwrap_or((selected, 1))
+}
+
 /// The open-tab list behind the tab bar's "N open" button (APP_REVIEW_R1 #6): only tabs, never hosts or commands,
 /// so Enter can only switch tabs. Empty query: every tab in tab-bar order. Typed: the tabs whose title, host or
 /// environment match, best first (ties keep tab-bar order). Uncapped: the list scrolls with the selection.
@@ -1834,6 +1864,27 @@ mod tests {
         ] {
             assert!(desktop_entry(bad).is_none(), "{bad}");
         }
+    }
+
+    #[test]
+    fn the_selected_row_is_always_in_view() {
+        let g = |t: &'static str, n: usize| vec![Some(t); n];
+        let all = [g("Open tabs", 2), g("Commands", 7), g("Settings", 9)].concat();
+        // The usual window: 12 rows don't fit under three captions.
+        let (first, n) = rows_in_view(&all, 0, 428.0);
+        assert_eq!((first, n), (0, 10));
+        for height in [428.0, 377.0, 200.0, 40.0] {
+            for selected in 0..all.len() {
+                let (first, n) = rows_in_view(&all, selected, height);
+                assert!(
+                    (first..first + n).contains(&selected),
+                    "{height} {selected}"
+                );
+                assert!(n == 1 || n as f32 * 34.0 + 24.0 <= height);
+            }
+        }
+        assert_eq!(rows_in_view(&[None; 40], 39, 428.0), (28, 12));
+        assert_eq!(rows_in_view(&[], 0, 428.0), (0, 1));
     }
 
     #[test]
