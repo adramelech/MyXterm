@@ -6467,6 +6467,26 @@ mod pane_ui_tests {
                 .any(|c| c.contains("scancode: 28") && c.contains("down: true")),
             "{s:?}"
         );
+        // Esc belongs to the remote (RDP_EMBED_R1 Q4), with the character Windows reports for it too.
+        for key_char in [None, Some("\u{1b}".to_string())] {
+            let keystroke = Keystroke {
+                key_char,
+                ..Keystroke::parse("escape").expect("key")
+            };
+            cx.simulate_event(KeyDownEvent {
+                keystroke: keystroke.clone(),
+                is_held: false,
+                prefer_character_input: false,
+            });
+            cx.simulate_event(KeyUpEvent { keystroke });
+            assert!(captured(&rdp, cx), "Esc keeps the keyboard");
+            let s = sent(&rdp, cx);
+            assert!(
+                s.iter()
+                    .any(|c| c.contains("scancode: 1,") && c.contains("down: true")),
+                "{s:?}"
+            );
+        }
         let chord = if cfg!(target_os = "macos") {
             "cmd-;"
         } else {
