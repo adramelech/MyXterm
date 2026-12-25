@@ -86,6 +86,13 @@ impl Credential {
         scope_allows(&self.hosts, host)
     }
 
+    /// Whether the store would take this credential (its id is still to be given).
+    pub fn storable(&self) -> bool {
+        let mut c = self.clone();
+        c.id = "x".into();
+        c.validate().is_ok()
+    }
+
     fn index_entry(&self) -> IndexEntry {
         IndexEntry {
             id: self.id.clone(),
@@ -94,6 +101,7 @@ impl Credential {
             require_presence: self.require_presence,
             provider: self.source.as_ref().map(ExternalRef::kind),
             unencrypted: self.allow_unencrypted,
+            imported: None,
         }
     }
 
@@ -151,6 +159,10 @@ pub struct IndexEntry {
     /// releases nothing).
     #[serde(default, skip_serializing_if = "is_false")]
     pub unencrypted: bool,
+    /// Imported from another program and not accepted by a server yet (VAULT-103): the import it came with. While it is
+    /// set the secret is released only when a person has just agreed to it ([`Destination::confirmed`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub imported: Option<String>,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -165,7 +177,19 @@ impl IndexEntry {
                 "label must be 1-{MAX_LABEL} characters without control characters"
             )));
         }
+        if self
+            .imported
+            .as_deref()
+            .is_some_and(|b| check_id(b).is_err())
+        {
+            return Err(Error::Invalid("the import's name isn't valid".into()));
+        }
         Ok(())
+    }
+
+    /// Whether a person is asked before each use: "Confirm before use", or an imported password no server has accepted.
+    pub fn asks_first(&self) -> bool {
+        self.require_presence || self.imported.is_some()
     }
 }
 
@@ -190,6 +214,10 @@ pub struct Destination<'a> {
     pub prod: bool,
     /// The credential must list this host exactly, without a wildcard (a jump hop's own credential).
     pub exact_scope: bool,
+    /// A person agreed to this very release: the "Send stored password?" card, Connect on a card that names the
+    /// credential, or the "Send saved password" command. Without it an imported password that no server has accepted
+    /// stays here (VAULT-103).
+    pub confirmed: bool,
 }
 
 impl<'a> Destination<'a> {
@@ -200,6 +228,7 @@ impl<'a> Destination<'a> {
             encrypted: true,
             prod: false,
             exact_scope: false,
+            confirmed: false,
         }
     }
 }
@@ -628,7 +657,9 @@ struct File {
     credentials: Vec<IndexEntry>,
 }
 
-const FILE_VERSION: u32 = 1;
+const FILE_VERSION: u32 = 2;
+/// What is written while no row needs version 2 ([`IndexEntry::imported`]), so that older versions keep reading it.
+const FILE_VERSION_PLAIN: u32 = 1;
 /// Hard caps (bounded everything): the index is small, so these are generous.
 const MAX_FILE_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_CREDENTIALS: usize = 10_000;
@@ -927,6 +958,9 @@ impl<S: SecretStore> CredentialStore<S> {
             return Err(Error::Rejected(id.to_string()));
         }
         let (entry, rec) = self.record(id)?;
+        if entry.imported.is_some() {
+            return Err(Error::NotAccepted(id.to_string()));
+        }
         if entry.require_presence {
             return refuse(AgentRefusal::Presence);
         }
@@ -971,6 +1005,9 @@ impl<S: SecretStore> CredentialStore<S> {
             return Err(Error::Rejected(id.to_string()));
         }
         let (entry, rec) = self.record(id)?;
+        if entry.imported.is_some() && !to.confirmed {
+            return Err(Error::NotAccepted(id.to_string()));
+        }
         if !scope_allows(&rec.hosts, host) {
             return Err(Error::HostNotAllowed {
                 id: id.to_string(),
@@ -1189,7 +1226,152 @@ impl<S: SecretStore> CredentialStore<S> {
         rec.secret = Secret::from_slice(secret.expose());
         self.secrets.set(id, &rec.encode_checked()?)?;
         self.rejected.remove(id);
+        // The user's own password now. If this write fails they are asked once more before it is used.
+        let _ = self.accepted(id);
         Ok(())
+    }
+
+    /// A server accepted this credential's secret: an imported one is like any other from now on. Writes its row only.
+    /// `false`: there was nothing to change.
+    pub fn accepted(&mut self, id: &str) -> Result<bool> {
+        let Some(pos) = (self.index.iter()).position(|c| c.id == id && c.imported.is_some()) else {
+            return Ok(false);
+        };
+        self.generation += 1;
+        let old = self.index[pos].imported.take();
+        if let Err(e) = self.save() {
+            self.index[pos].imported = old;
+            self.adopt_disk();
+            return Err(e);
+        }
+        Ok(true)
+    }
+
+    /// Adds the passwords of one import (VAULT-103), marked as not accepted yet: [`Self::begin_import`], the keychain
+    /// items, [`Self::end_import`]. Returns the ids in the order given, as far as they were stored, and the error that
+    /// ended it.
+    pub fn add_import(
+        &mut self,
+        batch: &str,
+        list: &[(Credential, Secret)],
+    ) -> Result<(Vec<String>, Option<Error>)> {
+        let items = self.begin_import(batch, list)?;
+        let (ids, failed) = store_import(&self.secrets, &items);
+        if failed.is_some() {
+            let rest: Vec<String> = items[ids.len()..].iter().map(|i| i.id.clone()).collect();
+            let _ = self.end_import(&rest);
+        }
+        Ok((ids, failed))
+    }
+
+    /// Step 1 of an import: checks every credential, then saves the rows, before any keychain item is written. So a
+    /// crash in between leaves no item that nothing lists; a row without its item releases nothing and
+    /// [`Self::unfinished_imports`] finds it. Step 2 is [`store_import`], which may wait for a keychain dialog and
+    /// needs no lock.
+    pub fn begin_import(
+        &mut self,
+        batch: &str,
+        list: &[(Credential, Secret)],
+    ) -> Result<Vec<ImportItem>> {
+        check_id(batch)?;
+        if self.index.len() + list.len() > MAX_CREDENTIALS {
+            return Err(Error::Invalid(format!(
+                "at most {MAX_CREDENTIALS} credentials"
+            )));
+        }
+        let mut rows = Vec::with_capacity(list.len());
+        let mut items = Vec::with_capacity(list.len());
+        for (c, secret) in list {
+            check_credential_secret(secret)?;
+            if c.source.is_some() || c.kind != Kind::Password || c.hosts.is_empty() {
+                return Err(Error::Invalid(
+                    "an imported password needs a host and its own secret".into(),
+                ));
+            }
+            let mut c = c.clone();
+            c.id = new_id()?;
+            c.validate()?;
+            let blob = Record {
+                kind: c.kind,
+                username: c.username.clone(),
+                hosts: c.hosts.clone(),
+                source: None,
+                allow_unencrypted: c.allow_unencrypted,
+                secret: Secret::from_slice(secret.expose()),
+            }
+            .encode_checked()?;
+            let mut row = c.index_entry();
+            row.imported = Some(batch.to_string());
+            rows.push(row);
+            items.push(ImportItem { id: c.id, blob });
+        }
+        self.generation += 1;
+        let before = self.index.clone();
+        self.index.extend(rows);
+        if let Err(e) = self.save() {
+            self.index = before;
+            self.adopt_disk();
+            return Err(e);
+        }
+        Ok(items)
+    }
+
+    /// Step 3, when the keychain refused, and the clean-up of [`Self::unfinished_imports`]: these rows go again.
+    pub fn end_import(&mut self, without_item: &[String]) -> Result<()> {
+        if without_item.is_empty() {
+            return Ok(());
+        }
+        self.generation += 1;
+        let before = self.index.clone();
+        (self.index).retain(|c| c.imported.is_none() || !without_item.contains(&c.id));
+        if let Err(e) = self.save() {
+            self.index = before;
+            self.adopt_disk();
+            return Err(e);
+        }
+        Ok(())
+    }
+
+    /// The rows of an import that broke off (a crash between its steps): marked as imported, without a keychain item.
+    /// Reads the keychain, writes nothing.
+    pub fn unfinished_imports(&self) -> Result<Vec<String>> {
+        let mut out = Vec::new();
+        for c in self.index.iter().filter(|c| c.imported.is_some()) {
+            if self.secrets.get(&c.id)?.is_none() {
+                out.push(c.id.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    /// Removes what is left of an import: its credentials that no server has accepted. The keychain items go first here,
+    /// so a failure leaves rows that say what is still there. Returns the removed ids and the error that ended it.
+    pub fn remove_import(&mut self, batch: &str) -> (Vec<String>, Option<Error>) {
+        let ids: Vec<String> = (self.index.iter())
+            .filter(|c| c.imported.as_deref() == Some(batch))
+            .map(|c| c.id.clone())
+            .collect();
+        self.generation += 1;
+        let mut gone = Vec::with_capacity(ids.len());
+        let mut failed = None;
+        for id in ids {
+            if let Err(e) = self.secrets.delete(&id) {
+                failed = Some(e);
+                break;
+            }
+            gone.push(id);
+        }
+        let before = self.index.clone();
+        self.index.retain(|c| !gone.contains(&c.id));
+        if let Err(e) = self.save() {
+            self.index = before;
+            self.adopt_disk();
+            return (Vec::new(), Some(e));
+        }
+        for id in &gone {
+            self.rejected.remove(id);
+        }
+        (gone, failed)
     }
 
     /// Renames (index only; the keychain is not touched).
@@ -1246,7 +1428,9 @@ impl<S: SecretStore> CredentialStore<S> {
             secret,
         };
         self.secrets.set(id, &new_rec.encode_checked()?)?;
-        let old = std::mem::replace(&mut self.index[pos], credential.index_entry());
+        let mut row = credential.index_entry();
+        row.imported = self.index[pos].imported.clone();
+        let old = std::mem::replace(&mut self.index[pos], row);
         if let Err(e) = self.save() {
             self.index[pos] = old;
             let _ = self.secrets.set(id, &old_rec.encode());
@@ -1314,7 +1498,11 @@ impl<S: SecretStore> CredentialStore<S> {
                 }
             };
             let file = File {
-                version: FILE_VERSION,
+                version: if index.iter().any(|c| c.imported.is_some()) {
+                    FILE_VERSION
+                } else {
+                    FILE_VERSION_PLAIN
+                },
                 credentials: index.clone(),
             };
             let text = toml::to_string_pretty(&file)
@@ -1340,6 +1528,39 @@ impl<S: SecretStore> CredentialStore<S> {
         self.disk = disk;
         Ok(())
     }
+}
+
+/// One password of an import between its steps ([`CredentialStore::begin_import`]): the keychain record to write.
+pub struct ImportItem {
+    id: String,
+    blob: Secret,
+}
+
+impl ImportItem {
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+}
+
+impl std::fmt::Debug for ImportItem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("ImportItem").field(&self.id).finish()
+    }
+}
+
+/// Step 2 of an import: the keychain items, until one is refused. The ids stored, and the error that ended it.
+pub fn store_import<S: SecretStore + ?Sized>(
+    secrets: &S,
+    items: &[ImportItem],
+) -> (Vec<String>, Option<Error>) {
+    let mut ids = Vec::with_capacity(items.len());
+    for i in items {
+        if let Err(e) = secrets.set(&i.id, &i.blob) {
+            return (ids, Some(e));
+        }
+        ids.push(i.id.clone());
+    }
+    (ids, None)
 }
 
 impl<S: SecretStore> CredentialStore<S> {
@@ -1447,6 +1668,156 @@ mod tests {
         fn delete(&self, id: &str) -> Result<bool> {
             self.inner.delete(id)
         }
+    }
+
+    fn imported(label: &str, host: &str) -> (Credential, Secret) {
+        let mut c = Credential::new(label, Kind::Password);
+        c.username = Some("ops".into());
+        c.hosts = vec![host.into()];
+        (c, Secret::from_slice(label.as_bytes()))
+    }
+
+    /// VAULT-103: an imported password goes nowhere by itself until a server accepted it, whatever is edited meanwhile.
+    #[test]
+    fn an_imported_password_waits_for_a_person() {
+        let p = tmp("imported");
+        let store = TestStore::default();
+        let mut s = CredentialStore::load(&p, &store).expect("load");
+        let own = s
+            .add(sample(), &Secret::from_slice(b"own"))
+            .expect("the user's own");
+        let version = |v: &str| {
+            let text = std::fs::read_to_string(&p).expect("file");
+            assert!(text.contains(&format!("version = {v}\n")), "{text}");
+        };
+        version("1");
+        let list = [imported("one", "a.example"), imported("two", "b.example")];
+        let (ids, failed) = s.add_import("i-1", &list).expect("import");
+        assert!(ids.len() == 2 && failed.is_none());
+        version("2");
+
+        let to = |confirmed| Destination {
+            confirmed,
+            ..Destination::legacy("a.example")
+        };
+        let refused = |r: Result<Release>| matches!(r, Err(Error::NotAccepted(_)));
+        let mut s = CredentialStore::load(&p, &store).expect("after a restart");
+        let id = ids[0].as_str();
+        assert!(s.get(id).expect("row").asks_first());
+        assert!(refused(s.release_to(id, &to(false))));
+        assert!(refused(s.release_for_host(id, "a.example")));
+        assert!(refused(s.release_for_agent(
+            id,
+            "a.example",
+            "ops",
+            AgentUse::SshHop
+        )));
+        assert_eq!(
+            s.release_to(id, &to(true)).expect("agreed").secret.expose(),
+            b"one"
+        );
+        // Agreeing doesn't widen anything.
+        assert!(matches!(
+            s.release_to(&ids[1], &to(true)),
+            Err(Error::HostNotAllowed { .. })
+        ));
+
+        // Edited or renamed: still not accepted.
+        s.rename(id, "renamed").expect("rename");
+        let details = s.details(id).expect("details");
+        s.update(id, details).expect("update");
+        assert!(refused(s.release_to(id, &to(false))));
+
+        assert!(s.accepted(id).expect("accepted"));
+        assert!(!s.accepted(id).expect("once") && !s.accepted(&own).expect("not imported"));
+        let mut s = CredentialStore::load(&p, &store).expect("reload");
+        assert!(s.release_to(id, &to(false)).is_ok());
+        assert!(
+            refused(s.release_to(&ids[1], &to(false))),
+            "each for itself"
+        );
+        // A password the user typed is theirs.
+        s.rotate(&ids[1], &Secret::from_slice(b"typed"))
+            .expect("rotate");
+        assert_eq!(s.get(&ids[1]).expect("row").imported, None);
+        version("1");
+    }
+
+    /// No keychain item is ever left that no row lists: the rows come first, and go again when the keychain refuses.
+    #[test]
+    fn an_import_that_breaks_off_leaves_nothing_hidden() {
+        /// Refuses the second `set`, and looks at the file at the first one.
+        struct Breaks {
+            path: PathBuf,
+            sets: AtomicUsize,
+            inner: MemoryStore,
+        }
+        impl SecretStore for Breaks {
+            fn get(&self, id: &str) -> Result<Option<Secret>> {
+                self.inner.get(id)
+            }
+            fn set(&self, id: &str, secret: &Secret) -> Result<()> {
+                let text = std::fs::read_to_string(&self.path).unwrap_or_default();
+                assert!(text.contains(id), "the row is on disk before its item");
+                if self.sets.fetch_add(1, Ordering::SeqCst) == 1 {
+                    return Err(Error::Backend("locked".into()));
+                }
+                self.inner.set(id, secret)
+            }
+            fn delete(&self, id: &str) -> Result<bool> {
+                self.inner.delete(id)
+            }
+        }
+        let p = tmp("import-breaks");
+        let store = Breaks {
+            path: p.clone(),
+            sets: AtomicUsize::new(0),
+            inner: MemoryStore::default(),
+        };
+        let mut s = CredentialStore::load(&p, &store).expect("load");
+        let list = [
+            imported("one", "a.example"),
+            imported("two", "b.example"),
+            imported("three", "c.example"),
+        ];
+        // A crash before the first item: rows only, which release nothing and go at the next import.
+        let items = s.begin_import("i-0", &list).expect("rows");
+        assert!(
+            items.len() == 3
+                && CredentialStore::load(&p, &store)
+                    .expect("load")
+                    .list()
+                    .len()
+                    == 3
+        );
+        let left = s.unfinished_imports().expect("read");
+        assert_eq!(left.len(), 3);
+        s.end_import(&left).expect("cleaned");
+        assert!(s.list().is_empty());
+
+        let (ids, failed) = s.add_import("i-1", &list).expect("started");
+        assert!(ids.len() == 1 && matches!(failed, Some(Error::Backend(_))));
+        let mut s = CredentialStore::load(&p, &store).expect("reload");
+        assert_eq!(s.list().len(), 1);
+
+        // Undo takes what no server accepted, and only of this import.
+        let (more, _) = s.add_import("i-2", &list[1..]).expect("again");
+        s.accepted(&more[0]).expect("accepted");
+        let (gone, failed) = s.remove_import("i-2");
+        assert!(gone == more[1..] && failed.is_none());
+        assert!(store.inner.get(&more[1]).expect("get").is_none());
+        let left: Vec<&str> = s.list().iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(left, [ids[0].as_str(), more[0].as_str()]);
+
+        // Nothing is written when one of them can't be stored.
+        let mut any = imported("any host", "x");
+        any.0.hosts.clear();
+        assert!(
+            s.add_import("i-3", &[imported("ok", "d.example"), any])
+                .is_err()
+        );
+        assert!(s.add_import("bad name", &list).is_err());
+        assert_eq!(s.list().len(), 2);
     }
 
     #[test]

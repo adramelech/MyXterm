@@ -389,6 +389,8 @@ pub struct CredentialsView {
     usage: HashMap<String, usize>,
     form: Option<Form>,
     confirm_delete: Option<String>,
+    /// The first press of "Remove unused" (VAULT-103).
+    confirm_unused: bool,
     /// A row whose "may be sent unencrypted" is about to be turned on (second click confirms).
     confirm_unencrypted: Option<String>,
     notice: Option<String>,
@@ -471,6 +473,7 @@ impl CredentialsView {
             usage,
             form: None,
             confirm_delete: None,
+            confirm_unused: false,
             confirm_unencrypted: None,
             notice: None,
             busy: None,
@@ -1187,6 +1190,59 @@ impl CredentialsView {
                 cx,
             ),
         }
+    }
+
+    /// Removes the imported passwords that no server has accepted yet; the second press does it.
+    fn remove_unused(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.is_busy() {
+            return;
+        }
+        if !std::mem::replace(&mut self.confirm_unused, true) {
+            cx.notify();
+            return;
+        }
+        self.confirm_unused = false;
+        self.store_job(
+            tr!(
+                "Removing the unused imported passwords from the {store}\u{2026}",
+                store = store_name()
+            ),
+            |s| {
+                let batches: std::collections::BTreeSet<String> =
+                    (s.list().iter()).filter_map(|c| c.imported.clone()).collect();
+                let mut n = 0;
+                for b in batches {
+                    let (gone, failed) = s.remove_import(&b);
+                    n += gone.len();
+                    gone.iter()
+                        .for_each(|id| crate::vault_io::forget_details(id));
+                    if let Some(e) = failed {
+                        return Err(e.to_string());
+                    }
+                }
+                Ok(n)
+            },
+            |v, r, _, cx| {
+                match r {
+                    Ok(n) => {
+                        v.notice = Some(tr!(
+                            "Unused imported passwords removed: {n}. Sessions that used them ask for the password again.",
+                            n = n
+                        ))
+                    }
+                    Err(e) => {
+                        v.failure = Some(tr!(
+                            "Couldn't remove all of the imported passwords: {e}",
+                            e = e
+                        ))
+                    }
+                }
+                cx.emit(CredentialsEvent::Changed);
+                cx.notify();
+            },
+            window,
+            cx,
+        );
     }
 
     fn delete(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -1974,6 +2030,14 @@ fn credential_line(kind: Kind, provider: Option<&str>, used: usize, rejected: bo
     line
 }
 
+fn imported_note(waits: bool) -> &'static str {
+    if waits {
+        tr!(" \u{b7} imported, not used yet")
+    } else {
+        ""
+    }
+}
+
 /// What the credential form says when Save is refused ([`crate::secure_input::check_again`]).
 fn again_text(why: crate::secure_input::Again) -> &'static str {
     match why {
@@ -2158,6 +2222,43 @@ impl Render for CredentialsView {
                 ))
             }
             Ok(store) => {
+                let unused = store.list().iter().filter(|c| c.imported.is_some()).count();
+                if unused > 0 {
+                    body = body.child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w(px(220.0))
+                                    .text_size(px(size::UI_SECONDARY))
+                                    .text_color(c(color::TEXT_SECONDARY))
+                                    .child(tr!(
+                                        "Imported passwords that no server has accepted yet: {n}. MyXterm asks before it sends one.",
+                                        n = unused
+                                    )),
+                            )
+                            .child(
+                                Workspace::button(
+                                    "cred-unused",
+                                    "trash",
+                                    if self.confirm_unused {
+                                        tr!(button, "Remove them?")
+                                    } else {
+                                        tr!(button, "Remove unused")
+                                    },
+                                    false,
+                                )
+                                .when(self.confirm_unused, |d| d.text_color(c(color::WARN)))
+                                .on_click(cx.listener(
+                                    |this, _, window, cx| this.remove_unused(window, cx),
+                                )),
+                            ),
+                    );
+                }
                 let mut list = div()
                     .flex()
                     .flex_col()
@@ -2205,7 +2306,7 @@ impl Render for CredentialsView {
                                                 e.provider.map(ProviderKind::name),
                                                 used,
                                                 crate::ssh_tab::is_rejected(&e.id),
-                                            )),
+                                            ) + imported_note(e.imported.is_some())),
                                     ),
                             )
                             .when_some(e.provider, |d, p| {

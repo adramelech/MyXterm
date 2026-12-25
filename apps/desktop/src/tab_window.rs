@@ -557,6 +557,7 @@ impl Workspace {
     pub(super) fn raise_main_for_sheet(&mut self, cx: &mut Context<Self>) {
         let open = self.editor.is_some()
             || self.pw_sheet.is_some()
+            || self.moba_sheet.is_some()
             || self.wsp.sheet.is_some()
             || self.upd_sheet.is_some()
             || self.tree.confirm.is_some()

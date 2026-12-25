@@ -820,6 +820,11 @@ pub struct Workspace {
     /// is offered. Read from the credential index once when the menu opens, never per frame.
     menu_password: Option<String>,
     /// "Change saved password…" without the editor (tab menu, session tree), and what had focus before it.
+    /// "Passwords from MobaXterm" after an import (VAULT-103), and what had the keyboard before it.
+    moba_sheet: Option<(
+        Entity<crate::moba_passwords::MobaSheet>,
+        Option<FocusHandle>,
+    )>,
     pw_sheet: Option<(
         Entity<crate::password_change::PasswordSheet>,
         Option<FocusHandle>,
@@ -1299,6 +1304,7 @@ impl Workspace {
             menu_section: crate::tab_menu::Section::Main,
             menu_password: None,
             pw_sheet: None,
+            moba_sheet: None,
             history_sheet: None,
             pending_disconnect: false,
             tab_bounds: Default::default(),
@@ -7378,6 +7384,11 @@ impl Render for Workspace {
                 .map(|s| s.0.clone().into_any_element()),
         );
         overlays.extend(
+            self.moba_sheet
+                .as_ref()
+                .map(|s| s.0.clone().into_any_element()),
+        );
+        overlays.extend(
             self.history_sheet_in(main)
                 .map(IntoElement::into_any_element),
         );
@@ -13348,6 +13359,11 @@ mod hosts_ui_tests {
     /// Runs test `name` of this binary in a child process whose home and config folders are a fresh temporary
     /// directory, so the workspace reads nothing of the user's own profile and writes nothing into it.
     pub(super) fn in_profile(name: &str) {
+        in_profile_with(name, &[]);
+    }
+
+    /// [`in_profile`], with more variables for the child.
+    pub(super) fn in_profile_with(name: &str, vars: &[(&str, &str)]) {
         let leaf = name.rsplit("::").next().unwrap_or(name);
         let dir =
             std::env::temp_dir().join(format!("myxterm-hosts-ui-{}-{leaf}", std::process::id()));
@@ -13368,6 +13384,7 @@ mod hosts_ui_tests {
             .env("XDG_CACHE_HOME", dir.join("cache"))
             .env("APPDATA", dir.join("appdata"))
             .env("LOCALAPPDATA", dir.join("localappdata"))
+            .envs(vars.iter().copied())
             .output()
             .expect("run the test in a child process");
         let _ = std::fs::remove_dir_all(&dir);

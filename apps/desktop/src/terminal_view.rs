@@ -1579,6 +1579,8 @@ impl TerminalView {
                     encrypted: false,
                     prod,
                     exact_scope: true,
+                    // The user's own command, each time.
+                    confirmed: true,
                 },
             )
             .map(|r| r.secret)

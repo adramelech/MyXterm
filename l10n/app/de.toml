@@ -203,6 +203,11 @@ src = "the archive has no MyXterm.app"
 tgt = "das Archiv enthält keine MyXterm.app"
 draft = "machine"
 
+[msg.02a9fc29fae627d7]
+src = "Read passwords"
+tgt = "Passwörter lesen"
+draft = "machine"
+
 [msg.02babfa2881ee1dd]
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
 tgt = "#000000 #BB0000 #00BB00 … (16 Farben, dann Vordergrund, Hintergrund, Cursor)"
@@ -1337,6 +1342,11 @@ src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer,
 tgt = "Ein Tab fasst höchstens {max} Bereiche; {k} sind ausgewählt. Wählen Sie {max} oder weniger aus oder verwenden Sie „Auswahl öffnen“."
 draft = "machine"
 
+[msg.12be72e942261ec2]
+src = "Import passwords"
+tgt = "Passwörter importieren"
+draft = "machine"
+
 [msg.12c742dad1acd9da]
 src = "Clipboard in RDP tabs"
 tgt = "Zwischenablage in RDP-Tabs"
@@ -1781,6 +1791,11 @@ src = "Upload files…"
 tgt = "Dateien hochladen…"
 draft = "machine"
 
+[msg.18d3e64bea4ab139]
+src = "Choose the file…"
+tgt = "Datei wählen…"
+draft = "machine"
+
 [msg.19057a9c4db94e08]
 src = "Bundled, default"
 tgt = "Mitgeliefert, Standard"
@@ -1870,6 +1885,11 @@ draft = "machine"
 [msg.19ca7a243ab50ee2]
 src = "the saved session for this tunnel no longer exists"
 tgt = "die gespeicherte Sitzung dieses Tunnels existiert nicht mehr"
+draft = "machine"
+
+[msg.19e91ba50dbce150]
+src = "Choose MobaXterm's exported .reg file"
+tgt = "Exportierte .reg-Datei von MobaXterm wählen"
 draft = "machine"
 
 [msg.19fa8477e1192b06]
@@ -2655,6 +2675,11 @@ src = "filtered"
 tgt = "gefiltert"
 draft = "machine"
 
+[msg.2339686673a5da8e]
+src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
+tgt = "{store}: {stored} von {of} Passwörtern gespeichert: {e}. Importieren Sie die Datei für die übrigen noch einmal."
+draft = "machine"
+
 [msg.233d5d3b2da815ff]
 src = "New folder"
 tgt = "Neuer Ordner"
@@ -2886,6 +2911,11 @@ draft = "machine"
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "BREAK-Dauer"
+draft = "machine"
+
+[msg.26566de96d628f7e]
+src = "Remove them?"
+tgt = "Wirklich entfernen?"
 draft = "machine"
 
 [msg.2668bdb915a2ac35]
@@ -3212,6 +3242,11 @@ draft = "machine"
 [msg.2b5d90b6e1c01752]
 src = "target port: `{s}` is not a port number"
 tgt = "Zielport: `{s}` ist keine Portnummer"
+draft = "machine"
+
+[msg.2b6992995eeec00d]
+src = "The master password is right, but most of the saved passwords can't be read. Nothing is imported."
+tgt = "Das Master-Passwort stimmt, aber die meisten gespeicherten Passwörter lassen sich nicht lesen. Es wird nichts importiert."
 draft = "machine"
 
 [msg.2b70c396b8458caf]
@@ -3636,6 +3671,11 @@ tgt_one = "{n} Datei wird auf den Remotecomputer kopiert: {done} von {total}…"
 tgt_other = "{n} Dateien werden auf den Remotecomputer kopiert: {done} von {total}…"
 draft = "machine"
 
+[msg.308efcfdfe7c0fb1]
+src = "Left out, MyXterm can't use the user name or the address: {names}"
+tgt = "Ausgelassen, Benutzername oder Adresse ist in MyXterm nicht verwendbar: {names}"
+draft = "machine"
+
 [msg.30b2c19c772c06f6]
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
@@ -3906,6 +3946,11 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target} über {jump}"
+draft = "machine"
+
+[msg.34c19b4255b3a58b]
+src = "Also for PROD sessions: {n}"
+tgt = "Auch für PROD-Sitzungen: {n}"
 draft = "machine"
 
 [msg.34c287c6889ca826]
@@ -4492,6 +4537,11 @@ src = "Nothing to save. {skipped}"
 tgt = "Nichts zu speichern. {skipped}"
 draft = "machine"
 
+[msg.3d531b631ecab5bb]
+src = "Passwords to import: {n}"
+tgt = "Zu importierende Passwörter: {n}"
+draft = "machine"
+
 [msg.3d5e972e5ce2c762]
 src = "Local shell"
 tgt = "Lokale Shell"
@@ -4727,6 +4777,11 @@ draft = "machine"
 ctx = "details toggle"
 src = "Hide details"
 tgt = "Details ausblenden"
+draft = "machine"
+
+[msg.3fb7e40f729b6048]
+src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
+tgt = "Einige dieser Sitzungen verwenden Passwörter, die MobaXterm gespeichert hat. Geben Sie das Master-Passwort von MobaXterm ein, um sie zu kopieren (Ziel: {store}), oder überspringen Sie das."
 draft = "machine"
 
 [msg.3fcc6473c4603c7d]
@@ -5116,6 +5171,11 @@ src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC-Passwörter nutzen nur die ersten 8 Bytes; der Rest wird ignoriert."
 draft = "machine"
 
+[msg.45657bec42cc1ec4]
+src = " · imported, not used yet"
+tgt = " · importiert, noch nicht verwendet"
+draft = "machine"
+
 [msg.456fe9b7c8f36957]
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
 tgt = "Das entfernt das gespeicherte Passwort aus {store} für jede Sitzung, die es nutzt; sie fragen erneut danach."
@@ -5242,6 +5302,11 @@ draft = "machine"
 [msg.46d2d476dbea0309]
 src = "{font} (bundled)"
 tgt = "{font} (mitgeliefert)"
+draft = "machine"
+
+[msg.4701f1b94c6a7df0]
+src = "Lines that couldn't be read: {n}"
+tgt = "Nicht lesbare Zeilen: {n}"
 draft = "machine"
 
 [msg.4709e9c596960950]
@@ -5786,6 +5851,11 @@ src = "Your Downloads folder"
 tgt = "Ihr Downloads-Ordner"
 draft = "machine"
 
+[msg.4dc25114bd760032]
+src = "No password was stored: {e}"
+tgt = "Es wurde kein Passwort gespeichert: {e}"
+draft = "machine"
+
 [msg.4dcd2a4fd90c9760]
 src = "give the full path, starting with /"
 tgt = "geben Sie den vollständigen Pfad an, beginnend mit /"
@@ -6118,6 +6188,11 @@ src = "Forget, used by sessions?"
 tgt = "Vergessen, von Sitzungen genutzt?"
 draft = "machine"
 
+[msg.5383d40788d84ee0]
+src = "Imported passwords that no server has accepted yet: {n}. MyXterm asks before it sends one."
+tgt = "Importierte Passwörter, die noch kein Server akzeptiert hat: {n}. MyXterm fragt, bevor es eines sendet."
+draft = "machine"
+
 [msg.538ca99c3a63b912]
 src = "Demo store unavailable: {e}"
 tgt = "Demo-Speicher nicht verfügbar: {e}"
@@ -6149,6 +6224,11 @@ draft = "machine"
 ctx = "drag chip"
 src = "Nothing to save"
 tgt = "Nichts zu speichern"
+draft = "machine"
+
+[msg.53d21f9f322be764]
+src = """"{label}" was imported and hasn't been used yet: sign in with it once in a tab"""
+tgt = "„{label}“ wurde importiert und noch nicht verwendet: Melden Sie sich damit einmal in einem Tab an"
 draft = "machine"
 
 [msg.53d8e469aca7f841]
@@ -6578,6 +6658,11 @@ src = "uploading…"
 tgt = "wird hochgeladen…"
 draft = "machine"
 
+[msg.5978505b955e9bc9]
+src = "Type the master password."
+tgt = "Geben Sie das Master-Passwort ein."
+draft = "machine"
+
 [msg.5978540c6c7c8c3f]
 src = "Signed in to {who}."
 tgt = "Angemeldet bei {who}."
@@ -6953,11 +7038,6 @@ draft = "machine"
 [msg.5efe5942921c9f5e]
 src = "Save tabs as template"
 tgt = "Tabs als Vorlage speichern"
-draft = "machine"
-
-[msg.5f3810f6ca04d426]
-src = '"{credential}" asks for confirmation before each use. Send it to {user}@{host}:{port}?'
-tgt = "„{credential}“ fragt vor jeder Verwendung nach Bestätigung. An {user}@{host}:{port} senden?"
 draft = "machine"
 
 [msg.5f405cda9002b204]
@@ -8005,6 +8085,11 @@ tgt_one = "{n} Element ({size})"
 tgt_other = "{n} Elemente ({size})"
 draft = "machine"
 
+[msg.6ceae2dd6f441bde]
+src = "Left out, saved for one session and not under a name: {n}"
+tgt = "Ausgelassen, für eine einzelne Sitzung und nicht unter einem Namen gespeichert: {n}"
+draft = "machine"
+
 [msg.6cec22e4184a7754]
 src = "No results"
 tgt = "Keine Ergebnisse"
@@ -8166,6 +8251,11 @@ src = "Start XQuartz"
 tgt = "XQuartz starten"
 draft = "machine"
 
+[msg.6f3380b36b9a4b98]
+src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{port}?'
+tgt = "„{credential}“ wird nur mit Ihrer Zustimmung gesendet. An {user}@{host}:{port} senden?"
+draft = "machine"
+
 [msg.6f4771d1defde3fa]
 ctx = "setting search words"
 src = "clipboard, copy, paste, rdp, remote desktop"
@@ -8176,6 +8266,11 @@ draft = "machine"
 ctx = "view menu"
 src = "Full screen"
 tgt = "Vollbild"
+draft = "machine"
+
+[msg.6f8bab9a4a67a383]
+src = "Storing the passwords in the {store}…"
+tgt = "Passwörter werden gespeichert ({store})…"
 draft = "machine"
 
 [msg.6f91c2853c636d2b]
@@ -8259,6 +8354,11 @@ draft = "machine"
 [msg.70c39ddff96fb444]
 src = "the SSH tunnel's host can't be part of a record"
 tgt = "der Host des SSH-Tunnels kann nicht Teil eines Eintrags sein"
+draft = "machine"
+
+[msg.70d648e2aa4fe177]
+src = "Contains a question mark, so MobaXterm may have lost a letter: {names}"
+tgt = "Enthält ein Fragezeichen, MobaXterm hat hier vielleicht einen Buchstaben verloren: {names}"
 draft = "machine"
 
 [msg.70e96b9041b8d74a]
@@ -8382,6 +8482,11 @@ draft = "machine"
 [msg.72b6b35c55aa45c3]
 src = "Placeholders: {tokens}. PuTTY: {putty}. Names always end in .log or .txt."
 tgt = "Platzhalter: {tokens}. PuTTY: {putty}. Namen enden immer auf .log oder .txt."
+draft = "machine"
+
+[msg.72cd7bbaad395ec2]
+src = "Saved passwords: MyXterm asks about them in the next step."
+tgt = "Gespeicherte Passwörter: MyXterm fragt im nächsten Schritt danach."
 draft = "machine"
 
 [msg.72e8425ded181783]
@@ -8602,6 +8707,11 @@ src = "Name"
 tgt = "Name"
 draft = "machine"
 
+[msg.757581f221bc7374]
+src = "The master password itself isn't stored."
+tgt = "Das Master-Passwort selbst wird nicht gespeichert."
+draft = "machine"
+
 [msg.75a4bf350c575a29]
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
 tgt = "Lokale Shells können unter Windows noch nicht protokolliert werden: Ihre Ausgabe wird nicht abgegriffen."
@@ -8610,6 +8720,11 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "Ein Teil dieser Seite von {host} wurde blockiert: Sein Zertifikat ist nicht vertrauenswürdig."
+draft = "machine"
+
+[msg.75b0e7e00dfdf863]
+src = "MyXterm asks before it sends one of these passwords for the first time. Once a server has accepted it, it is used without asking."
+tgt = "MyXterm fragt, bevor es eines dieser Passwörter zum ersten Mal sendet. Hat ein Server es akzeptiert, wird es ohne Nachfrage verwendet."
 draft = "machine"
 
 [msg.75b21593e56203b7]
@@ -8922,6 +9037,11 @@ src_one = "{n} of these is already open in another tab."
 src_other = "{n} of these are already open in other tabs."
 tgt_one = "{n} davon ist bereits in einem anderen Tab offen."
 tgt_other = "{n} davon sind bereits in anderen Tabs offen."
+draft = "machine"
+
+[msg.79162c2a885d1568]
+src = "Sessions that will use them: {n}"
+tgt = "Sitzungen, die sie verwenden werden: {n}"
 draft = "machine"
 
 [msg.79395790698e1627]
@@ -9284,6 +9404,11 @@ draft = "machine"
 [msg.7db84bb728cd0a74]
 src = "Save & connect"
 tgt = "Speichern & verbinden"
+draft = "machine"
+
+[msg.7dc41642d9f2e966]
+src = "Reading the passwords…"
+tgt = "Passwörter werden gelesen…"
 draft = "machine"
 
 [msg.7dc8ef53666f5dd4]
@@ -10027,6 +10152,11 @@ src = "Copied"
 tgt = "Kopiert"
 draft = "machine"
 
+[msg.8912dc15c45e21c9]
+src = "This file is too large to be MobaXterm's registry key."
+tgt = "Diese Datei ist zu groß für den Registrierungsschlüssel von MobaXterm."
+draft = "machine"
+
 [msg.8916a9a8a0e46cd0]
 src = "The connection isn't ready."
 tgt = "Die Verbindung ist nicht bereit."
@@ -10252,6 +10382,11 @@ src = "Generate key"
 tgt = "Schlüssel erzeugen"
 draft = "machine"
 
+[msg.8cef362c7ed772ee]
+src = "This isn't a file that the Windows registry was exported to."
+tgt = "Das ist keine aus der Windows-Registrierung exportierte Datei."
+draft = "machine"
+
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} – {what}{env}"
@@ -10280,6 +10415,12 @@ draft = "machine"
 [msg.8d3f9d32a0ed597b]
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 tgt = "Ein Link auf eine Datei auf diesem Computer (file:) wurde blockiert. Web-Tabs öffnen nur http und https."
+draft = "machine"
+
+[msg.8d48d002aee8ae4b]
+ctx = "password import"
+src = "Close"
+tgt = "Schließen"
 draft = "machine"
 
 [msg.8d4babd424fbc43f]
@@ -10432,6 +10573,12 @@ draft = "machine"
 ctx = "app menu"
 src = "Settings…"
 tgt = "Einstellungen…"
+draft = "machine"
+
+[msg.8fbc5057fd18cd5a]
+ctx = "password field"
+src = "MobaXterm master password"
+tgt = "Master-Passwort von MobaXterm"
 draft = "machine"
 
 [msg.8fcfbe872bab10ca]
@@ -10771,6 +10918,11 @@ draft = "machine"
 [msg.94a829c3a493edf4]
 src = "Open the fonts folder"
 tgt = "Schriftordner öffnen"
+draft = "machine"
+
+[msg.94b97b7118a3b9f9]
+src = "The passwords weren't imported, because the sessions couldn't be saved: {e}"
+tgt = "Die Passwörter wurden nicht importiert, weil die Sitzungen nicht gespeichert werden konnten: {e}"
 draft = "machine"
 
 [msg.94bafb3b7363cca4]
@@ -11300,6 +11452,11 @@ src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects
 tgt = "Nicht verbunden. ↩ verbindet ohne gemeinsame Eingabe; Tab, dann ↩, verbindet mit bereiter gemeinsamer Eingabe."
 draft = "machine"
 
+[msg.9ade18ec070a4024]
+src = "Delete the .reg file: your passwords are in it."
+tgt = "Löschen Sie die .reg-Datei: Ihre Passwörter stehen darin."
+draft = "machine"
+
 [msg.9b00143cc8d2f392]
 src = "Trust once"
 tgt = "Einmal vertrauen"
@@ -11733,6 +11890,11 @@ draft = "machine"
 [msg.a0fcf44558042714]
 src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
 tgt = "Wie viele zuletzt verwendete Hosts die Seite „Hosts“ auflistet. Bei „Keine“ entfällt die Gruppe. Bei wenigen gespeicherten Hosts zeigt die Seite sie nie an, weil ohnehin alle sichtbar sind."
+draft = "machine"
+
+[msg.a0feb4cb76382e60]
+src = "One of the passwords couldn't be read again; nothing was stored."
+tgt = "Eines der Passwörter ließ sich nicht erneut lesen; es wurde nichts gespeichert."
 draft = "machine"
 
 [msg.a1083c77fb8691ea]
@@ -12497,6 +12659,11 @@ draft = "machine"
 [msg.ac21f14cca7d05ce]
 src = "the remote host can use your keys while connected"
 tgt = "der Remote-Host kann Ihre Schlüssel nutzen, solange Sie verbunden sind"
+draft = "machine"
+
+[msg.ac6a793f31441bbc]
+src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
+tgt = "Ausgelassen, nicht im Format von MobaXterm 25 und neuer: {names}. Erneutes Speichern in einem aktuellen MobaXterm wandelt sie eventuell um."
 draft = "machine"
 
 [msg.ac954eef1829d11f]
@@ -13785,6 +13952,11 @@ src = "Cancel transfer"
 tgt = "Übertragung abbrechen"
 draft = "machine"
 
+[msg.bd225f7df7b9d8e4]
+src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
+tgt = "Ein installiertes MobaXterm speichert seine Passwörter in der Windows-Registrierung. Führen Sie diesen Befehl auf jenem Computer aus und wählen Sie dann die erzeugte Datei. Die Datei enthält die Passwörter, verschlüsselt mit Ihrem Master-Passwort."
+draft = "machine"
+
 [msg.bd264aa98ee4dbbb]
 ctx = "text before the keys of the box shortcut"
 src = "or press"
@@ -14062,6 +14234,12 @@ draft = "machine"
 [msg.c0a12ac315c29c2b]
 src = "{short} included ({n}) · exclude"
 tgt = "{short} einbezogen ({n}) · ausschließen"
+draft = "machine"
+
+[msg.c0a9a12dda8e231d]
+ctx = "password import"
+src = "Copy command"
+tgt = "Befehl kopieren"
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -14685,6 +14863,11 @@ src = "New run"
 tgt = "Neuer Lauf"
 draft = "machine"
 
+[msg.c88c1d50a0ec92c2]
+src = "There are no saved passwords in this file."
+tgt = "In dieser Datei sind keine gespeicherten Passwörter."
+draft = "machine"
+
 [msg.c89755cef3e66700]
 src_one = "{n} tab, with splits and tab names. Sessions are saved by reference; no passwords or terminal output."
 src_other = "{n} tabs, with splits and tab names. Sessions are saved by reference; no passwords or terminal output."
@@ -14994,6 +15177,11 @@ src = "No links on screen"
 tgt = "Keine Links auf dem Bildschirm"
 draft = "machine"
 
+[msg.cc388ddf01133688]
+src = "Sessions that have a password from MobaXterm now: {n}."
+tgt = "Sitzungen, die jetzt ein Passwort aus MobaXterm haben: {n}."
+draft = "machine"
+
 [msg.cc58faf21c842322]
 src = "System OpenSSH: the credential's login name is used when Username is empty. With OpenSSH 8.4 or newer its password is sent for you once, at ssh's own password prompt for this host, when the host key was already in known_hosts, and that prompt's card offers “Remember this password”. Jump hosts and keyboard-interactive questions are asked in the terminal, never stored."
 tgt = "System-OpenSSH: Der Login-Name der Zugangsdaten wird verwendet, wenn Benutzername leer ist. Mit OpenSSH 8.4 oder neuer wird das Passwort einmal automatisch an der eigenen Passwortabfrage von ssh für diesen Host gesendet, wenn der Hostschlüssel bereits in known_hosts stand, und die Karte dieser Abfrage bietet „Passwort merken“ an. Jump-Hosts und keyboard-interactive-Fragen werden im Terminal gestellt und nie gespeichert."
@@ -15085,6 +15273,11 @@ src = "Replace key and connect"
 tgt = "Schlüssel ersetzen und verbinden"
 draft = "machine"
 
+[msg.cd52bf5cb84c3d10]
+src = "Skip passwords"
+tgt = "Überspringen"
+draft = "machine"
+
 [msg.cd8d4d55774973a9]
 src = "Import from MobaXterm"
 tgt = "Aus MobaXterm importieren"
@@ -15136,6 +15329,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
 tgt = "Ctrl+V, Strg+V, einfügen, Zwischenablage, Windows Terminal, Tastenkürzel, Tastatur"
+draft = "machine"
+
+[msg.ceef1ab9e9d24849]
+src = "Older entries in the .ini file, ignored: {n}"
+tgt = "Ältere Einträge in der .ini-Datei, ignoriert: {n}"
 draft = "machine"
 
 [msg.cf0078be751d499a]
@@ -16074,9 +16272,19 @@ src = "MyXterm's program path no longer exists (replaced by an update? restart M
 tgt = "Der Programmpfad von MyXterm existiert nicht mehr (durch ein Update ersetzt? Starten Sie MyXterm neu); verwenden Sie für Proxys die eingebaute SSH-Engine"
 draft = "machine"
 
+[msg.db325ddde527521c]
+src = "Unused imported passwords removed: {n}. Sessions that used them ask for the password again."
+tgt = "Entfernte ungenutzte importierte Passwörter: {n}. Sitzungen, die sie verwendet haben, fragen wieder nach dem Passwort."
+draft = "machine"
+
 [msg.db33f853238d4992]
 src = "Time limit per host: 1 to 3600 seconds."
 tgt = "Zeitlimit pro Host: 1 bis 3600 Sekunden."
+draft = "machine"
+
+[msg.db589eb8397c45a0]
+src = "This file holds keys of other programs too. Export only the MobaXterm key."
+tgt = "Diese Datei enthält auch Schlüssel anderer Programme. Exportieren Sie nur den Schlüssel von MobaXterm."
 draft = "machine"
 
 [msg.db5c2ffe87932b05]
@@ -16088,6 +16296,11 @@ draft = "machine"
 [msg.db5ee8bbe7482b7a]
 src = "This version has a known security issue"
 tgt = "Diese Version hat ein bekanntes Sicherheitsproblem"
+draft = "machine"
+
+[msg.db5ffbc6fd265966]
+src = "That isn't the master password of this file."
+tgt = "Das ist nicht das Master-Passwort dieser Datei."
 draft = "machine"
 
 [msg.db6e46c92ca7a16c]
@@ -16396,6 +16609,11 @@ draft = "machine"
 [msg.df55f633bbddaf73]
 src = "Hosts at a time"
 tgt = "Hosts gleichzeitig"
+draft = "machine"
+
+[msg.df567bdba968c7ee]
+src = "Left out, no password is saved for them: {names}"
+tgt = "Ausgelassen, für sie ist kein Passwort gespeichert: {names}"
 draft = "machine"
 
 [msg.df65cd4be2f64a13]
@@ -16984,6 +17202,11 @@ src = "Delete {what}"
 tgt = "{what} löschen"
 draft = "machine"
 
+[msg.e6096f48a3e8d89e]
+src = "MyXterm can't check the master password with this file, so it imports no passwords. Files of MobaXterm 25 and later with a master password work."
+tgt = "MyXterm kann das Master-Passwort mit dieser Datei nicht prüfen und importiert daher keine Passwörter. Dateien von MobaXterm 25 und neuer mit Master-Passwort funktionieren."
+draft = "machine"
+
 [msg.e60cc208e4112b3f]
 src = "Copy to clipboard"
 tgt = "In die Zwischenablage kopieren"
@@ -17004,6 +17227,11 @@ draft = "machine"
 [msg.e61ecbf3ba341386]
 src = "Waiting to ask for sign-in: another tunnel is asking first."
 tgt = "Wartet auf die Anmeldung: Ein anderer Tunnel fragt zuerst."
+draft = "machine"
+
+[msg.e6226adb5b0cddcb]
+src = "Couldn't remove all of the imported passwords: {e}"
+tgt = "Nicht alle importierten Passwörter konnten entfernt werden: {e}"
 draft = "machine"
 
 [msg.e628f52aaf4e301a]
@@ -17220,6 +17448,11 @@ draft = "machine"
 ctx = "settings section"
 src = "Updates"
 tgt = "Updates"
+draft = "machine"
+
+[msg.e8baf943430e5426]
+src = "Passwords from MobaXterm"
+tgt = "Passwörter aus MobaXterm"
 draft = "machine"
 
 [msg.e8c283b2fc2491da]
@@ -18028,6 +18261,11 @@ src = "Previous pane"
 tgt = "Vorheriger Bereich"
 draft = "machine"
 
+[msg.f3ddbe178017fa75]
+src = "Remove unused"
+tgt = "Ungenutzte entfernen"
+draft = "machine"
+
 [msg.f3e6d225426554ed]
 src = "Network"
 tgt = "Netzwerk"
@@ -18129,6 +18367,11 @@ draft = "machine"
 [msg.f526f89f7ae33c3b]
 src = "Open SSH session"
 tgt = "SSH-Sitzung öffnen"
+draft = "machine"
+
+[msg.f52786e5ab6a4b63]
+src = "Removing the unused imported passwords from the {store}…"
+tgt = "Ungenutzte importierte Passwörter werden entfernt ({store})…"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]
@@ -18411,6 +18654,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "{label} · failed: {e}"
 tgt = "{label} · fehlgeschlagen: {e}"
+draft = "machine"
+
+[msg.f8e24fc872c4d898]
+src = "Left out, can't be read (a letter outside English, or another master password): {names}"
+tgt = "Ausgelassen, nicht lesbar (ein Buchstabe außerhalb des Englischen oder ein anderes Master-Passwort): {names}"
 draft = "machine"
 
 [msg.f8fabe8d00825ba6]

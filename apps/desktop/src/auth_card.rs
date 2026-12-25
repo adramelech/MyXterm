@@ -1457,7 +1457,7 @@ impl AuthPane {
             Ask::ConfirmRelease { hop, credential } => CardParts::new(header("key", tr!(safety, "Send stored password?").into(), Some(hop), prod))
                 .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
                     safety,
-                    "\"{credential}\" asks for confirmation before each use. Send it to {user}@{host}:{port}?",
+                    "\"{credential}\" is sent only when you agree. Send it to {user}@{host}:{port}?",
                     credential = credential,
                     user = hop.user,
                     host = hop.host,

@@ -189,6 +189,11 @@ kind = "plain"
 src = "the archive has no MyXterm.app"
 files = ["apps/desktop/src/updates.rs"]
 
+[msg.02a9fc29fae627d7]
+kind = "button"
+src = "Read passwords"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.02babfa2881ee1dd]
 kind = "plain"
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
@@ -1304,6 +1309,11 @@ kind = "plain"
 src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer, or use Open selected."
 files = ["apps/desktop/src/open_split.rs"]
 
+[msg.12be72e942261ec2]
+kind = "button"
+src = "Import passwords"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.12c742dad1acd9da]
 kind = "plain"
 src = "Clipboard in RDP tabs"
@@ -1744,6 +1754,11 @@ kind = "button"
 src = "Upload files…"
 files = ["apps/desktop/src/files_panel.rs"]
 
+[msg.18d3e64bea4ab139]
+kind = "button"
+src = "Choose the file…"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.19057a9c4db94e08]
 kind = "plain"
 src = "Bundled, default"
@@ -1833,6 +1848,11 @@ files = ["apps/desktop/src/drag_out.rs"]
 kind = "plain"
 src = "the saved session for this tunnel no longer exists"
 files = ["apps/desktop/src/ssh_tab.rs"]
+
+[msg.19e91ba50dbce150]
+kind = "plain"
+src = "Choose MobaXterm's exported .reg file"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.19fa8477e1192b06]
 kind = "button"
@@ -2613,6 +2633,11 @@ ctx = "port state"
 src = "filtered"
 files = ["apps/desktop/src/nettools_view.rs"]
 
+[msg.2339686673a5da8e]
+kind = "plain"
+src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.233d5d3b2da815ff]
 kind = "plain"
 src = "New folder"
@@ -2840,6 +2865,11 @@ files = ["apps/desktop/src/env_labels_page.rs"]
 kind = "plain"
 src = "BREAK length"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.26566de96d628f7e]
+kind = "button"
+src = "Remove them?"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.2668bdb915a2ac35]
 kind = "plain"
@@ -3161,6 +3191,11 @@ files = ["apps/desktop/src/agents_ws.rs"]
 kind = "plain"
 src = "target port: `{s}` is not a port number"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.2b6992995eeec00d]
+kind = "plain"
+src = "The master password is right, but most of the saved passwords can't be read. Nothing is imported."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.2b70c396b8458caf]
 kind = "safety"
@@ -3579,6 +3614,11 @@ src_one = "Copying {n} file to the remote: {done} of {total}…"
 src_other = "Copying {n} files to the remote: {done} of {total}…"
 files = ["apps/desktop/src/rdp_files.rs"]
 
+[msg.308efcfdfe7c0fb1]
+kind = "plain"
+src = "Left out, MyXterm can't use the user name or the address: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.30b2c19c772c06f6]
 kind = "plain"
 ctx = "drag out"
@@ -3850,6 +3890,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "{target} via {jump}"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.34c19b4255b3a58b]
+kind = "safety"
+src = "Also for PROD sessions: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.34c287c6889ca826]
 kind = "safety"
@@ -4428,6 +4473,11 @@ kind = "plain"
 src = "Nothing to save. {skipped}"
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.3d531b631ecab5bb]
+kind = "plain"
+src = "Passwords to import: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.3d5e972e5ce2c762]
 kind = "plain"
 src = "Local shell"
@@ -4659,6 +4709,11 @@ kind = "plain"
 ctx = "details toggle"
 src = "Hide details"
 files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
+
+[msg.3fb7e40f729b6048]
+kind = "plain"
+src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.3fcc6473c4603c7d]
 kind = "plain"
@@ -5043,6 +5098,11 @@ kind = "plain"
 src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.45657bec42cc1ec4]
+kind = "plain"
+src = " · imported, not used yet"
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.456fe9b7c8f36957]
 kind = "plain"
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
@@ -5169,6 +5229,11 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "plain"
 src = "{font} (bundled)"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.4701f1b94c6a7df0]
+kind = "plain"
+src = "Lines that couldn't be read: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.4709e9c596960950]
 kind = "plain"
@@ -5710,6 +5775,11 @@ kind = "plain"
 src = "Your Downloads folder"
 files = ["apps/desktop/src/edit_guard.rs"]
 
+[msg.4dc25114bd760032]
+kind = "plain"
+src = "No password was stored: {e}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.4dcd2a4fd90c9760]
 kind = "plain"
 src = "give the full path, starting with /"
@@ -6038,6 +6108,11 @@ kind = "button"
 src = "Forget, used by sessions?"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.5383d40788d84ee0]
+kind = "plain"
+src = "Imported passwords that no server has accepted yet: {n}. MyXterm asks before it sends one."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.538ca99c3a63b912]
 kind = "plain"
 src = "Demo store unavailable: {e}"
@@ -6070,6 +6145,11 @@ kind = "plain"
 ctx = "drag chip"
 src = "Nothing to save"
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.53d21f9f322be764]
+kind = "plain"
+src = """"{label}" was imported and hasn't been used yet: sign in with it once in a tab"""
+files = ["apps/desktop/src/run_on.rs"]
 
 [msg.53d8e469aca7f841]
 kind = "plain"
@@ -6493,6 +6573,11 @@ ctx = "edit state"
 src = "uploading…"
 files = ["apps/desktop/src/edit_copy.rs"]
 
+[msg.5978505b955e9bc9]
+kind = "plain"
+src = "Type the master password."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.5978540c6c7c8c3f]
 kind = "plain"
 src = "Signed in to {who}."
@@ -6867,11 +6952,6 @@ files = ["apps/desktop/src/agent_tab_view.rs"]
 kind = "plain"
 src = "Save tabs as template"
 files = ["apps/desktop/src/workspaces_view.rs"]
-
-[msg.5f3810f6ca04d426]
-kind = "safety"
-src = '"{credential}" asks for confirmation before each use. Send it to {user}@{host}:{port}?'
-files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.5f405cda9002b204]
 kind = "safety"
@@ -7904,6 +7984,11 @@ src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.6ceae2dd6f441bde]
+kind = "plain"
+src = "Left out, saved for one session and not under a name: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.6cec22e4184a7754]
 kind = "plain"
 src = "No results"
@@ -8063,6 +8148,11 @@ kind = "button"
 src = "Start XQuartz"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.6f3380b36b9a4b98]
+kind = "safety"
+src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{port}?'
+files = ["apps/desktop/src/auth_card.rs"]
+
 [msg.6f4771d1defde3fa]
 kind = "plain"
 ctx = "setting search words"
@@ -8074,6 +8164,11 @@ kind = "plain"
 ctx = "view menu"
 src = "Full screen"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.6f8bab9a4a67a383]
+kind = "plain"
+src = "Storing the passwords in the {store}…"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.6f91c2853c636d2b]
 kind = "plain"
@@ -8155,6 +8250,11 @@ files = ["apps/desktop/src/connect.rs"]
 kind = "plain"
 src = "the SSH tunnel's host can't be part of a record"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.70d648e2aa4fe177]
+kind = "plain"
+src = "Contains a question mark, so MobaXterm may have lost a letter: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.70e96b9041b8d74a]
 kind = "safety"
@@ -8277,6 +8377,11 @@ kind = "plain"
 src = "Placeholders: {tokens}. PuTTY: {putty}. Names always end in .log or .txt."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.72cd7bbaad395ec2]
+kind = "plain"
+src = "Saved passwords: MyXterm asks about them in the next step."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.72e8425ded181783]
 kind = "button"
 ctx = "session tree"
@@ -8343,7 +8448,7 @@ files = ["apps/desktop/src/palette.rs"]
 [msg.73aeaec24b584428]
 kind = "plain"
 src = "{names} and {more} more"
-files = ["apps/desktop/src/import_view.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/moba_passwords.rs"]
 
 [msg.73b40e2e372e43cc]
 kind = "plain"
@@ -8494,6 +8599,11 @@ ctx = "tunnel form"
 src = "Name"
 files = ["apps/desktop/src/tunnels_view.rs"]
 
+[msg.757581f221bc7374]
+kind = "plain"
+src = "The master password itself isn't stored."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.75a4bf350c575a29]
 kind = "plain"
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
@@ -8503,6 +8613,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.75b0e7e00dfdf863]
+kind = "plain"
+src = "MyXterm asks before it sends one of these passwords for the first time. Once a server has accepted it, it is used without asking."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.75b21593e56203b7]
 kind = "plain"
@@ -8812,6 +8927,11 @@ kind = "plain"
 src_one = "{n} of these is already open in another tab."
 src_other = "{n} of these are already open in other tabs."
 files = ["apps/desktop/src/open_split.rs"]
+
+[msg.79162c2a885d1568]
+kind = "plain"
+src = "Sessions that will use them: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.79395790698e1627]
 kind = "safety"
@@ -9171,6 +9291,11 @@ files = ["apps/desktop/src/nettools_view.rs"]
 kind = "button"
 src = "Save & connect"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.7dc41642d9f2e966]
+kind = "plain"
+src = "Reading the passwords…"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.7dc8ef53666f5dd4]
 kind = "plain"
@@ -9909,6 +10034,11 @@ ctx = "version info"
 src = "Copied"
 files = ["apps/desktop/src/about.rs"]
 
+[msg.8912dc15c45e21c9]
+kind = "plain"
+src = "This file is too large to be MobaXterm's registry key."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.8916a9a8a0e46cd0]
 kind = "plain"
 src = "The connection isn't ready."
@@ -10133,6 +10263,11 @@ kind = "button"
 src = "Generate key"
 files = ["apps/desktop/src/keys_view.rs"]
 
+[msg.8cef362c7ed772ee]
+kind = "plain"
+src = "This isn't a file that the Windows registry was exported to."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.8d0de7e3a009e5d4]
 kind = "plain"
 src = "{n}. {title} — {what}{env}"
@@ -10162,6 +10297,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.8d48d002aee8ae4b]
+kind = "button"
+ctx = "password import"
+src = "Close"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.8d4babd424fbc43f]
 kind = "plain"
@@ -10314,6 +10455,12 @@ kind = "plain"
 ctx = "app menu"
 src = "Settings…"
 files = ["apps/desktop/src/main.rs"]
+
+[msg.8fbc5057fd18cd5a]
+kind = "plain"
+ctx = "password field"
+src = "MobaXterm master password"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.8fcfbe872bab10ca]
 kind = "plain"
@@ -10650,6 +10797,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "Open the fonts folder"
 files = ["apps/desktop/src/term_settings.rs"]
+
+[msg.94b97b7118a3b9f9]
+kind = "plain"
+src = "The passwords weren't imported, because the sessions couldn't be saved: {e}"
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.94bafb3b7363cca4]
 kind = "plain"
@@ -11172,6 +11324,11 @@ kind = "plain"
 src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects with shared input ready."
 files = ["apps/desktop/src/cold.rs"]
 
+[msg.9ade18ec070a4024]
+kind = "plain"
+src = "Delete the .reg file: your passwords are in it."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.9b00143cc8d2f392]
 kind = "button"
 src = "Trust once"
@@ -11602,6 +11759,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.a0feb4cb76382e60]
+kind = "plain"
+src = "One of the passwords couldn't be read again; nothing was stored."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.a1083c77fb8691ea]
 kind = "plain"
@@ -12355,6 +12517,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "the remote host can use your keys while connected"
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.ac6a793f31441bbc]
+kind = "plain"
+src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.ac954eef1829d11f]
 kind = "plain"
@@ -13629,6 +13796,11 @@ ctx = "commander transfers"
 src = "Cancel transfer"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.bd225f7df7b9d8e4]
+kind = "plain"
+src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.bd264aa98ee4dbbb]
 kind = "plain"
 ctx = "text before the keys of the box shortcut"
@@ -13905,6 +14077,12 @@ files = ["apps/desktop/src/agents_grant.rs"]
 kind = "safety"
 src = "{short} included ({n}) · exclude"
 files = ["apps/desktop/src/admin.rs"]
+
+[msg.c0a9a12dda8e231d]
+kind = "button"
+ctx = "password import"
+src = "Copy command"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.c0b570f73c6948d9]
 kind = "plain"
@@ -14191,7 +14369,7 @@ files = ["apps/desktop/src/terminal_view.rs"]
 [msg.c3b894d3754a74e7]
 kind = "plain"
 src = "Couldn't read {path}: {e}"
-files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/keys_view.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/keys_view.rs", "apps/desktop/src/moba_passwords.rs"]
 
 [msg.c3c73a22a4e617a6]
 kind = "plain"
@@ -14524,6 +14702,11 @@ kind = "button"
 src = "New run"
 files = ["apps/desktop/src/run_on_view.rs"]
 
+[msg.c88c1d50a0ec92c2]
+kind = "plain"
+src = "There are no saved passwords in this file."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.c89755cef3e66700]
 kind = "plain"
 src_one = "{n} tab, with splits and tab names. Sessions are saved by reference; no passwords or terminal output."
@@ -14830,6 +15013,11 @@ kind = "plain"
 src = "No links on screen"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.cc388ddf01133688]
+kind = "plain"
+src = "Sessions that have a password from MobaXterm now: {n}."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.cc58faf21c842322]
 kind = "plain"
 src = "System OpenSSH: the credential's login name is used when Username is empty. With OpenSSH 8.4 or newer its password is sent for you once, at ssh's own password prompt for this host, when the host key was already in known_hosts, and that prompt's card offers “Remember this password”. Jump hosts and keyboard-interactive questions are asked in the terminal, never stored."
@@ -14920,6 +15108,11 @@ ctx = "host key stop"
 src = "Replace key and connect"
 files = ["apps/desktop/src/auth_card/replace.rs"]
 
+[msg.cd52bf5cb84c3d10]
+kind = "button"
+src = "Skip passwords"
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.cd8d4d55774973a9]
 kind = "plain"
 src = "Import from MobaXterm"
@@ -14969,6 +15162,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.ceef1ab9e9d24849]
+kind = "plain"
+src = "Older entries in the .ini file, ignored: {n}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.cf0078be751d499a]
 kind = "plain"
@@ -15898,10 +16096,20 @@ kind = "plain"
 src = "MyXterm's program path no longer exists (replaced by an update? restart MyXterm); use the built-in SSH engine for proxies"
 files = ["apps/desktop/src/connect.rs"]
 
+[msg.db325ddde527521c]
+kind = "plain"
+src = "Unused imported passwords removed: {n}. Sessions that used them ask for the password again."
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.db33f853238d4992]
 kind = "plain"
 src = "Time limit per host: 1 to 3600 seconds."
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.db589eb8397c45a0]
+kind = "plain"
+src = "This file holds keys of other programs too. Export only the MobaXterm key."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.db5c2ffe87932b05]
 kind = "plain"
@@ -15913,6 +16121,11 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "This version has a known security issue"
 files = ["apps/desktop/src/updates.rs"]
+
+[msg.db5ffbc6fd265966]
+kind = "plain"
+src = "That isn't the master password of this file."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.db6e46c92ca7a16c]
 kind = "plain"
@@ -16219,6 +16432,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Hosts at a time"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.df567bdba968c7ee]
+kind = "plain"
+src = "Left out, no password is saved for them: {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.df65cd4be2f64a13]
 kind = "plain"
@@ -16796,6 +17014,11 @@ kind = "safety"
 src = "Delete {what}"
 files = ["apps/desktop/src/commander.rs"]
 
+[msg.e6096f48a3e8d89e]
+kind = "plain"
+src = "MyXterm can't check the master password with this file, so it imports no passwords. Files of MobaXterm 25 and later with a master password work."
+files = ["apps/desktop/src/moba_passwords.rs"]
+
 [msg.e60cc208e4112b3f]
 kind = "plain"
 src = "Copy to clipboard"
@@ -16817,6 +17040,11 @@ files = ["apps/desktop/src/session_icons.rs"]
 kind = "plain"
 src = "Waiting to ask for sign-in: another tunnel is asking first."
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.e6226adb5b0cddcb]
+kind = "plain"
+src = "Couldn't remove all of the imported passwords: {e}"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.e628f52aaf4e301a]
 kind = "plain"
@@ -17033,6 +17261,11 @@ kind = "plain"
 ctx = "settings section"
 src = "Updates"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.e8baf943430e5426]
+kind = "plain"
+src = "Passwords from MobaXterm"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.e8c283b2fc2491da]
 kind = "plain"
@@ -17832,6 +18065,11 @@ kind = "plain"
 src = "Previous pane"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.f3ddbe178017fa75]
+kind = "button"
+src = "Remove unused"
+files = ["apps/desktop/src/credentials_view.rs"]
+
 [msg.f3e6d225426554ed]
 kind = "plain"
 src = "Network"
@@ -17933,6 +18171,11 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Open SSH session"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.f52786e5ab6a4b63]
+kind = "plain"
+src = "Removing the unused imported passwords from the {store}…"
+files = ["apps/desktop/src/credentials_view.rs"]
 
 [msg.f53a2d68dbd9f423]
 kind = "plain"
@@ -18208,6 +18451,11 @@ kind = "plain"
 ctx = "tab menu"
 src = "{label} · failed: {e}"
 files = ["apps/desktop/src/session_forwards.rs"]
+
+[msg.f8e24fc872c4d898]
+kind = "plain"
+src = "Left out, can't be read (a letter outside English, or another master password): {names}"
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.f8fabe8d00825ba6]
 kind = "plain"
@@ -18716,7 +18964,7 @@ files = ["apps/desktop/src/web_tab.rs"]
 [msg.ff231a11208eddb5]
 kind = "plain"
 src = "saved sessions are unavailable"
-files = ["apps/desktop/src/workspace.rs"]
+files = ["apps/desktop/src/import_view.rs", "apps/desktop/src/workspace.rs"]
 
 [msg.ff4185a67045a2d3]
 kind = "button"

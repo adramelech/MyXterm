@@ -156,6 +156,7 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
                         encrypted,
                         prod,
                         exact_scope: false,
+                        confirmed: false,
                     },
                 )
             })

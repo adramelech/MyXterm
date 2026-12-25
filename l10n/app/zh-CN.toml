@@ -198,6 +198,11 @@ src = "the archive has no MyXterm.app"
 tgt = "压缩包中没有 MyXterm.app"
 draft = "machine"
 
+[msg.02a9fc29fae627d7]
+src = "Read passwords"
+tgt = "读取密码"
+draft = "machine"
+
 [msg.02babfa2881ee1dd]
 src = "#000000 #BB0000 #00BB00 … (16 colours, then foreground, background, cursor)"
 tgt = "#000000 #BB0000 #00BB00 …（16 种颜色，然后是前景色、背景色、光标）"
@@ -1313,6 +1318,11 @@ src = "A tab holds at most {max} panes; {k} are selected. Select {max} or fewer,
 tgt = "一个标签页最多容纳 {max} 个窗格；已选择 {k} 个。请选择 {max} 个或更少，或使用“打开所选”。"
 draft = "machine"
 
+[msg.12be72e942261ec2]
+src = "Import passwords"
+tgt = "导入密码"
+draft = "machine"
+
 [msg.12c742dad1acd9da]
 src = "Clipboard in RDP tabs"
 tgt = "RDP 标签页中的剪贴板"
@@ -1753,6 +1763,11 @@ src = "Upload files…"
 tgt = "上传文件…"
 draft = "machine"
 
+[msg.18d3e64bea4ab139]
+src = "Choose the file…"
+tgt = "选择文件…"
+draft = "machine"
+
 [msg.19057a9c4db94e08]
 src = "Bundled, default"
 tgt = "内置，默认"
@@ -1841,6 +1856,11 @@ draft = "machine"
 [msg.19ca7a243ab50ee2]
 src = "the saved session for this tunnel no longer exists"
 tgt = "此隧道的已保存会话已不存在"
+draft = "machine"
+
+[msg.19e91ba50dbce150]
+src = "Choose MobaXterm's exported .reg file"
+tgt = "选择从 MobaXterm 导出的 .reg 文件"
 draft = "machine"
 
 [msg.19fa8477e1192b06]
@@ -2621,6 +2641,11 @@ src = "filtered"
 tgt = "已过滤"
 draft = "machine"
 
+[msg.2339686673a5da8e]
+src = "The {store} took {stored} of {of} passwords: {e}. Import the file again for the rest."
+tgt = "{store}：已保存 {stored}/{of} 个密码：{e}。要导入其余密码，请再次导入该文件。"
+draft = "machine"
+
 [msg.233d5d3b2da815ff]
 src = "New folder"
 tgt = "新建文件夹"
@@ -2847,6 +2872,11 @@ draft = "machine"
 [msg.265009eccacba41c]
 src = "BREAK length"
 tgt = "BREAK 时长"
+draft = "machine"
+
+[msg.26566de96d628f7e]
+src = "Remove them?"
+tgt = "确定移除？"
 draft = "machine"
 
 [msg.2668bdb915a2ac35]
@@ -3168,6 +3198,11 @@ draft = "machine"
 [msg.2b5d90b6e1c01752]
 src = "target port: `{s}` is not a port number"
 tgt = "目标端口：`{s}` 不是有效的端口号"
+draft = "machine"
+
+[msg.2b6992995eeec00d]
+src = "The master password is right, but most of the saved passwords can't be read. Nothing is imported."
+tgt = "主密码正确，但大多数已保存的密码无法读取。未导入任何内容。"
 draft = "machine"
 
 [msg.2b70c396b8458caf]
@@ -3587,6 +3622,11 @@ src_other = "Copying {n} files to the remote: {done} of {total}…"
 tgt_other = "正在向远程复制 {n} 个文件：{done}/{total}…"
 draft = "machine"
 
+[msg.308efcfdfe7c0fb1]
+src = "Left out, MyXterm can't use the user name or the address: {names}"
+tgt = "已略过，MyXterm 无法使用其用户名或地址：{names}"
+draft = "machine"
+
 [msg.30b2c19c772c06f6]
 ctx = "drag out"
 src = "Files isn't connected; nothing can be saved."
@@ -3856,6 +3896,11 @@ draft = "machine"
 [msg.346cb459f35217fe]
 src = "{target} via {jump}"
 tgt = "{target}，经 {jump}"
+draft = "machine"
+
+[msg.34c19b4255b3a58b]
+src = "Also for PROD sessions: {n}"
+tgt = "也用于 PROD 会话：{n}"
 draft = "machine"
 
 [msg.34c287c6889ca826]
@@ -4435,6 +4480,11 @@ src = "Nothing to save. {skipped}"
 tgt = "没有可保存的内容。{skipped}"
 draft = "machine"
 
+[msg.3d531b631ecab5bb]
+src = "Passwords to import: {n}"
+tgt = "要导入的密码：{n}"
+draft = "machine"
+
 [msg.3d5e972e5ce2c762]
 src = "Local shell"
 tgt = "本地 Shell"
@@ -4665,6 +4715,11 @@ draft = "machine"
 ctx = "details toggle"
 src = "Hide details"
 tgt = "隐藏详细信息"
+draft = "machine"
+
+[msg.3fb7e40f729b6048]
+src = "Some of these sessions use passwords that MobaXterm saved. Type the MobaXterm master password to copy them to the {store}, or skip this."
+tgt = "其中一些会话使用 MobaXterm 保存的密码。输入 MobaXterm 主密码即可复制这些密码（保存到：{store}），也可以跳过。"
 draft = "machine"
 
 [msg.3fcc6473c4603c7d]
@@ -5050,6 +5105,11 @@ src = "VNC passwords use only the first 8 bytes; the rest is ignored."
 tgt = "VNC 密码只使用前 8 个字节；其余部分会被忽略。"
 draft = "machine"
 
+[msg.45657bec42cc1ec4]
+src = " · imported, not used yet"
+tgt = " · 已导入，尚未使用"
+draft = "machine"
+
 [msg.456fe9b7c8f36957]
 src = "This removes the stored password from the {store} for every session that uses it; they ask for it again."
 tgt = "这会从 {store} 中移除所有使用该密码的会话所存储的密码；这些会话将再次询问。"
@@ -5175,6 +5235,11 @@ draft = "machine"
 [msg.46d2d476dbea0309]
 src = "{font} (bundled)"
 tgt = "{font}（内置）"
+draft = "machine"
+
+[msg.4701f1b94c6a7df0]
+src = "Lines that couldn't be read: {n}"
+tgt = "无法读取的行：{n}"
 draft = "machine"
 
 [msg.4709e9c596960950]
@@ -5717,6 +5782,11 @@ src = "Your Downloads folder"
 tgt = "您的“下载”文件夹"
 draft = "machine"
 
+[msg.4dc25114bd760032]
+src = "No password was stored: {e}"
+tgt = "未保存任何密码：{e}"
+draft = "machine"
+
 [msg.4dcd2a4fd90c9760]
 src = "give the full path, starting with /"
 tgt = "请给出以 / 开头的完整路径"
@@ -6045,6 +6115,11 @@ src = "Forget, used by sessions?"
 tgt = "忘记（有会话在使用）？"
 draft = "machine"
 
+[msg.5383d40788d84ee0]
+src = "Imported passwords that no server has accepted yet: {n}. MyXterm asks before it sends one."
+tgt = "尚未被任何服务器接受的已导入密码：{n}。MyXterm 会在发送前询问。"
+draft = "machine"
+
 [msg.538ca99c3a63b912]
 src = "Demo store unavailable: {e}"
 tgt = "演示存储不可用：{e}"
@@ -6076,6 +6151,11 @@ draft = "machine"
 ctx = "drag chip"
 src = "Nothing to save"
 tgt = "没有可保存的内容"
+draft = "machine"
+
+[msg.53d21f9f322be764]
+src = """"{label}" was imported and hasn't been used yet: sign in with it once in a tab"""
+tgt = "“{label}”已导入但尚未使用：请先在标签页中用它登录一次"
 draft = "machine"
 
 [msg.53d8e469aca7f841]
@@ -6500,6 +6580,11 @@ src = "uploading…"
 tgt = "正在上传…"
 draft = "machine"
 
+[msg.5978505b955e9bc9]
+src = "Type the master password."
+tgt = "请输入主密码。"
+draft = "machine"
+
 [msg.5978540c6c7c8c3f]
 src = "Signed in to {who}."
 tgt = "已登录 {who}。"
@@ -6872,11 +6957,6 @@ draft = "machine"
 [msg.5efe5942921c9f5e]
 src = "Save tabs as template"
 tgt = "将标签页保存为模板"
-draft = "machine"
-
-[msg.5f3810f6ca04d426]
-src = '"{credential}" asks for confirmation before each use. Send it to {user}@{host}:{port}?'
-tgt = "“{credential}”每次使用前都要求确认。发送给 {user}@{host}:{port}？"
 draft = "machine"
 
 [msg.5f405cda9002b204]
@@ -7910,6 +7990,11 @@ src_other = "{n} items ({size})"
 tgt_other = "{n} 项（{size}）"
 draft = "machine"
 
+[msg.6ceae2dd6f441bde]
+src = "Left out, saved for one session and not under a name: {n}"
+tgt = "已略过，仅为单个会话保存而没有名称：{n}"
+draft = "machine"
+
 [msg.6cec22e4184a7754]
 src = "No results"
 tgt = "无结果"
@@ -8068,6 +8153,11 @@ src = "Start XQuartz"
 tgt = "启动 XQuartz"
 draft = "machine"
 
+[msg.6f3380b36b9a4b98]
+src = '"{credential}" is sent only when you agree. Send it to {user}@{host}:{port}?'
+tgt = "“{credential}”仅在您同意后发送。发送到 {user}@{host}:{port}？"
+draft = "machine"
+
 [msg.6f4771d1defde3fa]
 ctx = "setting search words"
 src = "clipboard, copy, paste, rdp, remote desktop"
@@ -8078,6 +8168,11 @@ draft = "machine"
 ctx = "view menu"
 src = "Full screen"
 tgt = "全屏"
+draft = "machine"
+
+[msg.6f8bab9a4a67a383]
+src = "Storing the passwords in the {store}…"
+tgt = "正在保存密码（{store}）…"
 draft = "machine"
 
 [msg.6f91c2853c636d2b]
@@ -8159,6 +8254,11 @@ draft = "machine"
 [msg.70c39ddff96fb444]
 src = "the SSH tunnel's host can't be part of a record"
 tgt = "SSH 隧道的主机不能作为记录的一部分"
+draft = "machine"
+
+[msg.70d648e2aa4fe177]
+src = "Contains a question mark, so MobaXterm may have lost a letter: {names}"
+tgt = "包含问号，MobaXterm 可能丢失了一个字母：{names}"
 draft = "machine"
 
 [msg.70e96b9041b8d74a]
@@ -8280,6 +8380,11 @@ draft = "machine"
 [msg.72b6b35c55aa45c3]
 src = "Placeholders: {tokens}. PuTTY: {putty}. Names always end in .log or .txt."
 tgt = "占位符：{tokens}。PuTTY：{putty}。名称始终以 .log 或 .txt 结尾。"
+draft = "machine"
+
+[msg.72cd7bbaad395ec2]
+src = "Saved passwords: MyXterm asks about them in the next step."
+tgt = "已保存的密码：MyXterm 会在下一步询问。"
 draft = "machine"
 
 [msg.72e8425ded181783]
@@ -8499,6 +8604,11 @@ src = "Name"
 tgt = "名称"
 draft = "machine"
 
+[msg.757581f221bc7374]
+src = "The master password itself isn't stored."
+tgt = "主密码本身不会被保存。"
+draft = "machine"
+
 [msg.75a4bf350c575a29]
 src = "Local shells can't be logged on Windows yet: their output isn't tapped."
 tgt = "Windows 上暂不支持记录本地 Shell 的日志：其输出尚未被截取。"
@@ -8507,6 +8617,11 @@ draft = "machine"
 [msg.75a640848416df4f]
 src = "A part of this page from {host} was blocked: its certificate isn't trusted."
 tgt = "此页面中来自 {host} 的部分内容已被阻止：其证书不受信任。"
+draft = "machine"
+
+[msg.75b0e7e00dfdf863]
+src = "MyXterm asks before it sends one of these passwords for the first time. Once a server has accepted it, it is used without asking."
+tgt = "首次发送其中某个密码前，MyXterm 会询问。服务器接受后，便不再询问而直接使用。"
 draft = "machine"
 
 [msg.75b21593e56203b7]
@@ -8815,6 +8930,11 @@ draft = "machine"
 src_one = "{n} of these is already open in another tab."
 src_other = "{n} of these are already open in other tabs."
 tgt_other = "其中 {n} 个已在其他标签页中打开。"
+draft = "machine"
+
+[msg.79162c2a885d1568]
+src = "Sessions that will use them: {n}"
+tgt = "将使用这些密码的会话：{n}"
 draft = "machine"
 
 [msg.79395790698e1627]
@@ -9174,6 +9294,11 @@ draft = "machine"
 [msg.7db84bb728cd0a74]
 src = "Save & connect"
 tgt = "保存并连接"
+draft = "machine"
+
+[msg.7dc41642d9f2e966]
+src = "Reading the passwords…"
+tgt = "正在读取密码…"
 draft = "machine"
 
 [msg.7dc8ef53666f5dd4]
@@ -9911,6 +10036,11 @@ src = "Copied"
 tgt = "已复制"
 draft = "machine"
 
+[msg.8912dc15c45e21c9]
+src = "This file is too large to be MobaXterm's registry key."
+tgt = "此文件太大，不可能是 MobaXterm 的注册表项。"
+draft = "machine"
+
 [msg.8916a9a8a0e46cd0]
 src = "The connection isn't ready."
 tgt = "连接尚未就绪。"
@@ -10135,6 +10265,11 @@ src = "Generate key"
 tgt = "生成密钥"
 draft = "machine"
 
+[msg.8cef362c7ed772ee]
+src = "This isn't a file that the Windows registry was exported to."
+tgt = "这不是从 Windows 注册表导出的文件。"
+draft = "machine"
+
 [msg.8d0de7e3a009e5d4]
 src = "{n}. {title} — {what}{env}"
 tgt = "{n}. {title} — {what}{env}"
@@ -10163,6 +10298,12 @@ draft = "machine"
 [msg.8d3f9d32a0ed597b]
 src = "Blocked a link to a file on this computer (file:). Web tabs open http and https only."
 tgt = "已阻止指向此计算机上文件的链接（file:）。网页标签页只打开 http 和 https。"
+draft = "machine"
+
+[msg.8d48d002aee8ae4b]
+ctx = "password import"
+src = "Close"
+tgt = "关闭"
 draft = "machine"
 
 [msg.8d4babd424fbc43f]
@@ -10315,6 +10456,12 @@ draft = "machine"
 ctx = "app menu"
 src = "Settings…"
 tgt = "设置…"
+draft = "machine"
+
+[msg.8fbc5057fd18cd5a]
+ctx = "password field"
+src = "MobaXterm master password"
+tgt = "MobaXterm 主密码"
 draft = "machine"
 
 [msg.8fcfbe872bab10ca]
@@ -10651,6 +10798,11 @@ draft = "machine"
 [msg.94a829c3a493edf4]
 src = "Open the fonts folder"
 tgt = "打开字体文件夹"
+draft = "machine"
+
+[msg.94b97b7118a3b9f9]
+src = "The passwords weren't imported, because the sessions couldn't be saved: {e}"
+tgt = "密码未导入，因为无法保存会话：{e}"
 draft = "machine"
 
 [msg.94bafb3b7363cca4]
@@ -11174,6 +11326,11 @@ src = "Not connected. ↩ connects without shared input; Tab, then ↩, connects
 tgt = "未连接。按 ↩ 连接但不启用共享输入；按 Tab 再按 ↩，连接并使共享输入就绪。"
 draft = "machine"
 
+[msg.9ade18ec070a4024]
+src = "Delete the .reg file: your passwords are in it."
+tgt = "请删除该 .reg 文件：其中包含您的密码。"
+draft = "machine"
+
 [msg.9b00143cc8d2f392]
 src = "Trust once"
 tgt = "仅信任一次"
@@ -11603,6 +11760,11 @@ draft = "machine"
 [msg.a0fcf44558042714]
 src = "How many recent hosts the Hosts page lists. None takes the group away. With few saved hosts the page never shows it: they are all in view."
 tgt = "“主机”页面列出多少个最近使用的主机。选择“无”则不显示该分组。已保存的主机较少时不会显示该分组，因为它们都已在页面上。"
+draft = "machine"
+
+[msg.a0feb4cb76382e60]
+src = "One of the passwords couldn't be read again; nothing was stored."
+tgt = "有一个密码无法再次读取；未保存任何内容。"
 draft = "machine"
 
 [msg.a1083c77fb8691ea]
@@ -12356,6 +12518,11 @@ draft = "machine"
 [msg.ac21f14cca7d05ce]
 src = "the remote host can use your keys while connected"
 tgt = "连接期间，远程主机可以使用你的密钥"
+draft = "machine"
+
+[msg.ac6a793f31441bbc]
+src = "Left out, not in the format of MobaXterm 25 and later: {names}. Saving them again in a current MobaXterm may convert them."
+tgt = "已略过，不是 MobaXterm 25 及更高版本的格式：{names}。在新版 MobaXterm 中重新保存可能会转换它们。"
 draft = "machine"
 
 [msg.ac954eef1829d11f]
@@ -13631,6 +13798,11 @@ src = "Cancel transfer"
 tgt = "取消传输"
 draft = "machine"
 
+[msg.bd225f7df7b9d8e4]
+src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
+tgt = "已安装的 MobaXterm 将密码保存在 Windows 注册表中。请在那台电脑上运行此命令，然后选择它生成的文件。该文件包含用您的主密码加密的密码。"
+draft = "machine"
+
 [msg.bd264aa98ee4dbbb]
 ctx = "text before the keys of the box shortcut"
 src = "or press"
@@ -13905,6 +14077,12 @@ draft = "machine"
 [msg.c0a12ac315c29c2b]
 src = "{short} included ({n}) · exclude"
 tgt = "已包含 {short}（{n}） · 排除"
+draft = "machine"
+
+[msg.c0a9a12dda8e231d]
+ctx = "password import"
+src = "Copy command"
+tgt = "复制命令"
 draft = "machine"
 
 [msg.c0b570f73c6948d9]
@@ -14525,6 +14703,11 @@ src = "New run"
 tgt = "新建运行"
 draft = "machine"
 
+[msg.c88c1d50a0ec92c2]
+src = "There are no saved passwords in this file."
+tgt = "此文件中没有已保存的密码。"
+draft = "machine"
+
 [msg.c89755cef3e66700]
 src_one = "{n} tab, with splits and tab names. Sessions are saved by reference; no passwords or terminal output."
 src_other = "{n} tabs, with splits and tab names. Sessions are saved by reference; no passwords or terminal output."
@@ -14831,6 +15014,11 @@ src = "No links on screen"
 tgt = "屏幕上没有链接"
 draft = "machine"
 
+[msg.cc388ddf01133688]
+src = "Sessions that have a password from MobaXterm now: {n}."
+tgt = "现在使用 MobaXterm 密码的会话：{n}。"
+draft = "machine"
+
 [msg.cc58faf21c842322]
 src = "System OpenSSH: the credential's login name is used when Username is empty. With OpenSSH 8.4 or newer its password is sent for you once, at ssh's own password prompt for this host, when the host key was already in known_hosts, and that prompt's card offers “Remember this password”. Jump hosts and keyboard-interactive questions are asked in the terminal, never stored."
 tgt = "系统 OpenSSH：用户名为空时使用凭据的登录名。在 OpenSSH 8.4 或更高版本中，若主机密钥已在 known_hosts 中，会在 ssh 对此主机的密码提示处为你发送一次密码，并且该提示的卡片提供“记住此密码”。跳板机和 keyboard-interactive 问题在终端中询问，绝不保存。"
@@ -14921,6 +15109,11 @@ src = "Replace key and connect"
 tgt = "替换密钥并连接"
 draft = "machine"
 
+[msg.cd52bf5cb84c3d10]
+src = "Skip passwords"
+tgt = "跳过密码"
+draft = "machine"
+
 [msg.cd8d4d55774973a9]
 src = "Import from MobaXterm"
 tgt = "从 MobaXterm 导入"
@@ -14969,6 +15162,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "ctrl+v, paste, clipboard, windows terminal, shortcut, keyboard"
 tgt = "ctrl+v, 粘贴, 剪贴板, windows terminal, 快捷键, 键盘, paste, clipboard, shortcut, keyboard"
+draft = "machine"
+
+[msg.ceef1ab9e9d24849]
+src = "Older entries in the .ini file, ignored: {n}"
+tgt = ".ini 文件中的旧条目，已忽略：{n}"
 draft = "machine"
 
 [msg.cf0078be751d499a]
@@ -15899,9 +16097,19 @@ src = "MyXterm's program path no longer exists (replaced by an update? restart M
 tgt = "MyXterm 的程序路径已不存在（被更新替换？请重启 MyXterm）；使用代理时请改用内置 SSH 引擎"
 draft = "machine"
 
+[msg.db325ddde527521c]
+src = "Unused imported passwords removed: {n}. Sessions that used them ask for the password again."
+tgt = "已移除未使用的导入密码：{n}。使用它们的会话会重新询问密码。"
+draft = "machine"
+
 [msg.db33f853238d4992]
 src = "Time limit per host: 1 to 3600 seconds."
 tgt = "每台主机的时间限制：1 到 3600 秒。"
+draft = "machine"
+
+[msg.db589eb8397c45a0]
+src = "This file holds keys of other programs too. Export only the MobaXterm key."
+tgt = "此文件还包含其他程序的注册表项。请只导出 MobaXterm 的项。"
 draft = "machine"
 
 [msg.db5c2ffe87932b05]
@@ -15913,6 +16121,11 @@ draft = "machine"
 [msg.db5ee8bbe7482b7a]
 src = "This version has a known security issue"
 tgt = "此版本存在已知的安全问题"
+draft = "machine"
+
+[msg.db5ffbc6fd265966]
+src = "That isn't the master password of this file."
+tgt = "这不是此文件的主密码。"
 draft = "machine"
 
 [msg.db6e46c92ca7a16c]
@@ -16219,6 +16432,11 @@ draft = "machine"
 [msg.df55f633bbddaf73]
 src = "Hosts at a time"
 tgt = "同时运行的主机数"
+draft = "machine"
+
+[msg.df567bdba968c7ee]
+src = "Left out, no password is saved for them: {names}"
+tgt = "已略过，没有为其保存密码：{names}"
 draft = "machine"
 
 [msg.df65cd4be2f64a13]
@@ -16797,6 +17015,11 @@ src = "Delete {what}"
 tgt = "删除 {what}"
 draft = "machine"
 
+[msg.e6096f48a3e8d89e]
+src = "MyXterm can't check the master password with this file, so it imports no passwords. Files of MobaXterm 25 and later with a master password work."
+tgt = "MyXterm 无法用此文件验证主密码，因此不导入密码。支持设有主密码的 MobaXterm 25 及更高版本的文件。"
+draft = "machine"
+
 [msg.e60cc208e4112b3f]
 src = "Copy to clipboard"
 tgt = "复制到剪贴板"
@@ -16817,6 +17040,11 @@ draft = "machine"
 [msg.e61ecbf3ba341386]
 src = "Waiting to ask for sign-in: another tunnel is asking first."
 tgt = "等待请求登录：另一个隧道正在先请求。"
+draft = "machine"
+
+[msg.e6226adb5b0cddcb]
+src = "Couldn't remove all of the imported passwords: {e}"
+tgt = "无法移除全部已导入的密码：{e}"
 draft = "machine"
 
 [msg.e628f52aaf4e301a]
@@ -17033,6 +17261,11 @@ draft = "machine"
 ctx = "settings section"
 src = "Updates"
 tgt = "更新"
+draft = "machine"
+
+[msg.e8baf943430e5426]
+src = "Passwords from MobaXterm"
+tgt = "来自 MobaXterm 的密码"
 draft = "machine"
 
 [msg.e8c283b2fc2491da]
@@ -17832,6 +18065,11 @@ src = "Previous pane"
 tgt = "上一个窗格"
 draft = "machine"
 
+[msg.f3ddbe178017fa75]
+src = "Remove unused"
+tgt = "移除未使用的"
+draft = "machine"
+
 [msg.f3e6d225426554ed]
 src = "Network"
 tgt = "网络"
@@ -17932,6 +18170,11 @@ draft = "machine"
 [msg.f526f89f7ae33c3b]
 src = "Open SSH session"
 tgt = "打开 SSH 会话"
+draft = "machine"
+
+[msg.f52786e5ab6a4b63]
+src = "Removing the unused imported passwords from the {store}…"
+tgt = "正在移除未使用的导入密码（{store}）…"
 draft = "machine"
 
 [msg.f53a2d68dbd9f423]
@@ -18207,6 +18450,11 @@ draft = "machine"
 ctx = "tab menu"
 src = "{label} · failed: {e}"
 tgt = "{label} · 失败：{e}"
+draft = "machine"
+
+[msg.f8e24fc872c4d898]
+src = "Left out, can't be read (a letter outside English, or another master password): {names}"
+tgt = "已略过，无法读取（含非英文字母，或主密码不同）：{names}"
 draft = "machine"
 
 [msg.f8fabe8d00825ba6]

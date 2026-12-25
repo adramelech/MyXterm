@@ -3035,11 +3035,18 @@ id = "VAULT-103"
 name = "Opt-in import of MobaXterm saved passwords with the user's master password, straight into the OS keychain"
 area = "vault"
 tier = "P2"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "USER_PAIN_POINTS top request #3 (migration); MobaXterm master-password store (docs §3.1); CVE-2025-0714 (zero-IV store)"
-notes = "Needs the vault review gate; MobaXterm store format not verified; nothing decrypted is ever written to disk or logs."
+notes = "2026-12-25: crates/moba-secrets (format of MobaXterm 25+: SHA-512 of the master password, first 32 bytes, AES-256 in CFB-8, known answers from MobaXterm 26.7), crates/sessions/src/moba_saved.rs (.ini and exported .reg), apps/desktop/src/moba_passwords.rs (the sheet). Only [Credentials] named by a session of the same file, bound to the hosts of those sessions. Checked against real portable and installed files of 26.7. Not done: passwords saved for one session ([Passwords], names not known), files without a master password, the pre-25 format. Not tried by hand in the app."
+acceptance = '''
+1. After the sessions are saved, a sheet asks for the master password; skipping it imports nothing. A wrong password, or a file it can't be checked with, imports nothing. [all]
+2. Each password goes only to the sessions that name it and only for their hosts; a session changed meanwhile, or with a credential of its own, is left alone; PROD sessions only after a tick. [all]
+3. An imported password is sent only after the user agrees, until a server accepted it once; AI agents and Run on hosts can't use it before. The vault itself refuses. [all]
+4. Neither the master password nor a decrypted password is written to a file or a log. [all]
+5. An import that breaks off leaves nothing hidden: the next one cleans up, and Credentials can remove the unused ones. [all]
+'''
 
 # Added 2026-11-28 from docs/research/ROYAL_TSX_GAP_2026-11-28.md (SESS-115 and AUTO-107 were proposed in GAP_ANALYSIS_2026-11-28.md §5).
 [[feature]]

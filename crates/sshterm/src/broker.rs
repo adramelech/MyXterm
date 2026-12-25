@@ -136,6 +136,11 @@ pub trait Vault: Send + Sync + 'static {
     fn release_to(&self, id: &str, to: &Destination<'_>) -> Result<Release, myxterm_vault::Error>;
     /// A released secret was rejected by the server: no automatic release until it is rotated or confirmed.
     fn mark_rejected(&self, id: &str);
+    /// A server accepted a released secret the user was asked about: an imported password is used without asking from
+    /// now on (VAULT-103). Blocking; never on a runtime worker. Default: nothing to note.
+    fn accepted(&self, id: &str) {
+        let _ = id;
+    }
     /// "Remember this password": store the held secret as a new credential scoped to exactly its host, after a
     /// successful sign-in. Returns (id, label). Runs on the blocking pool. Default: no store to write to.
     fn remember(&self, held: Held) -> Result<(String, String), myxterm_vault::Error> {
@@ -165,6 +170,10 @@ impl<S: SecretStore + 'static> Vault for Mutex<CredentialStore<S>> {
         self.lock()
             .unwrap_or_else(|p| p.into_inner())
             .mark_rejected(id);
+    }
+
+    fn accepted(&self, id: &str) {
+        let _ = (self.lock().unwrap_or_else(|p| p.into_inner())).accepted(id);
     }
 
     fn remember(&self, held: Held) -> Result<(String, String), myxterm_vault::Error> {
@@ -594,6 +603,9 @@ struct InFlight {
     kind: PromptKindTag,
     id: String,
     label: String,
+    /// The user was asked before it was sent ([`CredentialPlan::require_presence`]): maybe an imported password whose
+    /// first success the vault wants to know about.
+    asked: bool,
     /// Keyboard-interactive: questions the user answered after the release in the same attempt.
     answered_after: u32,
     /// Keyboard-interactive: a copy of the released answer, kept until the outcome so an ambiguous failure can be
@@ -1089,6 +1101,7 @@ impl UiBroker {
                 _ => return Err(None),
             }
         }
+        let asked = plan.require_presence;
         let id = plan.id.clone();
         let host = p.hop.host.clone();
         // A jump hop gets only a credential that names it exactly.
@@ -1101,6 +1114,8 @@ impl UiBroker {
                     encrypted: true,
                     prod,
                     exact_scope,
+                    // Only reached after a Yes on the card when the plan asks.
+                    confirmed: asked,
                 },
             )
         };
@@ -1127,6 +1142,7 @@ impl UiBroker {
                         kind: p.kind.tag(),
                         id: plan.id.clone(),
                         label: label.clone(),
+                        asked,
                         answered_after: 0,
                         kept: kbd.then(|| Secret::new(text)),
                     });
@@ -1429,6 +1445,7 @@ impl UiBroker {
                             encrypted: false,
                             prod,
                             exact_scope: true,
+                            confirmed: presence,
                         },
                     )
                 };
@@ -1896,6 +1913,17 @@ impl Broker for UiBroker {
                 return;
             };
             if outcome != AuthOutcome::Rejected {
+                drop(st);
+                if f.asked
+                    && let Some(vault) = self.vault.clone()
+                {
+                    // A file write: not on the runtime's workers.
+                    let write = move || vault.accepted(&f.id);
+                    match tokio::runtime::Handle::try_current() {
+                        Ok(rt) => drop(rt.spawn_blocking(write)),
+                        Err(_) => write(),
+                    }
+                }
                 return;
             }
             if f.kind == PromptKindTag::KeyboardInteractive {
@@ -2385,6 +2413,7 @@ mod tests {
                     encrypted: true,
                     prod: false,
                     exact_scope: false,
+                    confirmed: false,
                 },
             )
             .unwrap();
@@ -2431,6 +2460,7 @@ mod tests {
                         encrypted: true,
                         prod: false,
                         exact_scope: false,
+                        confirmed: false,
                     },
                 ),
                 Err(myxterm_vault::Error::Rejected(_))

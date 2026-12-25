@@ -614,7 +614,8 @@ impl Core {
             )));
         };
         let unfinished = incomplete().contains(&plan.id);
-        if plan.require_presence || unfinished {
+        let asked = plan.require_presence || unfinished;
+        if asked {
             let (reply, rx) = oneshot::channel();
             drop(rx);
             let card = Card {
@@ -639,6 +640,8 @@ impl Core {
                 encrypted: true,
                 prod: self.plan.prod,
                 exact_scope: false,
+                // Only reached after a Yes on the card when it was shown.
+                confirmed: asked,
             },
         );
         match res {
@@ -732,6 +735,12 @@ impl Core {
         }
         if let Some((id, _)) = self.released.take() {
             incomplete().remove(&id);
+            // The pane's own sign-in thread: it may write a file.
+            if let (Some(vault), Some(plan)) = (&self.vault, &self.plan.target)
+                && plan.require_presence
+            {
+                vault.accepted(&id);
+            }
         }
         self.answered_at = None;
         let Some(keep) = self.held.take() else {
@@ -1297,6 +1306,36 @@ mod tests {
             assert_eq!(s.expose() == CANARY, released);
             assert_eq!(pane.seen[0].0, "confirm");
         }
+    }
+
+    /// VAULT-103: signed in with an imported password, so it is one like any other; not before.
+    #[test]
+    fn an_imported_password_is_accepted_when_ssh_is_signed_in() {
+        let (store, _) = store(&["other.lab"]);
+        let mut c = myxterm_vault::Credential::new("imported", myxterm_vault::Kind::Password);
+        c.hosts = vec!["db1.lab".into()];
+        let list = [(c, myxterm_vault::Secret::from_slice(CANARY.as_bytes()))];
+        let id = store.lock().unwrap().add_import("i-1", &list).unwrap().0[0].clone();
+        let waits = || store.lock().unwrap().get(&id).unwrap().imported.is_some();
+        let mut p = plan(&id);
+        p.require_presence = true;
+        for signed_in in [false, true] {
+            let sign_in = SignIn {
+                target: Some(p.clone()),
+                ..SignIn::default()
+            };
+            let (mut c, _rx) = core(sign_in, Some(store.clone()), resolved(true));
+            let mut pane = Pane::new(vec![Reply::Confirm(true)]);
+            let s = c.on_prompt(PROMPT, true, &mut pane.ask()).unwrap();
+            assert_eq!(s.expose(), CANARY);
+            if signed_in {
+                c.signed_in();
+            } else {
+                c.give_up();
+            }
+            assert_eq!(waits(), !signed_in);
+        }
+        incomplete().remove(&id);
     }
 
     #[test]

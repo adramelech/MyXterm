@@ -86,5 +86,5 @@ Kerberos/GSSAPI · macros and MultiExec (P1, first deliveries) · self-update (n
 
 ## 8. Open blockers outside the feature list
 - **Unsigned binaries** (owner decision, costs money): on managed Windows and current macOS, unsigned apps are blocked or need an admin. v1.0 is not "enterprise-ready" without signing.
-- **MobaXterm saved-password import** is unverified against real files; verify before M02 closes or change the hero-flow promise.
+- **MobaXterm saved-password import** (VAULT-103): verified against files of MobaXterm 26.7 for named credentials with a master password; passwords saved for one session are not imported yet.
 - **Shared-transport tail latency** (T2.4 spike): p99 echo roughly doubles at 50 ms RTT during bulk transfer; mitigations and REG-058 in `docs/architecture/SSH_STACK_EVAL.md`.

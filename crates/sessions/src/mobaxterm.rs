@@ -17,8 +17,8 @@
 //!
 //! Security (REG-025, untrusted input): never panics; lines over [`MAX_LINE_BYTES`] are ignored; hosts and users are
 //! validated (no empty values, control characters, or leading `-` that ssh would read as an option). Passwords are
-//! never imported: MobaXterm keeps them encrypted in other sections (`[Passwords]`, `[Credentials]`), which this
-//! parser doesn't read, and nothing here tries to decrypt anything (ENGINEERING_RULES §5).
+//! not read here: MobaXterm keeps them encrypted in other sections (`[Passwords]`, `[Credentials]`), see
+//! [`crate::moba_saved`]. Nothing in this crate decrypts anything (ENGINEERING_RULES §5).
 
 use crate::{Entry, Kind, Origin};
 use std::collections::{BTreeMap, HashSet};
@@ -38,6 +38,8 @@ pub struct MobaImport {
     pub skipped: Vec<Skipped>,
     /// MobaXterm settings seen on imported sessions but not applied, with counts (never silently dropped).
     pub unsupported_fields: Vec<String>,
+    /// SSH and RDP sessions that name a stored credential: (entry id, credential name). See [`crate::moba_saved`].
+    pub refs: Vec<(String, String)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -278,7 +280,8 @@ impl Parser<'_> {
             return self.skip(key, "SSH", format!("host {why}"));
         }
         let user = optional_user(&field(3));
-        let stored_credential = credential_name(&field(3)).is_some_and(|c| !c.is_empty());
+        let user_field = field(3);
+        let credential = credential_name(&user_field).filter(|c| !c.is_empty());
         if let Some(u) = &user
             && let Err(why) = check_user(u)
         {
@@ -304,7 +307,8 @@ impl Parser<'_> {
             );
         }
 
-        if stored_credential {
+        if let Some(c) = credential {
+            self.out.refs.push((id.clone(), c.to_string()));
             *self
                 .unsupported
                 .entry("stored credential password ([name] in the user field became Username name: check it)")
@@ -485,6 +489,9 @@ impl Parser<'_> {
         }
         match kind {
             Kind::Rdp => {
+                if let Some(c) = credential_name(&field(3)).filter(|c| !c.is_empty()) {
+                    self.out.refs.push((id.clone(), c.to_string()));
+                }
                 if field(4) == "-1" {
                     *self.unsupported.entry("RDP admin console").or_default() += 1;
                 }
@@ -611,6 +618,11 @@ fn check_host(host: &str) -> Result<(), &'static str> {
     } else {
         Ok(())
     }
+}
+
+/// Whether an SSH or RDP session may have this user name.
+pub fn usable_user(user: &str) -> bool {
+    !user.trim().is_empty() && check_user(user).is_ok()
 }
 
 fn check_user(user: &str) -> Result<(), &'static str> {

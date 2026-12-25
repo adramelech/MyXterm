@@ -622,13 +622,13 @@ pub(crate) fn saved_password_hint() -> &'static str {
     tr!("Saved credential in use — click to type a password instead")
 }
 
-fn checkbox(
+pub(crate) fn checkbox<V: 'static>(
     id: &'static str,
     focus: &FocusHandle,
     on: bool,
     text: String,
-    toggle: impl Fn(&mut RdpView, &mut Context<RdpView>) + 'static,
-    cx: &mut Context<RdpView>,
+    toggle: impl Fn(&mut V, &mut Context<V>) + 'static,
+    cx: &mut Context<V>,
 ) -> gpui::AnyElement {
     crate::workspace::focusable_flat(div().id(id))
         .track_focus(focus)
@@ -2658,6 +2658,8 @@ impl RdpView {
                             encrypted: true,
                             prod,
                             exact_scope: false,
+                            // Connect on the card that names the credential, each time (never by itself).
+                            confirmed: true,
                         },
                     )
                     .map_err(|e| e.to_string())
@@ -3009,6 +3011,15 @@ impl RdpView {
                 self.password_requested(source, nonce, nla, cx);
             }
             self.settle_remember(&u, cx);
+            if matches!(u, Update::Event(Event::Connected { nla: true, .. }))
+                && self.gate.source() == Source::Credential
+                && let Some((id, _, _)) = self.credential.clone()
+            {
+                // Only NLA says that the password was right.
+                cx.background_executor()
+                    .spawn(async move { crate::ssh_tab::credential_accepted(&id) })
+                    .detach();
+            }
             match u {
                 Update::Event(Event::Stage(Stage::Redirecting)) => {
                     // The server hands the session over: nothing typed for the old desktop goes anywhere, the picture

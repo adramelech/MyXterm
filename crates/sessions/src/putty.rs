@@ -251,7 +251,7 @@ pub fn parse_reg(bytes: &[u8]) -> Result<Import, ImportError> {
 // PuTTY internals
 // ---------------------------------------------------------------------------------------------------------------
 
-fn skip_continuations<'a, I: Iterator<Item = &'a str>>(
+pub(crate) fn skip_continuations<'a, I: Iterator<Item = &'a str>>(
     lines: &mut std::iter::Peekable<I>,
     mut continued: bool,
 ) {
@@ -284,14 +284,14 @@ fn reg_session_key(line: &str) -> Option<&str> {
     (!name.is_empty() && !name.contains('\\')).then_some(name)
 }
 
-enum RegValue {
+pub(crate) enum RegValue {
     Str(String),
     Dword(u32),
     Other,
 }
 
 /// `"Name"="value"` / `"Name"=dword:0000001f` / `"Name"=hex…`. The default value (`@=`) and deletions are ignored.
-fn reg_value(line: &str) -> Option<(String, RegValue)> {
+pub(crate) fn reg_value(line: &str) -> Option<(String, RegValue)> {
     let rest = line.strip_prefix('"')?;
     let (name, rest) = reg_quoted(rest)?;
     let value = rest.trim_start().strip_prefix('=')?.trim_start();

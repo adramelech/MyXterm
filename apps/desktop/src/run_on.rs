@@ -64,6 +64,8 @@ pub struct CredInfo {
     pub label: String,
     pub username: Option<String>,
     pub require_presence: bool,
+    /// Imported and not accepted by a server yet (VAULT-103).
+    pub imported: bool,
     pub external: bool,
 }
 
@@ -76,6 +78,7 @@ fn cred_info_in(store: &crate::credentials_view::Store, id: &str) -> Option<Cred
         label: row.label,
         username: details.as_ref().and_then(|d| d.username.clone()),
         require_presence: row.require_presence,
+        imported: row.imported.is_some(),
         external: row.provider.is_some() || details.and_then(|d| d.source).is_some(),
     })
 }
@@ -145,6 +148,12 @@ fn resolve_inner(
             Some(c) if c.external => {
                 return Err(Exclusion::NeedsSignIn(tr!(
                     "\"{label}\" comes from a password manager, not used in runs yet",
+                    label = c.label
+                )));
+            }
+            Some(c) if c.imported => {
+                return Err(Exclusion::NeedsSignIn(tr!(
+                    "\"{label}\" was imported and hasn't been used yet: sign in with it once in a tab",
                     label = c.label
                 )));
             }
@@ -236,6 +245,7 @@ impl myxterm_runon::Secrets for RunSecrets {
             encrypted: true,
             prod,
             exact_scope: false,
+            confirmed: false,
         };
         let rel = crate::ssh_tab::release_to(credential, &to).ok()?;
         if rel.username.as_deref().is_some_and(|u| u != user) {
@@ -372,6 +382,7 @@ mod tests {
             label: "ops pw".into(),
             username: Some("ops".into()),
             require_presence: false,
+            imported: false,
             external: false,
         };
         assert_eq!(
@@ -384,6 +395,7 @@ mod tests {
         for bad in [
             CredInfo {
                 require_presence: true,
+                imported: false,
                 ..info.clone()
             },
             CredInfo {
@@ -421,6 +433,7 @@ mod tests {
             label: "x".into(),
             username: None,
             require_presence: false,
+            imported: false,
             external: false,
         };
         assert!(

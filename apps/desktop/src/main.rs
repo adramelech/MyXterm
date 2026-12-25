@@ -60,6 +60,7 @@ mod keys;
 mod keys_view;
 mod lang;
 mod list_picker;
+mod moba_passwords;
 mod multi_input;
 #[cfg(test)]
 mod multi_input_tests;
