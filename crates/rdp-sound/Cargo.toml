@@ -1,0 +1,14 @@
+[package]
+name = "myxterm-rdp-sound"
+version = "0.1.0"
+publish = false
+description = "MyXterm: plays the sound a remote desktop sends (PROTO-107): format choice, bounded lock-free buffer, mute, status, and a player thread that opens the sound device only while there is something to play. No protocol engine, no device code, no UI, no process assumptions"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# No dependencies. The jitter policy (IronRDP's) and the sound device are given by the caller through traits, so this
+# crate builds in both lockfiles and is tested without either.
+
+[dev-dependencies]
+myxterm-alloc-count = { path = "../alloc-count" }
