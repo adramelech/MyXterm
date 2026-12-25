@@ -17,6 +17,8 @@ pub struct Hop {
     pub identity_files: Vec<PathBuf>,
     /// OpenSSH's default identities, tried after `identity_files`; missing ones are skipped silently.
     pub default_identity_files: Vec<PathBuf>,
+    /// Certificate files the session chose. With one, `-cert.pub` files beside the keys aren't looked for.
+    pub certificate_files: Vec<PathBuf>,
 }
 
 impl Hop {
@@ -27,6 +29,7 @@ impl Hop {
             user: user.into(),
             identity_files: Vec::new(),
             default_identity_files: Vec::new(),
+            certificate_files: Vec::new(),
         }
     }
 
@@ -34,6 +37,7 @@ impl Hop {
         let mut h = HopConfig::new(self.host.clone(), self.port, self.user.clone());
         h.identity_files = self.identity_files.clone();
         h.default_identity_files = self.default_identity_files.clone();
+        h.certificate_files = self.certificate_files.clone();
         h
     }
 

@@ -568,6 +568,11 @@ src = "PROD count"
 tgt = "Anzahl PROD"
 draft = "machine"
 
+[msg.05a167ac74ec9517]
+src = "known_hosts says that {host}:{port} proves itself with a certificate ({line})."
+tgt = "Laut known_hosts weist sich {host}:{port} mit einem Zertifikat aus ({line})."
+draft = "machine"
+
 [msg.05a7538f06e84b62]
 src = "tunnel: pick a saved SSH session"
 tgt = "Tunnel: Wählen Sie eine gespeicherte SSH-Sitzung"
@@ -1421,6 +1426,11 @@ src = "Select all"
 tgt = "Alles auswählen"
 draft = "machine"
 
+[msg.108b9dc41d48c2f7]
+src = "certificate file is too long (max {max} characters)"
+tgt = "Zertifikatsdatei ist zu lang (höchstens {max} Zeichen)"
+draft = "machine"
+
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "Datei wird gelesen…"
@@ -1430,6 +1440,11 @@ draft = "machine"
 ctx = "field named in an error"
 src = "connect timeout"
 tgt = "Verbindungs-Timeout"
+draft = "machine"
+
+[msg.10ce4f0ade8a6adb]
+src = "Use certificate"
+tgt = "Zertifikat verwenden"
 draft = "machine"
 
 [msg.10cfe737b54ebdb2]
@@ -3753,6 +3768,12 @@ src = "Host keys MyXterm checks against, from {path}. A changed key is always re
 tgt = "Hostschlüssel, gegen die MyXterm prüft, aus {path}. Ein geänderter Schlüssel wird beim Verbinden immer abgelehnt. Um einen neuen Schlüssel anzunehmen, wählen Sie „Schlüssel ersetzen…“ auf der Karte dieser Verbindung."
 draft = "machine"
 
+[msg.2993b6853753dc52]
+ctx = "identity strip"
+src = "certificate only"
+tgt = "nur Zertifikat"
+draft = "machine"
+
 [msg.29af059806ec097d]
 src = "Couldn't open this folder"
 tgt = "Dieser Ordner konnte nicht geöffnet werden"
@@ -4553,6 +4574,11 @@ src = "This session runs its remote command instead of the login shell: {shown}"
 tgt = "Diese Sitzung führt ihren entfernten Befehl statt der Login-Shell aus: {shown}"
 draft = "machine"
 
+[msg.3298d06add655c61]
+src = "certificate file: the path can't be empty or contain a double quote or {variable}"
+tgt = "Zertifikatsdatei: Der Pfad darf nicht leer sein und weder ein doppeltes Anführungszeichen noch {variable} enthalten"
+draft = "machine"
+
 [msg.32a6d24aa6a9d369]
 src = "No Trash here ({why})."
 tgt = "Hier gibt es keinen Papierkorb ({why})."
@@ -4885,6 +4911,11 @@ src_one = "{n} already saved: left as it is."
 src_other = "{n} already saved: left as they are."
 tgt_one = "{n} bereits gespeichert: unverändert gelassen."
 tgt_other = "{n} bereits gespeichert: unverändert gelassen."
+draft = "machine"
+
+[msg.373548c17d990c77]
+src = "It may be a host that never got a certificate from this authority, or somebody between you and it. Compare the fingerprint with one from the host's owner before trusting it."
+tgt = "Vielleicht hat der Host nie ein Zertifikat dieser Stelle bekommen, vielleicht sitzt jemand zwischen Ihnen und ihm. Vergleichen Sie den Fingerabdruck mit dem vom Betreiber des Hosts, bevor Sie ihm vertrauen."
 draft = "machine"
 
 [msg.374461c8b6d0ac0c]
@@ -6657,6 +6688,11 @@ src = "Processes"
 tgt = "Prozesse"
 draft = "machine"
 
+[msg.49b218569c5dc50e]
+src = "Certificate file"
+tgt = "Zertifikatsdatei"
+draft = "machine"
+
 [msg.49d4231c3f5b8b0e]
 src = "IPv6 addresses with a zone (%) aren't supported"
 tgt = "IPv6-Adressen mit Zone (%) werden nicht unterstützt"
@@ -7132,6 +7168,11 @@ draft = "machine"
 [msg.4f53250229077432]
 src = "tab to Replace, then ↩ · esc cancels"
 tgt = "Tab zu „Ersetzen“, dann ↩ · Esc bricht ab"
+draft = "machine"
+
+[msg.4f5a767141e905c2]
+src = "By this computer's clock the server's certificate is valid only from {date}."
+tgt = "Nach der Uhr dieses Computers gilt das Zertifikat des Servers erst ab {date}."
 draft = "machine"
 
 [msg.4f7c15a8ae8a096e]
@@ -7799,6 +7840,11 @@ draft = "machine"
 ctx = "card button"
 src = "Connect"
 tgt = "Verbinden"
+draft = "machine"
+
+[msg.570e33dc8be939b5]
+src = "The server's certificate names no host."
+tgt = "Das Zertifikat des Servers nennt keinen Host."
 draft = "machine"
 
 [msg.57209b74d1f50b00]
@@ -9035,6 +9081,11 @@ src = "Port check"
 tgt = "Portprüfung"
 draft = "machine"
 
+[msg.65890293234de19a]
+src = "certificate file can't contain control characters"
+tgt = "Zertifikatsdatei darf keine Steuerzeichen enthalten"
+draft = "machine"
+
 [msg.658c37ae9c4dd1d1]
 src = "It is remembered for this session until you press Stop."
 tgt = "Das wird für diese Sitzung gemerkt, bis Sie Stopp drücken."
@@ -9341,6 +9392,11 @@ draft = "machine"
 [msg.68573f700fec7851]
 src = "log file name: {e}"
 tgt = "Log-Dateiname: {e}"
+draft = "machine"
+
+[msg.6859adee3632436f]
+src = "Host not proven by a certificate"
+tgt = "Host nicht durch ein Zertifikat bestätigt"
 draft = "machine"
 
 [msg.6859e5c1fdc49d7a]
@@ -10799,6 +10855,11 @@ src = "Confirm closing live sessions"
 tgt = "Schließen aktiver Sitzungen bestätigen"
 draft = "machine"
 
+[msg.78cfe1b2f34c30f4]
+src = "The server's certificate has a condition MyXterm doesn't know: {name}."
+tgt = "Das Zertifikat des Servers enthält eine Bedingung, die MyXterm nicht kennt: {name}."
+draft = "machine"
+
 [msg.78dbf555621471dc]
 src = "Saved by a newer MyXterm. Read-only here: changes to sessions and folders are off."
 tgt = "Von einem neueren MyXterm gespeichert. Hier nur lesbar: Änderungen an Sitzungen und Ordnern sind deaktiviert."
@@ -11423,6 +11484,11 @@ src = "System OpenSSH: key or agent, reads ~/.ssh/config"
 tgt = "System-OpenSSH: Schlüssel oder Agent, liest ~/.ssh/config"
 draft = "machine"
 
+[msg.7f951e839dd1970c]
+src = "The server's certificate is one for signing in as a user, not for a host."
+tgt = "Das Zertifikat des Servers ist eines für die Anmeldung als Benutzer, nicht für einen Host."
+draft = "machine"
+
 [msg.7fb39dc05576645a]
 ctx = "short month"
 src = "Aug"
@@ -11547,6 +11613,11 @@ draft = "machine"
 [msg.815ca7978e106c19]
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 tgt = "Die Wiederholung hat nicht begonnen. MyXterm konnte {path} nicht lesen: {why}"
+draft = "machine"
+
+[msg.8165c35b1099dec0]
+src = "certificate files: {files}"
+tgt = "Zertifikatsdateien: {files}"
 draft = "machine"
 
 [msg.816966f58c4154ea]
@@ -12560,6 +12631,11 @@ draft = "machine"
 [msg.8d78bdbbe8b49b0c]
 src = "No saved workspaces yet. Open the tabs you work with, then Save open tabs."
 tgt = "Noch keine gespeicherten Workspaces. Öffnen Sie die Tabs, mit denen Sie arbeiten, dann „Offene Tabs speichern“."
+draft = "machine"
+
+[msg.8d7a1e6b2f34437a]
+src = "The server's certificate is for another host: {names}."
+tgt = "Das Zertifikat des Servers gilt für einen anderen Host: {names}."
 draft = "machine"
 
 [msg.8dbe66cee7edef24]
@@ -14303,6 +14379,11 @@ src = "Keys typed while connecting were not sent: this session runs its remote c
 tgt = "Während des Verbindens getippte Tasten wurden nicht gesendet: Diese Sitzung führt ihren entfernten Befehl statt der Login-Shell aus und fragt möglicherweise zuerst nach einem Passwort."
 draft = "machine"
 
+[msg.a14084434012c384]
+src = "The key below came with that certificate and may belong to another host. The cure is a new certificate from the host's owner, so this key can't be saved; trust it once only if they confirm the fingerprint."
+tgt = "Der Schlüssel unten kam mit diesem Zertifikat und gehört vielleicht einem anderen Host. Abhilfe schafft ein neues Zertifikat vom Betreiber des Hosts, daher lässt sich der Schlüssel nicht speichern; vertrauen Sie ihm nur einmalig und nur, wenn der Betreiber den Fingerabdruck bestätigt."
+draft = "machine"
+
 [msg.a174ce728d62f792]
 ctx = "reconnect bar"
 src = "Continue"
@@ -15622,6 +15703,11 @@ src = "Delete"
 tgt = "Löschen"
 draft = "machine"
 
+[msg.af515045982041c0]
+src = "To trust it, type the end of the fingerprint: {end}"
+tgt = "Um ihm zu vertrauen, geben Sie das Ende des Fingerabdrucks ein: {end}"
+draft = "machine"
+
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "Nicht angenommen: Wiederholen ist für diesen Host nicht erlaubt."
@@ -16174,6 +16260,11 @@ src = "The server refused the saved password ({reason}). It isn't sent again unt
 tgt = "Der Server hat das gespeicherte Passwort abgelehnt ({reason}). Es wird erst wieder gesendet, wenn Sie es unter Zugangsdaten aktualisieren."
 draft = "machine"
 
+[msg.b50e14a354124499]
+src = "MyXterm can't read the authority's key in that line, so no certificate can be checked."
+tgt = "MyXterm kann den Schlüssel der Zertifizierungsstelle in dieser Zeile nicht lesen, daher lässt sich kein Zertifikat prüfen."
+draft = "machine"
+
 [msg.b51134f7a549d05c]
 src_one = "Upload {n} item to {host}?"
 src_other = "Upload {n} items to {host}?"
@@ -16202,6 +16293,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "Ports"
+draft = "machine"
+
+[msg.b51e7a0b6956dbbe]
+src = "the key's own -cert.pub file, or a path"
+tgt = "die -cert.pub-Datei des Schlüssels oder ein Pfad"
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]
@@ -16538,6 +16634,11 @@ draft = "machine"
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "Fügen Sie mindestens eine SSH-Sitzung hinzu."
+draft = "machine"
+
+[msg.b9b9c2b5a530e7c1]
+src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
+tgt = "Das Zertifikat des Servers ist mit {algorithm} signiert; das wird nicht mehr akzeptiert."
 draft = "machine"
 
 [msg.b9c26649dec1ce90]
@@ -16986,6 +17087,11 @@ draft = "machine"
 [msg.be601466538ab641]
 src = "Off: your system ssh (reads ~/.ssh/config, asks for passwords in the terminal)."
 tgt = "Aus: Ihr System-ssh (liest ~/.ssh/config, fragt im Terminal nach Passwörtern)."
+draft = "machine"
+
+[msg.be68fca54de2c29b]
+src = "No default: click a button, or Tab to one and press Enter. Trust and save records this key, and this host then needs no certificate · Esc: cancel"
+tgt = "Keine Vorgabe: Klicken Sie auf eine Schaltfläche oder gehen Sie mit Tab dorthin und drücken Sie die Eingabetaste. „Vertrauen und speichern“ zeichnet diesen Schlüssel auf; der Host braucht dann kein Zertifikat mehr · Esc: abbrechen"
 draft = "machine"
 
 [msg.be6bda174c957b02]
@@ -19142,6 +19248,11 @@ src = "Message from the program: “{text}”"
 tgt = "Nachricht vom Programm: „{text}“"
 draft = "machine"
 
+[msg.d4dccb484039cdbe]
+src = "Nothing was trusted: the characters don't match the end of the fingerprint."
+tgt = "Es wurde nichts als vertrauenswürdig eingestuft: Die Zeichen stimmen nicht mit dem Ende des Fingerabdrucks überein."
+draft = "machine"
+
 [msg.d4f38d44a7fe371e]
 ctx = "unsaved edits"
 src = "Cancel"
@@ -20021,6 +20132,11 @@ src = "This grant breaks a rule and was not saved: {why}"
 tgt = "Diese Freigabe verletzt eine Regel und wurde nicht gespeichert: {why}"
 draft = "machine"
 
+[msg.debbdcd50a95e045]
+src = "No default: click a button, or Tab to one and press Enter. Trust once is for this connection only · Esc: cancel"
+tgt = "Keine Vorgabe: Klicken Sie auf eine Schaltfläche oder gehen Sie mit Tab dorthin und drücken Sie die Eingabetaste. „Einmal vertrauen“ gilt nur für diese Verbindung · Esc: abbrechen"
+draft = "machine"
+
 [msg.ded3501af748db4e]
 src = "Forget it everywhere? Click again"
 tgt = "Überall vergessen? Erneut klicken"
@@ -20404,9 +20520,19 @@ src = "Close"
 tgt = "Schließen"
 draft = "machine"
 
+[msg.e2c116953cff9412]
+src = "The server's certificate is signed by another authority ({fingerprint})."
+tgt = "Das Zertifikat des Servers ist von einer anderen Zertifizierungsstelle signiert ({fingerprint})."
+draft = "machine"
+
 [msg.e2c36a5558e8bf7b]
 src = "New SSH host"
 tgt = "Neuer SSH-Host"
+draft = "machine"
+
+[msg.e2c449341019ef50]
+src = "By this computer's clock the server's certificate expired on {date}."
+tgt = "Nach der Uhr dieses Computers ist das Zertifikat des Servers am {date} abgelaufen."
 draft = "machine"
 
 [msg.e2c52d068663e768]
@@ -21381,6 +21507,12 @@ src = "Window"
 tgt = "Fenster"
 draft = "machine"
 
+[msg.ec1037f914cfdeed]
+ctx = "identity strip: only the host's certificate vouches for it"
+src = "stored passwords and codes are not sent"
+tgt = "gespeicherte Passwörter und Codes werden nicht gesendet"
+draft = "machine"
+
 [msg.ec134bdd26ee215a]
 src = "WSL distributions open with wsl.exe -d <name>; their start directory is ~ or an absolute Linux path."
 tgt = "WSL-Distributionen öffnen sich mit wsl.exe -d <name>; ihr Startverzeichnis ist ~ oder ein absoluter Linux-Pfad."
@@ -22272,6 +22404,11 @@ draft = "machine"
 ctx = "identity strip: try the session log again"
 src = "Retry"
 tgt = "Wiederholen"
+draft = "machine"
+
+[msg.f608e6efd3fd93fe]
+src = "The server didn't present a certificate."
+tgt = "Der Server hat kein Zertifikat vorgelegt."
 draft = "machine"
 
 [msg.f6153b12858accf7]

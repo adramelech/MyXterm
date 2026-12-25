@@ -47,6 +47,7 @@ fn local_forward_through_lab_host_reads_its_ssh_banner_and_cleans_up() {
         destination: dest,
         jump: std::env::var("MYXTERM_LAB_JUMP").ok(),
         identity_file: None,
+        certificate_file: None,
     };
     let (tx, rx) = channel();
     let tx = Mutex::new(tx);

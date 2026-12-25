@@ -463,10 +463,15 @@ fn connected_line(conn: &Connection) -> String {
     let Some(t) = conn.hops().last() else {
         return "Connected.".into();
     };
-    let trust = match t.host_key_status {
-        myxterm_ssh::HostKeyStatus::Known => "known host",
-        myxterm_ssh::HostKeyStatus::JustReplaced => "host key replaced just now",
-        _ => "trusted on this connection",
+    let trust = t.host_key_status.label();
+    // Where the trust came from and which certificate signed in, for who has to answer "why did it let me in?".
+    let host = match &t.host_certificate {
+        Some(c) => format!(" Trusted through its {c}."),
+        None => String::new(),
+    };
+    let user = match &t.user_certificate {
+        Some(c) => format!(" {}", c.used_text()),
+        None => String::new(),
     };
     let via = if conn.hops().len() > 1 {
         format!(" through {} jump host(s)", conn.hops().len() - 1)
@@ -474,7 +479,7 @@ fn connected_line(conn: &Connection) -> String {
         String::new()
     };
     format!(
-        "Connected to {}@{}{via} ({} {}, {trust}); signed in with {}.",
+        "Connected to {}@{}{via} ({} {}, {trust}); signed in with {}.{host}{user}",
         t.label.user,
         t.label.host,
         t.host_key.algorithm(),

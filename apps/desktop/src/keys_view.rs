@@ -1208,7 +1208,7 @@ impl KeysView {
                     "certificate \u{201c}{id}\u{201d} for {principals} \u{b7} {until}",
                     id = ct.key_id,
                     principals = if ct.principals.is_empty() {
-                        tr!("any principal").to_string()
+                        tr!("no named user").to_string()
                     } else {
                         ct.principals.join(", ")
                     },

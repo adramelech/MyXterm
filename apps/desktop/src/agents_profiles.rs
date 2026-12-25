@@ -81,6 +81,7 @@ pub(crate) fn live_profile(
                 user,
                 identity_files,
                 default_identity_files,
+                certificate_files,
             } = h;
             HopPin {
                 host,
@@ -96,6 +97,10 @@ pub(crate) fn live_profile(
                 },
                 credential,
                 identity_files: identity_files
+                    .iter()
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .collect(),
+                certificate_files: certificate_files
                     .iter()
                     .map(|p| p.to_string_lossy().into_owned())
                     .collect(),

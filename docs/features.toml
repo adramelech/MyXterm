@@ -726,17 +726,18 @@ id = "SSH-006"
 name = "SSH certificates and @cert-authority"
 area = "ssh"
 tier = "P0"
-status = "planned"
-test_status = "none"
+status = "implemented"
+test_status = "partial"
 mobaxterm = "both"
 source = "M06 T6.2"
 acceptance = '''
 1. A user certificate signed by a CA trusted by the fixture (TrustedUserCAKeys) authenticates; an expired or wrong-principal user cert fails with a specific error. [all]
-2. A host certificate from an @cert-authority entry is accepted without the first-use card; an untrusted CA, wrong principal or expired host cert blocks the connection (REG-027). [all]
+2. A host certificate from an @cert-authority entry is accepted without the first-use card. One from another CA, for another name, expired or otherwise not good never does that: as in OpenSSH the plain key decides, so a recorded key connects, a changed or revoked one is refused, and an unknown one is asked about on a card that names the problem and has no default (REG-027); the key of a failed certificate of the named CA can't be saved. A wrong or uncheckable signature of the named CA is refused without a question. [all]
 3. A host key marked @revoked is rejected on terminal, SFTP, tunnel, jump and reconnect paths (REG-027). [all]
 Regression requirements: REG-027
 '''
 wave = 2
+notes = "2026-12-25: built-in engine (crates/ssh/src/certs.rs, known_hosts.rs, client.rs). User certificates: `<key>-cert.pub` beside a key, a file chosen in the session (CertificateFile, also for system OpenSSH, tunnels, AI agents and Run on hosts), and the agent's; offered before the plain key, doubtful ones after all plain keys; the tab names certificate, principals and end date, a refusal says the likely reason. Host certificates are asked for only where an @cert-authority line covers the host, never in pinned mode. A certificate that a recorded key contradicts, or that names the host only through a pattern, connects without stored passwords or codes. Tests: in-process server, certificates from ssh-keygen (Ed25519, ECDSA, RSA), and both directions against OpenSSH 10.3 sshd on loopback on macOS (these tests skip where sshd is missing); Windows and Linux not verified, not tried by hand. Limits: /etc/ssh/ssh_known_hosts and RevokedHostKeys/KRL files are not read; no 'require a certificate' switch; no switch per session for certificates found beside keys or in the agent; with a key recorded only a certificate of the same key type is asked for; a key saved or pinned from a certified connection outlives the certificate."
 
 [[feature]]
 id = "SSH-007"

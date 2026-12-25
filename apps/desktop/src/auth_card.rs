@@ -48,6 +48,7 @@ use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
+mod authority;
 mod replace;
 
 /// What happens to keys typed into a built-in-engine pane before its shell is open ([`AuthPane::type_ahead`]).
@@ -122,7 +123,8 @@ impl KeyGuard {
                 .is_none_or(|t| now.saturating_duration_since(t) >= TYPE_AHEAD_GRACE)
     }
 
-    /// A key-down without Cmd / Ctrl on the card. `trust`: a card that decides trust (no fields, no default button).
+    /// A key-down without Cmd / Ctrl on the card. `trust`: a card that decides trust (no default button; its only field
+    /// is the end of a fingerprint, which takes characters and answers nothing).
     /// Returns whether the card's controls may see it; a key they may not see reaches nothing.
     fn key(&mut self, now: Instant, key: &str, held: bool, trust: bool, at: KeyAt) -> bool {
         let quiet = self.quiet(now);
@@ -143,7 +145,7 @@ impl KeyGuard {
             match key {
                 "tab" => quiet,
                 "enter" | "space" => quiet && at == KeyAt::Control,
-                _ => false,
+                _ => at == KeyAt::Field,
             }
         } else {
             true
@@ -235,6 +237,8 @@ impl Field {
 struct Active {
     card: Card,
     fields: Vec<Field>,
+    /// A trust button was pressed and the end of the fingerprint wasn't right.
+    mistyped: bool,
     /// "Remember this password" ticked (only meaningful when the card offers it). Starts unticked, or as the user
     /// left it on this hop's previous card ([`RememberChoices`]). For "Update the saved password": starts as the
     /// broker says (ticked, except on PROD), or as the user left it.
@@ -536,7 +540,7 @@ impl AuthPane {
                         });
                     }
                 }
-                PromptKind::HostKey { .. } => {}
+                PromptKind::HostKey { .. } => fields.extend(self.authority_field(&card, cx)),
             },
             Ask::SystemPassword { .. } => {
                 fields.push(Field::Secret(cx.new(|cx| {
@@ -563,7 +567,7 @@ impl AuthPane {
             .set_offset(gpui::point(px(0.0), px(0.0)));
         // The first field takes the keyboard: it is scrolled into view once drawn (Fable M4).
         self.field_rows.clear();
-        self.scroll_field = (!fields.is_empty()).then_some(0);
+        self.scroll_field = (!fields.is_empty() && !decides_trust(&card.ask)).then_some(0);
         let next_code = card.code.as_ref().and_then(|o| o.available_at).map(|at| {
             let wait = at.saturating_sub(unix_now()).max(1);
             let timer = cx
@@ -589,6 +593,7 @@ impl AuthPane {
                 .answered
                 .is_some_and(|t| now.saturating_duration_since(t) < DEFAULT_AFTER),
             looked_at: None,
+            mistyped: false,
             _ready: None,
             _next_code: next_code,
         });
@@ -614,7 +619,7 @@ impl AuthPane {
         let Ask::Ssh(p) = &a.card.ask else {
             return false;
         };
-        matches!(p.kind, PromptKind::HostKey { .. })
+        matches!(p.kind, PromptKind::HostKey { authority: None, .. })
             // Asked about a key that isn't verified yet. `host_key_first_use` speaks of the questions after it.
             && p.host_key_status.is_none()
             && !(self.prod || self.inline || a.follows)
@@ -843,9 +848,11 @@ impl AuthPane {
     /// Where focus should be while this pane's terminal has it: the card's first field, or the card itself.
     pub fn focus_target(&self, cx: &App) -> Option<FocusHandle> {
         if let Some(a) = &self.active {
+            // A card that decides trust never puts the keyboard into its field: typing may be meant for the shell.
             return Some(
                 a.fields
                     .first()
+                    .filter(|_| !decides_trust(&a.card.ask))
                     .map(|f| f.focus(cx))
                     .unwrap_or_else(|| self.focus.clone()),
             );
@@ -1297,6 +1304,7 @@ fn fills(o: &myxterm_sshterm::CodeOffer) -> bool {
 fn button_count(ask: &Ask) -> usize {
     match ask {
         Ask::Ssh(p) => match &p.kind {
+            PromptKind::HostKey { .. } if authority::gap(ask).is_some_and(|g| !g.may_save()) => 2,
             PromptKind::HostKey { .. } | PromptKind::KeyPassphrase { .. } => 3,
             _ => 2,
         },
@@ -1316,6 +1324,11 @@ impl AuthPane {
         cx.listener(move |p, ev: &ClickEvent, w, cx| {
             if p.click_allowed(ev, cx) {
                 f(p, w, cx)
+            } else if !matches!(ev, ClickEvent::Keyboard(_))
+                && let Some(target) = p.focus_target(cx)
+            {
+                // A click held back must not leave the keyboard on that button: the next Enter would press it.
+                w.focus(&target, cx);
             }
         })
     }
@@ -1393,20 +1406,20 @@ impl AuthPane {
         match &a.card.ask {
             Ask::Ssh(p) => match &p.kind {
                 // No shortcut letters, and a primary (default-looking) button only while Enter is it: BUG-066, UI_SPEC §5.
-                PromptKind::HostKey { .. } => row
-                    .child(
+                PromptKind::HostKey { authority, .. } => row
+                    .children(authority.as_ref().is_none_or(|g| g.may_save()).then(|| {
                         btn("hk-save", "check", tr!(button, "Trust and save"), default)
                             .when(default, |b| {
                                 b.aria_label(tr!("Trust and save, the default: Enter"))
                             })
                             .on_click(Self::press(cx, |p, w, cx| {
-                                p.finish(Reply::TrustAndSave, Some(w), cx)
-                            })),
-                    )
+                                p.trust(Reply::TrustAndSave, w, cx)
+                            }))
+                    }))
                     .child(
                         btn("hk-once", "check", tr!(button, "Trust once"), false).on_click(
                             Self::press(cx, |p, w, cx| {
-                                p.finish(Reply::Answer(Answer::AcceptHostKey), Some(w), cx)
+                                p.trust(Reply::Answer(Answer::AcceptHostKey), w, cx)
                             }),
                         ),
                     )
@@ -1529,8 +1542,13 @@ impl AuthPane {
         let parts = match &a.card.ask {
             Ask::Ssh(p) => match &p.kind {
                 PromptKind::HostKey {
+                    authority: Some(gap),
+                    ..
+                } => self.authority_parts(p, gap, field_el(&mut fields), cx),
+                PromptKind::HostKey {
                     algorithm,
                     fingerprint,
+                    authority: None,
                 } => CardParts::new(header("server", tr!(safety, "New host key").into(), Some(&p.hop), prod))
                     .body(div().text_color(c(color::TEXT_SECONDARY)).child(tr!(
                         safety,
@@ -2374,6 +2392,7 @@ mod ui_tests {
             kind: PromptKind::HostKey {
                 algorithm: key.algorithm(),
                 fingerprint: key.fingerprint(),
+                authority: None,
             },
             attempt: 1,
             host_key: key,
@@ -2691,6 +2710,136 @@ mod ui_tests {
                 unanswered(&pane, &mut second, cx);
             }
         }
+    }
+
+    /// The question for a host under `@cert-authority` that didn't prove itself (SSH-006).
+    fn covered_key(problem: myxterm_ssh::CertProblem) -> Ask {
+        let Ask::Ssh(mut p) = host_key() else {
+            unreachable!()
+        };
+        if let PromptKind::HostKey { authority, .. } = &mut p.kind {
+            *authority = Some(Box::new(myxterm_ssh::AuthorityGap {
+                line: myxterm_ssh::HostsLine {
+                    path: "/home/u/.ssh/known_hosts".into(),
+                    line: 7,
+                },
+                problem,
+            }));
+        }
+        Ask::Ssh(p)
+    }
+
+    fn open_covered(
+        cx: &mut TestAppContext,
+        problem: myxterm_ssh::CertProblem,
+        always: bool,
+    ) -> (
+        Entity<AuthPane>,
+        oneshot::Receiver<Reply>,
+        &mut VisualTestContext,
+    ) {
+        let rule = crate::host_key_rule::HostKeyRule::new(Some(&[]), always);
+        cx.update(|cx| cx.set_global(rule));
+        let (pane, reply, cx) = open(cx, false, covered_key(problem));
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        (pane, reply, cx)
+    }
+
+    /// SSH_CERTIFICATES_R1 M6: a covered host's card says what is wrong and never gets a default, however long it is
+    /// looked at; a click in its first moment does nothing.
+    #[gpui::test]
+    fn a_host_without_its_certificate_has_no_default(cx: &mut TestAppContext) {
+        let (pane, mut reply, cx) = open_covered(cx, myxterm_ssh::CertProblem::NotPresented, false);
+        assert!(cx.debug_bounds("hk-problem").is_some());
+        click(cx, "hk-save");
+        unanswered(&pane, &mut reply, cx);
+        wait(cx, 3_000);
+        assert!(!is_default(&pane, cx));
+        enter(cx, false);
+        unanswered(&pane, &mut reply, cx);
+        assert!(cx.debug_bounds("hk-end").is_none(), "nothing to type here");
+        click(cx, "hk-save");
+        assert!(matches!(reply.try_recv(), Ok(Reply::TrustAndSave)));
+    }
+
+    /// M6: the key of a failed certificate of the named authority can only be trusted once.
+    #[gpui::test]
+    fn the_key_of_a_failed_certificate_cannot_be_saved(cx: &mut TestAppContext) {
+        let expired = myxterm_ssh::CertProblem::Expired { on: 1_700_000_000 };
+        let (pane, mut reply, cx) = open_covered(cx, expired, false);
+        wait(cx, 1_500);
+        assert!(cx.debug_bounds("hk-save").is_none());
+        cx.simulate_keystrokes("tab");
+        assert!(button_focused(&pane, 1, cx), "Cancel first, of two");
+        unanswered(&pane, &mut reply, cx);
+        wait(cx, 600);
+        click(cx, "hk-once");
+        assert!(matches!(
+            reply.try_recv(),
+            Ok(Reply::Answer(Answer::AcceptHostKey))
+        ));
+    }
+
+    /// M6: with "Always type the fingerprint" (and for PROD) both ways to trust wait for its end. The keyboard starts on
+    /// the card, not in the field: what was meant for the shell isn't typed into it.
+    #[gpui::test]
+    fn a_covered_host_is_typed_where_the_rule_says_so(cx: &mut TestAppContext) {
+        let (pane, mut reply, cx) = open_covered(cx, myxterm_ssh::CertProblem::NotPresented, true);
+        wait(cx, 600);
+        cx.simulate_input("ls");
+        assert!(pane.read_with(cx, |p, cx| {
+            p.active.as_ref().unwrap().fields[0].is_empty(cx)
+        }));
+        wait(cx, 600);
+        for button in ["hk-save", "hk-once"] {
+            click(cx, button);
+            unanswered(&pane, &mut reply, cx);
+            assert!(cx.debug_bounds("hk-mistyped").is_some());
+        }
+        click(cx, "hk-end");
+        let fp = HostKey::from_openssh(KEY).unwrap().fingerprint();
+        cx.simulate_input(&fp[fp.len() - 6..]);
+        press(cx, "enter");
+        unanswered(&pane, &mut reply, cx);
+        wait(cx, 600);
+        click(cx, "hk-save");
+        assert!(matches!(reply.try_recv(), Ok(Reply::TrustAndSave)));
+    }
+
+    /// SSH_CERTIFICATES_CODE_R1 S9: a held Enter or Tab does nothing, on this card and on one that was queued behind
+    /// another; and the end of the fingerprint is asked for as soon as the rule says so, also while the card is open.
+    #[gpui::test]
+    fn held_keys_a_queue_and_a_new_rule_never_trust_a_covered_host(cx: &mut TestAppContext) {
+        let gap = || covered_key(myxterm_ssh::CertProblem::NotPresented);
+        let (pane, _first, cx) = open_covered(cx, myxterm_ssh::CertProblem::NotPresented, false);
+        let (card, mut reply) = Card::for_test(gap(), None, RememberOffer::None);
+        pane.update_in(cx, |p, window, cx| {
+            p.queue.push_back(card);
+            p.cancel(Some(window), cx);
+        });
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let target = pane.read(cx).focus_target(cx).expect("the queued card");
+            window.focus(&target, cx);
+        });
+        wait(cx, 1_500);
+        enter(cx, true);
+        let tab = Keystroke::parse("tab").expect("key");
+        cx.simulate_event(KeyDownEvent {
+            keystroke: tab,
+            is_held: true,
+            prefer_character_input: false,
+        });
+        wait(cx, 1_500);
+        enter(cx, false);
+        unanswered(&pane, &mut reply, cx);
+        let typed = crate::host_key_rule::HostKeyRule::new(Some(&[]), true);
+        cx.update(|_, cx| cx.set_global(typed));
+        click(cx, "hk-once");
+        unanswered(&pane, &mut reply, cx);
+        assert!(cx.debug_bounds("hk-mistyped").is_some());
+        assert!(cx.debug_bounds("hk-end").is_some());
     }
 
     /// M5: a question about a stored password never gets a default this way.

@@ -88,6 +88,7 @@ enum Directive {
     User(String),
     Port(String),
     IdentityFile(String),
+    CertificateFile(String),
     Jump(String),
     JumpNone,
     /// The ProxyCommand line as written.
@@ -98,7 +99,10 @@ enum Directive {
 
 impl Directive {
     fn sets_route_or_target(&self) -> bool {
-        !matches!(self, Directive::User(_) | Directive::IdentityFile(_))
+        !matches!(
+            self,
+            Directive::User(_) | Directive::IdentityFile(_) | Directive::CertificateFile(_)
+        )
     }
 }
 
@@ -275,6 +279,10 @@ fn collect(
             "user" => current.directives.push(Directive::User(value)),
             "port" => current.directives.push(Directive::Port(value)),
             "identityfile" => current.directives.push(Directive::IdentityFile(value)),
+            // A path with `%` tokens is left to OpenSSH: MyXterm takes a certificate path as it is written.
+            "certificatefile" if !value.contains('%') => {
+                current.directives.push(Directive::CertificateFile(value));
+            }
             "proxyjump" => current
                 .directives
                 .push(if value.eq_ignore_ascii_case("none") {
@@ -399,6 +407,7 @@ struct Resolved {
     user: Option<String>,
     port: Option<u16>,
     identity_file: Option<String>,
+    certificate_file: Option<String>,
     route: Option<Route>,
     jump_none: bool,
     canonicalize: bool,
@@ -448,6 +457,9 @@ fn resolve(blocks: &[Block], alias: &str) -> Result<Resolved, String> {
                 },
                 Directive::IdentityFile(v) if r.identity_file.is_none() => {
                     r.identity_file = Some(v.clone());
+                }
+                Directive::CertificateFile(v) if r.certificate_file.is_none() => {
+                    r.certificate_file = Some(v.clone());
                 }
                 // `ProxyJump none` only stops later ProxyJump values; a later ProxyCommand still applies (OpenSSH).
                 Directive::JumpNone if r.route.is_none() => r.jump_none = true,
@@ -580,6 +592,7 @@ fn build_entries(blocks: &[Block], import: &mut Import) {
                 origin: Origin::SshConfig,
                 ..Entry::default()
             };
+            entry.ssh.certificate_file = r.certificate_file;
             match r.route {
                 None | Some(Route::Direct) => {}
                 Some(Route::Jump(j)) => entry.jump = Some(j),
@@ -657,8 +670,10 @@ Host fw-edge-01 fw-edge-02
     Port 2222
     ProxyJump jump@bastion
     IdentityFile ~/.ssh/id_fw
+    CertificateFile ~/.ssh/fw-cert.pub
 Host lab-*
     User lab
+    CertificateFile ~/.ssh/%r-cert.pub
 Host db03
     HostName=db03.example.internal
 ";
@@ -672,6 +687,16 @@ Host db03
             ("10.20.0.1", Some("admin"), Some(2222))
         );
         assert_eq!(fw.jump.as_deref(), Some("jump@bastion"));
+        assert_eq!(
+            fw.ssh.certificate_file.as_deref(),
+            Some("~/.ssh/fw-cert.pub")
+        );
+        assert_eq!(imp.entries[2].ssh.certificate_file, None);
+        assert!(
+            imp.unsupported
+                .iter()
+                .any(|u| u.starts_with("certificatefile"))
+        );
         assert_eq!(imp.entries[2].host, "db03.example.internal");
         assert!(
             imp.unsupported

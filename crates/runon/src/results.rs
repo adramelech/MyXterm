@@ -470,6 +470,7 @@ mod tests {
                 endpoint: Endpoint::new(format!("{id}.example"), 22, "u"),
                 jumps: vec![],
                 auth: AuthPlan::Agent,
+                certificates: vec![],
             }),
         };
         let mut cands = vec![c("a"), c("b"), c("c"), c("d")];

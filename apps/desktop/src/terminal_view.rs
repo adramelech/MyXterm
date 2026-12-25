@@ -286,6 +286,9 @@ fn clip_chord(key: &str, ctrl: bool, shift: bool, alt: bool, mac: bool) -> Optio
     }
 }
 
+/// Who a tab is connected to. One per tab, never moved in bulk: an unboxed SSH target costs nothing worth an indirection
+/// in every match.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone)]
 pub enum Identity {
     Local {
@@ -4058,14 +4061,18 @@ impl TerminalView {
         }
         use crate::strip_trust::Link;
         let link = match &self.identity {
-            Identity::Ssh(t) if t.is_builtin() => Link::BuiltIn {
-                known: self.auth.as_ref().and_then(|a| {
-                    a.read(cx)
-                        .connected()
-                        .and_then(|c| c.hops.last())
-                        .map(|h| h.known)
-                }),
-            },
+            Identity::Ssh(t) if t.is_builtin() => {
+                let last = self
+                    .auth
+                    .as_ref()
+                    .and_then(|a| a.read(cx).connected().and_then(|c| c.hops.last()));
+                match last {
+                    Some(h) if h.certificate_hold.is_some() => Link::CertificateHold,
+                    last => Link::BuiltIn {
+                        known: last.map(|h| h.known),
+                    },
+                }
+            }
             Identity::Ssh(_) => Link::SystemSsh,
             Identity::Mosh { .. } => Link::Mosh,
             _ => Link::Other,
@@ -10333,7 +10340,7 @@ mod type_ahead_tests {
     /// who and where".
     #[gpui::test]
     fn silence_on_the_strip_means_a_known_host_key(cx: &mut TestAppContext) {
-        let hop = |known| {
+        let hop = |known, held: bool| {
             let Ask::Ssh(p) = ask(PromptKind::Password) else {
                 panic!("ssh")
             };
@@ -10343,6 +10350,7 @@ mod type_ahead_tests {
                     algorithm: "ssh-ed25519".into(),
                     fingerprint: "SHA256:x".into(),
                     known,
+                    certificate_hold: held.then(|| "the name matches a pattern".to_string()),
                     method: "publickey",
                     legacy: Vec::new(),
                 }],
@@ -10357,9 +10365,11 @@ mod type_ahead_tests {
             ["strip-trust", "strip-detail"].map(|s| cx.debug_bounds(s).is_some())
         };
         use crate::strip_trust::Trust;
-        for (known, trust, parts) in [
-            (true, Trust::Verified, [false, false]),
-            (false, Trust::NewKey, [true, true]),
+        for (known, held, trust, parts) in [
+            (true, false, Trust::Verified, [false, false]),
+            (false, false, Trust::NewKey, [true, true]),
+            // SSH-006: only the certificate vouches, so the strip isn't silent.
+            (true, true, Trust::CertificateOnly, [true, true]),
         ] {
             let (term, _wire, tx, cx) = pane(cx);
             term.update(cx, |t, cx| {
@@ -10370,7 +10380,7 @@ mod type_ahead_tests {
                 cx.notify();
             });
             assert_eq!(drawn(cx), [true, false], "connecting");
-            tx.try_send(hop(known)).expect("queue");
+            tx.try_send(hop(known, held)).expect("queue");
             settle(cx);
             assert_eq!(term.read_with(cx, |t, cx| t.trust(cx)), trust);
             assert_eq!(drawn(cx), parts, "{trust:?}");
@@ -10379,7 +10389,7 @@ mod type_ahead_tests {
             assert!(hover.starts_with("ops@127.0.0.1"), "{hover}");
             for s in [&hover, &words] {
                 assert!(s.contains(&trust.sentence()), "{s}");
-                assert_eq!(s.contains("verified"), known, "{s}");
+                assert_eq!(s.contains("verified"), known && !held, "{s}");
             }
             term.update(cx, |t, cx| t.exit_for_test(cx));
             assert_eq!(drawn(cx), [false, false], "ended: only the plate");
@@ -10543,6 +10553,7 @@ mod type_ahead_tests {
                 got: new.fingerprint(),
                 line: 1,
                 presented: Some(Box::new(new)),
+                certificate: None,
                 files: vec![file],
             },
         }))
@@ -10639,6 +10650,7 @@ mod type_ahead_tests {
                 ask(PromptKind::HostKey {
                     algorithm: "ssh-ed25519".into(),
                     fingerprint: "SHA256:test".into(),
+                    authority: None,
                 }),
                 None,
                 RememberOffer::None,
@@ -10669,6 +10681,7 @@ mod type_ahead_tests {
             PromptKind::HostKey {
                 algorithm: "ssh-ed25519".into(),
                 fingerprint: "SHA256:test".into(),
+                authority: None,
             },
         ] {
             let host_key = matches!(kind, PromptKind::HostKey { .. });

@@ -200,6 +200,7 @@ fn resolve_inner(
         endpoint,
         jumps,
         auth,
+        certificates: t.hop.certificate_files.clone(),
     })
 }
 

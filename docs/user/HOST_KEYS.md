@@ -54,6 +54,11 @@ A tab that uses the system OpenSSH asks for the password then and says why; typi
 "Run on hosts" job doesn't run on such a host when it needs the saved password: the host's row says to sign in from a
 tab first, and the other hosts run.
 
+## Hosts with a certificate
+
+If `known_hosts` has an `@cert-authority` line for a host, the host can prove itself with a certificate instead of a
+recorded key. See [SSH_CERTIFICATES.md](SSH_CERTIFICATES.md).
+
 ## Remove a recorded key
 
 **Tools > "SSH keys and known hosts"** lists the recorded hosts. **Remove…** on a line takes it out; the next

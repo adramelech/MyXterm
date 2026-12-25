@@ -559,6 +559,11 @@ src = "PROD count"
 tgt = "PROD 数量"
 draft = "machine"
 
+[msg.05a167ac74ec9517]
+src = "known_hosts says that {host}:{port} proves itself with a certificate ({line})."
+tgt = "根据 known_hosts，{host}:{port} 应以证书证明身份（{line}）。"
+draft = "machine"
+
 [msg.05a7538f06e84b62]
 src = "tunnel: pick a saved SSH session"
 tgt = "隧道：请选择已保存的 SSH 会话"
@@ -1401,6 +1406,11 @@ src = "Select all"
 tgt = "全选"
 draft = "machine"
 
+[msg.108b9dc41d48c2f7]
+src = "certificate file is too long (max {max} characters)"
+tgt = "证书文件路径过长（最多 {max} 个字符）"
+draft = "machine"
+
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "正在读取文件…"
@@ -1410,6 +1420,11 @@ draft = "machine"
 ctx = "field named in an error"
 src = "connect timeout"
 tgt = "连接超时"
+draft = "machine"
+
+[msg.10ce4f0ade8a6adb]
+src = "Use certificate"
+tgt = "使用证书"
 draft = "machine"
 
 [msg.10cfe737b54ebdb2]
@@ -3708,6 +3723,12 @@ src = "Host keys MyXterm checks against, from {path}. A changed key is always re
 tgt = "MyXterm 用于校验的主机密钥，来自 {path}。连接时，已更改的密钥一律会被拒绝。要接受新密钥，请在该连接的卡片上使用“替换密钥…”。"
 draft = "machine"
 
+[msg.2993b6853753dc52]
+ctx = "identity strip"
+src = "certificate only"
+tgt = "仅凭证书"
+draft = "machine"
+
 [msg.29af059806ec097d]
 src = "Couldn't open this folder"
 tgt = "无法打开此文件夹"
@@ -4499,6 +4520,11 @@ src = "This session runs its remote command instead of the login shell: {shown}"
 tgt = "此会话运行的是远程命令，而不是登录 Shell：{shown}"
 draft = "machine"
 
+[msg.3298d06add655c61]
+src = "certificate file: the path can't be empty or contain a double quote or {variable}"
+tgt = "证书文件：路径不能为空，也不能包含双引号或 {variable}"
+draft = "machine"
+
 [msg.32a6d24aa6a9d369]
 src = "No Trash here ({why})."
 tgt = "此处没有回收站（{why}）。"
@@ -4828,6 +4854,11 @@ draft = "machine"
 src_one = "{n} already saved: left as it is."
 src_other = "{n} already saved: left as they are."
 tgt_other = "{n} 个已保存：保持原样。"
+draft = "machine"
+
+[msg.373548c17d990c77]
+src = "It may be a host that never got a certificate from this authority, or somebody between you and it. Compare the fingerprint with one from the host's owner before trusting it."
+tgt = "它可能是从未获得该机构证书的主机，也可能是有人处于您与主机之间。信任之前，请与主机所有者提供的指纹进行比对。"
 draft = "machine"
 
 [msg.374461c8b6d0ac0c]
@@ -6583,6 +6614,11 @@ src = "Processes"
 tgt = "进程"
 draft = "machine"
 
+[msg.49b218569c5dc50e]
+src = "Certificate file"
+tgt = "证书文件"
+draft = "machine"
+
 [msg.49d4231c3f5b8b0e]
 src = "IPv6 addresses with a zone (%) aren't supported"
 tgt = "不支持带区域（%）的 IPv6 地址"
@@ -7057,6 +7093,11 @@ draft = "machine"
 [msg.4f53250229077432]
 src = "tab to Replace, then ↩ · esc cancels"
 tgt = "按 Tab 选择“替换”，再按 ↩ · Esc 取消"
+draft = "machine"
+
+[msg.4f5a767141e905c2]
+src = "By this computer's clock the server's certificate is valid only from {date}."
+tgt = "按本机时钟，服务器的证书从 {date} 起才有效。"
 draft = "machine"
 
 [msg.4f7c15a8ae8a096e]
@@ -7715,6 +7756,11 @@ draft = "machine"
 ctx = "card button"
 src = "Connect"
 tgt = "连接"
+draft = "machine"
+
+[msg.570e33dc8be939b5]
+src = "The server's certificate names no host."
+tgt = "服务器的证书未指明任何主机。"
 draft = "machine"
 
 [msg.57209b74d1f50b00]
@@ -8939,6 +8985,11 @@ src = "Port check"
 tgt = "端口检查"
 draft = "machine"
 
+[msg.65890293234de19a]
+src = "certificate file can't contain control characters"
+tgt = "证书文件路径不能包含控制字符"
+draft = "machine"
+
 [msg.658c37ae9c4dd1d1]
 src = "It is remembered for this session until you press Stop."
 tgt = "将为此会话记住，直到您按“停止”。"
@@ -9242,6 +9293,11 @@ draft = "machine"
 [msg.68573f700fec7851]
 src = "log file name: {e}"
 tgt = "日志文件名：{e}"
+draft = "machine"
+
+[msg.6859adee3632436f]
+src = "Host not proven by a certificate"
+tgt = "主机未经证书证明"
 draft = "machine"
 
 [msg.6859e5c1fdc49d7a]
@@ -10683,6 +10739,11 @@ src = "Confirm closing live sessions"
 tgt = "关闭活动会话时确认"
 draft = "machine"
 
+[msg.78cfe1b2f34c30f4]
+src = "The server's certificate has a condition MyXterm doesn't know: {name}."
+tgt = "服务器的证书包含 MyXterm 不认识的条件：{name}。"
+draft = "machine"
+
 [msg.78dbf555621471dc]
 src = "Saved by a newer MyXterm. Read-only here: changes to sessions and folders are off."
 tgt = "由较新版本的 MyXterm 保存。此处只读：无法更改会话和文件夹。"
@@ -11302,6 +11363,11 @@ src = "System OpenSSH: key or agent, reads ~/.ssh/config"
 tgt = "系统 OpenSSH：密钥或代理，读取 ~/.ssh/config"
 draft = "machine"
 
+[msg.7f951e839dd1970c]
+src = "The server's certificate is one for signing in as a user, not for a host."
+tgt = "服务器的证书是用于用户登录的，而不是用于主机的。"
+draft = "machine"
+
 [msg.7fb39dc05576645a]
 ctx = "short month"
 src = "Aug"
@@ -11425,6 +11491,11 @@ draft = "machine"
 [msg.815ca7978e106c19]
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 tgt = "重复未开始。MyXterm 无法读取 {path}：{why}"
+draft = "machine"
+
+[msg.8165c35b1099dec0]
+src = "certificate files: {files}"
+tgt = "证书文件：{files}"
 draft = "machine"
 
 [msg.816966f58c4154ea]
@@ -12431,6 +12502,11 @@ draft = "machine"
 [msg.8d78bdbbe8b49b0c]
 src = "No saved workspaces yet. Open the tabs you work with, then Save open tabs."
 tgt = "还没有已保存的工作区。请先打开你常用的标签页，再点击“保存已打开的标签页”。"
+draft = "machine"
+
+[msg.8d7a1e6b2f34437a]
+src = "The server's certificate is for another host: {names}."
+tgt = "服务器的证书属于另一台主机：{names}。"
 draft = "machine"
 
 [msg.8dbe66cee7edef24]
@@ -14158,6 +14234,11 @@ src = "Keys typed while connecting were not sent: this session runs its remote c
 tgt = "连接期间键入的按键未发送：此会话运行的是远程命令，而不是登录 Shell，并且它可能先要求输入密码。"
 draft = "machine"
 
+[msg.a14084434012c384]
+src = "The key below came with that certificate and may belong to another host. The cure is a new certificate from the host's owner, so this key can't be saved; trust it once only if they confirm the fingerprint."
+tgt = "下方密钥随该证书而来，可能属于另一台主机。解决办法是向主机所有者索取新证书，因此无法保存此密钥；仅在对方确认指纹后才可信任一次。"
+draft = "machine"
+
 [msg.a174ce728d62f792]
 ctx = "reconnect bar"
 src = "Continue"
@@ -15460,6 +15541,11 @@ src = "Delete"
 tgt = "删除"
 draft = "machine"
 
+[msg.af515045982041c0]
+src = "To trust it, type the end of the fingerprint: {end}"
+tgt = "要信任它，请输入指纹末尾的字符：{end}"
+draft = "machine"
+
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "未接受：此主机不允许重复。"
@@ -16008,6 +16094,11 @@ src = "The server refused the saved password ({reason}). It isn't sent again unt
 tgt = "服务器拒绝了已保存的密码（{reason}）。在“凭据”中更新之前，不会再次发送。"
 draft = "machine"
 
+[msg.b50e14a354124499]
+src = "MyXterm can't read the authority's key in that line, so no certificate can be checked."
+tgt = "MyXterm 无法读取该行中颁发机构的密钥，因此无法校验任何证书。"
+draft = "machine"
+
 [msg.b51134f7a549d05c]
 src_one = "Upload {n} item to {host}?"
 src_other = "Upload {n} items to {host}?"
@@ -16035,6 +16126,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "端口"
+draft = "machine"
+
+[msg.b51e7a0b6956dbbe]
+src = "the key's own -cert.pub file, or a path"
+tgt = "密钥自带的 -cert.pub 文件，或指定路径"
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]
@@ -16368,6 +16464,11 @@ draft = "machine"
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "请至少添加一个 SSH 会话。"
+draft = "machine"
+
+[msg.b9b9c2b5a530e7c1]
+src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
+tgt = "服务器的证书使用 {algorithm} 签名，该算法已不再被接受。"
 draft = "machine"
 
 [msg.b9c26649dec1ce90]
@@ -16813,6 +16914,11 @@ draft = "machine"
 [msg.be601466538ab641]
 src = "Off: your system ssh (reads ~/.ssh/config, asks for passwords in the terminal)."
 tgt = "关：使用系统 ssh（读取 ~/.ssh/config，在终端中询问密码）。"
+draft = "machine"
+
+[msg.be68fca54de2c29b]
+src = "No default: click a button, or Tab to one and press Enter. Trust and save records this key, and this host then needs no certificate · Esc: cancel"
+tgt = "无默认选项：点击按钮，或用 Tab 选中后按 Enter。“信任并保存”会记录此密钥，此后该主机不再需要证书 · Esc：取消"
 draft = "machine"
 
 [msg.be6bda174c957b02]
@@ -18948,6 +19054,11 @@ src = "Message from the program: “{text}”"
 tgt = "来自程序的消息：“{text}”"
 draft = "machine"
 
+[msg.d4dccb484039cdbe]
+src = "Nothing was trusted: the characters don't match the end of the fingerprint."
+tgt = "未信任任何内容：输入的字符与指纹末尾不符。"
+draft = "machine"
+
 [msg.d4f38d44a7fe371e]
 ctx = "unsaved edits"
 src = "Cancel"
@@ -19820,6 +19931,11 @@ src = "This grant breaks a rule and was not saved: {why}"
 tgt = "此授权违反规则，未保存：{why}"
 draft = "machine"
 
+[msg.debbdcd50a95e045]
+src = "No default: click a button, or Tab to one and press Enter. Trust once is for this connection only · Esc: cancel"
+tgt = "无默认选项：点击按钮，或用 Tab 选中后按 Enter。“信任一次”仅对本次连接有效 · Esc：取消"
+draft = "machine"
+
 [msg.ded3501af748db4e]
 src = "Forget it everywhere? Click again"
 tgt = "要在所有位置忘记吗？再点一次"
@@ -20198,9 +20314,19 @@ src = "Close"
 tgt = "关闭"
 draft = "machine"
 
+[msg.e2c116953cff9412]
+src = "The server's certificate is signed by another authority ({fingerprint})."
+tgt = "服务器的证书由另一个颁发机构签名（{fingerprint}）。"
+draft = "machine"
+
 [msg.e2c36a5558e8bf7b]
 src = "New SSH host"
 tgt = "新建 SSH 主机"
+draft = "machine"
+
+[msg.e2c449341019ef50]
+src = "By this computer's clock the server's certificate expired on {date}."
+tgt = "按本机时钟，服务器的证书已于 {date} 过期。"
 draft = "machine"
 
 [msg.e2c52d068663e768]
@@ -21163,6 +21289,12 @@ src = "Window"
 tgt = "窗口"
 draft = "machine"
 
+[msg.ec1037f914cfdeed]
+ctx = "identity strip: only the host's certificate vouches for it"
+src = "stored passwords and codes are not sent"
+tgt = "不会发送已保存的密码和验证码"
+draft = "machine"
+
 [msg.ec134bdd26ee215a]
 src = "WSL distributions open with wsl.exe -d <name>; their start directory is ~ or an absolute Linux path."
 tgt = "WSL 发行版通过 wsl.exe -d <name> 打开；其起始目录为 ~ 或 Linux 绝对路径。"
@@ -22048,6 +22180,11 @@ draft = "machine"
 ctx = "identity strip: try the session log again"
 src = "Retry"
 tgt = "重试"
+draft = "machine"
+
+[msg.f608e6efd3fd93fe]
+src = "The server didn't present a certificate."
+tgt = "服务器未出示证书。"
 draft = "machine"
 
 [msg.f6153b12858accf7]

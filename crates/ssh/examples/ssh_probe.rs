@@ -51,6 +51,7 @@ impl Broker for ProbeBroker {
             PromptKind::HostKey {
                 algorithm,
                 fingerprint,
+                ..
             } => {
                 self.push(format!(
                     "prompt: unknown host key {algorithm} {fingerprint} -> connect once"

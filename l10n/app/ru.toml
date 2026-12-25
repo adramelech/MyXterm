@@ -573,6 +573,11 @@ src = "PROD count"
 tgt = "Число PROD"
 draft = "machine"
 
+[msg.05a167ac74ec9517]
+src = "known_hosts says that {host}:{port} proves itself with a certificate ({line})."
+tgt = "Согласно known_hosts, {host}:{port} подтверждает себя сертификатом ({line})."
+draft = "machine"
+
 [msg.05a7538f06e84b62]
 src = "tunnel: pick a saved SSH session"
 tgt = "туннель: выберите сохранённую сессию SSH"
@@ -1427,6 +1432,11 @@ src = "Select all"
 tgt = "Выделить всё"
 draft = "machine"
 
+[msg.108b9dc41d48c2f7]
+src = "certificate file is too long (max {max} characters)"
+tgt = "путь к файлу сертификата слишком длинный (не более {max} символов)"
+draft = "machine"
+
 [msg.10b212f6dee6223e]
 src = "Reading the file…"
 tgt = "Чтение файла…"
@@ -1436,6 +1446,11 @@ draft = "machine"
 ctx = "field named in an error"
 src = "connect timeout"
 tgt = "тайм-аут подключения"
+draft = "machine"
+
+[msg.10ce4f0ade8a6adb]
+src = "Use certificate"
+tgt = "Использовать сертификат"
 draft = "machine"
 
 [msg.10cfe737b54ebdb2]
@@ -3780,6 +3795,12 @@ src = "Host keys MyXterm checks against, from {path}. A changed key is always re
 tgt = "Ключи хостов, с которыми сверяется MyXterm, из {path}. Изменённый ключ при подключении всегда отклоняется. Чтобы принять новый ключ, нажмите «Заменить ключ…» на карточке этого подключения."
 draft = "machine"
 
+[msg.2993b6853753dc52]
+ctx = "identity strip"
+src = "certificate only"
+tgt = "только сертификат"
+draft = "machine"
+
 [msg.29af059806ec097d]
 src = "Couldn't open this folder"
 tgt = "Не удалось открыть эту папку"
@@ -4589,6 +4610,11 @@ src = "This session runs its remote command instead of the login shell: {shown}"
 tgt = "Эта сессия выполняет удалённую команду вместо оболочки входа: {shown}"
 draft = "machine"
 
+[msg.3298d06add655c61]
+src = "certificate file: the path can't be empty or contain a double quote or {variable}"
+tgt = "файл сертификата: путь не может быть пустым или содержать двойную кавычку или {variable}"
+draft = "machine"
+
 [msg.32a6d24aa6a9d369]
 src = "No Trash here ({why})."
 tgt = "Здесь нет Корзины ({why})."
@@ -4924,6 +4950,11 @@ src_other = "{n} already saved: left as they are."
 tgt_one = "{n} уже сохранён: оставлен как есть."
 tgt_few = "{n} уже сохранены: оставлены как есть."
 tgt_many = "{n} уже сохранено: оставлены как есть."
+draft = "machine"
+
+[msg.373548c17d990c77]
+src = "It may be a host that never got a certificate from this authority, or somebody between you and it. Compare the fingerprint with one from the host's owner before trusting it."
+tgt = "Возможно, хост никогда не получал сертификат этого центра, а возможно, кто-то находится между вами и ним. Прежде чем доверять, сравните отпечаток с тем, что даст владелец хоста."
 draft = "machine"
 
 [msg.374461c8b6d0ac0c]
@@ -6713,6 +6744,11 @@ src = "Processes"
 tgt = "Процессы"
 draft = "machine"
 
+[msg.49b218569c5dc50e]
+src = "Certificate file"
+tgt = "Файл сертификата"
+draft = "machine"
+
 [msg.49d4231c3f5b8b0e]
 src = "IPv6 addresses with a zone (%) aren't supported"
 tgt = "Адреса IPv6 с зоной (%) не поддерживаются"
@@ -7189,6 +7225,11 @@ draft = "machine"
 [msg.4f53250229077432]
 src = "tab to Replace, then ↩ · esc cancels"
 tgt = "Tab — к «Заменить», затем ↩ · Esc — отмена"
+draft = "machine"
+
+[msg.4f5a767141e905c2]
+src = "By this computer's clock the server's certificate is valid only from {date}."
+tgt = "По часам этого компьютера сертификат сервера действует только с {date}."
 draft = "machine"
 
 [msg.4f7c15a8ae8a096e]
@@ -7865,6 +7906,11 @@ draft = "machine"
 ctx = "card button"
 src = "Connect"
 tgt = "Подключиться"
+draft = "machine"
+
+[msg.570e33dc8be939b5]
+src = "The server's certificate names no host."
+tgt = "В сертификате сервера не указан ни один хост."
 draft = "machine"
 
 [msg.57209b74d1f50b00]
@@ -9113,6 +9159,11 @@ src = "Port check"
 tgt = "Проверка портов"
 draft = "machine"
 
+[msg.65890293234de19a]
+src = "certificate file can't contain control characters"
+tgt = "путь к файлу сертификата не может содержать управляющие символы"
+draft = "machine"
+
 [msg.658c37ae9c4dd1d1]
 src = "It is remembered for this session until you press Stop."
 tgt = "Это запомнится для этой сессии, пока вы не нажмёте «Остановить»."
@@ -9422,6 +9473,11 @@ draft = "machine"
 [msg.68573f700fec7851]
 src = "log file name: {e}"
 tgt = "имя файла журнала: {e}"
+draft = "machine"
+
+[msg.6859adee3632436f]
+src = "Host not proven by a certificate"
+tgt = "Хост не подтверждён сертификатом"
 draft = "machine"
 
 [msg.6859e5c1fdc49d7a]
@@ -10897,6 +10953,11 @@ src = "Confirm closing live sessions"
 tgt = "Подтверждать закрытие активных сессий"
 draft = "machine"
 
+[msg.78cfe1b2f34c30f4]
+src = "The server's certificate has a condition MyXterm doesn't know: {name}."
+tgt = "В сертификате сервера есть условие, которого MyXterm не знает: {name}."
+draft = "machine"
+
 [msg.78dbf555621471dc]
 src = "Saved by a newer MyXterm. Read-only here: changes to sessions and folders are off."
 tgt = "Сохранено более новой версией MyXterm. Здесь только чтение: изменения сессий и папок отключены."
@@ -11526,6 +11587,11 @@ src = "System OpenSSH: key or agent, reads ~/.ssh/config"
 tgt = "Системный OpenSSH: ключ или агент, читает ~/.ssh/config"
 draft = "machine"
 
+[msg.7f951e839dd1970c]
+src = "The server's certificate is one for signing in as a user, not for a host."
+tgt = "Сертификат сервера предназначен для входа пользователя, а не для хоста."
+draft = "machine"
+
 [msg.7fb39dc05576645a]
 ctx = "short month"
 src = "Aug"
@@ -11651,6 +11717,11 @@ draft = "machine"
 [msg.815ca7978e106c19]
 src = "Repeating did not start. MyXterm could not read {path}: {why}"
 tgt = "Повторение не началось. MyXterm не смог прочитать {path}: {why}"
+draft = "machine"
+
+[msg.8165c35b1099dec0]
+src = "certificate files: {files}"
+tgt = "файлы сертификатов: {files}"
 draft = "machine"
 
 [msg.816966f58c4154ea]
@@ -12671,6 +12742,11 @@ draft = "machine"
 [msg.8d78bdbbe8b49b0c]
 src = "No saved workspaces yet. Open the tabs you work with, then Save open tabs."
 tgt = "Сохранённых рабочих областей пока нет. Откройте нужные вкладки и нажмите «Сохранить открытые вкладки»."
+draft = "machine"
+
+[msg.8d7a1e6b2f34437a]
+src = "The server's certificate is for another host: {names}."
+tgt = "Сертификат сервера выдан другому хосту: {names}."
 draft = "machine"
 
 [msg.8dbe66cee7edef24]
@@ -14430,6 +14506,11 @@ src = "Keys typed while connecting were not sent: this session runs its remote c
 tgt = "Клавиши, нажатые во время подключения, не отправлены: эта сессия выполняет удалённую команду вместо оболочки входа и может сначала запросить пароль."
 draft = "machine"
 
+[msg.a14084434012c384]
+src = "The key below came with that certificate and may belong to another host. The cure is a new certificate from the host's owner, so this key can't be saved; trust it once only if they confirm the fingerprint."
+tgt = "Ключ ниже пришёл с этим сертификатом и может принадлежать другому хосту. Решение — новый сертификат от владельца хоста, поэтому сохранить этот ключ нельзя; доверяйте ему один раз и только если владелец подтвердит отпечаток."
+draft = "machine"
+
 [msg.a174ce728d62f792]
 ctx = "reconnect bar"
 src = "Continue"
@@ -15766,6 +15847,11 @@ src = "Delete"
 tgt = "Удалить"
 draft = "machine"
 
+[msg.af515045982041c0]
+src = "To trust it, type the end of the fingerprint: {end}"
+tgt = "Чтобы доверять, введите конец отпечатка: {end}"
+draft = "machine"
+
 [msg.af5ec0b1b7269ddc]
 src = "Not accepted: repeating is not allowed for this host."
 tgt = "Не принято: повтор для этого хоста не разрешён."
@@ -16322,6 +16408,11 @@ src = "The server refused the saved password ({reason}). It isn't sent again unt
 tgt = "Сервер отклонил сохранённый пароль ({reason}). Он не будет отправляться снова, пока вы не обновите его в разделе «Учётные данные»."
 draft = "machine"
 
+[msg.b50e14a354124499]
+src = "MyXterm can't read the authority's key in that line, so no certificate can be checked."
+tgt = "MyXterm не может прочитать ключ центра сертификации в этой строке, поэтому проверить сертификат нельзя."
+draft = "machine"
+
 [msg.b51134f7a549d05c]
 src_one = "Upload {n} item to {host}?"
 src_other = "Upload {n} items to {host}?"
@@ -16351,6 +16442,11 @@ draft = "machine"
 ctx = "network tools form"
 src = "Ports"
 tgt = "Порты"
+draft = "machine"
+
+[msg.b51e7a0b6956dbbe]
+src = "the key's own -cert.pub file, or a path"
+tgt = "файл -cert.pub рядом с ключом или путь"
 draft = "machine"
 
 [msg.b532b6b480a8fd6a]
@@ -16690,6 +16786,11 @@ draft = "machine"
 [msg.b9b3d94dee68610c]
 src = "Add at least one SSH session."
 tgt = "Добавьте хотя бы одну сессию SSH."
+draft = "machine"
+
+[msg.b9b9c2b5a530e7c1]
+src = "The server's certificate is signed with {algorithm}, which is not accepted any more."
+tgt = "Сертификат сервера подписан алгоритмом {algorithm}, который больше не принимается."
 draft = "machine"
 
 [msg.b9c26649dec1ce90]
@@ -17141,6 +17242,11 @@ draft = "machine"
 [msg.be601466538ab641]
 src = "Off: your system ssh (reads ~/.ssh/config, asks for passwords in the terminal)."
 tgt = "Выкл.: системный ssh (читает ~/.ssh/config, запрашивает пароли в терминале)."
+draft = "machine"
+
+[msg.be68fca54de2c29b]
+src = "No default: click a button, or Tab to one and press Enter. Trust and save records this key, and this host then needs no certificate · Esc: cancel"
+tgt = "Без выбора по умолчанию: нажмите кнопку или перейдите к ней клавишей Tab и нажмите Enter. «Доверять и сохранить» запишет этот ключ, и хосту больше не понадобится сертификат · Esc: отмена"
 draft = "machine"
 
 [msg.be6bda174c957b02]
@@ -19318,6 +19424,11 @@ src = "Message from the program: “{text}”"
 tgt = "Сообщение от программы: «{text}»"
 draft = "machine"
 
+[msg.d4dccb484039cdbe]
+src = "Nothing was trusted: the characters don't match the end of the fingerprint."
+tgt = "Доверие не установлено: символы не совпадают с концом отпечатка."
+draft = "machine"
+
 [msg.d4f38d44a7fe371e]
 ctx = "unsaved edits"
 src = "Cancel"
@@ -20204,6 +20315,11 @@ src = "This grant breaks a rule and was not saved: {why}"
 tgt = "Это разрешение нарушает правило и не сохранено: {why}"
 draft = "machine"
 
+[msg.debbdcd50a95e045]
+src = "No default: click a button, or Tab to one and press Enter. Trust once is for this connection only · Esc: cancel"
+tgt = "Без выбора по умолчанию: нажмите кнопку или перейдите к ней клавишей Tab и нажмите Enter. «Доверять один раз» действует только для этого подключения · Esc: отмена"
+draft = "machine"
+
 [msg.ded3501af748db4e]
 src = "Forget it everywhere? Click again"
 tgt = "Забыть везде? Нажмите ещё раз"
@@ -20592,9 +20708,19 @@ src = "Close"
 tgt = "Закрыть"
 draft = "machine"
 
+[msg.e2c116953cff9412]
+src = "The server's certificate is signed by another authority ({fingerprint})."
+tgt = "Сертификат сервера подписан другим центром сертификации ({fingerprint})."
+draft = "machine"
+
 [msg.e2c36a5558e8bf7b]
 src = "New SSH host"
 tgt = "Новый SSH-хост"
+draft = "machine"
+
+[msg.e2c449341019ef50]
+src = "By this computer's clock the server's certificate expired on {date}."
+tgt = "По часам этого компьютера срок действия сертификата сервера истёк {date}."
 draft = "machine"
 
 [msg.e2c52d068663e768]
@@ -21581,6 +21707,12 @@ src = "Window"
 tgt = "Окно"
 draft = "machine"
 
+[msg.ec1037f914cfdeed]
+ctx = "identity strip: only the host's certificate vouches for it"
+src = "stored passwords and codes are not sent"
+tgt = "сохранённые пароли и коды не отправляются"
+draft = "machine"
+
 [msg.ec134bdd26ee215a]
 src = "WSL distributions open with wsl.exe -d <name>; their start directory is ~ or an absolute Linux path."
 tgt = "Дистрибутивы WSL открываются через wsl.exe -d <имя>; их начальный каталог — ~ или абсолютный путь Linux."
@@ -22478,6 +22610,11 @@ draft = "machine"
 ctx = "identity strip: try the session log again"
 src = "Retry"
 tgt = "Повторить"
+draft = "machine"
+
+[msg.f608e6efd3fd93fe]
+src = "The server didn't present a certificate."
+tgt = "Сервер не предъявил сертификат."
 draft = "machine"
 
 [msg.f6153b12858accf7]

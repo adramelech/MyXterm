@@ -29,6 +29,7 @@ pub fn pin() -> ProfilePin {
             user: "ops".into(),
             credential: None,
             identity_files: vec![],
+            certificate_files: vec![],
             default_identities: false,
             identity_fingerprints: vec![],
             methods: MethodsPin {

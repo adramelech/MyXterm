@@ -31,7 +31,8 @@ pub enum Error {
 
     /// The host key differs from the recorded one. Always refused; nothing was sent.
     #[error(
-        "{hop}: HOST KEY CHANGED (expected {expected}, server presented {got}, known_hosts line {line}). Not connecting."
+        "{hop}: HOST KEY CHANGED (expected {expected}, server presented {got}, known_hosts line {line}). Not connecting.{}",
+        certificate_note(.certificate)
     )]
     HostKeyChanged {
         hop: Box<HopLabel>,
@@ -43,6 +44,8 @@ pub enum Error {
         /// The key the server presented: what [`crate::KnownHosts::replace`] may record after the user confirmed it.
         /// `None` in pinned mode (AI agents, run-on): there is no way from there to a replace (HOST_KEY_REPLACE_R1 M2).
         presented: Option<Box<HostKey>>,
+        /// The server presented a certificate for this key, and it doesn't count: why.
+        certificate: Option<Box<crate::CertProblem>>,
     },
 
     /// Pinned mode: the server presented a key other than the pinned one. Not connecting; nothing was sent.
@@ -61,13 +64,21 @@ pub enum Error {
         fingerprint: String,
     },
 
-    /// `@cert-authority` covers the host or the server presented a host certificate: not validated by this engine yet.
+    /// A certificate that was presented can't be built on: of the authority known_hosts names, with a signature that is
+    /// wrong or can't be checked here, or one nobody asked for. Never a question.
     #[error("{hop}: host key {fingerprint} can't be verified: {reason}. Not connecting.")]
     HostKeyUnsupported {
         hop: Box<HopLabel>,
         fingerprint: String,
-        reason: &'static str,
+        reason: String,
     },
+
+    /// Host certificates were asked for (an `@cert-authority` line covers the host) and what the server sent as its host key
+    /// could not be read, as a certificate or a plain key: an encoding this build doesn't take. Never tried again without certificates by itself (R1 M5).
+    #[error(
+        "{hop}: what the server sent as its host key or certificate can't be read by this version of MyXterm ({reason}). Not connecting."
+    )]
+    HostCertificateUnreadable { hop: Box<HopLabel>, reason: String },
 
     /// A known_hosts entry for this host can't be read (unsupported key type, broken line), so the presented key can't be
     /// compared with it. Treated like Changed: the host is pinned, this is not a first use.
@@ -99,11 +110,15 @@ pub enum Error {
     #[error("{hop}: wrong passphrase for {path}")]
     WrongPassphrase { hop: Box<HopLabel>, path: String },
 
-    #[error("{hop}: authentication failed (tried: {tried}; server accepts: {remaining})")]
+    #[error(
+        "{hop}: authentication failed (tried: {tried}; server accepts: {remaining}){certificates}"
+    )]
     AuthFailed {
         hop: Box<HopLabel>,
         tried: String,
         remaining: String,
+        /// `". The server refused the certificate …"` for each one it refused, else empty.
+        certificates: String,
     },
 
     #[error("{hop}: jump channel to {to} refused: {reason}")]
@@ -182,6 +197,16 @@ impl ErrorKind {
     }
 }
 
+/// The end of the "changed" text when the presented key came in a certificate that doesn't count.
+fn certificate_note(problem: &Option<Box<crate::CertProblem>>) -> String {
+    match problem {
+        Some(p) => {
+            format!(" The server presented a certificate for that key, which doesn't count: {p}.")
+        }
+        None => String::new(),
+    }
+}
+
 impl Error {
     /// The kind of this error.
     pub fn kind(&self) -> ErrorKind {
@@ -195,6 +220,7 @@ impl Error {
             | Error::HostKeyPinMismatch { .. }
             | Error::HostKeyRevoked { .. }
             | Error::HostKeyUnsupported { .. }
+            | Error::HostCertificateUnreadable { .. }
             | Error::HostKeyUnverifiable { .. }
             | Error::HostKeyNotAccepted { .. } => ErrorKind::HostKey,
             Error::Cancelled { .. } | Error::AgentWaiting { .. } => ErrorKind::Cancelled,

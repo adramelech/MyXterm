@@ -82,6 +82,42 @@ pub struct SshVia {
     /// Private key path (never the key itself).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub identity_file: Option<String>,
+    /// User certificate for the key (OpenSSH `CertificateFile`, SSH-006).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub certificate_file: Option<String>,
+}
+
+/// The `-o CertificateFile=` value: quoted (a path with spaces is one file) and with `%` doubled (ssh expands `%`
+/// tokens in it). Inside the quotes ssh reads `\\\\` and `\\'` as one character, so a backslash before one of them, or
+/// before the closing quote, is doubled (checked with `ssh -G`, OpenSSH 10.3); all others stay, for the older ssh of
+/// Windows 10, which knows no escapes. `${` would be an environment variable. A leading `~/` is ssh's to expand.
+pub fn certificate_option(path: &str) -> Result<String, ValidationError> {
+    if path.trim().is_empty() {
+        return Err(err(Field::Via, "certificate file path is empty"));
+    }
+    clean_text(Field::Via, "certificate file", path, 1024)?;
+    if path.contains('"') {
+        return Err(err(
+            Field::Via,
+            "a certificate file path can't contain a double quote",
+        ));
+    }
+    if path.contains("${") {
+        return Err(err(
+            Field::Via,
+            "a certificate file path can't contain ${ (ssh would read a variable)",
+        ));
+    }
+    let path = path.trim();
+    let mut out = String::with_capacity(path.len() + 24);
+    let mut chars = path.chars().peekable();
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if c == '%' || (c == '\\' && matches!(chars.peek(), None | Some('\\' | '\''))) {
+            out.push(c);
+        }
+    }
+    Ok(format!("CertificateFile=\"{out}\""))
 }
 
 impl SshVia {
@@ -107,6 +143,7 @@ impl SshVia {
                 .as_deref()
                 .map(|j| j.split(',').map(str::trim).collect::<Vec<_>>().join(",")),
             identity_file: e.identity_file.clone(),
+            certificate_file: e.ssh.certificate_file.clone(),
         }
     }
 
@@ -131,6 +168,9 @@ impl SshVia {
                 return Err(err(Field::Via, "key file path is empty"));
             }
             clean_text(Field::Via, "key file", i, 1024)?;
+        }
+        if let Some(c) = &self.certificate_file {
+            certificate_option(c)?;
         }
         Ok(())
     }
@@ -780,18 +820,21 @@ mod tests {
             destination: "ops@[2001:db8::1]:2222".into(),
             jump: Some("j1@a.example, j2@b.example:2206".into()),
             identity_file: Some("~/.ssh/id_ed25519".into()),
+            certificate_file: None,
         });
         assert!(t.validate().is_ok());
         t.via = Via::Ssh(SshVia {
             destination: "ops@host".into(),
             jump: Some("ok@host,-bad".into()),
             identity_file: None,
+            certificate_file: None,
         });
         assert!(t.validate().is_err());
         t.via = Via::Ssh(SshVia {
             destination: "ops@host".into(),
             jump: None,
             identity_file: Some("key\nfile".into()),
+            certificate_file: None,
         });
         assert!(t.validate().is_err());
     }

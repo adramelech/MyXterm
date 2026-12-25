@@ -12,6 +12,9 @@ pub(crate) enum Link {
     BuiltIn {
         known: Option<bool>,
     },
+    /// The built-in SSH, up; only the host's certificate speaks for it and there is a reason to keep stored secrets back
+    /// (`HopSummary::certificate_hold`).
+    CertificateHold,
     SystemSsh,
     Mosh,
     /// A local shell, Telnet or a serial port: their plates say what they are.
@@ -25,6 +28,8 @@ pub(crate) enum Trust {
     Connecting,
     /// The user accepted this key (new, or in place of a changed one) at this connect.
     NewKey,
+    /// Trusted through its certificate, against or without what known_hosts records for the host itself.
+    CertificateOnly,
     /// Another program holds the connection; MyXterm repeats what it was asked for.
     SystemSsh,
     Mosh,
@@ -42,6 +47,7 @@ impl Trust {
             Link::BuiltIn { known: Some(true) } => Trust::Verified,
             Link::BuiltIn { known: Some(false) } => Trust::NewKey,
             Link::BuiltIn { known: None } => Trust::Connecting,
+            Link::CertificateHold => Trust::CertificateOnly,
             Link::SystemSsh => Trust::SystemSsh,
             Link::Mosh => Trust::Mosh,
         }
@@ -52,6 +58,7 @@ impl Trust {
         match self {
             Trust::Connecting => tr!(safety, ctx = "identity strip", "connecting"),
             Trust::NewKey => tr!(safety, ctx = "identity strip", "new host key"),
+            Trust::CertificateOnly => tr!(safety, ctx = "identity strip", "certificate only"),
             Trust::SystemSsh | Trust::Mosh => tr!(
                 safety,
                 ctx = "identity strip: another program made this connection, MyXterm repeats what it was told",
@@ -69,6 +76,11 @@ impl Trust {
                 safety,
                 ctx = "identity strip: the new host key was",
                 "accepted by you at this connect"
+            ),
+            Trust::CertificateOnly => tr!(
+                safety,
+                ctx = "identity strip: only the host's certificate vouches for it",
+                "stored passwords and codes are not sent"
             ),
             Trust::SystemSsh => tr!(safety, ctx = "identity strip", "system OpenSSH"),
             Trust::Mosh => tr!(safety, ctx = "identity strip", "mosh over SSH + UDP"),
@@ -103,6 +115,7 @@ mod tests {
             Link::BuiltIn { known: None },
             Link::BuiltIn { known: Some(true) },
             Link::BuiltIn { known: Some(false) },
+            Link::CertificateHold,
             Link::SystemSsh,
             Link::Mosh,
         ];
@@ -139,6 +152,7 @@ mod tests {
             Trust::Verified,
             Trust::Connecting,
             Trust::NewKey,
+            Trust::CertificateOnly,
             Trust::SystemSsh,
             Trust::Mosh,
         ] {

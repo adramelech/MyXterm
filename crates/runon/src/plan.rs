@@ -128,6 +128,9 @@ pub struct Resolved {
     /// Nearest first.
     pub jumps: Vec<HopPlan>,
     pub auth: AuthPlan,
+    /// The user certificates the session chose (SSH-006), for a key of `auth`. The target's only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub certificates: Vec<PathBuf>,
 }
 
 /// Why a selected session is not a target. Excluded rows stay in the Preview and in the results (B7).
@@ -188,6 +191,9 @@ pub struct Target {
     pub endpoint: Endpoint,
     pub jumps: Vec<HopPlan>,
     pub auth: AuthPlan,
+    /// See [`Resolved::certificates`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub certificates: Vec<PathBuf>,
     /// Other selected sessions with the same endpoint, user and route, folded into this target (shown as a note).
     pub also: Vec<String>,
     /// Session ids of those folded sessions (removing the target removes them too, C4).
@@ -291,6 +297,7 @@ impl RunPlan {
                         endpoint: r.endpoint.clone(),
                         jumps: r.jumps.clone(),
                         auth: r.auth.clone(),
+                        certificates: r.certificates.clone(),
                         also: Vec::new(),
                         folded: Vec::new(),
                     });
@@ -391,6 +398,7 @@ mod tests {
                 endpoint: Endpoint::new(host, 22, user),
                 jumps: vec![],
                 auth: AuthPlan::Agent,
+                certificates: vec![],
             }),
         }
     }
