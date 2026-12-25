@@ -4177,6 +4177,7 @@ dependencies = [
  "myxterm-nettools",
  "myxterm-open-running",
  "myxterm-package-identity",
+ "myxterm-paste-upload",
  "myxterm-paths",
  "myxterm-preview",
  "myxterm-rdp",
@@ -4401,6 +4402,15 @@ dependencies = [
 [[package]]
 name = "myxterm-package-identity"
 version = "0.1.0"
+
+[[package]]
+name = "myxterm-paste-upload"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "image",
+ "tempfile",
+]
 
 [[package]]
 name = "myxterm-paths"

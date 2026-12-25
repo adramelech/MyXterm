@@ -2512,6 +2512,24 @@ Ambiguity: XMODEM/YMODEM have no in-band announcement; their trigger (explicit c
 '''
 
 [[feature]]
+id = "XFER-105"
+name = "Paste or drop a picture or files on a terminal: upload and insert the path"
+area = "files"
+tier = "P1"
+status = "partial"
+test_status = "partial"
+mobaxterm = "none"
+source = "docs/user/PASTE_FILES.md"
+notes = "2026-12-25: crate myxterm-paste-upload (what the clipboard means, folder rules, quoting per shell, bounded picture decoding, private staged file, when a path may be typed) without UI types; apps/desktop/src/paste_upload.rs is the card. Uploads go through the pane's own FileConn and queue (Files::upload_new: free names, optional mode, private folder made 0700 or refused). SCP-only hosts are refused, because the engine can't promise there that nothing is replaced. Files copied in a Linux file manager arrive as text (GPUI), dropping them works. Not verified by hand on any system."
+acceptance = '''
+1. Nothing is uploaded without a press on the card; PROD needs a second press at least 1 s later and Enter never confirms there. [all]
+2. A taken name gets a number, never a replaced file; a picture is written with mode 0600. [all]
+3. The path is typed, quoted, without Enter, only when nothing was typed meanwhile and the pane still has the same session and connection; otherwise it is offered with Copy. [all]
+4. Text wins over a picture on the clipboard, files win over their names. [all]
+5. Telnet, serial, Mosh, Windows hosts, hosts without a file channel and local shells each get a result in words. [all]
+'''
+
+[[feature]]
 id = "XFER-102"
 name = "Transfer conflict policy: ask / overwrite / skip / rename / newer-only, apply-to-all, with preview of what will be replaced"
 area = "files"

@@ -795,9 +795,19 @@ src = "Couldn't hand the password to the RDP engine."
 tgt = "Não foi possível entregar a senha ao mecanismo RDP."
 draft = "machine"
 
+[msg.083ba7b9db18e92b]
+src = "The file channel is closed. Nothing was uploaded."
+tgt = "O canal de arquivos está fechado. Nada foi enviado."
+draft = "machine"
+
 [msg.085ba02f3957e389]
 src = "The session was changed. Connect uses the new settings."
 tgt = "A sessão foi alterada. “Conectar” usa as novas configurações."
+draft = "machine"
+
+[msg.085d1c31528e1586]
+src = "Nothing there is replaced: a taken name gets a number. Then the path is shown here to copy."
+tgt = "Nada é substituído lá: um nome já usado recebe um número. Depois o caminho aparece aqui para copiar."
 draft = "machine"
 
 [msg.08686aa6f91a8f59]
@@ -1309,6 +1319,11 @@ src = "no program at that path (for an app, choose the program in its Contents/M
 tgt = "não há programa nesse caminho (para um aplicativo, escolha o programa na pasta Contents/MacOS dele)"
 draft = "machine"
 
+[msg.0ef2718c96f457d1]
+src = "PROD {host}: press Upload again to write on this host."
+tgt = "PROD {host}: pressione Enviar novamente para gravar neste host."
+draft = "machine"
+
 [msg.0efb404ec7588b82]
 src_one = "Open {n} session in one split tab?"
 src_other = "Open {n} sessions in one split tab?"
@@ -1415,6 +1430,11 @@ src = "Secret reference"
 tgt = "Referência do segredo"
 draft = "machine"
 
+[msg.10668b291035f9e5]
+src = "Folder"
+tgt = "Pasta"
+draft = "machine"
+
 [msg.107279d1916f5622]
 ctx = "text field menu"
 src = "Select all"
@@ -1430,6 +1450,11 @@ draft = "machine"
 ctx = "field named in an error"
 src = "connect timeout"
 tgt = "tempo limite de conexão"
+draft = "machine"
+
+[msg.10cfe737b54ebdb2]
+src = "Upload to {host}?"
+tgt = "Enviar para {host}?"
 draft = "machine"
 
 [msg.10ea53c242d6ee35]
@@ -1976,6 +2001,11 @@ draft = "machine"
 ctx = "panel title"
 src = "Snippets"
 tgt = "Snippets"
+draft = "machine"
+
+[msg.17149b7f1616e4c6]
+src = "That can't be a folder: it has characters that don't show."
+tgt = "Isso não pode ser uma pasta: há caracteres que não aparecem."
 draft = "machine"
 
 [msg.1716bef6d6029eb9]
@@ -3567,6 +3597,11 @@ src = "ctrl+c, copy, interrupt, selection, clipboard, windows terminal, shortcut
 tgt = "ctrl+c, copiar, interromper, seleção, área de transferência, windows terminal, atalho, teclado, copy, interrupt, selection, clipboard, shortcut, keyboard"
 draft = "machine"
 
+[msg.278196bc38c37fa0]
+src = "A new folder that only this login can open. MyXterm doesn't delete it."
+tgt = "Uma pasta nova que só esta conta pode abrir. O MyXterm não a exclui."
+draft = "machine"
+
 [msg.279bdf901ce04542]
 src = "The two passphrases don't match. Type them again."
 tgt = "As duas frases secretas não coincidem. Digite-as novamente."
@@ -3603,6 +3638,11 @@ draft = "machine"
 [msg.27fa2ea74ed16872]
 src = "Programs that use it lose their connection."
 tgt = "Os programas que o usam perdem a conexão."
+draft = "machine"
+
+[msg.27feb81535fc4705]
+src = "folder"
+tgt = "pasta"
 draft = "machine"
 
 [msg.2809fbe176249618]
@@ -4209,6 +4249,11 @@ src = "Join into “{tab}”"
 tgt = "Juntar a “{tab}”"
 draft = "machine"
 
+[msg.2e68e25b275682b5]
+src = "That's more than {max} files at once. The Files panel takes any number: drop them there."
+tgt = "São mais de {max} arquivos de uma vez. O painel Arquivos aceita qualquer quantidade: solte-os lá."
+draft = "machine"
+
 [msg.2e6da5ba9c8149ec]
 src = "Click into MyXterm to decide"
 tgt = "Clique no MyXterm para decidir"
@@ -4762,6 +4807,11 @@ src = "restart connection lost"
 tgt = "reiniciar conexão perdida"
 draft = "machine"
 
+[msg.354317462eb23dad]
+src = "It isn't typed at the prompt because MyXterm can't tell which shell runs on a Windows host."
+tgt = "Ele não é digitado no prompt porque o MyXterm não consegue saber qual shell roda em um host Windows."
+draft = "machine"
+
 [msg.354379efb727e24a]
 src = "Command bar labels"
 tgt = "Rótulos da barra de comandos"
@@ -4806,6 +4856,11 @@ draft = "machine"
 [msg.35d8df8c45b77525]
 src = "Restored from the backup of {date}. The state before it is kept under Settings > Backups."
 tgt = "Restaurado do backup de {date}. O estado anterior está guardado em Configurações > Backups."
+draft = "machine"
+
+[msg.35eb23296b161efc]
+src = "The picture on the clipboard can't be read. Save it as a file and paste that."
+tgt = "Não é possível ler a imagem da área de transferência. Salve-a como arquivo e cole o arquivo."
 draft = "machine"
 
 [msg.35ece3bf6ec8149c]
@@ -5834,6 +5889,11 @@ src = "this target's ssh options can't be shared with MyXterm's sign-in helper"
 tgt = "as opções de ssh deste destino não podem ser compartilhadas com o auxiliar de login do MyXterm"
 draft = "machine"
 
+[msg.4107cb1d935e0046]
+src = "Mosh carries only the terminal, so nothing was uploaded. Open an SSH session to this host to send files."
+tgt = "O Mosh transporta apenas o terminal, por isso nada foi enviado. Abra uma sessão SSH para este host para enviar arquivos."
+draft = "machine"
+
 [msg.410a58ab6e98a739]
 src = "Commands, monitor, snippets"
 tgt = "Comandos, monitor, snippets"
@@ -5922,6 +5982,11 @@ draft = "machine"
 ctx = "restart sheet"
 src = "Cancel"
 tgt = "Cancelar"
+draft = "machine"
+
+[msg.41f8f1f77b15abe5]
+src = "It isn't typed at the prompt because something was typed in this terminal meanwhile."
+tgt = "Ele não é digitado no prompt porque algo foi digitado neste terminal nesse meio-tempo."
 draft = "machine"
 
 [msg.41fc348d6ba88606]
@@ -6461,6 +6526,11 @@ src = "Portable mode: settings, sessions, logs and known hosts are kept in {loca
 tgt = "Modo portátil: configurações, sessões, logs e hosts conhecidos ficam em {location}. Nada é gravado no perfil deste computador. {passwords}"
 draft = "machine"
 
+[msg.47ddcae32aa4acb1]
+src = "This host has no file channel, so nothing was uploaded: {why}"
+tgt = "Este host não tem canal de arquivos, por isso nada foi enviado: {why}"
+draft = "machine"
+
 [msg.47fa3d6c84aa4f79]
 src = "MyXterm has no log folder for the audit log."
 tgt = "O MyXterm não tem pasta de registros para o registro de auditoria."
@@ -6648,6 +6718,11 @@ draft = "machine"
 [msg.49a27cf6b462f599]
 src = "Saving the setup key in the {store}…"
 tgt = "Salvando a chave de configuração ({store})…"
+draft = "machine"
+
+[msg.49ab748388b4c7fc]
+src = "It isn't typed at the prompt because the shell here seems to be on another machine or in a container."
+tgt = "Ele não é digitado no prompt porque o shell parece estar em outra máquina ou em um contêiner."
 draft = "machine"
 
 [msg.49afcd94d9e353fe]
@@ -7174,6 +7249,11 @@ src = '"{name}" has no user name to copy. Edit the session to add one.'
 tgt = "“{name}” não tem nome de usuário para copiar. Edite a sessão para adicionar um."
 draft = "machine"
 
+[msg.5044af9b5d2a2264]
+src = "Upload"
+tgt = "Enviar"
+draft = "machine"
+
 [msg.504ba58e17e98b4a]
 src = "Copy it again from the start; an existing file is asked about"
 tgt = "Copiar de novo desde o início; se o arquivo existir, há uma pergunta"
@@ -7358,6 +7438,11 @@ draft = "machine"
 [msg.52b4526a99fec64a]
 src = "It opens in the app your system uses for it. It goes to:"
 tgt = "Abre no aplicativo que o seu sistema usa para isso. Ele vai para:"
+draft = "machine"
+
+[msg.52b5a468f814eb1c]
+src = "Enter: upload   ·   F: change the folder   ·   Esc: cancel"
+tgt = "Enter: enviar   ·   F: mudar a pasta   ·   Esc: cancelar"
 draft = "machine"
 
 [msg.52cb816450d3d8ab]
@@ -7551,6 +7636,11 @@ src = "EXPIRED {when}"
 tgt = "EXPIRADA {when}"
 draft = "machine"
 
+[msg.54c9821702bce338]
+src = "Upload the picture from the clipboard to {host}?"
+tgt = "Enviar a imagem da área de transferência para {host}?"
+draft = "machine"
+
 [msg.54cb50332e83326e]
 ctx = "drag out notice"
 src = "Download to…"
@@ -7571,6 +7661,11 @@ src_other = "{n} items are too many to download at once next to the {busy} trans
 tgt_one = "{n} item é demais para baixar de uma vez junto às {busy} transferências já na fila (no máximo {max}); nada foi iniciado."
 tgt_many = "{n} itens são demais para baixar de uma vez junto às {busy} transferências já na fila (no máximo {max}); nada foi iniciado. Selecione a pasta deles: uma pasta é uma só transferência."
 tgt_other = "{n} itens são demais para baixar de uma vez junto às {busy} transferências já na fila (no máximo {max}); nada foi iniciado. Selecione a pasta deles: uma pasta é uma só transferência."
+draft = "machine"
+
+[msg.55109577ce3414fb]
+src = "The path of the file"
+tgt = "O caminho do arquivo"
 draft = "machine"
 
 [msg.55239885a409d509]
@@ -7888,6 +7983,11 @@ draft = "machine"
 [msg.581021a8cff7f80d]
 src = "Start cancelled; nothing was sent."
 tgt = "Início cancelado; nada foi enviado."
+draft = "machine"
+
+[msg.582915f538e77330]
+src = "Enter: save   ·   Esc: cancel"
+tgt = "Enter: salvar   ·   Esc: cancelar"
 draft = "machine"
 
 [msg.582a3b521372acaf]
@@ -9677,6 +9777,11 @@ src = "Wake-on-LAN"
 tgt = "Wake-on-LAN"
 draft = "machine"
 
+[msg.6cce9f8e6207f29c]
+src = "It is saved on this computer, in a temporary folder that only you can open. MyXterm doesn't delete it."
+tgt = "Ela é salva neste computador, em uma pasta temporária que só você pode abrir. O MyXterm não a exclui."
+draft = "machine"
+
 [msg.6ce1e38a3f656c78]
 src_one = "{n} item ({size})"
 src_other = "{n} items ({size})"
@@ -10142,6 +10247,11 @@ src = "Saved passwords"
 tgt = "Senhas salvas"
 draft = "machine"
 
+[msg.7262703574f0fc4b]
+src = "It isn't typed at the prompt because this shell can't quote such a name safely."
+tgt = "Ele não é digitado no prompt porque este shell não consegue colocar esse nome entre aspas com segurança."
+draft = "machine"
+
 [msg.727dbf55be9723a5]
 src_one = "Open {n} in split"
 src_other = "Open {n} in split"
@@ -10433,6 +10543,11 @@ draft = "machine"
 [msg.757581f221bc7374]
 src = "The master password itself isn't stored."
 tgt = "A senha mestra em si não é salva."
+draft = "machine"
+
+[msg.757667d8354f2188]
+src = "Save and insert the path"
+tgt = "Salvar e inserir o caminho"
 draft = "machine"
 
 [msg.75a4bf350c575a29]
@@ -11561,6 +11676,11 @@ src = "This page is the result of a form. Reloading sends the form to {host} aga
 tgt = "Esta página é o resultado de um formulário. Recarregar envia o formulário para {host} de novo."
 draft = "machine"
 
+[msg.8192f7b2e20cf921]
+src = "Telnet carries only the terminal, so nothing was uploaded. If the host has ZMODEM, run `rz` there and choose the file."
+tgt = "O Telnet transporta apenas o terminal, por isso nada foi enviado. Se o host tiver ZMODEM, execute `rz` nele e escolha o arquivo."
+draft = "machine"
+
 [msg.81b440b66846512f]
 src = "The full path of the program. If it isn't there when the session opens, the default shell opens and MyXterm says so."
 tgt = "O caminho completo do programa. Se ele não estiver lá quando a sessão abrir, o shell padrão é aberto e o MyXterm avisa."
@@ -12147,6 +12267,11 @@ draft = "machine"
 src = "Stop sending multi-input to this pane"
 tgt = "Parar de enviar a entrada múltipla para este painel"
 
+[msg.8841499cb090f0bb]
+src = "Transfers are paused in Files."
+tgt = "As transferências estão pausadas em Arquivos."
+draft = "machine"
+
 [msg.8845923e463612e1]
 src = "It may be used without encryption with {host} (http)"
 tgt = "Ela pode ser usada sem criptografia com {host} (http)"
@@ -12388,6 +12513,11 @@ draft = "machine"
 [msg.8b81b2eba22e64da]
 src = "Nothing ran: {path} differs from the file you checked."
 tgt = "Nada foi executado: {path} é diferente do arquivo que você verificou."
+draft = "machine"
+
+[msg.8b85b8d472de31f1]
+src = "Nothing there is replaced: a taken name gets a number. Then the path is typed at the prompt, without Enter."
+tgt = "Nada é substituído lá: um nome já usado recebe um número. Depois o caminho é digitado no prompt, sem Enter."
 draft = "machine"
 
 [msg.8b9a84308c65d81d]
@@ -13521,6 +13651,12 @@ src = "always on for PROD unless the host is 127.0.0.1, ::1 or localhost on the 
 tgt = "sempre ativado para PROD, a menos que o host seja 127.0.0.1, ::1 ou localhost no servidor SSH"
 draft = "machine"
 
+[msg.99283576338d6f0f]
+ctx = "paste upload"
+src = "Cancel"
+tgt = "Cancelar"
+draft = "machine"
+
 [msg.99348ecd50c9562d]
 src = "this session type has no terminal to log"
 tgt = "este tipo de sessão não tem terminal para registrar"
@@ -13529,6 +13665,11 @@ draft = "machine"
 [msg.9940f013bd18ea68]
 src = "Locked by {origin}: {why}"
 tgt = "Bloqueado por {origin}: {why}"
+draft = "machine"
+
+[msg.9947d24921009c92]
+src = "The picture on the clipboard is too large: at most 40 megapixels and {size}."
+tgt = "A imagem da área de transferência é grande demais: no máximo 40 megapixels e {size}."
 draft = "machine"
 
 [msg.99511ef6f95e969d]
@@ -13936,6 +14077,11 @@ src = "hashed entry (name not stored)"
 tgt = "entrada com hash (nome não armazenado)"
 draft = "machine"
 
+[msg.9d6eb26434173169]
+src = "Uploading to {host}"
+tgt = "Enviando para {host}"
+draft = "machine"
+
 [msg.9d748500537fca5b]
 src = "Show hosts from ~/.ssh/config"
 tgt = "Mostrar hosts do ~/.ssh/config"
@@ -14260,6 +14406,11 @@ draft = "machine"
 [msg.a0ceea7326d0e096]
 src = "TLS if offered"
 tgt = "TLS se oferecido"
+draft = "machine"
+
+[msg.a0eb668f741249d6]
+src = "Looking at the clipboard…"
+tgt = "Lendo a área de transferência…"
 draft = "machine"
 
 [msg.a0fcf44558042714]
@@ -14621,6 +14772,11 @@ src_other = "Approved {n} times in this grant since MyXterm started"
 tgt_one = "Aprovado {n} vez nesta permissão desde que o MyXterm iniciou"
 tgt_many = "Aprovado {n} vezes nesta permissão desde que o MyXterm iniciou"
 tgt_other = "Aprovado {n} vezes nesta permissão desde que o MyXterm iniciou"
+draft = "machine"
+
+[msg.a4e1b75ddd900015]
+src = "Nothing was uploaded"
+tgt = "Nada foi enviado"
 draft = "machine"
 
 [msg.a4f95d4a204bd280]
@@ -15025,6 +15181,11 @@ src = "Strong"
 tgt = "Forte"
 draft = "machine"
 
+[msg.a8a0347654298ba9]
+src = "The folder has to start with / or ~."
+tgt = "A pasta precisa começar com / ou ~."
+draft = "machine"
+
 [msg.a8a3c8173ed0c6c5]
 ctx = "file dialog"
 src = "Use this image"
@@ -15358,6 +15519,16 @@ draft = "machine"
 [msg.ad3b365cdc287f84]
 src = "No shortcut stops the AI agents. Give “{command}” one, or run it from the search box."
 tgt = "Nenhum atalho interrompe os agentes de IA. Dê um a “{command}” ou execute-o pela caixa de pesquisa."
+draft = "machine"
+
+[msg.ad3ff94c16be8b9c]
+src = "Uploaded to {host}"
+tgt = "Enviado para {host}"
+draft = "machine"
+
+[msg.ad53de9be68635d3]
+src = "Copy path"
+tgt = "Copiar caminho"
 draft = "machine"
 
 [msg.ad5ebd2d02a20d27]
@@ -16169,6 +16340,14 @@ src = "The server refused the saved password ({reason}). It isn't sent again unt
 tgt = "O servidor recusou a senha salva ({reason}). Ela não é enviada de novo até que você a atualize em Credenciais."
 draft = "machine"
 
+[msg.b51134f7a549d05c]
+src_one = "Upload {n} item to {host}?"
+src_other = "Upload {n} items to {host}?"
+tgt_one = "Enviar {n} item para {host}?"
+tgt_many = "Enviar {n} de itens para {host}?"
+tgt_other = "Enviar {n} itens para {host}?"
+draft = "machine"
+
 [msg.b514a2529c006988]
 src = "Password for {user}"
 tgt = "Senha de {user}"
@@ -16939,6 +17118,11 @@ src = "Copy public key"
 tgt = "Copiar chave pública"
 draft = "machine"
 
+[msg.bdc42ba92251eab8]
+src = "{name} can't be read: {why}"
+tgt = "Não é possível ler {name}: {why}"
+draft = "machine"
+
 [msg.bdd1d99e65555fc7]
 src = "Send BREAK (serial)"
 tgt = "Enviar BREAK (serial)"
@@ -17417,6 +17601,11 @@ src = "Create it again"
 tgt = "Criar novamente"
 draft = "machine"
 
+[msg.c2ca4594b6344b8b]
+src = "U, then U again: upload   ·   F: change the folder   ·   Esc: cancel"
+tgt = "U e depois U de novo: enviar   ·   F: mudar a pasta   ·   Esc: cancelar"
+draft = "machine"
+
 [msg.c2dd4737d6f5c386]
 src = "“{name}” isn't a valid folder name"
 tgt = "“{name}” não é um nome de pasta válido"
@@ -17654,6 +17843,11 @@ draft = "machine"
 [msg.c51bc8c6d9742e90]
 src = "Opens in the system VNC app: the built-in VNC tab is not included in this build."
 tgt = "Abre no aplicativo VNC do sistema: a aba VNC integrada não está incluída neste build."
+draft = "machine"
+
+[msg.c531fe8ed98757d7]
+src = "Type a folder on the server."
+tgt = "Digite uma pasta no servidor."
 draft = "machine"
 
 [msg.c53212c0b797196d]
@@ -18176,6 +18370,11 @@ src = "Any program running as you can use any paired client. Agents together can
 tgt = "Qualquer programa executado com o seu usuário pode usar qualquer cliente pareado. Juntos, os agentes alcançam tudo o que foi concedido abaixo."
 draft = "machine"
 
+[msg.caa2f2d9b66d6d1d]
+src = "The shell here seems to be on another machine or in a container. The file goes to {host}, and its path is shown here to copy."
+tgt = "O shell parece estar em outra máquina ou em um contêiner. O arquivo vai para {host}, e o caminho aparece aqui para copiar."
+draft = "machine"
+
 [msg.caaeea05437f1815]
 src = "{note} Allowed hosts are required for password managers."
 tgt = "{note} Hosts permitidos são obrigatórios para gerenciadores de senhas."
@@ -18302,6 +18501,11 @@ draft = "machine"
 [msg.cc388ddf01133688]
 src = "Sessions that have a password from MobaXterm now: {n}."
 tgt = "Sessões que agora têm uma senha do MobaXterm: {n}."
+draft = "machine"
+
+[msg.cc4e1f4b9ae4c732]
+src = "A serial line carries only the terminal, so nothing was uploaded. If the device has ZMODEM, run `rz` there and choose the file."
+tgt = "Uma linha serial transporta apenas o terminal, por isso nada foi enviado. Se o dispositivo tiver ZMODEM, execute `rz` nele e escolha o arquivo."
 draft = "machine"
 
 [msg.cc58faf21c842322]
@@ -18467,6 +18671,11 @@ src_other = "Close with {n} edited files not uploaded?"
 tgt_one = "Fechar com {n} arquivo editado não enviado?"
 tgt_many = "Fechar com {n} arquivos editados não enviados?"
 tgt_other = "Fechar com {n} arquivos editados não enviados?"
+draft = "machine"
+
+[msg.ce4be024065f3c34]
+src = "This host has no SFTP, only SCP, where MyXterm can't make sure that nothing is overwritten. Nothing was uploaded. The Files panel can send single files there."
+tgt = "Este host não tem SFTP, apenas SCP, com o qual o MyXterm não consegue garantir que nada seja sobrescrito. Nada foi enviado. O painel Arquivos pode enviar arquivos avulsos."
 draft = "machine"
 
 [msg.ce6986162f553721]
@@ -18669,6 +18878,11 @@ draft = "machine"
 ctx = "text encoding"
 src = "Central European"
 tgt = "Europa Central"
+draft = "machine"
+
+[msg.d0c547f909ac4e9c]
+src = "Upload and insert the path"
+tgt = "Enviar e inserir o caminho"
 draft = "machine"
 
 [msg.d0cae9f306c6196c]
@@ -19918,6 +20132,11 @@ src = """This session's forwards run in the tab "{tab}"; this tab runs none."""
 tgt = "Os encaminhamentos desta sessão são executados na aba “{tab}”; esta aba não executa nenhum."
 draft = "machine"
 
+[msg.dd9f111b61203ed1]
+src = "The picture can't be saved on this computer: {why}"
+tgt = "Não é possível salvar a imagem neste computador: {why}"
+draft = "machine"
+
 [msg.ddb10abf548242ba]
 ctx = "identity strip: a saved password sent over telnet or serial"
 src = "unencrypted"
@@ -20029,6 +20248,11 @@ draft = "machine"
 [msg.df157753f0231181]
 src = "FTP · not encrypted"
 tgt = "FTP · sem criptografia"
+draft = "machine"
+
+[msg.df2aa0c4d5ed2d27]
+src = "Upload (confirm)"
+tgt = "Enviar (confirmar)"
 draft = "machine"
 
 [msg.df311eb88f62ecad]
@@ -20652,6 +20876,11 @@ tgt_many = "{n} entradas não são exibidas: o MyXterm não consegue ler os nome
 tgt_other = "{n} entradas não são exibidas: o MyXterm não consegue ler os nomes ou as linhas delas."
 draft = "machine"
 
+[msg.e55723e5f8e8f072]
+src = "{name} has a name that can't be typed at a prompt. Rename it, or use the Files panel."
+tgt = "O nome {name} não pode ser digitado em um prompt. Renomeie-o ou use o painel Arquivos."
+draft = "machine"
+
 [msg.e563035806b4a5d6]
 ctx = "reconnect bar"
 src = "Not automatic: it connects through a proxy command."
@@ -21157,6 +21386,11 @@ draft = "machine"
 [msg.e9d6d14cf5c47ce6]
 src = "New label, e.g. QA or Acme DR"
 tgt = "Novo rótulo, por exemplo QA ou Acme DR"
+draft = "machine"
+
+[msg.e9f014efb7ce7291]
+src = "It isn't typed at the prompt because this terminal can't take input right now."
+tgt = "Ele não é digitado no prompt porque este terminal não aceita entrada agora."
 draft = "machine"
 
 [msg.ea10748b904d7c05]
@@ -21710,6 +21944,11 @@ src = "Write in place"
 tgt = "Gravar no local"
 draft = "machine"
 
+[msg.f05ba1e113a1f4e4]
+src = "Folder on the server"
+tgt = "Pasta no servidor"
+draft = "machine"
+
 [msg.f08278ac7719b471]
 ctx = "agent card"
 src = "{minutes} min"
@@ -21887,6 +22126,11 @@ draft = "machine"
 [msg.f25e75dd53e247ca]
 src = "You have not chosen yet: no checks are made until you do."
 tgt = "Você ainda não escolheu: nenhuma verificação é feita até você escolher."
+draft = "machine"
+
+[msg.f287568450e41acb]
+src = "Save the picture from the clipboard?"
+tgt = "Salvar a imagem da área de transferência?"
 draft = "machine"
 
 [msg.f28a0ddfe004a5ce]
@@ -22104,6 +22348,11 @@ draft = "machine"
 [msg.f48deda7d93dbb90]
 src = "{client} closed right away"
 tgt = "{client} fechou logo em seguida"
+draft = "machine"
+
+[msg.f4993adb92aaf093]
+src = "asking the host…"
+tgt = "consultando o host…"
 draft = "machine"
 
 [msg.f4ab5a5e48734f47]
@@ -22450,6 +22699,11 @@ draft = "machine"
 [msg.f81ae22b8dab4580]
 src = "Go to terminal folder (this server doesn't say which folder the terminal is in)"
 tgt = "Ir para a pasta do terminal (este servidor não diz em que pasta o terminal está)"
+draft = "machine"
+
+[msg.f8234b01e264e5c8]
+src = "It isn't typed at the prompt because this terminal has another connection now."
+tgt = "Ele não é digitado no prompt porque este terminal agora tem outra conexão."
 draft = "machine"
 
 [msg.f8291bdc9fff415f]

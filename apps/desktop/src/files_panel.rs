@@ -811,7 +811,7 @@ impl gpui::EventEmitter<FilesEvent> for FilesPanel {}
 
 /// Whether the terminal's reported folder can be used by this panel.
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum TermFolder<'a> {
+pub(crate) enum TermFolder<'a> {
     Unknown,
     /// On the bound host.
     Here(&'a str),
@@ -825,7 +825,7 @@ const PROBE_DELAY: std::time::Duration = std::time::Duration::from_millis(400);
 
 /// What OSC 7 reports are matched against once the server said its own name: that name, plus the address the user
 /// connected to if it is an IP literal (a typed alias is dropped: it may be a short name a nested host also has).
-fn bound_after_hostname(target_host: &str, hostname: String) -> Vec<String> {
+pub(crate) fn bound_after_hostname(target_host: &str, hostname: String) -> Vec<String> {
     let mut v = vec![hostname];
     if target_host.parse::<std::net::IpAddr>().is_ok() && !v.contains(&target_host.to_string()) {
         v.push(target_host.to_string());
@@ -833,7 +833,7 @@ fn bound_after_hostname(target_host: &str, hostname: String) -> Vec<String> {
     v
 }
 
-fn term_folder<'a>(cwd: Option<&'a WorkingDir>, bound: &[String]) -> TermFolder<'a> {
+pub(crate) fn term_folder<'a>(cwd: Option<&'a WorkingDir>, bound: &[String]) -> TermFolder<'a> {
     let Some(wd) = cwd else {
         return TermFolder::Unknown;
     };
@@ -1202,7 +1202,7 @@ impl FilesPanel {
                 message,
             } if generation == self.generation => self.notice = Some(message),
             // For the tab that asked (preview_view.rs).
-            ConnEvent::Preview { .. } => {}
+            ConnEvent::Preview { .. } | ConnEvent::TempFolder(_) => {}
             ConnEvent::EditNotice(message) | ConnEvent::Notice(message) => {
                 self.notice = Some(message)
             }
