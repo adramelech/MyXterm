@@ -659,6 +659,7 @@ impl<F: RemoteFs> Loop<'_, '_, F> {
                     tree.summary.special_skipped += listing.special;
                     tree.summary.names_skipped += listing.bad_names;
                     tree.walked += listing.links + listing.special + listing.bad_names;
+                    tree.summary.dots_unlisted |= listing.dots;
                     if listing.cut {
                         tree.summary.stopped = Some(format!(
                             "{} has more entries than MyXterm reads; the rest was not copied",
@@ -960,6 +961,8 @@ struct Listing {
     links: u64,
     special: u64,
     bad_names: u64,
+    /// The server may have left out names that start with a dot.
+    dots: bool,
     /// The folder has more entries than the listing read.
     cut: bool,
 }
@@ -982,11 +985,13 @@ async fn list_remote_dir<F: RemoteFs>(fs: &F, path: &str) -> Result<Listing, Str
         links: 0,
         special: 0,
         bad_names: 0,
+        dots: false,
         cut: false,
     };
     let listed = fs.list(path).await.map_err(|e| format!("{path}: {e}"))?;
     out.bad_names = listed.not_shown.entries;
     out.cut = listed.not_shown.more;
+    out.dots = listed.not_shown.dots;
     for e in listed.entries {
         let name = e.name;
         if name == "." || name == ".." {
@@ -1031,6 +1036,7 @@ async fn list_local_dir(path: &Path) -> Result<Listing, String> {
         links: 0,
         special: 0,
         bad_names: 0,
+        dots: false,
         cut: false,
     };
     loop {

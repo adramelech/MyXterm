@@ -39,6 +39,10 @@ pub struct Opts {
     pub hides_dots: bool,
     /// `SIZE` is not implemented (502).
     pub no_size: bool,
+    /// `SIZE` answers 550 to everything (a server that means "not supported").
+    pub size_550: bool,
+    /// `CWD` into a folder whose name starts with a dot gets this reply.
+    pub dot_cwd: Option<&'static str>,
     /// The connection is closed when this command arrives.
     pub hang_up_at: Option<&'static str>,
 }
@@ -67,6 +71,8 @@ impl Default for Opts {
             unlisted: None,
             hides_dots: false,
             no_size: false,
+            size_550: false,
+            dot_cwd: None,
             hang_up_at: None,
         }
     }
@@ -381,7 +387,13 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 .await
             }
             "CWD" => {
-                if c.st.lock().unwrap().fs.dirs.contains(&arg) {
+                let dotted = arg
+                    .rsplit(|b| *b == b'/')
+                    .next()
+                    .is_some_and(|n| n.starts_with(b"."));
+                if let Some(reply) = c.opts.dot_cwd.filter(|_| dotted) {
+                    send(&mut c.ctl, reply).await;
+                } else if c.st.lock().unwrap().fs.dirs.contains(&arg) {
                     cwd = arg;
                     send(&mut c.ctl, "250 Directory successfully changed").await;
                 } else {
@@ -515,6 +527,7 @@ async fn handle(sock: TcpStream, opts: Opts, st: Arc<Mutex<State>>) {
                 }
             }
             "SIZE" if c.opts.no_size => send(&mut c.ctl, "502 Not implemented").await,
+            "SIZE" if c.opts.size_550 => send(&mut c.ctl, "550 SIZE not allowed").await,
             "SIZE" => {
                 let size = c.st.lock().unwrap().fs.files.get(&arg).map(Vec::len);
                 match size {

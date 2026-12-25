@@ -568,6 +568,42 @@ async fn many_uploads_in_a_row_all_resume_and_a_server_with_only_tls_1_3_works()
     }
 }
 
+/// QUEUE2_FTPLAB_R1 A5: servers say "not with TLS 1.2" in different ways, some by hanging up. Tried once more with
+/// 1.3; a refused certificate is never tried again.
+#[tokio::test]
+async fn a_handshake_that_just_ends_is_tried_with_tls_1_3() {
+    let (cert, key) = self_signed(&["localhost"]);
+    let pin = CertPin(sha256_fingerprint(&cert));
+    let mock = Mock::start(Opts {
+        tls: Some(server_config(cert, key)),
+        drop_first_handshake: true,
+        ..Opts::default()
+    })
+    .await;
+    let s = Session::connect(
+        &tls_config(&mock, Trust::Platform, Some(pin)),
+        &user("pw-for-tests"),
+    )
+    .await
+    .unwrap();
+    assert!(s.tls_version().unwrap().contains("TLSv1_3"));
+
+    let (cert, key) = self_signed(&["localhost"]);
+    let mock = Mock::start(Opts {
+        tls: Some(server_config(cert, key)),
+        ..Opts::default()
+    })
+    .await;
+    let r = Session::connect(
+        &tls_config(&mock, Trust::Platform, Some(pin)),
+        &user("pw-for-tests"),
+    )
+    .await;
+    assert!(matches!(r, Err(Error::CertificateChanged { .. })), "{r:?}");
+    let tries = mock.log().iter().filter(|l| l.starts_with("AUTH")).count();
+    assert_eq!(tries, 1);
+}
+
 /// Pinned self-signed certificate: full session over TLS, data connections resume the control session
 /// (the server refuses non-resumed data connections, like vsftpd `require_ssl_reuse=YES`).
 #[tokio::test]

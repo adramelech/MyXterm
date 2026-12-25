@@ -113,6 +113,9 @@ pub struct NotShown {
     pub entries: u64,
     /// The folder has more entries than were read at all.
     pub more: bool,
+    /// The server's listings may leave out names that start with a dot, and this one shows none. Not counted by
+    /// [`NotShown::any`]: it is true of nearly every folder of such a server.
+    pub dots: bool,
 }
 
 impl NotShown {

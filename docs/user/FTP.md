@@ -59,4 +59,6 @@ vsftpd without encryption: `docs/testing/FTP_WRITE_LAB_2026-12-25.md`. Not verif
 Server, network equipment), and writing by hand from the app's window. Keep a copy of anything you replace.
 
 If the connection is lost during an upload, a file named `.name.myxterm-….part` can stay on the server; the message names
-it. Some servers don't list names that start with a dot, so a folder that looks empty may not be.
+it. Some servers (vsftpd, unless it is set up otherwise)
+don't list names that start with a dot: such files are not shown, a folder that looks empty may not be, and copying a
+folder leaves them behind. The summary of a copied folder says when that may have happened.

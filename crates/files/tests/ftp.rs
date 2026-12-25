@@ -624,6 +624,57 @@ fn names_the_server_hides_are_found_all_the_same() {
     assert!(h.sent("RNTO").is_empty());
 }
 
+/// QUEUE2_FTPLAB_R1 A2 to A4: neither a 550 from a server that has no `SIZE`, nor an answer to `CWD` that isn't about
+/// the name, means "free"; and a copied folder says that names may be missing.
+#[test]
+fn an_answer_about_something_else_is_not_no_such_file() {
+    let feat = |size: bool| {
+        let mut f = vec!["EPSV", "MDTM", "PASV", "UTF8"];
+        if size {
+            f.push("SIZE");
+        }
+        f
+    };
+    let no_size = Opts {
+        feat: feat(false),
+        hides_dots: true,
+        size_550: true,
+        ..Default::default()
+    };
+    let busy = Opts {
+        feat: feat(true),
+        hides_dots: true,
+        size_550: true,
+        dot_cwd: Some("425 Try again later"),
+        ..Default::default()
+    };
+    for (name, opts) in [("no-size", no_size), ("busy", busy)] {
+        let h = Harness::start(name, opts);
+        h.mock.add_file(b"/.profile", b"theirs");
+        h.files.upload(h.local_file(".profile", b"mine"), "/");
+        assert!(matches!(h.next(), Event::TransferFailed { .. }), "{name}");
+        assert_eq!(h.mock.file(b"/.profile").unwrap(), b"theirs");
+        assert!(h.sent("RNTO").is_empty());
+
+        h.mock.add_dir(b"/site");
+        h.mock.add_file(b"/site/index.html", b"x");
+        h.mock.add_file(b"/site/.htaccess", b"y");
+        let into = h.local_file("into", b"").with_file_name("copies");
+        std::fs::create_dir_all(&into).unwrap();
+        h.files.download("/site", into);
+        let summary = loop {
+            match h.next() {
+                Event::FolderDone { summary, .. } => break summary,
+                Event::TransferFailed { message, .. } => panic!("{message}"),
+                _ => {}
+            }
+        };
+        assert_eq!(summary.files, 1);
+        assert!(summary.dots_unlisted);
+        assert!(summary.describe().contains("names starting with a dot"));
+    }
+}
+
 /// S2: what a listing can't show is counted, in the panel and in a folder's summary.
 #[test]
 fn entries_that_cant_be_shown_are_counted() {
