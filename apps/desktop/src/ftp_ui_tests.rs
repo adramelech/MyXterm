@@ -659,6 +659,18 @@ fn certificate(cx: &mut TestAppContext, p: Proto) {
         pins.contains(&format!("{} localhost:{}", pin_scope(p), mock.port())),
         "{pins}"
     );
+    // A new width is drawn at once, not at the next move of the mouse (a frame that finds it out can't ask for another).
+    for (w, narrow) in [
+        (Some(720.0), true),
+        (None, false),
+        (Some(720.0), true),
+        (None, false),
+    ] {
+        ui.ws.update(ui.cx, |ws, cx| ws.set_sidebar_width(w, cx));
+        ui.cx.run_until_parked();
+        let drawn = v.read_with(ui.cx, |v, _| v.drawn_narrow_for_test());
+        assert_eq!(drawn, narrow, "{w:?}");
+    }
     // Said in the strip for as long as it is so.
     let line = |ui: &mut Ui| v.read_with(ui.cx, |v, cx| v.own_line_for_test(cx));
     assert!(line(&mut ui).contains("certificate trusted by you"));

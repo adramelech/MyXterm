@@ -96,6 +96,10 @@ New entries go under `## [Unreleased]`. Before a release is tagged, rename that 
 - **Clicks on a session that is already open (issue #466)**: one click in the Sessions sidebar shows the tab where the session is open, the last used one if there are several. It never connects, and the keyboard stays in the sidebar: Enter goes to the terminal. A double-click on a connected SSH, Telnet, Mosh or local session, in the sidebar or on the Hosts page, now opens another tab. A lost session is still reconnected in its own tab, and RDP, VNC and serial sessions still go to the open tab. Settings > Hosts > "Click an open session to go to its tab" turns the single click off.
 
 ### Fixed
+- **The Commander and Files follow a new width at once (BUG-245)**: after a resize they could keep the old layout, with
+  buttons outside the window, until the mouse moved.
+- **The search of keyboard shortcuts finds keys exactly**: "ctrl shift e" lists the command on Ctrl+Shift+E, not every
+  Ctrl+Shift command.
 - **Files and Commander: names and paths can be typed in every language (BUG-243)**: rename, new folder, "go to path", the path on an SCP device and the permissions took only what a key press types, so Chinese, Japanese and Korean input methods, dead keys, the emoji panel and dictation wrote nothing there. They are now the same text field as everywhere else in the app: text being composed is shown in the name, the mouse places the caret and selects, and a right click offers Cut, Copy, Paste and Select all. Real input methods are not yet checked by hand.
 - **A failed download says how much of it is kept** (for example "5.0 MB kept, Retry goes on from there"), also when the whole SSH connection ended, and only as long as it is kept.
 - **A Retry that had to begin again says why** when the file on the server had changed since: "started over: the file on the server had changed".

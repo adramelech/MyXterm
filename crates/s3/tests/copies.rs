@@ -335,14 +335,18 @@ async fn a_cancelled_rename_keeps_the_source() {
         m.fail(op, What::Silence);
         let cancel = CancellationToken::new();
         let stop = cancel.clone();
-        tokio::spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_millis(150)).await;
+        let before = m.count(op);
+        let press = async {
+            // Once the server has the request that it never answers.
+            while m.count(op) == before {
+                tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+            }
             stop.cancel();
-        });
-        let e = c
-            .rename(&obj("from"), &obj("to"), &CopyOptions::default(), &cancel)
-            .await
-            .unwrap_err();
+        };
+        let options = CopyOptions::default();
+        let (from, to) = (obj("from"), obj("to"));
+        let (e, ()) = tokio::join!(c.rename(&from, &to, &options, &cancel), press);
+        let e = e.unwrap_err();
         assert!(matches!(e.error, Error::Cancelled), "{e:?}");
         let want = if op == "UploadPartCopy" {
             RenameState::NotCopied

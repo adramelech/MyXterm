@@ -6147,3 +6147,17 @@ status = "fixed"
 # Root cause: the default looked at PROD only, not at the number of sessions that use the credential.
 # Fix: ticked only when exactly this session uses it (sign-in card and RDP); the count is taken again when the offer appears.
 notes = "Tests: auth_card a_shared_password_is_updated_only_with_the_users_tick, myxterm-vault remember."
+
+[[bug]]
+id = "BUG-245"
+title = "Commander and Files kept the layout of the old width after a resize, until the mouse moved or something else was drawn"
+source = "CI of the joined 0.1.6 branch on Linux and macOS (2026-12-25)"
+report_date = "2026-12-25"
+affected_version = "0.1.0 .. 0.1.5"
+verification = "confirmed"
+severity = "low"
+status = "fixed"
+# Root cause: the view learns its width while a frame is drawn and asked for the next frame there and then; GPUI only
+# marks the view as changed in that phase and starts no frame.
+# Fix: the request is deferred until the frame is done (commander.rs, files_panel.rs).
+notes = "Test: ftp_ui_tests an_untrusted_certificate_is_trusted_for_this_host_and_port_only changes the sidebar's width both ways. Files panel: the same line, without a test of its own."
