@@ -486,7 +486,8 @@ fn a_broken_channel_ends_the_sharing_only() {
     assert_eq!(&out[1][..4], b"rDMD", "the drive is withdrawn");
     assert_eq!(s.states, [FolderState::Shared, FolderState::Broken]);
     assert_eq!(s.resets, 1);
-    assert!(s.send(&read(1, 1, 2, 0, 1)).is_empty());
+    let late = s.send(&read(1, 1, 2, 0, 1));
+    assert_eq!(done(&late[0]), Done(1, 2, Status::CANCELLED.0, vec![0; 4]));
     assert!(s.reply(open.id, Ok(Answer::Done)).is_empty());
 }
 
@@ -612,7 +613,8 @@ fn stopping_answers_what_is_open_withdraws_the_drives_and_stays() {
     assert_eq!(removed, [1, 2]);
     assert_eq!(s.states, [FolderState::Shared, FolderState::Stopped]);
     assert_eq!(s.resets, 1);
-    assert!(s.send(&create(1, 9, "\\a", 1, 1, 0)).is_empty());
+    let late = s.send(&create(1, 9, "\\a", 1, 1, 0));
+    assert_eq!(done(&late[0]), Done(1, 9, Status::CANCELLED.0, vec![0; 5]));
     // A handover to another server: no drive is announced.
     s.drives = s.shared.channel();
     let out = s.shake();
@@ -621,6 +623,51 @@ fn stopping_answers_what_is_open_withdraws_the_drives_and_stays() {
 
 /// The server starts again (or another one takes over): the app closes what the old one had open, late answers go
 /// nowhere.
+/// What was on its way while the drives were withdrawn gets an error for each request: a Windows program that copies waits
+/// for ever without one (Windows 10 1809, BUG-247). The app hears of none.
+#[test]
+fn requests_that_cross_the_withdrawal_are_answered() {
+    let ended: [fn(&mut Server); 2] = [
+        |s| s.drives.stop(),
+        // An error in the channel ends the sharing too.
+        |s| {
+            s.drives.process(b"xx").unwrap();
+        },
+    ];
+    for end in ended {
+        let mut s = Server::ready(&["Work"]);
+        end(&mut s);
+        s.flush();
+        for (n, (m, body)) in [
+            (create(1, 0, "\\a", READ, OPEN, 0), 5),
+            (read(1, 9, 0, 0, 1 << 20), 4),
+            (write(1, 9, 0, 0, &vec![7; 1 << 20]), 5),
+            (query(1, 9, 0, 5, 5), 4),
+            (query(1, 9, 0, 10, 1), 4),
+            (set(1, 9, 0, 13, &[]), 4),
+            (list(1, 9, 0, Some("\\*")), 5),
+            (io(1, 9, 0, 12, NOTIFY, &[0; 32]), 5),
+            (io(1, 9, 0, 14, 0, &[0; 32]), 4),
+            (io(1, 9, 0, 17, 0, &[0; 32]), 5),
+            (io(1, 9, 0, 0xFFFF_FFFF, 0, &[]), 5),
+            (close(1, 9, 0), 5),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut m = m;
+            m[12..16].copy_from_slice(&(n as u32).to_le_bytes());
+            assert!(s.drives.process(&m).unwrap().is_empty());
+            let (out, asked) = s.flush();
+            assert!(asked.is_empty(), "nothing reaches the app");
+            assert_eq!(out.len(), 1);
+            let cancelled = Status::CANCELLED.0;
+            assert_eq!(done(&out[0]), Done(1, n as u32, cancelled, vec![0; body]));
+        }
+        assert!(s.send(b"rDRI\x01\0\0\0").is_empty(), "cut");
+    }
+}
+
 #[test]
 fn a_new_connection_starts_clean() {
     let mut s = Server::ready(&["Work"]);
@@ -911,5 +958,269 @@ fn a_server_doesnt_leave_the_folder() {
     assert_eq!(
         std::fs::read(outer.path().join("secret.txt")).unwrap(),
         b"secret"
+    );
+}
+
+/// Windows 10 1809 as it treated this client on 2026-12-25 (BUG-247), in its order. It speaks to the channels a session
+/// really registers, and only as far as the real one did:
+/// - nothing on `rdpdr` without `rdpsnd`, no question about sound without `rdpdr`;
+/// - announce, capabilities, confirm, then "user logged on", and only then it takes a device list;
+/// - a drive's name is the UTF-8 text up to the first zero; without one the drive is refused;
+/// - each drive is opened at its root and asked about before anybody uses it.
+struct Windows {
+    connector: ironrdp_connector::ClientConnector,
+    shared: Option<Shared>,
+    app: Option<Folders>,
+    states: Vec<FolderState>,
+    id: u32,
+}
+
+/// What a person sees there.
+#[derive(Debug, PartialEq)]
+struct Desktop {
+    drives: Vec<String>,
+    audio: bool,
+}
+
+impl Windows {
+    fn new(sound: Option<&crate::sound::Sound>, shares: &[std::path::PathBuf]) -> Windows {
+        let specs: Vec<Spec> = (shares.iter())
+            .map(|p| Spec {
+                path: p.clone(),
+                changes: false,
+            })
+            .collect();
+        let opened: Vec<_> = open_all(&specs, &Env::default(), Duration::from_secs(10))
+            .into_iter()
+            .map(|r| r.unwrap_or_else(|_| panic!("the test's folder opens")))
+            .collect();
+        let names: Vec<String> = opened.iter().map(|o| o.name.clone()).collect();
+        let shared = (!names.is_empty()).then(|| Shared::new(&names, Off::default()));
+        Windows {
+            connector: crate::sound_tests::connector_with(sound, shared.clone()),
+            app: shared.is_some().then(|| Folders::new(opened)),
+            shared,
+            states: Vec::new(),
+            id: 0,
+        }
+    }
+
+    fn joined(&self) -> Vec<String> {
+        crate::sound_tests::names(&self.connector)
+    }
+
+    /// One message on a static channel, as one chunk; what the channel answers.
+    fn channel(&mut self, name: &str, m: &[u8]) -> Vec<SvcMessage> {
+        // CHANNEL_FLAG_FIRST and LAST.
+        let chunk = [&u32s(&[m.len() as u32, 3]), m].concat();
+        (self.connector.static_channels.iter_mut())
+            .find(|(_, c, _)| c.channel_name().as_str() == Some(name))
+            .expect("a joined channel")
+            .1
+            .process(&chunk)
+            .expect("never an error")
+    }
+
+    /// As [`Self::channel`], with what comes through the folders' queue.
+    fn send(&mut self, name: &str, m: &[u8]) -> Vec<Vec<u8>> {
+        let mut answers = self.channel(name, m);
+        if let Some(s) = &self.shared {
+            let (queued, asks, state) = s.flush(0);
+            answers.extend(queued);
+            self.states.extend(state);
+            for a in &asks {
+                self.app.as_ref().unwrap().event(a[4], &a[5..]).unwrap();
+            }
+        }
+        (answers.iter())
+            .map(|m| m.encode_unframed_pdu().unwrap())
+            .collect()
+    }
+
+    /// A file request to its answer.
+    fn ask(&mut self, m: impl FnOnce(u32) -> Vec<u8>) -> (Status, Vec<u8>) {
+        self.id += 1;
+        let mut out = self.send("rdpdr", &m(self.id));
+        let until = Instant::now() + Duration::from_secs(20);
+        while out.is_empty() {
+            assert!(Instant::now() < until, "no answer");
+            std::thread::sleep(Duration::from_millis(1));
+            while let Some(f) = self.app.as_ref().unwrap().take() {
+                let Ok(Command::Folder(r)) = Command::decode(f[4], &f[5..]) else {
+                    panic!("an answer")
+                };
+                self.shared.as_ref().unwrap().reply(r);
+            }
+            out = (self.shared.as_ref().unwrap().flush(0).0.iter())
+                .map(|m| m.encode_unframed_pdu().unwrap())
+                .collect();
+        }
+        let d = done(&out[0]);
+        assert_eq!((out.len(), d.1), (1, self.id));
+        (Status(d.2), d.3)
+    }
+
+    fn sign_in(&mut self) -> Desktop {
+        let joined = self.joined();
+        let has = |name: &str| joined.iter().any(|j| j == name);
+        let mut desktop = Desktop {
+            drives: Vec::new(),
+            audio: false,
+        };
+        if !has("rdpdr") {
+            return desktop;
+        }
+        desktop.audio = crate::sound_tests::creation(
+            |m| self.channel("drdynvc", m),
+            1,
+            crate::sound_tests::DVC,
+        ) == 0;
+        if !has("rdpsnd") {
+            return desktop;
+        }
+        let hello = self.send("rdpdr", b"rDnI\x01\0\x0d\0\x07\0\0\0");
+        assert_eq!(hello.len(), 2);
+        assert_eq!(
+            (&hello[0][..4], &hello[1][..4]),
+            (&b"rDCC"[..], &b"rDNC"[..])
+        );
+        // General, printer, port, drive, smart card: 84 bytes.
+        let mut caps = b"rDPS\x05\0\0\0\x01\0\x2c\0\x02\0\0\0".to_vec();
+        caps.extend(u32s(&[2, 0, 0x000D_0001, 0xFFFF, 0, 7, 0, 0, 0]));
+        for (kind, version) in [(2, 1), (3, 1), (4, 2), (5, 1)] {
+            caps.extend([kind, 0, 8, 0, version, 0, 0, 0]);
+        }
+        assert_eq!(caps.len(), 84);
+        let own = self.send("rdpdr", &caps);
+        assert_eq!((own.len(), &own[0][..4]), (1, &b"rDPC"[..]));
+        assert!(
+            (self.send("rdpdr", b"rDCC\x01\0\x0d\0\x07\0\0\0")).is_empty(),
+            "no drive before the logon"
+        );
+        let list = self.send("rdpdr", b"rDLU").remove(0);
+        assert_eq!(&list[..4], b"rDAD");
+        let mut at = 8;
+        for _ in 0..word(&list, 4) {
+            let (kind, device, len) = (
+                word(&list, at),
+                word(&list, at + 4),
+                word(&list, at + 16) as usize,
+            );
+            assert_eq!(kind, 8, "drives and nothing else");
+            let name = &list[at + 20..at + 20 + len];
+            at += 20 + len;
+            let status = if name.is_empty() { 0xC000_0001 } else { 0 };
+            self.send(
+                "rdpdr",
+                &[b"rDrd".to_vec(), u32s(&[device, status])].concat(),
+            );
+            if name.is_empty() {
+                continue;
+            }
+            let end = name.iter().position(|b| *b == 0).unwrap_or(name.len());
+            let name = String::from_utf8_lossy(&name[..end]).into_owned();
+            // The root, with no path at all.
+            let root = u32s(&[0x0010_0080, 0, 0, 0, 7, 1, 0, 0]);
+            let (st, b) = self.ask(|id| io(device, 0, id, 0, 0, &root));
+            assert_eq!(st, Status::OK);
+            let file = word(&b, 0);
+            for class in [5, 4] {
+                let (st, _) = self.ask(|id| query(device, file, id, 5, class));
+                assert_eq!(st, Status::OK);
+            }
+            assert_eq!(self.ask(|id| close(device, file, id)).0, Status::OK);
+            desktop.drives.push(name);
+        }
+        assert_eq!(at, list.len());
+        desktop
+    }
+}
+
+/// BUG-247: with each combination of folders and sound the person gets exactly what the session asks for.
+#[test]
+fn windows_shows_the_folders_with_and_without_sound() {
+    let dir = ordinary();
+    let folders: Vec<_> = ["Reports", "Übung Pläne", "Отчёты 名"]
+        .iter()
+        .map(|n| dir.path().join(n))
+        .collect();
+    for f in &folders {
+        std::fs::create_dir(f).unwrap();
+    }
+    let (sound, _device) = crate::sound_tests::session();
+    let both = &["cliprdr", "drdynvc", "rdpdr", "rdpsnd"][..];
+    for (sound, folders, channels) in [
+        (None, &folders[..], both),
+        (Some(&sound), &folders[..], both),
+        (Some(&sound), &[], both),
+        (None, &[], &both[..2]),
+    ] {
+        let mut w = Windows::new(sound, folders);
+        assert_eq!(w.joined(), channels);
+        let wanted: Vec<_> = (folders.iter())
+            .map(|f| f.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            w.sign_in(),
+            Desktop {
+                drives: wanted,
+                audio: sound.is_some()
+            }
+        );
+        let told: &[FolderState] = if folders.is_empty() {
+            &[]
+        } else {
+            &[FolderState::Shared]
+        };
+        assert_eq!(w.states, told);
+    }
+}
+
+/// Folders without sound: the sound channel is there, and whatever a server says on it, this side takes no sound.
+#[test]
+fn the_sound_channel_of_a_session_without_sound_takes_none() {
+    let dir = ordinary();
+    let mut w = Windows::new(None, &[dir.path().to_path_buf()]);
+    let formats = w.send("rdpsnd", &[&[7, 0, 0, 2][..], &[1; 512]].concat());
+    assert_eq!(formats.len(), 1);
+    // Flags and the number of formats.
+    assert_eq!(
+        (word(&formats[0], 4), &formats[0][18..20]),
+        (0, &[0, 0][..])
+    );
+    for m in [&[6, 0, 4, 0, 1, 0, 0, 0][..], &[13, 0, 0, 0], &[2; 40], &[]] {
+        assert!(w.send("rdpsnd", m).is_empty());
+    }
+    assert_eq!(w.sign_in().drives.len(), 1, "and the folders are there");
+}
+
+/// Only the names of a device list change; a list that isn't one stays as it is.
+#[test]
+fn drive_names_are_rewritten_and_nothing_else() {
+    let mut list = b"rDAD\x02\0\0\0".to_vec();
+    let mut want = list.clone();
+    for (id, short, name) in [
+        (1, b"Plan\0\0\0\0", "Plan"),
+        (2, b"DRIVE\0\0\0", "名 \u{1F4C1}"),
+    ] {
+        let head = [&u32s(&[8, id])[..], short].concat();
+        let long = utf16(name);
+        let text = [name.as_bytes(), &[0]].concat();
+        for (out, data) in [(&mut list, long), (&mut want, text)] {
+            out.extend(&head);
+            out.extend((data.len() as u32).to_le_bytes());
+            out.extend(data);
+        }
+    }
+    assert_eq!(utf8_names(&list), Some(want));
+    for n in 9..list.len() {
+        // Cut between two devices is a shorter list, anywhere else no list.
+        let whole = n == 8 + 20 + 10;
+        assert_eq!(utf8_names(&list[..n]).is_some(), whole, "{n}");
+    }
+    let other = SvcMessage::from(b"rDMD\x01\0\0\0\x01\0\0\0".to_vec());
+    assert_eq!(
+        readable_names(other).encode_unframed_pdu().unwrap(),
+        b"rDMD\x01\0\0\0\x01\0\0\0"
     );
 }

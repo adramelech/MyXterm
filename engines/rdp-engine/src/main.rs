@@ -27,7 +27,8 @@
 //! the session's clipboard is Off, the sound channels only if the session asks for sound (playback only, see `sound`).
 //! No microphone channel is. The device channel carries the folders the person shares (`folders`: the app does all file
 //! work, this process has none), or, in a session with sound and no folder, no device at all (`rdpdr`). Never a printer,
-//! a port or a smart card.
+//! a port or a smart card. A session with folders and no sound has the static sound channel too, but one that takes nothing
+//! (`no_sound`): Windows wants both.
 //!
 //! Memory: the whole process has a ceiling (`alloc_cap`), the only `unsafe` code in the helper.
 
@@ -39,6 +40,7 @@ mod gfx;
 #[cfg(test)]
 mod gfx_tests;
 mod jitter;
+mod no_sound;
 mod rdpdr;
 mod redirect;
 #[cfg(test)]
@@ -365,23 +367,24 @@ struct Leg {
 /// What the person shares with the remote computer besides the clipboard. A handover keeps it.
 #[derive(Clone, Default)]
 struct Devices {
-    /// None: no sound channel is registered. The mute state is in here.
+    /// None: nothing is played, and no sound channel is registered but the empty one folders need. The mute state is in here.
     sound: Option<sound::Sound>,
     /// None: nothing is shared, and no drive is ever announced.
     folders: Option<folders::Shared>,
 }
 
-/// Registers the static sound channel in a session with sound (the dynamic one: [`dynamic_channels`]) and the device
-/// channel: with the shared folders, or empty for sound alone, which Windows doesn't open without it.
+/// Registers the static sound channel and the device channel, both or neither: Windows uses neither without the other
+/// (docs/design/RDP_SOUND.md, BUG-247). In a session with only one of the two things the other channel is an empty one
+/// ([`no_sound`], [`rdpdr`]). The dynamic sound channel is in [`dynamic_channels`], for a session with sound only.
 fn with_devices(connector: ClientConnector, d: &Devices) -> ClientConnector {
-    let connector = match &d.sound {
-        Some(s) => connector.with_static_channel(s.static_channel()),
-        None => connector,
+    let connector = match (&d.sound, &d.folders) {
+        (Some(s), _) => connector.with_static_channel(s.static_channel()),
+        (None, Some(_)) => connector.with_static_channel(no_sound::NoSound),
+        (None, None) => return connector,
     };
-    match (&d.folders, &d.sound) {
-        (Some(f), _) => connector.with_static_channel(f.channel()),
-        (None, Some(_)) => connector.with_static_channel(rdpdr::NoDevices),
-        (None, None) => connector,
+    match &d.folders {
+        Some(f) => connector.with_static_channel(f.channel()),
+        None => connector.with_static_channel(rdpdr::NoDevices),
     }
 }
 
