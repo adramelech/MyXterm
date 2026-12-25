@@ -19702,6 +19702,11 @@ src = "Save"
 tgt = "Speichern"
 draft = "machine"
 
+[msg.d5f7b717aea9cfc6]
+src = "Network folder: it is opened when you agree. This computer may sign in there with your account."
+tgt = "Netzwerkordner: Er wird erst geöffnet, wenn Sie zustimmen. Dieser Computer meldet sich dort eventuell mit Ihrem Konto an."
+draft = "machine"
+
 [msg.d5fa4311e2e1175f]
 src = "the archive has no myxterm.exe"
 tgt = "das Archiv enthält keine myxterm.exe"
@@ -20862,6 +20867,13 @@ draft = "machine"
 [msg.e2222c26cc147ba3]
 src = "Can't copy the ssh command: {why}."
 tgt = "ssh-Befehl kann nicht kopiert werden: {why}."
+draft = "machine"
+
+[msg.e222a00774ab3edd]
+src_one = "{n} file was downloaded from the cloud because the remote computer opened it."
+src_other = "{n} files were downloaded from the cloud because the remote computer opened them."
+tgt_one = "{n} Datei wurde aus der Cloud geladen, weil der entfernte Computer sie geöffnet hat."
+tgt_other = "{n} Dateien wurden aus der Cloud geladen, weil der entfernte Computer sie geöffnet hat."
 draft = "machine"
 
 [msg.e230b60c29868908]

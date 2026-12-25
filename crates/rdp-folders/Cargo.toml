@@ -10,6 +10,8 @@ license.workspace = true
 [dependencies]
 myxterm-rdp = { path = "../rdp" }
 myxterm-remote-display = { path = "../remote-display" }
+# The lock and the atomic write of MyXterm's own files, for the agreements.
+myxterm-paths = { path = "../paths" }
 
 [target.'cfg(unix)'.dependencies]
 # openat and friends: every step from the shared folder's own handle, no link followed. Already in the graph.

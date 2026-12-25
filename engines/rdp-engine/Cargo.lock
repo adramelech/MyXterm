@@ -1768,6 +1768,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-package-identity"
+version = "0.1.0"
+
+[[package]]
+name = "myxterm-paths"
+version = "0.1.0"
+dependencies = [
+ "myxterm-package-identity",
+]
+
+[[package]]
 name = "myxterm-rdp"
 version = "0.1.0"
 dependencies = [
@@ -1822,6 +1833,7 @@ name = "myxterm-rdp-folders"
 version = "0.1.0"
 dependencies = [
  "myxterm-dir-handle",
+ "myxterm-paths",
  "myxterm-rdp",
  "myxterm-remote-display",
  "rustix",

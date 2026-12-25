@@ -79,6 +79,9 @@ impl Shares {
 
     pub(super) fn shape(&self) -> (u8, u8) {
         let mut s = (0, 0);
+        if !myxterm_rdp_folders::SUPPORTED {
+            return s;
+        }
         for (i, (_, p)) in self.list.iter().enumerate() {
             s.0 |= 1 << i;
             if p.may_change() {

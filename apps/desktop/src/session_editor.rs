@@ -521,7 +521,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
                     }
                     o.push(B::ShareRemove(i).into());
                 }
-                if listed != u8::MAX {
+                if listed != u8::MAX && myxterm_rdp_folders::SUPPORTED {
                     o.push(B::ShareAdd.into());
                 }
             } else {
@@ -5615,7 +5615,9 @@ impl SessionEditor {
                 ))
                 .child(self.sharp_choices(cx))
                 .child(self.keep_alive_choices(cx))
-                .child(self.shared_folders(cx))
+                .when(myxterm_rdp_folders::SUPPORTED, |d| {
+                    d.child(self.shared_folders(cx))
+                })
             } else {
                 self.vnc_security(open, cx)
             }

@@ -19901,6 +19901,11 @@ src = "Save"
 tgt = "Зберегти"
 draft = "machine"
 
+[msg.d5f7b717aea9cfc6]
+src = "Network folder: it is opened when you agree. This computer may sign in there with your account."
+tgt = "Мережева папка: вона відкриється, коли ви погодитеся. Цей комп’ютер може увійти туди під вашим обліковим записом."
+draft = "machine"
+
 [msg.d5fa4311e2e1175f]
 src = "the archive has no myxterm.exe"
 tgt = "в архіві немає myxterm.exe"
@@ -21072,6 +21077,14 @@ draft = "machine"
 [msg.e2222c26cc147ba3]
 src = "Can't copy the ssh command: {why}."
 tgt = "Не вдається скопіювати команду ssh: {why}."
+draft = "machine"
+
+[msg.e222a00774ab3edd]
+src_one = "{n} file was downloaded from the cloud because the remote computer opened it."
+src_other = "{n} files were downloaded from the cloud because the remote computer opened them."
+tgt_one = "{n} файл завантажено з хмари, бо його відкрив віддалений комп’ютер."
+tgt_few = "{n} файли завантажено з хмари, бо їх відкрив віддалений комп’ютер."
+tgt_many = "{n} файлів завантажено з хмари, бо їх відкрив віддалений комп’ютер."
 draft = "machine"
 
 [msg.e230b60c29868908]

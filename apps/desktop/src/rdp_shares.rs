@@ -6,10 +6,10 @@
 
 use myxterm_l10n::{tr, trn};
 use myxterm_rdp::proto::FolderState;
-use myxterm_rdp_folders::approvals::Agreement;
+use myxterm_rdp_folders::approvals::{self, Agreed, Agreement, Wanted};
 use myxterm_rdp_folders::{Changes, Env, Folders, OpenFailure, Opened, Place, Spec, places};
-use myxterm_sessions::SharedFolder;
-use std::path::PathBuf;
+use myxterm_sessions::{Entry, SharedFolder};
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -18,12 +18,37 @@ pub(crate) const OPEN_TIME: Duration = Duration::from_secs(15);
 /// "Stop anyway?" stays this long.
 pub(crate) const ARMED: Duration = Duration::from_secs(10);
 
+const AGREEMENTS: &str = "rdp_folders.txt";
+
 /// Only for a saved session: an agreement needs a session to belong to.
 pub(crate) fn agreements_path() -> Option<PathBuf> {
     if std::env::var_os("MYXTERM_DEMO").is_some() {
         return None;
     }
-    myxterm_sessions::data_dir().map(|d| d.join("rdp_folders.txt"))
+    myxterm_sessions::data_dir().map(|d| d.join(AGREEMENTS))
+}
+
+/// The session store's watcher: an agreement never says more than its saved session, whichever way that was edited,
+/// deleted, restored or merged (review R2 M2).
+pub(crate) fn sessions_saved(sessions: &Path, entries: &[Entry]) {
+    let wanted: Wanted = entries
+        .iter()
+        .filter(|e| !e.desktop.shared_folders.is_empty())
+        .map(|e| (e.id.clone(), listed(&specs(&e.desktop.shared_folders))))
+        .collect();
+    let file = sessions.with_file_name(AGREEMENTS);
+    if let Err(e) = approvals::sessions_are(&file, wanted) {
+        eprintln!("myxterm: {AGREEMENTS} can't be written or removed: {e}"); // l10n: not-ui stderr log
+    }
+}
+
+/// The folders as an agreement names them: by the path they are opened with.
+pub(crate) fn listed(specs: &[Spec]) -> Vec<(String, bool)> {
+    specs.iter().map(|s| (written(s), s.changes)).collect()
+}
+
+fn written(s: &Spec) -> String {
+    s.path.to_string_lossy().into_owned()
 }
 
 /// This person's places. `real`: with links resolved (that reads the disk: off the UI thread).
@@ -159,6 +184,9 @@ fn failure_text(name: &str, why: OpenFailure) -> String {
 #[derive(Default)]
 pub(crate) struct Ready {
     pub opened: Vec<Opened>,
+    /// Folders on another computer that nobody agreed to yet: not even opened before the answer, because opening them
+    /// signs in there.
+    pub held: Vec<Spec>,
     /// Folders that couldn't be opened, said in one line each.
     pub failed: Vec<String>,
 }
@@ -169,18 +197,20 @@ impl std::fmt::Debug for Ready {
             f,
             "Ready({} of {})",
             self.opened.len(),
-            self.opened.len() + self.failed.len()
+            self.opened.len() + self.held.len() + self.failed.len()
         )
     }
 }
 
 impl Ready {
-    /// Opens the folders: off the UI thread, and at most [`OPEN_TIME`].
-    pub fn open(specs: &[Spec]) -> Ready {
+    /// Opens the folders that `hold` doesn't keep back: off the UI thread, and at most [`OPEN_TIME`].
+    pub fn open(specs: &[Spec], hold: impl Fn(&Spec) -> bool) -> Ready {
         let mut ready = Ready::default();
-        for (r, s) in myxterm_rdp_folders::open_all(specs, &env(true), OPEN_TIME)
+        let (held, specs): (Vec<Spec>, Vec<Spec>) = specs.iter().cloned().partition(hold);
+        ready.held = held;
+        for (r, s) in myxterm_rdp_folders::open_all(&specs, &env(true), OPEN_TIME)
             .into_iter()
-            .zip(specs)
+            .zip(&specs)
         {
             match r {
                 Ok(o) => ready.opened.push(o),
@@ -190,17 +220,69 @@ impl Ready {
         ready
     }
 
-    /// Real path and rights of each.
-    pub fn list(&self) -> Vec<(String, bool)> {
+    pub fn list(&self) -> Vec<Agreed> {
         self.opened
             .iter()
-            .map(|o| (o.real.clone(), o.changes))
+            .map(|o| Agreed {
+                real: o.real.clone(),
+                written: o.written.clone(),
+                changes: o.changes,
+            })
             .collect()
+    }
+
+    /// Whether the yes to `asked` is a yes to this too: the same folders, and those that were held back if they turned
+    /// out to be ordinary ones.
+    pub fn as_asked(&self, asked: &Ready) -> bool {
+        let shown = asked.list();
+        self.list().iter().zip(&self.opened).all(|(a, o)| {
+            shown.contains(a)
+                || (!o.place.wide() && asked.held.iter().any(|s| written(s) == a.written))
+        })
+    }
+
+    /// The question's list: what can be changed first, then the wide ones, so that nothing important is only below the
+    /// edge.
+    pub fn lines(&self) -> Vec<Line> {
+        let opened = self.opened.iter().map(|o| Line {
+            name: line(&o.name, o.changes),
+            path: o.real.clone(),
+            note: place_text(o.place),
+            changes: o.changes,
+        });
+        let held = self.held.iter().map(|s| Line {
+            name: line(&short(&s.path), s.changes),
+            path: written(s),
+            note: Some(tr!(
+                safety,
+                "Network folder: it is opened when you agree. This computer may sign in there with your account."
+            )),
+            changes: s.changes,
+        });
+        let mut all: Vec<Line> = opened.chain(held).collect();
+        all.sort_by_key(|l| (!l.changes, l.note.is_none()));
+        all
     }
 
     fn wide(&self) -> bool {
         self.opened.iter().any(|o| o.place.wide())
     }
+}
+
+/// One folder in the question.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Line {
+    pub name: String,
+    pub path: String,
+    pub note: Option<&'static str>,
+    pub changes: bool,
+}
+
+/// "5 folders · 2 can be changed", above the question's list: true for all of it, also for what has to be scrolled to.
+pub(crate) fn count_text(lines: &[Line]) -> String {
+    let mut s = crate::workspace::folders_n(lines.len());
+    s.push_str(&changed_text(lines.iter().filter(|l| l.changes).count()));
+    s
 }
 
 /// The folders a tab shares now.
@@ -227,12 +309,22 @@ pub(crate) struct Shares {
     pub stop_unsent: bool,
     /// To remember when the connection is up (then its certificate is known).
     pub to_remember: Option<Agreement>,
+    /// The agreements file covered this connection. It may hold more than the session asks for: that goes when the
+    /// connection is up.
+    pub known: bool,
+    /// Paths as on Windows, where opening a network path signs in.
+    #[cfg(test)]
+    pub as_windows: bool,
 }
 
 impl Shares {
     pub fn new(folders: &[SharedFolder]) -> Shares {
         Shares {
-            wanted: specs(folders),
+            wanted: if myxterm_rdp_folders::SUPPORTED {
+                specs(folders)
+            } else {
+                Vec::new()
+            },
             // A test never reads or writes the person's own file.
             file: if cfg!(test) { None } else { agreements_path() },
             ..Shares::default()
@@ -241,6 +333,9 @@ impl Shares {
 
     /// Whether the person has to be asked before `ready` is shared. `known`: the agreements file covers `wanted`.
     pub fn must_ask(&self, ready: &Ready, prod: bool, wanted: &Agreement, known: bool) -> bool {
+        if !ready.held.is_empty() {
+            return true;
+        }
         if ready.opened.is_empty() {
             return false;
         }
@@ -250,6 +345,32 @@ impl Shares {
             Agreement { pin, ..a.clone() }.covers(wanted)
         });
         !here && (prod || ready.wide() || !known)
+    }
+
+    /// Whether a folder has to wait for the answer: a network path nobody agreed to in this tab or in `session` before.
+    pub fn hold(&self, session: &str) -> impl Fn(&Spec) -> bool + Send + use<> {
+        #[cfg(test)]
+        let windows = self.as_windows || cfg!(windows);
+        #[cfg(not(test))]
+        let windows = cfg!(windows);
+        let os = if windows {
+            places::Os::Windows
+        } else {
+            places::Os::HERE
+        };
+        let here: Vec<String> = (self.agreed.iter())
+            .flat_map(|a| a.folders.iter().map(|f| f.written.clone()))
+            .collect();
+        let (file, session) = (self.file.clone(), session.to_string());
+        move |s| {
+            let path = written(s);
+            places::network(&path, os).is_some_and(|share| {
+                !here.contains(&path)
+                    && !file
+                        .as_ref()
+                        .is_some_and(|f| approvals::knows_network(f, &session, &share))
+            })
+        }
     }
 
     /// "Connect and share".
@@ -267,6 +388,7 @@ impl Shares {
         self.armed = None;
         self.stop_unsent = false;
         self.to_remember = None;
+        self.known = false;
     }
 
     /// Whether something is shared right now.
@@ -294,17 +416,22 @@ pub(crate) fn strip_text(list: &[(String, bool)]) -> String {
         one = "Shares {n} folder",
         other = "Shares {n} folders"
     );
-    let w = list.iter().filter(|(_, w)| *w).count();
-    if w > 0 {
-        s.push_str(" · ");
-        s.push_str(&trn!(
-            safety,
-            n = w,
-            one = "{n} can be changed",
-            other = "{n} can be changed"
-        ));
-    }
+    s.push_str(&changed_text(list.iter().filter(|(_, w)| *w).count()));
     s
+}
+
+/// " · 2 can be changed", or nothing.
+fn changed_text(n: usize) -> String {
+    if n == 0 {
+        return String::new();
+    }
+    let t = trn!(
+        safety,
+        n = n,
+        one = "{n} can be changed",
+        other = "{n} can be changed"
+    );
+    format!(" · {t}")
 }
 
 /// The strip's tooltip while folders are shared.
@@ -319,6 +446,7 @@ pub(crate) fn tip_text(l: &Live) -> String {
         changed,
         deleted,
         renamed,
+        fetched,
     } = l.folders.changes();
     if created + changed + deleted + renamed > 0 {
         s.push_str(&tr!(
@@ -328,6 +456,15 @@ pub(crate) fn tip_text(l: &Live) -> String {
             changed = changed,
             renamed = renamed,
             deleted = deleted
+        ));
+        s.push('\n');
+    }
+    if fetched > 0 {
+        s.push_str(&trn!(
+            n = fetched as usize,
+            one = "{n} file was downloaded from the cloud because the remote computer opened it.",
+            other =
+                "{n} files were downloaded from the cloud because the remote computer opened them."
         ));
         s.push('\n');
     }
@@ -366,13 +503,13 @@ pub(crate) fn ended_text(s: FolderState) -> Option<(&'static str, &'static str)>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use myxterm_rdp_folders::approvals;
 
     fn ready(dir: &std::path::Path, changes: bool) -> Ready {
-        Ready::open(&[Spec {
+        let spec = Spec {
             path: dir.to_path_buf(),
             changes,
-        }])
+        };
+        Ready::open(&[spec], |_| false)
     }
 
     fn wanted(r: &Ready, pin: Option<[u8; 32]>) -> Agreement {
@@ -427,6 +564,90 @@ mod tests {
         let mut prod = Shares::default();
         prod.agree(&r, true, a);
         assert!(prod.to_remember.is_none());
+    }
+
+    /// R2 M2, from the session editor's and the session list's side: the real session store, saved, edited, deleted.
+    #[test]
+    fn a_session_that_shares_less_takes_its_agreement_along() {
+        let dir = tempfile::tempdir().unwrap();
+        let work = dir.path().join("Work");
+        std::fs::create_dir(&work).unwrap();
+        let file = dir.path().join(AGREEMENTS);
+        let mut store = myxterm_sessions::Store::load(dir.path().join("sessions.toml")).unwrap();
+        store.watch(sessions_saved);
+        let with = |changes| {
+            vec![SharedFolder {
+                path: work.to_string_lossy().into_owned(),
+                changes,
+            }]
+        };
+        let mut e = myxterm_sessions::entry("desk", "desk.example.test", None, None);
+        e.kind = myxterm_sessions::Kind::Rdp;
+        e.desktop.shared_folders = with(true);
+        let id = store.add(e).unwrap();
+        let r = ready(&work, true);
+        let full = Agreement {
+            session: id.clone(),
+            ..wanted(&r, None)
+        };
+        let agree = || {
+            approvals::remember(&file, &full).unwrap();
+            assert!(approvals::agreed(&file, &full));
+        };
+        let set = |store: &mut myxterm_sessions::Store, folders| {
+            let mut e = store.get(&id).unwrap().clone();
+            e.desktop.shared_folders = folders;
+            store.update(e).unwrap();
+        };
+        for less in [with(false), Vec::new()] {
+            agree();
+            let read_only = Agreement {
+                folders: ready(&work, false).list(),
+                ..full.clone()
+            };
+            let some = !less.is_empty();
+            set(&mut store, less);
+            assert_eq!(approvals::agreed(&file, &read_only), some);
+            set(&mut store, with(true));
+            assert!(!approvals::agreed(&file, &full), "put back");
+        }
+        // A rename of the session takes nothing away.
+        agree();
+        let mut e = store.get(&id).unwrap().clone();
+        e.name = "other".into();
+        store.update(e).unwrap();
+        assert!(approvals::agreed(&file, &full));
+        // Deleted, and put back by hand under the same id.
+        let text = std::fs::read(dir.path().join("sessions.toml")).unwrap();
+        assert!(store.remove(&id).unwrap());
+        std::fs::write(dir.path().join("sessions.toml"), text).unwrap();
+        let mut again = myxterm_sessions::Store::load(dir.path().join("sessions.toml")).unwrap();
+        again.watch(sessions_saved);
+        assert!(again.get(&id).is_some());
+        assert!(!approvals::agreed(&file, &full));
+    }
+
+    /// R2 S7: the count is over all folders, and what can be changed is at the top wherever the file has it.
+    #[test]
+    fn the_question_names_the_important_folders_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let list: Vec<Spec> = (0..8)
+            .map(|i| {
+                let path = dir.path().join(format!("F{i}"));
+                std::fs::create_dir(&path).unwrap();
+                Spec {
+                    path,
+                    changes: i == 7,
+                }
+            })
+            .collect();
+        let r = Ready::open(&list, |s| s.path.ends_with("F6"));
+        assert_eq!((r.opened.len(), r.held.len()), (7, 1));
+        let lines = r.lines();
+        assert_eq!(count_text(&lines), "8 folders · 1 can be changed");
+        assert_eq!(lines[0].name, "F7 (changes allowed)");
+        assert_eq!(lines[1].name, "F6 (read only)");
+        assert!(lines[1].note.is_some());
     }
 
     #[test]

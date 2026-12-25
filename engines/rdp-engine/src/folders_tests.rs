@@ -17,6 +17,7 @@ struct Server {
     /// Every state the app was told.
     states: Vec<FolderState>,
     resets: usize,
+    given_up: Vec<u8>,
 }
 
 fn u32s(words: &[u32]) -> Vec<u8> {
@@ -130,6 +131,7 @@ impl Server {
             app: Assembler::default(),
             states: Vec::new(),
             resets: 0,
+            given_up: Vec::new(),
         }
     }
 
@@ -173,6 +175,7 @@ impl Server {
             match self.app.push(a[4], &a[5..]).expect("valid frames") {
                 Some(Asked::Request(r)) => requests.push(r),
                 Some(Asked::Reset) => self.resets += 1,
+                Some(Asked::GiveUp(share)) => self.given_up.push(share),
                 None => {}
             }
         }
@@ -507,6 +510,7 @@ fn a_folder_that_doesnt_answer_gets_an_error_and_holds_up_no_other() {
     assert_eq!(out.len(), 1 + ACTIVE);
     assert!(out.iter().all(|m| done(m).2 == Status::IO_TIMEOUT.0));
     assert_eq!(s.shared.deadline(), None, "nothing is waited for: no timer");
+    assert_eq!(s.given_up, [0], "the app is told, for this folder only");
     // The file that opened after all is closed: the server doesn't know it.
     s.shared.reply(Reply {
         id: open.id,
@@ -525,6 +529,33 @@ fn a_folder_that_doesnt_answer_gets_an_error_and_holds_up_no_other() {
             ..
         }]
     ));
+}
+
+/// R2 S9: one unit more than the pipe takes, without the terminator that would explain it, is the server's own error and
+/// not the helper's end.
+#[test]
+fn a_path_one_unit_too_long_is_refused_here() {
+    let mut s = Server::ready(&["Work"]);
+    let cut = |mut m: Vec<u8>, length_at: usize| {
+        m.truncate(m.len() - 2);
+        let n = word(&m, length_at) - 2;
+        m[length_at..length_at + 4].copy_from_slice(&n.to_le_bytes());
+        m
+    };
+    let path = |n: usize| format!("\\{}", "a".repeat(n - 1));
+    let (long, fits) = (path(MAX_PATH + 1), path(MAX_PATH));
+    for (id, m) in [
+        (1, cut(create(1, 1, &long, 1, 1, 0), 24 + 28)),
+        (2, cut(list(1, 1, 2, Some(&long)), 24 + 5)),
+    ] {
+        assert!(s.drives.process(&m).unwrap().is_empty());
+        let (out, asks) = s.flush();
+        assert!(asks.is_empty());
+        let d = done(&out[0]);
+        assert_eq!((d.1, d.2), (id, Status::OBJECT_NAME_INVALID.0));
+    }
+    s.asks(&create(1, 3, &fits, 1, 1, 0));
+    s.asks(&list(1, 1, 4, Some(&fits)));
 }
 
 #[test]
