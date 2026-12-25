@@ -617,10 +617,7 @@ impl SignIn {
             }),
             Stop::S3(S3Stop::Untrusted { host, info }) => self.ask(Ask::Certificate { host, info }),
             // The engine asks for what `plain_agreed` should have settled: the card again, with what was typed.
-            Stop::S3(S3Stop::PlainHttp) => {
-                self.plain_ok = None;
-                self.ask(Ask::Plain)
-            }
+            Stop::S3(S3Stop::PlainHttp) => self.ask(Ask::Plain),
             Stop::S3(S3Stop::BucketNeeded { .. }) => self.ask(Ask::Bucket { why: None }),
             // Most likely the name that was just typed: no need to type the secret again for another one.
             Stop::S3(S3Stop::Failed { reason })
@@ -1149,6 +1146,9 @@ mod tests {
             s.stopped(Stop::S3(S3Stop::PlainHttp)),
             Step::Ask(Ask::Plain)
         ));
+        assert!(s.typed(typed(), true).is_none(), "nothing starts meanwhile");
+        let l = started(s.agree_plain(true).unwrap());
+        assert!(l.plain_http_confirmed);
     }
 
     /// The strip's region is the one of the folder that is open, never the session's word for another bucket's.
