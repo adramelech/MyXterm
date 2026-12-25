@@ -120,6 +120,10 @@ fn the_switch_joins_lines_and_tells_the_program_nothing(cx: &mut TestAppContext)
         cfg!(target_os = "macos") || !sent(&wire).is_empty(),
         "the program's key"
     );
+    // What is typed there is the program's: it doesn't move the view under it.
+    cx.simulate_keystrokes("q");
+    settle(cx);
+    assert!(sent(&wire).ends_with('q'), "typed into the program");
     feed.write_all(b"\x1b[?1049l").expect("feed");
     settle(cx);
     assert_eq!(place(&term, cx), Some((cols / 2, 400)));

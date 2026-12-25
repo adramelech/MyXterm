@@ -1037,7 +1037,7 @@ impl Session {
     pub fn scroll_to_bottom(&self) {
         let mut t = self.term.lock();
         t.scroll_display(Scroll::Bottom);
-        if self.long.on() {
+        if self.long.active(t.mode()) {
             long_lines::follow(&t, &mut self.long.state());
         }
     }

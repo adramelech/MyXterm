@@ -867,10 +867,11 @@ impl Session {
         self.long.active(t.mode()) && sideways(&mut t, &mut self.long.state(), columns)
     }
 
-    /// Keeps the cursor in sight sideways until the line is sent (Enter), or until the user moves the view.
+    /// Keeps the cursor in sight sideways until the line is sent (Enter), or until the user moves the view. Keys for a
+    /// full-screen program or one that uses the mouse don't count: the view waits for them where it was.
     pub fn follow_cursor(&self) {
         let t = self.term.lock();
-        if self.long.on() {
+        if self.long.active(t.mode()) {
             follow(&t, &mut self.long.state());
         }
     }
