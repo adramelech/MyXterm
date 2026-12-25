@@ -112,6 +112,12 @@ impl Kind {
     pub fn is_s3(self) -> bool {
         self == Kind::S3
     }
+
+    /// Files and nothing else: opened in a Commander tab with a connection of its own ([`Kind::is_ftp`],
+    /// [`Kind::is_s3`]).
+    pub fn files_only(self) -> bool {
+        self.is_ftp() || self.is_s3()
+    }
 }
 
 fn is_false(b: &bool) -> bool {

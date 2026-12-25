@@ -1,0 +1,22 @@
+[package]
+name = "myxterm-file-login"
+version = "0.1.0"
+publish = false
+description = "MyXterm: how a files-only session (FTP, FTPS, S3) signs in: what is asked, in which order, and what is held between the questions. No UI and no text."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-files = { path = "../files" }
+myxterm-ftp = { path = "../ftp" }
+myxterm-paths = { path = "../paths" }
+myxterm-s3 = { path = "../s3" }
+myxterm-sessions = { path = "../sessions" }
+myxterm-tlstrust = { path = "../tlstrust" }
+myxterm-vault = { path = "../vault" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+
+[dev-dependencies]
+tempfile = "3"

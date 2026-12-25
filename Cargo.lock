@@ -4139,8 +4139,8 @@ dependencies = [
  "myxterm-auto-reconnect",
  "myxterm-drag-out",
  "myxterm-elevation",
+ "myxterm-file-login",
  "myxterm-files",
- "myxterm-ftp",
  "myxterm-highlight",
  "myxterm-kbd-probe",
  "myxterm-l10n",
@@ -4156,6 +4156,8 @@ dependencies = [
  "myxterm-rdp",
  "myxterm-remote-display",
  "myxterm-runon",
+ "myxterm-s3",
+ "myxterm-s3-mock",
  "myxterm-serial",
  "myxterm-sessionlog",
  "myxterm-sessions",
@@ -4209,6 +4211,22 @@ dependencies = [
 [[package]]
 name = "myxterm-elevation"
 version = "0.1.0"
+
+[[package]]
+name = "myxterm-file-login"
+version = "0.1.0"
+dependencies = [
+ "myxterm-files",
+ "myxterm-ftp",
+ "myxterm-paths",
+ "myxterm-s3",
+ "myxterm-sessions",
+ "myxterm-tlstrust",
+ "myxterm-vault",
+ "serde",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+]
 
 [[package]]
 name = "myxterm-files"
@@ -4438,6 +4456,22 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tokio-util",
+ "zeroize",
+]
+
+[[package]]
+name = "myxterm-s3-mock"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hmac 0.13.0",
+ "md-5",
+ "myxterm-s3",
+ "rcgen",
+ "rustls",
+ "sha2 0.11.2",
+ "tokio",
+ "tokio-rustls",
  "zeroize",
 ]
 
