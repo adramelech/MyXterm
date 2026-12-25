@@ -31,6 +31,9 @@ use unicode_width::UnicodeWidthChar;
 
 #[path = "long_lines.rs"]
 pub(crate) mod long_lines;
+#[path = "pane_bell.rs"]
+mod pane_bell;
+pub(crate) use pane_bell::REST as BELL_REST;
 
 #[path = "find_bar.rs"]
 mod find_bar;
@@ -542,6 +545,10 @@ pub struct TerminalView {
     line_times: bool,
     /// Long lines without wrapping (TERM-146): this pane's own switch, `None` as in Settings. Kept over a reconnect.
     long_lines: Option<bool>,
+    /// The saved session's own terminal options.
+    options: myxterm_sessions::terminal::TerminalOptions,
+    /// TERM-109.
+    bell: pane_bell::Bell,
     /// The bar for moving sideways then.
     side: long_lines::SideBar,
     /// "Tell me when it goes quiet": runs only from the first output after arming to the silence or the cancel.
@@ -1361,6 +1368,8 @@ impl TerminalView {
             history: None,
             line_times: false,
             long_lines: None,
+            options: Default::default(),
+            bell: Default::default(),
             side: Default::default(),
             quiet_timer: None,
             font: theme::mono_font(),
@@ -2225,6 +2234,7 @@ impl TerminalView {
         self.session.set_line_times(self.line_times);
         // Armed for the session that ended; the new one starts without it.
         self.quiet_timer = None;
+        self.bell_reset();
         self.sessions += 1;
         self.upload_session_over(cx);
         self.attach_zmodem(cx);
@@ -3071,10 +3081,7 @@ impl TerminalView {
     fn handle(&mut self, got: NoticeSet, cx: &mut Context<Self>) {
         let mut redraw = false;
         if got.contains(Notice::Bell) {
-            // Coalesced until taken: a program that rings without end gives one event per wake-up.
-            if self.session.take_bell() {
-                cx.emit(TerminalEvent::Alert(Alert::Bell));
-            }
+            self.bell_notice(cx);
         }
         if got.contains(Notice::Alert) {
             for alert in self.session.alerts().take().into_iter().flatten() {
@@ -7070,6 +7077,7 @@ impl Render for TerminalView {
                         )
                         .size_full(),
                     )
+                    .children(self.bell_edge())
                     .when_some(self.overlay(cx), |d, o| d.child(o))
                     .when_some(self.zmodem_overlay(cx), |d, o| d.child(o))
                     .when_some(self.upload_overlay(cx), |d, o| d.child(o))

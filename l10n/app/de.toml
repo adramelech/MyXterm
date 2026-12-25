@@ -737,6 +737,12 @@ src = "Import SecureCRT sessions (XML or Config folder)"
 tgt = "SecureCRT-Sitzungen importieren (XML oder Config-Ordner)"
 draft = "machine"
 
+[msg.07466fc6b03f6456]
+ctx = "bell"
+src = "Mark and flash"
+tgt = "Markierung und Rahmen"
+draft = "machine"
+
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "NLA bevorzugt"
@@ -5661,6 +5667,12 @@ src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 tgt = "SHA-256 bezieht sich auf das Angekommene (Integrität, kein Herkunftsnachweis)."
 draft = "machine"
 
+[msg.3b9405e467555cc0]
+ctx = "setting search words"
+src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
+tgt = "Glocke, Piepton, Ton, Geräusch, stumm, leise, visuelle Glocke, blinken, BEL, Alarm"
+draft = "machine"
+
 [msg.3ba5d7839fe0e1e4]
 src = "Go to terminal folder"
 tgt = "Zum Terminalordner wechseln"
@@ -5749,6 +5761,12 @@ draft = "machine"
 ctx = "commander path bar"
 src = "Rename to"
 tgt = "Umbenennen in"
+draft = "machine"
+
+[msg.3cda2d4859821d39]
+ctx = "bell"
+src = "Mark"
+tgt = "Markierung"
 draft = "machine"
 
 [msg.3ce031ea7d133a02]
@@ -5987,6 +6005,12 @@ src = "Remove from favorites"
 tgt = "Aus Favoriten entfernen"
 draft = "machine"
 
+[msg.3f075a8d6a6408db]
+ctx = "bell"
+src = "Mark and sound"
+tgt = "Markierung und Ton"
+draft = "machine"
+
 [msg.3f0db935d49b53f8]
 src = "file name in ~/.ssh"
 tgt = "Dateiname in ~/.ssh"
@@ -6192,6 +6216,12 @@ draft = "machine"
 [msg.40d755fef2986ace]
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 tgt = "Bei Jump-Hosts (nur eingebaute Engine) trägt der Proxy den ersten."
+draft = "machine"
+
+[msg.40de504a77808135]
+ctx = "setting search words"
+src = "alert, done, finished, failed, badge, activity, waiting, notify"
+tgt = "Alarm, Meldung, fertig, beendet, fehlgeschlagen, Aktivität, wartet, benachrichtigen"
 draft = "machine"
 
 [msg.40e8d694bc70ac43]
@@ -10539,12 +10569,6 @@ src = "{name} got a second connection: it was closed meanwhile."
 tgt = "{name} hat eine zweite Verbindung erhalten: Es wurde inzwischen geschlossen."
 draft = "machine"
 
-[msg.6e609fd9eb710740]
-ctx = "setting search words"
-src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
-tgt = "Alarm, Meldung, fertig, beendet, fehlgeschlagen, Glocke, Piepton, Aktivität, wartet, benachrichtigen"
-draft = "machine"
-
 [msg.6e66b35faa318da1]
 src = "ZMODEM: Sending… (waiting for the remote program)"
 tgt = "ZMODEM: Senden… (wartet auf das entfernte Programm)"
@@ -13040,6 +13064,11 @@ src = "Show this file in Finder?"
 tgt = "Diese Datei im Finder anzeigen?"
 draft = "machine"
 
+[msg.88d93d7398d4ba36]
+src = "What happens when a program rings the bell, at most once a second."
+tgt = "Was passiert, wenn ein Programm die Glocke läutet, höchstens einmal pro Sekunde."
+draft = "machine"
+
 [msg.88fbae0b597ce776]
 src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
 tgt = "MyXterm gibt es auch auf Deutsch. Die Übersetzung ist ein Entwurf, den noch kein Muttersprachler geprüft hat."
@@ -13937,11 +13966,6 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "App-Einstellung (aus)"
-draft = "machine"
-
-[msg.938242b813844fe0]
-src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
-tgt = "Ein Tab im Hintergrund zeigt an seinem Symbol, dass ein langer Befehl fertig oder fehlgeschlagen ist oder dass ein Programm auf Sie wartet: Es hat eine Nachricht geschickt oder die Glocke geläutet. Die Markierung verschwindet, wenn Sie den Tab öffnen. Für lange Befehle muss die Shell ihre Prompts markieren: fish macht das von selbst, bash und zsh mit den Zeilen aus dem Benutzerhandbuch, Seite Alerts. Für alle anderen gibt es im Befehlsfeld „Melden, wenn Ruhe ist“."
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -19839,6 +19863,12 @@ src = "Own command history per local tab"
 tgt = "Eigener Befehlsverlauf pro lokalem Tab"
 draft = "machine"
 
+[msg.cf89b789e2ae9057]
+ctx = "setting name"
+src = "Bell"
+tgt = "Glocke"
+draft = "machine"
+
 [msg.cf8dc871c98b5a41]
 ctx = "updates page"
 src = "Signing keys"
@@ -21246,6 +21276,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "Kontakt"
+draft = "machine"
+
+[msg.dd42a50ed778039f]
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+tgt = "Ein Tab im Hintergrund zeigt an seinem Symbol, dass ein langer Befehl fertig oder fehlgeschlagen ist oder dass ein Programm auf Sie wartet: Es hat eine Nachricht geschickt. Die Markierung verschwindet, wenn Sie den Tab öffnen. Für lange Befehle muss die Shell ihre Prompts markieren: fish macht das von selbst, bash und zsh mit den Zeilen aus dem Benutzerhandbuch, Seite Alerts. Für alle anderen gibt es im Befehlsfeld „Melden, wenn Ruhe ist“."
 draft = "machine"
 
 [msg.dd5466910bdbdd09]
@@ -23456,6 +23491,11 @@ draft = "machine"
 [msg.f2d071d6ac8f202c]
 src = "Connect… (no saved session chosen, or it no longer exists)"
 tgt = "Verbinden… (keine gespeicherte Sitzung gewählt oder sie existiert nicht mehr)"
+draft = "machine"
+
+[msg.f2d3155c1919cedb]
+src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
+tgt = "Was die Glocke eines Programms bewirkt: eine Markierung am Tab, solange er im Hintergrund ist; dazu der Rand des Bereichs, der eine Sekunde leuchtet, wenn Sie ihn sehen; oder dazu der Ton Ihres Systems. Höchstens einmal pro Sekunde, egal wie oft sie läutet, und sie wechselt nie den Tab oder den Tastaturfokus. Eine Sitzung kann ihre eigene Einstellung haben: Sitzung bearbeiten > Terminal."
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

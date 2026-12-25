@@ -725,6 +725,12 @@ src = "Import SecureCRT sessions (XML or Config folder)"
 tgt = "导入 SecureCRT 会话（XML 或 Config 文件夹）"
 draft = "machine"
 
+[msg.07466fc6b03f6456]
+ctx = "bell"
+src = "Mark and flash"
+tgt = "标记和边框"
+draft = "machine"
+
 [msg.075593609cbbe137]
 src = "NLA preferred"
 tgt = "首选 NLA"
@@ -5599,6 +5605,12 @@ src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 tgt = "SHA-256 针对的是实际收到的内容（用于校验完整性，不能证明来源）。"
 draft = "machine"
 
+[msg.3b9405e467555cc0]
+ctx = "setting search words"
+src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
+tgt = "响铃, 蜂鸣, 声音, 噪音, 静音, 可视响铃, 闪烁, BEL, 提醒"
+draft = "machine"
+
 [msg.3ba5d7839fe0e1e4]
 src = "Go to terminal folder"
 tgt = "转到终端所在文件夹"
@@ -5686,6 +5698,12 @@ draft = "machine"
 ctx = "commander path bar"
 src = "Rename to"
 tgt = "重命名为"
+draft = "machine"
+
+[msg.3cda2d4859821d39]
+ctx = "bell"
+src = "Mark"
+tgt = "标记"
 draft = "machine"
 
 [msg.3ce031ea7d133a02]
@@ -5919,6 +5937,12 @@ src = "Remove from favorites"
 tgt = "从收藏中移除"
 draft = "machine"
 
+[msg.3f075a8d6a6408db]
+ctx = "bell"
+src = "Mark and sound"
+tgt = "标记和声音"
+draft = "machine"
+
 [msg.3f0db935d49b53f8]
 src = "file name in ~/.ssh"
 tgt = "~/.ssh 中的文件名"
@@ -6122,6 +6146,12 @@ draft = "machine"
 [msg.40d755fef2986ace]
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 tgt = "使用跳板机时（仅内置引擎），代理用于连接第一个跳板机。"
+draft = "machine"
+
+[msg.40de504a77808135]
+ctx = "setting search words"
+src = "alert, done, finished, failed, badge, activity, waiting, notify"
+tgt = "提醒, 完成, 结束, 失败, 活动, 等待, 通知"
 draft = "machine"
 
 [msg.40e8d694bc70ac43]
@@ -10429,12 +10459,6 @@ src = "{name} got a second connection: it was closed meanwhile."
 tgt = "{name} 使用了第二个连接：它在此期间已被关闭。"
 draft = "machine"
 
-[msg.6e609fd9eb710740]
-ctx = "setting search words"
-src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
-tgt = "提醒, 完成, 结束, 失败, 响铃, 蜂鸣, 活动, 等待, 通知"
-draft = "machine"
-
 [msg.6e66b35faa318da1]
 src = "ZMODEM: Sending… (waiting for the remote program)"
 tgt = "ZMODEM：正在发送…（等待远程程序）"
@@ -12908,6 +12932,11 @@ src = "Show this file in Finder?"
 tgt = "在 Finder 中显示此文件？"
 draft = "machine"
 
+[msg.88d93d7398d4ba36]
+src = "What happens when a program rings the bell, at most once a second."
+tgt = "程序响铃时的行为，每秒最多一次。"
+draft = "machine"
+
 [msg.88fbae0b597ce776]
 src = "MyXterm also speaks this language. The translation is a draft that no native speaker has reviewed yet."
 tgt = "MyXterm 也提供简体中文。该翻译是草稿，尚未经母语者审校。"
@@ -13799,11 +13828,6 @@ draft = "machine"
 [msg.937d73ae79b6e4a4]
 src = "App setting (off)"
 tgt = "应用设置（关）"
-draft = "machine"
-
-[msg.938242b813844fe0]
-src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
-tgt = "后台标签页会在图标上显示：长时间运行的命令已完成或失败，或者有程序在等您（发来了消息或响铃）。打开该标签页后标记消失。要识别长命令，shell 需要标记其提示符：fish 会自动标记，bash 和 zsh 需要加入用户指南 Alerts 页面中的几行。其他情况可在命令框中使用“安静时提醒我”。"
 draft = "machine"
 
 [msg.93c33ea1addf5656]
@@ -19642,6 +19666,12 @@ src = "Own command history per local tab"
 tgt = "每个本地标签页使用单独的命令历史"
 draft = "machine"
 
+[msg.cf89b789e2ae9057]
+ctx = "setting name"
+src = "Bell"
+tgt = "响铃"
+draft = "machine"
+
 [msg.cf8dc871c98b5a41]
 ctx = "updates page"
 src = "Signing keys"
@@ -21035,6 +21065,11 @@ draft = "machine"
 ctx = "about row"
 src = "Contact"
 tgt = "联系方式"
+draft = "machine"
+
+[msg.dd42a50ed778039f]
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+tgt = "后台标签页会在图标上显示：长时间运行的命令已完成或失败，或者有程序在等您（发来了消息）。打开该标签页后标记消失。要识别长命令，shell 需要标记其提示符：fish 会自动标记，bash 和 zsh 需要加入用户指南 Alerts 页面中的几行。其他情况可在命令框中使用“安静时提醒我”。"
 draft = "machine"
 
 [msg.dd5466910bdbdd09]
@@ -23221,6 +23256,11 @@ draft = "machine"
 [msg.f2d071d6ac8f202c]
 src = "Connect… (no saved session chosen, or it no longer exists)"
 tgt = "连接…（未选择已保存的会话，或该会话已不存在）"
+draft = "machine"
+
+[msg.f2d3155c1919cedb]
+src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
+tgt = "程序响铃的效果：标签页在后台时显示标记；或者另外在您看得到该窗格时让其边框亮起一秒；或者另外播放系统声音。无论响多少次，每秒最多一次，而且从不切换标签页或移动键盘焦点。每个会话可以单独选择：编辑会话 > 终端。"
 draft = "machine"
 
 [msg.f2e866caa87b54fe]

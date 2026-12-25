@@ -20,6 +20,7 @@ pub mod putty;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
+pub mod terminal;
 pub mod web;
 pub mod windterm;
 pub mod workspaces;
@@ -1131,6 +1132,9 @@ pub struct Entry {
     /// Terminal sessions: this session's logging (TERM-014). Default = follow Settings → Logging.
     #[serde(default, skip_serializing_if = "LogOptions::is_default")]
     pub log: LogOptions,
+    /// Terminal sessions: `[session.terminal]`, written only when set.
+    #[serde(default, skip_serializing_if = "terminal::TerminalOptions::is_default")]
+    pub terminal: terminal::TerminalOptions,
     /// Terminal sessions (SSH, Mosh, Telnet, local shells outside Windows): the terminal type told to the server, as
     /// `TERM` or the SSH pty-req / telnet TTYPE answer (TERM-126). `None` = [`DEFAULT_TERM`]. Only the name sent
     /// changes; MyXterm always emulates xterm. Checked by [`valid_term`]; written only when set.

@@ -20,6 +20,7 @@ use gpui::{
 use myxterm_file_login::{Problem, Target, typed_server};
 use myxterm_l10n::tr;
 use myxterm_sessions::s3::{S3Addressing, S3Options, S3Problem, S3Security, S3Service};
+use myxterm_sessions::terminal::{BellMode, TerminalOptions};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -70,7 +71,7 @@ enum Page {
     Network,
     /// Serial sessions: BREAK length and vendor presets.
     Serial,
-    /// Terminal sessions: the terminal type (TERM-126).
+    /// Terminal sessions: the terminal type (TERM-126), colours, the bell.
     Terminal,
     /// Terminal sessions: this session's log (TERM-014).
     Logging,
@@ -79,12 +80,20 @@ enum Page {
 
 /// Session types whose terminal type can be set: what SSH and mosh send as TERM, telnet answers to TTYPE, and local
 /// shells get as TERM (not on Windows, where ConPTY programs don't read TERM).
-fn has_terminal_page(k: Kind) -> bool {
+fn has_term_type(k: Kind) -> bool {
     match k {
         Kind::Ssh | Kind::Mosh | Kind::Telnet => true,
         Kind::Local => !cfg!(windows),
         Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp | Kind::S3 => false,
     }
+}
+
+/// Session types with a terminal: they can log, and have the Terminal page.
+fn has_terminal_page(k: Kind) -> bool {
+    matches!(
+        k,
+        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Serial | Kind::Local
+    )
 }
 
 /// The Terminal page's choice: one of [`myxterm_sessions::TERM_CHOICES`] or a typed name.
@@ -149,14 +158,6 @@ fn term_of_pick(pick: TermPick, typed: &str) -> Result<Option<String>, String> {
         }
     };
     Ok((t != DEFAULT_TERM).then_some(t))
-}
-
-/// Session types with a terminal, which can log.
-fn logs(k: Kind) -> bool {
-    matches!(
-        k,
-        Kind::Ssh | Kind::Mosh | Kind::Telnet | Kind::Serial | Kind::Local
-    )
 }
 
 /// The editor's text fields, as Tab stops.
@@ -243,6 +244,7 @@ enum Group {
     Folders,
     FilesAuto,
     Tint,
+    Bell,
     /// FTP sessions: FTPS or plain FTP.
     FtpMode,
     /// S3 sessions: Amazon's or another server.
@@ -282,6 +284,7 @@ impl Group {
             Group::LogStamps => "g-log-stamps",
             Group::Folders => "g-folders",
             Group::Tint => "g-tint",
+            Group::Bell => "g-bell",
             Group::FtpMode => "g-ftp-mode",
             Group::S3Service => "g-s3-service",
             Group::S3Security => "g-s3-security",
@@ -693,15 +696,17 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
         }
         Page::Serial => o.extend([Stop::from(G::Presets), F::BreakMs.into()]),
         Page::Terminal => {
-            o.push(G::TermType.into());
-            if s.term_other {
-                o.push(F::TermOther.into());
+            if has_term_type(s.kind) {
+                o.push(G::TermType.into());
+                if s.term_other {
+                    o.push(F::TermOther.into());
+                }
             }
             o.push(G::Tint.into());
             if s.tint_own {
                 o.push(F::TintColour.into());
             }
-            o.push(F::CursorColour.into());
+            o.extend([Stop::from(F::CursorColour), G::Bell.into()]);
         }
         Page::Logging => {
             o.extend([
@@ -747,8 +752,6 @@ fn pages_for(kind: Kind) -> Vec<(Page, &'static str)> {
     }
     if has_terminal_page(kind) {
         v.push((Page::Terminal, tr!("Terminal")));
-    }
-    if logs(kind) {
         v.push((Page::Logging, tr!("Logging")));
     }
     v.push((Page::Bookmark, tr!("Bookmark")));
@@ -1014,6 +1017,8 @@ pub struct SessionEditor {
     tint: TintPick,
     tint_text: Entity<TextInput>,
     cursor_text: Entity<TextInput>,
+    /// Terminal page (TERM-109); `None`: as in Settings.
+    bell: Option<BellMode>,
     /// Bookmark page (issue #343): the icon id as stored (one this build doesn't draw is kept as it is).
     icon: Option<String>,
     /// The icon picker, while open.
@@ -1810,6 +1815,7 @@ impl SessionEditor {
             tint,
             tint_text,
             cursor_text,
+            bell: e.terminal.bell,
             icon: icon_id,
             icon_picker: None,
             telnet_port,
@@ -2028,6 +2034,10 @@ impl SessionEditor {
     }
 
     /// The Logging page's settings, validated (the template at Save, not at connect: R1 S4).
+    fn build_terminal(&self) -> TerminalOptions {
+        TerminalOptions { bell: self.bell }
+    }
+
     fn build_log(&self, cx: &App) -> Result<LogOptions, String> {
         let folder = none_if_empty(self.text(&self.log_folder, cx).trim().to_string());
         if let Some(f) = &folder
@@ -2218,8 +2228,8 @@ impl SessionEditor {
         e.environment = self.env.clone();
         e.credential = self.credential.clone();
         e.favorite = self.favorite;
-        // A type without the Terminal page keeps nothing (a Windows local shell keeps what another computer set).
-        e.term = if has_terminal_page(self.kind) {
+        // A type without the choice keeps nothing (a Windows local shell keeps what another computer set).
+        e.term = if has_term_type(self.kind) {
             term_of_pick(self.term_pick, &self.text(&self.term_text, cx))?
         } else if self.kind == Kind::Local {
             e.term.take()
@@ -2238,6 +2248,11 @@ impl SessionEditor {
             e.look
                 .set_cursor(typed_colour(&self.text(&self.cursor_text, cx))?);
         }
+        e.terminal = if has_terminal_page(self.kind) {
+            self.build_terminal()
+        } else {
+            TerminalOptions::default()
+        };
         e.look.set_icon(self.icon.as_deref());
         e.notes = none_if_empty(self.text(&self.notes, cx));
         if self.agent_notes_shown() {
@@ -2250,7 +2265,7 @@ impl SessionEditor {
             .filter(|s| !s.is_empty())
             .map(str::to_string)
             .collect();
-        e.log = if logs(self.kind) {
+        e.log = if has_terminal_page(self.kind) {
             self.build_log(cx)?
         } else {
             LogOptions::default()
@@ -3495,7 +3510,7 @@ impl SessionEditor {
         self.kind = kind;
         self.error = None;
         // Switching type while on the Logging page stays there when the new type logs too.
-        let keep = self.page == Page::Logging && logs(kind);
+        let keep = self.page == Page::Logging && has_terminal_page(kind);
         match kind {
             Kind::Local => {
                 if !keep {
@@ -3527,11 +3542,7 @@ impl SessionEditor {
         }
         // The Terminal page stays only for types that have it.
         if self.page == Page::Terminal && !has_terminal_page(kind) {
-            self.page = if kind == Kind::Serial {
-                Page::Serial
-            } else {
-                Page::Bookmark
-            };
+            self.page = Page::Bookmark;
         }
     }
 
@@ -3900,6 +3911,11 @@ impl SessionEditor {
                     |this, v| this.term_pick = v,
                     cx,
                 );
+                let bells: Vec<_> = std::iter::once((None, tr!("As in Settings")))
+                    .chain(
+                        (BellMode::ALL.into_iter().map(Some)).zip(crate::workspace::settings_page::bell_labels()),
+                    )
+                    .collect();
                 let other = self.term_pick == TermPick::Other;
                 let typed = self.text(&self.term_text, cx);
                 let bad = other
@@ -3924,23 +3940,25 @@ impl SessionEditor {
                         "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
                     ),
                 };
-                body.child(Self::row(tr!(ctx = "session editor", "Terminal type"), chips, None))
-                    .when(other, |d| {
-                        d.child(Self::row(
-                            tr!("Type name"),
-                            div().w(px(220.0)).child(self.input(Field::TermOther)),
-                            None,
-                        ))
-                    })
-                    .when(bad, |d| {
-                        d.child(
-                            Self::hint_line(
-                                tr!("Letters, digits and . _ + - only, up to 64 characters, starting with a letter or digit."),
+                body.when(has_term_type(self.kind), |d| {
+                    d.child(Self::row(tr!(ctx = "session editor", "Terminal type"), chips, None))
+                        .when(other, |d| {
+                            d.child(Self::row(
+                                tr!("Type name"),
+                                div().w(px(220.0)).child(self.input(Field::TermOther)),
+                                None,
+                            ))
+                        })
+                        .when(bad, |d| {
+                            d.child(
+                                Self::hint_line(
+                                    tr!("Letters, digits and . _ + - only, up to 64 characters, starting with a letter or digit."),
+                                )
+                                .text_color(c(color::ERROR)),
                             )
-                            .text_color(c(color::ERROR)),
-                        )
-                    })
-                    .child(Self::hint_line(hint))
+                        })
+                        .child(Self::hint_line(hint))
+                })
                     .child(Self::row(
                         tr!("Background tint"),
                         self.chip_row(
@@ -3968,6 +3986,14 @@ impl SessionEditor {
                     .child(self.colour_row(tr!("Cursor colour"), Field::CursorColour, cx))
                     .child(Self::hint_line(tr!(
                         "Empty: the colour scheme's. Made lighter or darker where it couldn't be seen; not used in high contrast."
+                    )))
+                    .child(Self::row(
+                        tr!(ctx = "setting name", "Bell"),
+                        self.chip_row(Group::Bell, &bells, self.bell, |this, v| this.bell = v, cx),
+                        None,
+                    ))
+                    .child(Self::hint_line(tr!(
+                        "What happens when a program rings the bell, at most once a second."
                     )))
                     .into_any_element()
             }
@@ -7452,18 +7478,19 @@ mod tests {
                 "{k:?}"
             );
         }
-        for k in [Kind::Serial, Kind::Rdp, Kind::Vnc] {
+        for k in [Kind::Rdp, Kind::Vnc] {
             assert!(
                 !pages_for(k).iter().any(|(p, _)| *p == Page::Terminal),
                 "{k:?}"
             );
         }
-        assert_eq!(
-            pages_for(Kind::Local)
-                .iter()
-                .any(|(p, _)| *p == Page::Terminal),
-            !cfg!(windows)
-        );
+        assert_eq!(has_term_type(Kind::Local), !cfg!(windows));
+        // Serial has the page without the type: nothing asks for one there.
+        let mut serial = new_shape(Kind::Serial);
+        serial.page = Page::Terminal;
+        let o = tab_order(&serial);
+        assert!(o.contains(&Stop::Group(Group::Bell)));
+        assert!(!o.contains(&Stop::Group(Group::TermType)));
         // In tab order: the chips, then the typed name while "Other…" is picked.
         let mut s = new_shape(Kind::Ssh);
         s.page = Page::Terminal;
@@ -7754,6 +7781,7 @@ mod tests {
                 G::Folders,
                 G::FilesAuto,
                 G::Tint,
+                G::Bell,
             ]
             .map(Stop::Group),
         )
@@ -7855,7 +7883,7 @@ mod tests {
         );
         assert!(!o.contains(&Stop::Group(Group::SignIn)));
         assert!(!o.contains(&Stop::Field(Field::Host)));
-        assert!(!has_terminal_page(Kind::Web) && !logs(Kind::Web));
+        assert!(!has_terminal_page(Kind::Web));
     }
 
     /// PROTO-008: a PROD web session's address change is confirmed like a host change, shown without its query.
@@ -8502,6 +8530,35 @@ mod env_custom_ui_tests {
             !cx.update(|_, cx| ed.read(cx).tls_forget_shown(cx)),
             "never for a saved PROD session"
         );
+    }
+
+    /// TERM-109: a serial session has the page too, and its own bell is saved only when it is chosen.
+    #[gpui::test]
+    fn a_session_picks_its_own_bell(cx: &mut TestAppContext) {
+        let mut e = myxterm_sessions::entry("console", "", None, None);
+        e.kind = Kind::Serial;
+        e.serial.port = "/dev/ttyUSB0".into();
+        let (ed, cx) = cx.add_window_view(|window, cx| {
+            SessionEditor::new(Some(&e), Vec::new(), Vec::new(), Vec::new(), window, cx)
+        });
+        ed.update(cx, |e, cx| {
+            e.page = Page::Terminal;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let saved = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| ed.read(cx).build(cx))
+                .expect("the form is valid")
+                .terminal
+        };
+        assert!(saved(cx).is_default());
+        focus(&ed, Stop::Group(Group::Bell), cx);
+        cx.simulate_keystrokes("right");
+        assert_eq!(saved(cx).bell, Some(BellMode::Off));
+        cx.simulate_keystrokes("end");
+        assert_eq!(saved(cx).bell, Some(BellMode::Sound));
+        cx.simulate_keystrokes("home");
+        assert!(saved(cx).is_default());
     }
 
     /// Issue #330: Edit session > Terminal > Background tint: Follow environment by default; None is saved in the

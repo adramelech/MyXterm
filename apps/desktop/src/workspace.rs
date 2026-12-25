@@ -949,6 +949,8 @@ pub struct Workspace {
     new_output: std::collections::HashSet<u64>,
     /// Long commands that ended, programs that wait, panes that went quiet (TERM-145).
     alerts: pane_alerts::PaneAlerts,
+    /// Settings > Terminal: what a bell does, for sessions without a choice of their own.
+    bell: myxterm_sessions::terminal::BellMode,
     /// Settings > Terminal: mark the tab, from how many seconds on, and tell the system too.
     alert_mark: bool,
     alert_after: u16,
@@ -1471,6 +1473,7 @@ impl Workspace {
             tab_names: std::collections::HashMap::new(),
             new_output: Default::default(),
             alerts: pane_alerts::PaneAlerts::new(),
+            bell: settings.bell,
             alert_mark: settings.alert_mark,
             alert_after: settings.alert_after,
             alert_notify: settings.alert_notify,
@@ -3115,6 +3118,9 @@ impl Workspace {
             |ws, view, ev: &TerminalEvent, window, cx| match ev {
                 TerminalEvent::TitleChanged => cx.notify(),
                 TerminalEvent::Output => ws.mark_output(view, cx),
+                TerminalEvent::Alert(myxterm_terminal::alerts::Alert::Bell) => {
+                    ws.bell_rang(view, window, cx)
+                }
                 TerminalEvent::Alert(alert) => ws.pane_alert(view, alert, cx),
                 // A sign-in card shown or answered, signed in, failed, ended: what the bulk-connect queue waits
                 // for. These events drive it; it keeps no timer of its own for them (BUG-076).
@@ -3216,9 +3222,11 @@ impl Workspace {
         let prod = self.session_is_prod(session.as_deref());
         let env = self.session_env(session.as_deref());
         let colours = self.session_colours(session.as_deref());
+        let options = self.session_options(session.as_deref());
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
             v.set_colours(colours, cx);
+            v.set_options(options);
         });
         // Telnet / serial: "Send saved password" for a credential the user marked "may be sent unencrypted" (index
         // hint; the vault re-checks the keychain record, the host and PROD at every press). Never on PROD.
@@ -6129,6 +6137,17 @@ impl Workspace {
         session
             .and_then(|id| self.entry_by_id(id))
             .map(|e| crate::env_tint::SessionColours::of(&e.look))
+            .unwrap_or_default()
+    }
+
+    /// The saved session's own terminal options (all as in Settings for unsaved panes).
+    fn session_options(
+        &self,
+        session: Option<&str>,
+    ) -> myxterm_sessions::terminal::TerminalOptions {
+        session
+            .and_then(|id| self.entry_by_id(id))
+            .map(|e| e.terminal.clone())
             .unwrap_or_default()
     }
 
@@ -10451,6 +10470,7 @@ impl Workspace {
             drop_terminal_key: self.drop.key.clone(),
             drop_terminal_width: self.drop.width,
             drop_terminal_height: self.drop.height,
+            bell: self.bell,
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
             alert_notify: self.alert_notify,
@@ -13230,18 +13250,26 @@ impl Workspace {
         for (view, env) in desktops {
             view.update(cx, |v, cx| v.set_environment(env, cx));
         }
-        // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change). The tint's
-        // colour follows the environment and the labels inside the pane itself.
+        // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change), and so do
+        // its other terminal options. The tint's colour follows the environment and the labels inside the pane itself.
         let mut tints = Vec::new();
         for tab in &self.tabs {
             if let Tab::Terminal(t) = tab {
                 for p in &t.panes {
-                    tints.push((p.view.clone(), self.session_colours(p.session.as_deref())));
+                    let id = p.session.as_deref();
+                    tints.push((
+                        p.view.clone(),
+                        self.session_colours(id),
+                        self.session_options(id),
+                    ));
                 }
             }
         }
-        for (view, colours) in tints {
-            view.update(cx, |v, cx| v.set_colours(colours, cx));
+        for (view, colours, options) in tints {
+            view.update(cx, |v, cx| {
+                v.set_colours(colours, cx);
+                v.set_options(options);
+            });
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
         for (view, entry, via) in vnc_desktops {

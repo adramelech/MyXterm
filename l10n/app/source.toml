@@ -716,6 +716,12 @@ kind = "plain"
 src = "Import SecureCRT sessions (XML or Config folder)"
 files = ["apps/desktop/src/import_view.rs"]
 
+[msg.07466fc6b03f6456]
+kind = "plain"
+ctx = "bell"
+src = "Mark and flash"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.075593609cbbe137]
 kind = "plain"
 src = "NLA preferred"
@@ -5593,6 +5599,12 @@ kind = "plain"
 src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.3b9405e467555cc0]
+kind = "plain"
+ctx = "setting search words"
+src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.3ba5d7839fe0e1e4]
 kind = "plain"
 src = "Go to terminal folder"
@@ -5681,6 +5693,12 @@ kind = "plain"
 ctx = "commander path bar"
 src = "Rename to"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.3cda2d4859821d39]
+kind = "plain"
+ctx = "bell"
+src = "Mark"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3ce031ea7d133a02]
 kind = "plain"
@@ -5913,6 +5931,12 @@ kind = "plain"
 src = "Remove from favorites"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.3f075a8d6a6408db]
+kind = "plain"
+ctx = "bell"
+src = "Mark and sound"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.3f0db935d49b53f8]
 kind = "plain"
 src = "file name in ~/.ssh"
@@ -6117,6 +6141,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.40de504a77808135]
+kind = "plain"
+ctx = "setting search words"
+src = "alert, done, finished, failed, badge, activity, waiting, notify"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.40e8d694bc70ac43]
 kind = "plain"
@@ -10425,12 +10455,6 @@ kind = "plain"
 src = "{name} got a second connection: it was closed meanwhile."
 files = ["apps/desktop/src/pane_move.rs"]
 
-[msg.6e609fd9eb710740]
-kind = "plain"
-ctx = "setting search words"
-src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.6e66b35faa318da1]
 kind = "plain"
 src = "ZMODEM: Sending… (waiting for the remote program)"
@@ -12907,6 +12931,11 @@ kind = "safety"
 src = "Show this file in Finder?"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.88d93d7398d4ba36]
+kind = "plain"
+src = "What happens when a program rings the bell, at most once a second."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.88fbae0b597ce776]
 kind = "plain"
 note = 'Shown in the language it offers, on a computer that uses this language. "This language" is the language of your translation.'
@@ -13800,11 +13829,6 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "App setting (off)"
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.938242b813844fe0]
-kind = "plain"
-src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.93c33ea1addf5656]
 kind = "safety"
@@ -19643,6 +19667,12 @@ kind = "plain"
 src = "Own command history per local tab"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.cf89b789e2ae9057]
+kind = "plain"
+ctx = "setting name"
+src = "Bell"
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.rs"]
+
 [msg.cf8dc871c98b5a41]
 kind = "plain"
 ctx = "updates page"
@@ -21037,6 +21067,11 @@ kind = "plain"
 ctx = "about row"
 src = "Contact"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.dd42a50ed778039f]
+kind = "plain"
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.dd5466910bdbdd09]
 kind = "plain"
@@ -23224,6 +23259,11 @@ files = ["apps/desktop/src/web_tab.rs"]
 kind = "plain"
 src = "Connect… (no saved session chosen, or it no longer exists)"
 files = ["apps/desktop/src/tab_menu_view.rs"]
+
+[msg.f2d3155c1919cedb]
+kind = "plain"
+src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.f2e866caa87b54fe]
 kind = "plain"

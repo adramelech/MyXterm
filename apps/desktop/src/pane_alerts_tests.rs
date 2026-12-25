@@ -5,6 +5,7 @@ use crate::workspace::admin_ui_tests::local_pane;
 use crate::workspace::hosts_ui_tests::{in_profile, open};
 use gpui::{SystemNotificationResponse, TestAppContext, VisualTestContext};
 use myxterm_terminal::alerts::Source;
+use std::rc::Rc;
 
 const CHILD: &str = "workspace::pane_alerts::tests::";
 
@@ -157,6 +158,103 @@ fn marks_child(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     assert!(ws.read_with(cx, |ws, _| ws.alerts.marks.is_empty()));
+}
+
+#[test]
+fn a_bell_does_what_was_chosen_once_a_second() {
+    in_profile(&format!("{CHILD}bell_child"));
+}
+
+/// TERM-109.
+#[gpui::test]
+#[ignore = "runs in a throw-away profile, started by a_bell_does_what_was_chosen_once_a_second"]
+fn bell_child(cx: &mut TestAppContext) {
+    let (ws, cx) = open(cx, 0);
+    let t = tabs(&ws, cx);
+    let [ta, tb, tc] = t.at;
+    let ring = |v: &Entity<TerminalView>, cx: &mut VisualTestContext| {
+        v.update(cx, |v, cx| (0..1000).for_each(|_| v.bell_for_test(cx)));
+        cx.run_until_parked();
+    };
+    let later = |cx: &mut VisualTestContext| {
+        cx.executor().advance_clock(Duration::from_millis(1300));
+        cx.run_until_parked();
+    };
+    let edge = |cx: &mut VisualTestContext| cx.debug_bounds("bell-edge").is_some();
+    let sounds = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.alerts.sounds);
+    let set = |mode: BellMode, cx: &mut VisualTestContext| {
+        ws.update(cx, |ws, cx| {
+            ws.set_bell(mode, cx);
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    let focused = cx.update(|window, cx| window.focused(cx));
+    let rung = Rc::new(std::cell::Cell::new(0));
+    let r = rung.clone();
+    let _sub = cx.update(|_, cx| {
+        cx.subscribe(&t.c, move |_, e: &TerminalEvent, _| {
+            r.set(r.get() + usize::from(matches!(e, TerminalEvent::Alert(Alert::Bell))));
+        })
+    });
+
+    // A thousand bells count as one until a second is over.
+    ring(&t.c, cx);
+    assert_eq!((marks(tc, cx), rung.get()), (vec!["waiting"], 1));
+    assert_eq!(lines(&ws, tc, cx), ["The program rang the bell"]);
+    cx.executor().advance_clock(Duration::from_millis(900));
+    ring(&t.c, cx);
+    assert_eq!(rung.get(), 1);
+    later(cx);
+    ring(&t.c, cx);
+    assert_eq!(rung.get(), 2);
+    assert!(!edge(cx) && sounds(cx) == 0);
+
+    // Off takes its mark away, and the marks of commands have a switch of their own.
+    set(BellMode::Off, cx);
+    assert!(marks(tc, cx).is_empty());
+    later(cx);
+    ring(&t.c, cx);
+    ring(&t.a, cx);
+    assert!(marks(tc, cx).is_empty() && !edge(cx));
+
+    // The edge: only where the pane is shown, and it goes by itself.
+    set(BellMode::Flash, cx);
+    later(cx);
+    ring(&t.b, cx);
+    assert_eq!(marks(tb, cx), ["waiting"]);
+    assert!(!edge(cx) && !t.b.read_with(cx, |v, _| v.bell_edge().is_some()));
+    ring(&t.a, cx);
+    assert!(edge(cx) && marks(ta, cx).is_empty());
+    // One after the other: steady, never on and off.
+    cx.executor().advance_clock(Duration::from_millis(1001));
+    cx.run_until_parked();
+    assert!(edge(cx));
+    ring(&t.a, cx);
+    cx.executor().advance_clock(Duration::from_millis(1001));
+    cx.run_until_parked();
+    assert!(edge(cx));
+    later(cx);
+    assert!(!edge(cx));
+
+    // The sound: one for all the panes that ring together. A session's own choice wins over the setting.
+    set(BellMode::Sound, cx);
+    ring(&t.a, cx);
+    ring(&t.b, cx);
+    assert_eq!(sounds(cx), 1);
+    later(cx);
+    t.a.update(cx, |v, _| {
+        v.set_options(myxterm_sessions::terminal::TerminalOptions {
+            bell: Some(BellMode::Off),
+        })
+    });
+    ring(&t.a, cx);
+    assert_eq!(sounds(cx), 1);
+    ring(&t.b, cx);
+    assert_eq!(sounds(cx), 2);
+
+    ws.read_with(cx, |ws, _| assert!(ws.is_shown(ta), "nothing moved"));
+    assert!(cx.update(|window, cx| window.focused(cx)) == focused && focused.is_some());
 }
 
 #[test]
