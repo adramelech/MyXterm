@@ -1395,6 +1395,11 @@ kind = "plain"
 src = "entry path in the database, e.g. Network/core-switch"
 files = ["apps/desktop/src/credentials_view.rs"]
 
+[msg.11f37eefe408111c]
+kind = "safety"
+src = "Set up for {who}. The sign-in card offers “Send code”; nothing is sent without that press."
+files = ["apps/desktop/src/session_editor/code.rs"]
+
 [msg.120760d40948b3d9]
 kind = "safety"
 src = "The file as the host returned it at {time}. MyXterm does not judge it."
@@ -1587,6 +1592,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "Type {expected} exactly as shown, capitals included."
 files = ["apps/desktop/src/auth_card/replace.rs"]
+
+[msg.14a39c18dbda1921]
+kind = "safety"
+src = "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.14adc2f11ccb13d7]
 kind = "plain"
@@ -4757,12 +4767,6 @@ kind = "plain"
 ctx = "setting search words"
 src = "sidebar, side, left, right, sessions, panel, width"
 files = ["apps/desktop/src/settings_page.rs"]
-
-[msg.3b4bc520c9f268cc]
-kind = "plain"
-src_one = "{n} saved password in the file was not read: add them as credentials."
-src_other = "{n} saved passwords in the file were not read: add them as credentials."
-files = ["apps/desktop/src/import_view.rs"]
 
 [msg.3b4ea5c604e6bd52]
 kind = "plain"
@@ -8896,6 +8900,12 @@ kind = "safety"
 src = "This version has a known security issue. Nothing will restart unless you choose it."
 files = ["apps/desktop/src/update_view.rs"]
 
+[msg.6ea9da92e77e21f7]
+kind = "plain"
+src_one = "{n} saved password was not imported: add it as a credential."
+src_other = "{n} saved passwords were not imported: add them as credentials."
+files = ["apps/desktop/src/import_view.rs"]
+
 [msg.6eb1e9296ba976a3]
 kind = "safety"
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
@@ -9089,6 +9099,11 @@ files = ["apps/desktop/src/workspace.rs"]
 kind = "safety"
 src = "If the server's certificate was replaced on purpose, remove the line “rdp {address}” from {file} and connect again."
 files = ["apps/desktop/src/rdp_view.rs"]
+
+[msg.716adfb3045cf3e0]
+kind = "safety"
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
+files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.7184d1e63db9daf7]
 kind = "plain"
@@ -12045,12 +12060,6 @@ kind = "plain"
 src = "ZMODEM: Receiving… (waiting for the remote program)"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
-[msg.977afe70ced942d5]
-kind = "plain"
-src_one = "{n} saved password(s) were not imported: add them as credentials."
-src_other = "{n} saved password(s) were not imported: add them as credentials."
-files = ["apps/desktop/src/import_view.rs"]
-
 [msg.97995f4ff82487b9]
 kind = "plain"
 src = "Reading key files…"
@@ -12619,6 +12628,11 @@ files = ["apps/desktop/src/update_view.rs"]
 kind = "plain"
 src = "Make PROD canary"
 files = ["apps/desktop/src/run_on_view.rs"]
+
+[msg.9e6d1251e1e7212f]
+kind = "plain"
+src = "Filter keyboard shortcuts"
+files = ["apps/desktop/src/workspace.rs"]
 
 [msg.9ea8896e39f270d2]
 kind = "plain"
@@ -13930,6 +13944,11 @@ kind = "plain"
 src = "This is a container with its own limits ({limits}). The figures are the whole machine's."
 files = ["apps/desktop/src/sidebar_monitor.rs"]
 
+[msg.ae9d645856ccf9af]
+kind = "plain"
+src = "Keyboard shortcuts"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.aea559ff11a904dc]
 kind = "plain"
 src = "proxy command: type the program and its arguments"
@@ -14174,6 +14193,12 @@ kind = "button"
 ctx = "toast action"
 src = "Show"
 files = ["apps/desktop/src/toasts.rs"]
+
+[msg.b16ec8049670f247]
+kind = "plain"
+src_one = "{n} saved password in the file was not read: add it as a credential."
+src_other = "{n} saved passwords in the file were not read: add them as credentials."
+files = ["apps/desktop/src/import_view.rs"]
 
 [msg.b17d1737d1a81a0c]
 kind = "plain"
@@ -15004,11 +15029,6 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
 kind = "safety"
 src = "Couldn't save the trusted certificate: {e}"
 files = ["apps/desktop/src/ftp_conn.rs", "apps/desktop/src/rdp_view.rs", "apps/desktop/src/vnc_view.rs"]
-
-[msg.bbcce27ce0e8899d]
-kind = "safety"
-src = "Fill code for {target}"
-files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.bbd3d2e66e2440fb]
 kind = "button"
@@ -15962,11 +15982,6 @@ kind = "plain"
 src = "If the log file exists"
 files = ["apps/desktop/src/settings_page.rs"]
 
-[msg.c7403bb1fe4f7845]
-kind = "safety"
-src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
-files = ["apps/desktop/src/session_editor/code.rs"]
-
 [msg.c740964f5e3045c7]
 kind = "plain"
 src = "None (type it)"
@@ -16003,6 +16018,11 @@ kind = "plain"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 files = ["apps/desktop/src/drag_out.rs"]
+
+[msg.c7900868164cca2e]
+kind = "safety"
+src = "Send code for {target}"
+files = ["apps/desktop/src/auth_card.rs"]
 
 [msg.c79152844b067dbc]
 kind = "plain"
@@ -16925,6 +16945,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "Deploy the public key “{name}”"
 files = ["apps/desktop/src/keys_view.rs"]
+
+[msg.d260871df51b9e04]
+kind = "safety"
+src = "Delete the exported file afterwards: with the master password, anyone can read the passwords in it."
+files = ["apps/desktop/src/moba_passwords.rs"]
 
 [msg.d26a4a556846a33d]
 kind = "plain"
@@ -18369,6 +18394,12 @@ kind = "plain"
 src = "Open a terminal tab first."
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.e3beb341b24507c6]
+kind = "plain"
+ctx = "palette group"
+src = "Settings"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.e3cd9938d724c4fe]
 kind = "safety"
 src_one = "Removed {n} line; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
@@ -19405,6 +19436,11 @@ kind = "plain"
 src = "The log folder can't be the home folder itself: choose a folder inside it."
 files = ["apps/desktop/src/app_settings.rs"]
 
+[msg.ef0e5af5ab1a4619]
+kind = "plain"
+src = "No shortcut matches."
+files = ["apps/desktop/src/workspace.rs"]
+
 [msg.ef15065e2dd591a5]
 kind = "plain"
 ctx = "list name"
@@ -19488,11 +19524,6 @@ files = ["apps/desktop/src/keys_view.rs"]
 kind = "button"
 src = "Write in place"
 files = ["apps/desktop/src/commander.rs"]
-
-[msg.f0506e1d12205321]
-kind = "safety"
-src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
-files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.f08278ac7719b471]
 kind = "button"
@@ -19676,6 +19707,11 @@ files = ["apps/desktop/src/edit_guard.rs"]
 kind = "plain"
 src = "The text is longer than {kb} KB or {n} lines."
 files = ["apps/desktop/src/snippet_sheet.rs"]
+
+[msg.f2abdb814a247bdb]
+kind = "plain"
+src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
+files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.f2c10916dd6a527c]
 kind = "plain"
@@ -20378,11 +20414,6 @@ files = ["apps/desktop/src/rdp_view.rs"]
 kind = "safety"
 src = "Check this address before opening it"
 files = ["apps/desktop/src/terminal_view.rs"]
-
-[msg.fa5db76d22f2c222]
-kind = "plain"
-src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
-files = ["apps/desktop/src/session_editor/code.rs"]
 
 [msg.fa6f52a2e985f65e]
 kind = "button"

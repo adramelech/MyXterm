@@ -1002,6 +1002,12 @@ impl Render for MobaSheet {
                         },
                     ));
                 }
+                if self.from_reg {
+                    body = body.child(line(
+                        tr!(safety, "Delete the exported file afterwards: with the master password, anyone can read the passwords in it.").into(),
+                        color::TEXT_SECONDARY,
+                    ));
+                }
                 let prod = p.prod_sessions();
                 if prod > 0 {
                     body = body.child(crate::rdp_view::checkbox(

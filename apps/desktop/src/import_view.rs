@@ -278,7 +278,7 @@ pub(super) fn summary_lines(
     } else if p.passwords > 0 {
         trn!(
             n = p.passwords,
-            one = "{n} saved password in the file was not read: add them as credentials.",
+            one = "{n} saved password in the file was not read: add it as a credential.",
             other = "{n} saved passwords in the file were not read: add them as credentials."
         )
     } else {
@@ -581,8 +581,8 @@ impl Workspace {
                 } else if passwords > 0 {
                     trn!(
                         n = passwords,
-                        one = "{n} saved password(s) were not imported: add them as credentials.",
-                        other = "{n} saved password(s) were not imported: add them as credentials."
+                        one = "{n} saved password was not imported: add it as a credential.",
+                        other = "{n} saved passwords were not imported: add them as credentials."
                     )
                 } else {
                     tr!("No saved passwords were read.").to_string()

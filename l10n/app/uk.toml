@@ -1418,6 +1418,11 @@ src = "entry path in the database, e.g. Network/core-switch"
 tgt = "шлях запису в базі даних, наприклад Network/core-switch"
 draft = "machine"
 
+[msg.11f37eefe408111c]
+src = "Set up for {who}. The sign-in card offers “Send code”; nothing is sent without that press."
+tgt = "Налаштовано для {who}. На картці входу буде «Надіслати код»; без натискання нічого не надсилається."
+draft = "machine"
+
 [msg.120760d40948b3d9]
 src = "The file as the host returned it at {time}. MyXterm does not judge it."
 tgt = "Файл, яким його повернув хост о {time}. MyXterm не оцінює його."
@@ -1613,6 +1618,11 @@ draft = "machine"
 [msg.149833e59e640843]
 src = "Type {expected} exactly as shown, capitals included."
 tgt = "Введіть {expected} точно так, як показано, з урахуванням великих літер."
+draft = "machine"
+
+[msg.14a39c18dbda1921]
+src = "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."
+tgt = "Enter не довіряє цьому ключу: під час підключення в цій панелі вже натискали клавішу."
 draft = "machine"
 
 [msg.14adc2f11ccb13d7]
@@ -4799,14 +4809,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "sidebar, side, left, right, sessions, panel, width"
 tgt = "бічна панель, бік, ліворуч, праворуч, сеанси, панель, ширина"
-draft = "machine"
-
-[msg.3b4bc520c9f268cc]
-src_one = "{n} saved password in the file was not read: add them as credentials."
-src_other = "{n} saved passwords in the file were not read: add them as credentials."
-tgt_one = "{n} збережений пароль у файлі не прочитано: додайте його як облікові дані."
-tgt_few = "{n} збережені паролі у файлі не прочитано: додайте їх як облікові дані."
-tgt_many = "{n} збережених паролів у файлі не прочитано: додайте їх як облікові дані."
 draft = "machine"
 
 [msg.3b4ea5c604e6bd52]
@@ -8944,6 +8946,14 @@ src = "This version has a known security issue. Nothing will restart unless you 
 tgt = "У цій версії є відома проблема безпеки. Нічого не перезапуститься, доки ви самі цього не оберете."
 draft = "machine"
 
+[msg.6ea9da92e77e21f7]
+src_one = "{n} saved password was not imported: add it as a credential."
+src_other = "{n} saved passwords were not imported: add them as credentials."
+tgt_one = "{n} збережений пароль не імпортовано: додайте його як облікові дані."
+tgt_few = "{n} збережені паролі не імпортовано: додайте їх як облікові дані."
+tgt_many = "{n} збережених паролів не імпортовано: додайте їх як облікові дані."
+draft = "machine"
+
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "Якщо на цьому сервері нічого не змінювали навмисно, можливо, щось у мережі втручається: скасуйте. Продовжуйте, лише якщо знаєте, що сервер переналаштували."
@@ -9140,6 +9150,11 @@ draft = "machine"
 [msg.716555531dda1aba]
 src = "If the server's certificate was replaced on purpose, remove the line “rdp {address}” from {file} and connect again."
 tgt = "Якщо сертифікат сервера було замінено навмисно, видаліть рядок «rdp {address}» із {file} і підключіться знову."
+draft = "machine"
+
+[msg.716adfb3045cf3e0]
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
+tgt = "Коди надсилаються лише на {who}, лише хосту з цим ключем і лише коли ви натиснете «Надіслати код»:"
 draft = "machine"
 
 [msg.7184d1e63db9daf7]
@@ -12088,14 +12103,6 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM: отримання… (очікування віддаленої програми)"
 draft = "machine"
 
-[msg.977afe70ced942d5]
-src_one = "{n} saved password(s) were not imported: add them as credentials."
-src_other = "{n} saved password(s) were not imported: add them as credentials."
-tgt_one = "{n} збережений пароль не імпортовано: додайте його як облікові дані."
-tgt_few = "{n} збережені паролі не імпортовано: додайте їх як облікові дані."
-tgt_many = "{n} збережених паролів не імпортовано: додайте їх як облікові дані."
-draft = "machine"
-
 [msg.97995f4ff82487b9]
 src = "Reading key files…"
 tgt = "Читання файлів ключів…"
@@ -12673,6 +12680,11 @@ draft = "machine"
 [msg.9e6992cc7de970ac]
 src = "Make PROD canary"
 tgt = "Зробити PROD canary"
+draft = "machine"
+
+[msg.9e6d1251e1e7212f]
+src = "Filter keyboard shortcuts"
+tgt = "Фільтр сполучень клавіш"
 draft = "machine"
 
 [msg.9ea8896e39f270d2]
@@ -14001,6 +14013,11 @@ src = "This is a container with its own limits ({limits}). The figures are the w
 tgt = "Це контейнер із власними обмеженнями ({limits}). Цифри стосуються всієї машини."
 draft = "machine"
 
+[msg.ae9d645856ccf9af]
+src = "Keyboard shortcuts"
+tgt = "Сполучення клавіш"
+draft = "machine"
+
 [msg.aea559ff11a904dc]
 src = "proxy command: type the program and its arguments"
 tgt = "команда проксі: введіть програму та її аргументи"
@@ -14245,6 +14262,14 @@ draft = "machine"
 ctx = "toast action"
 src = "Show"
 tgt = "Показати"
+draft = "machine"
+
+[msg.b16ec8049670f247]
+src_one = "{n} saved password in the file was not read: add it as a credential."
+src_other = "{n} saved passwords in the file were not read: add them as credentials."
+tgt_one = "{n} збережений пароль у файлі не прочитано: додайте його як облікові дані."
+tgt_few = "{n} збережені паролі у файлі не прочитано: додайте їх як облікові дані."
+tgt_many = "{n} збережених паролів у файлі не прочитано: додайте їх як облікові дані."
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]
@@ -15060,11 +15085,6 @@ draft = "machine"
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "Не вдалося зберегти довірений сертифікат: {e}"
-draft = "machine"
-
-[msg.bbcce27ce0e8899d]
-src = "Fill code for {target}"
-tgt = "Підставити код для {target}"
 draft = "machine"
 
 [msg.bbd3d2e66e2440fb]
@@ -16029,11 +16049,6 @@ src = "If the log file exists"
 tgt = "Якщо файл журналу існує"
 draft = "machine"
 
-[msg.c7403bb1fe4f7845]
-src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
-tgt = "Коди надсилаються лише на {who}, лише хосту з цим ключем і лише коли ви натиснете «Підставити код»:"
-draft = "machine"
-
 [msg.c740964f5e3045c7]
 src = "None (type it)"
 tgt = "Немає (введіть)"
@@ -16064,6 +16079,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Перетягування файлів із MyXterm у Linux поки не підтримується."
+draft = "machine"
+
+[msg.c7900868164cca2e]
+src = "Send code for {target}"
+tgt = "Надіслати код для {target}"
 draft = "machine"
 
 [msg.c79152844b067dbc]
@@ -16986,6 +17006,11 @@ draft = "machine"
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "Розгорнути відкритий ключ «{name}»"
+draft = "machine"
+
+[msg.d260871df51b9e04]
+src = "Delete the exported file afterwards: with the master password, anyone can read the passwords in it."
+tgt = "Потім видаліть експортований файл: знаючи майстер-пароль, будь-хто прочитає паролі з нього."
 draft = "machine"
 
 [msg.d26a4a556846a33d]
@@ -18431,6 +18456,12 @@ src = "Open a terminal tab first."
 tgt = "Спершу відкрийте вкладку терміналу."
 draft = "machine"
 
+[msg.e3beb341b24507c6]
+ctx = "palette group"
+src = "Settings"
+tgt = "Налаштування"
+draft = "machine"
+
 [msg.e3cd9938d724c4fe]
 src_one = "Removed {n} line; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 src_other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
@@ -19465,6 +19496,11 @@ src = "The log folder can't be the home folder itself: choose a folder inside it
 tgt = "Папка журналів не може збігатися з домашньою папкою: виберіть папку всередині неї."
 draft = "machine"
 
+[msg.ef0e5af5ab1a4619]
+src = "No shortcut matches."
+tgt = "Нічого не знайдено."
+draft = "machine"
+
 [msg.ef15065e2dd591a5]
 ctx = "list name"
 src = "Font"
@@ -19542,11 +19578,6 @@ draft = "machine"
 [msg.f02974ae36e399fa]
 src = "Remove every entry for {name}"
 tgt = "Вилучити всі записи для {name}"
-draft = "machine"
-
-[msg.f0506e1d12205321]
-src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
-tgt = "Налаштовано для {who}. На картці входу буде «Підставити код»; без натискання нічого не надсилається."
 draft = "machine"
 
 [msg.f08278ac7719b471]
@@ -19736,6 +19767,11 @@ draft = "machine"
 [msg.f29fa9176e55c155]
 src = "The text is longer than {kb} KB or {n} lines."
 tgt = "Текст довший за {kb} КБ або {n} рядків."
+draft = "machine"
+
+[msg.f2abdb814a247bdb]
+src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
+tgt = "Налаштовано для {user}@{host}. На картці входу буде «Надіслати код»."
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -20444,11 +20480,6 @@ draft = "machine"
 [msg.fa4dbe3e032d8f29]
 src = "Check this address before opening it"
 tgt = "Перевірте цю адресу, перш ніж відкривати її"
-draft = "machine"
-
-[msg.fa5db76d22f2c222]
-src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
-tgt = "Налаштовано для {user}@{host}. На картці входу буде «Підставити код»."
 draft = "machine"
 
 [msg.fa6f52a2e985f65e]

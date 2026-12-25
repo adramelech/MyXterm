@@ -144,7 +144,7 @@ impl SessionEditor {
                     this.code.notice = Some((
                         tr!(
                             safety,
-                            "Set up for {who}. The sign-in card offers \u{201c}Fill code\u{201d}; nothing is sent without that press.",
+                            "Set up for {who}. The sign-in card offers \u{201c}Send code\u{201d}; nothing is sent without that press.",
                             who = who
                         ),
                         false,
@@ -253,7 +253,7 @@ impl SessionEditor {
                 .child(line(
                     tr!(
                         safety,
-                        "Codes go only to {who}, only to a host with this key, and only when you press \u{201c}Fill code\u{201d}:",
+                        "Codes go only to {who}, only to a host with this key, and only when you press \u{201c}Send code\u{201d}:",
                         who = who
                     ),
                     color::TEXT_SECONDARY,
@@ -368,7 +368,7 @@ impl SessionEditor {
             )
             .child(line(
                 if set {
-                    tr!("Set up for {user}@{host}. The sign-in card offers \u{201c}Fill code\u{201d}.", user = to.0, host = to.1)
+                    tr!("Set up for {user}@{host}. The sign-in card offers \u{201c}Send code\u{201d}.", user = to.0, host = to.1)
                 } else {
                     tr!("For servers that ask for a code from an authenticator app: the sign-in card can fill it in when you press a button.").into()
                 },

@@ -1372,6 +1372,11 @@ src = "entry path in the database, e.g. Network/core-switch"
 tgt = "数据库中的条目路径，例如 Network/core-switch"
 draft = "machine"
 
+[msg.11f37eefe408111c]
+src = "Set up for {who}. The sign-in card offers “Send code”; nothing is sent without that press."
+tgt = "已为 {who} 设置。登录卡片会提供“发送验证码”；不按下按钮就不会发送任何内容。"
+draft = "machine"
+
 [msg.120760d40948b3d9]
 src = "The file as the host returned it at {time}. MyXterm does not judge it."
 tgt = "主机在 {time} 返回的文件。MyXterm 不对其作出判断。"
@@ -1563,6 +1568,11 @@ draft = "machine"
 [msg.149833e59e640843]
 src = "Type {expected} exactly as shown, capitals included."
 tgt = "请完全按所示输入 {expected}，包括大小写。"
+draft = "machine"
+
+[msg.14a39c18dbda1921]
+src = "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."
+tgt = "按 Enter 不会信任此密钥：连接过程中已在此窗格按过其他键。"
 draft = "machine"
 
 [msg.14adc2f11ccb13d7]
@@ -4691,12 +4701,6 @@ draft = "machine"
 ctx = "setting search words"
 src = "sidebar, side, left, right, sessions, panel, width"
 tgt = "侧边栏, 侧, 左, 右, 会话, 面板, 宽度"
-draft = "machine"
-
-[msg.3b4bc520c9f268cc]
-src_one = "{n} saved password in the file was not read: add them as credentials."
-src_other = "{n} saved passwords in the file were not read: add them as credentials."
-tgt_other = "文件中有 {n} 个已保存的密码未被读取：请将其添加为凭据。"
 draft = "machine"
 
 [msg.3b4ea5c604e6bd52]
@@ -8746,6 +8750,12 @@ src = "This version has a known security issue. Nothing will restart unless you 
 tgt = "此版本存在已知的安全问题。除非你选择，否则不会重启任何内容。"
 draft = "machine"
 
+[msg.6ea9da92e77e21f7]
+src_one = "{n} saved password was not imported: add it as a credential."
+src_other = "{n} saved passwords were not imported: add them as credentials."
+tgt_other = "有 {n} 个已保存的密码未导入：请将其添加为凭据。"
+draft = "machine"
+
 [msg.6eb1e9296ba976a3]
 src = "If nothing was changed on that server on purpose, something on the network may be interfering: cancel. Continue only if you know the server was reconfigured."
 tgt = "如果没有人有意更改该服务器，网络上可能有东西在干扰：请取消。只有在你确定服务器已被重新配置时才继续。"
@@ -8938,6 +8948,11 @@ draft = "machine"
 [msg.716555531dda1aba]
 src = "If the server's certificate was replaced on purpose, remove the line “rdp {address}” from {file} and connect again."
 tgt = "如果服务器证书是有意更换的，请从 {file} 中删除“rdp {address}”这一行，然后重新连接。"
+draft = "machine"
+
+[msg.716adfb3045cf3e0]
+src = "Codes go only to {who}, only to a host with this key, and only when you press “Send code”:"
+tgt = "验证码只会发送到 {who}、只发送给持有此密钥的主机，并且只在您按下“发送验证码”时发送："
 draft = "machine"
 
 [msg.7184d1e63db9daf7]
@@ -11840,12 +11855,6 @@ src = "ZMODEM: Receiving… (waiting for the remote program)"
 tgt = "ZMODEM：正在接收…（等待远程程序）"
 draft = "machine"
 
-[msg.977afe70ced942d5]
-src_one = "{n} saved password(s) were not imported: add them as credentials."
-src_other = "{n} saved password(s) were not imported: add them as credentials."
-tgt_other = "有 {n} 个已保存的密码未导入：请将其添加为凭据。"
-draft = "machine"
-
 [msg.97995f4ff82487b9]
 src = "Reading key files…"
 tgt = "正在读取密钥文件…"
@@ -12413,6 +12422,11 @@ draft = "machine"
 [msg.9e6992cc7de970ac]
 src = "Make PROD canary"
 tgt = "设为 PROD 金丝雀"
+draft = "machine"
+
+[msg.9e6d1251e1e7212f]
+src = "Filter keyboard shortcuts"
+tgt = "筛选键盘快捷键"
 draft = "machine"
 
 [msg.9ea8896e39f270d2]
@@ -13705,6 +13719,11 @@ src = "This is a container with its own limits ({limits}). The figures are the w
 tgt = "这是一个有自己限制的容器（{limits}）。数字是整台机器的。"
 draft = "machine"
 
+[msg.ae9d645856ccf9af]
+src = "Keyboard shortcuts"
+tgt = "键盘快捷键"
+draft = "machine"
+
 [msg.aea559ff11a904dc]
 src = "proxy command: type the program and its arguments"
 tgt = "代理命令：请输入程序及其参数"
@@ -13943,6 +13962,12 @@ draft = "machine"
 ctx = "toast action"
 src = "Show"
 tgt = "显示"
+draft = "machine"
+
+[msg.b16ec8049670f247]
+src_one = "{n} saved password in the file was not read: add it as a credential."
+src_other = "{n} saved passwords in the file were not read: add them as credentials."
+tgt_other = "文件中有 {n} 个已保存的密码未被读取：请将其添加为凭据。"
 draft = "machine"
 
 [msg.b17d1737d1a81a0c]
@@ -14748,11 +14773,6 @@ draft = "machine"
 [msg.bbc3afed5d915704]
 src = "Couldn't save the trusted certificate: {e}"
 tgt = "无法保存受信任的证书：{e}"
-draft = "machine"
-
-[msg.bbcce27ce0e8899d]
-src = "Fill code for {target}"
-tgt = "为 {target} 填写验证码"
 draft = "machine"
 
 [msg.bbd3d2e66e2440fb]
@@ -15701,11 +15721,6 @@ src = "If the log file exists"
 tgt = "日志文件已存在时"
 draft = "machine"
 
-[msg.c7403bb1fe4f7845]
-src = "Codes go only to {who}, only to a host with this key, and only when you press “Fill code”:"
-tgt = "验证码只会发送到 {who}、只发送给持有此密钥的主机，并且只在您按下“填写验证码”时发送："
-draft = "machine"
-
 [msg.c740964f5e3045c7]
 src = "None (type it)"
 tgt = "无（手动输入）"
@@ -15736,6 +15751,11 @@ draft = "machine"
 ctx = "drag out notice"
 src = "Dragging files out of MyXterm isn't supported on Linux yet."
 tgt = "Linux 上暂不支持把文件从 MyXterm 拖出。"
+draft = "machine"
+
+[msg.c7900868164cca2e]
+src = "Send code for {target}"
+tgt = "为 {target} 发送验证码"
 draft = "machine"
 
 [msg.c79152844b067dbc]
@@ -16638,6 +16658,11 @@ draft = "machine"
 [msg.d25362889386a913]
 src = "Deploy the public key “{name}”"
 tgt = "部署公钥“{name}”"
+draft = "machine"
+
+[msg.d260871df51b9e04]
+src = "Delete the exported file afterwards: with the master password, anyone can read the passwords in it."
+tgt = "之后请删除导出的文件：任何人只要有主密码，就能读取其中的密码。"
 draft = "machine"
 
 [msg.d26a4a556846a33d]
@@ -18053,6 +18078,12 @@ src = "Open a terminal tab first."
 tgt = "请先打开一个终端标签页。"
 draft = "machine"
 
+[msg.e3beb341b24507c6]
+ctx = "palette group"
+src = "Settings"
+tgt = "设置"
+draft = "machine"
+
 [msg.e3cd9938d724c4fe]
 src_one = "Removed {n} line; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
 src_other = "Removed {n} lines; the previous file is kept next to it with .old added to its name. A host with no other entry left is offered as a first use on its next connection."
@@ -19067,6 +19098,11 @@ src = "The log folder can't be the home folder itself: choose a folder inside it
 tgt = "日志文件夹不能是主目录本身：请选择其中的一个文件夹。"
 draft = "machine"
 
+[msg.ef0e5af5ab1a4619]
+src = "No shortcut matches."
+tgt = "没有匹配的快捷键。"
+draft = "machine"
+
 [msg.ef15065e2dd591a5]
 ctx = "list name"
 src = "Font"
@@ -19144,11 +19180,6 @@ draft = "machine"
 [msg.f02974ae36e399fa]
 src = "Remove every entry for {name}"
 tgt = "移除 {name} 的所有条目"
-draft = "machine"
-
-[msg.f0506e1d12205321]
-src = "Set up for {who}. The sign-in card offers “Fill code”; nothing is sent without that press."
-tgt = "已为 {who} 设置。登录卡片会提供“填写验证码”；不按下按钮就不会发送任何内容。"
 draft = "machine"
 
 [msg.f08278ac7719b471]
@@ -19332,6 +19363,11 @@ draft = "machine"
 [msg.f29fa9176e55c155]
 src = "The text is longer than {kb} KB or {n} lines."
 tgt = "文本超过 {kb} KB 或 {n} 行。"
+draft = "machine"
+
+[msg.f2abdb814a247bdb]
+src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
+tgt = "已为 {user}@{host} 设置。登录卡片会提供“发送验证码”。"
 draft = "machine"
 
 [msg.f2c10916dd6a527c]
@@ -20024,11 +20060,6 @@ draft = "machine"
 [msg.fa4dbe3e032d8f29]
 src = "Check this address before opening it"
 tgt = "打开前请检查此地址"
-draft = "machine"
-
-[msg.fa5db76d22f2c222]
-src = "Set up for {user}@{host}. The sign-in card offers “Fill code”."
-tgt = "已为 {user}@{host} 设置。登录卡片会提供“填写验证码”。"
 draft = "machine"
 
 [msg.fa6f52a2e985f65e]

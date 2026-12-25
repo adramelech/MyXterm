@@ -52,6 +52,7 @@ mod files_auto;
 mod files_menu;
 mod files_panel;
 mod handover;
+mod held_key;
 mod host_index;
 #[cfg(test)]
 mod host_index_reference;
@@ -134,6 +135,7 @@ actions!(
         NextTab,
         PrevTab,
         OpenAbout,
+        ShowShortcuts,
         QuickConnect,
         Copy,
         Paste,
@@ -487,12 +489,12 @@ fn menus(cx: &mut App) {
         MenuItem::action(tr!("Quit MyXterm"), Quit),
     ])];
     for name in palette::MENUS {
-        if name == palette::HELP {
-            continue; // About is in the app menu on macOS
-        }
         let items: Vec<MenuItem> = cmds
             .iter()
-            .filter(|c| c.section == name && c.menu)
+            // These two are in the app menu on macOS.
+            .filter(|c| {
+                c.section == name && c.menu && !["a-about", "a-check-updates"].contains(&c.id)
+            })
             .map(|c| MenuItem::Action {
                 name: c.label.into(),
                 action: (c.action)(),

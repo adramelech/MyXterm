@@ -352,7 +352,7 @@ pub struct AuthPane {
     /// The card's buttons, in order, as Tab stops after the fields and the checkbox (RC1 S7.04: Tab never reached
     /// them). Enter or Space on a focused button presses that button and nothing else.
     button_focus: [FocusHandle; 3],
-    /// "Fill code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
+    /// "Send code" and "Send saved password" ([`myxterm_sshterm::CodeOffer`]).
     code_focus: [FocusHandle; 2],
     /// Where focus goes back after a card is answered.
     terminal_focus: FocusHandle,
@@ -605,6 +605,11 @@ impl AuthPane {
     /// session (nor with "Always type the fingerprint"), nothing typed in this attempt, and not right behind another
     /// card.
     fn may_default(&self, cx: &App) -> bool {
+        !self.key_pressed && self.may_default_untouched(cx)
+    }
+
+    /// [`Self::may_default`] apart from the keys pressed in this attempt.
+    fn may_default_untouched(&self, cx: &App) -> bool {
         let Some(a) = &self.active else { return false };
         let Ask::Ssh(p) = &a.card.ask else {
             return false;
@@ -612,7 +617,7 @@ impl AuthPane {
         matches!(p.kind, PromptKind::HostKey { .. })
             // Asked about a key that isn't verified yet. `host_key_first_use` speaks of the questions after it.
             && p.host_key_status.is_none()
-            && !(self.prod || self.inline || self.key_pressed || a.follows)
+            && !(self.prod || self.inline || a.follows)
             && !crate::host_key_rule::HostKeyRule::of(cx).types(&p.hop.host, p.hop.port)
     }
 
@@ -1283,7 +1288,7 @@ fn unix_now() -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
-/// The card shows "Fill code", ready to be pressed.
+/// The card shows "Send code", ready to be pressed.
 fn fills(o: &myxterm_sshterm::CodeOffer) -> bool {
     !o.target.is_empty() && o.available_at.is_none()
 }
@@ -1334,7 +1339,7 @@ impl AuthPane {
             row = row.child(
                 button(
                     "code-fill",
-                    tr!(safety, "Fill code for {target}", target = o.target),
+                    tr!(safety, "Send code for {target}", target = o.target),
                     &self.code_focus[0],
                 )
                 .on_click(Self::press(cx, |p, w, cx| {
@@ -1535,6 +1540,10 @@ impl AuthPane {
                     )))
                     .body(kv(tr!(ctx = "host key card", "Key type"), algorithm.clone(), color::TEXT))
                     .body(kv(tr!(ctx = "host key card", "Fingerprint"), fingerprint.clone(), color::TEXT))
+                    .body_some((self.key_pressed && self.may_default_untouched(cx)).then(|| {
+                        note_line(tr!(safety, "Enter doesn't trust this key: another key was pressed in this pane while it was connecting."))
+                            .debug_selector(|| "auth-key-pressed".into())
+                    }))
                     .footer(self.buttons(cx))
                     .footer(hint(if self.has_default(cx) { tr!(
                         safety,

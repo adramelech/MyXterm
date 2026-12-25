@@ -613,6 +613,8 @@ pub struct TerminalView {
     link: Link,
     /// key_down already gave this keystroke to the reconnect bar (so the committed-text path skips it).
     bar_key_taken: bool,
+    /// Repeats of the key that put a command in are dropped.
+    held_key: crate::held_key::HeldKey,
     /// The reconnect bar's buttons (Reconnect, Duplicate, Close) as Tab stops (RC1 S7.04).
     bar_focus: [FocusHandle; 3],
     /// The pane's session log (TERM-014).
@@ -1304,6 +1306,7 @@ impl TerminalView {
             link: Link::default(),
             environment: None,
             bar_key_taken: false,
+            held_key: Default::default(),
             bar_focus: [cx.focus_handle(), cx.focus_handle(), cx.focus_handle()],
             log: None,
             resize_held: false,
@@ -3097,6 +3100,10 @@ impl TerminalView {
             // Focus is in a child (the find bar): its keys must never reach the PTY.
             return;
         }
+        if self.held_key.drops(ev.is_held, std::time::Instant::now()) {
+            cx.stop_propagation();
+            return;
+        }
         // While connecting: a key pressed here may be meant for the shell, so no card gets a default button.
         if let Some(auth) = self.auth.clone().filter(|a| a.read(cx).blocks_input()) {
             auth.update(cx, |a, cx| a.key_was_pressed(cx));
@@ -3187,6 +3194,8 @@ impl TerminalView {
             // A held E (repeats) doesn't open the editor and type into line 1.
             let can_edit = p.editable.is_some() && !k.modifiers.modified() && !ev.is_held;
             match k.key.as_str() {
+                // A held Enter is not an answer.
+                "enter" if ev.is_held => {}
                 "enter" => {
                     let (text, mirrored, mouse) = (p.text.clone(), p.mirrored, p.mouse);
                     self.pending_paste = None;
@@ -4681,6 +4690,7 @@ impl TerminalView {
                 "That terminal can't take input right now: nothing was inserted."
             ));
         }
+        self.held_key.arm();
         self.paste_text(Some(text.to_string()), cx);
         Ok(())
     }
@@ -6373,6 +6383,9 @@ impl Render for TerminalView {
                     .track_focus(&self.focus)
                     .key_context(terminal_key_context(ctrl_page_tabs(), alt_digit_tabs()))
                     .on_key_down(cx.listener(Self::key_down))
+                    .on_key_up(cx.listener(|v, _: &gpui::KeyUpEvent, _, _| {
+                        v.held_key.key_up(std::time::Instant::now())
+                    }))
                     .on_mouse_down(MouseButton::Left, cx.listener(Self::mouse_down))
                     .on_mouse_move(cx.listener(Self::mouse_move))
                     .on_mouse_up(MouseButton::Left, cx.listener(Self::mouse_up))
@@ -10195,6 +10208,8 @@ mod type_ahead_tests {
             settle(cx);
             cx.executor().advance_clock(Duration::from_millis(1_100));
             cx.run_until_parked();
+            let why = cx.debug_bounds("auth-key-pressed").is_some();
+            assert_eq!(why, touched, "the card says why Enter does nothing");
             cx.simulate_keystrokes("enter");
             cx.run_until_parked();
             let trusted = matches!(reply.try_recv(), Ok(myxterm_sshterm::Reply::TrustAndSave));
@@ -12289,6 +12304,46 @@ mod command_history_tests {
         settle(cx);
         assert_eq!(wire.text(), "git status", "inserted, not run");
         assert!(closed.get());
+    }
+
+    /// UI_BATCH_0.1.6_R1 M1: the Enter that chose a command, still held, neither runs it nor answers the paste card.
+    #[gpui::test]
+    fn a_held_enter_never_runs_what_it_put_in(cx: &mut TestAppContext) {
+        let (term, wire, tx, cx) = pane(cx);
+        tx.try_send(connected()).expect("queue");
+        settle(cx);
+        cx.update(|window, cx| window.focus(&term.focus_handle(cx), cx));
+        let enter = |held: bool, cx: &mut gpui::VisualTestContext| {
+            cx.simulate_event(gpui::KeyDownEvent {
+                keystroke: gpui::Keystroke::parse("enter").expect("key"),
+                is_held: held,
+                prefer_character_input: false,
+            });
+            settle(cx);
+        };
+        term.update(cx, |t, cx| {
+            t.insert_command("uptime", cx).expect("inserted")
+        });
+        settle(cx);
+        enter(true, cx);
+        enter(true, cx);
+        assert_eq!(wire.text(), "uptime", "still not run");
+        enter(false, cx);
+        assert_eq!(wire.text(), "uptime\r", "a fresh Enter runs it");
+        term.update(cx, |t, cx| t.insert_command("a\nb", cx).expect("asked"));
+        settle(cx);
+        enter(true, cx);
+        assert!(
+            term.read_with(cx, |t, _| t.pending_paste.is_some()),
+            "the card stays"
+        );
+        assert_eq!(wire.text(), "uptime\r");
+        // A card from anywhere else: a held Enter isn't an answer either.
+        term.update(cx, |t, _| t.held_key = Default::default());
+        enter(true, cx);
+        assert!(term.read_with(cx, |t, _| t.pending_paste.is_some()));
+        enter(false, cx);
+        assert!(term.read_with(cx, |t, _| t.pending_paste.is_none()));
     }
 
     /// A pane that has ended takes nothing from the sheet.
