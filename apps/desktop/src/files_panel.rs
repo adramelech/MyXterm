@@ -20,15 +20,16 @@ use crate::file_conn::{
     ConflictCard, Conn, ConnEvent, FileConn, HISTORY_SHOWN, Outcome, TransferModel,
 };
 use crate::file_list::{
-    Columns, FileList, ListHost, MONO_CHAR_PX, Side, UI_CHAR_PX, crumbs, display_name, fit_crumbs,
-    human_size, middle_ellipsis, modified_label, now_secs, path_ellipsis, perms_label, tail_cols,
+    Columns, FileList, ListHost, MONO_CHAR_PX, Side, crumbs, display_name, fit_crumbs, human_size,
+    middle_ellipsis, modified_label, now_secs, path_ellipsis, perms_label,
 };
 use crate::files_menu::{Facts, FileAct, FileRow, MenuFor};
+use crate::text_input::{InputEvent, TextInput};
 use crate::theme::{self, c, color, size};
 use crate::workspace::{keycap, plate};
 use gpui::{
     AnyView, App, ClipboardItem, Context, DragMoveEvent, Entity, ExternalPaths, FocusHandle,
-    FontWeight, KeyDownEvent, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
+    Focusable, FontWeight, KeyDownEvent, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent,
     PathPromptOptions, SharedString, Subscription, Task, Window, canvas, div, prelude::*, px,
     relative, uniform_list,
 };
@@ -41,7 +42,6 @@ use myxterm_terminal::{WorkingDir, same_host};
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
-use unicode_width::UnicodeWidthStr;
 
 const HEADER_H: f32 = 36.0;
 const BAR_H: f32 = 28.0;
@@ -62,23 +62,6 @@ pub(crate) mod keys {
     pub const PERMISSIONS: &str = if MAC { "cmd-i" } else { "ctrl-i" };
     pub const DELETE: &str = if MAC { "cmd-backspace" } else { "delete" };
     pub const SELECT_ALL: &str = if MAC { "cmd-a" } else { "ctrl-a" };
-    /// Clipboard keys inside a text field (BUG-057). Off macOS also the app's Ctrl+Shift chords and the
-    /// Ctrl/Shift+Insert, Shift+Delete conventions.
-    pub const FIELD_COPY: &[&str] = if MAC {
-        &["cmd-c"]
-    } else {
-        &["ctrl-c", "ctrl-shift-c", "ctrl-insert"]
-    };
-    pub const FIELD_CUT: &[&str] = if MAC {
-        &["cmd-x"]
-    } else {
-        &["ctrl-x", "shift-delete"]
-    };
-    pub const FIELD_PASTE: &[&str] = if MAC {
-        &["cmd-v"]
-    } else {
-        &["ctrl-v", "ctrl-shift-v", "shift-insert"]
-    };
     // The same keys as one text, for the right-click menu.
     pub const REFRESH_TEXT: &str = if MAC { "⌘R" } else { "Ctrl+R" }; // l10n: not-ui key caps
     pub const NEW_FOLDER_TEXT: &str = if MAC { "⇧⌘N" } else { "Ctrl+Shift+N" }; // l10n: not-ui key caps
@@ -104,14 +87,6 @@ pub(crate) mod keys {
     } else {
         &["Ctrl", "Shift", "."] // l10n: not-ui key caps
     };
-    /// Word-wise caret moves and deletes in text fields: ⌥ on macOS, Ctrl elsewhere.
-    pub fn word(m: &gpui::Modifiers) -> bool {
-        if MAC { m.alt } else { m.control }
-    }
-    /// Line-wise (to start / end) caret moves and deletes: ⌘ on macOS only.
-    pub fn line(m: &gpui::Modifiers) -> bool {
-        MAC && m.platform
-    }
 }
 
 /// A keystroke as `ctrl-alt-shift-cmd-key` (only the modifiers that are down), for matching [`keys`].
@@ -148,279 +123,67 @@ enum Pending {
     OpenLink,
 }
 
-/// The editing state of a [`Field`]: text, caret, and "everything selected" (Select All), the only selection it has.
-/// Kept apart from the focus handle so the keys can be tested without a window.
-#[derive(Debug, Default, Clone, PartialEq)]
-pub(crate) struct LineEdit {
-    pub(crate) text: String,
-    pub(crate) caret: usize,
-    /// The whole text is selected (Select All): typing or pasting replaces it, Backspace/Delete clear it, Copy and Cut
-    /// take it, a caret move ends it.
-    all: bool,
-}
-
-/// A minimal single-line text field (path bar, new-folder name, rename): caret, editing keys, Select All, clipboard.
-/// Every key it uses stops at the field, so the list or panel around it never acts on it (BUG-057).
+/// A name or path being typed (path bar, new folder, rename, the device's path, permissions, and the Commander's): the
+/// app's text field without a box of its own, so text comes in every way the system offers (BUG-243). Its editing keys
+/// stay in it, the list or panel around it never acts on them (BUG-057); Enter and Escape are the owner's
+/// ([`field_key`]).
 pub(crate) struct Field {
-    pub(crate) edit: LineEdit,
+    pub(crate) input: Entity<TextInput>,
     pub(crate) focus: FocusHandle,
-}
-
-impl std::ops::Deref for Field {
-    type Target = LineEdit;
-    fn deref(&self) -> &LineEdit {
-        &self.edit
-    }
-}
-
-impl std::ops::DerefMut for Field {
-    fn deref_mut(&mut self) -> &mut LineEdit {
-        &mut self.edit
-    }
 }
 
 #[derive(Debug, PartialEq)]
 pub(crate) enum FieldKey {
-    Edited,
     Submit,
     Cancel,
     Ignored,
 }
 
-/// A clipboard key in a field.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Clip {
-    Copy,
-    Cut,
-    Paste,
-}
-
-/// The clipboard command of a keystroke in a field ([`combo`] form), if any.
-pub(crate) fn clip_for(combo: &str) -> Option<Clip> {
-    if keys::FIELD_COPY.contains(&combo) {
-        Some(Clip::Copy)
-    } else if keys::FIELD_CUT.contains(&combo) {
-        Some(Clip::Cut)
-    } else if keys::FIELD_PASTE.contains(&combo) {
-        Some(Clip::Paste)
-    } else {
-        None
-    }
-}
-
-impl LineEdit {
-    pub(crate) fn new(text: String) -> LineEdit {
-        let caret = text.len();
-        LineEdit {
-            text,
-            caret,
-            all: false,
-        }
-    }
-
-    /// Replaces the text (caret at the end, nothing selected).
-    pub(crate) fn set_text(&mut self, text: String) {
-        *self = LineEdit::new(text);
-    }
-
-    /// Everything is selected (and there is something to select).
-    pub(crate) fn all_selected(&self) -> bool {
-        self.all && !self.text.is_empty()
-    }
-
-    fn prev(&self) -> usize {
-        self.text[..self.caret]
-            .chars()
-            .next_back()
-            .map_or(0, |ch| self.caret - ch.len_utf8())
-    }
-
-    fn next(&self) -> usize {
-        self.text[self.caret..]
-            .chars()
-            .next()
-            .map_or(self.text.len(), |ch| self.caret + ch.len_utf8())
-    }
-
-    /// Start of the previous word (path separators, spaces and punctuation end a word).
-    fn prev_word(&self) -> usize {
-        let sep = |ch: char| !ch.is_alphanumeric();
-        let before = &self.text[..self.caret];
-        let trimmed = before.trim_end_matches(sep);
-        trimmed
-            .char_indices()
-            .rev()
-            .find(|&(_, ch)| sep(ch))
-            .map_or(0, |(i, ch)| i + ch.len_utf8())
-    }
-
-    /// End of the next word.
-    fn next_word(&self) -> usize {
-        let sep = |ch: char| !ch.is_alphanumeric();
-        let after = &self.text[self.caret..];
-        let skipped = after.len() - after.trim_start_matches(sep).len();
-        after[skipped..]
-            .char_indices()
-            .find(|&(_, ch)| sep(ch))
-            .map_or(self.text.len(), |(i, _)| self.caret + skipped + i)
-    }
-
-    /// Drops a selected text (Select All) before an edit replaces it. True if something was selected.
-    fn take_all(&mut self) -> bool {
-        let had = self.all_selected();
-        if had {
-            self.text.clear();
-            self.caret = 0;
-        }
-        self.all = false;
-        had
-    }
-
-    /// Inserts at the caret, replacing everything if it is selected. Control characters are dropped.
-    pub(crate) fn insert(&mut self, s: &str) {
-        self.take_all();
-        let clean: String = s.chars().filter(|ch| !ch.is_control()).collect();
-        self.text.insert_str(self.caret, &clean);
-        self.caret += clean.len();
-    }
-
-    /// Copy (`cut` false) or Cut: the selected text, if any. A field without a selection copies nothing.
-    pub(crate) fn take_selection(&mut self, cut: bool) -> Option<String> {
-        if !self.all_selected() {
-            return None;
-        }
-        let text = self.text.clone();
-        if cut {
-            self.take_all();
-        }
-        Some(text)
-    }
-
-    /// One keystroke (clipboard keys excluded: [`Field::edit_key`] handles those with the clipboard).
-    pub(crate) fn key(&mut self, k: &gpui::Keystroke) -> FieldKey {
-        let m = &k.modifiers;
-        if combo(k) == keys::SELECT_ALL {
-            self.all = true;
-            self.caret = self.text.len();
-            return FieldKey::Edited;
-        }
-        let selected = self.all_selected();
-        match k.key.as_str() {
-            "enter" => return FieldKey::Submit,
-            "escape" => return FieldKey::Cancel,
-            // A caret move ends the selection at its start or end, like every text field.
-            "left" | "home" | "up" if selected => self.caret = 0,
-            "right" | "end" | "down" if selected => self.caret = self.text.len(),
-            "backspace" | "delete" if selected => {
-                self.take_all();
-            }
-            "left" if keys::line(m) => self.caret = 0,
-            "right" if keys::line(m) => self.caret = self.text.len(),
-            "left" if keys::word(m) => self.caret = self.prev_word(),
-            "right" if keys::word(m) => self.caret = self.next_word(),
-            "left" => self.caret = self.prev(),
-            "right" => self.caret = self.next(),
-            "home" | "up" => self.caret = 0,
-            "end" | "down" => self.caret = self.text.len(),
-            "backspace" if keys::line(m) => {
-                self.text.replace_range(..self.caret, "");
-                self.caret = 0;
-            }
-            "backspace" if keys::word(m) => {
-                let p = self.prev_word();
-                self.text.replace_range(p..self.caret, "");
-                self.caret = p;
-            }
-            "backspace" => {
-                let p = self.prev();
-                self.text.replace_range(p..self.caret, "");
-                self.caret = p;
-            }
-            "delete" => {
-                let n = self.next();
-                self.text.replace_range(self.caret..n, "");
-            }
-            _ if !m.platform && !m.control => match k.key_char.as_deref() {
-                Some(ch) if !ch.chars().any(char::is_control) => self.insert(ch),
-                _ => return FieldKey::Ignored,
-            },
-            _ => return FieldKey::Ignored,
-        }
-        self.all = false;
-        FieldKey::Edited
-    }
-
-    /// The text with a caret glyph, windowed so the caret stays visible within `cols` columns. With everything
-    /// selected there is no caret: the caller draws the text highlighted ([`LineEdit::all_selected`]).
-    pub(crate) fn display(&self, focused: bool, cols: usize) -> String {
-        if focused && self.all_selected() {
-            let cols = cols.max(4);
-            return if self.text.width() < cols {
-                self.text.clone()
-            } else {
-                format!("…{}", tail_cols(&self.text, cols - 2))
-            };
-        }
-        caret_display(&self.text, self.caret, focused, cols)
+/// What a key that the text field left means to the owner of a [`Field`]. The owner stops the event unless this is
+/// [`FieldKey::Ignored`]: a stopped key types nothing.
+pub(crate) fn field_key(ev: &KeyDownEvent) -> FieldKey {
+    match ev.keystroke.key.as_str() {
+        "enter" => FieldKey::Submit,
+        "escape" => FieldKey::Cancel,
+        _ => FieldKey::Ignored,
     }
 }
 
 impl Field {
-    pub(crate) fn new(text: String, focus: FocusHandle) -> Field {
-        Field {
-            edit: LineEdit::new(text),
-            focus,
+    /// The longest path Windows knows, in the worst case of UTF-8.
+    const MAX: usize = 3 * 32 * 1024;
+
+    pub(crate) fn new(text: &str, placeholder: &str, cx: &mut App) -> Field {
+        let input = cx.new(|cx| {
+            TextInput::new(placeholder, text, cx)
+                .bare()
+                .names()
+                .max_len(Self::MAX)
+                .text_px(size::UI_SECONDARY)
+        });
+        let focus = input.read(cx).focus_handle(cx);
+        Field { input, focus }
+    }
+
+    /// The name `name` to change: the caret goes before the extension.
+    pub(crate) fn rename(name: &str, cx: &mut App) -> Field {
+        let field = Field::new(name, "", cx);
+        if let Some((stem, _)) = name.rsplit_once('.')
+            && !stem.is_empty()
+        {
+            field.input.update(cx, |i, cx| i.set_caret(stem.len(), cx));
         }
+        field
     }
 
-    /// Editing keys without the clipboard (see [`Field::edit_key`]).
-    pub(crate) fn key(&mut self, ev: &KeyDownEvent) -> FieldKey {
-        self.edit.key(&ev.keystroke)
+    /// What is typed, without spaces around it.
+    pub(crate) fn typed(&self, cx: &App) -> String {
+        self.input.read(cx).text().trim().to_string()
     }
 
-    /// Every editing key of the field, clipboard included: Copy/Cut/Paste here, the rest through [`LineEdit::key`].
-    /// Callers stop the event unless this returns [`FieldKey::Ignored`], so the panel never sees these keys.
-    pub(crate) fn edit_key(&mut self, ev: &KeyDownEvent, cx: &mut App) -> FieldKey {
-        match clip_for(&combo(&ev.keystroke)) {
-            Some(Clip::Paste) => {
-                if let Some(text) = cx.read_from_clipboard().and_then(|i| i.text()) {
-                    self.insert(text.lines().next().unwrap_or_default());
-                }
-                FieldKey::Edited
-            }
-            Some(op) => {
-                if let Some(text) = self.take_selection(op == Clip::Cut) {
-                    cx.write_to_clipboard(ClipboardItem::new_string(text));
-                }
-                FieldKey::Edited
-            }
-            None => self.key(ev),
-        }
+    pub(crate) fn set_text(&self, text: &str, cx: &mut App) {
+        self.input.update(cx, |i, cx| i.set_text(text, cx));
     }
-
-    /// The field's text element: highlighted while everything is selected.
-    pub(crate) fn text_element(&self, focused: bool, cols: usize) -> gpui::AnyElement {
-        let text = self.display(focused, cols);
-        if focused && self.all_selected() {
-            div().bg(c(color::SELECTED)).child(text).into_any_element()
-        } else {
-            text.into_any_element()
-        }
-    }
-}
-
-/// `text` with a caret glyph at byte `caret`; when the text before the caret doesn't fit in `cols`, its tail is shown
-/// after an ellipsis so the caret stays visible.
-fn caret_display(text: &str, caret: usize, focused: bool, cols: usize) -> String {
-    if !focused {
-        return text.to_string();
-    }
-    let (before, after) = text.split_at(caret.min(text.len()));
-    let cols = cols.max(4);
-    if before.width() + 1 < cols {
-        return format!("{before}▏{after}");
-    }
-    format!("…{}▏", tail_cols(before, cols - 2))
 }
 
 /// What a folder-picker download does with the chosen folder (issue #337).
@@ -1093,7 +856,11 @@ impl FilesPanel {
             }
         }
         if matches!(self.conn, Conn::Scp(_)) && self.scp_field.is_none() {
-            self.scp_field = Some(Field::new(String::new(), cx.focus_handle()));
+            self.scp_field = Some(Field::new(
+                "",
+                tr!("/path/on/device or flash:/image.bin"),
+                cx,
+            ));
         }
         if self.sftp() != before {
             cx.emit(FilesEvent::SftpChanged);
@@ -2177,31 +1944,24 @@ impl FilesPanel {
         let Some(name) = self.list.single_target().map(|e| e.name.clone()) else {
             return;
         };
-        let mut field = Field::new(name.clone(), cx.focus_handle());
-        // Select the stem like every file manager: the caret goes before the extension.
-        if let Some((stem, _)) = name.rsplit_once('.')
-            && !stem.is_empty()
-        {
-            field.caret = stem.len();
-        }
+        let field = Field::rename(&name, cx);
         window.focus(&field.focus, cx);
         self.rename = Some((name, field));
         cx.notify();
     }
 
     fn rename_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((from, field)) = self.rename.as_mut() else {
+        let Some((from, field)) = self.rename.as_ref() else {
             return;
         };
-        match field.edit_key(ev, cx) {
+        match field_key(ev) {
             FieldKey::Ignored => return,
-            FieldKey::Edited => {}
             FieldKey::Cancel => {
                 self.rename = None;
                 window.focus(&self.list_focus, cx);
             }
             FieldKey::Submit => {
-                let to = field.text.trim().to_string();
+                let to = field.typed(cx);
                 let from = from.clone();
                 if to.is_empty() || to == from {
                     self.rename = None;
@@ -2292,7 +2052,16 @@ impl FilesPanel {
             return;
         }
         let mode = e.permissions.unwrap_or(0o644) & 0o7777;
-        let field = Field::new(format!("{mode:o}"), cx.focus_handle());
+        let field = Field::new(&format!("{mode:o}"), "", cx);
+        cx.subscribe(&field.input, |p, input, _: &InputEvent, cx| {
+            if let Some(c) = p.chmod.as_mut().filter(|c| c.field.input == input)
+                && let Some(m) = parse_octal(&input.read(cx).text())
+            {
+                c.mode = m;
+                cx.notify();
+            }
+        })
+        .detach();
         window.focus(&field.focus, cx);
         self.chmod = Some(Chmod {
             name: e.name,
@@ -2303,22 +2072,16 @@ impl FilesPanel {
         cx.notify();
     }
 
-    fn toggle_bit(&mut self, bit: u32) {
+    fn toggle_bit(&mut self, bit: u32, cx: &mut Context<Self>) {
         if let Some(c) = self.chmod.as_mut() {
             c.mode ^= bit;
-            c.field.set_text(format!("{:o}", c.mode));
+            c.field.set_text(&format!("{:o}", c.mode), cx);
         }
     }
 
     fn chmod_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(c) = self.chmod.as_mut() else { return };
-        match c.field.edit_key(ev, cx) {
+        match field_key(ev) {
             FieldKey::Ignored => return,
-            FieldKey::Edited => {
-                if let Some(m) = parse_octal(&c.field.text) {
-                    c.mode = m;
-                }
-            }
             FieldKey::Cancel => {
                 self.chmod = None;
                 window.focus(&self.list_focus, cx);
@@ -2331,7 +2094,7 @@ impl FilesPanel {
 
     fn apply_chmod(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.chmod.as_ref() else { return };
-        match parse_octal(&c.field.text) {
+        match parse_octal(&c.field.typed(cx)) {
             Some(mode) if mode == c.old => {
                 self.chmod = None;
                 window.focus(&self.list_focus, cx);
@@ -2422,7 +2185,7 @@ impl FilesPanel {
         if self.conn != Conn::Ready {
             return;
         }
-        let field = Field::new(self.list.path.clone(), cx.focus_handle());
+        let field = Field::new(&self.list.path, "", cx);
         window.focus(&field.focus, cx);
         self.path_field = Some(field);
         cx.notify();
@@ -2432,25 +2195,24 @@ impl FilesPanel {
         if self.conn != Conn::Ready || self.loading {
             return;
         }
-        let field = Field::new(String::new(), cx.focus_handle());
+        let field = Field::new("", tr!("Folder name"), cx);
         window.focus(&field.focus, cx);
         self.new_folder = Some(field);
         cx.notify();
     }
 
     fn path_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(field) = self.path_field.as_mut() else {
+        let Some(field) = self.path_field.as_ref() else {
             return;
         };
-        match field.edit_key(ev, cx) {
+        match field_key(ev) {
             FieldKey::Ignored => return,
-            FieldKey::Edited => {}
             FieldKey::Cancel => {
                 self.path_field = None;
                 window.focus(&self.list_focus, cx);
             }
             FieldKey::Submit => {
-                let typed = field.text.trim().to_string();
+                let typed = field.typed(cx);
                 self.path_field = None;
                 window.focus(&self.list_focus, cx);
                 if let Some(target) = resolve_typed_path(&typed, &self.list.path, &self.home) {
@@ -2463,18 +2225,17 @@ impl FilesPanel {
     }
 
     fn folder_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(field) = self.new_folder.as_mut() else {
+        let Some(field) = self.new_folder.as_ref() else {
             return;
         };
-        match field.edit_key(ev, cx) {
+        match field_key(ev) {
             FieldKey::Ignored => return,
-            FieldKey::Edited => {}
             FieldKey::Cancel => {
                 self.new_folder = None;
                 window.focus(&self.list_focus, cx);
             }
             FieldKey::Submit => {
-                let name = field.text.trim().to_string();
+                let name = field.typed(cx);
                 if name.is_empty() {
                     self.new_folder = None;
                     window.focus(&self.list_focus, cx);
@@ -3375,19 +3136,7 @@ impl FilesPanel {
             row.child(
                 div()
                     .id("files-path-field")
-                    .track_focus(&field.focus)
-                    // Its editing keys (Select All, clipboard, arrows) belong to the field, not the panel (BUG-057).
-                    .key_context("TextInput")
                     .on_key_down(cx.listener(Self::path_key))
-                    .on_action(cx.listener(|p, _: &crate::Paste, _, cx| {
-                        if let (Some(f), Some(text)) = (
-                            p.path_field.as_mut(),
-                            cx.read_from_clipboard().and_then(|i| i.text()),
-                        ) {
-                            f.insert(text.lines().next().unwrap_or_default());
-                            cx.notify();
-                        }
-                    }))
                     .flex_1()
                     .min_w_0()
                     .h(px(22.0))
@@ -3405,7 +3154,7 @@ impl FilesPanel {
                     .overflow_hidden()
                     .whitespace_nowrap()
                     .text_color(c(color::TEXT))
-                    .child(field.text_element(focused, ((inner - 14.0) / MONO_CHAR_PX) as usize)),
+                    .child(field.input.clone()),
             )
             .child(
                 div()
@@ -3621,17 +3370,9 @@ impl FilesPanel {
     }
 
     /// A one-line field row (rename, permissions) in the style of the new-folder row.
-    fn field_row(
-        id: &'static str,
-        field: &Field,
-        focused: bool,
-        cols: usize,
-    ) -> gpui::Stateful<gpui::Div> {
+    fn field_row(id: &'static str, field: &Field, focused: bool) -> gpui::Stateful<gpui::Div> {
         div()
             .id(id)
-            .track_focus(&field.focus)
-            // Its editing keys (Select All, clipboard, arrows) belong to the field, not the panel (BUG-057).
-            .key_context("TextInput")
             .flex_1()
             .min_w_0()
             .h(px(22.0))
@@ -3650,13 +3391,12 @@ impl FilesPanel {
             .whitespace_nowrap()
             .text_size(px(size::UI_SECONDARY))
             .text_color(c(color::TEXT))
-            .child(field.text_element(focused, cols))
+            .child(field.input.clone())
     }
 
     fn rename_row(&self, window: &Window, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let (_, field) = self.rename.as_ref()?;
         let focused = field.focus.is_focused(window);
-        let cols = ((self.width.get() - 120.0) / UI_CHAR_PX).max(8.0) as usize;
         Some(
             div()
                 .h(px(BAR_H))
@@ -3670,17 +3410,8 @@ impl FilesPanel {
                 .border_color(c(color::SEPARATOR))
                 .child(icon("file", 16.0, color::TEXT_SECONDARY))
                 .child(
-                    Self::field_row("files-rename", field, focused, cols)
-                        .on_key_down(cx.listener(Self::rename_key))
-                        .on_action(cx.listener(|p, _: &crate::Paste, _, cx| {
-                            if let (Some((_, f)), Some(text)) = (
-                                p.rename.as_mut(),
-                                cx.read_from_clipboard().and_then(|i| i.text()),
-                            ) {
-                                f.insert(text.lines().next().unwrap_or_default());
-                                cx.notify();
-                            }
-                        })),
+                    Self::field_row("files-rename", field, focused)
+                        .on_key_down(cx.listener(Self::rename_key)),
                 )
                 .child(
                     div()
@@ -4109,7 +3840,7 @@ impl FilesPanel {
                         .gap(px(4.0))
                         .cursor_pointer()
                         .on_click(cx.listener(move |p, _, _, cx| {
-                            p.toggle_bit(bit);
+                            p.toggle_bit(bit, cx);
                             cx.notify();
                         }))
                         .child(
@@ -4164,7 +3895,7 @@ impl FilesPanel {
                         .gap(px(8.0))
                         .child(tr!("Octal"))
                         .child(
-                            Self::field_row("files-chmod", &ch.field, focused, 6)
+                            Self::field_row("files-chmod", &ch.field, focused)
                                 .max_w(px(80.0))
                                 .font_family(theme::MONO_FONT)
                                 .on_key_down(cx.listener(Self::chmod_key)),
@@ -4198,7 +3929,6 @@ impl FilesPanel {
     fn new_folder_row(&self, window: &Window, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let field = self.new_folder.as_ref()?;
         let focused = field.focus.is_focused(window);
-        let cols = ((self.width.get() - 120.0) / UI_CHAR_PX).max(8.0) as usize;
         Some(
             div()
                 .h(px(BAR_H))
@@ -4214,19 +3944,7 @@ impl FilesPanel {
                 .child(
                     div()
                         .id("files-new-folder")
-                        .track_focus(&field.focus)
-                        // Its editing keys (Select All, clipboard, arrows) belong to the field, not the panel (BUG-057).
-                        .key_context("TextInput")
                         .on_key_down(cx.listener(Self::folder_key))
-                        .on_action(cx.listener(|p, _: &crate::Paste, _, cx| {
-                            if let (Some(f), Some(text)) = (
-                                p.new_folder.as_mut(),
-                                cx.read_from_clipboard().and_then(|i| i.text()),
-                            ) {
-                                f.insert(text.lines().next().unwrap_or_default());
-                                cx.notify();
-                            }
-                        }))
                         .flex_1()
                         .min_w_0()
                         .h(px(22.0))
@@ -4244,16 +3962,8 @@ impl FilesPanel {
                         .overflow_hidden()
                         .whitespace_nowrap()
                         .text_size(px(size::UI_SECONDARY))
-                        .text_color(c(if field.text.is_empty() && !focused {
-                            color::TEXT_TERTIARY
-                        } else {
-                            color::TEXT
-                        }))
-                        .child(if field.text.is_empty() && !focused {
-                            tr!("Folder name").into_any_element()
-                        } else {
-                            field.text_element(focused, cols)
-                        }),
+                        .text_color(c(color::TEXT))
+                        .child(field.input.clone()),
                 )
                 .child(
                     div()
@@ -4318,7 +4028,6 @@ impl FilesPanel {
     ) -> gpui::AnyElement {
         let ask = self.fc.read(cx).in_place.shown().cloned();
         let waiting = self.fc.read(cx).in_place.len();
-        let cols = ((self.width.get().min(420.0) - 60.0) / MONO_CHAR_PX).max(8.0) as usize;
         let mut d = Self::state_message(
             "info",
             color::TEXT_TERTIARY,
@@ -4339,24 +4048,11 @@ impl FilesPanel {
             ],
         );
         if let Some(field) = &self.scp_field {
-            let empty = field.text.is_empty();
             d = d.child(
                 div().pt(px(8.0)).w_full().max_w(px(420.0)).child(
                     div()
                         .id("files-scp-path")
-                        .track_focus(&field.focus)
-                        // Its editing keys (Select All, clipboard, arrows) belong to the field, not the panel (BUG-057).
-                        .key_context("TextInput")
                         .on_key_down(cx.listener(Self::scp_key))
-                        .on_action(cx.listener(|p, _: &crate::Paste, _, cx| {
-                            if let (Some(f), Some(text)) = (
-                                p.scp_field.as_mut(),
-                                cx.read_from_clipboard().and_then(|i| i.text()),
-                            ) {
-                                f.insert(text.lines().next().unwrap_or_default());
-                                cx.notify();
-                            }
-                        }))
                         .on_click(cx.listener(|p, _, window, cx| {
                             if let Some(f) = &p.scp_field {
                                 window.focus(&f.focus, cx);
@@ -4380,15 +4076,8 @@ impl FilesPanel {
                         .font_family(theme::MONO_FONT)
                         .text_size(px(size::UI_SECONDARY))
                         .cursor_text()
-                        .map(|d| {
-                            if empty && !field_focused {
-                                d.text_color(c(color::TEXT_TERTIARY))
-                                    .child(tr!("/path/on/device or flash:/image.bin"))
-                            } else {
-                                d.text_color(c(color::TEXT))
-                                    .child(field.text_element(field_focused, cols))
-                            }
-                        }),
+                        .text_color(c(color::TEXT))
+                        .child(field.input.clone()),
                 ),
             );
         }
@@ -4490,16 +4179,16 @@ impl FilesPanel {
         d.into_any_element()
     }
 
-    fn scp_typed(&self) -> String {
+    fn scp_typed(&self, cx: &App) -> String {
         self.scp_field
             .as_ref()
-            .map(|f| f.text.trim().to_string())
+            .map(|f| f.typed(cx))
             .unwrap_or_default()
     }
 
     /// SCP mode: downloads the typed remote file into Downloads.
     fn scp_download(&mut self, cx: &mut Context<Self>) {
-        let remote = self.scp_typed();
+        let remote = self.scp_typed(cx);
         if remote.is_empty() || remote.ends_with('/') || remote.ends_with(':') {
             self.notice = Some(tr!("Type the path of a file on the device to download it.").into());
             cx.notify();
@@ -4517,7 +4206,7 @@ impl FilesPanel {
 
     /// SCP mode: picks local files and uploads them into the typed remote folder.
     fn scp_upload(&mut self, cx: &mut Context<Self>) {
-        let remote_dir = self.scp_typed();
+        let remote_dir = self.scp_typed(cx);
         if remote_dir.is_empty() {
             self.notice = Some(
                 tr!("Type the folder on the device to upload into (for example /tmp or flash:).")
@@ -4546,13 +4235,12 @@ impl FilesPanel {
     }
 
     fn scp_key(&mut self, ev: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
-        let Some(field) = self.scp_field.as_mut() else {
+        let Some(field) = self.scp_field.as_ref() else {
             return;
         };
-        match field.edit_key(ev, cx) {
+        match field_key(ev) {
             FieldKey::Ignored => return,
-            FieldKey::Edited => {}
-            FieldKey::Cancel => field.set_text(String::new()),
+            FieldKey::Cancel => field.set_text("", cx),
             FieldKey::Submit => self.scp_download(cx),
         }
         cx.stop_propagation();
@@ -6040,127 +5728,7 @@ mod tests {
     use super::*;
     use crate::file_list::{Sort, SortKey, build_view, civil_from_days};
     use myxterm_files::FileEntry;
-
-    /// A keystroke from its `combo` form ("ctrl-a", "cmd-shift-left", "x"); a plain printable key types itself.
-    fn stroke(combo: &str) -> gpui::Keystroke {
-        let mut modifiers = Modifiers::default();
-        let mut parts: Vec<&str> = combo.split('-').collect();
-        let key = parts.pop().unwrap_or_default();
-        for m in parts {
-            match m {
-                "ctrl" => modifiers.control = true,
-                "alt" => modifiers.alt = true,
-                "cmd" => modifiers.platform = true,
-                "shift" => modifiers.shift = true,
-                other => panic!("modifier {other}"),
-            }
-        }
-        let typed = key.chars().count() == 1 && !modifiers.control && !modifiers.platform;
-        gpui::Keystroke {
-            modifiers,
-            key: key.into(),
-            key_char: typed.then(|| key.to_string()),
-        }
-    }
-
-    /// BUG-057: F2, then Select All (⌘A / Ctrl+A), then typing replaces the old name instead of appending to it.
-    #[test]
-    fn select_all_then_typing_replaces_the_name() {
-        let mut f = LineEdit::new("report.txt".into());
-        f.caret = "report".len(); // F2 puts the caret before the extension
-        assert_eq!(f.key(&stroke(keys::SELECT_ALL)), FieldKey::Edited);
-        assert!(f.all_selected());
-        assert_eq!(
-            f.display(true, 40),
-            "report.txt",
-            "no caret while all is selected"
-        );
-        f.key(&stroke("n"));
-        f.key(&stroke("e"));
-        f.key(&stroke("w"));
-        assert_eq!(f.text, "new");
-        assert!(!f.all_selected());
-
-        // Backspace / Delete clear a selection; a paste replaces it.
-        for clear in ["backspace", "delete"] {
-            let mut f = LineEdit::new("old-name".into());
-            f.key(&stroke(keys::SELECT_ALL));
-            f.key(&stroke(clear));
-            assert_eq!((f.text.as_str(), f.caret), ("", 0), "{clear}");
-        }
-        let mut f = LineEdit::new("old-name".into());
-        f.key(&stroke(keys::SELECT_ALL));
-        f.insert("pasted");
-        assert_eq!(f.text, "pasted");
-    }
-
-    #[test]
-    fn caret_keys_end_the_selection_at_its_edges() {
-        for (key, caret) in [
-            ("left", 0),
-            ("home", 0),
-            ("up", 0),
-            ("right", 8),
-            ("end", 8),
-        ] {
-            let mut f = LineEdit::new("old-name".into());
-            f.key(&stroke(keys::SELECT_ALL));
-            assert_eq!(f.key(&stroke(key)), FieldKey::Edited);
-            assert!(!f.all_selected(), "{key}");
-            assert_eq!(f.caret, caret, "{key}");
-            f.key(&stroke("x"));
-            assert_eq!(f.text.len(), 9, "{key}: typing inserts, nothing replaced");
-        }
-        // Enter and Escape still submit and cancel with everything selected.
-        let mut f = LineEdit::new("a".into());
-        f.key(&stroke(keys::SELECT_ALL));
-        assert_eq!(f.key(&stroke("enter")), FieldKey::Submit);
-        assert_eq!(f.key(&stroke("escape")), FieldKey::Cancel);
-    }
-
-    #[test]
-    fn copy_and_cut_take_the_selection_only() {
-        let mut f = LineEdit::new("name.log".into());
-        assert_eq!(
-            f.take_selection(false),
-            None,
-            "nothing selected, nothing copied"
-        );
-        f.key(&stroke(keys::SELECT_ALL));
-        assert_eq!(f.take_selection(false).as_deref(), Some("name.log"));
-        assert_eq!(f.text, "name.log", "copy keeps the text");
-        assert_eq!(f.take_selection(true).as_deref(), Some("name.log"));
-        assert_eq!(f.text, "", "cut removes it");
-        let mut empty = LineEdit::new(String::new());
-        empty.key(&stroke(keys::SELECT_ALL));
-        assert!(!empty.all_selected());
-        assert_eq!(empty.take_selection(false), None);
-    }
-
-    /// The clipboard keys of a field per platform; the panel's own list keys never collide with them.
-    #[test]
-    fn field_clipboard_keys() {
-        let (copy, cut, paste) = if cfg!(target_os = "macos") {
-            ("cmd-c", "cmd-x", "cmd-v")
-        } else {
-            ("ctrl-c", "ctrl-x", "ctrl-v")
-        };
-        assert_eq!(clip_for(copy), Some(Clip::Copy));
-        assert_eq!(clip_for(cut), Some(Clip::Cut));
-        assert_eq!(clip_for(paste), Some(Clip::Paste));
-        assert_eq!(clip_for(&combo(&stroke(paste))), Some(Clip::Paste));
-        if !cfg!(target_os = "macos") {
-            assert_eq!(clip_for("shift-insert"), Some(Clip::Paste));
-            assert_eq!(clip_for("ctrl-insert"), Some(Clip::Copy));
-            assert_eq!(clip_for("shift-delete"), Some(Clip::Cut));
-        }
-        assert_eq!(clip_for(keys::SELECT_ALL), None);
-        assert_eq!(clip_for("x"), None);
-        // A clipboard chord never types its letter into the field.
-        let mut f = LineEdit::new("a".into());
-        assert_eq!(f.key(&stroke(copy)), FieldKey::Ignored);
-        assert_eq!(f.text, "a");
-    }
+    use unicode_width::UnicodeWidthStr;
 
     fn entry(name: &str, is_dir: bool, size: u64, mtime: u32) -> FileEntry {
         FileEntry {
@@ -6334,20 +5902,6 @@ mod tests {
         } else {
             assert_eq!((keys::PARENT, keys::REFRESH), ("alt-up", "ctrl-r"));
         }
-    }
-
-    #[test]
-    fn caret_window_keeps_the_caret_visible() {
-        let text = "/very/long/path/that/does/not/fit";
-        assert_eq!(
-            caret_display(text, 5, true, 80),
-            "/very▏/long/path/that/does/not/fit"
-        );
-        assert_eq!(caret_display(text, 5, false, 80), text);
-        let shown = caret_display(text, text.len(), true, 12);
-        assert_eq!(shown, "…es/not/fit▏");
-        assert_eq!(shown.width(), 12);
-        assert_eq!(tail_cols("abcdef", 3), "def");
     }
 
     #[test]
@@ -6614,6 +6168,23 @@ mod tests {
 }
 
 /// Edit in a local editor (SFTP-006): the panel's keyboard and card rules, on a connection without an engine.
+/// Tests: text that comes without a key press of its own, as from an input method, the emoji panel, dictation or
+/// Windows' `VK_PACKET`: the key listeners see nothing they could type, the window's input handler gets the text.
+#[cfg(test)]
+pub(crate) fn text_without_a_key(text: &str, cx: &mut gpui::VisualTestContext) {
+    let keystroke = gpui::Keystroke {
+        modifiers: Modifiers {
+            control: true,
+            alt: true,
+            ..Modifiers::default()
+        },
+        key: "packet".into(),
+        key_char: Some(text.into()),
+    };
+    cx.update(|window, cx| window.dispatch_keystroke(keystroke, cx));
+    cx.run_until_parked();
+}
+
 #[cfg(test)]
 mod edit_ui_tests {
     use super::*;
@@ -6929,6 +6500,190 @@ mod edit_ui_tests {
         o.panel.read_with(o.cx, |p, _| {
             p.list.targets().into_iter().map(|e| e.name).collect()
         })
+    }
+
+    fn app_keys(o: &mut Open) {
+        o.cx.update(|_, cx| {
+            crate::bindings(cx);
+            crate::text_input::bind_keys(cx);
+        });
+    }
+
+    /// "report.txt" with F2 pressed on it, and the app's own keys.
+    fn renaming(o: &mut Open) -> Entity<TextInput> {
+        app_keys(o);
+        listed(o, &[("report.txt", false)]);
+        o.cx.simulate_keystrokes("down down f2");
+        let input = (o.panel).read_with(o.cx, |p, _| p.rename.as_ref().map(|r| r.1.input.clone()));
+        input.expect("renaming")
+    }
+
+    fn text_of(input: &Entity<TextInput>, o: &mut Open) -> String {
+        input.read_with(o.cx, |i, _| i.text())
+    }
+
+    /// BUG-243: only `key_char` of a key press got into the names of the Files panel. Every field of it takes text that
+    /// comes any other way, and never a control character.
+    #[gpui::test]
+    fn names_take_text_that_comes_without_a_key(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let input = renaming(o);
+        text_without_a_key(" 報告", o.cx);
+        assert_eq!(
+            text_of(&input, o),
+            "report 報告.txt",
+            "before the extension"
+        );
+        text_without_a_key("\u{1b}😀\n", o.cx);
+        o.cx.simulate_input("é");
+        assert_eq!(text_of(&input, o), "report 報告😀é.txt");
+        o.cx.simulate_keystrokes("enter");
+        o.panel.read_with(o.cx, |p, _| {
+            assert!(p.rename.is_none());
+            assert_eq!(p.reselect.as_deref(), Some("report 報告😀é.txt"));
+        });
+
+        type Begin = fn(&mut FilesPanel, &mut Window, &mut Context<FilesPanel>);
+        type Shown = fn(&FilesPanel) -> Option<&Field>;
+        let fields: [(Begin, Shown, &str); 3] = [
+            (
+                FilesPanel::begin_new_folder,
+                |p| p.new_folder.as_ref(),
+                "新",
+            ),
+            (
+                FilesPanel::begin_path_edit,
+                |p| p.path_field.as_ref(),
+                "/srv新",
+            ),
+            (
+                |p, window, cx| {
+                    p.scp_field = Some(Field::new("", "", cx));
+                    p.conn = Conn::Scp("no SFTP".into());
+                    window.focus(&p.scp_field.as_ref().expect("field").focus, cx);
+                },
+                |p| p.scp_field.as_ref(),
+                "新",
+            ),
+        ];
+        for (begin, field, want) in fields {
+            let panel = o.panel.clone();
+            o.cx.update(|window, cx| {
+                panel.update(cx, |p, cx| {
+                    p.loading = false;
+                    begin(p, window, cx);
+                    cx.notify();
+                })
+            });
+            o.cx.run_until_parked();
+            text_without_a_key("新", o.cx);
+            let typed = (o.panel).read_with(o.cx, |p, cx| field(p).expect("open").typed(cx));
+            assert_eq!(typed, want);
+        }
+    }
+
+    /// The digits of the permissions dialog too, and its boxes follow them.
+    #[gpui::test]
+    fn permissions_follow_text_that_comes_without_a_key(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        app_keys(o);
+        listed(o, &[("a", false)]);
+        o.cx.simulate_keystrokes("down down");
+        o.cx.simulate_keystrokes(keys::PERMISSIONS);
+        o.cx.simulate_keystrokes(keys::SELECT_ALL);
+        text_without_a_key("600", o.cx);
+        let mode = (o.panel).read_with(o.cx, |p, _| p.chmod.as_ref().map(|c| c.mode));
+        assert_eq!(mode, Some(0o600));
+    }
+
+    /// BUG-243: what an input method composes is shown in the name while it does, and it is told where the caret is.
+    #[gpui::test]
+    fn a_composed_name_is_shown_at_the_caret(cx: &mut TestAppContext) {
+        use gpui::EntityInputHandler as _;
+        let o = &mut open(cx, false);
+        let input = renaming(o);
+        let mark = |text: &str, o: &mut Open| {
+            o.cx.update(|window, cx| {
+                input.update(cx, |i, cx| {
+                    i.replace_and_mark_text_in_range(None, text, None, window, cx)
+                })
+            });
+            o.cx.run_until_parked();
+            o.cx.update(|window, cx| {
+                input.update(cx, |i, cx| {
+                    let marked = i.marked_text_range(window, cx).expect("composing");
+                    let field = i.painted_bounds().expect("drawn");
+                    let at = i.bounds_for_range(marked.end..marked.end, field, window, cx);
+                    (marked, field, at.expect("the caret's place"))
+                })
+            })
+        };
+        let (marked, field, first) = mark("ni\r", o);
+        assert_eq!(text_of(&input, o), "reportni.txt");
+        assert_eq!(marked, 6..8);
+        assert!(first.left() > field.left() && first.right() < field.right());
+        let (_, _, later) = mark("nihao", o);
+        assert!(later.left() > first.left(), "it moves along");
+        text_without_a_key("你好", o.cx);
+        assert_eq!(text_of(&input, o), "report你好.txt");
+        let composing =
+            o.cx.update(|window, cx| input.update(cx, |i, cx| i.marked_text_range(window, cx)));
+        assert_eq!(composing, None);
+    }
+
+    /// BUG-057 and the keys the fields have always had: Select All, then typing replaces; the clipboard; caret moves by
+    /// word; a Tab is no text; Escape leaves the name alone.
+    #[gpui::test]
+    fn a_names_editing_keys_stay_in_the_field(cx: &mut TestAppContext) {
+        let o = &mut open(cx, false);
+        let input = renaming(o);
+        let (copy, cut, paste) = (
+            crate::platform::key("cmd-c", "ctrl-c"),
+            crate::platform::key("cmd-x", "ctrl-x"),
+            crate::platform::key("cmd-v", "ctrl-v"),
+        );
+        let word = crate::platform::key("alt", "ctrl");
+        let mut text = |keys: &str, typed: &str| {
+            o.cx.simulate_keystrokes(keys);
+            o.cx.simulate_input(typed);
+            input.read_with(o.cx, |i, _| i.text())
+        };
+        assert_eq!(text("up", "x"), "xreport.txt");
+        assert_eq!(text("down", "y"), "xreport.txty");
+        assert_eq!(text("shift-backspace backspace", ""), "xreport.tx");
+        assert_eq!(text(&format!("{word}-left"), "_"), "xreport._tx");
+        assert_eq!(text("backspace", ""), "xreport.tx");
+        assert_eq!(
+            text(&format!("{word}-left {word}-right"), "1"),
+            "xreport1.tx"
+        );
+        assert_eq!(text(&format!("{word}-backspace"), ""), ".tx");
+        assert_eq!(text(keys::SELECT_ALL, "new"), "new");
+        assert_eq!(text(&format!("{} {cut}", keys::SELECT_ALL), ""), "");
+        assert_eq!(text(&format!("{paste} {paste}"), ""), "newnew");
+        assert_eq!(
+            text(&format!("{} {copy} left", keys::SELECT_ALL), "a"),
+            "anewnew"
+        );
+        // The first line of the clipboard, its spaces too.
+        o.cx.write_to_clipboard(ClipboardItem::new_string(" (copy)\nb".into()));
+        o.cx.simulate_keystrokes(&format!("end {paste}"));
+        assert_eq!(text_of(&input, o), "anewnew (copy)");
+        o.cx.simulate_keystrokes(keys::SELECT_ALL);
+        o.cx.simulate_keystrokes("tab");
+        text_without_a_key("\t", o.cx);
+        assert_eq!(
+            text_of(&input, o),
+            "anewnew (copy)",
+            "a Tab deletes nothing"
+        );
+        o.cx.simulate_keystrokes("escape");
+        o.panel.read_with(o.cx, |p, _| {
+            assert!(p.rename.is_none() && p.reselect.is_none());
+            assert!(p.path_field.is_none() && p.new_folder.is_none());
+        });
+        let list = o.panel.read_with(o.cx, |p, _| p.list_focus.clone());
+        assert!(o.cx.update(|window, _| list.is_focused(window)));
     }
 
     /// Keyboard selection in the dock: Select all, Shift+arrows, Space, Esc.

@@ -40,6 +40,10 @@ actions!(
         MenuConfirm,
         MenuDismiss,
         MenuNoop,
+        WordLeft,
+        WordRight,
+        DeleteWordLeft,
+        DeleteToStart,
     ]
 );
 
@@ -49,6 +53,9 @@ const CONTEXT: &str = "TextInput";
 /// the menu's bindings, registered after the field's, win over them.
 const MENU_CONTEXT: &str = "TextInputMenu";
 const CONTEXT_WITH_MENU: &str = "TextInput TextInputMenu";
+/// A name or path of the Files panel and the Commander ([`TextInput::names`]): a text field with keys of its own.
+const NAME_CONTEXT: &str = "NameField";
+const CONTEXT_OF_NAMES: &str = "TextInput NameField";
 
 /// A row of a text field's right-click menu (issue #332).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -89,6 +96,27 @@ fn step_row(from: usize, step: isize, enabled: &[bool]) -> usize {
         }
     }
     from
+}
+
+/// Start of the word before `at` in a name or path: separators, spaces and punctuation end a word.
+fn prev_word(text: &str, at: usize) -> usize {
+    let sep = |ch: char| !ch.is_alphanumeric();
+    let word = text[..at].trim_end_matches(sep);
+    word.char_indices()
+        .rev()
+        .find(|&(_, ch)| sep(ch))
+        .map_or(0, |(i, ch)| i + ch.len_utf8())
+}
+
+/// End of the word after `at`.
+fn next_word(text: &str, at: usize) -> usize {
+    let sep = |ch: char| !ch.is_alphanumeric();
+    let after = &text[at..];
+    let skipped = after.len() - after.trim_start_matches(sep).len();
+    after[skipped..]
+        .char_indices()
+        .find(|&(_, ch)| sep(ch))
+        .map_or(text.len(), |(i, _)| at + skipped + i)
 }
 
 /// Only the focused field shows its selection (issue #351): a field the focus left keeps its selection for when it
@@ -149,6 +177,31 @@ pub fn key_bindings() -> Vec<KeyBinding> {
             KeyBinding::new("ctrl-shift-v", Paste, k),
         ]);
     }
+    // Names and paths: words, and what a list's user presses without letting go of Shift or Ctrl. After the field's own
+    // keys, so they win over them.
+    let n = Some(NAME_CONTEXT);
+    b.extend([
+        KeyBinding::new("up", Home, n),
+        KeyBinding::new("down", End, n),
+        KeyBinding::new("shift-backspace", Backspace, n),
+        KeyBinding::new(crate::platform::key("alt-left", "ctrl-left"), WordLeft, n),
+        KeyBinding::new(
+            crate::platform::key("alt-right", "ctrl-right"),
+            WordRight,
+            n,
+        ),
+        KeyBinding::new(
+            crate::platform::key("alt-backspace", "ctrl-backspace"),
+            DeleteWordLeft,
+            n,
+        ),
+        KeyBinding::new(crate::platform::key("alt-delete", "ctrl-delete"), Delete, n),
+    ]);
+    if crate::platform::IS_MAC {
+        b.push(KeyBinding::new("cmd-backspace", DeleteToStart, n));
+    } else {
+        b.push(KeyBinding::new("ctrl-shift-c", Copy, n));
+    }
     // Issue #332: Shift+F10 opens a field's menu (the Menu key too: a key listener, its name differs by OS).
     b.push(KeyBinding::new("shift-f10", OpenMenu, k));
     let m = Some(MENU_CONTEXT);
@@ -208,6 +261,8 @@ pub struct TextInput {
     mono: bool,
     max_len: usize,
     first_line_paste: bool,
+    /// See [`TextInput::names`].
+    names: bool,
     /// No box of its own: the caller draws the field (search fields with an icon and a clear button).
     bare: bool,
     /// Text size in px (13 everywhere except the palette's 15 px input row, R3 P2).
@@ -299,6 +354,41 @@ impl TextInput {
         self.replace_text_in_range(None, "", window, cx)
     }
 
+    fn word_left(&mut self, _: &WordLeft, window: &mut Window, cx: &mut Context<Self>) {
+        let to = match self.selected_range.is_empty() {
+            true => prev_word(&self.content, self.cursor_offset()),
+            false => self.selected_range.start,
+        };
+        self.move_to(to, window, cx);
+    }
+
+    fn word_right(&mut self, _: &WordRight, window: &mut Window, cx: &mut Context<Self>) {
+        let to = match self.selected_range.is_empty() {
+            true => next_word(&self.content, self.cursor_offset()),
+            false => self.selected_range.end,
+        };
+        self.move_to(to, window, cx);
+    }
+
+    fn delete_word_left(
+        &mut self,
+        _: &DeleteWordLeft,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.selected_range.is_empty() {
+            self.select_to(prev_word(&self.content, self.cursor_offset()), window, cx);
+        }
+        self.replace_text_in_range(None, "", window, cx)
+    }
+
+    fn delete_to_start(&mut self, _: &DeleteToStart, window: &mut Window, cx: &mut Context<Self>) {
+        if self.selected_range.is_empty() {
+            self.select_to(0, window, cx);
+        }
+        self.replace_text_in_range(None, "", window, cx)
+    }
+
     fn on_mouse_down(
         &mut self,
         event: &MouseDownEvent,
@@ -351,6 +441,9 @@ impl TextInput {
             let text = if self.first_line_paste {
                 // A paste can never smuggle a second line (UI_SPEC §15 paste-to-connect).
                 text.lines().next().unwrap_or("").trim().to_string()
+            } else if self.names {
+                // Spaces can be meant: " (copy)" goes into the middle of a name.
+                text.lines().next().unwrap_or("").to_string()
             } else {
                 text.replace('\n', " ")
             };
@@ -756,6 +849,13 @@ impl EntityInputHandler for TextInput {
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
         let range = self.fit_range(range);
+        // Nothing but control characters (a Tab or Enter that comes as text): that is no reason to delete a selection.
+        if self.marked_range.is_none()
+            && !new_text.is_empty()
+            && new_text.chars().all(char::is_control)
+        {
+            return;
+        }
         // Single-line field: control characters (newlines from a paste, tabs) never enter the value; length is capped.
         let room = self
             .max_len
@@ -797,6 +897,8 @@ impl EntityInputHandler for TextInput {
             .or(self.marked_range.clone())
             .unwrap_or(self.selected_range.clone());
         let range = self.fit_range(range);
+        let clean: String = new_text.chars().filter(|c| !c.is_control()).collect();
+        let new_text = clean.as_str();
 
         self.content =
             (self.content[0..range.start].to_owned() + new_text + &self.content[range.end..])
@@ -945,7 +1047,13 @@ impl Element for TextElement {
         let style = window.text_style();
 
         let (display_text, text_color) = if content.is_empty() {
-            (input.placeholder.clone(), c(color::TEXT_TERTIARY))
+            let hidden = input.names && input.focus_handle.is_focused(window);
+            let text = if hidden {
+                SharedString::default()
+            } else {
+                input.placeholder.clone()
+            };
+            (text, c(color::TEXT_TERTIARY))
         } else {
             (content, style.color)
         };
@@ -1113,6 +1221,7 @@ impl TextInput {
             mono: false,
             max_len: 1024,
             first_line_paste: false,
+            names: false,
             bare: false,
             text_px: size::UI_TEXT,
             ring: false,
@@ -1184,6 +1293,14 @@ impl TextInput {
         self
     }
 
+    /// A name or path of the Files panel and the Commander: word-wise keys, a paste keeps its first line as it is, the
+    /// placeholder goes when the field has the keyboard, and Tab doesn't come by.
+    pub fn names(mut self) -> Self {
+        self.names = true;
+        self.focus_handle = self.focus_handle.tab_stop(false);
+        self
+    }
+
     pub fn max_len(mut self, n: usize) -> Self {
         self.max_len = n;
         self
@@ -1204,6 +1321,14 @@ impl TextInput {
         self.selected_range = end..end;
         self.marked_range = None;
         cx.emit(InputEvent::Changed);
+        cx.notify();
+    }
+
+    /// Puts the caret at byte `offset`, nothing selected.
+    pub fn set_caret(&mut self, offset: usize, cx: &mut Context<Self>) {
+        let at = self.fit(offset);
+        self.selected_range = at..at;
+        self.selection_reversed = false;
         cx.notify();
     }
 
@@ -1232,6 +1357,8 @@ impl Render for TextInput {
             .items_center()
             .key_context(if self.menu.is_some() {
                 CONTEXT_WITH_MENU
+            } else if self.names {
+                CONTEXT_OF_NAMES
             } else {
                 CONTEXT
             })
@@ -1258,6 +1385,16 @@ impl Render for TextInput {
             .on_action(cx.listener(Self::menu_confirm))
             .on_action(cx.listener(Self::menu_dismiss))
             .on_action(cx.listener(|_, _: &MenuNoop, _, _| {}))
+            .when(self.names, |d| {
+                d.on_action(cx.listener(Self::word_left))
+                    .on_action(cx.listener(Self::word_right))
+                    .on_action(cx.listener(Self::delete_word_left))
+                    .on_action(cx.listener(Self::delete_to_start))
+                    // The app's own Paste (its menu, its shortcut).
+                    .on_action(cx.listener(|input, _: &crate::Paste, window, cx| {
+                        input.paste(&Paste, window, cx)
+                    }))
+            })
             // The Menu key (UI_SPEC §6): its name differs by OS and it has no binding, so a listener.
             .on_key_down(cx.listener(|input, ev: &gpui::KeyDownEvent, window, cx| {
                 let k = &ev.keystroke;
