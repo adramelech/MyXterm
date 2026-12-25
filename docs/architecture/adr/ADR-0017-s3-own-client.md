@@ -1,7 +1,8 @@
 # ADR-0017: S3 is our own small client on hyper 1 and `myxterm-tlstrust`, not the AWS SDK
 
 Status: accepted for the protocol crate (2026-12-25); the independent review is still to be done. Feature: PROTO-007.
-Stage 1 is `crates/s3` only. Nothing in the app uses it yet. It ran against four servers in the lab (docs/testing/S3_LAB_2026-12-25.md).
+Stage 1 is `crates/s3`, stage 2a (below) the file engine's back end, the sign-in and the session record. The app can't
+open an S3 session yet. The protocol crate and the engine ran against four servers in the lab (docs/testing/S3_LAB_2026-12-25.md).
 
 ## Context
 S3 and compatible storage (MinIO, Ceph, Wasabi, R2, B2) should become a remote side of the file manager. What the
@@ -72,6 +73,59 @@ characters in a path part, are counted with escaped samples. Limits end in `trun
 
 **Checksums.** Storing a SHA-256 with the object (`x-amz-checksum-sha256`) and checking downloads with it is on for
 AWS and off elsewhere, because compatible servers differ. Without it a download is checked by its length only.
+
+## Stage 2a: S3 in the file engine (2026-12-25)
+`crates/files/src/s3.rs` (back end), `s3_signin.rs` (sign-in), `crates/sessions/src/s3.rs` (record). Paths are
+`/bucket/key`. Where a question had two reasonable answers, the one that can't lose data was taken.
+
+**Uploads are staged, not emulated.** `Caps::staged_upload`: the bytes go to the upload of the final name, and nothing is
+visible until the commit. A temporary key plus a copy would cost the transfer twice, would lose metadata, and would only
+move the race to the copy. The commit carries the condition: "must not exist" for a free name, "exactly this ETag" for
+a replacement the user approved. If the object appeared or changed, the engine decides about it as it is now: the
+question again, or the standing choice, at most three times; the bytes are sent anew. A pipe that merely ends never
+counts as a complete file: its end is accepted only after the commit was given.
+
+**Servers that refuse conditions** (501) get one more attempt with a look right before the commit. Those that ignore them
+can't be told apart, so `Commit::Object` is said only after this connection saw a refusal; before that, and on every
+upload to a well-behaved server too, it is `Commit::ObjectChecked`. The condition is sent in both cases. A probe that
+writes a test object into the user's bucket just for a better word was not worth it.
+
+**Lost answers.** `Stop::Unknown` and `Event::TransferUnknown` are an outcome of their own: not done, not failed, and never
+repeated by the queue (only a timeout before the commit is, after a clean abort). A move keeps its source. The multipart
+upload of such a commit is not aborted at the end either, because the server may still be putting it together. All other
+open uploads are aborted, with 10 seconds for it when the connection closes; what couldn't be aborted is named with its
+upload ID, also after a cancel.
+
+**Versions.** `Meta::version` holds the ETag, and `Seen` compares size, time and version, so an object replaced by one of the
+same size in the same second counts as changed. SFTP, FTP and SCP have no version and compare as before. Downloads read
+with `If-Match`; after a break they go on from the same version only. A moved object is deleted only in the version that
+was downloaded. AWS enforces that; elsewhere it is looked up right before, which leaves a short window.
+
+**Verification.** Every part carries its SHA-256 in the signature, so the server checks what it receives. SHA-256 is said only
+when the server stores one for the whole object (expected on AWS only); otherwise it is the size, with that reason.
+
+**Names.** Of an object and a folder with one name, the object is shown if it has content, else the folder; the other is
+counted as not shown. A folder that doesn't exist looks like an empty one, because S3 can't tell them apart.
+
+**Refused**: renaming a folder (S3 would need a copy and a delete per object, and a break leaves half under each name; moving
+through this computer works), creating, renaming and deleting buckets, deleting a folder marker that holds data, permission
+bits, in-place writes, editing (needs SFTP).
+
+**Sign-in** is one signed request: the start folder's listing with two keys, or the list of buckets. The certificate comes
+first. Stored keys follow the FTP rules (host, "ask first", PROD, unencrypted only if marked). The secret is never sent,
+even over http, but the data, the key ID and a session token are readable there, so http counts as unencrypted. "Ask
+first" holds for one connection, because every request is signed. Keys with a session token aren't remembered. Nothing
+signs in again by itself; a key that is refused later ends the connection and is marked. A wrong region is no refusal of
+the key, and neither is "access denied", which Garage answers to a wrong secret: marking a good key would be worse.
+
+**Two at a time** (`caps.concurrent_ops`) is on: each request has its own connection. A rename is one copy on the server and
+holds browsing until it is done; closing the tab stops it.
+
+**The record** says "AWS" or "custom" and "https" or "plain" in words, and both the service and the region must be there. One
+that lost its server name is invalid, not a session for AWS. The file becomes version 5; older builds refuse it whole.
+
+**Not in stage 2a**: the app's UI; content types (the server's default applies); keeping the local date (S3 has only its own);
+metadata of a replaced object (it is a new object); storing session tokens.
 
 ## Consequences
 - We own the protocol's edge cases, and new AWS features come only when we write them.
