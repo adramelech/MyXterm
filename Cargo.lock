@@ -4248,6 +4248,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-drives"
+version = "0.1.0"
+dependencies = [
+ "windows-sys 0.52.0",
+]
+
+[[package]]
 name = "myxterm-elevation"
 version = "0.1.0"
 
@@ -4275,6 +4282,7 @@ dependencies = [
  "getrandom 0.3.4",
  "hmac 0.13.0",
  "md-5",
+ "myxterm-drives",
  "myxterm-ftp",
  "myxterm-paths",
  "myxterm-s3",
