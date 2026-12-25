@@ -21,7 +21,7 @@ fn vault(tag: &str) -> Arc<Store> {
     let dir = std::env::temp_dir().join(format!("mx-ftp-session-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     Arc::new(Mutex::new(
-        CredentialStore::load(&dir.join("credentials.toml"), MemoryStore::new()).unwrap(),
+        CredentialStore::load(dir.join("credentials.toml"), MemoryStore::new()).unwrap(),
     ))
 }
 

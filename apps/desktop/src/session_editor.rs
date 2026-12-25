@@ -79,7 +79,7 @@ fn has_terminal_page(k: Kind) -> bool {
     match k {
         Kind::Ssh | Kind::Mosh | Kind::Telnet => true,
         Kind::Local => !cfg!(windows),
-        Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web => false,
+        Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => false,
     }
 }
 
@@ -166,6 +166,9 @@ enum Field {
     TelnetPort,
     RdpPort,
     VncPort,
+    FtpPort,
+    /// FTP sessions: the folder shown first.
+    FtpFolder,
     Workdir,
     /// Local shell: the path typed for "Another shell" (issue #456).
     ShellPath,
@@ -230,6 +233,8 @@ enum Group {
     Folders,
     FilesAuto,
     Tint,
+    /// FTP sessions: FTPS or plain FTP.
+    FtpMode,
 }
 
 impl Group {
@@ -261,6 +266,7 @@ impl Group {
             Group::LogStamps => "g-log-stamps",
             Group::Folders => "g-folders",
             Group::Tint => "g-tint",
+            Group::FtpMode => "g-ftp-mode",
         }
     }
 }
@@ -288,6 +294,8 @@ enum Check {
     AskSignIn,
     /// RDP: "This account has no password" (issue #471).
     Blank,
+    /// FTP: the public login, without a user name or a password.
+    Anonymous,
 }
 
 impl Check {
@@ -313,6 +321,7 @@ impl Check {
             Check::NoAutoReconnect => "o-no-auto-reconnect",
             Check::AskSignIn => "o-ask-sign-in",
             Check::Blank => "o-blank-password",
+            Check::Anonymous => "o-ftp-anonymous",
         }
     }
 }
@@ -414,6 +423,8 @@ struct Shape {
     tint_own: bool,
     /// SSH, with AI agents on: "Notes for AI agents" shows (MCP-001).
     agent_notes: bool,
+    /// FTP: anonymous, so no user name and no "Sign in with".
+    anonymous: bool,
 }
 
 /// The editor's Tab order: every control of the visible form in visual order (header, type row, basic settings,
@@ -428,6 +439,15 @@ fn become_note() -> &'static str {
     tr!(
         "Runs instead of the login shell, so leaving root ends the session. su asks for the root password, sudo for yours, in the tab: type it there. MyXterm doesn't store or send that password. Works with both SSH engines."
     )
+}
+
+/// Session types with a "Sign in with" choice (an anonymous FTP login has none).
+fn signs_in(kind: Kind, anonymous: bool) -> bool {
+    match kind {
+        Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial => true,
+        Kind::Ftp => !anonymous,
+        Kind::Mosh | Kind::Vnc | Kind::Local | Kind::Web => false,
+    }
 }
 
 fn tab_order(s: &Shape) -> Vec<Stop> {
@@ -477,6 +497,18 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             }
         }
         Kind::Web => o.extend([Stop::from(F::Url), F::User.into()]),
+        Kind::Ftp => {
+            o.push(F::Host.into());
+            if !s.anonymous {
+                o.push(F::User.into());
+            }
+            o.extend([
+                Stop::from(F::FtpPort),
+                G::FtpMode.into(),
+                C::Anonymous.into(),
+                F::FtpFolder.into(),
+            ]);
+        }
         Kind::Serial => {
             o.extend([Stop::from(F::SerialPort), B::PortsRefresh.into()]);
             if s.ports_listed {
@@ -492,7 +524,7 @@ fn tab_order(s: &Shape) -> Vec<Stop> {
             ]);
         }
     }
-    if matches!(s.kind, Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial) {
+    if signs_in(s.kind, s.anonymous) {
         o.push(G::SignIn.into());
         if s.kind == Kind::Ssh {
             o.extend([Stop::from(F::Key), B::PickKey.into()]);
@@ -646,7 +678,7 @@ fn pages_for(kind: Kind) -> Vec<(Page, &'static str)> {
         ]),
         Kind::Mosh => v.push((Page::Advanced, tr!("SSH login"))),
         Kind::Serial => v.push((Page::Serial, tr!("Serial settings"))),
-        Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Local | Kind::Web => {}
+        Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Local | Kind::Web | Kind::Ftp => {}
     }
     if has_terminal_page(kind) {
         v.push((Page::Terminal, tr!("Terminal")));
@@ -718,13 +750,17 @@ const SHEET_PAD: f32 = 40.0;
 const LOG_NAME_TOKENS: &str =
     "{folder} {session} {host} {user} {port} {date} {time} {year} {month} {day} {pid}";
 
-/// The type row with every name shown: seven equal tiles wide enough for the longest name ("Telnet": 6 + icon 14 + 6
-/// + ~44 + 6 px), 2 px apart, in a 2 px frame.
-const TYPE_ROW_NAMED_W: f32 = 7.0 * 76.0 + 6.0 * 2.0 + 4.0;
-/// The type row with only the selected type named: six icon tiles (6 + 14 + 6 px) and the named one (checked by the
-/// tests against the smallest window).
+/// A type tile's side padding, and the gap between its icon and its name.
+const TYPE_PAD: f32 = 4.0;
+/// A type tile wide enough for the longest name ("Telnet", ~42 px, beside the 14 px icon).
+const TYPE_W: f32 = 14.0 + 3.0 * TYPE_PAD + 42.0;
+/// The type row with every name shown: equal tiles, 2 px apart, in a 2 px frame.
+const TYPE_ROW_NAMED_W: f32 = KINDS.len() as f32 * TYPE_W + (KINDS.len() - 1) as f32 * 2.0 + 4.0;
+/// The type row with only the selected type named: the others are icon tiles (checked by the tests against the
+/// smallest window).
 #[cfg(test)]
-const TYPE_ROW_COMPACT_W: f32 = 6.0 * 26.0 + 76.0 + 6.0 * 2.0 + 4.0;
+const TYPE_ROW_COMPACT_W: f32 =
+    (KINDS.len() - 1) as f32 * (14.0 + 2.0 * TYPE_PAD + 2.0) + TYPE_W + 4.0;
 /// Cancel, Save and Save & connect with their gaps: they never shrink.
 const FOOTER_BUTTONS_W: f32 = 300.0;
 /// The three keyboard hints (⌘↩ save · ⇧⌘↩ connect · tab next) with their gaps.
@@ -765,6 +801,7 @@ fn kind_blurb(k: Kind) -> &'static str {
         Kind::Web => tr!(
             "A device's web page, opened in a MyXterm tab. MyXterm keeps the address and the login name, never a password."
         ),
+        Kind::Ftp => tr!("Files on an FTP server, in the Commander. No terminal."),
     }
 }
 
@@ -773,13 +810,14 @@ fn kind_name(k: Kind) -> &'static str {
 }
 
 /// The type tiles, in display order.
-const KINDS: [Kind; 8] = [
+const KINDS: [Kind; 9] = [
     Kind::Ssh,
     Kind::Mosh,
     Kind::Telnet,
     Kind::Serial,
     Kind::Rdp,
     Kind::Vnc,
+    Kind::Ftp,
     Kind::Web,
     Kind::Local,
 ];
@@ -892,6 +930,10 @@ pub struct SessionEditor {
     icon_picker: Option<(Entity<crate::list_picker::ListPicker>, Subscription)>,
     telnet_port: Entity<TextInput>,
     rdp_port: Entity<TextInput>,
+    ftp_port: Entity<TextInput>,
+    ftp_folder: Entity<TextInput>,
+    ftp_mode: myxterm_sessions::ftp::FtpMode,
+    ftp_anonymous: bool,
     vnc_port: Entity<TextInput>,
     /// RDP/VNC: full screen, FreeRDP trust-on-first-use, and the saved SSH session carrying a tunnel.
     fullscreen: bool,
@@ -1218,6 +1260,14 @@ pub(crate) fn risky_changes(old: &Entry, new: &Entry, is_new: bool) -> Vec<Strin
             new.environment.as_deref(),
         );
     }
+    // Plain FTP to a PROD host is what the unencrypted card asks about; the change itself is shown here too.
+    let ftp = |e: &Entry| {
+        (e.kind == Kind::Ftp).then(|| {
+            let anonymous = if e.ftp.anonymous { " anonymous" } else { "" };
+            format!("{}{anonymous}", e.ftp.mode.scheme())
+        })
+    };
+    diff("protocol", ftp(old).as_deref(), ftp(new).as_deref());
     diff(
         "serial port", // l10n: not-ui change list: an English diff, compared as text (see risky_changes)
         Some(&old.serial.port),
@@ -1558,6 +1608,14 @@ impl SessionEditor {
         };
         let rdp_port = field("3389", &kind_port(Kind::Rdp), true, 5, cx);
         let vnc_port = field("5900", &kind_port(Kind::Vnc), true, 5, cx);
+        let ftp_port = field("21", &kind_port(Kind::Ftp), true, 5, cx);
+        let ftp_folder = field(
+            tr!("the folder the server opens"),
+            opt(&e.ftp.folder),
+            true,
+            myxterm_sessions::ftp::MAX_FOLDER_LEN,
+            cx,
+        );
         // While "Custom…" is the environment, the environment is what its field holds (`None` while empty).
         subs.push(
             cx.subscribe(&env_text, |this: &mut Self, input, _: &InputEvent, cx| {
@@ -1571,7 +1629,7 @@ impl SessionEditor {
             Kind::Local => &workdir,
             Kind::Serial => &serial_port,
             Kind::Web => &url,
-            Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh => &host,
+            Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh | Kind::Ftp => &host,
         };
         window.focus(&first.focus_handle(cx), cx);
         let proxy_mode = match (&base.ssh.proxy, base.ssh.proxy_command.is_empty()) {
@@ -1588,7 +1646,9 @@ impl SessionEditor {
             page: match base.kind {
                 Kind::Ssh | Kind::Mosh => Page::Advanced,
                 Kind::Serial => Page::Serial,
-                Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web => Page::Bookmark,
+                Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
+                    Page::Bookmark
+                }
             },
             serial_port,
             baud,
@@ -1603,6 +1663,10 @@ impl SessionEditor {
             telnet_port,
             rdp_port,
             vnc_port,
+            ftp_port,
+            ftp_folder,
+            ftp_mode: base.ftp.mode,
+            ftp_anonymous: base.ftp.anonymous,
             fullscreen: base.desktop.fullscreen,
             cert_tofu: base.desktop.cert_tofu,
             embed: base.desktop.embed,
@@ -1810,7 +1874,7 @@ impl SessionEditor {
             },
             Kind::Ssh | Kind::Mosh => crate::terminal_view::Identity::Ssh(connect::from_entry(&e)?),
             // No terminal, so no log (the Logging page isn't offered for these).
-            Kind::Rdp | Kind::Vnc | Kind::Web => {
+            Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
                 return Err(tr!("this session type has no terminal to log").into());
             }
         };
@@ -2063,6 +2127,7 @@ impl SessionEditor {
                 e.name = none_if_empty(self.text(&self.name, cx))
                     .unwrap_or_else(|| format!("{} {}", kind_name(self.kind), t.host));
             }
+            Kind::Ftp => self.build_ftp(&mut e, cx)?,
             Kind::Web => {
                 let typed = self.text(&self.url, cx);
                 let u = myxterm_sessions::web::parse_url(&typed).map_err(|why| {
@@ -2222,6 +2287,49 @@ impl SessionEditor {
         Ok(e)
     }
 
+    /// The FTP form into `e`.
+    fn build_ftp(&self, e: &mut Entry, cx: &App) -> Result<(), String> {
+        use myxterm_sessions::ftp::{DEFAULT_PORT, FtpOptions, valid_folder};
+        e.host = self.text(&self.host, cx).trim().to_string();
+        // An anonymous login has a name of its own; what was typed before the tick isn't kept.
+        e.user = none_if_empty(self.text(&self.user, cx).trim().to_string())
+            .filter(|_| !self.ftp_anonymous);
+        if e.user
+            .as_deref()
+            .is_some_and(|u| u.chars().any(char::is_control))
+        {
+            return Err(tr!("user can't contain control characters").into());
+        }
+        e.port = parse_num::<u16>(
+            tr!(ctx = "field named in an error", "port"),
+            &self.text(&self.ftp_port, cx),
+        )?
+        .filter(|p| *p != DEFAULT_PORT);
+        if e.port == Some(0) {
+            return Err(tr!("port must be 1–65535").into());
+        }
+        let folder = none_if_empty(self.text(&self.ftp_folder, cx).trim().to_string());
+        if folder.as_deref().is_some_and(|f| !valid_folder(f)) {
+            return Err(tr!("start folder: a full path that starts with /").into());
+        }
+        e.ftp = FtpOptions {
+            mode: self.ftp_mode,
+            anonymous: self.ftp_anonymous,
+            folder,
+        };
+        if self.ftp_anonymous {
+            e.credential = None;
+        }
+        e.jump = None;
+        e.identity_file = None;
+        e.ssh = Default::default();
+        e.desktop = Default::default();
+        let t = crate::file_conn::ftp::FtpTarget::of(e)?;
+        e.name = none_if_empty(self.text(&self.name, cx))
+            .unwrap_or_else(|| format!("{} {}", e.ftp.mode.scheme(), t.host));
+        Ok(())
+    }
+
     /// The proxy fields into `e.ssh` (validated again by `connect::from_entry`).
     fn build_proxy(&self, e: &mut Entry, cx: &App) -> Result<(), String> {
         e.ssh.proxy = None;
@@ -2349,6 +2457,7 @@ impl SessionEditor {
             term_other: self.term_pick == TermPick::Other,
             tint_own: self.tint == TintPick::Own,
             agent_notes: self.agent_notes_shown(),
+            anonymous: self.ftp_anonymous,
         }
     }
 
@@ -2568,6 +2677,8 @@ impl SessionEditor {
             Field::TelnetPort => &self.telnet_port,
             Field::RdpPort => &self.rdp_port,
             Field::VncPort => &self.vnc_port,
+            Field::FtpPort => &self.ftp_port,
+            Field::FtpFolder => &self.ftp_folder,
             Field::Workdir => &self.workdir,
             Field::ShellPath => &self.shell_path,
             Field::SerialPort => &self.serial_port,
@@ -2980,7 +3091,7 @@ impl SessionEditor {
     }
 
     /// `compact` (a small window, [`editor_fit`]): only the selected type keeps its name; the others are icons with
-    /// the name as a tooltip, so all seven stay on screen.
+    /// the name as a tooltip, so all stay on screen.
     fn type_tile(
         &self,
         kind: Kind,
@@ -3009,6 +3120,7 @@ impl SessionEditor {
                 tr!(ctx = "session type", "Web"),
                 "in a tab", // l10n: not-ui unused
             ),
+            Kind::Ftp => ("kind-ftp", "FTP", "files only"), // l10n: not-ui protocol name
         };
         let icon_name = crate::workspace::kind_icon(kind);
         let on = self.kind == kind;
@@ -3022,11 +3134,11 @@ impl SessionEditor {
                 d.flex_none().tooltip(crate::files_panel::tip(text, &[]))
             })
             .h(px(28.0))
-            .px(px(6.0))
+            .px(px(TYPE_PAD))
             .flex()
             .items_center()
             .justify_center()
-            .gap(px(6.0))
+            .gap(px(TYPE_PAD))
             .rounded(px(size::R_MD))
             .cursor_pointer()
             .text_size(px(size::UI_SECONDARY))
@@ -3087,7 +3199,7 @@ impl SessionEditor {
                 }
                 self.scan_ports(cx);
             }
-            Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web => {
+            Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
                 if !keep {
                     self.page = Page::Bookmark;
                 }
@@ -3119,7 +3231,7 @@ impl SessionEditor {
             Kind::Local => &self.workdir,
             Kind::Serial => &self.serial_port,
             Kind::Web => &self.url,
-            Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh => &self.host,
+            Kind::Ssh | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Mosh | Kind::Ftp => &self.host,
         };
         window.focus(&f.focus_handle(cx), cx);
     }
@@ -3439,7 +3551,13 @@ impl SessionEditor {
                         "Set as TERM for the shell. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
                     ),
                     // The Terminal page is only offered for these and the two above (`has_terminal_page`).
-                    Kind::Ssh | Kind::Mosh | Kind::Serial | Kind::Rdp | Kind::Vnc | Kind::Web => tr!(
+                    Kind::Ssh
+                    | Kind::Mosh
+                    | Kind::Serial
+                    | Kind::Rdp
+                    | Kind::Vnc
+                    | Kind::Web
+                    | Kind::Ftp => tr!(
                         "Sent to the server when the session opens. Choose vt100 for old network gear that prints stray characters. MyXterm still behaves as xterm. Applies the next time the session opens."
                     ),
                 };
@@ -4189,7 +4307,7 @@ impl SessionEditor {
             None,
             if ssh {
                 tr!("SSH keys / agent").into()
-            } else if rdp {
+            } else if rdp || self.kind == Kind::Ftp {
                 tr!("Type the password").into()
             } else {
                 tr!("None (type it)").into()
@@ -5225,6 +5343,94 @@ impl SessionEditor {
     /// Whether this VNC session, as edited, opens in the MyXterm tab (Settings and the engine allow it, and Open in
     /// doesn't say the system app; tunnelled sessions open in the tab too).
     /// Web sessions (PROTO-008): the address, its check shown under it as it is typed, and the login name. The error is inline (review M7: refused, never repaired); a query string gets the plain-text note.
+    /// The FTP form (PROTO-006): where, how (FTPS unless the user picks plain FTP), who, and the first folder.
+    fn ftp_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
+        use myxterm_sessions::ftp::FtpMode;
+        let plain = self.ftp_mode == FtpMode::Plain;
+        let mode = self.chip_row(
+            Group::FtpMode,
+            &[
+                (FtpMode::ExplicitTls, tr!("FTPS (encrypted)")),
+                (FtpMode::Plain, tr!(safety, "FTP (unencrypted)")),
+            ],
+            self.ftp_mode,
+            |t, v| {
+                t.ftp_mode = v;
+                t.confirm = None;
+            },
+            cx,
+        );
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                div()
+                    .flex()
+                    .gap_3()
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .child(self.field(tr!("Remote host *"), Field::Host)),
+                    )
+                    .when(!self.ftp_anonymous, |d| {
+                        d.child(
+                            div().w(px(180.0)).flex_none().child(
+                                self.field(tr!(ctx = "session editor", "Username"), Field::User),
+                            ),
+                        )
+                    })
+                    .child(
+                        div()
+                            .w(px(76.0))
+                            .flex_none()
+                            .child(self.field(tr!(ctx = "session editor", "Port"), Field::FtpPort)),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .flex_wrap()
+                    .gap_3()
+                    .child(mode)
+                    .child(self.checkbox(
+                        Check::Anonymous,
+                        self.ftp_anonymous,
+                        tr!("Anonymous (no account)"),
+                        None,
+                        |t| {
+                            t.ftp_anonymous = !t.ftp_anonymous;
+                            t.confirm = None;
+                        },
+                        cx,
+                    )),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_start()
+                    .gap_1()
+                    .text_size(px(size::UI_SECONDARY))
+                    .text_color(c(if plain { color::WARN } else { color::TEXT_TERTIARY }))
+                    .when(plain, |d| {
+                        d.child(div().flex_none().pt(px(2.0)).child(icon("lock", 12.0, color::WARN)))
+                    })
+                    .child(div().flex_1().min_w_0().child(if plain {
+                        tr!(
+                            safety,
+                            "FTP is unencrypted: the password and every file cross the network in clear text. Use FTPS or SFTP where the server supports it."
+                        )
+                    } else {
+                        tr!(
+                            "Explicit TLS on the usual FTP port. If the server doesn't offer it, MyXterm stops: it never goes on without encryption."
+                        )
+                    })),
+            )
+            .child(self.field(tr!("Start folder"), Field::FtpFolder))
+    }
+
     fn web_basic(&self, cx: &mut Context<Self>) -> gpui::Div {
         use myxterm_sessions::web::parse_url;
         let typed = self.text(&self.url, cx);
@@ -5715,6 +5921,7 @@ impl Render for SessionEditor {
         let basic = match self.kind {
             Kind::Rdp | Kind::Vnc => self.desktop_basic(cx),
             Kind::Web => self.web_basic(cx),
+            Kind::Ftp => self.ftp_basic(cx),
             Kind::Ssh | Kind::Mosh => div()
                 .flex()
                 .gap_3()
@@ -5778,11 +5985,7 @@ impl Render for SessionEditor {
                         )),
                 ),
         };
-        let picker = matches!(
-            self.kind,
-            Kind::Ssh | Kind::Rdp | Kind::Telnet | Kind::Serial
-        )
-        .then(|| self.credential_picker(cx));
+        let picker = signs_in(self.kind, self.ftp_anonymous).then(|| self.credential_picker(cx));
         let basic = div()
             .flex()
             .flex_col()
@@ -6418,7 +6621,9 @@ mod tests {
             page: match kind {
                 Kind::Ssh | Kind::Mosh => Page::Advanced,
                 Kind::Serial => Page::Serial,
-                Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web => Page::Bookmark,
+                Kind::Local | Kind::Telnet | Kind::Rdp | Kind::Vnc | Kind::Web | Kind::Ftp => {
+                    Page::Bookmark
+                }
             },
             ports_listed: false,
             via_search: true,
@@ -6440,6 +6645,7 @@ mod tests {
             term_other: false,
             tint_own: false,
             agent_notes: false,
+            anonymous: false,
         }
     }
 
@@ -6468,7 +6674,26 @@ mod tests {
         let g = Stop::Group;
         let c = Stop::Check;
         let b = Stop::Button;
-        let cases: [(Kind, Vec<Stop>); 7] = [
+        let cases: [(Kind, Vec<Stop>); 8] = [
+            (
+                Kind::Ftp,
+                stops(&[
+                    f(F::Host),
+                    f(F::User),
+                    f(F::FtpPort),
+                    g(G::FtpMode),
+                    c(C::Anonymous),
+                    f(F::FtpFolder),
+                    g(G::SignIn),
+                    f(F::Name),
+                    g(G::Env),
+                    f(F::Folder),
+                    g(G::Pages),
+                    b(B::Icon),
+                    f(F::Notes),
+                    c(C::Favorite),
+                ]),
+            ),
             (
                 Kind::Ssh,
                 stops(&[
@@ -6843,6 +7068,8 @@ mod tests {
                             tint_own: bit(0),
                             // Only the Bookmark page of SSH reads it; pw_fields is not on that page.
                             agent_notes: bit(3),
+                            // Only FTP reads it; via_search is not on that form.
+                            anonymous: bit(1),
                         };
                         let o = tab_order(&s);
                         let unique: std::collections::HashSet<_> = o.iter().collect();
@@ -6876,6 +7103,8 @@ mod tests {
             F::TelnetPort,
             F::RdpPort,
             F::VncPort,
+            F::FtpPort,
+            F::FtpFolder,
             F::Workdir,
             F::ShellPath,
             F::SerialPort,
@@ -6911,6 +7140,7 @@ mod tests {
         .chain(
             [
                 G::Kind,
+                G::FtpMode,
                 G::SerialPorts,
                 G::Baud,
                 G::DataBits,
@@ -6961,6 +7191,7 @@ mod tests {
                 C::NoAutoReconnect,
                 C::AskSignIn,
                 C::Blank,
+                C::Anonymous,
             ]
             .map(Stop::Check),
         )

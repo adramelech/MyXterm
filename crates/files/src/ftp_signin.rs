@@ -86,6 +86,8 @@ pub struct SignedIn {
     /// What it signed in with, for one more login after the connection broke. `None` on PROD: nothing signs in again
     /// there without the user.
     pub credentials: Option<Credentials>,
+    /// The login name the server got (a stored credential's own name wins over the session's).
+    pub user: String,
     /// The password went over plain FTP from a stored credential marked "may be sent unencrypted": the identity
     /// strip says so.
     pub unencrypted_credential: bool,
@@ -167,7 +169,7 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
             .map_err(SignInError::Vault)?;
             let user = rel.username.clone().unwrap_or_else(|| user.to_string());
             let creds = Credentials::User {
-                user,
+                user: user.clone(),
                 password: Password::from_slice(rel.secret.expose()),
                 account: None,
             };
@@ -176,6 +178,7 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
                 Ok(session) => Ok(SignedIn {
                     session,
                     credentials: (!prod).then_some(creds),
+                    user,
                     unencrypted_credential: !encrypted,
                     remembered: None,
                 }),
@@ -248,6 +251,7 @@ pub async fn sign_in<V: FtpVault + ?Sized>(
             Ok(SignedIn {
                 session,
                 credentials: (!prod).then_some(creds),
+                user: user.to_string(),
                 unencrypted_credential: false,
                 remembered,
             })
@@ -263,6 +267,7 @@ pub async fn sign_in_anonymous(config: &Config, prod: bool) -> Result<SignedIn, 
             .await
             .map_err(SignInError::Ftp)?,
         credentials: (!prod).then_some(creds),
+        user: "anonymous".into(),
         unencrypted_credential: false,
         remembered: None,
     })

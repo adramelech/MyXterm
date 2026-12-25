@@ -38,6 +38,7 @@ myxterm-open-running = { path = "../../crates/open-running" }
 # Microsoft Store package identity (ADR-0012): the self-check's package folder. The OS calls live in that crate.
 myxterm-package-identity = { path = "../../crates/package-identity" }
 myxterm-files = { path = "../../crates/files" }
+myxterm-ftp = { path = "../../crates/ftp" }
 # MON-001: what a Linux host says about itself (text in, figures out).
 myxterm-monitor = { path = "../../crates/monitor" }
 myxterm-snippets = { path = "../../crates/snippets" }
@@ -126,7 +127,11 @@ myxterm-drag-out = { path = "../../crates/drag-out" }
 # Linux needs a display backend: without these GPUI's Linux platform is headless-only (Zed itself enables both).
 [dev-dependencies]
 # The made-up host of the monitor's tests: an in-memory byte stream.
-tokio = { version = "1.47", features = ["io-util"] }
+tokio = { version = "1.47", features = ["io-util", "rt", "net", "time", "sync", "macros"] }
+# The loopback FTP and FTPS servers of the FTP session tests (PROTO-006): the mocks of crates/ftp and crates/files.
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 tempfile = "3"
 proptest = { version = "1", default-features = false, features = ["std"] }
 # Behavioural UI tests (BUG-066): GPUI's test platform (fake clock, simulated keys and clicks), and cards built by the

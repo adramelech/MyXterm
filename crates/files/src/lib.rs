@@ -1019,6 +1019,8 @@ pub enum FtpWho {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FtpSignedIn {
     pub caps: Caps,
+    /// The login name the server got.
+    pub user: String,
     /// See [`ftp_signin::SignedIn::unencrypted_credential`].
     pub unencrypted_credential: bool,
     /// See [`ftp_signin::SignedIn::remembered`].
@@ -1256,12 +1258,15 @@ impl Files {
         label: impl Into<String>,
         notify: impl Fn(Event) + Send + Sync + 'static,
     ) -> Files {
-        Files::spawn(
+        let prod = login.prod;
+        let files = Files::spawn(
             Transport::Ftp(Box::new(FtpStart::SignIn(login))),
             label.into(),
             Options::default(),
             notify,
-        )
+        );
+        files.set_ftp_prod(prod);
+        files
     }
 
     /// Whether this FTP connection is a PROD one now (its session was edited while it is open): a PROD connection that
@@ -2229,6 +2234,7 @@ async fn ftp_worker(
                 let signed = ftp_signin::SignedIn {
                     session,
                     credentials: Some(credentials),
+                    user: String::new(),
                     unencrypted_credential: false,
                     remembered: None,
                 };
@@ -2241,7 +2247,6 @@ async fn ftp_worker(
                 prod,
                 vault,
             }) => {
-                control.ftp_prod.store(prod, Ordering::Relaxed);
                 let signed = match who {
                     FtpWho::Anonymous => ftp_signin::sign_in_anonymous(&config, prod).await,
                     FtpWho::Password(p) => {
@@ -2252,17 +2257,20 @@ async fn ftp_worker(
             }
         };
         let signed = signed.map_err(Event::FtpStopped)?;
-        let (unencrypted_credential, remembered) =
-            (signed.unencrypted_credential, signed.remembered);
+        let told = (
+            signed.user,
+            signed.unencrypted_credential,
+            signed.remembered,
+        );
         let relogin = ftp::Relogin {
             credentials: signed.credentials,
             prod: control.ftp_prod.clone(),
             lost: Some(lost),
         };
         let fs = ftp::FtpFs::over(signed.session, config, relogin).await;
-        Ok::<_, Event>((fs, unencrypted_credential, remembered))
+        Ok::<_, Event>((fs, told))
     };
-    let (fs, unencrypted_credential, remembered) = tokio::select! {
+    let (fs, (user, unencrypted_credential, remembered)) = tokio::select! {
         r = connecting => match r {
             Ok(v) => v,
             Err(event) => {
@@ -2282,6 +2290,7 @@ async fn ftp_worker(
     if signing_in {
         notify(Event::FtpSignedIn(Box::new(FtpSignedIn {
             caps: fs.caps(),
+            user,
             unencrypted_credential,
             remembered,
         })));
