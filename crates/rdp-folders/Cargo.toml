@@ -1,0 +1,23 @@
+[package]
+name = "myxterm-rdp-folders"
+version = "0.1.0"
+publish = false
+description = "MyXterm: folders of this computer shared with a remote desktop (PROTO-107): path rules, handle-relative file access, read-only, limits, one worker per folder. No UI and no protocol engine here"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-rdp = { path = "../rdp" }
+myxterm-remote-display = { path = "../remote-display" }
+
+[target.'cfg(unix)'.dependencies]
+# openat and friends: every step from the shared folder's own handle, no link followed. Already in the graph.
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+
+[target.'cfg(windows)'.dependencies]
+# The same on Windows. Our own crate; its few NT calls are its only unsafe.
+myxterm-dir-handle = { path = "../dir-handle" }
+
+[dev-dependencies]
+tempfile = "3"

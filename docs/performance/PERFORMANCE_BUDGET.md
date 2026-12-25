@@ -48,6 +48,12 @@ Source: design review PERF-001 (§3 has full methodology per row)
 NOGPU: starts on all 3 OSes · typing frames ≤ 16 ms p99 (fail > 33 ms) · idle ≤ 0.2 %.
 Secondary rows (new tab ≤ 30 ms, SSH connect overhead ≤ 30 ms CPU, resize with 100k scrollback ≤ 16 ms, RDP 1080p ≥ 30 fps ≤ 25 % core): see PERF-001 §3.3.
 
+**RDP shared folders (PROTO-107), proposed.** From a key press to its bytes on the line, p99, while the remote computer reads
+a large file over 2 Mbit/s: ≤ 50 ms. Measured on the socket code alone (`engines/rdp-engine/src/socket.rs`, test
+`key_latency`, 200 keys, loopback with a reader that takes 2 Mbit/s, 2026-12-25, M1 Pro, release build): p50 33.0 ms, p99 34.5 ms; without
+the bound p99 2421 ms; without folder data p99 1.6 ms. Not measured: a real
+session with TLS on a real line, Windows (a 64 KiB send buffer there: up to 260 ms by calculation at 2 Mbit/s).
+
 **Web tabs (PROTO-008), proposed, not gated.** Hidden web pages add ≤ 0.1 % core to idle and make no periodic frame of
 ours; ≤ 80 MB RSS of engine processes per live page; at most 8 live pages (the cap is code). Cold start unchanged (WebKit
 is loaded on the first Load page, never at start). Hand numbers, 2026-12-19, M1 Pro, debug build, method

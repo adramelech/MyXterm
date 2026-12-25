@@ -422,6 +422,7 @@ impl Workspace {
                 .is_some_and(|e| self.menu_password.as_deref() == Some(e.id.as_str())),
             live_remote: false,
             muted: None,
+            sharing: false,
             others: tab_menu::others(n, i - base, is_home).len(),
             left: tab_menu::left_of(n, i - base, is_home).len(),
             can_left: tab_menu::step_target(n, i - base, true, is_home).is_some(),
@@ -501,6 +502,7 @@ impl Workspace {
                 f.address = true;
                 f.live_remote = v.read(cx).is_live();
                 f.muted = v.read(cx).muted();
+                f.sharing = v.read(cx).sharing();
             }
             Tab::Commander(_) => f.kind = TabKind::Commander,
             // R1 S12: a cold tab's menu has nothing that needs a live pane.
@@ -676,6 +678,12 @@ impl Workspace {
                 self.give_focus_back(window, cx);
                 if let Some(Tab::Rdp(v)) = self.tabs.get(i) {
                     v.clone().update(cx, |v, cx| v.toggle_mute(cx));
+                }
+            }
+            (Action::StopSharing, Some(i)) => {
+                self.give_focus_back(window, cx);
+                if let Some(Tab::Rdp(v)) = self.tabs.get(i) {
+                    v.clone().update(cx, |v, cx| v.stop_sharing(cx));
                 }
             }
             (Action::Duplicate, Some(i)) => {

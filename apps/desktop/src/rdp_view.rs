@@ -23,6 +23,8 @@
 //! - **Resize**: a settled pane size (debounced) asks the server over Display Control; servers without it are scaled
 //!   to fit, aspect kept.
 
+mod folders;
+
 use crate::app_settings::RdpSharp;
 use crate::rdp_files::{Download, Next, Offer, OfferedFile, Sending};
 use crate::secure_input::SecureInput;
@@ -894,6 +896,8 @@ enum Phase {
         downgrade: bool,
     },
     Connecting(Stage),
+    /// Shared folders nobody agreed to here yet (PROTO-107): nothing is started or dialled. No default button.
+    Share(Box<folders::Dial>),
     /// First use: the certificate isn't trusted by the OS. No default button.
     Trust(Box<CertInfo>),
     /// The pinned certificate changed: hard stop.
@@ -962,6 +966,10 @@ pub struct RdpView {
     muted: bool,
     /// The helper's queue was full when mute was pressed: sent before anything that waits in the outbox.
     mute_unsent: bool,
+    /// Folders of this computer the remote computer sees (PROTO-107), and the task that opens them (dropped, so
+    /// cancelled, with its connection attempt).
+    shares: crate::rdp_shares::Shares,
+    folders_task: Option<Task<()>>,
     /// The ended card offers "Reconnect with legacy graphics".
     ended_legacy_offer: bool,
     user: gpui::Entity<TextInput>,
@@ -1274,6 +1282,8 @@ impl RdpView {
             sound: SoundState::Off,
             muted: false,
             mute_unsent: false,
+            shares: crate::rdp_shares::Shares::new(&entry.desktop.shared_folders),
+            folders_task: None,
             ended_legacy_offer: false,
             user,
             password,
@@ -1527,8 +1537,15 @@ impl RdpView {
         let Some(cl) = &self.client else {
             self.outbox.clear();
             self.mute_unsent = false;
+            self.shares.stop_unsent = false;
             return false;
         };
+        if self.shares.stop_unsent {
+            match cl.try_send_frame(Command::StopFolders.encode()) {
+                TrySend::Sent | TrySend::Gone => self.shares.stop_unsent = false,
+                TrySend::Full(_) => return true,
+            }
+        }
         if self.mute_unsent {
             match cl.try_send_frame(Command::Mute(self.muted).encode()) {
                 TrySend::Sent | TrySend::Gone => self.mute_unsent = false,
@@ -2564,7 +2581,6 @@ impl RdpView {
         self.sharp = sharp_for(self.sharp_own);
         self.requested = self.pane_desktop(myxterm_ui_scale::current(cx));
         let (width, height, scale) = self.requested;
-        self.sequence = Some(myxterm_rdp::Sequence::new(policy, pin).with_sound(self.play_sound));
         self.sound = SoundState::Off;
         self.mute_unsent = false;
         let legacy_graphics = self.legacy_graphics || std::mem::take(&mut self.legacy_once);
@@ -2588,6 +2604,7 @@ impl RdpView {
                 ClipboardMode::TextAndFiles
             },
             sound: self.sound_mode(),
+            folders: Vec::new(),
         };
         self.clip_files = request.clipboard == ClipboardMode::TextAndFiles;
         self.remote_files = None;
@@ -2595,30 +2612,8 @@ impl RdpView {
         self.clip_ready = false;
         self.clip_offered = None;
         self.remote_held = None;
-        let wake = self.wake.clone();
-        match Client::spawn(
-            &engine,
-            request,
-            Box::new(move || {
-                let _ = wake.unbounded_send(());
-            }),
-        ) {
-            Ok(cl) => {
-                self.client = Some(cl);
-                self.phase = Phase::Connecting(Stage::Connecting);
-                self.resize_unavailable = false;
-                self.pointer = CursorStyle::Arrow;
-                self.remote = (0, 0);
-                window.focus(&self.focus, cx);
-            }
-            Err(e) => {
-                self.phase = Phase::Ended {
-                    text: tr!("Couldn't start the RDP engine: {e}", e = e),
-                    error: true,
-                    summary: None,
-                };
-            }
-        }
+        window.focus(&self.focus, cx);
+        self.open_folders(engine, request, cx);
         cx.notify();
     }
 
@@ -3092,6 +3087,8 @@ impl RdpView {
         }
         self.outbox.clear();
         self.vault_task = None;
+        self.folders_task = None;
+        self.shares.end();
         self.sequence = None;
         self.gate = PasswordGate::new(self.gate.source());
     }
@@ -3186,7 +3183,8 @@ impl RdpView {
         self.release_keyboard(cx);
         match hangup_for(
             matches!(self.phase, Phase::Connected),
-            self.client.is_some(),
+            // Without a helper while the shared folders are opened.
+            self.client.is_some() || matches!(self.phase, Phase::Connecting(_)),
             waiting,
         ) {
             Hangup::Nothing => {}
@@ -3345,6 +3343,7 @@ impl RdpView {
                     self.nla = nla;
                     self.start_keep_alive(cx);
                     self.handovers = 0;
+                    self.remember_agreement(cx);
                     if !self.visible {
                         self.send(&[Command::Visible(false)]);
                     }
@@ -3376,6 +3375,7 @@ impl RdpView {
                 }
                 Update::Event(Event::ResizeUnavailable) => self.resize_unavailable = true,
                 Update::Event(Event::Sound(s)) => self.sound = s,
+                Update::Event(Event::Folders(s)) => self.folders_event(s),
                 Update::Event(Event::Pointer(shape)) => self.pointer = cursor_for(shape),
                 Update::Event(Event::ClipboardReady) => {
                     self.clip_ready = true;
@@ -3447,6 +3447,7 @@ impl RdpView {
                         };
                     }
                     self.client = None;
+                    self.shares.end();
                     self.captured = false;
                     self.win_grab = None;
                     self.keyboard = Keyboard::new();
@@ -3638,7 +3639,7 @@ impl RdpView {
                 self.connect(window, cx);
                 cx.stop_propagation();
             }
-            Phase::Connecting(_) if key == "escape" => {
+            Phase::Connecting(_) | Phase::Share(_) if key == "escape" => {
                 self.cancel(cx);
                 cx.stop_propagation();
             }
@@ -3819,6 +3820,7 @@ impl RdpView {
                                 .on_click(cx.listener(|this, _, _, cx| this.toggle_mute(cx))),
                         )
                     })
+                    .children(self.shares_mark(cx))
                     .when(self.resize_unavailable && connected, |d| {
                         d.child(
                             div()
@@ -4710,6 +4712,7 @@ impl Render for RdpView {
             Phase::Connected => None,
             Phase::Card => Some(self.sign_in_card(cx)),
             Phase::Connecting(s) => Some(self.connecting_card(*s, cx)),
+            Phase::Share(dial) => Some(self.share_card(dial, cx)),
             Phase::Trust(info) => Some(self.trust_card(info, cx)),
             Phase::TlsConsent {
                 source, downgrade, ..
@@ -5081,7 +5084,13 @@ mod tests {
             .expect("connect()");
         let pin = body.find("stored_pin(&self.host, self.port)").unwrap();
         assert!(pin < body.find("myxterm_rdp::engine_path()").unwrap());
-        assert!(pin < body.find("Client::spawn(").unwrap());
+        assert!(pin < body.find("self.open_folders(").unwrap());
+        // The helper is started in one place, which reads the pin again (a question may have stood there).
+        let dial = include_str!("rdp_view/folders.rs");
+        let dial = &dial[dial.find("    fn dial(").unwrap()..];
+        let pin = dial.find("stored_pin(&self.host, self.port)").unwrap();
+        assert!(pin < dial.find("Client::spawn_beside(").unwrap());
+        assert!(pin < dial.find("Client::spawn(").unwrap());
     }
 
     fn rdp(id: &str, host: &str, port: Option<u16>, user: Option<&str>) -> myxterm_sessions::Entry {
@@ -6346,7 +6355,7 @@ mod pane_ui_tests {
     }
 
     /// A connected 1280x720 desktop in a 1280x720 window, focused, not captured.
-    fn connected(
+    pub(super) fn connected(
         cx: &mut TestAppContext,
     ) -> (Entity<RdpView>, FocusHandle, &mut VisualTestContext) {
         cx.update(|cx| {
@@ -6375,7 +6384,7 @@ mod pane_ui_tests {
         (rdp, other, cx)
     }
 
-    fn sent(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) -> Vec<String> {
+    pub(super) fn sent(rdp: &Entity<RdpView>, cx: &mut VisualTestContext) -> Vec<String> {
         cx.update(|_, cx| rdp.update(cx, |v, _| std::mem::take(&mut v.sent_for_test)))
     }
 

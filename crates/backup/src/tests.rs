@@ -61,6 +61,8 @@ fn only_the_listed_files_are_copied() {
     for f in [
         "credentials.toml",
         "cert_pins.txt",
+        // An agreement to share folders with a remote desktop holds where it was given.
+        "rdp_folders.txt",
         "vault.mxv",
         "agents.toml",
         "sessions.toml.bak",

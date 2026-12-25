@@ -1125,6 +1125,11 @@ src = "View"
 tgt = "Ansicht"
 draft = "machine"
 
+[msg.0c6b2f7b326e89b8]
+src = "Folders not shared"
+tgt = "Ordner nicht freigegeben"
+draft = "machine"
+
 [msg.0c791ff28600cf6d]
 ctx = "hosts list column"
 src = "Name"
@@ -1714,6 +1719,13 @@ src = "{address} offers no TLS. The screen and everything you type, passwords ty
 tgt = "{address} bietet kein TLS an. Der Bildschirm und alles, was Sie eingeben, einschließlich Passwörtern auf dem Remotedesktop, geht lesbar durchs Netzwerk."
 draft = "machine"
 
+[msg.13f8fbfdb93fbf0a]
+src_one = "Shares {n} folder"
+src_other = "Shares {n} folders"
+tgt_one = "Gibt {n} Ordner frei"
+tgt_other = "Gibt {n} Ordner frei"
+draft = "machine"
+
 [msg.140624db8e23eb7d]
 src = "Open {n}"
 tgt = "{n} öffnen"
@@ -1732,6 +1744,11 @@ draft = "machine"
 [msg.1414bfd6357d6ef3]
 src = "→ {path} (appended to if it exists)"
 tgt = "→ {path} (wird angehängt, falls vorhanden)"
+draft = "machine"
+
+[msg.14616d086abc42e0]
+src = "This is a whole disk. MyXterm asks before each tab shares it."
+tgt = "Das ist ein ganzes Laufwerk. MyXterm fragt in jedem Tab, bevor es freigegeben wird."
 draft = "machine"
 
 [msg.146c21acb2f7f7bc]
@@ -3301,6 +3318,11 @@ src = "Memory (estimate)"
 tgt = "Speicher (geschätzt)"
 draft = "machine"
 
+[msg.240e4c17bf8fb38b]
+src = "Allow changes"
+tgt = "Änderungen erlauben"
+draft = "machine"
+
 [msg.240e5e4baf1b5154]
 src = "Inserted a command from {source} into a PROD terminal."
 tgt = "Ein Befehl aus {source} wurde in ein PROD-Terminal eingefügt."
@@ -3550,6 +3572,11 @@ src = "Secret access key for {user}"
 tgt = "Geheimer Zugriffsschlüssel für {user}"
 draft = "machine"
 
+[msg.26e3b6bdc4b115d9]
+src = "{name} (read only)"
+tgt = "{name} (nur lesen)"
+draft = "machine"
+
 [msg.271aa08db3ccf7d8]
 ctx = "hosts page title"
 src = "Hosts"
@@ -3603,6 +3630,11 @@ draft = "machine"
 [msg.27e1a3f1007e7e16]
 src = "needs a restart"
 tgt = "Neustart nötig"
+draft = "machine"
+
+[msg.27ef13d2ef789e85]
+src = "{name} holds MyXterm's own files and is never shared."
+tgt = "{name} enthält die eigenen Dateien von MyXterm und wird nie freigegeben."
 draft = "machine"
 
 [msg.27ef3c5b936d5800]
@@ -4001,6 +4033,11 @@ draft = "machine"
 [msg.2c09cf62b19a0c72]
 src = "Middle-click paste is off in PROD sessions:"
 tgt = "Einfügen per Mittelklick ist in PROD-Sitzungen aus:"
+draft = "machine"
+
+[msg.2c117911a0ba691e]
+src = "Links and special files aren't shown there. Click to stop sharing in this tab."
+tgt = "Links und Sonderdateien erscheinen dort nicht. Klicken, um die Freigabe in diesem Tab zu beenden."
 draft = "machine"
 
 [msg.2c29c4b6a165779f]
@@ -4641,6 +4678,11 @@ src = "baud rate"
 tgt = "Baudrate"
 draft = "machine"
 
+[msg.330186f1271ef880]
+src = "Changes can't be allowed for a folder with keys or settings. Share another folder instead."
+tgt = "Für einen Ordner mit Schlüsseln oder Einstellungen lassen sich Änderungen nicht erlauben. Geben Sie einen anderen Ordner frei."
+draft = "machine"
+
 [msg.3301ca2f1296bbb8]
 ctx = "tab title"
 src = "Not connected"
@@ -4931,6 +4973,11 @@ src_one = "{n} already saved: left as it is."
 src_other = "{n} already saved: left as they are."
 tgt_one = "{n} bereits gespeichert: unverändert gelassen."
 tgt_other = "{n} bereits gespeichert: unverändert gelassen."
+draft = "machine"
+
+[msg.3726a7cd410b168c]
+src = "Add folder…"
+tgt = "Ordner hinzufügen…"
 draft = "machine"
 
 [msg.373548c17d990c77]
@@ -5229,6 +5276,12 @@ src = "The certificate of {host}:{port} changed"
 tgt = "Das Zertifikat von {host}:{port} hat sich geändert"
 draft = "machine"
 
+[msg.39fc06bdd042fb7a]
+ctx = "tab menu"
+src = "Stop sharing folders"
+tgt = "Ordnerfreigabe beenden"
+draft = "machine"
+
 [msg.3a1ed5d3caad0a1e]
 src = "A certificate is already trusted for {address}. MyXterm doesn't replace it from here."
 tgt = "Für {address} ist bereits ein Zertifikat vertraut. MyXterm ersetzt es von hier aus nicht."
@@ -5264,6 +5317,11 @@ draft = "machine"
 [msg.3a78cadcecec7621]
 src = """Couldn't open "{name}": {m}"""
 tgt = "„{name}“ konnte nicht geöffnet werden: {m}"
+draft = "machine"
+
+[msg.3a7e7d0e9a51d104]
+src = "This is your whole home folder. MyXterm asks before each tab shares it."
+tgt = "Das ist Ihr ganzer Benutzerordner. MyXterm fragt in jedem Tab, bevor er freigegeben wird."
 draft = "machine"
 
 [msg.3a81502358d8a72f]
@@ -6077,6 +6135,11 @@ src = "Permissions are 3 or 4 octal digits, like 644 or 0755"
 tgt = "Berechtigungen sind 3 oder 4 Oktalziffern, etwa 644 oder 0755"
 draft = "machine"
 
+[msg.4338270efabe9328]
+src = "Not a folder: {name}"
+tgt = "Kein Ordner: {name}"
+draft = "machine"
+
 [msg.4340e32d7e2a52e6]
 src = "Remove? Click again"
 tgt = "Entfernen? Erneut klicken"
@@ -6090,6 +6153,11 @@ draft = "machine"
 [msg.43600494feb21783]
 src = "The saved session for “+” no longer exists: pick a host, or choose another in Settings"
 tgt = "Die gespeicherte Sitzung für „+“ existiert nicht mehr: Wählen Sie einen Host oder in den Einstellungen eine andere Sitzung"
+draft = "machine"
+
+[msg.436ca1841718c7a0]
+src = "{name} (changes allowed)"
+tgt = "{name} (Änderungen erlaubt)"
 draft = "machine"
 
 [msg.4378573c95292f07]
@@ -6177,6 +6245,11 @@ draft = "machine"
 [msg.44b472c53d714b7b]
 src = "That's a file, not a folder."
 tgt = "Das ist eine Datei, kein Ordner."
+draft = "machine"
+
+[msg.44cc1d610d779f59]
+src = "Shared folders"
+tgt = "Freigegebene Ordner"
 draft = "machine"
 
 [msg.44d56e4a2ca1823a]
@@ -6395,6 +6468,11 @@ src = "login password"
 tgt = "Login-Passwort"
 draft = "machine"
 
+[msg.471f1cdf0f813c74]
+src = "Folders not accepted"
+tgt = "Ordner nicht angenommen"
+draft = "machine"
+
 [msg.4724feb7a284feed]
 src = "{what}: downloading, installs when you quit."
 tgt = "{what}: wird heruntergeladen, Installation beim Beenden."
@@ -6503,6 +6581,11 @@ draft = "machine"
 [msg.47c951b7410b19c8]
 src = "{host}, through {jump}"
 tgt = "{host}, über {jump}"
+draft = "machine"
+
+[msg.47cf6050a20dfe6b]
+src = "The remote computer doesn't accept shared folders. Its administrator may have switched drive redirection off."
+tgt = "Der entfernte Computer nimmt keine freigegebenen Ordner an. Vielleicht hat sein Administrator die Laufwerksumleitung abgeschaltet."
 draft = "machine"
 
 [msg.47d9fd3971948710]
@@ -7020,6 +7103,11 @@ src = "Where every terminal pane starts, 8–32. {zoom_in} and {zoom_out} zoom o
 tgt = "Mit dieser Größe beginnt jeder Terminalbereich, 8–32. {zoom_in} und {zoom_out} zoomen nur den Bereich, in dem Sie sind, ebenso {wheel} + Mausrad über einem Bereich; {reset} stellt diese Größe wieder her."
 draft = "machine"
 
+[msg.4d291331526acf67]
+src = "Programs keep keys, passwords or settings here. MyXterm asks before each tab shares it."
+tgt = "Hier bewahren Programme Schlüssel, Passwörter oder Einstellungen auf. MyXterm fragt in jedem Tab, bevor der Ordner freigegeben wird."
+draft = "machine"
+
 [msg.4d31b84f22aec1e6]
 src = "{family} isn’t a fixed-width font; spacing may look uneven."
 tgt = "{family} ist keine Festbreitenschrift; die Abstände können ungleichmäßig aussehen."
@@ -7376,6 +7464,11 @@ draft = "machine"
 [msg.5220e860bc6af068]
 src = "on: a certificate is trusted for this host and port (Forget TLS record… to change that)"
 tgt = "an: Für diesen Host und Port wird ein Zertifikat vertraut (zum Ändern „TLS-Eintrag vergessen…“)"
+draft = "machine"
+
+[msg.5224ff7deeb43ecd]
+src = "No access to {name}. Allow MyXterm in System Settings > Privacy & Security > Files and Folders."
+tgt = "Kein Zugriff auf {name}. Erlauben Sie MyXterm unter Systemeinstellungen > Datenschutz & Sicherheit > Dateien & Ordner."
 draft = "machine"
 
 [msg.5275915c59260f68]
@@ -8238,6 +8331,12 @@ src = "The session has already ended."
 tgt = "Die Sitzung ist bereits beendet."
 draft = "machine"
 
+[msg.5b3d2e41202fc310]
+ctx = "session editor"
+src = "Remove"
+tgt = "Entfernen"
+draft = "machine"
+
 [msg.5b4992ee86e4cf29]
 src = "Follow environment"
 tgt = "Wie die Umgebung"
@@ -8586,6 +8685,11 @@ draft = "machine"
 [msg.5fe90ab9dd73becb]
 src = "Delete {what}, counting…"
 tgt = "{what} löschen, Zählung läuft…"
+draft = "machine"
+
+[msg.5fea35ee82307810]
+src = "No folder of this computer is shared in this tab. Open the session again to share."
+tgt = "In diesem Tab ist kein Ordner dieses Computers freigegeben. Öffnen Sie die Sitzung neu, um Ordner freizugeben."
 draft = "machine"
 
 [msg.5ff593bac6a1bf73]
@@ -9075,6 +9179,11 @@ draft = "machine"
 [msg.64c94c5ba0812608]
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel."
 tgt = "Durch den SSH-Tunnel geht nur ein schwacher (DES-)Nachweis des Passworts."
+draft = "machine"
+
+[msg.64ea0ac4cbadb2ed]
+src = "Changes can't be allowed for your whole home folder. Share a folder inside it instead."
+tgt = "Für den ganzen Benutzerordner lassen sich Änderungen nicht erlauben. Geben Sie stattdessen einen Ordner darin frei."
 draft = "machine"
 
 [msg.64fa6938325a4925]
@@ -9570,6 +9679,12 @@ draft = "machine"
 [msg.6a3ed2f4a1bfbc1b]
 src = "The backup of {date} is restored when MyXterm starts next."
 tgt = "Die Sicherung vom {date} wird beim nächsten Start von MyXterm wiederhergestellt."
+draft = "machine"
+
+[msg.6a44c3bc36626ad0]
+ctx = "remote desktop"
+src = "Sharing stopped"
+tgt = "Freigabe beendet"
 draft = "machine"
 
 [msg.6a57a56be0b88596]
@@ -10504,6 +10619,11 @@ src = "Text from the server:"
 tgt = "Text vom Server:"
 draft = "machine"
 
+[msg.753a9855c908d248]
+src = "MyXterm keeps its own files here. It can't be shared."
+tgt = "Hier bewahrt MyXterm eigene Dateien auf. Der Ordner kann nicht freigegeben werden."
+draft = "machine"
+
 [msg.753d1fc856d61041]
 src = "{name} {version} is available"
 tgt = "{name} {version} ist verfügbar"
@@ -11085,6 +11205,11 @@ draft = "machine"
 [msg.7ac860a4673608aa]
 src = "Enter: sign in · Esc: type it in the terminal instead"
 tgt = "Enter: anmelden · Esc: stattdessen im Terminal eingeben"
+draft = "machine"
+
+[msg.7ae541d246b01d2f]
+src = "Changed by the remote computer so far: {created} created, {changed} changed, {renamed} renamed, {deleted} deleted."
+tgt = "Bisher vom entfernten Computer geändert: {created} erstellt, {changed} geändert, {renamed} umbenannt, {deleted} gelöscht."
 draft = "machine"
 
 [msg.7b0154142b956de4]
@@ -11881,6 +12006,11 @@ src = "Create one, then pick it in a session's Basic settings. One change update
 tgt = "Legen Sie welche an und wählen Sie sie in den Basiseinstellungen einer Sitzung. Eine Änderung aktualisiert jede Sitzung, die sie nutzt."
 draft = "machine"
 
+[msg.838a92e0bc64348e]
+src = "Remove the shared folder {path}"
+tgt = "Freigegebenen Ordner {path} entfernen"
+draft = "machine"
+
 [msg.83a8c67c46dfcb59]
 src = "Created {path} ({kind}, passphrase-protected). Fingerprint {fp}. Public key: {public}."
 tgt = "{path} erstellt ({kind}, mit Passphrase geschützt). Fingerabdruck {fp}. Öffentlicher Schlüssel: {public}."
@@ -12081,6 +12211,11 @@ src = "PROD {host}: files will leave this production host."
 tgt = "PROD {host}: Dateien verlassen diesen Produktions-Host."
 draft = "machine"
 
+[msg.8609d86ef7cacdf2]
+src = "{what} · Stop"
+tgt = "{what} · Beenden"
+draft = "machine"
+
 [msg.8612356af813cdbb]
 src = "A certificate is already trusted for {host}:{port}. MyXterm doesn't replace it from here."
 tgt = "Für {host}:{port} ist bereits ein Zertifikat vertrauenswürdig. MyXterm ersetzt es nicht von hier aus."
@@ -12276,6 +12411,11 @@ draft = "machine"
 [msg.8874592d9fb05d78]
 src = "the port isn't valid"
 tgt = "der Port ist ungültig"
+draft = "machine"
+
+[msg.88760c2ce52e1207]
+src = "Connect and share"
+tgt = "Verbinden und freigeben"
 draft = "machine"
 
 [msg.887ee2013e428f5f]
@@ -12897,6 +13037,11 @@ src = "Waiting for quiet: you are told once, when output came and then none for 
 tgt = "Warten auf Ruhe: Sie werden einmal benachrichtigt, wenn nach einer Ausgabe {n} s lang keine mehr kommt"
 draft = "machine"
 
+[msg.906d1f7ebaa830dc]
+src = "Share folders with {host}?"
+tgt = "Ordner für {host} freigeben?"
+draft = "machine"
+
 [msg.907a79486fa7a1ce]
 ctx = "host monitor"
 src = "Try again"
@@ -12916,6 +13061,13 @@ draft = "machine"
 [msg.90b6f8dc5a4eeb89]
 src = "Make canary"
 tgt = "Als Canary festlegen"
+draft = "machine"
+
+[msg.90e204f0ffbba76b]
+src_one = "{n} can be changed"
+src_other = "{n} can be changed"
+tgt_one = "{n} änderbar"
+tgt_other = "{n} änderbar"
 draft = "machine"
 
 [msg.90e772a2036f713b]
@@ -13008,6 +13160,11 @@ draft = "machine"
 [msg.91711d880084344c]
 src = "System ssh hands it to MyXterm's helper, which starts it directly: your shell never sees the words. Jump hosts need the built-in engine."
 tgt = "Das System-ssh übergibt es an den Helfer von MyXterm, der es direkt startet: Ihre Shell sieht die Wörter nie. Jump-Hosts brauchen die eingebaute Engine."
+draft = "machine"
+
+[msg.917b57308a4ce4a4]
+src = "Share folder"
+tgt = "Ordner freigeben"
 draft = "machine"
 
 [msg.917b7557d6565a7f]
@@ -13480,6 +13637,11 @@ src = "mosh isn't installed. Install it with your package manager (sudo apt inst
 tgt = "mosh ist nicht installiert. Installieren Sie es mit Ihrem Paketmanager (sudo apt install mosh, sudo dnf install mosh)."
 draft = "machine"
 
+[msg.964af8365beec375]
+src = "The trusted certificate for this host was changed meanwhile. Press Connect again."
+tgt = "Das vertraute Zertifikat für diesen Host wurde inzwischen geändert. Drücken Sie erneut Verbinden."
+draft = "machine"
+
 [msg.964b437590e9b31d]
 src_one = "{n} is a remote desktop (a helper or the system client each)."
 src_other = "{n} are a remote desktop (a helper or the system client each)."
@@ -13766,6 +13928,11 @@ draft = "machine"
 [msg.9a235e5df20e1978]
 src = "Text pointer over the terminal"
 tgt = "Textzeiger über dem Terminal"
+draft = "machine"
+
+[msg.9a4a8a47a48b7382]
+src = "Folders on this computer that the remote computer can open as drives, in a MyXterm tab. Off until you add one."
+tgt = "Ordner dieses Computers, die der entfernte Computer in einem MyXterm-Tab als Laufwerke öffnen kann. Aus, bis Sie einen hinzufügen."
 draft = "machine"
 
 [msg.9a4ef95860e7c702]
@@ -14998,6 +15165,11 @@ src = "save"
 tgt = "speichern"
 draft = "machine"
 
+[msg.a6af50df426d5eec]
+src = "Sharing stopped: the remote computer sent something unexpected. The desktop works as usual."
+tgt = "Freigabe beendet: Der entfernte Computer hat etwas Unerwartetes gesendet. Der Desktop funktioniert wie gewohnt."
+draft = "machine"
+
 [msg.a6ce6b79dc21b6d6]
 src = "the Commander tab “{title}”"
 tgt = "der Commander-Tab „{title}“"
@@ -15249,6 +15421,11 @@ draft = "machine"
 [msg.a9cb5b95e460cf31]
 src = "Bookmark"
 tgt = "Lesezeichen"
+draft = "machine"
+
+[msg.a9e55d38ceef811a]
+src = "Sharing stopped. One change was being made at that moment and may still have been completed."
+tgt = "Freigabe beendet. In diesem Moment lief eine Änderung; sie wurde möglicherweise noch abgeschlossen."
 draft = "machine"
 
 [msg.a9f0ee7318b4f0c1]
@@ -17344,6 +17521,11 @@ src = "Bell"
 tgt = "Signalton"
 draft = "machine"
 
+[msg.c033d90d8e7334b3]
+src = "This folder belongs to the operating system. MyXterm asks before each tab shares it."
+tgt = "Dieser Ordner gehört zum Betriebssystem. MyXterm fragt in jedem Tab, bevor er freigegeben wird."
+draft = "machine"
+
 [msg.c043f0270f1f411e]
 src_one = "ZMODEM: received {n} file"
 src_other = "ZMODEM: received {n} files"
@@ -17705,6 +17887,11 @@ draft = "machine"
 ctx = "setting search words"
 src = "auto reconnect, reconnect, dropped, connection lost, network, retry"
 tgt = "automatisch wiederverbinden, wiederverbinden, getrennt, Verbindung verloren, Netzwerk, erneut versuchen, auto reconnect"
+draft = "machine"
+
+[msg.c388fb564a0bc4b3]
+src = "Folder not found: {name}"
+tgt = "Ordner nicht gefunden: {name}"
 draft = "machine"
 
 [msg.c38fc06e77d82a1f]
@@ -18627,6 +18814,11 @@ src = "the session has no host"
 tgt = "die Sitzung hat keinen Host"
 draft = "machine"
 
+[msg.cdb99e047e50a2d9]
+src = "Connect without sharing"
+tgt = "Ohne Freigabe verbinden"
+draft = "machine"
+
 [msg.cdc2aa02a3a6df49]
 src_one = "Delete {n} selected item from {dir} on {host}? This can't be undone."
 src_other = "Delete these {n} selected items from {dir} on {host}? This can't be undone."
@@ -18740,6 +18932,11 @@ draft = "machine"
 [msg.cf0fb7465b599c1b]
 src = "uses a jump host: not in the VNC tab of a portable install yet"
 tgt = "nutzt einen Jump-Host: im VNC-Tab einer portablen Installation noch nicht möglich"
+draft = "machine"
+
+[msg.cf23895f2f852a4a]
+src = "No access to {name}"
+tgt = "Kein Zugriff auf {name}"
 draft = "machine"
 
 [msg.cf27fba942fa289b]
@@ -18991,6 +19188,11 @@ src = "Automatic · {scheme}"
 tgt = "Automatisch · {scheme}"
 draft = "machine"
 
+[msg.d196a3a7b646aeb9]
+src = "Changes can't be allowed for a whole disk. Share a folder inside it instead."
+tgt = "Für ein ganzes Laufwerk lassen sich Änderungen nicht erlauben. Geben Sie stattdessen einen Ordner darauf frei."
+draft = "machine"
+
 [msg.d19b4573be980bc2]
 src = "Move divider up"
 tgt = "Trenner nach oben"
@@ -19037,6 +19239,11 @@ src_one = "{n} session"
 src_other = "{n} sessions"
 tgt_one = "{n} Sitzung"
 tgt_other = "{n} Sitzungen"
+draft = "machine"
+
+[msg.d1eec95e0e7a7322]
+src = "The remote computer can create, change and delete files here."
+tgt = "Der entfernte Computer kann hier Dateien erstellen, ändern und löschen."
 draft = "machine"
 
 [msg.d1f6362ad123d890]
@@ -19459,6 +19666,11 @@ draft = "machine"
 [msg.d632f6c0665f2904]
 src = "Settings  {keys}"
 tgt = "Einstellungen  {keys}"
+draft = "machine"
+
+[msg.d6375e26c4775cee]
+src = "{name} didn't answer in time."
+tgt = "{name} hat nicht rechtzeitig geantwortet."
 draft = "machine"
 
 [msg.d6528b7bafa84828]
@@ -21772,6 +21984,11 @@ src = "defaults to user@host"
 tgt = "Standard ist user@host"
 draft = "machine"
 
+[msg.ee00acd02e0be796]
+src = "The remote computer will be able to read these folders, and to change and delete files where it says so:"
+tgt = "Der entfernte Computer kann diese Ordner lesen und dort, wo es dabeisteht, Dateien ändern und löschen:"
+draft = "machine"
+
 [msg.ee088c87b3e77b00]
 src_one = "Saved {n} line from {label} to {place} (a full-screen program was showing: only its screen was saved)."
 src_other = "Saved {n} lines from {label} to {place} (a full-screen program was showing: only its screen was saved)."
@@ -23214,6 +23431,11 @@ draft = "machine"
 [msg.fce009cd3ebb40a1]
 src = "your key signs with SHA-1 for servers that accept nothing else"
 tgt = "Ihr Schlüssel signiert mit SHA-1 für Server, die nichts anderes akzeptieren"
+draft = "machine"
+
+[msg.fce44166ca6b1118]
+src = "The remote computer is writing a file to a shared folder. Press Stop again within {secs} s to stop anyway; that file stays incomplete."
+tgt = "Der entfernte Computer schreibt gerade eine Datei in einen freigegebenen Ordner. Drücken Sie innerhalb von {secs} s erneut Beenden, um trotzdem zu beenden; diese Datei bleibt unvollständig."
 draft = "machine"
 
 [msg.fcf9839f4517506a]

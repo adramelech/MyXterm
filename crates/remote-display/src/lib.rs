@@ -10,6 +10,7 @@
 //!   Windows, exit on stdin EOF), bounded input and event queues, "disconnect wins", reaping. Generic over a
 //!   protocol's message set ([`supervisor::Protocol`]).
 //! - [`relay`]: server bytes relayed through the app for a tunnelled session (credit accounting both ways).
+//! - [`side`]: messages of a session that go to a service of their own instead of the UI (the relay, shared folders).
 //! - [`framebuffer`]: the app's bounded copy of the remote desktop with damage tracking.
 //! - [`fit`]: where the desktop is drawn in the pane and how pane points map to remote pixels.
 //! - [`pointer`]: the remote pointer bitmap reduced to one of the cursors the app can show (used by the helper).
@@ -25,6 +26,7 @@ pub mod input;
 pub mod pipe;
 pub mod pointer;
 pub mod relay;
+pub mod side;
 pub mod supervisor;
 
 /// What an engine started by hand (without `--engine`) prints in its one-line refusal, before it exits with the usage
