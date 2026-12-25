@@ -17,6 +17,7 @@ mod hops;
 pub mod icon;
 #[cfg(test)]
 mod import_tests;
+pub mod kitty;
 pub mod look;
 pub mod moba_saved;
 pub mod mobaxterm;
@@ -27,6 +28,7 @@ pub mod remmina;
 pub mod s3;
 pub mod securecrt;
 pub mod ssh_config;
+pub mod superputty;
 pub mod tabby;
 pub mod web;
 pub mod windterm;

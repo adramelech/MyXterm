@@ -171,6 +171,19 @@ pub fn parse_unix_session(file_name: &str, text: &str) -> Import {
 /// Parses a Windows registry export of PuTTY sessions (UTF-16 with BOM, UTF-8 or ANSI). Only keys under
 /// `…\Software\SimonTatham\PuTTY\Sessions\` are read; everything else (host keys, other software) is ignored.
 pub fn parse_reg(bytes: &[u8]) -> Result<Import, ImportError> {
+    parse_reg_keys(bytes, REG_MARK, |b, name, fields| {
+        putty_session(b, name, fields, true)
+    })
+}
+
+const REG_MARK: &str = "\\software\\simontatham\\putty\\sessions\\";
+
+/// The sessions under the registry key `mark` (lower case, below HKCU) of an export.
+pub(crate) fn parse_reg_keys(
+    bytes: &[u8],
+    mark: &str,
+    read: fn(&mut Builder, &str, &Fields),
+) -> Result<Import, ImportError> {
     if bytes.len() > MAX_FILE_BYTES {
         return Err(ImportError::TooLarge(MAX_FILE_BYTES));
     }
@@ -209,7 +222,7 @@ pub fn parse_reg(bytes: &[u8]) -> Result<Import, ImportError> {
             continue;
         }
         if line.starts_with('[') {
-            current = reg_session_key(line).map(str::to_string);
+            current = reg_session_key(line, mark).map(str::to_string);
             if let Some(name) = &current
                 && !sessions.contains_key(name)
             {
@@ -246,7 +259,7 @@ pub fn parse_reg(bytes: &[u8]) -> Result<Import, ImportError> {
             break;
         }
         if let Some(fields) = sessions.remove(&name) {
-            putty_session(&mut b, &name, &fields, true);
+            read(&mut b, &name, &fields);
         }
     }
     if overflow && !b.limit_reported {
@@ -276,20 +289,19 @@ pub(crate) fn skip_continuations<'a, I: Iterator<Item = &'a str>>(
 
 /// `[HKEY_CURRENT_USER\Software\SimonTatham\PuTTY\Sessions\<name>]` → `<name>` (still escaped). Deletion headers
 /// (`[-HKEY…]`), the `Sessions` key itself and sub-keys of a session return `None`.
-fn reg_session_key(line: &str) -> Option<&str> {
+fn reg_session_key<'a>(line: &'a str, mark: &str) -> Option<&'a str> {
     let inner = line.strip_prefix('[')?.strip_suffix(']')?;
     if inner.starts_with('-') {
         return None;
     }
-    const MARK: &str = "\\software\\simontatham\\putty\\sessions\\";
     let lower = inner.to_ascii_lowercase();
-    let at = lower.find(MARK)?;
+    let at = lower.find(mark)?;
     // Only HKEY_CURRENT_USER or HKEY_USERS\<sid> roots.
     let root = &lower[..at];
     if !(root == "hkey_current_user" || root.starts_with("hkey_users\\")) {
         return None;
     }
-    let name = &inner[at + MARK.len()..];
+    let name = &inner[at + mark.len()..];
     (!name.is_empty() && !name.contains('\\')).then_some(name)
 }
 
@@ -469,7 +481,7 @@ fn serial_options(f: &Fields) -> Result<SerialOptions, String> {
     })
 }
 
-fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry: bool) {
+pub(crate) fn putty_session(b: &mut Builder, escaped_name: &str, f: &Fields, from_registry: bool) {
     let full = unescape_name(escaped_name.trim());
     if full == "Default Settings" {
         return; // PuTTY's template, not a session
@@ -805,6 +817,14 @@ impl Builder {
     /// True if `id` is new in this import.
     pub(crate) fn claim(&mut self, id: &str) -> bool {
         self.ids.insert(id.to_string())
+    }
+
+    pub(crate) fn entries_len(&self) -> usize {
+        self.out.entries.len()
+    }
+
+    pub(crate) fn last_entry(&mut self) -> Option<&mut Entry> {
+        self.out.entries.last_mut()
     }
 
     pub(crate) fn push(&mut self, e: Entry) {
