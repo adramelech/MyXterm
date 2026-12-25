@@ -7419,7 +7419,8 @@ mod agent_notes_ui_tests {
 }
 
 /// Issue #456 in the real editor: the list of shells and a typed path, by keyboard, and what Save keeps.
-#[cfg(test)]
+// Paths of this shape are absolute on Unix only.
+#[cfg(all(test, unix))]
 mod shell_ui_tests {
     use super::*;
     use gpui::{Entity, TestAppContext, VisualTestContext};
@@ -7471,7 +7472,6 @@ mod shell_ui_tests {
         cx.run_until_parked();
     }
 
-    #[cfg(unix)]
     #[gpui::test]
     fn a_shell_is_found_by_typing_or_its_path_is_typed(cx: &mut TestAppContext) {
         let (ed, cx) = open(cx, None, false);
@@ -7514,7 +7514,6 @@ mod shell_ui_tests {
         assert_eq!(saved(&ed, cx), Ok(None));
     }
 
-    #[cfg(unix)]
     #[gpui::test]
     fn a_saved_shell_the_list_lacks_is_kept(cx: &mut TestAppContext) {
         let (ed, cx) = open(cx, Some("/home/me/bin/xsh"), true);
