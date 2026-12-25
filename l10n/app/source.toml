@@ -361,6 +361,12 @@ kind = "safety"
 src = "Never sent by itself. The tab shows Send saved password (one key press, one send) when the credential is marked “May be sent unencrypted” in Credentials and lists this host (for serial: serial: plus the port name, e.g. serial:ttyUSB0 or serial:COM3). Never on PROD sessions."
 files = ["apps/desktop/src/session_editor.rs"]
 
+[msg.0382a8dc45e7c341]
+kind = "plain"
+ctx = "drive kind"
+src = "Drive"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.0385d62283314e21]
 kind = "plain"
 src = "Move Tab Right"
@@ -773,6 +779,12 @@ files = ["apps/desktop/src/remote_desktop.rs"]
 kind = "safety"
 src = "This restart also goes back to the previous version of MyXterm."
 files = ["apps/desktop/src/settings_restart.rs"]
+
+[msg.07f93311c79a6046]
+kind = "plain"
+ctx = "commander"
+src = "This PC"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.0802ea8ac6f0732b]
 kind = "plain"
@@ -5947,6 +5959,12 @@ kind = "plain"
 src = "HTTPS · trusted by this computer"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.4023581cc1b9dd97]
+kind = "plain"
+ctx = "drive kind"
+src = "CD or DVD drive"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.40237fbcddc1110b]
 kind = "plain"
 src = "{path} isn't an executable any more"
@@ -7335,6 +7353,12 @@ files = ["apps/desktop/src/toasts.rs"]
 kind = "plain"
 src = "No password was stored: {e}"
 files = ["apps/desktop/src/moba_passwords.rs"]
+
+[msg.4dc9b597a587463b]
+kind = "plain"
+ctx = "drive kind"
+src = "Network drive"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.4dcd2a4fd90c9760]
 kind = "plain"
@@ -15510,6 +15534,12 @@ kind = "safety"
 src = "the Commander tab “{title}”"
 files = ["apps/desktop/src/close_sheet.rs"]
 
+[msg.a6e171364b67fe5b]
+kind = "plain"
+ctx = "drive kind"
+src = "Local disk"
+files = ["apps/desktop/src/commander.rs"]
+
 [msg.a6e7bff144b67508]
 kind = "plain"
 src = "Saving the new password of “{label}” in the {store}…"
@@ -16597,6 +16627,12 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = 'give the full path, starting with the drive (C:\…\vncviewer.exe)'
 files = ["apps/desktop/src/remote_desktop.rs"]
+
+[msg.b2870f98a25a1b92]
+kind = "plain"
+ctx = "drive kind"
+src = "RAM disk"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.b29158619b24defd]
 kind = "safety"
@@ -19429,6 +19465,12 @@ kind = "plain"
 ctx = "command bar button"
 src = "Files"
 files = ["apps/desktop/src/command_bar.rs"]
+
+[msg.cffdf271d88b0f78]
+kind = "plain"
+ctx = "drive kind"
+src = "Removable drive"
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.d0052a76f9aed309]
 kind = "plain"
@@ -22885,6 +22927,11 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 kind = "plain"
 src = "Set up for {user}@{host}. The sign-in card offers “Send code”."
 files = ["apps/desktop/src/session_editor/code.rs"]
+
+[msg.f2b8cccbff6789d7]
+kind = "plain"
+src = "This is the list of drives, not a folder. Open a drive first."
+files = ["apps/desktop/src/commander.rs"]
 
 [msg.f2c10916dd6a527c]
 kind = "plain"
