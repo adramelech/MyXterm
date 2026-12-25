@@ -689,7 +689,9 @@ enum MenuTarget {
 }
 
 /// The commands [`Workspace::command_checked`] can answer "on" for.
-const CHECKED_COMMANDS: [&str; 16] = [
+const CHECKED_COMMANDS: [&str; 18] = [
+    "a-lock-title",
+    "a-watch",
     "a-sidebar",
     "a-files",
     "a-files-auto",
@@ -983,6 +985,8 @@ pub struct Workspace {
     new_output: std::collections::HashSet<u64>,
     /// Long commands that ended, programs that wait, panes that went quiet (TERM-145).
     alerts: pane_alerts::PaneAlerts,
+    /// Settings > Terminal: what a bell does, for sessions without a choice of their own.
+    bell: myxterm_sessions::terminal::BellMode,
     /// Settings > Terminal: mark the tab, from how many seconds on, and tell the system too.
     alert_mark: bool,
     alert_after: u16,
@@ -1110,6 +1114,8 @@ pub struct Workspace {
     plus_session: Option<String>,
     /// Settings › Workspaces › Tab width (issue #358).
     tab_width: crate::app_settings::TabWidth,
+    /// Settings > Workspaces: whose title the tabs show.
+    title_from: myxterm_sessions::terminal::TabTitle,
     /// The one-time "running as administrator" note was shown (issue #360 M6).
     elevated_note_shown: bool,
     /// The AI agents master switch (MCP-001); acted on only with the `agents` feature.
@@ -1508,6 +1514,7 @@ impl Workspace {
             tab_names: std::collections::HashMap::new(),
             new_output: Default::default(),
             alerts: pane_alerts::PaneAlerts::new(),
+            bell: settings.bell,
             alert_mark: settings.alert_mark,
             alert_after: settings.alert_after,
             alert_notify: settings.alert_notify,
@@ -1612,6 +1619,7 @@ impl Workspace {
             plus_opens: settings.plus_opens,
             plus_session: settings.plus_session.clone(),
             tab_width: settings.tab_width,
+            title_from: settings.tab_title,
             elevated_note_shown: settings.elevated_note_shown,
             agents_enabled: settings.agents_enabled,
             #[cfg(feature = "agents")]
@@ -3159,6 +3167,9 @@ impl Workspace {
             |ws, view, ev: &TerminalEvent, window, cx| match ev {
                 TerminalEvent::TitleChanged => cx.notify(),
                 TerminalEvent::Output => ws.mark_output(view, cx),
+                TerminalEvent::Alert(myxterm_terminal::alerts::Alert::Bell) => {
+                    ws.bell_rang(view, window, cx)
+                }
                 TerminalEvent::Alert(alert) => ws.pane_alert(view, alert, cx),
                 // A sign-in card shown or answered, signed in, failed, ended: what the bulk-connect queue waits
                 // for. These events drive it; it keeps no timer of its own for them (BUG-076).
@@ -3200,6 +3211,7 @@ impl Workspace {
                 TerminalEvent::Pasted { text, mouse } => {
                     ws.mirror(view, cx, |v, cx| v.send_paste(text, *mouse, cx))
                 }
+                TerminalEvent::PasteStopped => ws.mirror(view, cx, |v, cx| v.stop_slow(cx)),
                 TerminalEvent::ReconnectRequested(req) => ws.reconnect_pane(view, req, cx),
                 TerminalEvent::AutoUp(token) => ws.auto_up(view, *token, cx),
                 TerminalEvent::AutoChanged => ws.auto_changed(view, cx),
@@ -3261,9 +3273,11 @@ impl Workspace {
         let prod = self.session_is_prod(session.as_deref());
         let env = self.session_env(session.as_deref());
         let colours = self.session_colours(session.as_deref());
+        let options = self.session_options(session.as_deref());
         view.update(cx, |v, cx| {
             v.bind_session(session.clone(), prod, env);
             v.set_colours(colours, cx);
+            v.set_options(options);
         });
         // Telnet / serial: "Send saved password" for a credential the user marked "may be sent unencrypted" (index
         // hint; the vault re-checks the keychain record, the host and PROD at every press). Never on PROD.
@@ -6168,6 +6182,17 @@ impl Workspace {
             .unwrap_or_default()
     }
 
+    /// The saved session's own terminal options (all as in Settings for unsaved panes).
+    fn session_options(
+        &self,
+        session: Option<&str>,
+    ) -> myxterm_sessions::terminal::TerminalOptions {
+        session
+            .and_then(|id| self.entry_by_id(id))
+            .map(|e| e.terminal.clone())
+            .unwrap_or_default()
+    }
+
     /// The environment of a saved session id (none for local panes and unsaved tabs).
     fn session_env(&self, session: Option<&str>) -> Option<String> {
         session
@@ -6282,14 +6307,16 @@ impl Workspace {
     fn one_pane_tooltip(&self, tab: &Tab, t: &TermTab, cx: &App) -> String {
         let title = self.tab_title(tab, cx);
         let p = &t.panes[0];
-        if Self::pane_place(p, cx).is_none() {
-            return title;
-        }
         let whole = p.view.read(cx).identity().default_title();
-        if title.contains(&whole) {
+        let real = if Self::pane_place(p, cx).is_none() || title.contains(&whole) {
             title
         } else {
             format!("{title} \u{2014} {whole}") // l10n: not-ui two names
+        };
+        // TERM-110: the program's title whole, and below it what the tab really is.
+        match self.shown_title(tab, cx) {
+            shown if shown != self.tab_title(tab, cx) => format!("{shown}\n{real}"),
+            _ => real,
         }
     }
 
@@ -6328,8 +6355,18 @@ impl Workspace {
             .count()
     }
 
-    /// The tab's title: a split shows its first pane's, so the title doesn't follow focus around the tab.
+    /// What the tab is: a split is its first pane, so the title doesn't follow focus around the tab. Never from the
+    /// other side; what the pill shows is [`Self::shown_title`].
     fn tab_title(&self, tab: &Tab, cx: &App) -> String {
+        self.title_as(tab, myxterm_sessions::terminal::TabTitle::Session, cx)
+    }
+
+    /// What the tab is called without a name of its own (TERM-110).
+    fn shown_title(&self, tab: &Tab, cx: &App) -> String {
+        self.title_as(tab, self.title_from, cx)
+    }
+
+    fn title_as(&self, tab: &Tab, from: myxterm_sessions::terminal::TabTitle, cx: &App) -> String {
         match tab {
             // A split of several places: the first and how many others ("db-1 +3", MULTI_HOST_SPLIT.md §2.6).
             Tab::Terminal(t) => {
@@ -6344,8 +6381,12 @@ impl Workspace {
                         places.push(place);
                     }
                 }
-                let mut title =
-                    crate::open_split::title(&self.short_title(&t.panes[0], cx), places.len());
+                let first = &t.panes[0];
+                let name = from.of(
+                    self.short_title(first, cx),
+                    first.view.read(cx).program_title(),
+                );
+                let mut title = crate::open_split::title(&name, places.len());
                 // A tab that shows a tmux session says which one (SSH-108).
                 if let [p] = t.panes.as_slice()
                     && let Identity::Ssh(target) = p.view.read(cx).identity()
@@ -6698,8 +6739,11 @@ impl Workspace {
                 let root = matches!(tab, Tab::Terminal(t) if t.panes.iter().any(|p| {
                     p.files.as_ref().is_some_and(|f| f.read(cx).root_is_on(cx))
                 }));
+                let locked = matches!(tab, Tab::Terminal(t)
+                    if t.panes.iter().any(|p| p.view.read(cx).watch_only()));
                 Some(crate::tab_fit::Parts {
                     root,
+                    locked,
                     panes,
                     prod: match (prod, size.dot) {
                         (false, _) => crate::tab_fit::Prod::No,
@@ -6776,6 +6820,7 @@ impl Workspace {
             let prod = part.is_some_and(|p| p.prod != crate::tab_fit::Prod::No);
             let admin = part.is_some_and(|p| p.admin);
             let root = part.is_some_and(|p| p.root);
+            let locked = part.is_some_and(|p| p.locked);
             let multi = part.and_then(|p| p.multi);
             let min_w = mins.get(i - base).copied().unwrap_or(size.min);
             let key = tab.key();
@@ -6847,7 +6892,8 @@ impl Workspace {
                 .map(|r| r.input.clone());
             let bounds = self.tab_bounds.clone();
             let is_renaming = renaming.is_some();
-            let custom_title_for_drag = custom.clone().unwrap_or_else(|| self.tab_title(tab, cx));
+            let shown = custom.unwrap_or_else(|| self.shown_title(tab, cx));
+            let custom_title_for_drag = shown.clone();
             let mut t = focusable_flat(div().id(("tab", i)))
                 .debug_selector(move || format!("tab-pill-{i}"))
                 .group(group.clone())
@@ -7075,7 +7121,7 @@ impl Workspace {
                             .font_weight(look.weight)
                             // Ended: quiet also under the pointer.
                             .when(exited, |d| d.text_color(c(look.title)))
-                            .child(custom.unwrap_or_else(|| self.tab_title(tab, cx)))
+                            .child(shown)
                             .into_any_element(),
                     })
                     // R3 T6: the pane count is a quiet chip, not "+1" in the title (that read as unread count).
@@ -7096,6 +7142,12 @@ impl Workspace {
                     })
                     .when(admin, |d| {
                         d.child(admin_plate().debug_selector(move || format!("tab-admin-{i}")))
+                    })
+                    .when(locked, |d| {
+                        d.child(
+                            plate(crate::terminal_view::LOCKED_TAG.into(), color::WARN, false)
+                                .debug_selector(move || format!("tab-locked-{i}")),
+                        )
                     })
                     .when(root, |d| {
                         use crate::files_panel::as_root::{TAB_TAG, root_plate};
@@ -7655,15 +7707,48 @@ impl Workspace {
             }))
             .on_action(cx.listener(|ws, _: &SaveOutput, window, cx| {
                 let s = ws.strip_in(window);
-                ws.save_output(s, myxterm_terminal::export::Scope::Scrollback, false, cx)
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Scrollback,
+                    myxterm_terminal::export::Format::Text,
+                    cx,
+                )
             }))
             .on_action(cx.listener(|ws, _: &SaveOutputHtml, window, cx| {
                 let s = ws.strip_in(window);
-                ws.save_output(s, myxterm_terminal::export::Scope::Scrollback, true, cx)
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Scrollback,
+                    myxterm_terminal::export::Format::Html,
+                    cx,
+                )
             }))
             .on_action(cx.listener(|ws, _: &SaveScreen, window, cx| {
                 let s = ws.strip_in(window);
-                ws.save_output(s, myxterm_terminal::export::Scope::Screen, false, cx)
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Screen,
+                    myxterm_terminal::export::Format::Text,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|ws, _: &SaveOutputAnsi, window, cx| {
+                let s = ws.strip_in(window);
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Scrollback,
+                    myxterm_terminal::export::Format::Ansi,
+                    cx,
+                )
+            }))
+            .on_action(cx.listener(|ws, _: &SaveSelection, window, cx| {
+                let s = ws.strip_in(window);
+                ws.save_output(
+                    s,
+                    myxterm_terminal::export::Scope::Selection,
+                    myxterm_terminal::export::Format::Text,
+                    cx,
+                )
             }))
             .on_action(cx.listener(|ws, _: &ReconnectDropped, window, cx| {
                 // On PROD the first press asks and the second connects: never one press held (BUG-241).
@@ -7698,6 +7783,9 @@ impl Workspace {
                 if let Some(key) = ws.tabs.get(ws.active_in(window)).map(Tab::key) {
                     ws.start_tab_rename(key, window, cx);
                 }
+            }))
+            .on_action(cx.listener(|ws, _: &ToggleTitleLock, window, cx| {
+                ws.toggle_title_lock(ws.active_in(window), cx)
             }))
             .on_action(cx.listener(|ws, _: &TabActions, window, cx| {
                 if let Some(key) = ws.tabs.get(ws.active_in(window)).map(Tab::key) {
@@ -10420,12 +10508,13 @@ impl Workspace {
         self.start_pane_log(&view, session.as_deref(), forced, cx);
     }
 
-    /// Edit → Save output to file… / as HTML…, palette → Save visible screen…: the focused pane of the active tab.
+    /// Edit → Save output to file… / as HTML…, palette → with colours, visible screen, selection: the focused pane of
+    /// the active tab.
     fn save_output(
         &mut self,
         s: usize,
         scope: myxterm_terminal::export::Scope,
-        html: bool,
+        format: myxterm_terminal::export::Format,
         cx: &mut Context<Self>,
     ) {
         let Some(Tab::Terminal(t)) = self.tabs.get(self.active_of(s)) else {
@@ -10435,7 +10524,7 @@ impl Workspace {
         };
         let view = t.pane().view.clone();
         let folder = self.log_settings.base_root().ok();
-        view.update(cx, |v, cx| v.save_output(scope, html, folder, cx));
+        view.update(cx, |v, cx| v.save_output(scope, format, folder, cx));
     }
 
     fn tell_log(&mut self, t: crate::session_log::Tell, cx: &mut Context<Self>) {
@@ -10502,6 +10591,7 @@ impl Workspace {
             drop_terminal_key: self.drop.key.clone(),
             drop_terminal_width: self.drop.width,
             drop_terminal_height: self.drop.height,
+            bell: self.bell,
             alert_mark: self.alert_mark,
             alert_after: self.alert_after,
             alert_notify: self.alert_notify,
@@ -10532,6 +10622,7 @@ impl Workspace {
             plus_session: self.plus_session.clone(),
             vnc_viewer: crate::remote_desktop::vnc_viewer(),
             tab_width: self.tab_width,
+            tab_title: self.title_from,
             elevated_note_shown: self.elevated_note_shown,
             agents_enabled: self.agents_enabled,
             ui_scale: self.ui_scale,
@@ -10584,7 +10675,9 @@ impl Workspace {
                     _ => None,
                 }
             }
-            "a-long-lines" | "a-scroll-left" | "a-scroll-right" if term.is_none() => {
+            "a-long-lines" | "a-scroll-left" | "a-scroll-right" | "a-lock-title" | "a-watch"
+                if term.is_none() =>
+            {
                 Some(tr!("Needs a terminal tab"))
             }
             "a-scroll-left" | "a-scroll-right"
@@ -10663,6 +10756,10 @@ impl Workspace {
             "a-snippets-panel" => self.side_shown(sidebar_history::Side::Snippets),
             "a-line-times" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).line_times()),
+            "a-watch" => matches!(self.tabs.get(self.active_of(s)),
+                Some(Tab::Terminal(t)) if t.pane().view.read(cx).watch_only()),
+            "a-lock-title" => (self.tabs.get(self.active_of(s)))
+                .is_some_and(|t| self.tab_names.contains_key(&t.key())),
             "a-long-lines" => matches!(self.tabs.get(self.active_of(s)),
                 Some(Tab::Terminal(t)) if t.pane().view.read(cx).long_lines()),
             "a-bar-pin" => self.bar_pinned,
@@ -13312,18 +13409,26 @@ impl Workspace {
         for (view, env) in desktops {
             view.update(cx, |v, cx| v.set_environment(env, cx));
         }
-        // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change). The tint's
-        // colour follows the environment and the labels inside the pane itself.
+        // #330, #442: each pane's own tint and cursor colour follow its saved session (repaints only a change), and so do
+        // its other terminal options. The tint's colour follows the environment and the labels inside the pane itself.
         let mut tints = Vec::new();
         for tab in &self.tabs {
             if let Tab::Terminal(t) = tab {
                 for p in &t.panes {
-                    tints.push((p.view.clone(), self.session_colours(p.session.as_deref())));
+                    let id = p.session.as_deref();
+                    tints.push((
+                        p.view.clone(),
+                        self.session_colours(id),
+                        self.session_options(id),
+                    ));
                 }
             }
         }
-        for (view, colours) in tints {
-            view.update(cx, |v, cx| v.set_colours(colours, cx));
+        for (view, colours, options) in tints {
+            view.update(cx, |v, cx| {
+                v.set_colours(colours, cx);
+                v.set_options(options);
+            });
         }
         // The whole edited session: Reconnect in an open VNC tab dials the new host, port and Require TLS.
         for (view, entry, via) in vnc_desktops {

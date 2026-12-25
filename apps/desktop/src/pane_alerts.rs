@@ -6,6 +6,7 @@
 //! What a program sent is shown as its own words inside a sentence of ours, under our own name for the session.
 
 use super::*;
+use myxterm_sessions::terminal::BellMode;
 use myxterm_terminal::alerts::{Alert, Limiter, State, one_line};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
@@ -25,6 +26,10 @@ pub(super) struct PaneAlerts {
     run: String,
     /// The system knows the app's name and where a click goes.
     ready: bool,
+    /// When the system's sound was last played for a bell, in whatever pane.
+    sound: Option<Instant>,
+    #[cfg(test)]
+    sounds: usize,
 }
 
 impl PaneAlerts {
@@ -38,6 +43,9 @@ impl PaneAlerts {
             sent: HashSet::new(),
             run: format!("pane-{}-{since:x}-", std::process::id()), // l10n: not-ui tag
             ready: false,
+            sound: None,
+            #[cfg(test)]
+            sounds: 0,
         }
     }
 
@@ -193,13 +201,51 @@ impl Workspace {
     /// Whether the settings let this alert through.
     fn alert_wanted(&self, alert: &Alert) -> bool {
         match alert {
-            // The user asked for this one, by hand, for this pane.
-            Alert::Quiet => true,
-            Alert::Message { .. } | Alert::Bell => self.alert_mark,
+            // The user asked for this one, by hand, for this pane; a bell comes through `bell_rang`.
+            Alert::Quiet | Alert::Bell => true,
+            Alert::Message { .. } => self.alert_mark,
             Alert::CommandDone { took, .. } => {
                 self.alert_mark && *took >= Duration::from_secs(u64::from(self.alert_after))
             }
         }
+    }
+
+    fn bell_mode(&self, view: &Entity<TerminalView>, cx: &App) -> BellMode {
+        view.read(cx).options().bell.unwrap_or(self.bell)
+    }
+
+    /// A program rang the bell, at most once a second per pane (`pane_bell.rs`). The edge only shows where the pane
+    /// does: a tab in the background is never drawn for it.
+    pub(super) fn bell_rang(
+        &mut self,
+        view: &Entity<TerminalView>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        match self.bell_mode(view, cx) {
+            BellMode::Off => return,
+            BellMode::Mark => {}
+            BellMode::Flash => {
+                let at = self.place_of(view.entity_id().as_u64());
+                if at.is_some_and(|(ti, _)| self.is_shown(ti)) {
+                    view.update(cx, |v, cx| v.show_bell_edge(cx));
+                }
+            }
+            BellMode::Sound => {
+                let now = cx.background_executor().now();
+                let last = self.alerts.sound;
+                // Ten tabs that ring together make one sound.
+                if last.is_none_or(|t| now.duration_since(t) >= crate::terminal_view::BELL_REST) {
+                    self.alerts.sound = Some(now);
+                    window.play_system_bell();
+                    #[cfg(test)]
+                    {
+                        self.alerts.sounds += 1;
+                    }
+                }
+            }
+        }
+        self.pane_alert(view, &Alert::Bell, cx);
     }
 
     /// Something happened in a pane: its background tab is marked, and the system tells it if the user wants that and
@@ -353,8 +399,23 @@ impl Workspace {
     /// "Mark the tab when a long command ends" changed: off takes the marks away that it had made.
     pub(super) fn alert_mark_changed(&mut self) {
         if !self.alert_mark {
-            self.alerts.marks.retain(|_, a| *a == Alert::Quiet);
+            (self.alerts.marks).retain(|_, a| matches!(a, Alert::Quiet | Alert::Bell));
         }
+    }
+
+    /// "Bell" changed: off takes the marks away that it had made.
+    pub(super) fn set_bell(&mut self, mode: BellMode, cx: &App) {
+        self.bell = mode;
+        let off: HashSet<u64> = (self.tabs.iter())
+            .filter_map(|t| match t {
+                Tab::Terminal(t) => Some(&t.panes),
+                _ => None,
+            })
+            .flatten()
+            .filter(|p| self.bell_mode(&p.view, cx) == BellMode::Off)
+            .map(|p| p.view.entity_id().as_u64())
+            .collect();
+        (self.alerts.marks).retain(|id, a| *a != Alert::Bell || !off.contains(id));
     }
 
     /// The user switched system notifications on or off here. On shows one at once: macOS asks for the permission at the

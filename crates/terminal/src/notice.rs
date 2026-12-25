@@ -14,7 +14,7 @@
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::task::{Context, Poll, Waker};
 use std::time::Instant;
 
@@ -100,6 +100,8 @@ pub struct ClipboardRequest {
 #[derive(Default)]
 pub(crate) struct Pending {
     pub(crate) damage: AtomicBool,
+    /// Batches of output parsed; grows with every one, unlike the edge flags.
+    pub(crate) outputs: AtomicU64,
     pub(crate) title: AtomicBool,
     pub(crate) title_text: Mutex<Option<String>>,
     pub(crate) bell: AtomicBool,

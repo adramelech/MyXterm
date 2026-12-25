@@ -682,6 +682,12 @@ ctx = "palette search words"
 src = "add host server ssh rdp vnc serial"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.069e1396eb4190e8]
+kind = "plain"
+ctx = "slow paste"
+src = "The prompt"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.06a91ddeb9457ffa]
 kind = "safety"
 src = "{key} copies only outside PROD sessions:"
@@ -738,6 +744,12 @@ files = ["apps/desktop/src/rdp_view.rs", "apps/desktop/src/rdp_view/folders.rs"]
 kind = "plain"
 src = "Import SecureCRT sessions (XML or Config folder)"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.07466fc6b03f6456]
+kind = "plain"
+ctx = "bell"
+src = "Mark and flash"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.075593609cbbe137]
 kind = "plain"
@@ -1808,6 +1820,11 @@ ctx = "web"
 src = "Back"
 files = ["apps/desktop/src/web_tab.rs"]
 
+[msg.132bb3a04690c77a]
+kind = "plain"
+src = "The paste stopped inside line {line} of {lines}. The start of that line was sent."
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.132e23b545821180]
 kind = "safety"
 src = "Restarting stops what is running"
@@ -2508,6 +2525,12 @@ files = ["apps/desktop/src/vnc_view.rs"]
 kind = "plain"
 src = "Trusted: {fingerprint}"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.1b000a49df5b91a9]
+kind = "plain"
+ctx = "tab title setting"
+src = "Both"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.1b1edfc331f8b6c6]
 kind = "plain"
@@ -3351,6 +3374,12 @@ kind = "plain"
 src = "Every program has its client."
 files = ["apps/desktop/src/agents_page.rs"]
 
+[msg.22bb968e3d0adf8b]
+kind = "plain"
+ctx = "placeholder, slow paste"
+src = "whole line"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.22cbc4b8e4c3eea9]
 kind = "plain"
 src = "Even"
@@ -3788,6 +3817,11 @@ kind = "plain"
 src = "invalid host `{host}`"
 files = ["apps/desktop/src/connect.rs", "apps/desktop/src/remote_desktop.rs"]
 
+[msg.276245d9709afa06]
+kind = "plain"
+src = "Pause after them (ms)"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.276674a651429e6c]
 kind = "plain"
 ctx = "file dialog"
@@ -3944,6 +3978,11 @@ kind = "plain"
 ctx = "tunnel form title"
 src = "Edit tunnel"
 files = ["apps/desktop/src/tunnels_view.rs"]
+
+[msg.28b6d94f6a5cff83]
+kind = "plain"
+src = "Your typing is not sent until it ends; Esc stops it."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.28bb523c2de3f222]
 kind = "plain"
@@ -4515,12 +4554,6 @@ files = ["apps/desktop/src/paste_upload.rs"]
 kind = "plain"
 src = "Click into MyXterm to decide"
 files = ["apps/desktop/src/agent_tab_view.rs"]
-
-[msg.2e7aab96ba010c3e]
-kind = "plain"
-src_one = "Saved {n} row from {label} to {place}."
-src_other = "Saved {n} rows from {label} to {place}."
-files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.2e8eb6a31601095d]
 kind = "plain"
@@ -5686,6 +5719,12 @@ kind = "plain"
 src = "SHA-256 is of what arrived (integrity, not proof of origin)."
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.3b9405e467555cc0]
+kind = "plain"
+ctx = "setting search words"
+src = "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.3ba5d7839fe0e1e4]
 kind = "plain"
 src = "Go to terminal folder"
@@ -5742,6 +5781,12 @@ kind = "safety"
 src = "Only a weak (DES) proof of the password is sent through the SSH tunnel to “{via}”, then unencrypted to {address}; the session after it is readable on that network."
 files = ["apps/desktop/src/vnc_view.rs"]
 
+[msg.3c6ca22447164c73]
+kind = "button"
+ctx = "slow paste"
+src = "Stop"
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.3c76ec088bfc8737]
 kind = "plain"
 src = "Download folder"
@@ -5774,6 +5819,12 @@ kind = "plain"
 ctx = "commander path bar"
 src = "Rename to"
 files = ["apps/desktop/src/commander.rs"]
+
+[msg.3cda2d4859821d39]
+kind = "plain"
+ctx = "bell"
+src = "Mark"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3ce031ea7d133a02]
 kind = "plain"
@@ -5905,6 +5956,11 @@ src_one = "{n} file done"
 src_other = "{n} files done"
 files = ["apps/desktop/src/zmodem_card.rs"]
 
+[msg.3e00081fb90d168b]
+kind = "plain"
+src = "{what}: at most {max}"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.3e01c6264b71d0af]
 kind = "button"
 ctx = "hosts page"
@@ -5995,6 +6051,11 @@ src_one = "{n} waiting to sign in"
 src_other = "{n} waiting to sign in"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.3eec831c7defc252]
+kind = "plain"
+src = "Save output with colours…"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.3f001bc5fbf27d60]
 kind = "button"
 ctx = "tunnels"
@@ -6005,6 +6066,12 @@ files = ["apps/desktop/src/tunnels_view.rs"]
 kind = "plain"
 src = "Remove from favorites"
 files = ["apps/desktop/src/workspace.rs"]
+
+[msg.3f075a8d6a6408db]
+kind = "plain"
+ctx = "bell"
+src = "Mark and sound"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.3f0db935d49b53f8]
 kind = "plain"
@@ -6201,6 +6268,11 @@ ctx = "session icon"
 src = "Database"
 files = ["apps/desktop/src/session_icons.rs"]
 
+[msg.40c651f07d77cc54]
+kind = "plain"
+src = "The paste stopped after line {line} of {lines}."
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.40d10221b2176ee3]
 kind = "plain"
 src = "Also colours IP and MAC addresses, interface names, URLs and words like ok or running, as MobaXterm does. Busier: every line of network output gets several colours."
@@ -6210,6 +6282,12 @@ files = ["apps/desktop/src/settings_page.rs"]
 kind = "plain"
 src = "With jump hosts (built-in engine only), the proxy carries the first one."
 files = ["apps/desktop/src/session_editor.rs"]
+
+[msg.40de504a77808135]
+kind = "plain"
+ctx = "setting search words"
+src = "alert, done, finished, failed, badge, activity, waiting, notify"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.40e8d694bc70ac43]
 kind = "plain"
@@ -6255,6 +6333,11 @@ files = ["apps/desktop/src/snippet_sheet.rs"]
 [msg.411956ba5b53d4b6]
 kind = "plain"
 src = "Network tools"
+files = ["apps/desktop/src/palette.rs"]
+
+[msg.411b1550428119b5]
+kind = "plain"
+src = "Save selection to file…"
 files = ["apps/desktop/src/palette.rs"]
 
 [msg.416b685fd3f4954c]
@@ -8187,6 +8270,11 @@ kind = "plain"
 src = "Sessions sidebar"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.54bbea253a3d184d]
+kind = "plain"
+src = "Not sent: a paste is still running here (Esc stops it)"
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.54c1fa6360804b6a]
 kind = "plain"
 src = "EXPIRED {when}"
@@ -8340,6 +8428,11 @@ files = ["apps/desktop/src/workspaces_view.rs"]
 kind = "plain"
 src = "Keyboard: {name} — passwords usually need a Latin layout"
 files = ["apps/desktop/src/secure_input.rs"]
+
+[msg.561f5a0a1ca4014d]
+kind = "safety"
+src = "Watch only: nothing you type, paste or send reaches this program. Press to unlock."
+files = ["apps/desktop/src/watch_only.rs"]
 
 [msg.5629d49dfb964277]
 kind = "plain"
@@ -8818,6 +8911,11 @@ ctx = "settings"
 src = "Environment labels"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.5ad4879596654eca]
+kind = "plain"
+src = "The echo: the device shows the line before Enter is sent. The prompt: it also asks for the next command. If that doesn't come in 10 seconds, the paste stops and waits for you."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.5af26e15f7ef54b0]
 kind = "plain"
 src = "proxy sign-in needs the built-in SSH engine: turn it on in Advanced SSH, or clear the proxy user and password"
@@ -9167,6 +9265,11 @@ files = ["apps/desktop/src/rdp_files.rs"]
 kind = "safety"
 src = "Press again: {discard}"
 files = ["apps/desktop/src/edit_guard.rs"]
+
+[msg.5f7d2948512e3643]
+kind = "safety"
+src = "Not sent, watch only:"
+files = ["apps/desktop/src/watch_only.rs"]
 
 [msg.5f7dbbf07fb92939]
 kind = "safety"
@@ -9528,6 +9631,11 @@ files = ["apps/desktop/src/agents_file.rs"]
 kind = "plain"
 src = "Open here"
 files = ["apps/desktop/src/web_tab.rs"]
+
+[msg.62d00f4e220d944c]
+kind = "plain"
+src = "Watch only (lock input)"
+files = ["apps/desktop/src/palette.rs"]
 
 [msg.62e37c81d7f2c3f2]
 kind = "plain"
@@ -10625,12 +10733,6 @@ kind = "plain"
 src = "{name} got a second connection: it was closed meanwhile."
 files = ["apps/desktop/src/pane_move.rs"]
 
-[msg.6e609fd9eb710740]
-kind = "plain"
-ctx = "setting search words"
-src = "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
-files = ["apps/desktop/src/settings_page.rs"]
-
 [msg.6e66b35faa318da1]
 kind = "plain"
 src = "ZMODEM: Sending… (waiting for the remote program)"
@@ -10711,6 +10813,11 @@ kind = "plain"
 ctx = "view menu"
 src = "Full screen"
 files = ["apps/desktop/src/palette.rs"]
+
+[msg.6f6b3858d87a642e]
+kind = "plain"
+src = "Slow paste, for consoles that lose pasted text"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.6f8bab9a4a67a383]
 kind = "plain"
@@ -11166,6 +11273,11 @@ kind = "safety"
 src = "MyXterm can't read its list of trusted certificates ({file}): {e}. Without it the certificate of {host}:{port} can't be checked, so nothing was sent. Repair the file, or remove it to start over (every server will ask to be trusted again), then press Connect."
 files = ["apps/desktop/src/rdp_view.rs"]
 
+[msg.74848f6e79cd5895]
+kind = "safety"
+src = "That terminal is watch only: nothing was inserted."
+files = ["apps/desktop/src/terminal_view.rs"]
+
 [msg.74a978546b77fb5f]
 kind = "plain"
 src = "Region *"
@@ -11350,6 +11462,11 @@ files = ["apps/desktop/src/sidebar_tree.rs"]
 kind = "plain"
 src = "The certificate is checked before the key is used."
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.7614a9563681dee6]
+kind = "plain"
+src = "Pasting slowly: {line} of {lines} lines sent"
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.7617837b23f6ccb9]
 kind = "plain"
@@ -12303,6 +12420,12 @@ kind = "plain"
 src = "{name} got a second connection: its tab was still signing in with the others."
 files = ["apps/desktop/src/pane_move.rs"]
 
+[msg.7f671a5e669b303c]
+kind = "plain"
+ctx = "slow paste"
+src = "Nothing"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.7f84954c7b27640b]
 kind = "plain"
 ctx = "theme"
@@ -12352,6 +12475,11 @@ kind = "plain"
 ctx = "setting search words"
 src = "host key, fingerprint, known hosts, known_hosts, changed key, replace key, confirm"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.80024a1f58d449eb]
+kind = "plain"
+src = "Select text in the terminal first, then save it."
+files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.800672b497013817]
 kind = "plain"
@@ -12823,6 +12951,11 @@ kind = "plain"
 src = "The key in the settings file can’t be read. Choose one."
 files = ["apps/desktop/src/drop_terminal.rs"]
 
+[msg.84f4b2588441a01f]
+kind = "plain"
+src = "Lock tab title"
+files = ["apps/desktop/src/palette.rs"]
+
 [msg.85181d2ef08c9e41]
 kind = "plain"
 src = "ZMODEM: transfer failed"
@@ -13159,6 +13292,11 @@ kind = "safety"
 src = "Show this file in Finder?"
 files = ["apps/desktop/src/terminal_view.rs"]
 
+[msg.88d93d7398d4ba36]
+kind = "plain"
+src = "What happens when a program rings the bell, at most once a second."
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.88fbae0b597ce776]
 kind = "plain"
 note = 'Shown in the language it offers, on a computer that uses this language. "This language" is the language of your translation.'
@@ -13190,6 +13328,12 @@ files = ["apps/desktop/src/agents_ui.rs"]
 kind = "plain"
 src = "writes guarded"
 files = ["apps/desktop/src/ftp_card.rs"]
+
+[msg.89475ab6e115cc94]
+kind = "plain"
+ctx = "setting search words"
+src = "tab, title, name, rename, OSC, window title, program, lock, host"
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.89725698a310fc39]
 kind = "plain"
@@ -13435,6 +13579,12 @@ kind = "button"
 ctx = "network tools"
 src = "Copied"
 files = ["apps/desktop/src/nettools_view.rs"]
+
+[msg.8c873996119431ce]
+kind = "button"
+ctx = "slow paste"
+src = "Go on"
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.8c929023895974ae]
 kind = "plain"
@@ -13919,6 +14069,17 @@ kind = "plain"
 src = "Files for {label}  {keys}"
 files = ["apps/desktop/src/command_bar.rs"]
 
+[msg.917e86434a64c4a9]
+kind = "plain"
+ctx = "tab title setting"
+src = "Session name"
+files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.918776449cd24cc5]
+kind = "safety"
+src = "Nothing was sent: this pane is watch only. To unlock,"
+files = ["apps/desktop/src/watch_only.rs"]
+
 [msg.918e50cd3bbf1cd1]
 kind = "plain"
 src = "MyXterm asks once for this session on this computer. Use FTPS or SFTP where the server supports it."
@@ -14057,11 +14218,6 @@ files = ["apps/desktop/src/backup_page.rs"]
 kind = "plain"
 src = "App setting (off)"
 files = ["apps/desktop/src/session_editor.rs"]
-
-[msg.938242b813844fe0]
-kind = "plain"
-src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
-files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.93c33ea1addf5656]
 kind = "safety"
@@ -14724,6 +14880,12 @@ files = ["apps/desktop/src/files_panel.rs"]
 kind = "plain"
 src = "Text pointer over the terminal"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.9a32e93a0869854b]
+kind = "plain"
+ctx = "slow paste"
+src = "The echo"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.9a4a8a47a48b7382]
 kind = "plain"
@@ -16205,6 +16367,11 @@ kind = "plain"
 src = "Duplicate, new sign-in"
 files = ["apps/desktop/src/palette.rs"]
 
+[msg.a91729f99d210d54]
+kind = "plain"
+src = "Paste waits: the device doesn't show what was sent ({line} of {lines} lines). Enter goes on."
+files = ["apps/desktop/src/slow_paste.rs"]
+
 [msg.a9201c388ff23e14]
 kind = "plain"
 src = "Showing the first {key} of {cards} cards. Search to narrow them, or see every host in the list."
@@ -16362,6 +16529,11 @@ kind = "plain"
 ctx = "text encoding"
 src = "Turkish"
 files = ["apps/desktop/src/import_view.rs"]
+
+[msg.ab253f4d753e4961]
+kind = "plain"
+src = "Pause after each line (ms)"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.ab29a2577dc128b4]
 kind = "plain"
@@ -16526,12 +16698,6 @@ kind = "plain"
 src_one = "{n} remote desktop opens in its own tab."
 src_other = "{n} remote desktops open in their own tabs."
 files = ["apps/desktop/src/open_split.rs"]
-
-[msg.acd96e04e93009ba]
-kind = "plain"
-src_one = "Saved {n} row from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-src_other = "Saved {n} rows from {label} to {place} (a full-screen program was showing: only its screen was saved)."
-files = ["apps/desktop/src/terminal_view.rs"]
 
 [msg.acdb62b6a8e2ac1a]
 kind = "button"
@@ -17367,6 +17533,12 @@ kind = "plain"
 src = "Unpinned, it takes no space; ☰ in the tab bar shows it."
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.b46573bf3b68ab72]
+kind = "safety"
+ctx = "identity strip: second press that unlocks a watch-only pane"
+src = "Unlock {host} ({tag})? Press again"
+files = ["apps/desktop/src/strip_fit.rs"]
+
 [msg.b4700f5e652febd6]
 kind = "safety"
 src = "“{name}” already exists on {host}"
@@ -17643,6 +17815,11 @@ kind = "plain"
 src = "Ctrl+C copies the selection"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.b77a7ad65601976f]
+kind = "plain"
+src = "Next line waits for"
+files = ["apps/desktop/src/session_editor.rs"]
+
 [msg.b780cc67ca0e82eb]
 kind = "plain"
 ctx = "details toggle"
@@ -17682,6 +17859,11 @@ kind = "plain"
 ctx = "address then stage"
 src = "{address} {stage}"
 files = ["apps/desktop/src/vnc_view.rs"]
+
+[msg.b7df4f5cfab3d6ae]
+kind = "plain"
+src = "Paste waits for the prompt ({line} of {lines} lines sent). You can type an answer."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.b7e37a84e7456c1a]
 kind = "plain"
@@ -18220,6 +18402,12 @@ kind = "plain"
 src = "An installed MobaXterm keeps its saved passwords in the Windows registry. Run this command on that computer, then choose the file it writes. The file contains the passwords, encrypted with your master password."
 files = ["apps/desktop/src/moba_passwords.rs"]
 
+[msg.bd2b451010f3a50b]
+kind = "plain"
+ctx = "setting name"
+src = "Tab title"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.bd2d6290322cc546]
 kind = "plain"
 ctx = "agents review"
@@ -18401,6 +18589,12 @@ src_one = "Open {n} selected"
 src_other = "Open {n} selected"
 files = ["apps/desktop/src/workspace.rs"]
 
+[msg.bf2a0a7a2fc7943a]
+kind = "plain"
+ctx = "tab title setting"
+src = "Program's title"
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.bf5215ce871240ca]
 kind = "plain"
 ctx = "settings section"
@@ -18459,6 +18653,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "button"
 src = "Trust and test"
 files = ["apps/desktop/src/credentials_view.rs"]
+
+[msg.bfe9c7eeaac9fe37]
+kind = "plain"
+src = "Characters at once"
+files = ["apps/desktop/src/session_editor.rs"]
 
 [msg.bfeb04afcd620bab]
 kind = "plain"
@@ -20011,6 +20210,12 @@ kind = "plain"
 src = "Own command history per local tab"
 files = ["apps/desktop/src/settings_page.rs"]
 
+[msg.cf89b789e2ae9057]
+kind = "plain"
+ctx = "setting name"
+src = "Bell"
+files = ["apps/desktop/src/session_editor.rs", "apps/desktop/src/settings_page.rs"]
+
 [msg.cf8dc871c98b5a41]
 kind = "plain"
 ctx = "updates page"
@@ -21385,6 +21590,11 @@ kind = "plain"
 src = "It signs every request until you disconnect. The secret itself is never sent."
 files = ["apps/desktop/src/ftp_card.rs"]
 
+[msg.dcc2a5e0657f1949]
+kind = "plain"
+src = """What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: "Lock tab title" in the command box."""
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.dcca24396e64ecf8]
 kind = "plain"
 src = "{name} was missing; preferences were restored from {backup}. Check Settings, including session logging."
@@ -21431,6 +21641,11 @@ kind = "plain"
 ctx = "about row"
 src = "Contact"
 files = ["apps/desktop/src/about.rs"]
+
+[msg.dd42a50ed778039f]
+kind = "plain"
+src = 'A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is "Tell me when it goes quiet" in the command box.'
+files = ["apps/desktop/src/settings_page.rs"]
 
 [msg.dd5466910bdbdd09]
 kind = "plain"
@@ -23654,6 +23869,11 @@ kind = "plain"
 src = "Connect… (no saved session chosen, or it no longer exists)"
 files = ["apps/desktop/src/tab_menu_view.rs"]
 
+[msg.f2d3155c1919cedb]
+kind = "plain"
+src = "What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal."
+files = ["apps/desktop/src/settings_page.rs"]
+
 [msg.f2e866caa87b54fe]
 kind = "plain"
 ctx = "hosts list column"
@@ -24912,6 +25132,11 @@ files = ["apps/desktop/src/session_editor.rs"]
 kind = "plain"
 src = "VNC viewer program"
 files = ["apps/desktop/src/settings_page.rs"]
+
+[msg.fea934f7ddad75fe]
+kind = "plain"
+src = "Not everything typed in the other panes during the slow paste was sent here: it was too much to keep."
+files = ["apps/desktop/src/slow_paste.rs"]
 
 [msg.feae0e3714b49641]
 kind = "plain"

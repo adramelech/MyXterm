@@ -39,6 +39,25 @@ fn mouse_paste_labels() -> [&'static str; crate::app_settings::MousePaste::ALL.l
     ]
 }
 
+/// The "Tab title" choices, in `TabTitle::ALL` order (checked when compiling).
+fn tab_title_labels() -> [&'static str; myxterm_sessions::terminal::TabTitle::ALL.len()] {
+    [
+        tr!(ctx = "tab title setting", "Session name"),
+        tr!(ctx = "tab title setting", "Program's title"),
+        tr!(ctx = "tab title setting", "Both"),
+    ]
+}
+
+/// The "Bell" choices, in `BellMode::ALL` order (checked when compiling); the session editor has them too.
+pub(crate) fn bell_labels() -> [&'static str; myxterm_sessions::terminal::BellMode::ALL.len()] {
+    [
+        tr!(ctx = "setting value", "Off"),
+        tr!(ctx = "bell", "Mark"),
+        tr!(ctx = "bell", "Mark and flash"),
+        tr!(ctx = "bell", "Mark and sound"),
+    ]
+}
+
 /// The "Sharp RDP picture on scaled displays" choices, in [`crate::app_settings::RdpSharp::ALL`] order (checked when
 /// compiling).
 fn rdp_sharp_labels() -> [&'static str; crate::app_settings::RdpSharp::ALL.len()] {
@@ -167,7 +186,7 @@ pub(crate) struct SettingDef {
     pub needs: Needs,
 }
 
-pub(crate) const SETTINGS: [SettingDef; 77] = [
+pub(crate) const SETTINGS: [SettingDef; 79] = [
     SettingDef {
         id: "theme",
         section: "Appearance", // l10n: not-ui section key; shown through section_title()
@@ -757,18 +776,34 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
         }),
         needs: Needs::Now,
     },
+    // TERM-109.
+    SettingDef {
+        id: "bell",
+        section: "Terminal", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "setting name", "Bell").into()),
+        help: Msg(|| {
+            tr!("What a program's bell does: a mark on its tab while the tab is in the background; also the edge of the pane, lit for a second while you see it; or also your system's sound. At most once a second, however often it rings, and it never switches tabs or moves the keyboard. A session can have its own choice: Edit session > Terminal.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "bell, beep, sound, noise, mute, silent, visual bell, flash, BEL, alert"
+            )
+        }),
+        needs: Needs::Now,
+    },
     // TERM-145.
     SettingDef {
         id: "alert_mark",
         section: "Terminal", // l10n: not-ui section key; shown through section_title()
         label: Msg(|| tr!("Mark the tab when a long command ends").into()),
         help: Msg(|| {
-            tr!("A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message or rang the bell. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is \"Tell me when it goes quiet\" in the command box.").into()
+            tr!("A tab in the background shows on its icon that a long command finished or failed, or that a program waits for you: it sent a message. The mark goes when you open the tab. Long commands need a shell that marks its prompts: fish does it by itself, bash and zsh with the lines from the user guide, page Alerts. For all others there is \"Tell me when it goes quiet\" in the command box.").into()
         }),
         synonyms: Syns(|| {
             tr!(
                 ctx = "setting search words",
-                "alert, done, finished, failed, bell, beep, badge, activity, waiting, notify"
+                "alert, done, finished, failed, badge, activity, waiting, notify"
             )
         }),
         needs: Needs::Now,
@@ -1180,6 +1215,22 @@ pub(crate) const SETTINGS: [SettingDef; 77] = [
             tr!(
                 ctx = "setting search words",
                 "tab, width, narrow, wide, compact, long names, dot, label, environment"
+            )
+        }),
+        needs: Needs::Now,
+    },
+    // TERM-110.
+    SettingDef {
+        id: "tab_title",
+        section: "Workspaces", // l10n: not-ui section key; shown through section_title()
+        label: Msg(|| tr!(ctx = "setting name", "Tab title").into()),
+        help: Msg(|| {
+            tr!("What a terminal tab is called: the session's name, the title that the program or the server sets, or both. A server can set any title, so the strip above the terminal and the tab's tooltip always say where you really are. One tab can keep its title: \"Lock tab title\" in the command box.").into()
+        }),
+        synonyms: Syns(|| {
+            tr!(
+                ctx = "setting search words",
+                "tab, title, name, rename, OSC, window title, program, lock, host"
             )
         }),
         needs: Needs::Now,
@@ -1637,10 +1688,12 @@ impl Workspace {
             "restore_last_session" => self.restore_last != d.restore_last_session,
             "plus_opens" => self.plus_opens != d.plus_opens || self.plus_session != d.plus_session,
             "tab_width" => self.tab_width != d.tab_width,
+            "tab_title" => self.title_from != d.tab_title,
             "option_as_meta" => self.option_as_meta != d.option_as_meta,
             "connect_restored" => self.connect_restored != d.connect_restored,
             tab_history::SETTING => self.tab_history != d.tab_history,
             drop_terminal::SETTING => self.drop_changed(&d),
+            "bell" => self.bell != d.bell,
             "alert_mark" => self.alert_mark != d.alert_mark,
             "alert_after" => self.alert_after != d.alert_after,
             "alert_notify" => self.alert_notify != d.alert_notify,
@@ -1756,6 +1809,7 @@ impl Workspace {
                 self.tab_history = d.tab_history;
                 self.sync_tab_history(cx);
             }
+            "bell" => self.set_bell(d.bell, cx),
             "alert_mark" => {
                 self.alert_mark = d.alert_mark;
                 self.alert_mark_changed();
@@ -1795,6 +1849,7 @@ impl Workspace {
                 self.plus_session = d.plus_session;
             }
             "tab_width" => self.tab_width = d.tab_width,
+            "tab_title" => self.title_from = d.tab_title,
             "log_sessions" => self.log_settings.enabled = d.logging.enabled,
             "log_folder" | "log_template" => {
                 let folder = id == "log_folder";
@@ -2588,6 +2643,24 @@ impl Workspace {
                 .into_any_element(),
             tab_history::SETTING => self.tab_history_control(locked.is_none(), cx),
             drop_terminal::SETTING => self.drop_control(locked.is_none(), cx),
+            "bell" => {
+                use myxterm_sessions::terminal::BellMode;
+                self.segments_live(
+                    "set-bell",
+                    &bell_labels(),
+                    (BellMode::ALL.iter())
+                        .position(|m| *m == self.bell)
+                        .unwrap_or(1),
+                    locked.is_none(),
+                    cx,
+                    |ws, i, _, cx| {
+                        ws.set_bell(BellMode::ALL.get(i).copied().unwrap_or_default(), cx);
+                        ws.save_settings();
+                        cx.notify();
+                    },
+                )
+                .into_any_element()
+            }
             "alert_mark" => self
                 .switch(
                     "set-alert-mark",
@@ -2763,6 +2836,21 @@ impl Workspace {
                     locked.is_none(),
                     cx,
                     |ws, i| ws.tab_width = TabWidth::ALL.get(i).copied().unwrap_or_default(),
+                )
+                .into_any_element()
+            }
+            "tab_title" => {
+                use myxterm_sessions::terminal::TabTitle;
+                let choice = (TabTitle::ALL.iter())
+                    .position(|t| *t == self.title_from)
+                    .unwrap_or(0);
+                self.segments(
+                    "set-tab-title",
+                    &tab_title_labels(),
+                    choice,
+                    locked.is_none(),
+                    cx,
+                    |ws, i| ws.title_from = TabTitle::ALL.get(i).copied().unwrap_or_default(),
                 )
                 .into_any_element()
             }
@@ -3681,7 +3769,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 77] = [
+const SETTING_RESET_IDS: [&str; 79] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3719,6 +3807,7 @@ const SETTING_RESET_IDS: [&str; 77] = [
     "reset-ctrl-v-pastes",
     "reset-option-meta",
     "reset-command-suggestions",
+    "reset-bell",
     "reset-alert-mark",
     "reset-alert-after",
     "reset-alert-notify",
@@ -3747,6 +3836,7 @@ const SETTING_RESET_IDS: [&str; 77] = [
     "reset-rdp-sharp",
     "reset-plus",
     "reset-tab-width",
+    "reset-tab-title",
     "reset-restore-last",
     "reset-tab-history",
     "reset-connect-restored",
