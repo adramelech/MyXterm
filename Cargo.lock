@@ -4074,6 +4074,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "myxterm-backup"
+version = "0.1.0"
+dependencies = [
+ "myxterm-paths",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "toml 0.9.12+spec-1.1.0",
+]
+
+[[package]]
 name = "myxterm-comport"
 version = "0.1.0"
 dependencies = [

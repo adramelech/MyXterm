@@ -1,0 +1,18 @@
+[package]
+name = "myxterm-backup"
+version = "0.1.0"
+publish = false
+description = "MyXterm backups (APP-104, SESS-007): snapshots of the settings files, their history, and a restore that is applied at the next start"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+myxterm-paths = { path = "../paths" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = "0.9"
+
+[dev-dependencies]
+tempfile = "3"
