@@ -23,7 +23,7 @@ use windows_sys::Wdk::System::SystemServices::{
 };
 use windows_sys::Win32::Foundation::{HANDLE, UNICODE_STRING};
 use windows_sys::Win32::Storage::FileSystem::GetFinalPathNameByHandleW;
-use windows_sys::Win32::System::IO::IO_STATUS_BLOCK;
+use windows_sys::Win32::System::IO::{DeviceIoControl, IO_STATUS_BLOCK};
 
 const SHARE_ALL: u32 = 7;
 const REPARSE_POINT: u32 = 0x400;
@@ -33,6 +33,8 @@ const NAME_INVALID: u32 = 0xC000_0033;
 const NO_MORE_FILES: u32 = 0x8000_0006;
 const NO_SUCH_FILE: u32 = 0xC000_000F;
 const FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+const FSCTL_SET_SPARSE: u32 = 0x0009_00C4;
+const FSCTL_QUERY_FILE_REGIONS: u32 = 0x0009_0284;
 
 type Nt<T> = Result<T, u32>;
 
@@ -236,6 +238,54 @@ pub fn set_times(f: &File, created: i64, accessed: i64, written: i64) -> Nt<()> 
 pub fn set_end(f: &File, size: i64) -> Nt<()> {
     let e = FILE_END_OF_FILE_INFORMATION { EndOfFile: size };
     set(f, FileEndOfFileInformation, &e, size_of_val(&e))
+}
+
+/// A control code without input. Returns how many bytes of `out` were filled.
+fn control(f: &File, code: u32, out: &mut [u64]) -> std::io::Result<usize> {
+    let mut filled = 0;
+    // SAFETY: no input; `out` and its size match (it may be empty); the handle is borrowed and synchronous, so nothing is
+    // written after the call.
+    let ok = unsafe {
+        DeviceIoControl(
+            handle(f),
+            code,
+            std::ptr::null(),
+            0,
+            out.as_mut_ptr().cast(),
+            size_of_val(out) as u32,
+            &mut filled,
+            std::ptr::null_mut(),
+        )
+    };
+    if ok == 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(filled as usize)
+}
+
+/// Up to where the file has contents. Behind it, up to its end, it reads as zeros, and a write there makes Windows write all
+/// those zeros first, unless the file is [`sparse`]. Not every file system can say it.
+pub fn contents(f: &File) -> std::io::Result<u64> {
+    // FILE_REGION_OUTPUT: flags, entries in all, entries here, reserved; then per entry start, length, usage and reserved.
+    // There is one entry with contents and one without.
+    let mut out = [0u64; 2 + 2 * 3];
+    let filled = control(f, FSCTL_QUERY_FILE_REGIONS, &mut out)?;
+    let entries = filled.saturating_sub(16) / 24;
+    Ok(out[2..]
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .take(entries)
+        // FILE_REGION_USAGE_VALID_CACHED_DATA
+        .filter(|e| e[2] & 1 != 0)
+        .map(|e| e[0].saturating_add(e[1]))
+        .max()
+        .unwrap_or(0))
+}
+
+/// Parts nobody has written take no room and no time from now on.
+pub fn sparse(f: &File) -> std::io::Result<()> {
+    control(f, FSCTL_SET_SPARSE, &mut []).map(|_| ())
 }
 
 /// Deletes this very file (or empty folder) when its last handle closes.
@@ -594,6 +644,25 @@ mod tests {
                 Err(e) => panic!("no symbolic link: {e}"),
             }
         });
+    }
+
+    /// A write far behind the contents: 4 GB of zeros weren't written for it.
+    #[test]
+    fn a_hole_costs_nothing_in_a_sparse_file() {
+        use std::os::windows::fs::FileExt as _;
+        let t = tempfile::tempdir().unwrap();
+        let root = open_root(t.path()).unwrap();
+        let (f, _) = open_in(&root, &["big"], Kind::File, Make::New, ALL).unwrap();
+        assert_eq!(f.seek_write(b"start", 0).unwrap(), 5);
+        assert_eq!(contents(&f).unwrap(), 5);
+        let end = 4i64 << 30;
+        set_end(&f, end).unwrap();
+        assert_eq!(contents(&f).unwrap(), 5, "the rest has none");
+        sparse(&f).unwrap();
+        assert_eq!(f.seek_write(b"end", end as u64 - 3).unwrap(), 3);
+        let i = info(&f).unwrap();
+        assert_eq!(i.size, end as u64);
+        assert!(i.allocated < 64 << 20, "{}", i.allocated);
     }
 
     /// Review R2 S2. Fails where the disk makes no short names: it would prove nothing.

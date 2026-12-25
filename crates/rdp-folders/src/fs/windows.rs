@@ -4,6 +4,7 @@ use super::{Fs, Kind, Make, Want, room, room_to_write, steps};
 use crate::names;
 use myxterm_dir_handle as dir;
 use myxterm_rdp::folders::{Entry, Meta, Status};
+use std::cell::Cell;
 use std::fs::File;
 use std::os::windows::fs::FileExt as _;
 
@@ -13,6 +14,29 @@ pub struct Folder {
 
 pub struct Node {
     file: File,
+    /// It has contents at least up to here, as far as is known.
+    filled: Cell<u64>,
+}
+
+/// A write that leaves out more than this makes the file sparse. Otherwise Windows writes the zeros in between first:
+/// one byte at the end of a file of 100 GB would hold up the folder for minutes, long after the server was told that it
+/// failed. Files that are written from the start to the end stay as they are.
+const FAR: u64 = 64 << 20;
+
+impl Node {
+    fn leave_a_hole(&self, offset: u64) {
+        let far = |n: &Node| offset > n.filled.get().saturating_add(FAR);
+        if !far(self) {
+            return;
+        }
+        // Where Windows can't say it (FAT, some network folders) nothing is done.
+        if let Ok(n) = dir::contents(&self.file) {
+            self.filled.set(n);
+            if far(self) {
+                let _ = dir::sparse(&self.file);
+            }
+        }
+    }
 }
 
 fn nt(s: u32) -> Status {
@@ -122,7 +146,8 @@ impl Fs for Folder {
         if !new && i.directory && want.empty {
             return Err(Status::OBJECT_NAME_COLLISION);
         }
-        Ok((Node { file }, new))
+        let filled = Cell::new(0);
+        Ok((Node { file, filled }, new))
     }
 
     fn meta(&self, node: &Node) -> Result<Meta, Status> {
@@ -153,6 +178,7 @@ impl Fs for Folder {
             .ok_or(Status::INVALID_PARAMETER)?;
         let now = dir::info(&node.file).map_err(nt)?.size;
         room_to_write(now, end, data.len() as u64, self.free()?)?;
+        node.leave_a_hole(offset);
         let mut done = 0;
         while done < data.len() {
             match node.file.seek_write(&data[done..], offset + done as u64) {
@@ -161,6 +187,7 @@ impl Fs for Folder {
                 Err(e) => return Err(io(e)),
             }
         }
+        node.filled.set(node.filled.get().max(end));
         Ok(())
     }
 
@@ -168,7 +195,9 @@ impl Fs for Folder {
         let now = dir::info(&node.file).map_err(nt)?.size;
         room(now, size, self.free()?)?;
         let size = i64::try_from(size).map_err(|_| Status::INVALID_PARAMETER)?;
-        dir::set_end(&node.file, size).map_err(nt)
+        dir::set_end(&node.file, size).map_err(nt)?;
+        node.filled.set(node.filled.get().min(size as u64));
+        Ok(())
     }
 
     fn set_times(
