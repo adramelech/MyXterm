@@ -16,6 +16,9 @@ runs on the server. **Do that when your servers must log each file**: see "Logs 
 Everything else goes file by file, as before: moves, bigger files, tabs that use the system's OpenSSH, FTP, SCP and S3.
 If the server has no `tar`, or your account no shell, nothing changes and nothing is lost.
 
+The gain is biggest with checksums on, as they are by default. With them off, uploads over a fast network are hardly
+faster.
+
 ## What stays the same
 
 - A file that is already there is asked about. Nothing is replaced without your answer.
