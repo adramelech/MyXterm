@@ -2260,9 +2260,9 @@ mod tests {
             .nth(1)
             .and_then(|b| b.split("\n    fn ").next())
             .expect("fn buttons");
-        // Host key 3, passphrase 3, password 2, system password 2, confirm release 2, proxy release 2.
+        // Host key 3, passphrase 3, password 2, system password 2, sudo 2, confirm release 2, proxy release 2.
         // (`btn(` then the id on the next line: the labels are `tr!` calls, so rustfmt breaks the call.)
-        assert_eq!(buttons.matches("btn(").count(), 3 + 3 + 2 + 2 + 2 + 2);
+        assert_eq!(buttons.matches("btn(").count(), 3 + 3 + 2 + 2 + 2 + 2 + 2);
         assert!(buttons.contains(".track_focus(&focus["));
         assert!(code.contains("v.extend(\n            self.button_focus"));
         assert!(code.contains("\"enter\" | \"space\" if on_button => return,"));

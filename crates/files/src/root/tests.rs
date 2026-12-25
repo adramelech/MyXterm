@@ -761,6 +761,13 @@ cp "$d/label-$n" "$d/label-$m"
             e => panic!("{e:?}"),
         };
         assert_eq!(r.read("conf"), "one", "nothing was replaced");
+        // The question comes a moment before the temporary file is removed.
+        for _ in 0..500 {
+            if r.names().len() == 2 {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
         assert_eq!(r.names(), ["conf", "other"]);
         r.files.answer_edit(id, EditAnswer::Proceed);
         assert!(matches!(r.next(), Event::EditUploaded { .. }));
