@@ -3706,7 +3706,7 @@ fn agents_switch_works(demo: bool) -> bool {
 }
 
 /// Element ids of the per-row Reset buttons, in [`SETTINGS`] order.
-const SETTING_RESET_IDS: [&str; 77] = [
+const SETTING_RESET_IDS: [&str; 78] = [
     "reset-theme",
     "reset-ui-scale",
     "reset-ui-language",
@@ -3764,6 +3764,7 @@ const SETTING_RESET_IDS: [&str; 77] = [
     "reset-prod-socks",
     "reset-ask-quick-user",
     "reset-backups",
+    "reset-sync",
     "reset-rdp-tab",
     "reset-vnc-client",
     "reset-vnc-viewer",
