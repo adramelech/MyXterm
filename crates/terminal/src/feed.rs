@@ -544,6 +544,108 @@ mod tests {
         assert!(find_link(&t).is_none());
     }
 
+    const PROMPT_AB: &str = "\x1b]133;A\x07me@lab $ \x1b]133;B\x07";
+
+    #[test]
+    fn what_is_typed_is_known_only_between_a_marked_prompt_and_the_cursor() {
+        let at = |cols: u16, input: &str| {
+            let mut t = term(cols, 6, 50);
+            feeder().feed(&mut t, input.as_bytes());
+            t
+        };
+        let t = at(40, &format!("{PROMPT_AB}git st"));
+        assert!(marks::typed_is(&t, "git st"));
+        for no in ["", "git s", "it st", "git sta", " git st", "$ git st"] {
+            assert!(!marks::typed_is(&t, no), "{no:?}");
+        }
+        assert_eq!(marks::input_line(&t, 100).as_deref(), Some("git st"));
+        assert!(marks::typed_is(&at(40, PROMPT_AB), ""), "an empty line");
+        assert_eq!(
+            marks::input_line(&at(40, PROMPT_AB), 9).as_deref(),
+            Some("")
+        );
+        // The echo went, or never came.
+        assert!(!marks::typed_is(&at(40, PROMPT_AB), "secret"));
+        // The same text without marks, with A only, or after B without a prompt.
+        for s in [
+            "$ git st",
+            "\x1b]133;A\x07$ git st",
+            "$ \x1b]133;B\x07git st",
+        ] {
+            assert!(!marks::typed_is(&at(40, s), "git st"), "{s:?}");
+            assert_eq!(marks::input_line(&at(40, s), 100), None);
+        }
+        // A program that runs now asks something: its input is not at the prompt.
+        let running = format!("{PROMPT_AB}x\r\n\x1b]133;C\x07Name: bob");
+        assert!(!marks::typed_is(&at(40, &running), "bob"));
+        // Wide and combining characters.
+        let t = at(40, &format!("{PROMPT_AB}echo 日本 e\u{301}"));
+        assert!(marks::typed_is(&t, "echo 日本 e\u{301}"));
+        assert!(!marks::typed_is(&t, "echo 日本 e"));
+        // The prompt drawn anew (Ctrl+L, a resize) without its marks: nothing is known any more.
+        let t = at(40, &format!("{PROMPT_AB}ls\r\x1b[Kme@lab $ ls"));
+        assert!(!marks::typed_is(&t, "ls"));
+        // … and with them. Blanks before the typed text are the prompt's own only as many as it had.
+        let t = at(40, &format!("{PROMPT_AB} ls"));
+        assert!(marks::typed_is(&t, " ls") && !marks::typed_is(&t, "ls"));
+        assert_eq!(marks::input_line(&t, 100).as_deref(), Some(" ls"));
+        let t = at(
+            40,
+            &format!("{PROMPT_AB}ls\r\x1b[Kme@lab $ \x1b]133;B\x07ls"),
+        );
+        assert!(marks::typed_is(&t, "ls"));
+    }
+
+    #[test]
+    fn a_line_over_several_rows_is_followed_through_wrap_and_reflow() {
+        // The prompt takes 9 cells; every width is tried, so each part once meets the edge.
+        for cols in 5..40u16 {
+            for typed in [
+                "",
+                "x",
+                "tar czf data.tgz /srv/data",
+                "tar czf 日本.tgz /srv/data",
+            ] {
+                let mut t = term(40, 8, 50);
+                let mut f = feeder();
+                f.feed(&mut t, format!("{PROMPT_AB}{typed}").as_bytes());
+                let size = Size {
+                    cols,
+                    rows: 8,
+                    cell_width: 8,
+                    cell_height: 16,
+                };
+                t.resize(size);
+                // The engine leaves the cursor a cell off after a wide character that no longer fits its row, until the
+                // shell draws its line again: then nothing is known, which is right.
+                if typed.is_ascii() {
+                    assert!(marks::typed_is(&t, typed), "reflow to {cols}: {typed:?}");
+                }
+                let mut t = term(cols, 8, 50);
+                f.feed(&mut t, format!("{PROMPT_AB}{typed}").as_bytes());
+                assert!(marks::typed_is(&t, typed), "typed at {cols}: {typed:?}");
+                assert_eq!(marks::input_line(&t, 200).as_deref(), Some(typed), "{cols}");
+            }
+        }
+    }
+
+    #[test]
+    fn text_after_the_cursor_is_seen() {
+        let after = |s: &str| {
+            let mut t = term(20, 4, 10);
+            feeder().feed(&mut t, format!("{PROMPT_AB}{s}").as_bytes());
+            marks::text_after_cursor(&t)
+        };
+        assert!(!after("ls"));
+        assert!(!after("ls  \x1b[2D"), "blanks are nothing");
+        assert!(
+            after("g\x1b[90mit log\x1b[0m\x1b[6D"),
+            "a shell's own grey text"
+        );
+        assert!(after("\x1b[s\x1b[18G12\x1b[u"), "a right prompt");
+        assert!(!after("12345678901"), "a full row");
+    }
+
     #[test]
     fn copy_and_transcript_are_identical_with_and_without_osc133() {
         // UI_SPEC §16 / R1 answer 6: marks never change what is copied.
